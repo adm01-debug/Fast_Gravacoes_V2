@@ -22,7 +22,7 @@ O comando estático para CI é `node scripts/automation.mjs doctor --static`. El
 
 | Gatilho                                                  | Cadeia real de execução                                                                                                                                                          | Ativação                                                                                                                                                                                                              |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PR para main / push em main / dispatch                   | `.github/workflows/automation-local.yml` → `doctor --static` → `test` → suites exatas do perfil                                                                                  | Workflow versionado; atividade remota depende de publicação/merge e run observado.                                                                                                                                    |
+| PR para main / dispatch                   | `.github/workflows/automation-local.yml` → `doctor --static` → `test` → suites exatas do perfil                                                                                  | Workflow versionado; atividade remota depende de publicação/merge e run observado.                                                                                                                                    |
 | pre-commit com tooling staged                            | Ponte privada → hook original → `automation.mjs hook pre-commit` → suites registradas                                                                                            | `automation:install-hooks` instala por clone; não é instalado pelo prepare.                                                                                                                                           |
 | pre-push                                                 | Ponte privada → hook original → doctor local → suites registradas                                                                                                                | A mesma instalação local; erro bloqueia a operação.                                                                                                                                                                   |
 | Fontes staged / post-commit / post-merge / post-checkout | Ponte privada → hook original → adaptador de grafo marca estado sujo                                                                                                             | Não reconstrói grafo durante commit nem altera staging.                                                                                                                                                               |
@@ -35,13 +35,16 @@ A ponte privada fica em `.tools/repo-automation/`; não substitui os arquivos Hu
 - `scripts/automation.unit.mjs`
 - `scripts/maintenance/maintenance.unit.mjs`
 - `scripts/graphify-local.unit.mjs`
+- `scripts/audit/audit.unit.mjs`
 - `scripts/autofix.test.mjs`
+
+A lista é a de `testSuites` em `scripts/automation.config.json`; `npm run automation:test` roda todas.
 
 Estado local informado pelo coordenador: o sincronizador histórico possui timer externo horário ativo. A rotina antiga foi desativada e substituída pelo fleet; não é reativada por este kit para evitar duplicidade com o fleet. Essa rotina cria apenas branch local, sem publicar. Os respectivos instaladores e operações permanecem manuais no dispatcher novo; o timer de sync existente continua independente.
 
 Fixtures dos corretores anteriores exigem dependências reais. Este workflow instala o lockfile com `npm ci --ignore-scripts` e `--legacy-peer-deps` conforme a política existente; não executa lifecycle nem instala dependências novas.
 
-As suites usam fixtures descartáveis e não executam os scripts operacionais do inventário. O motor mantém isolamento de rede, validações obrigatórias, escopo e quotas; um gate herdado vermelho bloqueia o patch. Nenhuma referência, tipo gerado, configuração de produção ou regra de negócio é alterada para forçar verde. O grafo usa o perfil específico `graphify.local.json`; seu estado local fica em `.tools/graphify/local-state/`.
+As suites usam fixtures descartáveis e não executam os scripts operacionais do inventário. O motor mantém isolamento de rede, validações obrigatórias, escopo e quotas; um gate herdado vermelho bloqueia o patch. Nenhuma referência, tipo gerado, configuração de produção ou regra de negócio é alterada para forçar verde. O grafo usa o perfil específico `graphify.local.json`; seu estado local fica em `.venv-graphify/graphify-local-state` (chave `state` de `graphify.local.json`).
 
 ## Registro exato dos demais scripts
 
