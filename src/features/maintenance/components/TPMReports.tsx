@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FileDown, FileText, Table as TableIcon, Calendar, Filter, Activity, Archive } from 'lucide-react';
+import { FileDown, FileText, Table as TableIcon, Calendar, Filter, Archive } from 'lucide-react';
 import JSZip from 'jszip';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useMTBFMTTR } from '@/features/production';
@@ -320,7 +320,7 @@ export function TPMReports() {
             </div>
             <div className="space-y-1">
               <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Disponibilidade</p>
-              <p className="text-lg font-bold text-emerald-400">
+              <p className="text-lg font-bold text-success">
                 {selectedMachineId === 'all'
                   ? summary.averageAvailability.toFixed(1) + '%'
                   : (metrics.find(m => m.machineId === selectedMachineId)?.availability.toFixed(1) + '%' || '100%')
