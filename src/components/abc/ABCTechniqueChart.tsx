@@ -2,7 +2,6 @@ import { BarChart3 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from '@/lib/recharts';
 import { TechniqueCostSummary } from '@/hooks/useABCCosts';
-import { formatarMoeda } from "@/lib/format";
 
 interface ABCTechniqueChartProps {
   data: TechniqueCostSummary[];
@@ -48,7 +47,7 @@ export function ABCTechniqueChart({ data }: ABCTechniqueChartProps) {
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
               <XAxis
                 type="number"
-                tickFormatter={(value) => formatarMoeda(value)}
+                tickFormatter={(value) => `R$ ${value.toFixed(2)}`}
                 tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
               />
               <YAxis
