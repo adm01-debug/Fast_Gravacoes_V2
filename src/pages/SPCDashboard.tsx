@@ -266,12 +266,7 @@ export default function SPCDashboard() {
                         <div><p className="font-medium">{param.name}</p><p className="text-sm text-muted-foreground">{param.target_value} {param.unit} (±{((param.upper_spec_limit - param.lower_spec_limit) / 2).toFixed(3)})</p></div>
                         <div className="flex items-center gap-1">
                           <Badge variant={param.is_active ? 'default' : 'secondary'}>{param.is_active ? 'Ativo' : 'Inativo'}</Badge>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            aria-label={`Editar parâmetro ${param.name}`}
-                            onClick={(e) => { e.stopPropagation(); setParamEmEdicao(param); }}
-                          >
+                          <Button size="icon" variant="ghost" aria-label={`Editar parâmetro ${param.name}`} onClick={(e) => { e.stopPropagation(); setParamEmEdicao(param); }}>
                             <Pencil className="h-3.5 w-3.5" />
                           </Button>
                         </div>
