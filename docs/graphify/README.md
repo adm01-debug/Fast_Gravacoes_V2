@@ -1,14 +1,13 @@
 # Graphify no FAST GRAVAÇÕES V2
 
 O Graphify é uma ferramenta de engenharia para consultar a estrutura do repositório.
-A integração usa `graphifyy[sql]==0.9.115`, extração AST local e grafos direcionados.
+A integração usa `graphifyy[sql]==0.9.48`, extração AST local e grafos direcionados.
 Não exige credencial de LLM, Supabase ou acesso ao banco. As consultas retornam
 contexto estrutural; cabe ao desenvolvedor verificar o código e os testes.
 
 ## Instalação e primeiro uso
 
-Requisitos: Node.js 22 e Python 3.11.5 ou mais novo da série 3.11 (a 0.9.115 exige
-`>=3.11.5`). `uv` é recomendado; sem ele, Python precisa
+Requisitos: Node.js 22 e Python 3.11. `uv` é recomendado; sem ele, Python precisa
 do módulo `venv`/`ensurepip`. A plataforma exercitada nesta entrega é Linux.
 
 ```bash
@@ -180,17 +179,6 @@ separadamente para não introduzir processos ou conexões implícitos.
   antes de declarar o arquivo sem dependências.
 - **Retirar a integração:** remova os scripts `graph:*`, o workflow dedicado e os
   blocos documentais. Não há migration de banco, pacote frontend ou serviço remoto a desfazer.
-
-## Motor local e `contexto.yml`
-
-Além do pipeline Python (`scripts/graphify/`, artefatos em `graphify-out/`), existe o **motor local**
-`scripts/graphify-local.mjs` (disparado por `automation graph`, artefatos em `graphify-local-out/`).
-São independentes: um não lê o snapshot do outro, e ambos são ignorados pelo Git.
-
-O workflow `contexto.yml` (job de código, passo "Grafo de código (graphify, opcional)") roda
-`uvx --from graphifyy[sql]==0.9.115 graphify update . --force` com cache de AST e copia o
-`GRAPH_REPORT.md` para `docs/contexto/codigo/` na branch `contexto`. É independente do snapshot
-versionado da `main` (`graphify-out/`).
 
 Veja [o plano de 50 etapas](../plano-graphify-50-etapas.md) e
 [as evidências desta entrega](VALIDACAO.md).

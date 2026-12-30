@@ -2,7 +2,7 @@
 
 Ler quando for interpretar o grafo de arquitetura (arestas faltando, extração SQL, segurança).
 Texto movido do antigo `CLAUDE.md` (sem alteração de conteúdo); os comandos do dia a dia estão na
-seção "Grafo de código (graphify)" de `AGENTS.md`. Detalhes e plano de rollout: `docs/graphify/README.md` e
+seção 9 de `AGENTS.md`. Detalhes e plano de rollout: `docs/graphify/README.md` e
 `docs/plano-graphify-50-etapas.md`.
 
 ## Graphify — architecture evidence
