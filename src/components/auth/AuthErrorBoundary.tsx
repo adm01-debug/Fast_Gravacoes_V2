@@ -1,7 +1,6 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { supabase } from "@/integrations/supabase/client";
 import { AlertTriangle, RefreshCw } from "lucide-react";
-import { reportException } from "@/lib/crashReporting";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
@@ -26,10 +25,6 @@ export class AuthErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
 
-    reportException(error, {
-      source: 'auth-error-boundary',
-      componentStack: errorInfo.componentStack,
-    });
     this.logErrorToSupabase(error, errorInfo);
   }
 
