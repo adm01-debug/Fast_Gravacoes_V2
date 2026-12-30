@@ -259,7 +259,7 @@ export default function ABCCostingDashboard() {
             </div>
 
               <ABCParametersCard
-                laborHoursFactor={abcSettings.labor_hours_factor}
+                laborHoursFactor={abcSettings?.labor_hours_factor ?? 0}
                 onUpdateFactor={(factor) => updateABCSettings.mutate({ labor_hours_factor: factor })}
                 canManage={podeGerenciarCatalogo}
                 isSaving={updateABCSettings.isPending}
