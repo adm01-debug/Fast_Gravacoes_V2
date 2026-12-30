@@ -187,7 +187,7 @@ comprovado por grep: `/reset-password` (`PasswordResetRequests.tsx:76`), `/track
 | `@ts-ignore` / `@ts-expect-error` em produção | **0** | idem |
 | TODO/FIXME/XXX/HACK em produção | 7 | `grep -rn 'TODO\|FIXME\|XXX\|HACK' src supabase` |
 | Testes pulados | 1 | `grep -rn 'it.skip\|describe.skip\|test.skip\|xit(\|.todo('` |
-| Baseline de `any` | 3 toleradas | `.any-baseline.json` |
+| Baseline de `any` | 2 no cliente, 70 nas edge functions | `.any-baseline.json` (`baseline: 2`, `functions: 70`) |
 
 ### Pendências já documentadas (16 fichas `F-*`)
 

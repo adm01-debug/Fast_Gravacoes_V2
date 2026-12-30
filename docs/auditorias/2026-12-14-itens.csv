@@ -175,4 +175,4 @@ FG-0173,Dados e banco,Nao verificavel daqui,Banco de producao sem leitura por es
 FG-0174,Qualidade,Implementado com falha,122 supressoes de lint em codigo de producao,grep -rn eslint-disable src --include=*.ts --include=*.tsx | grep -v '.test.' | wc -l => 122,src/,medio,nao
 FG-0175,Qualidade,Iniciado e abandonado,7 marcacoes TODO/FIXME/XXX/HACK em codigo de producao,grep -rn 'TODO|FIXME|XXX|HACK' src supabase (fora de teste) => 7,src/ e supabase/,baixo,nao
 FG-0176,Qualidade,Iniciado e abandonado,1 teste pulado na suite,grep -rn 'it.skip|describe.skip|test.skip|xit(|.todo(' src e2e => 1,src/ e e2e/,baixo,nao
-FG-0177,Qualidade,Implementado com falha,Baseline de any ainda com 3 ocorrencias toleradas,".any-baseline.json declara 3; scripts/check-any-baseline.mjs reprova aumento",.any-baseline.json,baixo,nao
+FG-0177,Qualidade,Implementado com falha,Baseline de any: 2 toleradas no cliente e 70 nas edge functions,".any-baseline.json declara baseline: 2 e functions: 70; scripts/check-any-baseline.mjs reprova aumento",.any-baseline.json,baixo,nao
