@@ -390,15 +390,7 @@ export type Database = {
           shift?: string | null
           updated_at?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "autonomous_checklist_templates_machine_id_fkey"
-            columns: ["machine_id"]
-            isOneToOne: false
-            referencedRelation: "machines"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       autonomous_maintenance_checks: {
         Row: {
@@ -446,22 +438,7 @@ export type Database = {
           template_id?: string | null
           updated_at?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "autonomous_maintenance_checks_machine_id_fkey"
-            columns: ["machine_id"]
-            isOneToOne: false
-            referencedRelation: "machines"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "autonomous_maintenance_checks_template_id_fkey"
-            columns: ["template_id"]
-            isOneToOne: false
-            referencedRelation: "autonomous_checklist_templates"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       cadastros_espelho: {
         Row: {
@@ -6682,10 +6659,6 @@ export type Database = {
       deactivate_user: {
         Args: { p_user_id: string }
         Returns: number
-      }
-      export_user_data: {
-        Args: { p_user_id: string }
-        Returns: Json
       }
       enfileirar_webhook: {
         Args: { p_evento: string; p_payload: Json }
