@@ -248,7 +248,7 @@ export default function MonthlyCalendar() {
                         <PopoverContent className="w-80 p-0 overflow-hidden bg-card border-border/40 shadow-2xl">
                           <div className="bg-muted/30 p-3 border-b border-border/40 flex items-center justify-between">
                             <div>
-                              <h3 className="text-sm font-bold">{format(day, "dd 'de' MMMM", { locale: ptBR })}</h3>
+                              <h2 className="text-sm font-bold">{format(day, "dd 'de' MMMM", { locale: ptBR })}</h2>
                               <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{dayJobs.length} agendamentos</p>
                             </div>
                             <Button size="sm" variant="ghost" onClick={() => handleDayClick(day)} className="h-8 text-xs gap-1.5">
