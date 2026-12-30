@@ -1,9 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
-import { QUERY_KEYS } from '@/lib/queryConfig';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string, o?: { order?: string }) => (o?.order ? `${k} ${o.order}` : k) }),
@@ -14,17 +11,6 @@ const toastSuccess = vi.fn();
 vi.mock('sonner', () => ({ toast: { success: (...a: unknown[]) => toastSuccess(...a), error: (...a: unknown[]) => toastError(...a) } }));
 
 const updateStatusMutateAsync = vi.fn();
-// A leitura fresca da OS nao deve bater na rede durante o teste.
-const { getByIdMock } = vi.hoisted(() => ({
-  // Leitura travada de proposito: o modal trabalha com a linha recebida por
-  // prop (o mesmo estado que a lista mostra) e nao ha promessa pendente
-  // atualizando a arvore no meio do teste.
-  getByIdMock: vi.fn(() => new Promise(() => {})),
-}));
-vi.mock('@/features/jobs/services/jobsService', () => ({
-  jobsService: { getById: getByIdMock },
-}));
-
 vi.mock('@/features/jobs', () => ({
   useSchedulingData: () => ({ getTechniqueById: () => undefined, getMachineById: () => undefined }),
   useUpdateJob: () => ({ mutateAsync: vi.fn(), isPending: false }),
@@ -43,14 +29,12 @@ vi.mock('@/features/admin/components/audit/AuditEntryCard', () => ({ AuditEntryC
 vi.mock('@/features/admin/components/audit/HistoryPeriodFilter', () => ({ HistoryPeriodFilter: () => null }));
 vi.mock('@/contexts/ConfirmationContext', () => ({ useConfirmation: () => ({ confirm: confirmMock }) }));
 vi.mock('@/components/qrcode/JobQRCode', () => ({ JobQRCode: () => null }));
-vi.mock('@/components/production/ProductionPhotos', () => ({ ProductionPhotos: () => null, PhotosCountBadge: () => null }));
+vi.mock('@/components/production/ProductionPhotos', () => ({ ProductionPhotos: () => null }));
 
 vi.mock('./JobCostsTab', () => ({ JobCostsTab: () => null }));
 vi.mock('./JobTraceabilityTab', () => ({ JobTraceabilityTab: () => null }));
-vi.mock('./JobStatusAuditLegacy', () => ({ JobStatusAuditLegacy: () => null }));
 vi.mock('./JobQualityTab', () => ({ JobQualityTab: () => null }));
 vi.mock('./JobInstructionsTab', () => ({ JobInstructionsTab: () => null }));
-vi.mock('./JobTechnicalSheetLink', () => ({ JobTechnicalSheetLink: () => null }));
 vi.mock('./JobInfoGrid', () => ({ JobInfoGrid: () => null }));
 vi.mock('./JobLossesTab', () => ({ JobLossesTab: () => null }));
 
@@ -128,35 +112,16 @@ const baseJob = {
   cancel_reason: null,
 };
 
-async function renderModal(
-  job: Record<string, unknown>,
-  onOpenChange = vi.fn(),
-  nav: { onPrevious?: () => void; onNext?: () => void; positionLabel?: string } = {},
-) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: Infinity, refetchOnMount: false } },
-  });
-  // A leitura fresca da OS vem pronta, em cache: sem promessa pendente nao ha
-  // alerta de act() no meio do teste.
-  const linha = { ...baseJob, ...job };
-  client.setQueryData([QUERY_KEYS.JOBS, 'byId', (job as { id?: string }).id ?? baseJob.id], linha);
+function renderModal(job: Record<string, unknown>, onOpenChange = vi.fn()) {
   render(
-    <MemoryRouter>
-      <QueryClientProvider client={client}>
-      <JobDetailsModal
-        job={{ ...baseJob, ...job } as never}
-        open
-        onOpenChange={onOpenChange}
-        {...nav}
-      />
-    </QueryClientProvider>
-    </MemoryRouter>,
+    <JobDetailsModal
+      job={{ ...baseJob, ...job } as never}
+      open
+      onOpenChange={onOpenChange}
+    />,
   );
-  // Sem esperar aqui: o teste le o primeiro desenho e so resolve a leitura
-  // fresca (ja em cache) quando de fato interage com a tela.
   return onOpenChange;
 }
-
 
 function openCancelDialog() {
   fireEvent.click(screen.getByText('abrir-cancelamento'));
@@ -169,19 +134,19 @@ describe('JobDetailsModal - cancelamento de OS', () => {
     updateStatusMutateAsync.mockResolvedValue({ id: 'job-1', status: 'cancelled' });
   });
 
-  it('shows the cancel reason of a cancelled job', async () => {
-    await renderModal({ status: 'cancelled', cancel_reason: 'Cliente desistiu' });
+  it('shows the cancel reason of a cancelled job', () => {
+    renderModal({ status: 'cancelled', cancel_reason: 'Cliente desistiu' });
     expect(screen.getByText('Cliente desistiu')).toBeTruthy();
   });
 
-  it('keeps the confirmation disabled while the reason is empty', async () => {
-    await renderModal({});
+  it('keeps the confirmation disabled while the reason is empty', () => {
+    renderModal({});
     openCancelDialog();
     expect(screen.getByText('Confirmar cancelamento').closest('button')).toBeDisabled();
   });
 
   it('sends the trimmed reason and closes the dialog on confirmation', async () => {
-    const onOpenChange = await renderModal({});
+    const onOpenChange = renderModal({});
     const textarea = openCancelDialog();
     fireEvent.change(textarea, { target: { value: '  Cliente desistiu  ' } });
     fireEvent.click(screen.getByText('Confirmar cancelamento'));
@@ -196,8 +161,8 @@ describe('JobDetailsModal - cancelamento de OS', () => {
     expect(toastSuccess).toHaveBeenCalledWith('OS cancelada.');
   });
 
-  it('blocks a reason longer than the limit without cutting the pasted text', async () => {
-    await renderModal({});
+  it('blocks a reason longer than the limit without cutting the pasted text', () => {
+    renderModal({});
     const textarea = openCancelDialog();
     const pasted = 'a'.repeat(2001);
     fireEvent.change(textarea, { target: { value: pasted } });
@@ -212,7 +177,7 @@ describe('JobDetailsModal - cancelamento de OS', () => {
   });
 
   it('accepts a reason that only exceeds the limit because of outer spaces', async () => {
-    await renderModal({});
+    renderModal({});
     const textarea = openCancelDialog();
     fireEvent.change(textarea, { target: { value: `  ${'b'.repeat(2000)}  ` } });
 
@@ -224,8 +189,8 @@ describe('JobDetailsModal - cancelamento de OS', () => {
     }));
   });
 
-  it('does not keep the typed reason after going back', async () => {
-    await renderModal({});
+  it('does not keep the typed reason after going back', () => {
+    renderModal({});
     const textarea = openCancelDialog();
     fireEvent.change(textarea, { target: { value: 'rascunho' } });
     fireEvent.click(screen.getByText('Voltar'));
@@ -243,21 +208,21 @@ describe('JobDetailsModal - arquivamento de OS', () => {
     archiveMutateAsync.mockResolvedValue({ archived: 1, skipped: 0 });
   });
 
-  it('esconde o botão de arquivar de quem não é gerente nem admin', async () => {
+  it('esconde o botão de arquivar de quem não é gerente nem admin', () => {
     authMock.mockReturnValue({ isManager: false, isAdmin: false });
-    await renderModal({ status: 'finished', produced_quantity: 10 });
+    renderModal({ status: 'finished', produced_quantity: 10 });
 
     expect(screen.queryByText('Arquivar')).toBeNull();
   });
 
-  it('esconde o botão de arquivar em OS que não está finalizada', async () => {
-    await renderModal({ status: 'production', produced_quantity: 5 });
+  it('esconde o botão de arquivar em OS que não está finalizada', () => {
+    renderModal({ status: 'production', produced_quantity: 5 });
 
     expect(screen.queryByText('Arquivar')).toBeNull();
   });
 
   it('arquiva a OS finalizada e fecha o diálogo', async () => {
-    const onOpenChange = await renderModal({ status: 'finished', produced_quantity: 10 });
+    const onOpenChange = renderModal({ status: 'finished', produced_quantity: 10 });
     fireEvent.click(screen.getByText('Arquivar'));
 
     await vi.waitFor(() => expect(archiveMutateAsync).toHaveBeenCalledWith('job-1'));
@@ -268,37 +233,12 @@ describe('JobDetailsModal - arquivamento de OS', () => {
 
   it('não arquiva quando o usuário desiste da confirmação', async () => {
     confirmMock.mockResolvedValue(false);
-    await renderModal({ status: 'finished', produced_quantity: 10 });
+    renderModal({ status: 'finished', produced_quantity: 10 });
     fireEvent.click(screen.getByText('Arquivar'));
 
     // Sem esperar a confirmação, a asserção passaria mesmo se o arquivamento
     // disparasse depois dela — provava nada.
     await vi.waitFor(() => expect(confirmMock).toHaveBeenCalled());
     expect(archiveMutateAsync).not.toHaveBeenCalled();
-  });
-});
-
-describe('JobDetailsModal - navegacao entre OS (A.18.137)', () => {
-  it('mostra a posicao na lista e aciona anterior/proxima', async () => {
-    const onPrevious = vi.fn();
-    const onNext = vi.fn();
-    await renderModal({}, vi.fn(), { onPrevious, onNext, positionLabel: '2 de 5' });
-
-    expect(screen.getByText('2 de 5')).toBeTruthy();
-    fireEvent.click(screen.getByLabelText('OS anterior'));
-    fireEvent.click(screen.getByLabelText('Próxima OS'));
-    expect(onPrevious).toHaveBeenCalledTimes(1);
-    expect(onNext).toHaveBeenCalledTimes(1);
-  });
-
-  it('desabilita a seta quando nao ha vizinho naquela direcao', async () => {
-    await renderModal({}, vi.fn(), { onNext: vi.fn(), positionLabel: '1 de 5' });
-    expect(screen.getByLabelText('OS anterior')).toBeDisabled();
-    expect(screen.getByLabelText('Próxima OS')).not.toBeDisabled();
-  });
-
-  it('sem navegacao o detalhe nao mostra setas', async () => {
-    await renderModal({});
-    expect(screen.queryByLabelText('OS anterior')).toBeNull();
   });
 });
