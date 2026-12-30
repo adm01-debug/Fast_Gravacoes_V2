@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Clock } from 'lucide-react';
 import { useBusinessConfig } from '@/features/admin';
-import { toast } from '@/hooks/use-toast';
+import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
+import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import {
   DEFAULT_SHIFT_SCHEDULE,
@@ -28,11 +29,8 @@ const TURNOS: { chave: ShiftKey; nome: string }[] = [
  * `business_config.shift_schedule` e todas as telas passam a ler de lá.
  */
 export function ShiftScheduleCard() {
-  const { getConfig, updateConfig, isUpdating } = useBusinessConfig();
-  const salvo = useMemo(
-    () => normalizeShiftSchedule(getConfig<unknown>('shift_schedule', DEFAULT_SHIFT_SCHEDULE)),
-    [getConfig],
-  );
+  const { updateConfig, isUpdating } = useBusinessConfig();
+  const { schedule: salvo } = useShiftSchedule();
   // Enquanto o gestor não mexe, a tela mostra o que está gravado no banco;
   // a partir da primeira alteração, vale o rascunho local.
   const [editado, setEditado] = useState<ShiftSchedule | null>(null);
@@ -48,11 +46,7 @@ export function ShiftScheduleCard() {
   const salvar = async () => {
     const normalizado = normalizeShiftSchedule(rascunho);
     if (JSON.stringify(normalizado) !== JSON.stringify(rascunho)) {
-      toast({
-        title: 'Horários encadeados',
-        description: 'Cada turno precisa terminar exatamente quando o próximo começa.',
-        variant: 'destructive',
-      });
+      toast.error('Horários encadeados', { description: 'Cada turno precisa terminar exatamente quando o próximo começa.' });
       return;
     }
     try {
@@ -60,7 +54,7 @@ export function ShiftScheduleCard() {
         key: 'shift_schedule',
         value: normalizado as unknown as Record<string, { start: number; end: number; label: string }>,
       });
-      toast({ title: 'Turnos atualizados', description: 'Passagem de turno e OEE já usam os novos horários.' });
+      toast('Turnos atualizados', { description: 'Passagem de turno e OEE já usam os novos horários.' });
     } catch (erro) {
       showErrorToast(erro, 'Não foi possível salvar os turnos');
     }

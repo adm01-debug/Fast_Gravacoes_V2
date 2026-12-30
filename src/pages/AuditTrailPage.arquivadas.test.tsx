@@ -18,6 +18,7 @@ vi.mock('@/features/admin/components/audit/AuditChainStatus', () => ({ AuditChai
 vi.mock('@/features/admin/components/audit/AuditAIAdvisor', () => ({ AuditAIAdvisor: () => null }));
 vi.mock('@/features/admin/components/audit/AuditTrailDrawer', () => ({ AuditTrailDrawer: () => null }));
 vi.mock('@/features/admin/components/audit/AuditDataImportTab', () => ({ AuditDataImportTab: () => null }));
+vi.mock('@/features/admin/components/audit/AuditDataImportPanel', () => ({ AuditDataImportPanel: () => null }));
 vi.mock('@/components/jobs/ArchivedJobsTab', () => ({
   ArchivedJobsTab: () => <div data-testid="aba-arquivadas" />,
 }));
