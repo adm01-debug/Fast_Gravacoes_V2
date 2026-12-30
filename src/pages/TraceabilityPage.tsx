@@ -1,6 +1,9 @@
 import { useState, useMemo, useCallback, useRef } from 'react';
+import { BIJob } from '@/types/bi';
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { cn } from '@/lib/utils';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
+import { useDebounce } from '@/hooks/useDebounce';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { format, differenceInDays } from 'date-fns';
@@ -77,17 +80,22 @@ export default function TraceabilityPage() {
   const [sortField, setSortField] = useState<SortField>('production_date');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
   const [signatureModal, setSignatureModal] = useState<{ open: boolean; status: string }>({ open: false, status: '' });
-  
+
+  const parentRef = useRef<HTMLDivElement>(null);
+
   const [newLot, setNewLot] = useState({
     lot_number: '', product_name: '', quantity: 0, job_id: '',
     production_date: format(new Date(), 'yyyy-MM-dd'), expiration_date: '', notes: ''
   });
 
+
   const { data: lots, isLoading } = useProductionLots();
   const { data: jobs } = useJobs();
   const { createLot, updateLot } = useTraceabilityMutations();
 
-  const fuseSearchedLots = useFuseSearch(lots || [], searchTerm, {
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
+
+  const fuseSearchedLots = useFuseSearch(lots || [], debouncedSearchTerm, {
     keys: ['lot_number', 'product_name'],
     threshold: 0.3,
   });
@@ -114,6 +122,13 @@ export default function TraceabilityPage() {
 
     return result;
   }, [fuseSearchedLots, statusFilter, dateFrom, dateTo, sortField, sortDir]);
+  const rowVirtualizer = useVirtualizer({
+    count: filteredAndSortedLots.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => 64,
+    overscan: 10,
+  });
+
 
   const generateLotNumber = () => {
     const date = format(new Date(), 'yyyyMMdd');
@@ -144,8 +159,8 @@ export default function TraceabilityPage() {
 
   const processBulkStatusUpdate = (validLots: ProductionLot[], newStatus: string, reason?: string) => {
     validLots.forEach(lot => {
-      updateLot.mutate({ 
-        id: lot.id, 
+      updateLot.mutate({
+        id: lot.id,
         status: newStatus,
         notes: reason ? `${lot.notes || ''}\n[Assinado]: ${reason}` : lot.notes
       });
@@ -162,7 +177,7 @@ export default function TraceabilityPage() {
       toast.error('Nenhum lote pode ser alterado para este status');
       return;
     }
-    
+
     if (['blocked', 'quarantine', 'active'].includes(newStatus)) {
       setSignatureModal({ open: true, status: newStatus });
     } else {
@@ -233,7 +248,7 @@ export default function TraceabilityPage() {
       <div className="space-y-6 pb-20">
         <Breadcrumbs />
 
-        <ElectronicSignatureDialog 
+        <ElectronicSignatureDialog
           open={signatureModal.open}
           onOpenChange={(open) => setSignatureModal(prev => ({ ...prev, open }))}
           onConfirm={(reason) => {
@@ -251,17 +266,26 @@ export default function TraceabilityPage() {
             <div className="flex items-center gap-3">
               <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3">
                 <Package className="h-8 w-8 text-primary animate-float" />
-                Hyper-Traceability 13/10
+                Hyper-Traceability Ultra
               </h1>
               <FavoriteButton path="/traceability" name="Rastreabilidade" />
             </div>
-            <p className="text-muted-foreground">Genealogia Forward/Backward e Monitoramento Blockchain</p>
+            <p className="text-muted-foreground text-xs uppercase tracking-tighter">Genealogia Profunda, Monitoramento Blockchain e Compliance FDA/GAMP5</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <VoiceButton />
             <FavoritesDropdown onNavigate={(url) => navigate(url)} />
             <Button variant="outline" size="sm" onClick={handleExportCSV}>
               <Download className="h-4 w-4 mr-1" /> CSV
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => {
+              if (selectedIds.size === 0) {
+                toast.error('Selecione pelo menos um lote');
+                return;
+              }
+              setLabelLots(filteredAndSortedLots.filter(l => selectedIds.has(l.id)));
+            }}>
+              <Tag className="h-4 w-4 mr-1" /> QR Lote
             </Button>
             <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
               <DialogTrigger asChild>
@@ -330,7 +354,7 @@ export default function TraceabilityPage() {
         <AnimatePresence>
           {selectedIds.size > 0 && (
             <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 50 }}
-              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-card border border-primary/20 shadow-2xl rounded-full px-6 py-3 flex items-center gap-6 glass-card">
+              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-card/80 border border-primary/20 shadow-2xl rounded-full px-6 py-3 flex items-center gap-6 backdrop-blur-xl">
                <div className="flex items-center gap-2 pr-6 border-r border-border">
                   <CheckSquare className="h-5 w-5 text-primary" />
                   <span className="font-bold text-sm">{selectedIds.size} selecionados</span>
@@ -345,14 +369,14 @@ export default function TraceabilityPage() {
           )}
         </AnimatePresence>
 
-        <Card className="glass-card border-border/50 overflow-hidden">
-          <CardHeader className="bg-muted/10 border-b border-border/50">
+        <Card className="bg-card/40 backdrop-blur-xl border-border/50 overflow-hidden">
+          <CardHeader className="bg-muted/30 border-b border-border/50">
             <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
               <div>
                 <CardTitle className="text-xl flex items-center gap-2">
-                   <FileText className="h-5 w-5 text-primary" /> Orquestração de Lotes
+                   <FileText className="h-5 w-5 text-primary" /> Orquestração de Lotes (Audit Trail Blockchain)
                 </CardTitle>
-                <CardDescription>{filteredAndSortedLots.length} registros auditáveis</CardDescription>
+                <CardDescription className="font-mono text-[10px] uppercase tracking-widest">{filteredAndSortedLots.length} registros auditáveis com integridade verificada</CardDescription>
               </div>
               <div className="flex flex-wrap gap-2">
                 <div className="relative">
@@ -388,8 +412,8 @@ export default function TraceabilityPage() {
                   {rowVirtualizer.getVirtualItems().map((virtualRow) => {
                     const lot = filteredAndSortedLots[virtualRow.index];
                     return (
-                      <TableRow 
-                        key={lot.id} 
+                      <TableRow
+                        key={lot.id}
                         className={cn(selectedIds.has(lot.id) ? 'bg-primary/5' : '', "absolute w-full border-b")}
                         style={{
                           height: `${virtualRow.size}px`,
@@ -435,7 +459,15 @@ export default function TraceabilityPage() {
   );
 }
 
-function SortableHead({ label, field, current, dir, onSort }: any) {
+interface SortableHeadProps {
+  label: string;
+  field: SortField;
+  current: SortField;
+  dir: SortDir;
+  onSort: (field: SortField) => void;
+}
+
+function SortableHead({ label, field, current, dir, onSort }: SortableHeadProps) {
   return (
     <TableHead>
       <Button variant="ghost" size="sm" className="h-auto p-0 font-black uppercase text-[10px] tracking-widest hover:bg-transparent" onClick={() => onSort(field)}>
