@@ -1,27 +1,46 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js";
+import { requireCronSecret } from "../_shared/cronAuth.ts";
+import { escapeHtml } from "../_shared/htmlEscape.ts";
+import { parseOrError } from "../_shared/validate.ts";
+import { getOrCreateRequestId } from "../_shared/logger.ts";
+import { tpmAlertWebhookSchema } from "../_shared/validation.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { getCorsHeaders } from "../_shared/cors.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: getCorsHeaders(req) });
   }
+
+  // Triggered only by the Supabase DB webhook on maintenance_alerts INSERT —
+  // requires the shared secret configured on that webhook's headers.
+  const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) });
+  if (unauthorized) return unauthorized;
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const webhookApiKey = Deno.env.get('WEBHOOK_API_KEY');
+    const authHeader = req.headers.get('authorization');
+    const providedKey = authHeader?.match(/^Bearer\s+(.+)$/i)?.[1] || req.headers.get('x-api-key');
+    const isServiceRole = providedKey === supabaseKey;
+    const isWebhookKey = webhookApiKey && providedKey === webhookApiKey;
+    if (!isServiceRole && !isWebhookKey) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
-    
+
     const supabase = createClient(supabaseUrl, supabaseKey);
-    const payload = await req.json();
-    
-    console.log('[send-tpm-email] Payload received:', payload);
-    
-    const { record, event_type } = payload;
+    const parsed = await parseOrError(tpmAlertWebhookSchema, req, { corsHeaders: getCorsHeaders(req), requestId: getOrCreateRequestId(req) });
+    if (parsed.response) return parsed.response;
+    const { record, event_type } = parsed.data;
+
+    console.log('[send-tpm-email] Payload received:', event_type, 'machine_id:', record?.machine_id);
     
     if (event_type !== 'INSERT' || !record) {
       return new Response(JSON.stringify({ message: 'Ignore non-insert events' }), { status: 200 });
@@ -33,7 +52,7 @@ serve(async (req) => {
     const { data: machine } = await supabase
       .from('machines')
       .select('name, code')
-      .eq('id', alert.machine_id)
+      .eq('id', alert.machine_id ?? '')
       .single();
 
     // 2. Find users who should receive this notification
@@ -47,8 +66,15 @@ serve(async (req) => {
     }
 
     const filteredSubscribers = subscribers.filter(s => {
-      const typeMatch = s.notification_types.includes(alert.alert_type);
-      const machineMatch = s.machine_filters.length === 0 || s.machine_filters.includes(alert.machine_id);
+      // notification_types / machine_filters can be NULL in the DB — guard against it.
+      const types = s.notification_types ?? [];
+      const machineFilters = s.machine_filters ?? [];
+      const typeMatch = alert.alert_type ? types.includes(alert.alert_type) : false;
+      // machine_filters vazio = inscrição em todas as máquinas (ver default em
+      // 20260508115841). Sem parênteses, `?:` tem precedência menor que `||`
+      // e um array vazio exigiria conter o machine_id — filtro errado.
+      const machineMatch = machineFilters.length === 0 ||
+        (alert.machine_id != null && machineFilters.includes(alert.machine_id));
       return typeMatch && machineMatch;
     });
 
@@ -56,10 +82,21 @@ serve(async (req) => {
       return new Response(JSON.stringify({ message: 'No matching subscribers for this alert' }), { status: 200 });
     }
 
-    // 3. Get subscriber emails
-    const { data: users } = await supabase.auth.admin.listUsers();
+    // 3. Get subscriber emails — must paginate: default listUsers() returns only 50 rows
+    const subscriberIds = new Set(filteredSubscribers.map(s => s.user_id));
+    const emailById = new Map<string, string>();
+    const perPage = 1000;
+    for (let page = 1; ; page++) {
+      const { data: usersData, error: usersError } = await supabase.auth.admin.listUsers({ page, perPage });
+      if (usersError) throw usersError;
+      const users = usersData?.users ?? [];
+      for (const u of users) {
+        if (u.email && subscriberIds.has(u.id)) emailById.set(u.id, u.email);
+      }
+      if (users.length < perPage || emailById.size >= subscriberIds.size) break;
+    }
     const subscriberEmails = filteredSubscribers
-      .map(s => users.users.find(u => u.id === s.user_id)?.email)
+      .map(s => emailById.get(s.user_id))
       .filter((email): email is string => !!email);
 
     if (subscriberEmails.length === 0) {
@@ -68,35 +105,36 @@ serve(async (req) => {
 
     // 4. Send email via Resend
     if (resendApiKey) {
-      const iconMap = { upcoming: '📅', due: '⚠️', overdue: '🔴', critical: '🚨' };
-      const titleMap = { upcoming: 'Manutenção Próxima', due: 'Manutenção Vencendo', overdue: 'Manutenção Atrasada', critical: 'ALERTA CRÍTICO' };
+      const iconMap: Record<string, string> = { upcoming: '📅', due: '⚠️', overdue: '🔴', critical: '🚨' };
+      const titleMap: Record<string, string> = { upcoming: 'Manutenção Próxima', due: 'Manutenção Vencendo', overdue: 'Manutenção Atrasada', critical: 'ALERTA CRÍTICO' };
 
       const htmlContent = `
         <div style="font-family: sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
-          <h2 style="color: #f97316;">${iconMap[alert.alert_type]} ${titleMap[alert.alert_type]}</h2>
+          <h2 style="color: #f97316;">${iconMap[alert.alert_type ?? ''] ?? '⚠️'} ${escapeHtml(titleMap[alert.alert_type ?? ''] ?? 'Alerta de manutenção')}</h2>
           <p>Olá,</p>
           <p>Uma nova notificação de manutenção foi gerada para o sistema TPM:</p>
           <div style="background: #f9fafb; padding: 15px; border-radius: 6px; margin: 20px 0;">
-            <p><strong>Máquina:</strong> ${machine?.name} (${machine?.code})</p>
-            <p><strong>Mensagem:</strong> ${alert.message}</p>
-            <p><strong>Data/Hora:</strong> ${new Date(alert.created_at).toLocaleString('pt-BR')}</p>
+            <p><strong>Máquina:</strong> ${escapeHtml(machine?.name)} (${escapeHtml(machine?.code)})</p>
+            <p><strong>Mensagem:</strong> ${escapeHtml(alert.message ?? '')}</p>
+            <p><strong>Data/Hora:</strong> ${escapeHtml(new Date(alert.created_at ?? '').toLocaleString('pt-BR'))}</p>
           </div>
           <p>Para mais detalhes e execução da manutenção, acesse o painel TPM:</p>
           <a href="${Deno.env.get('PUBLIC_URL') || '#'}/tpm" style="display: inline-block; padding: 10px 20px; background: #f97316; color: white; text-decoration: none; border-radius: 6px;">Ver Painel TPM</a>
-          <p style="margin-top: 30px; font-size: 12px; color: #666;">Fast Gravações - Sistema de Gestão de Produção</p>
+          <p style="margin-top: 30px; font-size: 12px; color: #666;">52 STÚDIOS DE GRAVAÇÃO - Sistema de Gestão de Produção</p>
         </div>
       `;
 
       const response = await fetch('https://api.resend.com/emails', {
         method: 'POST',
+        signal: AbortSignal.timeout(10_000),
         headers: {
           'Authorization': `Bearer ${resendApiKey}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: 'Fast Gravações TPM <notifications@resend.dev>',
+          from: '52 STÚDIOS DE GRAVAÇÃO TPM <notifications@resend.dev>',
           to: subscriberEmails,
-          subject: `${iconMap[alert.alert_type]} Alerta TPM: ${machine?.code}`,
+          subject: `${iconMap[alert.alert_type ?? ''] ?? '⚠️'} Alerta TPM: ${machine?.code}`,
           html: htmlContent,
         }),
       });
@@ -107,9 +145,15 @@ serve(async (req) => {
       }
     }
 
-    return new Response(JSON.stringify({ success: true, notified: subscriberEmails.length }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-  } catch (error: any) {
-    console.error('[send-tpm-email] Error:', error);
-    return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    // Sem provedor não houve envio: reportar falha em vez de 'success' com notified.
+    if (!resendApiKey) {
+      console.error('[send-tpm-email] RESEND_API_KEY ausente: nenhum e-mail foi enviado.');
+      return new Response(JSON.stringify({ success: false, notified: 0, reason: 'email_provider_not_configured' }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
+    }
+
+    return new Response(JSON.stringify({ success: true, notified: subscriberEmails.length }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
+  } catch (error: unknown) {
+    console.error('[send-tpm-email] Error:', error instanceof Error ? error.message : String(error));
+    return new Response(JSON.stringify({ error: 'Internal server error' }), { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
   }
 });
