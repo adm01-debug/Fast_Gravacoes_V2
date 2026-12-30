@@ -1,4 +1,3 @@
-import { Helmet } from 'react-helmet-async';
 import { useState } from 'react';
 import { Calculator, DollarSign, TrendingUp, Package, RotateCcw, Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -21,9 +20,11 @@ import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { AIFinancialAdvisor } from '@/components/abc/AIFinancialAdvisor';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { EmptyState } from '@/components/ui/empty-state';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 
 export default function ABCCostingDashboard() {
+  usePageTitle("FAST GRAVAÇÕES | Financial Intelligence");
   const {
     activities,
     costPools,
@@ -93,10 +94,6 @@ export default function ABCCostingDashboard() {
 
   return (
     <MainLayout>
-      <Helmet>
-        <title>FAST GRAVAÇÕES | Financial Intelligence</title>
-      </Helmet>
-
       <div className="space-y-6">
         <Breadcrumbs />
 
