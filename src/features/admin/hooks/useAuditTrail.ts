@@ -1,27 +1,43 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import {
   auditLogEntrySchema,
   auditChainVerificationSchema,
+  auditRowFromDb,
   type AuditLogEntry,
   type AuditChainVerification,
   type AuditFilters,
 } from '@/lib/schemas/auditLog';
+import {
+  cursorDaUltimaPagina,
+  filtroKeyset,
+  juntarPaginasSemDuplicata,
+  type CursorDePagina,
+} from '@/lib/paginacaoKeyset';
 
 const CONTEXT = 'useAuditTrail';
 
-async function fetchAuditEntries(filters: AuditFilters): Promise<AuditLogEntry[]> {
+async function fetchAuditEntries(
+  filters: AuditFilters,
+  cursor?: CursorDePagina,
+): Promise<AuditLogEntry[]> {
   // audit_log table isn't in generated Database types; cast client narrowly.
   const client = supabase as unknown as {
     from: (t: string) => ReturnType<typeof supabase.from>;
   };
   let query = client
     .from('audit_log')
-    .select('*, profiles:actor_id(full_name)')
-    .order('created_at', { ascending: false });
+    .select('*, actor_email')
+    .order('created_at', { ascending: false })
+    // Mesmo tamanho de página que o cursor de `useAuditTrail` assume.
+    .limit(filters.limit ?? 100);
 
-  if (filters.limit) query = query.limit(filters.limit);
+  // A.16.11: cursor composto (created_at, id) evita pular/duplicar registros
+  // quando novos eventos entram entre a pagina atual e a proxima.
+  const keyset = filtroKeyset(cursor);
+  if (keyset) query = query.or(keyset);
+
   if (filters.entityType) query = query.eq('entity_type', filters.entityType);
   if (filters.entityId) query = query.eq('entity_id', filters.entityId);
   if (filters.actorId) query = query.eq('actor_id', filters.actorId);
@@ -43,28 +59,38 @@ async function fetchAuditEntries(filters: AuditFilters): Promise<AuditLogEntry[]
     logger.error('Failed to load audit entries', error, CONTEXT);
     throw error;
   }
-  type AuditRow = Record<string, unknown> & { profiles?: { full_name?: string } | null; actor_name?: string };
+  type AuditRow = Record<string, unknown> & { actor_email?: string | null; actor_name?: string };
   const rows = (data ?? []) as AuditRow[];
   const parsed = rows.map((row) => {
-    const result = auditLogEntrySchema.safeParse(row);
+      const result = auditLogEntrySchema.safeParse(auditRowFromDb(row));
     if (!result.success) {
       logger.warn('Audit row failed validation', result.error.flatten(), CONTEXT);
       return null;
     }
     return {
       ...result.data,
-      actor_name: row.profiles?.full_name || row.actor_name, // Injecting actor_name for UI
+      actor_name: row.actor_email || row.actor_name, // Surface actor_email as actor_name for UI
     } as AuditLogEntry & { actor_name?: string };
   });
   return parsed.filter((x): x is AuditLogEntry & { actor_name?: string } => x !== null);
 }
 
 export function useAuditTrail(filters: AuditFilters) {
-  return useQuery({
+  const limite = filters.limit ?? 100;
+  const consulta = useInfiniteQuery({
     queryKey: ['audit-trail', filters],
-    queryFn: () => fetchAuditEntries(filters),
+    queryFn: ({ pageParam }) => fetchAuditEntries(filters, pageParam),
+    initialPageParam: undefined as CursorDePagina | undefined,
+    getNextPageParam: (ultima) => cursorDaUltimaPagina(ultima, limite),
     staleTime: 30_000,
   });
+
+  // Mantem o contrato antigo (`data` como lista) para os consumidores que ja
+  // existiam (ActivityLog, AuditAIAdvisor) e expoe o "carregar mais" por cima.
+  return {
+    ...consulta,
+    data: consulta.data ? juntarPaginasSemDuplicata(consulta.data.pages) : undefined,
+  };
 }
 
 export function useEntityAuditTrail(
