@@ -32,12 +32,11 @@ import { trackNavBack } from '@/lib/navTelemetry';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { NavButton } from './sidebar/NavButton';
-import { sidebarDeveRecolher, itemDoMenuVisivel } from './sidebar/sidebarNavConfig';
+import { sidebarDeveRecolher } from './sidebar/sidebarNavConfig';
 import { NavGroupComponent } from './sidebar/NavGroupComponent';
 import { navGroups, adminNavItems } from './sidebar/sidebarNavConfig';
 import { StaggeredList } from '../ui/micro-interactions';
 import { ROUTE_PATHS } from '@/routes/routePaths';
-import { useFeatureFlags } from '@/contexts/FeatureFlagsContext';
 
 export function AppSidebar() {
   const { t } = useTranslation();
@@ -57,9 +56,6 @@ export function AppSidebar() {
   const { data: packagingOverdueCount = 0, isError: packagingOverdueFailed } = usePackagingOverdueCount();
   const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
   const { confirmIfDirty } = useDirtyGuard();
-  // Telas controladas por feature flag: desligada no painel, some do menu
-  // (e continua acessivel por URL para quem ja tem o link).
-  const { isEnabled: flagLigada } = useFeatureFlags();
 
   const toggleGroup = useCallback((groupId: string) => {
     setOpenGroups(prev => prev.includes(groupId) ? prev.filter(id => id !== groupId) : [...prev, groupId]);
@@ -93,19 +89,19 @@ export function AppSidebar() {
       .map(group => ({
         ...group,
         items: group.items.filter(item => {
-          if (!itemDoMenuVisivel(item, role, flagLigada)) return false;
+          if (item.allowedRoles && !(role && item.allowedRoles.includes(role))) return false;
           return !isOperador || OPERADOR_TELAS.includes(item.href);
         })
       }))
       .filter(group => group.items.length > 0);
-  }, [role, isOperador, flagLigada]);
+  }, [role, isOperador]);
 
   const filteredAdminNavItems = useMemo(() => {
     return adminNavItems.filter(item => {
-      if (!itemDoMenuVisivel(item, role, flagLigada)) return false;
+      if (item.allowedRoles && !(role && item.allowedRoles.includes(role))) return false;
       return !isOperador || OPERADOR_TELAS.includes(item.href);
     });
-  }, [role, isOperador, flagLigada]);
+  }, [role, isOperador]);
   const isActive = useCallback((href: string) => {
     if (href === '/') return location.pathname === '/';
     return location.pathname === href || location.pathname.startsWith(href + '/');
@@ -124,7 +120,7 @@ export function AppSidebar() {
     <>
       {/* Mobile Top Bar */}
       {isMobile && !mobileOpen && (
-        <div className="print-hidden fixed top-0 left-0 right-0 h-14 z-[45] bg-sidebar/80 backdrop-blur-md border-b border-sidebar-border flex items-center px-4 justify-between md:hidden">
+        <div className="fixed top-0 left-0 right-0 h-14 z-[45] bg-sidebar/80 backdrop-blur-md border-b border-sidebar-border flex items-center px-4 justify-between md:hidden">
           <Button
             variant="ghost"
             size="icon"
@@ -148,7 +144,7 @@ export function AppSidebar() {
       <aside
         ref={isMobile ? focusTrapRef : undefined}
         className={cn(
-          'print-hidden flex flex-col h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300',
+          'flex flex-col h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300',
           'dark:bg-gradient-to-b dark:from-sidebar dark:via-sidebar dark:to-background',
           'shadow-[2px_0_12px_-4px_hsl(220_10%_12%/0.08)] dark:shadow-[2px_0_20px_-4px_hsl(0_0%_0%/0.3)]',
           'hidden md:flex', compacto ? 'w-16' : 'w-64',
@@ -189,7 +185,7 @@ export function AppSidebar() {
                       }
                       confirmIfDirty(goBack);
                     }}
-                    className="rounded-lg bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
+                    className="h-8 w-8 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </Button>
@@ -208,7 +204,7 @@ export function AppSidebar() {
 
 
           {!isMobile && !isTablet && (
-            <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} aria-expanded={!collapsed} aria-controls="main-navigation" className="text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-muted">
+            <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} className="h-8 w-8 text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-muted">
               {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
             </Button>
           )}
@@ -242,9 +238,7 @@ export function AppSidebar() {
           </div>
         )}
 
-        {/* A.18.100: o <aside> ja e o landmark "Menu principal"; o <nav> aqui dentro
-            repetiria o mesmo landmark sem nome, entao a lista usa <div>. */}
-        <div className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative focus:outline-none">
+        <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative focus:outline-none">
           <StaggeredList staggerDelay={0.03} animateOnMount={false}>
             {filteredNavGroups.map((group) => {
               const isGroupActive = activeGroup?.id === group.id;
@@ -283,7 +277,7 @@ export function AppSidebar() {
               {filteredAdminNavItems.map(item => <NavButton key={item.href} item={item} collapsed={compacto} isMobile={isMobile} isActive={isActive(item.href)} />)}
             </>
           )}
-        </div>
+        </nav>
 
         <div className={cn('p-4 border-t border-sidebar-border/50 bg-sidebar-accent/5 mt-auto', compacto && 'p-2')}>
           {!compacto && <div className="mb-4 px-1"><LanguageSwitcher /></div>}
@@ -332,7 +326,7 @@ export function AppSidebar() {
           {compacto ? (
             <Tooltip delayDuration={0}>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label={t('common.logout')} onClick={handleSignOut} className="w-full mt-4 flex items-center justify-center text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all">
+                <Button variant="ghost" size="icon" aria-label={t('common.logout')} onClick={handleSignOut} className="w-full mt-4 h-10 flex items-center justify-center text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all">
                   <LogOut className="h-4 w-4" />
                 </Button>
               </TooltipTrigger>

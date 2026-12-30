@@ -41,16 +41,6 @@ export interface SPCMeasurement {
   notes: string | null;
   measured_at: string;
   created_at: string;
-  // A.9.9: anulacao marca a linha em vez de apaga-la (o DELETE era barrado
-  // pela RLS e voltava com 0 linhas).
-  voided_at?: string | null;
-  voided_by?: string | null;
-  void_reason?: string | null;
-}
-
-/** Amostras que entram no grafico e nas contas (anuladas ficam so no historico). */
-export function amostrasValidas<T extends { voided_at?: string | null }>(medicoes: T[]): T[] {
-  return medicoes.filter((m) => !m.voided_at);
 }
 
 export interface SPCAlert {
@@ -128,10 +118,7 @@ export function useSPCAlerts(onlyActive = true) {
         .order('created_at', { ascending: false });
 
       if (onlyActive) {
-        // A fila ativa e o que ninguem reconheceu ainda. Filtrar por
-        // resolved_at fazia o alerta reconhecido (sem resolucao) reaparecer
-        // na lista como se nada tivesse sido feito.
-        query = query.eq('is_acknowledged', false);
+        query = query.is('resolved_at', null);
       }
 
       const { data, error } = await query.limit(100);
@@ -263,11 +250,6 @@ export function useSPCMutations() {
       // A.9.63: o alerta era gravado sem captura. Se o insert falhasse, a medicao
       // fora de controle ficava sem aviso nenhum no painel de qualidade.
       if (!isInControl) {
-        // spc_alerts só aceita escrita de coordenador (policy
-        // "Coordinators can manage SPC alerts") e nao tem trigger que crie o
-        // alerta no banco. Sem ler o error aqui, a falha era descartada e a
-        // tela dizia apenas "Medição registrada": o ponto fora de controle
-        // sumia sem registro.
         const { error: alertError } = await supabase.from('spc_alerts').insert({
           parameter_id: data.parameter_id,
           alert_type: 'out_of_control',
@@ -276,51 +258,33 @@ export function useSPCMutations() {
           description: `Média ${mean.toFixed(3)} está ${outOfControlType === 'above_ucl' ? 'acima do UCL' : 'abaixo do LCL'}`,
           value: mean
         });
-        // A medição já está gravada: lançar erro aqui faria o operador repetir
-        // o lançamento e duplicar a amostra. Devolvemos o estado para o aviso.
-        return { outOfControl: true, alertSaved: !alertError, alertError: alertError?.message ?? null };
+        if (alertError) {
+          throw new Error(
+            `Medição gravada, mas o alerta de fora de controle não foi criado: ${alertError.message}`,
+          );
+        }
       }
-
-      return { outOfControl: false, alertSaved: false, alertError: null };
     },
-    onSuccess: (result, variables) => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['spc-measurements', variables.parameter_id] });
       queryClient.invalidateQueries({ queryKey: ['spc-alerts'] });
-      if (result.outOfControl && !result.alertSaved) {
-        toast.error(
-          `Medição registrada, mas o alerta de ponto fora de controle NÃO foi aberto${result.alertError ? `: ${result.alertError}` : ''}. Avise a qualidade (abrir alerta exige papel de coordenador).`
-        );
-      } else if (result.outOfControl) {
-        toast.warning('Medição registrada: ponto fora de controle, alerta aberto.');
-      } else {
-        toast.success('Medição registrada');
-      }
+      toast.success('Medição registrada');
     },
     onError: (error) => showErrorToast(error, 'Erro')
   });
 
   const acknowledgeAlert = useMutation({
     mutationFn: async ({ id, resolution }: { id: string; resolution?: string }) => {
-      // UPDATE barrado pela policy de coordenador volta 204 com 0 linhas, nao
-      // erro: sem o .select('id') a tela dizia "Alerta reconhecido" e o alerta
-      // voltava na lista. acknowledged_by registra quem reconheceu.
-      const { data: authData } = await supabase.auth.getUser();
-      const { data: updated, error } = await supabase
+      const { error } = await supabase
         .from('spc_alerts')
         .update({
           is_acknowledged: true,
-          acknowledged_by: authData?.user?.id ?? null,
           acknowledged_at: new Date().toISOString(),
           resolution,
           resolved_at: resolution ? new Date().toISOString() : null
         })
-        .eq('id', id)
-        .select('id')
-        .maybeSingle();
+        .eq('id', id);
       if (error) throw error;
-      if (!updated) {
-        throw new Error('Nenhum alerta foi reconhecido. Verifique sua permissão (coordenador).');
-      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['spc-alerts'] });
@@ -427,24 +391,10 @@ export function useSPCMutations() {
     onError: (error) => showErrorToast(error, 'Erro')
   });
 
-  // A.9.9: "Anular amostra" fazia DELETE em spc_measurements, mas a tabela nao
-  // tem policy de DELETE — o PostgREST devolvia 0 linhas sem erro e a tela
-  // dizia "Amostra anulada" com o ponto ainda no grafico. Agora a linha e
-  // marcada (voided_at/voided_by/void_reason) e o rastro fica em spc_alerts.
+  // Anular medicao = apagar a linha. O rastro fica em spc_alerts, que nao tem
+  // chave estrangeira para spc_measurements e guarda o numero da amostra.
   const deleteMeasurement = useMutation({
     mutationFn: async ({ measurement, reason }: { measurement: SPCMeasurement; reason: string }) => {
-      const agora = new Date().toISOString();
-      const { data: anuladas, error } = await supabase
-        .from('spc_measurements')
-        .update({ voided_at: agora, voided_by: (await supabase.auth.getUser()).data.user?.id ?? null, void_reason: reason || 'não informado' })
-        .eq('id', measurement.id)
-        .is('voided_at', null)
-        .select('id');
-      if (error) throw error;
-      if (!anuladas || anuladas.length === 0) {
-        throw new Error('A amostra não foi anulada: sem permissão (só quem lançou, coordenação, gerência ou admin) ou já anulada.');
-      }
-
       const { error: alertError } = await supabase.from('spc_alerts').insert({
         parameter_id: measurement.parameter_id,
         alert_type: 'measurement_voided',
@@ -453,19 +403,20 @@ export function useSPCMutations() {
         description: `Medição anulada (média ${measurement.mean_value}). Motivo: ${reason || 'não informado'}.`,
         value: measurement.mean_value,
         is_acknowledged: true,
-        resolved_at: agora,
+        resolved_at: new Date().toISOString(),
       });
-      // A anulacao ja esta gravada: falhar aqui faria o usuario repetir a acao.
-      return { alertSaved: !alertError, alertError: alertError?.message ?? null };
+      if (alertError) throw alertError;
+
+      const { error } = await supabase
+        .from('spc_measurements')
+        .delete()
+        .eq('id', measurement.id);
+      if (error) throw error;
     },
-    onSuccess: (resultado, variables) => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['spc-measurements', variables.measurement.parameter_id] });
       queryClient.invalidateQueries({ queryKey: ['spc-alerts'] });
-      if (resultado?.alertSaved === false) {
-        toast.warning(`Amostra anulada, mas o registro do rastro em alertas falhou: ${resultado.alertError ?? 'erro desconhecido'}`);
-      } else {
-        toast.success('Amostra anulada');
-      }
+      toast.success('Amostra anulada');
     },
     onError: (error) => showErrorToast(error, 'Erro')
   });
