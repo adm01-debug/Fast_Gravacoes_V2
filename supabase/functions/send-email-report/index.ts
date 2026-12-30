@@ -1,6 +1,10 @@
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
-import { escapeHtml } from "../_shared/htmlEscape.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
 
 interface ReportRequest {
   report_type: 'daily' | 'weekly' | 'monthly' | 'custom';
@@ -13,9 +17,11 @@ interface ReportRequest {
   machine_ids?: string[];
 }
 
-Deno.serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+serve(async (req) => {
+  // Handle CORS preflight
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -23,112 +29,17 @@ Deno.serve(async (req) => {
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
     
     const supabase = createClient(supabaseUrl, supabaseKey);
+    
+    const body: ReportRequest = await req.json();
+    console.log('[send-email-report] Request:', body);
 
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: "Não autorizado" }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
+    // Validate required fields
+    if (!body.recipients || body.recipients.length === 0) {
+      return new Response(
+        JSON.stringify({ error: 'Recipients required' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
-    const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: { user } } = await userClient.auth.getUser();
-    if (!user) {
-      return new Response(JSON.stringify({ error: "Não autorizado" }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-    const { data: roleRows, error: roleCheckError } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id)
-      .eq("is_active", true);
-    if (roleCheckError) {
-      return new Response(JSON.stringify({ error: "Falha ao verificar permissão" }), {
-        status: 500,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-    if (!(roleRows ?? []).some((r: { role: string }) => ["coordinator", "admin"].includes(r.role))) {
-      return new Response(JSON.stringify({ error: "Sem permissão" }), {
-        status: 403,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-
-    const rawBody = await req.json().catch(() => null);
-    if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
-      return new Response(JSON.stringify({ error: 'Invalid request body' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-
-    const VALID_REPORT_TYPES = ['daily', 'weekly', 'monthly', 'custom'] as const;
-    const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}(T[\d:.Z+-]+)?$/;
-    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-    const { report_type, recipients, start_date, end_date, technique_ids, machine_ids } = rawBody as Record<string, unknown>;
-
-    if (!VALID_REPORT_TYPES.includes(report_type as typeof VALID_REPORT_TYPES[number])) {
-      return new Response(JSON.stringify({ error: 'Invalid report_type' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-    if (!Array.isArray(recipients) || recipients.length === 0 || !recipients.every(r => typeof r === 'string' && EMAIL_RE.test(r))) {
-      return new Response(JSON.stringify({ error: 'recipients must be a non-empty array of valid email addresses' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-    if (typeof start_date !== 'string' || !ISO_DATE_RE.test(start_date)) {
-      return new Response(JSON.stringify({ error: 'start_date must be a valid ISO date string' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-    if (typeof end_date !== 'string' || !ISO_DATE_RE.test(end_date)) {
-      return new Response(JSON.stringify({ error: 'end_date must be a valid ISO date string' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-    if (new Date(start_date) > new Date(end_date)) {
-      return new Response(JSON.stringify({ error: 'start_date must not be after end_date' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-    if (technique_ids !== undefined && !(Array.isArray(technique_ids) && technique_ids.every(id => typeof id === 'string' && UUID_RE.test(id)))) {
-      return new Response(JSON.stringify({ error: 'technique_ids must be an array of UUIDs' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-    if (machine_ids !== undefined && !(Array.isArray(machine_ids) && machine_ids.every(id => typeof id === 'string' && UUID_RE.test(id)))) {
-      return new Response(JSON.stringify({ error: 'machine_ids must be an array of UUIDs' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-
-    const body: ReportRequest = {
-      report_type: report_type as ReportRequest['report_type'],
-      recipients: recipients as string[],
-      start_date: start_date as string,
-      end_date: end_date as string,
-      include_charts: typeof rawBody.include_charts === 'boolean' ? rawBody.include_charts : undefined,
-      include_details: typeof rawBody.include_details === 'boolean' ? rawBody.include_details : undefined,
-      technique_ids: technique_ids as string[] | undefined,
-      machine_ids: machine_ids as string[] | undefined,
-    };
-
-    console.log('[send-email-report] Request:', { report_type: body.report_type, recipients_count: body.recipients.length, start_date, end_date });
 
     // Fetch report data
     let query = supabase
@@ -284,7 +195,7 @@ Deno.serve(async (req) => {
           <tbody>
             ${Object.entries(byTechnique).map(([name, data]: [string, any]) => `
               <tr>
-                <td>${escapeHtml(name)}</td>
+                <td>${name}</td>
                 <td>${data.jobs}</td>
                 <td>${data.produced.toLocaleString('pt-BR')}</td>
                 <td>${data.lost.toLocaleString('pt-BR')}</td>
@@ -310,9 +221,9 @@ Deno.serve(async (req) => {
           <tbody>
             ${jobs.slice(0, 10).map(job => `
               <tr>
-                <td>${escapeHtml(job.order_number)}</td>
-                <td>${escapeHtml(job.client)}</td>
-                <td>${escapeHtml(job.status)}</td>
+                <td>${job.order_number}</td>
+                <td>${job.client}</td>
+                <td>${job.status}</td>
                 <td>${job.quantity}</td>
               </tr>
             `).join('')}
@@ -324,7 +235,7 @@ Deno.serve(async (req) => {
     </div>
     
     <div class="footer">
-      <p>Relatório gerado automaticamente pelo 52 STÚDIOS DE GRAVAÇÃO</p>
+      <p>Relatório gerado automaticamente pelo Fast Gravações</p>
       <p>© ${new Date().getFullYear()} - Sistema de Gestão de Produção</p>
     </div>
   </div>
@@ -338,13 +249,12 @@ Deno.serve(async (req) => {
         body.recipients.map(async (recipient) => {
           const response = await fetch('https://api.resend.com/emails', {
             method: 'POST',
-            signal: AbortSignal.timeout(10_000),
             headers: {
               'Authorization': `Bearer ${resendApiKey}`,
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              from: '52 STÚDIOS DE GRAVAÇÃO <reports@resend.dev>',
+              from: 'Fast Gravações <reports@resend.dev>',
               to: [recipient],
               subject: `📊 Relatório ${reportTitle} de Produção - ${body.start_date}`,
               html: htmlContent,
@@ -353,7 +263,7 @@ Deno.serve(async (req) => {
 
           if (!response.ok) {
             const error = await response.text();
-            throw new Error(`Email send failed: ${error}`);
+            throw new Error(`Failed to send to ${recipient}: ${error}`);
           }
 
           return { recipient, status: 'sent' };
@@ -385,7 +295,7 @@ Deno.serve(async (req) => {
           failed: failedCount,
           stats,
         }),
-        { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     } else {
       // No Resend API key - return report data for preview
@@ -399,14 +309,14 @@ Deno.serve(async (req) => {
           html: htmlContent,
           stats,
         }),
-        { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
-  } catch (error: unknown) {
-    console.error('[send-email-report] Error:', error instanceof Error ? error.message : String(error));
+  } catch (error: any) {
+    console.error('[send-email-report] Error:', error);
     return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
-      { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+      JSON.stringify({ error: error.message }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });
