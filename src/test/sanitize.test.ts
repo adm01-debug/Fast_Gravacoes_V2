@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import {
   escapeHtml,
   stripTags,
-  sanitizeText,
   sanitizeUrl,
   sanitizeControlChars,
   sanitizeInput,
@@ -28,6 +27,28 @@ describe('stripTags', () => {
     expect(stripTags('<b>bold</b>')).toBe('bold');
     expect(stripTags('<script>alert(1)</script>')).toBe('alert(1)');
     expect(stripTags('no tags here')).toBe('no tags here');
+  });
+
+  it('keeps bare < and > that are not part of a tag', () => {
+    expect(stripTags('2 < 3')).toBe('2 < 3');
+  });
+
+  it('strips nested/repeated tag markers', () => {
+    expect(stripTags('<<script>alert(1)</script>')).toBe('alert(1)');
+    expect(stripTags('<div><p>test</p></div>')).toBe('test');
+  });
+
+  it('handles pathological inputs in linear time (ReDoS guard)', () => {
+    // N consecutive '<' with no closing '>' ? the legacy regex was O(n^2)
+    // here (each start position re-scanned to end); the scanner is O(n).
+    const input = '<'.repeat(100000) + 'plain';
+    const result = stripTags(input);
+    expect(result).toBe(input);
+
+    // N '<' then one '>' consumes everything up to that '>' (legacy parity):
+    // '<<<<...plain>' is removed, leaving the trailing '>' chars.
+    const trailing = '<'.repeat(1000) + 'plain' + '>'.repeat(1000);
+    expect(stripTags(trailing)).toBe('>'.repeat(999));
   });
 });
 
@@ -64,6 +85,21 @@ describe('sanitizeUrl', () => {
   it('blocks unknown protocols', () => {
     expect(sanitizeUrl('ftp://files.example.com')).toBe('');
   });
+
+  it('trims whitespace before checking protocol', () => {
+    expect(sanitizeUrl('   javascript:alert(1)')).toBe('');
+    expect(sanitizeUrl('\tdata:text/html,<b>x</b>')).toBe('');
+  });
+
+  it('returns empty string for empty/whitespace input', () => {
+    expect(sanitizeUrl('')).toBe('');
+    expect(sanitizeUrl('   ')).toBe('');
+  });
+
+  it('allows protocol-relative URLs (start with /)', () => {
+    // //host form starts with '/' → allowed (browser uses current protocol)
+    expect(sanitizeUrl('//cdn.example.com/script.js')).toBe('//cdn.example.com/script.js');
+  });
 });
 
 describe('sanitizeControlChars', () => {
@@ -74,7 +110,8 @@ describe('sanitizeControlChars', () => {
   it('removes control characters but keeps newlines and tabs', () => {
     const input = 'line1\nline2\ttabbed\x01hidden';
     const result = sanitizeControlChars(input);
-    expect(result).toBe('line1\nline2\ttabbed');
+    // Only the control char \x01 is removed; surrounding text is preserved
+    expect(result).toBe('line1\nline2\ttabbedhidden');
   });
 });
 
