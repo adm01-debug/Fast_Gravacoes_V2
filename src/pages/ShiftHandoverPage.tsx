@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { parseDateOnly } from '@/lib/dateUtils';
 import {
   ArrowRightLeft,
   Plus,
@@ -21,7 +22,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
 import {
   useShiftHandovers,
   useShiftPendingTasks,
@@ -163,7 +164,7 @@ export default function ShiftHandoverPage() {
         </div>
         <CardContent className="py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+            <div className="w-2 h-2 rounded-full bg-success animate-ping" />
             <span className="text-xs font-black uppercase tracking-tighter">Sincronização em tempo real ativa</span>
           </div>
           <p className="text-[10px] text-muted-foreground font-medium italic">
@@ -190,8 +191,8 @@ export default function ShiftHandoverPage() {
         <Card>
           <CardContent className="pt-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-amber-500/10">
-                <ListTodo className="h-5 w-5 text-amber-500" />
+              <div className="p-2 rounded-lg bg-warning/10">
+                <ListTodo className="h-5 w-5 text-warning" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{stats.pendingTasks}</p>
@@ -319,12 +320,12 @@ export default function ShiftHandoverPage() {
                       <div className="flex items-start gap-4">
                         <div className={`p-3 rounded-lg ${
                           handover.status === 'open' ? 'bg-primary/10' :
-                          handover.status === 'pending_acceptance' ? 'bg-amber-500/10' :
+                          handover.status === 'pending_acceptance' ? 'bg-warning/10' :
                           'bg-muted'
                         }`}>
                           <ArrowRightLeft className={`h-5 w-5 ${
                             handover.status === 'open' ? 'text-primary' :
-                            handover.status === 'pending_acceptance' ? 'text-amber-500' :
+                            handover.status === 'pending_acceptance' ? 'text-warning' :
                             'text-muted-foreground'
                           }`} />
                         </div>
@@ -445,7 +446,7 @@ export default function ShiftHandoverPage() {
                         </Badge>
                         <div>
                           <p className="font-medium">
-                            {format(new Date(handover.shift_date), 'dd/MM/yyyy')}
+                            {format(parseDateOnly(handover.shift_date)!, 'dd/MM/yyyy')}
                           </p>
                           <p className="text-sm text-muted-foreground">
                             {handover.machine?.name || 'Geral'}
