@@ -2,8 +2,8 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { OperatorProductivityMetrics } from '@/features/production';
-import { OperatorGoal, calculateGoalProgress, GOAL_TYPE_LABELS, GoalType } from '@/features/production';
+import { OperatorProductivityMetrics } from '@/hooks/useOperatorProductivity';
+import { OperatorGoal, calculateGoalProgress, GOAL_TYPE_LABELS, GoalType } from '@/hooks/useOperatorGoals';
 
 // Extend jsPDF type to include lastAutoTable from jspdf-autotable
 interface jsPDFWithAutoTable extends jsPDF {
@@ -294,7 +294,7 @@ export function generateProductivityReport(data: ProductivityReportData): void {
       { align: 'center' }
     );
     doc.text(
-      'FAST GRAVAÇÕES | Qualidade + Velocidade',
+      'Sistema de Gestão de Produtividade',
       margin,
       pageHeight - 10
     );

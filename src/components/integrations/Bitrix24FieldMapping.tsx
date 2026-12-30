@@ -41,9 +41,9 @@ export const Bitrix24FieldMapping = () => {
   const { data: mappingData, isLoading: mappingLoading, refetch: refetchMapping } = useQuery({
     queryKey: ['bitrix24-mapping'],
     queryFn: async () => {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
       const response = await fetch(
-        `${supabaseUrl}/functions/v1/bitrix24-sync?action=mapping`,
+        `https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=mapping`,
         {
           headers: {
             'Content-Type': 'application/json',
@@ -59,9 +59,9 @@ export const Bitrix24FieldMapping = () => {
   const { data: fieldsData, isLoading: fieldsLoading, refetch: refetchFields } = useQuery({
     queryKey: ['bitrix24-fields'],
     queryFn: async () => {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
       const response = await fetch(
-        `${supabaseUrl}/functions/v1/bitrix24-sync?action=fields`,
+        `https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=fields`,
         {
           headers: {
             'Content-Type': 'application/json',
@@ -78,9 +78,9 @@ export const Bitrix24FieldMapping = () => {
   const testConnection = async () => {
     setIsTestingConnection(true);
     try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
       const response = await fetch(
-        `${supabaseUrl}/functions/v1/bitrix24-sync?action=test`,
+        `https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=test`,
         {
           headers: {
             'Content-Type': 'application/json',
