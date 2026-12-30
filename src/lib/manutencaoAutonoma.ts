@@ -183,7 +183,6 @@ export function montarRespostas(
   });
 }
 
-<<<<<<< HEAD
 /** Prefixo da linha que registra o encerramento feito pela gestão. */
 const PREFIXO_ENCERRAMENTO = 'Encerrada pela gestão: ';
 
@@ -255,7 +254,9 @@ export function estadoDaCorrecao(
   );
   const reabre = corrigidas.some((r) => r.status === 'nao_ok' && !jaEncerrados.has(r.item_id));
   return reabre ? recalculado : { status: 'concluido', abnormality_found: false };
-=======
+}
+
+
 /**
  * Rascunho de um item na tela da coordenação. Tudo texto porque vem de
  * `<input>`; `id` vazio = item novo, que ainda vai ganhar identificador.
@@ -354,5 +355,4 @@ export function validarModelo(nome: string, rascunhos: readonly RascunhoItem[]):
   }
 
   return erros;
->>>>>>> origin/main
 }
