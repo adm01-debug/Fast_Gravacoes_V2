@@ -1,21 +1,22 @@
-import { useShiftHandovers, useShiftPendingTasks, SHIFT_TYPE_LABELS } from '@/hooks/useShiftHandover';
+import { useShiftHandovers, useShiftPendingTasks, SHIFT_TYPE_LABELS, ShiftHandover, ShiftPendingTask } from '@/hooks/useShiftHandover';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ArrowRightLeft, Clock, MessageSquare, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { ArrowRightLeft, Clock, MessageSquare, CheckCircle2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { parseDateOnly } from '@/lib/dateUtils';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 
 export function ShiftHandoverWidget() {
   const navigate = useNavigate();
-  const { handovers, isLoading: loadingHandovers } = useShiftHandovers();
-  const { tasks, isLoading: loadingTasks } = useShiftPendingTasks();
+  const { data: handovers, isLoading: loadingHandovers } = useShiftHandovers({ limit: 1 });
+  const { data: tasks, isLoading: loadingTasks } = useShiftPendingTasks();
 
   const lastHandover = handovers?.[0];
-  const pendingTasks = tasks?.filter(t => t.status === 'pending').slice(0, 3) || [];
+  const pendingTasks = tasks?.filter((t: ShiftPendingTask) => t.status === 'pending').slice(0, 3) || [];
 
   if (loadingHandovers || loadingTasks) {
     return (
@@ -34,16 +35,16 @@ export function ShiftHandoverWidget() {
   return (
     <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.35s]">
       <CardHeader className="pb-2 pt-3 px-3">
-        <CardTitle className="text-sm font-display flex items-center justify-between">
+        <CardTitle className="text-sm text-title flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-orange-500/20">
               <ArrowRightLeft className="h-3.5 w-3.5 text-orange-400" />
             </div>
             <span className="gradient-text">Passagem de Turno</span>
           </div>
-          <Button 
-            variant="ghost" 
-            size="sm" 
+          <Button
+            variant="ghost"
+            size="sm"
             className="h-6 text-[10px] uppercase font-bold"
             onClick={() => navigate('/shift-handover')}
           >
@@ -58,7 +59,7 @@ export function ShiftHandoverWidget() {
             <div className="flex items-center justify-between">
               <p className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Último Turno</p>
               <Badge variant="outline" className="text-[9px] h-4 border-orange-500/30 text-orange-400">
-                {SHIFT_TYPE_LABELS[lastHandover.shift_type].split(' ')[0]}
+                {SHIFT_TYPE_LABELS[lastHandover.shift_type as keyof typeof SHIFT_TYPE_LABELS].split(' ')[0]}
               </Badge>
             </div>
             <div className="flex items-center gap-2">
@@ -75,7 +76,7 @@ export function ShiftHandoverWidget() {
                   {lastHandover.outgoing_profile?.full_name?.split(' ')[0]} → {lastHandover.incoming_profile?.full_name?.split(' ')[0] || 'Pendente'}
                 </p>
                 <p className="text-[9px] text-muted-foreground">
-                  {format(new Date(lastHandover.shift_date), "dd 'de' MMM", { locale: ptBR })}
+                  {format(parseDateOnly(lastHandover.shift_date)!, "dd 'de' MMM", { locale: ptBR })}
                 </p>
               </div>
             </div>
@@ -99,7 +100,7 @@ export function ShiftHandoverWidget() {
           </p>
           {pendingTasks.length > 0 ? (
             <div className="space-y-1.5">
-              {pendingTasks.map(task => (
+              {pendingTasks.map((task: ShiftPendingTask) => (
                 <div key={task.id} className="flex items-center gap-2 p-1.5 rounded bg-background/40 border border-border/10">
                   <div className={cn(
                     "w-1.5 h-1.5 rounded-full shrink-0",
@@ -123,3 +124,4 @@ export function ShiftHandoverWidget() {
     </Card>
   );
 }
+
