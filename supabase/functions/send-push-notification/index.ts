@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.1
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { encryptPushPayload } from "../_shared/webpushEncrypt.ts";
 import { parseOrError } from "../_shared/validation.ts";
+import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { pushNotificationPayloadSchema } from "../_shared/validation.ts";
@@ -193,11 +194,11 @@ async function sendWebPush(
 // (public.dispatch_pending_push) e cada linha pendente vira push para os
 // aparelhos do proprio usuario. Reivindica as linhas com UPDATE condicional
 // (status 'pending' -> 'sending'), entao duas execucoes simultaneas nunca
-// enviam o mesmo aviso duas vezes. So linhas dos ultimos 2 dias: historico
-// antigo nao vira rajada de push. Marcador de dedupe `cron_email_sent` nao e
+// enviam o mesmo aviso duas vezes. So linhas das ultimas 6 horas, o mesmo prazo
+// em que dispatch_pending_push() vence o aviso: fila antiga nao vira rajada de push. Marcador de dedupe `cron_email_sent` nao e
 // aviso ao usuario e fica de fora.
 const LOTE_DESPACHO = 50;
-const JANELA_DESPACHO_MS = 2 * 24 * 60 * 60 * 1000;
+const JANELA_DESPACHO_MS = 6 * 60 * 60 * 1000;
 // Linha reivindicada ('sending') carrega `sent_at` = hora da reivindicacao. Se a
 // funcao cair ou estourar o tempo no meio do lote, a linha volta para a fila
 // depois deste prazo (lote de 50 x 10 s por aparelho cabe com folga).
@@ -254,7 +255,7 @@ async function despacharPendentes(
     .update({ status: "sending", sent_at: new Date().toISOString() })
     .in("id", candidatas.map((c: { id: string }) => c.id))
     .eq("status", "pending")
-    .select("id, user_id, title, body, icon, data");
+    .select("id, user_id, title, body, icon, data, mexido_pelo_app");
   if (claimError) throw claimError;
 
   const userIds = [...new Set((linhas ?? []).map((l: { user_id: string }) => l.user_id))];
@@ -304,6 +305,7 @@ async function despacharPendentes(
 
   for (const n of (linhas ?? []) as Array<{
     id: string; user_id: string; title: string; body: string; icon: string | null; data: unknown;
+    mexido_pelo_app: boolean;
   }>) {
     const textoAviso = textoDoAviso(n.title, n.body);
     const email = contatoPorUsuario.get(n.user_id);
@@ -324,9 +326,11 @@ async function despacharPendentes(
     // Grupo de trabalho: só quando o aviso marca `data.zapp_group` com o JID
     // (<digitos>@g.us). Uma mensagem por grupo e por execução, para o mesmo
     // assunto repetido em várias linhas não virar rajada no grupo.
+    // Aviso escrito ou alterado por usuario do app nunca vai para grupo, nem para o fixo: o
+    // texto dele sairia em nome do sistema. Quem marca `mexido_pelo_app` e o banco.
     const dados = (n.data ?? {}) as Record<string, unknown>;
     const grupoDoAviso = destinoPorGrupo(dados.zapp_group);
-    const gruposDoAviso = grupoDoAviso ? [grupoDoAviso] : zappGruposPadrao;
+    const gruposDoAviso = n.mexido_pelo_app !== false ? [] : grupoDoAviso ? [grupoDoAviso] : zappGruposPadrao;
     for (const grupo of gruposDoAviso) {
       if (zappGrupos.has(grupo.chave)) continue;
       zappGrupos.add(grupo.chave);
@@ -417,7 +421,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
       });
     }
     let callerUserId: string | null = null;
-    const isServiceRole = providedKey === supabaseServiceKey;
+    const modoDespacho = new URL(req.url).searchParams.get("mode") === "dispatch_pending";
+    // A rotina do banco se identifica pelo segredo das rotinas: a chave de servico que o
+    // banco guarda pode ser de antes de uma troca, e so por ela o envio parava em 401.
+    // Vale so para o despacho; qualquer outro uso segue exigindo chave de servico ou usuario.
+    const isRotina = modoDespacho && requireCronSecret(req, { failClosed: true }) === null;
+    const isServiceRole = isRotina || providedKey === supabaseServiceKey;
     if (!isServiceRole) {
       const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
       const userClient = createClient(supabaseUrl, anonKey);
@@ -455,8 +464,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
       if (rateLimited) return rateLimited;
     }
 
-    // G18: despacho das linhas 'pending' (so a service role: e o pg_cron).
-    if (isServiceRole && new URL(req.url).searchParams.get("mode") === "dispatch_pending") {
+    // G18: despacho das linhas 'pending' (so a service role ou o segredo das rotinas: e o pg_cron).
+    if (isServiceRole && modoDespacho) {
       if (!vapidPublicKey || !vapidPrivateKey) {
         return new Response(
           JSON.stringify({ error: "Envio de push nao configurado: VAPID_PUBLIC_KEY e/ou VAPID_PRIVATE_KEY ausentes", claimed: 0 }),

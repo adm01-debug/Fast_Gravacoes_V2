@@ -13,7 +13,6 @@
   "ml-predictions",
   "new-device-alert",
   "pdf-generator",
-  "send-push-notification",
   "send-tpm-email",
   "tpm-notification-test",
   "update-operator",
