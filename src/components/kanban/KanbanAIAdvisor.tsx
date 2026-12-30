@@ -9,6 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { useAlertLimits } from '@/hooks/useAlertLimits';
 import {
   BrainCircuit, ArrowRight, Zap, AlertTriangle,
   Sparkles, ChevronRight, Bell, Settings,
@@ -52,24 +53,16 @@ export function KanbanAIAdvisor() {
   const [showSettings, setShowSettings] = useState(false);
   const [selectedAdviceType, setSelectedAdviceType] = useState<'setup' | 'load' | 'bottleneck' | null>(null);
 
-  const [thresholds, setThresholds] = useState(() => {
-    const saved = localStorage.getItem('alert-thresholds');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        return {
-          bottleneckHigh: parsed.bottleneckHigh || 480,
-          bottleneckMedium: parsed.bottleneckRiskMinutes || 300,
-        };
-      } catch {
-        // Configuração corrompida no localStorage: usa os valores padrão abaixo.
-      }
-    }
-    return {
-      bottleneckHigh: 480,
-      bottleneckMedium: 300,
-    };
+  // A.10.30: os limites vem de business_config; este estado guarda apenas os
+  // campos em edicao no dialogo e acompanha o valor salvo.
+  const { limites, salvarLimites } = useAlertLimits();
+  const [thresholds, setThresholds] = useState({
+    bottleneckHigh: limites.bottleneckHigh,
+    bottleneckMedium: limites.bottleneckRiskMinutes,
   });
+  useEffect(() => {
+    setThresholds({ bottleneckHigh: limites.bottleneckHigh, bottleneckMedium: limites.bottleneckRiskMinutes });
+  }, [limites.bottleneckHigh, limites.bottleneckRiskMinutes]);
 
   const totalInsights = sequenceSuggestions.length + balancingSuggestions.length + bottleneckAlerts.length;
 
@@ -248,7 +241,7 @@ export function KanbanAIAdvisor() {
 
                   <div className="grid grid-cols-2 gap-3 items-center">
                     <div className="p-2 rounded bg-red-400/5 border border-red-400/20 text-center">
-                      <p className="text-[9px] text-muted-foreground uppercase mb-1">Origem (Sobrecarregada)</p>
+                      <p className="text-[11px] text-muted-foreground uppercase mb-1">Origem (Sobrecarregada)</p>
                       <p className="text-[10px] font-bold truncate">{s.currentMachineName}</p>
                       <p className="text-[10px] text-red-400 font-mono mt-1">{Math.round(s.currentLoad)}% Ocupação</p>
                     </div>
@@ -256,7 +249,7 @@ export function KanbanAIAdvisor() {
                       <ArrowRight className="h-4 w-4 text-muted-foreground absolute" />
                     </div>
                     <div className="p-2 rounded bg-green-400/5 border border-green-400/20 text-center">
-                      <p className="text-[9px] text-muted-foreground uppercase mb-1">Destino (Capacidade)</p>
+                      <p className="text-[11px] text-muted-foreground uppercase mb-1">Destino (Capacidade)</p>
                       <p className="text-[10px] font-bold truncate">{s.suggestedMachineName}</p>
                       <p className="text-[10px] text-green-400 font-mono mt-1">{Math.round(s.suggestedLoad)}% Ocupação</p>
                     </div>
@@ -358,13 +351,13 @@ export function KanbanAIAdvisor() {
           <DialogFooter>
             <Button variant="ghost" onClick={() => setShowSettings(false)}>Cancelar</Button>
             <Button onClick={() => {
-              try { localStorage.setItem('alert-thresholds', JSON.stringify({
+              void salvarLimites({
                 bottleneckHigh: thresholds.bottleneckHigh,
-                bottleneckRiskMinutes: thresholds.bottleneckMedium // Sync with DroppableColumn key
-              })); } catch { /* quota exceeded */ }
-              toast.success("Configurações de alerta salvas!");
-              setShowSettings(false);
-              window.location.reload();
+                bottleneckRiskMinutes: thresholds.bottleneckMedium, // mesma chave lida pelo Kanban
+              }).then(() => {
+                toast.success('Configurações de alerta salvas!');
+                setShowSettings(false);
+              });
             }}>Salvar Configurações</Button>
           </DialogFooter>
         </DialogContent>
