@@ -654,7 +654,7 @@ export function JobDetailsModal({
                       <Building className="h-6 w-6 text-indicator-info" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-foreground">{jobView.client}</h3>
+                      <h2 className="text-lg font-semibold text-foreground">{jobView.client}</h2>
                       <p className="text-muted-foreground mt-1">{jobView.product}</p>
                     </div>
                   </div>

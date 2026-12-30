@@ -183,6 +183,80 @@ export function montarRespostas(
   });
 }
 
+/** Prefixo da linha que registra o encerramento feito pela gestão. */
+const PREFIXO_ENCERRAMENTO = 'Encerrada pela gestão: ';
+
+/**
+ * Nota do encerramento da abnormalidade pela gestão.
+ *
+ * `status` só aceita 'concluido' | 'abnormalidade' (CHECK da tabela), então
+ * encerrar é voltar o registro para 'concluido' — e o que foi feito só fica
+ * registrado se a nota do operador for preservada: a conclusão da gestão é
+ * somada abaixo dela, nunca por cima.
+ */
+export function notaDeEncerramento(notasAtuais: string | null, conclusao: string): string {
+  const anterior = notasAtuais?.trim() ?? '';
+  const encerramento = `${PREFIXO_ENCERRAMENTO}${conclusao.trim()}`;
+  return anterior === '' ? encerramento : `${anterior}\n${encerramento}`;
+}
+
+/**
+ * Separa a observação do operador das linhas de encerramento da gestão.
+ *
+ * Não existe `closed_by`/`closed_at` na tabela: a linha "Encerrada pela gestão"
+ * é a única prova de que a ocorrência foi tratada. Como o encerramento sempre
+ * soma no fim, tudo a partir da primeira linha com o prefixo é da gestão.
+ */
+export function separarNotas(notas: string | null): { operador: string; encerramento: string } {
+  const linhas = (notas ?? '').split('\n');
+  const inicio = linhas.findIndex((linha) => linha.startsWith(PREFIXO_ENCERRAMENTO));
+  if (inicio === -1) return { operador: notas ?? '', encerramento: '' };
+  return {
+    operador: linhas.slice(0, inicio).join('\n'),
+    encerramento: linhas.slice(inicio).join('\n'),
+  };
+}
+
+/**
+ * Observação a gravar numa correção: o texto editado na tela volta por cima
+ * apenas da parte do operador — o que a gestão escreveu ao encerrar continua no
+ * registro, porque quem corrige não é quem encerrou.
+ */
+export function notasDaCorrecao(notasAtuais: string | null, observacao: string): string | null {
+  const { encerramento } = separarNotas(notasAtuais);
+  const junto = [observacao.trim(), encerramento].filter((parte) => parte !== '').join('\n');
+  return junto === '' ? null : junto;
+}
+
+/**
+ * Par (`status`, `abnormality_found`) a gravar numa correção.
+ *
+ * Recalcular sempre pelas respostas desfaz o encerramento da gestão: ela zera
+ * `abnormality_found` mas as respostas continuam com o item 'nao_ok' que o
+ * operador encontrou (não se reescreve o que ele viu). Registro já encerrado é
+ * justamente esse par — sem pendência e com item não-ok —, e salvar uma
+ * correção nele não pode ressuscitar a ocorrência já tratada. Só item não-ok
+ * que ainda não estava assim no encerramento reabre.
+ */
+export function estadoDaCorrecao(
+  anteriores: readonly RespostaItem[],
+  abnormalidadeAnterior: boolean,
+  corrigidas: readonly RespostaItem[],
+): { status: StatusRegistro; abnormality_found: boolean } {
+  const recalculado = statusDoRegistro(corrigidas);
+  if (!recalculado.abnormality_found) return recalculado;
+
+  const encerrada = !abnormalidadeAnterior && anteriores.some((r) => r.status === 'nao_ok');
+  if (!encerrada) return recalculado;
+
+  const jaEncerrados = new Set(
+    anteriores.filter((r) => r.status === 'nao_ok').map((r) => r.item_id),
+  );
+  const reabre = corrigidas.some((r) => r.status === 'nao_ok' && !jaEncerrados.has(r.item_id));
+  return reabre ? recalculado : { status: 'concluido', abnormality_found: false };
+}
+
+
 /**
  * Rascunho de um item na tela da coordenação. Tudo texto porque vem de
  * `<input>`; `id` vazio = item novo, que ainda vai ganhar identificador.

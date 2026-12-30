@@ -90,7 +90,7 @@ export function AIEnergyAdvisor() {
                 {insight.icon}
               </div>
               <div className="space-y-1">
-                <h4 className="text-sm font-bold leading-none">{insight.title}</h4>
+                <h3 className="text-sm font-bold leading-none">{insight.title}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {insight.description}
                 </p>
