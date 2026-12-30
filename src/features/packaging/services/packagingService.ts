@@ -1,11 +1,16 @@
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
+import { validateFileMagicBytes } from '@/lib/file-validation';
 import type {
   PackagingTask,
   PackagingTaskStatus,
   DefectTriageForm,
   PackagingRegisterForm,
 } from '../types/packaging.schema';
+
+// Fotos de defeito de embalagem: mesma lista do accept do formulario, sem
+// HEIC porque o navegador nao entrega o tipo real dele em file-type.
+const DEFECT_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 // Supabase generated types don't include the new packaging tables yet.
 // Access them through a locally-typed handle to preserve type-safety at the call sites
@@ -183,6 +188,14 @@ export const packagingService = {
   async uploadDefectPhoto(taskId: string, file: File): Promise<string> {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('Não autenticado');
+
+    // Validacao no cliente e conveniencia: quem manda e a restricao do balde.
+    // O envio ia direito para o storage, entao um .exe renomeado para .jpg
+    // passava (SEG-06).
+    const validation = await validateFileMagicBytes(file, DEFECT_PHOTO_TYPES);
+    if (!validation.isValid) {
+      throw new Error(validation.error ?? 'Arquivo inválido.');
+    }
 
     const path = `${user.id}/packaging/${taskId}/${crypto.randomUUID()}-${file.name}`;
     const { error } = await supabase.storage.from('production-photos').upload(path, file, {
