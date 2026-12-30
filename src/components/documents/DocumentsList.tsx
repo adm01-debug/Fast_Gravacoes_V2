@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { StoredFileDownloadLink } from '@/components/ui/StoredImage';
 import {
   FileText,
   Image,
@@ -24,7 +25,7 @@ import { ptBR } from 'date-fns/locale';
 import { TechnicalDocument, useDocuments } from '@/hooks/useDocuments';
 import { DocumentUploadModal } from './DocumentUploadModal';
 import { DocumentViewer } from './DocumentViewer';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
 
 interface DocumentsListProps {
   technicalSheetId?: string;
@@ -98,8 +99,12 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
             {filteredDocuments.slice(0, 5).map((doc) => (
               <div
                 key={doc.id}
-                className="flex items-center gap-2 p-2 rounded-lg border hover:bg-muted/20 cursor-pointer transition-colors"
+                role="button"
+                tabIndex={0}
+                aria-label={`Abrir documento ${doc.title}`}
+                className="flex items-center gap-2 p-2 rounded-lg border hover:bg-muted/20 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 onClick={() => setSelectedDocument(doc)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDocument(doc); } }}
               >
                 {getFileIcon(doc.file_type)}
                 <div className="flex-1 min-w-0">
@@ -223,9 +228,9 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
                       <Eye className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="icon" asChild>
-                      <a href={doc.file_url} download={doc.file_name}>
+                      <StoredFileDownloadLink value={doc.file_url} fileName={doc.file_name}>
                         <Download className="h-4 w-4" />
-                      </a>
+                      </StoredFileDownloadLink>
                     </Button>
                     {canManage && (
                       <Button
