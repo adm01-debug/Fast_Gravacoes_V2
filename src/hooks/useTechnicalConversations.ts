@@ -1,11 +1,9 @@
+import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/features/auth";
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
-import { createAppError, createMutationErrorHandler } from '@/lib/errorHandling';
-import { logger } from '@/lib/logger';
+import { useAuth } from "@/contexts/AuthContext";
+import { showErrorToast, createAppError, createMutationErrorHandler } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
-import { fetchAllRows } from '@/lib/fetchAllRows';
 
 const CONVERSATIONS_ERROR_CONTEXT = {
   conversations: { entity: 'technical_conversations', operation: 'fetch' },
@@ -42,20 +40,17 @@ export const useTechnicalConversations = () => {
       if (!user?.id) return [];
 
       try {
-        // A.5.4: lista sem pagina some a partir da 1000a conversa (max-rows
-        // do PostgREST), e a mais antiga e justamente a que some sem aviso.
-        const rows = await fetchAllRows<TechnicalConversation>((o, l) =>
-          supabase
-            .from('technical_conversations')
-            .select('*')
-            .eq('user_id', user.id)
-            .order('updated_at', { ascending: false })
-            .order('id', { ascending: false })
-            .range(o, o + l - 1),
-        );
-        return rows;
+        const { data, error } = await supabase
+          .from('technical_conversations')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('updated_at', { ascending: false });
+
+        if (error) throw error;
+        return data as TechnicalConversation[];
       } catch (error) {
-        throw createAppError(error, CONVERSATIONS_ERROR_CONTEXT.conversations);
+        const appError = createAppError(error, CONVERSATIONS_ERROR_CONTEXT.conversations);
+        throw error;
       }
     },
     enabled: !!user?.id,
@@ -64,9 +59,24 @@ export const useTechnicalConversations = () => {
   });
 
   // Realtime subscription for conversations
-  useRealtimeChannel('technical-conversations-changes', [{ table: 'technical_conversations' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['technical-conversations'] });
-  });
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const channel = supabase
+      .channel('technical-conversations-changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'technical_conversations' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['technical-conversations'] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id, queryClient]);
 
   const createConversation = useMutation({
     mutationFn: async (title?: string) => {
@@ -85,13 +95,14 @@ export const useTechnicalConversations = () => {
         if (error) throw error;
         return data as TechnicalConversation;
       } catch (error) {
-        throw createAppError(error, CONVERSATIONS_ERROR_CONTEXT.createConversation);
+        const appError = createAppError(error, CONVERSATIONS_ERROR_CONTEXT.createConversation);
+        throw error;
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-conversations'] });
     },
-    onError: createMutationErrorHandler('Erro ao criar conversa', CONVERSATIONS_ERROR_CONTEXT.createConversation),
+    onError: createMutationErrorHandler('Erro ao criar conversa'),
   });
 
   const updateConversationTitle = useMutation({
@@ -108,13 +119,14 @@ export const useTechnicalConversations = () => {
         if (!data) throw new Error('Conversa não encontrada');
         return data;
       } catch (error) {
-        throw createAppError(error, CONVERSATIONS_ERROR_CONTEXT.updateTitle);
+        const appError = createAppError(error, CONVERSATIONS_ERROR_CONTEXT.updateTitle);
+        throw error;
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-conversations'] });
     },
-    onError: createMutationErrorHandler('Erro ao atualizar título', CONVERSATIONS_ERROR_CONTEXT.updateTitle),
+    onError: createMutationErrorHandler('Erro ao atualizar título'),
   });
 
   const deleteConversation = useMutation({
@@ -127,13 +139,14 @@ export const useTechnicalConversations = () => {
 
         if (error) throw error;
       } catch (error) {
-        throw createAppError(error, CONVERSATIONS_ERROR_CONTEXT.deleteConversation);
+        const appError = createAppError(error, CONVERSATIONS_ERROR_CONTEXT.deleteConversation);
+        throw error;
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-conversations'] });
     },
-    onError: createMutationErrorHandler('Erro ao excluir conversa', CONVERSATIONS_ERROR_CONTEXT.deleteConversation),
+    onError: createMutationErrorHandler('Erro ao excluir conversa'),
   });
 
   return {
@@ -163,7 +176,8 @@ export const useTechnicalMessages = (conversationId: string | null) => {
         if (error) throw error;
         return data as TechnicalMessage[];
       } catch (error) {
-        throw createAppError(error, CONVERSATIONS_ERROR_CONTEXT.messages);
+        const appError = createAppError(error, CONVERSATIONS_ERROR_CONTEXT.messages);
+        throw error;
       }
     },
     enabled: !!conversationId,
@@ -194,21 +208,22 @@ export const useTechnicalMessages = (conversationId: string | null) => {
           .update({ updated_at: new Date().toISOString() })
           .eq('id', conversationId)
           .then(({ error: updateError }) => {
-            if (updateError) {
-              logger.warn('Falha ao atualizar updated_at da conversa', updateError, 'useTechnicalConversations');
+            if (updateError && import.meta.env.DEV) {
+
             }
           });
 
         return data as TechnicalMessage;
       } catch (error) {
-        throw createAppError(error, CONVERSATIONS_ERROR_CONTEXT.addMessage);
+        const appError = createAppError(error, CONVERSATIONS_ERROR_CONTEXT.addMessage);
+        throw error;
       }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-messages', conversationId] });
       queryClient.invalidateQueries({ queryKey: ['technical-conversations'] });
     },
-    onError: createMutationErrorHandler('Erro ao enviar mensagem', CONVERSATIONS_ERROR_CONTEXT.addMessage),
+    onError: createMutationErrorHandler('Erro ao enviar mensagem'),
   });
 
   return {
