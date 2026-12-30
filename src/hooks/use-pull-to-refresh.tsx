@@ -15,26 +15,6 @@ interface UsePullToRefreshReturn<T extends HTMLElement> {
   progress: number;
 }
 
-/**
- * Devolve o elemento que de fato rola a partir de `element`.
- *
- * O div do puxe-para-atualizar tem `overflow-y-auto`, mas sem altura própria
- * ele cresce com o conteúdo e nunca rola: o `scrollTop` dele fica sempre 0.
- * Quem rola é um ancestral (nesta aplicação o `main#main-content-scroll` do
- * MainLayout). Olhar o elemento errado liberava o gesto em qualquer posição de
- * rolagem, e o arrasto para baixo no meio da lista disparava a atualização.
- */
-function resolveScroller(element: HTMLElement | null): HTMLElement | null {
-  let node: HTMLElement | null = element;
-  while (node) {
-    const { overflowY } = window.getComputedStyle(node);
-    const rolavel = overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay';
-    if (rolavel && node.scrollHeight > node.clientHeight) return node;
-    node = node.parentElement;
-  }
-  return (document.scrollingElement as HTMLElement | null) ?? null;
-}
-
 export function usePullToRefresh<T extends HTMLElement = HTMLDivElement>({
   onRefresh,
   threshold = 80,
@@ -51,26 +31,40 @@ export function usePullToRefresh<T extends HTMLElement = HTMLDivElement>({
 
   const progress = Math.min(pullDistance / threshold, 1);
 
-  // O gesto só vale no topo do conteúdo: o gate olha o scroller real, não o
-  // próprio div do puxe-para-atualizar, que não rola.
-  const noTopo = useCallback(() => {
-    const element = ref.current;
-    if (!element) return false;
-    const scroller = resolveScroller(element);
-    return !scroller || scroller.scrollTop <= 0;
+  /**
+   * O elemento que de fato rola pode nao ser o que recebe o gesto: o wrapper
+   * costuma ter `overflow-hidden` e a rolagem fica num filho. Subimos a arvore
+   * a partir do alvo do toque para achar quem tem `overflow-y: auto|scroll` e
+   * alguma coisa a rolar; sem isso o gesto disparava com a lista ja rolada.
+   */
+  const resolveScroller = useCallback((alvo: EventTarget | null): HTMLElement | null => {
+    let no = alvo instanceof HTMLElement ? alvo : null;
+    const limite = ref.current;
+    while (no) {
+      const estilo = window.getComputedStyle(no);
+      const rolavel = /auto|scroll/.test(estilo.overflowY);
+      if (rolavel && no.scrollHeight > no.clientHeight) return no;
+      if (no === limite) break;
+      no = no.parentElement;
+    }
+    return limite;
   }, []);
 
   const handleTouchStart = useCallback((e: TouchEvent) => {
     if (disabled || refreshing) return;
-    if (!noTopo()) return;
+
+    const element = resolveScroller(e.target);
+    if (!element || element.scrollTop > 0) return;
 
     startYRef.current = e.touches[0].clientY;
     currentYRef.current = startYRef.current;
-  }, [disabled, refreshing, noTopo]);
+  }, [disabled, refreshing, resolveScroller]);
 
   const handleTouchMove = useCallback((e: TouchEvent) => {
     if (disabled || refreshing) return;
-    if (!noTopo()) return;
+
+    const element = resolveScroller(e.target);
+    if (!element || element.scrollTop > 0) return;
 
     currentYRef.current = e.touches[0].clientY;
     const distance = Math.max(0, currentYRef.current - startYRef.current);
@@ -88,7 +82,7 @@ export function usePullToRefresh<T extends HTMLElement = HTMLDivElement>({
         }
       }
     }
-  }, [disabled, refreshing, threshold, pullDistance, hapticFeedback, noTopo]);
+  }, [disabled, refreshing, threshold, pullDistance, hapticFeedback, resolveScroller]);
 
   const handleTouchEnd = useCallback(async () => {
     if (disabled || refreshing) return;
