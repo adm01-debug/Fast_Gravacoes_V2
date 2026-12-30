@@ -1,4 +1,4 @@
-import { z } from "npm:zod@4.6.7";
+import { z } from "npm:zod";
 
 // --- Shared Types ---
 export const ErrorResponseSchema = z.object({
@@ -33,15 +33,11 @@ export const ERPJobRequestSchema = z.object({
   client: z.string().min(1),
   product: z.string().min(1),
   quantity: z.number().positive(),
-  // public.techniques.id e TEXT ("laser-co2", "silk-textile"), nao UUID.
-  technique_id: z.string().min(1),
+  technique_id: z.string().uuid(),
   priority: z.enum(["low", "medium", "high", "urgent"]).default("medium"),
   scheduled_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   machine_id: z.string().uuid().optional(),
   notes: z.string().optional(),
-  // Chave de idempotencia do sistema de origem (ex.: id da OS no Promo Design).
-  // Reenvio com a mesma external_ref devolve o job existente em vez de duplicar.
-  external_ref: z.string().min(1).max(200).optional(),
 });
 
 export const ERPJobResponseSchema = z.object({
@@ -65,15 +61,11 @@ export const ERPJobPatchSchema = z.object({
 }).strict();
 
 // Production Lots
-// `production_lots.product_name` e NOT NULL e sem default, e o schema descarta
-// campo desconhecido: sem `product_name` aqui todo POST /lots era recusado pelo
-// banco. `operator_id` saiu porque a tabela nao tem essa coluna — aceitar o
-// campo so criava a impressao de que o lote guardaria o operador.
 export const ERPLotRequestSchema = z.object({
   job_id: z.string().uuid(),
   lot_number: z.string().min(1),
   quantity: z.number().positive(),
-  product_name: z.string().min(1).optional(),
+  operator_id: z.string().uuid().optional(),
   notes: z.string().optional(),
 });
 
