@@ -64,5 +64,7 @@ describe("quem ocupa o horário da máquina (etapa 053)", () => {
       (status) => !MACHINE_BLOCKING_STATUSES.includes(status),
     );
     expect(liberados.sort()).toEqual([...appLibera].sort());
+    // A regra de negocio e' literal: so concluida e cancelada liberam o horario.
+    expect(liberados.sort()).toEqual([...STATUS_SEM_HORARIO].sort());
   });
 });

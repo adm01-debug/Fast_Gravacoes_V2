@@ -16,8 +16,8 @@ import { saveAs } from 'file-saver';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { ExecutionRecordView } from '@/features/maintenance/components/ExecutionRecordView';
-import { ExecutionAuditTrail } from './ExecutionAuditTrail';
 import { TPMFrozenExecutionNote } from '@/features/maintenance/components/TPMFrozenExecutionNote';
+import { ExecutionAuditTrail } from './ExecutionAuditTrail';
 
 interface ExecutionDetailsModalProps {
   isOpen: boolean;
