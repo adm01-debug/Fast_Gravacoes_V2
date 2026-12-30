@@ -1,13 +1,13 @@
 import { useState, useMemo } from 'react';
+import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { useOEE } from '@/hooks/useOEE';
+import { useSchedulingData } from '@/features/jobs';
+import { useOEE } from '@/features/production';
 import {
   ResponsiveContainer,
   RadarChart,
@@ -22,13 +22,13 @@ import {
   CartesianGrid,
   Tooltip,
   Legend,
-} from 'recharts';
-import { Cpu, ArrowLeftRight, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+} from '@/lib/recharts';
+import { Cpu , RefreshCw} from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function MachineComparisonPage() {
-  const { machines, jobs, techniques } = useSchedulingData();
-  const { data: oeeData } = useOEE();
+  const { machines, jobs, techniques, error: schedulingError, refetchAll } = useSchedulingData();
+  const { data: oeeData, error: oeeError } = useOEE();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const activeMachines = useMemo(() => machines.filter(m => m.is_active), [machines]);
@@ -121,16 +121,34 @@ export default function MachineComparisonPage() {
 
   const COLORS = ['hsl(var(--primary))', 'hsl(var(--accent-foreground))', '#22c55e', '#f59e0b'];
 
+  // Etapa 269: falha de leitura deixava o comparativo sem máquina, indistinguivel de "nenhuma cadastrada".
+  if (schedulingError || oeeError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar a comparação"
+            description="A leitura das máquinas, das ordens de serviço ou do OEE falhou, então o comparativo não representa a produção real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
   return (
     <MainLayout>
       <div className="space-y-6">
         <Breadcrumbs />
 
-        <div className="flex items-center gap-3">
-          <ArrowLeftRight className="h-6 w-6 text-primary" />
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-display font-bold gradient-text">Comparativo de Máquinas</h1>
-            <p className="text-muted-foreground">Selecione até 4 máquinas para comparar lado a lado</p>
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl text-title font-black tracking-tighter">
+                <span className="gradient-text animate-pulse-glow">Benchmarking Industrial</span>
+              </h1>
+            </div>
+            <p className="text-muted-foreground">Comparativo analítico de performance e eficiência entre ativos</p>
           </div>
         </div>
 
