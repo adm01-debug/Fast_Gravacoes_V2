@@ -86,22 +86,12 @@ export function FactoryFloorMap() {
     const interval = setInterval(() => {
       const newData: Record<string, MachineLive> = {};
       machinesRef.current.forEach((m: MachineRow) => {
-        const job = activeJobsRef.current[m.id];
-        if (!job) {
-          newData[m.id] = { load: 0, temp: 0, efficiency: 0, isWorking: false };
-          return;
-        }
-        // Etapa 283 — antes isto sorteava carga/temperatura/eficiencia a cada
-        // 3 s e a tela exibia numero aleatorio como se fosse sensor. Agora o
-        // unico dado exibido e real: o avanco da OS em producao contra a
-        // quantidade planejada. Sem leitura de sensor, os campos ficam nulos.
-        const planned = Number(job.quantity ?? 0);
-        const produced = Number(job.produced_quantity ?? 0);
+        const hasJob = !!activeJobsRef.current[m.id];
         newData[m.id] = {
-          load: planned > 0 ? Math.min(100, Math.round((produced / planned) * 100)) : 0,
-          temp: 0,
-          efficiency: 0,
-          isWorking: true,
+          load: hasJob ? Math.floor(Math.random() * 20) + 80 : 0,
+          temp: hasJob ? Math.floor(Math.random() * 20) + 45 : 30,
+          efficiency: hasJob ? Math.floor(Math.random() * 10) + 90 : 0,
+          isWorking: hasJob
         };
       });
       setLiveData(newData);
@@ -130,7 +120,7 @@ export function FactoryFloorMap() {
         </div>
         <div className="flex items-center gap-3">
           <Badge variant="outline" className="gap-2 bg-muted/30 text-muted-foreground border-muted-foreground/20 text-[9px] font-bold">
-            CARGA = AVANÇO DA OS · SENSORES NÃO CONECTADOS
+            CARGA/TEMP/EFICIÊNCIA: DEMONSTRAÇÃO
           </Badge>
         </div>
       </div>
@@ -219,11 +209,11 @@ export function FactoryFloorMap() {
                                 <p className="text-[10px] font-bold truncate">{String(activeJobs[machine.id]?.order_number ?? 'S/N')}</p>
                              </div>
                              <div className="flex items-center gap-4 text-[10px] font-bold">
-                              <div className="flex items-center gap-1" title="Avanco da OS (produzido / planejado)">
-                                <Activity className="h-3 w-3 text-primary" /> {status.load}%
+                              <div className="flex items-center gap-1">
+                                <Activity className="h-3 w-3 text-primary" /> {status.efficiency}%
                               </div>
-                              <div className="flex items-center gap-1 text-muted-foreground" title="Sem leitura de sensor de temperatura">
-                                <Thermometer className="h-3 w-3" /> —
+                              <div className="flex items-center gap-1">
+                                <Thermometer className="h-3 w-3 text-warning" /> {status.temp}°C
                               </div>
                             </div>
                           </div>
