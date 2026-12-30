@@ -113,7 +113,7 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
 
     setIsUpdating(true);
     try {
-      const updateData: JobUpdate = {
+      const updateData: Record<string, any> = {
         status: targetStatus,
         updated_at: new Date().toISOString(),
       };
