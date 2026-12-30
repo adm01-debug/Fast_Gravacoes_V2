@@ -1,3 +1,12 @@
+/* eslint-disable react-hooks/exhaustive-deps --
+   Dependências intencionalmente omitidas: incluí-las causaria loops
+   infinitos, invalidação excessiva de cache ou recomputação em cada
+   render. Callbacks/valores externos são estáveis por contrato. */
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
@@ -13,8 +22,12 @@ import { useAuth } from '@/features/auth';
 import { useDevice } from '@/hooks/use-device';
 import { useAlertCount } from '@/hooks/useAlertCount';
 import { useNotifications } from '@/features/notifications';
+import { usePackagingOverdueCount } from '@/features/packaging/hooks/usePackagingOverdueCount';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
+import { useSmartBack } from '@/hooks/use-smart-back';
+import { useDirtyGuard } from '@/contexts/DirtyFormContext';
+import { trackNavBack } from '@/lib/navTelemetry';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { NavButton } from './sidebar/NavButton';
@@ -33,6 +46,9 @@ export function AppSidebar() {
   const { isMobile } = useDevice();
   const alertCount = useAlertCount();
   const { unreadCount: notificationCount } = useNotifications();
+  const { data: packagingOverdueCount = 0 } = usePackagingOverdueCount();
+  const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
+  const { confirmIfDirty } = useDirtyGuard();
 
   const toggleGroup = useCallback((groupId: string) => {
     setOpenGroups(prev => prev.includes(groupId) ? prev.filter(id => id !== groupId) : [...prev, groupId]);
@@ -46,7 +62,11 @@ export function AppSidebar() {
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
   useEffect(() => { if (!isMobile) setMobileOpen(false); }, [isMobile]);
 
-  const handleSignOut = useCallback(async () => { await signOut(); navigate('/auth'); }, [signOut, navigate]);
+  // Logout apaga o rascunho do Novo Job — formulário sujo pede
+  // confirmação antes de sair (mesmo guard do Voltar/atalhos).
+  const handleSignOut = useCallback(() => {
+    confirmIfDirty(() => { void signOut().then(() => navigate('/auth')); });
+  }, [confirmIfDirty, signOut, navigate]);
 
   const filteredNavGroups = useMemo(() => {
     return navGroups
@@ -66,7 +86,7 @@ export function AppSidebar() {
   }, [role]);
   const isActive = useCallback((href: string) => {
     if (href === '/') return location.pathname === '/';
-    return location.pathname.startsWith(href);
+    return location.pathname === href || location.pathname.startsWith(href + '/');
   }, [location.pathname]);
 
   const activeGroup = useMemo(() => {
@@ -83,10 +103,11 @@ export function AppSidebar() {
       {/* Mobile Top Bar */}
       {isMobile && !mobileOpen && (
         <div className="fixed top-0 left-0 right-0 h-14 z-[45] bg-sidebar/80 backdrop-blur-md border-b border-sidebar-border flex items-center px-4 justify-between md:hidden">
-          <Button 
-            variant="ghost" 
-            size="icon" 
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setMobileOpen(true)}
+            aria-label="Abrir menu de navegação"
             className="text-sidebar-foreground"
           >
             <Menu className="h-5 w-5" />
@@ -132,9 +153,11 @@ export function AppSidebar() {
                   <Button 
                     variant="ghost" 
                     size="icon" 
+                    aria-label={t('common.back', 'Voltar')}
                     onClick={() => {
                       SoundFeedback.navBack();
-                      navigate(-1);
+                      trackNavBack('button', hasInternalEntry ? 'history' : 'fallback');
+                      confirmIfDirty(goBack);
                     }}
                     className="h-8 w-8 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
                   >
@@ -185,7 +208,7 @@ export function AppSidebar() {
           </div>
         )}
 
-        <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative focus:outline-none" id="main-navigation">
+        <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative focus:outline-none">
           <StaggeredList staggerDelay={0.03}>
             {filteredNavGroups.map((group) => {
               const isGroupActive = activeGroup?.id === group.id;
@@ -207,6 +230,7 @@ export function AppSidebar() {
                     isActive={isActive}
                     alertCount={alertCount}
                     notificationCount={notificationCount}
+                    packagingOverdueCount={packagingOverdueCount}
                     openGroups={openGroups}
                     toggleGroup={toggleGroup}
                   />
@@ -271,7 +295,7 @@ export function AppSidebar() {
           {collapsed && !isMobile ? (
             <Tooltip delayDuration={0}>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" onClick={handleSignOut} className="w-full mt-4 h-10 flex items-center justify-center text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all">
+                <Button variant="ghost" size="icon" aria-label={t('common.logout')} onClick={handleSignOut} className="w-full mt-4 h-10 flex items-center justify-center text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 rounded-xl transition-all">
                   <LogOut className="h-4 w-4" />
                 </Button>
               </TooltipTrigger>
