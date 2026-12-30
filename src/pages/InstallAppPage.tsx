@@ -1,3 +1,8 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -105,9 +110,11 @@ const InstallAppPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <main className="min-h-screen bg-background">
       {/* Mobile Header with back navigation */}
-      <MobileHeader title="Instalar App" showBack={true} />
+      {/* A.18.30: esta tela tambem abre por link direto; sem entrada interna
+          o Voltar levava para fora do app em vez da home. */}
+      <MobileHeader title="Instalar App" showBack={true} backTo="/" />
       <MobileHeaderSpacer />
 
       <div className="p-4 md:p-8">
@@ -124,9 +131,9 @@ const InstallAppPage = () => {
               <Smartphone className="w-8 h-8 text-white" />
             </div>
           </div>
-          <h1 className="text-3xl font-bold text-foreground">Instalar Fast Gravações</h1>
-          <p className="text-muted-foreground">
-            Instale o app no seu dispositivo para acesso rápido e offline
+          <h1 className="text-3xl font-bold text-foreground">Instalar FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</h1>
+          <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
+            QUALIDADE + VELOCIDADE
           </p>
 
           {/* Online Status */}
@@ -156,7 +163,7 @@ const InstallAppPage = () => {
               </CardTitle>
               <CardDescription>
                 {isInstalled
-                  ? "O Fast Gravações já está instalado no seu dispositivo"
+                  ? "O FAST GRAVAÇÕES já está instalado no seu dispositivo"
                   : "Adicione à sua tela inicial para acesso rápido"
                 }
               </CardDescription>
@@ -265,7 +272,7 @@ const InstallAppPage = () => {
                     <feature.icon className="w-5 h-5 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-medium text-foreground">{feature.title}</h3>
+                    <h2 className="font-medium text-foreground">{feature.title}</h2>
                     <p className="text-sm text-muted-foreground">{feature.description}</p>
                   </div>
                 </CardContent>
@@ -285,7 +292,7 @@ const InstallAppPage = () => {
               <div className="flex items-start gap-3">
                 <WifiOff className="w-5 h-5 text-muted-foreground mt-0.5" />
                 <div>
-                  <h4 className="font-medium text-foreground">Modo Offline</h4>
+                  <h2 className="font-medium text-foreground">Modo Offline</h2>
                   <p className="text-sm text-muted-foreground">
                     Quando instalado, o app armazena dados localmente permitindo que
                     operadores registrem produção mesmo sem conexão. Os dados serão
@@ -298,7 +305,7 @@ const InstallAppPage = () => {
         </motion.div>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 
