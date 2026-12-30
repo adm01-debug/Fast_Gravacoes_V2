@@ -3,14 +3,12 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { FactoryFloorMap } from '@/components/digital-twin/FactoryFloorMap';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
   Cpu,
   Activity,
   Zap,
   TrendingUp,
   Settings,
-  Play,
   RotateCcw,
   Sparkles,
   Info
@@ -84,14 +82,6 @@ export default function DigitalTwin() {
              <Badge variant="outline" className="bg-success/10 text-success border-success/20 font-black gap-2 h-9 px-4">
                 <Sparkles className="h-4 w-4" /> SECURE HASH: 100% OK
              </Badge>
-             <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5">
-               <RotateCcw className="h-4 w-4" />
-               Resetar Simulação
-             </Button>
-             <Button className="gap-2 shadow-glow-primary">
-               <Play className="h-4 w-4" />
-               Iniciar "What-If"
-             </Button>
           </div>
         </div>
 
