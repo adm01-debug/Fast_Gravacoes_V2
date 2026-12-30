@@ -72,13 +72,14 @@ interface MainContentProps {
 
 export function MainContent({ children, className, id = "main-content" }: MainContentProps) {
   return (
-    <div
+    <main
       id={id}
+      role="main"
       tabIndex={-1}
-      className={cn("outline-none flex-1", className)}
+      className={cn("outline-none", className)}
     >
       {children}
-    </div>
+    </main>
   );
 }
 
@@ -97,8 +98,8 @@ export function useLiveAnnounce() {
   const context = React.useContext(LiveRegionContext);
   if (!context) {
     // Return a no-op if not in provider
-    return (_message: string, _priority?: 'polite' | 'assertive') => {
-      // no-op outside provider
+    return (message: string, priority?: 'polite' | 'assertive') => {
+      console.warn('useLiveAnnounce called outside of AccessibilityProvider');
     };
   }
   return context.announce;

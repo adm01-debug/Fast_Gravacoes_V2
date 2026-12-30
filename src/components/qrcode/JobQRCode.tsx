@@ -1,4 +1,3 @@
-import { forwardRef } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,14 +11,18 @@ interface JobQRCodeProps {
   size?: number;
 }
 
-export const JobQRCode = forwardRef<HTMLDivElement, JobQRCodeProps>(({ 
+export const JobQRCode = ({ 
   jobId, 
   orderNumber, 
   product, 
   client,
   size = 150 
-}, ref) => {
-  const qrValue = `${window.location.origin}/track?q=${orderNumber}`;
+}: JobQRCodeProps) => {
+  const qrValue = JSON.stringify({
+    type: "job",
+    id: jobId,
+    order: orderNumber
+  });
 
   const handleDownload = () => {
     const svg = document.getElementById(`qr-${jobId}`);
@@ -96,7 +99,7 @@ export const JobQRCode = forwardRef<HTMLDivElement, JobQRCodeProps>(({
   };
 
   return (
-    <Card ref={ref} className="w-fit">
+    <Card className="w-fit">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-medium">QR Code</CardTitle>
       </CardHeader>
@@ -126,6 +129,4 @@ export const JobQRCode = forwardRef<HTMLDivElement, JobQRCodeProps>(({
       </CardContent>
     </Card>
   );
-});
-
-JobQRCode.displayName = "JobQRCode";
+};
