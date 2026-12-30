@@ -80,7 +80,6 @@ Duas armadilhas de leitura do gate:
 | `dependency-review.yml` | `pull_request` em `main` | Revisão de dependências novas da PR (ignora Dependabot e forks) |
 | `inventario-estado-semanal.yml` | cron `27 10 * * 1` + dispatch | Regenera o inventário (`scripts/inventario/`) e entrega por PR na branch `automation/inventario-estado` — nunca faz push em `main` |
 | `settings-guard.yml` | cron `15 7 * * *` + dispatch | Confere branch protection e campos de merge; sem `SETTINGS_GUARD_TOKEN` sai como NÃO VERIFICÁVEL (warning) |
-
 Secrets usados (só nomes): `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_ID`, `SUPABASE_DB_PASSWORD`,
 `SUPABASE_DB_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,
 `VITE_ALERT_WEBHOOK_URL`, `E2E_EMAIL`, `E2E_PASSWORD`, `E2E_TOTP_SECRET`, `E2E_OPERATOR_EMAIL`,
