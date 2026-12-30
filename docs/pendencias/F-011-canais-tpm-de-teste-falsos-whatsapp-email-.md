@@ -3,7 +3,7 @@ tipo: pendencia
 id: F-011
 titulo: Canais TPM de teste falsos (WhatsApp/Email)
 prioridade: P1
-status: parcial
+status: parcial (teste real entregue; credenciais de provedor pendentes)
 fonte: BALANCO-DOCS-2026-10-28.md (secao C)
 ---
 
@@ -43,3 +43,27 @@ Push: alerta solicitado no navegador com inscricao real; envio em massa e da edg
 
 ## Ordem
 11 de 16 por impacto x custo.
+
+## Resolvido no codigo (2026-12-05)
+
+O botao de teste do painel deixou de fingir: agora percorre exatamente o mesmo caminho do
+envio em massa e so reporta sucesso com resposta 200 do provedor.
+
+- `supabase/functions/tpm-notifications/queueProcessor.ts` (novo, 7 testes): extrai a entrega
+  da fila (`entregarItem` / `processarItemDaFila`), reutilizada pelo envio em massa e pelo
+  teste. Nunca marca `sent` sem 200; mantem `retry_count`/`next_retry_at`/`processed_at`.
+- `tpm-notifications` ganhou `action=test` (campo `recipient`, `machine_id`).
+- Nova edge function `supabase/functions/tpm-notification-test/index.ts`: autenticada por
+  sessao, exige papel `admin`/`manager`/`coordinator`/`operator` e resolve os destinatarios
+  **no servidor** (somente o proprio solicitante ou quem tem o canal inscrito em
+  `user_notification_settings`), o que impede usar a rota como relay de e-mail.
+- `useTPMNotifications.ts` invoca a ponte e reflete a falha real na UI, distinguindo
+  `provider_not_configured`.
+- Cobertura: `queueProcessor.test.ts` (7), `useTPMNotifications.test.ts` (7) e `deno test`
+  do diretorio `tpm-notifications` (12 passed).
+
+## O que continua pendente
+- **`RESEND_API_KEY`**: sem a credencial o teste responde `provider_not_configured` — falha
+  honesta, nao fingimento. Depende de conta no provedor.
+- **WhatsApp**: nao existe provedor contratado (WhatsApp Business API). Tratar como requisito
+  novo: escolher provedor e configurar credencial.

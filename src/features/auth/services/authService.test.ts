@@ -35,3 +35,45 @@ describe('AuthService.resetPassword', () => {
     );
   });
 });
+describe('AuthService.recordLoginAttempt — etapa 058', () => {
+  it('manda a senha junto da falha: e a prova de que a tentativa foi real', async () => {
+    vi.resetModules();
+    const invoke = vi.fn().mockResolvedValue({ data: { locked: false, attempts_remaining: 4 }, error: null });
+    vi.doMock('@/integrations/supabase/client', () => ({
+      supabase: {
+        auth: { resetPasswordForEmail: vi.fn() },
+        functions: { invoke: (...a: unknown[]) => invoke(...a) },
+      },
+    }));
+
+    const { AuthService: Servico } = await import('./authService');
+    await Servico.recordLoginAttempt('vitima@exemplo.test', false, 'senha-errada');
+
+    // A regressao da 058 era a mesma chamada SEM senha: qualquer visitante sem
+    // sessao mandava a funcao contar falha contra o e-mail de outra pessoa e,
+    // em cinco chamadas, travava a conta.
+    expect(invoke).toHaveBeenCalledWith('check-login-lockout', {
+      body: { email: 'vitima@exemplo.test', action: 'record_server_failure', password: 'senha-errada' },
+    });
+    vi.doUnmock('@/integrations/supabase/client');
+  });
+
+  it('registra sucesso para o servidor zerar o contador de quem entrou', async () => {
+    vi.resetModules();
+    const invoke = vi.fn().mockResolvedValue({ data: { locked: false }, error: null });
+    vi.doMock('@/integrations/supabase/client', () => ({
+      supabase: {
+        auth: { resetPasswordForEmail: vi.fn() },
+        functions: { invoke: (...a: unknown[]) => invoke(...a) },
+      },
+    }));
+
+    const { AuthService: Servico } = await import('./authService');
+    await Servico.recordLoginAttempt('pessoa@exemplo.test', true, 'nao-deve-vazar');
+
+    expect(invoke).toHaveBeenCalledWith('check-login-lockout', {
+      body: { email: 'pessoa@exemplo.test', action: 'record_success' },
+    });
+    vi.doUnmock('@/integrations/supabase/client');
+  });
+});
