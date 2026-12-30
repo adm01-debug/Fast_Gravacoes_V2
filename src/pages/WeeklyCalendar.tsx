@@ -24,7 +24,7 @@ import { CalendarLegend } from '@/components/calendar/CalendarLegend';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
 import { statusColorsSolid, statusLabels } from '@/components/calendar/types';
 import { cn } from '@/lib/utils';
-import { useSchedulingData, useJobNavigation } from '@/features/jobs';
+import { useSchedulingData } from '@/features/jobs';
 import { useUpdateJobStatus } from '@/features/jobs';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarPreferences } from '@/hooks/useCalendarPreferences';
@@ -165,10 +165,6 @@ export default function WeeklyCalendar() {
   // `() => {}`. Mesmo comportamento da visao diaria: nao reabre sozinho depois
   // que o usuario concluiu.
   useEffect(() => {
-    // Navegador automatizado (Playwright/e2e): o tour não abre sozinho — o
-    // overlay do Dialog intercepta cliques e quebra os testes de agenda.
-    if (typeof navigator !== 'undefined' && navigator.webdriver) return;
-
     if (!prefs.onboardingDone) {
       const t = setTimeout(() => setOnboardingOpen(true), 600);
       return () => clearTimeout(t);
@@ -302,13 +298,10 @@ export default function WeeklyCalendar() {
     return minutes / total;
   }, [todayIndex]);
 
-  const handleJobClick = useCallback((job: DbJob) => {
+  const handleJobClick = (job: DbJob) => {
     setSelectedJob(job);
     setIsModalOpen(true);
-  }, []);
-
-  // A.18.137: anterior/proxima dentro do detalhe, sobre as OS da semana exibida.
-  const jobNavigation = useJobNavigation(weekJobs, selectedJob, handleJobClick);
+  };
 
   const renderRow = (machine: DbMachine, index: number) => {
     const technique = getTechniqueById(machine.technique_id);
@@ -395,7 +388,7 @@ export default function WeeklyCalendar() {
   }
   return (
     <MainLayout>
-      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} {...jobNavigation} />
+      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
       <Suspense fallback={null}>
         <CalendarOnboarding open={onboardingOpen} onClose={handleOnboardingClose} />
       </Suspense>
