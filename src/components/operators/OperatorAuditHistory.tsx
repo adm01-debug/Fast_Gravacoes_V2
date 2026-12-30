@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { useState, useMemo } from 'react';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,22 +8,22 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { 
-  History, 
-  Download, 
-  Search, 
-  X, 
-  UserCheck, 
-  UserX, 
+import {
+  History,
+  Download,
+  Search,
+  X,
+  UserCheck,
+  UserX,
   UserMinus,
   Calendar,
   User
 } from 'lucide-react';
-import { useOperatorAudit } from '@/hooks/useOperatorAudit';
+import { useOperatorAudit } from '@/features/production';
 import { format, subDays, isAfter } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-const actionConfig = {
+const actionConfig: Record<string, { label: string; icon: React.ComponentType<{ className?: string }>; color: string }> = {
   activated: {
     label: 'Ativado',
     icon: UserCheck,
@@ -61,7 +62,7 @@ export function OperatorAuditHistory() {
       let periodMatch = true;
       if (periodFilter !== 'all') {
         const entryDate = new Date(entry.created_at);
-        const daysAgo = parseInt(periodFilter);
+        const daysAgo = parseInt(periodFilter, 10);
         periodMatch = isAfter(entryDate, subDays(new Date(), daysAgo));
       }
 
@@ -107,9 +108,9 @@ export function OperatorAuditHistory() {
             <History className="h-5 w-5" />
             Histórico de Auditoria
           </CardTitle>
-          <Button 
-            variant="outline" 
-            size="sm" 
+          <Button
+            variant="outline"
+            size="sm"
             onClick={exportToCSV}
             disabled={filteredEntries.length === 0}
           >
@@ -131,7 +132,7 @@ export function OperatorAuditHistory() {
             />
           </div>
           <Select value={actionFilter} onValueChange={setActionFilter}>
-            <SelectTrigger className="w-full sm:w-[160px]">
+            <SelectTrigger aria-label="Filtrar histórico por ação" className="w-full sm:w-[160px]">
               <SelectValue placeholder="Ação" />
             </SelectTrigger>
             <SelectContent>
@@ -157,7 +158,7 @@ export function OperatorAuditHistory() {
             </SelectContent>
           </Select>
           <Select value={periodFilter} onValueChange={setPeriodFilter}>
-            <SelectTrigger className="w-full sm:w-[140px]">
+            <SelectTrigger aria-label="Filtrar histórico por período" className="w-full sm:w-[140px]">
               <SelectValue placeholder="Período" />
             </SelectTrigger>
             <SelectContent>
@@ -168,7 +169,7 @@ export function OperatorAuditHistory() {
             </SelectContent>
           </Select>
           {hasActiveFilters && (
-            <Button variant="outline" size="icon" onClick={clearFilters}>
+            <Button variant="outline" size="icon" onClick={clearFilters} aria-label="Limpar filtros">
               <X className="h-4 w-4" />
             </Button>
           )}
@@ -198,8 +199,8 @@ export function OperatorAuditHistory() {
           <div className="py-12 text-center">
             <History className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
             <p className="text-muted-foreground">
-              {hasActiveFilters 
-                ? 'Nenhum registro encontrado com os filtros aplicados' 
+              {hasActiveFilters
+                ? 'Nenhum registro encontrado com os filtros aplicados'
                 : 'Nenhum registro de auditoria ainda'
               }
             </p>
