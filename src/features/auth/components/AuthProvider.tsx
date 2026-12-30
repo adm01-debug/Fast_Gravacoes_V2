@@ -1,13 +1,10 @@
-/* eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useEffect, useState, ReactNode, useCallback, useRef, useMemo } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
-import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useDeviceDetection } from '@/hooks/useDeviceDetection';
 import { toast } from 'sonner';
 import { AuthService } from '../services/authService';
 import { logger } from '@/lib/logger';
-import { offlineStorage } from '@/lib/offlineStorage';
 import {
   AuthContext,
   type AuthContextType,
@@ -22,13 +19,6 @@ function isAppRole(value: unknown): value is AppRole {
   return value === 'coordinator' || value === 'operator' || value === 'manager' || value === 'admin';
 }
 
-// Prioridade do papel efetivo quando a conta tem mais de uma linha ativa em
-// user_roles (ex.: usuário de teste com operator + coordinator). Sem isso, a
-// query sem ORDER BY + .limit(1) devolve uma linha em ordem não garantida
-// pelo Postgres — o papel "atual" do usuário podia mudar de forma
-// não-determinística entre logins.
-const ROLE_PRIORITY: Record<AppRole, number> = { admin: 4, manager: 3, coordinator: 2, operator: 1 };
-
 class LockoutError extends Error {
   isLockout = true as const;
   remainingMinutes?: number;
@@ -40,25 +30,6 @@ class LockoutError extends Error {
     this.lockoutMinutes = opts?.lockoutMinutes;
   }
 }
-
-// Rascunhos de formulário (ex.: Novo Job) guardam dados de cliente/OS
-// em localStorage por usuário — limpa em qualquer saída (logout manual,
-// inatividade, token expirado) para não ficarem legíveis após o logout.
-// Só o rascunho do USUÁRIO QUE SAI: contas diferentes em abas distintas
-// compartilham o localStorage — apagar tudo destruiria o rascunho da
-// outra conta ainda logada.
-const clearFormDrafts = (userId?: string) => {
-  try {
-    if (userId) {
-      localStorage.removeItem(`fg-new-job-draft:${userId}`);
-      return;
-    }
-    for (let i = localStorage.length - 1; i >= 0; i--) {
-      const key = localStorage.key(i);
-      if (key?.startsWith('fg-new-job-draft:')) localStorage.removeItem(key);
-    }
-  } catch { /* storage indisponível — best-effort */ }
-};
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -79,15 +50,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [role, setRole] = useState<AppRole | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const queryClient = useQueryClient();
   const { checkDevice } = useDeviceDetection();
   
   const lastActivityRef = useRef<Date>(new Date());
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const authRequestSeqRef = useRef(0);
-  // Último usuário autenticado — o evento SIGNED_OUT chega sem session,
-  // então o id precisa vir daqui para limpar só o rascunho dele.
-  const lastUserIdRef = useRef<string | null>(null);
   const ACTIVITY_TIMEOUT_MINUTES = 60;
   const REFRESH_INTERVAL_MINUTES = 30;
 
@@ -104,20 +71,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .from('user_roles')
             .select('role')
             .eq('user_id', userId)
-            .eq('is_active', true),
+            .eq('is_active', true)
+            .limit(1),
         ]),
         USER_DATA_TIMEOUT_MS,
         'Carregamento dos dados do usuário'
       );
 
       const profileData = profileResult.status === 'fulfilled' ? profileResult.value?.data : null;
-      const roleRows = roleResult.status === 'fulfilled' ? roleResult.value?.data : null;
-      const roleData = Array.isArray(roleRows)
-        ? roleRows
-            .map((r) => r.role)
-            .filter(isAppRole)
-            .sort((a, b) => ROLE_PRIORITY[b] - ROLE_PRIORITY[a])[0] ?? null
-        : null;
+      const roleData = roleResult.status === 'fulfilled' ? roleResult.value?.data?.[0]?.role : null;
 
       if (authRequestSeqRef.current !== requestSeq) return;
 
@@ -216,14 +178,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       logger.debug('Auth state change event:', { event, hasSession: !!nextSession }, 'AuthProvider');
 
-      // Qualquer saída (logout manual, inatividade, token expirado) limpa
-      // rascunhos com dados de cliente/OS — não só o signOut do contexto.
-      if (event === 'SIGNED_OUT') {
-        clearFormDrafts(lastUserIdRef.current ?? undefined);
-        lastUserIdRef.current = null;
-      }
-      if (nextSession?.user) lastUserIdRef.current = nextSession.user.id;
-
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
       const requestSeq = ++authRequestSeqRef.current;
@@ -254,8 +208,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    const lockoutStatus = await AuthService.checkLockout(email);
-
+    const ipAddress = await AuthService.getClientIP();
+    const lockoutStatus = await AuthService.checkLockout(email, ipAddress);
+    
     if (lockoutStatus.locked) {
       const lockoutError = new LockoutError(
         lockoutStatus.message || 'Conta temporariamente bloqueada',
@@ -266,7 +221,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     try {
       const data = await AuthService.signIn(email, password);
-      await AuthService.recordLoginAttempt(email, true);
+      await AuthService.recordLoginAttempt(email, true, ipAddress);
 
       if (data.user) {
         // NÃO chamamos setSession/setUser/fetchUserData aqui — onAuthStateChange
@@ -302,7 +257,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       return { error: null };
     } catch (error: unknown) {
-      const result = await AuthService.recordLoginAttempt(email, false);
+      const result = await AuthService.recordLoginAttempt(email, false, ipAddress);
 
       if (result.locked) {
         const lockoutError = new LockoutError(
@@ -334,15 +289,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
     setProfile(null);
     setRole(null);
-    // Wipe React Query cache so a subsequent login never sees another user's data.
-    queryClient.clear();
-    // Best-effort: clear offline IndexedDB data (user-specific jobs, pending actions, etc.)
-    offlineStorage.clearAll().catch((err) => {
-      logger.warn('Failed to clear offline storage on sign out', err, 'AuthProvider');
-    });
-    // Rascunhos de formulário (ex.: Novo Job) guardam dados de cliente/OS
-    // em localStorage por usuário — não podem ficar legíveis após logout.
-    clearFormDrafts(user?.id ?? undefined);
   };
 
   // Memoizado: evita re-render em cascata de todos os consumidores quando
