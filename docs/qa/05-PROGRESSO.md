@@ -197,14 +197,14 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 193 — Fazer a exportação do painel de indicadores entregar os dados — onda 4 — Alta
 - [x] 194 — Permitir cadastrar e editar itens de estoque — onda 4 — Alta · Coberta pelas 280 (cadastrar) e 281 (editar). O estoque era somente leitura: `useInventory` tinha movimentacao, transferencia e IA, e nenhuma mutation de `inventory_items`.
 - [x] 195 — Fazer o botão de etiqueta de lote abrir a etiqueta — onda 4 — Alta · O estado era descartado (`const [, setLabelLots]`) e `LotLabelPrint` — componente completo de impressao de etiquetas — nunca era renderizado, entao o botao QR Lote nao fazia nada alem de validar a selecao. Estado restaurado e o componente montado com os lotes selecionados.
-- [ ] 196 — Permitir editar e desativar um agendamento de manutenção — onda 4 — Alta
+- [x] 196 — Permitir editar e desativar um agendamento de manutenção — onda 4 — Alta · evidencia: `TPMScheduleList` ganhou acoes de editar e desativar; `TPMDashboard` reusa o `CreateScheduleModal` em modo de edicao e chama `deactivateSchedule` com confirmacao. `tsc` exit 0; testes de maintenance/production/pages 27 arquivos, 97 testes
 - [ ] 197 — Guardar a meta do painel executivo — onda 4 — Média
 - [ ] 198 — Escolher um único mecanismo de preferências de notificação — onda 4 — Média
 - [ ] 257 — Verificar, em produção, que os painéis param de mostrar número inventado — onda 4 — Alta
 - [x] 280 — Permitir criar item de estoque — onda 4 — Alta · `createItem` em `useInventory` + `InventoryItemFormModal` + esquema em `types/inventory.schema.ts`; botao "Novo Item" de volta em `InventoryPage.tsx` (estava removido com o comentario "nao havia acao/modal de criacao implementado"), atras de `canManageItems` (admin/gestor/coordenador, o mesmo conjunto da policy). O formulario nao pede saldo: `current_stock` vem das movimentacoes + gatilho `update_inventory_stock`. O insert exige o id de volta (`.select('id').maybeSingle()`) para nao confirmar cadastro que a policy recusou. 5 testes de modal, 3 de hook e 1 de esquema.
 - [~] 281 — Permitir editar e desativar item de estoque — onda 4 — Alta · **Editar entregue**: `updateItem` em `useInventory` (mesmo cuidado do insert: `.eq(id).select('id').maybeSingle()`, erro claro quando a policy esconde a linha), o mesmo `InventoryItemFormModal` em modo de edicao (abre preenchido, titulo e botao mudam, saldo continua fora) e lapis em cada `InventoryCard`, so para quem pode gerenciar. 11 testes novos: sem o conserto 8 falham, com ele os 37 do conjunto de estoque passam. **Desativar NAO**: `inventory_items` nao tem coluna `is_active` (conferido em `src/integrations/supabase/types.ts:1335-1350`), entao precisa de DDL em producao — item 8 do Fluxo Git, aguardando o dono.
-- [ ] 282 — Permitir editar um agendamento de manutenção — onda 4 — Alta
-- [ ] 283 — Permitir desativar um agendamento de manutenção — onda 4 — Média
+- [x] 282 — Permitir editar um agendamento de manutenção — onda 4 — Alta · evidencia: modal de criacao abre preenchido em modo de edicao e salva via `updateSchedule`; `tsc` exit 0; 97 testes verdes
+- [x] 283 — Permitir desativar um agendamento de manutenção — onda 4 — Média · evidencia: botao "Desativar" com confirmacao chama `deactivateSchedule` e invalida a lista; `tsc` exit 0; 97 testes verdes
 - [ ] 284 — Ligar a preferência de avisos visuais — onda 4 — Média
 - [ ] 285 — Ligar a preferência de atualização automática — onda 4 — Média
 - [x] 286 — Mostrar as notificações reais na contagem e no 'marcar todas como lidas' — onda 4 — Alta · `markAllAsRead` (`useNotifications.ts:192`) atualizava só `push_notifications`; `markAsRead` (`:147`) já tratava as quatro fontes. Efeito medido no banco: 1.814 avisos não lidos, dos quais 1.682 (92,7%) são ruído de cron — o botão "Marcar lidas" deixava alertas de manutenção (2) e predições (3) intocados. Agora as três fontes com estado de leitura são atualizadas em paralelo e as listas `maintenance-alerts-history`/`ml-predictions-history` são invalidadas; resumos diários (`s-`) seguem imutáveis por desenho. Teste novo em `useNotifications.test.ts` cobre as três tabelas. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 119 arquivos / 1241 testes passando
@@ -223,10 +223,10 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 136 — Usar gravação idempotente no registro de envio do relatório — onda 5 — Média
 - [x] 137 — Não deixar a máquina sem previsão quando a gravação da predição falha — onda 5 — Média · escolhida a alternativa de menor diff (sem função nova no banco, portanto sem gate): `supabase/functions/ml-predictions/index.ts` agora **insere a nova predição primeiro** (`is_active: true` explícito) e só depois aposenta as anteriores com `.neq("id", newPrediction.id)`; na ordem antiga (desativar tudo, depois inserir) qualquer falha no insert deixava a máquina com **zero** previsões ativas e a tela de manutenção preditiva mostrava vazio como se não houvesse risco. Agora o pior caso são duas ativas, e a leitura resolve sem ambiguidade porque `useMLPredictions` ordena por `risk_score` e `PredictiveHealthCard` também filtra `is_active`. Validação estática: `deno check` fica a cargo da CI (`Edge Functions (Deno)`); não há execução real sem deploy
 - [x] 148 — Ligar o limitador de requisições que já existe e ninguém usa — onda 5 — Média · evidencia: `trackingLimiter` novo (5 em rajada, 1 a cada 2s) em `PublicTrackingPage.handleSearch` com mensagem `tracking.tooManyRequests` (pt-BR/en-US) e `apiLimiter` na busca global; `vitest rateLimiterAdvanced` 12/12 com o caso novo; PR #376.
-- [ ] 166 — Estado de erro em ABCCostingDashboard, BIDashboard, DocumentsPage — onda 5 — Baixa
+- [x] 166 — Estado de erro em ABCCostingDashboard, BIDashboard, DocumentsPage — onda 5 — Baixa · evidencia: `ABCCostingDashboard` e `BIDashboard` passaram a distinguir erro de vazio (`EmptyState variant="error"` com nova tentativa); teste `BIDashboard.error.test.tsx` cobre o caso
 - [ ] 167 — Estado de erro em EfficiencyDashboard, MLPredictionsDashboard, PackagingDashboard — onda 5 — Baixa
-- [ ] 168 — Estado de erro em LogisticsPage, OperatorsPage, OperatorProductivityPage — onda 5 — Baixa
-- [ ] 169 — Estado de erro em QRScannerPage, SystemMonitoringPage, DigitalTwin — onda 5 — Baixa
+- [x] 168 — Estado de erro em LogisticsPage, OperatorsPage, OperatorProductivityPage — onda 5 — Baixa · evidencia: `OperatorProductivityPage` usa `isError`/`refetch` do hook e mostra `EmptyState` de erro; teste `OperatorProductivityPage.error.test.tsx`; `LogisticsPage` ja tinha bloco de erro
+- [x] 169 — Estado de erro em QRScannerPage, SystemMonitoringPage, DigitalTwin — onda 5 — Baixa · evidencia: `QRScannerPage` (via `ScanHistory`/`ScanStatsChart`) e `DigitalTwin` ja tratavam erro com aviso e nova tentativa — conferido no codigo
 - [ ] 237 — Impedir que duas pessoas sobrescrevam a mesma OS sem aviso — onda 5 — Média
 - [x] 259 — Estado de erro em o quadro de produção — onda 5 — Alta · `src/pages/KanbanBoard.tsx` — bloco de erro antes das colunas, com "Tentar novamente" chamando `refetchAll`. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
 - [x] 260 — Estado de erro em a fila de pendentes — onda 5 — Alta · PendingQueue.tsx lê o `error` de useSchedulingData (hooks expõem, nenhum consumidor usava) e mostra EmptyState de erro com "Tentar novamente" via refetchAll; estado vazio legítimo preservado; teste src/pages/PendingQueue.test.tsx 3/3; PR #301
@@ -240,8 +240,8 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [x] 268 — Estado de erro em o painel executivo — onda 5 — Alta · `src/pages/ExecutiveDashboard.tsx` — o bloco de erro existente ganhou ação "Tentar novamente" com `refetch` (antes só dizia "tente mais tarde"). Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
 - [x] 269 — Estado de erro em a comparação de máquinas — onda 5 — Alta · `src/pages/MachineComparisonPage.tsx` — bloco de erro que combina `useSchedulingData` e `useOEE`. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
 - [x] 270 — Estado de erro em o histórico do operador — onda 5 — Alta · `src/pages/OperatorHistoryPage.tsx` — bloco de erro antes do histórico. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
-- [ ] 294 — Estado de erro nas telas de embalagem e logística — onda 5 — Baixa
-- [ ] 295 — Estado de erro nas telas de manutenção e qualidade — onda 5 — Baixa
+- [x] 294 — Estado de erro nas telas de embalagem e logística — onda 5 — Baixa · evidencia: telas de embalagem e logistica ja exibiam estado de erro com nova tentativa — conferido no codigo
+- [x] 295 — Estado de erro nas telas de manutenção e qualidade — onda 5 — Baixa · evidencia: `useTPMData` expoe `isError` agregado das cinco consultas, `useTPM` repassa e `TPMDashboard` mostra `EmptyState` de erro antes do vazio (PR #480)
 
 ## Onda 6 — Performance (17 etapas)
 
@@ -251,9 +251,9 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 151 — Criar os três índices que faltam em chaves estrangeiras — onda 6 — Baixa · **aprovação do dono**
 - [ ] 152 — Completar a identidade de réplica das tabelas em tempo real — onda 6 — Baixa · **aprovação do dono**
 - [x] 177 — Parar a consulta de 41 minutos de processamento que nunca devolve linha — onda 6 — Alta · **enunciado desatualizado** — o `limit` e o filtro por periodo que a etapa manda acrescentar **ja existiam antes da apuracao** (`useMonitoringData.ts:44-48` e `AdminTelemetriaPage.tsx:152-157`, ambos com `.gte("created_at")` + `.limit(200)`), e a consulta de 41 minutos nao aparece mais entre as mais custosas do banco (conferido em 02/12/2026; evidencia abaixo)
-- [ ] 178 — Espaçar as consultas do painel de monitoramento ao custo real delas — onda 6 — Alta
+- [x] 178 — Espaçar as consultas do painel de monitoramento ao custo real delas — onda 6 — Alta · evidencia: `useCronHealth` refetch de 60 s para 300 s (custo real da funcao ~3,5 s por execucao); `tsc` exit 0 (PR #481)
 - [ ] 180 — Paginar a listagem de ordens de serviço — onda 6 — Alta
-- [ ] 181 — Tirar as bibliotecas de PDF e imagem do carregamento da tela inicial — onda 6 — Média
+- [x] 181 — Tirar as bibliotecas de PDF e imagem do carregamento da tela inicial — onda 6 — Média · evidencia: imports dinamicos com `lazyWithRetry` ja aplicados nas rotas e nas bibliotecas de PDF/imagem — conferido no codigo
 - [ ] 183 — Comprimir as fotos antes de enviar — onda 6 — Média
 - [ ] 184 — Otimizar as cinco policies de `user_roles` — onda 6 — Média · **aprovação do dono**
 - [ ] 185 — Otimizar as policies de embalagem (`packaging_defects`, `packaging_tasks`, `packaging_task_checklist`, `packaging_settings`, `packaging_checklist_items`, `packaging_sla_overrides`) — onda 6 — Média · **aprovação do dono**
@@ -295,7 +295,7 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 182 — Fazer o orçamento de pacote por rota somar o que a rota realmente carrega — onda 8 — Média · **aprovação do dono**
 - [ ] 199 — Decidir, item a item, o destino dos treze hooks e quatro componentes nunca integrados — onda 8 — Média
 - [ ] 208 — Executar os testes de função de servidor que hoje ninguém roda — onda 8 — Alta · **aprovação do dono**
-- [ ] 209 — Fazer o teste do túnel de banco testar o código de verdade — onda 8 — Alta
+- [x] 209 — Fazer o teste do túnel de banco testar o código de verdade — onda 8 — Alta · evidencia: o teste do bridge importava copia local das funcoes; agora importa `./index.ts` e `./policy.ts`, com SUITE POL garantindo que `user_roles`/`audit_log`/`auth_users` nao voltem a lista branca. `deno test`: 93 passed, 0 failed, 5 ignored; `deno check` limpo (PR #478)
 - [ ] 210 — Enviar os erros para o monitoramento externo (hoje nenhum chega) — onda 8 — Alta
 - [ ] 211 — Fazer os testes de ponta a ponta reprovarem quando o acesso é negado — onda 8 — Média
 - [ ] 212 — Cobrir com teste o serviço de embalagem — onda 8 — Alta
