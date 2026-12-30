@@ -1,32 +1,16 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
-import { requireUserOrCronSecret } from '../_shared/cronAuth.ts';
+import { autorizarResumo } from './acesso.ts';
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
-interface ScheduleItem {
-  id: string;
-  name: string;
-  next_due_at: string;
-  machine_id: string;
-  machines: { name: string; code: string } | null;
-}
 
-interface PredictionItem {
-  id: string;
-  machine_id: string;
-  risk_score: number;
-  prediction_type: string;
-  predicted_failure_date: string | null;
-  machines: { name: string; code: string } | null;
-}
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-  const unauthorized = await requireUserOrCronSecret(req, {
+  const unauthorized = await autorizarResumo(req, {
     supabaseUrl,
     supabaseAnonKey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
     corsHeaders: getCorsHeaders(req),

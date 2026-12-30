@@ -244,7 +244,7 @@ function ToastItem({
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => window.open(sanitizeUrl(link.href), "_blank")}
+                onClick={() => window.open(sanitizeUrl(link.href), "_blank", "noopener,noreferrer")}
                 className="h-7 px-2"
               >
                 <ExternalLink className="h-3.5 w-3.5 mr-1" />
@@ -258,7 +258,7 @@ function ToastItem({
           variant="ghost"
           size="icon"
           aria-label="Fechar notificação"
-          className="h-6 w-6 flex-shrink-0 hover:bg-muted/50"
+          className="flex-shrink-0 hover:bg-muted/50"
           onClick={() => onDismiss(id)}
         >
           <X className="h-4 w-4" />

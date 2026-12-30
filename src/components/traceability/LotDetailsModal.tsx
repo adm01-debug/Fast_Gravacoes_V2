@@ -13,6 +13,7 @@ import { QualityDashboardCards } from './QualityDashboardCards';
 import { LotComponentsTab } from './LotComponentsTab';
 import { LotMovementsTab } from './LotMovementsTab';
 import { LotInspectionsTab } from './LotInspectionsTab';
+import { ElectronicSignatureDialog, type SignatureConfirmParams } from './ElectronicSignatureDialog';
 import { toast } from 'sonner';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
@@ -43,8 +44,8 @@ const STATUS_OPTIONS: Record<string, { label: string; targets: string[] }> = {
 export default function LotDetailsModal({ lot, open, onClose }: LotDetailsModalProps) {
   const { data: components } = useLotComponents(lot.id);
   const { data: movements } = useLotMovements(lot.id);
-  const { data: inspections } = useLotInspections(lot.id);
-  const { updateLot, deleteLot, restoreLot } = useTraceabilityMutations();
+  const { data: inspections, isError: inspectionsFailed, refetch: refetchInspections } = useLotInspections(lot.id);
+  const { updateLot, signLotStatus, deleteLot, restoreLot } = useTraceabilityMutations();
   const { data: jobs } = useJobs();
 
   const job = jobs?.find(j => j.id === lot.job_id);
@@ -130,10 +131,20 @@ export default function LotDetailsModal({ lot, open, onClose }: LotDetailsModalP
     });
   };
 
-  const handleStatusChange = (newStatus: string) => {
-    updateLot.mutate({ id: lot.id, status: newStatus }, {
-      onSuccess: () => toast.success(`Status alterado para ${STATUS_OPTIONS[newStatus]?.label || newStatus}`),
-    });
+  // Status que aguarda assinatura: o seletor so abre o dialogo, nada e gravado
+  // sem senha e motivo.
+  const [statusToSign, setStatusToSign] = useState<string | null>(null);
+  const statusToSignLabel = statusToSign ? STATUS_OPTIONS[statusToSign]?.label || statusToSign : '';
+
+  const assinarStatus = async (newStatus: string, params: SignatureConfirmParams) => {
+    const result = await signLotStatus.mutateAsync({ lotId: lot.id, newStatus, ...params });
+    if (!result.applied) {
+      return { ...result, message: `O lote deixou de ser elegível para "${statusToSignLabel}". Feche e reabra os detalhes para conferir o status atual.` };
+    }
+    toast.success(`Status alterado para ${statusToSignLabel}`);
+    // `lot` e uma foto de quando o modal abriu: fechar evita selo desatualizado.
+    onClose();
+    return result;
   };
 
   return (
@@ -255,8 +266,18 @@ export default function LotDetailsModal({ lot, open, onClose }: LotDetailsModalP
           </AlertDialogContent>
         </AlertDialog>
 
+        {statusToSign && (
+          <ElectronicSignatureDialog
+            open
+            onOpenChange={(isOpen) => { if (!isOpen) setStatusToSign(null); }}
+            onConfirm={(params) => assinarStatus(statusToSign, params)}
+            title={`Assinar Alteração: ${statusToSignLabel}`}
+            description={`Alteração de status do lote ${lot.lot_number}. Confirme sua identidade e o motivo.`}
+          />
+        )}
+
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <Card><CardContent className="pt-3 pb-3"><p className="text-xs text-muted-foreground">Status</p><div className="flex items-center gap-2 mt-1"><Badge>{STATUS_OPTIONS[lot.status]?.label || lot.status}</Badge>{canTransition && (<Select onValueChange={handleStatusChange}><SelectTrigger className="h-6 w-6 p-0 border-0"><ArrowRightLeft className="h-3.5 w-3.5 text-muted-foreground" /></SelectTrigger><SelectContent>{statusConfig.targets.map(s => (<SelectItem key={s} value={s}>{STATUS_OPTIONS[s]?.label || s}</SelectItem>))}</SelectContent></Select>)}</div></CardContent></Card>
+          <Card><CardContent className="pt-3 pb-3"><p className="text-xs text-muted-foreground">Status</p><div className="flex items-center gap-2 mt-1"><Badge>{STATUS_OPTIONS[lot.status]?.label || lot.status}</Badge>{canTransition && (<Select value="" onValueChange={setStatusToSign}><SelectTrigger className="h-6 w-6 p-0 border-0"><ArrowRightLeft className="h-3.5 w-3.5 text-muted-foreground" /></SelectTrigger><SelectContent>{statusConfig.targets.map(s => (<SelectItem key={s} value={s}>{STATUS_OPTIONS[s]?.label || s}</SelectItem>))}</SelectContent></Select>)}</div></CardContent></Card>
           <Card><CardContent className="pt-3 pb-3">
             <p className="text-xs text-muted-foreground">Produzido de {lot.quantity}</p>
             <div className="flex items-center gap-1 mt-1">
@@ -285,7 +306,7 @@ export default function LotDetailsModal({ lot, open, onClose }: LotDetailsModalP
           <Card><CardContent className="pt-3 pb-3"><p className="text-xs text-muted-foreground">Validade</p><p className="font-medium text-sm mt-1">{lot.expiration_date ? format(parseDateOnly(lot.expiration_date) ?? new Date(), 'dd/MM/yyyy') : 'N/A'}</p></CardContent></Card>
         </div>
 
-        {inspections && inspections.length > 0 && <QualityDashboardCards inspections={inspections} />}
+        {!inspectionsFailed && inspections && inspections.length > 0 && <QualityDashboardCards inspections={inspections} />}
 
         <Tabs defaultValue="components">
           <TabsList className="grid w-full grid-cols-4">
@@ -296,7 +317,7 @@ export default function LotDetailsModal({ lot, open, onClose }: LotDetailsModalP
           </TabsList>
           <TabsContent value="components"><LotComponentsTab lot={lot} components={components} /></TabsContent>
           <TabsContent value="movements"><LotMovementsTab lot={lot} movements={movements} /></TabsContent>
-          <TabsContent value="inspections"><LotInspectionsTab lot={lot} inspections={inspections} /></TabsContent>
+          <TabsContent value="inspections"><LotInspectionsTab lot={lot} inspections={inspections} erroLeitura={inspectionsFailed} onTentarNovamente={() => void refetchInspections()} /></TabsContent>
           <TabsContent value="photos">
             <div className="p-4">
               <ProductionPhotos photos={allPhotos} jobId={lot.job_id || undefined} />
