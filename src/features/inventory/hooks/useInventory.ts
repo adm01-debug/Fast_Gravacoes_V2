@@ -29,7 +29,7 @@ export interface InventoryItem {
   updated_at: string;
   daily_usage_avg?: number;
   days_of_supply?: number;
-  /** Etapa 281: item desativado sai de linha sem perder o historico. */
+  /** Etapa 281: item fora de linha some da reposicao e mantem o historico. */
   is_active?: boolean;
   deactivated_at?: string | null;
   deactivated_by?: string | null;
@@ -148,44 +148,40 @@ export function useInventory() {
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao atualizar item');
     },
   });
-
-  // Etapa 281 -- desativar em vez de excluir. inventory_movements aponta para
-  // o item; apagar a linha quebraria o historico de consumo. A trilha
-  // (quem desativou e quando) fica na propria linha para a auditoria.
+  /**
+   * Etapa 281: desativar em vez de excluir. Excluir apagaria a referencia que
+   * `inventory_movements` guarda e o consumo historico deixaria de fechar; o
+   * item desativado some das listas de reposicao e mantem o historico.
+   */
   const setItemActiveMutation = useMutation({
     mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
+      const { data: userData } = await supabase.auth.getUser();
       const { data, error } = await supabase
         .from('inventory_items')
         .update({
           is_active: active,
           deactivated_at: active ? null : new Date().toISOString(),
-          deactivated_by: active ? null : (user?.id ?? null),
+          deactivated_by: active ? null : userData?.user?.id ?? null,
         })
         .eq('id', id)
         .select('id')
         .maybeSingle();
       if (error) throw error;
       if (!data) {
-        throw new Error('Nenhum item foi alterado. Verifique sua permissão (admin, gestor ou coordenador).');
+        throw new Error('Nenhum item foi alterado. Verifique sua permiss?o (admin, gestor ou coordenador).');
       }
       return data.id as string;
     },
-    onSuccess: (_id, variaveis) => {
+    onSuccess: (_id, { active }) => {
       queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
-      toast.success(variaveis.active ? 'Item reativado.' : 'Item desativado.');
+      toast.success(active ? 'Item reativado.' : 'Item desativado. O hist?rico de movimenta??es continua dispon?vel.');
     },
     onError: (error: unknown) => {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao alterar o item');
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao alterar situa??o do item');
     },
   });
-
   const createMovementMutation = useMutation({
     mutationFn: async (movement: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => {
-      // Quantidade não positiva inverteria o sinal do saldo.
-      if (!Number.isFinite(movement.quantity) || movement.quantity <= 0) {
-        throw new Error('A quantidade do movimento precisa ser maior que zero.');
-      }
-
       // Validação de segurança: estoque insuficiente
       if (movement.type === 'OUT') {
         const { data: item, error: itemError } = await supabase
@@ -289,7 +285,7 @@ export function useInventory() {
     updateItem: updateItemMutation.mutateAsync,
     isUpdatingItem: updateItemMutation.isPending,
     setItemActive: setItemActiveMutation.mutateAsync,
-    isTogglingActive: setItemActiveMutation.isPending,
+    isSettingItemActive: setItemActiveMutation.isPending,
     recordMovement: createMovementMutation.mutateAsync,
     deleteMovement: deleteMovementMutation.mutateAsync,
     transferItems: transferItemsMutation.mutateAsync,

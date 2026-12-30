@@ -32,12 +32,8 @@ export function GeoBlockingSettings() {
   const updateSettings = useUpdateGeoSettings();
   const addCountry = useAddCountryRule();
   const removeCountry = useRemoveCountryRule();
-  const toggleCountry = useToggleCountryRule();
-  // A tabela lista as regras visiveis; a coluna "Permitido" alterna entre
-  // liberar e bloquear sem remover a regra (o registro fica para auditoria).
-  const toggleCountryRule = (ruleId: string, isAllowed: boolean) => {
-    toggleCountry.mutate({ ruleId, isAllowed });
-  };
+  // Inverter permitido/bloqueado sem apagar e recriar a regra (hook existia sem consumidor).
+  const toggleCountryRule = useToggleCountryRule();
 
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState<string>('');
@@ -268,7 +264,6 @@ export function GeoBlockingSettings() {
                     <TableHead>Código</TableHead>
                     <TableHead>Motivo</TableHead>
                     <TableHead>Adicionado em</TableHead>
-                    <TableHead className="text-center">Permitido</TableHead>
                     <TableHead className="text-right">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -290,15 +285,16 @@ export function GeoBlockingSettings() {
                       <TableCell className="text-muted-foreground">
                         {format(new Date(rule.created_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
                       </TableCell>
-                      <TableCell className="text-center">
-                        <Switch
-                          checked={!rule.is_blocked && rule.block_type !== 'block'}
-                          onCheckedChange={(permitido) => toggleCountryRule(rule.id, permitido)}
-                          disabled={toggleCountry.isPending}
-                          aria-label={`Permitir acesso de ${rule.country_name}`}
-                        />
-                      </TableCell>
                       <TableCell className="text-right">
+                        <Switch
+                          className="mr-2 align-middle"
+                          checked={!rule.is_blocked || rule.block_type === 'allow'}
+                          disabled={!isCoordinator || toggleCountryRule.isPending}
+                          aria-label={`Permitir ${rule.country_name}`}
+                          onCheckedChange={(permitido) =>
+                            toggleCountryRule.mutate({ ruleId: rule.id, isAllowed: permitido })
+                          }
+                        />
                         <Button
                           variant="ghost"
                           size="icon"

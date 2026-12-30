@@ -119,7 +119,6 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
               {rows[0].map((cell, i) => (
                 <th key={i} className="px-4 py-2.5 font-black uppercase tracking-tighter text-muted-foreground">{cell.trim()}</th>
               ))}
-              <th className="px-4 py-2.5 font-black uppercase tracking-tighter text-muted-foreground w-10">Ação</th>
             </tr>
           </thead>
           <tbody>
@@ -142,6 +141,7 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
                     <Check className="h-3 w-3" />
                   </button>
                 </td>
+
               </tr>
             ))}
             {/* Etapas 110/272 (UI-23): tabela do artefato sem linha de dado

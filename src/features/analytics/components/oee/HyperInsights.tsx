@@ -90,6 +90,7 @@ export function HyperInsights() {
                 <span className="flex items-center gap-1 text-[10px] font-black uppercase text-primary">
                   {insight.action}
                 </span>
+
               </div>
             </CardContent>
           </Card>
