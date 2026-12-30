@@ -1,5 +1,3 @@
-import { CardTitle } from '@/components/ui/card';
-
 export function CardTitulo() {
   return (
     <div>
