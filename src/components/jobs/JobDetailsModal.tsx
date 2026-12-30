@@ -29,7 +29,8 @@ import {
   Save,
   X,
   Camera,
-  Archive
+  Archive,
+  ScanEye
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSchedulingData } from "@/features/jobs";
@@ -48,6 +49,7 @@ import { JobTraceabilityTab } from "./JobTraceabilityTab";
 import { JobQualityTab } from "./JobQualityTab";
 import { baixarRelatorio, dadosRelatorioOs } from "@/features/jobs/lib/relatorioPdf";
 import { JobLossesTab } from "./JobLossesTab";
+import { FirstPieceApprovalTab } from "./FirstPieceApprovalTab";
 import { JobInstructionsTab } from "./JobInstructionsTab";
 import { JobTechnicalSheetLink } from "./JobTechnicalSheetLink";
 import { JobInfoGrid } from "./JobInfoGrid";
@@ -77,9 +79,10 @@ const jobEditSchema = jobEditFieldsSchema.pick({
   notes: true,
   priority: true,
   quantity: true,
+  dispatch_deadline: true,
 });
 
-const JOB_DETAIL_TABS = ['details', 'instructions', 'quality', 'losses', 'photos', 'costs', 'traceability', 'history'] as const;
+const JOB_DETAIL_TABS = ['details', 'instructions', 'quality', 'losses', 'first-piece', 'photos', 'costs', 'traceability', 'history'] as const;
 type JobDetailTab = (typeof JOB_DETAIL_TABS)[number];
 
 interface JobDetailsModalProps {
@@ -161,6 +164,7 @@ export function JobDetailsModal({
         gravure_color: job.gravure_color || '',
         notes: job.notes || '',
         priority: job.priority,
+        dispatch_deadline: job.dispatch_deadline || '',
       });
     }
   }, [job, reset]);
@@ -203,6 +207,9 @@ export function JobDetailsModal({
 
 
   const handleSave = async (data: JobEditOutput) => {
+    // A data-limite só vai no envio quando mudou: quem edita outro campo não
+    // regrava o prazo por cima do que outra pessoa acabou de definir.
+    const prazo = data.dispatch_deadline || null;
     const payload = {
       order_number: data.order_number,
       client: data.client,
@@ -211,6 +218,7 @@ export function JobDetailsModal({
       priority: data.priority,
       gravure_color: data.gravure_color ?? null,
       notes: data.notes ?? null,
+      ...(prazo !== (jobView.dispatch_deadline ?? null) ? { dispatch_deadline: prazo } : {}),
     };
     try {
       // Etapa 237 (RN-03): envia a marca de versao lida na abertura do modal. Se
@@ -255,6 +263,7 @@ export function JobDetailsModal({
             gravure_color: atual.gravure_color || '',
             notes: atual.notes || '',
             priority: atual.priority,
+            dispatch_deadline: atual.dispatch_deadline || '',
           });
         }
         setIsEditing(false);
@@ -329,7 +338,7 @@ export function JobDetailsModal({
     }
     try {
       await updateStatusMutation.mutateAsync({ jobId: jobView.id, status: 'cancelled', cancelReason: reason });
-      toast.success('OS cancelada.');
+      toast.success('OS cancelada. Embalagem deste pedido em espera e despacho do envio bloqueado.');
       setIsCancelOpen(false);
       setCancelReason("");
       onOpenChange(false);
@@ -338,9 +347,33 @@ export function JobDetailsModal({
     }
   };
 
+  // Entrar e sair da espera grava direto pelo serviço (como o cancelamento):
+  // nem toda tela que abre este detalhe passa `onStatusChange`, e a ação não
+  // pode virar um botão que não faz nada.
+  const ESPERAS: Record<string, { status: DbJob['status']; aviso: string }> = {
+    'wait-art': { status: 'waiting_art', aviso: 'OS aguardando arte: saiu da fila' },
+    'wait-material': { status: 'waiting_material', aviso: 'OS aguardando material: saiu da fila' },
+    'release': { status: 'queue', aviso: 'OS de volta para a fila' },
+  };
+
+  const handleEspera = async (action: string) => {
+    const destino = ESPERAS[action];
+    try {
+      await updateStatusMutation.mutateAsync({ jobId: jobView.id, status: destino.status });
+      toast.success(destino.aviso);
+      anunciar.sucesso(destino.aviso);
+    } catch {
+      // Erro exibido pelo handler da mutação
+    }
+  };
+
   const handleAction = (action: string) => {
     if (action === 'cancel') {
       setIsCancelOpen(true);
+      return;
+    }
+    if (action in ESPERAS) {
+      void handleEspera(action);
       return;
     }
     if (action === 'start' && onStatusChange && jobView.status !== 'paused') {
@@ -467,17 +500,17 @@ export function JobDetailsModal({
                     {t('common.edit')}
                   </Button>
                   {canArchive && (
-                    <Button
+                    <LoadingButton
                       variant="outline"
                       size="sm"
                       onClick={handleArchive}
-                      disabled={archiveJobMutation.isPending}
+                      isLoading={archiveJobMutation.isPending}
                       title="Arquivar OS finalizada: sai da operação e fica no histórico, com a produção registrada"
                       className="border-border/50 text-muted-foreground hover:text-foreground"
                     >
                       <Archive className="h-4 w-4 mr-1" />
                       Arquivar
-                    </Button>
+                    </LoadingButton>
                   )}
                   <Button
                     variant="outline"
@@ -522,7 +555,7 @@ export function JobDetailsModal({
                 )}
 
         <Tabs value={abaDetalhe} onValueChange={setAbaDetalhe} className="mt-4">
-          <TabsList className="grid w-full grid-cols-4 sm:grid-cols-8 h-auto">
+          <TabsList className="grid w-full grid-cols-5 sm:grid-cols-9 h-auto">
             <TabsTrigger value="details" className="text-[10px] sm:text-xs">{t('common.details')}</TabsTrigger>
             <TabsTrigger value="instructions" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <FileText className="h-3 w-3" />
@@ -535,6 +568,10 @@ export function JobDetailsModal({
             <TabsTrigger value="losses" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <TrendingDown className="h-3 w-3" />
               Perdas
+            </TabsTrigger>
+            <TabsTrigger value="first-piece" className="flex items-center gap-1 text-[10px] sm:text-xs">
+              <ScanEye className="h-3 w-3" />
+              Primeira peça
             </TabsTrigger>
             <TabsTrigger value="photos" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <Camera className="h-3 w-3" />
@@ -631,6 +668,24 @@ export function JobDetailsModal({
                   </div>
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="dispatch_deadline">Data-limite de despacho</Label>
+                  <Controller
+                    name="dispatch_deadline"
+                    control={control}
+                    render={({ field }) => (
+                      <Input
+                        {...field}
+                        id="dispatch_deadline"
+                        type="date"
+                        value={field.value ?? ''}
+                        aria-invalid={Boolean(errors.dispatch_deadline)}
+                        className={errors.dispatch_deadline ? 'border-destructive' : ''}
+                      />
+                    )}
+                  />
+                  <p className="text-xs text-muted-foreground">Dia em que a OS precisa sair para a expedição. Opcional.</p>
+                </div>
+                <div className="space-y-2">
                   <Label htmlFor="notes">{t('common.notes')}</Label>
                   <Controller
                     name="notes"
@@ -648,7 +703,7 @@ export function JobDetailsModal({
                       <Building className="h-6 w-6 text-indicator-info" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-lg font-semibold text-foreground">{jobView.client}</h3>
+                      <h2 className="text-lg font-semibold text-foreground">{jobView.client}</h2>
                       <p className="text-muted-foreground mt-1">{jobView.product}</p>
                     </div>
                   </div>
@@ -733,6 +788,10 @@ export function JobDetailsModal({
             </ScrollArea>
           </TabsContent>
 
+          <TabsContent value="first-piece" className="mt-4">
+            <FirstPieceApprovalTab jobId={jobView.id} />
+          </TabsContent>
+
           <TabsContent value="costs">
             <JobCostsTab jobId={jobView.id} />
           </TabsContent>
@@ -756,7 +815,9 @@ export function JobDetailsModal({
           <DialogHeader>
             <DialogTitle>Cancelar OS {jobView.order_number}</DialogTitle>
             <DialogDescription>
-              O motivo é obrigatório e fica registrado na OS.
+              O motivo é obrigatório e fica registrado na OS. O cancelamento também põe as tarefas de
+              embalagem deste pedido em espera e, enquanto elas ficarem assim, o envio não pode ser
+              despachado. Reabrir a OS não tira as tarefas da espera: alguém precisa liberar cada uma.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">

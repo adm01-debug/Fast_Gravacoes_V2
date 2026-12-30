@@ -7,6 +7,36 @@ import { logger } from '@/lib/logger';
  * aba aberta continua rodando o bundle antigo ate recarregar. Recarregar
  * sozinho perderia formulario/ordem em andamento, por isso apenas avisamos.
  */
+/**
+ * A.19.59: logica do aviso de atualizacao isolada do hook para poder ser
+ * testada. Chama `aoFicarPronto` quando um build novo termina de instalar em
+ * uma aba que ja estava controlada pelo service worker antigo.
+ */
+export function observarAtualizacaoDoWorker(
+  registration: ServiceWorkerRegistration,
+  aoFicarPronto: () => void,
+): void {
+  const acompanhar = (worker: ServiceWorker) => {
+    const conferir = () => {
+      if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+        aoFicarPronto();
+      }
+    };
+    if (worker.state === 'installed') conferir();
+    else worker.addEventListener('statechange', conferir);
+  };
+
+  // Atualizacao ja instalada antes deste componente montar.
+  if (registration.waiting) {
+    acompanhar(registration.waiting);
+    return;
+  }
+  registration.addEventListener('updatefound', () => {
+    const installing = registration.installing;
+    if (installing) acompanhar(installing);
+  });
+}
+
 export function useServiceWorkerUpdate(): {
   updateReady: boolean;
   reload: () => void;
@@ -19,24 +49,8 @@ export function useServiceWorkerUpdate(): {
     let cancelled = false;
 
     const observar = (registration: ServiceWorkerRegistration) => {
-      const acompanhar = (worker: ServiceWorker) => {
-        const conferir = () => {
-          if (!cancelled && worker.state === 'installed' && navigator.serviceWorker.controller) {
-            setUpdateReady(true);
-          }
-        };
-        if (worker.state === 'installed') conferir();
-        else worker.addEventListener('statechange', conferir);
-      };
-
-      // Atualizacao ja instalada antes deste componente montar.
-      if (registration.waiting) {
-        acompanhar(registration.waiting);
-        return;
-      }
-      registration.addEventListener('updatefound', () => {
-        const installing = registration.installing;
-        if (installing) acompanhar(installing);
+      observarAtualizacaoDoWorker(registration, () => {
+        if (!cancelled) setUpdateReady(true);
       });
     };
 
