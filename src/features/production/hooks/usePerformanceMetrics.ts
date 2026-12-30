@@ -48,7 +48,7 @@ export function usePerformanceMetrics(componentName: string) {
           }
         });
       } catch (err) {
-        // Silently fail telemetry persistence to not impact user
+        console.error('Failed to persist telemetry trace:', err);
       }
     };
 
@@ -85,7 +85,7 @@ export function usePerformanceMetrics(componentName: string) {
         }
       });
     } catch (err) {
-      // Silently fail telemetry persistence
+      console.error('Failed to persist fetch telemetry:', err);
     }
   };
 

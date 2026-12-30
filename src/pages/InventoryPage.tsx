@@ -117,7 +117,7 @@ export default function InventoryPage() {
 
 
         {/* Inventory Stats */}
-        <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
+        <InventoryStats items={items} lowStockItems={lowStockItems} stats={stats} />
 
         <Tabs defaultValue="inventory" className="space-y-6">
           <TabsList className="bg-muted/50 p-1">
@@ -176,7 +176,7 @@ export default function InventoryPage() {
                 filteredItems.map((item) => (
                   <InventoryCard
                     key={item.id}
-                    item={item as InventoryItem}
+                    item={item}
                     onMovement={recordMovement}
                     isSelected={selectedItems.has(item.id)}
                     onSelect={(id: string, checked: boolean) => {
@@ -233,13 +233,13 @@ export default function InventoryPage() {
       <BatchQRLabelModal
         open={isBatchQRModalOpen}
         onOpenChange={setIsBatchQRModalOpen}
-        items={items.filter(i => selectedItems.has(i.id)) as InventoryItem[]}
+        items={items.filter(i => selectedItems.has(i.id))}
       />
 
       <AIPredictionValidationModal
         open={isAIPredictionModalOpen}
         onOpenChange={setIsAIPredictionModalOpen}
-        items={items as InventoryItem[]}
+        items={items}
         movements={movements || []}
       />
     </MainLayout>
