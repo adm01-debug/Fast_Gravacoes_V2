@@ -158,16 +158,16 @@ export function RateLimitSettings() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => handleEdit(setting)}
-                       aria-label="Editar">
+                        onClick={() => handleEdit(setting)} aria-label={'Editar limite'}
+                      >
                         <Pencil className="h-4 w-4" />
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon"
                         className="text-destructive"
-                        onClick={() => setDeleteId(setting.id)}
-                       aria-label="Excluir">
+                        onClick={() => setDeleteId(setting.id)} aria-label={'Excluir limite'}
+                      >
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
