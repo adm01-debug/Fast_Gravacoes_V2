@@ -8,7 +8,6 @@ import { DbJob, DbMachine, DbTechnique, useUpdateJobStatus } from '@/features/jo
 import { JobBlock } from './JobBlock';
 import { CalendarGroupBy, CalendarOverlays, CalendarZoomLevel, getOccupancyColor } from './types';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
 import { DndContext, closestCenter, useDroppable, DragOverlay } from '@dnd-kit/core';
 import { useDailyDragDrop } from '@/features/jobs';
 import { JobQuickActions } from './JobQuickActions';
