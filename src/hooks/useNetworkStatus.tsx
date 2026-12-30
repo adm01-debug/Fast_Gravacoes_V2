@@ -51,7 +51,7 @@ interface NetworkStatusProviderProps {
 
 export function NetworkStatusProvider({
   children,
-  pingUrl = "/auth/v1/settings",
+  pingUrl = "/functions/v1/health-check",
   pingInterval = 60000,
 }: NetworkStatusProviderProps) {
   const [state, setState] = React.useState<NetworkState>({
