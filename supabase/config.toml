@@ -46,6 +46,11 @@ additional_redirect_urls = [
   "https://*-adm01-debug.vercel.app/reset-password",
 ]
 
+# A.15.27/A.15.29: break-glass de MFA (usuario perdeu o celular).
+# Exige papel admin/coordinator/manager E aal2 do chamador.
+[functions.admin-reset-mfa]
+verify_jwt = true
+
 [functions.approve-password-reset]
 verify_jwt = true
 
@@ -54,15 +59,6 @@ verify_jwt = true
 
 [functions.backup-scheduler]
 verify_jwt = true
-
-[functions.bitrix24-sync]
-# verify_jwt = false: o callback OAuth do Bitrix chega do navegador sem Bearer
-# e seria rejeitado pelo gateway com 401 antes do handler. A function se
-# protege por action: webhook exige BITRIX24_WEBHOOK_SECRET, em verificação
-# única, aceito no cabeçalho x-bitrix-webhook-secret ou em ?token= — o webhook
-# de saída do Bitrix só permite configurar a URL, não cabeçalhos,
-# oauth-* exige credenciais próprias, push/sync exigem auth interna.
-verify_jwt = false
 
 [functions.calculate-inventory-intelligence]
 verify_jwt = true
