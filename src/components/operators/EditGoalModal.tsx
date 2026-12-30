@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useOperatorGoals, GoalType, GOAL_TYPE_LABELS, OperatorGoal } from '@/features/production';
 import { Loader2, Pencil } from 'lucide-react';
 import { safeParseFloat } from '@/lib/utils';
+import { useDirtyForm } from '@/contexts/DirtyFormContext';
 
 interface EditGoalModalProps {
   open: boolean;
@@ -36,6 +37,20 @@ function toFormState(goal: OperatorGoal): GoalFormState {
 export function EditGoalModal({ open, onOpenChange, goal, operatorName }: EditGoalModalProps) {
   const { updateGoal, isUpdating } = useOperatorGoals();
   const [formData, setFormData] = useState<GoalFormState | null>(goal ? toFormState(goal) : null);
+
+  // A.18.43: meta corrigida pela metade era descartada ao sair da tela.
+  const inicial = goal ? toFormState(goal) : null;
+  const sujo =
+    !!formData &&
+    !!inicial &&
+    (formData.goal_type !== inicial.goal_type ||
+      formData.target_value !== inicial.target_value ||
+      formData.period_start !== inicial.period_start ||
+      formData.period_end !== inicial.period_end);
+  const descartar = useCallback(() => {
+    setFormData(goal ? toFormState(goal) : null);
+  }, [goal]);
+  useDirtyForm(open && sujo, descartar);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
