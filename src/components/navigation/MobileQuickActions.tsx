@@ -126,13 +126,12 @@ export function MobileQuickActions() {
       </AnimatePresence>
 
       {/* FAB Container - positioned above bottom nav */}
-      {/* A.14.8: o botao flutuante de acoes nao pode sair na impressao. */}
-      <div className="print-hidden fixed bottom-20 right-4 z-50 pb-safe">
+      <div className="fixed bottom-20 right-4 z-50 pb-safe">
         {/* Action buttons */}
         <AnimatePresence>
           {isOpen && (
             <div ref={menuRef} id="mobile-quick-actions-menu" className="absolute bottom-16 right-0 flex flex-col-reverse items-end gap-3 mb-2">
-              {actions.map((action, _index) => {
+              {actions.map((action, index) => {
                 const Icon = action.icon;
                 return (
                   <div key={action.id} className="flex items-center gap-3">
