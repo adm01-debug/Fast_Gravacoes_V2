@@ -28,7 +28,7 @@ import { OperatorPerformanceTab } from '@/components/operators/OperatorPerforman
 import { OperatorGoalsTab } from '@/components/operators/OperatorGoalsTab';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { SkillsMatrix } from '@/components/operators/SkillsMatrix';
 
 const formatLastSeen = (date: Date | undefined) => {
   if (!date) return null;
@@ -115,10 +115,12 @@ export default function OperatorsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl font-display font-bold gradient-text">Operadores</h1>
+              <h1 className="text-3xl font-display font-black tracking-tighter">
+                <span className="gradient-text animate-pulse-glow">Workforce Excellence 10/10</span>
+              </h1>
               <FavoriteButton path="/operators" name="Operadores" />
             </div>
-            <p className="text-muted-foreground">Gerencie os operadores e suas permissões de máquinas</p>
+            <p className="text-muted-foreground">Orquestração de capital humano e competências técnicas</p>
           </div>
           
           <div className="flex items-center gap-3">
