@@ -20,7 +20,7 @@ export function VisualReference({ goldStandardUrl, failureStandardUrl }: VisualR
         </CardHeader>
         <CardContent className="px-4 pb-4">
           <div
-            {...clickableProps(() => goldStandardUrl && window.open(sanitizeUrl(goldStandardUrl), '_blank'), { label: 'Abrir padrão de ouro', disabled: !goldStandardUrl })}
+            {...clickableProps(() => goldStandardUrl && window.open(sanitizeUrl(goldStandardUrl), '_blank', 'noopener,noreferrer'), { label: 'Abrir padrão de ouro', disabled: !goldStandardUrl })}
             className="aspect-video bg-muted rounded flex flex-col items-center justify-center border-2 border-dashed border-success/20 group cursor-pointer hover:bg-success/5 transition-colors overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success"
           >
             {goldStandardUrl ? (
@@ -45,7 +45,7 @@ export function VisualReference({ goldStandardUrl, failureStandardUrl }: VisualR
         </CardHeader>
         <CardContent className="px-4 pb-4">
           <div
-            {...clickableProps(() => failureStandardUrl && window.open(sanitizeUrl(failureStandardUrl), '_blank'), { label: 'Abrir padrão de falha', disabled: !failureStandardUrl })}
+            {...clickableProps(() => failureStandardUrl && window.open(sanitizeUrl(failureStandardUrl), '_blank', 'noopener,noreferrer'), { label: 'Abrir padrão de falha', disabled: !failureStandardUrl })}
             className="aspect-video bg-muted rounded flex flex-col items-center justify-center border-2 border-dashed border-rose-500/20 group cursor-pointer hover:bg-rose-500/5 transition-colors overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
             {failureStandardUrl ? (

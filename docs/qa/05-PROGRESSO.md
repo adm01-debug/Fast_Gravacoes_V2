@@ -552,7 +552,7 @@ Nenhum outro teste dos scripts estava vermelho.
 - **Etapa 026** — decisão do dono sobre recuperação a um ponto no tempo (custo) e resultado do teste de restauração.
 - **Etapa 027** — as duas consultas de diagnóstico de `error_logs` e a mensagem dominante.
 - **Etapa 115 / 238–247** — decisão por função de servidor sem dono: agendar, desativar ou manter.
-- **Etapa 122** — lista dos 28 arquivos acima de 500 linhas e a regra combinada.
+- **Etapa 122** — lista dos arquivos acima de 500 linhas e a regra combinada: registrada na própria linha da etapa 122 (18 arquivos em `src/` + 3 funções de servidor; o baseline antigo de 28 caiu pelas etapas 119 e 120).
 - **Etapa 296** — decisão do dono sobre a API do ERP.
 - **Etapa 300** — tabela antes / depois / pendente dos alertas do contexto gerado.
 
