@@ -53,7 +53,7 @@ export function useMLPredictions() {
   const queryClient = useQueryClient();
 
   // Fetch active predictions
-  const { data: predictions = [], isLoading: loadingPredictions, refetch } = useQuery({
+  const { data: predictions = [], isLoading: loadingPredictions, refetch, error: predictionsError } = useQuery({
     queryKey: ['ml-predictions'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -75,7 +75,7 @@ export function useMLPredictions() {
   });
 
   // Fetch prediction history
-  const { data: predictionHistory = [], isLoading: loadingHistory } = useQuery({
+  const { data: predictionHistory = [], isLoading: loadingHistory, error: historyError, refetch: refetchHistory } = useQuery({
     queryKey: ['ml-prediction-history'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -92,7 +92,7 @@ export function useMLPredictions() {
   });
 
   // Fetch machines
-  const { data: machines = [] } = useQuery({
+  const { data: machines = [], error: machinesError, refetch: refetchMachines } = useQuery({
     queryKey: ['machines-for-ml'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -209,9 +209,16 @@ export function useMLPredictions() {
     machines,
     stats,
     isLoading: loadingPredictions || loadingHistory,
+    // Etapa 167: falha de leitura deixava a tela sem previsao, igual a "nenhum risco detectado".
+    error: predictionsError || historyError || machinesError || null,
     generatePredictions,
     acknowledgePrediction,
     refetch,
+    refetchAll: () => {
+      void refetch();
+      void refetchHistory();
+      void refetchMachines();
+    },
     getRiskLevel,
     getPredictionTypeLabel,
   };
