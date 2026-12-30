@@ -191,7 +191,7 @@ export function SecurityOverviewCard() {
 
         {/* Security Checks */}
         <div className="space-y-3">
-          <h4 className="text-sm font-medium text-muted-foreground">Verificações de Segurança</h4>
+          <h3 className="text-sm font-medium text-muted-foreground">Verificações de Segurança</h3>
           <div className="space-y-2">
             {securityChecks.map((check) => (
               <div

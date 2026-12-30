@@ -40,6 +40,14 @@ export const saveTPMNotificationPreferences = (prefs: Partial<TPMNotificationPre
   return updated;
 };
 
+/** O listener de TPM toca o som deste alerta? Se sim, outra tela não repete. */
+export const tpmAlertHasSound = (alertType: string) => {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+  const prefs = getPreferences();
+  if (!prefs.soundEnabled) return false;
+  return (alertType === 'critical' && prefs.criticalAlerts) || (alertType === 'overdue' && prefs.overdueMaintenance);
+};
+
 export const useTPMNotifications = () => {
   const {
     permission,
@@ -198,50 +206,55 @@ export const useTPMNotifications = () => {
         return { success: true, needsValidation: true, recipients, machine };
       }
 
-      const { data: user } = await supabase.auth.getUser();
+      const machineName = machine.name;
 
-      // Email e WhatsApp não têm provedor de envio: registrar o mesmo status que
-      // a função tpm-notifications usa para canal sem provedor, em vez de
-      // 'failure' — é configuração ausente, não falha de entrega, e é esse valor
-      // que a tela de logs mostra como "Sem provedor".
+      // Etapa 223: a trilha tpm_notification_logs so aceita escrita do servidor
+      // (service role) - o navegador nao grava mais nada nela. E-mail e WhatsApp
+      // passam pela ponte autenticada tpm-notification-test, que resolve o
+      // provedor no servidor e devolve sucesso, destinatarios e motivo.
+      const destinatarios = recipients.map((r) => r.user_id);
+
       if (channel === 'email' || channel === 'whatsapp') {
-        const { error: logError } = await supabase
-          .from('tpm_notification_logs')
-          .insert({
-            machine_id: machineId,
-            user_id: user.user?.id,
-            channel,
-            severity: 'critical',
-            status: 'provider_not_configured',
-            error_message: `Canal ${channel} sem provedor de envio configurado`,
-            recipient: `${recipients.length} destinatários`,
-            payload: { test: true, machine_name: machine.name, recipients: recipients.map(r => r.user_id), reason: 'provider_not_configured' }
-          });
+        const { data: resposta, error: bridgeError } = await supabase.functions.invoke(
+          'tpm-notification-test',
+          { body: { channel, machine_id: machineId, recipient_ids: destinatarios } },
+        );
 
-        if (logError) throw logError;
+        const motivo = resposta?.ok === false
+          ? (resposta.error?.code ?? 'test_request_failed')
+          : (resposta?.data?.reason ?? (bridgeError ? 'test_request_failed' : undefined));
 
-        toast.error(`Canal ${channel} sem provedor de envio configurado — nada foi enviado.`);
-        return { success: false, recipients, reason: 'provider_not_configured' };
+        if (bridgeError || resposta?.ok === false || !resposta?.data?.success) {
+          toast.error(
+            motivo === 'provider_not_configured'
+              ? `Canal ${channel} sem provedor de envio configurado - nada foi enviado.`
+              : resposta?.data?.error ?? resposta?.error?.message ?? `Nao foi possivel enviar o teste por ${channel}.`,
+          );
+          return { success: false, recipients, reason: motivo ?? 'test_request_failed' };
+        }
+
+        toast.success(`Teste de ${channel} entregue ao provedor para ${resposta.data.sent ?? destinatarios.length} destinatario(s).`);
+        return { success: true, recipients };
       }
 
       const delivered = sendNotification({
         title: '🚨 Teste de Notificação TPM',
-        body: `Máquina: ${machine.name} - Este é um teste para ${recipients.length} destinatários.`,
+        body: `Máquina: ${machineName} - Este é um teste para ${recipients.length} destinatários.`,
         tag: 'tpm-test',
       });
 
-      const { error: logError } = await supabase
-        .from('tpm_notification_logs')
-        .insert({
+      const { error: logError } = await supabase.functions.invoke('security-alert', {
+        body: {
+          event_type: 'notification_test',
           machine_id: machineId,
-          user_id: user.user?.id,
           channel,
-          severity: 'critical',
+          severity: 'low',
           status: delivered ? 'success' : 'failure',
           error_message: delivered ? null : 'Push não entregue (permissão negada ou navegador sem suporte)',
           recipient: `${recipients.length} destinatários`,
-          payload: { test: true, machine_name: machine.name, recipients: recipients.map(r => r.user_id) }
-        });
+          payload: { test: true, machine_name: machineName, recipients: recipients.map(r => r.user_id) },
+        },
+      });
 
       if (logError) throw logError;
 
@@ -258,25 +271,6 @@ export const useTPMNotifications = () => {
       return { success: false, recipients: [] };
     }
   }, [sendNotification]);
-
-  // Listen to realtime maintenance alerts
-  useRealtimeChannel('tpm-alerts-notifications', [{ table: 'maintenance_alerts' }], async (payload) => {
-    if (permission !== 'granted') return;
-    const newAlert = payload.new as MaintenanceAlert;
-
-    const { data: machine } = await supabase
-      .from('machines')
-      .select('id, name, code')
-      .eq('id', newAlert.machine_id)
-      .single();
-
-    const alertWithMachine = {
-      ...newAlert,
-      machine: machine || undefined
-    };
-
-    sendMaintenanceNotification(alertWithMachine);
-  });
 
   // Cleanup old notified alerts periodically
   useEffect(() => {
@@ -303,4 +297,28 @@ export const useTPMNotifications = () => {
     savePreferences: saveTPMNotificationPreferences,
     sendTestNotification,
   };
+};
+
+/** Único assinante dos alertas em tempo real: montar só no NotificationIntegrator. */
+export const useTPMAlertListener = () => {
+  const { sendMaintenanceNotification } = useTPMNotifications();
+  // O useRealtimeChannel guarda o callback da 1a renderização; o ref entrega o atual.
+  const notificarRef = useRef(sendMaintenanceNotification);
+  useEffect(() => {
+    notificarRef.current = sendMaintenanceNotification;
+  }, [sendMaintenanceNotification]);
+
+  // Só INSERT: resolver ou marcar como lido é UPDATE e não pode avisar de novo.
+  useRealtimeChannel('tpm-alerts-notifications', [{ table: 'maintenance_alerts', event: 'INSERT' }], async (payload) => {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const newAlert = payload.new as MaintenanceAlert;
+
+    const { data: machine } = await supabase
+      .from('machines')
+      .select('id, name, code')
+      .eq('id', newAlert.machine_id)
+      .single();
+
+    notificarRef.current({ ...newAlert, machine: machine || undefined });
+  });
 };
