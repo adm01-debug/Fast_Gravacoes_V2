@@ -43,7 +43,11 @@ export function parseRetryAfterMs(value: string | null, agora = Date.now()): num
   return Math.max(0, data - agora);
 }
 
-export async function edgeFunctionFetch(path: string, init: RequestInit = {}): Promise<Response> {
+export async function edgeFunctionFetch(
+  path: string,
+  init: RequestInit = {},
+  { respostaCrua = false }: { respostaCrua?: boolean } = {},
+): Promise<Response> {
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
   const { data } = await supabase.auth.getSession();
   const accessToken = data.session?.access_token;
@@ -58,6 +62,9 @@ export async function edgeFunctionFetch(path: string, init: RequestInit = {}): P
     ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     ...(init.headers as Record<string, string> | undefined),
   };
+
+  // Sonda de saúde: o 5xx é a própria resposta, não lança nem conta no circuito.
+  if (respostaCrua) return fetch(`${supabaseUrl}/functions/v1/${path}`, { ...init, headers });
 
   const breaker = breakerFor(path);
   try {

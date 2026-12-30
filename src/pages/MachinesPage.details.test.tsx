@@ -94,6 +94,7 @@ vi.mock('@/features/production', async () => {
   };
 });
 
+vi.mock('@/contexts/ConfirmationContext', () => ({ useConfirmation: () => ({ confirm: vi.fn() }) }));
 import MachinesPage from './MachinesPage';
 
 describe('MachinesPage → MachineDetailsModal', () => {

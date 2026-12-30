@@ -9,7 +9,8 @@ import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId } from "../_shared/logger.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { toCheckStatus } from "../_shared/checkStatus.ts";
-import { type Coleta, eventoDoMonitor, mudouDeEstado } from "./persistencia.ts";
+import { eventoDoMonitor } from "./persistencia.ts";
+import { limparEvento } from "../_shared/sentry-mascara.ts";
 
 /**
  * Etapa 213: grava a degradacao em `security_events` com o contrato real da
@@ -38,7 +39,7 @@ interface HealthResponse {
   checks?: Record<string, { status: string; observedValue?: unknown; output?: string }>;
 }
 
-async function forwardToSentry(dsn: string, payload: HealthResponse, requestId: string) {
+export async function forwardToSentry(dsn: string, payload: HealthResponse, requestId: string) {
   // Parse DSN: https://<key>@<host>/<project_id>
   const match = dsn.match(/^https:\/\/([^@]+)@([^/]+)\/(\d+)$/);
   if (!match) return;
@@ -65,7 +66,7 @@ async function forwardToSentry(dsn: string, payload: HealthResponse, requestId: 
     await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Sentry-Auth": auth },
-      body: JSON.stringify(event),
+      body: JSON.stringify(limparEvento(event)),
       signal: AbortSignal.timeout(5_000),
     });
   } catch {
@@ -126,19 +127,6 @@ if (import.meta.main) Deno.serve(async (req) => {
   const status = toCheckStatus(health?.status);
   log.info("health_polled", { status, latencyMs });
 
-  // A coleta anterior, lida antes de gravar esta: so se registra o que mudou.
-  const { data: anterior, error: erroAnterior } = await supabase
-    .from("edge_health_history")
-    .select("status, checks")
-    .eq("source", "health-monitor")
-    .order("captured_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (erroAnterior) {
-    log.warn("edge_health_previous_failed", { error: erroAnterior.message });
-  }
-  const mudou = mudouDeEstado(anterior as Coleta | null, { status, checks: health?.checks ?? {} });
-
   // Persistir a coleta para alimentar o resumo consolidado de /status.
   // Falha na persistência nunca deve derrubar o monitor.
   const { error: persistError } = await supabase.from("edge_health_history").insert({
@@ -151,7 +139,7 @@ if (import.meta.main) Deno.serve(async (req) => {
     log.warn("edge_health_persist_failed", { error: persistError.message });
   }
 
-  if (status !== "pass" && mudou) {
+  if (status !== "pass") {
     // Audit in security_events
     // security_events nao possui description/metadata: as colunas reais sao
     // severity (NOT NULL) e details. O insert anterior passava colunas

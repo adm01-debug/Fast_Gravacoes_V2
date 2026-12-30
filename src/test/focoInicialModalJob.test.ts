@@ -20,7 +20,7 @@ describe('A.18.119 ? foco inicial do modal de job', () => {
 
   it('o useRef do titulo e declarado no topo do componente (antes do early return)', () => {
     const ref = modal.indexOf('const tituloRef = useRef');
-    const early = modal.indexOf('if (!jobView) return null;');
+    const early = modal.indexOf('if (!jobView) return checklist;');
     expect(ref).toBeGreaterThan(-1);
     expect(early).toBeGreaterThan(ref);
   });
