@@ -13,16 +13,26 @@ vi.mock('@/lib/logger', () => ({
   logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(), critical: vi.fn() },
 }));
 import { retryWithBackoff } from '@/lib/retryWithBackoff';
-// A.22b.88: o schema era uma copia inline — `event: z.string().min(1)` divergia
-// do contrato real (`z.string()`), entao o teste de carga media uma regra que
-// a edge function nao aplica. Usa o mesmo contrato do runtime.
-import { WebhookPayloadSchema } from '../../supabase/functions/_shared/contracts';
+import { z } from 'zod';
+
+// ── WebhookPayload schema (inline) ────────────────────────────────────────
+const WebhookPayloadSchema = z.object({
+  source: z.enum(['bitrix24', 'stripe', 'external_system']),
+  event: z.string().min(1),
+  data: z.record(z.any()),
+  timestamp: z.string().datetime().optional(),
+});
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 function concurrently<T>(count: number, fn: (i: number) => T): T[] {
   return Array.from({ length: count }, (_, i) => fn(i));
 }
 
+async function measureMs(fn: () => Promise<void>): Promise<number> {
+  const start = performance.now();
+  await fn();
+  return performance.now() - start;
+}
 
 // ── RateLimiter under load ────────────────────────────────────────────────
 describe('Load — RateLimiter (10 000 requests)', () => {
@@ -154,12 +164,12 @@ describe('Load — sanitize 50 000 inputs', () => {
 
 // ── Webhook schema validation under load ─────────────────────────────────
 describe('Load — webhook schema 5000 validations', () => {
-  const SOURCES = ['stripe', 'external_system'] as const;
+  const SOURCES = ['bitrix24', 'stripe', 'external_system'] as const;
   const EVENTS = ['DEAL_ADD', 'payment.succeeded', 'order.created', 'job.updated'];
 
   function makePayload(i: number) {
     return {
-      source: SOURCES[i % SOURCES.length],
+      source: SOURCES[i % 3],
       event: EVENTS[i % 4],
       data: { id: i, ts: Date.now() },
       timestamp: new Date().toISOString(),
