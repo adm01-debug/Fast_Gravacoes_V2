@@ -1,9 +1,3 @@
-/* eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps, react-hooks/preserve-manual-memoization -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useCallback, useEffect } from 'react';
 import { logger } from '@/lib/logger';
 
@@ -18,7 +12,7 @@ import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 
 // Default VAPID public key - should be overridden by environment variable
-const DEFAULT_VAPID_PUBLIC_KEY = 'BNqegy2GmfICoO05Urf9cuBPcEBFBUXhZSQQbQUvT0xta8hOQU3iZOwUnLh4ahv0qA5hELrJCkPf7xE4B99psuo';
+const DEFAULT_VAPID_PUBLIC_KEY = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U';
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -51,10 +45,7 @@ export function usePushSubscription() {
   }, [user]);
 
   const checkSubscription = useCallback(async () => {
-    // Recompute support locally instead of reading the `isSupported` state,
-    // which is still false during the first render where this is called.
-    const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-    if (!supported) return false;
+    if (!isSupported) return false;
 
     try {
       const registration = await navigator.serviceWorker.ready;
@@ -63,10 +54,9 @@ export function usePushSubscription() {
       setIsSubscribed(subscribed);
       return subscribed;
     } catch (error) {
-      logger.warn('Falha em notificacao push', error, 'usePushSubscription');
       return false;
     }
-  }, []);
+  }, [isSupported]);
 
   const subscribe = useCallback(async () => {
     if (!user) {
@@ -130,7 +120,6 @@ export function usePushSubscription() {
       toast.success('Push notifications ativadas com sucesso!');
       return true;
     } catch (error) {
-      logger.warn('Falha em notificacao push', error, 'usePushSubscription');
       toast.error('Erro ao ativar push notifications');
       return false;
     } finally {
@@ -166,7 +155,6 @@ export function usePushSubscription() {
       toast.success('Push notifications desativadas');
       return true;
     } catch (error) {
-      logger.warn('Falha em notificacao push', error, 'usePushSubscription');
       toast.error('Erro ao desativar push notifications');
       return false;
     } finally {
@@ -194,33 +182,17 @@ export function usePushSubscription() {
 
       if (data?.vapid_configured === false) {
         toast.warning('VAPID keys não configuradas. Notificações em modo simulado.');
-      } else if (typeof data?.sent === 'number' && data.sent === 0) {
-        // A funcao responde 200 com `sent: 0` sem inscricao ativa ou quando
-        // todas as entregas falham: nenhum aparelho recebeu o teste.
-        toast.error('Nenhum aparelho recebeu o teste: sem inscrição ativa ou entrega falhou.');
       } else {
         toast.success('Notificação de teste enviada!');
       }
     } catch (error) {
-      logger.warn('Falha em notificacao push', error, 'usePushSubscription');
       toast.error('Erro ao enviar notificação');
     }
   }, [user]);
 
-  /**
-   * Comunicado para toda a equipe (broadcast). Ate agora este metodo existia e
-   * ninguem chamava: o gate de papel de `send-push-notification` exigia
-   * coordinator/admin num trecho e admin/manager no outro, e o formulario nunca
-   * foi montado na tela. Agora o Painel de Seguranca usa e o motivo da recusa
-   * volta para quem enviou em vez de virar `false` silencioso.
-   */
-  const broadcastNotification = useCallback(async (
-    title: string,
-    body: string,
-    data?: Record<string, unknown>,
-  ): Promise<{ ok: boolean; erro?: string }> => {
+  const broadcastNotification = useCallback(async (title: string, body: string, data?: Record<string, unknown>) => {
     try {
-      const { data: resposta, error } = await supabase.functions.invoke('send-push-notification', {
+      const { error } = await supabase.functions.invoke('send-push-notification', {
         body: {
           broadcast: true,
           title,
@@ -231,30 +203,12 @@ export function usePushSubscription() {
       });
 
       if (error) {
-        return { ok: false, erro: error.message || 'Falha ao enviar o comunicado' };
+        return false;
       }
-      // A funcao responde 200 com `sent: 0` quando ninguem esta inscrito (e
-      // `status: failed` quando todos os envios falham). Sem olhar esse numero
-      // a tela diria "enviado" para uma equipe que nao recebeu nada.
-      if (resposta && resposta.sent === 0) {
-        return {
-          ok: false,
-          erro: typeof resposta.message === 'string' && resposta.message
-            ? 'Nenhum aparelho inscrito para receber o comunicado.'
-            : 'Nenhum aparelho recebeu o comunicado.',
-        };
-      }
-      if (resposta && resposta.success === false) {
-        return {
-          ok: false,
-          erro: typeof resposta.error === 'string' && resposta.error
-            ? resposta.error
-            : 'Nenhum aparelho inscrito para receber o comunicado.',
-        };
-      }
-      return { ok: true };
+
+      return true;
     } catch (error) {
-      return { ok: false, erro: error instanceof Error ? error.message : 'Falha ao enviar o comunicado' };
+      return false;
     }
   }, []);
 
