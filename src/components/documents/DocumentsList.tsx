@@ -194,7 +194,7 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[150px]">
+            <SelectTrigger aria-label="Filtrar documentos por status" className="w-[150px]">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>

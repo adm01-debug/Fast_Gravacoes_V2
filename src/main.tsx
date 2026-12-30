@@ -12,6 +12,10 @@ import { logger } from "./lib/logger";
 
 // Initialize i18n
 import "./i18n";
+// A.18b.63: mensagens de validacao (zod) no mesmo idioma do produto.
+import { configurarValidacaoEmPortugues } from "@/lib/zodPtBr";
+
+configurarValidacaoEmPortugues();
 
 // Import global providers
 import { AccessibilityProvider } from "./components/accessibility/AccessibilityProvider";
@@ -25,9 +29,13 @@ if (SENTRY_ENABLED) {
   Sentry.init({
     dsn: SENTRY_DSN,
     environment: (import.meta.env.VITE_APP_ENV as string) || "production",
+    // AT.55: sem `release` o Sentry nao consegue dizer "esse erro e' da versao
+    // que subiu hoje" nem casar o stacktrace com os fontes.
+    release: __APP_RELEASE__,
     tracesSampleRate: 0.1,
     replaysSessionSampleRate: 0,
     replaysOnErrorSampleRate: 0.1,
+    integrations: [Sentry.browserTracingIntegration()],
   });
 }
 
