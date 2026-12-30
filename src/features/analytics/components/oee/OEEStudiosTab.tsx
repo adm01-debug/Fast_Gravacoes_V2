@@ -70,7 +70,7 @@ export function OEEStudiosTab({ data, machinesAtWorldClass, machinesBelowTarget,
                             </div>
                             <div className="text-right">
                               <p className={cn("text-sm font-black", getOEEColor(m.oee))}>{m.oee.toFixed(1)}%</p>
-                              <p className={cn("text-[9px] font-bold uppercase", gap >= 0 ? "text-success" : "text-destructive")}>
+                              <p className={cn("text-[11px] font-bold uppercase", gap >= 0 ? "text-success" : "text-destructive")}>
                                 {gap >= 0 ? `+${gap.toFixed(1)}%` : `${gap.toFixed(1)}%`}
                               </p>
                             </div>

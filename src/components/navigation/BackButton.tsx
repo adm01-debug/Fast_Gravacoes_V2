@@ -1,20 +1,10 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useLocation } from "react-router-dom";
-import { ChevronLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useEffect, useState, useCallback } from "react";
-import { useHapticFeedback } from "@/hooks/use-haptic-feedback";
-import { useDevice } from "@/hooks/use-device";
-import { SoundFeedback } from "@/lib/soundFeedback";
-import { useSmartBack } from "@/hooks/use-smart-back";
-import { useDirtyGuard } from "@/contexts/DirtyFormContext";
-import { hasActiveDialogSentinel } from "./DialogHistoryGuard";
-import { trackNavBack, trackDeepLinkExit } from "@/lib/navTelemetry";
+import { useCallback } from "react";
+import { useBackNavigation } from "@/hooks/use-back-navigation";
+import { useNavFeedback } from "@/hooks/useNavFeedback";
 import {
   Tooltip,
   TooltipContent,
@@ -22,54 +12,49 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-
+/** Rotas de utilidade onde nao existe "voltar" (login, kiosk, portal publico). */
+const ROTAS_SEM_VOLTAR = ["/", "/auth", "/reset-password", "/install", "/track"];
 
 interface BackButtonProps {
   className?: string;
-  /** Destino quando não há entrada interna para voltar (deep-link). */
+  /**
+   * Destino quando não há entrada interna para voltar (deep-link).
+   * Sem isso, o pai lógico da rota atual é usado (src/lib/navHierarchy.ts).
+   */
   fallbackTo?: string;
+  /**
+   * A.18.29: no kiosk o Voltar nunca pode ficar escondido por viewport
+   * estreito nem abaixo de 44px de alvo de toque.
+   */
+  variant?: "default" | "kiosk";
+  /** A.18.30: força a exibição mesmo numa rota da lista sem voltar. */
+  sempreVisivel?: boolean;
+  label?: string;
 }
 
-export function BackButton({ className, fallbackTo = '/' }: BackButtonProps) {
+export function BackButton({
+  className,
+  fallbackTo,
+  variant = "default",
+  sempreVisivel = false,
+  label = "Voltar",
+}: BackButtonProps) {
   const location = useLocation();
-  const { trigger } = useHapticFeedback();
-  const { isMobile } = useDevice();
-  const { canGoBack: hasInternalEntry, goBack } = useSmartBack(fallbackTo);
-  const { confirmIfDirty } = useDirtyGuard();
-  const [visible, setVisible] = useState(false);
+  const { voltar: retornoImediato } = useNavFeedback();
+  // A.18.23/A.18.26/A.18.27/A.18.28: seta `ArrowLeft` (padrao de "voltar"),
+  // destino pelo pai logico da rota e uma unica sequencia de volta
+  // (sentinela -> formulario sujo -> historico/pai -> telemetria).
+  const { voltar } = useBackNavigation({ fallbackTo, origin: 'button' });
+  const visivel = sempreVisivel || !ROTAS_SEM_VOLTAR.includes(location.pathname);
+  const ehKiosk = variant === "kiosk";
 
-  useEffect(() => {
-    // Only show if not on home/dashboard or utility pages
-    const isExcluded = ["/", "/operator", "/auth", "/reset-password", "/install", "/track"].includes(location.pathname);
-    setVisible(!isExcluded);
-  }, [location]);
-
+  // A.18.73: o retorno (habito + som) sai no toque, nao no clique.
   const handleBack = useCallback(() => {
-    trigger('light');
-    SoundFeedback.navBack();
-    trackNavBack('button', hasInternalEntry ? 'history' : 'fallback');
-    // Sentinela de dialog primeiro (mesmo padrão de MainLayout/Breadcrumbs/
-    // MobileHeader/hotkeys): com dialog aberto o Voltar só consome a
-    // sentinela — pedir confirmação de "descartar alterações?" aqui seria
-    // enganoso, porque "Sair sem salvar" não sairia da página.
-    if (hasActiveDialogSentinel()) {
-      goBack();
-      return;
-    }
-    confirmIfDirty(() => {
-      // Só conta a saída de deep-link quando ela realmente acontece —
-      // antes de confirmIfDirty um "Continuar editando" viraria métrica
-      // de saída falsa.
-      if (!hasInternalEntry) trackDeepLinkExit(location.pathname);
-      goBack();
-    });
-  }, [trigger, goBack, hasInternalEntry, confirmIfDirty, location.pathname]);
+    retornoImediato();
+    voltar();
+  }, [retornoImediato, voltar]);
 
-  if (!visible) return null;
-
-  if (isMobile) {
-    return null; // Integrated into MobileNavigation
-  }
+  if (!visivel) return null;
 
   return (
     <TooltipProvider delayDuration={400}>
@@ -78,24 +63,26 @@ export function BackButton({ className, fallbackTo = '/' }: BackButtonProps) {
           <Button
             variant="ghost"
             size="sm"
+            onPointerDown={retornoImediato}
             onClick={handleBack}
             className={cn(
               "gap-2 px-3 h-11 text-muted-foreground hover:text-primary transition-all duration-300",
               "border-2 border-transparent hover:border-primary/20 rounded-xl group/back",
               "hover:bg-primary/5 hover:shadow-[0_0_15px_rgba(var(--primary-rgb),0.1)] active:scale-95",
+              ehKiosk && "h-12 min-w-12 text-base bg-background/80 backdrop-blur",
               className
             )}
             aria-label="Voltar para a página anterior"
             aria-keyshortcuts="Alt+ArrowLeft"
           >
             <div className="flex items-center justify-center w-6 h-6 rounded-full bg-muted/30 group-hover/back:bg-primary/20 transition-colors">
-              <ChevronLeft className="h-4 w-4 transition-transform group-hover/back:-translate-x-0.5" />
+              <ArrowLeft className="h-4 w-4 transition-transform group-hover/back:-translate-x-0.5" />
             </div>
-            <span className="text-sm font-bold tracking-tight">Voltar</span>
+            <span className="text-sm font-bold tracking-tight">{label}</span>
           </Button>
         </TooltipTrigger>
         <TooltipContent side="right" className="flex items-center gap-2">
-          <span>Voltar</span>
+          <span>{label}</span>
           <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
             <span className="text-xs">⌥</span>←
           </kbd>

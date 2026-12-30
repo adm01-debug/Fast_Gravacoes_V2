@@ -10,6 +10,27 @@ import { createLogger, getOrCreateRequestId } from "../_shared/logger.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 import { toCheckStatus } from "../_shared/checkStatus.ts";
+import { eventoDoMonitor } from "./persistencia.ts";
+
+/**
+ * Etapa 213: grava a degradacao em `security_events` com o contrato real da
+ * tabela (`event_type`, `severity`, `details`). Devolve o erro em vez de
+ * descarta-lo: o monitor precisa saber que a auditoria nao foi gravada.
+ */
+export async function auditDegradation(
+  client: { from: (t: string) => { insert: (r: unknown) => Promise<{ error: { message: string } | null }> } },
+  input: { status: string; health: HealthResponse | null; latencyMs: number; requestId: string },
+): Promise<{ error: { message: string } | null }> {
+  const { error } = await client.from("security_events").insert(
+    eventoDoMonitor({
+      status: input.status,
+      latencyMs: input.latencyMs,
+      checks: input.health?.checks ?? {},
+      requestId: input.requestId,
+    }),
+  );
+  return { error: error ?? null };
+}
 
 interface HealthResponse {
   // O health-check responde healthy/degraded/unhealthy; chamadas antigas
@@ -53,36 +74,9 @@ async function forwardToSentry(dsn: string, payload: HealthResponse, requestId: 
   }
 }
 
-/**
- * Auditoria da degradação. Separada do handler para ser exercitada por teste
- * com um client dublê: é o ponto em que o monitor já gravou em colunas
- * inexistentes sem que nada reprovasse (etapa 213).
- */
-export async function auditDegradation(
-  supabase: SupabaseClient,
-  entrada: { status: string; health: HealthResponse | null; latencyMs: number; requestId: string },
-): Promise<{ error: { message: string } | null }> {
-  const { status, health, latencyMs, requestId } = entrada;
-  // security_events nao possui description/metadata: as colunas reais sao
-  // severity (NOT NULL) e details. O insert anterior passava colunas
-  // inexistentes e a degradacao nunca era auditada.
-  const { error } = await supabase.from("security_events").insert({
-    event_type: "HEALTH_DEGRADED",
-    // severidade no vocabulario aceito por `SecurityEventsLog` (high/medium seriam
-    // renderizados como "info" e sem toast)
-    severity: status === "fail" ? "error" : "warning",
-    details: {
-      source: "health-monitor",
-      status,
-      latency_ms: latencyMs,
-      checks: health?.checks ?? {},
-      request_id: requestId,
-    },
-  });
-  return { error: error ?? null };
-}
-
-// `import.meta.main` evita abrir o listener quando o módulo é importado por teste.
+// `import.meta.main` evita abrir o listener quando o modulo e importado
+// pelo teste (etapa 213). A guarda foi perdida num merge e o step de teste da
+// cadeia de alerta voltou a morrer em NotCapable: Requires net access.
 if (import.meta.main) Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
@@ -136,16 +130,17 @@ if (import.meta.main) Deno.serve(async (req) => {
   }
 
   if (status !== "pass") {
-    const { error: auditError } = await auditDegradation(supabase, {
-      status,
-      health,
-      latencyMs,
-      requestId,
-    });
+    // Audit in security_events
+    // security_events nao possui description/metadata: as colunas reais sao
+    // severity (NOT NULL) e details. O insert anterior passava colunas
+    // inexistentes e a degradacao nunca era auditada. O payload fica em
+    // persistencia.ts para o teste travar o formato (etapa 213).
+    const { error: auditError } = await auditDegradation(
+      supabase as unknown as Parameters<typeof auditDegradation>[0],
+      { status, health, latencyMs, requestId },
+    );
     if (auditError) {
-      // Antes o retorno do insert era descartado: a degradacao ficava sem
-      // registro e a resposta continuava dizendo "ok".
-      log.error("health_audit_failed", { error: auditError.message });
+      log.warn("health_audit_failed", { error: auditError.message });
     }
 
     // Forward to Sentry if DSN configured

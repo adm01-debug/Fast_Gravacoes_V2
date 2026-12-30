@@ -15,14 +15,21 @@ export { buildTelemetryPayload, classifySeverity, validateColumns };
 
 export { ALLOWED_RPCS, ALLOWED_TABLES, isWriteAllowedForRoles, validateBridgeRequest, WRITE_ACTIONS } from "./policy.ts";
 
-/** Persist telemetry to the database (fire-and-forget) */
+/**
+ * Persist telemetry to the database (fire-and-forget).
+ *
+ * A.9.53/A.9.106: a RLS de `query_telemetry` so aceita INSERT de `authenticated`
+ * (`auth.uid() IS NOT NULL`); com a service_role o `auth.uid()` e nulo e o
+ * insert era recusado — por isso a tabela nunca teve linha. O registro vai com
+ * o token do proprio usuario da requisicao quando ele existe.
+ */
 export async function emitTelemetry(
   supabaseUrl: string,
-  serviceRoleKey: string,
+  supabaseKey: string,
   payload: TelemetryPayload
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const supabase = createClient(supabaseUrl, supabaseKey);
     const { error } = await supabase.from("query_telemetry").insert(payload);
     if (error) {
       console.error("[emitTelemetry] Insert error:", error.message);
@@ -63,6 +70,9 @@ if (import.meta.main) {
         log.warn("auth.rejected");
         return auth.response;
       }
+      // A.9.53: insert em query_telemetry passa com o token do usuário (a RLS
+      // exige `auth.uid()`); a service-role só fica para as queries do bridge.
+      const telemetryKey = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") || serviceRoleKey;
 
       // Este bridge roda com service-role (bypass de RLS) — restrito a
       // admin/manager. Contrato preservado; elevacao para AAL2 fica como
@@ -193,7 +203,7 @@ if (import.meta.main) {
 
       // Only persist telemetry for slow/error queries
       if (telemetry.severity !== "normal") {
-        emitTelemetry(supabaseUrl, serviceRoleKey, telemetry).catch(console.error);
+        emitTelemetry(supabaseUrl, telemetryKey, telemetry).catch(console.error);
       }
 
       if (errorMessage) {

@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useAuth, useAuthenticatorAssuranceLevel } from '@/features/auth';
+import { classificarErroLogin, type AuthErrorLike } from '@/features/auth/services/classificarErroLogin';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -108,15 +109,15 @@ export default function AuthPage() {
     const { error } = await signIn(loginEmail, loginPassword);
     loginSubmittingRef.current = false;
     if (error) {
-      const le = error as Error & { isLockout?: boolean; remainingMinutes?: number; lockoutMinutes?: number; blockedByIp?: boolean; geoBlocked?: boolean };
-      if (le.isLockout) {
-              if (le.geoBlocked) {
-                toast.error('Acesso Bloqueado', { description: 'Esta região/país está bloqueada para acesso ao sistema. Contate o administrador.', duration: 10000 });
-              } else if (le.blockedByIp) {
-                toast.error('Acesso Bloqueado', { description: 'Esta rede/IP está bloqueada para acesso ao sistema. Contate o administrador.', duration: 10000 });
-              } else {
-                toast.error('Conta Bloqueada', { description: `Muitas tentativas falhas. Tente novamente em ${le.remainingMinutes || le.lockoutMinutes || 0} minuto(s).`, duration: 10000 });
-              }
+      // Etapa 255: a ordem (geo > IP > conta bloqueada) e o prazo ficam em
+      // classificarErroLogin, testado em classificarErroLogin.test.ts.
+      const decisao = classificarErroLogin(error as AuthErrorLike);
+      if (decisao.kind === 'geo-blocked') {
+        toast.error('Acesso Bloqueado', { description: 'Esta região/país está bloqueada para acesso ao sistema. Contate o administrador.', duration: 10000 });
+      } else if (decisao.kind === 'ip-blocked') {
+        toast.error('Acesso Bloqueado', { description: 'Esta rede/IP está bloqueada para acesso ao sistema. Contate o administrador.', duration: 10000 });
+      } else if (decisao.kind === 'lockout') {
+        toast.error('Conta Bloqueada', { description: `Muitas tentativas falhas. Tente novamente em ${decisao.minutes} minuto(s).`, duration: 10000 });
       } else {
         toast.error(t('auth.loginError'));
       }
@@ -298,7 +299,9 @@ export default function AuthPage() {
               ) : (
                 <motion.div key="form" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
                   <div className="mb-8">
-                    <h3 className="text-3xl font-bold mb-2 tracking-tight">Bem-vindo</h3>
+                    {/* A.18.38: a tela de login so tinha titulo de marca
+                        (BrandLogo); sem h1 o leitor de tela nao anunciava a pagina. */}
+                    <h1 className="text-3xl font-bold mb-2 tracking-tight">Bem-vindo</h1>
                     <p className="text-muted-foreground text-sm">Acesse sua conta para gerenciar as máquinas.</p>
                   </div>
 

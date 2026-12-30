@@ -96,7 +96,7 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
                     {showText && (
                       <div className="mt-2 text-center">
                         <p className="text-[10px] font-black uppercase text-black leading-tight">{item.name}</p>
-                        <p className="text-[8px] font-mono text-black/60">ID: {item.id.substring(0, 8).toUpperCase()}</p>
+                        <p className="text-[11px] font-mono text-black/60">ID: {item.id.substring(0, 8).toUpperCase()}</p>
                       </div>
                     )}
                   </div>

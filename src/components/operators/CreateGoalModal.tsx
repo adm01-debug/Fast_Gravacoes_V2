@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { useOperatorGoals, GoalType, GOAL_TYPE_LABELS, GOAL_TYPE_ICONS, CreateGoalInput } from '@/features/production';
 import { Gauge, Package, TriangleAlert, CheckCircle2, Target, Loader2 } from 'lucide-react';
 import { useOperators } from '@/features/production';
@@ -36,6 +37,31 @@ export function CreateGoalModal({ open, onOpenChange, defaultOperatorId }: Creat
     period_start: defaultPeriod.start,
     period_end: defaultPeriod.end,
   });
+
+  // A.18.43: meta preenchida pela metade era descartada ao sair da tela.
+  const inicial: CreateGoalInput = {
+    operator_id: defaultOperatorId || '',
+    goal_type: 'efficiency',
+    target_value: 80,
+    period_start: defaultPeriod.start,
+    period_end: defaultPeriod.end,
+  };
+  const sujo =
+    formData.operator_id !== inicial.operator_id ||
+    formData.goal_type !== inicial.goal_type ||
+    formData.target_value !== inicial.target_value ||
+    formData.period_start !== inicial.period_start ||
+    formData.period_end !== inicial.period_end;
+  const descartar = useCallback(() => {
+    setFormData({
+      operator_id: defaultOperatorId || '',
+      goal_type: 'efficiency',
+      target_value: 80,
+      period_start: defaultPeriod.start,
+      period_end: defaultPeriod.end,
+    });
+  }, [defaultOperatorId, defaultPeriod.start, defaultPeriod.end]);
+  useDirtyForm(open && sujo, descartar);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
