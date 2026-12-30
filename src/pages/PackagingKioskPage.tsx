@@ -7,11 +7,13 @@ import { toast } from 'sonner';
 import { usePackagingQueue } from '@/features/packaging/hooks/usePackagingQueue';
 import { packagingService } from '@/features/packaging/services/packagingService';
 import { SlaBadge } from '@/features/packaging/components/SlaBadge';
+import { DelayReasonDialog } from '@/features/packaging/components/DelayReasonDialog';
 import { usePackagingSettings, computeSla } from '@/features/packaging/hooks/usePackagingSettings';
 import { usePackagingSlaOverrides } from '@/features/packaging/hooks/usePackagingSlaOverrides';
-import { TASK_STATUS_LABELS, type PackagingTaskStatus } from '@/features/packaging/types/packaging.schema';
+import { TASK_STATUS_LABELS, type DelayReasonForm, type PackagingTaskStatus } from '@/features/packaging/types/packaging.schema';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { useKioskClaim } from '@/hooks/useKioskClaim';
 
 const ACTIVE_STATUSES: PackagingTaskStatus[] = ['pending', 'in_triage', 'packaging'];
 
@@ -20,16 +22,30 @@ export default function PackagingKioskPage() {
   const { data: settings } = usePackagingSettings();
   const { data: slaOverrides } = usePackagingSlaOverrides();
   const [busyId, setBusyId] = useState<string | null>(null);
+  // R2.2 (RN): liberar para envio com o SLA vencido exige motivo, igual a tela
+  // de detalhe. Sem isso o quiosque era uma porta dos fundos: o operador
+  // despachava atrasado e o relatorio de atraso nunca sabia por que.
+  const [delayTask, setDelayTask] = useState<{ id: string; slaLabel: string } | null>(null);
+  const claim = useKioskClaim('packaging');
 
   const sorted = useMemo(
     () => [...tasks].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()),
     [tasks],
   );
 
-  async function advance(id: string, next: PackagingTaskStatus, label: string) {
+  async function advance(
+    id: string,
+    next: PackagingTaskStatus,
+    label: string,
+    extra?: { delay_reason?: string; delay_category?: string; was_overdue?: boolean },
+  ) {
+    if (claim.isClaimedByOthers) {
+      toast.error('Esta bancada já está aberta em outra aba. Clique em Assumir aqui.');
+      return;
+    }
     setBusyId(id);
     try {
-      await packagingService.updateStatus(id, next);
+      await packagingService.updateStatus(id, next, extra);
       toast.success(`Tarefa marcada como ${label}`);
       await refetch();
     } catch (e) {
@@ -41,6 +57,18 @@ export default function PackagingKioskPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {claim.isClaimedByOthers && (
+        <div className="sticky top-0 z-30 bg-amber-500 text-amber-950 px-4 py-2 flex flex-wrap items-center justify-center gap-3 text-sm font-bold shadow-lg">
+          <AlertTriangle className="h-4 w-4" />
+          <span>
+            Esta bancada já está aberta em outra aba{claim.owner?.userName ? ` (por ${claim.owner.userName})` : ''}.
+            Registrar a mesma tarefa em duas abas duplica o despacho.
+          </span>
+          <Button size="sm" variant="secondary" className="h-8" onClick={claim.assume}>
+            Assumir aqui
+          </Button>
+        </div>
+      )}
       <header className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b">
         <div className="flex items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
@@ -135,7 +163,16 @@ export default function PackagingKioskPage() {
                       size="lg"
                       className="h-16 text-lg"
                       disabled={isBusy}
-                      onClick={() => advance(task.id, nextAction.status, nextAction.label)}
+                      onClick={() => {
+                        if (nextAction.status === 'ready_to_ship' && sla?.level === 'overdue') {
+                          setDelayTask({
+                            id: task.id,
+                            slaLabel: `Elapsed ${sla.elapsedHours}h / SLA ${sla.slaHours}h.`,
+                          });
+                          return;
+                        }
+                        advance(task.id, nextAction.status, nextAction.label);
+                      }}
                     >
                       {isBusy ? (
                         <Loader2 className="h-6 w-6 animate-spin" />
@@ -164,6 +201,22 @@ export default function PackagingKioskPage() {
           </ul>
         )}
       </main>
+
+      <DelayReasonDialog
+        open={!!delayTask}
+        onOpenChange={(open) => { if (!open) setDelayTask(null); }}
+        slaLabel={delayTask?.slaLabel ?? ''}
+        submitting={!!delayTask && busyId === delayTask.id}
+        onConfirm={async (values: DelayReasonForm) => {
+          if (!delayTask) return;
+          await advance(delayTask.id, 'ready_to_ship', 'Pronto para envio', {
+            delay_reason: values.delay_reason,
+            delay_category: values.delay_category,
+            was_overdue: true,
+          });
+          setDelayTask(null);
+        }}
+      />
     </div>
   );
 }

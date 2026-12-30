@@ -47,7 +47,7 @@ export function AppSidebar() {
   const { isMobile } = useDevice();
   const alertCount = useAlertCount();
   const { unreadCount: notificationCount } = useNotifications();
-  const { data: packagingOverdueCount = 0 } = usePackagingOverdueCount();
+  const { data: packagingOverdueCount = 0, isError: packagingOverdueFailed } = usePackagingOverdueCount();
   const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
   const { confirmIfDirty } = useDirtyGuard();
 
@@ -244,6 +244,7 @@ export function AppSidebar() {
                     alertCount={alertCount}
                     notificationCount={notificationCount}
                     packagingOverdueCount={packagingOverdueCount}
+                    packagingOverdueFailed={packagingOverdueFailed}
                     openGroups={openGroups}
                     toggleGroup={toggleGroup}
                   />

@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
 import { parseOrError } from "../_shared/validate.ts";
@@ -29,12 +29,14 @@ serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const webhookApiKey = Deno.env.get('WEBHOOK_API_KEY');
-    const authHeader = req.headers.get('authorization');
-    const providedKey = authHeader?.match(/^Bearer\s+(.+)$/i)?.[1] || req.headers.get('x-api-key');
-    const isServiceRole = providedKey === supabaseKey;
-    const isWebhookKey = webhookApiKey && providedKey === webhookApiKey;
-    if (!isServiceRole && !isWebhookKey) {
+    // The cron-secret guard above is the authorization. This function used to
+    // also demand a second credential equal to SUPABASE_SERVICE_ROLE_KEY, but
+    // its only real caller (the trigger_send_tpm_email() webhook) authenticates
+    // with the runtime_config key, which is a different value — so every
+    // legitimate call was rejected with 401. A caller with no credential at all
+    // is still refused.
+    const providedKey = req.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1] || req.headers.get('x-api-key');
+    if (!providedKey) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },

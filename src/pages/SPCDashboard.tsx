@@ -7,6 +7,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -30,9 +31,9 @@ export default function SPCDashboard() {
     upper_spec_limit: 0, lower_spec_limit: 0, sample_size: 5, frequency_minutes: 60, product_name: ''
   });
 
-  const { data: parameters, isLoading: loadingParams } = useSPCParameters();
-  const { data: measurements } = useSPCMeasurements(selectedParameter?.id || null, 50);
-  const { data: alerts } = useSPCAlerts(true);
+  const { data: parameters, isLoading: loadingParams, error: parametersError, refetch: refetchParameters } = useSPCParameters();
+  const { data: measurements, error: measurementsError } = useSPCMeasurements(selectedParameter?.id || null, 50);
+  const { data: alerts, error: alertsError } = useSPCAlerts(true);
   const {
     data: lastCapability,
     isLoading: loadingCapability,
@@ -156,6 +157,23 @@ export default function SPCDashboard() {
       duration: 12000,
     });
   };
+
+  // Etapa 168: sem isto, um erro de leitura aparecia como "nenhum parametro
+  // cadastrado", e o usuario podia recadastrar por cima do dado existente.
+  if (parametersError || alertsError || measurementsError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o controle estatístico"
+            description="A leitura dos parâmetros, das medições ou dos alertas falhou, então esta tela não mostra o estado real do processo. Nada foi alterado: tente novamente."
+            action={{ label: 'Tentar novamente', onClick: () => void refetchParameters() }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>

@@ -6,6 +6,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/hooks/use-toast';
 import { createAppError } from '@/lib/errorHandling';
@@ -142,40 +143,27 @@ export function useQuickFavorites() {
     setHasMigrated(true);
   }, [user?.id, isFetched, dbFavorites, hasMigrated, queryClient]);
 
-  // Real-time subscription for cross-tab/device sync
-  useEffect(() => {
-    if (!user?.id) return;
-
-    const channel = supabase
-      .channel(`user-favorites-${user.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'user_favorites',
-          filter: `user_id=eq.${user.id}`,
-        },
-        (payload) => {
-          if (payload.new && 'favorites' in payload.new) {
-            queryClient.setQueryData(
-              ['user-favorites', user.id],
-              payload.new.favorites as unknown as QuickFavorite[]
-            );
-            toast({
-              title: '🔄 Favoritos atualizados',
-              description: 'Seus atalhos foram sincronizados de outro dispositivo.',
-              duration: 3000,
-            });
-          }
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [user?.id, queryClient]);
+  // Canal compartilhado (registry): a barra de atalhos existe em varias telas
+  // ao mesmo tempo e cada copia abria um canal proprio por usuario.
+  useRealtimeChannel(
+    user?.id ? `user-favorites-${user.id}` : 'user-favorites-anonimo',
+    user?.id
+      ? [{ event: '*', table: 'user_favorites', filter: `user_id=eq.${user.id}` }]
+      : [],
+    (payload) => {
+      const linha = payload.new as Record<string, unknown> | undefined;
+      if (!user?.id || !linha || !('favorites' in linha)) return;
+      queryClient.setQueryData(
+        ['user-favorites', user.id],
+        linha.favorites as unknown as QuickFavorite[]
+      );
+      toast({
+        title: '🔄 Favoritos atualizados',
+        description: 'Seus atalhos foram sincronizados de outro dispositivo.',
+        duration: 3000,
+      });
+    },
+  );
 
   // Com a leitura em erro `dbFavorites` e undefined: a barra fica vazia em vez
   // de mostrar atalhos que podem nao ser os da pessoa.

@@ -30,6 +30,7 @@ export const NotificationIntegrator = () => {
   const { user } = useAuth();
   const {
     permission,
+    sendNotification,
     sendDelayedJobAlert,
     sendLowBufferAlert,
     sendBottleneckAlert,
@@ -111,6 +112,9 @@ export const NotificationIntegrator = () => {
     if (notifiedAlertsRef.current.has(alertKey)) return;
     notifiedAlertsRef.current.add(alertKey);
 
+    const loadMetadata = alert.metadata as { occupancy?: number } | null;
+    const occupancy = typeof loadMetadata?.occupancy === 'number' ? loadMetadata.occupancy : null;
+
     if (isRealtimeAlertEnabled('bottleneck') && alert.alert_type === 'bottleneck') {
       playBottleneckAlert();
       const metadata = alert.metadata as { occupancy?: number } || {};
@@ -122,10 +126,15 @@ export const NotificationIntegrator = () => {
 
     if (isRealtimeAlertEnabled('lowBuffer') && alert.alert_type === 'load_balancing') {
       playBufferAlert();
-      sendLowBufferAlert(
-        alert.title.replace('Carga Desbalanceada: ', ''),
-        0
-      );
+      // A.3.29: o aviso do navegador traz a ocupacao real da maquina de origem.
+      void sendNotification({
+        title: '🔀 Carga Desbalanceada',
+        body: occupancy === null
+          ? alert.title.replace('Carga Desbalanceada: ', '')
+          : `${alert.title.replace('Carga Desbalanceada: ', '')}: máquina com ${occupancy.toFixed(0)}% de carga`,
+        tag: `load-balancing-${alert.id}`,
+        data: { route: '/alerts', type: 'load_balancing' }
+      });
     }
   });
 
