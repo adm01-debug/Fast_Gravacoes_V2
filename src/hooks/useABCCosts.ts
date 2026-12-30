@@ -1,10 +1,12 @@
 // Main ABC Costing hook - combines data, mutations, and calculations
 // Refactored into smaller modules for maintainability
 
-import { useABCData, useABCMutations, useABCActivityMutations, useABCCalculations } from './abc';
+import { useABCData, useABCMutations, useABCCalculations } from './abc';
+import { useABCCatalogMutations } from './abc/useABCCatalogMutations';
 
 // Re-export types for backward compatibility
 export * from './abc';
+export type { ABCActivityInput, ABCCostPoolInput } from './abc/useABCCatalogMutations';
 
 export function useABCCosts() {
   // Data fetching
@@ -28,13 +30,17 @@ export function useABCCosts() {
     updateCostPoolBudget,
   } = useABCMutations({ activities, activityRates, jobs, techniques });
 
-  // Cadastro/edicao/desativacao das proprias atividades (tabela abc_activities):
-  // sem isto o painel so mudava a taxa de uma atividade que ninguem podia criar.
+  // Etapa: cadastro de atividade e de pool (antes so existia via SQL)
   const {
+    podeGerenciarCatalogo,
+    isSavingCatalog,
     createActivity,
     updateActivity,
     deactivateActivity,
-  } = useABCActivityMutations();
+    createCostPool,
+    updateCostPool,
+    deactivateCostPool,
+  } = useABCCatalogMutations();
 
   // Cost calculation helpers
   const {
@@ -72,8 +78,15 @@ export function useABCCosts() {
     calculateAllJobsCosts,
     updateActivityRate,
     updateCostPoolBudget,
+
+    // Catálogo (atividades e pools)
+    podeGerenciarCatalogo,
+    isSavingCatalog,
     createActivity,
     updateActivity,
     deactivateActivity,
+    createCostPool,
+    updateCostPool,
+    deactivateCostPool,
   };
 }
