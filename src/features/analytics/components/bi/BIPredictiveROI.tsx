@@ -1,35 +1,28 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { TrendingUp, Sparkles, DollarSign, Target, ArrowRight, BrainCircuit } from 'lucide-react';
+import { Sparkles, Target, ArrowRight, BrainCircuit } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { BIMetrics } from '@/features/analytics/types';
+import { useABCCosts } from '@/hooks/useABCCosts';
+import { useBusinessConfig } from '@/features/admin';
+import { calcularProjecaoROI } from './projecaoROI';
 
 interface BIPredictiveROIProps {
   biMetrics: BIMetrics;
+  /** OEE medido no periodo (useOEE). Ausente = cartao mostra meta sem OEE atual. */
+  oeeMedido?: number | null;
 }
 
-export function BIPredictiveROI({ biMetrics }: BIPredictiveROIProps) {
+export function BIPredictiveROI({ biMetrics, oeeMedido }: BIPredictiveROIProps) {
+  const { averageUnitCost } = useABCCosts();
+  const { getConfig } = useBusinessConfig();
+
   const calculations = useMemo(() => {
-    const totalLost = biMetrics.periodLostPieces || 0;
-    const avgPieceValue = 15.5; // Custom business logic value
-    const currentLossCost = totalLost * avgPieceValue;
-
-    // Target reduction: 50% reduction in losses
-    const potentialSaving = currentLossCost * 0.5;
-
-    // OEE improvement projection
-    const currentOEE = 100 - biMetrics.periodLossRate;
-    const targetOEE = Math.min(98, currentOEE + 2);
-
-    return {
-      currentLossCost,
-      potentialSaving,
-      currentOEE,
-      targetOEE,
-      gainPercentage: ((potentialSaving / (currentLossCost || 1)) * 100).toFixed(0)
-    };
-  }, [biMetrics]);
+    // A.9.40: OEE real do periodo + meta de business_config.kpi_thresholds.oee_target.
+    const thresholds = getConfig<Record<string, unknown>>('kpi_thresholds', {});
+    return calcularProjecaoROI(biMetrics, averageUnitCost, oeeMedido, thresholds?.oee_target);
+  }, [biMetrics, averageUnitCost, oeeMedido, getConfig]);
 
   return (
     <Card className="bg-black/40 border-primary/20 backdrop-blur-xl group hover:border-primary/40 transition-all duration-500 overflow-hidden relative h-full">
@@ -69,9 +62,15 @@ export function BIPredictiveROI({ biMetrics }: BIPredictiveROIProps) {
         <div className="space-y-4">
           <div className="space-y-2">
             <div className="flex justify-between items-center text-xs">
-              <span className="text-muted-foreground uppercase font-bold tracking-tighter">Otimização de OEE</span>
+              <span className="text-muted-foreground uppercase font-bold tracking-tighter">
+                {calculations.hasRealOEE ? 'OEE Medido → Meta' : 'Meta de OEE'}
+              </span>
               <div className="flex items-center gap-2">
-                <span className="font-mono">{calculations.currentOEE.toFixed(1)}%</span>
+                {calculations.hasRealOEE ? (
+                  <span className="font-mono">{calculations.currentOEE.toFixed(1)}%</span>
+                ) : (
+                  <span className="font-mono text-muted-foreground/80">sem OEE no período</span>
+                )}
                 <ArrowRight className="h-3 w-3 text-primary" />
                 <span className="font-mono text-primary font-bold">{calculations.targetOEE.toFixed(1)}%</span>
               </div>
@@ -80,10 +79,13 @@ export function BIPredictiveROI({ biMetrics }: BIPredictiveROIProps) {
               <motion.div
                 className="h-full bg-gradient-to-r from-primary to-emerald-500 shadow-[0_0_10px_rgba(14,165,233,0.5)]"
                 initial={{ width: 0 }}
-                animate={{ width: `${calculations.targetOEE}%` }}
+                animate={{ width: `${calculations.hasRealOEE ? Math.min(100, calculations.currentOEE) : 0}%` }}
                 transition={{ duration: 2, ease: "easeOut" }}
               />
             </div>
+            <p className="text-[10px] text-muted-foreground">
+              Meta de {calculations.metaOEE.toFixed(1)}% (Configurações → KPI → meta de OEE).
+            </p>
           </div>
 
           <div className="p-4 rounded-xl bg-primary/5 border border-primary/10 relative overflow-hidden group/insight">
@@ -97,7 +99,10 @@ export function BIPredictiveROI({ biMetrics }: BIPredictiveROIProps) {
               <div className="space-y-1">
                 <h4 className="text-[11px] font-black uppercase text-primary">Insight de Performance</h4>
                 <p className="text-[10px] text-muted-foreground leading-relaxed">
-                  Reduzindo a variabilidade térmica na técnica <strong>Laser</strong> e otimizando o setup em 8%, o sistema prevê um retorno de capital em <strong>42 dias</strong>.
+                  {/* A.9.40: os 8% e os 42 dias vinham do nada. Agora o texto é
+                      simulação rotulada e o número exibido é o que sai do dado:
+                      economia potencial = metade do custo da perda atual. */}
+                  Cenário simulado: cortar pela metade as perdas custa menos que repor o material perdido e libera R$ {calculations.potentialSaving.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} no período. O prazo de retorno depende do investimento — informe-o em Custo ABC para ver dias.
                 </p>
               </div>
             </div>
