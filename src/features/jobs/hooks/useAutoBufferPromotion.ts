@@ -18,7 +18,7 @@ export function useAutoBufferPromotion(options?: { showToasts?: boolean }) {
   
   const bufferTarget = useMemo(() => {
     const val = getConfig('buffer_size', 3);
-    return typeof val === 'string' ? parseInt(val) : val;
+    return typeof val === 'string' ? parseInt(val, 10) : val;
   }, [getConfig]);
 
   const promotionMutation = useMutation({
@@ -34,7 +34,7 @@ export function useAutoBufferPromotion(options?: { showToasts?: boolean }) {
       if (data?.promoted?.length > 0) {
         queryClient.invalidateQueries({ queryKey: ['jobs'] });
         if (showToasts) {
-          const totalPromoted = data.promoted.reduce((sum: number, r: any) => sum + r.count, 0);
+          const totalPromoted = data.promoted.reduce((sum: number, r: { count: number }) => sum + r.count, 0);
           toast.success(`${totalPromoted} job(s) promovido(s) automaticamente`, {
             description: 'O buffer de produção foi reabastecido pelo servidor.',
           });
