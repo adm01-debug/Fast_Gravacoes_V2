@@ -23,17 +23,17 @@ interface ChatMessageProps {
   highlightText?: (text: string) => React.ReactNode;
   /** OS abertas: destino possivel para os parametros da resposta. */
   jobs?: Array<{ id: string; order_number: string; notes?: string | null }>;
-  /** A.11.18: voto ja gravado para esta mensagem (null = sem voto). */
-  rating?: 'up' | 'down' | null;
-  /** A.11.18: grava o voto; sem isso (mensagem ainda sem id) fica so na tela. */
-  onAvaliar?: (rating: 'up' | 'down') => void;
   /** Faixas reais das fichas tecnicas (A.11.44): vencem o limite citado no texto. */
   fichas?: FichaComLimites[];
   /** Maquinas cadastradas: citacao do nome/codigo vira link para a maquina. */
   machines?: Array<{ id: string; name: string; code?: string | null }>;
+  /** A.11.18: voto ja gravado para esta mensagem (null = sem voto). */
+  rating?: 'up' | 'down' | null;
+  /** A.11.18: grava o voto; sem isso (mensagem ainda sem id) fica so na tela. */
+  onAvaliar?: (rating: 'up' | 'down') => void;
 }
 
-export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText, jobs, rating, onAvaliar, fichas, machines }: ChatMessageProps) => {
+export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText, jobs, fichas, machines, rating, onAvaliar }: ChatMessageProps) => {
   const [copied, setCopied] = useState(false);
   // Etapa 303: confirmacao visual do compartilhamento (a acao existia sem sinal).
   const [shared, setShared] = useState(false);
