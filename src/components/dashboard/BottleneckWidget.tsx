@@ -2,8 +2,8 @@ import { memo, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  TrendingUp,
+import { 
+  TrendingUp, 
   AlertTriangle,
   AlertCircle,
   Info,
@@ -11,8 +11,7 @@ import {
   Cpu,
   CheckCircle2
 } from "lucide-react";
-import { useBottleneckPrediction, BottleneckAlert } from "@/features/analytics";
-
+import { useBottleneckPrediction, BottleneckAlert } from "@/hooks/useBottleneckPrediction";
 
 interface AlertCardProps {
   alert: BottleneckAlert;
@@ -21,9 +20,9 @@ interface AlertCardProps {
 const severityConfig = {
   critical: {
     icon: AlertTriangle,
-    bg: 'bg-primary/20',
-    border: 'border-primary/30',
-    text: 'text-primary',
+    bg: 'bg-red-500/20',
+    border: 'border-red-500/30',
+    text: 'text-red-400',
     label: 'Crítico'
   },
   warning: {
@@ -53,12 +52,12 @@ const AlertCard = memo(function AlertCard({ alert }: AlertCardProps) {
           <Icon className={`h-5 w-5 ${config.text} mt-0.5`} />
           <div>
             <div className="flex items-center gap-2">
-              <Badge
-                variant="outline"
-                style={{
+              <Badge 
+                variant="outline" 
+                style={{ 
                   backgroundColor: `${alert.techniqueColor}20`,
                   borderColor: `${alert.techniqueColor}50`,
-                  color: alert.techniqueColor
+                  color: alert.techniqueColor 
                 }}
               >
                 {alert.techniqueName}
@@ -97,16 +96,16 @@ const AlertCard = memo(function AlertCard({ alert }: AlertCardProps) {
           <span className={config.text}>{Math.round(alert.currentCapacity)}%</span>
         </div>
         <div className="h-2 bg-background/50 rounded-full overflow-hidden">
-          <div
+          <div 
             className={`h-full transition-all ${
-              alert.currentCapacity >= 90 ? 'bg-primary' :
-              alert.currentCapacity >= 75 ? 'bg-primary/70' :
+              alert.currentCapacity >= 90 ? 'bg-red-500' :
+              alert.currentCapacity >= 75 ? 'bg-orange-500' :
               'bg-green-500'
             }`}
             style={{ width: `${Math.min(100, alert.currentCapacity)}%` }}
           />
         </div>
-
+        
         {alert.projectedCapacity > alert.currentCapacity && (
           <>
             <div className="flex items-center justify-between text-xs">
@@ -114,7 +113,7 @@ const AlertCard = memo(function AlertCard({ alert }: AlertCardProps) {
               <span className="text-orange-400">{Math.round(alert.projectedCapacity)}%</span>
             </div>
             <div className="h-2 bg-background/50 rounded-full overflow-hidden">
-              <div
+              <div 
                 className="h-full bg-orange-500/50 transition-all"
                 style={{ width: `${Math.min(100, alert.projectedCapacity)}%` }}
               />
@@ -157,12 +156,12 @@ function BottleneckWidgetComponent() {
           </div>
           {totalAlerts > 0 ? (
             <div className="flex items-center gap-1.5 flex-wrap self-start sm:self-auto">
-              {(criticalCount ?? 0) > 0 && (
-                <Badge className="bg-primary/20 text-primary border-primary/30 border text-xs">
+              {criticalCount > 0 && (
+                <Badge className="bg-red-500/20 text-red-400 border-red-500/30 border text-xs">
                   {criticalCount} crít.
                 </Badge>
               )}
-              {(warningCount ?? 0) > 0 && (
+              {warningCount > 0 && (
                 <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/30 border text-xs">
                   {warningCount} avisos
                 </Badge>
