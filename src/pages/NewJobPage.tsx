@@ -107,6 +107,7 @@ const FIELD_LABELS: Partial<Record<keyof JobFormValues, string>> = {
   machine_id: 'Máquina',
   start_time: 'Início',
   end_time: 'Fim',
+  dispatch_deadline: 'Data-limite de despacho',
   notes: 'Observações',
   gravure_color: 'Cor da gravação',
 };
@@ -120,6 +121,7 @@ const defaultValues: JobFormInput = {
   machine_id: '',
   start_time: '',
   end_time: '',
+  dispatch_deadline: '',
   notes: '',
   priority: 'medium',
   gravure_color: '',
@@ -159,6 +161,10 @@ export function ReviewStep({
         <ReviewItem label="Técnica" value={techniqueName ?? ''} />
         <ReviewItem label="Máquina" value={machineName ?? ''} />
         <ReviewItem label="Data" value={scheduledDate} />
+        <ReviewItem
+          label="Data-limite de despacho"
+          value={values.dispatch_deadline ? values.dispatch_deadline.split('-').reverse().join('/') : ''}
+        />
         <ReviewItem
           label="Horário"
           value={
@@ -384,6 +390,7 @@ export default function NewJobPage() {
         scheduled_date: date ? format(date, 'yyyy-MM-dd') : null,
         start_time: data.start_time || null,
         end_time: data.end_time || null,
+        ...(data.dispatch_deadline ? { dispatch_deadline: data.dispatch_deadline } : {}),
         notes: data.notes || null,
         priority: data.priority,
         gravure_color: data.gravure_color || null,
@@ -661,6 +668,25 @@ export default function NewJobPage() {
                         )}
                       />
                     </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="dispatch_deadline">Data-limite de despacho</Label>
+                    <Controller
+                      name="dispatch_deadline"
+                      control={control}
+                      render={({ field }) => (
+                        <Input
+                          {...field}
+                          id="dispatch_deadline"
+                          type="date"
+                          value={field.value ?? ''}
+                          aria-invalid={Boolean(errors.dispatch_deadline)}
+                          className={cn('md:max-w-xs', errors.dispatch_deadline && 'border-destructive')}
+                        />
+                      )}
+                    />
+                    <p className="text-xs text-muted-foreground">Dia em que a OS precisa sair para a expedição. Opcional.</p>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
