@@ -1,36 +1,15 @@
-import { useEffect, useState, ReactNode, useCallback, useRef, useMemo } from 'react';
+import { useEffect, useState, ReactNode, useCallback, useRef } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useDeviceDetection } from '@/hooks/useDeviceDetection';
 import { toast } from 'sonner';
 import { AuthService } from '../services/authService';
-import { logger } from '@/lib/logger';
 import {
   AuthContext,
   type AuthContextType,
   type AppRole,
   type Profile,
 } from '../types/auth.types';
-
-const AUTH_BOOT_TIMEOUT_MS = 8000;
-const USER_DATA_TIMEOUT_MS = 6000;
-
-function isAppRole(value: unknown): value is AppRole {
-  return value === 'coordinator' || value === 'operator' || value === 'manager' || value === 'admin';
-}
-
-function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timeoutId = window.setTimeout(() => {
-      reject(new Error(`${label} excedeu o tempo limite`));
-    }, timeoutMs);
-
-    promise
-      .then(resolve)
-      .catch(reject)
-      .finally(() => window.clearTimeout(timeoutId));
-  });
-}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -47,40 +26,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const fetchUserData = async (userId: string) => {
     try {
-      const [profileResult, roleResult] = await withTimeout(
-        Promise.allSettled([
-          supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', userId)
-            .maybeSingle(),
-          supabase
-            .from('user_roles')
-            .select('role')
-            .eq('user_id', userId)
-            .eq('is_active', true)
-            .limit(1),
-        ]),
-        USER_DATA_TIMEOUT_MS,
-        'Carregamento dos dados do usuário'
-      );
-
-      const profileData = profileResult.status === 'fulfilled' ? profileResult.value?.data : null;
-      const roleData = roleResult.status === 'fulfilled' ? roleResult.value?.data?.[0]?.role : null;
+      const { data: profileData } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .maybeSingle();
 
       if (profileData) {
         setProfile(profileData as Profile);
       }
 
-      if (isAppRole(roleData)) {
-        setRole(roleData);
-      } else {
-        // Explicitly set to null if no role is returned to avoid "stuck" states
-        setRole(null);
+      const { data: roleData } = await supabase
+        .rpc('get_user_role', { _user_id: userId });
+
+      if (roleData) {
+        setRole(roleData as AppRole);
       }
     } catch (error) {
-      setRole(null);
-      logger.warn('Não foi possível carregar todos os dados do usuário', error, 'AuthProvider');
+      console.error("Error fetching user data:", error);
     }
   };
 
@@ -109,19 +72,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       if (!data.session) await signOut();
     } catch (error) {
-      logger.warn('Não foi possível renovar a sessão', error, 'AuthProvider');
+      console.error("Critical session refresh error:", error);
     }
   }, [user, isSessionActive]);
 
   useEffect(() => {
     if (!user) return;
-    
-    const activityEvents = ['mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
-    const handleUserActivity = () => updateActivity();
-    
-    activityEvents.forEach(event => 
-      window.addEventListener(event, handleUserActivity, { passive: true })
-    );
+    const events = ['mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
+    events.forEach(event => window.addEventListener(event, updateActivity, { passive: true }));
     
     refreshIntervalRef.current = setInterval(() => {
       if (isSessionActive()) refreshSession();
@@ -144,46 +102,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
-      activityEvents.forEach(event => window.removeEventListener(event, handleUserActivity));
+      events.forEach(event => window.removeEventListener(event, updateActivity));
       if (refreshIntervalRef.current) clearInterval(refreshIntervalRef.current);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [user, updateActivity, isSessionActive, refreshSession]);
 
-  // Auth boot: onAuthStateChange é a ÚNICA fonte de verdade (dispara INITIAL_SESSION no mount).
-  // Não usar async/await dentro do callback — bloqueia a fila interna de eventos do Supabase.
   useEffect(() => {
-    let cancelled = false;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setSession(session);
+        setUser(session?.user ?? null);
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
-      if (cancelled) return;
-
-      logger.debug('Auth state change event:', { event, hasSession: !!nextSession }, 'AuthProvider');
-
-      setSession(nextSession);
-      setUser(nextSession?.user ?? null);
-
-      if (nextSession?.user) {
-        setIsLoading(true);
-        // Fire-and-forget: nunca await dentro de onAuthStateChange
-        fetchUserData(nextSession.user.id).finally(() => {
-          if (!cancelled) setIsLoading(false);
-        });
-      } else {
-        setProfile(null);
-        setRole(null);
+        if (session?.user) {
+          setTimeout(() => {
+            fetchUserData(session.user.id);
+          }, 0);
+        } else {
+          setProfile(null);
+          setRole(null);
+        }
         setIsLoading(false);
       }
+    );
+
+    AuthService.getSession().then((session) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        fetchUserData(session.user.id);
+      }
+      setIsLoading(false);
+    }).catch(() => {
+      setIsLoading(false);
     });
 
-    // Safety net: se onAuthStateChange demorar mais que o timeout, libera o loading.
-    const bootTimeoutId = window.setTimeout(() => {
-      if (!cancelled) setIsLoading(false);
-    }, AUTH_BOOT_TIMEOUT_MS);
-
     return () => {
-      cancelled = true;
-      window.clearTimeout(bootTimeoutId);
       subscription.unsubscribe();
     };
   }, []);
@@ -204,39 +158,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await AuthService.recordLoginAttempt(email, true, ipAddress);
 
       if (data.user) {
-        // NÃO chamamos setSession/setUser/fetchUserData aqui — onAuthStateChange
-        // dispara SIGNED_IN logo após signIn e é a única fonte de verdade.
-        // Isso evita double-fetch de profile/role.
+        const { data: profileData } = await supabase
+          .from('profiles')
+          .select('full_name')
+          .eq('id', data.user.id)
+          .maybeSingle();
 
-        // Verificação de dispositivo em background (não bloqueia o login)
-        (async () => {
-          try {
-            const { data: profileData } = await supabase
-              .from('profiles')
-              .select('full_name')
-              .eq('id', data.user.id)
-              .maybeSingle();
+        const result = await checkDevice(
+          data.user.id,
+          data.user.email || email,
+          profileData?.full_name || undefined
+        );
 
-            const result = await checkDevice(
-              data.user.id,
-              data.user.email || email,
-              profileData?.full_name || undefined
-            );
-
-            if (result.isNewDevice) {
-              toast.info('Novo dispositivo detectado', {
-                description: 'Um email de alerta foi enviado para sua caixa de entrada.',
-                duration: 5000,
-              });
-            }
-          } catch (e) {
-            logger.warn('Erro ao verificar dispositivo (em background)', e, 'AuthProvider');
-          }
-        })();
+        if (result.isNewDevice) {
+          toast.info('Novo dispositivo detectado', {
+            description: 'Um email de alerta foi enviado para sua caixa de entrada.',
+            duration: 5000,
+          });
+        }
       }
 
       return { error: null };
-    } catch (error: unknown) {
+    } catch (error: any) {
       const result = await AuthService.recordLoginAttempt(email, false, ipAddress);
 
       if (result.locked) {
@@ -253,7 +196,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
       }
 
-      return { error: error instanceof Error ? error : new Error('Falha inesperada ao autenticar') };
+      return { error };
     }
   };
 
@@ -269,9 +212,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setRole(null);
   };
 
-  // Memoizado: evita re-render em cascata de todos os consumidores quando
-  // o AuthProvider re-renderiza sem mudança real de estado relevante.
-  const value = useMemo<AuthContextType>(() => ({
+  const value: AuthContextType = {
     user,
     session,
     profile,
@@ -284,7 +225,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isOperator: role === 'operator',
     isManager: role === 'manager',
     isAdmin: role === 'admin',
-  }), [user, session, profile, role, isLoading]);
+  };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
