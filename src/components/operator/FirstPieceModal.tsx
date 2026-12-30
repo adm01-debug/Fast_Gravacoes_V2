@@ -13,11 +13,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Camera, Loader2, ScanEye, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { compressImage } from '@/lib/imageCompression';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
 import { usePrimeiraPeca, useRegistrarPrimeiraPeca } from '@/features/jobs/hooks/useFirstPieceApproval';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 const MAX_FOTOS = 6;
 
@@ -34,9 +34,9 @@ interface FirstPieceModalProps {
  * (magic bytes -> compressão -> balde privado `production-photos`).
  */
 export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProps) {
+  const { confirm } = useConfirmation();
   const { vigente, aprovada, isLoading } = usePrimeiraPeca(job?.id);
   const registrar = useRegistrarPrimeiraPeca();
-  const { confirm } = useConfirmation();
 
   const [fotos, setFotos] = useState<string[]>([]);
   const [observacao, setObservacao] = useState('');
@@ -88,9 +88,10 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
 
   const removerFoto = async (foto: string) => {
     const ok = await confirm({
-      title: 'Excluir esta foto do servidor?',
-      description: 'A imagem é apagada permanentemente e sai da primeira peça.',
+      title: 'Excluir permanentemente esta foto do servidor?',
+      description: 'A foto sai do servidor e não pode ser recuperada.',
       confirmLabel: 'Excluir',
+      cancelLabel: 'Cancelar',
       variant: 'destructive',
     });
     if (!ok) return;

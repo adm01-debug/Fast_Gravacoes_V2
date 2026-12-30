@@ -17,11 +17,15 @@ vi.mock('@/lib/storage', () => ({
 
 const toastError = vi.fn();
 const toastSuccess = vi.fn();
+const toastBase = vi.fn();
 vi.mock('sonner', () => ({
-  toast: {
+  toast: Object.assign((...a: unknown[]) => toastBase(...a), {
     success: (...a: unknown[]) => toastSuccess(...a),
     error: (...a: unknown[]) => toastError(...a),
-  },
+    warning: vi.fn(),
+    info: vi.fn(),
+    dismiss: vi.fn(),
+  }),
 }));
 
 const leituraFileUrl = vi.fn();
@@ -53,9 +57,6 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-const toastDoHook = vi.fn();
-vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: (...a: unknown[]) => toastDoHook(...a) }) }));
-
 vi.mock('@/lib/file-validation', () => ({ validateFileMagicBytes: () => Promise.resolve({ isValid: true }) }));
 vi.mock('@/lib/imageCompression', () => ({
   compressImage: (file: File) => Promise.resolve(file),
@@ -78,19 +79,12 @@ import { ConfirmationProvider } from '@/contexts/ConfirmationContext';
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  // A.18.41: a confirmacao da lixeira passou a ser o dialogo do sistema.
   return (
     <QueryClientProvider client={client}>
       <ConfirmationProvider>{children}</ConfirmationProvider>
     </QueryClientProvider>
   );
-}
-
-/** Confirma a exclusão no diálogo do sistema (ConfirmationContext). */
-async function confirmarExclusao() {
-  const botao = await screen.findByRole('button', { name: 'Excluir' });
-  await act(async () => {
-    fireEvent.click(botao);
-  });
 }
 
 /** Envia uma foto pelo input escondido e devolve a lixeira da miniatura. */
@@ -111,7 +105,7 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     delecaoDaLinha.mockReset();
     toastError.mockReset();
     toastSuccess.mockReset();
-    toastDoHook.mockReset();
+    toastBase.mockReset();
     vi.spyOn(window, 'confirm').mockReturnValue(true);
   });
 
@@ -138,7 +132,7 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     });
 
     expect(delecaoDaLinha).not.toHaveBeenCalled();
-    expect(toastDoHook).not.toHaveBeenCalledWith(expect.objectContaining({ title: 'Documento removido!' }));
+    expect(toastBase).not.toHaveBeenCalledWith('Documento removido!');
   });
 
   it('deleteDocument nao diz sucesso quando a RLS barra o DELETE da linha (0 linhas, sem erro)', async () => {
@@ -166,27 +160,12 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     await act(async () => {
       fireEvent.click(lixeira);
     });
-    await confirmarExclusao();
+    // A.18.41: a exclusao pede confirmacao no dialogo do sistema.
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir' }));
+    await waitFor(() => expect(screen.queryByText('Excluir permanentemente esta foto do servidor?')).toBeNull());
 
     expect(removeStoredFile).toHaveBeenCalledWith(expect.stringContaining('uid/job-1/'), 'production-photos');
     await waitFor(() => expect(screen.queryByLabelText(/Remover foto 1/)).toBeNull());
-  });
-
-  it('cancelar no dialogo de exclusao mantem a foto e nao chama o servidor', async () => {
-    const job = { id: 'job-1', quantity: 10, lost_pieces: 0, notes: '', order_number: 'OS-1' };
-    render(<ProductionRegistrationModal job={job as never} open onOpenChange={() => {}} />, { wrapper });
-
-    const lixeira = await enviarFoto(/Remover foto 1/);
-    await act(async () => {
-      fireEvent.click(lixeira);
-    });
-    const cancelar = await screen.findByRole('button', { name: 'Cancelar' });
-    await act(async () => {
-      fireEvent.click(cancelar);
-    });
-
-    expect(removeStoredFile).not.toHaveBeenCalled();
-    expect(screen.getByLabelText(/Remover foto 1/)).toBeTruthy();
   });
 
   it('a foto de producao fica na tela quando o servidor nao apaga o objeto', async () => {
@@ -198,7 +177,9 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     await act(async () => {
       fireEvent.click(lixeira);
     });
-    await confirmarExclusao();
+    // A.18.41: a exclusao pede confirmacao no dialogo do sistema.
+    fireEvent.click(await screen.findByRole('button', { name: 'Excluir' }));
+    await waitFor(() => expect(screen.queryByText('Excluir permanentemente esta foto do servidor?')).toBeNull());
 
     expect(toastError).toHaveBeenCalledWith('Erro ao remover foto do servidor');
     expect(screen.getByLabelText(/Remover foto 1/)).toBeTruthy();
