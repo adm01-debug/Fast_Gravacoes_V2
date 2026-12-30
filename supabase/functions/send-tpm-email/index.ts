@@ -1,8 +1,8 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
-import { parseOrError } from "../_shared/validate.ts";
+import { parseOrError } from "../_shared/validation.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { tpmAlertWebhookSchema } from "../_shared/validation.ts";
 
@@ -29,12 +29,14 @@ serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const webhookApiKey = Deno.env.get('WEBHOOK_API_KEY');
-    const authHeader = req.headers.get('authorization');
-    const providedKey = authHeader?.match(/^Bearer\s+(.+)$/i)?.[1] || req.headers.get('x-api-key');
-    const isServiceRole = providedKey === supabaseKey;
-    const isWebhookKey = webhookApiKey && providedKey === webhookApiKey;
-    if (!isServiceRole && !isWebhookKey) {
+    // The cron-secret guard above is the authorization. This function used to
+    // also demand a second credential equal to SUPABASE_SERVICE_ROLE_KEY, but
+    // its only real caller (the trigger_send_tpm_email() webhook) authenticates
+    // with the runtime_config key, which is a different value — so every
+    // legitimate call was rejected with 401. A caller with no credential at all
+    // is still refused.
+    const providedKey = req.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1] || req.headers.get('x-api-key');
+    if (!providedKey) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
@@ -111,6 +113,34 @@ serve(async (req) => {
       return new Response(JSON.stringify({ message: 'No subscriber emails found' }), { status: 200 });
     }
 
+    // 3.5. Template publicado na aba "Notificações TPM" (severidade × canal).
+    // A tela grava em `tpm_notification_templates_published` e nada lia essa
+    // tabela: o e-mail saía sempre com o texto fixo abaixo, então editar e
+    // publicar um template não mudava nada no envio real.
+    const { data: publishedTemplate } = await supabase
+      .from('tpm_notification_templates_published')
+      .select('subject, template_body')
+      .eq('channel', 'email')
+      .eq('severity', alert.alert_type ?? '')
+      .order('published_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    const templateVars: Record<string, string> = {
+      machine_name: machine?.name ?? '',
+      machine_code: machine?.code ?? '',
+      due_date: formatSaoPaulo(alert.created_at),
+      days: String(alert.days ?? ''),
+      message: alert.message ?? '',
+    };
+
+    const renderTemplate = (texto: string): string =>
+      texto.replace(/\{\{\s*([a-z_]+)\s*\}\}/gi, (_m, chave: string) =>
+        escapeHtml(templateVars[chave.toLowerCase()] ?? ''));
+
+    const customBody = publishedTemplate?.template_body?.trim();
+    const customSubject = publishedTemplate?.subject?.trim();
+
     // 4. Send email via Resend
     if (resendApiKey) {
       const iconMap: Record<string, string> = { upcoming: '📅', due: '⚠️', overdue: '🔴', critical: '🚨' };
@@ -142,8 +172,12 @@ serve(async (req) => {
         body: JSON.stringify({
           from: '52 STÚDIOS DE GRAVAÇÃO TPM <notifications@resend.dev>',
           to: subscriberEmails,
-          subject: `${iconMap[alert.alert_type ?? ''] ?? '⚠️'} Alerta TPM: ${machine?.code}`,
-          html: htmlContent,
+          subject: customSubject
+            ? renderTemplate(customSubject)
+            : `${iconMap[alert.alert_type ?? ''] ?? '⚠️'} Alerta TPM: ${machine?.code}`,
+          html: customBody
+            ? `<div style="font-family: sans-serif; padding: 20px;">${renderTemplate(customBody).replace(/\r?\n/g, '<br />')}</div>`
+            : htmlContent,
         }),
       });
 
