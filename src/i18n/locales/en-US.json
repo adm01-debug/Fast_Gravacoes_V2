@@ -74,9 +74,7 @@
     "close": "Close",
     "finish": "Finish",
     "skip": "Skip",
-    "average": "average",
-    "languageCoverageNote": "Brazilian Portuguese is the official language. English and Spanish are partially covered: some screens stay in Portuguese.",
-    "backToPreviousPage": "Go back to the previous page"
+    "average": "average"
   },
   "intelligence": {
     "title": "Intelligence"
@@ -166,11 +164,7 @@
       "production": "In Production",
       "paused": "Paused",
       "finished": "Finished",
-      "cancelled": "Cancelled",
-      "delayed": "Delayed",
-      "rework": "Rework",
-      "buffer": "Buffer",
-      "packaging": "Packaging"
+      "cancelled": "Cancelled"
     },
     "lostPieces": "Lost Pieces",
     "producedQuantity": "Produced Quantity",

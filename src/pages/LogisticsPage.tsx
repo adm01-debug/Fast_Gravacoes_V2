@@ -22,6 +22,7 @@ import {
   RotateCcw,
   DollarSign,
   History,
+  ShieldCheck,
   AlertCircle,
   TrendingUp,
   Globe,
@@ -192,7 +193,7 @@ export default function LogisticsPage() {
             <p className="text-muted-foreground mt-1">Orquestração de fretes, rastreamento e auditoria de custos</p>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="outline" onClick={() => window.open('/track', '_blank', 'noopener,noreferrer')}>
+            <Button variant="outline" onClick={() => window.open('/track', '_blank')}>
               <Globe className="h-4 w-4 mr-2" />
               Portal Público
             </Button>
@@ -363,7 +364,7 @@ export default function LogisticsPage() {
                             <Badge className="bg-primary/20 text-primary border-primary/30 font-black">
                               OS {shipment.job?.order_number}
                             </Badge>
-                            <h2 className="font-bold truncate">{shipment.job?.client}</h2>
+                            <h3 className="font-bold truncate">{shipment.job?.client}</h3>
                           </div>
                           <p className="text-sm text-muted-foreground mt-1 truncate">
                             {shipment.job?.product}
@@ -389,7 +390,7 @@ export default function LogisticsPage() {
                               variant="ghost"
                               size="icon"
                               className="group-hover:text-primary"
-                              onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank', 'noopener,noreferrer')}
+                              onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank')}
                             >
                               <ExternalLink className="h-4 w-4" />
                             </Button>

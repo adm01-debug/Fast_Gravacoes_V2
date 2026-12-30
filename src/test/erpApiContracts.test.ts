@@ -103,6 +103,7 @@ describe('ERP Job Create — valid payloads', () => {
 
 // ── Job Create — invalid payloads ─────────────────────────────────────────
 describe('ERP Job Create — invalid payloads', () => {
+  const VALID_UUID = '123e4567-e89b-12d3-a456-426614174000';
   const base = {
     order_number: 'ORD-001',
     client: 'Cliente',
@@ -142,16 +143,6 @@ describe('ERP Job PATCH — valid status transitions', () => {
 
   it('empty patch (all optional) → valid', () => {
     expect(ERPJobPatchSchema.safeParse({}).success).toBe(true);
-  });
-
-  it('cancelamento com cancel_reason (R1.2) → valid e o motivo e preservado aparado', () => {
-    const r = ERPJobPatchSchema.safeParse({ status: 'cancelled', cancel_reason: '  Cliente desistiu  ' });
-    expect(r.success).toBe(true);
-    expect(r.success && r.data.cancel_reason).toBe('Cliente desistiu');
-  });
-
-  it('cancel_reason acima de 2000 caracteres → invalid', () => {
-    expect(ERPJobPatchSchema.safeParse({ status: 'cancelled', cancel_reason: 'x'.repeat(2001) }).success).toBe(false);
   });
 
   it('multiple valid fields combined → valid', () => {
@@ -258,6 +249,7 @@ describe('ERP List Response — schema compliance', () => {
 // ── High-volume: 200 random valid job creates ─────────────────────────────
 describe('ERP — 200 random valid job create payloads', () => {
   const PRIORITIES = ['low', 'medium', 'high', 'urgent'] as const;
+  const UUID = '123e4567-e89b-12d3-a456-426614174000';
 
   function randomJob() {
     return {

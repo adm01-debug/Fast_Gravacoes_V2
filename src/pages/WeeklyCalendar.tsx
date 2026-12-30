@@ -24,7 +24,7 @@ import { CalendarLegend } from '@/components/calendar/CalendarLegend';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
 import { statusColorsSolid, statusLabels } from '@/components/calendar/types';
 import { cn } from '@/lib/utils';
-import { useSchedulingData, useJobNavigation } from '@/features/jobs';
+import { useSchedulingData } from '@/features/jobs';
 import { useUpdateJobStatus } from '@/features/jobs';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarPreferences } from '@/hooks/useCalendarPreferences';
@@ -165,10 +165,6 @@ export default function WeeklyCalendar() {
   // `() => {}`. Mesmo comportamento da visao diaria: nao reabre sozinho depois
   // que o usuario concluiu.
   useEffect(() => {
-    // Navegador automatizado (Playwright/e2e): o tour não abre sozinho — o
-    // overlay do Dialog intercepta cliques e quebra os testes de agenda.
-    if (typeof navigator !== 'undefined' && navigator.webdriver) return;
-
     if (!prefs.onboardingDone) {
       const t = setTimeout(() => setOnboardingOpen(true), 600);
       return () => clearTimeout(t);
@@ -302,13 +298,10 @@ export default function WeeklyCalendar() {
     return minutes / total;
   }, [todayIndex]);
 
-  const handleJobClick = useCallback((job: DbJob) => {
+  const handleJobClick = (job: DbJob) => {
     setSelectedJob(job);
     setIsModalOpen(true);
-  }, []);
-
-  // A.18.137: anterior/proxima dentro do detalhe, sobre as OS da semana exibida.
-  const jobNavigation = useJobNavigation(weekJobs, selectedJob, handleJobClick);
+  };
 
   const renderRow = (machine: DbMachine, index: number) => {
     const technique = getTechniqueById(machine.technique_id);
@@ -373,7 +366,7 @@ export default function WeeklyCalendar() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6">
-          <CalendarSkeleton title="Calendário Semanal" />
+          <CalendarSkeleton />
         </div>
       </MainLayout>
     );
@@ -385,7 +378,6 @@ export default function WeeklyCalendar() {
         <div className="p-4 sm:p-6">
           <EmptyState
             variant="error"
-            titleAs="h1"
             title="Não foi possível carregar o calendário semanal"
             description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então a semana não representa a produção real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchJobs(), icon: <RefreshCw className="h-4 w-4" /> }}
@@ -396,7 +388,7 @@ export default function WeeklyCalendar() {
   }
   return (
     <MainLayout>
-      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} {...jobNavigation} />
+      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
       <Suspense fallback={null}>
         <CalendarOnboarding open={onboardingOpen} onClose={handleOnboardingClose} />
       </Suspense>
