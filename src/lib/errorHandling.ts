@@ -16,6 +16,7 @@ export interface AppError {
   retryable: boolean;
 }
 
+
 /**
  * Error codes for categorization
  */
@@ -24,21 +25,21 @@ export const ErrorCodes = {
   NETWORK_ERROR: 'NETWORK_ERROR',
   TIMEOUT: 'TIMEOUT',
   RATE_LIMITED: 'RATE_LIMITED',
-  
+
   // Auth errors
   UNAUTHORIZED: 'UNAUTHORIZED',
   FORBIDDEN: 'FORBIDDEN',
   SESSION_EXPIRED: 'SESSION_EXPIRED',
-  
+
   // Data errors
   NOT_FOUND: 'NOT_FOUND',
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   CONFLICT: 'CONFLICT',
-  
+
   // Server errors
   SERVER_ERROR: 'SERVER_ERROR',
   SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
-  
+
   // Client errors
   UNKNOWN_ERROR: 'UNKNOWN_ERROR',
 } as const;
@@ -64,82 +65,152 @@ const ErrorMessages: Record<ErrorCode, string> = {
 };
 
 /**
+ * A.18b.40: causas que o banco/PostgREST devolvem em `error.code`. Sem isso o
+ * usuario via sempre "erro inesperado" e o suporte nao sabia se era
+ * permissao, dado duplicado ou campo obrigatorio.
+ */
+const PostgresCodeMessages: Record<string, string> = {
+  '23505': 'Ja existe um registro com esses dados. Confira duplicidade antes de salvar.',
+  '23503': 'Este registro esta ligado a outro e nao pode ser alterado ou excluido assim.',
+  '23502': 'Faltou preencher um campo obrigatorio.',
+  '23514': 'Um dos valores nao passou na regra de negocio do banco.',
+  '42501': 'Seu perfil nao tem permissao para esta acao.',
+  '42P01': 'A tabela consultada nao existe neste ambiente (versao do sistema desatualizada).',
+  '57014': 'A consulta demorou demais e foi cancelada. Tente novamente.',
+  '22001': 'Um dos textos passou do limite de tamanho do campo.',
+  '22P02': 'Um dos campos esta em formato invalido.',
+  'PGRST116': 'Registro nao encontrado.',
+  'PGRST301': 'Sua sessao expirou. Faca login novamente.',
+};
+const PostgresCodeToErrorCode: Record<string, ErrorCode> = {
+  '23505': ErrorCodes.CONFLICT,
+  '23503': ErrorCodes.CONFLICT,
+  '23502': ErrorCodes.VALIDATION_ERROR,
+  '23514': ErrorCodes.VALIDATION_ERROR,
+  '42501': ErrorCodes.FORBIDDEN,
+  '42P01': ErrorCodes.SERVER_ERROR,
+  '57014': ErrorCodes.TIMEOUT,
+  '22001': ErrorCodes.VALIDATION_ERROR,
+  '22P02': ErrorCodes.VALIDATION_ERROR,
+  'PGRST116': ErrorCodes.NOT_FOUND,
+  'PGRST301': ErrorCodes.SESSION_EXPIRED,
+};
+
+function obterCodigoPostgres(error: unknown): string | null {
+  if (!error || typeof error !== 'object') return null;
+  const code = (error as { code?: unknown }).code;
+  if (typeof code === 'string' && code.trim().length > 0) return code.trim().toUpperCase();
+  return null;
+}
+
+/**
  * Parses an error and returns a categorized ErrorCode
  */
 export function categorizeError(error: unknown): ErrorCode {
   if (!error) return ErrorCodes.UNKNOWN_ERROR;
-  
+
+  const codigoPostgres = obterCodigoPostgres(error);
+  if (codigoPostgres && PostgresCodeToErrorCode[codigoPostgres]) {
+    return PostgresCodeToErrorCode[codigoPostgres];
+  }
+
   const message = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
-  
+
   // Network errors
   if (message.includes('network') || message.includes('fetch') || message.includes('failed to fetch')) {
     return ErrorCodes.NETWORK_ERROR;
   }
-  
+
   // Timeout
   if (message.includes('timeout') || message.includes('408')) {
     return ErrorCodes.TIMEOUT;
   }
-  
+
   // Rate limiting
   if (message.includes('rate limit') || message.includes('429') || message.includes('too many')) {
     return ErrorCodes.RATE_LIMITED;
   }
-  
+
   // Auth errors
   if (message.includes('401') || message.includes('unauthorized') || message.includes('not authenticated')) {
     return ErrorCodes.UNAUTHORIZED;
   }
-  
+
   if (message.includes('403') || message.includes('forbidden') || message.includes('access denied')) {
     return ErrorCodes.FORBIDDEN;
   }
-  
+
   if (message.includes('jwt') || message.includes('token expired') || message.includes('session')) {
     return ErrorCodes.SESSION_EXPIRED;
   }
-  
+
   // Data errors
   if (message.includes('404') || message.includes('not found')) {
     return ErrorCodes.NOT_FOUND;
   }
-  
+
   if (message.includes('400') || message.includes('422') || message.includes('validation') || message.includes('invalid')) {
     return ErrorCodes.VALIDATION_ERROR;
   }
-  
+
   if (message.includes('409') || message.includes('conflict') || message.includes('duplicate')) {
     return ErrorCodes.CONFLICT;
   }
-  
+
   // Server errors
   if (message.includes('500') || message.includes('internal server')) {
     return ErrorCodes.SERVER_ERROR;
   }
-  
+
   if (message.includes('502') || message.includes('503') || message.includes('504') || message.includes('unavailable')) {
     return ErrorCodes.SERVICE_UNAVAILABLE;
   }
-  
+
   return ErrorCodes.UNKNOWN_ERROR;
 }
 
 /**
  * Creates a standardized AppError from any error
  */
+
+/**
+ * Traduz o erro do banco/servidor para a mensagem em portugues mantendo o
+ * objeto original (code, originalError, contexto) para quem captura acima —
+ * o toast da mutation usa o code original, nao a mensagem traduzida.
+ */
+export function traduzirErroParaUsuario(error: unknown, context?: Record<string, unknown>): Error {
+  // Mensagem de regra de negocio ja nasce pronta para o usuario: traduzir
+  // trocaria "Nenhuma maquina foi removida" por "erro inesperado".
+  const erro = error instanceof Error ? error : new Error(String(error));
+  if (categorizeError(error) === ErrorCodes.UNKNOWN_ERROR) return erro;
+  const traduzido = createAppError(error, context);
+  const causa = error as { code?: unknown; details?: unknown; hint?: unknown } | null;
+  return Object.assign(new Error(traduzido.message), {
+    code: causa?.code,
+    details: causa?.details,
+    hint: causa?.hint,
+    severity: traduzido.severity,
+    retryable: traduzido.retryable,
+    originalError: error,
+    context,
+  });
+}
 export function createAppError(
   error: unknown,
   context?: Record<string, unknown>
 ): AppError {
+
   const code = categorizeError(error);
-  const message = ErrorMessages[code];
-  
-  const severity: ErrorSeverity = 
+  const codigoPostgres = obterCodigoPostgres(error);
+  const message =
+    (codigoPostgres ? PostgresCodeMessages[codigoPostgres] : undefined) ?? ErrorMessages[code];
+
+  const severity: ErrorSeverity =
     code === ErrorCodes.UNAUTHORIZED || code === ErrorCodes.SESSION_EXPIRED ? 'warning' :
     code === ErrorCodes.SERVER_ERROR || code === ErrorCodes.SERVICE_UNAVAILABLE ? 'critical' :
     code === ErrorCodes.RATE_LIMITED ? 'info' :
     'error';
-  
+
   const retryableCodes: ErrorCode[] = [
     ErrorCodes.NETWORK_ERROR,
     ErrorCodes.TIMEOUT,
@@ -147,9 +218,9 @@ export function createAppError(
     ErrorCodes.SERVER_ERROR,
     ErrorCodes.SERVICE_UNAVAILABLE,
   ];
-  
+
   const retryable = retryableCodes.includes(code);
-  
+
   return {
     message,
     code,
@@ -169,9 +240,10 @@ export function showErrorToast(
   customMessage?: string,
   context?: Record<string, unknown>
 ): void {
+
   const appError = createAppError(error, context);
   const message = customMessage || appError.message;
-  
+
   switch (appError.severity) {
     case 'critical':
       toast.error(message, {
@@ -194,11 +266,22 @@ export function showErrorToast(
         duration: 5000,
       });
   }
-  
-  // Log to console in development
-  if (import.meta.env.DEV) {
-    
-  }
+
+  // Log to console/monitor
+  import('./logger').then(({ logger }) => {
+    logger.error(`AppError [${appError.code}]: ${message}`, { 
+      originalError: appError.originalError, 
+      context,
+      severity: appError.severity,
+      timestamp: appError.timestamp
+    });
+  }).catch(() => {
+    // Fallback if logger fails: emit a single line to stderr via a safe channel.
+    // We intentionally do not re-enter the logger to avoid recursion.
+    if (typeof globalThis !== 'undefined' && typeof (globalThis as { reportError?: (e: unknown) => void }).reportError === 'function') {
+      (globalThis as { reportError: (e: unknown) => void }).reportError(new Error(`AppError [${appError.code}]: ${message}`));
+    }
+  });
 }
 
 /**
@@ -224,20 +307,20 @@ export async function withErrorHandling<T>(
   }
 ): Promise<T | null> {
   const { showToast = true, customMessage, context, onError } = options || {};
-  
+
   try {
     return await fn();
   } catch (error) {
     const appError = createAppError(error, context);
-    
+
     if (showToast) {
       showErrorToast(error, customMessage, context);
     }
-    
+
     if (onError) {
       onError(appError);
     }
-    
+
     return null;
   }
 }
@@ -274,7 +357,8 @@ export function isNetworkError(error: unknown): boolean {
  */
 export function isAuthError(error: unknown): boolean {
   const code = categorizeError(error);
-  return code === ErrorCodes.UNAUTHORIZED || 
-         code === ErrorCodes.FORBIDDEN || 
+  return code === ErrorCodes.UNAUTHORIZED ||
+         code === ErrorCodes.FORBIDDEN ||
          code === ErrorCodes.SESSION_EXPIRED;
 }
+

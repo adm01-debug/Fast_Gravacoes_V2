@@ -8,18 +8,51 @@ import {
 import { BrainCircuit, Filter, Package, Zap, TrendingDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import type { SequencingSuggestion } from '@/features/jobs';
+import type { LoadBalancingSuggestion } from '@/features/analytics/types';
+import { useSmartSequencingWithActions } from '@/features/jobs';
+import { useLoadBalancingWithActions } from '@/features/analytics/hooks/useLoadBalancingWithActions';
+import { useBusinessConfig } from '@/features/admin';
+import { operatingWindowMinutes } from '@/lib/businessHours';
 
 interface AISuggestionDetailsProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  suggestion: {
-    type: 'setup' | 'balancing';
-    data: unknown;
-  } | null;
+  suggestion:
+    | { type: 'setup'; data: SequencingSuggestion }
+    | { type: 'balancing'; data: LoadBalancingSuggestion }
+    | null;
 }
 
 export function AISuggestionDetails({ isOpen, onOpenChange, suggestion }: AISuggestionDetailsProps) {
+  // A.3.26: o painel explicava a recomendacao mas nao tinha como aplicar — o
+  // usuario tinha de sair da tela e refazer a acao na mao. Os motores ja existem
+  // (applySequencing / applySuggestion); aqui so passam a ser acionaveis.
+  const { getConfig, isLoading: configLoading } = useBusinessConfig();
+  const { applySequencing, isApplying: isApplyingSequence } = useSmartSequencingWithActions();
+  const { applySuggestion, isApplying: isApplyingBalance } = useLoadBalancingWithActions();
+
+  const operatingHoursLabel = (() => {
+    if (configLoading) return '…';
+    const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
+    if (!hours.start || !hours.end) return 'padrão';
+    const minutos = operatingWindowMinutes(hours);
+    const h = Math.floor(minutos / 60);
+    const m = minutos % 60;
+    return m === 0 ? `${h}h/dia` : `${h}h${String(m).padStart(2, '0')}/dia`;
+  })();
+
   if (!suggestion) return null;
+
+  const isApplying = isApplyingSequence || isApplyingBalance;
+  const handleApply = async () => {
+    if (suggestion.type === 'setup') {
+      await applySequencing(suggestion.data);
+    } else {
+      await applySuggestion(suggestion.data);
+    }
+    onOpenChange(false);
+  };
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
@@ -85,19 +118,30 @@ export function AISuggestionDetails({ isOpen, onOpenChange, suggestion }: AISugg
             <div className="grid grid-cols-2 gap-3">
               <div className="p-2 rounded bg-card border border-border text-center">
                 <p className="text-[10px] text-muted-foreground uppercase">Técnica</p>
-                <p className="text-xs font-bold">{suggestion.data.techniqueName || 'Digital'}</p>
+                <p className="text-xs font-bold">{suggestion.type === 'setup' ? suggestion.data.techniqueName : (suggestion.data.suggestedMachineName || 'Digital')}</p>
               </div>
               <div className="p-2 rounded bg-card border border-border text-center">
                 <p className="text-[10px] text-muted-foreground uppercase">Carga Total</p>
-                <p className="text-xs font-bold">{suggestion.data.totalMinutes || suggestion.data.estimatedDuration}m</p>
+                <p className="text-xs font-bold">
+                  {suggestion.type === 'setup'
+                    ? suggestion.data.totalMinutes
+                    : suggestion.data.estimatedDuration ?? 0}m
+                </p>
               </div>
               <div className="p-2 rounded bg-card border border-border text-center">
                 <p className="text-[10px] text-muted-foreground uppercase">Trocas (Setup)</p>
-                <p className="text-xs font-bold">{suggestion.data.currentChanges || 0} → {suggestion.data.optimizedChanges || 0}</p>
+                <p className="text-xs font-bold">
+                  {suggestion.type === 'setup'
+                    ? `${suggestion.data.currentChanges} → ${suggestion.data.optimizedChanges}`
+                    : '—'}
+                </p>
               </div>
+              {/* "11h/dia" era numero cravado. A capacidade que o motor usa vem de
+                  `business_config.operating_hours`; quando nao carrega, o painel
+                  admite em vez de exibir jornada que pode nao existir. */}
               <div className="p-2 rounded bg-card border border-border text-center">
-                <p className="text-[10px] text-muted-foreground uppercase">Capacidade</p>
-                <p className="text-xs font-bold">11h/dia</p>
+                <p className="text-[10px] text-muted-foreground uppercase">Jornada/dia</p>
+                <p className="text-xs font-bold">{operatingHoursLabel}</p>
               </div>
             </div>
           </section>
@@ -115,29 +159,61 @@ export function AISuggestionDetails({ isOpen, onOpenChange, suggestion }: AISugg
               <div>
                 <div className="flex justify-between text-xs mb-1.5">
                   <span className="text-muted-foreground">Redução de Ociosidade / Setup</span>
-                  <span className="font-bold text-primary">-{suggestion.data.estimatedSavings || 45} min</span>
+                  <span className="font-bold text-primary">
+                    {suggestion.type === 'setup' ? `-${suggestion.data.estimatedSavings} min` : '—'}
+                  </span>
                 </div>
-                <Progress value={75} className="h-1.5" />
+                {/* A.3.26: barra fixa em 75% e "+8,5%"/"12%" de OEE eram numeros
+                    inventados. A economia de setup vem do motor; o balanco nao tem
+                    medicao, entao mostra "—" em vez de estimativa sem base. */}
+                {suggestion.type === 'setup' && (
+                  <Progress
+                    value={suggestion.data.currentChanges > 0
+                      ? Math.min(100, Math.round((1 - suggestion.data.optimizedChanges / suggestion.data.currentChanges) * 100))
+                      : 0}
+                    className="h-1.5"
+                  />
+                )}
               </div>
               <div className="grid grid-cols-2 gap-4 pt-2">
                 <div>
-                  <p className="text-[10px] text-muted-foreground uppercase font-bold">Impacto no OEE</p>
-                  <p className="text-lg font-bold text-emerald-500">+{suggestion.type === 'setup' ? '8.5' : '12'}%</p>
+                  <p className="text-[10px] text-muted-foreground uppercase font-bold">Trocas de Setup</p>
+                  <p className="text-lg font-bold text-success">
+                    {suggestion.type === 'setup'
+                      ? `${suggestion.data.currentChanges} → ${suggestion.data.optimizedChanges}`
+                      : '—'}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-muted-foreground uppercase font-bold">ROI Estimado</p>
-                  <p className="text-lg font-bold text-blue-500">Imediato</p>
+                  <p className="text-[10px] text-muted-foreground uppercase font-bold">Máquina Sugerida</p>
+                  <p className="text-sm font-bold text-blue-500">
+                    {suggestion.type === 'balancing' ? suggestion.data.suggestedMachineName : suggestion.data.machineName}
+                  </p>
                 </div>
               </div>
             </div>
           </section>
 
-          <div className="pt-6">
-            <Button 
-              className="w-full gap-2" 
-              onClick={() => onOpenChange(false)}
+          <div className="pt-6 space-y-2">
+            <Button
+              className="w-full gap-2"
+              onClick={handleApply}
+              disabled={isApplying}
             >
-              Entendido, Fechar Explicação
+              <Zap className="h-4 w-4" />
+              {isApplying
+                ? 'Aplicando…'
+                : suggestion.type === 'setup'
+                  ? 'Aplicar Sequência Otimizada'
+                  : 'Mover para a Máquina Sugerida'}
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => onOpenChange(false)}
+              disabled={isApplying}
+            >
+              Fechar Explicação
             </Button>
           </div>
         </div>

@@ -1,6 +1,6 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { supabase } from "@/integrations/supabase/client";
+import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from "lucide-react";
+import { registrarErroNoBanco, reportarErroDeBoundary } from "@/components/error/boundaryTelemetry";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
@@ -14,6 +14,7 @@ interface State {
 }
 
 export class AuthErrorBoundary extends Component<Props, State> {
+  public static readonly displayName = 'AuthErrorBoundary';
   public state: State = {
     hasError: false,
     error: null
@@ -24,29 +25,10 @@ export class AuthErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    
-    this.logErrorToSupabase(error, errorInfo);
-  }
-
-  private async logErrorToSupabase(error: Error, errorInfo: ErrorInfo) {
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      await supabase.from('error_logs').insert({
-        message: error.message,
-        stack: error.stack,
-        component_name: 'AuthErrorBoundary',
-        url: window.location.href,
-        user_id: session?.user?.id,
-        metadata: {
-          componentStack: errorInfo.componentStack,
-          userAgent: navigator.userAgent,
-          timestamp: new Date().toISOString()
-        }
-      });
-    } catch (e) {
-      
-    }
+    // A.18b.38 — canal único de telemetria (Sentry + logger + monitoring) e a
+    // gravação em `error_logs` deixam de ser código repetido neste limite.
+    reportarErroDeBoundary('auth-error-boundary', error, errorInfo);
+    void registrarErroNoBanco('AuthErrorBoundary', error, errorInfo);
   }
 
   private handleReset = () => {
@@ -66,20 +48,20 @@ export class AuthErrorBoundary extends Component<Props, State> {
                 Ocorreu um erro inesperado na tela de autenticação. Nossa equipe já foi notificada e estamos trabalhando para corrigir.
               </AlertDescription>
             </Alert>
-            
+
             <div className="bg-card border rounded-lg p-6 shadow-sm space-y-4 text-center">
               <p className="text-sm text-muted-foreground italic">
-                "{this.state.error?.message || "Erro de renderização desconhecido"}"
+                Ocorreu um erro inesperado na autenticação. Os detalhes foram registrados.
               </p>
-              
-              <Button 
-                onClick={this.handleReset} 
+
+              <Button
+                onClick={this.handleReset}
                 className="w-full flex items-center justify-center gap-2"
               >
                 <RefreshCw className="h-4 w-4" />
                 Tentar novamente
               </Button>
-              
+
               <p className="text-xs text-muted-foreground pt-2">
                 Se o problema persistir, por favor limpe o cache do seu navegador ou entre em contato com o suporte.
               </p>
