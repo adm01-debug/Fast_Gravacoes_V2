@@ -4,10 +4,10 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { useMemo, useState } from 'react';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { useSchedulingData } from '@/features/jobs';
 import { AlertScheduleModal } from './AlertScheduleModal';
-import { useStuckJobsDetection } from '@/hooks/useStuckJobsDetection';
-import { useOEE } from '@/hooks/useOEE';
+import { useStuckJobsDetection } from '@/features/jobs';
+import { useOEE } from '@/features/production';
 
 interface Alert {
   id: string;
@@ -34,20 +34,26 @@ export function AlertsWidget() {
     // Load alerts configuration for thresholds
     const storedThresholds = localStorage.getItem('alert-thresholds');
     const entityThresholdsStored = localStorage.getItem('entity-thresholds');
-    let thresholds = { bottleneckRiskMinutes: 480 };
+    const thresholds = { bottleneckRiskMinutes: 480 };
     let entityThresholds: Record<string, number> = {};
-    
+
     if (storedThresholds) {
       try {
         const parsed = JSON.parse(storedThresholds);
         if (parsed.bottleneckRiskMinutes) thresholds.bottleneckRiskMinutes = parsed.bottleneckRiskMinutes;
-      } catch (e) {}
+      } catch {
+        // Configuração corrompida no localStorage: descartamos para evitar loop de parse.
+        localStorage.removeItem('alert-thresholds');
+      }
     }
-    
+
     if (entityThresholdsStored) {
       try {
         entityThresholds = JSON.parse(entityThresholdsStored);
-      } catch (e) {}
+      } catch {
+        // Configuração corrompida no localStorage: descartamos para evitar loop de parse.
+        localStorage.removeItem('entity-thresholds');
+      }
     }
 
     jobs.filter(job => job.priority === 'urgent' && !job.scheduled_date && !['finished', 'cancelled'].includes(job.status)).forEach(job => {
@@ -105,7 +111,7 @@ export function AlertsWidget() {
         });
       }
     });
-    
+
     // Stuck Jobs Alerts
     stuckJobs.forEach(stuck => {
       alertList.push({
@@ -116,7 +122,7 @@ export function AlertsWidget() {
         time: now
       });
     });
-    
+
     // Low OEE Alerts
     if (oeeData) {
       oeeData.byMachine.filter(m => m.oee < 50 && m.totalJobs > 0).forEach(m => {
