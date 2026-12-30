@@ -11,14 +11,6 @@ type LiteTask = {
   jobs?: { technique_id: string | null; client: string | null } | null;
 };
 
-type UntypedSupabase = {
-  from: (t: string) => {
-    select: (cols: string) => {
-      in: (col: string, vals: string[]) => Promise<{ data: unknown; error: unknown }>;
-    };
-  };
-};
-
 /**
  * Retorna a contagem de tarefas de manuseio com SLA vencido.
  * Usado para exibir badge na sidebar.
@@ -40,8 +32,7 @@ export function usePackagingOverdueCount() {
     refetchInterval: 60_000,
     queryFn: async () => {
       if (!settings) return 0;
-      const db = supabase as unknown as UntypedSupabase;
-      const { data, error } = await db
+      const { data, error } = await supabase
         .from('packaging_tasks')
         .select('status, created_at, started_at, completed_at, jobs:job_id(technique_id, client)')
         .in('status', ['pending', 'in_triage', 'packaging']);
