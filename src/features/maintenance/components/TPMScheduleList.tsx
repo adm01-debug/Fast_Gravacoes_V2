@@ -1,5 +1,6 @@
-import { Wrench, Clock, AlertTriangle, CalendarCheck } from 'lucide-react';
+import { Wrench, Clock, AlertTriangle, CalendarCheck, Pencil, PowerOff, Check, X } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -10,9 +11,24 @@ import { ptBR } from 'date-fns/locale';
 interface TPMScheduleListProps {
   schedules: MaintenanceSchedule[];
   onStartMaintenance: (scheduleId: string) => void;
+  /** Etapa 282: abre o modal de agendamento em modo de edicao. */
+  onEditSchedule?: (schedule: MaintenanceSchedule) => void;
+  /** Etapa 283: desativa (nao apaga — as execucoes apontam para o agendamento). */
+  onDeactivateSchedule?: (schedule: MaintenanceSchedule) => void;
+  /** So quem a policy deixa escrever (admin, gestor, coordenador) ve as acoes. */
+  canManageSchedules?: boolean;
+  isDeactivating?: boolean;
 }
 
-export function TPMScheduleList({ schedules, onStartMaintenance }: TPMScheduleListProps) {
+export function TPMScheduleList({
+  schedules,
+  onStartMaintenance,
+  onEditSchedule,
+  onDeactivateSchedule,
+  canManageSchedules = false,
+  isDeactivating = false,
+}: TPMScheduleListProps) {
+  const [confirmandoId, setConfirmandoId] = useState<string | null>(null);
   const getStatusBadge = (schedule: MaintenanceSchedule) => {
     const dueDate = new Date(schedule.next_due_at);
     const daysUntil = differenceInDays(dueDate, new Date());
@@ -86,14 +102,62 @@ export function TPMScheduleList({ schedules, onStartMaintenance }: TPMScheduleLi
                     </TableCell>
                     <TableCell>{getStatusBadge(schedule)}</TableCell>
                     <TableCell className="text-center">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => onStartMaintenance(schedule.id)}
-                      >
-                        <Wrench className="h-3 w-3 mr-1" />
-                        Executar
-                      </Button>
+                      <div className="flex items-center justify-center gap-1">
+                        {confirmandoId === schedule.id ? (
+                          <>
+                            <span className="text-xs text-muted-foreground mr-1">
+                              Desativar? O histórico fica.
+                            </span>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              disabled={isDeactivating}
+                              onClick={() => {
+                                onDeactivateSchedule?.(schedule);
+                                setConfirmandoId(null);
+                              }}
+                            >
+                              <Check className="h-3 w-3 mr-1" />
+                              Confirmar
+                            </Button>
+                            <Button size="sm" variant="ghost" onClick={() => setConfirmandoId(null)}>
+                              <X className="h-3 w-3 mr-1" />
+                              Cancelar
+                            </Button>
+                          </>
+                        ) : (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => onStartMaintenance(schedule.id)}
+                            >
+                              <Wrench className="h-3 w-3 mr-1" />
+                              Executar
+                            </Button>
+                            {canManageSchedules && onEditSchedule && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                aria-label={`Editar ${schedule.name}`}
+                                onClick={() => onEditSchedule(schedule)}
+                              >
+                                <Pencil className="h-3 w-3" />
+                              </Button>
+                            )}
+                            {canManageSchedules && onDeactivateSchedule && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                aria-label={`Desativar ${schedule.name}`}
+                                onClick={() => setConfirmandoId(schedule.id)}
+                              >
+                                <PowerOff className="h-3 w-3" />
+                              </Button>
+                            )}
+                          </>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
