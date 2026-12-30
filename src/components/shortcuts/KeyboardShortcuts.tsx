@@ -15,6 +15,7 @@ import { Keyboard } from "lucide-react";
 import { ROUTE_PATHS } from '@/routes/routePaths';
 import { useAuth } from '@/features/auth';
 import { getRouteRoles } from '@/components/navigation/CommandPaletteCommands';
+import { GLOBAL_NAV_SHORTCUTS } from '@/lib/globalShortcuts';
 
 interface Shortcut {
   keys: string[];
@@ -32,16 +33,6 @@ interface KeyboardShortcutsContextValue {
 }
 
 const KeyboardShortcutsContext = React.createContext<KeyboardShortcutsContextValue | null>(null);
-
-// Atalhos tratados no MainLayout (Alt+…) — só exibidos na ajuda.
-const GLOBAL_NAV_SHORTCUTS: Array<{ keys: string; description: string }> = [
-  { keys: "Alt + ←", description: "Voltar para a página anterior" },
-  { keys: "Alt + B", description: "Voltar para a página anterior" },
-  { keys: "Alt + H", description: "Ir para o início" },
-  { keys: "Alt + N", description: "Abrir notificações" },
-  { keys: "Alt + S", description: "Abrir busca global" },
-  { keys: "Alt + R", description: "Recarregar dados" },
-];
 
 export function useKeyboardShortcuts() {
   const context = React.useContext(KeyboardShortcutsContext);
@@ -257,8 +248,9 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       {children}
 
       {/* Key sequence indicator */}
+      {/* A.14.8: o indicador de sequencia de atalhos nao pode sair na impressao. */}
       {keySequence.length > 0 && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-2 px-4 py-2 rounded-lg bg-card border shadow-lg">
+        <div className="print-hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-2 px-4 py-2 rounded-lg bg-card border shadow-lg">
           <Keyboard className="h-4 w-4 text-muted-foreground" />
           {keySequence.map((key, i) => (
             <Badge key={i} variant="secondary">
@@ -285,15 +277,17 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
             <div>
               <h3 className="text-sm font-medium text-muted-foreground mb-3">Navegação global</h3>
               <div className="space-y-2">
-                {GLOBAL_NAV_SHORTCUTS.map(({ keys, description }) => (
-                  <div
-                    key={keys}
-                    className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-muted/50"
-                  >
-                    <span className="text-sm">{description}</span>
-                    <kbd className="px-2 py-1 text-xs font-mono bg-muted rounded border">{keys}</kbd>
-                  </div>
-                ))}
+                {GLOBAL_NAV_SHORTCUTS.flatMap(({ display, description }) =>
+                  display.map((keys) => (
+                    <div
+                      key={keys}
+                      className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-muted/50"
+                    >
+                      <span className="text-sm">{description}</span>
+                      <kbd className="px-2 py-1 text-xs font-mono bg-muted rounded border">{keys}</kbd>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
             {Object.entries(categorizedShortcuts).map(([category, items]) => (

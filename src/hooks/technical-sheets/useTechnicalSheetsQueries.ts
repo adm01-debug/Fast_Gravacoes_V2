@@ -53,7 +53,7 @@ export const useTechnicalSheets = () => {
       try {
         const { data, error } = await supabase
           .from('product_categories')
-          .select('*')
+          .select('id, name, description, created_at, updated_at')
           .order('name');
 
         if (error) throw error;
@@ -73,7 +73,7 @@ export const useTechnicalSheets = () => {
       try {
         const { data, error } = await supabase
           .from('materials')
-          .select('*')
+          .select('id, name, description, created_at, updated_at')
           .order('name');
 
         if (error) throw error;
@@ -137,7 +137,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
       try {
         const { data, error } = await supabase
           .from('technical_sheet_steps')
-          .select('*')
+          .select('id, technical_sheet_id, step_number, title, description, tips, warnings, created_at')
           .eq('technical_sheet_id', sheetId)
           .order('step_number');
 
@@ -160,7 +160,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
       try {
         const { data, error } = await supabase
           .from('technical_sheet_materials')
-          .select('*')
+          .select('id, technical_sheet_id, name, specification, quantity, notes, created_at, inventory_item_id')
           .eq('technical_sheet_id', sheetId);
 
         if (error) throw error;
@@ -182,7 +182,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
       try {
         const { data, error } = await supabase
           .from('technical_sheet_tips')
-          .select('*')
+          .select('id, technical_sheet_id, tip_type, content, created_at')
           .eq('technical_sheet_id', sheetId);
 
         if (error) throw error;
@@ -213,7 +213,7 @@ export const useTechnicalSheetAudit = (sheetId: string | null) => {
       if (!sheetId) return [];
       const { data, error } = await supabase
         .from('technical_sheet_audit')
-        .select('*')
+        .select('id, technical_sheet_id, user_id, action, previous_data, new_data, change_summary, created_at')
         .eq('technical_sheet_id', sheetId)
         .order('created_at', { ascending: false });
 
