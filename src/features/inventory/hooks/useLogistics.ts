@@ -119,12 +119,54 @@ export function useLogistics() {
       const { provider, job, ...data } = input;
       void provider;
       void job;
-      const { error } = await supabase
-        .from('shipments')
-        .update(data)
-        .eq('id', id);
 
-      if (error) throw error;
+      // Mudança de status passa pela RPC update_shipment_status (F-010):
+      // ela aplica o bloqueio de despacho quando o job tem packaging_task em
+      // on_hold (defeito crítico/cancelamento) e retorna 'blocked' sem
+      // alterar nada. Retorna flag para o chamador decidir como informar.
+      const blocked = false;
+      const shipment = shipments.data?.find((s) => s.id === id);
+      if (data.status) {
+        const { data: result, error } = await supabase.rpc('update_shipment_status', {
+          p_shipment_id: id,
+          p_status: data.status,
+        });
+        if (error) throw error;
+        if (result === 'blocked') {
+          // Envio retido: encerra a mutação sem gravar os demais campos —
+          // metadados não podem ser persistidos "por cima" de um despacho
+          // barrado (o usuário veria a edição parcialmente aplicada).
+          return { blocked: true };
+        }
+        // Reabrir uma expedição cancelada esbarra na unicidade parcial
+        // `shipments_job_id_ativa_key` (etapa 106): a OS já tem outra
+        // expedição ativa. Melhor recusar com mensagem do que deixar o
+        // Postgres devolver violação de índice única ao operador.
+        if (data.status !== 'cancelled' && shipment?.status === 'cancelled' && shipment.job_id) {
+          const { data: ativas, error: erroAtivas } = await supabase
+            .from('shipments')
+            .select('id')
+            .eq('job_id', shipment.job_id)
+            .neq('status', 'cancelled');
+          if (erroAtivas) throw erroAtivas;
+          if (ativas && ativas.length > 0) {
+            throw new Error(
+              'Esta OS já tem uma expedição ativa. Cancele a outra antes de reabrir esta.',
+            );
+          }
+        }
+      }
+
+      // Atualiza os demais campos (exceto status, tratado pela RPC acima).
+      const patch = { ...data };
+      delete patch.status;
+      if (Object.keys(patch).length > 0) {
+        const { error } = await supabase
+          .from('shipments')
+          .update(patch)
+          .eq('id', id);
+        if (error) throw error;
+      }
 
       // Sync with job if status changed — idem: erro propagado em vez
       // de divergência silenciosa.
@@ -141,11 +183,16 @@ export function useLogistics() {
           }
         }
       }
+      return { blocked };
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['shipments'] });
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      toast.success('Envio atualizado com sucesso');
+      if (result?.blocked) {
+        toast.warning('Envio bloqueado: a embalagem deste pedido está em espera.');
+      } else {
+        toast.success('Envio atualizado com sucesso');
+      }
     },
     onError: (error) => {
       queryClient.invalidateQueries({ queryKey: ['shipments'] });
