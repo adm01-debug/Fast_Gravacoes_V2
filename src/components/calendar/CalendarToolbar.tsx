@@ -127,6 +127,7 @@ export function CalendarToolbar({
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="h-9 px-2.5 bg-card border-border/40">
                   <Download className="h-3.5 w-3.5" />
+                  <span className="sr-only">Exportar ou imprimir</span>
                 </Button>
               </DropdownMenuTrigger>
             </TooltipTrigger>
@@ -153,7 +154,7 @@ export function CalendarToolbar({
           <TooltipTrigger asChild>
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               className="h-9 w-9"
               onClick={onShowOnboarding}
               aria-label="Ajuda e atalhos"
