@@ -96,13 +96,15 @@ export function AlertJobCard({
                         <Clock className="h-3 w-3" />
                         {job.start_time || '-'}
                       </span>
+                      {/* A cor da tecnica define o fundo e a borda; o texto fica
+                          em text-foreground porque a cor crua da tecnica nao
+                          garante contraste AA (color-contrast do axe). */}
                       <Badge
                         variant="outline"
-                        className="text-xs"
+                        className="text-xs text-foreground"
                         style={{
                           backgroundColor: `${technique?.color}20`,
-                          borderColor: `${technique?.color}50`,
-                          color: technique?.color
+                          borderColor: `${technique?.color}50`
                         }}
                       >
                         {technique?.short_name}
