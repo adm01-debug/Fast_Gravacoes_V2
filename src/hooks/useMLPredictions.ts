@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast, categorizeError, ErrorCodes } from '@/lib/errorHandling';
+import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
 // Error context for debugging
 const ML_ERROR_CONTEXT = {
@@ -60,22 +61,22 @@ export function useMLPredictions() {
           .select('*, machines(id, name, code)')
           .eq('is_active', true)
           .order('risk_score', { ascending: false });
-        
+
         if (error) {
-          console.error('[useMLPredictions] predictions fetch failed:', categorizeError(error), error);
           throw error;
         }
-        return data.map((p: any) => ({
+        return data.map((p: Record<string, unknown>) => ({
           ...p,
           machine: p.machines,
           factors: Array.isArray(p.factors) ? p.factors : [],
           recommendations: Array.isArray(p.recommendations) ? p.recommendations : [],
         })) as MachinePrediction[];
       } catch (err) {
-        console.error('[useMLPredictions] predictions error:', err);
         throw err;
       }
     },
+    staleTime: STALE_TIMES.DYNAMIC,
+    ...defaultQueryOptions,
   });
 
   // Fetch prediction history
@@ -87,32 +88,40 @@ export function useMLPredictions() {
         .from('prediction_history')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(100);
-      
+        .limit(200);
+
       if (error) {
-        console.error('[useMLPredictions] history fetch failed:', categorizeError(error), error);
         throw error;
       }
       return data as PredictionHistory[];
       } catch (err) {
-        console.error('[useMLPredictions] history error:', err);
         throw err;
       }
     },
+    staleTime: STALE_TIMES.DYNAMIC,
+    ...defaultQueryOptions,
   });
 
   // Fetch machines
   const { data: machines = [] } = useQuery({
     queryKey: ['machines-for-ml'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('machines')
-        .select('*')
-        .eq('is_active', true)
-        .order('name');
-      if (error) throw error;
-      return data;
+      try {
+        const { data, error } = await supabase
+          .from('machines')
+          .select('*')
+          .eq('is_active', true)
+          .order('name');
+        if (error) {
+          throw error;
+        }
+        return data;
+      } catch (err) {
+        throw err;
+      }
     },
+    staleTime: STALE_TIMES.STATIC,
+    ...defaultQueryOptions,
   });
 
   // Generate predictions mutation
@@ -121,10 +130,10 @@ export function useMLPredictions() {
       const { data, error } = await supabase.functions.invoke('ml-predictions', {
         body: { action: 'predict', machine_id: machineId },
       });
-      
+
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      
+
       return data;
     },
     onSuccess: (data) => {
@@ -151,7 +160,7 @@ export function useMLPredictions() {
           acknowledged_at: new Date().toISOString(),
         })
         .eq('id', predictionId);
-      
+
       if (error) throw error;
     },
     onSuccess: () => {
@@ -166,7 +175,7 @@ export function useMLPredictions() {
     highRisk: predictions.filter(p => p.risk_score >= 70).length,
     mediumRisk: predictions.filter(p => p.risk_score >= 40 && p.risk_score < 70).length,
     lowRisk: predictions.filter(p => p.risk_score < 40).length,
-    avgRiskScore: predictions.length > 0 
+    avgRiskScore: predictions.length > 0
       ? Math.round(predictions.reduce((sum, p) => sum + Number(p.risk_score), 0) / predictions.length)
       : 0,
     avgConfidence: predictions.length > 0

@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { useEffect } from "react";
 import { showErrorToast, createAppError, createMutationErrorHandler } from '@/lib/errorHandling';
+import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
 const EFFICIENCY_ALERTS_CONTEXT = {
   fetch: { entity: 'efficiency_alert_history', operation: 'fetch' },
@@ -46,10 +47,11 @@ export const useEfficiencyAlertHistory = (options?: { limit?: number; offset?: n
         return data as EfficiencyAlertHistory[];
       } catch (error) {
         const appError = createAppError(error, EFFICIENCY_ALERTS_CONTEXT.fetch);
-        if (import.meta.env.DEV) console.error('[useEfficiencyAlertHistory]', appError);
         throw error;
       }
-    }
+    },
+    staleTime: STALE_TIMES.DYNAMIC,
+    ...defaultQueryOptions,
   });
 
   // Fetch total count for pagination
@@ -65,11 +67,11 @@ export const useEfficiencyAlertHistory = (options?: { limit?: number; offset?: n
         return count ?? 0;
       } catch (error) {
         const appError = createAppError(error, EFFICIENCY_ALERTS_CONTEXT.count);
-        if (import.meta.env.DEV) console.error('[useEfficiencyAlertHistory:count]', appError);
         throw error;
       }
     },
-    staleTime: 1000 * 60 * 5,
+    staleTime: STALE_TIMES.STATIC,
+    ...defaultQueryOptions,
   });
 
   // Subscribe to realtime updates
@@ -115,7 +117,6 @@ export const useEfficiencyAlertHistory = (options?: { limit?: number; offset?: n
         return data;
       } catch (error) {
         const appError = createAppError(error, EFFICIENCY_ALERTS_CONTEXT.record);
-        if (import.meta.env.DEV) console.error('[recordAlert]', appError);
         throw error;
       }
     },
@@ -126,16 +127,16 @@ export const useEfficiencyAlertHistory = (options?: { limit?: number; offset?: n
   });
 
   const resolveAlert = useMutation({
-    mutationFn: async ({ 
-      alertId, 
-      resolution_notes 
-    }: { 
-      alertId: string; 
+    mutationFn: async ({
+      alertId,
+      resolution_notes
+    }: {
+      alertId: string;
       resolution_notes?: string;
     }) => {
       try {
         const { data: { user } } = await supabase.auth.getUser();
-        
+
         const { data, error } = await supabase
           .from('efficiency_alert_history')
           .update({
@@ -151,7 +152,6 @@ export const useEfficiencyAlertHistory = (options?: { limit?: number; offset?: n
         return data;
       } catch (error) {
         const appError = createAppError(error, EFFICIENCY_ALERTS_CONTEXT.resolve);
-        if (import.meta.env.DEV) console.error('[resolveAlert]', appError);
         throw error;
       }
     },
