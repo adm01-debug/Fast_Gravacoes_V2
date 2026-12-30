@@ -2,7 +2,6 @@ import { useMemo, useEffect, useRef, useCallback } from 'react';
 import { toast } from 'sonner';
 import { useOperatorGoals, calculateGoalProgress, GOAL_TYPE_LABELS, GoalType, GoalWithProgress } from './useOperatorGoals';
 import { useOperatorProductivity } from './useOperatorProductivity';
-import { navigateTo } from '@/lib/navigation';
 
 export interface GoalAlert {
   goalId: string;
@@ -128,7 +127,7 @@ export function useGoalAlerts(config: Partial<GoalAlertConfig> = {}) {
             description: alert.message,
             action: {
               label: 'Ver Metas',
-              onClick: () => navigateTo('/kpis'),
+              onClick: () => window.location.href = '/kpis',
             },
             duration: 10000,
           });
@@ -137,7 +136,7 @@ export function useGoalAlerts(config: Partial<GoalAlertConfig> = {}) {
             description: alert.message,
             action: {
               label: 'Ver Metas',
-              onClick: () => navigateTo('/kpis'),
+              onClick: () => window.location.href = '/kpis',
             },
             duration: 8000,
           });
@@ -153,7 +152,7 @@ export function useGoalAlerts(config: Partial<GoalAlertConfig> = {}) {
         description: goalAlerts.find(a => a.riskLevel === 'critical')?.message,
         action: {
           label: 'Ver Metas',
-          onClick: () => navigateTo('/kpis'),
+          onClick: () => window.location.href = '/kpis',
         },
       });
     } else if (warningCount > 0) {
@@ -161,7 +160,7 @@ export function useGoalAlerts(config: Partial<GoalAlertConfig> = {}) {
         description: goalAlerts.find(a => a.riskLevel === 'warning')?.message,
         action: {
           label: 'Ver Metas',
-          onClick: () => navigateTo('/kpis'),
+          onClick: () => window.location.href = '/kpis',
         },
       });
     } else if (activeGoals.length > 0) {
@@ -185,7 +184,7 @@ export function useGoalAlerts(config: Partial<GoalAlertConfig> = {}) {
     }, 3000);
 
     return () => clearTimeout(timeout);
-  }, [settings.checkOnMount, showNotifications]);
+  }, []);
 
   // Show notifications when alerts change
   useEffect(() => {
