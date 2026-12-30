@@ -9,13 +9,11 @@ import {
   BrainCircuit,
   Calendar,
   ChevronDown,
-  Copy,
   ChevronUp,
   Package,
   Zap,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -39,9 +37,6 @@ interface PendingJobsViewProps {
   jobsInOptimizedSequence: Set<string>;
   jobsWithBalancingSuggestion: Map<string, string>;
   onJobClick: (job: DbJob) => void;
-  /** Duplica a OS (copia campos sem id/numero). Opcional: aba sem permissao nao recebe. */
-  onDuplicateJob?: (job: DbJob) => void;
-  isDuplicating?: boolean;
   onSelectJob: (id: string) => void;
   onSelectAll: () => void;
   onSort: (field: SortField) => void;
@@ -58,8 +53,6 @@ export function PendingJobsView({
   jobsInOptimizedSequence,
   jobsWithBalancingSuggestion,
   onJobClick,
-  onDuplicateJob,
-  isDuplicating = false,
   onSelectJob,
   onSelectAll,
   onSort,
@@ -68,10 +61,6 @@ export function PendingJobsView({
 }: PendingJobsViewProps) {
   const { getTechniqueById, getMachineById } = useSchedulingData();
 
-  // A.18.106: cada cabecalho ordenavel expoe o estado da ordenacao.
-  const ariaSort = (field: SortField): 'ascending' | 'descending' | 'none' =>
-    sortField === field ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none';
-
   const renderSortIcon = (field: SortField) => {
     if (sortField !== field) return <ArrowUpDown className="h-4 w-4 opacity-50" />;
     return sortDirection === 'asc'
@@ -79,53 +68,41 @@ export function PendingJobsView({
       : <ChevronDown className="h-4 w-4" />;
   };
 
-  // As linhas fora da janela viram dois espaçadores; a tabela segue no fluxo normal.
-  const virtualRows = rowVirtualizer.getVirtualItems();
-  const spaceAbove = virtualRows[0]?.start ?? 0;
-  const spaceBelow = rowVirtualizer.getTotalSize() - (virtualRows[virtualRows.length - 1]?.end ?? 0);
-  const spacerRow = (height: number) => (
-    <tr aria-hidden="true" className="!bg-transparent">
-      <td colSpan={12} style={{ height, padding: 0 }} />
-    </tr>
-  );
-
   return (
     <>
       {viewMode === 'table' ? (
-              // Uma só <table>: cabeçalho e linhas dividem as colunas. `[&>div]` tira a
-              // rolagem do invólucro do Table para o cabeçalho grudar no topo deste bloco.
-              <div ref={tableContainerRef} className="max-h-[600px] overflow-auto scroll-pt-12 [&>div]:overflow-visible scrollbar-thin scrollbar-thumb-primary/20">
-                <Table caption="Fila de jobs pendentes, ordenável por coluna">
-                  <TableHeader className="sticky top-0 z-10 bg-card">
+              <div className="overflow-x-auto">
+                {/* Fixed Header */}
+                <Table>
+                  <TableHeader>
                     <TableRow className="border-border/50 hover:bg-transparent">
                       <TableHead className="w-[40px]">
                         <input
                           type="checkbox"
                           checked={selectedJobs.size === filteredJobs.length && filteredJobs.length > 0}
                           onChange={onSelectAll}
-                          aria-label="Selecionar todos os jobs pendentes"
                           className="rounded border-border accent-primary"
                         />
                       </TableHead>
-                      <TableHead className="cursor-pointer hover:text-foreground transition-colors w-[100px]" aria-sort={ariaSort('orderNumber')} onClick={() => onSort('orderNumber')}>
+                      <TableHead className="cursor-pointer hover:text-foreground transition-colors w-[100px]" onClick={() => onSort('orderNumber')}>
                         <div className="flex items-center gap-2">OS {renderSortIcon('orderNumber')}</div>
                       </TableHead>
-                      <TableHead className="cursor-pointer hover:text-foreground transition-colors" aria-sort={ariaSort('client')} onClick={() => onSort('client')}>
+                      <TableHead className="cursor-pointer hover:text-foreground transition-colors" onClick={() => onSort('client')}>
                         <div className="flex items-center gap-2">Cliente {renderSortIcon('client')}</div>
                       </TableHead>
                       <TableHead className="hidden md:table-cell">Produto</TableHead>
-                      <TableHead className="cursor-pointer hover:text-foreground transition-colors hidden sm:table-cell" aria-sort={ariaSort('quantity')} onClick={() => onSort('quantity')}>
+                      <TableHead className="cursor-pointer hover:text-foreground transition-colors hidden sm:table-cell" onClick={() => onSort('quantity')}>
                         <div className="flex items-center gap-2">Qtd {renderSortIcon('quantity')}</div>
                       </TableHead>
                       <TableHead className="hidden lg:table-cell">Técnica</TableHead>
                       <TableHead className="hidden xl:table-cell">Máquina</TableHead>
-                      <TableHead className="cursor-pointer hover:text-foreground transition-colors hidden sm:table-cell" aria-sort={ariaSort('created_at')} onClick={() => onSort('created_at')}>
+                      <TableHead className="cursor-pointer hover:text-foreground transition-colors hidden sm:table-cell" onClick={() => onSort('created_at')}>
                         <div className="flex items-center gap-2">Criação {renderSortIcon('created_at')}</div>
                       </TableHead>
-                      <TableHead className="cursor-pointer hover:text-foreground transition-colors hidden sm:table-cell" aria-sort={ariaSort('scheduledDate')} onClick={() => onSort('scheduledDate')}>
+                      <TableHead className="cursor-pointer hover:text-foreground transition-colors hidden sm:table-cell" onClick={() => onSort('scheduledDate')}>
                         <div className="flex items-center gap-2">Data {renderSortIcon('scheduledDate')}</div>
                       </TableHead>
-                      <TableHead className="cursor-pointer hover:text-foreground transition-colors" aria-sort={ariaSort('priority')} onClick={() => onSort('priority')}>
+                      <TableHead className="cursor-pointer hover:text-foreground transition-colors" onClick={() => onSort('priority')}>
                         <div className="flex items-center gap-2">
                           <span className="hidden sm:inline">Prioridade</span>
                           <span className="sm:hidden">Prio</span>
@@ -136,12 +113,20 @@ export function PendingJobsView({
                       <TableHead className="hidden lg:table-cell">Insight IA</TableHead>
                     </TableRow>
                   </TableHeader>
-                  {filteredJobs.length > 0 && (
+                </Table>
+
+                {/* Virtualized Body */}
+                {filteredJobs.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground flex flex-col items-center gap-2">
+                    <Package className="h-10 w-10 opacity-20" />
+                    <p>Nenhum job pendente encontrado.</p>
+                  </div>
+                ) : (
+                  <div ref={tableContainerRef} className="max-h-[600px] overflow-auto scrollbar-thin scrollbar-thumb-primary/20">
+                    <div style={{ height: `${rowVirtualizer.getTotalSize()}px`, width: "100%", position: "relative" }}>
+                      <Table>
                         <TableBody>
-                          {spacerRow(spaceAbove)}
-                          {/* Listrado (nth-child) preso ao índice da linha, não à posição na janela. */}
-                          {(virtualRows[0]?.index ?? 0) % 2 === 1 && <tr hidden />}
-                          {virtualRows.map((virtualRow) => {
+                          {rowVirtualizer.getVirtualItems().map((virtualRow) => {
                             const job = filteredJobs[virtualRow.index];
                             const technique = getTechniqueById(job.technique_id);
                             const machine = job.machine_id ? getMachineById(job.machine_id) : null;
@@ -154,15 +139,14 @@ export function PendingJobsView({
                                 ref={rowVirtualizer.measureElement}
                                 className={`border-border/50 hover:bg-muted/30 transition-colors cursor-pointer ${isStuck ? 'bg-warning/5' : ''}`}
                                 onClick={() => onJobClick(job)}
+                                style={{ position: "absolute", top: 0, left: 0, width: "100%", height: `${virtualRow.size}px`, transform: `translateY(${virtualRow.start}px)` }}
                               >
                                 <TableCell className="w-[40px]" onClick={(e) => e.stopPropagation()}>
-                                  <input type="checkbox" checked={selectedJobs.has(job.id)} onChange={() => onSelectJob(job.id)} aria-label={`Selecionar job ${job.order_number}`} className="rounded border-border accent-primary" />
+                                  <input type="checkbox" checked={selectedJobs.has(job.id)} onChange={() => onSelectJob(job.id)} className="rounded border-border accent-primary" />
                                 </TableCell>
-                                <TableCell className="font-medium text-foreground text-xs sm:text-sm w-[100px]">
-                                  <div className="flex items-center gap-1.5">
-                                    {job.order_number}
-                                    {isStuck && <AlertTriangle className="h-3 w-3 text-warning animate-pulse" />}
-                                  </div>
+                                <TableCell className="font-medium text-foreground text-xs sm:text-sm w-[100px] flex items-center gap-1.5">
+                                  {job.order_number}
+                                  {isStuck && <AlertTriangle className="h-3 w-3 text-warning animate-pulse" />}
                                 </TableCell>
                                 <TableCell className="text-foreground text-xs sm:text-sm max-w-[120px] truncate">{job.client}</TableCell>
                                 <TableCell className="text-muted-foreground max-w-[150px] truncate hidden md:table-cell text-xs sm:text-sm">{job.product}</TableCell>
@@ -193,14 +177,9 @@ export function PendingJobsView({
                               </TableRow>
                             );
                           })}
-                          {spaceBelow > 0 && spacerRow(spaceBelow)}
                         </TableBody>
-                  )}
-                </Table>
-                {filteredJobs.length === 0 && (
-                  <div className="text-center py-12 text-muted-foreground flex flex-col items-center gap-2">
-                    <Package className="h-10 w-10 opacity-20" />
-                    <p>Nenhum job pendente encontrado.</p>
+                      </Table>
+                    </div>
                   </div>
                 )}
               </div>
@@ -224,7 +203,7 @@ export function PendingJobsView({
                             <CardHeader className="p-4 pb-2">
                               <div className="flex justify-between items-start gap-2">
                                 <div className="flex flex-col"><span className="text-xs text-muted-foreground font-mono">OS {job.order_number}</span><CardTitle className="text-sm font-bold line-clamp-1 mt-0.5">{job.client}</CardTitle></div>
-                                <input type="checkbox" checked={isSelected} onChange={(e) => { e.stopPropagation(); onSelectJob(job.id); }} aria-label={`Selecionar job ${job.order_number}`} className="rounded border-border accent-primary h-4 w-4" />
+                                <input type="checkbox" checked={isSelected} onChange={(e) => { e.stopPropagation(); onSelectJob(job.id); }} className="rounded border-border accent-primary h-4 w-4" />
                               </div>
                             </CardHeader>
                             <CardContent className="p-4 pt-2 space-y-3">
@@ -241,19 +220,6 @@ export function PendingJobsView({
                             <CardFooter className="p-4 pt-0 flex justify-between items-center gap-2">
                               <StatusBadge status={job.status} />
                               {isStuck && <span className="text-[10px] text-warning font-medium">Estagnado</span>}
-                              {onDuplicateJob && (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="ml-auto h-7 px-2 text-[10px]"
-                                  disabled={isDuplicating}
-                                  aria-label={`Duplicar OS ${job.order_number}`}
-                                  onClick={(e) => { e.stopPropagation(); onDuplicateJob(job); }}
-                                >
-                                  <Copy className="h-3 w-3 mr-1" />
-                                  Duplicar
-                                </Button>
-                              )}
                             </CardFooter>
                           </Card>
                         </motion.div>
