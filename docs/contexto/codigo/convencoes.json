@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (56)"
+  ],
+  "componentes": [
+   "src/components (393)",
+   "src/features (150)",
+   "src/pages (56)"
+  ],
+  "hooks": [
+   "src/features (119)",
+   "src/hooks (55)",
+   "src/contexts (14)"
+  ],
+  "servicos_logica": [
+   "src/lib (45)",
+   "scripts/graphify (5)",
+   "src/integrations (3)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (144)",
+   "outro (19)",
+   "tests/ (19)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (7)",
+   "scripts/graphify (5)",
+   "scripts/inventario (5)"
+  ],
+  "docs": [
+   "docs (11)",
+   "(raiz) (10)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (91%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (98%)",
+  "edge_functions": "kebab-case (100%)",
+  "tabelas": "snake_case (95%)"
+ },
+ "barrels_index": 20,
+ "extensao_componentes": [
+  ".tsx (618)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "fix: filtro por Studio do BI usa as tecnicas reais do cadastro (#405)",
+   "chore(deps): resolver os 22 pacotes presos no espelho privado da Lovable (#429)",
+   "feat: tela de chaves da API ERP e doc real em /master-api (#431)",
+   "docs(estado): balanço de documentos vs. implementação de 2026-11-29 (#403)",
+   "test(e2e): regenera a baseline visual da dashboard no runner do CI (#423)"
+  ]
+ },
+ "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
+ "codeowners": null,
+ "contributing": null,
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": false,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
