@@ -106,14 +106,6 @@ verify_jwt = true
 [functions.external-db-bridge]
 verify_jwt = true
 
-[functions.delete-user-account]
-verify_jwt = true
-
-# verify_jwt = true: a anonimizacao (A.17.42) exige chamador autenticado — a
-# function mesma checa admin, aal2 (MFA) e "nao ser o proprio alvo" antes de
-# tocar em auth.users. Sem o JWT no gateway, a checagem interna ainda barraria,
-# mas o gateway fica como camada 1 e evita gastar a function a toa.
-
 [functions.health-check]
 verify_jwt = true
 
