@@ -24,7 +24,7 @@ const badgeVariants = cva(
       },
       size: {
         default: "px-2.5 py-0.5 text-xs",
-        sm: "px-2 py-0.5 text-[10px]",
+        sm: "px-2 py-0.5 text-xs",
         lg: "px-3 py-1 text-sm",
       },
       animated: {
@@ -64,10 +64,10 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement>, Varian
 const Badge = React.forwardRef<HTMLDivElement, BadgeProps>(
   ({ className, variant, size, animated, ...props }, ref) => {
     return (
-      <div 
-        ref={ref} 
-        className={cn(badgeVariants({ variant, size, animated }), className)} 
-        {...props} 
+      <div
+        ref={ref}
+        className={cn(badgeVariants({ variant, size, animated }), className)}
+        {...props}
       />
     );
   }
