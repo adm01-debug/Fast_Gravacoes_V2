@@ -1,7 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast, categorizeError, ErrorCodes } from '@/lib/errorHandling';
+import { showErrorToast } from '@/lib/errorHandling';
+import { logger } from '@/lib/logger';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
 // Error context for debugging
@@ -52,7 +53,7 @@ export function useMLPredictions() {
   const queryClient = useQueryClient();
 
   // Fetch active predictions
-  const { data: predictions = [], isLoading: loadingPredictions, refetch } = useQuery({
+  const { data: predictions = [], isLoading: loadingPredictions, refetch, error: predictionsError } = useQuery({
     queryKey: ['ml-predictions'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -74,7 +75,7 @@ export function useMLPredictions() {
   });
 
   // Fetch prediction history
-  const { data: predictionHistory = [], isLoading: loadingHistory } = useQuery({
+  const { data: predictionHistory = [], isLoading: loadingHistory, error: historyError, refetch: refetchHistory } = useQuery({
     queryKey: ['ml-prediction-history'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -91,7 +92,7 @@ export function useMLPredictions() {
   });
 
   // Fetch machines
-  const { data: machines = [] } = useQuery({
+  const { data: machines = [], error: machinesError, refetch: refetchMachines } = useQuery({
     queryKey: ['machines-for-ml'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -123,13 +124,17 @@ export function useMLPredictions() {
       toast.success(`${data.predictions_generated} previsões geradas com sucesso`);
     },
     onError: (error: Error, variables: string | undefined) => {
-      supabase.from('error_logs').insert({
-        component_name: 'useMLPredictions:generatePredictions',
-        message: error.message,
-        metadata: { machine_id: variables, severity: 'high' }
-      }).catch((logErr: unknown) => {
-        console.error('Failed to write error_log', logErr);
-      });
+      void (async () => {
+        try {
+          await supabase.from('error_logs').insert({
+            component_name: 'useMLPredictions:generatePredictions',
+            message: error.message,
+            metadata: { machine_id: variables, severity: 'high' }
+          });
+        } catch (logErr: unknown) {
+          logger.error('Falha ao registrar erro em error_log', logErr, 'useMLPredictions');
+        }
+      })();
 
       if (error.message.includes('Rate limit')) {
         toast.error('Limite de requisições excedido. Tente novamente em alguns minutos.');
@@ -160,7 +165,7 @@ export function useMLPredictions() {
       toast.success('Previsão reconhecida');
     },
     onError: (error: Error) => {
-      showErrorToast(error, ML_ERROR_CONTEXT.generate);
+      showErrorToast(error, undefined, ML_ERROR_CONTEXT.generate);
     },
   });
 
@@ -204,9 +209,16 @@ export function useMLPredictions() {
     machines,
     stats,
     isLoading: loadingPredictions || loadingHistory,
+    // Etapa 167: falha de leitura deixava a tela sem previsao, igual a "nenhum risco detectado".
+    error: predictionsError || historyError || machinesError || null,
     generatePredictions,
     acknowledgePrediction,
     refetch,
+    refetchAll: () => {
+      void refetch();
+      void refetchHistory();
+      void refetchMachines();
+    },
     getRiskLevel,
     getPredictionTypeLabel,
   };
