@@ -9,7 +9,7 @@ import { Upload, File, X } from 'lucide-react';
 import { useDocuments } from '@/hooks/useDocuments';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
-import { formatFileSize, recusaDeArquivoTecnico } from '@/lib/documentFileLimits';
+import { DOCUMENT_EXTENSOES, formatFileSize, recusaDeArquivoTecnico } from '@/lib/documentFileLimits';
 
 
 interface DocumentUploadModalProps {
@@ -139,6 +139,7 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
                 <Button
                   variant="ghost"
                   size="icon"
+                  className="h-8 w-8"
                   onClick={(e) => {
                     e.stopPropagation();
                     setFile(null);
