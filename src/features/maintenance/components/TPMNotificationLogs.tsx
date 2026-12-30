@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { rotuloSeveridade } from '../lib/severidadeTpm';
 
 export function TPMNotificationLogs() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -57,10 +58,14 @@ export function TPMNotificationLogs() {
     },
   });
 
+  // O badge mostra a severidade em PT-BR, entao o filtro tem de aceitar o rotulo
+  // exibido ("Criticas") alem do valor cru do banco ("critical") -- so o cru
+  // deixava o usuario sem nenhum termo visivel na tela para digitar.
   const filteredLogs = logs?.filter(log =>
     log.machine?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     log.machine?.code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     log.severity.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    rotuloSeveridade(log.severity).toLowerCase().includes(searchTerm.toLowerCase()) ||
     log.channel.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -74,7 +79,7 @@ export function TPMNotificationLogs() {
         log.sent_at ? format(new Date(log.sent_at), 'dd/MM/yyyy HH:mm') : '',
         log.machine?.name || '',
         log.channel,
-        log.severity,
+        rotuloSeveridade(log.severity),
         log.status,
         log.recipient || '',
         log.error_message || ''
@@ -172,8 +177,8 @@ export function TPMNotificationLogs() {
                       log.severity === 'critical' || log.severity === 'critical_approved' ? 'destructive' :
                       log.severity === 'overdue' || log.severity === 'correction' ? 'secondary' :
                       log.severity === 'due' ? 'outline' : 'secondary'
-                    } className="capitalize">
-                      {log.severity.replace('_', ' ')}
+                    }>
+                      {rotuloSeveridade(log.severity)}
                     </Badge>
                   </TableCell>
                   <TableCell>
