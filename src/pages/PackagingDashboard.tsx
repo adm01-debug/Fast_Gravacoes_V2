@@ -12,10 +12,9 @@ import { PackagingQualityDashboard } from '@/features/packaging/components/Packa
 import { PackagingThroughputTable } from '@/features/packaging/components/PackagingThroughputTable';
 import { PackagingSlaAlerts } from '@/features/packaging/components/PackagingSlaAlerts';
 import { PackagingSlaOverridesManager } from '@/features/packaging/components/PackagingSlaOverridesManager';
-import { PackagingGeneralSettingsCard } from '@/features/packaging/components/PackagingGeneralSettingsCard';
 import { PackagingLeaderboard } from '@/features/packaging/components/PackagingLeaderboard';
-import { fetchPackagingManifest } from '@/features/packaging/hooks/usePackagingManifest';
-import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon, FileText as FileTextIcon, Printer as PrinterIcon, RotateCcw as RotateCcwIcon } from 'lucide-react';
+import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon, FileText as FileTextIcon, Printer as PrinterIcon } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
 import { Badge } from '@/components/ui/badge';
@@ -23,18 +22,12 @@ import { Input } from '@/components/ui/input';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { BulkReassignDialog } from '@/features/packaging/components/BulkReassignDialog';
-import { useAuth, useRBAC } from '@/features/auth';
+import { useAuth } from '@/features/auth';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle } from 'lucide-react';
-import { packagingService, PACKAGING_QUEUE_LIMIT } from '@/features/packaging/services/packagingService';
-import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function PackagingDashboard() {
-  usePageTitle("Manuseio e Embalagem — Fast Gravações", { "description": "Fila do setor de manuseio e embalagem: triagem de defeitos, registro de embalagem e liberação para expedição." });
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [overdueOnly, setOverdueOnly] = useLocalStorage<boolean>('packaging.filter.overdueOnly', false);
   const [mineOnly, setMineOnly] = useLocalStorage<boolean>('packaging.filter.mineOnly', false);
@@ -42,14 +35,9 @@ export default function PackagingDashboard() {
   const [searchTerm, setSearchTerm] = useLocalStorage<string>('packaging.filter.search', '');
   const debouncedSearch = useDebounce(searchTerm, 250);
   const { user } = useAuth();
-  const { isManager, isCoordinator } = useRBAC();
-  // O painel de qualidade agrega defeitos de todos os pedidos; a RLS entrega ao
-  // operador só as tarefas dele, então o número sairia pela metade. Mostra só
-  // para quem vê a fila inteira.
-  const showQuality = isManager || isCoordinator;
-  const { data: allTasks, isLoading, error: queueError, refetch: refetchQueue } = usePackagingQueue();
-  const { data: settings, error: settingsError, refetch: refetchSettings } = usePackagingSettings();
-  const { data: slaOverrides, error: overridesError, refetch: refetchOverrides } = usePackagingSlaOverrides();
+  const { data: allTasks, isLoading } = usePackagingQueue();
+  const { data: settings } = usePackagingSettings();
+  const { data: slaOverrides } = usePackagingSlaOverrides();
 
   const overdueTasks = useMemo(() => {
     if (!settings || !allTasks) return [];
@@ -96,29 +84,13 @@ export default function PackagingDashboard() {
     return (allTasks ?? []).filter(t => t.status === 'ready_to_ship' && !!t.completed_at && formatDateOnly(new Date(t.completed_at)) === today);
   }, [allTasks]);
 
-  // Etapa 167/294: falha de leitura deixava a fila vazia, igual a "nada para embalar",
-  // e o prazo (SLA) era calculado sem as excecoes cadastradas.
-  if (queueError || settingsError || overridesError) {
-    return (
-      <MainLayout>
-        <div className="container mx-auto px-4 py-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar a fila de embalagem"
-            description="A leitura da fila, das configurações de prazo ou das exceções falhou, então esta tela não mostra o que realmente está pendente. Nada foi alterado: tente novamente para recarregar."
-            action={{
-              label: "Tentar novamente",
-              onClick: () => { void refetchQueue(); void refetchSettings(); void refetchOverrides(); },
-              icon: <RotateCcwIcon className="h-4 w-4" />,
-            }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
-
   return (
     <MainLayout>
+      <Helmet>
+        <title>Manuseio e Embalagem — Fast Gravações</title>
+        <meta name="description" content="Fila do setor de manuseio e embalagem: triagem de defeitos, registro de embalagem e liberação para expedição." />
+      </Helmet>
+
       <div className="container mx-auto px-4 py-6 space-y-6">
         <div className="flex items-center gap-3">
           <PackageIcon className="w-6 h-6 text-primary" />
@@ -135,17 +107,6 @@ export default function PackagingDashboard() {
             </Link>
           </Button>
         </div>
-
-        {packagingService.isQueueTruncated(allTasks) && (
-          <Alert variant="destructive" role="status">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>Fila parcial</AlertTitle>
-            <AlertDescription>
-              Esta tela mostra as {PACKAGING_QUEUE_LIMIT} tarefas de embalagem mais recentes. Existem
-              mais na fila — conclua ou filtre as pendentes para ver o restante.
-            </AlertDescription>
-          </Alert>
-        )}
 
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="relative w-full sm:w-72">
@@ -283,8 +244,8 @@ export default function PackagingDashboard() {
             <TabsTrigger value="in-progress">Em andamento ({grouped.inProgress.length})</TabsTrigger>
             <TabsTrigger value="triage">Triagem ({grouped.triage.length})</TabsTrigger>
             <TabsTrigger value="done">Concluídos hoje ({grouped.completedToday.length})</TabsTrigger>
-            {showQuality && <TabsTrigger value="quality">Qualidade</TabsTrigger>}
-            <TabsTrigger value="settings">Regras</TabsTrigger>
+            <TabsTrigger value="quality">Qualidade</TabsTrigger>
+            <TabsTrigger value="settings">SLA</TabsTrigger>
           </TabsList>
 
           <TabsContent value="pending" className="mt-4">
@@ -320,24 +281,14 @@ export default function PackagingDashboard() {
             />
             <div className="mt-4 flex justify-end">
               <Button
-                onClick={async () => {
+                onClick={() => {
                   // Manifesto é documento operacional: usa TODAS as tarefas
                   // concluídas hoje, não o subconjunto dos filtros de tela.
                   const rows = completedTodayAll;
                   if (rows.length === 0) return;
-                  // A.7.16: endereço de entrega vem da RPC get_packaging_manifest
-                  // (o operador de embalagem não lê o pedido direto).
-                  let addresses = new Map<string, string>();
-                  try {
-                    const manifest = await fetchPackagingManifest(rows.map(t => t.id));
-                    const byOrder = new Map(manifest.map(m => [m.order_number, m.shipping_address]));
-                    addresses = new Map(rows.map(t => [t.id, byOrder.get(t.jobs?.order_number ?? '') ?? '']));
-                  } catch {
-                    toast.warning('Endereço de entrega indisponível; manifesto gerado sem ele.');
-                  }
                   const headers = [
                     'task_id','pedido','cliente','produto','recebidas','aprovadas',
-                    'rejeitadas','tipo_embalagem','pacotes','peso_kg','atribuido_a','concluido_em','endereco_entrega'
+                    'rejeitadas','tipo_embalagem','pacotes','peso_kg','atribuido_a','concluido_em'
                   ];
                   const escape = (v: unknown) => {
                     // sanitizeCsvCell neutraliza injeção de fórmula (= + - @).
@@ -359,7 +310,6 @@ export default function PackagingDashboard() {
                       t.total_weight_kg ?? '',
                       t.assigned_to ?? '',
                       t.completed_at ?? '',
-                      addresses.get(t.id) ?? '',
                     ].map(escape).join(';'));
                   }
                   const csv = '\uFEFF' + lines.join('\n');
@@ -381,7 +331,7 @@ export default function PackagingDashboard() {
               </Button>
             </div>
           </TabsContent>
-          {showQuality && <TabsContent value="quality" className="mt-4 space-y-4">
+          <TabsContent value="quality" className="mt-4 space-y-4">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-4">
                 <PackagingQualityDashboard />
@@ -391,9 +341,8 @@ export default function PackagingDashboard() {
                 <PackagingLeaderboard />
               </div>
             </div>
-          </TabsContent>}
-          <TabsContent value="settings" className="mt-4 space-y-4">
-            <PackagingGeneralSettingsCard />
+          </TabsContent>
+          <TabsContent value="settings" className="mt-4">
             <PackagingSlaOverridesManager />
           </TabsContent>
         </Tabs>
