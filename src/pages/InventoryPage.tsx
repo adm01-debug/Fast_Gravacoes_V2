@@ -50,7 +50,7 @@ import { useAnuncioDeCarga } from '@/hooks/useLiveAnnounce';
 export default function InventoryPage() {
   // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
   const { propriedadesAbas } = useTabDefault('inventory', ['inventory', 'wms', 'abc', 'history']);
-  usePageTitle("Gestão de Materiais | Inventory Intelligence", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
+  usePageTitle("Estoque", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
   const {
     items, isLoading, error: inventoryError, refetch: refetchInventory, recordMovement, stats, canManageItems,
     createItem, isCreatingItem, updateItem, isUpdatingItem,
@@ -62,7 +62,7 @@ export default function InventoryPage() {
     rotulo: 'Estoque',
     quantidade: items.length,
   });
-  const { data: movements } = useInventoryMovements();
+  const { data: movements, error: movementsError, refetch: refetchMovements } = useInventoryMovements();
   // OS em producao: opcoes para vincular a saida de material ao lote que a
   // consumiu (inventory_movements.job_id).
   const { jobs } = useSchedulingData();
@@ -132,6 +132,15 @@ export default function InventoryPage() {
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   const abrirCadastro = () => { setEditingItem(null); setIsNewItemModalOpen(true); };
   const abrirEdicao = (item: InventoryItem) => { setEditingItem(item); setIsNewItemModalOpen(true); };
+  // A.18.144: `?focus=<id>` vindo da busca abre o formulario do material.
+  const focusItemId = searchParams.get('focus');
+  const itemFocado = focusItemId ? items.find(i => i.id === focusItemId) ?? null : null;
+  const [itemAbertoPorLink, setItemAbertoPorLink] = useState<string | null>(null);
+  if (itemFocado && itemFocado.id !== itemAbertoPorLink) {
+    setItemAbertoPorLink(itemFocado.id);
+    setEditingItem(itemFocado);
+    setIsNewItemModalOpen(true);
+  }
   const debouncedSearch = useDebounce(searchTerm, 300);
   const isSearching = searchTerm !== debouncedSearch;
 
@@ -229,7 +238,7 @@ export default function InventoryPage() {
         <PageHeader
           showBreadcrumbs={false}
           title="Gestão de Materiais"
-          description="Inventory Intelligence & Controle de Insumos"
+          description="Controle de insumos, tintas, telas e solventes"
           actions={
             <>
              <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5" onClick={() => setIsAIPredictionModalOpen(true)}>
@@ -267,6 +276,17 @@ export default function InventoryPage() {
             title="Não foi possível carregar o estoque"
             description="A leitura dos materiais falhou, então a lista abaixo pode estar incompleta. Nada foi alterado."
             action={{ label: 'Tentar novamente', onClick: () => void refetchInventory() }}
+          />
+        )}
+
+        {/* QA.080: a leitura das movimentacoes alimenta a sugestao de compra e
+            a validacao das previsoes; falhar em silencio escondia a causa. */}
+        {movementsError && (
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar as movimentações"
+            description="As sugestões de compra e a validação das previsões usam o histórico de saídas e ficam incompletas até a leitura voltar. Nada foi alterado."
+            action={{ label: 'Tentar novamente', onClick: () => void refetchMovements() }}
           />
         )}
 
