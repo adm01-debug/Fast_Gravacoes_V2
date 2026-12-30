@@ -7,8 +7,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AlertCircle, Clock, Calendar, AlertTriangle, Plus, Trash2, Zap } from 'lucide-react';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
 
 interface SeverityConfig {
   id: string;
@@ -62,9 +62,6 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tpm-severity-configs', machineId] });
       toast.success('Configuração salva');
-    },
-    onError: (error: Error) => {
-      showErrorToast(error, 'Erro ao salvar configuração');
     }
   });
 
@@ -79,9 +76,6 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tpm-severity-configs', machineId] });
       toast.success('Configuração removida');
-    },
-    onError: (error: Error) => {
-      showErrorToast(error, 'Erro ao remover configuração');
     }
   });
 
@@ -90,12 +84,12 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6">
-        {configs?.map((config, _index) => (
+        {configs?.map((config, index) => (
           <div key={config.id} className="space-y-4 p-4 border rounded-lg bg-secondary/5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 {config.severity === 'upcoming' && <Calendar className="h-4 w-4 text-blue-400" />}
-                {config.severity === 'due' && <Clock className="h-4 w-4 text-warning" />}
+                {config.severity === 'due' && <Clock className="h-4 w-4 text-amber-400" />}
                 {config.severity === 'overdue' && <AlertTriangle className="h-4 w-4 text-orange-400" />}
                 {config.severity === 'critical' && <AlertCircle className="h-4 w-4 text-destructive" />}
                 <span className="font-semibold capitalize">{config.severity}</span>
@@ -107,35 +101,32 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor={`severity-dias-${config.severity}`} className="text-xs">Limite (dias antes/depois)</Label>
+                <Label className="text-xs">Limite (dias antes/depois)</Label>
                 <Input
-                  id={`severity-dias-${config.severity}`}
                   type="number"
                   className="h-9"
                   defaultValue={config.days_threshold}
-                  onBlur={(e) => upsertConfig.mutate({ id: config.id, severity: config.severity, days_threshold: parseInt(e.target.value, 10) || 0 })}
+                  onBlur={(e) => upsertConfig.mutate({ id: config.id, severity: config.severity, days_threshold: parseInt(e.target.value) || 0 })}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor={`severity-throttle-${config.severity}`} className="text-xs">Throttle (minutos)</Label>
+                <Label className="text-xs">Throttle (minutos)</Label>
                 <div className="flex items-center gap-2">
                   <Zap className="h-3 w-3 text-muted-foreground" />
                   <Input
-                    id={`severity-throttle-${config.severity}`}
                     type="number"
                     className="h-9"
                     placeholder="60"
                     defaultValue={config.throttle_minutes || 60}
-                    onBlur={(e) => upsertConfig.mutate({ id: config.id, severity: config.severity, throttle_minutes: parseInt(e.target.value, 10) || 60 })}
+                    onBlur={(e) => upsertConfig.mutate({ id: config.id, severity: config.severity, throttle_minutes: parseInt(e.target.value) || 60 })}
                   />
                 </div>
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor={`severity-mensagem-${config.severity}`} className="text-xs">Mensagem Customizada</Label>
+              <Label className="text-xs">Mensagem Customizada</Label>
               <Input
-                id={`severity-mensagem-${config.severity}`}
                 placeholder="Ex: Urgente! Máquina parada..."
                 className="h-9"
                 defaultValue={config.message_override || ''}
