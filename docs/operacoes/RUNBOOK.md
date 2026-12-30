@@ -1,26 +1,5 @@
 # Runbook operacional — FAST GRAVAÇÕES v2
 
-> ## Qual é a proteção de dados hoje, em duas linhas
->
-> **O que existe:** um backup do banco por dia, feito pelo próprio repositório
-> (`.github/workflows/db-backup.yml`, todo dia às 05:17 UTC: dump de `public` +
-> `app_private`, guardado por **35 dias** como artefato do GitHub, e um segundo
-> job que restaura esse dump num Postgres descartável e confere as contagens).
-> Conferido em 02/12/2026: as duas últimas execuções agendadas terminaram em
-> `success` (02/12 05:28 e 01/12 05:29).
->
-> **O que não existe:** recuperação a um ponto no tempo (PITR). Conferido na
-> configuração do projeto `uoujzvpecohinketylud`: `pitr_enabled: false`.
->
-> **O que isso significa num incidente:** volta-se ao último backup diário, ou
-> seja, **perde-se até cerca de 24 horas** de trabalho da fábrica — ordens de
-> serviço, apontamentos de produção, manutenções e fotos do período. Não há como
-> voltar para "cinco minutos antes do problema".
->
-> Para fechar isso é preciso ligar o PITR no plano do Supabase — é a **etapa 026**
-> do plano de QA, tem custo mensal e depende do dono. Quando ligar, atualize estas
-> linhas.
-
 Guia de deploy, rollback e restore. Tudo que exige acesso a painel externo
 está marcado com **[PAINEL]** — o resto é feito pelo repositório.
 
@@ -31,7 +10,7 @@ está marcado com **[PAINEL]** — o resto é feito pelo repositório.
 | Frontend (SPA Vite) | Vercel (`juca1/fast-gravacoes-v2`) | push na `main` → deploy automático |
 | Postgres + Auth + PostgREST | Supabase produção canônica `uoujzvpecohinketylud` (`supabase/ENVIRONMENTS.md`, confirmado pelo owner) | `supabase db push` (migrations) |
 | Edge Functions (34) | mesmo projeto Supabase `uoujzvpecohinketylud` | `supabase functions deploy` |
-| Crons | **10 agendamentos, todos ativos** (conferido em `cron.job` em 02/12/2026): `snapshot-cron-health-15min`, `purge-old-logs-daily`, `rollup-cron-p95-daily`, `auto-reassign-packaging-30min`, `auto-promote-jobs-fallback`, `archive-finished-jobs-daily`, `refresh-machine-health-metrics`, `cron-alert-email-every-30min`, `health-monitor-every-5min`, `metrics-collector-every-5min`. A divisão "3 versionados + ~11 no painel" que este documento trazia **não corresponde mais à realidade**: 10 arquivos de migration do repositório chamam `cron.schedule`. | migrations (`cron.schedule`) |
+| Crons | 3 versionados em migrations (`rollup-cron-p95-daily`, `auto-promote-jobs-fallback`, `purge-old-logs-daily`) + ~11 no painel **[PAINEL]** | migrations / Supabase Dashboard → Edge Functions → Cron |
 | DB Webhooks | painel **[PAINEL]** | Supabase Dashboard → Database → Webhooks |
 
 Os gatilhos de cada function estão em `supabase/functions/REGISTRY.md` (introduzido no PR #80).
@@ -78,40 +57,26 @@ aplicada, nunca `db reset` em produção.
 
 ## Backup e restore
 
-Sem PITR automático confirmado no projeto canônico. Backup e restore drill
-são automatizados pelo workflow **`.github/workflows/db-backup.yml`**
-(etapa pós-auditoria 2026-11-28, ver `docs/auditorias/`):
+Sem PITR automático confirmado no projeto canônico — backup é via `pg_dump`
+agendado **[PAINEL]**. A function `backup-scheduler` existe no repo mas
+hoje não há evidência de agendamento ativo nem de restore testado.
 
-- **Backup diário** (cron `17 5 * * *` + `workflow_dispatch`): `supabase db
-  dump` de `public,app_private` (schema + dados, exceto os dados de
-  `error_logs` — log descartável, não vale o espaço). Sobe como artifact
-  do GitHub Actions (retenção 35 dias), fora do Supabase.
-- **Restore drill em TODA execução**, não só trimestral: um job separado
-  sobe um Postgres 17 descartável no próprio runner, aplica o dump e
-  confere a contagem de `jobs` contra o snapshot tirado de produção no
-  momento do backup. Se não bater, o workflow falha.
-- A function `backup-scheduler` é a segunda camada, complementar e **em uso**:
-  roda todo dia às 06:30 UTC (job `backup-scheduler-daily`, migration
-  `20261203270000_f116_agendar_backup.sql`) e sobe JSON por tabela em
-  `storage.buckets.backups` (privado), registrando `backup_id`,
-  `tables_backed_up`, `storage_path` e `truncated_tables` em `backup_logs`.
-  Cobre 5 tabelas de negócio (`jobs`, `profiles`, `machines`,
-  `lot_quality_inspections`, `maintenance_records`); **não** cobre schema,
-  funções, grants nem `error_logs` — para isso existe o dump acima. Se `jobs`
-  divergir entre os dois, o dump é a fonte da verdade.
-  Não tem retenção automática: os arquivos antigos em `backups/` e as linhas
-  de `backup_logs` precisam ser podados quando a etapa 063 for fechada.
+### Procedimento de backup (recomendado)
+```bash
+pg_dump "postgresql://postgres:<senha>@<host>:5432/postgres" \
+  --format=custom --file=backup-$(date +%F).dump
+```
+Reter: diário por 7 dias, semanal por 4 semanas, mensal por 12 meses.
+Copiar para storage fora do mesmo host (S3/B2/outro servidor).
 
-Rodar fora do horário: Actions → DB Backup → Run workflow. O resultado
-(contagens, tamanho do dump) fica no step summary e nos artifacts do run —
-não precisa de arquivo manual em `docs/operacoes/drills/`.
+### Restore testado (drill trimestral obrigatório)
+1. Subir Postgres descartável (Docker local ou VPS separada).
+2. `pg_restore --dbname="postgresql://postgres:<senha>@<host-descartavel>:5432/postgres" --clean --if-exists backup-<data>.dump`.
+3. Conferir contagens: `jobs`, `profiles`, `audit_log`, `production_lots`.
+4. Anotar: tempo total, linhas esperadas vs. restauradas, quem assinou.
+5. Registrar a evidência em `docs/operacoes/drills/AAAA-MM-restore.md`.
 
-**Metas:** RPO ≤ 24h (backup diário) | RTO ≤ 2h (restaurar o artifact mais
-recente num Postgres novo + redeploy do front/functions).
-
-**Fora do escopo deste workflow:** PITR do Supabase e os schemas internos
-da plataforma (`auth`, `storage`, `extensions`) — decisão de custo do
-dono, não dado de negócio que este repo controla.
+**Metas:** RPO ≤ 24h (backup diário) | RTO ≤ 2h (VPS novo + restore + redeploy).
 
 ## Incidentes comuns
 
@@ -122,6 +87,3 @@ dono, não dado de negócio que este repo controla.
 | Função 401 do nada | `verify_jwt` vs. chamador sem JWT | conferir `config.toml` + quem invoca (REGISTRY.md) |
 | Cron não rodou | cron só existe no painel | Dashboard → Edge Functions → Cron **[PAINEL]** |
 | Dados sumindo da tela | query passou de 1000 linhas (cap PostgREST) | usar `fetchAllRows` (`src/lib/fetchAllRows.ts`) |
-| Cliente diz que o rastreio "não encontra o pedido" | etapa 025: o portal exige o número **e** o código de verificação (4 últimos caracteres do id, impresso na OS) ou o código da transportadora | conferir se a OS/etiqueta mostra o código e se o número digitado é idêntico ao da OS |
-| Rastreio retorna `limite_excedido` | mais de 60 consultas em 10 min no endpoint `public_tracking` (contador em `rate_limit_logs`, global, não por IP) | `DELETE FROM rate_limit_logs WHERE endpoint = 'public_tracking' AND created_at < now() - interval '10 minutes';` — o limite por IP é o de borda do Supabase (rate limit de API no painel), pois o gateway não repassa o IP à função |
-| `error_logs` enorme (banco sem espaço) | etapa 029: o `purge_old_logs` (cron 03:15) apaga o que tem mais de **14 dias**, em lotes de 5.000 com orçamento de 90 s por execução — para encolher mais rápido, rodar `cron.job_run` do mesmo job quantas vezes precisar (o cron é idempotente), **nunca** um `DELETE` único (estoura o `statement_timeout` de 2 min e desfaz tudo) | o `DELETE` devolve as páginas mas não devolve o disco: para devolver o espaço, `VACUUM FULL public.error_logs;` fora do horário de pico (trava a tabela enquanto roda) |
