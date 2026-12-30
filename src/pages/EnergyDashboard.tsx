@@ -348,10 +348,10 @@ export default function EnergyDashboard() {
                       <td className="py-2 px-2 text-right text-success">{formatarMoeda(Number(c.total_cost))}</td>
                       <td className="py-2 px-2 text-center"><Badge variant={c.reading_type === 'automatic' ? 'default' : 'secondary'}>{c.reading_type === 'automatic' ? 'Auto' : 'Manual'}</Badge></td>
                       <td className="py-2 px-2 text-right whitespace-nowrap">
-                        <Button variant="ghost" size="icon" aria-label={`Corrigir leitura de ${format(new Date(c.recorded_at), 'dd/MM HH:mm')}`} onClick={() => abrirEdicao(c)}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Corrigir leitura de ${format(new Date(c.recorded_at), 'dd/MM HH:mm')}`} onClick={() => abrirEdicao(c)}>
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" aria-label={`Excluir leitura de ${format(new Date(c.recorded_at), 'dd/MM HH:mm')}`} onClick={() => excluirLeitura(c.id)} disabled={deleteConsumption.isPending}>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" aria-label={`Excluir leitura de ${format(new Date(c.recorded_at), 'dd/MM HH:mm')}`} onClick={() => excluirLeitura(c.id)} disabled={deleteConsumption.isPending}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       </td>
@@ -379,7 +379,7 @@ export default function EnergyDashboard() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <caption className="sr-only">Metas de energia por escopo</caption>
-                  <thead><tr className="border-b border-border"><th className="text-left py-3 px-2">Escopo</th><th className="text-left py-3 px-2">Tipo</th><th className="text-right py-3 px-2">Meta</th><th className="text-left py-3 px-2">Período</th><th className="text-center py-3 px-2">Situação</th><th className="text-right py-3 px-2">Ações</th></tr></thead>
+                  <thead><tr className="border-b border-border"><th className="text-left py-3 px-2">Escopo</th><th className="text-left py-3 px-2">Tipo</th><th className="text-right py-3 px-2">Meta</th><th className="text-left py-3 px-2">Período</th><th className="text-center py-3 px-2">Situação</th><th className="text-right py-3 px-2">A??es</th></tr></thead>
                   <tbody>
                     {targets.map((t) => (
                       <tr key={t.id} className="border-b border-border/50">
