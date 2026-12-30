@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth, AppRole } from '@/features/auth';
+import { useAuth, AppRole } from '@/contexts/AuthContext';
 import { logger } from '@/lib/logger';
 import { Loader2 } from 'lucide-react';
 
@@ -55,12 +55,8 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
     );
   }
 
-  // Admin always has bypass
-  if (role === 'admin') {
-    return <>{children}</>;
-  }
-
   if (allowedRoles && role && !allowedRoles.includes(role)) {
+
     // Redirect to appropriate page based on role
     if (role === 'operator') {
       return <Navigate to="/operator" replace />;
