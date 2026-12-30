@@ -52,12 +52,10 @@ BEGIN
     technical_sheet_id = CASE WHEN v_update ? 'technical_sheet_id' THEN nullif(v_update->>'technical_sheet_id', '')::uuid ELSE technical_sheet_id END,
     technical_sheet_version = CASE WHEN v_update ? 'technical_sheet_version' THEN (v_update->>'technical_sheet_version')::integer ELSE technical_sheet_version END,
     adjustment_parameters = CASE WHEN v_update ? 'adjustment_parameters' THEN v_update->'adjustment_parameters' ELSE adjustment_parameters END
-  -- status <> 'approved': um registro já aprovado não pode voltar a
-  -- 'completed' nem ter os dados sobrescritos por esta RPC.
-  WHERE id = v_record_id AND status <> 'approved';
+  WHERE id = v_record_id;
 
   IF NOT FOUND THEN
-    RAISE EXCEPTION 'Registro de manutenção não encontrado ou já aprovado.';
+    RAISE EXCEPTION 'Registro de manutenção não encontrado no sistema.';
   END IF;
 
   INSERT INTO public.tpm_execution_alerts
@@ -82,7 +80,7 @@ BEGIN
     s->>'name',
     s->>'quantity',
     coalesce(nullif(s->>'alternative_used', '')::boolean, false),
-    nullif(s->>'original_recommended_id', '') -- coluna é TEXT: ids textuais quebrariam ::uuid
+    nullif(s->>'original_recommended_id', '')::uuid
   FROM jsonb_array_elements(coalesce(payload->'supplies', '[]'::jsonb)) AS s;
 
   INSERT INTO public.tpm_parameter_alerts
@@ -117,9 +115,3 @@ BEGIN
   FROM jsonb_array_elements(coalesce(payload->'parts', '[]'::jsonb)) AS p;
 END;
 $$;
-
--- 20260905120000 revogou os grants default de EXECUTE (PUBLIC/anon/authenticated)
--- para funções novas — sem este GRANT o PostgREST nem expõe a RPC e a conclusão
--- de manutenção falharia com 404/permission denied.
-REVOKE EXECUTE ON FUNCTION public.complete_maintenance_record(jsonb) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.complete_maintenance_record(jsonb) TO authenticated, service_role;
