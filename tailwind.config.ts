@@ -178,8 +178,116 @@ export default {
           to: { backgroundPosition: "-200% 0" },
         },
         "float": {
+          "0%": { transform: "translate(0, 0)" },
+          "25%": { transform: "translate(5px, -8px)" },
+          "50%": { transform: "translate(-3px, -5px)" },
+          "75%": { transform: "translate(-6px, -10px)" },
+          "100%": { transform: "translate(0, 0)" },
+        },
+        "gradient-shift": {
+          "0%": { backgroundPosition: "0% 50%" },
+          "50%": { backgroundPosition: "100% 50%" },
+          "100%": { backgroundPosition: "0% 50%" },
+        },
+        "ripple": {
+          "0%": { transform: "scale(0)", opacity: "0.5" },
+          "100%": { transform: "scale(4)", opacity: "0" },
+        },
+        "confetti-burst": {
+          "0%": { 
+            transform: "translate(0, 0) rotate(0deg) scale(1)", 
+            opacity: "1",
+            filter: "brightness(1.5) drop-shadow(0 0 6px var(--confetti-glow))"
+          },
+          "10%": { 
+            transform: "translate(calc(var(--confetti-x) * 0.15), calc(var(--confetti-y) * 0.3)) rotate(90deg) scale(1.15)", 
+            opacity: "1",
+            filter: "brightness(1.2) drop-shadow(0 0 4px var(--confetti-glow))"
+          },
+          "20%": { 
+            transform: "translate(calc(var(--confetti-x) * 0.35), calc(var(--confetti-y) * 0.6)) rotate(180deg) scale(1.1)", 
+            opacity: "1",
+            filter: "brightness(1.6) drop-shadow(0 0 8px var(--confetti-glow))"
+          },
+          "30%": { 
+            transform: "translate(calc(var(--confetti-x) * 0.55), calc(var(--confetti-y) * 0.75)) rotate(270deg) scale(1.05)", 
+            opacity: "1",
+            filter: "brightness(1.1) drop-shadow(0 0 3px var(--confetti-glow))"
+          },
+          "45%": { 
+            transform: "translate(calc(var(--confetti-x) * 0.75), calc(var(--confetti-y) * 0.5 + 15px)) rotate(450deg) scale(0.95)", 
+            opacity: "0.9",
+            filter: "brightness(1.5) drop-shadow(0 0 6px var(--confetti-glow))"
+          },
+          "60%": { 
+            transform: "translate(calc(var(--confetti-x) * 0.88), calc(var(--confetti-y) * 0.3 + 50px)) rotate(630deg) scale(0.8)", 
+            opacity: "0.7",
+            filter: "brightness(1.2) drop-shadow(0 0 4px var(--confetti-glow))"
+          },
+          "80%": { 
+            transform: "translate(calc(var(--confetti-x) * 0.95), calc(var(--confetti-y) + 110px)) rotate(900deg) scale(0.55)", 
+            opacity: "0.4",
+            filter: "brightness(1.4) drop-shadow(0 0 5px var(--confetti-glow))"
+          },
+          "100%": { 
+            transform: "translate(var(--confetti-x), calc(var(--confetti-y) + 200px)) rotate(1080deg) scale(0.25)", 
+            opacity: "0",
+            filter: "brightness(1) drop-shadow(0 0 0px var(--confetti-glow))"
+          },
+        },
+        "explosion-flash": {
+          "0%": { 
+            transform: "translate(-50%, -50%) scale(0)", 
+            opacity: "1",
+            boxShadow: "0 0 60px 30px rgba(255,255,255,0.9), 0 0 100px 60px rgba(255,200,100,0.6)"
+          },
+          "50%": { 
+            transform: "translate(-50%, -50%) scale(1.5)", 
+            opacity: "0.8",
+            boxShadow: "0 0 80px 40px rgba(255,255,255,0.6), 0 0 120px 80px rgba(255,200,100,0.3)"
+          },
+          "100%": { 
+            transform: "translate(-50%, -50%) scale(2.5)", 
+            opacity: "0",
+            boxShadow: "0 0 0px 0px rgba(255,255,255,0), 0 0 0px 0px rgba(255,200,100,0)"
+          },
+        },
+        "shockwave": {
+          "0%": { 
+            transform: "translate(-50%, -50%) scale(0)", 
+            opacity: "0.8",
+            borderWidth: "4px"
+          },
+          "100%": { 
+            transform: "translate(-50%, -50%) scale(3)", 
+            opacity: "0",
+            borderWidth: "1px"
+          },
+        },
+        "bounce-in": {
+          "0%": { transform: "scale(0.3)", opacity: "0" },
+          "50%": { transform: "scale(1.05)" },
+          "70%": { transform: "scale(0.9)" },
+          "100%": { transform: "scale(1)", opacity: "1" },
+        },
+        "wiggle": {
+          "0%, 100%": { transform: "rotate(-3deg)" },
+          "50%": { transform: "rotate(3deg)" },
+        },
+        "pulse-ring": {
+          "0%": { transform: "scale(0.8)", opacity: "1" },
+          "100%": { transform: "scale(2)", opacity: "0" },
+        },
+        "bounce-attention": {
           "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-5px)" },
+          "25%": { transform: "translateY(-6px)" },
+          "50%": { transform: "translateY(0)" },
+          "75%": { transform: "translateY(-3px)" },
+        },
+        "pop": {
+          "0%": { transform: "scale(0.5)", opacity: "0" },
+          "70%": { transform: "scale(1.1)" },
+          "100%": { transform: "scale(1)", opacity: "1" },
         },
       },
       animation: {
@@ -194,6 +302,15 @@ export default {
         "shimmer": "shimmer 3s ease-in-out infinite",
         "float": "float 3s ease-in-out infinite",
         "enter": "fade-in 0.3s ease-out, scale-in 0.2s ease-out",
+        "gradient-shift": "gradient-shift 2s ease infinite",
+        "ripple": "ripple 0.6s ease-out forwards",
+        "explosion-flash": "explosion-flash 0.4s ease-out forwards",
+        "shockwave": "shockwave 0.5s ease-out forwards",
+        "bounce-in": "bounce-in 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55)",
+        "wiggle": "wiggle 0.5s ease-in-out",
+        "pulse-ring": "pulse-ring 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        "bounce-attention": "bounce-attention 1s ease-in-out infinite",
+        "pop": "pop 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55)",
       },
     },
   },
