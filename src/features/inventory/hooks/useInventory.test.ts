@@ -9,6 +9,7 @@ vi.mock('sonner', () => ({
 
 vi.mock('@/features/auth', () => ({
   useAuth: vi.fn(),
+  useRBAC: vi.fn(),
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -20,7 +21,7 @@ vi.mock('@/integrations/supabase/client', () => ({
 
 import { useInventory, useInventoryMovements, InventoryMovement } from './useInventory';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/features/auth';
+import { useAuth, useRBAC } from '@/features/auth';
 
 function createWrapper() {
   const queryClient = new QueryClient({
@@ -39,6 +40,8 @@ interface FromOptions {
   stockCheck?: { current_stock: number; name: string } | null;
   stockCheckError?: unknown;
   insertResult?: { data?: unknown; error?: unknown };
+  itemInsertResult?: { data?: unknown; error?: unknown };
+  itemUpdateResult?: { data?: unknown; error?: unknown };
   insertBulkError?: unknown;
   deleteError?: unknown;
   updateInError?: unknown;
@@ -69,7 +72,20 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
     return { order: listOrder };
   });
   const itemsUpdateIn = vi.fn().mockResolvedValue({ error: opts.updateInError ?? null });
-  const itemsUpdate = vi.fn(() => ({ in: itemsUpdateIn }));
+  // Etapa 281: update do catalogo usa .eq(id).select('id').maybeSingle(); a
+  // transferencia (etapa anterior) usa .in(ids). O mesmo mock atende os dois.
+  const itemUpdateMaybeSingle = vi.fn().mockResolvedValue(
+    opts.itemUpdateResult ?? { data: { id: 'item-1' }, error: null },
+  );
+  const itemUpdateSelect = vi.fn(() => ({ maybeSingle: itemUpdateMaybeSingle }));
+  const itemsUpdateEq = vi.fn(() => ({ select: itemUpdateSelect }));
+  const itemsUpdate = vi.fn((_values: Record<string, unknown>) => ({ in: itemsUpdateIn, eq: itemsUpdateEq }));
+  // Etapa 280: insert do catalogo exige o id de volta (.select().maybeSingle()).
+  const itemInsertMaybeSingle = vi.fn().mockResolvedValue(
+    opts.itemInsertResult ?? { data: { id: 'item-novo' }, error: null },
+  );
+  const itemInsertSelect = vi.fn(() => ({ maybeSingle: itemInsertMaybeSingle }));
+  const itemsInsert = vi.fn((_rows: Array<Record<string, unknown>>) => ({ select: itemInsertSelect }));
 
   // inventory_movements
   const movementsEq = vi.fn().mockResolvedValue({ data: opts.movements ?? [], error: opts.movementsError ?? null });
@@ -94,7 +110,7 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
 
   (supabase.from as unknown as Mock).mockImplementation((table: string) => {
     if (table === 'inventory_items') {
-      return { select: itemsSelect, update: itemsUpdate };
+      return { select: itemsSelect, update: itemsUpdate, insert: itemsInsert };
     }
     if (table === 'inventory_movements') {
       return { select: movementsSelect, insert: movementsInsert, delete: movementsDelete };
@@ -105,7 +121,8 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   return {
     itemsSelect, listOrder, stockEq, stockSingle, itemsUpdate, itemsUpdateIn,
     movementsSelect, movementsOrder, movementsEq, movementsInsert, insertSelect, insertSingle,
-    movementsDelete, deleteEq,
+    movementsDelete, deleteEq, itemsInsert, itemInsertSelect, itemInsertMaybeSingle,
+    itemsUpdateEq, itemUpdateSelect, itemUpdateMaybeSingle,
   };
 }
 
@@ -126,6 +143,7 @@ describe('useInventoryMovements', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     (useAuth as unknown as Mock).mockReturnValue({ user: authedUser });
+    (useRBAC as unknown as Mock).mockReturnValue({ isAdmin: false, isManager: true, isCoordinator: false });
   });
 
   it('não consulta quando não há usuário autenticado', async () => {
@@ -170,6 +188,7 @@ describe('useInventory', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     (useAuth as unknown as Mock).mockReturnValue({ user: authedUser });
+    (useRBAC as unknown as Mock).mockReturnValue({ isAdmin: false, isManager: true, isCoordinator: false });
   });
 
   it('calcula stats (valor do estoque e movimentações nas últimas 24h)', async () => {
@@ -346,5 +365,120 @@ describe('useInventory', () => {
     await expect(
       result.current.transferItems({ fromLocation: 'A', toLocation: 'B', itemIds: ['i1'] })
     ).rejects.toThrow('Sessão expirada');
+  });
+
+
+  describe('createItem (etapa 280)', () => {
+    it('grava o item sem saldo e devolve o id', async () => {
+      const mocks = mockSupabaseFrom();
+      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      let id: string | undefined;
+      await act(async () => {
+        id = await result.current.createItem({
+          name: '  Tinta plastisol branca  ',
+          category: 'ink',
+          unit: ' kg ',
+          min_stock_level: 5,
+          price_per_unit: 32.5,
+          location: '',
+          specification: '  diluir 10%  ',
+        });
+      });
+
+      expect(id).toBe('item-novo');
+      expect(mocks.itemsInsert).toHaveBeenCalledTimes(1);
+      const linha = mocks.itemsInsert.mock.calls[0][0][0];
+      // Nome e unidade aparados, opcional vazio vira null, especificacao aparada.
+      expect(linha.name).toBe('Tinta plastisol branca');
+      expect(linha.unit).toBe('kg');
+      expect(linha.location).toBeNull();
+      expect(linha.specification).toBe('diluir 10%');
+      // O saldo e mantido pelas movimentacoes: o formulario nao grava saldo.
+      expect(linha).not.toHaveProperty('current_stock');
+      // Exige o id de volta para nao confirmar cadastro que a policy recusou.
+      expect(mocks.itemInsertSelect).toHaveBeenCalledWith('id');
+    });
+
+    it('falha quando o PostgREST volta sem erro e sem linha (policy escondeu)', async () => {
+      mockSupabaseFrom({ itemInsertResult: { data: null, error: null } });
+      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await expect(
+        result.current.createItem({
+          name: 'Tela 120',
+          category: 'screen',
+          unit: 'un',
+          min_stock_level: 0,
+          price_per_unit: 0,
+          location: '',
+          specification: '',
+        }),
+      ).rejects.toThrow(/Nenhum item foi criado/);
+    });
+
+    it('updateItem grava os campos de catalogo no item apontado', async () => {
+      const mocks = mockSupabaseFrom();
+      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => {
+        await result.current.updateItem({
+          id: 'item-1',
+          form: {
+            name: '  Tinta Azul  ',
+            category: 'ink',
+            unit: ' L ',
+            min_stock_level: 8,
+            price_per_unit: 50,
+            location: 'A1',
+            specification: '',
+          },
+        });
+      });
+
+      expect(mocks.itemsUpdate).toHaveBeenCalledTimes(1);
+      const linha = mocks.itemsUpdate.mock.calls[0][0];
+      expect(linha.name).toBe('Tinta Azul');
+      expect(linha.unit).toBe('L');
+      expect(linha.min_stock_level).toBe(8);
+      expect(linha.specification).toBeNull();
+      // O saldo nao e editavel: vem das movimentacoes.
+      expect(linha).not.toHaveProperty('current_stock');
+      expect(mocks.itemsUpdateEq).toHaveBeenCalledWith('id', 'item-1');
+      expect(mocks.itemUpdateSelect).toHaveBeenCalledWith('id');
+    });
+
+    it('updateItem falha quando o PostgREST volta sem erro e sem linha (policy escondeu)', async () => {
+      mockSupabaseFrom({ itemUpdateResult: { data: null, error: null } });
+      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await expect(
+        result.current.updateItem({
+          id: 'item-1',
+          form: {
+            name: 'Tela 120',
+            category: 'screen',
+            unit: 'un',
+            min_stock_level: 0,
+            price_per_unit: 0,
+            location: '',
+            specification: '',
+          },
+        }),
+      ).rejects.toThrow(/Nenhum item foi alterado/);
+    });
+
+    it('papel sem escrita no estoque marca canManageItems = false', async () => {
+      (useRBAC as unknown as Mock).mockReturnValue({ isAdmin: false, isManager: false, isCoordinator: false });
+      mockSupabaseFrom();
+      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      expect(result.current.canManageItems).toBe(false);
+    });
   });
 });
