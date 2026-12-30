@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
-import type { Job as DbJob } from '../services/jobsService';
+import { DbJob } from '../index';
 import { toast } from 'sonner';
 
 /**
@@ -43,7 +43,7 @@ export function useDuplicateJob() {
       });
 
       return data;
-    } catch {
+    } catch (error) {
       toast.error('Erro ao duplicar job');
       return null;
     }
