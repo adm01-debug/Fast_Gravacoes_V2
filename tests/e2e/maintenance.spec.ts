@@ -9,12 +9,10 @@ test.describe('Dashboard de Manutenção (TPM)', () => {
   test('deve carregar o dashboard de TPM', async ({ page }) => {
     await page.goto('/tpm');
 
-    // Página renderiza com heading OU acesso negado
-    const heading = page.locator('h1, h2').first();
-    const denied = page.getByText(/acesso negado|sem permiss/i).first();
-    await expect(heading.or(denied).first()).toBeVisible({ timeout: 15_000 });
-
-    if (await denied.isVisible().catch(() => false)) return;
+    // Etapa 211: negação é falha (ver dashboard.spec.ts) — a conta da suíte
+    // tem coordinator e deve ver /tpm.
+    await expect(page.locator('h1, h2').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/acesso negado|sem permiss/i).first()).toBeHidden();
 
     // Verifica que ALGUM conte[úu]do est[áa] presente (cards, m[ée]tricas ou estado vazio)
     const content = page.locator('[class*="card"], [class*="metric"], table, [role="tabpanel"]').first();
