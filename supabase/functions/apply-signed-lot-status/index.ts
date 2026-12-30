@@ -12,7 +12,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { z } from "npm:zod@4.6.7";
 
-import { authenticate, ELEVATED_ROLES, jsonError, jsonOk, requireRole } from "../_shared/auth.ts";
+import { authenticate, jsonError, jsonOk } from "../_shared/auth.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
@@ -57,11 +57,6 @@ export async function handler(req: Request): Promise<Response> {
 
   const auth = await authenticate(req, { supabaseUrl, supabaseAnonKey, requestId, corsHeaders });
   if (!auth.ok) return auth.response;
-
-  // A RPC roda como service_role e passa por cima do RLS: a regra de quem mexe
-  // em lote (coordenacao para cima) precisa ser cobrada aqui.
-  const forbidden = requireRole(auth.ctx, ELEVATED_ROLES, { requestId, corsHeaders });
-  if (forbidden) return forbidden;
 
   // Senha errada tentada em serie e ataque de forca bruta: limite por usuario.
   const limited = await checkRateLimit(
