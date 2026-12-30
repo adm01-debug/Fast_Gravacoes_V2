@@ -22,14 +22,24 @@ interface ComparisonViewProps {
   getPeriodLabel: (filter?: string, range?: { from: Date; to: Date }) => string;
   periodFilter2: string;
   customRange2: { from: Date; to: Date };
-  getComparisonDelta: (a: number, b: number) => { delta: number; trend: 'up' | 'down' | 'neutral' };
-  ComparisonKPICard: React.ComponentType<{ title: string; value1: number; value2: number; icon: React.ElementType; format?: (v: number) => string; higherIsBetter?: boolean }>;
+  /**
+   * Optional: quando ausente, o delta e calculado aqui. A prop existia como
+   * obrigatoria mas nunca era desestruturada nem usada, e nenhuma tela a
+   * passava -- o componente ficava inalcancavel por contrato, nao por falta
+   * de dado.
+   */
+  getComparisonDelta?: (a: number, b: number) => { delta: number; trend: 'up' | 'down' | 'neutral' };
 }
-
+const calcularDelta = (a: number, b: number) => {
+  if (!Number.isFinite(a) || !Number.isFinite(b) || b === 0) {
+    return { delta: 0, trend: 'neutral' as const };
+  }
+  const delta = ((a - b) / Math.abs(b)) * 100;
+  return { delta, trend: delta > 0 ? ('up' as const) : delta < 0 ? ('down' as const) : ('neutral' as const) };
+};
 export function BIComparisonView({
   biMetrics, biMetrics2, getPeriodLabel, periodFilter2, customRange2,
-  getComparisonDelta, ComparisonKPICard
-}: ComparisonViewProps) {
+  getComparisonDelta = calcularDelta }: ComparisonViewProps) {
   return (
     <>
       {/* Comparison Header */}
@@ -157,6 +167,15 @@ export function BIComparisonView({
                     </tr>
                   );
                 })}
+                {/* Etapas 110/271 (UI-23): sem OS no primeiro periodo a tabela
+                    mostrava so o cabecalho, e comparacao vazia nao se explica. */}
+                {biMetrics.machineUtilization.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="py-8 px-4 text-center text-muted-foreground">
+                      Nenhuma OS no primeiro período selecionado — sem base para comparar.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
