@@ -6,6 +6,8 @@ const createSignedUrl = vi.fn();
 const rpc = vi.fn();
 const update = vi.fn();
 const eq = vi.fn();
+const inFilter = vi.fn();
+const selectAfterIn = vi.fn();
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
@@ -14,11 +16,26 @@ vi.mock('@/integrations/supabase/client', () => ({
       from: () => ({ upload, createSignedUrl }),
     },
     rpc: (...args: unknown[]) => rpc(...args),
-    from: () => ({ update: (...args: unknown[]) => { update(...args); return { eq: (...e: unknown[]) => eq(...e) }; } }),
+    from: () => ({
+      update: (...args: unknown[]) => {
+        update(...args);
+        return {
+          eq: (...e: unknown[]) => eq(...e),
+          in: (...i: unknown[]) => {
+            inFilter(...i);
+            return { select: (...s: unknown[]) => selectAfterIn(...s) };
+          },
+        };
+      },
+    }),
   },
 }));
 
+// A.1.11: a foto e recomprimida antes de subir.
+vi.mock('@/lib/imageCompression', () => ({ compressImage: vi.fn(async (f: File) => f) }));
+
 import { packagingService, MAX_DEFECT_PHOTO_BYTES } from './packagingService';
+import { compressImage } from '@/lib/imageCompression';
 
 function fileFromBytes(name: string, bytes: number[], type = 'image/jpeg') {
   return new File([new Uint8Array(bytes)], name, { type });
@@ -201,5 +218,61 @@ describe('packagingService.registerPackaging', () => {
         approved_quantity: 50,
       }),
     ).rejects.toThrow(/permission denied/);
+  });
+});
+
+describe('packagingService.bulkAssign (A.7.9/A.7.19)', () => {
+  beforeEach(() => {
+    update.mockReset();
+    inFilter.mockReset();
+    selectAfterIn.mockReset();
+  });
+
+  it('conta as linhas que o banco atualizou, nao o tamanho da lista enviada', async () => {
+    selectAfterIn.mockResolvedValue({ data: [{ id: 'a' }, { id: 'b' }], error: null });
+
+    const atualizadas = await packagingService.bulkAssign(['a', 'b', 'c'], 'user-2');
+
+    expect(atualizadas).toBe(2);
+    expect(update).toHaveBeenCalledWith({ assigned_to: 'user-2' });
+    expect(inFilter).toHaveBeenCalledWith('id', ['a', 'b', 'c']);
+    expect(selectAfterIn).toHaveBeenCalledWith('id');
+  });
+
+  it('devolve 0 quando a RLS deixa todas as tarefas de fora', async () => {
+    selectAfterIn.mockResolvedValue({ data: [], error: null });
+
+    await expect(packagingService.bulkAssign(['a', 'b'], 'user-2')).resolves.toBe(0);
+  });
+
+  it('propaga o erro do banco em vez de devolver a contagem pedida', async () => {
+    selectAfterIn.mockResolvedValue({ data: null, error: new Error('permission denied') });
+
+    await expect(packagingService.bulkAssign(['a'], 'user-2')).rejects.toThrow(/permission denied/);
+  });
+
+  it('nao chama o banco quando a lista vem vazia', async () => {
+    await expect(packagingService.bulkAssign([], 'user-2')).resolves.toBe(0);
+    expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe('A.1.11 ? foto de defeito recomprimida antes do envio', () => {
+  beforeEach(() => {
+    upload.mockReset().mockResolvedValue({ error: null });
+    vi.mocked(compressImage).mockClear();
+  });
+
+  it('comprime o arquivo e sobe a versao comprimida', async () => {
+    const original = fileFromBytes('defeito.png', PNG_HEADER);
+    const comprimida = new File([new Uint8Array(PNG_HEADER)], 'defeito.jpg', { type: 'image/jpeg' });
+    vi.mocked(compressImage).mockResolvedValueOnce(comprimida);
+
+    const path = await packagingService.uploadDefectPhoto('task-1', original);
+
+    expect(vi.mocked(compressImage)).toHaveBeenCalledWith(original);
+    expect(upload.mock.calls[0][1]).toBe(comprimida);
+    // Extensao derivada do tipo da versao comprimida, nao do nome original.
+    expect(path).toMatch(/\.jpg$/);
   });
 });
