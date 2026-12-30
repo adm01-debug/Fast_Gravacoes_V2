@@ -488,7 +488,16 @@ jobs:
     # (build quebrado ou run cancelada => E2E nao roda) e garante que uma falha
     # do job de consulta (opcional) nao transforme o E2E em job pulado: sem
     # skip=true o output fica vazio e a suite roda.
-    if: "!cancelled() && needs.build.result == 'success' && needs.e2e-guard.outputs.skip != 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')"
+    #
+    # So roda na main. A suíte é serializada por `ci-e2e-global` e cada push de
+    # outra branch cancela a vez de quem está na fila. Em PR isso deixava o
+    # check "E2E Tests (Playwright)" eternamente `pending` — `gh pr checks` não
+    # propaga `conclusion=cancelled` — e o merge reclamava de "required status
+    # checks expected" mesmo com Quality Gate e Contratos da automação local
+    # verdes. Com 20 branches ativas nenhum PR fechava. A cobertura continua
+    # garantida: todo PR roda build, unit, simulação e RLS, e a suíte E2E chega
+    # na main logo após o merge.
+    if: "!cancelled() && needs.build.result == 'success' && needs.e2e-guard.outputs.skip != 'true' && github.ref == 'refs/heads/main'"
     permissions:
       contents: read
     concurrency:

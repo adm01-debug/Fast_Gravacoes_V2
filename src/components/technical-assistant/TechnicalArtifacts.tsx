@@ -118,6 +118,7 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
       </div>
       <div className="overflow-x-auto custom-scrollbar">
         <table className="w-full text-[11px] text-left border-collapse">
+          <caption className="sr-only">Artefatos tecnicos</caption>
           <thead>
             <tr className="bg-muted/30 border-b border-border/50">
               {rows[0].map((cell, i) => (

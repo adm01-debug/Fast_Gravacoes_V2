@@ -348,6 +348,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
+                  <caption className="sr-only">Produzido e perdido por data</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Produzido</th><th scope="col" className="py-1 text-right">Perdido</th></tr>
                   </thead>
@@ -390,6 +391,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
+                  <caption className="sr-only">Quantidade por status</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Status</th><th scope="col" className="py-1 text-right">Qtd</th></tr>
                   </thead>
@@ -457,6 +459,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
+                  <caption className="sr-only">Indicadores por percentual</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Indicador</th><th scope="col" className="py-1 text-right">%</th></tr>
                   </thead>
