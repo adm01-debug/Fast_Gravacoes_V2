@@ -1,5 +1,28 @@
 # Auditoria planejado × implementado — 2026-12-05
 
+> **Histórico de varredura, não estado vigente.** Base conferida: `main` @ `5548dc72` (2026-12-05). O
+> placar de 2.402 itens e os 25 achados da seção 5 descrevem aquele dia. Antes de agir sobre qualquer
+> linha, confira o código na `main` atual.
+>
+> Achados da seção 5 já resolvidos (medido em 2026-12-12):
+> - **G1** fotos de produção: `src/components/production/ProductionPhotos.tsx` renderiza via
+>   `StoredEvidenceImage` com `bucket="production-photos"`, ou seja, URL assinada, não o caminho cru.
+> - **G6** checklist pré-produção: "Salvar parcial" não chama mais `onComplete`
+>   (`src/components/operator/PreProductionChecklist.tsx:96,184` documentam a correção).
+> - **G8** quantidade planejada contada como produzida: não existe mais `produced_quantity || quantity`
+>   em `src/` nem em `supabase/`; sobrou `produced_quantity || 0`, que não infla o produzido.
+> - **G19** números simulados: 0 ocorrências de `Math.random` em `src/components/dashboard` e `src/pages`.
+> - **G23** upload de Word: `src/components/documents/DocumentUploadModal.tsx:125` não aceita mais
+>   `.doc`/`.docx`, então a tela não oferece o que o balde recusava.
+> - **G25** chaves de tradução cruas: `jobs.statusUpdated` e `jobs.viewDetailsAndManage` existem nos 3
+>   locales e `src/test/i18nChavesExistem.test.ts:121` passa a barrar chave ausente.
+>
+> Os achados que dependem de banco (G2, G3, G4, G5, G9-G12, G15-G18, G20) continuam presos ao bloqueio
+> descrito em `docs/estado/BLOQUEIO-BANCO-2026-12-05.md`; parte das migrations está na PR #693, aguardando
+> autorização. Estado vigente dos recortes: `docs/estado/REVERIFICACAO-2026-12-11.md` e
+> `docs/estado/ORFAOS-2026-12-12.md`.
+
+
 **O que é:** levantamento de tudo que foi planejado para o Fast Gravações (planos de correção, melhoria, implementação e evolução; auditorias e relatórios anteriores; dossiês de pendência; manifestos; regras de negócio do dono) e que **não foi implementado, foi implementado com falha, está parcial ou só foi iniciado** — conferido contra o código e o banco de hoje.
 
 **Base conferida:** `main` @ `5548dc72` (2026-12-05) · banco de produção `uoujzvpecohinketylud` pelo snapshot `origin/contexto` (coletado em 2026-12-04 00:55 UTC; o banco não respondeu a nenhum conector desta sessão — ver seção 2) · PRs abertas #489, #493, #497, #498, #500.
