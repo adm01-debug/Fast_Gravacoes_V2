@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,7 @@ interface CreateShipmentModalProps {
 }
 
 export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalProps) {
+  const campoUid = useId();
   const { t } = useTranslation();
   const { providers, createShipment } = useLogistics();
   const { data: jobs } = useJobs();
@@ -60,9 +61,9 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
 
         <form onSubmit={handleSubmit} className="space-y-6 pt-4">
           <div className="space-y-2">
-            <Label>{t('jobs.title')}</Label>
+            <Label htmlFor={`${campoUid}-1`}>{t('jobs.title')}</Label>
             <Select value={selectedJobId} onValueChange={setSelectedJobId}>
-              <SelectTrigger>
+              <SelectTrigger id={`${campoUid}-1`}>
                 <SelectValue placeholder={t('common.search')} />
               </SelectTrigger>
               <SelectContent>
@@ -79,9 +80,9 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
           </div>
 
           <div className="space-y-2">
-            <Label>{t('logistics.provider')}</Label>
+            <Label htmlFor={`${campoUid}-2`}>{t('logistics.provider')}</Label>
             <Select value={selectedProviderId} onValueChange={setSelectedProviderId}>
-              <SelectTrigger>
+              <SelectTrigger id={`${campoUid}-2`}>
                 <SelectValue placeholder={t('common.search')} />
               </SelectTrigger>
               <SelectContent>

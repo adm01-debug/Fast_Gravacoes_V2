@@ -20,7 +20,7 @@ export interface BIMetrics {
   lostPieces: number;
   statusDistribution: { name: string; value: number; color: string }[];
   dailyTrend: { date: string; fullDate: string; produced: number; jobs: number; lost: number; efficiency: number }[];
-  machineUtilization?: { machine: string; technique: string; value: number; totalJobs: number; utilization: number }[];
+  machineUtilization?: { machine: string; name?: string; technique: string; value: number; totalJobs: number; completedJobs: number; utilization: number }[];
   periodJobsList: BIJob[];
   toDoJobs: number;
   periodLossRate: number;

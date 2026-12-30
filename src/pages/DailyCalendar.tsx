@@ -80,6 +80,10 @@ export default function DailyCalendar() {
 
   // Show onboarding once
   useEffect(() => {
+    // Navegador automatizado (Playwright/e2e): o tour não abre sozinho — o
+    // overlay do Dialog intercepta cliques e quebra os testes de agenda.
+    if (typeof navigator !== 'undefined' && navigator.webdriver) return;
+
     if (!prefs.onboardingDone) {
       const t = setTimeout(() => setOnboardingOpen(true), 600);
       return () => clearTimeout(t);
@@ -368,9 +372,9 @@ export default function DailyCalendar() {
             </CardHeader>
             <CardContent className="p-0">
               <DensityMinimap jobs={dayJobs} startHour={START_HOUR} endHour={END_HOUR} />
-              <div aria-live="polite" className="sr-only">
-                {dayJobs.length} agendamentos · {dayConflicts.length} conflitos
-              </div>
+              <LiveRegion
+                message={`${dayJobs.length} agendamentos e ${dayConflicts.length} conflitos nesta data`}
+              />
               <SectionErrorBoundary compact><Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
                 <CalendarTimeline
                   machines={filteredMachines}

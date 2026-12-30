@@ -3,7 +3,7 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,7 @@ interface EditShipmentModalProps {
 }
 
 export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipmentModalProps) {
+  const campoUid = useId();
   const { t } = useTranslation();
   const { providers, updateShipment } = useLogistics();
   const [selectedProviderId, setSelectedProviderId] = useState<string>('');
@@ -105,9 +106,9 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>{t('common.status')}</Label>
+              <Label htmlFor={`${campoUid}-1`}>{t('common.status')}</Label>
               <Select value={status} onValueChange={(v) => setStatus(v as DbShipment['status'])}>
-                <SelectTrigger>
+                <SelectTrigger id={`${campoUid}-1`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -121,9 +122,9 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
             </div>
 
             <div className="space-y-2">
-              <Label>{t('logistics.provider')}</Label>
+              <Label htmlFor={`${campoUid}-2`}>{t('logistics.provider')}</Label>
               <Select value={selectedProviderId} onValueChange={setSelectedProviderId}>
-                <SelectTrigger>
+                <SelectTrigger id={`${campoUid}-2`}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
