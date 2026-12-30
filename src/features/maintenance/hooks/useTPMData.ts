@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 import {
   MaintenanceType,
@@ -14,49 +14,20 @@ export function useTPMData() {
   const queryClient = useQueryClient();
 
   // Realtime subscriptions for TPM data
-  useEffect(() => {
-    const schedulesChannel = supabase
-      .channel('tpm-schedules-changes')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'maintenance_schedules' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
-        }
-      )
-      .subscribe();
+  useRealtimeChannel('tpm-schedules-changes', [{ table: 'maintenance_schedules' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
+  });
 
-    const recordsChannel = supabase
-      .channel('tpm-records-changes')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'maintenance_records' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
-        }
-      )
-      .subscribe();
+  useRealtimeChannel('tpm-records-changes', [{ table: 'maintenance_records' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
+  });
 
-    const alertsChannel = supabase
-      .channel('tpm-alerts-changes')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'maintenance_alerts' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(schedulesChannel);
-      supabase.removeChannel(recordsChannel);
-      supabase.removeChannel(alertsChannel);
-    };
-  }, [queryClient]);
+  useRealtimeChannel('tpm-alerts-changes', [{ table: 'maintenance_alerts' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
+  });
 
   // Fetch maintenance types
-  const { data: maintenanceTypes = [], isLoading: loadingTypes } = useQuery({
+  const { data: maintenanceTypes = [], isLoading: loadingTypes, isError: typesError } = useQuery({
     queryKey: ['maintenance-types'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -71,7 +42,7 @@ export function useTPMData() {
   });
 
   // Fetch schedules with machine info
-  const { data: schedules = [], isLoading: loadingSchedules } = useQuery({
+  const { data: schedules = [], isLoading: loadingSchedules, isError: schedulesError } = useQuery({
     queryKey: ['maintenance-schedules'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -94,7 +65,7 @@ export function useTPMData() {
   });
 
   // Fetch checklists
-  const { data: checklists = [], isLoading: loadingChecklists } = useQuery({
+  const { data: checklists = [], isLoading: loadingChecklists, isError: checklistsError } = useQuery({
     queryKey: ['maintenance-checklists'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -116,7 +87,7 @@ export function useTPMData() {
   });
 
   // Fetch maintenance records
-  const { data: records = [], isLoading: loadingRecords } = useQuery({
+  const { data: records = [], isLoading: loadingRecords, isError: recordsError } = useQuery({
     queryKey: ['maintenance-records'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -195,7 +166,7 @@ export function useTPMData() {
   };
 
   // Fetch alerts
-  const { data: alerts = [], isLoading: loadingAlerts } = useQuery({
+  const { data: alerts = [], isLoading: loadingAlerts, isError: alertsError } = useQuery({
     queryKey: ['maintenance-alerts'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -237,6 +208,13 @@ export function useTPMData() {
     alerts,
     machines,
     isLoading: loadingTypes || loadingSchedules || loadingChecklists || loadingRecords || loadingAlerts,
+    // Etapa 295: a tela nao distinguia falha de leitura de 'sem manutencao'.
+    isError:
+      Boolean(typesError) ||
+      Boolean(schedulesError) ||
+      Boolean(checklistsError) ||
+      Boolean(recordsError) ||
+      Boolean(alertsError),
     fetchRecordDetails,
   };
 }
