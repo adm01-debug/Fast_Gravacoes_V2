@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
@@ -30,7 +31,6 @@ import { toast } from 'sonner';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { PredictiveHealthCard } from '@/features/maintenance/components/PredictiveHealthCard';
 import { VirtualSensorPanel } from '@/features/maintenance/components/VirtualSensorPanel';
-import { EmptyState } from "@/components/ui/empty-state";
 
 export default function TPMDashboard() {
   const navigate = useNavigate();
@@ -105,8 +105,9 @@ export default function TPMDashboard() {
         <div className="p-4 sm:p-6 lg:p-8">
           <EmptyState
             variant="error"
-            title={"Não foi possível carregar a manutenção (TPM)"}
-            description={"A leitura das manutenções, dos ativos ou dos alertas falhou, então esta tela não mostra a agenda real. Nada foi alterado: tente novamente."}
+            title="Nao foi possivel carregar a manutencao"
+            description="A leitura dos agendamentos, registros e alertas falhou, entao este painel nao mostra a situacao real das maquinas. Nada foi alterado: recarregue a pagina para tentar de novo."
+            action={{ label: 'Tentar novamente', onClick: () => { window.location.reload(); }, icon: <RefreshCw className="h-4 w-4" /> }}
           />
         </div>
       </MainLayout>

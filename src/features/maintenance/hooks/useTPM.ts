@@ -51,7 +51,6 @@ export function useTPM() {
 
     // Loading
     isLoading,
-    // Etapa 295: falha de leitura propagada para a tela.
     isError,
     fetchRecordDetails,
 
