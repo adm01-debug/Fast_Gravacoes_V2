@@ -3,15 +3,15 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import { useRef, useMemo, useState, useEffect } from "react";
+import { useRef, useMemo, useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Bot, Send, User, Loader2, Sparkles, Plus, Search, ChevronUp, ChevronDown, X, Keyboard, Mic, Copy, Download, Paperclip, Activity, ShieldCheck } from "lucide-react";
+import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Copy, Paperclip, Activity, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 import { FileAnalyzer } from "./FileAnalyzer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
@@ -43,10 +43,26 @@ export function ChatArea({
 }: ChatAreaProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const messageRefs = useRef<Map<string, HTMLDivElement>>(new Map());
-  const [messageSearchActive, setMessageSearchActive] = useState(false);
+  const [, setMessageSearchActive] = useState(false);
   const [messageSearchQuery, setMessageSearchQuery] = useState("");
   const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
   const [diagnosticMode, setDiagnosticMode] = useState(false);
+  const [copiedAll, setCopiedAll] = useState(false);
+
+  // Etapa 084: copia a conversa inteira, com quem falou cada parte.
+  const handleCopyAll = useCallback(async () => {
+    const texto = messages
+      .map((m) => `${m.role === 'user' ? 'Você' : 'Assistente'}: ${m.content}`)
+      .join('\n\n');
+    try {
+      await navigator.clipboard.writeText(texto);
+      setCopiedAll(true);
+      toast.success('Conversa copiada.');
+      setTimeout(() => setCopiedAll(false), 2000);
+    } catch {
+      toast.error('Não foi possível copiar. Selecione o texto manualmente.');
+    }
+  }, [messages]);
 
   const matchingMessageIndices = useMemo(() => {
     if (!messageSearchQuery.trim()) return [];
@@ -161,7 +177,7 @@ export function ChatArea({
               </div>
             </div>
           ) : messages.length === 0 && !isLoadingMessages ? (
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               className="space-y-8 max-w-3xl mx-auto py-12"
@@ -175,7 +191,7 @@ export function ChatArea({
                   Seu especialista técnico em gravação industrial, pronto para otimizar seus parâmetros e processos.
                 </p>
               </div>
-              
+
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {suggestions.map((suggestion, index) => (
                   <motion.div
@@ -183,9 +199,9 @@ export function ChatArea({
                     whileHover={{ y: -4 }}
                     whileTap={{ scale: 0.98 }}
                   >
-                    <Button 
-                      variant="outline" 
-                      className="w-full h-auto py-4 px-5 flex flex-col items-start gap-2 text-left hover:bg-primary/5 hover:border-primary/30 group transition-all rounded-2xl border-border/40" 
+                    <Button
+                      variant="outline"
+                      className="w-full h-auto py-4 px-5 flex flex-col items-start gap-2 text-left hover:bg-primary/5 hover:border-primary/30 group transition-all rounded-2xl border-border/40"
                       onClick={() => onSend(suggestion.question)}
                     >
                       <div className="p-2 rounded-xl bg-muted group-hover:bg-primary/10 transition-colors">
@@ -206,7 +222,7 @@ export function ChatArea({
                 {messages.map((message, index) => {
                   const isMatch = matchingMessageIndices.includes(index);
                   if (messageSearchQuery.trim() && !isMatch) return null;
-                  
+
                   return (
                     <ChatMessage
                       key={message.id || index}
@@ -218,9 +234,9 @@ export function ChatArea({
                   );
                 })}
               </AnimatePresence>
-              
+
               {isStreaming && messages[messages.length - 1]?.role === "user" && (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="flex gap-4"
@@ -252,20 +268,20 @@ export function ChatArea({
                     <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
                     <span className="text-[8px] font-black uppercase text-success/70 tracking-tighter">Secure Link</span>
                   </div>
-                  <Textarea 
-                    value={input} 
-                    onChange={(e) => onInputChange(e.target.value)} 
-                    onKeyDown={handleKeyDown} 
-                    placeholder="Solicite diagnósticos, parâmetros ou análise de manuais..." 
-                    className="min-h-[52px] max-h-40 resize-none pl-24 pr-24 py-3.5 rounded-2xl border-primary/20 focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all bg-black/20 backdrop-blur-md text-sm font-medium" 
-                    disabled={isStreaming} 
+                  <Textarea
+                    value={input}
+                    onChange={(e) => onInputChange(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder="Solicite diagnósticos, parâmetros ou análise de manuais..."
+                    className="min-h-[52px] max-h-40 resize-none pl-24 pr-24 py-3.5 rounded-2xl border-primary/20 focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all bg-black/20 backdrop-blur-md text-sm font-medium"
+                    disabled={isStreaming}
                   />
                   <div className="absolute right-3 bottom-3 flex items-center gap-1.5">
                     <Popover>
                       <PopoverTrigger asChild>
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
+                        <Button
+                          variant="ghost"
+                          size="icon"
                           className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
                           title="Anexar documentação técnica"
                         >
@@ -278,19 +294,13 @@ export function ChatArea({
                         }} />
                       </PopoverContent>
                     </Popover>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
-                      title="Entrada por Voz (Industrial Mode)"
-                    >
-                      <Mic className="h-4 w-4" />
-                    </Button>
+                    {/* Etapa 084: o botao de microfone nao tinha acao — nao ha
+                        captura de voz neste chat. Removido em vez de prometer. */}
                   </div>
                 </div>
-                <Button 
-                  onClick={() => onSend()} 
-                  disabled={isStreaming || !input.trim()} 
+                <Button
+                  onClick={() => onSend()}
+                  disabled={isStreaming || !input.trim()}
                   className="h-[52px] px-6 rounded-2xl shrink-0 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-95 group overflow-hidden relative"
                 >
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]" />
@@ -309,7 +319,7 @@ export function ChatArea({
                   <div className="flex items-center gap-1.5">
                     <Keyboard className="h-3 w-3 text-muted-foreground/50" />
                     <span className="text-[9px] font-bold uppercase text-muted-foreground">
-                      <kbd className="bg-muted px-1 rounded text-[8px]">ENT</kbd> Enviar
+                      <kbd className="bg-muted text-foreground px-1 rounded text-[8px]">ENT</kbd> Enviar
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -323,12 +333,17 @@ export function ChatArea({
                     </span>
                   </div>
                 </div>
+                {/* Etapa 084: "Copiar Tudo" agora copia de verdade.
+                    "Gerar PDF Tecnico" saiu: nao existe gerador de PDF de conversa. */}
                 <div className="flex items-center gap-3">
-                  <Button variant="ghost" size="sm" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
-                    <Copy className="h-3 w-3" /> Copiar Tudo
-                  </Button>
-                  <Button variant="ghost" size="sm" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
-                    <Download className="h-3 w-3" /> Gerar PDF Técnico
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors"
+                    disabled={messages.length === 0}
+                    onClick={handleCopyAll}
+                  >
+                    <Copy className="h-3 w-3" /> {copiedAll ? 'Copiado' : 'Copiar Tudo'}
                   </Button>
                 </div>
               </div>
