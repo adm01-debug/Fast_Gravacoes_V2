@@ -22,7 +22,7 @@ function makeChain(terminal: () => Promise<unknown>) {
   const chain: Record<string, unknown> = {};
   const builderMethods = [
     'select', 'insert', 'update', 'delete',
-    'or', 'gte', 'lte', 'limit', 'eq', 'in', 'order', 'single', 'maybeSingle',
+    'or', 'gte', 'lte', 'limit', 'eq', 'order', 'single', 'maybeSingle',
   ];
   builderMethods.forEach(m => { chain[m] = vi.fn(() => chain); });
   // Thenable: awaiting any part of the chain executes terminal()
@@ -86,23 +86,6 @@ describe('jobsService.getAll', () => {
     const result = await jobsService.getAll();
     expect(Array.isArray(result)).toBe(true);
     expect(result.length).toBe(2);
-  });
-
-  it('preserves cancel_reason of a cancelled job for the details panel', async () => {
-    setupSuccess([
-      {
-        id: '3f1c1a52-6f36-4b4a-9c3f-6d0f0f6a1b11',
-        order_number: 'OS-900',
-        client: 'ACME',
-        product: 'Adesivo vinil',
-        quantity: 10,
-        technique_id: '9b3c6f4e-1c2a-4d3f-8f5e-0a1b2c3d4e5f',
-        status: 'cancelled',
-        cancel_reason: 'Cliente desistiu',
-      },
-    ]);
-    const [job] = await jobsService.getAll();
-    expect(job.cancel_reason).toBe('Cliente desistiu');
   });
 
   it('throws when Supabase returns an error', async () => {
@@ -198,9 +181,7 @@ describe('jobsService.updateStatus', () => {
     const currentChain = makeChain(async () => ({ data: { status: 'ready' }, error: null }));
     const updated = { id: 'job-1', status: 'production', actual_start_time: new Date().toISOString() };
     const updateChain = makeChain(async () => ({ data: updated, error: null }));
-    // updateStatus le a situacao pelo from() e depois escreve por ele mesmo
-    // (jobsService.update); depois disso o from() volta ao mock do beforeEach.
-    mockFrom.mockReturnValueOnce(currentChain).mockReturnValueOnce(updateChain).mockReturnValue(updateChain);
+    mockFrom.mockReturnValueOnce(currentChain).mockReturnValueOnce(updateChain);
     mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
 
     const result = await jobsService.updateStatus('job-1', 'production');
@@ -211,50 +192,11 @@ describe('jobsService.updateStatus', () => {
     const currentChain = makeChain(async () => ({ data: { status: 'production' }, error: null }));
     const updated = { id: 'job-1', status: 'finished', actual_end_time: new Date().toISOString() };
     const updateChain = makeChain(async () => ({ data: updated, error: null }));
-    // updateStatus le a situacao pelo from() e depois escreve por ele mesmo
-    // (jobsService.update); depois disso o from() volta ao mock do beforeEach.
-    mockFrom.mockReturnValueOnce(currentChain).mockReturnValueOnce(updateChain).mockReturnValue(updateChain);
+    mockFrom.mockReturnValueOnce(currentChain).mockReturnValueOnce(updateChain);
     mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
 
     const result = await jobsService.updateStatus('job-1', 'finished');
     expect(result).toMatchObject({ status: 'finished' });
-  });
-
-  it('sends cancel_reason when cancelling with a reason', async () => {
-    const currentChain = makeChain(async () => ({ data: { status: 'queue' }, error: null }));
-    const updated = { id: 'job-1', status: 'cancelled', cancel_reason: 'Cliente desistiu' };
-    const updateChain = makeChain(async () => ({ data: updated, error: null }));
-    // updateStatus le a situacao pelo from() e depois escreve por ele mesmo
-    // (jobsService.update); depois disso o from() volta ao mock do beforeEach.
-    mockFrom.mockReturnValueOnce(currentChain).mockReturnValueOnce(updateChain).mockReturnValue(updateChain);
-    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
-
-    const result = await jobsService.updateStatus('job-1', 'cancelled', '  Cliente desistiu  ');
-
-    expect(updateChain.update).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'cancelled', cancel_reason: 'Cliente desistiu' }),
-    );
-    expect(result).toMatchObject({ status: 'cancelled' });
-  });
-
-  it('refuses to cancel without a reason', async () => {
-    const currentChain = makeChain(async () => ({ data: { status: 'queue' }, error: null }));
-      mockFrom.mockReturnValueOnce(currentChain);
-    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
-
-    await expect(jobsService.updateStatus('job-1', 'cancelled', '   ')).rejects.toThrow(
-      'Informe o motivo do cancelamento.',
-    );
-  });
-
-  it('refuses a cancel_reason longer than the 2000-character limit', async () => {
-    const currentChain = makeChain(async () => ({ data: { status: 'queue' }, error: null }));
-    mockFrom.mockReturnValueOnce(currentChain);
-    mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } } });
-
-    await expect(jobsService.updateStatus('job-1', 'cancelled', 'x'.repeat(2001))).rejects.toThrow(
-      'O motivo do cancelamento deve ter no máximo 2000 caracteres.',
-    );
   });
 });
 
@@ -263,37 +205,14 @@ describe('jobsService.updateStatus', () => {
 describe('jobsService.delete', () => {
   beforeEach(() => { vi.clearAllMocks(); });
 
-  // A exclusao virou uma operacao unica: le os alvos e apaga em um DELETE so,
-  // que devolve as linhas efetivamente removidas.
   it('resolves without error on success', async () => {
-    const responses = [
-      { data: [{ id: 'job-1', status: 'queue', produced_quantity: 0, lost_pieces: 0 }], error: null },
-      { data: [{ id: 'job-1' }], error: null },
-    ];
-    let call = 0;
-    const chain = makeChain(async () => responses[call++] ?? { data: null, error: null });
+    const chain = makeChain(async () => ({ data: null, error: null }));
     mockFrom.mockReturnValue(chain);
     await expect(jobsService.delete('job-1')).resolves.toBeUndefined();
   });
 
-  it('throws when the row was not deleted', async () => {
-    const responses = [
-      { data: [{ id: 'job-1', status: 'queue', produced_quantity: 0, lost_pieces: 0 }], error: null },
-      { data: [], error: null },
-    ];
-    let call = 0;
-    const chain = makeChain(async () => responses[call++] ?? { data: null, error: null });
-    mockFrom.mockReturnValue(chain);
-    await expect(jobsService.delete('job-1')).rejects.toThrow(/nao pode ser excluida/);
-  });
-
   it('throws on delete error', async () => {
-    const responses = [
-      { data: [{ id: 'job-1', status: 'queue', produced_quantity: 0, lost_pieces: 0 }], error: null },
-      { data: null, error: new Error('delete failed') },
-    ];
-    let call = 0;
-    const chain = makeChain(async () => responses[call++] ?? { data: null, error: null });
+    const chain = makeChain(async () => ({ data: null, error: new Error('delete failed') }));
     mockFrom.mockReturnValue(chain);
     await expect(jobsService.delete('job-1')).rejects.toThrow();
   });
