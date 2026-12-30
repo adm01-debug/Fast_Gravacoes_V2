@@ -1,5 +1,5 @@
 import { Target } from 'lucide-react';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { CardDescription } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -46,9 +46,9 @@ export function ExecutiveGoalDialog({ open, onOpenChange, tempGoal, onTempGoalCh
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-              <LoadingButton onClick={onSave} isLoading={isSaving}>
+              <Button onClick={onSave} disabled={isSaving}>
                 {isSaving ? 'Salvando…' : 'Salvar Alterações'}
-              </LoadingButton>
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
