@@ -84,26 +84,6 @@ export function useProductionLots() {
   });
 }
 
-export function useProductionLot(lotId: string | null) {
-  return useQuery({
-    queryKey: ['production-lot', lotId],
-    queryFn: async () => {
-      if (!lotId) return null;
-      const { data, error } = await supabase
-        .from('production_lots')
-        .select(`
-          *,
-          job:jobs(order_number, client, product)
-        `)
-        .eq('id', lotId)
-        .maybeSingle();
-      if (error) throw error;
-      return data as ProductionLot | null;
-    },
-    enabled: !!lotId
-  });
-}
-
 export function useLotComponents(lotId: string | null) {
   return useQuery({
     queryKey: ['lot-components', lotId],
@@ -322,28 +302,4 @@ export function useTraceabilityMutations() {
     addMovement,
     addInspection
   };
-}
-
-export function useSearchLots(searchTerm: string) {
-  const term = searchTerm.trim();
-  // Quote values with PostgREST structural chars (, ( ) ") to prevent filter injection
-  // while preserving legitimate characters (e.g. lot numbers like "LT-001/A").
-  const ilikePat = `%${term}%`;
-  const needsQuote = /[,"().:]/.test(term);
-  const quotedTerm = needsQuote ? `"${ilikePat.replace(/"/g, '""')}"` : ilikePat;
-
-  return useQuery({
-    queryKey: ['search-lots', term],
-    queryFn: async () => {
-      if (!term || term.length < 2) return [];
-      const { data, error } = await supabase
-        .from('production_lots')
-        .select('id, lot_number, product_name, status')
-        .or(`lot_number.ilike.${quotedTerm},product_name.ilike.${quotedTerm}`)
-        .limit(10);
-      if (error) throw error;
-      return data;
-    },
-    enabled: term.length >= 2
-  });
 }
