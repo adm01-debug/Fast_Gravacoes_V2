@@ -1,26 +1,22 @@
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { useDocuments } from '@/hooks/useDocuments';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { 
-  FileText, 
-  Settings, 
-  Layers, 
-  Lightbulb, 
+import {
+  FileText,
+  Settings,
+  Lightbulb,
   AlertTriangle,
-  ChevronRight,
   BookOpen,
   Wrench,
   CheckCircle2,
-  ExternalLink,
   Download
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { TechnicalSheet } from '@/hooks/technical-sheets/technicalSheetsTypes';
 import { Button } from '@/components/ui/button';
+import { sanitizeUrl } from '@/lib/sanitize';
 
 interface JobInstructionsTabProps {
   techniqueId: string;
@@ -32,14 +28,14 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
   const [selectedSheetId, setSelectedSheetId] = useState<string | null>(null);
 
   // Filter sheets relevant to this job
-  const relevantSheets = sheets?.filter((s: TechnicalSheet) => 
-    s.is_active && 
+  const relevantSheets = sheets?.filter((s: TechnicalSheet) =>
+    s.is_active &&
     (s.technique_id === techniqueId) &&
     (!productCategoryId || !s.product_category_id || s.product_category_id === productCategoryId)
   ) || [];
 
   const selectedSheet = relevantSheets.find((s: TechnicalSheet) => s.id === selectedSheetId) || relevantSheets[0];
-  
+
   const { documents, isLoading: isLoadingDocs } = useDocuments(selectedSheet?.id);
 
   if (isLoadingSheets || (selectedSheet && isLoadingDocs)) {
@@ -68,7 +64,7 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
           <h4 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground px-1">Documentos Disponíveis</h4>
           <div className="flex flex-wrap gap-2">
             {relevantSheets.map(sheet => (
-              <Badge 
+              <Badge
                 key={sheet.id}
                 variant={selectedSheetId === sheet.id ? "default" : "outline"}
                 className="cursor-pointer py-1 px-3"
@@ -104,7 +100,7 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
                 ) : (
                   <p className="text-[10px] italic text-muted-foreground">Instruções de setup não especificadas.</p>
                 )}
-                
+
                 {selectedSheet.machine_settings && Object.keys(selectedSheet.machine_settings).length > 0 && (
                   <div className="mt-4 grid grid-cols-2 gap-2">
                     {Object.entries(selectedSheet.machine_settings).map(([key, value]) => (
@@ -198,11 +194,11 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
                         <p className="text-[10px] text-muted-foreground uppercase">{doc.file_type.split('/')[1] || 'PDF'} • {(doc.file_size / 1024 / 1024).toFixed(1)} MB</p>
                       </div>
                     </div>
-                    <Button 
-                      size="icon" 
-                      variant="ghost" 
+                    <Button
+                      size="icon"
+                      variant="ghost"
                       className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={() => window.open(doc.file_url, '_blank')}
+                      onClick={() => window.open(sanitizeUrl(doc.file_url), '_blank')}
                     >
                       <Download className="h-4 w-4" />
                     </Button>
@@ -212,8 +208,8 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
             </section>
           )}
 
-          <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-2">
-            <div className="flex items-center gap-2 mb-1 text-amber-500">
+          <div className="p-4 rounded-xl bg-warning/5 border border-warning/20 space-y-2">
+            <div className="flex items-center gap-2 mb-1 text-warning">
               <Lightbulb className="h-4 w-4" />
               <h5 className="text-xs font-bold uppercase tracking-wider">Desafios e Dicas</h5>
             </div>

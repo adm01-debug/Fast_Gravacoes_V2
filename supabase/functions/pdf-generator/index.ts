@@ -1,45 +1,102 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
+import { authenticate, requireRole } from "../_shared/auth.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+// NOTE — esta função NÃO gera PDFs binários hoje: ela monta um relatório em
+// texto plano. Para não induzir clientes ao erro (Content-Type application/pdf
+// com bytes de texto), respondemos honestamente como `text/plain`. A geração
+// de PDF real deve ser implementada com `pdf-lib` ou similar; até lá o texto
+// pode ser convertido para PDF do lado do cliente via jspdf, se necessário.
 
-serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+// Sanitize caller-supplied strings before embedding in plain-text report output.
+// Collapses CR+LF to LF (prevents CRLF injection), strips ASCII control chars
+// (except LF/TAB which are expected in multi-line fields).
+// eslint-disable-next-line no-control-regex
+const CONTROL_CHARS_RE = new RegExp('[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f]', 'g');
+
+function sanitizeText(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  return String(value).replace(/\r\n?/g, '\n').replace(CONTROL_CHARS_RE, '');
+}
+
+Deno.serve(async (req) => {
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+
+  const requestId = getOrCreateRequestId(req);
+  const log = createLogger({ fn: "pdf-generator", requestId });
+  const cors = withRequestId(getCorsHeaders(req), requestId);
 
   try {
-    const { type, data, options } = await req.json();
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-    let pdfContent: Uint8Array;
-
-    switch (type) {
-      case "job-report":
-        pdfContent = await generateJobReport(data, options);
-        break;
-      case "quality-report":
-        pdfContent = await generateQualityReport(data, options);
-        break;
-      case "maintenance-report":
-        pdfContent = await generateMaintenanceReport(data, options);
-        break;
-      default:
-        throw new Error(`Unknown report type: ${type}`);
+    // Etapas 26-27 do plano-50: middleware comum substitui a verificação manual
+    // duplicada. Contrato preservado: coordinator/manager/admin (sem AAL2).
+    const auth = await authenticate(req, {
+      supabaseUrl,
+      supabaseAnonKey: Deno.env.get("SUPABASE_ANON_KEY")!,
+      requestId,
+      corsHeaders: cors,
+    });
+    if (!auth.ok) {
+      log.warn("auth.rejected");
+      return auth.response;
     }
 
-    return new Response(pdfContent.buffer as ArrayBuffer, {
+    const forbidden = requireRole(auth.ctx, ["coordinator", "manager", "admin"], { requestId, corsHeaders: cors });
+    if (forbidden) {
+      log.warn("guard.rejected", { roles: auth.ctx.roles });
+      return forbidden;
+    }
+
+    const body = await req.json().catch(() => null);
+    if (!body) {
+      return new Response(JSON.stringify({ error: "Invalid request body" }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+    const { type, data, options } = body;
+
+    const ALLOWED_TYPES = ["job-report", "quality-report", "maintenance-report"] as const;
+    type AllowedType = typeof ALLOWED_TYPES[number];
+    if (!ALLOWED_TYPES.includes(type)) {
+      return new Response(JSON.stringify({ error: "Tipo de relatório inválido" }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+
+    let textContent: Uint8Array;
+
+    switch (type as AllowedType) {
+      case "job-report":
+        textContent = await generateJobReport(data, options);
+        break;
+      case "quality-report":
+        textContent = await generateQualityReport(data, options);
+        break;
+      case "maintenance-report":
+        textContent = await generateMaintenanceReport(data, options);
+        break;
+    }
+
+    return new Response(textContent!.buffer as ArrayBuffer, {
       headers: {
-        ...corsHeaders,
-        "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="${type}-${Date.now()}.pdf"`,
+        ...cors,
+        // Honesto: o corpo é texto UTF-8, não um PDF binário.
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Report-Format": "text",
+        "Content-Disposition": `attachment; filename="${type}-${Date.now()}.txt"`,
       },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    return new Response(JSON.stringify({ error: message }), {
+    console.error("Error in pdf-generator:", error instanceof Error ? error.message : error);
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
 });
@@ -55,40 +112,40 @@ async function generateQualityReport(data: any, options: any): Promise<Uint8Arra
   return new TextEncoder().encode(content);
 }
 
-async function generateMaintenanceReport(data: any, options: any): Promise<Uint8Array> {
-  const { execution, machine, schedule, technical_sheet, supplies, alerts } = data;
-  
+async function generateMaintenanceReport(data: any, _options: any): Promise<Uint8Array> {
+  const { execution, machine, technical_sheet, supplies, alerts } = data;
+
   let content = `ORDEM DE SERVIÇO TÉCNICA - TPM\n`;
   content += `====================================\n\n`;
-  content += `ID Execução: ${execution?.id || 'N/A'}\n`;
+  content += `ID Execução: ${sanitizeText(execution?.id) || 'N/A'}\n`;
   content += `Data: ${new Date(execution?.completed_at || execution?.started_at).toLocaleString('pt-BR')}\n`;
-  content += `Operador: ${execution?.performed_by_name || 'N/A'}\n\n`;
-  
+  content += `Operador: ${sanitizeText(execution?.performed_by_name) || 'N/A'}\n\n`;
+
   content += `DADOS DA MÁQUINA E SERVIÇO\n`;
   content += `--------------------------\n`;
-  content += `Máquina: ${machine?.name} (${machine?.code})\n`;
-  content += `Técnica: ${technical_sheet?.techniques?.name || 'N/A'}\n`;
-  content += `Produto: ${technical_sheet?.product_categories?.name || 'N/A'}\n\n`;
+  content += `Máquina: ${sanitizeText(machine?.name)} (${sanitizeText(machine?.code)})\n`;
+  content += `Técnica: ${sanitizeText(technical_sheet?.techniques?.name) || 'N/A'}\n`;
+  content += `Produto: ${sanitizeText(technical_sheet?.product_categories?.name) || 'N/A'}\n\n`;
 
   content += `PARÂMETROS DE REGULAGEM APLICADOS\n`;
   content += `---------------------------------\n`;
   const params = execution?.adjustment_parameters || {};
-  content += `Passadas de Rodo: ${params.squeegee_passes || 'N/A'}\n`;
-  content += `Pressão: ${params.pressure || 'N/A'}\n`;
-  content += `Velocidade: ${params.speed || 'N/A'}\n`;
-  content += `Temperatura: ${params.temperature || 'N/A'}\n\n`;
+  content += `Passadas de Rodo: ${sanitizeText(params.squeegee_passes) || 'N/A'}\n`;
+  content += `Pressão: ${sanitizeText(params.pressure) || 'N/A'}\n`;
+  content += `Velocidade: ${sanitizeText(params.speed) || 'N/A'}\n`;
+  content += `Temperatura: ${sanitizeText(params.temperature) || 'N/A'}\n\n`;
 
   if (technical_sheet?.setup_instructions) {
     content += `GUIA DE SETUP E PREPARAÇÃO\n`;
     content += `--------------------------\n`;
-    content += `${technical_sheet.setup_instructions}\n\n`;
+    content += `${sanitizeText(technical_sheet.setup_instructions)}\n\n`;
   }
 
   if (supplies && supplies.length > 0) {
     content += `INSUMOS E CONSUMÍVEIS UTILIZADOS\n`;
     content += `--------------------------------\n`;
     supplies.forEach((s: any) => {
-      content += `- ${s.name}: ${s.quantity}${s.alternative_used ? ' (Alternativo)' : ''}\n`;
+      content += `- ${sanitizeText(s.name)}: ${sanitizeText(s.quantity)}${s.alternative_used ? ' (Alternativo)' : ''}\n`;
     });
     content += `\n`;
   }
@@ -98,7 +155,7 @@ async function generateMaintenanceReport(data: any, options: any): Promise<Uint8
     content += `----------------------\n`;
     execution.quality_checklist_results.forEach((q: any) => {
       const sheet = technical_sheet?.quality_checklist?.find((i: any) => i.id === q.id);
-      content += `[${q.approved ? 'OK' : 'X'}] ${sheet?.description || q.id}${q.justification ? ` - Justificativa: ${q.justification}` : ''}\n`;
+      content += `[${q.approved ? 'OK' : 'X'}] ${sanitizeText(sheet?.description || q.id)}${q.justification ? ` - Justificativa: ${sanitizeText(q.justification)}` : ''}\n`;
     });
     content += `\n`;
   }
@@ -107,11 +164,11 @@ async function generateMaintenanceReport(data: any, options: any): Promise<Uint8
     content += `ALERTAS E CENÁRIOS DE FALHA (RISCO DE PERDA)\n`;
     content += `-------------------------------------------\n`;
     alerts.forEach((a: any) => {
-      content += `! ${a.severity === 'critical' ? '[RISCO CRÍTICO] ' : '[AVISO] '}${a.description} (Valor: ${a.actual_value} / Esperado: ${a.expected_range})\n`;
+      content += `! ${a.severity === 'critical' ? '[RISCO CRÍTICO] ' : '[AVISO] '}${sanitizeText(a.description)} (Valor: ${sanitizeText(a.actual_value)} / Esperado: ${sanitizeText(a.expected_range)})\n`;
       if (a.evidence_urls && a.evidence_urls.length > 0) {
         content += `  Evidências: ${a.evidence_urls.length} fotos anexadas.\n`;
         a.evidence_urls.forEach((url: string, idx: number) => {
-           content += `  - Link Evidência ${idx + 1}: ${url}\n`;
+           content += `  - Link Evidência ${idx + 1}: ${sanitizeText(url)}\n`;
         });
       }
     });
@@ -120,10 +177,10 @@ async function generateMaintenanceReport(data: any, options: any): Promise<Uint8
 
   content += `OBSERVAÇÕES GERAIS\n`;
   content += `------------------\n`;
-  content += `${execution?.notes || 'Nenhuma observação.'}\n\n`;
-  
+  content += `${sanitizeText(execution?.notes) || 'Nenhuma observação.'}\n\n`;
+
   content += `------------------------------------\n`;
-  content += `Assinatura: ${execution?.signature_url || '____________________'}\n`;
+  content += `Assinatura: ${sanitizeText(execution?.signature_url) || '____________________'}\n`;
 
   return new TextEncoder().encode(content);
 }
