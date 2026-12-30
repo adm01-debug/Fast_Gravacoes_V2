@@ -1,0 +1,106 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { FieldValues, UseFormWatch } from 'react-hook-form';
+
+const DRAFT_PREFIX = 'fg-form-draft';
+
+export interface FormDraftOptions {
+  /** Identificador do formulario (ex.: 'handover', 'quick-job'). */
+  formId: string;
+  /** Usuario atual: separa rascunhos entre contas no mesmo navegador. */
+  userId?: string;
+  /** Versao do formulario: rascunho de versao antiga e descartado. */
+  version?: number;
+}
+
+export interface StoredFormDraft<T> {
+  values: T;
+  saved_at: string;
+}
+
+function storageKey({ formId, userId, version = 1 }: FormDraftOptions) {
+  return `${DRAFT_PREFIX}:${formId}:v${version}:${userId ?? 'anon'}`;
+}
+
+/**
+ * A.18.122: rascunho automatico para os formularios longos. Quem preenche
+ * varios campos e perde a conexao (ou fecha a aba sem querer) retoma de onde
+ * parou. O rascunho e por usuario; ao enviar, `clearDraft()` apaga.
+ */
+export function useFormDraft<T extends FieldValues>({
+  formId,
+  userId,
+  version = 1,
+}: FormDraftOptions) {
+  const key = useMemo(() => storageKey({ formId, userId, version }), [formId, userId, version]);
+  const [draft, setDraft] = useState<StoredFormDraft<T> | null>(() => readDraft<T>(key));
+  const [hasRestored, setHasRestored] = useState(() => readDraft<T>(key) !== null);
+  // Evita apagar o rascunho no primeiro render vazio, antes da restauracao.
+  const restoredRef = useRef(false);
+
+  const clearDraft = useCallback(() => {
+    setDraft(null);
+    setHasRestored(false);
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      /* storage indisponivel */
+    }
+  }, [key]);
+
+  /** Grava o estado atual; sem conteudo util, apaga o rascunho. */
+  const saveDraft = useCallback(
+    (values: T, isEmpty?: (values: T) => boolean) => {
+      if (isEmpty?.(values)) {
+        clearDraft();
+        return;
+      }
+      const payload: StoredFormDraft<T> = { values, saved_at: new Date().toISOString() };
+      try {
+        localStorage.setItem(key, JSON.stringify(payload));
+        setDraft(payload);
+      } catch {
+        /* storage cheio ou bloqueado: rascunho e opcional */
+      }
+    },
+    [key, clearDraft],
+  );
+
+  /** Liga o rascunho ao react-hook-form: grava a cada alteracao. */
+  const watchForDraft = useCallback(
+    (watch: UseFormWatch<T>, isEmpty?: (values: T) => boolean) => {
+      const subscription = watch((values) => {
+        if (!restoredRef.current && hasRestored) {
+          restoredRef.current = true;
+          return;
+        }
+        saveDraft(values as T, isEmpty);
+      });
+      return () => subscription.unsubscribe();
+    },
+    [saveDraft, hasRestored],
+  );
+
+  return { draft, draftValues: draft?.values ?? null, hasRestored, saveDraft, clearDraft, watchForDraft, storageKey: key };
+}
+
+function readDraft<T>(key: string): StoredFormDraft<T> | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredFormDraft<T>;
+    return parsed?.values ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Grava o rascunho do formulario a cada alteracao (atalho para o efeito). */
+export function usePersistFormDraft<T extends FieldValues>(
+  watch: UseFormWatch<T>,
+  persist: (values: T) => void,
+) {
+  useEffect(() => {
+    const subscription = watch((values) => persist(values as T));
+    return () => subscription.unsubscribe();
+  }, [watch, persist]);
+}
