@@ -119,7 +119,7 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
       queryClient.invalidateQueries({ queryKey: ['operator-achievements'] });
     },
     onError: (error) => {
-      if (import.meta.env.DEV) console.error('Error calculating rankings:', error);
+      console.error('Error calculating rankings:', error);
       toast.error('Erro ao calcular rankings');
     },
   });
@@ -144,7 +144,7 @@ async function calculateRankingsLocally(
   const { data: jobs } = await supabase
     .from('jobs')
     .select('*')
-    .eq('status', 'finished')
+    .eq('status', 'completed')
     .gte('actual_end_time', periodStart.toISOString())
     .lte('actual_end_time', periodEnd.toISOString());
 
@@ -164,8 +164,7 @@ async function calculateRankingsLocally(
   const operatorStats: Record<string, { produced: number; quantity: number; lost: number; jobs: number }> = {};
 
   (jobs || []).forEach(job => {
-    if (!job.machine_id) return;
-    const operatorId = machineToOperator[job.machine_id];
+    const operatorId = machineToOperator[job.machine_id] || job.machine_id;
     if (!operatorId) return;
 
     if (!operatorStats[operatorId]) {
