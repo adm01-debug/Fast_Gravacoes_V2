@@ -1,6 +1,5 @@
-/* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,726 +7,291 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Plus, ArrowRight, ArrowLeft, Check, AlertCircle } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CalendarIcon, Plus, ArrowLeft } from 'lucide-react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSchedulingData } from '@/features/jobs';
-import { jobFormFieldsSchema } from '@/schemas';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { supabase } from '@/integrations/supabase/client';
-import { calculateEstimatedTime } from '@/features/analytics/hooks/useKPIs';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import { PageHeader } from '@/components/layout/PageHeader';
-import { MachineSuggestionPanel } from '@/components/scheduling/MachineSuggestionPanel';
-import { useForm, Controller } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { useSmartBack } from '@/hooks/use-smart-back';
-import { useDirtyForm, useDirtyGuard } from '@/contexts/DirtyFormContext';
-import { useAuth } from '@/features/auth';
-import { priorityLabels } from '@/features/jobs/lib/pending-queue';
-import { flowStepLabel } from '@/features/jobs/lib/flow-step-label';
-import { useBreadcrumbLabel } from '@/contexts/BreadcrumbContext';
-import { trackFlowStep } from '@/lib/navTelemetry';
-// Etapa 055: a lista de campos e as regras vem do schema canonico da OS
-// (jobFormFieldsSchema); antes esta tela mantinha um recorte proprio, sem os
-// limites de tamanho que a leitura ja cobrava.
-const jobSchema = jobFormFieldsSchema.extend({
-  // A criacao preenche inicio/fim como texto digitado; vazio continua vazio.
-  start_time: z.string().max(5).default(''),
-  end_time: z.string().max(5).default(''),
-});
-
-// zod v4 separa input (antes de `.refine`/`.transform`) de output; o
-// react-hook-form precisa dos dois para tipar resolver e handleSubmit.
-type JobFormInput = z.input<typeof jobSchema>;
-type JobFormValues = z.output<typeof jobSchema>;
-
-const DRAFT_KEY_BASE = 'fg-new-job-draft';
-
-// Chave por usuário: impede que um rascunho de uma conta apareça para a
-// próxima pessoa que usar o mesmo navegador (privacidade do cliente/OS).
-function draftKeyFor(userId: string | undefined): string {
-  return `${DRAFT_KEY_BASE}:${userId ?? 'anon'}`;
-}
-
-interface JobDraft {
-  values: JobFormInput;
-  scheduled_date?: string;
-  saved_at: string;
-}
-
-function readDraft(key: string): JobDraft | null {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return null;
-    const draft = JSON.parse(raw) as JobDraft;
-    return draft?.values ? draft : null;
-  } catch {
-    return null;
-  }
-}
-
-const STEPS: Array<{ id: string; title: string; fields: Array<keyof JobFormValues> }> = [
-  {
-    id: 'identificacao',
-    title: 'Identificação',
-    fields: ['order_number', 'client', 'product', 'quantity', 'technique_id'],
-  },
-  {
-    id: 'agendamento',
-    title: 'Agendamento e detalhes',
-    fields: [],
-  },
-  {
-    id: 'revisao',
-    title: 'Revisar e confirmar',
-    fields: [],
-  },
-];
-
-/** A.18.131: nome humano do campo invalido, usado no anuncio do erro. */
-const FIELD_LABELS: Partial<Record<keyof JobFormValues, string>> = {
-  order_number: 'Número da OS',
-  client: 'Cliente',
-  product: 'Produto',
-  quantity: 'Quantidade',
-  technique_id: 'Técnica',
-  machine_id: 'Máquina',
-  start_time: 'Início',
-  end_time: 'Fim',
-  notes: 'Observações',
-  gravure_color: 'Cor da gravação',
-};
-
-const defaultValues: JobFormInput = {
-  order_number: '',
-  client: '',
-  product: '',
-  quantity: '',
-  technique_id: '',
-  machine_id: '',
-  start_time: '',
-  end_time: '',
-  notes: '',
-  priority: 'medium',
-  gravure_color: '',
-};
-
-/** A.18.133: linha do resumo da etapa "Revisar e confirmar". */
-function ReviewItem({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="space-y-0.5">
-      <dt className="text-xs uppercase tracking-wide text-muted-foreground">{label}</dt>
-      <dd className={cn('text-sm', !value && 'text-muted-foreground')}>{value || 'Não informado'}</dd>
-    </div>
-  );
-}
-
-/** A.18.133: etapa "Revisar e confirmar" — resumo somente leitura do que sera criado. */
-export function ReviewStep({
-  values,
-  techniqueName,
-  machineName,
-  scheduledDate,
-  onEdit,
-}: {
-  values: JobFormInput;
-  techniqueName?: string;
-  machineName?: string;
-  scheduledDate: string;
-  onEdit: (step: number) => void;
-}) {
-  return (
-    <div className="space-y-4" data-testid="job-review-step">
-      <dl className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <ReviewItem label="Número da OS" value={values.order_number} />
-        <ReviewItem label="Cliente" value={values.client} />
-        <ReviewItem label="Produto" value={values.product} />
-        <ReviewItem label="Quantidade" value={values.quantity ? String(values.quantity) : ''} />
-        <ReviewItem label="Técnica" value={techniqueName ?? ''} />
-        <ReviewItem label="Máquina" value={machineName ?? ''} />
-        <ReviewItem label="Data" value={scheduledDate} />
-        <ReviewItem
-          label="Horário"
-          value={
-            values.start_time || values.end_time
-              ? `${values.start_time || "--:--"} às ${values.end_time || "--:--"}`
-              : ''
-          }
-        />
-        <ReviewItem label="Prioridade" value={priorityLabels[values.priority] ?? ''} />
-        <ReviewItem label="Cor da gravação" value={values.gravure_color ?? ''} />
-        <ReviewItem label="Observações" value={values.notes ?? ''} />
-      </dl>
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={() => onEdit(0)}>
-          Editar identificação
-        </Button>
-        <Button type="button" variant="outline" size="sm" onClick={() => onEdit(1)}>
-          Editar agendamento
-        </Button>
-      </div>
-    </div>
-  );
-}
 
 export default function NewJobPage() {
   const navigate = useNavigate();
-  const { techniques, getMachinesByTechnique, refetchJobs } = useSchedulingData();
-  const { user } = useAuth();
+  const { techniques, machines, getMachinesByTechnique, refetchJobs } = useSchedulingData();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const enviandoRef = useRef(false);
   const [date, setDate] = useState<Date>();
-  const [step, setStep] = useState(0);
-  // A.18.131: motivo do bloqueio anunciado para leitor de tela.
-  const [stepError, setStepError] = useState<string | null>(null);
-  // A.18.132: etapas ja validadas podem ser reabertas clicando no indicador.
-  const [furthestStep, setFurthestStep] = useState(0);
-  const { goBack } = useSmartBack();
-  const { confirmIfDirty } = useDirtyGuard();
-
-  // A.18.140: a trilha mostra em que etapa do cadastro a pessoa está.
-  useBreadcrumbLabel(flowStepLabel(STEPS, step));
-
-  // A.23.24: cada etapa do cadastro é um degrau de funil — sem este evento
-  // não dá para saber onde a pessoa abandona a nova OS.
-  useEffect(() => {
-    trackFlowStep('nova-ordem', step + 1, STEPS.length, STEPS[step]?.title);
-  }, [step]);
-
-  const draftKey = draftKeyFor(user?.id);
-  const draft = useMemo(() => readDraft(draftKey), [draftKey]);
-
-  const { control, handleSubmit, watch, setValue, trigger, getValues, reset, getFieldState, formState: { errors, isDirty } } =   useForm<JobFormInput, unknown, JobFormValues>({
-    resolver: zodResolver(jobSchema),
-    defaultValues: draft?.values ?? defaultValues,
+  
+  const [formData, setFormData] = useState({
+    order_number: '',
+    client: '',
+    product: '',
+    quantity: '',
+    technique_id: '',
+    machine_id: '',
+    start_time: '',
+    end_time: '',
+    notes: '',
+    priority: 'medium',
+    gravure_color: '',
   });
 
-  // Guarda de formulário sujo: Voltar/swipe/atalhos pedem confirmação.
-  // Inclui mudanças na data agendada (fora do react-hook-form) e um
-  // rascunho restaurado ainda não enviado.
-  const draftDate = draft?.scheduled_date ?? '';
-  const [restoredDate, setRestoredDate] = useState(draftDate);
-  const currentDate = date ? format(date, 'yyyy-MM-dd') : '';
-  // A.2.17: "Criar outro igual" reabre o formulário com o mesmo conteúdo e
-  // sugere um nº de OS livre — sem isso o operador redigita tudo.
-  const [repeatValues, setRepeatValues] = useState<JobFormInput | null>(null);
-  useEffect(() => {
-    if (!repeatValues) return;
-    const previous = String(repeatValues.order_number ?? '');
-    const suggestion = /-COPIA(\d*)$/.test(previous)
-      ? previous.replace(/-COPIA(\d*)$/, (_m, d: string) => `-COPIA${d ? Number(d) + 1 : 2}`)
-      : `${previous}-COPIA`;
-    reset({ ...repeatValues, order_number: suggestion });
-    setStep(0);
-    setRepeatValues(null);
-    toast.info('Ajuste o nº da OS antes de salvar.', { description: `Sugerido: ${suggestion}` });
-  }, [repeatValues, reset]);
-  const [draftPending, setDraftPending] = useState(() => Boolean(draft));
-  const clearDraft = useCallback(() => {
-    setDraftPending(false);
-    try { localStorage.removeItem(draftKey); } catch { /* opcional */ }
-  }, [draftKey]);
-  // A.18.123: o aviso de rascunho restaurado oferece "Descartar" — antes a
-  // única saída era limpar campo por campo para começar outra OS.
-  const descartarRascunho = useCallback(() => {
-    clearDraft();
-    reset(defaultValues);
-    setDate(undefined);
-    setRestoredDate('');
-    setStep(0);
-  }, [clearDraft, reset]);
-  // A.18.129: o diálogo de saída passa a oferecer "Salvar e sair" — a OS é
-  // criada antes de a pessoa sair, em vez de só perder o formulário.
-  const salvarESairRef = useRef<() => Promise<boolean>>(async () => false);
-  const salvarESair = useCallback(() => salvarESairRef.current(), []);
-  useDirtyForm(isDirty || currentDate !== restoredDate || draftPending, clearDraft, salvarESair);
+  const availableMachines = formData.technique_id 
+    ? getMachinesByTechnique(formData.technique_id)
+    : [];
 
-  // Restaura rascunho salvo (data fica fora do react-hook-form).
-  useEffect(() => {
-    if (draft?.scheduled_date) {
-      const parsed = new Date(`${draft.scheduled_date}T00:00:00`);
-      if (!isNaN(parsed.getTime())) setDate(parsed);
+  const handleChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    
+    // Reset machine when technique changes
+    if (field === 'technique_id') {
+      setFormData(prev => ({ ...prev, machine_id: '' }));
     }
-    if (draft) {
-      toast.info('Rascunho restaurado — continue de onde parou.', {
-        action: { label: 'Descartar', onClick: descartarRascunho },
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Persiste rascunho a cada alteração — permite retomar depois.
-  const persistDraft = useCallback((values: JobFormInput) => {
-    // A data mora fora do form — um rascunho "só com data" também vale
-    // guardar, senão ela some num reload.
-    const hasContent = Boolean(date) || Object.values(values).some(v => typeof v === 'string' && v.trim() !== '' && v !== 'medium');
-    if (hasContent) {
-      const payload: JobDraft = {
-        values,
-        scheduled_date: date ? format(date, 'yyyy-MM-dd') : undefined,
-        saved_at: new Date().toISOString(),
-      };
-      try {
-        localStorage.setItem(draftKey, JSON.stringify(payload));
-      } catch {
-        // storage cheio/indisponível — rascunho opcional
-      }
-    } else {
-      clearDraft();
-    }
-  }, [date, draftKey, clearDraft]);
-
-  useEffect(() => {
-    const subscription = watch((values) => persistDraft(values as JobFormInput));
-    return () => subscription.unsubscribe();
-  }, [watch, persistDraft]);
-
-  // A data vive fora do react-hook-form — o watch não dispara quando só
-  // ela muda; repersiste o rascunho com a nova data.
-  // Com rascunho restaurado, a primeira execução roda antes do setDate
-  // da restauração aplicar — pular evita o persistDraft ler valores
-  // vazios e apagar o rascunho que acabou de ser lido.
-  const skipFirstDatePersistRef = useRef(Boolean(draft));
-  useEffect(() => {
-    if (skipFirstDatePersistRef.current) {
-      skipFirstDatePersistRef.current = false;
-      return;
-    }
-    persistDraft(getValues());
-  }, [date, getValues, persistDraft]);
-
-  const techniqueId = watch('technique_id');
-  const availableMachines = techniqueId ? getMachinesByTechnique(techniqueId) : [];
-
-  const goToStep = useCallback((target: number) => {
-    setStepError(null);
-    setStep(Math.min(Math.max(target, 0), STEPS.length - 1));
-  }, []);
-
-  const handleNextStep = async () => {
-    const fields = STEPS[step].fields;
-    // A.18.131: shouldFocus leva o cursor ao primeiro campo invalido em vez de
-    // deixar a pessoa procurar qual ficou em branco.
-    const valid = fields.length === 0 || (await trigger(fields, { shouldFocus: true }));
-    if (!valid) {
-      const primeiro = fields.find((field) => getFieldState(field).error);
-      setStepError(
-        primeiro
-          ? `Não foi possível avançar: revise ${FIELD_LABELS[primeiro] ?? String(primeiro)}.`
-          : 'Não foi possível avançar: revise os campos desta etapa.',
-      );
-      return;
-    }
-    setStepError(null);
-    const next = Math.min(step + 1, STEPS.length - 1);
-    setFurthestStep((current) => Math.max(current, next));
-    setStep(next);
   };
 
-  const handleCancel = () => {
-    confirmIfDirty(goBack);
-  };
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData.order_number || !formData.client || !formData.product || !formData.quantity || !formData.technique_id) {
+      toast.error('Preencha todos os campos obrigatórios');
+      return;
+    }
 
-  const criarJob = async (
-    data: JobFormValues,
-    { redirecionar }: { redirecionar: boolean },
-  ): Promise<boolean> => {
-    // setIsSubmitting so desabilita o botao no proximo render. Dois Enter (ou
-    // duplo clique) no mesmo tick criavam duas OS com o mesmo pedido; a trava
-    // sincrona barra o segundo envio antes que ele chegue ao banco.
-    if (enviandoRef.current) return false;
-    enviandoRef.current = true;
     setIsSubmitting(true);
-
+    
     try {
-      const selectedTechnique = techniques.find(t => t.id === data.technique_id);
-      const estimatedDuration = calculateEstimatedTime({
-        quantity: parseInt(data.quantity, 10),
-        techniqueSetupTime: selectedTechnique?.setup_time ?? 10,
-      });
-
-      // A.18.128: sem `.select()` o banco não devolve a OS criada, e a pessoa
-      // não tinha como chegar nela — o destino era a home. Agora volta o id e
-      // o sucesso leva direto ao registro criado.
-      const { data: criado, error } = await supabase.from('jobs').insert({
-        order_number: data.order_number,
-        client: data.client,
-        product: data.product,
-        quantity: parseInt(data.quantity, 10),
-        technique_id: data.technique_id,
-        machine_id: data.machine_id || null,
+      const { error } = await supabase.from('jobs').insert({
+        order_number: formData.order_number,
+        client: formData.client,
+        product: formData.product,
+        quantity: parseInt(formData.quantity),
+        technique_id: formData.technique_id,
+        machine_id: formData.machine_id || null,
         scheduled_date: date ? format(date, 'yyyy-MM-dd') : null,
-        start_time: data.start_time || null,
-        end_time: data.end_time || null,
-        notes: data.notes || null,
-        priority: data.priority,
-        gravure_color: data.gravure_color || null,
+        start_time: formData.start_time || null,
+        end_time: formData.end_time || null,
+        notes: formData.notes || null,
+        priority: formData.priority,
+        gravure_color: formData.gravure_color || null,
         status: 'queue',
-        estimated_duration: estimatedDuration,
-      }).select('id').single();
+      });
 
       if (error) throw error;
 
-      try { localStorage.removeItem(draftKey); } catch { /* rascunho opcional */ }
+      toast.success('Job criado com sucesso!');
       refetchJobs();
-      // A.2.17: "Criar outro igual" reabre o formulário pré-preenchido em vez de
-      // jogar o operador na home — lote repetido sem redigitar tudo.
-      const repeatValuesInput = getValues();
-      toast.success('Job criado com sucesso!', {
-        action: {
-          label: 'Criar outro igual',
-          onClick: () => {
-            setRestoredDate(currentDate);
-            setRepeatValues(repeatValuesInput);
-          },
-        },
-      });
-      if (redirecionar) navigate(criado?.id ? `/kanban?os=${encodeURIComponent(data.order_number)}` : '/', { replace: true });
-      return true;
-    } catch {
+      navigate('/');
+    } catch (error) {
+      console.error('Error creating job:', error);
       toast.error('Erro ao criar job');
-      return false;
     } finally {
-      enviandoRef.current = false;
       setIsSubmitting(false);
     }
-  };
-
-  const onSubmit = async (data: JobFormValues) => {
-    await criarJob(data, { redirecionar: true });
-  };
-
-  // O diálogo de saída reaproveita o mesmo envio do botão "Criar Job": valida
-  // todos os campos e devolve se a OS foi criada. Depois de salvar a navegação
-  // pendente acontece, então o redirecionamento normal da criação é pulado.
-  salvarESairRef.current = async () => {
-    let salvo = false;
-    const valid = await trigger();
-    if (!valid) {
-      toast.error('Revise os campos obrigatórios', {
-        description: 'Há campos com erro — corrija para salvar e sair.',
-      });
-      return false;
-    }
-    await handleSubmit(async (values) => {
-      salvo = await criarJob(values, { redirecionar: false });
-    })();
-    return salvo;
   };
 
   return (
     <MainLayout>
       <div className="space-y-6 max-w-3xl mx-auto">
-        <PageHeader
-          title="Novo Agendamento"
-          description="Cadastre um novo job de produção"
-          showBreadcrumbs={false}
-        />
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-display font-bold gradient-text">Novo Agendamento</h1>
+            <p className="text-muted-foreground">Cadastre um novo job de produção</p>
+          </div>
+        </div>
 
-        {/* Stepper de progresso */}
-        {/* A.18.121: leitor de tela não tinha noção de progresso — o stepper
-            mostra bolinhas numeradas, mas nada anunciava "está na 1 de 2". */}
-        <p className="text-xs uppercase tracking-wider text-muted-foreground" aria-live="polite">
-          Etapa {step + 1} de {STEPS.length} — {STEPS[step].title}
-        </p>
-        {stepError && (
-          <p role="alert" className="flex items-center gap-1.5 text-sm text-destructive">
-            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden />
-            {stepError}
-          </p>
-        )}
-
-        <nav aria-label="Etapas do cadastro" className="flex items-center gap-2">
-          {STEPS.map((s, i) => (
-            <div key={s.id} className="flex items-center gap-2 flex-1">
-              {/* A.18.132: voltar clicando na etapa ja validada, sem redigitar. */}
-              <button
-                type="button"
-                onClick={() => goToStep(i)}
-                disabled={i > furthestStep}
-                aria-label={`Ir para a etapa ${i + 1}: ${s.title}`}
-                className={cn(
-                  'flex items-center gap-2 rounded-md text-left',
-                  i <= furthestStep ? 'cursor-pointer' : 'cursor-default',
-                )}
-              >
-              <div
-                className={cn(
-                  'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold transition-colors',
-                  i < step && 'bg-primary text-primary-foreground border-primary',
-                  i === step && 'bg-primary/10 text-primary border-primary',
-                  i > step && 'text-muted-foreground border-border'
-                )}
-                aria-current={i === step ? 'step' : undefined}
-              >
-                {i < step ? <Check className="h-4 w-4" /> : i + 1}
-              </div>
-              <span
-                className={cn(
-                  'text-sm truncate',
-                  i === step ? 'font-semibold text-foreground' : 'text-muted-foreground',
-                  i > furthestStep && 'opacity-60',
-                )}
-              >
-                {s.title}
-              </span>
-              </button>
-              {i < STEPS.length - 1 && <div className="flex-1 h-px bg-border min-w-4" aria-hidden />}
-            </div>
-          ))}
-        </nav>
-
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit}>
           <Card className="glass-card">
             <CardHeader>
-              <CardTitle className="text-lg">
-                {step === 0
-                  ? 'Informações do Job'
-                  : step === 1
-                    ? 'Agendamento e detalhes'
-                    : 'Revisar e confirmar'}
-              </CardTitle>
+              <CardTitle className="text-lg">Informações do Job</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-              {step === 0 && (
-                <>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="order_number">Número da OS *</Label>
-                      <Controller
-                        name="order_number"
-                        control={control}
-                        render={({ field }) => (
-                          <Input {...field} id="order_number" placeholder="Ex: OS-2024-001" className={errors.order_number ? 'border-destructive' : ''} />
-                        )}
-                      />
-                      {errors.order_number && <p className="text-xs text-destructive">{errors.order_number.message}</p>}
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="client">Cliente *</Label>
-                      <Controller
-                        name="client"
-                        control={control}
-                        render={({ field }) => (
-                          <Input {...field} id="client" placeholder="Nome do cliente" className={errors.client ? 'border-destructive' : ''} />
-                        )}
-                      />
-                      {errors.client && <p className="text-xs text-destructive">{errors.client.message}</p>}
-                    </div>
-                  </div>
+              {/* Row 1 */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="order_number">Número da OS *</Label>
+                  <Input
+                    id="order_number"
+                    placeholder="Ex: OS-2024-001"
+                    value={formData.order_number}
+                    onChange={(e) => handleChange('order_number', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="client">Cliente *</Label>
+                  <Input
+                    id="client"
+                    placeholder="Nome do cliente"
+                    value={formData.client}
+                    onChange={(e) => handleChange('client', e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="product">Produto *</Label>
-                      <Controller
-                        name="product"
-                        control={control}
-                        render={({ field }) => (
-                          <Input {...field} id="product" placeholder="Descrição do produto" className={errors.product ? 'border-destructive' : ''} />
-                        )}
-                      />
-                      {errors.product && <p className="text-xs text-destructive">{errors.product.message}</p>}
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="quantity">Quantidade *</Label>
-                      <Controller
-                        name="quantity"
-                        control={control}
-                        render={({ field }) => (
-                          <Input {...field} id="quantity" type="number" placeholder="0" min="1" max="1000000" className={errors.quantity ? 'border-destructive' : ''} />
-                        )}
-                      />
-                      {errors.quantity && <p className="text-xs text-destructive">{errors.quantity.message}</p>}
-                    </div>
-                  </div>
+              {/* Row 2 */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="product">Produto *</Label>
+                  <Input
+                    id="product"
+                    placeholder="Descrição do produto"
+                    value={formData.product}
+                    onChange={(e) => handleChange('product', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="quantity">Quantidade *</Label>
+                  <Input
+                    id="quantity"
+                    type="number"
+                    placeholder="0"
+                    min="1"
+                    value={formData.quantity}
+                    onChange={(e) => handleChange('quantity', e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
 
-                  <div className="space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="technique_id">Técnica *</Label>
-                        <Controller
-                          name="technique_id"
-                          control={control}
-                          render={({ field }) => (
-                            <Select onValueChange={(v) => { field.onChange(v); setValue('machine_id', ''); }} value={field.value}>
-                              <SelectTrigger id="technique_id" className={errors.technique_id ? 'border-destructive' : ''}>
-                                <SelectValue placeholder="Selecione a técnica" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {techniques.map((tech) => (
-                                  <SelectItem key={tech.id} value={tech.id}>{tech.name}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          )}
-                        />
-                        {errors.technique_id && <p className="text-xs text-destructive">{errors.technique_id.message}</p>}
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="machine_id">Máquina</Label>
-                        <Controller
-                          name="machine_id"
-                          control={control}
-                          render={({ field }) => (
-                            <Select onValueChange={field.onChange} value={field.value ?? undefined} disabled={!techniqueId}>
-                              <SelectTrigger id="machine_id">
-                                <SelectValue placeholder={techniqueId ? "Selecione a máquina" : "Selecione uma técnica primeiro"} />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {availableMachines.map((machine) => (
-                                  <SelectItem key={machine.id} value={machine.id}>{machine.code} - {machine.name}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          )}
-                        />
-                      </div>
-                    </div>
+              {/* Row 3 - Technique & Machine */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Técnica *</Label>
+                  <Select value={formData.technique_id} onValueChange={(v) => handleChange('technique_id', v)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione a técnica" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {techniques.map((tech) => (
+                        <SelectItem key={tech.id} value={tech.id}>
+                          {tech.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Máquina</Label>
+                  <Select 
+                    value={formData.machine_id} 
+                    onValueChange={(v) => handleChange('machine_id', v)}
+                    disabled={!formData.technique_id}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder={formData.technique_id ? "Selecione a máquina" : "Selecione uma técnica primeiro"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {availableMachines.map((machine) => (
+                        <SelectItem key={machine.id} value={machine.id}>
+                          {machine.code} - {machine.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
 
-                    <MachineSuggestionPanel
-                      techniqueId={techniqueId}
-                      onSelectMachine={(id) => setValue('machine_id', id)}
-                    />
-                  </div>
-                </>
-              )}
-
-              {step === 1 && (
-                <>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="space-y-2">
-                      <Label>Data Agendada</Label>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            className={cn(
-                              "w-full justify-start text-left font-normal",
-                              !date && "text-muted-foreground"
-                            )}
-                          >
-                            <CalendarIcon className="mr-2 h-4 w-4" />
-                            {date ? format(date, "dd/MM/yyyy", { locale: ptBR }) : "Selecione"}
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar
-                            mode="single"
-                            selected={date}
-                            onSelect={setDate}
-                            initialFocus
-                          />
-                        </PopoverContent>
-                      </Popover>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="start_time">Hora Início</Label>
-                      <Controller
-                        name="start_time"
-                        control={control}
-                        render={({ field }) => (
-                          <Input {...field} id="start_time" type="time" />
+              {/* Row 4 - Date & Times */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <Label>Data Agendada</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          "w-full justify-start text-left font-normal",
+                          !date && "text-muted-foreground"
                         )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {date ? format(date, "dd/MM/yyyy", { locale: ptBR }) : "Selecione"}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={date}
+                        onSelect={setDate}
+                        initialFocus
                       />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="end_time">Hora Fim</Label>
-                      <Controller
-                        name="end_time"
-                        control={control}
-                        render={({ field }) => (
-                          <Input {...field} id="end_time" type="time" />
-                        )}
-                      />
-                    </div>
-                  </div>
+                    </PopoverContent>
+                  </Popover>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="start_time">Hora Início</Label>
+                  <Input
+                    id="start_time"
+                    type="time"
+                    value={formData.start_time}
+                    onChange={(e) => handleChange('start_time', e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="end_time">Hora Fim</Label>
+                  <Input
+                    id="end_time"
+                    type="time"
+                    value={formData.end_time}
+                    onChange={(e) => handleChange('end_time', e.target.value)}
+                  />
+                </div>
+              </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="priority">Prioridade</Label>
-                      <Controller
-                        name="priority"
-                        control={control}
-                        render={({ field }) => (
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <SelectTrigger id="priority">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="low">Baixa</SelectItem>
-                              <SelectItem value="medium">Média</SelectItem>
-                              <SelectItem value="high">Alta</SelectItem>
-                              <SelectItem value="urgent">Urgente</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        )}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="gravure_color">Cor da Gravação</Label>
-                      <Controller
-                        name="gravure_color"
-                        control={control}
-                        render={({ field }) => (
-                          <Input {...field} id="gravure_color" placeholder="Ex: Preto, Branco, CMYK" />
-                        )}
-                      />
-                    </div>
-                  </div>
+              {/* Row 5 - Priority & Color */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Prioridade</Label>
+                  <Select value={formData.priority} onValueChange={(v) => handleChange('priority', v)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">Baixa</SelectItem>
+                      <SelectItem value="medium">Média</SelectItem>
+                      <SelectItem value="high">Alta</SelectItem>
+                      <SelectItem value="urgent">Urgente</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="gravure_color">Cor da Gravação</Label>
+                  <Input
+                    id="gravure_color"
+                    placeholder="Ex: Preto, Branco, CMYK"
+                    value={formData.gravure_color}
+                    onChange={(e) => handleChange('gravure_color', e.target.value)}
+                  />
+                </div>
+              </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="notes">Observações</Label>
-                    <Controller
-                      name="notes"
-                      control={control}
-                      render={({ field }) => (
-                        <Textarea {...field} id="notes" placeholder="Observações adicionais sobre o job..." rows={3} />
-                      )}
-                    />
-                  </div>
-                </>
-              )}
-
-              {step === 2 && (
-                <ReviewStep
-                  values={getValues()}
-                  techniqueName={techniques.find((t) => t.id === getValues('technique_id'))?.name ?? ''}
-                  machineName={availableMachines.find((m) => m.id === getValues('machine_id'))?.name ?? ''}
-                  scheduledDate={date ? format(date, 'dd/MM/yyyy', { locale: ptBR }) : ''}
-                  onEdit={goToStep}
+              {/* Notes */}
+              <div className="space-y-2">
+                <Label htmlFor="notes">Observações</Label>
+                <Textarea
+                  id="notes"
+                  placeholder="Observações adicionais sobre o job..."
+                  value={formData.notes}
+                  onChange={(e) => handleChange('notes', e.target.value)}
+                  rows={3}
                 />
-              )}
+              </div>
 
-              <div className="flex justify-between gap-3 pt-4">
-                <div>
-                  {step > 0 && (
-                    <Button type="button" variant="outline" onClick={() => goToStep(step - 1)}>
-                      <ArrowLeft className="h-4 w-4 mr-2" />
-                      Anterior
-                    </Button>
-                  )}
-                </div>
-                <div className="flex gap-3">
-                  <Button type="button" variant="outline" onClick={handleCancel}>
-                    Cancelar
-                  </Button>
-                  {step < STEPS.length - 1 ? (
-                    <Button type="button" className="gradient-primary" onClick={handleNextStep}>
-                      Próximo
-                      <ArrowRight className="h-4 w-4 ml-2" />
-                    </Button>
-                  ) : (
-                    <Button type="submit" className="gradient-primary" disabled={isSubmitting}>
-                      <Plus className="h-4 w-4 mr-2" />
-                      {isSubmitting ? 'Criando...' : 'Criar Job'}
-                    </Button>
-                  )}
-                </div>
+              {/* Submit */}
+              <div className="flex justify-end gap-3 pt-4">
+                <Button type="button" variant="outline" onClick={() => navigate(-1)}>
+                  Cancelar
+                </Button>
+                <Button type="submit" className="gradient-primary" disabled={isSubmitting}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  {isSubmitting ? 'Criando...' : 'Criar Job'}
+                </Button>
               </div>
             </CardContent>
           </Card>
