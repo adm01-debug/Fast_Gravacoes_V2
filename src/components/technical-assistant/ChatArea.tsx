@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Badge } from "@/components/ui/badge";
 import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Mic, MicOff, Copy, Download, Paperclip, Activity, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -17,10 +18,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
 import { useJobs } from "@/features/jobs/hooks/useJobs";
-import { useTechnicalSheets } from "@/hooks/useTechnicalSheets";
-import { fichasComLimites } from "./parameterLimits";
-import { useMachines } from "@/features/production";
-import { useTechnicalMessageFeedback } from "@/hooks/useTechnicalMessageFeedback";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TechniqueSuggestion {
@@ -77,29 +74,10 @@ export function ChatArea({
   // OS ainda em producao: so elas aceitam a anotacao de parametros vinda da
   // conversa.
   const { data: allJobs } = useJobs();
-  // A.11.5: a resposta do assistente cita maquina pelo nome/codigo - o chat
-  // precisa da lista para transformar a citacao em link.
-  const { data: allMachines } = useMachines();
-  const machinesDoChat = useMemo(
-    () => (allMachines ?? []).map((m: { id: string; name: string; code?: string | null }) => ({
-      id: m.id,
-      name: m.name,
-      code: m.code ?? null,
-    })),
-    [allMachines],
-  );
   const openJobs = useMemo(
     () => (allJobs ?? []).filter((j: { status: string }) => j.status === 'pending' || j.status === 'in_progress'),
     [allJobs],
   );
-  // Faixas reais das fichas: o alerta de seguranca compara com elas antes de
-  // cair no limite que a propria IA citou no texto (A.11.44).
-  const { sheets } = useTechnicalSheets();
-  const fichasDeLimites = useMemo(() => fichasComLimites(sheets), [sheets]);
-
-  // A.11.18: 👍/👎 das respostas ficava so na tela; agora volta marcado ao
-  // reabrir a conversa.
-  const { votos, votar } = useTechnicalMessageFeedback(selectedConversationId);
 
   // Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando
   // depois que o usuario troca de pagina).
@@ -280,8 +258,10 @@ export function ChatArea({
             <div>
               <CardTitle className="flex items-center gap-2 text-sm font-black uppercase tracking-widest">
                 Assistente Técnico IA
+                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 animate-pulse text-[11px]">ELITE</Badge>
               </CardTitle>
               <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
+                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-success" /> System Online</span>
                 <span className="flex items-center gap-1">{online ? "Conectado" : "Sem conexao"}</span>
                 <span className="flex items-center gap-1">Msgs: {messages.length}</span>
               </div>
@@ -388,14 +368,6 @@ export function ChatArea({
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
                       highlightText={highlightText}
                       jobs={openJobs}
-                      fichas={fichasDeLimites}
-                      machines={machinesDoChat}
-                      rating={message.id ? (votos.get(message.id) ?? null) : null}
-                      onAvaliar={
-                        message.id
-                          ? (nota) => votar.mutate({ messageId: message.id, rating: nota })
-                          : undefined
-                      }
                     />
                   );
                 })}
