@@ -44,6 +44,11 @@ export function useMonitoringData(windowKey: MonitoringWindow) {
         supabase
           .from("error_logs")
           .select("id, created_at, message, component_name, url")
+          // O nível fica em `metadata.level`. Sem filtro, os `warn` gravados
+          // até aqui entravam na contagem de erros e inflavam o painel. Linha
+          // sem nível (limites de erro, useMLPredictions) é erro de verdade e
+          // continua contando.
+          .or("metadata->>level.is.null,metadata->>level.neq.warn")
           .gte("created_at", since)
           .order("created_at", { ascending: false })
           .limit(200),
