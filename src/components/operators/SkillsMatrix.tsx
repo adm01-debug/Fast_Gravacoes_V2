@@ -70,7 +70,7 @@ export function SkillsMatrix() {
                         className="w-2 h-2 rounded-full"
                         style={{ backgroundColor: tech.color || '#888' }}
                       />
-                      <span className="text-xs uppercase font-bold tracking-tighter">
+                      <span className="text-[10px] uppercase font-bold tracking-tighter">
                         {tech.name}
                       </span>
                     </div>
@@ -84,7 +84,7 @@ export function SkillsMatrix() {
                   <TableCell className="font-medium">
                     <div className="flex flex-col">
                       <span>{op.full_name}</span>
-                      <span className="text-xs text-muted-foreground uppercase">{op.role || 'Operador'}</span>
+                      <span className="text-[10px] text-muted-foreground uppercase">{op.role || 'Operador'}</span>
                     </div>
                   </TableCell>
                   {techniques.map((tech) => (

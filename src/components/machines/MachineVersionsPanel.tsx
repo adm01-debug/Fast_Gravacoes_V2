@@ -70,7 +70,7 @@ export function MachineVersionsPanel({ machineId, machineName, atual, onRestaura
             <li key={versao.id} className="px-3 py-2 flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="text-xs h-5">{acaoLabel[versao.action]}</Badge>
+                  <Badge variant="outline" className="text-[10px] h-4">{acaoLabel[versao.action]}</Badge>
                   <span className="text-xs text-muted-foreground">
                     {format(new Date(versao.timestamp), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
                   </span>

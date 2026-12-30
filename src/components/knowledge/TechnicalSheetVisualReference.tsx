@@ -34,11 +34,11 @@ export function VisualReference({ goldStandardUrl, failureStandardUrl }: VisualR
             ) : (
               <>
                 <Maximize2 className="h-6 w-6 text-success/40 group-hover:scale-110 transition-transform" />
-                <span className="text-xs text-success/60 mt-2 font-medium uppercase">Sem referência visual</span>
+                <span className="text-[10px] text-success/60 mt-2 font-medium uppercase">Sem referência visual</span>
               </>
             )}
           </div>
-          <p className="text-xs mt-2 text-muted-foreground italic text-center">Referência visual homologada para este processo</p>
+          <p className="text-[10px] mt-2 text-muted-foreground italic text-center">Referência visual homologada para este processo</p>
         </CardContent>
       </Card>
 
@@ -59,11 +59,11 @@ export function VisualReference({ goldStandardUrl, failureStandardUrl }: VisualR
             ) : (
               <>
                 <AlertTriangle className="h-6 w-6 text-rose-500/40 group-hover:shake transition-transform" />
-                <span className="text-xs text-rose-600/60 mt-2 font-medium uppercase">Sem exemplos de rejeição</span>
+                <span className="text-[10px] text-rose-600/60 mt-2 font-medium uppercase">Sem exemplos de rejeição</span>
               </>
             )}
           </div>
-          <p className="text-xs mt-2 text-muted-foreground italic text-center">Erros comuns que levam ao descarte</p>
+          <p className="text-[10px] mt-2 text-muted-foreground italic text-center">Erros comuns que levam ao descarte</p>
         </CardContent>
       </Card>
     </div>
