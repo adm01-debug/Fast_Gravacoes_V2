@@ -136,7 +136,14 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
                   <p className="font-medium text-sm">{file.name}</p>
                   <p className="text-xs text-muted-foreground">{formatFileSize(file.size)}</p>
                 </div>
-                <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); setFile(null); }} aria-label="Ação">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setFile(null);
+                  }}
+                >
                   <X className="h-4 w-4" />
                 </Button>
               </div>

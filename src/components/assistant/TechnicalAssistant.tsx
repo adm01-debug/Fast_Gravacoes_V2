@@ -212,7 +212,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
               >
                 <Plus className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar">
+              <Button variant="ghost" size="icon" onClick={onClose}>
                 <X className="h-4 w-4" />
               </Button>
             </div>
@@ -242,7 +242,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
                     </button>
                     <Button
                       variant="ghost"
-                      size="icon"
+                      size="icon-xs"
                       className="text-muted-foreground hover:text-destructive"
                       aria-label={`Excluir conversa ${c.title}`}
                       onClick={async () => {
@@ -348,7 +348,6 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
                 onClick={() => sendMessage()}
                 disabled={isLoading || !input.trim()}
                 className="shrink-0"
-                aria-label="Enviar mensagem"
               >
                 {isLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
