@@ -348,7 +348,6 @@ Checklist de conclusão:
 [ ] etapa marcada no arquivo de progresso
 
 ### Etapa 017 — Decidir e registrar o destino da integração com o Bitrix24 (hoje sem nenhum segredo)
-> **RESOLVIDA em 2026-12-30:** decisão do dono = substituir o Bitrix24 por CRM nativo (`/crm`, `crm_negocios`) e desligar o front do Bitrix; detalhes e evidências em `05-PROGRESSO.md`.
 Onda 1 / Severidade Alta / Camada: integração
 Achados resolvidos: INT-01
 Problema hoje: `bitrix24-sync` está publicada e ativa com `verify_jwt = false` (`origin/contexto:docs/contexto/supabase/edge-functions.md`), é chamada por 5 arquivos do front (`origin/contexto:docs/contexto/codigo/INDEX.md`) e lê 8 variáveis (`BITRIX24_CLIENT_ID`, `BITRIX24_CLIENT_SECRET`, `BITRIX24_ACCESS_TOKEN`, `BITRIX24_REFRESH_TOKEN`, `BITRIX24_DOMAIN`, `BITRIX24_WEBHOOK_SECRET`, `BITRIX24_WEBHOOK_TOKEN`, `BITRIX24_WEBHOOK_URL`) — **nenhuma existe** no projeto. A tabela `bitrix24_sync_history` tem ~500 linhas (`stats.md`), ou seja, já houve uso.
