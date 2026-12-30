@@ -1,7 +1,6 @@
 import { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth, AppRole } from '@/contexts/AuthContext';
-import { logger } from '@/lib/logger';
 import { Loader2 } from 'lucide-react';
 
 interface ProtectedRouteProps {
@@ -13,16 +12,12 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
   const { user, role, isLoading } = useAuth();
   const location = useLocation();
 
-  // Log rendering path in development
-  if (process.env.NODE_ENV === 'development') {
-    logger.debug('Rendering path:', {
-      path: location.pathname,
-      hasUser: !!user,
-      role,
-      isLoading,
-      allowedRoles
-    }, 'ProtectedRoute');
-  }
+  console.log('[ProtectedRoute] Rendering path:', location.pathname, {
+    hasUser: !!user,
+    role,
+    isLoading,
+    allowedRoles
+  });
 
   if (isLoading) {
 
