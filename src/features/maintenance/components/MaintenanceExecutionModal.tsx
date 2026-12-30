@@ -10,7 +10,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Wrench, CheckCircle2, AlertTriangle, Clock, Plus, Trash2, PenTool, Zap, MoveHorizontal, Thermometer, Info, CheckSquare, Package, Camera } from 'lucide-react';
-import { MaintenanceSchedule, MaintenanceChecklist, MaintenanceChecklistItem } from '@/features/maintenance/hooks/types';
+import { MaintenanceSchedule, MaintenanceChecklist, MaintenanceChecklistItem, ChecklistSnapshot, AdjustmentParameters as IAdjustmentParameters, QualityChecklistResult } from '@/features/maintenance/hooks/types';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { toast } from 'sonner';
@@ -21,6 +21,17 @@ import { SupplyList } from './execution/SupplyList';
 import { AdjustmentParameters } from './execution/AdjustmentParameters';
 import { ReplacementParts } from './execution/ReplacementParts';
 
+interface ExecutionAlert {
+  alert_type: string;
+  parameter_name?: string;
+  expected_range?: string;
+  actual_value?: string;
+  severity: 'info' | 'warning' | 'critical';
+  description: string;
+  evidence_urls: string[];
+  is_critical_risk: boolean;
+}
+
 interface MaintenanceExecutionModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -30,17 +41,35 @@ interface MaintenanceExecutionModalProps {
     notes: string;
     total_cost: number;
     downtime_minutes: number;
-    responses: any[];
-    parts: any[];
+    responses: Array<{
+      checklist_item_id: string;
+      is_checked: boolean;
+      measurement_value?: number;
+      notes?: string;
+      photo_url?: string;
+    }>;
+    parts: Array<{
+      name: string;
+      code: string;
+      quantity: number;
+    }>;
     signature?: string;
     checklist_version?: number;
-    checklist_snapshot?: any;
+    checklist_snapshot?: ChecklistSnapshot;
     technical_sheet_id?: string;
     technical_sheet_version?: number;
-    quality_responses?: any[];
-    adjustment_parameters?: any;
-    supplies_used?: any[];
-    execution_alerts?: any[];
+    quality_responses?: Array<{
+      item: string;
+      status: 'pass' | 'fail' | 'na';
+      notes?: string;
+    }>;
+    adjustment_parameters?: IAdjustmentParameters;
+    supplies_used?: Array<{
+      name: string;
+      quantity: string;
+      alternative_used?: boolean;
+    }>;
+    execution_alerts?: ExecutionAlert[];
     failure_risk_detected?: boolean;
   }) => void;
 }
@@ -115,7 +144,7 @@ export function MaintenanceExecutionModal({
     if (selectedSheetId) {
       const sheet = technicalSheets.find(s => s.id === selectedSheetId);
       if (sheet?.machine_settings) {
-        const settings = sheet.machine_settings as any;
+        const settings = sheet.machine_settings;
         setAdjustmentParams({
           squeegee_passes: settings.squeegee_passes || '',
           pressure: settings.pressure || '',
@@ -125,8 +154,13 @@ export function MaintenanceExecutionModal({
       }
 
       if (sheet?.consumables) {
-        const initialSupplies: Record<string, any> = {};
-        sheet.consumables.forEach((c: any) => {
+        const initialSupplies: Record<string, {
+          quantity: string;
+          alternative_used: boolean;
+          name: string;
+          is_checked: boolean;
+        }> = {};
+        sheet.consumables.forEach((c) => {
           initialSupplies[c.id] = {
             name: c.name,
             quantity: c.quantity,
@@ -146,10 +180,10 @@ export function MaintenanceExecutionModal({
     const sheet = technicalSheets.find(s => s.id === selectedSheetId);
     if (!sheet) return;
 
-    const ranges = (sheet?.settings_ranges as any) || {};
+    const ranges = sheet?.settings_ranges || {};
     const newAlerts: typeof activeAlerts = [];
 
-    const checkRange = (name: string, value: string, range: any, paramKey: string) => {
+    const checkRange = (name: string, value: string, range: { min?: string; max?: string } | undefined) => {
       if (!range || (!range.min && !range.max)) return;
       const val = parseFloat(value.replace(/[^0-9.]/g, ''));
       if (isNaN(val) && value !== '') return;
@@ -174,17 +208,22 @@ export function MaintenanceExecutionModal({
       }
     };
 
-    checkRange('Passadas de Rodo', adjustmentParams.squeegee_passes, ranges.squeegee_passes, 'squeegee_passes');
-    checkRange('Pressão', adjustmentParams.pressure, ranges.pressure, 'pressure');
-    checkRange('Velocidade', adjustmentParams.speed, ranges.speed, 'speed');
-    checkRange('Temperatura', adjustmentParams.temperature, ranges.temperature, 'temperature');
+    checkRange('Passadas de Rodo', adjustmentParams.squeegee_passes, ranges.squeegee_passes);
+    checkRange('Pressão', adjustmentParams.pressure, ranges.pressure);
+    checkRange('Velocidade', adjustmentParams.speed, ranges.speed);
+    checkRange('Temperatura', adjustmentParams.temperature, ranges.temperature);
 
     setActiveAlerts(newAlerts);
   }, [adjustmentParams, selectedSheetId, technicalSheets]);
 
   useEffect(() => {
     if (checklist?.items) {
-      const initialResponses: Record<string, any> = {};
+      const initialResponses: Record<string, {
+        is_checked: boolean;
+        measurement_value?: number;
+        notes?: string;
+        photo_url?: string;
+      }> = {};
       checklist.items.forEach(item => {
         initialResponses[item.id] = {
           is_checked: false,
@@ -196,7 +235,12 @@ export function MaintenanceExecutionModal({
     }
   }, [checklist]);
 
-  const handleResponseUpdate = (itemId: string, updates: any) => {
+  const handleResponseUpdate = (itemId: string, updates: Partial<{
+    is_checked: boolean;
+    measurement_value: number;
+    notes: string;
+    photo_url: string;
+  }>) => {
     setResponses(prev => ({
       ...prev,
       [itemId]: { ...prev[itemId], ...updates }
@@ -211,9 +255,9 @@ export function MaintenanceExecutionModal({
     setParts(parts.filter((_, i) => i !== index));
   };
 
-  const handleUpdatePart = (index: number, field: string, value: any) => {
+  const handleUpdatePart = (index: number, field: keyof typeof parts[0], value: string | number) => {
     const newParts = [...parts];
-    newParts[index] = { ...newParts[index], [field]: value };
+    newParts[index] = { ...newParts[index], [field]: value } as typeof parts[0];
     setParts(newParts);
   };
 
@@ -336,17 +380,29 @@ export function MaintenanceExecutionModal({
       parts,
       signature,
       checklist_version: checklist?.version,
-      checklist_snapshot: checklist,
+      checklist_snapshot: checklist ? {
+        id: checklist.id,
+        name: checklist.name,
+        items: checklist.items?.map(i => ({
+          id: i.id,
+          description: i.description,
+          is_critical: i.is_critical,
+          requires_photo: i.requires_photo,
+          requires_measurement: i.requires_measurement,
+          measurement_unit: i.measurement_unit
+        })) || []
+      } : undefined,
       technical_sheet_id: selectedSheetId || undefined,
       technical_sheet_version: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.version) : undefined,
       quality_responses: Object.entries(qualityResponses).map(([id, data]) => ({
-        id,
-        ...data
+        item: id,
+        status: data.approved ? 'pass' : 'fail',
+        notes: data.justification
       })),
       adjustment_parameters: {
         ...adjustmentParams,
-        recommended: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.machine_settings) : null,
-        ranges: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.settings_ranges) : null
+        recommended: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.machine_settings || undefined) : undefined,
+        ranges: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.settings_ranges || undefined) : undefined
       },
       supplies_used: Object.entries(suppliesUsed)
         .filter(([_, data]) => data.is_checked)
@@ -582,7 +638,7 @@ export function MaintenanceExecutionModal({
                   <Input
                     type="number"
                     value={downtime}
-                    onChange={(e) => setDowntime(parseInt(e.target.value) || 0)}
+                    onChange={(e) => setDowntime(parseInt(e.target.value, 10) || 0)}
                   />
                 </div>
                 <div className="space-y-2">
