@@ -1,10 +1,10 @@
-import { useStuckJobsDetection } from '@/features/jobs';
+import { useStuckJobsDetection, useJobNavigation } from '@/features/jobs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, ArrowRight, Clock } from 'lucide-react';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { DbJob } from '@/features/jobs';
 import { motion } from 'framer-motion';
 import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
@@ -16,6 +16,17 @@ export function StuckJobsPanel() {
   // A.18.138: ao fechar o detalhe, a linha investigada volta ao foco.
   useHighlightAfterClose(isModalOpen, selectedJob?.id);
 
+  // Abrir a OS parada e a unica acao do painel: tanto a linha inteira quanto o
+  // botao "Investigar" chamam isto.
+  const investigar = (job: DbJob) => {
+    setSelectedJob(job);
+    setIsModalOpen(true);
+  };
+
+  // A.18.137: anterior/proximo percorrem as OS listadas no painel.
+  const visibleJobs = useMemo(() => stuckJobs.slice(0, 3).map((s) => s.job), [stuckJobs]);
+  const jobNavigation = useJobNavigation(visibleJobs, selectedJob, setSelectedJob);
+
   if (!hasStuckJobs) return null;
 
   return (
@@ -24,6 +35,7 @@ export function StuckJobsPanel() {
         job={selectedJob}
         open={isModalOpen}
         onOpenChange={setIsModalOpen}
+        {...jobNavigation}
       />
 
       <CardHeader className="pb-3 pt-4 px-4">
@@ -52,10 +64,7 @@ export function StuckJobsPanel() {
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: idx * 0.1 }}
               className="flex items-center justify-between p-2.5 rounded-lg bg-background/50 border border-destructive/30 hover:border-destructive/50 transition-colors group cursor-pointer"
-              onClick={() => {
-                setSelectedJob(stuck.job);
-                setIsModalOpen(true);
-              }}
+              onClick={() => investigar(stuck.job)}
             >
               <div className="flex items-center gap-3">
                 <div className="flex flex-col items-center">
@@ -73,17 +82,17 @@ export function StuckJobsPanel() {
                   <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Tempo</p>
                   <p className="text-xs font-mono">{Math.round(stuck.hoursInProduction)}h em prod.</p>
                 </div>
-                {/* Etapa 084 (UI-21): o botao estava habilitado sem acao. Abre a
-                    OS travada no mesmo JobDetailsModal que o painel ja monta. */}
+                {/* Sem onClick o botao so funcionava porque o clique borbulhava para a
+                    linha; pelo teclado e para quem le o codigo era um botao morto.
+                    Agora ele abre a OS por conta propria e stopPropagation evita que a
+                    linha dispare a mesma abertura duas vezes. */}
                 <Button
+                  type="button"
                   size="sm"
                   variant="ghost"
                   className="h-8 text-[10px] font-black uppercase text-destructive opacity-50 group-hover:opacity-100 group-hover:bg-destructive/10 gap-1"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setSelectedJob(stuck.job);
-                    setIsModalOpen(true);
-                  }}
+                  aria-label={`Investigar OS ${stuck.job.order_number}`}
+                  onClick={(e) => { e.stopPropagation(); investigar(stuck.job); }}
                 >
                   Investigar <ArrowRight className="h-3 w-3" />
                 </Button>

@@ -16,6 +16,13 @@ import type { Database } from '@/integrations/supabase/types';
 type Job = Database['public']['Tables']['jobs']['Row'];
 type Profile = Database['public']['Tables']['profiles']['Row'];
 export type MetricaSaudeMaquina = Database['public']['Tables']['machine_health_metrics']['Row'];
+export type RegistroManutencao = Database['public']['Tables']['maintenance_records']['Row'];
+
+// Execução encerrada (`completed` aguarda revisão, `approved` já foi revisada);
+// `cancelled` não entra em nenhum dos dois lados.
+const STATUS_MANUTENCAO_CONCLUIDA = ['completed', 'approved'];
+// Execução aberta: em andamento, parada por falta de peça ou em correção.
+const STATUS_MANUTENCAO_PENDENTE = ['in_progress', 'pending_parts', 'correction_requested'];
 
 export interface ExecutiveKPIs {
   // Production KPIs
@@ -80,27 +87,8 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
       // Fetch previous period data for comparison
       const prevData = await fetchPeriodData(prevStartDate, prevEndDate, filters);
 
-      const { jobs, machines, techniques, healthMetrics, profiles } = currentData;
+      const { jobs, machines, techniques, maintenance, maintenancePendentes, healthMetrics, profiles } = currentData;
       const prevJobs = prevData.jobs;
-      const { maintenance, maintenancePendentes } = currentData;
-
-      // A.9.67/A.9.69: os três cartões de manutenção devolviam 0 fixo. Agora
-      // saem de maintenance_records do período; os pendentes são os que ainda
-      // não foram concluídos (qualquer data), para não esconder atraso antigo.
-      const manutencoesConcluidas = maintenance.filter(r => Boolean(r.completed_at));
-
-      // A.9.66: tempo médio de ciclo = (fim - início reais) dos jobs que
-      // realmente rodaram. Duração dividida pelas peças boas dá minutos/peça,
-      // que é o que o PDF do executivo imprime. Antes era 0 fixo.
-      const jobsCronometrados = jobs.filter(j => j.actual_start_time && j.actual_end_time);
-      const minutosTotaisCiclo = jobsCronometrados.reduce(
-        (soma, j) => soma + Math.max(0, differenceInMinutes(new Date(j.actual_end_time ?? ''), new Date(j.actual_start_time ?? ''))),
-        0,
-      );
-      const pecasCronometradas = jobsCronometrados.reduce((soma, j) => soma + (j.produced_quantity || 0), 0);
-      const tempoMedioCiclo = pecasCronometradas > 0
-        ? minutosTotaisCiclo / pecasCronometradas
-        : (jobsCronometrados.length > 0 ? minutosTotaisCiclo / jobsCronometrados.length : 0);
 
       // Calculate Current KPIs
       const completedJobs = jobs.filter(j => j.status === 'finished');
@@ -158,6 +146,12 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
         color: t.color || '#8884d8',
       })).filter(t => t.count > 0);
 
+      const { concluidas, downtimeMedio } = calcularAgregadosDeManutencao(maintenance);
+      // Pendentes não têm janela: uma manutenção atrasada de três meses continua
+      // pendente hoje, então vêm da consulta sem filtro de período.
+      const pendentesAbertas = maintenancePendentes.filter(r => STATUS_MANUTENCAO_PENDENTE.includes(r.status)).length;
+      const averageCycleTime = calcularCicloMedio(completedJobs);
+
       const topOperators = calculateTopOperators(completedJobs, profiles);
       // Period duration in minutes — denominator for time-based utilization.
       const periodMinutes = differenceInMinutes(dateRange.end, dateRange.start) || 1;
@@ -190,15 +184,13 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
         totalPiecesProduced,
         totalPiecesLost,
         productionEfficiency,
-        averageCycleTime: tempoMedioCiclo,
+        averageCycleTime,
         totalMachines: machines.length,
         activeMachines,
         machineUtilization,
-        maintenanceCompleted: manutencoesConcluidas.length,
-        maintenancePending: maintenancePendentes.length,
-        averageDowntime: manutencoesConcluidas.length > 0
-          ? manutencoesConcluidas.reduce((soma, r) => soma + (r.downtime_minutes ?? 0), 0) / manutencoesConcluidas.length
-          : 0,
+        maintenanceCompleted: concluidas,
+        maintenancePending: pendentesAbertas,
+        averageDowntime: downtimeMedio,
         qualityRate,
         defectRate: 100 - qualityRate,
         trends,
@@ -224,7 +216,7 @@ async function fetchPeriodData(startDate: string, endDate: string, filters?: { m
   const maintenancePendingQuery = supabase
     .from('maintenance_records')
     .select('id, machine_id, started_at, status, completed_at')
-    .is('completed_at', null)
+    .in('status', STATUS_MANUTENCAO_PENDENTE)
     .order('id');
 
   // refresh_machine_health_metrics grava uma janela móvel (30 dias por padrão),
@@ -255,13 +247,20 @@ async function fetchPeriodData(startDate: string, endDate: string, filters?: { m
     fetchAllRows((o, l) => jobsQuery.range(o, o + l - 1)),
     supabase.from('machines').select('*'),
     supabase.from('techniques').select('*'),
-    // maintenance alimenta os KPIs de manutenção: isola a falha para não
-    // derrubar a carga inteira (comportamento anterior era `data || []`).
-    fetchAllRows((o, l) => maintenanceQuery.range(o, o + l - 1)).catch(() => []),
+    // maintenance alimenta os KPIs de manutenção: engolir a falha mostraria
+    // "0 manutenções" como se fosse o período real, então ela propaga.
+    fetchAllRows((o, l) => maintenanceQuery.range(o, o + l - 1)),
     fetchAllRows((o, l) => metricsQuery.range(o, o + l - 1)).catch(() => [] as MetricaSaudeMaquina[]),
     supabase.from('profiles').select('*'),
-    fetchAllRows((o, l) => maintenancePendingQuery.range(o, o + l - 1)).catch(() => []),
+    // Mesma regra da consulta do período: falha propaga em vez de virar "0 pendentes".
+    fetchAllRows((o, l) => maintenancePendingQuery.range(o, o + l - 1)),
   ]);
+
+  // Sem esta checagem o painel exibia "0 de 0 ativas" e rankings vazios como
+  // se fossem o retrato real quando a leitura falhava (RLS, rede, PostgREST).
+  if (machinesRes.error) throw new Error(`Falha ao carregar máquinas: ${machinesRes.error.message}`);
+  if (techniquesRes.error) throw new Error(`Falha ao carregar técnicas: ${techniquesRes.error.message}`);
+  if (profilesRes.error) throw new Error(`Falha ao carregar operadores: ${profilesRes.error.message}`);
 
   return {
     jobs,
@@ -368,6 +367,39 @@ function calculateEfficiencyTrend(jobs: Job[], prevJobs: Job[], dateRange: DateR
     efficiency: data.target > 0 ? (data.produced / data.target) * 100 : 0,
     prevEfficiency: data.prevTarget > 0 ? (data.prevProduced / data.prevTarget) * 100 : 0,
   }));
+}
+
+/**
+ * Agregados de manutenção do período. O downtime médio considera só as
+ * execuções encerradas que informaram parada: registro sem `downtime_minutes`
+ * é ausência de dado, não parada de zero minuto.
+ */
+export function calcularAgregadosDeManutencao(registros: RegistroManutencao[]) {
+  const encerradas = registros.filter(r => STATUS_MANUTENCAO_CONCLUIDA.includes(r.status));
+  const paradas = encerradas
+    .map(r => r.downtime_minutes)
+    .filter((minutos): minutos is number => minutos !== null && minutos !== undefined);
+
+  return {
+    concluidas: encerradas.length,
+    pendentes: registros.filter(r => STATUS_MANUTENCAO_PENDENTE.includes(r.status)).length,
+    downtimeMedio: paradas.length > 0
+      ? paradas.reduce((soma, minutos) => soma + minutos, 0) / paradas.length
+      : 0,
+  };
+}
+
+/**
+ * Ciclo médio em minutos dos jobs concluídos que têm início e fim reais
+ * apontados; `estimated_duration` não entra para não misturar previsto e
+ * realizado no indicador.
+ */
+export function calcularCicloMedio(completedJobs: Job[]) {
+  const ciclos = completedJobs
+    .filter(j => j.actual_start_time && j.actual_end_time)
+    .map(j => Math.max(0, differenceInMinutes(new Date(j.actual_end_time as string), new Date(j.actual_start_time as string))));
+
+  return ciclos.length > 0 ? ciclos.reduce((soma, minutos) => soma + minutos, 0) / ciclos.length : 0;
 }
 
 function calculateTopOperators(completedJobs: Job[], profiles: Profile[]) {

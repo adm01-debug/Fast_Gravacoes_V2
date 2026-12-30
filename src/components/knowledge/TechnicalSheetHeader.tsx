@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { CheckCircle2, Clock, Copy, Edit, FileDown, QrCode, Star, TrendingUp, Wrench } from 'lucide-react';
+import { AlertCircle, BadgeCheck, CheckCircle2, Clock, Copy, Edit, FileDown, QrCode, Star, TrendingUp, Wrench } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,6 +13,8 @@ import {
 } from '@/components/ui/select';
 import { Loader2 } from 'lucide-react';
 import { KnowledgeStatusBadge } from '@/components/knowledge/KnowledgeStatusBadge';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useTechnicalSheetStatus } from '@/hooks/technical-sheets/useTechnicalSheetStatus';
 import type { TechnicalSheet, TechnicalSheetStep } from '@/hooks/technical-sheets/technicalSheetsTypes';
 
 interface TechnicalSheetHeaderProps {
@@ -35,6 +37,13 @@ interface TechnicalSheetHeaderProps {
 
 export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorite, checklistMode, onChecklistModeChange, progress, completedCount, onShowQR, onExportPDF, onEdit, onDuplicate,
   onStatusChange, isUpdatingStatus }: TechnicalSheetHeaderProps) {
+  // Só coordenador grava status (policy "Coordinators can manage technical
+  // sheets", que exige o papel coordinator — admin não passa).
+  const { role } = useAuth();
+  const podePublicar = role === 'coordinator';
+  const { setStatus } = useTechnicalSheetStatus();
+  const isPublicada = sheet.status === 'published';
+
   return (
             <CardHeader className="pb-4 shrink-0">
           <div className="flex items-start justify-between">
@@ -110,14 +119,31 @@ export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorit
               <Button variant="ghost" size="icon" onClick={onShowQR} title="QR Code">
                 <QrCode className="h-4 w-4" />
               </Button>
-              <Button variant="outline" size="sm" onClick={onExportPDF} className="gap-1.5">
+              <Button variant="outline" size="sm" onClick={onExportPDF} className="gap-1.5" aria-label="Exportar PDF">
                 <FileDown className="h-4 w-4" />
                 <span className="hidden sm:inline">PDF</span>
               </Button>
               {onEdit && (
-                <Button variant="outline" size="sm" onClick={onEdit} className="gap-1.5">
+                <Button variant="outline" size="sm" onClick={onEdit} className="gap-1.5" aria-label="Editar">
                   <Edit className="h-4 w-4" />
                   <span className="hidden sm:inline">Editar</span>
+                </Button>
+              )}
+              {/* O seletor de situação (onStatusChange) já cobre publicar/rebaixar; este botão
+                  é o caminho para quem renderiza o cabeçalho sem esse seletor. */}
+              {podePublicar && !onStatusChange && (
+                <Button
+                  variant={isPublicada ? 'outline' : 'default'}
+                  size="sm"
+                  onClick={() => setStatus.mutate({ id: sheet.id, status: isPublicada ? 'review_needed' : 'published' })}
+                  disabled={setStatus.isPending}
+                  className="gap-1.5"
+                  title={isPublicada ? 'Marcar a ficha para revisão' : 'Publicar a ficha para a equipe'}
+                >
+                  {isPublicada ? <AlertCircle className="h-4 w-4" /> : <BadgeCheck className="h-4 w-4" />}
+                  <span className="hidden sm:inline">
+                    {setStatus.isPending ? 'Salvando...' : isPublicada ? 'Marcar revisão' : 'Publicar'}
+                  </span>
                 </Button>
               )}
             </div>
