@@ -4,7 +4,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import { z } from 'zod';
-import { logger } from '@/lib/logger';
 
 const widgetConfigSchema = z.object({
   id: z.string(),
@@ -75,7 +74,7 @@ export function useDashboardLayout() {
             setWidgets(merged);
             return;
           } else {
-            logger.warn('Layout de dashboard inválido no banco', result.error, 'useDashboardLayout');
+            console.error('Invalid dashboard layout from database:', result.error);
           }
         }
 
@@ -95,7 +94,7 @@ export function useDashboardLayout() {
           }
         }
       } catch (err) {
-        logger.warn('Falha ao carregar layout do dashboard', err, 'useDashboardLayout');
+        // Silent fail for non-critical layout loading
       }
     };
 
@@ -110,7 +109,7 @@ export function useDashboardLayout() {
 
     setIsSaving(true);
     const storageKey = `${STORAGE_KEY}-${user.id}`;
-    try { localStorage.setItem(storageKey, JSON.stringify(newWidgets)); } catch { /* quota exceeded */ }
+    localStorage.setItem(storageKey, JSON.stringify(newWidgets));
 
     try {
       const { error } = await supabase
