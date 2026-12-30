@@ -3,45 +3,38 @@ import { ReactNode } from 'react';
 
 interface PageTransitionProps {
   children: ReactNode;
-  direction?: 'forward' | 'backward';
 }
 
-const getVariants = (direction: 'forward' | 'backward'): Variants => ({
+const pageVariants: Variants = {
   initial: {
     opacity: 0,
-    x: direction === 'forward' ? 30 : -30,
-    filter: "blur(8px)",
+    y: 8,
   },
   in: {
     opacity: 1,
-    x: 0,
-    filter: "blur(0px)",
+    y: 0,
   },
   out: {
     opacity: 0,
-    x: direction === 'forward' ? -30 : 30,
-    filter: "blur(8px)",
+    y: -8,
   },
-});
-
-const pageTransition: Transition = {
-  type: 'spring',
-  stiffness: 300,
-  damping: 30,
-  mass: 1,
 };
 
-export function PageTransition({ children, direction = 'forward' }: PageTransitionProps) {
-  const variants = getVariants(direction);
+const pageTransition: Transition = {
+  type: 'tween',
+  ease: 'easeInOut',
+  duration: 0.2,
+};
 
+export function PageTransition({ children }: PageTransitionProps) {
   return (
     <motion.div
       initial="initial"
       animate="in"
       exit="out"
-      variants={variants}
+      variants={pageVariants}
       transition={pageTransition}
-      className="h-full w-full will-change-transform"
+      className="h-full w-full"
     >
       {children}
     </motion.div>

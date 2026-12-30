@@ -1,112 +1,56 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 
-export type JobStatus = 'queue' | 'ready' | 'scheduled' | 'production' | 'finished' | 'paused' | 'cancelled' | 'delayed' | 'rework' | 'buffer';
-export type JobPriority = 'low' | 'medium' | 'high' | 'urgent';
+type Job = Database['public']['Tables']['jobs']['Row'];
+type JobInsert = Database['public']['Tables']['jobs']['Insert'];
+type JobUpdate = Database['public']['Tables']['jobs']['Update'];
 
-// Base Job type from DB, but with strictly typed status and priority
-export interface Job extends Omit<Database['public']['Tables']['jobs']['Row'], 'status' | 'priority'> {
-  status: JobStatus;
-  priority: JobPriority;
-}
-
-export type JobInsert = Database['public']['Tables']['jobs']['Insert'];
-export type JobUpdate = Database['public']['Tables']['jobs']['Update'];
-
-export interface JobWithRelations extends Job {
-  machines: { name: string; code: string } | null;
-  techniques: Database['public']['Tables']['techniques']['Row'] | null;
-}
-
-export const jobsService = {
-  async getAll(filters?: { status?: string; technique_id?: string; date?: string; recentOnly?: boolean }): Promise<JobWithRelations[]> {
+export const JobsService = {
+  async getAll(filters?: { status?: string; technique_id?: string; date?: string }) {
     let query = supabase.from('jobs').select('*, machines(name, code), techniques:technique_id(*)');
-    
     if (filters?.status) query = query.eq('status', filters.status);
     if (filters?.technique_id) query = query.eq('technique_id', filters.technique_id);
     if (filters?.date) query = query.eq('scheduled_date', filters.date);
-    if (filters?.recentOnly) {
-      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-      query = query.or(`status.neq.finished,created_at.gt.${thirtyDaysAgo}`);
-    }
-    
     const { data, error } = await query.order('created_at', { ascending: false });
     if (error) throw error;
-    
-    return (data || []) as unknown as JobWithRelations[];
+    return data;
   },
 
-  async getById(id: string): Promise<JobWithRelations> {
-    const { data, error } = await supabase.from('jobs').select('*, machines(name, code), techniques:technique_id(*)').eq('id', id).single();
+  async getById(id: string) {
+    const { data, error } = await supabase.from('jobs').select('*, machines(name, code)').eq('id', id).single();
     if (error) throw error;
-    return data as unknown as JobWithRelations;
+    return data as Job;
   },
 
-  async create(job: JobInsert): Promise<Job> {
+  async create(job: JobInsert) {
     const { data, error } = await supabase.from('jobs').insert(job).select().single();
     if (error) throw error;
-    return data as unknown as Job;
+    return data as Job;
   },
 
-  async update(id: string, updates: JobUpdate): Promise<Job> {
+  async update(id: string, updates: JobUpdate) {
     const { data, error } = await supabase.from('jobs').update(updates).eq('id', id).select().single();
     if (error) throw error;
-    return data as unknown as Job;
+    return data as Job;
   },
 
-  async updateStatus(id: string, status: JobStatus): Promise<Job> {
-    const { data: { user } } = await supabase.auth.getUser();
-    const updateData: JobUpdate = { 
-      status, 
-      updated_at: new Date().toISOString() 
-    };
-
-    if (status === 'production') {
-      updateData.actual_start_time = new Date().toISOString();
-      if (user) updateData.operator_id = user.id;
-    } else if (status === 'finished') {
-      updateData.actual_end_time = new Date().toISOString();
-    }
-
-    const job = await this.update(id, updateData);
-
-    // Push status update to Bitrix24 (fire and forget)
-    this.syncToBitrix24(id, status);
-
-    return job;
+  async updateStatus(id: string, status: string) {
+    return this.update(id, { status, updated_at: new Date().toISOString() });
   },
 
-  async syncToBitrix24(jobId: string, status: JobStatus) {
-    try {
-      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-      if (projectId) {
-        fetch(`https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=push`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-          },
-          body: JSON.stringify({ jobId, status })
-        }).catch(() => { /* fire and forget */ });
-      }
-    } catch (e) {
-      // Ignore errors in fire-and-forget sync
-    }
-  },
-
-  async delete(id: string): Promise<void> {
+  async delete(id: string) {
     const { error } = await supabase.from('jobs').delete().eq('id', id);
     if (error) throw error;
   },
 
-  async getByDateRange(start: string, end: string): Promise<JobWithRelations[]> {
+  async getByDateRange(start: string, end: string) {
     const { data, error } = await supabase
       .from('jobs')
-      .select('*, machines(name, code), techniques:technique_id(*)')
+      .select('*, machines(name, code)')
       .gte('scheduled_date', start)
       .lte('scheduled_date', end)
       .order('scheduled_date');
     if (error) throw error;
-    return (data || []) as unknown as JobWithRelations[];
+    return data;
   },
 };

@@ -23,7 +23,7 @@ export default function MLPredictionsDashboard() {
     getRiskLevel,
     getPredictionTypeLabel,
   } = useMLPredictions();
-
+  
   // Initialize ML prediction notifications listener
   useMLPredictionNotifications();
 
@@ -46,16 +46,16 @@ export default function MLPredictionsDashboard() {
   return (
     <>
       <Helmet>
-        <title>ML Preditivo | FAST GRAVAÇÕES</title>
+        <title>ML Preditivo | Sistema de Gravação</title>
       </Helmet>
 
       <div className="space-y-6">
         <Breadcrumbs />
-
+        
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3">
+            <h1 className="text-3xl font-display font-bold flex items-center gap-3">
               <Brain className="h-8 w-8 text-primary" />
               Machine Learning Preditivo
             </h1>
@@ -74,7 +74,7 @@ export default function MLPredictionsDashboard() {
                 <MLNotificationSettings />
               </SheetContent>
             </Sheet>
-            <Button
+            <Button 
               onClick={() => generatePredictions.mutate(undefined)}
               disabled={generatePredictions.isPending}
               className="gap-2"
