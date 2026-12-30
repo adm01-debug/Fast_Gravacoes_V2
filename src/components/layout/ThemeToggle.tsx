@@ -1,8 +1,9 @@
-import { Moon, Sun, Volume2, VolumeX } from 'lucide-react';
+import { Moon, Sun, Volume2, VolumeX, Monitor } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { cn } from '@/lib/utils';
 import { useThemeSound } from '@/hooks/useThemeSound';
 import {
   DropdownMenu,
@@ -14,7 +15,7 @@ import {
 
 function ThemeTransitionOverlay({ isVisible, isDark }: { isVisible: boolean; isDark: boolean }) {
   if (typeof document === 'undefined') return null;
-  
+
   return createPortal(
     <div
       className={`
@@ -23,9 +24,9 @@ function ThemeTransitionOverlay({ isVisible, isDark }: { isVisible: boolean; isD
         ${isVisible ? 'opacity-100' : 'opacity-0'}
       `}
       style={{
-        background: isDark 
-          ? 'radial-gradient(circle at center, hsl(var(--primary) / 0.15) 0%, hsl(222 47% 8% / 0.4) 100%)'
-          : 'radial-gradient(circle at center, hsl(var(--warning) / 0.2) 0%, hsl(220 20% 97% / 0.5) 100%)',
+        background: isDark
+          ? 'radial-gradient(circle at center, hsl(var(--primary) / 0.14) 0%, hsl(var(--background) / 0.72) 100%)'
+          : 'radial-gradient(circle at center, hsl(var(--muted) / 0.7) 0%, hsl(var(--background) / 0.55) 100%)',
         backdropFilter: isVisible ? 'blur(2px)' : 'blur(0px)',
       }}
     />,
@@ -46,22 +47,22 @@ export function ThemeToggle() {
 
   const handleToggle = () => {
     const goingToDark = resolvedTheme !== 'dark';
-    
+
     setShowOverlay(true);
     setIsAnimating(true);
-    
+
     // Play appropriate sound
     if (goingToDark) {
       playDarkModeSound();
     } else {
       playLightModeSound();
     }
-    
+
     // Slight delay before theme change for cinematic effect
     setTimeout(() => {
       setTheme(goingToDark ? 'dark' : 'light');
     }, 150);
-    
+
     // Hide overlay after transition
     setTimeout(() => {
       setShowOverlay(false);
@@ -71,8 +72,14 @@ export function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <Button variant="ghost" size="icon" className="h-9 w-9" disabled>
-        <span className="h-4 w-4" />
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-9 w-9"
+        disabled
+        aria-label="Carregando controle de tema"
+      >
+        <span className="h-4 w-4" aria-hidden="true" />
       </Button>
     );
   }
@@ -82,26 +89,25 @@ export function ThemeToggle() {
   return (
     <>
       <ThemeTransitionOverlay isVisible={showOverlay} isDark={!isDark} />
-      
+
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
             size="icon"
-            className={`
-              relative h-9 w-9 overflow-hidden
-              transition-all duration-300 ease-out
-              hover:bg-accent/80
-              ${isAnimating ? 'scale-95' : 'scale-100'}
-            `}
+            className={cn(
+              'relative h-9 w-9 overflow-hidden transition-all duration-300 ease-out rounded-xl',
+              'hover:bg-accent/80 hover:scale-110 active:scale-95 shadow-lg shadow-black/5',
+              isAnimating && 'scale-90 opacity-80'
+            )}
             title={isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
           >
             {/* Sun icon */}
-            <Sun 
+            <Sun
               className={`
                 absolute h-4 w-4
-                ${isDark 
-                  ? 'rotate-90 scale-0 opacity-0 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]' 
+                ${isDark
+                  ? 'rotate-90 scale-0 opacity-0 transition-all duration-500 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)]'
                   : 'scale-100 opacity-100 animate-[spin_8s_linear_infinite]'
                 }
               `}
@@ -109,14 +115,14 @@ export function ThemeToggle() {
                 filter: isDark ? 'none' : 'drop-shadow(0 0 6px hsl(var(--warning) / 0.6))'
               }}
             />
-            
+
             {/* Moon icon */}
-            <Moon 
+            <Moon
               className={`
                 absolute h-4 w-4
-                ${isDark 
-                  ? 'rotate-0 scale-100 opacity-100 animate-[pulse_3s_ease-in-out_infinite]' 
-                  : '-rotate-90 scale-0 opacity-0 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]'
+                ${isDark
+                  ? 'rotate-0 scale-100 opacity-100 animate-[pulse_3s_ease-in-out_infinite]'
+                  : '-rotate-90 scale-0 opacity-0 transition-all duration-500 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)]'
                 }
               `}
               style={{
@@ -126,7 +132,7 @@ export function ThemeToggle() {
 
             {/* Ripple effect on click */}
             {isAnimating && (
-              <span 
+              <span
                 className={`
                   absolute inset-0 rounded-md
                   animate-ping
@@ -138,7 +144,7 @@ export function ThemeToggle() {
 
             {/* Sound muted indicator */}
             {!soundEnabled && (
-              <span 
+              <span
                 className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-muted-foreground/60 flex items-center justify-center"
                 title="Som desativado"
               >
@@ -151,7 +157,7 @@ export function ThemeToggle() {
             </span>
           </Button>
         </DropdownMenuTrigger>
-        
+
         <DropdownMenuContent align="end" className="min-w-[160px]">
           <DropdownMenuItem onClick={handleToggle} className="cursor-pointer">
             {isDark ? (
@@ -166,9 +172,14 @@ export function ThemeToggle() {
               </>
             )}
           </DropdownMenuItem>
-          
+
+          <DropdownMenuItem onClick={() => setTheme('system')} className="cursor-pointer">
+            <Monitor className="mr-2 h-4 w-4" />
+            <span>Usar Sistema</span>
+          </DropdownMenuItem>
+
           <DropdownMenuSeparator />
-          
+
           <DropdownMenuItem onClick={toggleSound} className="cursor-pointer">
             {soundEnabled ? (
               <>
