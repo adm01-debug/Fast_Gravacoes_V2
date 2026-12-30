@@ -68,12 +68,14 @@ export function IPAllowlist() {
         throw new Error('Formato de IP inválido. Use: xxx.xxx.xxx.xxx ou xxx.xxx.xxx.xxx/xx');
       }
 
+      if (!user?.id) throw new Error('Sessão expirada. Entre novamente para adicionar o IP.');
+
       const { error } = await supabase.from('ip_allowlist').insert({
         ip_address: newIP,
         description: description || null,
         is_global: isGlobal,
         user_id: isGlobal ? null : (selectedUserId || null),
-        created_by: user?.id,
+        created_by: user.id,
       });
 
       if (error) throw error;
