@@ -5,6 +5,7 @@ import { AuthProvider } from './AuthProvider';
 import { useAuth } from '../hooks/useAuth';
 import { toast } from 'sonner';
 import { resetarCanalDeAbas } from '@/lib/crossTabSync';
+import { authLimiter } from '@/lib/rateLimiter';
 import { supabase } from '@/integrations/supabase/client';
 import React from 'react';
 
@@ -44,6 +45,9 @@ let queryClient: QueryClient;
 describe('AuthContext', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // O balde de login e global do modulo (A.16.20): sem zerar, o sexto
+    // signIn do mesmo arquivo ja bate no limite e o teste falha por ordem.
+    authLimiter.reset();
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     
     // Default setup for onAuthStateChange
