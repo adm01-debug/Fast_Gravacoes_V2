@@ -19,6 +19,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { useDirtyStateGuard } from '@/hooks/use-dirty-state-guard';
 
 /**
  * Guard de formulário sujo para navegação interna. O app usa <Routes>
@@ -53,6 +54,9 @@ let dirtyRegistry = false;
 // Callbacks de limpeza ao confirmar "Sair sem salvar" (ex.: descartar
 // rascunho persistido do Novo Job).
 const discardListeners = new Set<() => void>();
+// Salvamento acionado pelo diálogo quando a página oferece "Salvar e sair".
+// O retorno `true` libera a navegação pendente.
+let saveBeforeLeave: (() => Promise<boolean>) | null = null;
 
 export function DirtyGuardProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<PendingNavigation | null>(null);
@@ -122,6 +126,27 @@ export function DirtyGuardProvider({ children }: { children: ReactNode }) {
     setPending(null);
   }, []);
 
+  // "Salvar e sair": só navega quando o salvamento da própria página
+  // confirma sucesso; falha mantém a pessoa no formulário com os dados.
+  const [saving, setSaving] = useState(false);
+  const handleSaveAndLeave = useCallback(async () => {
+    const save = saveBeforeLeave;
+    const nav = pendingRef.current;
+    if (!save) return;
+    setSaving(true);
+    let ok = false;
+    try {
+      ok = await save();
+    } catch {
+      ok = false;
+    }
+    setSaving(false);
+    if (!ok) return;
+    pendingRef.current = null;
+    setPending(null);
+    nav?.();
+  }, []);
+
   return (
     <DirtyGuardContext.Provider value={value}>
       {children}
@@ -135,6 +160,17 @@ export function DirtyGuardProvider({ children }: { children: ReactNode }) {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={handleStay}>Continuar editando</AlertDialogCancel>
+            {saveBeforeLeave && (
+              <AlertDialogAction
+                onClick={(event) => {
+                  event.preventDefault();
+                  void handleSaveAndLeave();
+                }}
+                disabled={saving}
+              >
+                {saving ? 'Salvando…' : 'Salvar e sair'}
+              </AlertDialogAction>
+            )}
             <AlertDialogAction onClick={handleDiscard}>Sair sem salvar</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -152,7 +188,15 @@ export function useDirtyGuard() {
  * Registra o estado sujo do formulário da página atual.
  * Deve ser chamado dentro do provider (MainLayout).
  */
-export function useDirtyForm(isDirty: boolean, onDiscard?: () => void) {
+export function useDirtyForm(
+  isDirty: boolean,
+  onDiscard?: () => void,
+  onSave?: () => Promise<boolean>,
+) {
+  // Fechar/recarregar a aba e a unica saida que o guard de navegacao nao
+  // alcanca: useDirtyStateGuard cobre o beforeunload do navegador.
+  useDirtyStateGuard(isDirty);
+
   useEffect(() => {
     dirtyRegistry = isDirty;
     return () => {
@@ -167,4 +211,13 @@ export function useDirtyForm(isDirty: boolean, onDiscard?: () => void) {
       discardListeners.delete(onDiscard);
     };
   }, [onDiscard]);
+
+  // Página que expõe salvamento mostra o terceiro botão no diálogo.
+  useEffect(() => {
+    if (!onSave) return;
+    saveBeforeLeave = onSave;
+    return () => {
+      if (saveBeforeLeave === onSave) saveBeforeLeave = null;
+    };
+  }, [onSave]);
 }
