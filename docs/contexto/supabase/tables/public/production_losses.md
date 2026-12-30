@@ -73,6 +73,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_fast_evento_perda_registrada | AFTER | INSERT | ROW | enabled | public.fast_evento_perda_registrada |
 | trg_production_losses_contador | AFTER | INSERT | ROW | enabled | public.production_losses_aplicar_contador |
 
 

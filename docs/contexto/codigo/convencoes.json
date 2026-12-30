@@ -6,22 +6,22 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (435)",
-   "src/features (172)",
+   "src/components (446)",
+   "src/features (177)",
    "src/pages (57)"
   ],
   "hooks": [
-   "src/features (137)",
-   "src/hooks (81)",
-   "src/components (13)"
+   "src/features (142)",
+   "src/hooks (88)",
+   "src/components (14)"
   ],
   "servicos_logica": [
-   "src/lib (71)",
+   "src/lib (75)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (565)",
+   "co-localizado (*.test) (649)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -41,13 +41,13 @@
  "nomenclatura": {
   "componentes": "PascalCase (92%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (98%)",
+  "servicos": "camelCase (97%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 20,
+ "barrels_index": 23,
  "extensao_componentes": [
-  ".tsx (680)"
+  ".tsx (697)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(a11y): landmarks nav unicos e regra region religada (A.18.100) (#869)",
-   "feat(a11y): leitura falada de numeros, horarios e ritmo (A.18.115) (#865)",
-   "feat(navegacao): feedback tátil e sonoro em Breadcrumbs e favoritos (A.18.73) (#861)",
-   "fix(alertas): idempotencia do aviso de risco de perda pela linha do alerta (#858)",
-   "fix(qualidade): mostrar erro de leitura nas inspecoes do lote (QA.295) (#856)"
+   "fix(buffer): alvo do buffer espera a configuracao carregar (A.2.6) e fecha A.2.3/A.2.47/A.2.60 (#1163)",
+   "feat(navegacao): indicador de voltar mostra destino e so acende a partir da borda (A.18.61) (#1161)",
+   "fix(logger): mantem o dono da sessao e o resumo da janela de dedupe (A.20.61, A.23.4) (#1155)",
+   "fix(ux): dialogo de confirmacao do sistema passa a ser renderizado (A.18.41) (#1149)",
+   "feat(ui): migra botoes de envio assincrono para LoadingButton e fecha A.18.74 (#1146)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

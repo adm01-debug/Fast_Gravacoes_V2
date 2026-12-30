@@ -20,20 +20,20 @@
   },
   "branches": [
     {
-      "git_branch": "copilot/feat-feedback-resposta-2612170310",
-      "id": "c1b6f6f7-a04a-48d2-ad9e-24e1a01e5373",
+      "git_branch": "copilot/fix-at50-cron-http-sem-fila-261219-2200",
+      "id": "feef1805-f07b-46ee-8a53-7bdab62d5727",
       "is_default": false,
-      "name": "copilot/feat-feedback-resposta-2612170310",
+      "name": "copilot/fix-at50-cron-http-sem-fila-261219-2200",
       "persistent": false,
-      "status": "MIGRATIONS_FAILED"
+      "status": "FUNCTIONS_DEPLOYED"
     },
     {
-      "git_branch": "copilot/feat-prompt-mermaid-2612170345",
-      "id": "ad3cca96-d4dc-485a-9458-2f01d5960a35",
+      "git_branch": "copilot/fix-exec-sql-authenticated-261221-1340",
+      "id": "1919d25f-542d-4919-8705-5fff5f3e7647",
       "is_default": false,
-      "name": "copilot/feat-prompt-mermaid-2612170345",
+      "name": "copilot/fix-exec-sql-authenticated-261221-1340",
       "persistent": false,
-      "status": "MIGRATIONS_FAILED"
+      "status": "FUNCTIONS_DEPLOYED"
     },
     {
       "git_branch": "main",

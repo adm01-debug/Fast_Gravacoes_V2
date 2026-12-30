@@ -1,9 +1,9 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `66335f7fe3` · branch `main` · 2026-12-15 13:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a6a030119a` · branch `main` · 2026-12-22 19:45 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-15T12:48:02Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-22T19:37:21Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Glossário do domínio (entidades do sistema)
 
@@ -43,6 +43,7 @@
 | `erp_api_keys` | Chaves de API do ERP (edge function erp-api). Guarda somente o SHA-256 da chave (coluna key_hash); a chave original nunca e persistida. | 7 colunas | banco real |
 | `error_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `feature_flags` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
+| `first_piece_approvals` | FAST[17]: primeira peca de cada OS. Foto obrigatoria (1 a 6); so a peca aprovada libera o fechamento da gravacao e o lote. Reprovacao exige motivo e nova peca. | 10 colunas | banco real |
 | `gamification_rewards` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
 | `geo_blocking_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
 | `geo_blocking_rules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
@@ -121,9 +122,11 @@
 | `system_metrics` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | banco real |
 | `technical_conversations` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | banco real |
 | `technical_documents` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | banco real |
+| `technical_message_feedback` | Avaliacao (👍/👎) das respostas do assistente tecnico sobre a maquina (A.11.18). | 6 colunas | banco real |
 | `technical_messages` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | banco real |
 | `technical_sheet_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `technical_sheet_audit_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | banco real |
+| `technical_sheet_checklist_progress` | Progresso do checklist de qualidade da ficha tecnica por usuario (A.12.3). | 4 colunas | banco real |
 | `technical_sheet_favorites` | _(sem COMMENT ON TABLE — significado não documentado)_ | 4 colunas | banco real |
 | `technical_sheet_materials` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `technical_sheet_steps` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
@@ -167,8 +170,11 @@
 | `HistoryPeriodPreset` (TS) | today \| 7d \| 30d \| all \| custom |  | `src/features/admin/components/audit/HistoryPeriodFilter.tsx` |
 | `ExportFormat` (TS) | csv \| json |  | `src/features/admin/hooks/useDataExport.ts` |
 | `ImportColumnType` (TS) | text \| numeric \| integer \| uuid \| date \| timestamp |  | `src/features/admin/hooks/useDataImport.ts` |
+| `GeoBlockingMode` (TS) | blocklist \| allowlist |  | `src/features/admin/hooks/useGeoBlocking.ts` |
 | `MonitoringWindow` (TS) | 1h \| 24h \| 7d |  | `src/features/admin/hooks/useMonitoringData.ts` |
 | `AUDIT_LOG_ENTITY_TYPES` (TS) | 'jobs', 'lot_components', 'lot_quality_inspections', 'packaging_tasks', 'packaging_task_checklist', 'packaging_defects', 'shipments', 'shipping_providers', 'user_role', |  | `src/features/admin/lib/auditEntities.ts` |
+| `TomInsight` (TS) | alerta \| ok \| info |  | `src/features/admin/lib/insightsAuditoria.ts` |
+| `CAMPOS_CRITICOS` (TS) | 'unit_cost', 'cost', 'price', 'valor', 'custo_unitario', 'preco' |  | `src/features/admin/lib/insightsAuditoria.ts` |
 | `BackupFreshnessStatus` (TS) | em_dia \| atrasado \| sem_execucao |  | `src/features/analytics/hooks/useBackupFreshness.ts` |
 | `KPIPeriod` (TS) | day \| week \| month \| year \| all |  | `src/features/analytics/hooks/useKPIs.ts` |
 | `ConnectionStatus` (TS) | connecting \| connected \| disconnected \| error |  | `src/features/analytics/hooks/useRealtimeConnection.ts` |
@@ -182,9 +188,12 @@
 | `SortDirection` (TS) | asc \| desc |  | `src/features/jobs/lib/pending-queue.ts` |
 | `TipoRelatorioOs` (TS) | job-report \| quality-report |  | `src/features/jobs/lib/relatorioPdf.ts` |
 | `KANBAN_COLUMN_STATUSES` (TS) | 'queue', 'ready', 'scheduled', 'production', 'finished', 'paused', 'delayed', 'rework', |  | `src/features/jobs/types/kanbanColumns.ts` |
+| `LOT_STATUSES` (TS) | 'active', 'quarantine', 'consumed', 'expired' |  | `src/features/jobs/types/lot.schema.ts` |
 | `StatusRegistroAutonomo` (TS) | concluido \| abnormalidade |  | `src/features/maintenance/hooks/useAutonomousMaintenance.ts` |
 | `SensorSource` (TS) | manual \| sensor \| simulado |  | `src/features/maintenance/hooks/useSensorReadings.ts` |
+| `FonteLeitura` (TS) | manual \| sensor \| simulado |  | `src/features/maintenance/hooks/useTelemetriaMaquinas.ts` |
 | `StatusMonitor` (TS) | ok \| atencao \| alerta \| sem-dados |  | `src/features/maintenance/lib/monitoramentoAtivo.ts` |
+| `SEVERIDADES_TPM` (TS) | 'upcoming', 'due', 'overdue', 'critical' |  | `src/features/maintenance/lib/severidadeTpm.ts` |
 | `CANAIS_TESTE_TPM` (TS) | 'email', 'whatsapp' |  | `src/features/notifications/hooks/useTpmNotificationTest.ts` |
 | `SlaScope` (TS) | client+technique \| client \| technique \| global |  | `src/features/packaging/hooks/resolveEffectiveSlaSettings.ts` |
 | `SlaLevel` (TS) | ok \| warning \| overdue |  | `src/features/packaging/hooks/usePackagingSettings.ts` |
@@ -194,6 +203,7 @@
 | `SkillLevel` (TS) | basic \| advanced \| expert |  | `src/features/production/hooks/useOperatorSkills.ts` |
 | `HapticPattern` (TS) | light \| medium \| heavy \| selection \| success \| warning \| error |  | `src/hooks/use-haptic-feedback.tsx` |
 | `SwipeDirection` (TS) | left \| right \| up \| down |  | `src/hooks/use-swipe-gesture.tsx` |
+| `AvaliacaoResposta` (TS) | up \| down |  | `src/hooks/useTechnicalMessageFeedback.ts` |
 | `INK_TYPES` (TS) | 'vinilica_brilhante', 'vinilica_fosca', 'vinilica_metalica', 'epoxi', 'uv', 'hidrocolor', 'plastisol', 'plasicolor', 'colorpaper', |  | `src/hooks/technical-sheets/productionParams.ts` |
 | `SQUEEGEE_TYPES` (TS) | 'madeira', 'aluminio' |  | `src/hooks/technical-sheets/productionParams.ts` |
 | `SQUEEGEE_EDGES` (TS) | 'reto', 'chanfrado' |  | `src/hooks/technical-sheets/productionParams.ts` |
@@ -222,6 +232,7 @@
 | `ViewMode` (TS) | daily \| weekly \| kanban \| list \| occupancy \| alerts |  | `src/types/scheduling.ts` |
 | `AppRole` (TS) | admin \| manager \| coordinator \| operator |  | `supabase/functions/_shared/auth.ts` |
 | `Aal` (TS) | aal1 \| aal2 |  | `supabase/functions/_shared/auth.ts` |
+| `STATUS_ENCERRADOS` (TS) | "finished", "cancelled" |  | `supabase/functions/_shared/capacidadeProducao.ts` |
 | `CheckStatus` (TS) | pass \| warn \| fail |  | `supabase/functions/_shared/checkStatus.ts` |
 | `ERP_JOB_STATUS` (TS) | "queue", "ready", "scheduled", "production", "finished", "paused", "cancelled", "delayed", "rework" |  | `supabase/functions/_shared/contracts.ts` |
 | `TipoDePeriodo` (TS) | daily \| weekly \| monthly |  | `supabase/functions/_shared/dateBrt.ts` |
@@ -255,15 +266,12 @@
 | Tipo | Problema | Onde |
 |---|---|---|
 | status | valor `producing` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/dashboard/LiveMachineStatusPanel.tsx` |
-| status | valor `upcoming` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/design-system/hooks/MaintenanceOperatorDemos.tsx`<br>`escreve:src/components/design-system/hooks/MaintenanceOperatorDemos.tsx` |
 | status | valor `Pago` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`escreve:src/components/design-system/sections/tables/BasicAndStripedTables.tsx`<br>`escreve:src/components/design-system/sections/tables/InteractiveTables.tsx` |
 | status | valor `Pendente` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`escreve:src/components/design-system/sections/tables/BasicAndStripedTables.tsx`<br>`escreve:src/components/design-system/sections/tables/InteractiveTables.tsx` |
 | status | valor `Cancelado` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/design-system/sections/tables/BasicAndStripedTables.tsx`<br>`escreve:src/components/design-system/sections/tables/InteractiveTables.tsx` |
 | status | valor `good` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/operator/ProductionTimer.tsx` |
 | status | valor `verified` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/settings/TwoFactorSetup.tsx`<br>`compara:src/features/admin/components/security/MFASettings.tsx`<br>`compara:src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts`<br>`compara:src/features/auth/hooks/useMFA.ts` |
 | status | valor `healthy` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/settings/useSystemStatus.ts` |
-| status | valor `active` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/traceability/TraceabilityStatsCards.tsx`<br>`compara:src/pages/OperatorsPage.tsx`<br>`compara:src/pages/TraceabilityPage.tsx` |
-| status | valor `quarantine` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/traceability/TraceabilityStatsCards.tsx` |
 | status | valor `blocked` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/traceability/TraceabilityStatsCards.tsx` |
 | status | valor `Equilibrado` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/features/analytics/components/bi/FuturisticBI.tsx` |
 | status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/analytics/hooks/useBottleneckPrediction.ts`<br>`compara:src/features/analytics/hooks/useKPIs.ts`<br>`compara:src/features/analytics/hooks/useLoadBalancing.ts`<br>`compara:src/features/jobs/hooks/useSmartSequencing.ts` |
@@ -289,12 +297,14 @@
 | status | valor `suspended` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/layout/QuickFavoritesBar.tsx`<br>`compara:src/features/notifications/hooks/useNotificationSounds.ts`<br>`compara:src/lib/soundFeedback.ts` |
 | status | valor `installed` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useServiceWorkerUpdate.ts` |
 | status | valor `failed` para `login_status` usado no código não existe em nenhum enum do banco/TS | `filtra:src/features/admin/hooks/useMonitoringData.ts` |
+| coluna | coluna `email` usada no código não existe no schema de `profiles` |  |
 | tabela | tabela `backups` usada no código não existe no banco real (snapshot) | `supabase/functions/backup-scheduler/index.ts` |
 | rls | `profiles`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql`<br>`supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
 | rls | `spc_measurements`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/features/analytics/hooks/useSPC.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/features/admin/hooks/useDataExport.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/features/admin/hooks/useDataImport.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/useBulkActions.ts` |
+| dinâmico | 3 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/technical-sheets/useChecklistProgress.ts` |
 | dinâmico | 3 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/technical-sheets/useProductionLibrary.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/lib/storage.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/pages/ReportBuilderPage.tsx` |
@@ -320,7 +330,7 @@
 - `telemetry_traces.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `tpm_executions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `tpm_notification_queue.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 126/142 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `abc_activities`, `abc_activity_rates`, `abc_cost_pools`, `abc_job_costs`, `app_private.runtime_config`, `archived_jobs`, `audit_log`, `bitrix24_field_mappings`, `bitrix24_oauth_states`, `bitrix24_oauth_tokens`, `bitrix24_sync_history`, `blocked_ips` …
+- 126/145 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `abc_activities`, `abc_activity_rates`, `abc_cost_pools`, `abc_job_costs`, `app_private.runtime_config`, `archived_jobs`, `audit_log`, `bitrix24_field_mappings`, `bitrix24_oauth_states`, `bitrix24_oauth_tokens`, `bitrix24_sync_history`, `blocked_ips` …
 - Há tabelas usadas no código que não existem no banco real (snapshot) — a chamada falha em produção ou a tabela ainda não foi criada.
 
 ## Regras manuais presentes

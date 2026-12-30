@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1727)",
-   "SQL (450)",
-   "Markdown (134)",
+   "TypeScript (1870)",
+   "SQL (460)",
+   "Markdown (137)",
    "JavaScript (77)",
    "JSON (50)",
    "YAML (16)",
@@ -118,11 +118,11 @@
   "principais": {
    "@supabase/supabase-js": "^2.120.0",
    "@tanstack/react-query": "^5.108.7",
-   "@tanstack/react-virtual": "^3.14.29",
+   "@tanstack/react-virtual": "^3.14.34",
    "date-fns": "^4.4.0",
    "date-fns-tz": "^3.2.0",
    "framer-motion": "^12.39.0",
-   "i18next": "^27.2.11",
+   "i18next": "^27.2.12",
    "i18next-browser-languagedetector": "^8.3.1",
    "next-themes": "^0.4.6",
    "react": "^18.3.1",
@@ -284,6 +284,7 @@
     "E2E_OPERATOR_PASSWORD",
     "E2E_PASSWORD",
     "E2E_TOTP_SECRET",
+    "SUPABASE_SERVICE_ROLE_KEY",
     "VITE_ALERT_WEBHOOK_URL",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
@@ -724,7 +725,7 @@
   {
    "arquivo": "docs/AUTOMACAO_LOCAL.md",
    "titulo": "Automação local — Fast_Gravacoes_V2",
-   "linhas": 107
+   "linhas": 110
   },
   {
    "arquivo": "docs/ECOSSISTEMA-PROMO.md",
@@ -780,7 +781,7 @@
  "docs_em_subpastas": [
   {
    "pasta": "docs/estado",
-   "arquivos_md": 32
+   "arquivos_md": 33
   },
   {
    "pasta": "docs/pendencias",
@@ -795,12 +796,12 @@
    "arquivos_md": 6
   },
   {
-   "pasta": "docs/qa",
+   "pasta": "docs/auditorias",
    "arquivos_md": 6
   },
   {
-   "pasta": "docs/auditorias",
-   "arquivos_md": 5
+   "pasta": "docs/qa",
+   "arquivos_md": 6
   },
   {
    "pasta": "docs/contexto",
@@ -820,6 +821,10 @@
   },
   {
    "pasta": "docs/ci",
+   "arquivos_md": 1
+  },
+  {
+   "pasta": "docs/integracoes",
    "arquivos_md": 1
   }
  ],
@@ -952,7 +957,7 @@
    {
     "pacote": "i18next",
     "servico": "i18next",
-    "versao": "^27.2.11"
+    "versao": "^27.2.12"
    },
    {
     "pacote": "react-i18next",
@@ -972,7 +977,7 @@
    {
     "pacote": "@sentry/react",
     "servico": "Sentry",
-    "versao": "^8.55.0"
+    "versao": "^11.24.0"
    },
    {
     "pacote": "@supabase/supabase-js",
@@ -995,10 +1000,6 @@
     "arquivos": 2
    },
    {
-    "host": "exemplo.com",
-    "arquivos": 2
-   },
-   {
     "host": "api.ipify.org",
     "arquivos": 1
    },
@@ -1008,6 +1009,10 @@
    },
    {
     "host": "api.supabase.com",
+    "arquivos": 1
+   },
+   {
+    "host": "exemplo.com",
     "arquivos": 1
    },
    {
@@ -1066,11 +1071,11 @@
   "papeis_no_codigo": [
    {
     "papel": "coordinator",
-    "ocorrencias": 28
+    "ocorrencias": 29
    },
    {
     "papel": "manager",
-    "ocorrencias": 12
+    "ocorrencias": 13
    },
    {
     "papel": "admin",
@@ -1361,14 +1366,6 @@
     ]
    },
    {
-    "rotulo": "Produção 10/10",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
     "rotulo": "SPC Qualidade",
     "papeis": [
      "admin",
@@ -1416,14 +1413,6 @@
      "coordinator",
      "manager",
      "operator"
-    ]
-   },
-   {
-    "rotulo": "Digital Twin",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
     ]
    },
    {
@@ -1590,7 +1579,9 @@
     ]
    }
   ],
-  "tabelas_sem_rls": []
+  "tabelas_sem_rls": [
+   "first_piece_approvals"
+  ]
  },
  "feature_flags": {
   "total": 0,

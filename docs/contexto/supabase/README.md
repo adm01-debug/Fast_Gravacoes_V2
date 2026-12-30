@@ -19,23 +19,23 @@ Gerado automaticamente a cada 10 min pelo workflow `contexto` (job `banco`). **N
 
 | categoria | quantidade |
 |---|---|
-| tabelas | 142 |
-| colunas | 1460 |
+| tabelas | 145 |
+| colunas | 1480 |
 | views | 0 |
-| functions | 136 |
-| triggers | 119 |
-| policies (RLS) | 409 |
-| índices | 427 |
+| functions | 145 |
+| triggers | 128 |
+| policies (RLS) | 419 |
+| índices | 435 |
 | tipos/enums | 3 |
 | extensões | 7 |
 | cron jobs | 31 |
 | filas pgmq | 0 |
-| migrations | 443 |
+| migrations | 453 |
 | buckets | 5 |
-| edge functions | 37 |
+| edge functions | 38 |
 | webhooks | 0 |
 | lints ALTA | 0 |
-| lints total | 12 |
+| lints total | 24 |
 
 ## Estado das fontes do mapa de referências
 
