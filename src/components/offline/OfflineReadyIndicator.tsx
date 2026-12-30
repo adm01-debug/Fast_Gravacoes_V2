@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
+import { useOfflineSync } from '@/hooks/useOfflineSync';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,7 +31,9 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
     pendingActionsCount,
     lastSyncedAt,
     forceSync,
-    cacheData  } = useOfflineSyncContext();
+    cacheData,
+    hasCachedData
+  } = useOfflineSync();
 
   const [cachedCounts, setCachedCounts] = useState<{
     jobs: number;
@@ -40,7 +42,7 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
   }>({ jobs: 0, machines: 0, techniques: 0 });
 
   const [isCaching, setIsCaching] = useState(false);
-  const [, setIsStorageReady] = useState(false);
+  const [isStorageReady, setIsStorageReady] = useState(false);
 
   useEffect(() => {
     const loadCounts = async () => {
@@ -96,15 +98,6 @@ export function OfflineReadyIndicator({ className }: OfflineReadyIndicatorProps)
           variant="ghost"
           size="sm"
           className={cn('gap-2 h-9 px-3', className)}
-          aria-label={
-            isOnline
-              ? pendingActionsCount > 0
-                ? `Conexão online: ${pendingActionsCount} ações pendentes`
-                : 'Status de conexão: online'
-              : pendingActionsCount > 0
-                ? `Offline: ${pendingActionsCount} ações pendentes`
-                : 'Status de conexão: offline'
-          }
         >
           {isOnline ? (
             <Wifi className={cn(
