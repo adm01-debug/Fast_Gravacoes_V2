@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { useMemo, useState, Fragment, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
@@ -31,15 +30,7 @@ interface CalendarTimelineProps {
   allJobs?: DbJob[];
 }
 
-interface DroppableRowProps {
-  children: React.ReactNode;
-  id: string;
-  className?: string;
-  onClick?: React.MouseEventHandler<HTMLDivElement>;
-  style?: React.CSSProperties;
-}
-
-function DroppableRow({ children, id, className, onClick, style }: DroppableRowProps) {
+function DroppableRow({ children, id, className, onClick, style }: any) {
   const { setNodeRef, isOver } = useDroppable({ id });
   return (
     <div
@@ -132,7 +123,7 @@ export function CalendarTimeline({
       const tech = techniques.find((t) => t.id === m.technique_id);
       if (!tech) return;
       if (!map.has(tech.id)) map.set(tech.id, { technique: tech, machines: [] });
-      map.get(tech.id)?.machines.push(m);
+      map.get(tech.id)!.machines.push(m);
     });
     return Array.from(map.values()).sort((a, b) => a.technique.name.localeCompare(b.technique.name));
   }, [machines, techniques, groupBy]);

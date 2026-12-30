@@ -69,9 +69,8 @@ describe('useOfflineSync', () => {
       result.current.updateJobOffline('job-1', { status: 'in_progress' });
     });
 
-    type MockTable = { then: { mockImplementationOnce: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void } };
-    const mockTable = supabase.from('jobs') as unknown as MockTable;
-    mockTable.then.mockImplementationOnce((onFulfilled) => {
+    const mockTable = (supabase.from('jobs') as any);
+    mockTable.then.mockImplementationOnce((onFulfilled: any) => {
       return Promise.resolve({ data: [], error: null }).then(onFulfilled);
     });
 
@@ -95,9 +94,8 @@ describe('useOfflineSync', () => {
       result.current.updateJobOffline('job-1', { status: 'in_progress' });
     });
 
-    type MockTable = { then: { mockImplementationOnce: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void } };
-    const mockTable = supabase.from('jobs') as unknown as MockTable;
-    mockTable.then.mockImplementationOnce((onFulfilled) => {
+    const mockTable = (supabase.from('jobs') as any);
+    mockTable.then.mockImplementationOnce((onFulfilled: any) => {
       return Promise.resolve({ data: null, error: new Error('Network error') }).then(onFulfilled);
     });
 
