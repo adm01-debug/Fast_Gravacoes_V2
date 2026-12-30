@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from '@/lib/recharts';
-import { Activity, Thermometer, Gauge, Zap, TrendingUp, AlertTriangle, CheckCircle2, Cpu, Database, Network } from 'lucide-react';
+import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from '@/lib/recharts';
+import { Activity, Thermometer, Gauge, TrendingUp, AlertTriangle, CheckCircle2, Cpu, Database, Network } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { clickableProps } from '@/lib/a11y';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 
 const generateMockData = () => {
   return Array.from({ length: 20 }, (_, i) => ({
@@ -42,11 +44,11 @@ export function TechnicalTelemetryPanel() {
       <CardHeader className="py-4 border-b border-border/50 shrink-0">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-black uppercase tracking-tighter flex items-center gap-2">
-            <Activity className="h-4 w-4 text-primary animate-pulse" />
-            Telemetria Industrial
+            <Activity className="h-4 w-4 text-primary" />
+            Telemetria Industrial (Demonstração)
           </CardTitle>
-          <Badge variant="outline" className="text-[8px] bg-success/10 text-success border-success/20 animate-pulse">
-            SISTEMA NOMINAL
+          <Badge variant="outline" className="text-[8px] bg-muted/30 text-muted-foreground border-muted-foreground/20">
+            DADOS SIMULADOS
           </Badge>
         </div>
       </CardHeader>
@@ -54,10 +56,10 @@ export function TechnicalTelemetryPanel() {
       <CardContent className="p-4 flex-1 overflow-y-auto space-y-6 custom-scrollbar">
         {/* Core KPIs Grid */}
         <div className="grid grid-cols-2 gap-2">
-          <div 
-            onClick={() => setActiveMetric('temp')}
+          <div
+            {...clickableProps(() => setActiveMetric('temp'), { label: 'Selecionar métrica temperatura' })}
             className={cn(
-              "p-3 rounded-xl border transition-all cursor-pointer group",
+              "p-3 rounded-xl border transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
               activeMetric === 'temp' ? "bg-orange-500/10 border-orange-500/50 shadow-lg shadow-orange-500/10" : "bg-muted/30 border-border/50 hover:bg-muted/50"
             )}
           >
@@ -69,10 +71,10 @@ export function TechnicalTelemetryPanel() {
             <p className="text-lg font-black tracking-tight">{data[data.length - 1].temp.toFixed(1)}°C</p>
           </div>
 
-          <div 
-            onClick={() => setActiveMetric('pressure')}
+          <div
+            {...clickableProps(() => setActiveMetric('pressure'), { label: 'Selecionar métrica pressão' })}
             className={cn(
-              "p-3 rounded-xl border transition-all cursor-pointer group",
+              "p-3 rounded-xl border transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
               activeMetric === 'pressure' ? "bg-blue-500/10 border-blue-500/50 shadow-lg shadow-blue-500/10" : "bg-muted/30 border-border/50 hover:bg-muted/50"
             )}
           >
@@ -196,8 +198,10 @@ export function TechnicalTelemetryPanel() {
       </CardContent>
 
       <div className="p-4 border-t border-border/50 bg-muted/20 shrink-0">
-        <Button variant="outline" size="sm" className="w-full text-[9px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10">
-          Visualizar Logs Completos
+        {/* Etapa 084: o botao nao tinha acao. Os logs completos existem em
+            /admin/telemetria, entao ele passa a ser o link para la. */}
+        <Button asChild variant="outline" size="sm" className="w-full text-[9px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10">
+          <Link to="/admin/telemetria">Visualizar Logs Completos</Link>
         </Button>
       </div>
     </Card>
