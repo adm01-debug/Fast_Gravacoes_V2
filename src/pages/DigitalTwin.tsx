@@ -4,13 +4,13 @@ import { FactoryFloorMap } from '@/components/digital-twin/FactoryFloorMap';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Cpu,
-  Activity,
-  Zap,
-  TrendingUp,
-  Settings,
-  Play,
+import { 
+  Cpu, 
+  Activity, 
+  Zap, 
+  TrendingUp, 
+  Settings, 
+  Play, 
   RotateCcw,
   Sparkles,
   Info
@@ -34,10 +34,10 @@ export default function DigitalTwin() {
       <Helmet>
         <title>Digital Twin - Gêmeo Digital | Sistema de Produção</title>
       </Helmet>
-
+      
       <div className="p-4 sm:p-6 lg:p-8 space-y-8 animate-fade-in">
         <Breadcrumbs />
-
+        
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3">
@@ -46,10 +46,7 @@ export default function DigitalTwin() {
             </h1>
             <p className="text-muted-foreground mt-1 font-medium italic">Simulação de Hiper-Performance e Orquestração Global Autônoma</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-             <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 font-black gap-2 h-9 px-4">
-                <Sparkles className="h-4 w-4" /> SECURE HASH: 100% OK
-             </Badge>
+          <div className="flex gap-2">
              <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5">
                <RotateCcw className="h-4 w-4" />
                Resetar Simulação
@@ -64,7 +61,7 @@ export default function DigitalTwin() {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="lg:col-span-3 space-y-6">
             <FactoryFloorMap />
-
+            
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                <Card className="glass-card">
                   <CardHeader className="pb-2">
@@ -116,7 +113,7 @@ export default function DigitalTwin() {
           <div className="space-y-6">
             <SupplyChainPanel />
             <CostSimulationCard />
-
+            
             <Card className="glass-card border-primary/20 bg-primary/5 relative overflow-hidden group">
                <CardHeader>
                   <CardTitle className="text-sm font-black uppercase flex items-center gap-2">
