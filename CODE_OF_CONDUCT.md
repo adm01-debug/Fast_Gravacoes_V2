@@ -1,21 +1,12 @@
 # Código de Conduta
 
-## Nosso Compromisso
-
-Criar um ambiente acolhedor e respeitoso para todos.
+## Compromisso
+Ambiente acolhedor e respeitoso para todos.
 
 ## Comportamentos Esperados
-
-- Linguagem respeitosa e inclusiva
-- Aceitação de críticas construtivas
-- Foco no melhor para a comunidade
-
-## Comportamentos Inaceitáveis
-
-- Assédio ou discriminação
-- Comentários ofensivos
-- Conduta não profissional
+- Linguagem inclusiva
+- Críticas construtivas
+- Foco na comunidade
 
 ## Contato
-
-Reporte violações para: conduct@fastgrava.com
+conduct@fastgrava.com

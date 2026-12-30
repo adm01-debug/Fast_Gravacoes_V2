@@ -1,30 +1,17 @@
 # Sistema de Calendário
 
 ## Visão Geral
-
 Calendário de produção com visões diária e semanal.
 
-## Páginas
-
-- **DailyCalendar**: Visão diária
-- **WeeklyCalendar**: Visão semanal
+## Pages
+- DailyCalendar
+- WeeklyCalendar
 
 ## Funcionalidades
-
-- Drag & drop de jobs
-- Cores por status
+- Drag & drop
 - Filtros por máquina
-- Integração com Kanban
+- Integração Kanban
 
-## Componentes
-
-- TodayTimeline
-- CompactTimeline
-- JobCard
-
-## API
-
-```typescript
-useCalendarEvents()
-useScheduling()
-```
+## Hooks
+- useCalendarEvents
+- useScheduling
