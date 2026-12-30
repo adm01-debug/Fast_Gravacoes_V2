@@ -1,7 +1,17 @@
-import { DollarSign, Edit2, Save } from 'lucide-react';
+import { Ban, DollarSign, Edit2, Plus, Save } from 'lucide-react';
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { ABCCostPool } from '@/hooks/useABCCosts';
@@ -10,6 +20,11 @@ interface ABCCostPoolsCardProps {
   costPools: ABCCostPool[];
   totalAllocated: number;
   onUpdateBudget: (id: string, budget: number) => void;
+  /** Abre o gerenciador de catalogo; ausente quando a pessoa nao pode gerenciar. */
+  onNewPool?: () => void;
+  /** Soft-delete do pool; ausente quando a pessoa nao pode gerenciar. */
+  onDeactivatePool?: (id: string) => void;
+  isSaving?: boolean;
 }
 
 const poolTypeLabels: Record<string, string> = {
@@ -28,9 +43,17 @@ const poolTypeColors: Record<string, string> = {
   setup: 'bg-rose-500',
 };
 
-export function ABCCostPoolsCard({ costPools, totalAllocated, onUpdateBudget }: ABCCostPoolsCardProps) {
+export function ABCCostPoolsCard({
+  costPools,
+  totalAllocated,
+  onUpdateBudget,
+  onNewPool,
+  onDeactivatePool,
+  isSaving = false,
+}: ABCCostPoolsCardProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
+  const [poolParaDesativar, setPoolParaDesativar] = useState<ABCCostPool | null>(null);
 
   const totalBudget = costPools.reduce((sum, p) => sum + Number(p.monthly_budget), 0);
 
@@ -45,12 +68,21 @@ export function ABCCostPoolsCard({ costPools, totalAllocated, onUpdateBudget }: 
   };
 
   return (
+    <>
     <Card className="card-glass">
       <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-2 text-title">
-          <DollarSign className="h-5 w-5 text-primary" />
-          Pools de Custo
-        </CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="flex items-center gap-2 text-title">
+            <DollarSign className="h-5 w-5 text-primary" />
+            Pools de Custo
+          </CardTitle>
+          {onNewPool && (
+            <Button size="sm" variant="outline" onClick={onNewPool}>
+              <Plus className="h-4 w-4 mr-1" />
+              Novo pool
+            </Button>
+          )}
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 gap-4 mb-6">
@@ -67,6 +99,12 @@ export function ABCCostPoolsCard({ costPools, totalAllocated, onUpdateBudget }: 
             </p>
           </div>
         </div>
+
+        {costPools.length === 0 && (
+          <p className="text-sm text-muted-foreground italic">
+            Nenhum pool de custo cadastrado. Sem pool não há orçamento para ratear entre as atividades.
+          </p>
+        )}
 
         <div className="space-y-3">
           {costPools.map((pool) => {
@@ -103,6 +141,18 @@ export function ABCCostPoolsCard({ costPools, totalAllocated, onUpdateBudget }: 
                       <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => handleEdit(pool)}>
                         <Edit2 className="h-3 w-3" />
                       </Button>
+                      {onDeactivatePool && (
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-7 w-7 text-destructive"
+                          aria-label={`Desativar pool ${pool.name}`}
+                          disabled={isSaving}
+                          onClick={() => setPoolParaDesativar(pool)}
+                        >
+                          <Ban className="h-3 w-3" />
+                        </Button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -117,5 +167,30 @@ export function ABCCostPoolsCard({ costPools, totalAllocated, onUpdateBudget }: 
         </div>
       </CardContent>
     </Card>
+
+    <AlertDialog open={!!poolParaDesativar} onOpenChange={(aberto) => !aberto && setPoolParaDesativar(null)}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Desativar pool de custo</AlertDialogTitle>
+          <AlertDialogDescription>
+            {poolParaDesativar?.name} sai do custeio e deixa de aparecer nas telas de taxa e de custo.
+            O histórico já apurado continua no banco.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={isSaving}>Cancelar</AlertDialogCancel>
+          <AlertDialogAction
+            disabled={isSaving}
+            onClick={() => {
+              if (poolParaDesativar) onDeactivatePool?.(poolParaDesativar.id);
+              setPoolParaDesativar(null);
+            }}
+          >
+            {isSaving ? 'Desativando…' : 'Confirmar'}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 }
