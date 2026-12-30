@@ -118,6 +118,7 @@ export const ParetoLossesChart = memo(function ParetoLossesChart({ losses }: Par
           </summary>
           <div className="max-h-64 overflow-auto px-3 pb-3">
             <table className="w-full text-[10px]">
+              <caption className="sr-only">Pareto de perdas por causa</caption>
               <thead>
                 <tr className="text-left text-muted-foreground uppercase">
                   <th scope="col" className="py-1">Causa</th>
