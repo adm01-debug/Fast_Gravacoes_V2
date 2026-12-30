@@ -14,7 +14,6 @@ import {
   Calendar,
   Download, RefreshCw} from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
@@ -86,14 +85,14 @@ export default function KPIDashboard() {
         if (segment === 'queue') return j.status === 'scheduled' || j.status === 'queue';
         return true;
       }).map((j) => {
+        const total = (j.produced_quantity || j.quantity || 1) + (j.lost_pieces || 0);
         return {
           ...j,
           order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
           product: j.product || 'Produto',
-          // Planejada não é produzida: OS sem apontamento vale 0, nunca `quantity`.
-          produced_quantity: j.produced_quantity ?? 0,
-          lost_pieces: j.lost_pieces ?? 0,
-          efficiency: jobEfficiencyLabel(j)
+          produced_quantity: j.produced_quantity || 0,
+          lost_pieces: j.lost_pieces || 0,
+          efficiency: total > 0 ? (((total - (j.lost_pieces || 0)) / total) * 100).toFixed(1) + '%' : '--'
         };
       });
       setDrillDownJobs(filtered);
