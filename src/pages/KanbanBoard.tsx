@@ -28,11 +28,14 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 // Breadcrumbs removed - handled by MainLayout
 import {
   Clock, Package, Calendar, Play, CheckCircle2,
-  AlertTriangle, RotateCcw, Pause, Command, Trash2} from 'lucide-react';
+  AlertTriangle, RotateCcw, Pause, Command, Trash2, ArrowRight,
+  Sparkles
+} from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
 import { DbJob } from '@/features/jobs';
-import { JobStatus, assertTransition, canTransition, jobsService } from '@/features/jobs';
+import { JobStatus, assertTransition, canTransition } from '@/features/jobs';
 import { useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 
@@ -63,24 +66,19 @@ export default function KanbanBoard() {
 
   // Filters (initialized from localStorage)
   const [searchTerm, setSearchTerm] = useState('');
-  const safeGetItem = (key: string, fallback: string): string => {
-    try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
-  };
-  const [selectedTechnique, setSelectedTechnique] = useState(() => safeGetItem('kanban-filter-technique', 'all'));
-  const [selectedPriority, setSelectedPriority] = useState(() => safeGetItem('kanban-filter-priority', 'all'));
-  const [selectedMachine, setSelectedMachine] = useState(() => safeGetItem('kanban-filter-machine', 'all'));
-  const [viewMode, setViewMode] = useState<ViewMode>(() => safeGetItem('kanban-view-mode', 'expanded') as ViewMode);
-  const [swimlanesMode, setSwimlanesMode] = useState<SwimlanesMode>(() => safeGetItem('kanban-swimlanes-mode', 'none') as SwimlanesMode);
+  const [selectedTechnique, setSelectedTechnique] = useState(() => localStorage.getItem('kanban-filter-technique') || 'all');
+  const [selectedPriority, setSelectedPriority] = useState(() => localStorage.getItem('kanban-filter-priority') || 'all');
+  const [selectedMachine, setSelectedMachine] = useState(() => localStorage.getItem('kanban-filter-machine') || 'all');
+  const [viewMode, setViewMode] = useState<ViewMode>(() => (localStorage.getItem('kanban-view-mode') as ViewMode) || 'expanded');
+  const [swimlanesMode, setSwimlanesMode] = useState<SwimlanesMode>(() => (localStorage.getItem('kanban-swimlanes-mode') as SwimlanesMode) || 'none');
 
   // Persist filters on change
   useEffect(() => {
-    try {
-      localStorage.setItem('kanban-filter-technique', selectedTechnique);
-      localStorage.setItem('kanban-filter-priority', selectedPriority);
-      localStorage.setItem('kanban-filter-machine', selectedMachine);
-      localStorage.setItem('kanban-view-mode', viewMode);
-      localStorage.setItem('kanban-swimlanes-mode', swimlanesMode);
-    } catch { /* quota exceeded or private browsing */ }
+    localStorage.setItem('kanban-filter-technique', selectedTechnique);
+    localStorage.setItem('kanban-filter-priority', selectedPriority);
+    localStorage.setItem('kanban-filter-machine', selectedMachine);
+    localStorage.setItem('kanban-view-mode', viewMode);
+    localStorage.setItem('kanban-swimlanes-mode', swimlanesMode);
   }, [selectedTechnique, selectedPriority, selectedMachine, viewMode, swimlanesMode]);
 
   // Selection
@@ -181,27 +179,26 @@ export default function KanbanBoard() {
       updateData.actual_end_time = new Date().toISOString();
     }
 
-    try {
-      await jobsService.update(jobId, updateData);
-    } catch {
+    const { error } = await supabase.from('jobs').update(updateData).eq('id', jobId);
+    if (error) {
       toast.error('Erro ao atualizar status');
-      return;
-    }
-    toast.success(`Job movido para "${mapping.label}"`, {
-      action: {
-        label: 'Desfazer',
-        onClick: async () => {
-          if (job) {
-            await jobsService.update(jobId, {
-              status: job.status,
-              updated_at: new Date().toISOString()
-            });
-            handleJobsUpdate();
+    } else {
+      toast.success(`Job movido para "${mapping.label}"`, {
+        action: {
+          label: 'Desfazer',
+          onClick: async () => {
+            if (job) {
+              await supabase.from('jobs').update({
+                status: job.status,
+                updated_at: new Date().toISOString()
+              }).eq('id', jobId);
+              handleJobsUpdate();
+            }
           }
         }
-      }
-    });
-    handleJobsUpdate();
+      });
+      handleJobsUpdate();
+    }
   }, [jobs, handleJobsUpdate]);
 
   // Bulk actions
@@ -212,7 +209,7 @@ export default function KanbanBoard() {
 
     if (action === 'move' && targetStatus) {
       // Validate all transitions before updating any
-      const invalid = selectedJobsList.filter(j => !canTransition(j.status as JobStatus, targetStatus as JobStatus));
+      const invalid = selectedJobsList.filter(j => !(canTransition as any)(j.status as JobStatus, targetStatus));
       if (invalid.length > 0) {
         toast.error(`${invalid.length} job(s) não podem ser movidos para "${targetStatus}" a partir do estado atual`);
         return;
@@ -225,40 +222,41 @@ export default function KanbanBoard() {
       if (targetStatus === 'production') updateData.actual_start_time = new Date().toISOString();
       if (targetStatus === 'finished') updateData.actual_end_time = new Date().toISOString();
 
-      const results = await Promise.allSettled(selectedJobsList.map(j => jobsService.update(j.id, updateData)));
-      const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
-      if (errors.length > 0) {
-        toast.error(`Erro ao mover jobs: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
+      try {
+        const updates = selectedJobsList.map(j => supabase.from('jobs').update(updateData).eq('id', j.id));
+        await Promise.all(updates);
+        toast.success(`${selectedJobs.size} jobs movidos para "${targetStatus}"`);
+      } catch {
+        toast.error('Erro ao mover jobs');
         return;
       }
-      const allColumns = [...statusColumns, ...exceptionStatuses];
-      const statusLabel = allColumns.find(c => c.status === targetStatus)?.label ?? targetStatus;
-      toast.success(`${selectedJobs.size} jobs movidos para "${statusLabel}"`);
       setSelectedJobs(new Set());
       handleJobsUpdate();
     } else if (action === 'rework') {
-      const invalid = selectedJobsList.filter(j => !canTransition(j.status as JobStatus, 'rework' as JobStatus));
+      const invalid = selectedJobsList.filter(j => !(canTransition as any)(j.status as JobStatus, 'rework'));
       if (invalid.length > 0) {
         toast.error(`${invalid.length} job(s) não podem ser enviados para Retrabalho a partir do estado atual`);
         return;
       }
-      const results = await Promise.allSettled(selectedJobsList.map(j => jobsService.update(j.id, { status: 'rework', updated_at: new Date().toISOString() })));
-      const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
-      if (errors.length > 0) {
-        toast.error(`Erro ao marcar retrabalho: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
+      try {
+        await Promise.all(selectedJobsList.map(j =>
+          supabase.from('jobs').update({ status: 'rework', updated_at: new Date().toISOString() }).eq('id', j.id)
+        ));
+        toast.success(`${selectedJobs.size} jobs marcados como Retrabalho`);
+      } catch {
+        toast.error('Erro ao mover jobs para retrabalho');
         return;
       }
-      toast.success(`${selectedJobs.size} jobs marcados como Retrabalho`);
       setSelectedJobs(new Set());
       handleJobsUpdate();
     } else if (action === 'delete') {
-      const results = await Promise.allSettled(Array.from(selectedJobs).map(id => jobsService.delete(id)));
-      const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
-      if (errors.length > 0) {
-        toast.error(`Erro ao excluir jobs: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
+      try {
+        await Promise.all(Array.from(selectedJobs).map(id => supabase.from('jobs').delete().eq('id', id)));
+        toast.success(`${selectedJobs.size} jobs excluídos permanentemente`);
+      } catch {
+        toast.error('Erro ao excluir jobs');
         return;
       }
-      toast.success(`${selectedJobs.size} jobs excluídos permanentemente`);
       setSelectedJobs(new Set());
       handleJobsUpdate();
     }
@@ -274,7 +272,7 @@ export default function KanbanBoard() {
       groups.set('unknown', { label: 'Sem técnica', color: '#888', jobs: [] });
 
       filteredJobs.forEach(job => {
-        const group = groups.get(job.technique_id) || (groups.get('unknown') ?? { label: '', color: '', jobs: [] });
+        const group = groups.get(job.technique_id) || groups.get('unknown')!;
         group.jobs.push(job);
       });
 
@@ -290,7 +288,7 @@ export default function KanbanBoard() {
 
       filteredJobs.forEach(job => {
         const key = job.machine_id || 'unassigned';
-        const group = groups.get(key) || (groups.get('unassigned') ?? { label: '', color: '', jobs: [] });
+        const group = groups.get(key) || groups.get('unassigned')!;
         group.jobs.push(job);
       });
 
