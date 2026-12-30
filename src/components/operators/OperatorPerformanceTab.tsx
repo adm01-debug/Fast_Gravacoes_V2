@@ -16,6 +16,7 @@ import {
   Area
 } from '@/lib/recharts';
 import { TrendingUp, Target, AlertCircle, Package } from 'lucide-react';
+import { formatarNumero } from '@/lib/format';
 
 interface OperatorPerformanceTabProps {
   operatorId: string;
@@ -145,6 +146,7 @@ export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabPro
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
                   <table className="w-full text-[10px]">
+                    <caption className="sr-only">Eficiencia diaria do operador</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Eficiência (%)</th></tr>
                     </thead>
@@ -193,6 +195,7 @@ export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabPro
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
                   <table className="w-full text-[10px]">
+                    <caption className="sr-only">Produzidas e perdas por dia</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Produzidas</th><th scope="col" className="py-1 text-right">Perdas</th></tr>
                     </thead>
@@ -245,6 +248,7 @@ export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabPro
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
                   <table className="w-full text-[10px]">
+                    <caption className="sr-only">Taxa de perda por dia</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Taxa de perda (%)</th></tr>
                     </thead>
@@ -252,7 +256,7 @@ export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabPro
                   {(operatorData.dailyData || []).map((d) => (
                     <tr key={`tab-${d.dateLabel}`} className="border-t border-white/5">
                       <th scope="row" className="py-1 text-left font-bold">{d.dateLabel}</th>
-                      <td className="py-1 text-right">{Number(d.lossRate).toFixed(2)}</td>
+                      <td className="py-1 text-right">{formatarNumero(Number(d.lossRate), 2)}</td>
                     </tr>
                   ))}
                     </tbody>
