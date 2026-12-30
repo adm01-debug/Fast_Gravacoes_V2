@@ -1,10 +1,12 @@
-import { useState, lazy, Suspense, useMemo, memo, useCallback, useEffect } from 'react';
-import { startOfDay, endOfDay, subDays, format } from 'date-fns';
+import { useState, Suspense, useMemo, memo, useCallback, useEffect } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { jsPDF } from 'jspdf';
 import { useTranslation } from 'react-i18next';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { cn } from '@/lib/utils';
+import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -55,14 +57,15 @@ import {
   Trash2,
   Info
 } from 'lucide-react';
-import { useOEE, WORLD_CLASS_OEE, getOEEColor } from '@/features/production';
-import { useOEEAlerts } from '@/features/production';
-import { useProductionLosses } from '@/features/production';
+import { useOEE, WORLD_CLASS_OEE, getOEEColor, useOEEAlerts, useProductionLosses } from '@/features/production';
+import { useOEEDashboardFilters } from '@/features/analytics/hooks/useOEEDashboardFilters';
+import { STUDIOS, INDUSTRY_BENCHMARKS } from '@/features/analytics/constants/oee';
+import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import { Slider } from '@/components/ui/slider';
 import { Progress } from '@/components/ui/progress';
 import { Label } from '@/components/ui/label';
-const OEEGaugeCard = lazy(() => import('@/features/analytics/components/oee/OEEGaugeCard').then(m => ({ default: m.OEEGaugeCard })));
-const OEECalculationAudit = lazy(() => import('@/features/analytics/components/oee/OEECalculationAudit').then(m => ({ default: m.OEECalculationAudit })));
+const OEEGaugeCard = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEGaugeCard').then(m => ({ default: m.OEEGaugeCard })));
+const OEECalculationAudit = lazyWithRetry(() => import('@/features/analytics/components/oee/OEECalculationAudit').then(m => ({ default: m.OEECalculationAudit })));
 import { Skeleton } from '@/components/ui/skeleton';
 import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
@@ -77,21 +80,21 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { KPIPageSkeleton, ChartSkeleton, TableSkeleton } from '@/components/loading';
 
 // Lazy load heavy dashboard components
-const OEEMachineTable = lazy(() => import('@/features/analytics/components/oee/OEEMachineTable').then(m => ({ default: m.OEEMachineTable })));
-const OEETrendChart = lazy(() => import('@/features/analytics/components/oee/OEETrendChart').then(m => ({ default: m.OEETrendChart })));
-const OEELossesChart = lazy(() => import('@/features/analytics/components/oee/OEELossesChart').then(m => ({ default: m.OEELossesChart })));
-const OEETechniqueComparison = lazy(() => import('@/features/analytics/components/oee/OEETechniqueComparison').then(m => ({ default: m.OEETechniqueComparison })));
-const OEEHeatmap = lazy(() => import('@/features/analytics/components/oee/OEEHeatmap').then(m => ({ default: m.OEEHeatmap })));
-const PredictiveAlerts = lazy(() => import('@/features/analytics/components/oee/PredictiveAlerts').then(m => ({ default: m.PredictiveAlerts })));
-const ParetoLossesChart = lazy(() => import('@/features/analytics/components/oee/ParetoLossesChart').then(m => ({ default: m.ParetoLossesChart })));
-const OEELossDrilldown = lazy(() => import('@/features/analytics/components/oee/OEELossDrilldown').then(m => ({ default: m.OEELossDrilldown })));
-const OEEShiftComparison = lazy(() => import('@/features/analytics/components/oee/OEEShiftComparison').then(m => ({ default: m.OEEShiftComparison })));
-const OEERecommendations = lazy(() => import('@/features/analytics/components/oee/OEERecommendations').then(m => ({ default: m.OEERecommendations })));
-const OEERankingGap = lazy(() => import('@/features/analytics/components/oee/OEERankingGap').then(m => ({ default: m.OEERankingGap })));
-const StudioEfficiencyGrid = lazy(() => import('@/features/analytics/components/oee/StudioEfficiencyGrid').then(m => ({ default: m.StudioEfficiencyGrid })));
-const MaterialEfficiencyChart = lazy(() => import('@/features/analytics/components/oee/MaterialEfficiencyChart').then(m => ({ default: m.MaterialEfficiencyChart })));
-const StudioHealthMonitor = lazy(() => import('@/features/analytics/components/oee/StudioHealthMonitor').then(m => ({ default: m.StudioHealthMonitor })));
-const HyperInsights = lazy(() => import('@/features/analytics/components/oee/HyperInsights').then(m => ({ default: m.HyperInsights })));
+const OEEMachineTable = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEMachineTable').then(m => ({ default: m.OEEMachineTable })));
+const OEETrendChart = lazyWithRetry(() => import('@/features/analytics/components/oee/OEETrendChart').then(m => ({ default: m.OEETrendChart })));
+const OEELossesChart = lazyWithRetry(() => import('@/features/analytics/components/oee/OEELossesChart').then(m => ({ default: m.OEELossesChart })));
+const OEETechniqueComparison = lazyWithRetry(() => import('@/features/analytics/components/oee/OEETechniqueComparison').then(m => ({ default: m.OEETechniqueComparison })));
+const OEEHeatmap = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEHeatmap').then(m => ({ default: m.OEEHeatmap })));
+const PredictiveAlerts = lazyWithRetry(() => import('@/features/analytics/components/oee/PredictiveAlerts').then(m => ({ default: m.PredictiveAlerts })));
+const ParetoLossesChart = lazyWithRetry(() => import('@/features/analytics/components/oee/ParetoLossesChart').then(m => ({ default: m.ParetoLossesChart })));
+const OEELossDrilldown = lazyWithRetry(() => import('@/features/analytics/components/oee/OEELossDrilldown').then(m => ({ default: m.OEELossDrilldown })));
+const OEEShiftComparison = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEShiftComparison').then(m => ({ default: m.OEEShiftComparison })));
+const OEERecommendations = lazyWithRetry(() => import('@/features/analytics/components/oee/OEERecommendations').then(m => ({ default: m.OEERecommendations })));
+const OEERankingGap = lazyWithRetry(() => import('@/features/analytics/components/oee/OEERankingGap').then(m => ({ default: m.OEERankingGap })));
+const StudioEfficiencyGrid = lazyWithRetry(() => import('@/features/analytics/components/oee/StudioEfficiencyGrid').then(m => ({ default: m.StudioEfficiencyGrid })));
+const MaterialEfficiencyChart = lazyWithRetry(() => import('@/features/analytics/components/oee/MaterialEfficiencyChart').then(m => ({ default: m.MaterialEfficiencyChart })));
+const StudioHealthMonitor = lazyWithRetry(() => import('@/features/analytics/components/oee/StudioHealthMonitor').then(m => ({ default: m.StudioHealthMonitor })));
+const HyperInsights = lazyWithRetry(() => import('@/features/analytics/components/oee/HyperInsights').then(m => ({ default: m.HyperInsights })));
 
 
 
@@ -113,62 +116,28 @@ interface jsPDFWithAutoTable extends jsPDF {
 
 const OEEDashboard = memo(function OEEDashboard() {
   const { t } = useTranslation();
-  const [period, setPeriod] = useState<string>('30');
-  const [machineId, setMachineId] = useState<string>('all');
-  const [techniqueId, setTechniqueId] = useState<string>('all');
-  const [studioId, setStudioId] = useState<string>('all');
-  const [shift, setShift] = useState<string>('all');
+  const {
+    period, setPeriod,
+    machineId, setMachineId,
+    techniqueId, setTechniqueId,
+    studioId, setStudioId,
+    shift, setShift,
+    activeTab, setActiveTab,
+    oeeFilters,
+    lossFilters,
+    handleShare,
+  } = useOEEDashboardFilters();
+
   const [showSimulator, setShowSimulator] = useState(false);
   const [simValues, setSimValues] = useState({ availability: 85, performance: 90, quality: 98 });
   const [presetName, setPresetName] = useState('');
   const { presets, savePreset, deletePreset } = useDashboardPresets('oee');
-  const [activeTab, setActiveTab] = useState('overview');
-  const [showConfig, setShowSimulatorLocal] = useState(false); // Used for a future settings modal if needed
+  const [showConfig, setShowSimulatorLocal] = useState(false);
   const [showAudit, setShowAudit] = useState(false);
   const [industryBenchmark, setIndustryBenchmark] = useState('world_class');
   const { trigger: haptic } = useHapticFeedback();
-  
-  const STUDIOS = [
-    { id: 'all', label: 'Todos os Studios' },
-    { id: 'serigrafia_textil', label: 'Studio Serigrafia Têxtil', techniques: ['serigrafia'] },
-    { id: 'serigrafia_cilindrica', label: 'Studio Serigrafia Cilíndrica', techniques: ['serigrafia'] },
-    { id: 'serigrafia_vinilica', label: 'Studio Serigrafia Vinílica', techniques: ['serigrafia'] },
-    { id: 'personalizacao_uv', label: 'Studio UV Premium', techniques: ['digital_uv', 'uv'] },
-    { id: 'laser', label: 'Studio Laser Precision', techniques: ['laser'] }
-  ];
-
-  const INDUSTRY_BENCHMARKS: Record<string, { label: string, target: number, desc: string }> = {
-    'world_class': { label: 'World Class (Geral)', target: 85, desc: 'Padrão ouro de excelência industrial global.' },
-    'corporate_gifts': { label: 'Brindes Corporativos (FAST)', target: 82, desc: 'Foco em setup rápido e alta variabilidade de produtos.' },
-    'automotive': { label: 'Automotivo', target: 80, desc: 'Alta automação e processos rígidos de qualidade.' },
-    'food_bev': { label: 'Alimentos & Bebidas', target: 75, desc: 'Foco em disponibilidade e conformidade sanitária.' },
-    'textile': { label: 'Têxtil', target: 65, desc: 'Alta variabilidade de setup e troca de lotes.' },
-    'general': { label: 'Manufatura Geral', target: 60, desc: 'Processos manuais ou semi-automáticos.' }
-  };
 
   const currentBenchmark = INDUSTRY_BENCHMARKS[industryBenchmark];
-  
-  const dateRange = useMemo(() => {
-    const now = new Date();
-    return {
-      start: startOfDay(subDays(now, parseInt(period, 10))),
-      end: endOfDay(now)
-    };
-  }, [period]);
-
-  const oeeFilters = useMemo(() => ({
-    machineId: machineId === 'all' ? undefined : machineId,
-    techniqueId: techniqueId === 'all' ? undefined : techniqueId,
-    shift: shift === 'all' ? undefined : shift,
-    startDate: dateRange.start,
-    endDate: dateRange.end
-  }), [machineId, techniqueId, shift, dateRange]);
-
-  const lossFilters = useMemo(() => ({
-    ...oeeFilters,
-    startDate: dateRange.start.toISOString(),
-    endDate: dateRange.end.toISOString()
-  }), [oeeFilters, dateRange]);
 
   const { data, isLoading, downloadReport } = useOEE(parseInt(period, 10), 30, oeeFilters);
   const { losses, isLoading: lossesLoading } = useProductionLosses(undefined, lossFilters);
@@ -184,43 +153,10 @@ const OEEDashboard = memo(function OEEDashboard() {
 
   const handleSavePreset = () => {
     if (!presetName) return;
-    savePreset({
-      name: presetName,
-      filters: { period, machineId, techniqueId, shift }
-    });
+    savePreset({ name: presetName, filters: { period, machineId, techniqueId, shift } });
     setPresetName('');
     toast.success('Preset salvo com sucesso');
   };
-
-  const handleShare = () => {
-    const params = new URLSearchParams({
-      period,
-      machineId,
-      techniqueId,
-      shift,
-      tab: activeTab
-    });
-    const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
-    navigator.clipboard.writeText(url);
-    toast.success('Link de compartilhamento copiado!', {
-      description: 'Todos os filtros atuais foram incluídos no link.'
-    });
-  };
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const p = params.get('period');
-    const m = params.get('machineId');
-    const t = params.get('techniqueId');
-    const s = params.get('shift');
-    const tab = params.get('tab');
-
-    if (p) setPeriod(p);
-    if (m) setMachineId(m);
-    if (t) setTechniqueId(t);
-    if (s) setShift(s);
-    if (tab) setActiveTab(tab);
-  }, []);
 
   const handleDownloadReport = useCallback(async (reportFormat: 'excel' | 'pdf' | 'csv') => {
     if (!data) return;
@@ -379,23 +315,30 @@ const OEEDashboard = memo(function OEEDashboard() {
   const activeMachinesCount = useMemo(() => data?.byMachine.filter(m => m.totalJobs > 0).length ?? 0, [data?.byMachine]);
 
   if (isLoading) {
-    return <KPIPageSkeleton />;
+    return (
+      <MainLayout>
+        <KPIPageSkeleton />
+      </MainLayout>
+    );
   }
 
   if (!data) {
     return (
-      <div className="p-6">
-        <Card>
-          <CardContent className="py-12 text-center text-muted-foreground">
-            <AlertTriangle className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
-            <p>{t('oee.loadingError', 'Não foi possível carregar os dados de OEE.')}</p>
-          </CardContent>
-        </Card>
-      </div>
+      <MainLayout>
+        <div className="p-6">
+          <Card>
+            <CardContent className="py-12 text-center text-muted-foreground">
+              <AlertTriangle className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
+              <p>{t('oee.loadingError', 'Não foi possível carregar os dados de OEE.')}</p>
+            </CardContent>
+          </Card>
+        </div>
+      </MainLayout>
     );
   }
 
   return (
+    <MainLayout>
       <div className="p-6 space-y-6">
         <Helmet>
           <title>OEE Dashboard | FAST GRAVAÇÕES</title>
@@ -407,10 +350,10 @@ const OEEDashboard = memo(function OEEDashboard() {
           <div className="absolute -top-10 -left-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl -z-10" />
           <div className="flex flex-col">
             <div className="flex items-center gap-2 mb-1">
-               <Badge className="bg-primary text-primary-foreground border-none text-[8px] font-black uppercase tracking-tighter px-1.5 py-0 h-4">Industrial Intelligence</Badge>
+               <Badge className="bg-primary/20 text-foreground border-primary/30 text-[8px] font-black uppercase tracking-tighter px-1.5 py-0 h-4">Industrial Intelligence</Badge>
                <div className="h-px w-12 bg-primary/20" />
             </div>
-            <h1 className="text-2xl md:text-4xl font-black font-display flex items-center gap-3 tracking-tighter">
+            <h1 className="text-display-lg flex items-center gap-3 tracking-tighter">
               <span className="text-primary italic">FAST</span> GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
             </h1>
             <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1 opacity-70">
@@ -425,6 +368,7 @@ const OEEDashboard = memo(function OEEDashboard() {
             <Button 
               variant="outline" 
               size="sm" 
+              aria-label="Compartilhar dashboard"
               onClick={handleShare}
               className="flex gap-2 border-primary/20 hover:bg-primary/5 active:scale-95 transition-transform"
             >
@@ -434,7 +378,7 @@ const OEEDashboard = memo(function OEEDashboard() {
 
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" size="sm" className="flex gap-2 border-primary/20 hover:bg-primary/5 active:scale-95 transition-transform">
+                <Button variant="outline" size="sm" aria-label="Presets de filtros" className="flex gap-2 border-primary/20 hover:bg-primary/5 active:scale-95 transition-transform">
                   <Bookmark className="h-4 w-4" />
                   <span className="hidden sm:inline">Presets</span>
                 </Button>
@@ -449,18 +393,18 @@ const OEEDashboard = memo(function OEEDashboard() {
                       onChange={(e) => setPresetName(e.target.value)}
                       className="h-8 text-xs"
                     />
-                    <Button size="sm" onClick={handleSavePreset} className="h-8 px-3">
+                    <Button size="sm" aria-label="Salvar preset" onClick={handleSavePreset} className="h-8 px-3">
                       <Save className="h-3 w-3" />
                     </Button>
                   </div>
-                  <div className="space-y-2 max-h-40 overflow-auto">
+                  <div role="region" aria-label="Presets salvos" tabIndex={0} className="space-y-2 max-h-40 overflow-auto">
                     {presets && presets.length === 0 ? (
                       <p className="text-[10px] text-muted-foreground text-center py-4 italic">Nenhum preset salvo</p>
                     ) : (
                       presets?.map((preset) => (
                         <div key={preset.id} className="flex items-center justify-between p-2 rounded-md bg-muted/50 hover:bg-muted transition-colors">
-                          <span className="text-xs font-medium truncate flex-1 cursor-pointer" onClick={() => applyPreset(preset)}>{preset.name}</span>
-                          <Button variant="ghost" size="icon" className="h-6 w-6 text-destructive" onClick={() => deletePreset(preset.id)}>
+                          <span role="button" tabIndex={0} aria-label={`Aplicar preset ${preset.name}`} className="text-xs font-medium truncate flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => applyPreset(preset)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); applyPreset(preset); } }}>{preset.name}</span>
+                          <Button variant="ghost" size="icon" aria-label={`Excluir preset ${preset.name}`} className="h-6 w-6 text-destructive" onClick={() => deletePreset(preset.id)}>
                             <Trash2 className="h-3 w-3" />
                           </Button>
                         </div>
@@ -473,7 +417,7 @@ const OEEDashboard = memo(function OEEDashboard() {
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="flex gap-2 border-primary/20 hover:bg-primary/5 active:scale-95 transition-transform">
+                <Button variant="outline" size="sm" aria-label={t('common.export', 'Exportar')} className="flex gap-2 border-primary/20 hover:bg-primary/5 active:scale-95 transition-transform">
                   <FileDown className="h-4 w-4" />
                   <span className="hidden sm:inline">{t('common.export', 'Exportar')}</span>
                 </Button>
@@ -492,7 +436,7 @@ const OEEDashboard = memo(function OEEDashboard() {
             </DropdownMenu>
 
             <Select value={period} onValueChange={setPeriod}>
-              <SelectTrigger className="w-[100px] sm:w-28 md:w-36 glass-card border-primary/20">
+              <SelectTrigger aria-label={t('common.period', 'Período')} className="w-[100px] sm:w-28 md:w-36 glass-card border-primary/20">
                 <SelectValue placeholder={t('common.period', 'Período')} />
               </SelectTrigger>
               <SelectContent>
@@ -507,7 +451,7 @@ const OEEDashboard = memo(function OEEDashboard() {
             </Select>
 
             <Select value={studioId} onValueChange={setStudioId}>
-              <SelectTrigger className="w-[120px] sm:w-36 md:w-52 glass-card border-primary/20">
+              <SelectTrigger aria-label="Studio" className="w-[120px] sm:w-36 md:w-52 glass-card border-primary/20">
                 <SelectValue placeholder="Studio" />
               </SelectTrigger>
               <SelectContent>
@@ -518,7 +462,7 @@ const OEEDashboard = memo(function OEEDashboard() {
             </Select>
 
             <Select value={techniqueId} onValueChange={setTechniqueId}>
-              <SelectTrigger className="w-[110px] sm:w-32 md:w-44 glass-card border-primary/20">
+              <SelectTrigger aria-label={t('common.technique', 'Técnica')} className="w-[110px] sm:w-32 md:w-44 glass-card border-primary/20">
                 <SelectValue placeholder={t('common.technique', 'Técnica')} />
               </SelectTrigger>
               <SelectContent>
@@ -536,7 +480,7 @@ const OEEDashboard = memo(function OEEDashboard() {
             </Select>
 
             <Select value={machineId} onValueChange={setMachineId}>
-              <SelectTrigger className="w-[110px] sm:w-32 md:w-44 glass-card border-primary/20">
+              <SelectTrigger aria-label={t('common.machine', 'Máquina')} className="w-[110px] sm:w-32 md:w-44 glass-card border-primary/20">
                 <SelectValue placeholder={t('common.machine', 'Máquina')} />
               </SelectTrigger>
               <SelectContent>
@@ -550,7 +494,7 @@ const OEEDashboard = memo(function OEEDashboard() {
             </Select>
 
             <Select value={shift} onValueChange={setShift}>
-              <SelectTrigger className="w-[100px] sm:w-28 md:w-36 glass-card border-primary/20">
+              <SelectTrigger aria-label="Turno" className="w-[100px] sm:w-28 md:w-36 glass-card border-primary/20">
                 <SelectValue placeholder="Turno" />
               </SelectTrigger>
               <SelectContent>
@@ -601,12 +545,12 @@ const OEEDashboard = memo(function OEEDashboard() {
         
         {/* Predictive Maintenance & Health Insights */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
+          <SectionErrorBoundary compact><Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
             <PredictiveAlerts alerts={data.maintenanceAlerts} />
-          </Suspense>
-          <Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
+          </Suspense></SectionErrorBoundary>
+          <SectionErrorBoundary compact><Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
             <OEERecommendations data={data} />
-          </Suspense>
+          </Suspense></SectionErrorBoundary>
         </div>
 
         <div className="flex flex-col lg:flex-row gap-4">
@@ -755,7 +699,7 @@ const OEEDashboard = memo(function OEEDashboard() {
                 <div className="flex items-center gap-2 bg-background/50 p-1 rounded-lg border border-border/50">
                   <span className="text-[10px] font-bold text-muted-foreground uppercase px-2">Setor:</span>
                   <Select value={industryBenchmark} onValueChange={setIndustryBenchmark}>
-                    <SelectTrigger className="h-7 w-40 text-[10px] font-bold border-none bg-transparent">
+                    <SelectTrigger aria-label="Setor de referência" className="h-7 w-40 text-[10px] font-bold border-none bg-transparent">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -853,10 +797,10 @@ const OEEDashboard = memo(function OEEDashboard() {
 
               <div className="mt-8 space-y-6">
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-center text-primary/60">Detalhamento por Unidade</p>
-                <Suspense fallback={<div className="h-48 animate-pulse bg-muted rounded-xl" />}>
+                <SectionErrorBoundary compact><Suspense fallback={<div className="h-48 animate-pulse bg-muted rounded-xl" />}>
                   {machineId !== 'all' ? (
                     <OEECalculationAudit 
-                      machine={data.byMachine.find(m => m.machineId === machineId)!} 
+                      machine={data.byMachine.find(m => m.machineId === machineId) as (typeof data.byMachine)[number]} 
                     />
                   ) : (
                     <OEECalculationAudit 
@@ -884,7 +828,7 @@ const OEEDashboard = memo(function OEEDashboard() {
                       }} 
                     />
                   )}
-                </Suspense>
+                </Suspense></SectionErrorBoundary>
               </div>
 
               <div className="mt-4 p-4 rounded-lg bg-muted/30 border border-border/50">
@@ -942,9 +886,9 @@ const OEEDashboard = memo(function OEEDashboard() {
           </Card>
         )}
 
-        <Suspense fallback={<ChartSkeleton />}>
+        <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
           <HyperInsights />
-        </Suspense>
+        </Suspense></SectionErrorBoundary>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="bg-background/50 border border-primary/20 p-1 flex-wrap h-auto">
@@ -969,14 +913,14 @@ const OEEDashboard = memo(function OEEDashboard() {
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6 focus-visible:outline-none outline-none">
-            <Suspense fallback={<ChartSkeleton />}>
+            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
               <StudioHealthMonitor studios={data.byStudio.filter(s => s.maintenanceStatus !== 'optimal') || []} />
-            </Suspense>
+            </Suspense></SectionErrorBoundary>
 
 
-            <Suspense fallback={<div className="h-48 animate-pulse bg-muted rounded-xl" />}>
+            <SectionErrorBoundary compact><Suspense fallback={<div className="h-48 animate-pulse bg-muted rounded-xl" />}>
               <StudioEfficiencyGrid studios={data.byStudio || []} />
-            </Suspense>
+            </Suspense></SectionErrorBoundary>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <OEEGaugeCard 
@@ -1019,17 +963,17 @@ const OEEDashboard = memo(function OEEDashboard() {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                <div className="lg:col-span-2 space-y-6">
-                 <Suspense fallback={<ChartSkeleton />}>
+                 <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
                     <OEETrendChart data={data.trendData} worldClassBenchmark={data.worldClassBenchmark} />
-                 </Suspense>
+                 </Suspense></SectionErrorBoundary>
                  
-                 <Suspense fallback={<ChartSkeleton />}>
+                 <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
                     <OEEHeatmap data={data.heatmapData.length > 0 ? data.heatmapData : data.byMachine.map(m => ({
                       machineId: m.machineId,
                       machineName: m.machineName,
                       data: data.trendData
                     }))} />
-                 </Suspense>
+                 </Suspense></SectionErrorBoundary>
                </div>
                
                <div className="space-y-6">
@@ -1102,20 +1046,20 @@ const OEEDashboard = memo(function OEEDashboard() {
                </div>
             </div>
 
-            <Suspense fallback={<ChartSkeleton />}>
+            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
                <OEERecommendations data={data} />
-            </Suspense>
+            </Suspense></SectionErrorBoundary>
 
 
           </TabsContent>
 
           <TabsContent value="studios" className="space-y-6 focus-visible:outline-none outline-none">
-            <Suspense fallback={<ChartSkeleton />}>
+            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
               <StudioHealthMonitor studios={data.byStudio || []} />
-            </Suspense>
-            <Suspense fallback={<ChartSkeleton />}>
+            </Suspense></SectionErrorBoundary>
+            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
               <StudioEfficiencyGrid studios={data.byStudio || []} />
-            </Suspense>
+            </Suspense></SectionErrorBoundary>
 
 
 
@@ -1196,9 +1140,9 @@ const OEEDashboard = memo(function OEEDashboard() {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2">
-                 <Suspense fallback={<ChartSkeleton />}>
+                 <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
                     <MaterialEfficiencyChart materials={data.byMaterial || []} />
-                 </Suspense>
+                 </Suspense></SectionErrorBoundary>
               </div>
               <div className="space-y-6">
                  <Card className="bg-primary/5 border-primary/20 h-full flex flex-col justify-center items-center p-8 text-center relative overflow-hidden">
@@ -1208,7 +1152,7 @@ const OEEDashboard = memo(function OEEDashboard() {
                     <p className="text-sm text-muted-foreground max-w-[200px]">
                        A excelência operacional da FAST GRAVAÇÕES é monitorada em tempo real com inteligência Studio.
                     </p>
-                    <div className="mt-6 font-display font-black text-6xl opacity-10 select-none">FAST</div>
+                    <div className="mt-6 text-title font-black text-6xl opacity-10 select-none">FAST</div>
                  </Card>
               </div>
             </div>
@@ -1277,26 +1221,26 @@ const OEEDashboard = memo(function OEEDashboard() {
           <TabsContent value="losses" className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-6">
-                <Suspense fallback={<ChartSkeleton />}><OEELossDrilldown filters={lossFilters} /></Suspense>
-                <Suspense fallback={<ChartSkeleton />}><OEELossesChart availabilityLosses={data.availabilityLosses} performanceLosses={data.performanceLosses} qualityLosses={data.qualityLosses} overallOEE={data.overallOEE} /></Suspense>
+                <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEELossDrilldown filters={lossFilters} /></Suspense></SectionErrorBoundary>
+                <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEELossesChart availabilityLosses={data.availabilityLosses} performanceLosses={data.performanceLosses} qualityLosses={data.qualityLosses} overallOEE={data.overallOEE} /></Suspense></SectionErrorBoundary>
               </div>
               <div className="space-y-6">
-                <Suspense fallback={<ChartSkeleton />}><ParetoLossesChart losses={losses || []} /></Suspense>
+                <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><ParetoLossesChart losses={losses || []} /></Suspense></SectionErrorBoundary>
               </div>
             </div>
           </TabsContent>
 
           <TabsContent value="machines" className="space-y-6">
-            <Suspense fallback={<ChartSkeleton />}>
+            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
               <OEERankingGap machines={data.byMachine} techniques={data.byTechnique} targetOEE={currentBenchmark.target} />
-            </Suspense>
-            <Suspense fallback={<TableSkeleton />}><OEEMachineTable machines={data.byMachine} /></Suspense>
-            <Suspense fallback={<ChartSkeleton />}><OEETechniqueComparison techniques={data.byTechnique} worldClassBenchmark={data.worldClassBenchmark} /></Suspense>
+            </Suspense></SectionErrorBoundary>
+            <SectionErrorBoundary compact><Suspense fallback={<TableSkeleton />}><OEEMachineTable machines={data.byMachine} /></Suspense></SectionErrorBoundary>
+            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEETechniqueComparison techniques={data.byTechnique} worldClassBenchmark={data.worldClassBenchmark} /></Suspense></SectionErrorBoundary>
           </TabsContent>
 
           <TabsContent value="heatmap" className="space-y-6">
-            <Suspense fallback={<ChartSkeleton />}><OEETrendChart data={data.trendData} worldClassBenchmark={data.worldClassBenchmark} comparison={data.comparison} /></Suspense>
-            <Suspense fallback={<ChartSkeleton />}><OEEHeatmap data={data.heatmapData} /></Suspense>
+            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEETrendChart data={data.trendData} worldClassBenchmark={data.worldClassBenchmark} comparison={data.comparison} /></Suspense></SectionErrorBoundary>
+            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEEHeatmap data={data.heatmapData} /></Suspense></SectionErrorBoundary>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Card className="bg-success/5 border-success/20"><CardContent className="pt-6"><h3 className="font-bold">Resíduos Evitados</h3><p className="text-3xl font-black text-success">{(data.overallQuality * 100).toFixed(0)} kg</p></CardContent></Card>
               <Card className="bg-indicator-info/5 border-indicator-info/20"><CardContent className="pt-6"><h3 className="font-bold">Otimização</h3><p className="text-3xl font-black text-indicator-info">{(data.overallPerformance * 1.2).toFixed(1)}%</p></CardContent></Card>
@@ -1305,9 +1249,9 @@ const OEEDashboard = memo(function OEEDashboard() {
           </TabsContent>
           
           <TabsContent value="shifts" className="space-y-6">
-            <Suspense fallback={<ChartSkeleton />}>
+            <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
               <OEEShiftComparison shifts={data.byShift || []} />
-            </Suspense>
+            </Suspense></SectionErrorBoundary>
           </TabsContent>
         </Tabs>
 
@@ -1329,6 +1273,7 @@ const OEEDashboard = memo(function OEEDashboard() {
           </CardContent>
         </Card>
       </div>
+    </MainLayout>
   );
 });
 
