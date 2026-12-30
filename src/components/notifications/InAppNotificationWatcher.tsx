@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useNotificationsContext } from '@/contexts/NotificationsContext';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 
 const statusLabels: Record<string, string> = {
   queue: 'Na Fila', ready: 'No Jeito', scheduled: 'Agendado',

@@ -1,4 +1,4 @@
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,7 +20,7 @@ import {
   Globe,
   Command
 } from 'lucide-react';
-import { useBlockedIPs, useRateLimitLogs, useSecurityEvents } from '@/features/admin';
+import { useBlockedIPs, useRateLimitLogs, useSecurityEvents } from '@/hooks/useRateLimitLogs';
 import { BlockedIPsPanel } from '@/components/security/BlockedIPsPanel';
 import { RateLimitSettings } from '@/components/security/RateLimitSettings';
 import { SecurityEventsLog } from '@/components/security/SecurityEventsLog';
@@ -34,8 +34,8 @@ import { SecurityOverviewCard } from '@/components/security/SecurityOverviewCard
 import { ActiveDevicesPanel } from '@/components/security/ActiveDevicesPanel';
 import { SecurityAlertsPanel } from '@/components/security/SecurityAlertsPanel';
 import { PushNotificationSettings } from '@/components/security/PushNotificationSettings';
-
-import { useMFA } from '@/features/auth';
+import { PasskeySettings } from '@/components/security/PasskeySettings';
+import { useMFA } from '@/hooks/useMFA';
 import { useUserDevices } from '@/hooks/useUserDevices';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
@@ -229,7 +229,7 @@ export default function SecurityDashboard() {
               <MFASettings />
               <PushNotificationSettings />
             </div>
-            
+            <PasskeySettings />
           </div>
         </TabsContent>
 

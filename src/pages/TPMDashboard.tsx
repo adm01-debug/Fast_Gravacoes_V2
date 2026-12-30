@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTPM } from '@/hooks/useTPM';
 import { useTPMNotifications } from '@/hooks/useTPMNotifications';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { TPMAlertsPanel } from '@/components/tpm/TPMAlertsPanel';
 import { TPMParameterAlerts } from '@/components/tpm/TPMParameterAlerts';
 import { TPMCalendar } from '@/components/tpm/TPMCalendar';
@@ -108,7 +108,7 @@ export default function TPMDashboard() {
   return (
     <MainLayout>
       <Helmet>
-        <title>TPM - Manutenção Preventiva | FAST GRAVAÇÕES</title>
+        <title>TPM - Manutenção Preventiva | Sistema de Gravação</title>
       </Helmet>
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">

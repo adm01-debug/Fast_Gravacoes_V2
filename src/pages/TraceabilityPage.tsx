@@ -33,8 +33,8 @@ import {
 } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Progress } from '@/components/ui/progress';
-import { useProductionLots, useTraceabilityMutations, ProductionLot } from '@/features/inventory';
-import { useJobs } from '@/features/jobs';
+import { useProductionLots, useTraceabilityMutations, ProductionLot } from '@/hooks/useTraceability';
+import { useJobs } from '@/hooks/useJobs';
 import LotDetailsModal from '@/components/traceability/LotDetailsModal';
 import LotGenealogyView from '@/components/traceability/LotGenealogyView';
 import { TraceabilityStatsCards } from '@/components/traceability/TraceabilityStatsCards';
@@ -242,7 +242,7 @@ export default function TraceabilityPage() {
   return (
     <MainLayout>
       <Helmet>
-        <title>Rastreabilidade | Qualidade + Velocidade</title>
+        <title>Rastreabilidade | Sistema de Produção</title>
       </Helmet>
 
       <div className="space-y-6 pb-20">

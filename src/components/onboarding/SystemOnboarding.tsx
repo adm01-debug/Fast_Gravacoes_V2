@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Joyride, Step, STATUS } from 'react-joyride';
 import { useTranslation } from 'react-i18next';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from 'next-themes';
 
 export const SystemOnboarding = () => {
@@ -25,7 +25,7 @@ export const SystemOnboarding = () => {
     {
       target: 'body',
       placement: 'center',
-      title: t('onboarding.welcome.title', { defaultValue: 'Bem-vindo ao FAST GRAVAÇÕES!' }),
+      title: t('onboarding.welcome.title', { defaultValue: 'Bem-vindo ao Fast Gravações!' }),
       content: t('onboarding.welcome.content', { defaultValue: 'Vamos fazer um tour rápido para você conhecer as principais funcionalidades da sua nova Fábrica Autônoma.' }),
     },
     {

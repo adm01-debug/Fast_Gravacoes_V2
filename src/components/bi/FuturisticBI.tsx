@@ -15,7 +15,7 @@ import { format } from 'date-fns';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { useOperatorProductivity } from '@/features/production';
+import { useOperatorProductivity } from '@/hooks/useOperatorProductivity';
 import { useTPM } from '@/hooks/useTPM';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
@@ -23,7 +23,7 @@ import { DrillDownDialog } from './drilldown/DrillDownDialog';
 import { LossesTable } from './losses/LossesTable';
 import { DelaysAnalysis } from './delays/DelaysAnalysis';
 import { FuturisticStatCard } from './FuturisticStatCard';
-import { useBIExport } from '@/features/admin';
+import { useBIExport } from '@/hooks/useBIExport';
 import { BITooltip } from './BITooltip';
 import { BIEmptyState } from './BIEmptyState';
 import { BILoadingSkeleton } from './BILoadingSkeleton';
@@ -119,7 +119,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
 
   const studioData = useMemo(() => {
     if (!biMetrics.machineUtilization) return [];
-    const machineGroups: Record<string, BIMetrics['machineUtilization']> = {};
+    const machineGroups: Record<string, any[]> = {};
     (biMetrics.machineUtilization as BIMetrics['machineUtilization']).forEach((m) => {
       const studioName = m.technique.includes('Laser') ? 'Studio Alfa' :
                         m.technique.includes('UV') ? 'Studio Beta' :
@@ -128,8 +128,8 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
       machineGroups[studioName].push(m);
     });
     return Object.entries(machineGroups).map(([name, machines]) => {
-      const totalJobs = machines.reduce((sum: number, m) => sum + m.totalJobs, 0);
-      const avgUtilization = machines.reduce((sum: number, m) => sum + m.utilization, 0) / machines.length;
+      const totalJobs = machines.reduce((sum: number, m: any) => sum + m.totalJobs, 0);
+      const avgUtilization = machines.reduce((sum: number, m: any) => sum + m.utilization, 0) / machines.length;
       return {
         name,
         jobs: totalJobs,
@@ -357,9 +357,6 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
             onShowDetails={(job) => handleDrillDown(`PERDAS DETALHADAS: ${job.order_number || job.id}`, 'lost')}
           />
         </div>
-        <Suspense fallback={<div className="h-full bg-black/20 animate-pulse rounded-2xl" />}>
-          <BIAIInsights biMetrics={biMetrics} oeeData={oeeData} />
-        </Suspense>
         <BIPredictiveROI biMetrics={biMetrics} />
       </div>
 
