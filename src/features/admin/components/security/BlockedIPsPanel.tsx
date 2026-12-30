@@ -1,11 +1,6 @@
 import { useState } from 'react';
-import {
-  useBlockedIPs,
-  useBlockedIPsHistory,
-  useBlockIP,
-  useUnblockIP
-} from '@/features/admin';
-import { useRealtimeBlockedIPs } from '@/features/admin';
+import { useBlockedIPs, useBlockedIPsHistory, useBlockIP, useUnblockIP, isBlockedIPActive } from '@/features/admin/hooks/useRateLimitLogs';
+import { useRealtimeBlockedIPs } from '@/features/admin/hooks/useSecurityEvents';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,16 +17,6 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -46,16 +31,17 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 export function BlockedIPsPanel() {
   const { data: blockedIPs, isLoading } = useBlockedIPs();
-  const { data: history } = useBlockedIPsHistory();
+  const { data: history, isLoading: isLoadingHistory } = useBlockedIPsHistory();
   const { newBlocks } = useRealtimeBlockedIPs();
   const blockIP = useBlockIP();
   const unblockIP = useUnblockIP();
 
   const [showAddDialog, setShowAddDialog] = useState(false);
-  const [ipToUnblock, setIpToUnblock] = useState<string | null>(null);
+  const { confirm } = useConfirmation();
   const [newIP, setNewIP] = useState('');
   const [reason, setReason] = useState('');
   const [isPermanent, setIsPermanent] = useState(false);
@@ -82,17 +68,25 @@ export function BlockedIPsPanel() {
     setExpiresHours('24');
   };
 
-  const handleUnblock = async () => {
-    if (!ipToUnblock) return;
-    await unblockIP.mutateAsync(ipToUnblock);
-    setIpToUnblock(null);
+  const handleUnblock = async (id: string) => {
+    const confirmado = await confirm({
+      title: 'Desbloquear IP?',
+      description: 'Este IP poderá acessar o sistema novamente.',
+      confirmLabel: 'Desbloquear',
+    });
+    if (confirmado) await unblockIP.mutateAsync(id);
   };
 
-  // Merge realtime new blocks with existing
+  // Merge realtime new blocks with existing. O bloqueio chega pelo realtime ainda
+  // valendo, mas fica em `newBlocks` depois de vencer (observação da #565): o
+  // `.filter` de prazo no fim cobre as duas origens, por isso fecha a lista toda.
   const allBlocked = [
     ...newBlocks.filter(nb => !blockedIPs?.some(b => b.id === nb.id)),
     ...(blockedIPs || [])
-  ];
+  ].filter(ip => isBlockedIPActive(ip));
+
+  // Ainda abertos no banco, mas o login já não barra: validade vencida ou ausente.
+  const expiredBlocked = (history || []).filter(ip => !ip.unblocked_at && !isBlockedIPActive(ip));
 
   return (
     <Card>
@@ -120,6 +114,10 @@ export function BlockedIPsPanel() {
               <ShieldOff className="h-4 w-4" />
               Ativos ({allBlocked.length})
             </TabsTrigger>
+            <TabsTrigger value="expired" className="gap-2">
+              <Clock className="h-4 w-4" />
+              Expirados ({expiredBlocked.length})
+            </TabsTrigger>
             <TabsTrigger value="history" className="gap-2">
               <History className="h-4 w-4" />
               Histórico
@@ -138,7 +136,7 @@ export function BlockedIPsPanel() {
               </div>
             ) : (
               <ScrollArea className="h-[400px]">
-                <Table>
+                <Table caption="IPs bloqueados">
                   <TableHeader>
                     <TableRow>
                       <TableHead>IP</TableHead>
@@ -174,7 +172,66 @@ export function BlockedIPsPanel() {
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => setIpToUnblock(ip.id)}
+                            onClick={() => void handleUnblock(ip.id)}
+                          >
+                            <Unlock className="h-4 w-4 mr-1" />
+                            Desbloquear
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </ScrollArea>
+            )}
+          </TabsContent>
+
+          <TabsContent value="expired">
+            {isLoadingHistory ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="h-6 w-6 animate-spin" />
+              </div>
+            ) : expiredBlocked.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <Clock className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                <p>Nenhum bloqueio expirado em aberto</p>
+              </div>
+            ) : (
+              <ScrollArea className="h-[400px]">
+                <Table caption="IPs com bloqueio expirado">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>IP</TableHead>
+                      <TableHead>Motivo</TableHead>
+                      <TableHead>Bloqueado em</TableHead>
+                      <TableHead>Validade</TableHead>
+                      <TableHead className="text-right">Ações</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {expiredBlocked.map((ip) => (
+                      <TableRow key={ip.id}>
+                        <TableCell className="font-mono">{ip.ip_address}</TableCell>
+                        <TableCell className="max-w-[200px] truncate">
+                          {ip.reason}
+                        </TableCell>
+                        <TableCell>
+                          {format(new Date(ip.blocked_at), "dd/MM/yy HH:mm", { locale: ptBR })}
+                        </TableCell>
+                        <TableCell>
+                          {ip.expires_at ? (
+                            <Badge variant="outline">
+                              Venceu em {format(new Date(ip.expires_at), "dd/MM HH:mm", { locale: ptBR })}
+                            </Badge>
+                          ) : (
+                            <Badge variant="secondary">Sem validade</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => void handleUnblock(ip.id)}
                           >
                             <Unlock className="h-4 w-4 mr-1" />
                             Desbloquear
@@ -190,7 +247,7 @@ export function BlockedIPsPanel() {
 
           <TabsContent value="history">
             <ScrollArea className="h-[400px]">
-              <Table>
+              <Table caption="Historico de IPs bloqueados">
                 <TableHeader>
                   <TableRow>
                     <TableHead>IP</TableHead>
@@ -308,23 +365,6 @@ export function BlockedIPsPanel() {
         </DialogContent>
       </Dialog>
 
-      {/* Unblock Confirmation */}
-      <AlertDialog open={!!ipToUnblock} onOpenChange={() => setIpToUnblock(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Desbloquear IP?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Este IP poderá acessar o sistema novamente.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleUnblock}>
-              Desbloquear
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </Card>
   );
 }

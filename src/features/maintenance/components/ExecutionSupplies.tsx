@@ -1,4 +1,3 @@
-import { Badge } from '@/components/ui/badge';
 
 interface SupplyUsed {
   name: string;
@@ -29,11 +28,11 @@ export function ExecutionSupplies({ suppliesUsed, technicalSheet }: ExecutionSup
         suppliesUsed.map((s, idx: number) => (
           <div key={idx} className="flex justify-between items-center p-3 rounded-lg bg-success/5 border border-success/10">
             <div className="flex flex-col">
-              <span className="text-[10px] font-bold uppercase text-success">Utilizado {s.alternative_used ? '(Alternativo)' : ''}</span>
+              <span className="text-xs font-bold uppercase text-success">Utilizado {s.alternative_used ? '(Alternativo)' : ''}</span>
               <span className="text-sm font-medium">{s.name}</span>
             </div>
             <div className="flex flex-col items-end">
-              <span className="text-[10px] font-bold uppercase text-muted-foreground">Quantidade</span>
+              <span className="text-xs font-bold uppercase text-muted-foreground">Quantidade</span>
               <span className="text-sm font-bold">{s.quantity}</span>
             </div>
           </div>

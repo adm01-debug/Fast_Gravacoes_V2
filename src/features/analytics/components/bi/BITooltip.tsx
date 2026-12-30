@@ -1,4 +1,3 @@
-import { cn } from '@/lib/utils';
 
 interface BITooltipProps {
   active?: boolean;
@@ -21,7 +20,7 @@ export function BITooltip({ active, payload, label, prefix = '', showPercentage 
     return (
       <div className="bg-black/95 border border-primary/30 backdrop-blur-2xl p-4 rounded-xl shadow-[0_0_30px_rgba(var(--primary-rgb),0.15)] animate-in fade-in zoom-in duration-200 min-w-[160px]">
         <div className="flex items-center justify-between mb-2 pb-2 border-b border-white/10">
-          <p className="text-[10px] text-muted-foreground uppercase tracking-[0.2em] font-bold">{label}</p>
+          <p className="text-xs text-muted-foreground uppercase tracking-[0.2em] font-bold">{label}</p>
         </div>
         <div className="space-y-2.5">
           {payload.map((entry, index) => {
@@ -46,7 +45,7 @@ export function BITooltip({ active, payload, label, prefix = '', showPercentage 
                         style={{ width: `${percentage}%`, backgroundColor: entry.color + '40' }}
                       />
                     </div>
-                    <span className="text-[9px] text-muted-foreground font-mono">{percentage}%</span>
+                    <span className="text-[11px] text-muted-foreground font-mono">{percentage}%</span>
                   </div>
                 )}
               </div>
