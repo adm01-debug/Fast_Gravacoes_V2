@@ -299,8 +299,8 @@ export const ScanStatsChart = () => {
                     cx="50%"
                     cy="50%"
                     outerRadius={80}
-                    label={({ label, percent }) =>
-                      `${label}: ${(percent * 100).toFixed(0)}%`
+                    label={({ name, percent }) =>
+                      `${name}: ${((percent ?? 0) * 100).toFixed(0)}%`
                     }
                     labelLine={false}
                   >

@@ -28,37 +28,6 @@ export interface PackagingSlaOverrideInput {
   is_active?: boolean;
 }
 
-export interface PackagingSlaOverrideHistoryEntry {
-  id: string;
-  override_id: string;
-  operacao: 'criacao' | 'alteracao' | 'desativacao' | 'remocao';
-  antes: Partial<PackagingSlaOverride> | null;
-  depois: Partial<PackagingSlaOverride> | null;
-  alterado_por: string | null;
-  alterado_em: string;
-}
-
-const HISTORY_KEY = ['packaging-sla-override-history'] as const;
-
-/** E416: quem mudou cada prazo, quando, e qual valor valia antes. */
-export function usePackagingSlaOverrideHistory(limit = 100) {
-  return useQuery<PackagingSlaOverrideHistoryEntry[]>({
-    queryKey: [...HISTORY_KEY, limit],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('packaging_sla_override_history')
-        .select('*')
-        .order('alterado_em', { ascending: false })
-        .limit(limit);
-      if (error) {
-        logger.error('usePackagingSlaOverrideHistory failed', error, 'packaging');
-        throw error;
-      }
-      return (data as PackagingSlaOverrideHistoryEntry[] | null) ?? [];
-    },
-    staleTime: 60_000,
-  });
-}
 const QUERY_KEY = ['packaging-sla-overrides'] as const;
 
 export function usePackagingSlaOverrides() {
@@ -102,10 +71,7 @@ export function usePackagingSlaOverrideMutations() {
         if (error) throw error;
       }
     },
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: QUERY_KEY });
-      void qc.invalidateQueries({ queryKey: HISTORY_KEY });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEY }),
   });
 
   const remove = useMutation({
@@ -113,10 +79,7 @@ export function usePackagingSlaOverrideMutations() {
       const { error } = await supabase.from('packaging_sla_overrides').delete().eq('id', id);
       if (error) throw error;
     },
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: QUERY_KEY });
-      void qc.invalidateQueries({ queryKey: HISTORY_KEY });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEY }),
   });
 
   return { save, remove };
