@@ -10,43 +10,19 @@
  *
  * Deduplicação: grava um marcador em `public.push_notifications`
  * (`data->>'type' = 'cron_email_sent'`) e não reenvia para a mesma rotina
- * dentro da janela de `DEDUPE_HOURS`. O aviso no aplicativo (`cron_alert`)
- * tem deduplicação própria e é gravado mesmo quando o e-mail não sai.
- * Opt-out de e-mail desliga apenas o e-mail: o aviso na central continua.
- * Cada linha grava `data->>'email_enviado'` com o resultado da rodada para
- * AQUELE destinatário (só `true` quando ele tinha e-mail pendente e o
- * provedor aceitou o lote), e a resposta HTTP devolve `failed` com as rotinas
- * cujo envio não foi aceito — recusa do provedor ou ausência de resposta —
- * inclusive quando o aviso na central já existia.
- *
- * Marcador só conta quando existe para TODOS os destinatários ativos: a RLS
- * deixa cada usuário inserir a própria notificação, então aceitar uma linha
- * isolada permitiria a um usuário suprimir o aviso dos outros. O mesmo
- * critério vale para os avisos `cron_failure`/`cron_stale` que
- * `snapshot_cron_health()` já grava, para não duplicar na central o mesmo
- * problema da mesma rotina.
+ * dentro da janela de `DEDUPE_HOURS`.
  *
  * Autenticação: exclusivamente via `x-cron-secret` (fail-closed) — não é um
  * endpoint de usuário.
  */
-import {
-  agruparMarcadores,
-  classifyResendHttp,
-  decidirRegistroAlerta,
-  destinatariosPendentes,
-  marcadorParaTodos,
-  MOTIVO_SEM_CREDENCIAL,
-} from "../_shared/emailDelivery.ts";
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
 
 const FAILURE_THRESHOLD = 3;
 const DEDUPE_HOURS = 6;
-/** `snapshot_cron_health()` usa 12h para rotina silenciosa; espelha a janela. */
-const STALE_DEDUPE_HOURS = 12;
 const FROM = "Fast Gravações <alertas@resend.dev>";
 
 interface HealthRow {
@@ -109,43 +85,6 @@ function buildHtml(row: HealthRow, kind: "failure" | "stale"): string {
   }
       <p style="color:#71717a;font-size:12px">Verifique o painel Administração › Monitoramento.</p>
     </div>`;
-}
-
-/**
- * Dispara o POST no Resend e classifica o resultado.
- *
- * Falha de rede (fetch que lança, sem resposta HTTP) conta como "não saiu" em
- * vez de derrubar a rodada: as rotinas seguintes ainda precisam ser avaliadas
- * e o aviso na central tem de ser gravado.
- */
-async function enviarAlertaEmail(
-  apiKey: string,
-  emails: string[],
-  row: HealthRow,
-  kind: "failure" | "stale",
-) {
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: FROM,
-        to: emails,
-        subject: `[Fast Gravações] ${
-          kind === "failure" ? "Rotina falhando" : "Rotina silenciosa"
-        }: ${row.jobname ?? row.jobid}`,
-        html: buildHtml(row, kind),
-      }),
-    });
-    // 2xx já é aceite do provedor: corpo ilegível não pode derrubar a rodada.
-    const corpo = await res.text().catch(() => "");
-    return classifyResendHttp(res.status, corpo);
-  } catch (e) {
-    return { ok: false, reason: `sem resposta do provedor: ${String(e)}` };
-  }
 }
 
 serve(async (req) => {
@@ -215,125 +154,70 @@ serve(async (req) => {
     );
 
     const emailRecipientIds = recipientIds.filter((id) => !optedOut.has(id));
-        const emailPorId = new Map<string, string>();
+    const emails: string[] = [];
     for (const id of emailRecipientIds) {
       const { data: u } = await supabase.auth.admin.getUserById(id);
-          if (u?.user?.email) emailPorId.set(id, u.user.email);
-    }
-        const emails: string[] = Array.from(emailPorId.values());
-
-    if (recipientIds.length === 0) {
-      return json({ sent: 0, reason: "sem destinatários ativos" });
+      if (u?.user?.email) emails.push(u.user.email);
     }
 
-    // Motivo pelo qual o e-mail não pode sair nesta rodada (null = pode).
-    // Opt-out de e-mail silencia só o e-mail: o aviso na central continua.
-    const motivoSemEmail = !resendApiKey
-      ? MOTIVO_SEM_CREDENCIAL
-      : emails.length === 0
-      ? "nenhum destinatário com e-mail habilitado"
-      : null;
+    if (emails.length === 0) {
+      return json({ sent: 0, reason: "sem destinatários (opt-out ou sem e-mail)" });
+    }
+
 
     const dedupeSince = new Date(Date.now() - DEDUPE_HOURS * 60 * 60 * 1000).toISOString();
-    const staleSince = new Date(Date.now() - STALE_DEDUPE_HOURS * 60 * 60 * 1000).toISOString();
-    const marcadoresPorTipo = (type: string, since: string) =>
-      supabase
-        .from("push_notifications")
-        .select("data, user_id")
-        .gte("created_at", since)
-        .eq("data->>type", type)
-        .limit(500);
+    const { data: recent } = await supabase
+      .from("push_notifications")
+      .select("data")
+      .gte("created_at", dedupeSince)
+      .eq("data->>type", "cron_email_sent")
+      .limit(200);
 
-    const [enviados, avisosFuncao, avisosColeta, silenciosasColeta] = await Promise.all([
-      marcadoresPorTipo("cron_email_sent", dedupeSince),
-      marcadoresPorTipo("cron_alert", dedupeSince),
-      marcadoresPorTipo("cron_failure", dedupeSince),
-      marcadoresPorTipo("cron_stale", staleSince),
-    ]);
-
-    const jaEnviadoPorEmail = agruparMarcadores(enviados.data);
-    const avisosDaFuncao = agruparMarcadores(avisosFuncao.data);
-    const falhasDaColeta = agruparMarcadores(avisosColeta.data);
-    const silenciosasDaColeta = agruparMarcadores(silenciosasColeta.data);
-
-    // `snapshot_cron_health()` já avisa falha/silêncio para os mesmos
-    // destinatários: sem isso a central ganharia um segundo aviso idêntico.
-        // O e-mail já aceito pelo provedor também é aviso dado: considerar só os
-        // marcadores da coleta fazia a rodada seguinte acusar "e-mail não enviado"
-        // quando alguém entrava no grupo depois da coleta.
-    const jaAvisadoNoApp = (jobid: string, kind: "failure" | "stale") =>
-          marcadorParaTodos(jaEnviadoPorEmail, jobid, recipientIds) ||
-      marcadorParaTodos(avisosDaFuncao, jobid, recipientIds) ||
-      marcadorParaTodos(kind === "failure" ? falhasDaColeta : silenciosasDaColeta, jobid, recipientIds);
+    const alreadySent = new Set(
+      (recent ?? []).map((r) => String((r.data as Record<string, unknown> | null)?.jobid ?? "")),
+    );
 
     let sent = 0;
-    let falhas = 0;
     const skipped: number[] = [];
-    const semCredencial: number[] = [];
-    const semDestinatario: number[] = [];
-    const avisosNoApp: number[] = [];
-    const falhasDeEnvio: number[] = [];
 
     for (const { row, kind } of problems) {
-      const jobid = String(row.jobid);
-      let emailSaiu = false;
-
-          // Envia só para quem ainda não tem confirmação. Disparar para a lista
-                // inteira quando um único destinatário entrou no grupo depois do envio
-                // duplicava o alerta para quem já o havia recebido.
-                const pendentes = destinatariosPendentes(jaEnviadoPorEmail, jobid, emailRecipientIds);
-                const emailsPendentes = pendentes
-                  .map((id) => emailPorId.get(id))
-                  .filter((e): e is string => Boolean(e));
-                // Quem de fato tinha e-mail pendente: o resultado do lote vale
-                // por destinatário, não para toda a lista que recebe o aviso.
-                const comEmailPendente = new Set(pendentes.filter((id) => emailPorId.has(id)));
-
-                if (pendentes.length === 0) {
+      if (alreadySent.has(String(row.jobid))) {
         skipped.push(row.jobid);
-                } else if (motivoSemEmail === null && resendApiKey && emailsPendentes.length > 0) {
-                  const entrega = await enviarAlertaEmail(resendApiKey, emailsPendentes, row, kind);
-        if (!entrega.ok) {
-          console.error("[cron-alert-email] Resend error", entrega.reason);
-          // Recusa do provedor entra na contagem devolvida mesmo quando o aviso
-          // na central já existia: antes ela desaparecia da resposta.
-          falhas += 1;
-          falhasDeEnvio.push(row.jobid);
-        }
-        emailSaiu = entrega.ok;
-                } else if (motivoSemEmail === null) {
-                  // Quem falta já recebeu ou desligou o e-mail: não há envio a fazer e
-                  // um aviso de "e-mail não enviado" seria ruído para quem optou por não
-                  // receber. Sai sem gravar marcador; a próxima rodada reavalia.
-                  semDestinatario.push(row.jobid);
-                  continue;
-      } else {
-        // Falta de credencial ou de e-mail não pode apagar o alerta: ele segue
-        // para a central, sem afirmar que um e-mail saiu.
-        const motivo = motivoSemEmail ?? MOTIVO_SEM_CREDENCIAL;
-        console.error(`[cron-alert-email] ${motivo} — alerta por e-mail não enviado`);
-        if (motivo === MOTIVO_SEM_CREDENCIAL) semCredencial.push(row.jobid);
-        else semDestinatario.push(row.jobid);
+        continue;
       }
 
-      const registro = decidirRegistroAlerta(emailSaiu, jaAvisadoNoApp(jobid, kind));
-      if (registro === "confirmado") sent += 1;
-      if (registro === "nada") continue;
-      if (registro === "aviso_no_app") avisosNoApp.push(row.jobid);
+      if (resendApiKey) {
+        const res = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: FROM,
+            to: emails,
+            subject: `[Fast Gravações] ${
+              kind === "failure" ? "Rotina falhando" : "Rotina silenciosa"
+            }: ${row.jobname ?? row.jobid}`,
+            html: buildHtml(row, kind),
+          }),
+        });
+        if (!res.ok) {
+          console.error("[cron-alert-email] Resend error", res.status, await res.text());
+          continue;
+        }
+      } else {
+        console.warn("[cron-alert-email] RESEND_API_KEY ausente — apenas marcando envio.");
+      }
 
       await supabase.from("push_notifications").insert(
         recipientIds.map((userId) => ({
           user_id: userId,
           title: kind === "failure" ? "Rotina automática falhando" : "Rotina automática silenciosa",
-          body: registro === "confirmado"
-            ? `E-mail de alerta enviado sobre ${row.jobname ?? `job ${row.jobid}`}.`
-            : `Alerta no aplicativo sobre ${row.jobname ?? `job ${row.jobid}`}: e-mail não enviado (${
-              motivoSemEmail ?? "provedor recusou o envio"
-            }).`,
+          body: `E-mail de alerta enviado sobre ${row.jobname ?? `job ${row.jobid}`}.`,
           status: "sent",
           data: {
-            type: registro === "confirmado" ? "cron_email_sent" : "cron_alert",
-            email_enviado: registro === "confirmado" && comEmailPendente.has(userId),
+            type: "cron_email_sent",
             jobid: row.jobid,
             jobname: row.jobname,
             kind,
@@ -342,18 +226,11 @@ serve(async (req) => {
           },
         })),
       );
+
+      sent += 1;
     }
 
-    return json({
-      problems: problems.length,
-      sent,
-      failed: falhas,
-      skipped,
-      semCredencial,
-      semDestinatario,
-      avisosNoApp,
-      falhasDeEnvio,
-    });
+    return json({ problems: problems.length, sent, skipped });
   } catch (e) {
     console.error("[cron-alert-email] unexpected", e);
     return json({ error: "Internal error" }, 500);
