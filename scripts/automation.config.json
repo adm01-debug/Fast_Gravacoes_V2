@@ -526,61 +526,21 @@
       "id": "legacy-72b4078ad198edd3",
       "kind": "legacy",
       "files": [
-        "scripts/graphify/tests/test_integration.py"
+        "scripts/graphify/tests/test_integration.py",
+        "scripts/graphify/tests/test_alias_real.py",
+        "scripts/graphify/tests/test_classificacao.py",
+        "scripts/graphify/tests/test_sql_parser.py"
       ],
       "manual": [
         "python3",
-        "scripts/graphify/tests/test_integration.py"
+        "-m",
+        "pytest",
+        "scripts/graphify/tests"
       ],
       "triggers": [
         "manual"
       ],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
-    },
-    {
-      "id": "legacy-graphify-test-alias-real",
-      "kind": "legacy",
-      "files": [
-        "scripts/graphify/tests/test_alias_real.py"
-      ],
-      "manual": [
-        "python3",
-        "scripts/graphify/tests/test_alias_real.py"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Teste do extrator sobre arquivos reais; sem gatilho no CI, execucao manual apos revisar parametros e ambiente."
-    },
-    {
-      "id": "legacy-graphify-test-classificacao",
-      "kind": "legacy",
-      "files": [
-        "scripts/graphify/tests/test_classificacao.py"
-      ],
-      "manual": [
-        "python3",
-        "scripts/graphify/tests/test_classificacao.py"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Teste da classificacao do grafo; sem gatilho no CI, execucao manual apos revisar parametros e ambiente."
-    },
-    {
-      "id": "legacy-graphify-test-sql-parser",
-      "kind": "legacy",
-      "files": [
-        "scripts/graphify/tests/test_sql_parser.py"
-      ],
-      "manual": [
-        "python3",
-        "scripts/graphify/tests/test_sql_parser.py"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Teste do parser de SQL do grafo; sem gatilho no CI, execucao manual apos revisar parametros e ambiente."
     },
     {
       "id": "legacy-6add96711eef222b",
