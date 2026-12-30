@@ -36,8 +36,7 @@ concurrency:
 jobs:
   lint:
     name: Lint & Type Check
-    # A etiqueta com o número da execução deixa escolher qual PR o executor próprio atende antes.
-    runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && fromJSON(format('["executor-local","run-{0}"]', github.run_id)) || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -193,7 +192,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   tests:
     name: Tests
-    runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && fromJSON(format('["executor-local","run-{0}"]', github.run_id)) || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
     timeout-minutes: 40
     needs: [lint]
     # Unit + Deno + Simulation foram FUNDIDOS: os tres rodavam `npm ci` cada um
@@ -718,7 +717,7 @@ jobs:
   # ──────────────────────────────────────────────────────────────────────────
   automation-contracts:
     name: Contratos da automação local
-    runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && fromJSON(format('["executor-local","run-{0}"]', github.run_id)) || 'ubuntu-24.04' }}
+    runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
     timeout-minutes: 5
     needs: [tests]
     steps:
