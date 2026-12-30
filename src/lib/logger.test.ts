@@ -3,19 +3,30 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 // Mock the Supabase client so we can observe (and control) error_logs inserts.
 const insertMock = vi.fn();
 const getSessionMock = vi.fn();
+const onAuthStateChangeMock = vi.fn();
+// O logger assina o listener uma vez por modulo; guardamos o callback fora do
+// mock para sobreviver ao mockReset dos testes.
+let authCallback: ((event: string, session: unknown) => void) | null = null;
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: vi.fn(() => ({
       insert: insertMock,
     })),
     // Arrow de proposito: a fabrica do mock roda antes dos `const` acima.
-    auth: { getSession: (...args: unknown[]) => getSessionMock(...args) },
+    auth: {
+      getSession: (...args: unknown[]) => getSessionMock(...args),
+      onAuthStateChange: (callback: (event: string, session: unknown) => void) => {
+        authCallback = callback;
+        return onAuthStateChangeMock(callback);
+      },
+    },
   },
 }));
 
 import {
   logger,
   redactUrl,
+  resetarUsuarioEmCache,
   deveEnviarAlerta,
   resetarLimiteDeAlertas,
   ALERT_THROTTLE_MS,
@@ -298,6 +309,9 @@ describe('logger carimbo de user_id', () => {
     vi.useFakeTimers();
     insertMock.mockReset();
     insertMock.mockResolvedValue({ error: null });
+    resetarUsuarioEmCache();
+    onAuthStateChangeMock.mockReset();
+    onAuthStateChangeMock.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
     getSessionMock.mockReset();
   });
 
@@ -322,5 +336,32 @@ describe('logger carimbo de user_id', () => {
 
     expect(insertMock).toHaveBeenCalledTimes(1);
     expect(insertMock.mock.calls[0][0][0].user_id).toBe('user-123');
+  });
+
+  it('A.20.61: troca o dono carimbado quando a sessao muda sem recarregar a aba', async () => {
+    getSessionMock.mockResolvedValue({
+      data: { session: { user: { id: 'user-123' } } },
+    });
+    logger.error('evento do primeiro usuario');
+    await vi.advanceTimersByTimeAsync(2100);
+    expect(insertMock.mock.calls[0][0][0].user_id).toBe('user-123');
+
+    // Painel aberto: o outro usuario sai sem recarregar a pagina.
+    const callback = authCallback;
+    expect(callback).toBeTypeOf('function');
+    getSessionMock.mockResolvedValue({ data: { session: null } });
+    callback?.('SIGNED_OUT', null);
+
+    insertMock.mockClear();
+    logger.error('evento depois do logout');
+    await vi.advanceTimersByTimeAsync(2100);
+    expect(insertMock.mock.calls[0][0][0].user_id ?? null).toBeNull();
+
+    callback?.('SIGNED_IN', { user: { id: 'user-456' } });
+
+    insertMock.mockClear();
+    logger.error('evento do segundo usuario');
+    await vi.advanceTimersByTimeAsync(2100);
+    expect(insertMock.mock.calls[0][0][0].user_id).toBe('user-456');
   });
 });

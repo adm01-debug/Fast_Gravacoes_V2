@@ -98,13 +98,15 @@ let isFlushing = false;
 let currentUserId: string | null = null;
 let userIdLoaded = false;
 
-async function loadCurrentUserId(supabase: {
+type AuthComSessao = {
   auth: {
     getSession: () => Promise<{
       data: { session: { user: { id: string } } | null };
     }>;
   };
-}): Promise<string | null> {
+};
+
+async function loadCurrentUserId(supabase: AuthComSessao): Promise<string | null> {
   if (userIdLoaded) return currentUserId;
   try {
     const { data } = await supabase.auth.getSession();
@@ -121,6 +123,34 @@ async function loadCurrentUserId(supabase: {
     // Sem sessão legível: a linha é gravada sem dono, como antes.
   }
   return currentUserId;
+}
+
+// A.20.61: o id era lido uma vez e nunca mais. Quem entrava depois do primeiro
+// flush (ou trocava de usuário sem recarregar a aba) seguia gravando o dono
+// antigo — ou nenhum — e o painel de erros, que filtra por `user_id`, ficava
+// vazio. `onAuthStateChange` reabre o cache a cada mudança de sessão.
+const authListeners = new WeakSet<object>();
+
+function acompanharSessao(supabase: AuthComSessao): void {
+  const auth = supabase.auth as AuthComSessao['auth'] & {
+    onAuthStateChange?: (callback: (event: string, session: { user: { id: string } } | null) => void) => unknown;
+  };
+  if (typeof auth.onAuthStateChange !== 'function' || authListeners.has(auth)) return;
+  authListeners.add(auth);
+  try {
+    auth.onAuthStateChange((_event, session) => {
+      currentUserId = session?.user?.id ?? null;
+      userIdLoaded = currentUserId !== null;
+    });
+  } catch {
+    // Sem listener: volta ao carregamento sob demanda em `loadCurrentUserId`.
+  }
+}
+
+/** @internal — zera o usuario em cache entre testes. */
+export function resetarUsuarioEmCache(): void {
+  currentUserId = null;
+  userIdLoaded = false;
 }
 
 // --- Deduplicacao por janela ----------------------------------------------
@@ -209,6 +239,7 @@ async function flushLogs(): Promise<void> {
     // o client instrumenta fetch via logger, então o logger não pode
     // depender do client no grafo de imports.
     const { supabase } = await import('@/integrations/supabase/client');
+    acompanharSessao(supabase);
     const userId = await loadCurrentUserId(supabase);
     if (userId) {
       for (const row of batch) {
