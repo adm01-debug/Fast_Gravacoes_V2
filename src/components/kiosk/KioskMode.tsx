@@ -1,5 +1,4 @@
 import * as React from "react";
-import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,6 +12,7 @@ import {
   RefreshCw,
   Clock,
   Package,
+  AlertTriangle,
   Wifi,
   WifiOff,
   Maximize,
@@ -38,7 +38,6 @@ interface KioskJob {
   techniqueColor?: string;
   machine?: string;
   orderNumber?: string;
-  actualStartTime?: string;
 }
 
 interface KioskModeProps {
@@ -70,25 +69,6 @@ export function KioskMode({
     jobs.find(j => j.status === "production"),
     [jobs]
   );
-
-    // Métricas reais derivadas do job em produção (nada de valores fixos)
-    const productionMetrics = React.useMemo(() => {
-      if (!activeJob) return null;
-      const produced = activeJob.produced || 0;
-      const progress = activeJob.quantity > 0 ? Math.min(100, (produced / activeJob.quantity) * 100) : 0;
-      const startedAt = activeJob.actualStartTime ? new Date(activeJob.actualStartTime).getTime() : null;
-      const elapsedMinutes = startedAt ? Math.max(0, Math.floor((currentTime.getTime() - startedAt) / 60000)) : 0;
-      const avgSecondsPerPiece = produced > 0 && elapsedMinutes > 0 ? (elapsedMinutes * 60) / produced : null;
-      const avgFormatted = avgSecondsPerPiece !== null ? `${avgSecondsPerPiece.toFixed(1)}s` : "—";
-      // Previsão de término: tempo decorrido por peça × quantidade total, a partir do início
-      const eta = avgSecondsPerPiece !== null && startedAt
-        ? new Date(startedAt + activeJob.quantity * avgSecondsPerPiece * 1000)
-        : null;
-      const etaLabel = eta
-        ? eta.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
-        : "—";
-      return { progress: progress.toFixed(1), avgFormatted, etaLabel };
-    }, [activeJob, currentTime]);
 
   // Update time every minute
   React.useEffect(() => {
@@ -206,30 +186,23 @@ export function KioskMode({
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-6">
                      <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
                         <Activity className="h-5 w-5 mx-auto mb-2 text-primary" />
-                                          <p className="text-[10px] font-bold text-muted-foreground uppercase">Progresso</p>
-                                          <p className="text-xl font-black">{productionMetrics?.progress ?? "—"}%</p>
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase">OEE Estimado</p>
+                        <p className="text-xl font-black">94.2%</p>
                      </div>
                      <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
-                                          <Clock className="h-5 w-5 mx-auto mb-2 text-blue-500" />
-                                          <p className="text-[10px] font-bold text-muted-foreground uppercase">Tempo Decorrido</p>
-                                          <p className="text-xl font-black">
-                                            {(() => {
-                                              const start = activeJob?.actualStartTime;
-                                              if (!start) return "—";
-                                              const min = Math.max(0, Math.floor((currentTime.getTime() - new Date(start).getTime()) / 60000));
-                                              return min >= 60 ? `${Math.floor(min / 60)}h${String(min % 60).padStart(2, "0")}` : `${min}min`;
-                                            })()}
-                                          </p>
+                        <Zap className="h-5 w-5 mx-auto mb-2 text-amber-500" />
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase">Consumo (kWh)</p>
+                        <p className="text-xl font-black">1.2</p>
                      </div>
                      <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
-                        <Target className="h-5 w-5 mx-auto mb-2 text-success" />
+                        <Target className="h-5 w-5 mx-auto mb-2 text-emerald-500" />
                         <p className="text-[10px] font-bold text-muted-foreground uppercase">Tempo Médio</p>
-                                          <p className="text-xl font-black">{productionMetrics?.avgFormatted ?? "—"}</p>
+                        <p className="text-xl font-black">42s</p>
                      </div>
                      <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
                         <Clock className="h-5 w-5 mx-auto mb-2 text-blue-500" />
                         <p className="text-[10px] font-bold text-muted-foreground uppercase">Previsão Fim</p>
-                                          <p className="text-xl font-black">{productionMetrics?.etaLabel ?? "—"}</p>
+                        <p className="text-xl font-black">16:45</p>
                      </div>
                   </div>
 
@@ -407,22 +380,11 @@ export function KioskMode({
   );
 }
 
-// Etapa 084 (reaberta): o botão existia sem ação e por isso foi removido.
-// Agora leva de fato ao modo kiosk (rota /kiosk), então volta a ser o ponto
-// único de entrada — OperatorView usa este componente em vez de repetir o
-// botao com o próprio navigate().
-export function KioskModeButton({ className }: { className?: string }) {
-  const navigate = useNavigate();
+export function KioskModeButton() {
   return (
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={() => navigate('/kiosk')}
-      className={cn('gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-primary/30', className)}
-      aria-label="Entrar no modo kiosk"
-    >
-      <Maximize className="h-4 w-4" />
-      <span className="hidden sm:inline">Modo Kiosk</span>
+    <Button variant="outline" size="sm">
+      <Maximize className="h-4 w-4 mr-2" />
+      Modo Kiosk
     </Button>
   );
 }
