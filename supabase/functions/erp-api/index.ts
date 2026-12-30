@@ -8,7 +8,9 @@ import {
   ERP_JOB_STATUS,
   dataIsoSchema,
   validateContract,
+  respostaDeContratoErp,
 } from "../_shared/contracts.ts";
+import { respostaDeVersaoNaoSuportada } from "../_shared/contractError.ts";
 
 import { capacidadePorTecnica } from "../_shared/capacidadeProducao.ts";
 import { ALLOWED_ORIGINS, getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
@@ -167,6 +169,34 @@ const API_DOCS = {
     },
   ],
 };
+
+/**
+ * Recusa de contrato do ERP, nas duas versoes. A v1 (padrao) e exatamente a de
+ * antes — `400` com `{error, message, details}` — porque quem chama e o ERP do
+ * cliente. Com `x-contract-version: 2` (ou `?contract_version=2`) a mesma
+ * recusa sai no formato unico: `422` com `{ok:false, error:{code,message,fields}}`.
+ */
+function recusaDeContrato(
+  req: Request,
+  validation: { error: string; details: unknown; issues: Parameters<typeof respostaDeContratoErp>[0]["issues"] },
+  message: string,
+  corpo: unknown,
+): Response {
+  const cors = getCorsHeaders(req);
+  const escolha = respostaDeContratoErp({
+    req,
+    details: validation.details,
+    message,
+    issues: validation.issues,
+    corpo,
+    corsHeaders: cors,
+  });
+  if ("versaoInvalida" in escolha) {
+    return respostaDeVersaoNaoSuportada(escolha.versaoInvalida, { corsHeaders: cors });
+  }
+  if ("resposta" in escolha) return escolha.resposta;
+  return jsonResponse(req, { error: validation.error, message, details: validation.details }, 400);
+}
 
 serve(async (req: Request) => {
   const preflight = handleCorsPreflight(req);
@@ -541,7 +571,7 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
     if (!leitura.ok) return leitura.resposta;
     const validation = await validateContract(ERPJobRequestSchema, leitura.corpo);
     if (!validation.success) {
-      return jsonResponse(req, { error: validation.error, message: "Invalid job data", details: validation.details }, 400);
+      return recusaDeContrato(req, validation, "Invalid job data", leitura.corpo);
     }
 
     // Idempotencia: reenvio da mesma origem devolve o job ja criado (200) em
@@ -596,7 +626,7 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
     if (!leitura.ok) return leitura.resposta;
     const validation = await validateContract(ERPJobPatchSchema, leitura.corpo);
     if (!validation.success) {
-      return jsonResponse(req, { error: validation.error, message: "Invalid patch data", details: validation.details }, 400);
+      return recusaDeContrato(req, validation, "Invalid patch data", leitura.corpo);
     }
 
     // R1.2: cancelar exige motivo. Responde 400 claro em vez de deixar o
@@ -659,7 +689,7 @@ async function handleLots(req: Request, supabase: any, lotId: string | undefined
     if (!leitura.ok) return leitura.resposta;
     const validation = await validateContract(ERPLotRequestSchema, leitura.corpo);
     if (!validation.success) {
-      return jsonResponse(req, { error: validation.error, message: "Invalid lot data", details: validation.details }, 400);
+      return recusaDeContrato(req, validation, "Invalid lot data", leitura.corpo);
     }
     // `product_name` e obrigatorio na tabela. Quando o ERP nao manda, puxa do
     // job vinculado (jobs.product) em vez de deixar o insert estourar.

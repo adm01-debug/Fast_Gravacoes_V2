@@ -54,6 +54,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   '/shift-handover': 'Passagem de Turno',
   '/gamification': 'Gamificação',
   '/notifications': 'Notificações',
+  '/crm': 'CRM / Negócios',
   '/settings': 'Configurações',
   '/security': 'Segurança',
   '/admin/telemetria': 'Telemetria',
