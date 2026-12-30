@@ -7,6 +7,8 @@ export const actionSounds: Record<string, { frequencies: number[]; durations: nu
   resume: { frequencies: [440, 523.25], durations: [0.1, 0.15], type: 'sine' },
   finish: { frequencies: [523.25, 659.25, 783.99, 1046.5], durations: [0.08, 0.08, 0.08, 0.25], type: 'sine' },
   view: { frequencies: [880], durations: [0.15], type: 'sine' },
+  // A.8.60: leitura de cracha tambem da retorno sonoro na bancada.
+  badge_checkin: { frequencies: [783.99, 987.77], durations: [0.1, 0.15], type: 'sine' },
 };
 
 interface WebkitWindow extends Window {

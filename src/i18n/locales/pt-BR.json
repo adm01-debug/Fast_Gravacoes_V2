@@ -74,7 +74,9 @@
     "close": "Fechar",
     "finish": "Finalizar",
     "skip": "Pular",
-    "average": "média"
+    "average": "média",
+    "languageCoverageNote": "Português (Brasil) é o idioma oficial. Inglês e espanhol têm cobertura parcial: algumas telas seguem em português.",
+    "backToPreviousPage": "Voltar para a página anterior"
   },
   "intelligence": {
     "title": "Inteligência"
@@ -156,6 +158,7 @@
       "high": "Alta",
       "urgent": "Urgente"
     },
+    "statusUpdated": "Status atualizado para {{status}}",
     "statuses": {
       "queue": "Na Fila",
       "ready": "Pronto",
@@ -163,7 +166,13 @@
       "production": "Em Produção",
       "paused": "Pausado",
       "finished": "Finalizado",
-      "cancelled": "Cancelado"
+      "cancelled": "Cancelado",
+      "delayed": "Atrasado",
+      "rework": "Retrabalho",
+      "buffer": "Buffer",
+      "packaging": "Embalagem",
+      "waiting_art": "Aguardando Arte",
+      "waiting_material": "Aguardando Material"
     },
     "lostPieces": "Peças Perdidas",
     "producedQuantity": "Quantidade Produzida",
@@ -181,7 +190,8 @@
     "deleteConfirmation": "Tem certeza que deseja excluir o job {{order}}? Esta ação não pode ser desfeita.",
     "detailsFor": "Detalhes do trabalho {{order}}",
     "instructions": "Instruções",
-    "noJobsFound": "Nenhum job encontrado"
+    "noJobsFound": "Nenhum job encontrado",
+    "viewDetailsAndManage": "Ver detalhes e gerenciar"
   },
   "operators": {
     "title": "Operadores",
@@ -340,7 +350,6 @@
       "system": "Sistema"
     },
     "integrations": "Integrações",
-    "bitrix24": "Bitrix24",
     "connected": "Conectado",
     "disconnected": "Desconectado",
     "sync": "Sincronizar",
@@ -353,7 +362,19 @@
     "forbidden": "Você não tem permissão para esta ação.",
     "notFound": "Recurso não encontrado.",
     "validation": "Dados inválidos. Verifique os campos.",
-    "serverError": "Erro no servidor. Tente novamente mais tarde."
+    "serverError": "Erro no servidor. Tente novamente mais tarde.",
+    "boundary": {
+      "titleGeneric": "Não foi possível abrir esta tela",
+      "titleInfra": "Falha na Infraestrutura",
+      "titleSync": "Falha de Sincronização",
+      "descGeneric": "Tente novamente. Se o problema continuar, envie o código de suporte ao time técnico.",
+      "descInfra": "Detectamos instabilidade nos serviços de telemetria. O sistema principal continua operando; tente novamente e, se persistir, envie o código de suporte ao time técnico.",
+      "descSync": "A conexão em tempo real foi interrompida. Tente novamente para restabelecer o fluxo de dados. Se persistir, envie o código de suporte ao time técnico.",
+      "authTitle": "Não foi possível carregar a autenticação",
+      "authDesc": "Tente novamente. Se o problema continuar, envie o código de suporte ao time técnico.",
+      "authHint": "Se o problema persistir, envie o código de suporte ao time técnico.",
+      "supportCode": "Código de suporte: {{code}}"
+    }
   },
   "validation": {
     "required": "Campo obrigatório",
@@ -382,6 +403,8 @@
     "estimatedDelivery": "Previsão de Entrega",
     "actualDelivery": "Data de Entrega",
     "freightCost": "Custo de Frete",
+    "insuranceCost": "Custo de Seguro",
+    "taxCost": "Custo de Impostos",
     "status": {
       "pending": "Pendente",
       "in_transit": "Em Trânsito",

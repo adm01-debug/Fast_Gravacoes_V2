@@ -85,6 +85,22 @@ Deno.test("o dominio de producao da Vercel e aceito sem depender de env", async 
   assertEquals(getCorsHeaders(req(origin))["Access-Control-Allow-Origin"], origin);
 });
 
+Deno.test("A.16.28/A.16.29: o preview do Lovable nao esta na allowlist por padrao", async () => {
+  // O dominio `...lovableproject.com` ficou em DEFAULT_ORIGINS depois que a
+  // producao passou a ser servida pela Vercel: qualquer preview publico podia
+  // chamar as edges. Preview temporario precisa entrar por EXTRA_ALLOWED_ORIGINS.
+  const preview = "https://xxroejpvloldkmqdydar.lovableproject.com";
+  const { ALLOWED_ORIGINS, pickAllowedOrigin } = await loadCors({
+    APP_URL: undefined,
+    EXTRA_ALLOWED_ORIGINS: undefined,
+  });
+  assertEquals(ALLOWED_ORIGINS.some((o: string) => o === preview), false);
+  assertEquals(pickAllowedOrigin(req(preview)), ALLOWED_ORIGINS[0]);
+
+  const comExtra = await loadCors({ APP_URL: undefined, EXTRA_ALLOWED_ORIGINS: preview });
+  assertEquals(comExtra.pickAllowedOrigin(req(preview)), preview);
+});
+
 Deno.test("getCorsHeaders: nunca emite Access-Control-Allow-Origin: * e sempre varia por Origin", async () => {
   const { getCorsHeaders } = await loadCors({ APP_URL: "https://fastgravacoes.com.br" });
   for (const origin of ["https://fastgravacoes.com.br", "https://evil.example", undefined]) {
