@@ -100,7 +100,7 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
               >
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-[10px] font-mono text-muted-foreground">OS {suggestion.orderNumber}</span>
-                  <Badge variant="outline" className="text-[9px] bg-blue-500/5 text-blue-400">
+                  <Badge variant="outline" className="text-[11px] bg-blue-500/5 text-blue-400">
                     -{Math.round(suggestion.loadDifference)}% desequilíbrio
                   </Badge>
                 </div>
@@ -109,13 +109,13 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
 
                 <div className="flex items-center gap-2 mb-4 mt-3">
                   <div className="flex-1 text-center p-2 rounded bg-muted/30">
-                    <p className="text-[9px] text-muted-foreground uppercase">De</p>
+                    <p className="text-[11px] text-muted-foreground uppercase">De</p>
                     <p className="text-xs font-medium truncate">{suggestion.currentMachineName}</p>
                     <p className="text-[10px] text-orange-400 font-bold">{Math.round(suggestion.currentLoad)}%</p>
                   </div>
                   <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
                   <div className="flex-1 text-center p-2 rounded bg-blue-500/10 border border-blue-500/20 group-hover:border-blue-400/50 transition-colors">
-                    <p className="text-[9px] text-blue-400 uppercase font-bold">Para</p>
+                    <p className="text-[11px] text-blue-400 uppercase font-bold">Para</p>
                     <p className="text-xs font-medium truncate">{suggestion.suggestedMachineName}</p>
                     <p className="text-[10px] text-blue-400 font-bold">{Math.round(suggestion.suggestedLoad)}%</p>
                   </div>
@@ -232,15 +232,15 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
 
               <div className="grid grid-cols-3 gap-4">
                 <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/10 text-center">
-                  <p className="text-[9px] text-blue-500/70 uppercase font-bold mb-1">Diferença de Carga</p>
+                  <p className="text-[11px] text-blue-500/70 uppercase font-bold mb-1">Diferença de Carga</p>
                   <p className="text-xl font-bold text-blue-500">{Math.round(selectedSuggestion.loadDifference)}%</p>
                 </div>
                 <div className="p-3 rounded-lg bg-green-500/5 border border-green-500/10 text-center">
-                  <p className="text-[9px] text-green-500/70 uppercase font-bold mb-1">Tempo de Processamento</p>
+                  <p className="text-[11px] text-green-500/70 uppercase font-bold mb-1">Tempo de Processamento</p>
                   <p className="text-xl font-bold text-green-500">120m</p>
                 </div>
                 <div className="p-3 rounded-lg bg-purple-500/5 border border-purple-500/10 text-center">
-                  <p className="text-[9px] text-purple-500/70 uppercase font-bold mb-1">Prioridade</p>
+                  <p className="text-[11px] text-purple-500/70 uppercase font-bold mb-1">Prioridade</p>
                   <p className="text-xl font-bold text-purple-500">Alta</p>
                 </div>
               </div>

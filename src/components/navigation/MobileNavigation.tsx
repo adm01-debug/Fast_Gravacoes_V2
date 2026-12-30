@@ -28,11 +28,10 @@ import { useAuth } from '@/features/auth';
 import { useAlertCount } from '@/hooks/useAlertCount';
 import { useNotifications } from '@/features/notifications';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
-import { useSmartBack } from '@/hooks/use-smart-back';
+import { useBackNavigation } from '@/hooks/use-back-navigation';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
-import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
-import { trackNavBack } from '@/lib/navTelemetry';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
+import { deveMostrarBarraMobile, deveRenderizarBarraMobile, rotaTemVoltarMobile } from './mobileNavVisibility';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -109,14 +108,19 @@ const MobileNavButton = memo(function MobileNavButton({
 }: MobileNavButtonProps) {
   const Icon = item.icon;
 
-  const handleClick = useCallback(() => {
+  // A.18.73: o retorno sai no toque (onPointerDown), antes da troca de tela.
+  const handlePressStart = useCallback(() => {
     onHaptic();
     SoundFeedback.navForward();
+  }, [onHaptic]);
+
+  const handleClick = useCallback(() => {
     onClick();
-  }, [onHaptic, onClick]);
+  }, [onClick]);
 
   return (
     <motion.button
+      onPointerDown={handlePressStart}
       onClick={handleClick}
       whileTap={{ scale: 0.92 }}
       transition={{ duration: 0.1 }}
@@ -124,7 +128,7 @@ const MobileNavButton = memo(function MobileNavButton({
         'relative flex flex-col items-center justify-center flex-1 py-1 px-1 min-h-[56px]',
         'touch-target transition-all duration-300 ease-in-out',
 
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+        'focus-visible:bg-sidebar-accent',
         isActive
           ? 'text-primary'
           : 'text-muted-foreground'
@@ -218,7 +222,7 @@ function MoreMenuContent({
         <motion.button
           whileTap={{ scale: 0.9 }}
           onClick={onClose}
-          className="p-2 -mr-2 rounded-full hover:bg-muted active:bg-muted/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="p-2 -mr-2 rounded-full hover:bg-muted active:bg-muted/80 transition-colors"
           aria-label="Fechar menu"
         >
           <X className="h-5 w-5 text-muted-foreground" />
@@ -248,7 +252,7 @@ function MoreMenuContent({
                 className={cn(
                   'w-full flex items-center gap-3 px-4 py-3.5 rounded-xl',
                   'touch-target transition-colors duration-200',
-                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset',
+                  'focus-visible:bg-sidebar-accent',
                   isActive
                     ? 'bg-primary/10 text-primary'
                     : 'text-foreground hover:bg-muted active:bg-muted/80'
@@ -260,7 +264,7 @@ function MoreMenuContent({
                 )}>
                   <Icon className="h-5 w-5" />
                   {badge !== undefined && badge > 0 && (
-                    <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 flex items-center justify-center text-[9px] font-bold rounded-full bg-destructive text-destructive-foreground shadow-sm">
+                    <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 flex items-center justify-center text-[11px] font-bold rounded-full bg-destructive text-destructive-foreground shadow-sm">
                       {badge > 99 ? '99+' : badge}
                     </span>
                   )}
@@ -283,7 +287,8 @@ export function MobileNavigation() {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const { isMobile, prefersReducedMotion } = useDevice();
+  // A.18.116: no tablet a barra inferior também aparece (modo de uma mão).
+  const { isMobile, isTablet, prefersReducedMotion } = useDevice();
   const { role } = useAuth();
   const alertCount = useAlertCount();
   const { unreadCount: notificationCount } = useNotifications();
@@ -292,7 +297,7 @@ export function MobileNavigation() {
   const { isVisible } = useScrollDirection({ threshold: 20 });
   // Sem destino fixo para onde voltar: `href` do item so existe porque o
   // tipo exige, e quem executa a acao e o `onClick` do botao.
-  const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
+  const { voltar } = useBackNavigation({ origin: 'mobile-header' });
   const { confirmIfDirty } = useDirtyGuard();
 
   const primaryItems = useMemo(() => {
@@ -339,15 +344,22 @@ export function MobileNavigation() {
     setSheetOpen(true);
   }, [trigger]);
 
-  // Only render on mobile
-  if (!isMobile) return null;
+  // A.18.116: barra inferior no celular e no tablet; no desktop nao rende.
+  if (!deveRenderizarBarraMobile({ isMobile, isTablet })) return null;
+
+  const rotaTemVoltar = rotaTemVoltarMobile(location.pathname);
+  const barraVisivel = deveMostrarBarraMobile({
+    isVisible,
+    sheetOpen,
+    pathname: location.pathname,
+  });
 
   return (
     <motion.nav
       initial={false}
       animate={{
-        y: isVisible || sheetOpen || location.pathname === '/auth' ? 0 : 100,
-        opacity: isVisible || sheetOpen || location.pathname === '/auth' ? 1 : 0
+        y: barraVisivel ? 0 : 100,
+        opacity: barraVisivel ? 1 : 0
       }}
 
       transition={{
@@ -368,21 +380,21 @@ export function MobileNavigation() {
       <div className="flex items-stretch justify-around max-w-md mx-auto h-16">
         {/* Dynamic Back Button for Mobile Nav Bar */}
         <AnimatePresence>
-          {location.pathname !== '/' && location.pathname !== '/operator' && location.pathname !== '/auth' && (
+          {rotaTemVoltar && (
             <motion.div
               initial={{ width: 0, opacity: 0 }}
               animate={{ width: 'auto', opacity: 1 }}
               exit={{ width: 0, opacity: 0 }}
               className="flex-1 flex overflow-hidden"
             >
+              {/* N60: o item declarava href:'/' para satisfazer o tipo, mas o
+                  MobileNavButton nunca le item.href -- quem navega e o onClick
+                  abaixo (history/fallback). O href mentia: para o leitor de tela
+                  e para qualquer leitura do codigo, "Voltar" apontava para a home. */}
               <MobileNavButton
-                item={{ id: 'back', icon: ArrowLeft, label: 'Voltar', href: '/' }}
+                item={{ id: 'back', icon: ArrowLeft, label: 'Voltar', href: '#' }}
                 isActive={false}
-                onClick={() => {
-                  SoundFeedback.navBack();
-                  trackNavBack('mobile-header', hasInternalEntry ? 'history' : 'fallback');
-                  if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
-                }}
+                onClick={voltar}
                 onHaptic={() => trigger('light')}
               />
             </motion.div>
