@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { useTranslation } from 'react-i18next';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -58,8 +59,7 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
         </div>
       </CardHeader>
       <CardContent>
-        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- região rolável focável (WCAG scrollable-region-focusable) */}
-        <div className="overflow-x-auto" role="region" aria-label="Heatmap de OEE por máquina" tabIndex={0}>
+        <div className="overflow-x-auto">
           <table className="w-full border-separate border-spacing-x-1 border-spacing-y-2">
             <thead>
               <tr>
