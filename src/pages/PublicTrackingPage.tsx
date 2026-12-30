@@ -56,14 +56,19 @@ export default function PublicTrackingPage() {
     e?.preventDefault();
     if (!query) return;
 
+    // Trim only — the query is passed via .eq() parameterized call, not injected into a filter string
+    const safeQuery = query.trim();
+    if (!safeQuery) return;
+
     setLoading(true);
     setError(null);
     setJob(null);
 
     try {
-      const { data, error: supabaseError } = await supabase
-        .from('jobs')
-        .select(`
+      // Use separate parameterized queries instead of embedding user input in filter string
+      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safeQuery);
+
+      const selectClause = `
           *,
           shipment:shipments(
             tracking_code,
@@ -72,9 +77,32 @@ export default function PublicTrackingPage() {
             actual_delivery,
             provider:shipping_providers(name)
           )
-        `)
-        .or(`order_number.eq.${query},id.eq.${query}`)
-        .maybeSingle();
+        `;
+
+      let data = null;
+      let supabaseError = null;
+
+      if (isUUID) {
+        ({ data, error: supabaseError } = await supabase
+          .from('jobs')
+          .select(selectClause)
+          .eq('id', safeQuery)
+          .maybeSingle());
+        // A UUID-shaped string is a valid order_number value; fall back if id lookup missed.
+        if (!supabaseError && !data) {
+          ({ data, error: supabaseError } = await supabase
+            .from('jobs')
+            .select(selectClause)
+            .eq('order_number', safeQuery)
+            .maybeSingle());
+        }
+      } else {
+        ({ data, error: supabaseError } = await supabase
+          .from('jobs')
+          .select(selectClause)
+          .eq('order_number', safeQuery)
+          .maybeSingle());
+      }
 
       if (supabaseError) throw supabaseError;
 
@@ -83,7 +111,7 @@ export default function PublicTrackingPage() {
       } else {
         setJob(data);
       }
-    } catch (err: any) {
+    } catch {
       setError(t('tracking.errorFetching'));
 
     } finally {
@@ -99,7 +127,7 @@ export default function PublicTrackingPage() {
   });
 
   const getStatusInfo = (status: string) => {
-    const maps: Record<string, { label: string, color: string, icon: any }> = {
+    const maps: Record<string, { label: string, color: string, icon: React.ComponentType<{ className?: string }> }> = {
       queue: { label: t('jobs.statuses.queue'), color: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20', icon: Clock },
       ready: { label: t('jobs.statuses.ready'), color: 'bg-blue-500/10 text-blue-500 border-blue-500/20', icon: Package },
       scheduled: { label: t('jobs.statuses.scheduled'), color: 'bg-blue-500/10 text-blue-500 border-blue-500/20', icon: Calendar },
@@ -254,7 +282,7 @@ export default function PublicTrackingPage() {
                       <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('tracking.deliveryForecast')}</p>
                       <div className="flex items-center gap-2 text-lg font-bold">
                         <Calendar className="h-5 w-5 text-primary/70" />
-                        {job.scheduled_date ? format(parseDateOnly(job.scheduled_date)!, "dd 'de' MMMM", { locale: dateLocale }) : t('common.none')}
+                        {job.scheduled_date ? format(parseDateOnly(job.scheduled_date) ?? new Date(), "dd 'de' MMMM", { locale: dateLocale }) : t('common.none')}
                       </div>
                     </div>
                     {job.shipment && (
@@ -295,6 +323,6 @@ export default function PublicTrackingPage() {
   );
 }
 
-function cn(...inputs: any[]) {
+function cn(...inputs: Array<string | false | null | undefined>) {
   return inputs.filter(Boolean).join(' ');
 }
