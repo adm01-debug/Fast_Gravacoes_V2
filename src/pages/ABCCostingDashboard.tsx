@@ -16,7 +16,6 @@ import { ABCActivityRatesCard } from '@/components/abc/ABCActivityRatesCard';
 // card de atividades na aba Configuração, da #568. Os dois ficam — só o diálogo
 // gerencia pool de custo, e o card é o que o teste da #568 exige na aba.
 import { ABCCatalogManagerDialog } from '@/components/abc/ABCCatalogManagerDialog';
-import { ABCParametersCard } from '@/components/abc/ABCParametersCard';
 import { ABCActivitiesCard } from '@/components/abc/ABCActivitiesCard';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { AIFinancialAdvisor } from '@/components/abc/AIFinancialAdvisor';
@@ -56,8 +55,6 @@ export default function ABCCostingDashboard() {
     createCostPool,
     updateCostPool,
     deactivateCostPool,
-    abcSettings,
-    updateABCSettings,
   } = useABCCosts();
 
   const [catalogoAberto, setCatalogoAberto] = useState(false);
@@ -257,13 +254,6 @@ export default function ABCCostingDashboard() {
                 isSaving={isSavingCatalog}
               />
             </div>
-
-              <ABCParametersCard
-                laborHoursFactor={abcSettings.labor_hours_factor}
-                onUpdateFactor={(factor) => updateABCSettings.mutate({ labor_hours_factor: factor })}
-                canManage={podeGerenciarCatalogo}
-                isSaving={updateABCSettings.isPending}
-              />
 
             <ABCCatalogManagerDialog
               open={catalogoAberto}
