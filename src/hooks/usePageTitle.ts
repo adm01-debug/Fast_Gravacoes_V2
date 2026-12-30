@@ -16,12 +16,11 @@ export type MetasDePagina = Record<string, string>;
 
 /**
  * A.18b.61: até aqui o título da página era escrito por três mecanismos
- * diferentes — `usePageTitle` (rota), `react-helmet-async` em 13 telas e
+ * diferentes — `usePageTitle` (rota), `react-helmet-async` (13 telas) e
  * `document.title` na mão (3 telas). Dependendo da ordem de montagem o título
  * final variava, e as telas que usavam Helmet não anunciavam a troca para
  * leitor de tela. Este hook passa a ser o único caminho: título + meta tags +
- * anúncio de acessibilidade. O `react-helmet-async` saiu do projeto: a última
- * tela que o usava (Manutenção Autônoma) passou a chamar este hook.
+ * anúncio de acessibilidade.
  */
 function aplicarMeta(chave: string, valor: string) {
   const atributo = chave.startsWith('og:') || chave.startsWith('twitter:') ? 'property' : 'name';

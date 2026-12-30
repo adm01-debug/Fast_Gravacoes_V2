@@ -57,12 +57,6 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-const toastDoHook = vi.fn();
-vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: (...a: unknown[]) => toastDoHook(...a) }) }));
-
-// A.18b.42/A.18.41: a confirmacao da remocao usa o dialogo real do app
-// (`ConfirmationProvider`), nao o `window.confirm`; o teste clica no botao.
-
 vi.mock('@/lib/file-validation', () => ({ validateFileMagicBytes: () => Promise.resolve({ isValid: true }) }));
 vi.mock('@/lib/imageCompression', () => ({
   compressImage: (file: File) => Promise.resolve(file),
@@ -111,7 +105,8 @@ describe('remocao de arquivo do Storage (foto e documento)', () => {
     delecaoDaLinha.mockReset();
     toastError.mockReset();
     toastSuccess.mockReset();
-    toastDoHook.mockReset();
+    toastBase.mockReset();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
   });
 
   it('deleteDocument apaga o arquivo do balde antes de apagar a linha', async () => {
