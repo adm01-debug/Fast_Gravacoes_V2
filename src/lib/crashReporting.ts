@@ -48,6 +48,15 @@ function alreadyReported(error: unknown): boolean {
 }
 
 /**
+ * Consulta (sem marcar) se este erro já saiu por `reportException`. Usado pelo
+ * outro canal (`errorMonitoring`) para não mandar o mesmo erro duas vezes ao Sentry.
+ */
+export function foiReportado(error: unknown): boolean {
+  if (error !== null && typeof error === 'object') return reported.has(error);
+  return reportedFallback.includes(String(error));
+}
+
+/**
  * Reporta uma exceção ao monitoramento externo. Não lança: telemetria nunca
  * pode mascarar o erro original nem quebrar a tela de fallback.
  */

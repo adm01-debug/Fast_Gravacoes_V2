@@ -33,7 +33,10 @@ components:
       in: header
       name: x-api-key
       description: >-
-        Chave estática por function (ex.: ERP_API_KEY, BACKUP_API_KEY).
+        No `backup-scheduler` é uma chave estática do secret `BACKUP_API_KEY`. No
+        `erp-api` não existe chave estática: o valor é conferido contra o hash SHA-256
+        cadastrado no painel de chaves (tabela `erp_api_keys`), onde cada chave pode
+        ser revogada individualmente.
     webhookSignature:
       type: apiKey
       in: header

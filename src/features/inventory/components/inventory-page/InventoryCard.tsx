@@ -116,6 +116,7 @@ export function InventoryCard({
           <Checkbox
             checked={isSelected}
             onCheckedChange={(checked) => onSelect(item.id, !!checked)}
+            aria-label={`Selecionar material ${item.name}`}
             className="h-4 w-4 bg-background data-[state=checked]:bg-primary"
           />
         </div>
