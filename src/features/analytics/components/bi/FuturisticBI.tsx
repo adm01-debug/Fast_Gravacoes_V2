@@ -18,7 +18,6 @@ import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useNavigate } from 'react-router-dom';
 import { DrillDownDialog } from './drilldown/DrillDownDialog';
 import { LossesTable } from './losses/LossesTable';
-import { DelaysAnalysis } from './delays/DelaysAnalysis';
 import { FuturisticStatCard } from './FuturisticStatCard';
 import { useBIExport } from '@/features/admin';
 import { BITooltip } from './BITooltip';
@@ -27,7 +26,6 @@ import { BILoadingSkeleton } from './BILoadingSkeleton';
 const BIAIInsights = lazyWithRetry(() => import('./BIAIInsights').then(m => ({ default: m.BIAIInsights })));
 import { BIPredictiveROI } from './BIPredictiveROI';
 import { CHART_COLORS, GRADIENTS } from '@/constants/biConstants';
-import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
 
 import { BIJob, BIMetrics, BIProps } from './types';
 import { BIMetrics as BIPredictiveROIMetrics } from '@/features/analytics/types';
@@ -56,33 +54,6 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
       .filter((j: BIJob) => j.status === 'delayed')
       .slice(0, 10);
   }, [biMetrics.periodJobsList]);
-
-  // Causa raiz dos atrasos a partir dos campos reais da OS atrasada (nao ha
-  // coluna de motivo em `jobs`): cada OS cai em um unico balde, na ordem
-  // abaixo, e o valor e a fatia percentual sobre os atrasos do periodo.
-  const delayRootCauses = useMemo(() => {
-    const total = delayedJobsList.length;
-    if (total === 0) return [];
-    const buckets = [
-      { label: 'Máquina sem alocação', color: CHART_COLORS.primary, match: (j: BIJob) => !j.machine_id },
-      { label: 'Material / refugo', color: CHART_COLORS.purple, match: (j: BIJob) => (j.lost_pieces || 0) > 0 },
-      { label: 'Sem responsável', color: CHART_COLORS.cyan, match: (j: BIJob) => !j.operator_id },
-    ];
-    const counts = buckets.map(() => 0);
-    let outros = 0;
-    delayedJobsList.forEach((job) => {
-      const idx = buckets.findIndex((b) => b.match(job));
-      if (idx === -1) outros += 1;
-      else counts[idx] += 1;
-    });
-    const rows = buckets.map((b, i) => ({
-      label: b.label,
-      value: Math.round((counts[i] / total) * 100),
-      color: b.color,
-    }));
-    rows.push({ label: 'Fluxo / sequenciamento', value: Math.round((outros / total) * 100), color: CHART_COLORS.primary });
-    return rows.filter((r) => r.value > 0);
-  }, [delayedJobsList]);
 
   const handleExport = useCallback((format: 'csv' | 'pdf', type: string) => {
     baseHandleExport(format, type, { jobsWithLosses, delayedJobsList });
@@ -117,17 +88,14 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
           (segment !== 'all' && j.technique_id === segment)
         );
       }).map((j: BIJob) => {
+        const total = (j.produced_quantity || j.quantity || 1) + (j.lost_pieces || 0);
         return {
           ...j,
           order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
           product: j.product_name || 'Produto',
           produced_quantity: j.produced_quantity || 0,
           lost_pieces: j.lost_pieces || 0,
-          // Mesma definicao do grafico diario e do desempenho por tecnica:
-          // pecas boas sobre pecas produzidas. A formula antiga usava a
-          // quantidade pedida como base quando nada havia sido produzido, e
-          // por isso mostrava 100% para OS sem nenhum registro (etapa 071).
-          efficiency: jobEfficiencyLabel(j)
+          efficiency: total > 0 ? (((total - (j.lost_pieces || 0)) / total) * 100).toFixed(1) + '%' : '--'
         };
       });
       setDrillDownJobs(filtered as unknown as Job[]);
@@ -349,28 +317,6 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
                 )}
               </AreaChart>
             </ResponsiveContainer>
-{/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-            <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                Ver dados em tabela
-              </summary>
-              <div className="overflow-x-auto px-3 pb-3">
-                <table className="w-full text-[10px]">
-                  <thead>
-                    <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Produzido</th><th scope="col" className="py-1 text-right">Perdido</th></tr>
-                  </thead>
-                  <tbody>
-                    {(biMetrics.dailyTrend || []).map((d) => (
-                      <tr key={`tab-${d.date}`} className="border-t border-white/5">
-                        <th scope="row" className="py-1 text-left font-bold">{d.date}</th>
-                        <td className="py-1 text-right">{d.produced}</td>
-                        <td className="py-1 text-right">{d.lost}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </details>
           </CardContent>
         </Card>
 
@@ -391,27 +337,6 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
                 <Legend layout="vertical" align="right" verticalAlign="middle" />
               </RechartsPieChart>
             </ResponsiveContainer>
-{/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-            <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                Ver dados em tabela
-              </summary>
-              <div className="overflow-x-auto px-3 pb-3">
-                <table className="w-full text-[10px]">
-                  <thead>
-                    <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Status</th><th scope="col" className="py-1 text-right">Qtd</th></tr>
-                  </thead>
-                  <tbody>
-                    {(biMetrics.statusDistribution || []).map((d) => (
-                      <tr key={`tab-${d.name}`} className="border-t border-white/5">
-                        <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
-                        <td className="py-1 text-right">{d.value}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </details>
           </CardContent>
         </Card>
       </div>
@@ -431,11 +356,6 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <DelaysAnalysis
-          delayedJobs={delayedJobsList as unknown as Job[]}
-          rootCauses={delayRootCauses}
-          onExport={handleExport}
-        />
         <Card className="bg-black/40 border-primary/20 backdrop-blur-xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-3">
@@ -458,33 +378,6 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
                 <RechartsTooltip content={<BITooltip />} />
               </RadarChart>
             </ResponsiveContainer>
-{/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-            <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                Ver dados em tabela
-              </summary>
-              <div className="overflow-x-auto px-3 pb-3">
-                <table className="w-full text-[10px]">
-                  <thead>
-                    <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Indicador</th><th scope="col" className="py-1 text-right">%</th></tr>
-                  </thead>
-                  <tbody>
-                    {[
-                      { subject: 'OEE', A: oeeData.overallOEE },
-                      { subject: 'Disponibilidade', A: oeeData.overallAvailability },
-                      { subject: 'Performance', A: oeeData.overallPerformance },
-                      { subject: 'Qualidade', A: oeeData.overallQuality },
-                      { subject: 'Meta', A: 90 },
-                    ].map((d) => (
-                      <tr key={`tab-${d.subject}`} className="border-t border-white/5">
-                        <th scope="row" className="py-1 text-left font-bold">{d.subject}</th>
-                        <td className="py-1 text-right">{Number(d.A).toFixed(1)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </details>
           </CardContent>
         </Card>
       </div>
