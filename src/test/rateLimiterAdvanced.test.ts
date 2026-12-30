@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { RateLimiter, apiLimiter, searchLimiter } from '@/lib/rateLimiter';
+import { RateLimiter, apiLimiter, trackingLimiter } from '@/lib/rateLimiter';
 
 describe('RateLimiter — advanced scenarios', () => {
   beforeEach(() => { vi.useFakeTimers(); });
@@ -80,9 +80,19 @@ describe('pre-configured limiters', () => {
     expect(apiLimiter.availableTokens).toBeGreaterThan(0);
   });
 
-  it('searchLimiter exists and is functional', () => {
-    expect(typeof searchLimiter.tryAcquire).toBe('function');
-    expect(typeof searchLimiter.getWaitTime).toBe('function');
+  it('trackingLimiter corta a sexta busca seguida e libera depois da espera', () => {
+    vi.useFakeTimers();
+    trackingLimiter.reset();
+
+    const results = Array.from({ length: 5 }, () => trackingLimiter.tryAcquire());
+    expect(results.every(Boolean)).toBe(true);
+    expect(trackingLimiter.tryAcquire()).toBe(false);
+
+    const wait = trackingLimiter.getWaitTime();
+    expect(wait).toBeGreaterThan(0);
+    vi.advanceTimersByTime(wait);
+    expect(trackingLimiter.tryAcquire()).toBe(true);
+    vi.useRealTimers();
   });
 
   it('authLimiter has very low refill rate', () => {
