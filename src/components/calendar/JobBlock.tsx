@@ -2,11 +2,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Badge } from '@/components/ui/badge';
 import { AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { DbJob } from '@/features/jobs';
+import { DbJob } from '@/hooks/useJobs';
 import { JobStatus } from '@/types/scheduling';
 import { statusColors, statusLabels } from './types';
-import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
-import { useDraggable } from '@dnd-kit/core';
 
 interface JobBlockProps {
   job: DbJob;
@@ -14,53 +12,30 @@ interface JobBlockProps {
   hasConflict?: boolean;
   ghost?: boolean;
   onClick: (job: DbJob) => void;
-  draggable?: boolean;
 }
 
-export function JobBlock({ job, position, hasConflict, ghost, onClick, draggable = true }: JobBlockProps) {
-  const { trigger } = useHapticFeedback();
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
-    id: job.id,
-    disabled: !draggable,
-  });
-
-  const style = transform ? {
-    transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
-    zIndex: 100,
-    ...position
-  } : position;
-
-  const handleJobClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    trigger('light');
-    onClick(job);
-  };
-
+export function JobBlock({ job, position, hasConflict, ghost, onClick }: JobBlockProps) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <button
-          ref={setNodeRef}
-          {...listeners}
-          {...attributes}
-          onClick={handleJobClick}
+          onClick={() => onClick(job)}
           aria-label={`Job ${job.order_number} — ${statusLabels[job.status as JobStatus]}`}
           className={cn(
-            'absolute top-2 rounded-md border cursor-grab active:cursor-grabbing',
+            'absolute top-2 rounded-md border cursor-pointer',
             'flex items-center justify-center overflow-hidden',
             'transition-all duration-200 hover:scale-[1.02] hover:z-10',
             'shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-primary/40',
             statusColors[job.status as JobStatus],
             ghost ? 'bottom-5 opacity-70 border-dashed' : 'bottom-2',
-            hasConflict && 'ring-2 ring-destructive/70 motion-safe:animate-pulse',
-            isDragging && 'opacity-50 grayscale scale-95'
+            hasConflict && 'ring-2 ring-destructive/70 animate-pulse'
           )}
-          style={style}
+          style={position}
         >
           {hasConflict && (
             <AlertTriangle className="absolute top-0.5 right-0.5 w-3 h-3 text-destructive" />
           )}
-          <div className="px-2 text-xs font-medium truncate pointer-events-none">
+          <div className="px-2 text-xs font-medium truncate">
             {job.order_number.replace('OS-2024-', '')}
           </div>
         </button>
