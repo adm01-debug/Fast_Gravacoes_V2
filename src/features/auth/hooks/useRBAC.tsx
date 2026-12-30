@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import type { AppRole } from '../types/auth.types';
@@ -37,8 +37,10 @@ export function useRBAC(options?: { enabled?: boolean }): RBACResult {
   // boot), admin tem bypass total no runtime e com enabled=false nenhuma rota
   // pede permissao.
   const consultaBanco = enabled && !!role && role !== 'admin';
+  const queryClient = useQueryClient();
+  const queryKey = ['rbac-role-permissions', role];
   const consulta = useQuery({
-    queryKey: ['rbac-role-permissions', role],
+    queryKey,
     enabled: consultaBanco && !isLoading,
     queryFn: async (): Promise<string[] | null> => {
       try {
@@ -52,8 +54,10 @@ export function useRBAC(options?: { enabled?: boolean }): RBACResult {
         if (error) throw error;
         return (data || []).map(p => p.permission);
       } catch {
-        // Fallback para o mapa estatico em caso de falha/erro de rede.
-        return null;
+        // Fallback para o mapa estatico em caso de falha/erro de rede. Se outra
+        // instancia montada ja leu o banco, a leitura dela continua valendo: a
+        // reconsulta que falha nao pode mudar a decisao do gate de rota.
+        return queryClient.getQueryData<string[] | null>(queryKey) ?? null;
       }
     },
     // Autorizacao nao fica em cache entre telas, e offline a consulta precisa
