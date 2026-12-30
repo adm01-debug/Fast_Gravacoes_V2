@@ -291,8 +291,8 @@ export default function LotDetailsModal({ lot, open, onClose }: LotDetailsModalP
           <EmptyState
             variant="error"
             size="sm"
-            title="Não foi possível carregar as inspeções deste lote"
-            description="A leitura das inspeções falhou, então a ausência delas aqui não significa que o lote está sem inspeção. Nada foi alterado: tente novamente."
+            title="N?o foi poss?vel carregar as inspe??es deste lote"
+            description="A leitura das inspe??es falhou, ent?o a aus?ncia delas aqui n?o significa que o lote est? sem inspe??o. Nada foi alterado: tente novamente."
             action={{ label: 'Tentar novamente', onClick: () => void refetchInspections() }}
           />
         )}
