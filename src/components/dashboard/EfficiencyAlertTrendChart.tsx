@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 import { TrendingUp } from "lucide-react";
-import { EfficiencyAlertHistory } from "@/features/analytics/hooks/useEfficiencyAlertHistory";
+import { EfficiencyAlertHistory } from "@/hooks/useEfficiencyAlertHistory";
 import { format, subDays, startOfDay, endOfDay, eachDayOfInterval } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-import { AreaChart, Area, XAxis, YAxis } from "@/lib/recharts";
+import { AreaChart, Area, XAxis, YAxis } from "recharts";
 
 const chartConfig = {
   bottleneck: { label: "Gargalo", color: "hsl(var(--chart-1))" },
