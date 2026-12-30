@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Helmet } from 'react-helmet-async';
 import { Card } from '@/components/ui/card';
@@ -24,8 +23,7 @@ import {
   CheckCircle2,
   ShieldCheck,
   FileSpreadsheet,
-  Settings2,
-  RefreshCw,
+  Settings2
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -59,7 +57,7 @@ export default function ExecutiveDashboard() {
 
   const { data: techniques } = useTechniques();
 
-  const { data: kpis, isLoading, error, refetch } = useExecutiveDashboard(
+  const { data: kpis, isLoading, error } = useExecutiveDashboard(
     selectedRange,
     {
       machineId: machineId === 'all' ? undefined : machineId,
@@ -126,21 +124,6 @@ export default function ExecutiveDashboard() {
     );
   }
 
-  // Etapa 268: o bloco de erro não tinha ação; agora refaz a consulta em vez de exigir recarregar a página.
-  if (error || !kpis) {
-    return (
-      <MainLayout>
-        <div className="p-6">
-          <EmptyState
-            variant="error"
-            title="Erro ao carregar o painel executivo"
-            description="A leitura dos indicadores falhou, então os números não representam a produção real. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: "Tentar novamente", onClick: () => refetch(), icon: <RefreshCw className="h-4 w-4" /> }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
   if (error || !kpis) {
     return (
       <MainLayout>
