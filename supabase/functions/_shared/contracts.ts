@@ -1,4 +1,9 @@
 import { z } from "npm:zod@4.6.7";
+import {
+  camposDeZod,
+  resolverVersaoDeContrato,
+  respostaDeContratoInvalido,
+} from "./contractError.ts";
 
 // --- Shared Types ---
 export const ErrorResponseSchema = z.object({
@@ -115,11 +120,56 @@ export const ERPListResponseSchema = z.object({
   offset: z.number().nonnegative(),
 });
 
+/**
+ * Resposta de contrato inválido do `erp-api`, nas duas versões.
+ *
+ * A v2 (`422` no formato único) é o padrão, como no resto do projeto. A v1 —
+ * `400` com `{error, message, details}`, byte a byte a de antes — sai para quem
+ * mandar `x-contract-version: 1`, que é o caminho do ERP do cliente enquanto
+ * ele não acompanha. A v2, pedida em `x-contract-version: 2` (ou `?contract_version=2`),
+ * devolve o formato único: `422` com `{ok:false, error:{code,message,fields}}`.
+ *
+ * Devolve `null` quando a versão pedida não existe — aí o chamador responde
+ * `respostaDeVersaoNaoSuportada`.
+ */
+export function respostaDeContratoErp(opts: {
+  req: Request;
+  /** O `error.format()` do zod, que a v1 já devolvia em `details`. */
+  details: unknown;
+  /** O `message` que a v1 já devolvia ("Invalid job data", ...). */
+  message: string;
+  issues: Parameters<typeof camposDeZod>[0];
+  corpo: unknown;
+  corsHeaders: Record<string, string>;
+  requestId?: string;
+}): { versaoInvalida: string } | { resposta: Response } | { versao1: true } {
+  const resolucao = resolverVersaoDeContrato(opts.req);
+  if (resolucao.versao === null) return { versaoInvalida: resolucao.valorRecebido };
+  // Sem exceção: o `erp-api` segue o padrão do projeto (v2 = 422). O ERP do
+  // cliente que ainda lê o `400` manda `x-contract-version: 1` e recebe a
+  // resposta antiga byte a byte, com `Deprecation` e `Sunset` dizendo até
+  // quando. Voltar atrás é trocar esta linha por `!resolucao.pedida ||`.
+  if (resolucao.versao === 1) return { versao1: true };
+  return {
+    resposta: respostaDeContratoInvalido({
+      campos: camposDeZod(opts.issues, opts.corpo),
+      ctx: { corsHeaders: opts.corsHeaders, requestId: opts.requestId, contractVersion: 2 },
+      mensagemLegada: opts.message,
+      detailsLegado: opts.details,
+    }),
+  };
+}
+
 // --- Validation Helper ---
 export async function validateContract<T>(
   schema: z.ZodSchema<T>,
   data: unknown
-): Promise<{ success: true; data: T } | { success: false; error: string; details: any }> {
+): Promise<
+  | { success: true; data: T }
+  // `issues` vem junto para a v2 poder nomear cada campo; `details` continua
+  // sendo o `format()` que a v1 devolve.
+  | { success: false; error: string; details: any; issues: z.ZodError<T> }
+> {
   const result = schema.safeParse(data);
   if (result.success) {
     return { success: true, data: result.data };
@@ -128,5 +178,6 @@ export async function validateContract<T>(
     success: false,
     error: "Contract validation failed",
     details: result.error.format(),
+    issues: result.error,
   };
 }
