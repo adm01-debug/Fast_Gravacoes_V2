@@ -1,9 +1,11 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { Database } from '@/integrations/supabase/types';
+import { sanitizeCsvCell } from '@/lib/csvSafety';
 
 type TableName = keyof Database['public']['Tables'];
 export type ExportFormat = 'csv' | 'json';
@@ -17,6 +19,23 @@ export interface ExportOptions {
   fileName?: string;
 }
 
+export interface AuditExportFilters {
+  entityType?: string;
+  entityId?: string;
+  fromDate?: string;
+  toDate?: string;
+}
+
+interface AuditLogEntry {
+  created_at: string;
+  action: string;
+  actor_email?: string | null;
+  actor_id?: string | null;
+  entity_type: string;
+  entity_id: string;
+  changed_fields?: string[] | null;
+}
+
 function convertToCSV(data: Record<string, unknown>[], columns?: string[]): string {
   if (data.length === 0) return '';
 
@@ -26,7 +45,7 @@ function convertToCSV(data: Record<string, unknown>[], columns?: string[]): stri
     keys.map(key => {
       const value = row[key];
       if (value === null || value === undefined) return '';
-      const str = String(value);
+      const str = sanitizeCsvCell(String(value));
       if (str.includes(',') || str.includes('"') || str.includes('\n')) {
         return `"${str.replace(/"/g, '""')}"`;
       }
@@ -66,8 +85,17 @@ export function useDataExport(tableName: TableName) {
 
     try {
       const selectColumns = columns ? columns.join(',') : '*';
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- dynamic table name requires runtime cast
-      let query = (supabase.from(tableName) as any).select(selectColumns);
+      // Dynamic table name requires generic-erased cast; use a narrow builder shape.
+      type QueryBuilder = {
+        eq(col: string, val: unknown): QueryBuilder;
+        in(col: string, val: unknown[]): QueryBuilder;
+        gte(col: string, val: unknown): QueryBuilder;
+        lte(col: string, val: unknown): QueryBuilder;
+        order(col: string, opts?: { ascending?: boolean }): QueryBuilder;
+        limit(n: number): QueryBuilder;
+        then: PromiseLike<{ data: Record<string, unknown>[] | null; error: Error | null }>['then'];
+      };
+      let query = supabase.from(tableName).select(selectColumns) as unknown as QueryBuilder;
 
       if (filters) {
         Object.entries(filters).forEach(([key, value]) => {
@@ -81,7 +109,7 @@ export function useDataExport(tableName: TableName) {
         });
       }
 
-      query = query.order(sortBy, { ascending: sortOrder === 'asc' });
+      query = query.order(sortBy, { ascending: sortOrder === 'asc' }).limit(10000);
 
       const { data, error } = await query;
       if (error) throw error;
@@ -103,17 +131,16 @@ export function useDataExport(tableName: TableName) {
 
       toast.success(`${data.length} registros exportados`);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Erro desconhecido';
-      toast.error(`Erro na exportação: ${message}`);
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro na exportação');
     } finally {
       setIsExporting(false);
     }
   }, [tableName]);
 
-  const exportAuditTrail = useCallback(async (filters: any, fileName?: string, formatType: 'csv' | 'pdf' = 'csv') => {
+  const exportAuditTrail = useCallback(async (filters: AuditExportFilters, fileName?: string, formatType: 'csv' | 'pdf' = 'csv') => {
     setIsExporting(true);
     try {
-      let query = supabase.from('audit_log').select('*').order('created_at', { ascending: false });
+      let query = supabase.from('audit_log').select('*').order('created_at', { ascending: false }).limit(10000);
 
       if (filters.entityType) query = query.eq('entity_type', filters.entityType);
       if (filters.entityId) query = query.eq('entity_id', filters.entityId);
@@ -140,7 +167,7 @@ export function useDataExport(tableName: TableName) {
         doc.text(`Data: ${format(new Date(), 'dd/MM/yyyy HH:mm')}`, 14, 22);
 
         const tableHeaders = ['Data', 'Ação', 'Usuário', 'Entidade', 'Campos Alterados'];
-        const tableBody = data.map((entry: any) => [
+        const tableBody = (data as AuditLogEntry[]).map((entry) => [
           format(new Date(entry.created_at), 'dd/MM/yy HH:mm'),
           entry.action,
           entry.actor_email || entry.actor_id || 'Sistema',
