@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FileSpreadsheet, FileText, Search, Filter, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Job } from "@/types/job";
 
@@ -33,6 +34,7 @@ interface DrillDownDialogProps {
 }
 
 export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: DrillDownDialogProps) {
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -59,7 +61,7 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
           <div className="flex flex-row items-center justify-between">
             <div className="flex flex-col">
               <div className="flex items-center gap-3">
-                <DialogTitle className="text-2xl text-title tracking-widest text-primary uppercase">
+                <DialogTitle className="text-2xl font-display tracking-widest text-primary uppercase">
                   {title}
                 </DialogTitle>
                 <Badge variant="secondary" className="bg-primary/20 text-primary border-primary/30 h-6">
@@ -77,7 +79,7 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
                 className="h-9 gap-2 bg-white/5 border-white/10 hover:bg-primary/20 text-xs text-white"
                 onClick={() => onExport('csv')}
               >
-                <FileSpreadsheet className="h-4 w-4 text-success" /> CSV
+                <FileSpreadsheet className="h-4 w-4 text-emerald-400" /> CSV
               </Button>
               <Button
                 variant="outline"
@@ -125,16 +127,16 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
               <TableBody>
                 {filteredJobs.length > 0 ? (
                   filteredJobs.map((job: Job) => (
-                    <TableRow key={job.id} className="border-white/5 hover:bg-primary/10 transition-colors group/row">
+                    <TableRow key={job.id} className="border-white/5 hover:bg-primary/10 transition-colors cursor-pointer group/row" onClick={() => navigate(`/job/${job.id}`)}>
                       <TableCell className="font-mono text-sm font-bold group-hover:text-primary transition-colors">{job.order_number}</TableCell>
                       <TableCell className="text-xs max-w-[200px] truncate">{job.product}</TableCell>
                       <TableCell className="text-center">
                         <Badge variant="outline" className={cn(
-                          "text-[11px] uppercase tracking-tighter",
-                          job.status === 'finished' ? "text-success border-success/30 bg-success/10" :
+                          "text-[9px] uppercase tracking-tighter",
+                          job.status === 'finished' ? "text-emerald-400 border-emerald-400/30 bg-emerald-400/10" :
                           job.status === 'production' ? "text-blue-400 border-blue-400/30 bg-blue-400/10" :
                           job.status === 'delayed' ? "text-primary border-primary/30 bg-primary/10" :
-                          "text-warning border-warning/30 bg-warning/10"
+                          "text-amber-400 border-amber-400/30 bg-amber-400/10"
                         )}>
                           {job.status}
                         </Badge>
@@ -144,7 +146,7 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
                         {(job.lost_pieces || 0) > 0 ? (
                           <span className="text-primary font-bold text-xs">-{job.lost_pieces}</span>
                         ) : (
-                          <span className="text-success/50 text-xs">0</span>
+                          <span className="text-emerald-400/50 text-xs">0</span>
                         )}
                       </TableCell>
                       <TableCell className="text-right font-mono text-primary/80">
