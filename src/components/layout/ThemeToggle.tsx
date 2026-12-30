@@ -1,8 +1,9 @@
-import { Moon, Sun, Volume2, VolumeX } from 'lucide-react';
+import { Moon, Sun, Volume2, VolumeX, Monitor } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { cn } from '@/lib/utils';
 import { useThemeSound } from '@/hooks/useThemeSound';
 import {
   DropdownMenu,
@@ -88,12 +89,11 @@ export function ThemeToggle() {
           <Button
             variant="ghost"
             size="icon"
-            className={`
-              relative h-9 w-9 overflow-hidden
-              transition-all duration-300 ease-out
-              hover:bg-accent/80
-              ${isAnimating ? 'scale-95' : 'scale-100'}
-            `}
+            className={cn(
+              'relative h-9 w-9 overflow-hidden transition-all duration-300 ease-out rounded-xl',
+              'hover:bg-accent/80 hover:scale-110 active:scale-95 shadow-lg shadow-black/5',
+              isAnimating && 'scale-90 opacity-80'
+            )}
             title={isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
           >
             {/* Sun icon */}
@@ -101,7 +101,7 @@ export function ThemeToggle() {
               className={`
                 absolute h-4 w-4
                 ${isDark
-                  ? 'rotate-90 scale-0 opacity-0 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]'
+                  ? 'rotate-90 scale-0 opacity-0 transition-all duration-500 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)]'
                   : 'scale-100 opacity-100 animate-[spin_8s_linear_infinite]'
                 }
               `}
@@ -116,7 +116,7 @@ export function ThemeToggle() {
                 absolute h-4 w-4
                 ${isDark
                   ? 'rotate-0 scale-100 opacity-100 animate-[pulse_3s_ease-in-out_infinite]'
-                  : '-rotate-90 scale-0 opacity-0 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]'
+                  : '-rotate-90 scale-0 opacity-0 transition-all duration-500 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)]'
                 }
               `}
               style={{
@@ -165,6 +165,11 @@ export function ThemeToggle() {
                 <span>Tema Escuro</span>
               </>
             )}
+          </DropdownMenuItem>
+
+          <DropdownMenuItem onClick={() => setTheme('system')} className="cursor-pointer">
+            <Monitor className="mr-2 h-4 w-4" />
+            <span>Usar Sistema</span>
           </DropdownMenuItem>
 
           <DropdownMenuSeparator />
