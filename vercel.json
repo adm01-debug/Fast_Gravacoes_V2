@@ -1,6 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "npm ci --legacy-peer-deps",
+  "git": {
+    "deploymentEnabled": {
+      "claude/**": false,
+      "copilot/**": false,
+      "codex/**": false,
+      "devin/**": false,
+      "dependabot/**": false,
+      "automation/**": false,
+      "cursor/**": false
+    }
+  },
   "rewrites": [
     {
       "source": "/(.*)",
