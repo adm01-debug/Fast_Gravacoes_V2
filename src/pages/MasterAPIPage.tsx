@@ -7,8 +7,7 @@ import {
   Terminal,
   Activity,
   Server,
-  Globe,
-  Database,
+  Webhook,
   ExternalLink
 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -91,6 +90,7 @@ export default function MasterAPIPage() {
             public.erp_api_keys e emite/revoga chaves de verdade. */}
         <ErpApiKeysPanel />
 
+<<<<<<< HEAD
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
              <Card className="glass-card hover:border-primary/40 transition-all cursor-pointer">
                 <CardContent className="pt-6">
@@ -119,6 +119,29 @@ export default function MasterAPIPage() {
                 </CardContent>
              </Card>
           </div>
+=======
+        {/* A.13.60: aqui havia dois cards sem acao nenhuma ("Webhooks de
+            Eventos" e "Data Warehouse Sync") que prometiam receber eventos e
+            exportar dados por SFTP/Azure — nada disso existe. A recepcao de
+            webhook que existe de verdade e a edge function `webhook-handler`,
+            cujo historico aparece na aba "API Health & Logs" (/webhook-handler
+            no openapi-edge-functions.yaml). */}
+        <Card className="glass-card">
+           <CardContent className="pt-6">
+              <div className="flex items-start gap-4">
+                 <div className="p-3 rounded-xl bg-blue-500/10 text-blue-600">
+                    <Webhook className="h-6 w-6" />
+                 </div>
+                 <div>
+                    <h4 className="font-bold text-sm">Recebimento de webhooks</h4>
+                    <p className="text-xs text-muted-foreground mt-1">
+                       URL: <code className="font-mono">{apiBase.replace('/erp-api', '/webhook-handler')}</code> — o histórico do que chegou de cada sistema externo fica na aba <strong>API Health &amp; Logs</strong>.
+                    </p>
+                 </div>
+              </div>
+           </CardContent>
+        </Card>
+>>>>>>> 621443d70f (fix(api): tira cards ficticios do Master API e anuncia so a API real (A.13.60))
 
         {/* A aba de uso reaproveita a consulta da pagina e o projeto desliga
             refetchOnWindowFocus (src/lib/queryConfig.ts), entao testar a chave
@@ -150,7 +173,7 @@ export default function MasterAPIPage() {
                          <Server className="h-5 w-5" />
                          Endpoints Restful v1
                       </CardTitle>
-                      <CardDescription>Siga o padrão JSON:API para integração bidirecional</CardDescription>
+                      <CardDescription>API REST autenticada por chave (header <code className="font-mono">x-api-key</code>); contrato completo no OpenAPI abaixo</CardDescription>
                    </div>
                    {/* asChild: sem ele sai <a><button>, dois controles focaveis
                        para um unico link (mesmo achado UI-24 da navegacao). */}

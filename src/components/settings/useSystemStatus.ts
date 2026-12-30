@@ -41,6 +41,44 @@ export function useSystemHealth() {
   });
 }
 
+export interface IntegrationStatus {
+  /** `unknown` = existe configuração? não conseguimos verificar nesta sessão. */
+  state: 'connected' | 'disconnected' | 'unknown';
+  detail: string;
+}
+
+/**
+ * Bitrix24: o token OAuth fica em `bitrix24_oauth_tokens` (somente service
+ * role). Um cliente comum não lê a tabela, então a contagem vem zero — o que
+ * NÃO prova ausência de configuração. Só reportamos "conectado" quando há
+ * linha legível e token ainda válido; caso contrário "não verificável".
+ */
+export function useBitrixStatus() {
+  return useQuery({
+    queryKey: ['bitrix-status'],
+    queryFn: async (): Promise<IntegrationStatus> => {
+      const { data, error } = await supabase
+        .from('bitrix24_oauth_tokens')
+        .select('expires_at')
+        .order('expires_at', { ascending: false })
+        .limit(1);
+      if (error) {
+        return { state: 'unknown', detail: 'Não verificável neste perfil (token protegido)' };
+      }
+      const row = data?.[0];
+      if (!row) {
+        return { state: 'disconnected', detail: 'Nenhum token OAuth registrado' };
+      }
+      const valid = new Date(row.expires_at).getTime() > Date.now();
+      return valid
+        ? { state: 'connected', detail: `Token válido até ${new Date(row.expires_at).toLocaleDateString('pt-BR')}` }
+        : { state: 'disconnected', detail: 'Token expirado — reconecte no hub de integrações' };
+    },
+    staleTime: 5 * 60_000,
+    retry: 0,
+  });
+}
+
 /** Último backup gravado em `backup_logs`. */
 export function useLastBackup() {
   return useQuery({

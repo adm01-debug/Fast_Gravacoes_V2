@@ -38,8 +38,8 @@ describe('registro da execucao do sync de cadastros', () => {
 });
 
 describe('endpoint do botao "Rodar agora"', () => {
-  it('bitrix24 nao dispara mais o pull legado (substituido pelo CRM nativo)', () => {
-    expect(endpointDeSync('bitrix24')).toBeNull();
+  it('bitrix24 chama o pull da propria edge', () => {
+    expect(endpointDeSync('bitrix24')).toBe('bitrix24-sync?action=pull');
   });
 
   it('o lado do ERP chama o snapshot de cadastros, nao a raiz da API', () => {
