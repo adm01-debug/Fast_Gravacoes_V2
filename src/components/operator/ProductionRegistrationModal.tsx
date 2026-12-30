@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,7 +18,6 @@ import { compressImage, mapComLimite } from '@/lib/imageCompression';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
 import { validateFileMagicBytes } from '@/lib/file-validation';
@@ -103,6 +103,7 @@ export function ProductionRegistrationModal({
   open,
   onOpenChange
 }: ProductionRegistrationModalProps) {
+  // A.18.41: `window.confirm` bloqueia a thread e ignora o tema; usa o dialogo do sistema.
   const { confirm } = useConfirmation();
   const [producedQuantity, setProducedQuantity] = useState<number>(0);
   const [lostPieces, setLostPieces] = useState<number>(0);
@@ -206,10 +207,9 @@ export function ProductionRegistrationModal({
   // (production-photos nao tinha policy de DELETE, migration 20261206121500).
   const handleRemovePhoto = async (photo: string) => {
     const ok = await confirm({
-      title: 'Excluir permanentemente esta foto do servidor?',
-      description: 'A foto sai do servidor e não pode ser recuperada.',
+      title: 'Excluir permanentemente esta foto?',
+      description: 'A foto sai do servidor e a exclus?o n?o tem desfazer.',
       confirmLabel: 'Excluir',
-      cancelLabel: 'Cancelar',
       variant: 'destructive',
     });
     if (!ok) return;
@@ -573,7 +573,7 @@ export function ProductionRegistrationModal({
                         type="button"
                         variant="destructive"
                         size="icon"
-                        className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
                         onClick={() => handleRemovePhoto(photo)}
                         disabled={removingPhoto !== null}
                         aria-label={`Remover foto ${index + 1}`}
