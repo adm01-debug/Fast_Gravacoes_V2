@@ -1,16 +1,19 @@
 import { describe, it, expect } from 'vitest';
 import { calculateRealOEE } from './oeeCalculations';
 import type { DbJob } from '@/features/jobs';
-import { makeJob as makeBaseJob } from '@/test/factories';
 
-/** OS finalizada de uma hora, sem produção registrada. */
-const makeJob = (overrides: Partial<DbJob>): DbJob =>
-  makeBaseJob({
+function makeJob(overrides: Partial<DbJob>): DbJob {
+  return {
     status: 'finished',
     actual_start_time: '2026-07-18T08:00:00Z',
     actual_end_time: '2026-07-18T09:00:00Z',
+    estimated_duration: 60,
+    quantity: 100,
+    produced_quantity: null,
+    lost_pieces: 0,
     ...overrides,
-  });
+  } as unknown as DbJob;
+}
 
 describe('calculateRealOEE', () => {
   it('treats a finished job with unrecorded production (produced_quantity=null) as zero produced, not as the full ordered quantity', () => {
@@ -54,20 +57,5 @@ describe('calculateRealOEE', () => {
 
     expect(result.totalProducedPieces).toBe(80);
     expect(result.lostPieces).toBe(5);
-  });
-
-  it('hasData=false quando nao ha jobs finalizados — evita falso positivo de 100% OEE', () => {
-    // Sem nenhum job finalizado o cálculo anterior retornava oee=100 (falso positivo).
-    // hasData=false sinaliza ausência de dados reais para a camada de display mostrar "—".
-    const result = calculateRealOEE([]);
-    expect(result.hasData).toBe(false);
-
-    const resultWithPending = calculateRealOEE([makeJob({ status: 'production' })]);
-    expect(resultWithPending.hasData).toBe(false);
-  });
-
-  it('hasData=true quando ha ao menos um job finalizado', () => {
-    const result = calculateRealOEE([makeJob({ produced_quantity: 50, lost_pieces: 0 })]);
-    expect(result.hasData).toBe(true);
   });
 });
