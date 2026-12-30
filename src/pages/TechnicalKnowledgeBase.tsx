@@ -10,7 +10,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BookOpen, Plus, Lightbulb } from 'lucide-react';
+import { ArrowLeft, Plus, Lightbulb } from 'lucide-react';
 import { useTechnicalSheets, useTechnicalSheetMutations, TechnicalSheet } from '@/hooks/useTechnicalSheets';
 import { useRegisterSheetView } from '@/hooks/technical-sheets/useRegisterSheetView';
 import { useQuery } from '@tanstack/react-query';
@@ -21,7 +21,7 @@ import { TechnicalSheetEditor } from '@/components/knowledge/TechnicalSheetEdito
 import { KnowledgeBaseStats } from '@/components/knowledge/KnowledgeBaseStats';
 import { KnowledgeSheetList } from '@/components/knowledge/KnowledgeSheetList';
 import { useAuth } from '@/features/auth';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { toast } from 'sonner';
 
 const TechnicalKnowledgeBase = () => {
@@ -159,26 +159,22 @@ const TechnicalKnowledgeBase = () => {
   return (
     <MainLayout>
       <div className="flex flex-col h-[calc(100vh-4rem)] p-4 sm:p-6">
-        <Breadcrumbs />
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-3">
-          <div>
-            <h1 className="text-xl sm:text-2xl text-title font-black text-foreground flex items-center gap-2 sm:gap-3 tracking-tighter uppercase">
-              <BookOpen className="h-5 w-5 sm:h-7 sm:w-7 text-primary" />
-              <span className="text-base sm:text-2xl">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
-            </h1>
-            <p className="text-xs sm:text-base text-muted-foreground mt-1 font-black uppercase tracking-widest opacity-70">
-              QUALIDADE + VELOCIDADE
-            </p>
-          </div>
-          {canEdit && (
-            <Button onClick={handleCreateNew} className="gap-2 self-start sm:self-auto" size="sm">
-              <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Nova Ficha Técnica</span>
-              <span className="sm:hidden">Nova Ficha</span>
-            </Button>
-          )}
-        </div>
+        {/* A.18.37: titulo e acao no PageHeader (o breadcrumb vem do MainLayout). */}
+        <PageHeader
+          showBreadcrumbs={false}
+          className="mb-4 sm:mb-6"
+          title="Base de Conhecimento"
+          description="Fichas técnicas e instruções de personalização por técnica e máquina"
+          actions={
+            canEdit ? (
+              <Button onClick={handleCreateNew} className="gap-2 self-start sm:self-auto" size="sm">
+                <Plus className="h-4 w-4" />
+                <span className="hidden sm:inline">Nova Ficha Técnica</span>
+                <span className="sm:hidden">Nova Ficha</span>
+              </Button>
+            ) : undefined
+          }
+        />
 
         {/* Stats */}
         <KnowledgeBaseStats sheets={sheets} techniques={techniques} />
@@ -223,7 +219,8 @@ const TechnicalKnowledgeBase = () => {
                   setIsEditing(false);
                 }}
               >
-                ← Voltar para lista
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Voltar para lista
               </Button>
             )}
 
@@ -252,9 +249,9 @@ const TechnicalKnowledgeBase = () => {
               <Card className="glass-card border-border/50 h-full flex items-center justify-center">
                 <div className="text-center p-8">
                   <Lightbulb className="h-12 w-12 sm:h-16 sm:w-16 text-muted-foreground/30 mx-auto mb-4" />
-                  <h3 className="text-base sm:text-lg font-medium text-muted-foreground">
+                  <h2 className="text-base sm:text-lg font-medium text-muted-foreground">
                     Selecione uma ficha técnica
-                  </h3>
+                  </h2>
                   <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                     Escolha uma ficha na lista para visualizar
                   </p>

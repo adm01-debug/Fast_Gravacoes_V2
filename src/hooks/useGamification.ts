@@ -1,9 +1,12 @@
+import { useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
-import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfDay, endOfDay } from 'date-fns';
+import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfDay, endOfDay } from 'date-fns';
 import { toast } from 'sonner';
+import { useCelebration } from '@/components/ui/celebration';
 import { useAuth } from '@/features/auth';
+import { latestRankingSnapshot } from '@/features/production/hooks/useOperatorRankings';
 
 export interface Achievement {
   id: string;
@@ -46,8 +49,34 @@ export interface Reward {
   stock: number;
 }
 
+export interface PendingRedemptionReward {
+  id: string;
+  name: string | null;
+  description: string | null;
+  icon: string | null;
+  color_class: string | null;
+  cost_points: number;
+}
+
+export interface PendingRedemption {
+  id: string;
+  user_id: string;
+  points_spent: number;
+  status: string | null;
+  created_at: string | null;
+  reward: PendingRedemptionReward | null;
+  operator_name: string | null;
+}
+
 export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly') {
-  const { user } = useAuth();
+  // A.8.18/A.8.27/A.8.57: o CelebrationProvider estava montado e nenhuma
+  // tela comemorava nada. Quando o ranking recalcula e o operador ganha uma
+  // conquista nova, a tela vibra com confete + toast. A primeira carga apenas
+  // registra o que ja existia — ninguem e parabenizado por conquista antiga.
+  const celebration = useCelebration();
+  const seenAchievements = useRef<Set<string> | null>(null);
+
+  const { user, isManager, isCoordinator } = useAuth();
   const queryClient = useQueryClient();
   const isAuthenticated = Boolean(user?.id);
   const now = new Date();
@@ -71,18 +100,21 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     queryKey: ['operator-rankings', period],
     queryFn: async () => {
       // First try to get persisted rankings
-      const { data: rankings, error } = await supabase
+      const { data, error } = await supabase
         .from('operator_rankings')
         .select('*')
         .eq('ranking_type', period)
-        .gte('period_start', periodStart.toISOString())
+        // Igualdade: o lte abaixo alcança o dia seguinte e traria o período que começa nele.
+        .eq('period_start', format(periodStart, 'yyyy-MM-dd'))
         .lte('period_end', periodEnd.toISOString())
         .order('position', { ascending: true });
 
       if (error) throw error;
 
+      const rankings = latestRankingSnapshot(data ?? []);
+
       // Get profiles for operator names
-      const operatorIds = rankings?.map(r => r.operator_id) || [];
+      const operatorIds = rankings.map(r => r.operator_id);
 
       if (operatorIds.length === 0) {
         // No persisted rankings, calculate on the fly
@@ -96,7 +128,7 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
 
       const profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
 
-      return rankings?.map(r => {
+      return rankings.map(r => {
         const profile = profileMap.get(r.operator_id) || { full_name: `Operador ${r.position}`, avatar_url: null };
         const levelInfo = calculateLevelInfo(r.total_points);
         return {
@@ -127,6 +159,32 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     staleTime: 60000,
   });
 
+  const achievements = achievementsQuery.data;
+  useEffect(() => {
+    if (!achievements) return;
+
+    const atuais = new Set(achievements.map((a) => a.id));
+    if (seenAchievements.current === null) {
+      seenAchievements.current = atuais;
+      return;
+    }
+
+    const anteriores = seenAchievements.current;
+    const novas = achievements.filter((a) => !anteriores.has(a.id));
+    seenAchievements.current = atuais;
+    if (novas.length === 0) return;
+
+    const primeira = novas[0];
+    celebration.triggerConfetti();
+    celebration.celebrate({
+      title: novas.length === 1 ? 'Nova conquista!' : `${novas.length} novas conquistas!`,
+      message: novas.length === 1
+        ? `${primeira.achievement_name} (+${primeira.points} pontos)`
+        : novas.map((a) => a.achievement_name).join(', '),
+      icon: 'trophy',
+    });
+  }, [achievements, celebration]);
+
   // Mutation to trigger ranking calculation
   const calculateRankingsMutation = useMutation({
     mutationFn: async (rankingType: 'daily' | 'weekly' | 'monthly') => {
@@ -142,7 +200,7 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
       queryClient.invalidateQueries({ queryKey: ['operator-rankings'] });
       queryClient.invalidateQueries({ queryKey: ['operator-achievements'] });
     },
-    onError: (error) => {
+    onError: () => {
       toast.error('Erro ao calcular rankings');
     },
   });
@@ -210,6 +268,58 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     staleTime: 60000,
   });
 
+  // A.8.63: fila de resgates para a coordenacao. Antes nao havia tela nem
+  // policy de UPDATE — o pedido do operador ficava 'pending' para sempre.
+  const pendingRedemptionsQuery = useQuery<Array<PendingRedemption>>({
+    queryKey: ['pending-reward-redemptions'],
+    enabled: Boolean(user?.id) && (isManager || isCoordinator),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('reward_redemptions')
+        .select('*, reward:gamification_rewards(*)')
+        .eq('status', 'pending')
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      const pendentes: PendingRedemption[] = (data ?? []).map((r) => ({ ...r, operator_name: null }));
+      if (pendentes.length === 0) return pendentes;
+
+      // `reward_redemptions.user_id` aponta para auth.users, nao para
+      // `profiles` — nao existe FK para o PostgREST embutir o nome.
+      const { data: perfis, error: perfisError } = await supabase
+        .from('profiles')
+        .select('id, full_name')
+        .in('id', pendentes.map((r) => r.user_id));
+      if (perfisError) throw perfisError;
+
+      const nomePorId = new Map((perfis ?? []).map((p) => [p.id, p.full_name]));
+      return pendentes.map((r) => ({ ...r, operator_name: nomePorId.get(r.user_id) ?? null }));
+    },
+    staleTime: 30000,
+  });
+
+  const reviewRedemption = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: 'approved' | 'cancelled' }) => {
+      const { error } = await supabase
+        .from('reward_redemptions')
+        .update({ status })
+        .eq('id', id)
+        .eq('status', 'pending');
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['pending-reward-redemptions'] });
+      queryClient.invalidateQueries({ queryKey: ['reward-redemptions'] });
+      queryClient.invalidateQueries({ queryKey: ['user-points-balance'] });
+      toast.success(
+        variables.status === 'approved' ? 'Resgate aprovado.' : 'Resgate recusado e pontos devolvidos.'
+      );
+    },
+    onError: (error: unknown) => {
+      const msg = error instanceof Error ? error.message : '';
+      toast.error(msg || 'Nao foi possivel atualizar o resgate.');
+    },
+  });
+
   // Redemption mutation
   const redeemReward = useMutation({
     mutationFn: async (reward: Reward) => {
@@ -256,7 +366,9 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     calculateRankings: () => calculateRankingsMutation.mutate(period),
     isCalculating: calculateRankingsMutation.isPending,
     redeemReward,
-    redemptionsQuery
+    redemptionsQuery,
+    pendingRedemptionsQuery,
+    reviewRedemption
   };
 }
 
