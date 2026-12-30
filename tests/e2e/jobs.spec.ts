@@ -1,13 +1,5 @@
-import { test, expect, Page } from '@playwright/test';
-import { E2E_EMAIL, E2E_PASSWORD } from './helpers/credentials';
-
-async function login(page: Page) {
-  await page.goto('/auth');
-  await page.fill('input[type="email"]', E2E_EMAIL);
-  await page.fill('input[type="password"]', E2E_PASSWORD);
-  await page.click('button[type="submit"]');
-  await page.waitForURL('/');
-}
+import { test, expect } from '@playwright/test';
+import { expectContent, login } from './helpers/e2e-setup';
 
 test.describe('Jobs — CRUD and state transitions', () => {
   test.beforeEach(async ({ page }) => {
@@ -15,8 +7,11 @@ test.describe('Jobs — CRUD and state transitions', () => {
   });
 
   test('calendar page loads with job blocks', async ({ page }) => {
-    await page.goto('/calendar');
-    await expect(page.locator('h1, h2').filter({ hasText: /calend|agenda|cronograma/i }).first()).toBeVisible({ timeout: 10_000 });
+    // /calendar não é uma rota registrada — só /calendar/daily|weekly|monthly.
+    // /calendar/daily é restrita a coordinator/manager — a conta E2E tem
+    // coordinator ativo (com MFA), então o conteúdo real deve carregar.
+    await page.goto('/calendar/daily');
+    await expectContent(page, /calend|agenda|cronograma/i);
   });
 
   test('quick job drawer opens and closes', async ({ page }) => {
@@ -40,14 +35,36 @@ test.describe('Jobs — CRUD and state transitions', () => {
   });
 
   test('job priority filter changes visible jobs', async ({ page }) => {
-    await page.goto('/calendar');
-    const filterBtn = page.locator('button, [role="combobox"]').filter({ hasText: /prioridade|priority|filtrar/i }).first();
-    if (await filterBtn.isVisible()) {
-      await filterBtn.click();
-      await page.locator('[role="option"], li').filter({ hasText: /urgente|urgent/i }).first().click();
-      // Page should not crash
-      await expect(page).not.toHaveURL(/error/);
-    }
+    // A.22.21/A.22b.26: `/calendar` nao existe como rota (o 404 renderizava e
+    // o `if (isVisible())` pulava em silencio, sem validar nada). O filtro real
+    // fica em `/calendar/daily` (DailyCalendar -> CalendarFilters) e persiste em
+    // localStorage via `useCalendarFilters('daily-calendar-filters-v1')`.
+    await page.goto('/calendar/daily');
+
+    const filterBtn = page.getByRole('button', { name: /Filtros/i }).first();
+    await expect(filterBtn).toBeVisible({ timeout: 10_000 });
+    await filterBtn.click();
+    await expect(page.getByText('Filtros avançados')).toBeVisible({ timeout: 5_000 });
+
+    // A.22.21: o painel de filtros rola dentro de uma ScrollArea
+    // (max-h-[60vh]) — em viewport de CI o item "Urgente" fica abaixo da
+    // dobra e o clique falhava por nao estar visivel.
+    const urgente = page.getByRole('button', { name: 'Urgente', exact: true });
+    await urgente.scrollIntoViewIfNeeded();
+    await urgente.click();
+
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const raw = localStorage.getItem('daily-calendar-filters-v1');
+          if (!raw) return [] as string[];
+          return (JSON.parse(raw) as { priorities?: string[] }).priorities ?? [];
+        })
+      )
+      .toContain('urgent');
+
+    // Page should not crash
+    await expect(page).not.toHaveURL(/error/);
   });
 });
 
@@ -62,23 +79,27 @@ test.describe('Jobs — error states', () => {
     await expect(page).not.toHaveURL(/500|error/);
   });
 
-  test('form with missing required fields shows validation errors', async ({ page }) => {
-    await page.goto('/calendar');
+  test('form with missing required fields shows validation errors', async ({ page }, testInfo) => {
+    // No mobile o dia é renderizado como Agenda e não existe faixa horária
+    // clicável (DailyCalendar.tsx:91 força 'agenda' em isMobile); a criação
+    // rápida lá é o FAB "Novo agendamento". Este teste valida a faixa.
+    test.skip(testInfo.project.name === 'mobile-chrome', 'timeline não existe no layout mobile');
+    // AT.96: a rota e o gatilho anteriores nao existiam (/calendar nao tem rota;
+    // o job rapido abre clicando numa faixa vazia da agenda, nao num botao
+    // "novo job"). O teste pulava em silencio e nunca validava nada.
+    await page.goto('/calendar/daily');
 
-    const addBtn = page.locator('button').filter({ hasText: /novo job|\+/i }).first();
-    if (!await addBtn.isVisible()) return test.skip();
+    const slot = page.locator('[data-testid^="slot-"]').first();
+    await expect(slot).toBeVisible({ timeout: 10_000 });
+    await slot.click({ position: { x: 40, y: 30 } });
 
-    await addBtn.click();
-    await page.waitForSelector('[role="dialog"], [data-testid="quick-job-drawer"]', { timeout: 5_000 });
+    const drawer = page.locator('[role="dialog"]', { hasText: /job/i }).first();
+    await expect(drawer).toBeVisible({ timeout: 5_000 });
 
-    // Try submitting empty form
-    const submitBtn = page.locator('button[type="submit"], button').filter({ hasText: /criar|salvar|save|create/i }).first();
-    if (await submitBtn.isVisible()) {
-      await submitBtn.click();
-      // Validation errors should appear
-      const errorMsg = page.locator('[role="alert"], .text-destructive, [data-testid*="error"]').first();
-      await expect(errorMsg).toBeVisible({ timeout: 3_000 });
-    }
+    // Enviar sem preencher nada: os campos obrigatorios devem acusar erro.
+    await drawer.locator('button[type="submit"]').click();
+    await expect(drawer.locator('.border-destructive').first()).toBeVisible({ timeout: 3_000 });
+    await expect(drawer).toBeVisible();
   });
 });
 
@@ -90,7 +111,9 @@ test.describe('Jobs — status flow', () => {
   test('production page loads without errors', async ({ page }) => {
     await page.goto('/production');
     await expect(page).not.toHaveURL(/500|error/);
-    await page.waitForLoadState('networkidle');
+    // Sem `networkidle`: realtime/heartbeat do Supabase mantem requisicoes
+    // abertas. Espera deterministica = o conteudo da rota montado no <main>.
+    await expect(page.locator('main')).toBeVisible({ timeout: 15_000 });
   });
 
   test('jobs list renders with status badges', async ({ page }) => {
