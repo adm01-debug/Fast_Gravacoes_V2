@@ -6,6 +6,7 @@ import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { pushNotificationPayloadSchema } from "../_shared/validation.ts";
 import {
   destinoPorGrupo,
+  gruposConfigurados,
   destinoPorTelefone,
   enviarPorZapp,
   textoDoAviso,
@@ -214,6 +215,14 @@ async function despacharPendentes(
   // ZAPP_API_URL/ZAPP_API_KEY nada muda: o caminho antigo segue inteiro.
   const zappLigado = zappConfigurado((nome) => Deno.env.get(nome));
 
+  // Grupos de trabalho fixos (`ZAPP_GROUP_IDS`): usados quando o aviso não
+  // aponta um grupo próprio em `data.zapp_group`.
+  const zappGruposPadrao = zappLigado
+    ? gruposConfigurados((nome) => Deno.env.get(nome))
+      .map((jid) => destinoPorGrupo(jid))
+      .filter((destino): destino is { kind: "grupo"; jid: string } => destino !== null)
+    : [];
+
   // Recupera o que ficou preso em 'sending' por uma execucao interrompida.
   const { error: recuperaError } = await supabase
     .from("push_notifications")
@@ -313,8 +322,10 @@ async function despacharPendentes(
     // (<digitos>@g.us). Uma mensagem por grupo e por execução, para o mesmo
     // assunto repetido em várias linhas não virar rajada no grupo.
     const dados = (n.data ?? {}) as Record<string, unknown>;
-    const grupo = destinoPorGrupo(dados.zapp_group);
-    if (grupo && !zappGrupos.has(grupo.jid)) {
+    const grupoDoAviso = destinoPorGrupo(dados.zapp_group);
+    const gruposDoAviso = grupoDoAviso ? [grupoDoAviso] : zappGruposPadrao;
+    for (const grupo of gruposDoAviso) {
+      if (zappGrupos.has(grupo.jid)) continue;
       zappGrupos.add(grupo.jid);
       const envio = await enviarPorZapp(grupo, textoAviso);
       if (envio.ok) zappEnviados++;

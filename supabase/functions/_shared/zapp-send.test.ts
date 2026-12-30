@@ -2,6 +2,10 @@ import { assert, assertEquals, assertFalse } from "https://deno.land/std@0.224.0
 import {
   destinoPorGrupo,
   destinoPorTelefone,
+  enviarAvisoAColaboradores,
+  gruposConfigurados,
+  telefonesPorUsuario,
+  type ConsultaDePerfis,
   enviarPorZapp,
   telefoneWhatsApp,
   textoDoAviso,
@@ -133,4 +137,123 @@ Deno.test("envio: queda de rede vira resultado, não exceção", async () => {
   assertFalse(r.ok);
   assertEquals((r as { motivo: string }).motivo, "rede");
   assertEquals((r as { detalhe?: string }).detalhe, "ECONNRESET");
+});
+
+function leitorDePerfis(
+  perfis: Array<{ id: string; phone: string | null }>,
+  erro: unknown = null,
+): ConsultaDePerfis {
+  return {
+    from: () => ({
+      select: () => ({
+        in: (_coluna: string, ids: string[]) =>
+          Promise.resolve({
+            data: erro ? null : perfis.filter((perfil) => ids.includes(perfil.id)),
+            error: erro,
+          }),
+      }),
+    }),
+  };
+}
+
+function fetcherQueConta(): { fetcher: typeof fetch; corpos: Record<string, unknown>[] } {
+  const corpos: Record<string, unknown>[] = [];
+  const fetcher = ((_u: string, i: RequestInit) => {
+    corpos.push(JSON.parse(String(i.body)) as Record<string, unknown>);
+    return Promise.resolve(new Response(JSON.stringify({ message_id: "m" }), { status: 202 }));
+  }) as unknown as typeof fetch;
+  return { fetcher, corpos };
+}
+
+Deno.test("grupos configurados: só JIDs válidos, sem repetição", () => {
+  assertEquals(gruposConfigurados(ENV({})), []);
+  assertEquals(
+    gruposConfigurados(ENV({
+      ZAPP_GROUP_IDS: "120363041234567890@g.us, Operações ,120363041234567890@g.us,120363049876543210@g.us",
+    })),
+    ["120363041234567890@g.us", "120363049876543210@g.us"],
+  );
+});
+
+Deno.test("telefones por usuário: normaliza, ignora inválido e lê só os pedidos", async () => {
+  let pedidos: string[] = [];
+  const perfis: ConsultaDePerfis = {
+    from: () => ({
+      select: () => ({
+        in: (_coluna: string, ids: string[]) => {
+          pedidos = ids;
+          return Promise.resolve({
+            error: null,
+            data: [
+              { id: "u1", phone: "(11) 99999-8888" },
+              { id: "u2", phone: "123" },
+              { id: "u3", phone: null },
+            ],
+          });
+        },
+      }),
+    }),
+  };
+
+  const mapa = await telefonesPorUsuario(perfis, ["u1", "u2", "u1", "u3"]);
+  assertEquals(pedidos, ["u1", "u2", "u3"]);
+  assertEquals([...mapa.entries()], [["u1", "5511999998888"]]);
+});
+
+Deno.test("telefones por usuário: falha de leitura vira mapa vazio, não exceção", async () => {
+  const mapa = await telefonesPorUsuario(leitorDePerfis([], new Error("boom")), ["u1"]);
+  assertEquals(mapa.size, 0);
+});
+
+Deno.test("aviso a colaboradores: desligado não faz rede", async () => {
+  let chamou = false;
+  const fetcher = (() => {
+    chamou = true;
+    return Promise.resolve(new Response("{}", { status: 202 }));
+  }) as unknown as typeof fetch;
+
+  const r = await enviarAvisoAColaboradores(
+    leitorDePerfis([{ id: "u1", phone: "11 99999-8888" }]),
+    { userIds: ["u1"], titulo: "t", corpo: "c" },
+    { env: ENV({}), fetcher },
+  );
+  assertFalse(r.ligado);
+  assertEquals([r.enviados, r.falhas, r.semTelefone], [0, 0, 0]);
+  assertFalse(chamou);
+});
+
+Deno.test("aviso a colaboradores: um envio por contato e um por grupo", async () => {
+  const { fetcher, corpos } = fetcherQueConta();
+  const r = await enviarAvisoAColaboradores(
+    leitorDePerfis([
+      { id: "u1", phone: "11 99999-8888" },
+      { id: "u2", phone: "11 99999-8888" },
+      { id: "u3", phone: null },
+    ]),
+    { userIds: ["u1", "u2", "u3"], titulo: "OS atrasada", corpo: "Gravação 12 parou" },
+    {
+      env: ENV({
+        ZAPP_API_URL: "https://z/zapp",
+        ZAPP_API_KEY: "chave",
+        ZAPP_GROUP_IDS: "120363041234567890@g.us",
+      }),
+      fetcher,
+    },
+  );
+
+  assert(r.ligado);
+  assertEquals([r.enviados, r.falhas, r.semTelefone], [2, 0, 1]);
+  assertEquals(corpos.map((c) => c.number), ["5511999998888", "120363041234567890@g.us"]);
+  assertEquals(corpos[0].text, "OS atrasada\n\nGravação 12 parou");
+});
+
+Deno.test("aviso a colaboradores: falha de envio é contabilizada, não lançada", async () => {
+  const fetcher = (() => Promise.reject(new Error("ECONNRESET"))) as unknown as typeof fetch;
+  const r = await enviarAvisoAColaboradores(
+    leitorDePerfis([{ id: "u1", phone: "11 99999-8888" }]),
+    { userIds: ["u1"], titulo: "t", corpo: "c", grupos: ["120363041234567890@g.us"] },
+    { env: ENV({ ZAPP_API_URL: "https://z/zapp", ZAPP_API_KEY: "chave" }), fetcher },
+  );
+  assert(r.ligado);
+  assertEquals([r.enviados, r.falhas], [0, 2]);
 });
