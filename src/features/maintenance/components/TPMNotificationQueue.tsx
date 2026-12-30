@@ -161,7 +161,7 @@ export function TPMNotificationQueue() {
       </div>
 
       <div className="rounded-md border bg-card">
-        <Table caption="Fila de notificacoes TPM">
+        <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Criação</TableHead>
@@ -207,8 +207,8 @@ export function TPMNotificationQueue() {
                     {item.status === 'failed' && (
                       <Button
                         variant="ghost"
-                        size="icon-sm"
-                        className="text-primary"
+                        size="icon"
+                        className="h-8 w-8 text-primary"
                         onClick={() => retryMutation.mutate(item.id)}
                         title="Tentar novamente"
                       >
