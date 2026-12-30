@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -10,9 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useLogistics, DbShipment } from '@/features/inventory';
+import { useLogistics, DbShipment } from '@/hooks/useLogistics';
 import { Truck } from 'lucide-react';
-import { safeParseFloat } from '@/lib/utils';
 
 interface EditShipmentModalProps {
   shipment: DbShipment | null;
@@ -28,9 +22,6 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
   const [destination, setDestination] = useState('');
   const [status, setStatus] = useState<DbShipment['status']>('pending');
   const [estimatedDelivery, setEstimatedDelivery] = useState('');
-  const [freightCost, setFreightCost] = useState('0');
-  const [insuranceCost, setInsuranceCost] = useState('0');
-  const [taxCost, setTaxCost] = useState('0');
 
   useEffect(() => {
     if (shipment) {
@@ -39,9 +30,6 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
       setDestination(shipment.destination || '');
       setStatus(shipment.status);
       setEstimatedDelivery(shipment.estimated_delivery ? shipment.estimated_delivery.split('T')[0] : '');
-      setFreightCost(shipment.freight_cost?.toString() || '0');
-      setInsuranceCost(shipment.insurance_cost?.toString() || '0');
-      setTaxCost(shipment.tax_cost?.toString() || '0');
     }
   }, [shipment]);
 
@@ -49,34 +37,18 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
     e.preventDefault();
     if (!shipment) return;
 
-    const data: Partial<DbShipment> = {
-      provider_id: selectedProviderId || null,
-      tracking_code: trackingCode,
-      destination: destination,
-      freight_cost: safeParseFloat(freightCost, 0),
-      insurance_cost: safeParseFloat(insuranceCost, 0),
-      tax_cost: safeParseFloat(taxCost, 0),
-      estimated_delivery: estimatedDelivery ? new Date(estimatedDelivery).toISOString() : null,
-    };
-    if (status !== shipment.status) {
-      data.status = status;
-      // Só grava a data de entrega na transição para delivered — corrigir
-      // rastreio/frete de um envio já entregue não pode sobrescrever a data
-      // real de entrega pela hora da edição.
-      if (status === 'delivered') data.actual_delivery = new Date().toISOString();
-    } else if (shipment.actual_delivery) {
-      data.actual_delivery = shipment.actual_delivery;
-    }
-
     updateShipment.mutate({
       id: shipment.id,
-      data,
-    }, {
-      onSuccess: (result) => {
-        // Despacho retido pela embalagem: mantém o modal aberto para corrigir
-        // o status; nada além do status foi persistido.
-        if (!result?.blocked) onOpenChange(false);
+      data: {
+        provider_id: selectedProviderId || null,
+        tracking_code: trackingCode,
+        destination: destination,
+        status: status,
+        estimated_delivery: estimatedDelivery ? new Date(estimatedDelivery).toISOString() : null,
+        actual_delivery: status === 'delivered' ? new Date().toISOString() : shipment.actual_delivery
       }
+    }, {
+      onSuccess: () => onOpenChange(false)
     });
   };
 
@@ -106,7 +78,7 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>{t('common.status')}</Label>
-              <Select value={status} onValueChange={(v) => setStatus(v as DbShipment['status'])}>
+              <Select value={status} onValueChange={(v: any) => setStatus(v)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -127,8 +99,7 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {/* F-169: mantem a transportadora ja vinculada, mesmo inativa. */}
-                  {providers.data?.filter(provider => provider.is_active || provider.id === selectedProviderId).map(provider => (
+                  {providers.data?.map(provider => (
                     <SelectItem key={provider.id} value={provider.id}>
                       {provider.name}
                     </SelectItem>
@@ -140,65 +111,30 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
 
           <div className="space-y-2">
             <Label htmlFor="tracking-edit">{t('logistics.trackingCode')}</Label>
-            <Input
-              id="tracking-edit"
-              value={trackingCode}
-              onChange={(e) => setTrackingCode(e.target.value)}
+            <Input 
+              id="tracking-edit" 
+              value={trackingCode} 
+              onChange={(e) => setTrackingCode(e.target.value)} 
               placeholder="Ex: LOG-123456"
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="dest-edit">{t('logistics.destination')}</Label>
-            <Input
-              id="dest-edit"
-              value={destination}
-              onChange={(e) => setDestination(e.target.value)}
+            <Input 
+              id="dest-edit" 
+              value={destination} 
+              onChange={(e) => setDestination(e.target.value)} 
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="delivery-date">{t('logistics.estimatedDelivery')}</Label>
-            <Input
-              id="delivery-date"
+            <Input 
+              id="delivery-date" 
               type="date"
-              value={estimatedDelivery}
-              onChange={(e) => setEstimatedDelivery(e.target.value)}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="freight-edit">{t('logistics.freightCost')}</Label>
-            <Input
-              id="freight-edit"
-              type="number"
-              step="0.01"
-              value={freightCost}
-              onChange={(e) => setFreightCost(e.target.value)}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="insurance">{t('logistics.insuranceCost')}</Label>
-            <Input
-              id="insurance"
-              type="number"
-              step="0.01"
-              value={insuranceCost}
-              onChange={(e) => setInsuranceCost(e.target.value)}
-              placeholder="0.00"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="tax">{t('logistics.taxCost')}</Label>
-            <Input
-              id="tax"
-              type="number"
-              step="0.01"
-              value={taxCost}
-              onChange={(e) => setTaxCost(e.target.value)}
-              placeholder="0.00"
+              value={estimatedDelivery} 
+              onChange={(e) => setEstimatedDelivery(e.target.value)} 
             />
           </div>
 
