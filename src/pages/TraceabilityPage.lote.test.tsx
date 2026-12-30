@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
 import React from 'react';
 import TraceabilityPage from './TraceabilityPage';
 import { useProductionLots, useTraceabilityMutations, type ProductionLot } from '@/features/inventory';
@@ -76,13 +75,19 @@ const mutate = vi.fn();
 function renderPage() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   return render(
-    <HelmetProvider>
+<<<<<<< HEAD
+    <>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>
           <TraceabilityPage />
         </MemoryRouter>
       </QueryClientProvider>
-    </HelmetProvider>,
+<<<<<<< HEAD
+    </>,
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
   );
 }
 

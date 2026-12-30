@@ -3,7 +3,6 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'pt-BR' } }),
@@ -51,13 +50,19 @@ import BIDashboard from './BIDashboard';
 
 const renderizar = () =>
   render(
-    <HelmetProvider>
+<<<<<<< HEAD
+    <>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <MemoryRouter>
           <BIDashboard />
         </MemoryRouter>
       </QueryClientProvider>
-    </HelmetProvider>
+<<<<<<< HEAD
+    </>
+=======
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
   );
 
 describe('BIDashboard — falha de leitura (etapa 166)', () => {

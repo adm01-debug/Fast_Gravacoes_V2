@@ -17,6 +17,7 @@ import { compressImage, mapComLimite } from '@/lib/imageCompression';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
 import { validateFileMagicBytes } from '@/lib/file-validation';
@@ -103,6 +104,7 @@ export function ProductionRegistrationModal({
   open,
   onOpenChange
 }: ProductionRegistrationModalProps) {
+  const { confirm } = useConfirmation();
   const [producedQuantity, setProducedQuantity] = useState<number>(0);
   const [lostPieces, setLostPieces] = useState<number>(0);
   const [notes, setNotes] = useState('');
@@ -120,9 +122,9 @@ export function ProductionRegistrationModal({
   });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { confirm } = useConfirmation();
   const queryClient = useQueryClient();
   const { isOnline, registerProductionOffline } = useOfflineSyncContext();
-  const { confirm } = useConfirmation();
 
   // FAST[17]: o registro de producao fecha a OS, e o banco recusa esse
   // fechamento sem a primeira peca aprovada. A tela mostra o portao antes de o
@@ -205,16 +207,27 @@ export function ProductionRegistrationModal({
   // Tirar do array nao apagava nada: a foto continuava no balde privado
   // (production-photos nao tinha policy de DELETE, migration 20261206121500).
   const handleRemovePhoto = async (photo: string) => {
-    // A.18b.42/A.18b.43: `window.confirm` nativo ignora o tema e nao e navegavel
-    // por teclado; a exclusao pede o mesmo dialogo do resto do sistema.
-    const seguir = await confirm({
-      title: 'Excluir foto do servidor?',
-      description: 'A foto sera apagada permanentemente do servidor e desta OS.',
-      confirmLabel: 'Excluir foto',
+<<<<<<< HEAD
+    const ok = await confirm({
+      title: 'Excluir permanentemente esta foto do servidor?',
+      description: 'A foto sai do servidor e não pode ser recuperada.',
+      confirmLabel: 'Excluir',
       cancelLabel: 'Cancelar',
       variant: 'destructive',
     });
-    if (!seguir) return;
+    if (!ok) return;
+=======
+    if (
+      !(await confirm({
+        title: 'Excluir esta foto?',
+        description: 'A foto sai do servidor de forma permanente e não pode ser recuperada.',
+        confirmLabel: 'Excluir foto',
+        variant: 'destructive',
+      }))
+    ) {
+      return;
+    }
+>>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
     setRemovingPhoto(photo);
     try {
       await removeStoredFile(photo, 'production-photos');
@@ -575,7 +588,7 @@ export function ProductionRegistrationModal({
                         type="button"
                         variant="destructive"
                         size="icon"
-                        className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity"
                         onClick={() => handleRemovePhoto(photo)}
                         disabled={removingPhoto !== null}
                         aria-label={`Remover foto ${index + 1}`}
