@@ -2,7 +2,6 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
 import type { ExecutiveKPIs, DateRange } from '@/features/analytics/hooks/useExecutiveDashboard';
-import { formatarMoeda } from "@/lib/format";
 
 
 interface jsPDFWithAutoTable {
@@ -241,7 +240,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
     const performanceData = kpis.machinePerformance.map(m => [
       m.machine,
       `${m.utilization.toFixed(1)}%`,
-          m.oee == null ? '—' : `${m.oee.toFixed(1)}%`,
+      `${m.oee.toFixed(1)}%`,
     ]);
 
     autoTable(doc, {
@@ -393,7 +392,7 @@ export async function exportLossesReport(
     job.product_name || 'Produto',
     job.lost_pieces.toString(),
     job.loss_reason || 'Não informado',
-    formatarMoeda(job.lost_pieces * avgUnitCost),
+    `R$ ${(job.lost_pieces * avgUnitCost).toFixed(2)}`,
   ]);
 
   autoTable(doc, {
