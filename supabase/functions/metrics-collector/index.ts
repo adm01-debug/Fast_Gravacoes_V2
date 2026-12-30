@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 serve(async (req) => {
@@ -13,12 +13,12 @@ serve(async (req) => {
 
     // Jobs metrics
     const { count: totalJobs } = await supabase.from("jobs").select("*", { count: "exact", head: true });
-    const { count: activeJobs } = await supabase.from("jobs").select("*", { count: "exact", head: true }).eq("status", "in_progress");
+    const { count: activeJobs } = await supabase.from("jobs").select("*", { count: "exact", head: true }).eq("status", "production");
     const { count: completedToday } = await supabase
       .from("jobs")
       .select("*", { count: "exact", head: true })
-      .eq("status", "completed")
-      .gte("completed_at", new Date(now.setHours(0, 0, 0, 0)).toISOString());
+      .eq("status", "finished")
+      .gte("actual_end_time", new Date(now.setHours(0, 0, 0, 0)).toISOString());
 
     metrics.jobs = { total: totalJobs, active: activeJobs, completedToday };
 
