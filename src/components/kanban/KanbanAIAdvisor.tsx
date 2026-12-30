@@ -9,7 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { useAlertLimits } from '@/hooks/useAlertLimits';
+import { salvarLimitesDeAlerta } from '@/lib/alertThresholds';
 import {
   BrainCircuit, ArrowRight, Zap, AlertTriangle,
   Sparkles, ChevronRight, Bell, Settings,
@@ -53,16 +53,24 @@ export function KanbanAIAdvisor() {
   const [showSettings, setShowSettings] = useState(false);
   const [selectedAdviceType, setSelectedAdviceType] = useState<'setup' | 'load' | 'bottleneck' | null>(null);
 
-  // A.10.30: os limites vem de business_config; este estado guarda apenas os
-  // campos em edicao no dialogo e acompanha o valor salvo.
-  const { limites, salvarLimites } = useAlertLimits();
-  const [thresholds, setThresholds] = useState({
-    bottleneckHigh: limites.bottleneckHigh,
-    bottleneckMedium: limites.bottleneckRiskMinutes,
+  const [thresholds, setThresholds] = useState(() => {
+    const saved = localStorage.getItem('alert-thresholds');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        return {
+          bottleneckHigh: parsed.bottleneckHigh || 480,
+          bottleneckMedium: parsed.bottleneckRiskMinutes || 300,
+        };
+      } catch {
+        // Configuração corrompida no localStorage: usa os valores padrão abaixo.
+      }
+    }
+    return {
+      bottleneckHigh: 480,
+      bottleneckMedium: 300,
+    };
   });
-  useEffect(() => {
-    setThresholds({ bottleneckHigh: limites.bottleneckHigh, bottleneckMedium: limites.bottleneckRiskMinutes });
-  }, [limites.bottleneckHigh, limites.bottleneckRiskMinutes]);
 
   const totalInsights = sequenceSuggestions.length + balancingSuggestions.length + bottleneckAlerts.length;
 
@@ -106,9 +114,9 @@ export function KanbanAIAdvisor() {
           <Button
             variant="ghost"
             size="icon"
-            className="text-muted-foreground hover:text-primary"
+            className="h-8 w-8 text-muted-foreground hover:text-primary"
             onClick={() => setShowSettings(true)}
-           aria-label="Configurações">
+          >
             <Settings className="h-4 w-4" />
           </Button>
           <div className="p-1.5 rounded-lg bg-background border border-border/50 text-muted-foreground relative">
@@ -182,12 +190,12 @@ export function KanbanAIAdvisor() {
                 <div key={idx} className="space-y-4 p-4 rounded-lg bg-muted/30 border border-border/50">
                   <div className="flex items-center justify-between">
                     <div className="space-y-1">
-                      <h3 className="font-bold text-sm flex items-center gap-2">
+                      <h4 className="font-bold text-sm flex items-center gap-2">
                         {s.machineName}
                         <Badge variant="outline" className="text-[10px] uppercase font-bold text-primary border-primary/20">
                           {s.techniqueName}
                         </Badge>
-                      </h3>
+                      </h4>
                       <p className="text-[10px] text-muted-foreground">OS Sugeridas: {s.optimizedSequence.length} jobs</p>
                     </div>
                     <Badge variant="secondary" className="bg-warning/10 text-warning border-warning/20 gap-1 text-[10px]">
@@ -231,7 +239,7 @@ export function KanbanAIAdvisor() {
                 <div key={idx} className="space-y-4 p-4 rounded-lg bg-muted/30 border border-border/50">
                   <div className="flex items-center justify-between">
                     <div className="space-y-1">
-                      <h3 className="font-bold text-sm">OS {s.orderNumber}</h3>
+                      <h4 className="font-bold text-sm">OS {s.orderNumber}</h4>
                       <p className="text-[10px] text-muted-foreground">{s.client}</p>
                     </div>
                     <Badge className="bg-blue-400/10 text-blue-400 border-blue-400/20 text-[10px] uppercase">
@@ -273,9 +281,9 @@ export function KanbanAIAdvisor() {
               {selectedAdviceType === 'bottleneck' && bottleneckAlerts.map((a, idx) => (
                 <div key={idx} className="space-y-4 p-4 rounded-lg bg-red-400/5 border border-red-400/20">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-bold text-sm text-red-400 flex items-center gap-2">
+                    <h4 className="font-bold text-sm text-red-400 flex items-center gap-2">
                       <AlertTriangle className="h-4 w-4" /> Alerta de Gargalo
-                    </h3>
+                    </h4>
                     <Badge variant="destructive" className="text-[11px] uppercase font-black px-1.5 motion-safe:animate-pulse">
                       Crítico
                     </Badge>
@@ -351,13 +359,14 @@ export function KanbanAIAdvisor() {
           <DialogFooter>
             <Button variant="ghost" onClick={() => setShowSettings(false)}>Cancelar</Button>
             <Button onClick={() => {
-              void salvarLimites({
+              // A.3.16: mescla com os limites de Configuracoes em vez de sobrescrever.
+              salvarLimitesDeAlerta({
                 bottleneckHigh: thresholds.bottleneckHigh,
-                bottleneckRiskMinutes: thresholds.bottleneckMedium, // mesma chave lida pelo Kanban
-              }).then(() => {
-                toast.success('Configurações de alerta salvas!');
-                setShowSettings(false);
+                bottleneckRiskMinutes: thresholds.bottleneckMedium, // Sync with DroppableColumn key
               });
+              toast.success("Configurações de alerta salvas!");
+              setShowSettings(false);
+              window.location.reload();
             }}>Salvar Configurações</Button>
           </DialogFooter>
         </DialogContent>
