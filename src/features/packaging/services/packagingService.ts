@@ -12,6 +12,13 @@ import type {
 // HEIC porque o navegador nao entrega o tipo real dele em file-type.
 const DEFECT_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
+// Teto de tamanho da foto de defeito. E o mesmo limite do balde
+// `production-photos` (10 MB, migration 20261129260000_etapa023_limites_dos_buckets.sql:18):
+// sem esta checagem a foto subia inteira pela rede da fabrica para o storage
+// recusar no fim, e o operador via um erro do Supabase em vez de saber que a
+// foto e grande demais.
+export const MAX_DEFECT_PHOTO_BYTES = 10 * 1024 * 1024;
+
 // Supabase generated types don't include the new packaging tables yet.
 // Access them through a locally-typed handle to preserve type-safety at the call sites
 // without polluting the codebase with `any` casts.
@@ -195,6 +202,10 @@ export const packagingService = {
     const validation = await validateFileMagicBytes(file, DEFECT_PHOTO_TYPES);
     if (!validation.isValid) {
       throw new Error(validation.error ?? 'Arquivo inválido.');
+    }
+
+    if (file.size > MAX_DEFECT_PHOTO_BYTES) {
+      throw new Error('Foto muito grande (máximo 10 MB). Tire outra com menos resolução.');
     }
 
     const path = `${user.id}/packaging/${taskId}/${crypto.randomUUID()}-${file.name}`;
