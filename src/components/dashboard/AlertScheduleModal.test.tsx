@@ -7,22 +7,12 @@ const { updatePayload, toastError, dbError } = vi.hoisted(() => ({ updatePayload
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
-    auth: { getUser: () => Promise.resolve({ data: { user: { id: 'u1' } } }) },
     from: () => ({
       update: (payload: unknown) => ({
         eq: () => {
-          // Desde a etapa 048 o status vai por jobsService.updateStatus, entao o
-          // mock precisa do select encadeado que a guarda de transicao usa.
           updatePayload(payload);
-          // jobsService.update termina em .select().single()
-          const resultado = Promise.resolve({ data: null, error: dbError.current ? { message: 'Horario sobreposto na maquina' } : null });
-          return Object.assign(resultado, { select: () => ({ single: () => resultado }) });
+          return Promise.resolve({ error: dbError.current });
         },
-      }),
-      select: () => ({
-        eq: () => ({
-          single: () => Promise.resolve({ data: { status: 'ready' }, error: null }),
-        }),
       }),
     }),
   },
@@ -77,7 +67,7 @@ function renderAndChooseTime(jobs: unknown[], job: typeof selectedJob = selected
   fireEvent.change(document.querySelector('input[type="time"]')!, { target: { value: time } });
 }
 
-describe('AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053)', () => {
+describe('AlertScheduleModal - quais status ocupam a maquina (etapa 052)', () => {
   // O jsdom nao implementa as APIs de ponteiro que o Radix Select usa para abrir
   // a lista; sem isso os itens (percentual e contagem) nunca renderizam.
   beforeAll(() => {
@@ -92,9 +82,9 @@ describe('AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053)'
     dbError.current = null;
   });
 
-  it('nao avisa conflito para OS concluida, que o banco libera desde a etapa 053', () => {
+  it('avisa do conflito ao agendar sobre OS concluida, como o banco recusa', () => {
     renderAndChooseTime([otherJob('finished')]);
-    expect(screen.queryByText(/conflito/)).not.toBeInTheDocument();
+    expect(screen.getByText('1 conflito')).toBeInTheDocument();
   });
 
   it('nao avisa conflito para OS cancelada, que o banco libera', () => {
@@ -108,12 +98,12 @@ describe('AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053)'
   });
 
   it('usa o fim gravado na OS, e nao a estimativa, quando ele termina antes do horario escolhido', () => {
-    renderAndChooseTime([otherJob('production', '09:15')]);
+    renderAndChooseTime([otherJob('finished', '09:15')]);
     expect(screen.queryByText(/conflito/)).not.toBeInTheDocument();
   });
 
   it('avisa do conflito quando o fim gravado na OS invade o horario escolhido', () => {
-    renderAndChooseTime([otherJob('production', '10:00')]);
+    renderAndChooseTime([otherJob('finished', '10:00')]);
     expect(screen.getByText('1 conflito')).toBeInTheDocument();
   });
 
@@ -121,11 +111,10 @@ describe('AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053)'
     renderAndChooseTime([]);
     fireEvent.click(screen.getByRole('button', { name: 'Agendar' }));
 
-      await waitFor(() => expect(updatePayload).toHaveBeenCalled());
-      expect(updatePayload).toHaveBeenCalledWith(
-        expect.objectContaining({ start_time: '09:30', end_time: '10:30' })
-      );
-      // Etapa 048: o status nao vai na escrita direta, vai pelo jobsService.
+    await waitFor(() => expect(updatePayload).toHaveBeenCalledTimes(1));
+    expect(updatePayload).toHaveBeenCalledWith(
+      expect.objectContaining({ start_time: '09:30', end_time: '10:30', status: 'scheduled' })
+    );
   });
 
     it('recusa agendar quando o fim passaria da meia-noite', () => {
@@ -148,7 +137,7 @@ describe('AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053)'
     it('mostra o fim gravado da OS no aviso de conflito', () => {
       // fim gravado (10:30) difere do estimado (09:00 + 120min = 11:00): o aviso
       // só passa se usar o fim que está na OS.
-      renderAndChooseTime([otherJob('production', '10:30')]);
+      renderAndChooseTime([otherJob('finished', '10:30')]);
       expect(screen.getByText(/09:00 - 10:30/)).toBeInTheDocument();
     });
 
@@ -183,67 +172,4 @@ describe('AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053)'
       expect(screen.getByText('15%')).toBeInTheDocument();
       expect(screen.getByText('0%')).toBeInTheDocument();
     });
-});
-
-describe('AlertScheduleModal - o botao "Analisar Otimizacao" nao e inerte', () => {
-  const machines = [{ id: 'm1', code: 'M1', name: 'Maquina Um', technique_id: 't1', is_active: true }];
-
-  // `noPai` e uma sonda de propagacao: o Dialog vai para um portal, mas evento
-  // sintetico do React sobe pela arvore de componentes, nao pela do DOM — entao
-  // este onClick ve tudo que o cartao deixar passar.
-  const renderComSugestao = (noPai: () => void = () => {}) => {
-    render(
-      // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- sonda de propagacao do teste, nao interface
-      <div onClick={noPai}>
-        <AlertScheduleModal
-          open
-          onOpenChange={() => {}}
-          selectedJob={selectedJob}
-          jobs={[] as never}
-          machines={machines as never}
-          onScheduled={() => {}}
-        />
-      </div>
-    );
-    fireEvent.change(document.querySelector('input[type="date"]')!, { target: { value: DATE } });
-  };
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    dbError.current = null;
-  });
-
-  it('o botao existe e abre a analise de otimizacao por conta propria', () => {
-    renderComSugestao();
-    const botao = screen.getByRole('button', { name: 'Analisar Otimização' });
-    expect(botao).toHaveAttribute('type', 'button');
-    expect(screen.queryByText(/Encaixe Sugerido na Agenda/)).not.toBeInTheDocument();
-
-    fireEvent.click(botao);
-
-    expect(screen.getByText(/Encaixe Sugerido na Agenda/)).toBeInTheDocument();
-  });
-
-  it('o clique no botao para de subir ali (nao chega em quem envolve o cartao)', () => {
-    const noPai = vi.fn();
-    renderComSugestao(noPai);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Analisar Otimização' }));
-    expect(noPai).not.toHaveBeenCalled();
-    expect(screen.getByText(/Encaixe Sugerido na Agenda/)).toBeInTheDocument();
-
-    // Contraste: o clique no cartao (fora do botao) nao e barrado e chega ao pai —
-    // prova que a sonda funciona e que so o botao chama stopPropagation.
-    fireEvent.click(screen.getByLabelText('Analisar otimização'));
-    expect(noPai).toHaveBeenCalledTimes(1);
-  });
-
-  it('aplicar a sugestao a partir da analise preenche maquina e horario', async () => {
-    renderComSugestao();
-    fireEvent.click(screen.getByRole('button', { name: 'Analisar Otimização' }));
-    fireEvent.click(screen.getByRole('button', { name: /Aplicar Sugestão/ }));
-
-    await waitFor(() => expect(screen.queryByText(/Encaixe Sugerido na Agenda/)).not.toBeInTheDocument());
-    expect((document.querySelector('input[type="time"]') as HTMLInputElement).value).toBe('07:00');
-  });
 });
