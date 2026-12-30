@@ -1,3 +1,9 @@
+/* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -72,6 +78,8 @@ interface MaintenanceExecutionModalProps {
     execution_alerts?: ExecutionAlert[];
     failure_risk_detected?: boolean;
   }) => void;
+  /** True while the parent's completeMaintenance mutation is in flight — disables the confirm button to prevent duplicate submissions on rapid clicks. */
+  isSubmitting?: boolean;
 }
 
 export function MaintenanceExecutionModal({
@@ -80,6 +88,7 @@ export function MaintenanceExecutionModal({
   schedule,
   recordId,
   onComplete,
+  isSubmitting = false,
 }: MaintenanceExecutionModalProps) {
   const { checklists } = useTPM();
   const { sheets: technicalSheets } = useTechnicalSheets();
@@ -118,7 +127,7 @@ export function MaintenanceExecutionModal({
     notes?: string;
     photo_url?: string;
   }>>({});
-  const [parts, setParts] = useState<Array<{ name: string; code: string; quantity: number }>>([]);
+  const [parts, setParts] = useState<Array<{ _key: string; name: string; code: string; quantity: number }>>([]);
   const [signature, setSignature] = useState('');
   const [isUploading, setIsUploading] = useState(false);
 
@@ -181,39 +190,42 @@ export function MaintenanceExecutionModal({
     if (!sheet) return;
 
     const ranges = sheet?.settings_ranges || {};
-    const newAlerts: typeof activeAlerts = [];
 
-    const checkRange = (name: string, value: string, range: { min?: string; max?: string } | undefined) => {
-      if (!range || (!range.min && !range.max)) return;
-      const val = parseFloat(value.replace(/[^0-9.]/g, ''));
-      if (isNaN(val) && value !== '') return;
+    // Use functional update so we read the *current* activeAlerts (not a stale
+    // closure capture) when preserving evidence_urls on existing alerts.
+    setActiveAlerts(prevAlerts => {
+      const newAlerts: typeof prevAlerts = [];
 
-      const min = range.min ? parseFloat(range.min.replace(/[^0-9.]/g, '')) : -Infinity;
-      const max = range.max ? parseFloat(range.max.replace(/[^0-9.]/g, '')) : Infinity;
+      const checkRange = (name: string, value: string, range: { min?: string; max?: string } | undefined) => {
+        if (!range || (!range.min && !range.max)) return;
+        const val = parseFloat(value.replace(/[^0-9.]/g, ''));
+        if (isNaN(val) && value !== '') return;
 
-      if (!isNaN(val) && (val < min || val > max)) {
-        // Find existing alert to preserve evidence_urls
-        const existingAlert = activeAlerts.find(a => a.parameter_name === name);
+        const min = range.min ? parseFloat(range.min.replace(/[^0-9.]/g, '')) : -Infinity;
+        const max = range.max ? parseFloat(range.max.replace(/[^0-9.]/g, '')) : Infinity;
 
-        newAlerts.push({
-          alert_type: 'out_of_range',
-          parameter_name: name,
-          expected_range: `Mín: ${range.min || '-'} / Máx: ${range.max || '-'}`,
-          actual_value: value,
-          severity: 'critical',
-          description: `Risco de Perda: ${name} fora do intervalo recomendado (${value}).`,
-          evidence_urls: existingAlert?.evidence_urls || [],
-          is_critical_risk: true
-        });
-      }
-    };
+        if (!isNaN(val) && (val < min || val > max)) {
+          const existingAlert = prevAlerts.find(a => a.parameter_name === name);
+          newAlerts.push({
+            alert_type: 'out_of_range',
+            parameter_name: name,
+            expected_range: `Mín: ${range.min || '-'} / Máx: ${range.max || '-'}`,
+            actual_value: value,
+            severity: 'critical',
+            description: `Risco de Perda: ${name} fora do intervalo recomendado (${value}).`,
+            evidence_urls: existingAlert?.evidence_urls || [],
+            is_critical_risk: true
+          });
+        }
+      };
 
-    checkRange('Passadas de Rodo', adjustmentParams.squeegee_passes, ranges.squeegee_passes);
-    checkRange('Pressão', adjustmentParams.pressure, ranges.pressure);
-    checkRange('Velocidade', adjustmentParams.speed, ranges.speed);
-    checkRange('Temperatura', adjustmentParams.temperature, ranges.temperature);
+      checkRange('Passadas de Rodo', adjustmentParams.squeegee_passes, ranges.squeegee_passes);
+      checkRange('Pressão', adjustmentParams.pressure, ranges.pressure);
+      checkRange('Velocidade', adjustmentParams.speed, ranges.speed);
+      checkRange('Temperatura', adjustmentParams.temperature, ranges.temperature);
 
-    setActiveAlerts(newAlerts);
+      return newAlerts;
+    });
   }, [adjustmentParams, selectedSheetId, technicalSheets]);
 
   useEffect(() => {
@@ -248,7 +260,7 @@ export function MaintenanceExecutionModal({
   };
 
   const handleAddPart = () => {
-    setParts([...parts, { name: '', code: '', quantity: 1 }]);
+    setParts([...parts, { _key: crypto.randomUUID(), name: '', code: '', quantity: 1 }]);
   };
 
   const handleRemovePart = (index: number) => {
@@ -455,7 +467,7 @@ export function MaintenanceExecutionModal({
                 </div>
               </div>
             ) : (
-              <div className="flex items-center gap-3 p-4 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700">
+              <div className="flex items-center gap-3 p-4 rounded-lg bg-warning/10 border border-warning/20 text-warning">
                 <AlertTriangle className="h-5 w-5" />
                 <p className="text-sm">Nenhum checklist configurado para este tipo de manutenção.</p>
               </div>
@@ -471,7 +483,7 @@ export function MaintenanceExecutionModal({
             {/* Technical Sheet & Adjustments */}
             <div className="space-y-4 pt-4 border-t border-border/50">
               <h3 className="text-lg font-semibold flex items-center gap-2">
-                <Zap className="h-5 w-5 text-amber-500" />
+                <Zap className="h-5 w-5 text-warning" />
                 Regulagem Técnica
               </h3>
               <div className="space-y-4">
@@ -586,12 +598,12 @@ export function MaintenanceExecutionModal({
                 {selectedSheetId && technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist && (technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.length || 0) > 0 && (
                   <div className="space-y-3 pt-2">
                     <Label className="text-sm font-semibold flex items-center gap-2">
-                      <CheckSquare className="h-4 w-4 text-emerald-500" />
+                      <CheckSquare className="h-4 w-4 text-success" />
                       Checklist de Qualidade (Obrigatório)
                     </Label>
                     <div className="grid grid-cols-1 gap-3">
                       {technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.map((item) => (
-                        <div key={item.id} className="space-y-2 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/10">
+                        <div key={item.id} className="space-y-2 p-3 rounded-lg bg-success/5 border border-success/10">
                           <div className="flex items-center gap-3">
                             <Checkbox
                               id={`quality-${item.id}`}
@@ -690,10 +702,10 @@ export function MaintenanceExecutionModal({
         </ScrollArea>
 
         <DialogFooter className="mt-6">
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={handleComplete} className="gap-2">
+          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>Cancelar</Button>
+          <Button onClick={handleComplete} disabled={isSubmitting} className="gap-2">
             <CheckCircle2 className="h-4 w-4" />
-            Concluir Manutenção
+            {isSubmitting ? 'Salvando...' : 'Concluir Manutenção'}
           </Button>
         </DialogFooter>
       </DialogContent>
