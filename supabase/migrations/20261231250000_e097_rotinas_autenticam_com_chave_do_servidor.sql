@@ -168,9 +168,9 @@ BEGIN
   FOR r IN
     SELECT c.jobid, c.jobname, c.command
       FROM cron.job c
-     -- As 16 rotinas reais de producao chamam `net.http_post(` direto; nenhuma
-     -- chama `enfileirar_cron(`, e essa funcao mora em app_private, nao em public.
-     -- Aceita os dois formatos para nao perder rotina que use o atalho.
+     -- Medido em 30/12/2026: as 16 rotinas reais de producao chamam
+     -- `app_private.enfileirar_cron(` (o atalho que monta o http_post). Aceita os
+     -- dois formatos para nao perder rotina que chame `net.http_post(` direto.
      WHERE (position('net.http_post(' in c.command) > 0
             OR position('enfileirar_cron(' in c.command) > 0)
        AND position('Authorization' in c.command) > 0
