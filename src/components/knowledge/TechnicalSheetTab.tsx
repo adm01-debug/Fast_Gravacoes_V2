@@ -8,6 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { MaterialCalculator } from '@/components/knowledge/TechnicalSheetMaterialCalculator';
 import { VisualReference } from '@/components/knowledge/TechnicalSheetVisualReference';
+import { SheetProductionParamsCard } from '@/components/knowledge/SheetProductionParamsCard';
 import type { TechnicalSheet, TechnicalSheetMaterial, TechnicalSheetStep, TechnicalSheetTip } from '@/hooks/technical-sheets/technicalSheetsTypes';
 import type { useInventory } from '@/features/inventory/hooks/useInventory';
 
@@ -53,6 +54,9 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
                     failureStandardUrl={sheet.failure_standard_image_url || undefined}
                   />
 
+                  {/* Parametros estruturados + biblioteca de producao (RB-081) */}
+                  <SheetProductionParamsCard sheet={sheet} />
+
                   {/* Technical Settings Section */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {(sheet.ink_specifications || sheet.tooling_specifications || sheet.materials?.name) && (
@@ -68,7 +72,7 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
                                 <Package className="h-3 w-3" /> Recomendação por Material
                               </Label>
                               <p className="text-sm font-bold mt-1">
-                                {sheet.materials.name.toLowerCase().includes('metal') ? 'Aderência Crítica: Use Primer ou Tinta Epóxi' : 
+                                {sheet.materials.name.toLowerCase().includes('metal') ? 'Aderência Crítica: Use Primer ou Tinta Epóxi' :
                                  sheet.materials.name.toLowerCase().includes('tecido') ? 'Elasticidade: Use Tinta Elástica / Sericryl' :
                                  'Aderência Padrão: Verifique compatibilidade de solvente'}
                               </p>
