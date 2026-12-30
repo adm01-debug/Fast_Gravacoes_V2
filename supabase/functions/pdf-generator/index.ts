@@ -1,17 +1,5 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
-import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { authenticate, requireRole } from "../_shared/auth.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { parseOrError, pdfGeneratorSchema, PDF_REPORT_TYPES } from "../_shared/validation.ts";
-
-// O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
-// mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
-function formatSaoPaulo(value: string | null | undefined): string {
-  const date = value ? new Date(value) : new Date();
-  if (Number.isNaN(date.getTime())) return 'N/A';
-  return date.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-}
 
 // NOTE — esta função NÃO gera PDFs binários hoje: ela monta um relatório em
 // texto plano. Para não induzir clientes ao erro (Content-Type application/pdf
@@ -34,67 +22,74 @@ Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
-  const requestId = getOrCreateRequestId(req);
-  const log = createLogger({ fn: "pdf-generator", requestId });
-  const cors = withRequestId(getCorsHeaders(req), requestId);
-
   try {
+    // Auth check — endpoint retorna dados de produção (jobs/máquinas), não pode
+    // ser público.
+    const authHeader = req.headers.get("authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-    // Etapas 26-27 do plano-50: middleware comum substitui a verificação manual
-    // duplicada. Contrato preservado: coordinator/manager/admin (sem AAL2).
-    const auth = await authenticate(req, {
-      supabaseUrl,
-      supabaseAnonKey: Deno.env.get("SUPABASE_ANON_KEY")!,
-      requestId,
-      corsHeaders: cors,
+    const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: authHeader } },
     });
-    if (!auth.ok) {
-      log.warn("auth.rejected");
-      return auth.response;
+    const { data: { user }, error: authErr } = await userClient.auth.getUser();
+    if (authErr || !user) {
+      return new Response(JSON.stringify({ error: "Invalid token" }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
     }
 
-    const forbidden = requireRole(auth.ctx, ["coordinator", "manager", "admin"], { requestId, corsHeaders: cors });
-    if (forbidden) {
-      log.warn("guard.rejected", { roles: auth.ctx.roles });
-      return forbidden;
+    // Role check — only coordinators, managers, and admins may generate reports.
+    const serviceClient = createClient(supabaseUrl, serviceRoleKey);
+    const { data: roleRows, error: roleError } = await serviceClient
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .eq("is_active", true);
+    if (roleError) {
+      return new Response(JSON.stringify({ error: "Falha ao verificar permissão" }), {
+        status: 500,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+    const allowedRoles = ["coordinator", "manager", "admin"];
+    const hasRole = (roleRows ?? []).some((r: { role: string }) => allowedRoles.includes(r.role));
+    if (!hasRole) {
+      return new Response(JSON.stringify({ error: "Permissão insuficiente" }), {
+        status: 403,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
     }
 
-    // A.16.50/A.16.59: relatorio percorre o periodo inteiro e nao tinha teto
-    // nenhum. Mesmo helper e mesma tabela (`rate_limit_settings`) das outras
-    // funcoes, por usuario que pede o arquivo.
-    const rateClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const rateLimited = await checkRateLimit(rateClient, {
-      endpoint: "pdf-generator",
-      identity: {
-        userId: auth.ctx.userId,
-        email: auth.ctx.email,
-        ip: req.headers.get("x-forwarded-for"),
-      },
-      max: 30,
-      windowSeconds: 3600,
-      corsHeaders: cors,
-      requestId,
-    });
-    if (rateLimited) {
-      log.warn("rate_limited", { userId: auth.ctx.userId });
-      return rateLimited;
+    const body = await req.json().catch(() => null);
+    if (!body) {
+      return new Response(JSON.stringify({ error: "Invalid request body" }), {
+        status: 400,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
     }
+    const { type, data, options } = body;
 
-    const corpoPdf = await parseOrError(pdfGeneratorSchema, req, {
-      corsHeaders: cors,
-      requestId,
-      mensagemLegada: "Tipo de relatório inválido",
-    });
-    if (corpoPdf.response) return corpoPdf.response;
-    const { type, data, options } = corpoPdf.data;
-    type AllowedType = typeof PDF_REPORT_TYPES[number];
-
-    const { type, data, options } = parsed.data;
+    const ALLOWED_TYPES = ["job-report", "quality-report", "maintenance-report"] as const;
+    type AllowedType = typeof ALLOWED_TYPES[number];
+    if (!ALLOWED_TYPES.includes(type)) {
+      return new Response(JSON.stringify({ error: "Tipo de relatório inválido" }), {
+        status: 400,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
 
     let textContent: Uint8Array;
 
-    switch (type) {
+    switch (type as AllowedType) {
       case "job-report":
         textContent = await generateJobReport(data, options);
         break;
@@ -106,9 +101,9 @@ Deno.serve(async (req) => {
         break;
     }
 
-    return new Response(textContent.buffer as ArrayBuffer, {
+    return new Response(textContent!.buffer as ArrayBuffer, {
       headers: {
-        ...cors,
+        ...getCorsHeaders(req),
         // Honesto: o corpo é texto UTF-8, não um PDF binário.
         "Content-Type": "text/plain; charset=utf-8",
         "X-Report-Format": "text",
@@ -119,64 +114,19 @@ Deno.serve(async (req) => {
     console.error("Error in pdf-generator:", error instanceof Error ? error.message : error);
     return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
-      headers: { ...cors, "Content-Type": "application/json" },
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   }
 });
 
-// A.14.17/A.14.19: os tipos job-report e quality-report não montavam relatório —
-// devolviam `JSON.stringify(payload)`, ecoando o que o cliente enviou. Agora
-// rendem um relatório em texto com os mesmos campos das outras abas do sistema.
-async function generateJobReport(data: unknown, _options: unknown): Promise<Uint8Array> {
-  const d = (data ?? {}) as Record<string, unknown>;
-  const num = (v: unknown) => (v === null || v === undefined || v === '' ? 'N/A' : sanitizeText(v));
-
-  let content = `RELATORIO DE JOB / ORDEM DE SERVICO\n`;
-  content += `===================================\n\n`;
-  content += `Gerado em: ${formatSaoPaulo(new Date().toISOString())}\n\n`;
-  content += `IDENTIFICACAO\n`;
-  content += `-------------\n`;
-  content += `ID: ${num(d.id)}\n`;
-  content += `OS: ${num(d.order_number)}\n`;
-  content += `Cliente: ${num(d.client)}\n`;
-  content += `Produto: ${num(d.product)}\n`;
-  content += `Status: ${num(d.status)}\n`;
-  content += `Criado em: ${num(d.created_at)}\n\n`;
-  content += `PRODUCAO\n`;
-  content += `---------\n`;
-  content += `Quantidade pedida: ${num(d.quantity)}\n`;
-  content += `Quantidade produzida: ${num(d.produced_quantity)}\n`;
-  content += `Pecas perdidas: ${num(d.lost_pieces)}\n`;
-  content += `Maquina: ${num(d.machine_name) || 'N/A'}\n`;
-  content += `Operador: ${num(d.operator_name) || 'N/A'}\n`;
-
+async function generateJobReport(data: any, options: any): Promise<Uint8Array> {
+  // PDF generation logic here
+  const content = `Job Report\n\nGenerated: ${new Date().toISOString()}\n\nData: ${JSON.stringify(data, null, 2)}`;
   return new TextEncoder().encode(content);
 }
 
-async function generateQualityReport(data: unknown, _options: unknown): Promise<Uint8Array> {
-  const d = (data ?? {}) as Record<string, unknown>;
-  const num = (v: unknown) => (v === null || v === undefined || v === '' ? 'N/A' : sanitizeText(v));
-  const itens = Array.isArray(d.checklist) ? d.checklist : [];
-
-  let content = `RELATORIO DE QUALIDADE\n`;
-  content += `======================\n\n`;
-  content += `Gerado em: ${formatSaoPaulo(new Date().toISOString())}\n\n`;
-  content += `Periodo: ${num(d.period_start)} ate ${num(d.period_end)}\n`;
-  content += `JOB: ${num(d.job_order_number) || num(d.order_number)}\n`;
-  content += `Total produzido: ${num(d.total_produced)}\n`;
-  content += `Total perdido: ${num(d.total_lost)}\n`;
-  content += `Indice de qualidade: ${num(d.quality_rate)}%\n\n`;
-  content += `CHECKLIST\n`;
-  content += `---------\n`;
-  if (itens.length === 0) {
-    content += `Nenhum item informado.\n`;
-  } else {
-    for (const item of itens as Array<Record<string, unknown>>) {
-      content += `[${item.approved ? 'OK' : 'X'}] ${num(item.description) || num(item.id)}\n`;
-    }
-  }
-  content += `\nObservacoes:\n${num(d.notes) || 'Nenhuma.'}\n`;
-
+async function generateQualityReport(data: any, options: any): Promise<Uint8Array> {
+  const content = `Quality Report\n\nGenerated: ${new Date().toISOString()}\n\nData: ${JSON.stringify(data, null, 2)}`;
   return new TextEncoder().encode(content);
 }
 
@@ -186,7 +136,7 @@ async function generateMaintenanceReport(data: any, _options: any): Promise<Uint
   let content = `ORDEM DE SERVIÇO TÉCNICA - TPM\n`;
   content += `====================================\n\n`;
   content += `ID Execução: ${sanitizeText(execution?.id) || 'N/A'}\n`;
-  content += `Data: ${formatSaoPaulo(execution?.completed_at || execution?.started_at)}\n`;
+  content += `Data: ${new Date(execution?.completed_at || execution?.started_at).toLocaleString('pt-BR')}\n`;
   content += `Operador: ${sanitizeText(execution?.performed_by_name) || 'N/A'}\n\n`;
 
   content += `DADOS DA MÁQUINA E SERVIÇO\n`;
