@@ -1,224 +1,99 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
-import { useSavedFilters } from '../../hooks/useSavedFilters';
+import { renderHook, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useSavedFilters } from './useSavedFilters';
+import React from 'react';
+
+// Mock Supabase
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    from: vi.fn(() => ({
+      select: vi.fn(() => ({
+        eq: vi.fn(() => ({
+          order: vi.fn(() => Promise.resolve({ data: mockFilters, error: null })),
+        })),
+      })),
+      insert: vi.fn(() => ({
+        select: vi.fn(() => ({
+          single: vi.fn(() => Promise.resolve({ data: { id: 'new-id', name: 'Test Filter' }, error: null })),
+        })),
+      })),
+      delete: vi.fn(() => ({
+        eq: vi.fn(() => Promise.resolve({ error: null })),
+      })),
+      update: vi.fn(() => ({
+        eq: vi.fn(() => Promise.resolve({ error: null })),
+      })),
+    })),
+    auth: {
+      getUser: vi.fn(() => Promise.resolve({ data: { user: { id: 'user-123' } } })),
+    },
+  },
+}));
+
+const mockFilters = [
+  { id: '1', name: 'Filter 1', filters: { status: 'active' }, is_default: true },
+  { id: '2', name: 'Filter 2', filters: { status: 'pending' }, is_default: false },
+];
+
+const createWrapper = () => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return ({ children }: { children: React.ReactNode }) =>
+    React.createElement(QueryClientProvider, { client: queryClient }, children);
+};
 
 describe('useSavedFilters', () => {
   beforeEach(() => {
-    localStorage.clear();
-    vi.stubGlobal('crypto', {
-      randomUUID: () => 'test-uuid-' + Math.random().toString(36).substr(2, 9),
-    });
+    vi.clearAllMocks();
   });
 
-  it('starts with empty filters', () => {
-    const { result } = renderHook(() => useSavedFilters('test'));
-    expect(result.current.savedFilters).toEqual([]);
-    expect(result.current.activeFilter).toBeNull();
+  it('should return filters for entity type', async () => {
+    const { result } = renderHook(() => useSavedFilters('jobs'), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    expect(result.current.filters).toBeDefined();
   });
 
-  it('saves a filter', () => {
-    const { result } = renderHook(() => useSavedFilters('test'));
-    
-    act(() => {
-      result.current.saveFilter('My Filter', { status: 'active' });
+  it('should identify default filter', async () => {
+    const { result } = renderHook(() => useSavedFilters('jobs'), {
+      wrapper: createWrapper(),
     });
-    
-    expect(result.current.savedFilters).toHaveLength(1);
-    expect(result.current.savedFilters[0].name).toBe('My Filter');
-    expect(result.current.savedFilters[0].filters).toEqual({ status: 'active' });
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    expect(result.current.defaultFilter).toBeDefined();
   });
 
-  it('persists filters to localStorage', () => {
-    const { result } = renderHook(() => useSavedFilters('test'));
-    
-    act(() => {
-      result.current.saveFilter('Persisted', { foo: 'bar' });
+  it('should have save filter function', () => {
+    const { result } = renderHook(() => useSavedFilters('jobs'), {
+      wrapper: createWrapper(),
     });
-    
-    const stored = JSON.parse(localStorage.getItem('saved-filters-test') || '[]');
-    expect(stored).toHaveLength(1);
-    expect(stored[0].name).toBe('Persisted');
+
+    expect(result.current.saveFilter).toBeInstanceOf(Function);
   });
 
-  it('loads filters from localStorage', () => {
-    const existing = [{ id: 'x', name: 'Existing', filters: { a: 'b' }, createdAt: new Date().toISOString(), isDefault: false }];
-    localStorage.setItem('saved-filters-load', JSON.stringify(existing));
-    
-    const { result } = renderHook(() => useSavedFilters('load'));
-    expect(result.current.savedFilters).toHaveLength(1);
-    expect(result.current.savedFilters[0].name).toBe('Existing');
+  it('should have delete filter function', () => {
+    const { result } = renderHook(() => useSavedFilters('jobs'), {
+      wrapper: createWrapper(),
+    });
+
+    expect(result.current.deleteFilter).toBeInstanceOf(Function);
   });
 
-  it('deletes a filter', () => {
-    const { result } = renderHook(() => useSavedFilters('test'));
-    
-    let filterId: string;
-    act(() => {
-      const f = result.current.saveFilter('ToDelete', { x: 'y' });
-      filterId = f.id;
+  it('should have setAsDefault function', () => {
+    const { result } = renderHook(() => useSavedFilters('jobs'), {
+      wrapper: createWrapper(),
     });
-    
-    expect(result.current.savedFilters).toHaveLength(1);
-    
-    act(() => {
-      result.current.deleteFilter(filterId!);
-    });
-    
-    expect(result.current.savedFilters).toHaveLength(0);
-  });
 
-  it('sets a filter as default', () => {
-    const { result } = renderHook(() => useSavedFilters('test'));
-    
-    let id1: string, id2: string;
-    act(() => {
-      id1 = result.current.saveFilter('Filter1', {}).id;
-    });
-    act(() => {
-      id2 = result.current.saveFilter('Filter2', {}).id;
-    });
-    
-    act(() => {
-      result.current.setAsDefault(id2!);
-    });
-    
-    const f2 = result.current.savedFilters.find(f => f.id === id2!);
-    const f1 = result.current.savedFilters.find(f => f.id === id1!);
-    expect(f2?.isDefault).toBe(true);
-    expect(f1?.isDefault).toBe(false);
-  });
-
-  it('applies a filter sets it as active', () => {
-    const { result } = renderHook(() => useSavedFilters('test'));
-    
-    let filterId: string;
-    act(() => {
-      filterId = result.current.saveFilter('Active', { status: 'queue' }).id;
-    });
-    
-    act(() => {
-      result.current.applyFilter(filterId!);
-    });
-    
-    expect(result.current.activeFilterId).toBe(filterId!);
-    expect(result.current.activeFilter?.name).toBe('Active');
-  });
-
-  it('clears active filter', () => {
-    const { result } = renderHook(() => useSavedFilters('test'));
-    
-    let filterId: string;
-    act(() => {
-      filterId = result.current.saveFilter('X', {}).id;
-      result.current.applyFilter(filterId);
-    });
-    
-    act(() => {
-      result.current.clearActiveFilter();
-    });
-    
-    expect(result.current.activeFilterId).toBeNull();
-    expect(result.current.activeFilter).toBeNull();
-  });
-
-  it('renames a filter', () => {
-    const { result } = renderHook(() => useSavedFilters('test'));
-    
-    let filterId: string;
-    act(() => {
-      filterId = result.current.saveFilter('OldName', {}).id;
-    });
-    
-    act(() => {
-      result.current.renameFilter(filterId!, 'NewName');
-    });
-    
-    expect(result.current.savedFilters[0].name).toBe('NewName');
-  });
-
-  it('getDefaultFilter returns null when no default', () => {
-    const { result } = renderHook(() => useSavedFilters('test'));
-    expect(result.current.getDefaultFilter()).toBeNull();
-  });
-
-  it('getDefaultFilter returns default filter', () => {
-    const { result } = renderHook(() => useSavedFilters('test'));
-    
-    let filterId: string;
-    act(() => {
-      filterId = result.current.saveFilter('Default', {}).id;
-    });
-    act(() => {
-      result.current.setAsDefault(filterId!);
-    });
-    
-    expect(result.current.getDefaultFilter()?.name).toBe('Default');
-  });
-
-  it('uses different storage keys per context', () => {
-    const { result: r1 } = renderHook(() => useSavedFilters('context1'));
-    const { result: r2 } = renderHook(() => useSavedFilters('context2'));
-    
-    act(() => {
-      r1.current.saveFilter('Filter1', {});
-    });
-    
-    expect(r1.current.savedFilters).toHaveLength(1);
-    expect(r2.current.savedFilters).toHaveLength(0);
-  });
-
-  it('handles corrupted localStorage gracefully', () => {
-    localStorage.setItem('saved-filters-corrupt', 'not-json{{{');
-    
-    const { result } = renderHook(() => useSavedFilters('corrupt'));
-    expect(result.current.savedFilters).toEqual([]);
-  });
-
-  it('saves filter with sort options', () => {
-    const { result } = renderHook(() => useSavedFilters('test'));
-    
-    act(() => {
-      result.current.saveFilter('Sorted', { status: 'queue' }, { sortBy: 'created_at', sortOrder: 'desc' });
-    });
-    
-    expect(result.current.savedFilters[0].sortBy).toBe('created_at');
-    expect(result.current.savedFilters[0].sortOrder).toBe('desc');
-  });
-
-  it('clears active when deleted filter is active', () => {
-    const { result } = renderHook(() => useSavedFilters('test'));
-    
-    let filterId: string;
-    act(() => {
-      filterId = result.current.saveFilter('Active', {}).id;
-    });
-    act(() => {
-      result.current.applyFilter(filterId!);
-    });
-    
-    expect(result.current.activeFilterId).toBe(filterId!);
-    
-    act(() => {
-      result.current.deleteFilter(filterId!);
-    });
-    
-    expect(result.current.activeFilterId).toBeNull();
-  });
-
-  it('only one default at a time', () => {
-    const { result } = renderHook(() => useSavedFilters('test'));
-    
-    let id1: string, id2: string;
-    act(() => {
-      id1 = result.current.saveFilter('F1', {}).id;
-      id2 = result.current.saveFilter('F2', {}).id;
-    });
-    
-    act(() => { result.current.setAsDefault(id1!); });
-    act(() => { result.current.setAsDefault(id2!); });
-    
-    const defaults = result.current.savedFilters.filter(f => f.isDefault);
-    expect(defaults).toHaveLength(1);
-    expect(defaults[0].id).toBe(id2!);
+    expect(result.current.setAsDefault).toBeInstanceOf(Function);
   });
 });

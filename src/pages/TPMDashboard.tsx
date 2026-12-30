@@ -1,7 +1,5 @@
-import { useState } from 'react';
 import { Helmet } from 'react-helmet';
-import { useNavigate } from 'react-router-dom';
-import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, Zap, BrainCircuit, Activity } from 'lucide-react';
+import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -11,28 +9,15 @@ import { useTPM } from '@/hooks/useTPM';
 import { useTPMNotifications } from '@/hooks/useTPMNotifications';
 import { useAuth } from '@/contexts/AuthContext';
 import { TPMAlertsPanel } from '@/components/tpm/TPMAlertsPanel';
-import { TPMParameterAlerts } from '@/components/tpm/TPMParameterAlerts';
 import { TPMCalendar } from '@/components/tpm/TPMCalendar';
 import { TPMScheduleList } from '@/components/tpm/TPMScheduleList';
 import { CreateScheduleModal } from '@/components/tpm/CreateScheduleModal';
 import { TPMNotificationSettings } from '@/components/tpm/TPMNotificationSettings';
-import { ChecklistManager } from '@/components/tpm/ChecklistManager';
 import { MTBFMTTRWidget } from '@/components/reliability/MTBFMTTRWidget';
-import { MaintenanceExecutionModal } from '@/components/tpm/MaintenanceExecutionModal';
-import { TPMReports } from '@/components/tpm/TPMReports';
-import { TPMExecutionHistory } from '@/components/tpm/TPMExecutionHistory';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { PredictiveHealthCard } from '@/components/tpm/PredictiveHealthCard';
-import { VirtualSensorPanel } from '@/components/tpm/VirtualSensorPanel';
-import { HolographicReliabilityWidget } from '@/components/tpm/HolographicReliabilityWidget';
 
 export default function TPMDashboard() {
-  const navigate = useNavigate();
   const { user, profile } = useAuth();
   const {
     maintenanceTypes,
@@ -48,10 +33,6 @@ export default function TPMDashboard() {
     resolveAlert,
   } = useTPM();
   
-  const [executionModalOpen, setExecutionModalOpen] = useState(false);
-  const [selectedSchedule, setSelectedSchedule] = useState<any>(null);
-  const [currentRecordId, setCurrentRecordId] = useState<string | null>(null);
-  
   // Initialize TPM notifications listener
   useTPMNotifications();
 
@@ -60,34 +41,10 @@ export default function TPMDashboard() {
       toast.error('Você precisa estar logado para iniciar uma manutenção');
       return;
     }
-
-    const schedule = schedules.find(s => s.id === scheduleId);
-    setSelectedSchedule(schedule);
-
     startMaintenance.mutate({
       schedule_id: scheduleId,
       performed_by: user.id,
       performed_by_name: profile.full_name || 'Usuário',
-    }, {
-      onSuccess: (record) => {
-        setCurrentRecordId(record.id);
-        setExecutionModalOpen(true);
-      }
-    });
-  };
-
-  const handleCompleteMaintenance = (data: any) => {
-    if (!currentRecordId) return;
-    
-    completeMaintenance.mutate({
-      record_id: currentRecordId,
-      ...data
-    }, {
-      onSuccess: () => {
-        setExecutionModalOpen(false);
-        setSelectedSchedule(null);
-        setCurrentRecordId(null);
-      }
     });
   };
 
@@ -112,30 +69,17 @@ export default function TPMDashboard() {
       </Helmet>
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
-        <Breadcrumbs />
-        
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in">
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-display font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">TPM 5.0 - Holographic Reliability 10/10</span>
-              </h1>
-              <FavoriteButton 
-                path="/tpm" 
-                name="TPM" 
-              />
-            </div>
+            <h1 className="text-3xl font-display font-bold">
+              <span className="gradient-text animate-pulse-glow">TPM - Manutenção Preventiva</span>
+            </h1>
             <p className="text-muted-foreground">
               Total Productive Maintenance - Gestão de manutenções programadas
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <VoiceButton />
-            <FavoritesDropdown onNavigate={(url) => navigate(url)} />
-            <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
-              <Command className="h-3 w-3" />K para buscar
-            </Badge>
+          <div className="flex gap-3">
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300">
@@ -238,26 +182,16 @@ export default function TPMDashboard() {
         </div>
 
         {/* MTBF/MTTR Widget */}
+        <MTBFMTTRWidget />
 
         {/* Main Content */}
         <Tabs defaultValue="calendar" className="space-y-6">
-          <TabsList className="glass-card p-1 flex-wrap h-auto">
+          <TabsList className="glass-card p-1">
             <TabsTrigger value="calendar" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               Calendário
             </TabsTrigger>
-            <TabsTrigger value="predictive" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
-              <BrainCircuit className="h-4 w-4 mr-2" />
-              Preditiva IA
-            </TabsTrigger>
-            <TabsTrigger value="reliability" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
-              <Activity className="h-4 w-4 mr-2" />
-              Confiabilidade
-            </TabsTrigger>
             <TabsTrigger value="list" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               Lista
-            </TabsTrigger>
-            <TabsTrigger value="history" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
-              Histórico
             </TabsTrigger>
             <TabsTrigger value="alerts" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               Alertas
@@ -267,17 +201,7 @@ export default function TPMDashboard() {
                 </span>
               )}
             </TabsTrigger>
-            <TabsTrigger value="reports" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
-              Relatórios
-            </TabsTrigger>
-            <TabsTrigger value="config" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
-              Configurações
-            </TabsTrigger>
           </TabsList>
-
-          <TabsContent value="reliability" className="space-y-6 animate-fade-in">
-             <MTBFMTTRWidget />
-          </TabsContent>
 
           <TabsContent value="calendar" className="space-y-6 animate-fade-in">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -287,48 +211,11 @@ export default function TPMDashboard() {
                   onSelectSchedule={(schedule) => handleStartMaintenance(schedule.id)} 
                 />
               </div>
-              <div className="space-y-6">
-                <TPMAlertsPanel
-                  alerts={alerts}
-                  onResolve={(id) => resolveAlert.mutate(id)}
-                  onStartMaintenance={handleStartMaintenance}
-                />
-                <TPMParameterAlerts />
-              </div>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="predictive" className="space-y-6 animate-fade-in">
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-              <div className="lg:col-span-1 space-y-6">
-                <HolographicReliabilityWidget />
-                <PredictiveHealthCard machineId={machines[0]?.id} />
-                <Card className="glass-card">
-                  <CardContent className="pt-6">
-                    <h3 className="text-sm font-bold mb-2">Monitoramento Ativo</h3>
-                    <p className="text-xs text-muted-foreground mb-4">
-                      Sensores virtuais processando telemetria em tempo real para detecção de anomalias.
-                    </p>
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-xs">
-                        <span>Análise Vibracional</span>
-                        <span className="text-emerald-500">OK</span>
-                      </div>
-                      <div className="flex justify-between text-xs">
-                        <span>Perfil Térmico</span>
-                        <span className="text-emerald-500">OK</span>
-                      </div>
-                      <div className="flex justify-between text-xs">
-                        <span>Consumo Energético</span>
-                        <span className="text-amber-500">Nominal</span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-              <div className="lg:col-span-3">
-                <VirtualSensorPanel machineId={machines[0]?.id} />
-              </div>
+              <TPMAlertsPanel
+                alerts={alerts}
+                onResolve={(id) => resolveAlert.mutate(id)}
+                onStartMaintenance={handleStartMaintenance}
+              />
             </div>
           </TabsContent>
 
@@ -339,37 +226,14 @@ export default function TPMDashboard() {
             />
           </TabsContent>
 
-          <TabsContent value="history" className="animate-fade-in">
-            <TPMExecutionHistory />
-          </TabsContent>
-
           <TabsContent value="alerts" className="animate-fade-in">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <TPMAlertsPanel
-                alerts={alerts}
-                onResolve={(id) => resolveAlert.mutate(id)}
-                onStartMaintenance={handleStartMaintenance}
-              />
-              <TPMParameterAlerts />
-            </div>
-          </TabsContent>
-
-          <TabsContent value="reports" className="animate-fade-in">
-            <TPMReports />
-          </TabsContent>
-
-          <TabsContent value="config" className="animate-fade-in">
-            <ChecklistManager />
+            <TPMAlertsPanel
+              alerts={alerts}
+              onResolve={(id) => resolveAlert.mutate(id)}
+              onStartMaintenance={handleStartMaintenance}
+            />
           </TabsContent>
         </Tabs>
-
-        <MaintenanceExecutionModal
-          isOpen={executionModalOpen}
-          onClose={() => setExecutionModalOpen(false)}
-          schedule={selectedSchedule}
-          recordId={currentRecordId}
-          onComplete={handleCompleteMaintenance}
-        />
       </div>
     </MainLayout>
   );
