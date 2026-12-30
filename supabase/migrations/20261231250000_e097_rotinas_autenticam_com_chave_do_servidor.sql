@@ -59,41 +59,50 @@ AS $fn$
 DECLARE
   -- Uma passada so, com expressao regular. Muda o NOME do cabecalho
   -- (Authorization -> apikey) e o prefixo `Bearer ` que vinha antes da chave.
-  -- A aspa que abria o literal "Bearer ..." sai junto, entao o valor (a chave)
-  -- fica ligado ao resto da expressao exatamente como estava.
   --
-  -- Formatos cobertos:
-  --   'Authorization', 'Bearer ' || <expr>   ->  'apikey', <expr>
-  --   'Authorization', 'Bearer <literal>'    ->  'apikey', '<literal>'
-  --   'Authorization','Bearer '||<expr>      ->  'apikey',<expr>
-  --   "Authorization": "Bearer <x>"          ->  "apikey": <x>
+  -- Regra das aspas, que e onde a troca errava antes:
+  --   'Authorization', 'Bearer ' || <expr>
+  --   -> o valor comeca com um literal que NAO tem aspa de fechamento
+  --      (`' || coalesce(...)`); essa aspa de abertura sai junto.
+  --   'Authorization', 'Bearer <literal>'
+  --   -> a aspa de abertura e a de fechamento do literal saem juntas, e o
+  --      valor vira `'<literal>'` de novo.
   v_out text;
 BEGIN
   IF p_command IS NULL OR position('Authorization' in p_command) = 0 THEN
     RETURN NULL;
   END IF;
 
-  -- 1) caso JSON: "Authorization": "Bearer x"  ->  "apikey": x
+  -- 1) caso JSON: "Authorization": "Bearer x"  ->  "apikey": "x"
+  --    (as duas aspas do valor saem e voltam em volta do que sobrou)
   v_out := regexp_replace(p_command,
-             '"Authorization"[[:space:]]*:[[:space:]]*"Bearer[[:space:]]*',
-             '"apikey": ',
+             '"Authorization"[[:space:]]*:[[:space:]]*"Bearer ([^"[:space:]]*)"',
+             '"apikey": "\1"',
              'g');
 
-  -- 2) caso SQL: 'Authorization', 'Bearer ' ||  ->  'apikey', 
-  --    a aspa de abertura do literal "Bearer" e o proprio prefixo saem juntos
+  -- 2) caso SQL com concatenacao: 'Authorization', 'Bearer ' || <expr>
   v_out := regexp_replace(v_out,
              chr(39) || 'Authorization' || chr(39)
              || '[[:space:]]*,[[:space:]]*'
-             || chr(39) || '[[:space:]]*Bearer[[:space:]]*',
+             || chr(39) || 'Bearer [[:space:]]*'
+             || chr(39) || '[[:space:]]*\|\|[[:space:]]*',
              chr(39) || 'apikey' || chr(39) || ', ',
              'g');
 
-  -- 3) sobrou no meio da expressao um literal vazio: 'apikey', '' || <expr>
-  --    vira 'apikey', <expr>
+  -- 3) caso SQL com valor literal: 'Authorization', 'Bearer <literal>'
   v_out := regexp_replace(v_out,
-             '(' || chr(39) || 'apikey' || chr(39) || '[[:space:]]*,[[:space:]]*)'
-             || chr(39) || chr(39) || '[[:space:]]*\|\|[[:space:]]*',
-             '\1',
+             chr(39) || 'Authorization' || chr(39)
+             || '[[:space:]]*,[[:space:]]*'
+             || chr(39) || 'Bearer ([^' || chr(39) || ']*)' || chr(39),
+             chr(39) || 'apikey' || chr(39) || ', ' || chr(39) || '\1' || chr(39),
+             'g');
+
+  -- 4) caso sem espaco: 'Authorization','Bearer '||<expr>
+  v_out := regexp_replace(v_out,
+             chr(39) || 'Authorization' || chr(39)
+             || '[[:space:]]*,[[:space:]]*'
+             || chr(39) || 'Bearer[[:space:]]*' || chr(39) || '[[:space:]]*\|\|[[:space:]]*',
+             chr(39) || 'apikey' || chr(39) || ', ',
              'g');
 
   IF v_out = p_command THEN
