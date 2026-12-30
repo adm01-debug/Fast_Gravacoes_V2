@@ -58,22 +58,22 @@ test.describe('Jobs — error states', () => {
   });
 
   test('form with missing required fields shows validation errors', async ({ page }) => {
-    await page.goto('/calendar');
+    // AT.96: a rota e o gatilho anteriores nao existiam (/calendar nao tem rota;
+    // o job rapido abre clicando numa faixa vazia da agenda, nao num botao
+    // "novo job"). O teste pulava em silencio e nunca validava nada.
+    await page.goto('/calendar/daily');
 
-    const addBtn = page.locator('button').filter({ hasText: /novo job|\+/i }).first();
-    if (!await addBtn.isVisible()) return test.skip();
+    const slot = page.locator('[data-testid^="slot-"]').first();
+    await expect(slot).toBeVisible({ timeout: 10_000 });
+    await slot.click({ position: { x: 40, y: 30 } });
 
-    await addBtn.click();
-    await page.waitForSelector('[role="dialog"], [data-testid="quick-job-drawer"]', { timeout: 5_000 });
+    const drawer = page.locator('[role="dialog"]', { hasText: /job/i }).first();
+    await expect(drawer).toBeVisible({ timeout: 5_000 });
 
-    // Try submitting empty form
-    const submitBtn = page.locator('button[type="submit"], button').filter({ hasText: /criar|salvar|save|create/i }).first();
-    if (await submitBtn.isVisible()) {
-      await submitBtn.click();
-      // Validation errors should appear
-      const errorMsg = page.locator('[role="alert"], .text-destructive, [data-testid*="error"]').first();
-      await expect(errorMsg).toBeVisible({ timeout: 3_000 });
-    }
+    // Enviar sem preencher nada: os campos obrigatorios devem acusar erro.
+    await drawer.locator('button[type="submit"]').click();
+    await expect(drawer.locator('.border-destructive').first()).toBeVisible({ timeout: 3_000 });
+    await expect(drawer).toBeVisible();
   });
 });
 
