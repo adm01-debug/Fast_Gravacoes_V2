@@ -14,6 +14,8 @@ export interface LockoutStatus {
   block_reason?: string | null;
   /** true quando o gate respondeu 429 (cota esgotada) — não é decisão de bloqueio. */
   rate_limited?: boolean;
+  /** true quando o servidor recusou contar a falha por falta da senha. */
+  sem_senha?: boolean;
 }
 
 export const AuthService = {
@@ -28,12 +30,10 @@ export const AuthService = {
     if (error) throw error;
   },
 
-  async resetPassword(email: string) {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    if (error) throw error;
-  },
+  // Nao existe `resetPassword` aqui de proposito: troca de senha passa pela
+  // solicitacao `request_password_reset` (RPC) e so a edge function
+  // `approve-password-reset` dispara o e-mail, depois da aprovacao do gestor.
+  // Um envio direto por este servico furava essa aprovacao.
 
   async getSession() {
     const { data, error } = await supabase.auth.getSession();
@@ -100,7 +100,15 @@ export const AuthService = {
           ...(success ? {} : { password }),
         }
       });
+      // A funcao recusa a falha sem a senha (400). Um navegador que perdeu o
+      // campo nao pode simplesmente deixar de contar: sem contagem o bloqueio
+      // por tentativas fica inoperante, que era o bug (R2).
       if (error) {
+        const status = (error as { context?: { status?: number } })?.context?.status;
+        if (status === 400 && !success) {
+          logger.warn('recordLoginAttempt recusou por falta de senha', { error }, 'authService');
+          return { locked: false, sem_senha: true };
+        }
         logger.warn('recordLoginAttempt returned error — attempt count may be inaccurate', { error }, 'authService');
         return { locked: false };
       }

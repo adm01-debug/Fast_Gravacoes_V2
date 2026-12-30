@@ -6,8 +6,12 @@
 > (`.github/workflows/db-backup.yml`, todo dia às 05:17 UTC: dump de `public` +
 > `app_private`, guardado por **35 dias** como artefato do GitHub, e um segundo
 > job que restaura esse dump num Postgres descartável e confere as contagens).
-> Conferido em 02/12/2026: as duas últimas execuções agendadas terminaram em
-> `success` (02/12 05:28 e 01/12 05:29).
+> Conferido em 09/12/2026 (`gh run list --workflow db-backup.yml`): sucesso em
+> 03/12, **falha em 04, 05 e 06/12** (a de 04/12: o pooler do Supabase recusou a conexão) e
+> sucesso de novo em 07 e 08/12. Nenhum passo avisa quando o backup falha: quem
+> confere é uma pessoa, olhando a aba Actions. Os usuários (`auth`) e as fotos
+> (`storage`) **não** entram no dump, então um restore devolve os dados sem
+> ninguém capaz de entrar e sem as fotos de evidência.
 >
 > **O que não existe:** recuperação a um ponto no tempo (PITR). Conferido na
 > configuração do projeto `uoujzvpecohinketylud`: `pitr_enabled: false`.
@@ -29,8 +33,8 @@ está marcado com **[PAINEL]** — o resto é feito pelo repositório.
 | Componente | Onde vive | Como é deployado |
 |---|---|---|
 | Frontend (SPA Vite) | Vercel (`juca1/fast-gravacoes-v2`) | push na `main` → deploy automático |
-| Postgres + Auth + PostgREST | Supabase produção canônica `uoujzvpecohinketylud` (`supabase/ENVIRONMENTS.md`, confirmado pelo owner) | `supabase db push` (migrations) |
-| Edge Functions (34) | mesmo projeto Supabase `uoujzvpecohinketylud` | `supabase functions deploy` |
+| Postgres + Auth + PostgREST | Supabase produção canônica `uoujzvpecohinketylud` (`supabase/ENVIRONMENTS.md`, confirmado pelo owner) | job `apply-migrations` do `deploy.yml` (`supabase db push --include-all`, push na `main`, environment `production`); `supabase db push` manual só como contingência |
+| Edge Functions (37 pastas em `supabase/functions/` em 09/12/2026; a contagem muda a cada função nova, confira com `ls supabase/functions`) | mesmo projeto Supabase `uoujzvpecohinketylud` | job `deploy-edge-functions` do `deploy.yml` (push na `main`); `supabase functions deploy` só como contingência |
 | Crons | **10 agendamentos, todos ativos** (conferido em `cron.job` em 02/12/2026): `snapshot-cron-health-15min`, `purge-old-logs-daily`, `rollup-cron-p95-daily`, `auto-reassign-packaging-30min`, `auto-promote-jobs-fallback`, `archive-finished-jobs-daily`, `refresh-machine-health-metrics`, `cron-alert-email-every-30min`, `health-monitor-every-5min`, `metrics-collector-every-5min`. A divisão "3 versionados + ~11 no painel" que este documento trazia **não corresponde mais à realidade**: 10 arquivos de migration do repositório chamam `cron.schedule`. | migrations (`cron.schedule`) |
 | DB Webhooks | painel **[PAINEL]** | Supabase Dashboard → Database → Webhooks |
 
@@ -39,12 +43,15 @@ Os gatilhos de cada function estão em `supabase/functions/REGISTRY.md` (introdu
 ## Deploy normal
 
 1. PR aprovado + CI verde → merge na `main`. A Vercel deploya sozinha.
-2. Se o PR tem `supabase/migrations/`:
+2. Se o PR tem `supabase/migrations/`, o job `apply-migrations` do `deploy.yml`
+   (`supabase db push --include-all`) aplica sozinho após o merge. Só se o
+   workflow estiver parado, em contingência e com autorização do dono:
    ```bash
    supabase link --project-ref uoujzvpecohinketylud
    supabase db push            # aplica só migrations novas, em ordem
    ```
-3. Se o PR mexe em `supabase/functions/<nome>`:
+3. Se o PR mexe em `supabase/functions/<nome>`, o job `deploy-edge-functions` do
+   `deploy.yml` publica após o merge; manualmente (contingência):
    ```bash
    supabase functions deploy <nome>
    # ou todas: supabase functions deploy
@@ -90,6 +97,8 @@ são automatizados pelo workflow **`.github/workflows/db-backup.yml`**
   sobe um Postgres 17 descartável no próprio runner, aplica o dump e
   confere a contagem de `jobs` contra o snapshot tirado de produção no
   momento do backup. Se não bater, o workflow falha.
+  O drill prova só que o dump restaura e que os dados batem; ele **não** aplica
+  `supabase/migrations`, então não prova que as migrations reconstroem o schema do zero.
 - A function `backup-scheduler` é a segunda camada, complementar e **em uso**:
   roda todo dia às 06:30 UTC (job `backup-scheduler-daily`, migration
   `20261203270000_f116_agendar_backup.sql`) e sobe JSON por tabela em
@@ -120,7 +129,7 @@ dono, não dado de negócio que este repo controla.
 | Página em branco pós-deploy | CSP bloqueou recurso novo | console do browser → diretiva violada → ajustar `vercel.json`/`index.html` |
 | Login não abre (lockout) | `check-login-lockout` consulta `login_lockouts` por e-mail/IP | expirar o lock: `UPDATE login_lockouts SET locked_until = now() - interval '1 minute' WHERE identifier = lower('<email>') AND identifier_type = 'email';` Para lock por IP, usar `identifier = '<ip>' AND identifier_type = 'ip'`. |
 | Função 401 do nada | `verify_jwt` vs. chamador sem JWT | conferir `config.toml` + quem invoca (REGISTRY.md) |
-| Cron não rodou | cron só existe no painel | Dashboard → Edge Functions → Cron **[PAINEL]** |
+| Cron não rodou | os agendamentos vêm das migrations (`cron.schedule`) e ficam em `cron.job` | conferir `docs/contexto/supabase/cron.md` e `cron-runs.md` (branch `contexto`) e a migration que cria o job; o painel só serve para ajuste ad hoc **[PAINEL]** |
 | Dados sumindo da tela | query passou de 1000 linhas (cap PostgREST) | usar `fetchAllRows` (`src/lib/fetchAllRows.ts`) |
 | Cliente diz que o rastreio "não encontra o pedido" | etapa 025: o portal exige o número **e** o código de verificação (4 últimos caracteres do id, impresso na OS) ou o código da transportadora | conferir se a OS/etiqueta mostra o código e se o número digitado é idêntico ao da OS |
 | Rastreio retorna `limite_excedido` | mais de 60 consultas em 10 min no endpoint `public_tracking` (contador em `rate_limit_logs`, global, não por IP) | `DELETE FROM rate_limit_logs WHERE endpoint = 'public_tracking' AND created_at < now() - interval '10 minutes';` — o limite por IP é o de borda do Supabase (rate limit de API no painel), pois o gateway não repassa o IP à função |
