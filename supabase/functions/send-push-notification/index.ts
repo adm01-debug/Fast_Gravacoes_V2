@@ -1,21 +1,10 @@
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const ALLOWED_ORIGINS = [
-  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
-  'https://xxroejpvloldkmqdydar.lovableproject.com',
-].filter(Boolean);
-
-function getCorsHeaders(req: Request): Record<string, string> {
-  const origin = req.headers.get('origin') || '';
-  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-webhook-signature, x-api-key',
-    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
-    'Vary': 'Origin',
-  };
-}
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
 
 interface PushNotificationRequest {
   user_id?: string;
@@ -114,37 +103,12 @@ async function sendWebPush(
 
 serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
+    return new Response(null, { headers: corsHeaders });
   }
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-
-    // Accept service-role key (internal Edge Function calls) or valid user JWT
-    const authHeader = req.headers.get("Authorization") || req.headers.get("authorization");
-    const providedKey = authHeader?.replace("Bearer ", "");
-    if (!providedKey) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-    let callerUserId: string | null = null;
-    const isServiceRole = providedKey === supabaseServiceKey;
-    if (!isServiceRole) {
-      const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-      const userClient = createClient(supabaseUrl, anonKey);
-      const { data: { user }, error: authError } = await userClient.auth.getUser(providedKey);
-      if (authError || !user) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), {
-          status: 401,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-      callerUserId = user.id;
-    }
-
     const vapidPublicKey = Deno.env.get("VAPID_PUBLIC_KEY");
     const vapidPrivateKey = Deno.env.get("VAPID_PRIVATE_KEY");
     const vapidSubject = Deno.env.get("VAPID_SUBJECT") || "mailto:admin@fastgrava.com";
@@ -152,42 +116,11 @@ serve(async (req: Request): Promise<Response> => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     const { user_id, title, body, icon, data, broadcast }: PushNotificationRequest = await req.json();
 
-    // Broadcast requires service-role key or admin/manager role
-    if (broadcast && !isServiceRole && callerUserId) {
-      const { data: roleData } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", callerUserId)
-        .maybeSingle();
-      if (!roleData || !["admin", "manager"].includes(roleData.role)) {
-        return new Response(JSON.stringify({ error: "Forbidden: broadcast requires admin or manager role" }), {
-          status: 403,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-    }
-
-    // Non-service-role callers may only push to their own subscriptions
-    if (!isServiceRole && !broadcast) {
-      if (!user_id) {
-        return new Response(JSON.stringify({ error: "user_id is required for non-broadcast push" }), {
-          status: 400,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-      if (user_id !== callerUserId) {
-        return new Response(JSON.stringify({ error: "Forbidden: cannot send to another user's subscriptions" }), {
-          status: 403,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-    }
-
     console.log("Sending push notification:", { user_id, title, broadcast });
 
     // Fetch subscriptions
     let subscriptionsQuery = supabase.from("push_subscriptions").select("*");
-
+    
     if (!broadcast && user_id) {
       subscriptionsQuery = subscriptionsQuery.eq("user_id", user_id);
     }
@@ -203,7 +136,7 @@ serve(async (req: Request): Promise<Response> => {
       console.log("No subscriptions found");
       return new Response(
         JSON.stringify({ success: true, message: "No subscriptions found", sent: 0 }),
-        { status: 200, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
@@ -295,7 +228,7 @@ serve(async (req: Request): Promise<Response> => {
       }),
       {
         status: 200,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       }
     );
   } catch (error: unknown) {
@@ -305,7 +238,7 @@ serve(async (req: Request): Promise<Response> => {
       JSON.stringify({ error: errorMessage }),
       {
         status: 500,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       }
     );
   }

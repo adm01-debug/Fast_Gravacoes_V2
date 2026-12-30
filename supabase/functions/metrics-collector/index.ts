@@ -1,26 +1,7 @@
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { status: 204 });
-  }
-
-  const cronApiKey = Deno.env.get("CRON_API_KEY");
-  if (!cronApiKey) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
-  const provided = req.headers.get("x-api-key") || req.headers.get("authorization")?.replace("Bearer ", "");
-  if (provided !== cronApiKey) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
-
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
@@ -28,16 +9,16 @@ serve(async (req) => {
     );
 
     const now = new Date();
-    const metrics: Record<string, unknown> = {};
+    const metrics: Record<string, any> = {};
 
     // Jobs metrics
     const { count: totalJobs } = await supabase.from("jobs").select("*", { count: "exact", head: true });
-    const { count: activeJobs } = await supabase.from("jobs").select("*", { count: "exact", head: true }).eq("status", "production");
+    const { count: activeJobs } = await supabase.from("jobs").select("*", { count: "exact", head: true }).eq("status", "in_progress");
     const { count: completedToday } = await supabase
       .from("jobs")
       .select("*", { count: "exact", head: true })
-      .eq("status", "finished")
-      .gte("actual_end_time", new Date(now.setHours(0, 0, 0, 0)).toISOString());
+      .eq("status", "completed")
+      .gte("completed_at", new Date(now.setHours(0, 0, 0, 0)).toISOString());
 
     metrics.jobs = { total: totalJobs, active: activeJobs, completedToday };
 
@@ -63,7 +44,7 @@ serve(async (req) => {
       headers: { "Content-Type": "application/json" },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown error";
+    const message = error instanceof Error ? error.message : 'Unknown error';
     return new Response(JSON.stringify({ error: message }), { status: 500 });
   }
 });
