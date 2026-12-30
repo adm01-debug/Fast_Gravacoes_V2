@@ -8,16 +8,33 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { supabase } from '@/integrations/supabase/client';
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ShieldCheck, Fingerprint, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 
+interface SignatureBulkResult {
+  applied: boolean;
+  appliedIds: string[];
+  abortedIds: string[];
+  message?: string;
+}
+
+export interface SignatureConfirmParams {
+  reason: string;
+  /** Segredo de assinatura: vai para o servidor, nunca e usado aqui. */
+  password: string;
+}
+
 interface ElectronicSignatureDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (reason: string) => void;
+  /**
+   * Recebe o motivo e a senha de assinatura. A senha so e validada no servidor
+   * (edge apply-signed-lot-status): AT.28 - antes o dialogo a validava no
+   * navegador e a operacao podia ser aplicada sem assinatura.
+   */
+  onConfirm: (params: SignatureConfirmParams) => Promise<SignatureBulkResult>;
   title?: string;
   description?: string;
   actionLabel?: string;
@@ -29,7 +46,7 @@ export function ElectronicSignatureDialog({
   onConfirm,
   title = "Assinatura Eletrônica (21 CFR Part 11)",
   description = "Para prosseguir com esta operação crítica, confirme sua identidade e o motivo da alteração.",
-  actionLabel = "Confirmar e Assinar"
+  actionLabel = "Confirmar e Assinar",
 }: ElectronicSignatureDialogProps) {
   const [password, setPassword] = useState('');
   const [reason, setReason] = useState('');
@@ -47,30 +64,16 @@ export function ElectronicSignatureDialog({
 
     setIsSubmitting(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user?.email) {
-        throw new Error('Usuário não encontrado');
+      // AT.28: quem valida a senha e aplica a operacao e o servidor, na mesma
+      // chamada. O navegador nao decide mais se a assinatura e valida nem altera
+      // o dado: se a senha estiver errada, nada muda no banco.
+      const result = await onConfirm({ reason, password });
+      if (!result.applied) {
+        setIsSubmitting(false);
+        toast.error(result.message || 'Operação não aplicada: reabra a assinatura para reconfirmar.');
+        return;
       }
 
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: user.email,
-        password,
-      });
-
-      if (signInError) {
-        throw new Error('Senha incorreta');
-      }
-
-      await supabase.from('security_events').insert({
-        event_type: 'electronic_signature',
-        severity: 'info',
-        user_id: user.id,
-        user_email: user.email,
-        details: { reason },
-        user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
-      });
-
-      onConfirm(reason);
       setIsSubmitting(false);
       onOpenChange(false);
       setPassword('');
@@ -128,7 +131,7 @@ export function ElectronicSignatureDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button onClick={handleConfirm} disabled={isSubmitting} className="gap-2">
+          <Button onClick={handleConfirm} disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="gap-2">
             {isSubmitting ? "Processando..." : actionLabel}
           </Button>
         </DialogFooter>
