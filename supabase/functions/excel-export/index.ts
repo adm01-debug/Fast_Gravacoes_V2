@@ -1,10 +1,9 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 // Only allow export from these tables
 const ALLOWED_TABLES = [
@@ -21,8 +20,7 @@ const ALLOWED_TABLES = [
 ];
 
 serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: "excel-export", requestId });
@@ -54,24 +52,6 @@ serve(async (req) => {
 
     const adminClient = createClient(supabaseUrl, supabaseServiceKey);
 
-    // A.16.50/A.16.59: exportar planilha le a tabela inteira e nao tinha teto.
-    const rateLimited = await checkRateLimit(adminClient, {
-      endpoint: "excel-export",
-      identity: {
-        userId: auth.ctx.userId,
-        email: auth.ctx.email,
-        ip: req.headers.get("x-forwarded-for"),
-      },
-      max: 20,
-      windowSeconds: 300,
-      corsHeaders: cors,
-      requestId,
-    });
-    if (rateLimited) {
-      log.warn("rate_limited", { userId: auth.ctx.userId });
-      return rateLimited;
-    }
-
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return new Response(JSON.stringify({ error: "Corpo da requisição inválido" }), {
@@ -81,8 +61,8 @@ serve(async (req) => {
     }
     const { table, filters, columns } = body as Record<string, unknown>;
 
-    // Validate table name against allowlist (narrow unknown -> string)
-    if (typeof table !== "string" || !ALLOWED_TABLES.includes(table)) {
+    // Validate table name against allowlist
+    if (!table || !ALLOWED_TABLES.includes(table)) {
       return new Response(JSON.stringify({ error: "Tabela não permitida para exportação" }), {
         status: 400,
         headers: { ...cors, "Content-Type": "application/json" },
@@ -107,10 +87,7 @@ serve(async (req) => {
     // function timeout/OOM; exports beyond this size should be paginated by
     // the caller instead of one giant response.
     const EXPORT_ROW_LIMIT = 20000;
-    // `table` foi validado contra a allowlist acima — o nome é literalmente um
-    // dos valores permitidos; o alias tipado evita propagar `unknown` ao builder.
-    const tableName: string = table;
-    let query = adminClient.from(tableName).select(columns?.join(",") || "*").limit(EXPORT_ROW_LIMIT);
+    let query = adminClient.from(table).select(columns?.join(",") || "*").limit(EXPORT_ROW_LIMIT);
 
     if (filters) {
       const filterEntries = Object.entries(filters);
@@ -122,8 +99,7 @@ serve(async (req) => {
         });
       }
       filterEntries.forEach(([key, value]) => {
-        // Lista de valores (ex.: vários status) vira `in`; valor simples, igualdade.
-        query = Array.isArray(value) ? query.in(key, value.slice(0, 100)) : query.eq(key, value);
+        query = query.eq(key, value);
       });
     }
 
@@ -135,7 +111,7 @@ serve(async (req) => {
         headers: {
           ...cors,
           "Content-Type": "text/csv",
-          "Content-Disposition": `attachment; filename="${tableName}-export-${Date.now()}.csv"`,
+          "Content-Disposition": `attachment; filename="${table}-export-${Date.now()}.csv"`,
         },
       });
     }
@@ -146,10 +122,7 @@ serve(async (req) => {
     const headers = columns || Object.keys(data[0] || {});
     const csvContent = [
       headers.join(","),
-      // `data` chega tipado como GenericStringError[] (peculiaridade do
-      // supabase-js com from()/select() dinamicos) — o cast explicita a
-      // forma real das linhas retornadas.
-      ...(data as unknown as Record<string, unknown>[]).map((row) =>
+      ...data.map((row: Record<string, unknown>) =>
         headers.map((h: string) => {
           const raw = String(row[h] ?? "");
           const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
