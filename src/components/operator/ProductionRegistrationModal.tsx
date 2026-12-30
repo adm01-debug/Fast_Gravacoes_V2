@@ -7,17 +7,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
-import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
+import { uploadOwnedFile } from '@/lib/storage';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { useQueryClient } from '@tanstack/react-query';
-import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { DbJob, jobsService, JobConflictError } from '@/features/jobs';
 import { compressImage, mapComLimite } from '@/lib/imageCompression';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
-import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { safeParseInt, safeParseFloat } from '@/lib/utils';
@@ -102,7 +100,6 @@ export function ProductionRegistrationModal({
   const [notes, setNotes] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
-  const [removingPhoto, setRemovingPhoto] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   // Checklist de Qualidade (Hyper-Excellence)
@@ -115,7 +112,6 @@ export function ProductionRegistrationModal({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
-  const { isOnline, registerProductionOffline } = useOfflineSyncContext();
 
   // Reset form when job changes
   const handleOpenChange = (open: boolean) => {
@@ -184,20 +180,8 @@ export function ProductionRegistrationModal({
     }
   };
 
-  // Tirar do array nao apagava nada: a foto continuava no balde privado
-  // (production-photos nao tinha policy de DELETE, migration 20261206121500).
-  const handleRemovePhoto = async (photo: string) => {
-    if (!window.confirm('Excluir permanentemente esta foto do servidor?')) return;
-    setRemovingPhoto(photo);
-    try {
-      await removeStoredFile(photo, 'production-photos');
-    } catch {
-      toast.error('Erro ao remover foto do servidor');
-      return;
-    } finally {
-      setRemovingPhoto(null);
-    }
-    setPhotos(prev => prev.filter(p => p !== photo));
+  const handleRemovePhoto = (index: number) => {
+    setPhotos(prev => prev.filter((_, i) => i !== index));
   };
 
   const handleSave = async () => {
@@ -227,35 +211,6 @@ export function ProductionRegistrationModal({
     }
 
     setIsSaving(true);
-
-    // A1382 / A.19.51: sem rede, o registro de producao (quantidade, perda,
-    // fotos, checklist e status `finished`) entra na fila offline e e
-    // reaplicado quando a conexao volta — antes a tela dependia de uma
-    // chamada direta ao Supabase e o operador nao conseguia finalizar a OS
-    // na oficina sem sinal.
-    if (!isOnline) {
-      // Sem rede o hook devolve o resultado ja resolvido; o tipo do retorno e a
-      // uniao com o builder do Supabase (caminho online), por isso o cast.
-      const resultado = registerProductionOffline(
-        job.id,
-        producedQuantity,
-        lostPieces,
-        finalNotes,
-        photos.length > 0 ? photos : undefined,
-      ) as unknown as { error: Error | null };
-      if (resultado.error) {
-        showErrorToast(resultado.error, 'Nao foi possivel salvar a producao offline');
-        setIsSaving(false);
-        return;
-      }
-      logger.info('Registro de producao salvo offline', { jobId: job.id }, 'offline');
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
-      toast.success('Producao salva offline. Sera enviada quando a conexao voltar.');
-      onOpenChange(false);
-      setIsSaving(false);
-      return;
-    }
 
     try {
 
@@ -493,15 +448,9 @@ export function ProductionRegistrationModal({
                         variant="destructive"
                         size="icon"
                         className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => handleRemovePhoto(photo)}
-                        disabled={removingPhoto !== null}
-                        aria-label={`Remover foto ${index + 1}`}
+                        onClick={() => handleRemovePhoto(index)}
                       >
-                        {removingPhoto === photo ? (
-                          <Loader2 className="h-3 w-3 animate-spin" />
-                        ) : (
-                          <Trash2 className="h-3 w-3" />
-                        )}
+                        <Trash2 className="h-3 w-3" />
                       </Button>
                     </div>
                   ))}

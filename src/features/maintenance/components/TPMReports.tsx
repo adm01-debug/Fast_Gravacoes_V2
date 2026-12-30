@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -11,12 +11,8 @@ import { format, subDays } from 'date-fns';
 import { downloadWorkbook, objectsToRows } from '@/lib/excel';
 import { saveAs } from 'file-saver';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
-import { resolveStoredFileUrl } from '@/lib/storage';
-import { logger } from '@/lib/logger';
 
 export function TPMReports() {
-  const campoUid = useId();
   const { machines, records, maintenanceTypes } = useTPM();
   const [selectedMachineId, setSelectedMachineId] = useState<string>('all');
   const [period, setPeriod] = useState<string>('30');
@@ -196,98 +192,26 @@ export function TPMReports() {
       zip.file("relatorio_execucoes.csv", csvContent);
 
       // 2. Fetch and add photos
-      // maintenance_records.photos nunca é preenchida: a RPC complete_maintenance_record
-      // grava a evidência em maintenance_item_responses.photo_url e em
-      // tpm_execution_alerts.evidence_urls. É de lá que o ZIP tem de ler.
-      const recordIds = filteredRecords.map(r => r.id);
-      // Cada origem grava em um balde diferente: a foto do checklist vai para
-      // `tpm-evidences` e a evidência do alerta para `execution-evidence`
-      // (MaintenanceExecutionModal.tsx:272 e :293), então o balde acompanha o
-      // caminho — assinar no balde errado aponta para objeto inexistente.
-      const evidencesByRecord = new Map<string, Array<{ stored: string; bucket: string }>>();
-      let evidenceReadFailed = false;
+      const recordsWithPhotos = filteredRecords.filter(r => r.photos && r.photos.length > 0);
 
-      if (recordIds.length > 0) {
-        const [responsesResult, alertsResult] = await Promise.all([
-          supabase
-            .from('maintenance_item_responses')
-            .select('record_id, photo_url')
-            .in('record_id', recordIds)
-            .not('photo_url', 'is', null),
-          supabase
-            .from('tpm_execution_alerts')
-            .select('execution_id, evidence_urls')
-            .in('execution_id', recordIds),
-        ]);
+      toast.info(`Processando ${recordsWithPhotos.length} registros com fotos...`);
 
-        if (responsesResult.error || alertsResult.error) {
-          evidenceReadFailed = true;
-          logger.warn(
-            'Falha ao ler evidências fotográficas do TPM',
-            responsesResult.error ?? alertsResult.error,
-            'TPMReports',
-          );
-          toast.error('Não foi possível ler as evidências fotográficas do banco.');
-        }
-
-        const pushEvidence = (recordId: string, stored: string | null, bucket: string) => {
-          if (!stored) return;
-          const current = evidencesByRecord.get(recordId) ?? [];
-          current.push({ stored, bucket });
-          evidencesByRecord.set(recordId, current);
-        };
-
-        (responsesResult.data ?? []).forEach(row =>
-          pushEvidence(row.record_id, row.photo_url, 'tpm-evidences'),
-        );
-        (alertsResult.data ?? []).forEach(row =>
-          (row.evidence_urls ?? []).forEach(url =>
-            pushEvidence(row.execution_id, url, 'execution-evidence'),
-          ),
-        );
-      }
-
-      const totalEvidences = Array.from(evidencesByRecord.values()).reduce((sum, urls) => sum + urls.length, 0);
-      toast.info(`Processando ${evidencesByRecord.size} registros com fotos (${totalEvidences} evidências)...`);
-
-      let downloaded = 0;
-      let failed = 0;
-
-      for (const [recordId, evidences] of evidencesByRecord) {
-        const recordFolder = photosFolder?.folder(`manutencao_${recordId.substring(0, 8)}`);
-        for (let i = 0; i < evidences.length; i++) {
+      for (const record of recordsWithPhotos) {
+        const recordFolder = photosFolder?.folder(`manutencao_${record.id.substring(0, 8)}`);
+        for (let i = 0; i < record.photos.length; i++) {
           try {
-            // Balde privado: a URL precisa ser assinada na hora do download.
-            const signedUrl = await resolveStoredFileUrl(evidences[i].stored, evidences[i].bucket);
-            // Sem assinatura, resolveStoredFileUrl devolve o caminho gravado:
-            // baixá-lo traria o HTML do app como se fosse a foto.
-            if (!/^https?:/i.test(signedUrl)) throw new Error('URL de evidência não assinada');
-            const response = await fetch(signedUrl);
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const response = await fetch(record.photos[i]);
             const blob = await response.blob();
             recordFolder?.file(`evidencia_${i + 1}.jpg`, blob);
-            downloaded++;
-          } catch (e) {
-            failed++;
-            logger.warn(`Falha ao baixar evidência ${evidences[i].stored}`, e, 'TPMReports');
+          } catch {
+            // Evidência individual indisponível: pula e continua montando o ZIP.
           }
         }
       }
 
       const content = await zip.generateAsync({ type: "blob" });
       saveAs(content, `tpm_completo_${format(new Date(), 'yyyy-MM-dd')}.zip`);
-
-      if (failed > 0) {
-        toast.warning(`ZIP gerado com ${downloaded} de ${totalEvidences} evidências: ${failed} não puderam ser baixadas.`);
-      } else if (downloaded === 0) {
-        toast.warning(
-          evidenceReadFailed
-            ? 'ZIP gerado sem evidências fotográficas: falha ao consultar as fotos.'
-            : 'ZIP gerado sem evidências fotográficas: nenhum registro do período tem foto.',
-        );
-      } else {
-        toast.success(`Arquivo ZIP gerado com ${downloaded} evidência(s) fotográfica(s)!`);
-      }
+      toast.success('Arquivo ZIP gerado com sucesso!');
     } catch (error) {
 
       toast.error('Erro ao gerar arquivo ZIP');
@@ -310,11 +234,11 @@ export function TPMReports() {
       <CardContent className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-1`} className="flex items-center gap-2">
+            <Label className="flex items-center gap-2">
               <Filter className="h-4 w-4" /> Máquina
             </Label>
             <Select value={selectedMachineId} onValueChange={setSelectedMachineId}>
-              <SelectTrigger id={`${campoUid}-1`}>
+              <SelectTrigger>
                 <SelectValue placeholder="Todas as máquinas" />
               </SelectTrigger>
               <SelectContent>
@@ -327,11 +251,11 @@ export function TPMReports() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-2`} className="flex items-center gap-2">
+            <Label className="flex items-center gap-2">
               <Calendar className="h-4 w-4" /> Período
             </Label>
             <Select value={period} onValueChange={setPeriod}>
-              <SelectTrigger id={`${campoUid}-2`}>
+              <SelectTrigger>
                 <SelectValue placeholder="Selecione o período" />
               </SelectTrigger>
               <SelectContent>
