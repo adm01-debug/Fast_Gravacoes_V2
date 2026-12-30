@@ -14,21 +14,15 @@ import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { uploadOwnedFile } from '@/lib/storage';
+import { compressImage } from '@/lib/imageCompression';
 import { AlertRiskPanel } from './execution/AlertRiskPanel';
 import { ChecklistSection } from '@/features/maintenance/components/execution/ChecklistSection';
 import { RegulagemSection } from '@/features/maintenance/components/execution/RegulagemSection';
 import { GeneralInfoSection } from '@/features/maintenance/components/execution/GeneralInfoSection';
 
-export interface ExecutionAlert {
-  alert_type: string;
-  parameter_name?: string;
-  expected_range?: string;
-  actual_value?: string;
-  severity: 'info' | 'warning' | 'critical';
-  description: string;
-  evidence_urls: string[];
-  is_critical_risk: boolean;
-}
+import type { ExecutionAlert } from '@/features/maintenance/types/execution';
+
+export type { ExecutionAlert };
 
 interface MaintenanceExecutionModalProps {
   isOpen: boolean;
@@ -267,13 +261,17 @@ export function MaintenanceExecutionModal({
   const handleFileUpload = async (itemId: string, file: File) => {
     try {
       setIsUploading(true);
-      const fileExt = file.name.split('.').pop();
+      // Etapa 183 (PERF-07): foto de celular ia inteira para o balde. Redimensiona
+      // e recomprime antes de subir; o tipo que nao e imagem passa intacto.
+      const paraEnviar = await compressImage(file);
+      const fileExt = paraEnviar.name.split('.').pop();
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `execution-evidences/${fileName}`;
 
-      const signedUrl = await uploadOwnedFile('tpm-evidences', filePath, file);
+      // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
+      const upload = await uploadOwnedFile('tpm-evidences', filePath, paraEnviar);
 
-      handleResponseUpdate(itemId, { photo_url: signedUrl });
+      handleResponseUpdate(itemId, { photo_url: upload.path });
       toast.success('Foto enviada com sucesso');
     } catch (error) {
       toast.error('Erro ao enviar foto');
@@ -285,14 +283,17 @@ export function MaintenanceExecutionModal({
   const handleAlertEvidenceUpload = async (alertIndex: number, file: File) => {
     try {
       setIsUploading(true);
-      const fileExt = file.name.split('.').pop();
+      // Etapa 183 (PERF-07): mesma compressao da evidencia de checklist.
+      const paraEnviar = await compressImage(file);
+      const fileExt = paraEnviar.name.split('.').pop();
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `execution-alerts/${fileName}`;
 
-      const signedUrl = await uploadOwnedFile('execution-evidence', filePath, file);
+      // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
+      const upload = await uploadOwnedFile('execution-evidence', filePath, paraEnviar);
 
       const newAlerts = [...activeAlerts];
-      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, signedUrl];
+      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, upload.path];
       setActiveAlerts(newAlerts);
 
       toast.success('Evidência anexada com sucesso');
@@ -428,6 +429,7 @@ export function MaintenanceExecutionModal({
               onResponseUpdate={handleResponseUpdate}
               onFileUpload={handleFileUpload}
               isUploading={isUploading}
+              photoBucket="tpm-evidences"
             />
             {/* Alert/Risk Monitoring */}
             <AlertRiskPanel
