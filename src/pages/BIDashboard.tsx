@@ -1,51 +1,57 @@
-import { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useKPIs } from '@/features/analytics/hooks/useKPIs';
-import { useOEE } from '@/features/production';
-import { useSchedulingData } from '@/features/jobs';
-import { useOperators } from '@/features/production';
-import { useOperatorMachines } from '@/features/production';
+import { useKPIs } from '@/hooks/useKPIs';
+import { useOEE } from '@/hooks/useOEE';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { useOperators } from '@/hooks/useOperators';
+import { useOperatorMachines } from '@/hooks/useOperatorMachines';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { BIStatCard } from '@/features/analytics/components/bi/BIStatCard';
-import { BILoadingSkeleton } from '@/features/analytics/components/bi/BILoadingSkeleton';
-import { BIPeriodFilters } from '@/features/analytics/components/bi/BIPeriodFilters';
-import { BIHeader } from '@/features/analytics/components/bi/BIHeader';
-import { FuturisticBI } from '@/features/analytics/components/bi/FuturisticBI';
-import { BINormalView } from '@/features/analytics/components/bi/BINormalView';
-import { DrillDownDialog } from '@/features/analytics/components/bi/drilldown/DrillDownDialog';
-import { useToast } from '@/hooks/use-toast';
+import { BIStatCard } from '@/components/bi/BIStatCard';
+import { BILoadingSkeleton } from '@/components/bi/BILoadingSkeleton';
+import { BIPeriodFilters } from '@/components/bi/BIPeriodFilters';
+import { BIHeader } from '@/components/bi/BIHeader';
+import { FuturisticBI } from '@/components/bi/FuturisticBI';
 import {
   TrendingUp, AlertTriangle, Printer, CheckCircle, Clock, Target,
   BarChart3, PieChart, LineChart, ArrowUp, ArrowDown, Minus,
   Gauge, Activity, ArrowRight, Package, Layout
 } from 'lucide-react';
-import {
+import { 
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
-  LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid,
+  LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid, 
   Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
 import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DelaysAnalysis } from '@/features/analytics/components/bi/delays/DelaysAnalysis';
-import { LossesTable } from '@/features/analytics/components/bi/losses/LossesTable';
-import { AIInsights } from '@/features/analytics/components/bi/AIInsights';
 
-import { BIMetrics, BIJob } from '@/features/analytics/types';
 type PeriodFilter = '7d' | '30d' | '90d' | 'custom';
 interface DateRange { from: Date; to: Date; }
 
-import { CHART_COLORS, PIE_COLORS, STUDIO_MAP, STUDIO_LIST } from '@/constants/biConstants';
+const CHART_COLORS = {
+  primary: 'hsl(var(--primary))',
+  primaryGlow: 'hsl(var(--primary-glow))',
+  success: 'hsl(var(--success))',
+  warning: 'hsl(var(--warning))',
+  danger: 'hsl(var(--primary))',
+  info: 'hsl(var(--chart-1))',
+  muted: 'hsl(var(--muted-foreground))',
+  xp: 'hsl(var(--xp))',
+  coins: 'hsl(var(--coins))',
+  streak: 'hsl(var(--streak))',
+};
 
+const PIE_COLORS = [
+  'hsl(var(--success))', 'hsl(var(--primary))', 'hsl(var(--coins))',
+  'hsl(var(--primary-glow))', 'hsl(var(--xp))', 'hsl(var(--streak))'
+];
 
 export default function BIDashboard() {
   const navigate = useNavigate();
-  const { toast } = useToast();
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>('30d');
   const [customRange, setCustomRange] = useState<DateRange>({ from: subDays(new Date(), 30), to: new Date() });
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
@@ -57,9 +63,10 @@ export default function BIDashboard() {
   const [studioFilter, setStudioFilter] = useState<string>('all');
   const [collaboratorFilter, setCollaboratorFilter] = useState<string>('all');
   const [machineFilter, setMachineFilter] = useState<string>('all');
-  const [drillDownOpen, setDrillDownOpen] = useState(false);
-  const [drillDownTitle, setDrillDownTitle] = useState('');
-  const [drillDownJobs, setDrillDownJobs] = useState<BIJob[]>([]);
+
+  useEffect(() => {
+    document.title = 'Strategic Intelligence — Fast Gravações';
+  }, []);
 
   const periodDays = useMemo(() => {
     if (periodFilter === 'custom') return differenceInDays(customRange.to, customRange.from) || 30;
@@ -86,7 +93,7 @@ export default function BIDashboard() {
     return { from: subDays(endDate, days), to: endDate };
   }, [periodFilter2, customRange2, dateRange.from]);
 
-  const calculatePeriodMetrics = useCallback((range: DateRange): BIMetrics | null => {
+  const calculatePeriodMetrics = useCallback((range: DateRange) => {
     if (!jobs || !machines || !techniques) return null;
     let periodJobs = jobs.filter(j => {
       if (!j.created_at) return false;
@@ -98,7 +105,7 @@ export default function BIDashboard() {
     if (machineFilter !== 'all') {
       periodJobs = periodJobs.filter(j => j.machine_id === machineFilter);
     }
-
+    
     if (collaboratorFilter !== 'all') {
       // Find machines assigned to this collaborator
       const assignedMachineIds = assignments
@@ -169,17 +176,13 @@ export default function BIDashboard() {
     const periodCompletedJobs = periodJobs.filter(j => j.status === 'finished').length;
     const periodCompletedPieces = periodJobs.filter(j => j.status === 'finished').reduce((sum, j) => sum + (j.produced_quantity ?? j.quantity ?? 0), 0);
     const periodLostPieces = periodJobs.reduce((sum, j) => sum + (j.lost_pieces ?? 0), 0);
-
-    // Updated calculation for real-time accuracy: Total Attempted = Produced + Lost
-    const totalAttempted = periodCompletedPieces + periodLostPieces;
-    const periodLossRate = totalAttempted > 0 ? (periodLostPieces / totalAttempted) * 100 : 0;
+    const periodLossRate = (periodCompletedPieces + periodLostPieces) > 0 ? (periodLostPieces / (periodCompletedPieces + periodLostPieces)) * 100 : 0;
 
     return {
       statusDistribution, dailyTrend, techniquePerformance,
       machineUtilization: machineUtilization.slice(0, 10),
-      periodJobs: periodJobs.length, periodJobsList: periodJobs, periodCompletedJobs, periodCompletedPieces,
+      periodJobs: periodJobs.length, periodCompletedJobs, periodCompletedPieces,
       periodLostPieces, periodLossRate,
-      toDoJobs: periodJobs.filter(j => j.status === 'scheduled' || j.status === 'queue').length,
       activeMachines: machines.filter(m => m.is_active).length, activeTechniques: techniques.length,
     };
   }, [jobs, machines, techniques]);
@@ -207,8 +210,11 @@ export default function BIDashboard() {
   if (isLoading || !biMetrics || !kpis || !oeeData) {
     return (
       <MainLayout>
-        <div className="p-6 space-y-6">
-          <div><h1 className="text-3xl font-bold font-display">Business Intelligence</h1><p className="text-muted-foreground">Visão executiva consolidada</p></div>
+        <div className="container mx-auto p-4 sm:p-8 space-y-10 max-w-7xl animate-in fade-in duration-700">
+          <div className="space-y-2">
+            <h1 className="text-4xl font-black font-display tracking-tight gradient-text uppercase">Strategic Intelligence</h1>
+            <p className="text-base font-medium text-muted-foreground">Visão executiva e estratégica consolidada.</p>
+          </div>
           <BILoadingSkeleton />
         </div>
       </MainLayout>
@@ -249,182 +255,38 @@ export default function BIDashboard() {
     );
   };
 
-  const handleDrillDown = (title: string, jobs: BIJob[]) => {
-    setDrillDownTitle(title);
-    setDrillDownJobs(jobs.map(j => ({
-      ...j,
-      order_number: j.order_number || `OS-${j.id.substring(0, 5).toUpperCase()}`,
-      product: j.product_name || 'Produto genérico',
-      efficiency: j.status === 'finished' ? '98.5%' : '---',
-      produced_quantity: j.produced_quantity ?? 0,
-      lost_pieces: j.lost_pieces ?? 0
-    } as BIJob)));
-    setDrillDownOpen(true);
-  };
-
-  const handleExport = async (format: 'csv' | 'pdf') => {
-    toast({
-      title: "Exportação iniciada",
-      description: `O relatório ${format.toUpperCase()} está sendo gerado.`,
-    });
-
-    try {
-      if (format === 'csv') {
-        const header = "ID,OS,Produto,Quantidade,Perdas,Status,Eficiência,Data\n";
-        const rows = drillDownJobs.map(j => {
-          return [
-            j.id,
-            j.order_number,
-            j.product || j.product_name || '',
-            j.produced_quantity,
-            j.lost_pieces,
-            j.status,
-            j.efficiency,
-            j.created_at ? new Date(j.created_at).toLocaleDateString() : ''
-          ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
-        }).join('\n');
-        
-        const csv = header + rows;
-        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `drilldown_${drillDownTitle.toLowerCase().replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.csv`;
-        link.click();
-      } else {
-        const { default: jsPDF } = await import('jspdf');
-        const { default: autoTable } = await import('jspdf-autotable');
-        const doc = new jsPDF();
-
-        // Header
-        doc.setFillColor(14, 165, 233); // Primary color
-        doc.rect(0, 0, 210, 30, 'F');
-        doc.setFontSize(18);
-        doc.setTextColor(255, 255, 255);
-        doc.text('FAST GRAVAÇÕES - DETALHAMENTO BI', 105, 15, { align: 'center' });
-        doc.setFontSize(10);
-        doc.text(`RELATÓRIO: ${drillDownTitle.toUpperCase()}`, 105, 22, { align: 'center' });
-
-        // Info
-        doc.setTextColor(100);
-        doc.setFontSize(8);
-        doc.text(`Gerado em: ${new Date().toLocaleString('pt-BR')}`, 14, 38);
-        doc.text(`Período analisado: ${getPeriodLabel()}`, 14, 43);
-
-        const tableBody = drillDownJobs.map(j => [
-          j.order_number || '---',
-          j.product || j.product_name || '---',
-          j.produced_quantity ?? 0,
-          j.lost_pieces ?? 0,
-          j.efficiency || '---',
-          j.status === 'finished' ? 'Finalizado' : 'Em Produção'
-        ]);
-
-        autoTable(doc, {
-          startY: 50,
-          head: [['OS', 'CLIENTE', 'PRODUTO', 'PROD.', 'PERDAS', 'EFIC.', 'STATUS']],
-          body: tableBody,
-          styles: { fontSize: 8, cellPadding: 2 },
-          headStyles: { fillColor: [14, 165, 233] },
-          alternateRowStyles: { fillColor: [245, 247, 250] },
-          didDrawPage: (data) => {
-             doc.setFontSize(8);
-             doc.setTextColor(150);
-             doc.text(`Página ${data.pageNumber} - Documento oficial para auditoria`, 105, 285, { align: 'center' });
-          }
-        });
-
-        doc.save(`detalhe_bi_${new Date().getTime()}.pdf`);
-      }
-
-      toast({
-        title: "Exportação concluída",
-        description: `O relatório foi baixado com sucesso.`,
-      });
-    } catch (error) {
-      console.error('Export error:', error);
-      toast({
-        title: "Erro na exportação",
-        description: "Não foi possível gerar o arquivo.",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const handleFullExport = async () => {
-    toast({
-      title: "Gerando PDF Executivo",
-      description: "Capturando gráficos e métricas consolidada...",
-    });
-
-    try {
-      const { default: jsPDF } = await import('jspdf');
-      const { default: html2canvas } = await import('html2canvas');
-      const element = document.getElementById('bi-dashboard-content');
-      if (!element) throw new Error('Element not found');
-
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        backgroundColor: '#ffffff'
-      });
-      
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      const imgProps = pdf.getImageProperties(imgData);
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-      
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`relatorio_executivo_bi_${new Date().getTime()}.pdf`);
-
-      toast({
-        title: "Relatório gerado!",
-        description: "O PDF foi baixado com sucesso.",
-      });
-    } catch (error) {
-      console.error('Full export error:', error);
-      toast({
-        title: "Erro na exportação",
-        description: "Não foi possível capturar o dashboard.",
-        variant: "destructive"
-      });
-    }
-  };
-
   return (
     <MainLayout>
-      <div className="p-6 space-y-8 animate-fade-in" id="bi-dashboard-content">
-        <Breadcrumbs />
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <BIHeader comparisonMode={comparisonMode} setComparisonMode={setComparisonMode} onNavigate={(path) => navigate(path)} />
-          <div className="flex items-center gap-2 bg-muted/50 p-1 rounded-lg">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleFullExport}
-              className="gap-2 bg-background border-primary/20 hover:bg-primary/5 text-primary"
-            >
-              <Printer className="h-4 w-4" /> Exportar PDF
-            </Button>
-            <div className="w-px h-4 bg-border mx-1" />
-            <Button
-              variant={viewMode === 'classic' ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => setViewMode('classic')}
-              className="gap-2"
-            >
-              <Layout className="h-4 w-4" /> Clássico
-            </Button>
-            <Button
-              variant={viewMode === 'futuristic' ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => setViewMode('futuristic')}
-              className="gap-2"
-            >
-              <Activity className="h-4 w-4" /> Futurista
-            </Button>
+      <div className="container mx-auto p-4 sm:p-8 space-y-10 max-w-7xl animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-border/40 pb-8">
+          <div className="space-y-4">
+            <Breadcrumbs />
+            <div className="space-y-1">
+              <h1 className="text-4xl font-black font-display tracking-tight gradient-text uppercase">Strategic Intelligence</h1>
+              <p className="text-base font-medium text-muted-foreground">Análise avançada de performance e produtividade.</p>
+            </div>
+          </div>
+          
+          <div className="flex flex-wrap items-center gap-4">
+            <BIHeader comparisonMode={comparisonMode} setComparisonMode={setComparisonMode} onNavigate={(path) => navigate(path)} />
+            <div className="inline-flex h-12 items-center rounded-xl bg-muted/30 p-1 backdrop-blur-xl border border-border/40 shadow-inner">
+              <Button 
+                variant={viewMode === 'classic' ? 'secondary' : 'ghost'} 
+                size="sm" 
+                onClick={() => setViewMode('classic')}
+                className="h-10 px-6 rounded-lg text-xs font-black uppercase tracking-widest transition-all data-[state=active]:bg-background"
+              >
+                <Layout className="h-4 w-4 mr-2" /> Clássico
+              </Button>
+              <Button 
+                variant={viewMode === 'futuristic' ? 'secondary' : 'ghost'} 
+                size="sm" 
+                onClick={() => setViewMode('futuristic')}
+                className="h-10 px-6 rounded-lg text-xs font-black uppercase tracking-widest transition-all data-[state=active]:bg-background"
+              >
+                <Activity className="h-4 w-4 mr-2" /> Futurista
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -445,8 +307,6 @@ export default function BIDashboard() {
           collaborators={(operators || []).map(o => ({ id: o.user_id, name: o.full_name || 'Sem nome' }))}
           machines={machines.map(m => ({ id: m.id, name: m.name }))}
         />
-
-        <AIInsights metrics={biMetrics} />
 
         {comparisonMode && biMetrics2 ? (
           <>
@@ -499,55 +359,44 @@ export default function BIDashboard() {
         ) : (
           <>
             {viewMode === 'futuristic' ? (
-              <FuturisticBI biMetrics={biMetrics} kpis={kpis} oeeData={oeeData} isLoading={isLoading} />
+              <FuturisticBI biMetrics={biMetrics} kpis={kpis} oeeData={oeeData} />
             ) : (
-              <BINormalView
-                biMetrics={biMetrics}
-                kpis={kpis}
-                oeeData={oeeData}
-                getPeriodLabel={getPeriodLabel}
-                onDrillDown={(title, segment) => {
-                  setDrillDownTitle(title);
+              <div className="space-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <BIStatCard title="OEE Geral" value={`${oeeData.overallOEE.toFixed(1)}%`} subtitle="Eficiência Global dos Equipamentos" icon={Gauge} variant={oeeData.overallOEE >= 85 ? 'success' : oeeData.overallOEE >= 65 ? 'warning' : 'danger'} />
+                  <BIStatCard title="Taxa de Qualidade" value={`${oeeData.overallQuality.toFixed(1)}%`} subtitle={`${biMetrics.periodLostPieces.toLocaleString()} peças perdidas`} icon={Target} variant={oeeData.overallQuality >= 95 ? 'success' : oeeData.overallQuality >= 85 ? 'warning' : 'danger'} />
+                  <BIStatCard title="Jobs Concluídos" value={biMetrics.periodCompletedJobs} subtitle={`de ${biMetrics.periodJobs} no período`} icon={CheckCircle} trend={biMetrics.productionTrend as 'up' | 'down' | 'neutral'} trendValue={`${biMetrics.trendPercentage}% vs período anterior`} />
+                  <BIStatCard title="Peças Produzidas" value={biMetrics.periodCompletedPieces.toLocaleString()} subtitle={`Taxa de perda: ${biMetrics.periodLossRate.toFixed(2)}%`} icon={Package} variant={biMetrics.periodLossRate > 5 ? 'warning' : 'success'} />
+                </div>
 
-                  if (biMetrics.periodJobsList) {
-                    const filtered = biMetrics.periodJobsList.filter((j: BIJob) => {
-                      if (segment === 'all') return true;
-                      const s = segment.toLowerCase();
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <Card className="card-elevated group">
+                    <CardHeader><CardTitle className="flex items-center gap-2"><LineChart className="h-5 w-5 text-primary" />Tendência de Produção</CardTitle></CardHeader>
+                    <CardContent>
+                      <ResponsiveContainer width="100%" height={280}>
+                        <AreaChart data={biMetrics.dailyTrend}>
+                          <defs><linearGradient id="colorProduced" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor={CHART_COLORS.success} stopOpacity={0.4}/><stop offset="95%" stopColor={CHART_COLORS.success} stopOpacity={0}/></linearGradient></defs>
+                          <CartesianGrid strokeDasharray="3 3" className="stroke-border/50" /><XAxis dataKey="date" className="text-xs" /><YAxis className="text-xs" /><Tooltip />
+                          <Area type="monotone" dataKey="produced" stroke={CHART_COLORS.success} fill="url(#colorProduced)" name="Produzidas" />
+                          <Line type="monotone" dataKey="jobs" stroke={CHART_COLORS.primary} strokeWidth={2} name="Jobs" />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </CardContent>
+                  </Card>
 
-                      return (
-                        j.status === s ||
-                        j.machine_id === segment ||
-                        j.technique_id === segment ||
-                        (s === 'lost' && (j.lost_pieces || 0) > 0) ||
-                        (s === 'delayed' && j.status === 'delayed') ||
-                        (s === 'queue' && (j.status === 'scheduled' || j.status === 'queue')) ||
-                        (s === 'production' && j.status === 'production')
-                      );
-                    }).map((j: BIJob) => ({
-                      ...j,
-                      order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
-                      product: j.product_name || 'Produto',
-                      efficiency: (j.produced_quantity || 0) > 0 ? ((((j.produced_quantity || 0) - (j.lost_pieces || 0)) / (j.produced_quantity || 1)) * 100).toFixed(1) + '%' : '--',
-                      produced_quantity: j.produced_quantity ?? 0,
-                      lost_pieces: j.lost_pieces ?? 0
-                    } as BIJob));
-                    setDrillDownJobs(filtered);
-                  } else {
-                    setDrillDownJobs([]);
-                  }
-                  setDrillDownOpen(true);
-                }}
-              />
+                  <Card className="card-elevated">
+                    <CardHeader><CardTitle className="flex items-center gap-2"><PieChart className="h-5 w-5 text-primary" />Distribuição por Status</CardTitle></CardHeader>
+                    <CardContent>
+                      <ResponsiveContainer width="100%" height={280}>
+                        <RechartsPieChart><Pie data={biMetrics.statusDistribution} cx="50%" cy="50%" innerRadius={60} outerRadius={100} paddingAngle={2} dataKey="value" label={({ name, percent }) => `${name} (${(percent * 100).toFixed(0)}%)`} labelLine={false}>{biMetrics.statusDistribution.map((e, i) => <Cell key={i} fill={e.color} />)}</Pie><Tooltip /></RechartsPieChart>
+                      </ResponsiveContainer>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
             )}
           </>
         )}
-        <DrillDownDialog
-          open={drillDownOpen}
-          onOpenChange={setDrillDownOpen}
-          title={drillDownTitle}
-          jobs={drillDownJobs}
-          onExport={handleExport}
-        />
       </div>
     </MainLayout>
   );
