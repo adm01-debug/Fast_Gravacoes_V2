@@ -9,10 +9,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-import { useInventory } from '@/features/inventory';
+import { useInventory, type InventoryItem } from '@/features/inventory';
 
 interface WarehouseMapProps {
-  items: any[];
+  items: InventoryItem[];
 }
 
 export function WarehouseMap({ items }: WarehouseMapProps) {
@@ -65,7 +65,7 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
 
     try {
       await transferItems({
-        fromLocation: selectedLocation!,
+        fromLocation: selectedLocation ?? '',
         toLocation: newLocation,
         itemIds
       });
@@ -81,7 +81,7 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
   return (
     <Card className="glass-card">
       <CardHeader>
-        <CardTitle className="text-sm font-display flex items-center gap-2">
+        <CardTitle className="text-sm text-title flex items-center gap-2">
           <MapPin className="h-4 w-4 text-primary" />
           Mapa do Almoxarifado (WMS)
         </CardTitle>
@@ -103,9 +103,13 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <div
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Localização ${area}${level}`}
                             onClick={() => handleTransferInit(`${area}${level}`)}
+                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleTransferInit(`${area}${level}`); } }}
                             className={cn(
-                            "h-12 border rounded-md flex items-center justify-center transition-all cursor-pointer relative group active:scale-95",
+                            "h-12 border rounded-md flex items-center justify-center transition-all cursor-pointer relative group active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                             locationItems.length > 0 ? "bg-primary/5 border-primary/20" : "bg-muted/10 border-border/30 opacity-50",
                             isLow && "bg-destructive/10 border-destructive/30"
                           )}>

@@ -1,6 +1,6 @@
 import { Brain, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from '@/lib/recharts';
+import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from '@/lib/recharts';
 import { MachinePrediction } from '@/features/analytics/hooks/useMLPredictions';
 
 interface MLRiskDistributionChartProps {
@@ -40,7 +40,7 @@ export function MLRiskDistributionChart({ predictions }: MLRiskDistributionChart
   return (
     <Card className="card-glass">
       <CardHeader className="pb-4">
-        <CardTitle className="flex items-center justify-between text-lg font-display">
+        <CardTitle className="flex items-center justify-between text-lg text-title">
           <span className="flex items-center gap-2">
             <Brain className="h-5 w-5 text-primary" />
             Distribuição de Risco
