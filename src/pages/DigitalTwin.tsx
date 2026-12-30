@@ -16,6 +16,7 @@ import {
   Info
 } from 'lucide-react';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { EmptyState } from '@/components/ui/empty-state';
 import { SupplyChainPanel } from '@/components/digital-twin/SupplyChainPanel';
 import { CostSimulationCard } from '@/components/digital-twin/CostSimulationCard';
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
@@ -23,7 +24,7 @@ import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 import { useRBAC } from '@/features/auth';
 
 export default function DigitalTwin() {
-  const { data: kpiData } = useKPIs('day');
+  const { data: kpiData, error: kpiError } = useKPIs('day');
   const { hasPermission } = useRBAC();
   const canReadEnergy = hasPermission('energy:read');
     // Sem energy:read o RLS filtraria a leitura (retorno vazio, indistinguivel
@@ -42,6 +43,26 @@ export default function DigitalTwin() {
   const totalEnergyToday = energyStats?.totalConsumption || 0;
   const energyUnavailable = !canReadEnergy || energyError;
 
+  // Etapa 169: falha de leitura dos indicadores deixava o gemeo sem OEE e sem
+  // contagem de OS, o que a tela desenha como fabrica parada.
+  if (kpiError) {
+    return (
+      <MainLayout>
+        <Helmet>
+          <title>Digital Twin - Gêmeo Digital | Qualidade + Velocidade</title>
+        </Helmet>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o gêmeo digital"
+            description="A leitura dos indicadores de produção falhou, então o mapa e os cartões não representariam o estado real da fábrica. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Recarregar", onClick: () => window.location.reload(), icon: <RotateCcw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   return (
     <MainLayout>
       <Helmet>
@@ -55,7 +76,7 @@ export default function DigitalTwin() {
           <div>
             <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3">
               <Cpu className="h-8 w-8 text-primary motion-safe:animate-pulse" />
-              Gêmeo Digital 12/10 (IA Quântica)
+              Gêmeo Digital (IA Quântica)
             </h1>
             <p className="text-muted-foreground mt-1 font-medium italic">Simulação de Hiper-Performance e Orquestração Global Autônoma</p>
           </div>
@@ -142,42 +163,11 @@ export default function DigitalTwin() {
             <SupplyChainPanel />
             <CostSimulationCard />
 
-            <Card className="glass-card border-primary/20 bg-primary/5 relative overflow-hidden group">
-               <CardHeader>
-                  <CardTitle className="text-sm font-black uppercase flex items-center gap-2">
-                    <Sparkles className="h-4 w-4 text-primary" />
-                    Insight Espacial IA
-                  </CardTitle>
-               </CardHeader>
-               <CardContent className="space-y-4">
-                  <div className="p-3 rounded-lg bg-background/50 border border-border/50 text-[11px] leading-relaxed">
-                     <p className="font-bold text-primary mb-1">Otimização de Layout</p>
-                     A IA identificou que mover o <strong>Almoxarifado de Tintas</strong> 5 metros para a esquerda reduzirá o tempo de deslocamento em 12%.
-                  </div>
-                  <Button variant="outline" size="sm" className="w-full text-[10px] font-bold uppercase h-8 border-primary/30">
-                     Ver Detalhes do Estudo
-                  </Button>
-               </CardContent>
-            </Card>
-
-            <Card className="glass-card">
-               <CardHeader>
-                  <CardTitle className="text-sm font-black uppercase flex items-center gap-2">
-                    Alertas de Espelhamento
-                  </CardTitle>
-               </CardHeader>
-               <CardContent className="space-y-3">
-                  {[1, 2].map(i => (
-                    <div key={i} className="flex items-center justify-between p-2 rounded-lg bg-secondary/20 border border-border/30">
-                       <div className="flex flex-col">
-                          <span className="text-[10px] font-black">MÁQUINA {i + 2}</span>
-                          <span className="text-[9px] text-muted-foreground">Variação térmica detectada</span>
-                       </div>
-                       <Badge variant="outline" className="text-[8px] h-4">SINCRO OK</Badge>
-                    </div>
-                  ))}
-               </CardContent>
-            </Card>
+            {/* Etapa 069 (UI-11): os cards "Insight Espacial IA" (movimentacao de
+                Almoxarifado de Tintas com ganho de 12%) e "Alertas de Espelhamento"
+                (variacao termica em maquina fixa) eram maquete: texto escrito no codigo,
+                sem origem no banco. Removidos para a tela nao apresentar alerta que nunca
+                aconteceu. Religar so quando houver alerta real de maintenance_alerts. */}
           </div>
         </div>
       </div>
