@@ -26,23 +26,28 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
       const job = jobs.find(j => j.id === jobId);
       if (!job) throw new Error('Job não encontrado');
 
-            const now = formatDateOnly(new Date());
+      const technique = techniques.find(t => t.id === job.technique_id);
+      const now = formatDateOnly(new Date());
 
       // Get current rates
       const currentRates = activityRates.filter(
         r => r.period_start <= now && r.period_end >= now
       );
 
+      // Delete existing costs for this job. Erro aqui nao pode passar em
+      // silencio: as linhas antigas ficariam e o insert abaixo as duplicaria.
+      const { error: deleteError } = await supabase
+        .from('abc_job_costs')
+        .delete()
+        .eq('job_id', jobId);
+      if (deleteError) {
+        throw new Error(`Nao foi possivel limpar os custos anteriores: ${deleteError.message}`);
+      }
+
       // Calculate production duration in hours
       const durationHours = job.actual_start_time && job.actual_end_time
         ? (new Date(job.actual_end_time).getTime() - new Date(job.actual_start_time).getTime()) / (1000 * 60 * 60)
         : job.estimated_duration / 60;
-
-      // Atividade amarrada a uma tecnica (`abc_activities.technique_id`) so entra
-      // no custo do job daquela tecnica; atividade generica vale para todos. Sem
-      // isto, atividade de tecnica especifica era lancada em todo job e o custo
-      // saia inflado.
-      const tecnicaDoJob = techniques.some(t => t.id === job.technique_id) ? job.technique_id : null;
 
       // Calculate costs for each activity
       const newCosts: Omit<ABCJobCost, 'id' | 'created_at' | 'activity' | 'cost_pool'>[] = [];
@@ -50,7 +55,6 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
       for (const activity of activities) {
         const activityRate = currentRates.find(r => r.activity_id === activity.id);
         if (!activityRate) continue;
-        if (activity.technique_id && activity.technique_id !== tecnicaDoJob) continue;
 
         let driverQuantity: number;
         switch (activity.cost_driver) {
@@ -84,14 +88,10 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
         });
       }
 
-      // AT.46: DELETE + INSERT em uma transacao unica no banco. Antes eram dois
-      // round-trips: se o insert falhasse, o delete ja tinha acontecido e o
-      // custo do job desaparecia.
-      const { error: replaceError } = await supabase.rpc('replace_abc_job_costs', {
-        p_job_id: jobId,
-        p_costs: newCosts,
-      });
-      if (replaceError) throw replaceError;
+      if (newCosts.length > 0) {
+        const { error } = await supabase.from('abc_job_costs').insert(newCosts);
+        if (error) throw error;
+      }
 
       return newCosts;
     },
