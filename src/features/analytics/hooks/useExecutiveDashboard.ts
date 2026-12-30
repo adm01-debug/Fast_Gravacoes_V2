@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { fetchAllRows } from '@/lib/fetchAllRows';
 import {
   startOfMonth,
   endOfMonth,
@@ -10,12 +9,13 @@ import {
   format,
   differenceInMinutes,
   subDays,
-  differenceInDays} from 'date-fns';
+  differenceInDays,
+  isSameDay
+} from 'date-fns';
 import type { Database } from '@/integrations/supabase/types';
 
 type Job = Database['public']['Tables']['jobs']['Row'];
 type Profile = Database['public']['Tables']['profiles']['Row'];
-export type MetricaSaudeMaquina = Database['public']['Tables']['machine_health_metrics']['Row'];
 
 export interface ExecutiveKPIs {
   // Production KPIs
@@ -52,9 +52,7 @@ export interface ExecutiveKPIs {
   efficiencyTrend: { date: string; efficiency: number; prevEfficiency?: number }[];
   techniqueDistribution: { technique: string; count: number; color: string }[];
   topOperators: { name: string; produced: number; efficiency: number }[];
-  // `oee` e null quando a maquina nao teve producao medida no periodo: o banco
-  // grava NULL justamente para nao confundir ausencia de dado com 0% real.
-  machinePerformance: { machine: string; utilization: number; oee: number | null; mtbf?: number | null; mttr?: number | null }[];
+  machinePerformance: { machine: string; utilization: number; oee: number }[];
 }
 
 export interface DateRange {
@@ -80,7 +78,7 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
       // Fetch previous period data for comparison
       const prevData = await fetchPeriodData(prevStartDate, prevEndDate, filters);
 
-      const { jobs, machines, techniques, healthMetrics, profiles } = currentData;
+      const { jobs, machines, techniques, maintenance, healthMetrics, profiles } = currentData;
       const prevJobs = prevData.jobs;
 
       // Calculate Current KPIs
@@ -140,28 +138,16 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
       })).filter(t => t.count > 0);
 
       const topOperators = calculateTopOperators(completedJobs, profiles);
-      // Period duration in minutes — denominator for time-based utilization.
-      const periodMinutes = differenceInMinutes(dateRange.end, dateRange.start) || 1;
       const machinePerformance = machines
         .filter(m => m.is_active)
         .slice(0, 10)
         .map(m => {
           const machineJobs = jobs.filter(j => j.machine_id === m.id);
-          const machineMetrics = healthMetrics.get(m.id);
-          // Sum actual run-time for jobs that have both timestamps; fall back to
-          // estimated_duration for jobs missing real timestamps.
-          const runTimeMinutes = machineJobs.reduce((sum, j) => {
-            if (j.actual_start_time && j.actual_end_time) {
-              return sum + Math.max(0, differenceInMinutes(new Date(j.actual_end_time), new Date(j.actual_start_time)));
-            }
-            return sum + (j.estimated_duration || 0);
-          }, 0);
+          const machineMetrics = healthMetrics.find(h => h.machine_id === m.id);
           return {
             machine: m.code || m.name,
-            utilization: Math.min(100, (runTimeMinutes / periodMinutes) * 100),
-            oee: machineMetrics?.oee_score ?? null,
-                      mtbf: machineMetrics?.avg_time_between_failures ?? null,
-                      mttr: machineMetrics?.avg_repair_time ?? null,
+            utilization: machineJobs.length > 0 ? Math.min(100, machineJobs.length * 15) : 0,
+            oee: machineMetrics?.oee_score || 0,
           };
         });
 
@@ -193,81 +179,34 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
 }
 
 async function fetchPeriodData(startDate: string, endDate: string, filters?: { machineId?: string; techniqueId?: string }) {
-  let jobsQuery = supabase.from('jobs').select('*').gte('created_at', startDate).lte('created_at', endDate).order('id');
+  let jobsQuery = supabase.from('jobs').select('*').gte('created_at', startDate).lte('created_at', endDate);
   if (filters?.machineId) jobsQuery = jobsQuery.eq('machine_id', filters.machineId);
   if (filters?.techniqueId) jobsQuery = jobsQuery.eq('technique_id', filters.techniqueId);
 
-  const maintenanceQuery = supabase.from('maintenance_records').select('*').gte('created_at', startDate).lte('created_at', endDate).order('id');
-
-  // refresh_machine_health_metrics grava uma janela móvel (30 dias por padrão),
-  // então cada máquina acumula um retrato por execução do cron. Antes vinha
-  // sempre o mais recente (independente do período) e só 500 linhas, o que
-  // mostrava o OEE do mês corrente em "Mês Passado" e podia omitir máquinas.
-  // Agora o filtro é a janela que cruza o período pedido, paginado sem teto.
-  const metricsQuery = supabase
-    .from('machine_health_metrics')
-    .select('*')
-    .gte('period_end', startDate.slice(0, 10))
-    .lte('period_start', endDate.slice(0, 10))
-    .order('calculated_at', { ascending: false })
-    .order('machine_id')
-    .order('period_start');
-
   const [
-    jobs,
+    jobsRes,
     machinesRes,
     techniquesRes,
-    maintenance,
+    maintenanceRes,
     healthMetricsRes,
     profilesRes
   ] = await Promise.all([
-    // jobs e maintenance_records crescem sem teto: paginados para não
-    // truncar em 1000 linhas (cap do PostgREST) e distorcer os KPIs.
-    fetchAllRows((o, l) => jobsQuery.range(o, o + l - 1)),
+    jobsQuery,
     supabase.from('machines').select('*'),
     supabase.from('techniques').select('*'),
-    // maintenance não alimenta os KPIs do painel: isola a falha para não
-    // derrubar a carga inteira (comportamento anterior era `data || []`).
-    fetchAllRows((o, l) => maintenanceQuery.range(o, o + l - 1)).catch(() => []),
-    fetchAllRows((o, l) => metricsQuery.range(o, o + l - 1)).catch(() => [] as MetricaSaudeMaquina[]),
+    supabase.from('maintenance_records').select('*').gte('created_at', startDate).lte('created_at', endDate),
+    supabase.from('machine_health_metrics').select('*'),
     supabase.from('profiles').select('*'),
   ]);
 
   return {
-    jobs,
+    jobs: jobsRes.data || [],
     machines: machinesRes.data || [],
     techniques: techniquesRes.data || [],
-    maintenance,
-    healthMetrics: escolherRetratoDoPeriodo(healthMetricsRes, endDate),
+    maintenance: maintenanceRes.data || [],
+    healthMetrics: healthMetricsRes.data || [],
     profiles: profilesRes.data || [],
   };
-}
-
-/**
- * Um retrato por máquina, o mais aderente ao período consultado: prioriza a
- * janela que contém o fim do período e, entre elas, a de fim mais próximo (e a
- * mais recente como desempate).
- */
-export function escolherRetratoDoPeriodo(
-  metricas: MetricaSaudeMaquina[],
-  fimPeriodo: string,
-): Map<string, MetricaSaudeMaquina> {
-  const alvo = new Date(fimPeriodo).getTime();
-  const cobre = (m: MetricaSaudeMaquina) =>
-    new Date(m.period_start).getTime() <= alvo && new Date(m.period_end).getTime() >= alvo;
-  const distancia = (m: MetricaSaudeMaquina) => Math.abs(new Date(m.period_end).getTime() - alvo);
-  const maisAderente = (candidata: MetricaSaudeMaquina, atual: MetricaSaudeMaquina) => {
-    if (cobre(candidata) !== cobre(atual)) return cobre(candidata);
-    if (distancia(candidata) !== distancia(atual)) return distancia(candidata) < distancia(atual);
-    return new Date(candidata.calculated_at).getTime() > new Date(atual.calculated_at).getTime();
-  };
-
-  const escolhidas = new Map<string, MetricaSaudeMaquina>();
-  for (const metrica of metricas) {
-    const atual = escolhidas.get(metrica.machine_id);
-    if (!atual || maisAderente(metrica, atual)) escolhidas.set(metrica.machine_id, metrica);
-  }
-  return escolhidas;
 }
 
 function calculateDailyTrend(jobs: Job[], prevJobs: Job[], dateRange: DateRange) {
@@ -342,10 +281,7 @@ function calculateEfficiencyTrend(jobs: Job[], prevJobs: Job[], dateRange: DateR
 function calculateTopOperators(completedJobs: Job[], profiles: Profile[]) {
   const operatorStats: Record<string, { produced: number; jobs: number }> = {};
   completedJobs.forEach(job => {
-    // Group by operator_id; jobs without one (legacy data) cannot be reliably
-    // attributed and are skipped to avoid incorrect rankings.
-    const key = job.operator_id;
-    if (!key) return;
+    const key = job.operator_id || 'unknown';
     if (!operatorStats[key]) operatorStats[key] = { produced: 0, jobs: 0 };
     operatorStats[key].produced += job.produced_quantity || 0;
     operatorStats[key].jobs += 1;
@@ -354,10 +290,10 @@ function calculateTopOperators(completedJobs: Job[], profiles: Profile[]) {
   return Object.entries(operatorStats)
     .sort(([, a], [, b]) => b.produced - a.produced)
     .slice(0, 5)
-    .map(([userId, stats], index) => {
-      const profile = profiles.find(p => p.id === userId);
+    .map(([id, stats], index) => {
+      const profile = id !== 'unknown' ? profiles.find(p => p.id === id) : undefined;
       return {
-        name: profile?.full_name || `Operador ${index + 1}`,
+        name: profile?.full_name || (id === 'unknown' ? 'Sem operador' : `Operador ${index + 1}`),
         produced: stats.produced,
         efficiency: stats.jobs > 0 ? Math.min(100, (stats.produced / (stats.jobs * 100)) * 100) : 0,
       };

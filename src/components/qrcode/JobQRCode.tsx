@@ -3,7 +3,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Download, Printer } from "lucide-react";
 import { forwardRef } from "react";
-import { escapeHtml } from "@/lib/sanitize";
 
 interface JobQRCodeProps {
   jobId: string;
@@ -20,10 +19,7 @@ export const JobQRCode = forwardRef<HTMLDivElement, JobQRCodeProps>(({
   client,
   size = 150
 }, ref) => {
-  // `j=` leva o id do job: order_number pode ser compartilhado por vários
-  // jobs, então a etiqueta precisa identificar o job exato. `q=` permanece
-  // para a página pública /track e para QRs antigos já impressos.
-  const qrValue = `${window.location.origin}/track?q=${encodeURIComponent(orderNumber)}&j=${encodeURIComponent(jobId)}`;
+  const qrValue = `${window.location.origin}/track?q=${orderNumber}`;
 
   const handleDownload = () => {
     const svg = document.getElementById(`qr-${jobId}`);
@@ -48,6 +44,9 @@ export const JobQRCode = forwardRef<HTMLDivElement, JobQRCodeProps>(({
     img.src = "data:image/svg+xml;base64," + btoa(svgData);
   };
 
+  const escapeHtml = (str: string) =>
+    str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
   const handlePrint = () => {
     const printWindow = window.open("", "_blank");
     if (!printWindow) return;
@@ -57,15 +56,11 @@ export const JobQRCode = forwardRef<HTMLDivElement, JobQRCodeProps>(({
 
     const svgData = new XMLSerializer().serializeToString(svg);
 
-    const safeOrderNumber = escapeHtml(orderNumber);
-    const safeProduct = escapeHtml(product);
-    const safeClient = escapeHtml(client);
-
     printWindow.document.write(`
       <!DOCTYPE html>
       <html>
         <head>
-          <title>QR Code - ${safeOrderNumber}</title>
+          <title>QR Code - ${escapeHtml(orderNumber)}</title>
           <style>
             body {
               display: flex;
@@ -90,22 +85,17 @@ export const JobQRCode = forwardRef<HTMLDivElement, JobQRCodeProps>(({
         </head>
         <body>
           <div class="qr-container">
-            <h2>OS: ${safeOrderNumber}</h2>
-            <p>${safeProduct}</p>
-            <p>${safeClient}</p>
+            <h2>OS: ${escapeHtml(orderNumber)}</h2>
+            <p>${escapeHtml(product)}</p>
+            <p>${escapeHtml(client)}</p>
             ${svgData}
             <p style="font-size: 12px; color: #999;">Escaneie para iniciar produção</p>
           </div>
+          <script>window.onload = () => { window.print(); window.close(); }</script>
         </body>
       </html>
     `);
     printWindow.document.close();
-    // A janela herda o CSP do opener, que bloqueia <script> inline —
-    // o print() é disparado daqui, como em LotLabelPrint.
-    setTimeout(() => {
-      printWindow.addEventListener("afterprint", () => printWindow.close(), { once: true });
-      printWindow.print();
-    }, 500);
   };
 
   return (

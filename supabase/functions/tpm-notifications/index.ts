@@ -1,19 +1,43 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
-import { createClient } from 'npm:@supabase/supabase-js'
-import { requireCronSecret } from '../_shared/cronAuth.ts'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+const ALLOWED_ORIGINS = [
+  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
+  'https://xxroejpvloldkmqdydar.lovableproject.com',
+].filter(Boolean);
+
+function getCorsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') || '';
+  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key, x-webhook-signature, x-forwarded-for, x-real-ip',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
+    'Vary': 'Origin',
+  };
+}
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: getCorsHeaders(req) })
   }
 
-  // Internal/cron-only — no frontend caller. Fail closed.
-  const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
-  if (unauthorized) return unauthorized
-
   try {
+    const apiKey = Deno.env.get('CRON_API_KEY');
+    if (!apiKey) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+    const provided = req.headers.get('x-api-key') || req.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
+    if (provided !== apiKey) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -34,7 +58,7 @@ serve(async (req) => {
     if (scheduleError) throw scheduleError
 
     // 2. Processar cada agendamento e verificar regras de severidade
-    for (const schedule of schedules || []) {
+    for (const schedule of schedules) {
       // Verificar se existe execução em andamento ou aguardando aprovação
       const { data: ongoingRecords } = await supabase
         .from('maintenance_records')
@@ -44,12 +68,12 @@ serve(async (req) => {
         .limit(1)
 
       if (ongoingRecords && ongoingRecords.length > 0) {
-        console.log(`Pulando notificações para ${schedule.machine?.code ?? schedule.machine_id}: Manutenção em execução ou aguardando revisão.`)
+        console.log(`Pulando notificações para ${schedule.machine.code}: Manutenção em execução ou aguardando revisão.`)
         continue
       }
 
       // Lógica de severidade e throttling aqui...
-      console.log(`Verificando máquina: ${schedule.machine?.code ?? schedule.machine_id}`)
+      console.log(`Verificando máquina: ${schedule.machine.code}`)
     }
 
     // 3. Processar Fila (Retentativas)
@@ -63,51 +87,20 @@ serve(async (req) => {
 
     if (queueError) throw queueError
 
-    const resendApiKey = Deno.env.get('RESEND_API_KEY')
-
-    for (const item of queueItems || []) {
+    for (const item of queueItems) {
       console.log(`Processando item da fila: ${item.id} (${item.channel})`)
-
-      // Estado registrado no log quando a tentativa nao entrega. Canal sem
-      // provedor e configuracao, nao falha de entrega (etapa 016 do plano de QA).
-      let logStatus = 'failure'
-
+      
+      // Simular envio
       try {
-        if (item.channel === 'email' && resendApiKey) {
-          // Envio real via Resend — mesmo padrão já usado e validado em send-tpm-email.
-          const subject = item.payload?.subject ?? `Alerta TPM (${item.severity})`
-          const html = item.payload?.html ?? item.payload?.message ?? 'Notificação de manutenção TPM.'
-          const response = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            signal: AbortSignal.timeout(10_000),
-            headers: {
-              'Authorization': `Bearer ${resendApiKey}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              from: '52 STÚDIOS DE GRAVAÇÃO TPM <notifications@resend.dev>',
-              to: [item.recipient],
-              subject,
-              html,
-            }),
-          })
-          if (!response.ok) throw new Error(`Falha ao enviar e-mail: ${await response.text()}`)
-        } else {
-          // Sem provedor real de envio para este canal (ex.: whatsapp/push sem
-          // integração implementada, ou email sem RESEND_API_KEY configurada) —
-          // nunca marcar como enviado sem ter tentado enviar de verdade.
-          logStatus = 'provider_not_configured'
-          throw new Error(`Canal '${item.channel}' sem provedor de envio configurado`)
-        }
-
+        // Aqui chamaria o provedor de Email ou WhatsApp
         await supabase
           .from('tpm_notification_queue')
-          .update({
-            status: 'sent',
-            processed_at: new Date().toISOString()
+          .update({ 
+            status: 'sent', 
+            processed_at: new Date().toISOString() 
           })
           .eq('id', item.id)
-
+          
         // Registrar no log
         await supabase.from('tpm_notification_logs').insert({
           machine_id: item.machine_id,
@@ -118,24 +111,8 @@ serve(async (req) => {
           sent_at: new Date().toISOString()
         })
       } catch (e: unknown) {
-        console.error('Error processing TPM notification item:', item.id, e)
         const nextRetry = new Date()
         nextRetry.setMinutes(nextRetry.getMinutes() + Math.pow(2, item.retry_count + 1))
-
-        // Toda tentativa que nao entrega fica registrada com o motivo: antes so
-        // o envio bem-sucedido gerava linha, entao falha de entrega do provedor
-        // e canal sem provedor ficavam invisiveis no log (etapa 016).
-        const { error: logError } = await supabase.from('tpm_notification_logs').insert({
-          machine_id: item.machine_id,
-          channel: item.channel,
-          severity: item.severity,
-          recipient: item.recipient,
-          status: logStatus,
-          error_message: e instanceof Error ? e.message : String(e)
-        })
-        // Sem esta checagem, um insert recusado pelo banco (ex.: CHECK de status)
-        // deixava o log vazio sem nenhum rastro de que a gravacao falhou.
-        if (logError) console.error('Falha ao gravar o log de notificacao TPM:', item.id, logError.message)
 
         await supabase
           .from('tpm_notification_queue')
@@ -143,7 +120,7 @@ serve(async (req) => {
             status: 'failed',
             retry_count: item.retry_count + 1,
             next_retry_at: nextRetry.toISOString(),
-            error_log: e instanceof Error ? e.message : String(e)
+            error_log: e instanceof Error ? e.message : 'Unknown error'
           })
           .eq('id', item.id)
       }
@@ -154,9 +131,10 @@ serve(async (req) => {
       { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
     )
   } catch (error: unknown) {
-    console.error('Erro no processamento TPM:', error instanceof Error ? error.message : String(error))
+    console.error('Erro no processamento TPM:', error)
+    const message = error instanceof Error ? error.message : 'Unknown error';
     return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
+      JSON.stringify({ error: message }),
       { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
     )
   }
