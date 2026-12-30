@@ -6,28 +6,10 @@ import { QueryClient } from '@tanstack/react-query';
 
 // Stale time configuration
 export const STALE_TIMES = {
-  STATIC: 15 * 60 * 1000,    // 15 minutes for static data (techniques, machines)
-  DYNAMIC: 45 * 1000,        // 45 seconds for dynamic data (jobs)
+  STATIC: 5 * 60 * 1000,    // 5 minutes for static data (techniques, machines)
+  DYNAMIC: 30 * 1000,        // 30 seconds for dynamic data (jobs)
   REALTIME: 10 * 1000,       // 10 seconds for realtime data
-  USER: 5 * 60 * 1000,       // 5 minutes for user data
-} as const;
-
-// Shared Query Keys to avoid duplication
-export const QUERY_KEYS = {
-  JOBS: ['jobs'],
-  MACHINES: ['machines'],
-  TECHNIQUES: ['techniques'],
-  PROFILES: ['profiles'],
-  OPERATOR_PROFILES: ['operator-profiles'],
-  PAGINATED_JOBS: ['paginated-jobs'],
-  OPERATORS: ['operators'],
-  SCHEDULING_DATA: ['scheduling-data'],
-  USERS_MANAGEMENT: ['users-management'],
-  USER_ROLES_MANAGEMENT: ['user-roles-management'],
-  TECHNIQUES_ADMIN: ['techniques-admin'],
-  AUDIT_TRAIL: ['audit-trail'],
-  LOGIN_AUDIT: ['login-audit'],
-  SECURITY_ALERTS: ['security-alerts'],
+  USER: 2 * 60 * 1000,       // 2 minutes for user data
 } as const;
 
 // Retry configuration
@@ -57,7 +39,7 @@ export function calculateRetryDelay(attemptIndex: number): number {
  * @param error - The error to check
  * @returns true if the error is retryable
  */
-export function shouldRetry(error: unknown): boolean {
+export function shouldRetry(error: any): boolean {
   // Don't retry on 4xx errors (client errors) except 408 (timeout) and 429 (rate limit)
   if (error instanceof Error) {
     const message = error.message.toLowerCase();
@@ -106,7 +88,7 @@ export function shouldRetry(error: unknown): boolean {
  * Default query options with retry configuration
  */
 export const defaultQueryOptions = {
-  retry: (failureCount: number, error: unknown) => {
+  retry: (failureCount: number, error: any) => {
     if (failureCount >= RETRY_CONFIG.maxRetries) return false;
     return shouldRetry(error);
   },
