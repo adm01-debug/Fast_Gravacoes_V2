@@ -139,9 +139,7 @@ export default defineConfig(({ mode }) => ({
       'recharts',
       'clsx',
       'tailwind-merge',
-      'dayjs',
-      '@braintree/sanitize-url',
     ],
-    exclude: ['mermaid', 'exceljs', 'jspdf', 'html2canvas'],
+    exclude: ['mermaid', 'exceljs', 'jspdf', 'html2canvas', 'jszip'],
   },
 }));
