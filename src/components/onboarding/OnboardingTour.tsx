@@ -26,7 +26,7 @@ const DEFAULT_STEPS: TourStep[] = [
   {
     id: "welcome",
     target: "body",
-    title: "Bem-vindo ao FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO! 🎉",
+    title: "Bem-vindo ao FastGrava! 🎉",
     description: "Vamos fazer um tour rápido para você conhecer as principais funcionalidades do sistema.",
     icon: <Sparkles className="h-6 w-6 text-primary" />,
   },
@@ -118,7 +118,7 @@ export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourPr
               >
                 <X className="h-4 w-4" />
               </Button>
-
+              
               <div className="flex items-center gap-3 mb-2">
                 <motion.div
                   initial={{ rotate: -10, scale: 0.8 }}
@@ -135,7 +135,7 @@ export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourPr
                   <CardTitle className="text-lg">{step.title}</CardTitle>
                 </div>
               </div>
-
+              
               <Progress value={progress} className="h-1" />
             </CardHeader>
 
@@ -160,7 +160,7 @@ export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourPr
               >
                 Pular Tour
               </Button>
-
+              
               <div className="flex gap-2">
                 {currentStep > 0 && (
                   <Button variant="outline" size="sm" onClick={handlePrev}>
@@ -168,7 +168,7 @@ export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourPr
                     Anterior
                   </Button>
                 )}
-
+                
                 <Button size="sm" onClick={handleNext}>
                   {currentStep < steps.length - 1 ? (
                     <>
@@ -188,30 +188,21 @@ export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourPr
         </motion.div>
 
         {/* Step Indicators */}
-        <div
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2"
-          role="tablist"
-          aria-label="Etapas do tour"
-        >
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2">
           {steps.map((_, index) => (
             <motion.button
               key={index}
               onClick={() => setCurrentStep(index)}
-              role="tab"
-              aria-selected={index === currentStep}
-              aria-label={`Ir para etapa ${index + 1} de ${steps.length}`}
-              className={`min-h-6 min-w-6 flex items-center justify-center rounded-full transition-all ${
+              className={`h-2 rounded-full transition-all ${
                 index === currentStep
-                  ? "w-10 bg-primary"
+                  ? "w-8 bg-primary"
                   : index < currentStep
-                  ? "w-6 bg-primary/50"
-                  : "w-6 bg-muted"
+                  ? "w-2 bg-primary/50"
+                  : "w-2 bg-muted"
               }`}
               whileHover={{ scale: 1.2 }}
               whileTap={{ scale: 0.9 }}
-            >
-              <span className="sr-only">Etapa {index + 1}</span>
-            </motion.button>
+            />
           ))}
         </div>
       </motion.div>
@@ -226,7 +217,7 @@ export function useOnboarding() {
   React.useEffect(() => {
     const completed = localStorage.getItem("onboarding_completed");
     const skipped = localStorage.getItem("onboarding_skipped");
-
+    
     if (!completed && !skipped) {
       // Delay to allow page to load
       const timer = setTimeout(() => setShowTour(true), 1000);
