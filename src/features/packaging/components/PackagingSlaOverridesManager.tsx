@@ -15,7 +15,7 @@ import {
   usePackagingSlaOverrideMutations,
   type PackagingSlaOverride,
 } from '../hooks/usePackagingSlaOverrides';
-import { useTechniquesData } from '@/features/jobs';
+import { useTechniquesData } from '@/features/jobs/hooks/useSchedulingData';
 import { usePackagingSettings } from '../hooks/usePackagingSettings';
 import { useRBAC } from '@/features/auth';
 import { useConfirmation } from '@/contexts/ConfirmationContext';
@@ -276,7 +276,7 @@ export function PackagingSlaOverridesManager() {
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <Table caption="Excecoes de SLA de embalagem">
+              <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Escopo</TableHead>
