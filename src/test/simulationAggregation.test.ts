@@ -23,8 +23,8 @@ const mkResult = (scenarioBaseId: string, status: 'pass' | 'fail'): SimulationRe
 describe('aggregateScenarioResults', () => {
   it('soma variantes e vetores de fuzz no mesmo cenário base', () => {
     const data = aggregateScenarioResults([
-      mkResult('b24-deal-add', 'pass'),
-      mkResult('b24-deal-add', 'fail'),
+      mkResult('crm-deal-add', 'pass'),
+      mkResult('crm-deal-add', 'fail'),
       mkResult('stripe-checkout', 'pass'),
     ]);
 
