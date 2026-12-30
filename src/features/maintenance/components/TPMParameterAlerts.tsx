@@ -1,6 +1,5 @@
- 
-import { Zap, AlertTriangle, CheckCircle } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
+import { Zap, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,46 +9,11 @@ import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 
-interface TPMParameterAlert {
-  id: string;
-  parameter_name: string | null;
-  recorded_value: string | number | null;
-  recommended_range: string | null;
-  created_at: string | null;
-  execution?: {
-    machine?: {
-      name?: string | null;
-      code?: string | null;
-    } | null;
-  } | null;
-}
-
 export function TPMParameterAlerts() {
-  const [alerts, setAlerts] = useState<TPMParameterAlert[]>([]);
+  const [alerts, setAlerts] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const isMountedRef = useRef(true);
-
-  const fetchAlerts = async () => {
-    try {
-      setIsLoading(true);
-      const { data, error } = await supabase
-        .from('tpm_parameter_alerts')
-        .select('*, execution:maintenance_records(id, machine:machines(name, code))')
-        .eq('is_resolved', false)
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      if (!isMountedRef.current) return;
-      setAlerts((data ?? []) as unknown as TPMParameterAlert[]);
-    } catch (err) {
-      logger.warn('Falha ao carregar alertas de parâmetros TPM', err, 'TPMParameterAlerts');
-    } finally {
-      if (isMountedRef.current) setIsLoading(false);
-    }
-  };
 
   useEffect(() => {
-    isMountedRef.current = true;
     fetchAlerts();
 
     // Subscription for new alerts
@@ -61,10 +25,27 @@ export function TPMParameterAlerts() {
       .subscribe();
 
     return () => {
-      isMountedRef.current = false;
       supabase.removeChannel(channel);
     };
   }, []);
+
+  const fetchAlerts = async () => {
+    try {
+      setIsLoading(true);
+      const { data, error } = await supabase
+        .from('tpm_parameter_alerts')
+        .select('*, execution:maintenance_records(id, machine:machines(name, code))')
+        .eq('is_resolved', false)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      setAlerts(data || []);
+    } catch (err) {
+      logger.warn('Falha ao carregar alertas de parâmetros TPM', err, 'TPMParameterAlerts');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const resolveAlert = async (id: string) => {
     try {
@@ -111,7 +92,7 @@ export function TPMParameterAlerts() {
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-xs font-bold text-warning uppercase">{alert.parameter_name}</span>
                     <span className="text-[10px] text-muted-foreground">
-                      {alert.created_at ? formatDistanceToNow(new Date(alert.created_at), { addSuffix: true, locale: ptBR }) : '—'}
+                      {formatDistanceToNow(new Date(alert.created_at), { addSuffix: true, locale: ptBR })}
                     </span>
                   </div>
                   <p className="text-sm">

@@ -1,9 +1,5 @@
-/* eslint-disable react-hooks/exhaustive-deps --
-   Dependências intencionalmente omitidas: incluí-las causaria loops
-   infinitos, invalidação excessiva de cache ou recomputação em cada
-   render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo, useRef } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { Helmet } from 'react-helmet';
 import { useRBAC, PermissionGate } from '@/features/auth';
 import { subDays, isAfter, parseISO, addDays } from 'date-fns';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -271,7 +267,7 @@ function InventoryCard({
   onSelect
 }: {
   item: InventoryItem,
-  onMovement: (data: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => Promise<unknown>,
+  onMovement: (data: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => Promise<any>,
   isSelected: boolean,
   onSelect: (id: string, checked: boolean) => void
 }) {
@@ -311,7 +307,7 @@ function InventoryCard({
       isLowStock && "border-red-500/30"
     )}>
       <CardHeader className="pb-3 border-b border-border/50 bg-muted/20 relative">
-        <div className="absolute top-3 left-3 z-10" role="presentation" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+        <div className="absolute top-3 left-3 z-10" onClick={(e) => e.stopPropagation()}>
           <Checkbox
             checked={isSelected}
             onCheckedChange={(checked) => onSelect(item.id, !!checked)}
@@ -489,7 +485,7 @@ function InventoryHistoryTable() {
       <div className="p-4 border-b border-border/50 flex flex-col sm:flex-row gap-4 items-end bg-muted/20">
         <div className="space-y-1 flex-1">
           <Label className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Período</Label>
-          <Select value={dateFilter} onValueChange={(v) => setDateFilter(v as typeof dateFilter)}>
+          <Select value={dateFilter} onValueChange={(v: any) => setDateFilter(v)}>
             <SelectTrigger className="bg-background">
               <SelectValue />
             </SelectTrigger>
@@ -535,10 +531,10 @@ function InventoryHistoryTable() {
             </tr>
           </thead>
           <tbody className="divide-y divide-border/30">
-            {filteredMovements.map((m) => (
+            {filteredMovements.map((m: any) => (
               <tr key={m.id} className="hover:bg-muted/10 transition-colors group">
                 <td className="p-4 font-mono text-muted-foreground">
-                  {m.created_at ? format(parseISO(m.created_at), 'dd/MM/yy HH:mm') : '-'}
+                  {format(parseISO(m.created_at), 'dd/MM/yy HH:mm')}
                 </td>
                 <td className="p-4 font-bold text-foreground">
                   {m.inventory_items?.name}
@@ -561,7 +557,7 @@ function InventoryHistoryTable() {
                   {m.type === 'TRANSFER' ? `${m.from_location} → ${m.to_location}` : (m.reason || '-')}
                 </td>
                 <td className="p-4 font-medium italic">
-                  {m.profiles?.full_name || 'Sistema'}
+                  {m.profiles?.display_name || 'Sistema'}
                 </td>
                 <td className="p-4 text-right">
                   <Button
@@ -682,9 +678,7 @@ function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean, onOpe
   );
 }
 
-type InventoryMovementRow = NonNullable<ReturnType<typeof useInventoryMovements>['data']>[number];
-
-function AIPredictionValidationModal({ open, onOpenChange, items, movements }: { open: boolean, onOpenChange: (o: boolean) => void, items: InventoryItem[], movements: InventoryMovementRow[] }) {
+function AIPredictionValidationModal({ open, onOpenChange, items, movements }: { open: boolean, onOpenChange: (o: boolean) => void, items: InventoryItem[], movements: any[] }) {
   const { calculateAI, isCalculatingAI } = useInventory();
   const [calibratedAccuracy, setCalibratedAccuracy] = useState<number | null>(null);
 
