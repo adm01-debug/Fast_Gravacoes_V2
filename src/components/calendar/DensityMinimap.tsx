@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { DbJob } from '@/features/jobs';
+import { DbJob } from '@/hooks/useJobs';
 import { cn } from '@/lib/utils';
 
 interface DensityMinimapProps {
