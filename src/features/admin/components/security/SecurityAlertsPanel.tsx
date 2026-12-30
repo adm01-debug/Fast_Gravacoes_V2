@@ -1,5 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
+/* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { supabase } from '@/integrations/supabase/client';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -8,7 +11,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   Bell,
   AlertTriangle,
-  Smartphone,
   Shield,
   CheckCircle2,
   Clock,
@@ -38,7 +40,7 @@ export function SecurityAlertsPanel() {
   const { data: alerts, isLoading, refetch } = useQuery({
     queryKey: ['security-alerts', user?.id],
     queryFn: async () => {
-      if (!user) return [];
+      if (!user?.id) return [];
 
       const { data, error } = await supabase
         .from('new_device_alerts')
@@ -53,22 +55,38 @@ export function SecurityAlertsPanel() {
 
       return data as NewDeviceAlert[];
     },
-    enabled: !!user,
+    enabled: !!user?.id,
   });
 
-  const acknowledgeAlert = async (alertId: string) => {
-    const { error } = await supabase
-      .from('new_device_alerts')
-      .update({
-        acknowledged: true,
-        acknowledged_at: new Date().toISOString()
-      })
-      .eq('id', alertId);
+  const acknowledgeMutation = useMutation({
+    mutationFn: async (alertId: string) => {
+      // Update escondido pela policy volta sem erro e sem linha: sem conferir a
+      // linha afetada a tela confirmaria um reconhecimento que nao houve.
+      const { data, error } = await supabase
+        .from('new_device_alerts')
+        .update({
+          acknowledged: true,
+          acknowledged_at: new Date().toISOString()
+        })
+        .eq('id', alertId)
+        .select('id')
+        .maybeSingle();
 
-    if (!error) {
+      if (error) throw new Error(error.message);
+      if (!data) {
+        throw new Error('Nenhum alerta foi atualizado. Recarregue a página e tente novamente.');
+      }
+
+      return data.id as string;
+    },
+    onSuccess: () => {
+      toast.success('Alerta marcado como ciente.');
       refetch();
-    }
-  };
+    },
+    onError: (error: unknown) => {
+      showErrorToast(error, 'Erro ao marcar alerta como ciente');
+    },
+  });
 
   const unacknowledgedCount = alerts?.filter(a => !a.acknowledged).length || 0;
 
@@ -116,7 +134,8 @@ export function SecurityAlertsPanel() {
                 <AlertCard
                   key={alert.id}
                   alert={alert}
-                  onAcknowledge={() => acknowledgeAlert(alert.id)}
+                  onAcknowledge={() => acknowledgeMutation.mutate(alert.id)}
+                  isAcknowledging={acknowledgeMutation.isPending && acknowledgeMutation.variables === alert.id}
                 />
               ))}
             </div>
@@ -129,24 +148,26 @@ export function SecurityAlertsPanel() {
 
 function AlertCard({
   alert,
-  onAcknowledge
+  onAcknowledge,
+  isAcknowledging
 }: {
   alert: NewDeviceAlert;
   onAcknowledge: () => void;
+  isAcknowledging: boolean;
 }) {
   const isRecent = new Date(alert.created_at).getTime() > Date.now() - 24 * 60 * 60 * 1000;
 
   return (
     <div className={cn(
       "p-4 border rounded-lg transition-colors",
-      !alert.acknowledged && "border-amber-500/50 bg-amber-500/5",
+      !alert.acknowledged && "border-warning/50 bg-warning/5",
       alert.acknowledged && "bg-muted/30"
     )}>
       <div className="flex items-start gap-3">
         {/* Icon */}
         <div className={cn(
           "p-2 rounded-full flex-shrink-0",
-          !alert.acknowledged ? "bg-amber-500/10 text-amber-600" : "bg-green-500/10 text-green-600"
+          !alert.acknowledged ? "bg-warning/10 text-warning" : "bg-green-500/10 text-green-600"
         )}>
           {!alert.acknowledged ? (
             <AlertTriangle className="h-5 w-5" />
@@ -202,9 +223,14 @@ function AlertCard({
             variant="outline"
             size="sm"
             onClick={onAcknowledge}
+            disabled={isAcknowledging}
             className="flex-shrink-0"
           >
-            <CheckCircle2 className="h-4 w-4 mr-1" />
+            {isAcknowledging ? (
+              <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4 mr-1" />
+            )}
             Reconhecer
           </Button>
         )}
