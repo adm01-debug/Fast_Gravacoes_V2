@@ -1,13 +1,20 @@
 // Types for the Scheduling System
 
-// AT.64: uma única fonte (src/constants) — antes cada arquivo repetia a lista
-// e 'packaging' (que o banco tem) ficava de fora em uns e dentro em outros.
-import type { JobStatus } from '@/constants';
-export type { JobStatus };
+export type JobStatus = 
+  | 'queue' 
+  | 'ready' 
+  | 'scheduled' 
+  | 'production' 
+  | 'finished' 
+  | 'paused' 
+  | 'cancelled' 
+  | 'delayed' 
+  | 'rework'
+  | 'buffer';
 
 export type UserRole = 'coordinator' | 'operator' | 'manager';
 
-export type TechniqueId =
+export type TechniqueId = 
   | 'silk-textile'
   | 'silk-vinyl-flat'
   | 'silk-vinyl-rotative'
