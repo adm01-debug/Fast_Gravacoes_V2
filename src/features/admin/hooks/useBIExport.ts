@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { subDays, format } from 'date-fns';
+import { subDays, startOfDay, endOfDay, format } from 'date-fns';
 import { exportProductionReport, exportLossesReport, exportDelaysReport } from '@/lib/pdfExport';
+import { useABCCosts } from '@/hooks/useABCCosts';
 
 /**
  * Estrutura mínima assumida para linhas de job em exportações.
@@ -18,6 +19,43 @@ interface ExportData {
 interface ExtraExportData {
   jobsWithLosses?: unknown[];
   delayedJobsList?: unknown[];
+  /** Quando vem, é o recorte do diálogo de drill-down: a exportação leva essas OS, não o período inteiro. */
+  drillDownJobs?: unknown[];
+  /** Início do período escolhido no painel. Sem isso o PDF dizia "Últimos 30 dias" em qualquer período. */
+  periodStart?: Date;
+  periodEnd?: Date;
+  periodLabel?: string;
+}
+
+/** Rótulos do filtro de período do painel de KPIs, usados no cabeçalho do PDF. */
+const PERIOD_LABELS: Record<string, string> = {
+  day: 'Hoje',
+  week: 'Últimos 7 dias',
+  month: 'Últimos 30 dias',
+  year: 'Último ano',
+};
+
+/** Recorte de datas do PDF: o período do painel quando informado, senão os últimos 30 dias. */
+const resolveDateRange = (extraData: ExtraExportData) => {
+  if (extraData.periodStart instanceof Date) {
+    const start = startOfDay(extraData.periodStart);
+    const endDay = extraData.periodEnd instanceof Date ? extraData.periodEnd : new Date();
+    const end = endOfDay(endDay);
+    const label = extraData.periodLabel || `${format(start, 'dd/MM/yyyy')} - ${format(end, 'dd/MM/yyyy')}`;
+    return { start, end, label };
+  }
+  return { start: subDays(new Date(), 30), end: new Date(), label: 'Últimos 30 dias' };
+};
+
+/**
+ * Intervalo real do período escolhido no painel de KPIs.
+ * 'Todo o período' não tem janela: devolve null e o PDF cai no padrão de 30 dias.
+ */
+export function periodDateRange(period: 'day' | 'week' | 'month' | 'year' | 'all'): { start: Date; end: Date; label: string } | null {
+  const days = ({ day: 1, week: 7, month: 30, year: 365 } as Record<string, number | undefined>)[period];
+  if (!days) return null;
+  const end = new Date();
+  return { start: subDays(end, days), end, label: PERIOD_LABELS[period] };
 }
 
 const asNumber = (v: unknown): number => (typeof v === 'number' ? v : Number(v) || 0);
@@ -27,11 +65,12 @@ const asExtra = (v: unknown): ExtraExportData => (v && typeof v === 'object' ? (
 
 export function useBIExport(biMetrics: ExportData) {
   const [isExporting, setIsExporting] = useState(false);
+  const { averageUnitCost } = useABCCosts();
 
   const handleExport = async (formatType: 'csv' | 'pdf', type: string, extraDataRaw?: unknown) => {
     const extraData = asExtra(extraDataRaw);
     setIsExporting(true);
-    const dateRange = { start: subDays(new Date(), 30), end: new Date(), label: 'Últimos 30 dias' };
+    const dateRange = resolveDateRange(extraData);
 
     try {
       if (formatType === 'csv') {
@@ -40,7 +79,7 @@ export function useBIExport(biMetrics: ExportData) {
         let dataToExport: ExportRow[] = [];
         const filename = `BI_Export_${type}_${format(new Date(), 'yyyyMMdd')}`;
 
-        const listAll = (biMetrics.periodJobsList || []) as ExportRow[];
+        const listAll = (extraData.drillDownJobs || biMetrics.periodJobsList || []) as ExportRow[];
 
         if (type.includes('Taxa_Perda') || type.includes('Perdas')) {
           dataToExport = (extraData?.jobsWithLosses as ExportRow[] | undefined) || listAll.filter((j) => asNumber(j.lost_pieces) > 0);
@@ -91,11 +130,11 @@ export function useBIExport(biMetrics: ExportData) {
       } else {
         toast.info(`Gerando PDF para ${type}...`);
 
-        const listAll = (biMetrics.periodJobsList || []) as ExportRow[];
+        const listAll = (extraData.drillDownJobs || biMetrics.periodJobsList || []) as ExportRow[];
 
         if (type.includes('Taxa_Perda') || type.includes('Perdas')) {
           const losses = (extraData?.jobsWithLosses as ExportRow[] | undefined) || listAll.filter((j) => asNumber(j.lost_pieces) > 0);
-          await exportLossesReport(losses as never, dateRange);
+          await exportLossesReport(losses as never, dateRange, undefined, averageUnitCost);
         } else if (type.includes('Atrasos')) {
           await exportDelaysReport((extraData?.delayedJobsList || []) as never, dateRange);
         } else {
