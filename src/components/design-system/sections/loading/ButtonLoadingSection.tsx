@@ -18,7 +18,7 @@ export function ButtonLoadingSection() {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes com Loading</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes com Loading</h4>
           <div className="flex flex-wrap gap-3">
             {([{ v: 'default', l: 'Carregando...' }, { v: 'secondary', l: 'Processando' }, { v: 'outline', l: 'Aguarde' }, { v: 'gradient', l: 'Salvando' }, { v: 'destructive', l: 'Excluindo' }] as Array<{ v: ButtonVariant; l: string }>).map(b => (
               <Button key={b.v} variant={b.v} disabled className={b.v === 'gradient' ? 'opacity-80' : ''}>
@@ -28,7 +28,7 @@ export function ButtonLoadingSection() {
           </div>
         </div>
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Demo Interativa</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Demo Interativa</h4>
           <div className="flex flex-wrap gap-3">
             <Button variant="gradient" onClick={simulateLoading} disabled={isLoading}>
               {isLoading ? <><Loader2 className="h-4 w-4 animate-spin" />Processando...</> : <><Play className="h-4 w-4" />Clique para simular (2s)</>}
@@ -39,10 +39,10 @@ export function ButtonLoadingSection() {
           </div>
         </div>
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Apenas Ícone</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Apenas Ícone</h4>
           <div className="flex flex-wrap gap-3">
             {(['default', 'secondary', 'outline', 'ghost'] as ButtonVariant[]).map(v => (
-              <Button key={v} size="icon" variant={v} disabled><Loader2 className="h-4 w-4 animate-spin" /></Button>
+              <Button key={v} size="icon" variant={v} disabled aria-label="Carregando"><Loader2 className="h-4 w-4 animate-spin" /></Button>
             ))}
           </div>
         </div>

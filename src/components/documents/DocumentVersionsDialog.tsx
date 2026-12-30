@@ -104,7 +104,12 @@ export function DocumentVersionsDialog({ document, open, onOpenChange }: Documen
                   {format(new Date(document.updated_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
                 </p>
               </div>
-              <Button variant="ghost" size="icon" asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                asChild
+                aria-label={`Baixar ${document.file_name}`}
+              >
                 <StoredEvidenceLink
                   stored={document.file_url}
                   bucket="technical-documents"
@@ -118,7 +123,7 @@ export function DocumentVersionsDialog({ document, open, onOpenChange }: Documen
             <Separator />
 
             <div className="space-y-2">
-              <h3 className="font-medium text-sm">Versões anteriores</h3>
+              <h4 className="font-medium text-sm">Versões anteriores</h4>
 
               {versionsQuery.isLoading ? (
                 <div className="text-center py-6 text-muted-foreground text-sm">
@@ -161,7 +166,12 @@ export function DocumentVersionsDialog({ document, open, onOpenChange }: Documen
                           <p className="text-xs text-muted-foreground mt-1">{version.change_notes}</p>
                         )}
                       </div>
-                      <Button variant="ghost" size="icon" asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        asChild
+                        aria-label={`Baixar a versao ${version.version} de ${version.file_name}`}
+                      >
                         <StoredEvidenceLink
                           stored={version.file_url}
                           bucket="technical-documents"
@@ -180,7 +190,7 @@ export function DocumentVersionsDialog({ document, open, onOpenChange }: Documen
               <>
                 <Separator />
                 <div className="space-y-3">
-                  <h3 className="font-medium text-sm">Enviar nova versão</h3>
+                  <h4 className="font-medium text-sm">Enviar nova versão</h4>
                   <div className="space-y-2">
                     <Label htmlFor="document-version-file">Arquivo</Label>
                     <Input

@@ -100,7 +100,7 @@ export default function MLPredictionsDashboard() {
           <div className="flex gap-3">
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon">
+                <Button variant="outline" size="icon" aria-label="Abrir configuracoes">
                   <Settings className="h-4 w-4" />
                 </Button>
               </SheetTrigger>
@@ -309,10 +309,10 @@ export default function MLPredictionsDashboard() {
               {/* Model Info */}
               <Card className="card-glass">
                 <CardContent className="pt-6">
-                  <h2 className="font-medium mb-3 flex items-center gap-2">
+                  <h3 className="font-medium mb-3 flex items-center gap-2">
                     <Brain className="h-4 w-4 text-primary" />
                     Sobre o Modelo
-                  </h2>
+                  </h3>
                   <div className="space-y-2 text-sm text-muted-foreground">
                     <p>O modelo analisa:</p>
                     <ul className="list-disc list-inside space-y-1">

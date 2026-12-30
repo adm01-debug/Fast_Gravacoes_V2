@@ -212,8 +212,10 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
                       </div>
                       <Button
                         size="icon"
-                        variant="ghost" className="opacity-0 group-hover:opacity-100 transition-opacity"
+                        variant="ghost"
+                        className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
                         asChild
+                        aria-label={`Baixar ${doc.title}`}
                       >
                         <StoredEvidenceLink stored={doc.file_url} bucket="technical-documents" download={doc.file_name}>
                           <Download className="h-4 w-4" aria-hidden="true" />
