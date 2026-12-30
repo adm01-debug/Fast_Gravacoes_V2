@@ -148,7 +148,6 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
                 </p>
                 <DefectTriageForm
                   taskId={task.id}
-                  defectReasons={settings?.defect_reasons}
                   submitting={recordDefect.isPending}
                   onSubmit={async (values) => { await recordDefect.mutateAsync(values); }}
                 />
@@ -163,7 +162,6 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
                   <>
                     <PackagingRegisterForm
                       received={task.received_quantity}
-                      defaultPackageTypes={settings?.package_types}
                       submitting={registerPackaging.isPending}
                       onSubmit={async (values) => { await registerPackaging.mutateAsync(values); }}
                       onScaleWeight={async () => {
