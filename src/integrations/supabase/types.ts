@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.15"
+    PostgrestVersion: "14.5"
   }
   public: {
     Tables: {
@@ -194,120 +194,6 @@ export type Database = {
           },
         ]
       }
-      archived_jobs: {
-        Row: {
-          actual_end_time: string | null
-          actual_start_time: string | null
-          archived_at: string
-                    cancel_reason: string | null
-          children: Json
-          client: string
-          created_at: string
-          delay_reason: string | null
-          end_time: string | null
-          estimated_duration: number
-                    external_ref: string | null
-          gravure_color: string | null
-          id: string
-          loss_category: string | null
-          lost_pieces: number | null
-          machine_id: string | null
-          notes: string | null
-          operator_id: string | null
-          order_number: string
-          parent_job_id: string | null
-          priority: string
-          produced_quantity: number | null
-          product: string
-          product_category_id: string | null
-          production_photos: string[] | null
-          quantity: number
-          rework_reason: string | null
-          scheduled_date: string | null
-          shipment_id: string | null
-          shipping_status: string | null
-          sort_order: number | null
-          start_time: string | null
-          status: string
-          technique_id: string
-          updated_at: string
-        }
-        Insert: {
-          actual_end_time?: string | null
-          actual_start_time?: string | null
-          archived_at?: string
-                    cancel_reason?: string | null
-          children?: Json
-          client: string
-          created_at?: string
-          delay_reason?: string | null
-          end_time?: string | null
-          estimated_duration?: number
-                    external_ref?: string | null
-          gravure_color?: string | null
-          id?: string
-          loss_category?: string | null
-          lost_pieces?: number | null
-          machine_id?: string | null
-          notes?: string | null
-          operator_id?: string | null
-          order_number: string
-          parent_job_id?: string | null
-          priority?: string
-          produced_quantity?: number | null
-          product: string
-          product_category_id?: string | null
-          production_photos?: string[] | null
-          quantity: number
-          rework_reason?: string | null
-          scheduled_date?: string | null
-          shipment_id?: string | null
-          shipping_status?: string | null
-          sort_order?: number | null
-          start_time?: string | null
-          status?: string
-          technique_id: string
-          updated_at?: string
-        }
-        Update: {
-          actual_end_time?: string | null
-          actual_start_time?: string | null
-          archived_at?: string
-                  cancel_reason?: string | null
-          children?: Json
-          client?: string
-          created_at?: string
-          delay_reason?: string | null
-          end_time?: string | null
-          estimated_duration?: number
-                  external_ref?: string | null
-          gravure_color?: string | null
-          id?: string
-          loss_category?: string | null
-          lost_pieces?: number | null
-          machine_id?: string | null
-          notes?: string | null
-          operator_id?: string | null
-          order_number?: string
-          parent_job_id?: string | null
-          priority?: string
-          produced_quantity?: number | null
-          product?: string
-          product_category_id?: string | null
-          production_photos?: string[] | null
-          quantity?: number
-          rework_reason?: string | null
-          scheduled_date?: string | null
-          shipment_id?: string | null
-          shipping_status?: string | null
-          sort_order?: number | null
-          start_time?: string | null
-          status?: string
-          technique_id?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       audit_log: {
         Row: {
           action: string
@@ -356,27 +242,6 @@ export type Database = {
         }
         Relationships: []
       }
-      backup_logs: {
-        Row: {
-          backup_id: string
-          created_at: string
-          id: string
-          tables_backed_up: Json
-        }
-        Insert: {
-          backup_id: string
-          created_at?: string
-          id?: string
-          tables_backed_up?: Json
-        }
-        Update: {
-          backup_id?: string
-          created_at?: string
-          id?: string
-          tables_backed_up?: Json
-        }
-        Relationships: []
-      }
       bitrix24_field_mappings: {
         Row: {
           created_at: string
@@ -407,21 +272,6 @@ export type Database = {
           source_key?: string
           target_key?: string
           updated_at?: string
-        }
-        Relationships: []
-      }
-      bitrix24_oauth_states: {
-        Row: {
-          created_at: string
-          state: string
-        }
-        Insert: {
-          created_at?: string
-          state: string
-        }
-        Update: {
-          created_at?: string
-          state?: string
         }
         Relationships: []
       }
@@ -533,30 +383,6 @@ export type Database = {
         }
         Relationships: []
       }
-      business_config: {
-        Row: {
-          description: string | null
-          key: string
-          updated_at: string | null
-          updated_by: string | null
-          value: Json
-        }
-        Insert: {
-          description?: string | null
-          key: string
-          updated_at?: string | null
-          updated_by?: string | null
-          value: Json
-        }
-        Update: {
-          description?: string | null
-          key?: string
-          updated_at?: string | null
-          updated_by?: string | null
-          value?: Json
-        }
-        Relationships: []
-      }
       chat_messages: {
         Row: {
           channel: string
@@ -584,153 +410,6 @@ export type Database = {
           message?: string
           sender_id?: string
           sender_name?: string
-        }
-        Relationships: []
-      }
-      cron_health_history: {
-        Row: {
-          active: boolean | null
-          captured_at: string
-          consecutive_failures: number
-          created_at: string
-          expected_interval_minutes: number | null
-          id: string
-          is_stale: boolean
-          jobid: number
-          jobname: string | null
-          last_duration_ms: number | null
-          last_error: string | null
-          last_run: string | null
-          last_status: string | null
-          schedule: string | null
-        }
-        Insert: {
-          active?: boolean | null
-          captured_at?: string
-          consecutive_failures?: number
-          created_at?: string
-          expected_interval_minutes?: number | null
-          id?: string
-          is_stale?: boolean
-          jobid: number
-          jobname?: string | null
-          last_duration_ms?: number | null
-          last_error?: string | null
-          last_run?: string | null
-          last_status?: string | null
-          schedule?: string | null
-        }
-        Update: {
-          active?: boolean | null
-          captured_at?: string
-          consecutive_failures?: number
-          created_at?: string
-          expected_interval_minutes?: number | null
-          id?: string
-          is_stale?: boolean
-          jobid?: number
-          jobname?: string | null
-          last_duration_ms?: number | null
-          last_error?: string | null
-          last_run?: string | null
-          last_status?: string | null
-          schedule?: string | null
-        }
-        Relationships: []
-      }
-      cron_p95_daily: {
-        Row: {
-          avg_ms: number | null
-          created_at: string
-          day: string
-          failure_rate_pct: number
-          id: string
-          jobid: number
-          jobname: string | null
-          max_ms: number | null
-          p95_ms: number | null
-          samples: number
-          updated_at: string
-        }
-        Insert: {
-          avg_ms?: number | null
-          created_at?: string
-          day: string
-          failure_rate_pct?: number
-          id?: string
-          jobid: number
-          jobname?: string | null
-          max_ms?: number | null
-          p95_ms?: number | null
-          samples?: number
-          updated_at?: string
-        }
-        Update: {
-          avg_ms?: number | null
-          created_at?: string
-          day?: string
-          failure_rate_pct?: number
-          id?: string
-          jobid?: number
-          jobname?: string | null
-          max_ms?: number | null
-          p95_ms?: number | null
-          samples?: number
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      csp_violation_reports: {
-        Row: {
-          blocked_uri: string | null
-          column_number: number | null
-          created_at: string
-          disposition: string | null
-          document_uri: string | null
-          effective_directive: string | null
-          id: string
-          line_number: number | null
-          original_policy: string | null
-          raw: Json
-          referrer: string | null
-          source_file: string | null
-          status_code: number | null
-          user_agent: string | null
-          violated_directive: string | null
-        }
-        Insert: {
-          blocked_uri?: string | null
-          column_number?: number | null
-          created_at?: string
-          disposition?: string | null
-          document_uri?: string | null
-          effective_directive?: string | null
-          id?: string
-          line_number?: number | null
-          original_policy?: string | null
-          raw?: Json
-          referrer?: string | null
-          source_file?: string | null
-          status_code?: number | null
-          user_agent?: string | null
-          violated_directive?: string | null
-        }
-        Update: {
-          blocked_uri?: string | null
-          column_number?: number | null
-          created_at?: string
-          disposition?: string | null
-          document_uri?: string | null
-          effective_directive?: string | null
-          id?: string
-          line_number?: number | null
-          original_policy?: string | null
-          raw?: Json
-          referrer?: string | null
-          source_file?: string | null
-          status_code?: number | null
-          user_agent?: string | null
-          violated_directive?: string | null
         }
         Relationships: []
       }
@@ -782,39 +461,6 @@ export type Database = {
         }
         Relationships: []
       }
-      dashboard_presets: {
-        Row: {
-          created_at: string
-          dashboard_id: string
-          filters: Json
-          id: string
-          is_default: boolean | null
-          name: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          dashboard_id: string
-          filters?: Json
-          id?: string
-          is_default?: boolean | null
-          name: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          dashboard_id?: string
-          filters?: Json
-          id?: string
-          is_default?: boolean | null
-          name?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       document_versions: {
         Row: {
           change_notes: string | null
@@ -858,36 +504,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      edge_health_history: {
-        Row: {
-          captured_at: string
-          checks: Json
-          created_at: string
-          id: string
-          latency_ms: number | null
-          source: string
-          status: string
-        }
-        Insert: {
-          captured_at?: string
-          checks?: Json
-          created_at?: string
-          id?: string
-          latency_ms?: number | null
-          source?: string
-          status: string
-        }
-        Update: {
-          captured_at?: string
-          checks?: Json
-          created_at?: string
-          id?: string
-          latency_ms?: number | null
-          source?: string
-          status?: string
-        }
-        Relationships: []
       }
       efficiency_alert_history: {
         Row: {
@@ -944,6 +560,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      email_verification_tokens: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          token: string
+          user_id: string
+          verified_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          token: string
+          user_id: string
+          verified_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          token?: string
+          user_id?: string
+          verified_at?: string | null
+        }
+        Relationships: []
       }
       energy_alerts: {
         Row: {
@@ -1101,36 +744,6 @@ export type Database = {
           },
         ]
       }
-      erp_api_keys: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          id: string
-          is_active: boolean
-          key_hash: string
-          last_used_at: string | null
-          name: string
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          is_active?: boolean
-          key_hash: string
-          last_used_at?: string | null
-          name: string
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          is_active?: boolean
-          key_hash?: string
-          last_used_at?: string | null
-          name?: string
-        }
-        Relationships: []
-      }
       error_logs: {
         Row: {
           component_name: string | null
@@ -1161,36 +774,6 @@ export type Database = {
           stack?: string | null
           url?: string | null
           user_id?: string | null
-        }
-        Relationships: []
-      }
-      feature_flags: {
-        Row: {
-          created_at: string | null
-          description: string | null
-          id: string
-          is_enabled: boolean | null
-          name: string
-          rules: Json | null
-          updated_at: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          description?: string | null
-          id?: string
-          is_enabled?: boolean | null
-          name: string
-          rules?: Json | null
-          updated_at?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          description?: string | null
-          id?: string
-          is_enabled?: boolean | null
-          name?: string
-          rules?: Json | null
-          updated_at?: string | null
         }
         Relationships: []
       }
@@ -1227,6 +810,36 @@ export type Database = {
           is_active?: boolean | null
           name?: string
           stock?: number | null
+        }
+        Relationships: []
+      }
+      gamification_settings: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          setting_key: string
+          setting_value: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          setting_key: string
+          setting_value?: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          setting_key?: string
+          setting_value?: Json
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1337,8 +950,6 @@ export type Database = {
           category: string
           created_at: string | null
           current_stock: number
-          daily_usage_avg: number | null
-          days_of_supply: number | null
           id: string
           location: string | null
           min_stock_level: number
@@ -1352,8 +963,6 @@ export type Database = {
           category: string
           created_at?: string | null
           current_stock?: number
-          daily_usage_avg?: number | null
-          days_of_supply?: number | null
           id?: string
           location?: string | null
           min_stock_level?: number
@@ -1367,8 +976,6 @@ export type Database = {
           category?: string
           created_at?: string | null
           current_stock?: number
-          daily_usage_avg?: number | null
-          days_of_supply?: number | null
           id?: string
           location?: string | null
           min_stock_level?: number
@@ -1432,13 +1039,6 @@ export type Database = {
             referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "inventory_movements_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
         ]
       }
       ip_allowlist: {
@@ -1477,115 +1077,22 @@ export type Database = {
         }
         Relationships: []
       }
-      job_status_audit: {
-        Row: {
-          changed_at: string | null
-          changed_by: string | null
-          id: string
-          job_id: string
-          new_lost_pieces: number | null
-          new_produced_quantity: number | null
-          new_status: string | null
-          old_lost_pieces: number | null
-          old_produced_quantity: number | null
-          old_status: string | null
-        }
-        Insert: {
-          changed_at?: string | null
-          changed_by?: string | null
-          id?: string
-          job_id: string
-          new_lost_pieces?: number | null
-          new_produced_quantity?: number | null
-          new_status?: string | null
-          old_lost_pieces?: number | null
-          old_produced_quantity?: number | null
-          old_status?: string | null
-        }
-        Update: {
-          changed_at?: string | null
-          changed_by?: string | null
-          id?: string
-          job_id?: string
-          new_lost_pieces?: number | null
-          new_produced_quantity?: number | null
-          new_status?: string | null
-          old_lost_pieces?: number | null
-          old_produced_quantity?: number | null
-          old_status?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "job_status_audit_job_id_fkey"
-            columns: ["job_id"]
-            isOneToOne: false
-            referencedRelation: "jobs"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      job_status_history: {
-        Row: {
-          changed_by: string | null
-          created_at: string | null
-          id: string
-          job_id: string
-          new_status: string
-          previous_status: string | null
-        }
-        Insert: {
-          changed_by?: string | null
-          created_at?: string | null
-          id?: string
-          job_id: string
-          new_status: string
-          previous_status?: string | null
-        }
-        Update: {
-          changed_by?: string | null
-          created_at?: string | null
-          id?: string
-          job_id?: string
-          new_status?: string
-          previous_status?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "job_status_history_changed_by_fkey"
-            columns: ["changed_by"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "job_status_history_job_id_fkey"
-            columns: ["job_id"]
-            isOneToOne: false
-            referencedRelation: "jobs"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       jobs: {
         Row: {
           actual_end_time: string | null
           actual_start_time: string | null
-          cancel_reason: string | null
           client: string
           created_at: string
           delay_reason: string | null
           end_time: string | null
           estimated_duration: number
-          external_ref: string | null
           gravure_color: string | null
           id: string
           loss_category: string | null
           lost_pieces: number | null
           machine_id: string | null
           notes: string | null
-          operator_id: string | null
           order_number: string
-          parent_job_id: string | null
           priority: string
           produced_quantity: number | null
           product: string
@@ -1594,8 +1101,6 @@ export type Database = {
           quantity: number
           rework_reason: string | null
           scheduled_date: string | null
-          shipment_id: string | null
-          shipping_status: string | null
           sort_order: number | null
           start_time: string | null
           status: string
@@ -1605,22 +1110,18 @@ export type Database = {
         Insert: {
           actual_end_time?: string | null
           actual_start_time?: string | null
-          cancel_reason?: string | null
           client: string
           created_at?: string
           delay_reason?: string | null
           end_time?: string | null
           estimated_duration?: number
-          external_ref?: string | null
           gravure_color?: string | null
           id?: string
           loss_category?: string | null
           lost_pieces?: number | null
           machine_id?: string | null
           notes?: string | null
-          operator_id?: string | null
           order_number: string
-          parent_job_id?: string | null
           priority?: string
           produced_quantity?: number | null
           product: string
@@ -1629,8 +1130,6 @@ export type Database = {
           quantity: number
           rework_reason?: string | null
           scheduled_date?: string | null
-          shipment_id?: string | null
-          shipping_status?: string | null
           sort_order?: number | null
           start_time?: string | null
           status?: string
@@ -1640,22 +1139,18 @@ export type Database = {
         Update: {
           actual_end_time?: string | null
           actual_start_time?: string | null
-          cancel_reason?: string | null
           client?: string
           created_at?: string
           delay_reason?: string | null
           end_time?: string | null
           estimated_duration?: number
-          external_ref?: string | null
           gravure_color?: string | null
           id?: string
           loss_category?: string | null
           lost_pieces?: number | null
           machine_id?: string | null
           notes?: string | null
-          operator_id?: string | null
           order_number?: string
-          parent_job_id?: string | null
           priority?: string
           produced_quantity?: number | null
           product?: string
@@ -1664,8 +1159,6 @@ export type Database = {
           quantity?: number
           rework_reason?: string | null
           scheduled_date?: string | null
-          shipment_id?: string | null
-          shipping_status?: string | null
           sort_order?: number | null
           start_time?: string | null
           status?: string
@@ -1681,13 +1174,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "jobs_parent_job_id_fkey"
-            columns: ["parent_job_id"]
-            isOneToOne: false
-            referencedRelation: "jobs"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "jobs_product_category_id_fkey"
             columns: ["product_category_id"]
             isOneToOne: false
@@ -1695,58 +1181,10 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "jobs_shipment_id_fkey"
-            columns: ["shipment_id"]
-            isOneToOne: false
-            referencedRelation: "shipments"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "jobs_technique_id_fkey"
             columns: ["technique_id"]
             isOneToOne: false
             referencedRelation: "techniques"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      kpi_alerts: {
-        Row: {
-          created_at: string | null
-          id: string
-          is_resolved: boolean | null
-          machine_id: string | null
-          metric_name: string
-          metric_value: number
-          severity: string | null
-          threshold: number
-        }
-        Insert: {
-          created_at?: string | null
-          id?: string
-          is_resolved?: boolean | null
-          machine_id?: string | null
-          metric_name: string
-          metric_value: number
-          severity?: string | null
-          threshold: number
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          is_resolved?: boolean | null
-          machine_id?: string | null
-          metric_name?: string
-          metric_value?: number
-          severity?: string | null
-          threshold?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "kpi_alerts_machine_id_fkey"
-            columns: ["machine_id"]
-            isOneToOne: false
-            referencedRelation: "machines"
             referencedColumns: ["id"]
           },
         ]
@@ -1990,95 +1428,6 @@ export type Database = {
             columns: ["lot_id"]
             isOneToOne: false
             referencedRelation: "production_lots"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      machine_downtime: {
-        Row: {
-          created_at: string | null
-          downtime_type: string
-          end_time: string | null
-          id: string
-          job_id: string | null
-          machine_id: string
-          operator_id: string | null
-          reason: string | null
-          start_time: string
-        }
-        Insert: {
-          created_at?: string | null
-          downtime_type: string
-          end_time?: string | null
-          id?: string
-          job_id?: string | null
-          machine_id: string
-          operator_id?: string | null
-          reason?: string | null
-          start_time?: string
-        }
-        Update: {
-          created_at?: string | null
-          downtime_type?: string
-          end_time?: string | null
-          id?: string
-          job_id?: string | null
-          machine_id?: string
-          operator_id?: string | null
-          reason?: string | null
-          start_time?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "machine_downtime_job_id_fkey"
-            columns: ["job_id"]
-            isOneToOne: false
-            referencedRelation: "jobs"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "machine_downtime_machine_id_fkey"
-            columns: ["machine_id"]
-            isOneToOne: false
-            referencedRelation: "machines"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      machine_event_audit: {
-        Row: {
-          event_type: string
-          id: string
-          machine_id: string
-          new_value: string | null
-          old_value: string | null
-          performed_at: string | null
-          performed_by: string | null
-        }
-        Insert: {
-          event_type: string
-          id?: string
-          machine_id: string
-          new_value?: string | null
-          old_value?: string | null
-          performed_at?: string | null
-          performed_by?: string | null
-        }
-        Update: {
-          event_type?: string
-          id?: string
-          machine_id?: string
-          new_value?: string | null
-          old_value?: string | null
-          performed_at?: string | null
-          performed_by?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "machine_event_audit_machine_id_fkey"
-            columns: ["machine_id"]
-            isOneToOne: false
-            referencedRelation: "machines"
             referencedColumns: ["id"]
           },
         ]
@@ -2883,39 +2232,6 @@ export type Database = {
         }
         Relationships: []
       }
-      operator_skills: {
-        Row: {
-          certified_at: string | null
-          created_at: string | null
-          expires_at: string | null
-          id: string
-          operator_id: string
-          skill_level: Database["public"]["Enums"]["skill_level"]
-          technique_id: string
-          updated_at: string | null
-        }
-        Insert: {
-          certified_at?: string | null
-          created_at?: string | null
-          expires_at?: string | null
-          id?: string
-          operator_id: string
-          skill_level?: Database["public"]["Enums"]["skill_level"]
-          technique_id: string
-          updated_at?: string | null
-        }
-        Update: {
-          certified_at?: string | null
-          created_at?: string | null
-          expires_at?: string | null
-          id?: string
-          operator_id?: string
-          skill_level?: Database["public"]["Enums"]["skill_level"]
-          technique_id?: string
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
       operator_status_audit: {
         Row: {
           action: string
@@ -2948,309 +2264,6 @@ export type Database = {
           reason?: string | null
         }
         Relationships: []
-      }
-      packaging_checklist_items: {
-        Row: {
-          created_at: string
-          description: string | null
-          id: string
-          is_active: boolean
-          is_required: boolean
-          item_order: number
-          label: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          is_active?: boolean
-          is_required?: boolean
-          item_order?: number
-          label: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          is_active?: boolean
-          is_required?: boolean
-          item_order?: number
-          label?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      packaging_defects: {
-        Row: {
-          created_at: string
-          decision: string
-          defect_type: string
-          id: string
-          notes: string | null
-          packaging_task_id: string
-          photo_url: string | null
-          quantity: number
-          reported_by: string | null
-          request_id: string | null
-          severity: string
-          updated_at: string
-        }
-        Insert: {
-          created_at?: string
-          decision?: string
-          defect_type: string
-          id?: string
-          notes?: string | null
-          packaging_task_id: string
-          photo_url?: string | null
-          quantity: number
-          reported_by?: string | null
-          request_id?: string | null
-          severity?: string
-          updated_at?: string
-        }
-        Update: {
-          created_at?: string
-          decision?: string
-          defect_type?: string
-          id?: string
-          notes?: string | null
-          packaging_task_id?: string
-          photo_url?: string | null
-          quantity?: number
-          reported_by?: string | null
-          request_id?: string | null
-          severity?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "packaging_defects_packaging_task_id_fkey"
-            columns: ["packaging_task_id"]
-            isOneToOne: false
-            referencedRelation: "packaging_tasks"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      packaging_settings: {
-        Row: {
-          created_at: string
-          defect_reasons: string[]
-          id: string
-          package_types: string[]
-          sla_packaging_hours: number
-          sla_total_hours: number
-          sla_triage_hours: number
-          updated_at: string
-          warning_threshold_pct: number
-          weight_unit: string
-        }
-        Insert: {
-          created_at?: string
-          defect_reasons?: string[]
-          id?: string
-          package_types?: string[]
-          sla_packaging_hours?: number
-          sla_total_hours?: number
-          sla_triage_hours?: number
-          updated_at?: string
-          warning_threshold_pct?: number
-          weight_unit?: string
-        }
-        Update: {
-          created_at?: string
-          defect_reasons?: string[]
-          id?: string
-          package_types?: string[]
-          sla_packaging_hours?: number
-          sla_total_hours?: number
-          sla_triage_hours?: number
-          updated_at?: string
-          warning_threshold_pct?: number
-          weight_unit?: string
-        }
-        Relationships: []
-      }
-      packaging_sla_overrides: {
-        Row: {
-          client: string | null
-          created_at: string
-          created_by: string | null
-          id: string
-          is_active: boolean
-          notes: string | null
-          sla_packaging_hours: number
-          sla_total_hours: number
-          sla_triage_hours: number
-          technique_id: string | null
-          updated_at: string
-          warning_threshold_pct: number
-        }
-        Insert: {
-          client?: string | null
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          is_active?: boolean
-          notes?: string | null
-          sla_packaging_hours?: number
-          sla_total_hours?: number
-          sla_triage_hours?: number
-          technique_id?: string | null
-          updated_at?: string
-          warning_threshold_pct?: number
-        }
-        Update: {
-          client?: string | null
-          created_at?: string
-          created_by?: string | null
-          id?: string
-          is_active?: boolean
-          notes?: string | null
-          sla_packaging_hours?: number
-          sla_total_hours?: number
-          sla_triage_hours?: number
-          technique_id?: string | null
-          updated_at?: string
-          warning_threshold_pct?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "packaging_sla_overrides_technique_id_fkey"
-            columns: ["technique_id"]
-            isOneToOne: false
-            referencedRelation: "techniques"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      packaging_task_checklist: {
-        Row: {
-          checked_at: string | null
-          checked_by: string | null
-          created_at: string
-          id: string
-          is_checked: boolean
-          item_id: string
-          notes: string | null
-          packaging_task_id: string
-          updated_at: string
-        }
-        Insert: {
-          checked_at?: string | null
-          checked_by?: string | null
-          created_at?: string
-          id?: string
-          is_checked?: boolean
-          item_id: string
-          notes?: string | null
-          packaging_task_id: string
-          updated_at?: string
-        }
-        Update: {
-          checked_at?: string | null
-          checked_by?: string | null
-          created_at?: string
-          id?: string
-          is_checked?: boolean
-          item_id?: string
-          notes?: string | null
-          packaging_task_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "packaging_task_checklist_item_id_fkey"
-            columns: ["item_id"]
-            isOneToOne: false
-            referencedRelation: "packaging_checklist_items"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "packaging_task_checklist_packaging_task_id_fkey"
-            columns: ["packaging_task_id"]
-            isOneToOne: false
-            referencedRelation: "packaging_tasks"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      packaging_tasks: {
-        Row: {
-          approved_quantity: number
-          assigned_to: string | null
-          completed_at: string | null
-          created_at: string
-          delay_category: string | null
-          delay_reason: string | null
-          id: string
-          job_id: string
-          loss_reason: string | null
-          notes: string | null
-          package_type: string | null
-          packages_count: number | null
-          received_quantity: number
-          rejected_quantity: number
-          started_at: string | null
-          status: string
-          total_weight_kg: number | null
-          updated_at: string
-          was_overdue_on_complete: boolean
-        }
-        Insert: {
-          approved_quantity?: number
-          assigned_to?: string | null
-          completed_at?: string | null
-          created_at?: string
-          delay_category?: string | null
-          delay_reason?: string | null
-          id?: string
-          job_id: string
-          loss_reason?: string | null
-          notes?: string | null
-          package_type?: string | null
-          packages_count?: number | null
-          received_quantity?: number
-          rejected_quantity?: number
-          started_at?: string | null
-          status?: string
-          total_weight_kg?: number | null
-          updated_at?: string
-          was_overdue_on_complete?: boolean
-        }
-        Update: {
-          approved_quantity?: number
-          assigned_to?: string | null
-          completed_at?: string | null
-          created_at?: string
-          delay_category?: string | null
-          delay_reason?: string | null
-          id?: string
-          job_id?: string
-          loss_reason?: string | null
-          notes?: string | null
-          package_type?: string | null
-          packages_count?: number | null
-          received_quantity?: number
-          rejected_quantity?: number
-          started_at?: string | null
-          status?: string
-          total_weight_kg?: number | null
-          updated_at?: string
-          was_overdue_on_complete?: boolean
-        }
-        Relationships: [
-          {
-            foreignKeyName: "packaging_tasks_job_id_fkey"
-            columns: ["job_id"]
-            isOneToOne: true
-            referencedRelation: "jobs"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       password_reset_requests: {
         Row: {
@@ -3436,47 +2449,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
-      }
-      production_losses: {
-        Row: {
-          created_at: string | null
-          id: string
-          job_id: string
-          loss_type: string | null
-          notes: string | null
-          operator_id: string | null
-          quantity: number
-          shift: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          id?: string
-          job_id: string
-          loss_type?: string | null
-          notes?: string | null
-          operator_id?: string | null
-          quantity?: number
-          shift?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          job_id?: string
-          loss_type?: string | null
-          notes?: string | null
-          operator_id?: string | null
-          quantity?: number
-          shift?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "production_losses_job_id_fkey"
-            columns: ["job_id"]
-            isOneToOne: false
-            referencedRelation: "jobs"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       production_lots: {
         Row: {
@@ -3862,39 +2834,6 @@ export type Database = {
           },
         ]
       }
-      rls_test_results: {
-        Row: {
-          created_at: string | null
-          error_message: string | null
-          id: string
-          operation: string
-          passed: boolean
-          role: string
-          table_name: string
-          test_name: string
-        }
-        Insert: {
-          created_at?: string | null
-          error_message?: string | null
-          id?: string
-          operation: string
-          passed: boolean
-          role: string
-          table_name: string
-          test_name: string
-        }
-        Update: {
-          created_at?: string | null
-          error_message?: string | null
-          id?: string
-          operation?: string
-          passed?: boolean
-          role?: string
-          table_name?: string
-          test_name?: string
-        }
-        Relationships: []
-      }
       role_permissions: {
         Row: {
           action: string
@@ -4254,105 +3193,6 @@ export type Database = {
           },
         ]
       }
-      shipments: {
-        Row: {
-          actual_delivery: string | null
-          cost_currency: string | null
-          created_at: string
-          destination: string | null
-          estimated_delivery: string | null
-          freight_cost: number | null
-          id: string
-          insurance_cost: number | null
-          job_id: string | null
-          notes: string | null
-          origin: string | null
-          provider_id: string | null
-          status: string
-          tax_cost: number | null
-          tracking_code: string | null
-          updated_at: string
-        }
-        Insert: {
-          actual_delivery?: string | null
-          cost_currency?: string | null
-          created_at?: string
-          destination?: string | null
-          estimated_delivery?: string | null
-          freight_cost?: number | null
-          id?: string
-          insurance_cost?: number | null
-          job_id?: string | null
-          notes?: string | null
-          origin?: string | null
-          provider_id?: string | null
-          status?: string
-          tax_cost?: number | null
-          tracking_code?: string | null
-          updated_at?: string
-        }
-        Update: {
-          actual_delivery?: string | null
-          cost_currency?: string | null
-          created_at?: string
-          destination?: string | null
-          estimated_delivery?: string | null
-          freight_cost?: number | null
-          id?: string
-          insurance_cost?: number | null
-          job_id?: string | null
-          notes?: string | null
-          origin?: string | null
-          provider_id?: string | null
-          status?: string
-          tax_cost?: number | null
-          tracking_code?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "shipments_job_id_fkey"
-            columns: ["job_id"]
-            isOneToOne: false
-            referencedRelation: "jobs"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "shipments_provider_id_fkey"
-            columns: ["provider_id"]
-            isOneToOne: false
-            referencedRelation: "shipping_providers"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      shipping_providers: {
-        Row: {
-          contact_info: string | null
-          created_at: string
-          id: string
-          is_active: boolean | null
-          name: string
-          updated_at: string
-        }
-        Insert: {
-          contact_info?: string | null
-          created_at?: string
-          id?: string
-          is_active?: boolean | null
-          name: string
-          updated_at?: string
-        }
-        Update: {
-          contact_info?: string | null
-          created_at?: string
-          id?: string
-          is_active?: boolean | null
-          name?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       spc_alerts: {
         Row: {
           acknowledged_at: string | null
@@ -4618,24 +3458,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      system_metrics: {
-        Row: {
-          collected_at: string
-          id: string
-          metrics: Json
-        }
-        Insert: {
-          collected_at?: string
-          id?: string
-          metrics?: Json
-        }
-        Update: {
-          collected_at?: string
-          id?: string
-          metrics?: Json
-        }
-        Relationships: []
       }
       technical_conversations: {
         Row: {
@@ -4987,41 +3809,6 @@ export type Database = {
           },
         ]
       }
-      technical_sheet_versions: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          data: Json
-          id: string
-          sheet_id: string
-          version_number: number
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          data: Json
-          id?: string
-          sheet_id: string
-          version_number: number
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          data?: Json
-          id?: string
-          sheet_id?: string
-          version_number?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "technical_sheet_versions_sheet_id_fkey"
-            columns: ["sheet_id"]
-            isOneToOne: false
-            referencedRelation: "technical_sheets"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       technical_sheets: {
         Row: {
           challenges_notes: string | null
@@ -5160,7 +3947,7 @@ export type Database = {
           short_name: string
         }
         Insert: {
-          color?: string
+          color: string
           created_at?: string
           high_threshold?: number | null
           id: string
@@ -5180,45 +3967,6 @@ export type Database = {
           name?: string
           setup_time?: number
           short_name?: string
-        }
-        Relationships: []
-      }
-      telemetry_traces: {
-        Row: {
-          attributes: Json | null
-          created_at: string | null
-          duration_ms: number | null
-          id: string
-          name: string
-          parent_span_id: string | null
-          service_name: string
-          span_id: string
-          status: string | null
-          trace_id: string
-        }
-        Insert: {
-          attributes?: Json | null
-          created_at?: string | null
-          duration_ms?: number | null
-          id?: string
-          name: string
-          parent_span_id?: string | null
-          service_name: string
-          span_id: string
-          status?: string | null
-          trace_id: string
-        }
-        Update: {
-          attributes?: Json | null
-          created_at?: string | null
-          duration_ms?: number | null
-          id?: string
-          name?: string
-          parent_span_id?: string | null
-          service_name?: string
-          span_id?: string
-          status?: string | null
-          trace_id?: string
         }
         Relationships: []
       }
@@ -5267,10 +4015,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "tpm_execution_alerts_execution_id_record_fkey"
+            foreignKeyName: "tpm_execution_alerts_execution_id_fkey"
             columns: ["execution_id"]
             isOneToOne: false
-            referencedRelation: "maintenance_records"
+            referencedRelation: "tpm_executions"
             referencedColumns: ["id"]
           },
         ]
@@ -5313,6 +4061,44 @@ export type Database = {
           },
         ]
       }
+      tpm_execution_checklist: {
+        Row: {
+          created_at: string | null
+          execution_id: string | null
+          id: string
+          is_compliant: boolean | null
+          item_description: string
+          observation: string | null
+          photo_url: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          execution_id?: string | null
+          id?: string
+          is_compliant?: boolean | null
+          item_description: string
+          observation?: string | null
+          photo_url?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          execution_id?: string | null
+          id?: string
+          is_compliant?: boolean | null
+          item_description?: string
+          observation?: string | null
+          photo_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tpm_execution_checklist_execution_id_fkey"
+            columns: ["execution_id"]
+            isOneToOne: false
+            referencedRelation: "tpm_executions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tpm_execution_parts: {
         Row: {
           cost: number | null
@@ -5346,10 +4132,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "tpm_execution_parts_execution_id_record_fkey"
+            foreignKeyName: "tpm_execution_parts_execution_id_fkey"
             columns: ["execution_id"]
             isOneToOne: false
-            referencedRelation: "maintenance_records"
+            referencedRelation: "tpm_executions"
             referencedColumns: ["id"]
           },
         ]
@@ -5384,10 +4170,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "tpm_execution_supplies_execution_id_record_fkey"
+            foreignKeyName: "tpm_execution_supplies_execution_id_fkey"
             columns: ["execution_id"]
             isOneToOne: false
-            referencedRelation: "maintenance_records"
+            referencedRelation: "tpm_executions"
             referencedColumns: ["id"]
           },
         ]
@@ -5727,10 +4513,10 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "tpm_parameter_alerts_execution_id_record_fkey"
+            foreignKeyName: "tpm_parameter_alerts_execution_id_fkey"
             columns: ["execution_id"]
             isOneToOne: false
-            referencedRelation: "maintenance_records"
+            referencedRelation: "tpm_executions"
             referencedColumns: ["id"]
           },
         ]
@@ -5945,43 +4731,71 @@ export type Database = {
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "user_roles_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
-      webhook_logs: {
+      webauthn_challenges: {
         Row: {
-          created_at: string | null
-          error_message: string | null
-          event: string
+          challenge: string
+          created_at: string
+          expires_at: string
           id: string
-          payload: Json | null
-          source: string
-          status_code: number | null
+          type: string
+          user_email: string | null
+          user_id: string | null
         }
         Insert: {
-          created_at?: string | null
-          error_message?: string | null
-          event: string
+          challenge: string
+          created_at?: string
+          expires_at?: string
           id?: string
-          payload?: Json | null
-          source: string
-          status_code?: number | null
+          type: string
+          user_email?: string | null
+          user_id?: string | null
         }
         Update: {
-          created_at?: string | null
-          error_message?: string | null
-          event?: string
+          challenge?: string
+          created_at?: string
+          expires_at?: string
           id?: string
-          payload?: Json | null
-          source?: string
-          status_code?: number | null
+          type?: string
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      webauthn_credentials: {
+        Row: {
+          counter: number
+          created_at: string
+          credential_id: string
+          device_name: string | null
+          id: string
+          last_used_at: string | null
+          public_key: string
+          transports: string[] | null
+          user_id: string
+        }
+        Insert: {
+          counter?: number
+          created_at?: string
+          credential_id: string
+          device_name?: string | null
+          id?: string
+          last_used_at?: string | null
+          public_key: string
+          transports?: string[] | null
+          user_id: string
+        }
+        Update: {
+          counter?: number
+          created_at?: string
+          credential_id?: string
+          device_name?: string | null
+          id?: string
+          last_used_at?: string | null
+          public_key?: string
+          transports?: string[] | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -5990,140 +4804,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      apply_job_sequence: { Args: { p_slots: Json }; Returns: number }
-      approve_maintenance_record: {
-        Args: {
-          p_approver_id: string
-          p_next_due: string
-          p_record_id: string
-          p_schedule_id?: string
-        }
-        Returns: undefined
-      }
-      archive_finished_jobs: { Args: { p_older_than: string }; Returns: Json }
-      archive_jobs: {
-        Args: { p_older_than?: string; p_job_id?: string }
-        Returns: Json
-      }
-      assign_packaging_task: { Args: { p_task_id: string }; Returns: undefined }
-      auto_reassign_stale_packaging_tasks: { Args: never; Returns: undefined }
-      calculate_audit_hash: {
-        Args: { rec: Database["public"]["Tables"]["audit_log"]["Row"] }
-        Returns: string
-      }
-      check_and_notify_kpi_alert: {
-        Args: {
-          p_machine_id: string
-          p_metric_name: string
-          p_metric_value: number
-          p_severity: string
-          p_threshold: number
-        }
-        Returns: undefined
-      }
       check_tpm_schedules_notifications: { Args: never; Returns: undefined }
-      complete_maintenance_record: {
-        Args: { payload: Json }
-        Returns: undefined
-      }
       compute_audit_hash: {
         Args: {
           _action: string
           _actor_id: string
-          _created: string
+          _created_at: string
           _entity_id: string
           _entity_type: string
           _new_data: Json
           _old_data: Json
-          _prev_hash: string
+          _previous_hash: string
         }
         Returns: string
-      }
-      create_operator: {
-        Args: {
-          _email: string
-          _full_name: string
-          _password: string
-          _phone?: string
-          _role?: string
-        }
-        Returns: string
-      }
-      cron_expected_interval_minutes: {
-        Args: { _schedule: string }
-        Returns: number
-      }
-      exec_sql: { Args: { query: string }; Returns: Json }
-      get_cron_health: {
-        Args: never
-        Returns: {
-          active: boolean
-          consecutive_failures: number
-          jobid: number
-          jobname: string
-          last_duration_ms: number
-          last_error: string
-          last_run: string
-          last_status: string
-          schedule: string
-        }[]
-      }
-      get_finished_jobs_for_evolution: {
-        Args: { p_since: string; p_limit?: number; p_offset?: number }
-        Returns: {
-          id: string
-          machine_id: string | null
-          operator_id: string | null
-          quantity: number
-          produced_quantity: number | null
-          lost_pieces: number | null
-          estimated_duration: number
-          actual_start_time: string | null
-          actual_end_time: string | null
-        }[]
-      }
-      get_packaging_leaderboard: {
-        Args: never
-        Returns: {
-          avg_time_minutes: number
-          operator_name: string
-          quality_rate: number
-          tasks_completed: number
-        }[]
-      }
-      get_packaging_manifest: {
-        Args: { p_task_ids: string[] }
-        Returns: {
-          client_name: string
-          order_number: string
-          package_type: string
-          packages_count: number
-          shipping_address: string
-          total_weight: number
-        }[]
-      }
-      get_public_tracking: {
-        Args: { p_job_id?: string; p_order_number?: string }
-        Returns: Json
-      }
-      get_system_status_summary: {
-        Args: never
-        Returns: {
-          edge_last_check: string
-          edge_status: string
-          failing_jobs: number
-          healthy_jobs: number
-          last_capture: string
-          stale_jobs: number
-          total_jobs: number
-        }[]
       }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
       }
-      has_any_active_role: { Args: never; Returns: boolean }
-      has_permission: { Args: { _permission: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -6135,120 +4833,20 @@ export type Database = {
         Args: { sheet_id: string }
         Returns: undefined
       }
-      insert_csp_report_dedup: {
-        Args: {
-          p_blocked_uri: string
-          p_column_number: number
-          p_disposition: string
-          p_document_uri: string
-          p_effective_directive: string
-          p_line_number: number
-          p_original_policy: string
-          p_raw: Json
-          p_referrer: string
-          p_source_file: string
-          p_status_code: number
-          p_user_agent: string
-          p_violated_directive: string
-        }
-        Returns: boolean
-      }
-      is_staff: { Args: never; Returns: boolean }
-      packaging_task_sla_status: {
-        Args: {
-          _created_at: string
-          _sla_packaging: number
-          _sla_total: number
-          _sla_triage: number
-          _started_at: string
-          _status: string
-          _warn_pct: number
-        }
-        Returns: {
-          elapsed_hours: number
-          level: string
-          progress_pct: number
-          sla_hours: number
-        }[]
-      }
       process_tpm_notifications_cron: { Args: never; Returns: undefined }
-      purge_old_logs: {
-        Args: never
+      verify_audit_chain: {
+        Args: { _limit?: number }
         Returns: {
-          deleted_count: number
-          table_name: string
+          broken: number
+          first_broken_id: string
+          total_records: number
+          verified: number
         }[]
       }
-      rate_limit_check_and_record: {
-        Args: {
-          p_endpoint: string
-          p_ip: unknown
-          p_max: number
-          p_user_email: string
-          p_user_id: string
-          p_window_seconds: number
-        }
-        Returns: number
-      }
-      rate_limit_check_and_record_pair: {
-        Args: {
-          p_global_endpoint: string
-          p_global_max: number
-          p_ip: unknown
-          p_per_ip_endpoint: string
-          p_per_ip_max: number
-          p_window_seconds: number
-        }
-        Returns: number
-      }
-      record_packaging_defect: {
-        Args: {
-          p_decision?: string
-          p_defect_type: string
-          p_loss_reason?: string
-          p_notes?: string
-          p_photo_url?: string
-          p_quantity: number
-          p_request_id?: string
-          p_severity?: string
-          p_task_id: string
-        }
-        Returns: undefined
-      }
-      refresh_operator_rankings: {
-        Args: { p_type: string }
-        Returns: undefined
-      }
-      rollup_cron_p95_daily: { Args: { _days?: number }; Returns: number }
-      snapshot_cron_health: { Args: never; Returns: number }
-      update_shipment_status: {
-        Args: { p_shipment_id: string; p_status: string }
-        Returns: string
-      }
-      verify_audit_chain:
-        | {
-            Args: never
-            Returns: {
-              broken_count: number
-              is_integral: boolean
-              total_records: number
-              verified_count: number
-            }[]
-          }
-        | {
-            Args: { _limit?: number }
-            Returns: {
-              broken: number
-              first_broken_id: string
-              total_records: number
-              verified: number
-            }[]
-          }
     }
     Enums: {
-      app_role: "coordinator" | "operator" | "manager" | "admin"
+      app_role: "coordinator" | "operator" | "manager"
       sheet_status: "draft" | "published" | "review_needed"
-      skill_level: "basic" | "advanced" | "expert"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -6264,12 +4862,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -6293,11 +4891,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -6318,11 +4916,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends (DefaultSchemaTableNameOrOptions extends {
+  TableName extends DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -6343,11 +4941,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never) = never,
+    : never = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -6360,11 +4958,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never) = never,
+    : never = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -6376,9 +4974,8 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["coordinator", "operator", "manager", "admin"],
+      app_role: ["coordinator", "operator", "manager"],
       sheet_status: ["draft", "published", "review_needed"],
-      skill_level: ["basic", "advanced", "expert"],
     },
   },
 } as const
