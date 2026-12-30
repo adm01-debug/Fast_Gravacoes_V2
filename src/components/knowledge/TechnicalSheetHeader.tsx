@@ -1,20 +1,10 @@
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { AlertCircle, BadgeCheck, CheckCircle2, Clock, Copy, Edit, FileDown, QrCode, Star, TrendingUp, Wrench } from 'lucide-react';
+import { CheckCircle2, Clock, Copy, Edit, FileDown, QrCode, Star, TrendingUp, Wrench } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Loader2 } from 'lucide-react';
 import { KnowledgeStatusBadge } from '@/components/knowledge/KnowledgeStatusBadge';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useTechnicalSheetStatus } from '@/hooks/technical-sheets/useTechnicalSheetStatus';
 import type { TechnicalSheet, TechnicalSheetStep } from '@/hooks/technical-sheets/technicalSheetsTypes';
 
 interface TechnicalSheetHeaderProps {
@@ -30,20 +20,9 @@ interface TechnicalSheetHeaderProps {
   onExportPDF: () => void;
   onEdit?: () => void;
   onDuplicate?: () => void;
-  /** A.12.14: publicar/rebaixar a ficha sem abrir o editor. */
-  onStatusChange?: (status: TechnicalSheet['status']) => void;
-  isUpdatingStatus?: boolean;
 }
 
-export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorite, checklistMode, onChecklistModeChange, progress, completedCount, onShowQR, onExportPDF, onEdit, onDuplicate,
-  onStatusChange, isUpdatingStatus }: TechnicalSheetHeaderProps) {
-  // Só coordenador grava status (policy "Coordinators can manage technical
-  // sheets", que exige o papel coordinator — admin não passa).
-  const { role } = useAuth();
-  const podePublicar = role === 'coordinator';
-  const { setStatus } = useTechnicalSheetStatus();
-  const isPublicada = sheet.status === 'published';
-
+export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorite, checklistMode, onChecklistModeChange, progress, completedCount, onShowQR, onExportPDF, onEdit, onDuplicate }: TechnicalSheetHeaderProps) {
   return (
             <CardHeader className="pb-4 shrink-0">
           <div className="flex items-start justify-between">
@@ -66,25 +45,7 @@ export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorit
               </div>
               <div className="flex items-center gap-3">
                 <CardTitle className="text-xl truncate">{sheet.title}</CardTitle>
-                {onStatusChange ? (
-                  <Select
-                    value={sheet.status}
-                    onValueChange={(v) => onStatusChange(v as TechnicalSheet['status'])}
-                    disabled={isUpdatingStatus}
-                  >
-                    <SelectTrigger className="h-6 w-auto gap-1 px-2 text-[10px] font-bold uppercase border-primary/30 bg-primary/5" aria-label="Situação da ficha">
-                      {isUpdatingStatus ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="draft">Rascunho</SelectItem>
-                      <SelectItem value="review_needed">Revisão necessária</SelectItem>
-                      <SelectItem value="published">Publicada</SelectItem>
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <KnowledgeStatusBadge status={sheet.status} />
-                )}
+                <KnowledgeStatusBadge status={sheet.status} />
                 <Badge variant="outline" className="text-[10px] font-bold">v{sheet.version || '1'}</Badge>
               </div>
               <div className="flex items-center gap-4 mt-1">
@@ -107,16 +68,16 @@ export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorit
                 size="icon"
                 onClick={() => onToggleFavorite()}
                 className={isFavorite ? "text-warning fill-amber-500" : "text-muted-foreground"}
-                title={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"} aria-label={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+                title={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
               >
                 <Star className="h-4 w-4" />
               </Button>
               {onDuplicate && (
-                <Button variant="ghost" size="icon" onClick={onDuplicate} title="Duplicar ficha" aria-label={"Duplicar ficha"}>
+                <Button variant="ghost" size="icon" onClick={onDuplicate} title="Duplicar ficha">
                   <Copy className="h-4 w-4" />
                 </Button>
               )}
-              <Button variant="ghost" size="icon" onClick={onShowQR} title="QR Code" aria-label={"QR Code"}>
+              <Button variant="ghost" size="icon" onClick={onShowQR} title="QR Code">
                 <QrCode className="h-4 w-4" />
               </Button>
               <Button variant="outline" size="sm" onClick={onExportPDF} className="gap-1.5">
@@ -127,23 +88,6 @@ export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorit
                 <Button variant="outline" size="sm" onClick={onEdit} className="gap-1.5">
                   <Edit className="h-4 w-4" />
                   <span className="hidden sm:inline">Editar</span>
-                </Button>
-              )}
-              {/* O seletor de situação (onStatusChange) já cobre publicar/rebaixar; este botão
-                  é o caminho para quem renderiza o cabeçalho sem esse seletor. */}
-              {podePublicar && !onStatusChange && (
-                <Button
-                  variant={isPublicada ? 'outline' : 'default'}
-                  size="sm"
-                  onClick={() => setStatus.mutate({ id: sheet.id, status: isPublicada ? 'review_needed' : 'published' })}
-                  disabled={setStatus.isPending}
-                  className="gap-1.5"
-                  title={isPublicada ? 'Marcar a ficha para revisão' : 'Publicar a ficha para a equipe'}
-                >
-                  {isPublicada ? <AlertCircle className="h-4 w-4" /> : <BadgeCheck className="h-4 w-4" />}
-                  <span className="hidden sm:inline">
-                    {setStatus.isPending ? 'Salvando...' : isPublicada ? 'Marcar revisão' : 'Publicar'}
-                  </span>
                 </Button>
               )}
             </div>
