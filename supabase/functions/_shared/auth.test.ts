@@ -233,3 +233,4 @@ Deno.test("authenticate: sucesso monta ctx com papéis, AAL e isElevated", async
   assertEquals(result.ctx.aal, "aal2");
   assertEquals(result.ctx.isElevated, true);
 });
+
