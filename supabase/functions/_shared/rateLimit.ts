@@ -50,9 +50,6 @@ const IPV4_RE =
 function isValidInet(ip: string): boolean {
   if (IPV4_RE.test(ip)) return true;
   if (!ip.includes(":")) return false;
-  // Só hex/colon/dot chegam ao parser — sem isso, `::1]:80/[::2` passaria no
-  // new URL (válido como host+porta+path) mas quebraria o cast INET no banco.
-  if (!/^[0-9a-fA-F:.]+$/.test(ip)) return false;
   // new URL valida IPv6 completo (inclui :: e notação IPv4-mapped
   // ::ffff:a.b.c.d) — regex manual cobriria só um subconjunto.
   try {
@@ -62,7 +59,7 @@ function isValidInet(ip: string): boolean {
     return false;
   }
 }
-export function sanitizeIp(raw: string | null | undefined): string {
+function sanitizeIp(raw: string | null | undefined): string {
   const ip = (raw ?? "").split(",")[0].trim();
   return isValidInet(ip) ? ip : "0.0.0.0";
 }
@@ -73,7 +70,7 @@ function resolveKey(identity: RateLimitIdentity): { field: "user_id" | "user_ema
   return { field: "ip_address", value: sanitizeIp(identity.ip) };
 }
 
-export function tooManyRequests(
+function tooManyRequests(
   max: number,
   windowSeconds: number,
   corsHeaders: Record<string, string>,
@@ -96,33 +93,6 @@ export function tooManyRequests(
       },
     },
   );
-}
-
-// Consulta read-only: diz se o bucket já está saturado SEM gravar linha.
-// Uso: preceder um checkRateLimit gravador quando a ordem importa — ex.
-// saturado, o global corta a request sem cobrar nenhum bucket; o per-IP
-// grava antes e o global grava depois, então requests rejeitadas pelo
-// per-IP nunca consomem a cota agregada. Fail-open igual ao checkRateLimit.
-export async function isRateLimitSaturated(
-  supabase: Supa,
-  opts: Pick<RateLimitOptions, "endpoint" | "identity" | "max" | "windowSeconds">,
-): Promise<boolean> {
-  const { endpoint, identity, max, windowSeconds } = opts;
-  const key = resolveKey(identity);
-  const windowStart = new Date(Date.now() - windowSeconds * 1000);
-  try {
-    const { count, error } = await supabase
-      .from("rate_limit_logs")
-      .select("id", { count: "exact", head: true })
-      .eq("endpoint", endpoint)
-      .eq(key.field, key.value)
-      .eq("is_blocked", false)
-      .gte("created_at", windowStart.toISOString());
-    if (error) return false;
-    return (count ?? 0) >= max;
-  } catch {
-    return false;
-  }
 }
 
 export async function checkRateLimit(
