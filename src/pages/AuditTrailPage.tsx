@@ -20,7 +20,7 @@ export default function AuditTrailPage() {
   const { data, isLoading, error } = useAuditTrail(filters);
 
   useEffect(() => {
-    document.title = 'Trilha de Auditoria — FAST GRAVAÇÕES';
+    document.title = 'FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO | Auditoria';
   }, []);
 
   return (
@@ -34,14 +34,14 @@ export default function AuditTrailPage() {
               <ShieldCheckIcon className="h-7 w-7 text-primary" aria-hidden />
             </div>
             <div>
-              <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-2">
-                <span className="gradient-text animate-pulse-glow">Hyper-Audit Traceability 10/10</span>
-                <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
+              <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-2 uppercase">
+                <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
+                <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest bg-success/10 text-success border-success/20">
                   <Lock className="h-2 w-2 mr-1" /> Imutável
                 </Badge>
               </h1>
-              <p className="text-sm text-muted-foreground font-medium">
-                Governança Industrial: Cadeia de hash SHA-256 (21 CFR Part 11)
+              <p className="text-sm text-muted-foreground font-black uppercase tracking-widest opacity-70">
+                QUALIDADE + VELOCIDADE
               </p>
             </div>
           </div>
@@ -109,10 +109,10 @@ export default function AuditTrailPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center justify-between">
-                    <p className="text-2xl font-black text-amber-600">
+                    <p className="text-2xl font-black text-warning">
                       {data?.filter(e => e.action === 'UPDATE').length || 0}
                     </p>
-                    <AlertTriangle className="h-5 w-5 text-amber-500 opacity-50" />
+                    <AlertTriangle className="h-5 w-5 text-warning opacity-50" />
                   </div>
                 </CardContent>
               </Card>
@@ -122,10 +122,10 @@ export default function AuditTrailPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center justify-between">
-                    <p className="text-2xl font-black text-emerald-600">
+                    <p className="text-2xl font-black text-success">
                       {new Set(data?.map(e => e.actor_id)).size}
                     </p>
-                    <UserCheck className="h-5 w-5 text-emerald-500 opacity-50" />
+                    <UserCheck className="h-5 w-5 text-success opacity-50" />
                   </div>
                 </CardContent>
               </Card>
