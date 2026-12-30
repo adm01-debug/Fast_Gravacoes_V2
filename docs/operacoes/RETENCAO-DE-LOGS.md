@@ -27,12 +27,24 @@ chamada direto em SQL — não depende de HTTP/JWT. Cobertura real:
 | `csp_violation_reports` | 14 dias | condicional (`to_regclass`) — tolerante a ambientes sem a tabela |
 | `blocked_ips` | não expira | — |
 
+> **Conferido em produção em 02/12/2026:** o agendamento `purge-old-logs-daily`
+> (`15 3 * * *`) existe, está **ativo** e chama `purge_old_logs`; a função em
+> produção apaga exatamente as janelas da tabela acima. Dos **10** agendamentos
+> do banco, esse é o único que faz retenção de log.
+>
 > A Edge Function `cleanup-security-logs` faz purge próprio sobre
-> `security_events`/`login_audit` com janelas mais curtas — convive com o
-> purge versionado (o mais restritivo vence na prática). É ela também quem
-> marca `unblocked_at` em `blocked_ips` quando `expires_at` passa (o
-> `purge_old_logs()` não toca nessa tabela). Exige
-> `x-cron-secret` + `x-api-key` (`CRON_API_KEY`).
+> `security_events`/`login_audit` com janelas mais curtas e é também quem marca
+> `unblocked_at` em `blocked_ips` quando `expires_at` passa (o `purge_old_logs()`
+> não toca nessa tabela). Exige `x-cron-secret` + `x-api-key` (`CRON_API_KEY`).
+> **Atenção: ela não tem agendamento.** Nenhum dos 10 agendamentos a chama
+> (conferido em 02/12/2026 em `cron.job`). Portanto, hoje: as janelas que valem
+> são as da tabela acima, e **`blocked_ips` não é desbloqueado por rotina** — um
+> bloqueio com `expires_at` vencido continua marcado como ativo até alguém
+> chamar a função na mão. Hoje isso não machuca ninguém — a tabela `blocked_ips`
+> está **vazia** (0 linhas, conferido em 02/12/2026) e nenhuma função do banco
+> mexe em `unblocked_at` (varredura em `pg_proc`: nenhuma). Mas no dia em que
+> houver bloqueio temporário, ele não expira sozinho. Ligar esse agendamento é o
+> que falta (etapas 200 a 204 do plano).
 
 ## Sem retenção hoje — pendências **[PAINEL]**
 

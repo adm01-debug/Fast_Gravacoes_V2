@@ -332,11 +332,38 @@ export function useSPCMutations() {
     onError: (error) => showErrorToast(error, 'Erro')
   });
 
+  // Persiste o Cp/Cpk calculado no período analisado. Sem essa gravação a
+  // tabela spc_capability_history nunca recebe linha e a tela de SPC fica sem
+  // histórico de capacidade (só o cálculo em memória da sessão atual).
+  const saveCapabilitySnapshot = useMutation({
+    mutationFn: async (data: {
+      parameter_id: string;
+      period_start: string;
+      period_end: string;
+      sample_count: number;
+      mean: number;
+      std_deviation: number;
+      cp: number | null;
+      cpk: number | null;
+    }) => {
+      const { error } = await supabase
+        .from('spc_capability_history')
+        .insert(data);
+      if (error) throw error;
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['spc-capability', variables.parameter_id] });
+      toast.success('Capacidade registrada no histórico');
+    },
+    onError: (error) => showErrorToast(error, 'Erro')
+  });
+
   return {
     createParameter,
     addMeasurement,
     acknowledgeAlert,
-    calculateControlLimits
+    calculateControlLimits,
+    saveCapabilitySnapshot
   };
 }
 
