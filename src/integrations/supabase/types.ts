@@ -6829,6 +6829,10 @@ export type Database = {
           status: string
         }[]
       }
+      decidir_resgate: {
+        Args: { p_id: string; p_status: string }
+        Returns: string
+      }
       refresh_operator_rankings: {
         Args: { p_type: string }
         Returns: undefined

@@ -1,15 +1,9 @@
 # Substituição do Bitrix24 por sistema próprio
 
-> **Estado em 2026-12-27:** os passos 1 e 2 estão **feitos**. Ver §5. O levantamento
-> original (§2) é de 2026-12-24 (`73c9d60e66`) e fica abaixo como histórico do que
-> existia antes da remoção.
-
 > Levantamento medido na `main` em 2026-12-24 (`73c9d60e66`). Toda afirmação aqui
 > tem a fonte: comando, arquivo ou consulta que a produziu.
 
 ## 1. Por que substituir
-
-> ⚠️ A tabela abaixo é o inventário **antes** da remoção. O que sobrou está em §5.
 
 O Bitrix24 era o CRM externo. Toda negociação, funil e automação de venda passava por
 ele, fora do nosso banco e do nosso controle de acesso. O objetivo é que o funil viva
@@ -40,15 +34,16 @@ Medido com `git grep -l -i bitrix` na main: **50 arquivos** em `src/`, **35** em
 
 `src/features/crm/` — CRM nativo, integrado ponta a ponta:
 
-- **Tabela** `crm_negocios` (migration `20261230140001_crm_negocios_substituto_bitrix24.sql`),
+- **Tabela** `crm_negocios` (migration `20261230140000_crm_negocios_substituto_bitrix24.sql`),
   com `estagio` travado por CHECK nos 6 estágios, `origem` (`nativo`/`importado_bitrix`)
   e `legado_bitrix_deal_id UNIQUE` para eventual importação futura.
 - **Histórico** `crm_negocio_historico` — toda mudança de estágio é auditável, o que no
   Bitrix era automação de terceiro.
 - **RLS**: 4 policies (`leitura`, `criacao`, `atualizacao`, `exclusao`) + GRANT na mesma
   migration.
-- **Rota** `/crm` (`AppRoutes.tsx:307`), protegida por `allowedRoles={['coordinator','manager']}`.
-  O `IntegrationHub` já aponta para ela.
+- ⚠️ **Rota** `/crm` (`AppRoutes.tsx:307` na branch da entrega) protegida por `requiredPermission="crm:read"` e
+  `allowedRoles={['coordinator','manager']}`. Na main ainda **não existe**: entra junto
+  com a #1002. Até lá o `IntegrationHub` continua apontando para `/kanban`.
 - **Regras de negócio** em `crmService.ts`: transições de estágio validadas
   (`TRANSICOES_PERMITIDAS`), geração de OS com rollback se o vínculo falhar, bloqueio de
   edição/exclusão quando já existe OS, espelho `status ↔ estagio`.
@@ -71,30 +66,14 @@ falhou em 20 segundos. Não há dado de negócio a migrar.
 
 A regra é: **o substituto entra primeiro, o Bitrix sai depois.**
 
-1. ✅ **CRM nativo** (`#1002`) — tabela, RLS, rota, serviço, testes. Na main.
-2. ✅ **Remover o código do Bitrix** — na main. Conferido em 27/12 com
-   `git ls-tree -r --name-only origin/main supabase/functions/` (nenhuma pasta com
-   "bitrix" na lista, e a `bitrix24-sync` é uma das 41 funções contadas pelo
-   `quality:edge-contract`) e `git grep -il bitrix origin/main -- src/` (8 arquivos,
-   todos **do substituto** ou **de teste que prova a remoção, ver §5.1).
-3. ⏳ **Desligar os secrets** `BITRIX*` no Supabase — depende do passo 2 estar em
-   produção. Só o dono faz, pela conta do Supabase. Nenhuma função lê esses secrets
-   hoje: o grep em `supabase/functions/` não encontra "BITRIX".
+1. ✅ **CRM nativo** (`#1002`) — tabela, RLS, rota, serviço, testes.
+2. ⏳ **Remover o código do Bitrix** (`#1177`) — apaga a edge function, os componentes e
+   os serviços, e reaponta o `IntegrationHub` para `/crm`. Depende do passo 1 estar na
+   main, senão o link fica órfão.
+3. ⏳ **Desligar os secrets** `BITRIX*` no Supabase depois que o passo 2 estiver em
+   produção.
 4. ⏳ **Arquivar as 4 tabelas** `bitrix24_*` (mantidas para auditoria; nenhuma tem dado
    de negócio).
-
-### 5.1 O que ainda cita "bitrix" na `main` (e por que fica)
-
-| Arquivo | Por que fica |
-| --- | --- |
-| `src/features/crm/services/crmService.ts` | é o substituto; cita o Bitrix no comentário da regra |
-| `src/pages/CrmPipelinePage.tsx` | rótulo `Importado do Bitrix24` para negócio legado |
-| `src/components/integrations/IntegrationHub.tsx` | comentário: o hub aponta para `/crm` |
-| `src/integrations/supabase/types.ts` | coluna `legado_bitrix_deal_id`, parte do schema |
-| `src/test/syncAgendaSemBitrix24Migration.test.ts` | **prova** que `agendar_sync` não aceita mais `'bitrix24'` |
-| `src/test/routePathMaps.test.ts` | prova que a rota `/bitrix` saiu do mapa |
-| `src/test/agendarSyncCadastrosMigration.test.ts` | prova que `'erp'` substituiu `'bitrix24'` |
-| `supabase/migrations/20261229120000_bx01_agenda_sem_bitrix24.sql` | tira `'bitrix24'` do CHECK e do `agendar_sync` |
 
 ### Por que a #1172 não vira PR própria
 
