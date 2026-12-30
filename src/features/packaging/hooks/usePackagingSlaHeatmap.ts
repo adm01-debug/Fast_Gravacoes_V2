@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { AUTO_REFRESH_INTERVAL_MS, intervaloAuto } from '@/lib/queryConfig';
 import { computeSla, type PackagingSettings } from './usePackagingSettings';
 import type { PackagingSlaOverride } from './usePackagingSlaOverrides';
 
@@ -20,14 +21,6 @@ export interface SlaHeatmapData {
   peakLabel: string | null;
 }
 
-type UntypedSupabase = {
-  from: (t: string) => {
-    select: (cols?: string) => {
-      gte: (col: string, v: string) => Promise<{ data: unknown[] | null; error: unknown }>;
-    };
-  };
-};
-
 const WEEKDAY_LABELS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 export function usePackagingSlaHeatmap(
@@ -37,11 +30,10 @@ export function usePackagingSlaHeatmap(
 ) {
   return useQuery<SlaHeatmapData>({
     enabled: !!settings,
-    queryKey: ['packaging-sla-heatmap', days, settings?.id ?? 'defaults'],
+    queryKey: ['packaging-sla-heatmap', days, settings?.id ?? 'defaults', overrides?.length ?? 0],
     queryFn: async () => {
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-      const db = supabase as unknown as UntypedSupabase;
-      const { data, error } = await db
+      const { data, error } = await supabase
         .from('packaging_tasks')
         .select('id,status,created_at,started_at,completed_at,jobs(technique_id,client)')
         .gte('created_at', since);
@@ -98,6 +90,7 @@ export function usePackagingSlaHeatmap(
       return { cells, maxOverdue, totalOverdue, totalTasks: tasks.length, peakLabel };
     },
     staleTime: 60_000,
+    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 }
 
