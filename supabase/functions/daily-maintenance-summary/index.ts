@@ -1,29 +1,13 @@
-import { createClient } from 'npm:@supabase/supabase-js';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { requireUserOrCronSecret } from '../_shared/cronAuth.ts';
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
-interface ScheduleItem {
-  id: string;
-  name: string;
-  next_due_at: string;
-  machine_id: string;
-  machines: { name: string; code: string } | null;
-}
 
-interface PredictionItem {
-  id: string;
-  machine_id: string;
-  risk_score: number;
-  prediction_type: string;
-  predicted_failure_date: string | null;
-  machines: { name: string; code: string } | null;
-}
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const unauthorized = await requireUserOrCronSecret(req, {
@@ -66,7 +50,7 @@ Deno.serve(async (req) => {
     const sp = zonedParts(nowInst);
     const today = localMidnightToUtc(sp.year, sp.month, sp.day);
     const tomorrow = localMidnightToUtc(sp.year, sp.month, sp.day + 1);
-    const nextWeek = localMidnightToUtc(sp.year, sp.month, sp.day + 7);
+    const nextWeek = localMidnightToUtc(sp.year, sp.month, sp.day + 8);
     console.log('Generating daily maintenance summary for:', today.toISOString());
 
     // Fetch overdue maintenance schedules
@@ -100,7 +84,7 @@ Deno.serve(async (req) => {
       .select('id, name, next_due_at, machine_id, machines(name, code)')
       .eq('is_active', true)
       .gte('next_due_at', tomorrow.toISOString())
-      .lte('next_due_at', nextWeek.toISOString())
+      .lt('next_due_at', nextWeek.toISOString())
       .order('next_due_at', { ascending: true });
 
     if (upcomingError) {
