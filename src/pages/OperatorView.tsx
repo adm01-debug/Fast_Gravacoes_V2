@@ -37,6 +37,7 @@ import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { Card, CardContent } from '@/components/ui/card';
 import { AnimatePresence, motion } from 'framer-motion';
 import { tecladoDeAcao } from '@/lib/tecladoDeAcao';
+import { toSpoken } from '@/lib/a11y';
 
 export default function OperatorView() {
   const navigate = useNavigate();
@@ -198,7 +199,7 @@ export default function OperatorView() {
                                     return (
                     <motion.div key={job.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
                       <SwipeActions rightActions={[{ id: 'resume', icon: <Play className="h-5 w-5" />, label: 'Retomar', color: 'hsl(0, 0%, 100%)', bgColor: 'hsl(var(--primary))', onAction: () => handleStartProduction(job) }]}>
-                        <Card className="glass-card border-warning/30 cursor-pointer hover:border-warning/50 transition-colors" onClick={() => handleJobClick(job)} {...tecladoDeAcao(() => handleJobClick(job))} aria-label={`Abrir detalhes do trabalho ${job.client} - ${job.product}`}>
+                        <Card className="glass-card border-warning/30 cursor-pointer hover:border-warning/50 transition-colors" onClick={() => handleJobClick(job)} {...tecladoDeAcao(() => handleJobClick(job))} aria-label={`Abrir detalhes do trabalho ${toSpoken(job.client)} - ${toSpoken(job.product)}`}>
                           <CardContent className="pt-4">
                             <div className="flex items-center justify-between mb-2"><p className="font-medium">{job.client}</p><Badge variant="outline" className="border-warning/50 text-warning">Pausado</Badge></div>
                             <p className="text-sm text-muted-foreground mb-1">{job.product}</p>

@@ -116,6 +116,8 @@ export const tpmExecutionAlertWebhookSchema = z.object({
   schema: z.string().optional(),
   table: z.string().optional(),
   record: z.object({
+    // `id` da linha em tpm_execution_alerts: chave de idempotencia do aviso.
+    id: z.string().optional().nullable(),
     execution_id: z.string().optional().nullable(),
     parameter_name: z.string().optional().nullable(),
     actual_value: z.string().optional().nullable(),
