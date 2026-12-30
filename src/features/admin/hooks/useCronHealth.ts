@@ -26,10 +26,9 @@ export type CronHealthRow = z.infer<typeof cronHealthRowSchema>;
 /** Nº de ciclos falhados seguidos a partir do qual a rotina é considerada crítica. */
 export const CRON_FAILURE_ALERT_THRESHOLD = 3;
 
-export function useCronHealth(enabled = true) {
+export function useCronHealth() {
   return useQuery<CronHealthRow[]>({
     queryKey: ["cron-health"],
-    enabled,
     // Etapa 178 (PERF-02): `get_cron_health` custa ~3,6 s de banco por execucao
     // (~520 execucoes / 3.565 s em stats.md). Com 60 s cada aba aberta consumia
     // ~8,5 s de banco por minuto — insustentavel num painel de parede. 5 min e
