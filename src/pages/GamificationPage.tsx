@@ -8,15 +8,16 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Progress } from '@/components/ui/progress';
+import { ProgressMilestone } from '@/components/ui/celebration';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { useGamification } from '@/hooks/useGamification';
+import { useTabParam } from '@/hooks/use-tab-param';
 import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
-import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Loader2, History, RefreshCw } from 'lucide-react';
+import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Loader2, History, RefreshCw, ClipboardCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
@@ -35,7 +36,8 @@ export default function GamificationPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
-  const [activeTab, setActiveTab] = useState<'ranking' | 'rewards' | 'history'>('ranking');
+  // A.18.46 (onda 2): a aba aberta mora em ?tab=.
+  const [activeTab, setActiveTab] = useTabParam<'ranking' | 'rewards' | 'history'>('ranking', ['ranking', 'rewards', 'history'] as const);
 
   const dateLocale = i18n.language === 'en-US' ? enUS : i18n.language === 'es-ES' ? es : ptBR;
 
@@ -51,6 +53,8 @@ export default function GamificationPage() {
     periodEnd,
     redeemReward,
     redemptionsQuery,
+    pendingRedemptionsQuery,
+    reviewRedemption,
     calculateRankings,
     isCalculating
   } = useGamification(period);
@@ -102,8 +106,7 @@ export default function GamificationPage() {
   }
 
   const topThree = rankings.slice(0, 3);
-  const restRankings = rankings.slice(3);
-
+  
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in-up">
@@ -235,6 +238,69 @@ export default function GamificationPage() {
               );
             })}
           </div>
+        )}
+
+        {activeTab === 'history' && canRecalculateRankings && (
+          <Card className="glass-card animate-fade-in-up">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <ClipboardCheck className="h-5 w-5 text-primary" />
+                Resgates aguardando aprovação
+                {(pendingRedemptionsQuery.data?.length ?? 0) > 0 && (
+                  <Badge variant="secondary">{pendingRedemptionsQuery.data?.length}</Badge>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {pendingRedemptionsQuery.data?.map((redemption) => (
+                  <div
+                    key={redemption.id}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-muted/30 border border-border/50"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className={cn('p-2 rounded-lg bg-primary/10', redemption.reward?.color_class)}>
+                        {(() => {
+                          const Icon = getRewardIcon(redemption.reward?.icon || 'trophy');
+                          return <Icon className="h-5 w-5" />;
+                        })()}
+                      </div>
+                      <div>
+                        <p className="font-bold">{redemption.reward?.name || '---'}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {redemption.operator_name || 'Operador'} ·{' '}
+                          {format(new Date(redemption.created_at || new Date()), "dd 'de' MMMM 'às' HH:mm", {
+                            locale: dateLocale,
+                          })}{' '}
+                          · {redemption.points_spent} PTS
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        onClick={() => reviewRedemption.mutate({ id: redemption.id, status: 'approved' })}
+                        disabled={reviewRedemption.isPending}
+                      >
+                        Aprovar
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => reviewRedemption.mutate({ id: redemption.id, status: 'cancelled' })}
+                        disabled={reviewRedemption.isPending}
+                      >
+                        Recusar
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+                {(pendingRedemptionsQuery.data?.length ?? 0) === 0 && (
+                  <p className="text-muted-foreground text-sm">Nenhum resgate pendente de aprovação.</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         )}
 
         {activeTab === 'history' && (
@@ -405,8 +471,14 @@ export default function GamificationPage() {
                       <div className="text-right hidden sm:block">
                         <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('gamification.xpProgress')}</p>
                         <div className="w-32">
-                          <Progress value={((r.xp_progress ?? 0) / (r.xp_target || 1)) * 100} className="h-1.5 bg-muted/50" />
-                          <p className="text-[9px] text-muted-foreground mt-1">
+                          {/* A.8.22: a barra simples não avisava a troca de nível; o
+                              ProgressMilestone anuncia 25/50/75/100% da meta de XP. */}
+                          <ProgressMilestone
+                            current={r.xp_progress ?? 0}
+                            total={r.xp_target || 1}
+                            className="h-1.5"
+                          />
+                          <p className="text-[11px] text-muted-foreground mt-1">
                             {r.xp_progress} / {r.xp_target} XP
                           </p>
                         </div>
