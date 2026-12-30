@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { Plus } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
+import { useState } from 'react';
+import { Plus, X } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,26 +21,17 @@ interface CreateScheduleModalProps {
     estimated_duration_minutes: number;
   }) => void;
   isSubmitting: boolean;
-  initialMachineId?: string;
-  isOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
 }
 
-export function CreateScheduleModal({
-  machines,
-  maintenanceTypes,
-  onSubmit,
-  isSubmitting,
-  initialMachineId,
-  isOpen: propsOpen,
-  onOpenChange: propsOnOpenChange
+export function CreateScheduleModal({ 
+  machines, 
+  maintenanceTypes, 
+  onSubmit, 
+  isSubmitting 
 }: CreateScheduleModalProps) {
-  const [internalOpen, setInternalOpen] = useState(false);
-  const open = propsOpen !== undefined ? propsOpen : internalOpen;
-  const setOpen = propsOnOpenChange || setInternalOpen;
-
+  const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
-    machine_id: initialMachineId || '',
+    machine_id: '',
     maintenance_type_id: '',
     name: '',
     description: '',
@@ -48,12 +39,6 @@ export function CreateScheduleModal({
     next_due_at: new Date().toISOString().split('T')[0],
     estimated_duration_minutes: 60,
   });
-
-  useEffect(() => {
-    if (initialMachineId) {
-      setFormData(prev => ({ ...prev, machine_id: initialMachineId }));
-    }
-  }, [initialMachineId]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,7 +48,7 @@ export function CreateScheduleModal({
     });
     setOpen(false);
     setFormData({
-      machine_id: initialMachineId || '',
+      machine_id: '',
       maintenance_type_id: '',
       name: '',
       description: '',
@@ -73,28 +58,25 @@ export function CreateScheduleModal({
     });
   };
 
+  const selectedType = maintenanceTypes.find(t => t.id === formData.maintenance_type_id);
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      {!propsOpen && (
-        <DialogTrigger asChild>
-          <Button className="gap-2">
-            <Plus className="h-4 w-4" />
-            Agendar Manutenção
-          </Button>
-        </DialogTrigger>
-      )}
+      <DialogTrigger asChild>
+        <Button className="gap-2">
+          <Plus className="h-4 w-4" />
+          Agendar Manutenção
+        </Button>
+      </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="font-display">Nova Manutenção Programada</DialogTitle>
-          <DialogDescription>
-            Configure os detalhes para o agendamento de uma nova manutenção preventiva.
-          </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label>Máquina *</Label>
-            <Select
-              value={formData.machine_id}
+            <Select 
+              value={formData.machine_id} 
               onValueChange={(v) => setFormData(prev => ({ ...prev, machine_id: v }))}
             >
               <SelectTrigger>
@@ -112,12 +94,12 @@ export function CreateScheduleModal({
 
           <div className="space-y-2">
             <Label>Tipo de Manutenção *</Label>
-            <Select
-              value={formData.maintenance_type_id}
+            <Select 
+              value={formData.maintenance_type_id} 
               onValueChange={(v) => {
                 const type = maintenanceTypes.find(t => t.id === v);
-                setFormData(prev => ({
-                  ...prev,
+                setFormData(prev => ({ 
+                  ...prev, 
                   maintenance_type_id: v,
                   interval_days: type?.default_interval_days || 30,
                 }));
@@ -130,9 +112,9 @@ export function CreateScheduleModal({
                 {maintenanceTypes.map(type => (
                   <SelectItem key={type.id} value={type.id}>
                     <div className="flex items-center gap-2">
-                      <div
-                        className="w-3 h-3 rounded-full"
-                        style={{ backgroundColor: type.color }}
+                      <div 
+                        className="w-3 h-3 rounded-full" 
+                        style={{ backgroundColor: type.color }} 
                       />
                       {type.name}
                     </div>
@@ -197,8 +179,8 @@ export function CreateScheduleModal({
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancelar
             </Button>
-            <Button
-              type="submit"
+            <Button 
+              type="submit" 
               disabled={isSubmitting || !formData.machine_id || !formData.maintenance_type_id || !formData.name}
             >
               {isSubmitting ? 'Salvando...' : 'Agendar'}
