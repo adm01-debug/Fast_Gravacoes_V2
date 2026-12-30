@@ -9,7 +9,7 @@ import {
   Cell,
   PieChart,
   Pie
-} from '@/lib/recharts';
+} from 'recharts';
 import { Clock, Gauge, Target, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -21,8 +21,6 @@ interface OEELossesChartProps {
   performanceLosses: number;
   qualityLosses: number;
   overallOEE: number;
-  /** A.9.11: sem os filtros da tela o grafico somava perdas de todo o historico. */
-  filters?: { shift?: string; startDate?: string; endDate?: string; machineId?: string; techniqueId?: string };
 }
 
 import { memo } from 'react';
@@ -31,11 +29,10 @@ export const OEELossesChart = memo(function OEELossesChart({
   availabilityLosses,
   performanceLosses,
   qualityLosses,
-  overallOEE,
-  filters,
+  overallOEE
 }: OEELossesChartProps) {
   const [showDrilldown, setShowDrilldown] = useState(true);
-  const { losses, isLoading } = useProductionLosses(undefined, filters);
+  const { losses, isLoading } = useProductionLosses();
 
   const lossCategories = useMemo(() => {
     if (!losses) return [];
