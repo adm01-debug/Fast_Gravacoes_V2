@@ -1,38 +1,15 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import type { AppRole } from '../types/auth.types';
 import { ROLE_PERMISSIONS } from '../permissions';
-
-// Route permissions mapping
-const ROUTE_PERMISSIONS: Record<string, string[]> = {
-  '/': ['jobs:read'],
-  '/jobs': ['jobs:read'],
-  '/machines': ['machines:read'],
-  '/operators': ['operators:read'],
-  '/reports': ['reports:read'],
-  '/settings': ['settings:read'],
-  '/maintenance': ['maintenance:read'],
-  '/quality': ['quality:read'],
-  '/traceability': ['traceability:read'],
-  '/technical-sheets': ['technical_sheets:read'],
-  '/operator': ['jobs:read'],
-  '/gamification': ['gamification:read'],
-  '/energy': ['energy:read'],
-  '/spc': ['spc:read'],
-  '/shifts': ['shifts:read'],
-  '/bitrix': ['bitrix:read'],
-  '/inventory': ['inventory:read'],
-};
 
 export interface RBACResult {
   // Permission checks
   hasPermission: (permission: string) => boolean;
   hasAnyPermission: (permissions: string[]) => boolean;
   hasAllPermissions: (permissions: string[]) => boolean;
-
-  // Route access
-  canAccessRoute: (path: string) => boolean;
 
   // Role checks
   role: AppRole | null;
@@ -56,65 +33,59 @@ export interface RBACResult {
 export function useRBAC(options?: { enabled?: boolean }): RBACResult {
   const enabled = options?.enabled !== false;
   const { role, isCoordinator, isManager, isOperator, isAdmin, isLoading } = useAuth();
-  const [dbPermissions, setDbPermissions] = useState<string[] | null>(null);
-  // Inicia true quando o fetch esta habilitado: o gate de rota aguarda a
-  // resposta do banco em vez de avaliar com o mapa estatico (fallback de rede,
-  // nao decisao).
-  const [isPermissionLoading, setIsPermissionLoading] = useState(enabled);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      if (isLoading) {
-        // Aguarda a resolucao da sessao; isPermissionLoading permanece no
-        // estado inicial (true quando enabled) para o gate nao decidir cedo.
-        return;
-      }
-      if (!role) {
-        // Sem role (nao autenticado ou role indisponivel apos o boot): nao ha
-        // consulta de permissoes a fazer - fecha o loading do gate para que a
-        // rota redirecione para /auth ou / em vez de travar em "Carregando...".
-        setDbPermissions(null);
-        setIsPermissionLoading(false);
-        return;
-      }
-      if (role === 'admin' || !enabled) {
-        // Admin tem bypass total no runtime (hasPermission retorna true); e com
-        // enabled=false nenhuma rota pede permissao. Ambos nao consultam o banco.
-        setDbPermissions(null);
-        setIsPermissionLoading(false);
-        return;
-      }
-      setIsPermissionLoading(true);
+  // Sem role nao ha o que consultar (nao autenticado ou role indisponivel apos o
+  // boot), admin tem bypass total no runtime e com enabled=false nenhuma rota
+  // pede permissao.
+  const consultaBanco = enabled && !!role && role !== 'admin';
+  const queryClient = useQueryClient();
+  const queryKey = ['rbac-role-permissions', role];
+  const consulta = useQuery({
+    queryKey,
+    enabled: consultaBanco && !isLoading,
+    queryFn: async (): Promise<string[] | null> => {
       try {
         const { data, error } = await supabase
           .from('role_permissions')
           .select('permission')
-          .eq('role', role);
-        if (cancelled) return;
+          .eq('role', role as AppRole)
+          // A.17.3: is_granted e a forma de revogar sem apagar a linha; sem o
+          // filtro, permissao marcada como nao concedida continuava valendo.
+          .eq('is_granted', true);
         if (error) throw error;
-        // Banco e a fonte primaria da autorizacao (tela de permissoes tem efeito real).
-        setDbPermissions((data || []).map(p => p.permission));
+        return (data || []).map(p => p.permission);
       } catch {
-        // Fallback para o mapa estatico em caso de falha/erro de rede.
-        if (!cancelled) setDbPermissions(null);
-      } finally {
-        if (!cancelled) setIsPermissionLoading(false);
+        // Fallback para o mapa estatico em caso de falha/erro de rede. Se outra
+        // instancia montada ja leu o banco, a leitura dela continua valendo: a
+        // reconsulta que falha nao pode mudar a decisao do gate de rota.
+        return queryClient.getQueryData<string[] | null>(queryKey) ?? null;
       }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [role, isLoading, enabled]);
+    },
+    // Autorizacao nao fica em cache entre telas, e offline a consulta precisa
+    // rodar (e cair no fallback) em vez de ficar pausada travando o gate.
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+    networkMode: 'always',
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  // Banco e a fonte primaria da autorizacao (tela de permissoes tem efeito real).
+  const dbPermissions = consultaBanco ? consulta.data ?? null : null;
+  // O gate de rota aguarda a sessao e depois o banco, em vez de decidir cedo com
+  // o mapa estatico (fallback de rede, nao decisao).
+  const isPermissionLoading = isLoading ? enabled : consultaBanco && consulta.isPending;
 
   const permissions = useMemo(() => {
       if (!role) return [];
-          // Banco é a fonte autoritativa: permissões revogadas na tela de
-          // PermissionManager têm efeito real. O mapa estático só entra como
-          // fallback quando a consulta ao banco falha (dbPermissions === null).
+    // Banco é a fonte autoritativa: permissões revogadas na tela de
+    // PermissionManager têm efeito real. O mapa estático só entra como fallback
+    // quando a consulta ao banco falha (dbPermissions === null) -- deixou de
+    // ser somado ao banco (etapa 234/AUT-07): o seed de role_permissions
+    // (20261122010000) já contém o conteúdo do mapa, então a união anulava a
+    // revogação. O mapa continua no código como reserva.
     const base = enabled && dbPermissions !== null ? dbPermissions : (ROLE_PERMISSIONS[role] || []);
     // Standardize all permissions to use ":" instead of "." and remove duplicates
-          return Array.from(new Set(base.map(p => p.replace(/\./g, ':'))));
+    return Array.from(new Set(base.map((p) => p.replace(/\./g, ':'))));
   }, [dbPermissions, role, enabled]);
 
   const resourceMatch = useMemo(() => {
@@ -149,24 +120,10 @@ export function useRBAC(options?: { enabled?: boolean }): RBACResult {
     };
   }, [role, permissions, resourceMatch]);
 
-  const canAccessRoute = useMemo(() => {
-    return (path: string): boolean => {
-      if (!role) return false;
-      if (role === 'admin') return true;
-
-      // Find matching route
-      const requiredPermissions = ROUTE_PERMISSIONS[path];
-      if (!requiredPermissions) return true; // No restrictions defined
-
-      return requiredPermissions.some(p => permissions.includes(p) || resourceMatch(p));
-    };
-  }, [role, permissions, resourceMatch]);
-
   return {
     hasPermission,
     hasAnyPermission,
     hasAllPermissions,
-    canAccessRoute,
     role,
     isCoordinator,
     isManager,

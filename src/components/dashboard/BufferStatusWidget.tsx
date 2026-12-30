@@ -50,7 +50,7 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting, buffer
           />
           <span className="font-medium text-xs">{technique.name}</span>
         </div>
-        <div className="flex items-center gap-2 text-[10px]">
+        <div className="flex items-center gap-2 text-xs">
           <span className="text-muted-foreground">Fila: <span className="font-semibold text-foreground">{queueCount}</span></span>
           <ArrowRight className="h-2.5 w-2.5 text-muted-foreground" />
           <span className={cn(
@@ -76,13 +76,13 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting, buffer
       <div className="flex items-center justify-between mt-1">
         <div>
           {isCritical && (
-            <p className="text-[10px] text-primary flex items-center gap-1">
+            <p className="text-xs text-primary flex items-center gap-1">
               <AlertCircle className="h-2.5 w-2.5" />
               Buffer vazio!
             </p>
           )}
           {!isCritical && !isHealthy && (
-            <p className="text-[10px] text-warning flex items-center gap-1">
+            <p className="text-xs text-warning flex items-center gap-1">
               <AlertTriangle className="h-2.5 w-2.5" />
               +{bufferTarget - readyCount} job(s)
             </p>
@@ -94,7 +94,7 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting, buffer
             variant="ghost"
             aria-label={`Promover fila da técnica ${technique.name} para o buffer`}
             className={cn(
-              "h-6 text-[10px] px-1.5",
+              "h-6 text-xs px-1.5",
               isCritical && "text-primary hover:text-primary/80 hover:bg-primary/10",
               !isCritical && "text-warning hover:text-warning hover:bg-warning/10"
             )}
@@ -120,7 +120,7 @@ function BufferStatusWidgetComponent() {
   // alcanca a area rolavel quando ela transborda (axe scrollable-region-focusable).
   const { ref: listaRef, overflowing: listaOverflowing } = useOverflowing<HTMLDivElement>();
   // Etapa 050: o painel passa a usar o mesmo alvo que o sistema le da configuracao.
-  const { triggerPromotion, promoteForTechnique, isPromoting, bufferTarget } = useAutoBufferPromotion({
+  const { triggerPromotion, promoteForTechnique, isPromoting, bufferTarget, isLoadingConfig } = useAutoBufferPromotion({
     showToasts: true
   });
 
@@ -132,7 +132,9 @@ function BufferStatusWidgetComponent() {
     hasUnhealthyTechniques: bufferByTechnique.some((b: BufferTechniqueStatus) => !b.isHealthy && b.queueCount > 0),
   }), [bufferByTechnique]);
 
-  if (isLoading) {
+  // A.2.6: enquanto a config nao chega, o alvo mostrado seria o 3 do padrao —
+  // exibe o carregando para nao sugerir um alvo que nao e o configurado.
+  if (isLoading || isLoadingConfig) {
     return (
       <Card className="glass-card">
         <CardHeader className="pb-2 pt-3 px-3">
@@ -178,19 +180,19 @@ function BufferStatusWidgetComponent() {
               </Button>
             )}
             {criticalCount > 0 && (
-              <Badge variant="destructive" className="gap-0.5 text-[10px] h-5 px-1.5">
+              <Badge variant="destructive" className="gap-0.5 text-xs h-5 px-1.5">
                 <AlertCircle className="h-2.5 w-2.5" />
                 {criticalCount}
               </Badge>
             )}
             {warningCount > 0 && (
-              <Badge variant="outline" className="border-warning text-warning gap-0.5 text-[10px] h-5 px-1.5">
+              <Badge variant="outline" className="border-warning text-warning gap-0.5 text-xs h-5 px-1.5">
                 <AlertTriangle className="h-2.5 w-2.5" />
                 {warningCount}
               </Badge>
             )}
             {healthyCount > 0 && (
-              <Badge variant="outline" className="border-green-500 text-green-500 gap-0.5 text-[10px] h-5 px-1.5">
+              <Badge variant="outline" className="border-green-500 text-green-500 gap-0.5 text-xs h-5 px-1.5">
                 <CheckCircle2 className="h-2.5 w-2.5" />
                 {healthyCount}
               </Badge>

@@ -57,7 +57,6 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
   const [path, setPath] = useState<PathItem[]>([]);
   const { losses, isLoading } = useProductionLosses(undefined, filters);
 
-  const currentLevel = path.length > 0 ? path[path.length - 1] : { id: 'root', type: 'root', label: 'Início' };
 
   const drilldownData = useMemo(() => {
     if (!losses) return [];
@@ -148,7 +147,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
               <History className="h-4 w-4 text-primary" />
               Análise Hierárquica de Perdas
             </CardTitle>
-            <p className="text-[10px] text-muted-foreground uppercase font-bold mt-1">
+            <p className="text-xs text-muted-foreground uppercase font-bold mt-1">
               {path.length === 0 ? 'Visão Geral por Categoria' : path.length === 1 ? 'Detalhamento por Motivo' : 'Relação de Ordens de Produção'}
             </p>
           </div>
@@ -158,7 +157,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
                 <Button 
                   variant="ghost" 
                   size="icon" 
-                  className="h-7 w-7 rounded-full hover:bg-primary/10 transition-colors"
+                  className="rounded-full hover:bg-primary/10 transition-colors"
                   onClick={goBack}
                   title="Voltar um nível"
                 >
@@ -167,7 +166,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
                 <Button 
                   variant="ghost" 
                   size="icon" 
-                  className="h-7 w-7 rounded-full hover:bg-destructive/10 hover:text-destructive transition-colors"
+                  className="rounded-full hover:bg-destructive/10 hover:text-destructive transition-colors"
                   onClick={reset}
                   title="Fechar caminho"
                 >
@@ -175,18 +174,18 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
                 </Button>
               </div>
             )}
-            <Badge variant="outline" className="text-[10px] font-black border-primary/30">
+            <Badge variant="outline" className="text-xs font-black border-primary/30">
               {losses?.length || 0} REGISTROS
             </Badge>
           </div>
         </div>
         
         {/* Breadcrumbs */}
-        <nav className="flex items-center gap-1 mt-4 overflow-x-auto pb-1 no-scrollbar bg-black/20 p-1 rounded-lg">
+        <nav aria-label="Níveis da análise" className="flex items-center gap-1 mt-4 overflow-x-auto pb-1 no-scrollbar bg-black/20 p-1 rounded-lg">
           <button 
             onClick={reset}
             className={cn(
-              "text-[10px] font-black uppercase transition-all px-3 py-1.5 rounded-md flex items-center gap-1.5",
+              "text-xs font-black uppercase transition-all px-3 py-1.5 rounded-md flex items-center gap-1.5",
               path.length === 0 
                 ? "text-primary bg-primary/10 shadow-[0_0_10px_rgba(var(--primary),0.2)]" 
                 : "text-muted-foreground hover:text-foreground hover:bg-white/5"
@@ -201,7 +200,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
               <button 
                 onClick={() => setPath(path.slice(0, idx + 1))}
                 className={cn(
-                  "text-[10px] font-black uppercase transition-all px-3 py-1.5 rounded-md whitespace-nowrap",
+                  "text-xs font-black uppercase transition-all px-3 py-1.5 rounded-md whitespace-nowrap",
                   idx === path.length - 1 
                     ? "text-primary bg-primary/10 shadow-[0_0_10px_rgba(var(--primary),0.2)]" 
                     : "text-muted-foreground hover:text-foreground hover:bg-white/5"
@@ -248,13 +247,13 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
                       </div>
                       <div>
                         <p className="text-sm font-bold tracking-tight">{item.label}</p>
-                        {item.sublabel && <p className="text-[10px] text-muted-foreground uppercase">{item.sublabel}</p>}
+                        {item.sublabel && <p className="text-xs text-muted-foreground uppercase">{item.sublabel}</p>}
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="text-right">
                         <p className="text-sm font-black text-primary">{item.value}</p>
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase">UNID.</p>
+                        <p className="text-xs font-bold text-muted-foreground uppercase">UNID.</p>
                       </div>
                       {item.type !== 'job' && (
                         <ChevronRight className="h-4 w-4 text-muted-foreground/30 group-hover:text-primary transition-all group-hover:translate-x-1" />
