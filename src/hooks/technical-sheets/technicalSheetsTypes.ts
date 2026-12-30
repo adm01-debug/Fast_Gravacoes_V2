@@ -11,6 +11,7 @@ export interface TechnicalSheet {
   settings_ranges: Record<string, { min: string; max: string }> | null;
   ink_specifications: string | null;
   tooling_specifications: string | null;
+  status: 'draft' | 'published' | 'review_needed';
   version: number;
   is_active: boolean;
   created_at: string;
@@ -19,6 +20,8 @@ export interface TechnicalSheet {
   challenges_notes?: string | null;
   failure_scenarios?: string | null;
   quality_requirements?: string | null;
+  gold_standard_image_url?: string | null;
+  failure_standard_image_url?: string | null;
   quality_checklist?: Array<{ id: string; description: string; required: boolean }>;
   setup_instructions?: string | null;
   consumables?: Array<{ id: string; name: string; quantity: string; alternative?: string }>;
@@ -36,6 +39,7 @@ export interface TechnicalSheetStep {
   description: string;
   tips: string | null;
   warnings: string | null;
+  image_url?: string | null;
 }
 
 export interface TechnicalSheetMaterial {
