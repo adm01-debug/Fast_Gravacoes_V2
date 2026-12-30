@@ -1,18 +1,18 @@
 import { useState, useMemo } from 'react';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { format } from 'date-fns';
-import { Activity, Plus, AlertTriangle, CheckCircle, TrendingUp, Target, Settings, Zap, History, LayoutPanelTop, BrainCircuit, Sparkles, ArrowRightLeft, FileSpreadsheet } from 'lucide-react';
+import { Activity, Plus, AlertTriangle, CheckCircle, TrendingUp, Target, Settings, BrainCircuit, Sparkles, ArrowRightLeft, FileSpreadsheet, History, Save } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useSPCParameters, useSPCMeasurements, useSPCAlerts, useSPCMutations, calculateCapabilityIndices, detectRunRules, SPCParameter } from '@/features/analytics/hooks/useSPC';
+import { useSPCParameters, useSPCMeasurements, useSPCAlerts, useSPCCapability, useSPCMutations, calculateCapabilityIndices, detectRunRules, SPCParameter } from '@/features/analytics/hooks/useSPC';
 import { SPCCreateParameterModal } from '@/features/analytics/components/spc/SPCCreateParameterModal';
 import { SPCControlChart } from '@/features/analytics/components/spc/SPCControlChart';
 import { QualityHistogram } from '@/features/analytics/components/spc/QualityHistogram';
@@ -32,7 +32,12 @@ export default function SPCDashboard() {
   const { data: parameters, isLoading: loadingParams } = useSPCParameters();
   const { data: measurements } = useSPCMeasurements(selectedParameter?.id || null, 50);
   const { data: alerts } = useSPCAlerts(true);
-  const { createParameter, addMeasurement, acknowledgeAlert, calculateControlLimits } = useSPCMutations();
+  const {
+    data: lastCapability,
+    isLoading: loadingCapability,
+    isError: capabilityError,
+  } = useSPCCapability(selectedParameter?.id || null);
+  const { createParameter, addMeasurement, acknowledgeAlert, calculateControlLimits, saveCapabilitySnapshot } = useSPCMutations();
 
   const chartData = useMemo(() => {
     if (!measurements || !selectedParameter) return [];
@@ -99,22 +104,54 @@ export default function SPCDashboard() {
     }
   };
 
+  const handleSaveCapability = () => {
+    if (!selectedParameter || !capability || !measurements || measurements.length === 0) {
+      toast.error('Selecione um parâmetro com medições suficientes (mínimo 5) para registrar a capacidade.');
+      return;
+    }
+    // Período analisado = janela das medições que alimentaram o Cp/Cpk.
+    const momentos = measurements.map(m => m.measured_at).sort();
+    saveCapabilitySnapshot.mutate({
+      parameter_id: selectedParameter.id,
+      period_start: momentos[0],
+      period_end: momentos[momentos.length - 1],
+      sample_count: measurements.length,
+      mean: capability.mean,
+      std_deviation: capability.stdDev,
+      cp: capability.cp,
+      cpk: capability.cpk,
+    });
+  };
+
   const handleGenerateAIPlan = () => {
     if (!selectedParameter || !capability) return;
 
-    const context = `Parâmetro: ${selectedParameter.name}, Cp: ${capability.cp.toFixed(2)}, Cpk: ${capability.cpk.toFixed(2)}, Estabilidade: ${capability.performance}. Detectamos as seguintes violações: ${runRuleViolations.map(v => v.rule).join(', ')}.`;
+    // Plano de ação derivado dos dados reais do parâmetro (Cp/Cpk,
+    // estabilidade e violações de regras de corrida detectadas).
+    const tips: string[] = [];
+    // Recentralizar só ajuda quando a média está deslocada: Cpk bem abaixo
+    // de Cp. Processo centrado e muito variável tem Cp ≈ Cpk (< 1,33) e mover
+    // a média pioraria a capacidade.
+    if (capability.cpk < 1.33 && capability.cp - capability.cpk > 0.1) {
+      tips.push('Recentralizar o processo na meta (Cpk bem abaixo de Cp indica média deslocada)');
+    }
+    if (capability.cp < 1.33) {
+      tips.push('Reduzir a variabilidade intrínseca (Cp < 1,33: revisar setup, ferramenta e material)');
+    }
+    if (runRuleViolations.length > 0) {
+      tips.push('Investigar causas especiais de variação antes de ajustar o processo');
+    }
+    for (const v of runRuleViolations.slice(0, 3)) {
+      tips.push(`Corrigir violação detectada: ${v.rule}`);
+    }
+    if (tips.length === 0) {
+      tips.push('Processo capaz e estável — manter plano de amostragem atual');
+    }
 
-    toast.info('IA Analisando dados...', {
-      description: 'Consultando o Assistente Técnico para gerar plano de ação.'
+    toast.success(`Plano de ação — ${selectedParameter.name}`, {
+      description: tips.map((t, i) => `${i + 1}. ${t}`).join(' '),
+      duration: 12000,
     });
-
-    // We can navigate to the technical assistant or show a local dialog
-    // For now, let's simulate a sophisticated response
-    setTimeout(() => {
-      toast.success('Plano de Ação IA Gerado', {
-        description: `Recomendado: 1. Calibração de sensor de pressão. 2. Revisão do lote de tinta #${Math.floor(Math.random() * 9000)}. 3. Ajuste de velocidade de esteira para +5%.`
-      });
-    }, 2000);
   };
 
   return (
@@ -124,7 +161,7 @@ export default function SPCDashboard() {
         <Breadcrumbs />
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-black font-display tracking-tight flex items-center gap-3">
+            <h1 className="text-3xl font-black text-title tracking-tight flex items-center gap-3">
               <Activity className="h-8 w-8 text-primary" />
               Statistical Process Control (SPC)
             </h1>
@@ -174,13 +211,13 @@ export default function SPCDashboard() {
             </CardContent>
           </Card>
 
-          <Card className="glass-card border-amber-500/20 bg-amber-500/5">
+          <Card className="glass-card border-warning/20 bg-warning/5">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-2">
-                 <TrendingUp className="h-5 w-5 text-amber-500" />
-                 <Badge variant="outline" className="text-[10px] font-black uppercase text-amber-600 border-amber-500/30">Capacidade</Badge>
+                 <TrendingUp className="h-5 w-5 text-warning" />
+                 <Badge variant="outline" className="text-[10px] font-black uppercase text-warning border-warning/30">Capacidade</Badge>
               </div>
-              <p className="text-3xl font-black text-amber-600">{capability?.cpk?.toFixed(2) || '-'}</p>
+              <p className="text-3xl font-black text-warning">{capability?.cpk?.toFixed(2) || '-'}</p>
               <p className="text-xs text-muted-foreground uppercase font-bold tracking-widest">Cpk (Índice Médio)</p>
             </CardContent>
           </Card>
@@ -193,7 +230,7 @@ export default function SPCDashboard() {
               {loadingParams ? <p className="text-muted-foreground">Carregando...</p> : parameters && parameters.length > 0 ? (
                 <div className="space-y-2">
                   {parameters.map(param => (
-                    <div key={param.id} className={`p-3 rounded-lg border cursor-pointer transition-colors ${selectedParameter?.id === param.id ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'}`} onClick={() => setSelectedParameter(param)}>
+                    <div key={param.id} role="button" tabIndex={0} aria-label={`Selecionar parâmetro ${param.name}`} className={`p-3 rounded-lg border cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${selectedParameter?.id === param.id ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'}`} onClick={() => setSelectedParameter(param)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedParameter(param); } }}>
                       <div className="flex items-center justify-between">
                         <div><p className="font-medium">{param.name}</p><p className="text-sm text-muted-foreground">{param.target_value} {param.unit} (±{((param.upper_spec_limit - param.lower_spec_limit) / 2).toFixed(3)})</p></div>
                         <Badge variant={param.is_active ? 'default' : 'secondary'}>{param.is_active ? 'Ativo' : 'Inativo'}</Badge>
@@ -215,9 +252,9 @@ export default function SPCDashboard() {
             />
 
             {selectedParameter && runRuleViolations.length > 0 && (
-              <Card className="border-amber-500/20 bg-amber-500/5 overflow-hidden">
-                <CardHeader className="py-3 bg-amber-500/10">
-                   <CardTitle className="text-sm font-black uppercase tracking-widest text-amber-600 flex items-center gap-2">
+              <Card className="border-warning/20 bg-warning/5 overflow-hidden">
+                <CardHeader className="py-3 bg-warning/10">
+                   <CardTitle className="text-sm font-black uppercase tracking-widest text-warning flex items-center gap-2">
                      <BrainCircuit className="h-4 w-4" />
                      Análise Automática de Tendências (Western Electric)
                    </CardTitle>
@@ -225,20 +262,73 @@ export default function SPCDashboard() {
                 <CardContent className="pt-4">
                   <div className="grid gap-3 md:grid-cols-2">
                     {runRuleViolations.map((violation, idx) => (
-                      <div key={idx} className="p-3 rounded-lg bg-background border border-amber-500/30 flex items-start gap-3 shadow-sm">
-                         <div className="p-2 rounded-full bg-amber-500/10 text-amber-600">
+                      <div key={idx} className="p-3 rounded-lg bg-background border border-warning/30 flex items-start gap-3 shadow-sm">
+                         <div className="p-2 rounded-full bg-warning/10 text-warning">
                            <AlertTriangle className="h-4 w-4" />
                          </div>
                          <div>
-                            <p className="text-xs font-black uppercase text-amber-600 tracking-tighter">{violation.rule}</p>
+                            <p className="text-xs font-black uppercase text-warning tracking-tighter">{violation.rule}</p>
                             <p className="text-[11px] text-muted-foreground font-medium leading-tight mt-0.5">{violation.description}</p>
                          </div>
                       </div>
                     ))}
                   </div>
                   <p className="text-[10px] text-muted-foreground mt-4 italic">
-                    💡 A IA detectou padrões de variação não aleatória. Recomenda-se verificação de setup ou calibração de ferramenta.
+                    💡 Padrões de variação não aleatória detectados pelas regras de corrida. Recomenda-se verificação de setup ou calibração de ferramenta.
                   </p>
+                </CardContent>
+              </Card>
+            )}
+            {selectedParameter && (
+              <Card className="glass-card border-border/60 overflow-hidden">
+                <CardHeader className="py-3 bg-muted/40 border-b border-border/60">
+                  <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
+                    <History className="h-4 w-4" />
+                    Histórico de Capacidade do Processo
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-4 space-y-4">
+                  {loadingCapability ? (
+                    <p className="text-xs text-muted-foreground font-medium">Carregando último registro...</p>
+                  ) : capabilityError ? (
+                    <p className="text-xs text-destructive font-medium">
+                      Não foi possível carregar o histórico de capacidade deste parâmetro.
+                    </p>
+                  ) : lastCapability ? (
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Cp registrado</p>
+                        <p className="text-xl font-black">{lastCapability.cp?.toFixed(2) ?? '-'}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Cpk registrado</p>
+                        <p className="text-xl font-black">{lastCapability.cpk?.toFixed(2) ?? '-'}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Amostras</p>
+                        <p className="text-xl font-black">{lastCapability.sample_count}</p>
+                      </div>
+                      <div>
+                        <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Calculado em</p>
+                        <p className="text-sm font-bold">{format(new Date(lastCapability.calculated_at), 'dd/MM/yyyy HH:mm')}</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-muted-foreground font-medium italic">
+                      Nenhuma capacidade registrada para este parâmetro. Registre a atual para começar o histórico.
+                    </p>
+                  )}
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-2 text-[10px] font-bold uppercase h-8"
+                    onClick={handleSaveCapability}
+                    disabled={!capability || saveCapabilitySnapshot.isPending}
+                  >
+                    <Save className="h-3.5 w-3.5" />
+                    {saveCapabilitySnapshot.isPending ? 'Registrando...' : 'Registrar capacidade atual'}
+                  </Button>
                 </CardContent>
               </Card>
             )}
@@ -262,19 +352,23 @@ export default function SPCDashboard() {
                         <div>
                           <p className="text-xs font-bold uppercase">Ajuste de Tolerância</p>
                           <p className="text-[11px] text-muted-foreground leading-tight">
-                            Com base no Cp de {(capability?.cp || 0).toFixed(2)}, você pode reduzir a tolerância em 15% sem afetar o refugo.
+                            {capability && capability.cp >= 1.33
+                              ? `Com Cp de ${capability.cp.toFixed(2)}, a tolerância pode ser reduzida em até ${Math.min(50, Math.floor((1 - 1.33 / capability.cp) * 100))}% mantendo Cp ≥ 1,33.`
+                              : `Cp de ${(capability?.cp || 0).toFixed(2)}: sem margem para reduzir tolerância — primeiro reduza a variabilidade.`}
                           </p>
                         </div>
                       </div>
 
                       <div className="flex items-start gap-3">
-                        <div className="mt-1 p-1.5 rounded-md bg-emerald-500/10 text-emerald-600">
+                        <div className="mt-1 p-1.5 rounded-md bg-success/10 text-success">
                           <FileSpreadsheet className="h-3.5 w-3.5" />
                         </div>
                         <div>
-                          <p className="text-xs font-bold uppercase text-emerald-600">Traceabilidade de Lote</p>
+                          <p className="text-xs font-bold uppercase text-success">Dispersão do Processo</p>
                           <p className="text-[11px] text-muted-foreground leading-tight">
-                            Correlação detectada: Variação de {selectedParameter.name} aumenta 5% no final de turnos noturnos.
+                            {capability
+                              ? `Desvio padrão de ${capability.stdDev.toFixed(3)} e média em ${capability.mean.toFixed(3)} — compare com a meta de ${selectedParameter.target_value ?? '—'}.`
+                              : 'Sem dados de capacidade para este parâmetro.'}
                           </p>
                         </div>
                       </div>
