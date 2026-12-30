@@ -83,11 +83,9 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
           (s === 'revenue' && j.status === 'finished') ||
           (s === 'queue' && (j.status === 'scheduled' || j.status === 'queue')) ||
           (s === 'production' && j.status === 'production') ||
-          (segment.includes('Studio') && (
-            (segment === 'Studio Alfa' && j.technique_id?.includes('Laser')) ||
-            (segment === 'Studio Beta' && j.technique_id?.includes('UV')) ||
-            (segment === 'Studio Gamma' && !j.technique_id?.includes('Laser') && !j.technique_id?.includes('UV'))
-          ))
+          // O segmento é o `techniques.id` (`laser`, `uv`, `bordado`…); comparar
+          // por substring maiúscula nunca casava com o slug do banco.
+          (segment !== 'all' && j.technique_id === segment)
         );
       }).map((j: BIJob) => {
         const total = (j.produced_quantity || j.quantity || 1) + (j.lost_pieces || 0);
@@ -111,20 +109,24 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
     if (!biMetrics.machineUtilization) return [];
     const machineGroups: Record<string, MachineUtil[]> = {};
     (biMetrics.machineUtilization || []).forEach((m: MachineUtil) => {
-      const studioName = m.technique.includes('Laser') ? 'Studio Alfa' :
-                        m.technique.includes('UV') ? 'Studio Beta' :
-                        'Studio Gamma';
+      // Agrupa pelo nome da própria técnica do cadastro. O de-para antigo
+      // procurava 'Laser'/'UV' com maiúscula num valor que vem em minúsculo,
+      // então tudo caía em "Studio Gamma".
+      const studioName = m.technique || 'Sem técnica';
       if (!machineGroups[studioName]) machineGroups[studioName] = [];
       machineGroups[studioName].push(m);
     });
-    return Object.entries(machineGroups).map(([name, machines]: [string, MachineUtil[]]) => {
+    const palette = [CHART_COLORS.primary, CHART_COLORS.purple, CHART_COLORS.cyan];
+    return Object.entries(machineGroups).map(([name, machines]: [string, MachineUtil[]], idx: number) => {
       const totalJobs = (machines || []).reduce((sum: number, m: MachineUtil) => sum + (m.totalJobs || 0), 0);
       const avgUtilization = (machines || []).reduce((sum: number, m: MachineUtil) => sum + (m.utilization || 0), 0) / (machines?.length || 1);
       return {
         name,
         jobs: totalJobs,
         utilization: avgUtilization,
-        color: name === 'Studio Alfa' ? CHART_COLORS.primary : name === 'Studio Beta' ? CHART_COLORS.purple : CHART_COLORS.cyan
+        // Cor por posição: as técnicas vêm do cadastro e podem ser trocadas sem
+        // que o código precise saber os nomes.
+        color: palette[idx % palette.length]
       };
     }).sort((a, b) => b.jobs - a.jobs);
   }, [biMetrics.machineUtilization]);
