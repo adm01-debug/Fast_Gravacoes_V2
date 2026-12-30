@@ -7,6 +7,7 @@ import { useDeviceDetection } from '@/hooks/useDeviceDetection';
 import { toast } from 'sonner';
 import { AuthService } from '../services/authService';
 import { logger } from '@/lib/logger';
+import { authLimiter } from '@/lib/rateLimiter';
 import { logSecurityEvent } from '@/features/admin/hooks/useSecurityEvents';
 import { offlineStorage } from '@/lib/offlineStorage';
 import { assinarSaidaDeSessao, publicarSaidaDeSessao } from '@/lib/crossTabSync';
@@ -403,6 +404,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = async (email: string, password: string) => {
+    // A.16.20: o balde de autenticacao existia na lib e nunca era consultado.
+    // Segura a rajada no proprio navegador antes de gerar requisicao; a borda
+    // real continua sendo o lockout do servidor logo abaixo.
+    if (!authLimiter.tryAcquire()) {
+      const esperaSegundos = Math.max(1, Math.ceil(authLimiter.getWaitTime() / 1000));
+      return {
+        error: new LockoutError(
+          `Muitas tentativas de acesso em sequencia. Aguarde ${esperaSegundos} segundo(s) e tente de novo.`,
+          { remainingMinutes: Math.ceil(esperaSegundos / 60) },
+        ),
+      };
+    }
+
     const lockoutStatus = await AuthService.checkLockout(email);
 
         if (lockoutStatus.geo_blocked) {
