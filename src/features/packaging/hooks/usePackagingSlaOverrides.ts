@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
+import type { PackagingSettings } from './usePackagingSettings';
 
 export interface PackagingSlaOverride {
   id: string;

@@ -1,6 +1,7 @@
 import { useState, Suspense, useMemo, memo, useCallback, useEffect } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useTranslation } from 'react-i18next';
+import { Helmet } from 'react-helmet-async';
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -100,7 +101,6 @@ import { KPIPageSkeleton, ChartSkeleton, TableSkeleton } from '@/components/load
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { CreateScheduleModal } from '@/features/maintenance/components/CreateScheduleModal';
 import { MachineDowntimeTab } from '@/components/machines/MachineDowntimeTab';
-import { usePageTitle } from '@/hooks/usePageTitle';
 
 // Lazy load heavy dashboard components
 const OEEMachineTable = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEMachineTable').then(m => ({ default: m.OEEMachineTable })));
@@ -198,7 +198,6 @@ function PresetsSalvos({ presets, onApply, onDelete, onRename }: PresetsSalvosPr
 }
 
 const OEEDashboard = memo(function OEEDashboard() {
-  usePageTitle("OEE Dashboard | FAST GRAVAÇÕES", { "description": "Análise de Eficiência Global dos Equipamentos (OEE) e indicadores de performance industrial." });
   const { t } = useTranslation();
   const {
     period, setPeriod,
@@ -367,6 +366,11 @@ const OEEDashboard = memo(function OEEDashboard() {
   return (
     <MainLayout>
       <div className="p-6 space-y-6">
+        <Helmet>
+          <title>OEE Dashboard | FAST GRAVAÇÕES</title>
+          <meta name="description" content="Análise de Eficiência Global dos Equipamentos (OEE) e indicadores de performance industrial." />
+        </Helmet>
+
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative">
           <div className="absolute -top-10 -left-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl -z-10" />
@@ -530,28 +534,26 @@ const OEEDashboard = memo(function OEEDashboard() {
             <div className="flex-1 space-y-2">
               <div className="flex items-center gap-2">
                  <Badge className="bg-primary/20 text-primary border-primary/30 animate-pulse uppercase text-[10px] font-black">Studio Intelligence</Badge>
-                 <h2 className="text-xl font-bold tracking-tight">Análise Preditiva FAST - {data.hasOEEData ? `${data.overallOEE.toFixed(1)}%` : '—'}</h2>
+                 <h2 className="text-xl font-bold tracking-tight">Análise Preditiva FAST - {data.overallOEE.toFixed(1)}%</h2>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                {!data.hasOEEData
-                  ? "Sem jobs finalizados neste período — configure um intervalo com produção concluída para ver a análise preditiva."
-                  : data.overallOEE >= 85
-                    ? "Sua operação atingiu o nível de excelência industrial. A sincronia entre Studios e Materiais está otimizada."
-                    : `Detectamos gargalos no Studio ${data.byStudio[0]?.studioName || 'Principal'}. A performance com ${data.byMaterial[0]?.material || 'materiais variados'} pode ser melhorada em ${(85 - data.overallOEE).toFixed(1)}% para atingir a meta global.`}
+                {data.overallOEE >= 85 
+                  ? "Sua operação atingiu o nível de excelência industrial. A sincronia entre Studios e Materiais está otimizada." 
+                  : `Detectamos gargalos no Studio ${data.byStudio[0]?.studioName || 'Principal'}. A performance com ${data.byMaterial[0]?.material || 'materiais variados'} pode ser melhorada em ${(85 - data.overallOEE).toFixed(1)}% para atingir a meta global.`}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3 bg-background/40 p-4 rounded-2xl border border-border/50 backdrop-blur-sm">
               <div className="text-center px-4 border-r border-border/50">
-                 <p className="text-2xl font-black text-primary">{data.hasOEEData ? `${data.overallAvailability.toFixed(0)}%` : '—'}</p>
+                 <p className="text-2xl font-black text-primary">{data.overallAvailability.toFixed(0)}%</p>
                  <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('oee.availabilityShort', 'Disponib.')}</p>
               </div>
               <div className="text-center px-4 border-r border-border/50">
-                 <p className="text-2xl font-black text-indicator-info">{data.hasOEEData ? `${data.overallPerformance.toFixed(0)}%` : '—'}</p>
+                 <p className="text-2xl font-black text-indicator-info">{data.overallPerformance.toFixed(0)}%</p>
                  <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('oee.performanceShort', 'Perform.')}</p>
               </div>
               <div className="text-center px-4">
-                 <p className="text-2xl font-black text-accent-purple">{data.hasOEEData ? `${data.overallQuality.toFixed(0)}%` : '—'}</p>
+                 <p className="text-2xl font-black text-accent-purple">{data.overallQuality.toFixed(0)}%</p>
                  <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('common.quality', 'Qualidade')}</p>
               </div>
             </div>
@@ -591,7 +593,7 @@ const OEEDashboard = memo(function OEEDashboard() {
           <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
             <Card className="border-l-4 border-l-indicator-info bg-indicator-info/10">
               <CardHeader className="p-4 pb-0">
-                <Badge variant="outline" className="text-[11px] font-black uppercase border-indicator-info/30 text-indicator-info">Insights</Badge>
+                <Badge variant="outline" className="text-[11px] font-black uppercase border-indicator-info/30 text-indicator-info">Hyper</Badge>
               </CardHeader>
               <CardContent className="p-4 pt-2 flex gap-4">
                 <div className="h-10 w-10 rounded-full bg-indicator-info/20 flex items-center justify-center shrink-0">

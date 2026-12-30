@@ -1,5 +1,6 @@
-import { Suspense, useMemo, ComponentType, useState, useCallback, useEffect } from 'react';
+import { Suspense, useMemo, ComponentType, useState, useCallback } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
@@ -10,7 +11,6 @@ import { ResponsiveGrid } from '@/components/layout/ResponsiveContainer';
 import { StatsCard } from '@/components/dashboard/StatsCard';
 import { useOperatorDashboardData } from '@/features/production';
 import { useDashboardLayout, WidgetConfig } from '@/hooks/useDashboardLayout';
-import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
 import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { StatsCardSkeleton, ContentTransition } from '@/components/loading';
@@ -25,6 +25,7 @@ import { ActivityLog, useRecentActivity } from '@/components/activity/ActivityLo
 import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineBanner';
 import { GamificationBanner } from '@/components/dashboard/GamificationBanner';
 import { QuickActions } from '@/components/dashboard/QuickActions';
+import { useSmartDelayAlerts } from '@/hooks/useSmartDelayAlerts';
 import { usePerformanceMetrics } from '@/features/production';
 
 import { VoiceButton } from '@/components/voice/VoiceCommands';
@@ -46,7 +47,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 import { ResumeCard } from '@/components/dashboard/ResumeCard';
-import { usePageTitle } from '@/hooks/usePageTitle';
 import {
   Calendar,
   CheckCircle2,
@@ -119,7 +119,6 @@ const WIDGET_COMPONENTS: Record<string, WidgetComponentConfig> = {
 const COORDINATOR_ONLY_WIDGETS = ['sequencing', 'loadbalancing', 'bottleneck', 'conflicts'];
 
 const Index = () => {
-  usePageTitle("Dashboard | FAST GRAVAÇÕES", { "description": "Painel de controle principal do sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO.", "og:title": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO", "og:description": "QUALIDADE + VELOCIDADE", "og:type": "website" });
   const { t } = useTranslation();
   const { metrics } = usePerformanceMetrics('Dashboard');
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
@@ -128,6 +127,7 @@ const Index = () => {
   });
   const { stats, machines, isLoading, isOperator, isCoordinator } = useOperatorDashboardData(dateRange);
   const { profile } = useAuth();
+  useSmartDelayAlerts(); // Run background delay monitoring
   const {
     widgets,
     isEditMode,
@@ -137,14 +137,6 @@ const Index = () => {
     resetLayout,
     getWidgetsBySection,
   } = useDashboardLayout();
-
-  // A.18b.16: a paleta tinha "Personalizar Dashboard" e o comando so fechava
-  // o menu. Agora o painel aceita endereco que ja abre em modo de edicao
-  // (?editar=1), usado pela paleta e por link compartilhado.
-  const modoEdicaoPorLink = useDeepLinkFlag('editar');
-  useEffect(() => {
-    if (modoEdicaoPorLink) setIsEditMode(true);
-  }, [modoEdicaoPorLink, setIsEditMode]);
 
   const handleToggleWidgetVisibility = useCallback((id: string) => {
     toggleWidgetVisibility(id);
@@ -209,6 +201,13 @@ const Index = () => {
 
   return (
     <MainLayout>
+      <Helmet>
+        <title>Dashboard | FAST GRAVAÇÕES</title>
+        <meta name="description" content="Painel de controle principal do sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO." />
+        <meta property="og:title" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO" />
+        <meta property="og:description" content="QUALIDADE + VELOCIDADE" />
+        <meta property="og:type" content="website" />
+      </Helmet>
       {/* Offline Banner */}
       <OfflineBanner />
 

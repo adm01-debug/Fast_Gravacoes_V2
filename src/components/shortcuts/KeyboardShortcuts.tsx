@@ -2,7 +2,6 @@ import * as React from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "next-themes";
 import { useDirtyGuard } from "@/contexts/DirtyFormContext";
-import { useUserPreferences } from "@/contexts/UserPreferencesContext";
 import {
   Dialog,
   DialogContent,
@@ -12,7 +11,6 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Keyboard } from "lucide-react";
-import { ROUTE_PATHS } from '@/routes/routePaths';
 
 interface Shortcut {
   keys: string[];
@@ -93,7 +91,7 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       { keys: ["g", "s"], description: "Ir para Configurações", action: () => navigate("/settings"), category: "navigation" },
 
       // Actions
-      { keys: ["n"], description: "Nova Ordem", action: () => navigate(ROUTE_PATHS.newJob), category: "actions" },
+      { keys: ["n"], description: "Nova Ordem", action: () => navigate("/new-job"), category: "actions" },
       { keys: ["s"], description: "Abrir Scanner", action: () => navigate("/scanner"), category: "actions" },
 
       // View
@@ -113,14 +111,6 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
   const allShortcuts = React.useMemo(
     () => [...defaultShortcuts, ...shortcuts],
     [defaultShortcuts, shortcuts]
-  );
-
-  // A.18.109: com os atalhos desligados nas preferências, só a ajuda "?"
-  // continua respondendo — ninguém fica sem descobrir como religar.
-  const { preferences } = useUserPreferences();
-  const atalhosEmUso = React.useMemo(
-    () => (preferences.shortcutsEnabled ? allShortcuts : allShortcuts.filter((s) => s.category === 'help')),
-    [allShortcuts, preferences.shortcutsEnabled]
   );
 
   // Track key sequence for multi-key shortcuts
@@ -164,7 +154,7 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       setKeySequence(newSequence);
 
       // Check for matching shortcut
-      const matchingShortcut = atalhosEmUso.find((s) =>
+      const matchingShortcut = allShortcuts.find((s) =>
         s.keys.every((k, i) => k.toLowerCase() === newSequence[i]?.toLowerCase())
       );
 
@@ -182,7 +172,7 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       }
 
       // Check if current sequence could lead to a valid shortcut
-      const possibleMatch = atalhosEmUso.some((s) =>
+      const possibleMatch = allShortcuts.some((s) =>
         s.keys.slice(0, newSequence.length).every(
           (k, i) => k.toLowerCase() === newSequence[i]?.toLowerCase()
         )
@@ -200,7 +190,7 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [keySequence, atalhosEmUso, confirmIfDirty]);
+  }, [keySequence, allShortcuts, confirmIfDirty]);
 
   const contextValue: KeyboardShortcutsContextValue = React.useMemo(
     () => ({

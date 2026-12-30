@@ -5,14 +5,12 @@ import { Bell } from 'lucide-react';
 import { AppSidebar } from './AppSidebar';
 import { ThemeToggle } from './ThemeToggle';
 import { OfflineStatusBanner } from '../offline/OfflineStatusBanner';
-import { UpdateAvailableBanner } from '../pwa/UpdateAvailableBanner';
 import { SkipLinks, MainContent } from '../accessibility';
 import { NetworkStatusIndicator, NetworkStatusIcon, useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { SessionProvider, useAuth } from '@/features/auth';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useNotifications } from '@/features/notifications';
-import { useSincronizacaoEntreAbas } from '@/hooks/useSincronizacaoEntreAbas';
 import { InAppNotificationBell } from '@/features/notifications/components/InAppNotificationBell';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -43,7 +41,6 @@ import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useBackNavigation } from '@/hooks/use-back-navigation';
 import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
 import { CommandPaletteTriggerAdvanced } from '@/components/navigation/CommandPaletteAdvanced';
-import { CopyViewLinkButton } from '@/components/navigation/CopyViewLinkButton';
 import { useTrackLastVisited } from '@/hooks/useLastVisitedRoute';
 
 
@@ -59,17 +56,6 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { isMobile } = useDevice();
   const location = useLocation();
   const { unreadCount } = useNotifications();
-
-  // A.10.13: o sino, os alertas de manutencao e o SLA de embalagem mostram
-  // numeros que mudam em outra aba; aqui a tela avisa quais escopos exibe para
-  // receber o aviso e descartar o cache velho.
-  useSincronizacaoEntreAbas([
-    'notifications',
-    'maintenance-alerts-history',
-    'ml-predictions-history',
-    'push-notifications-history',
-    'packaging-overdue',
-  ]);
   const { user } = useAuth();
   const { isOnline } = useNetworkStatus();
   // A.18.26: mesma sequencia do BackButton (sentinela -> formulario sujo ->
@@ -130,7 +116,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   }, [location.pathname]);
 
   // Swipe to back on mobile
-  const { ref: swipeRef, direction: swipeDirection, distance: swipeDistance, swiping: swipingBack } = useSwipeGesture({
+  const { ref: swipeRef } = useSwipeGesture({
     onSwipeRight: () => {
       if (isMobile && location.pathname !== '/' && location.pathname !== '/auth') {
         // Sentinela ativa = dialog aberto — Back fecha o dialog, não
@@ -139,9 +125,7 @@ export function MainLayout({ children }: MainLayoutProps) {
       }
     },
     threshold: 80,
-    preventScroll: false,
-    // A.18.153: so a borda esquerda inicia o "Voltar" por gesto.
-    edgeWidth: 32,
+    preventScroll: false
   });
 
 
@@ -169,13 +153,8 @@ export function MainLayout({ children }: MainLayoutProps) {
         >
 
           <OfflineStatusBanner />
-          <UpdateAvailableBanner />
           <Suspense fallback={null}>
-            <SwipeIndicator
-              swiping={swipingBack}
-              direction={swipeDirection}
-              distance={swipeDistance}
-            />
+            <SwipeIndicator />
           </Suspense>
 
           {/* Desktop top bar */}
@@ -271,7 +250,6 @@ export function MainLayout({ children }: MainLayoutProps) {
                 <Suspense fallback={null}>
                   <CommandPaletteTriggerAdvanced />
                 </Suspense>
-                <CopyViewLinkButton />
                 <SectionErrorBoundary section="Busca global" compact>
                   <Suspense fallback={EmptyFallback}>
                     <GlobalSearchBar className="hidden md:block w-full min-w-[14rem] max-w-sm" />
