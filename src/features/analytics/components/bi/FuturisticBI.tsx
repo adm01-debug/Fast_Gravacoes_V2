@@ -1,4 +1,5 @@
-import { useMemo, useState, useCallback, useEffect, lazy, Suspense } from 'react';
+import { useMemo, useState, useCallback, Suspense } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -27,28 +28,22 @@ import { useBIExport } from '@/features/admin';
 import { BITooltip } from './BITooltip';
 import { BIEmptyState } from './BIEmptyState';
 import { BILoadingSkeleton } from './BILoadingSkeleton';
-const BIAIInsights = lazy(() => import('./BIAIInsights').then(m => ({ default: m.BIAIInsights })));
+const BIAIInsights = lazyWithRetry(() => import('./BIAIInsights').then(m => ({ default: m.BIAIInsights })));
 import { BIPredictiveROI } from './BIPredictiveROI';
 import { CHART_COLORS, GRADIENTS } from '@/constants/biConstants';
 
 import { BIJob, BIMetrics, BIProps } from './types';
+import { BIMetrics as BIPredictiveROIMetrics } from '@/features/analytics/types';
 import { Job } from '@/types/job';
+
+type MachineUtil = NonNullable<BIMetrics['machineUtilization']>[number];
+type StatusSlice = BIMetrics['statusDistribution'][number];
 
 export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
   const navigate = useNavigate();
   const { operators } = useOperatorProductivity(30);
   const { stats: tpmStats } = useTPM();
   const { isExporting, handleExport: baseHandleExport } = useBIExport(biMetrics);
-  const [lastUpdated, setLastUpdated] = useState(new Date());
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (Math.random() > 0.8) {
-        setLastUpdated(new Date());
-      }
-    }, 30000);
-    return () => clearInterval(interval);
-  }, []);
 
   const jobsWithLosses = useMemo(() => {
     if (!biMetrics.periodJobsList) return [];
@@ -119,17 +114,17 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
 
   const studioData = useMemo(() => {
     if (!biMetrics.machineUtilization) return [];
-    const machineGroups: Record<string, BIMetrics['machineUtilization']> = {};
-    (biMetrics.machineUtilization || []).forEach((m: any) => {
+    const machineGroups: Record<string, MachineUtil[]> = {};
+    (biMetrics.machineUtilization || []).forEach((m: MachineUtil) => {
       const studioName = m.technique.includes('Laser') ? 'Studio Alfa' :
                         m.technique.includes('UV') ? 'Studio Beta' :
                         'Studio Gamma';
       if (!machineGroups[studioName]) machineGroups[studioName] = [];
       machineGroups[studioName].push(m);
     });
-    return Object.entries(machineGroups).map(([name, machines]: [string, any]) => {
-      const totalJobs = (machines || []).reduce((sum: number, m: any) => sum + (m.totalJobs || 0), 0);
-      const avgUtilization = (machines || []).reduce((sum: number, m: any) => sum + (m.utilization || 0), 0) / (machines?.length || 1);
+    return Object.entries(machineGroups).map(([name, machines]: [string, MachineUtil[]]) => {
+      const totalJobs = (machines || []).reduce((sum: number, m: MachineUtil) => sum + (m.totalJobs || 0), 0);
+      const avgUtilization = (machines || []).reduce((sum: number, m: MachineUtil) => sum + (m.utilization || 0), 0) / (machines?.length || 1);
       return {
         name,
         jobs: totalJobs,
@@ -146,7 +141,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
     const min = Math.min(...values);
     const diff = max - min;
     const avg = values.reduce((a, b) => a + b, 0) / values.length;
-    const deviation = (diff / avg) * 100;
+    const deviation = avg > 0 ? (diff / avg) * 100 : 0;
     let status = 'Equilibrado';
     let color = 'text-success';
     if (deviation > 50) { status = 'Desequilibrado'; color = 'text-destructive'; }
@@ -339,7 +334,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
             <ResponsiveContainer width="100%" height={300}>
               <RechartsPieChart>
                 <Pie data={biMetrics.statusDistribution} innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
-                  {biMetrics.statusDistribution.map((entry: any, index: number) => <Cell key={`cell-${index}`} fill={entry.color} />)}
+                  {biMetrics.statusDistribution.map((entry: StatusSlice, index: number) => <Cell key={`cell-${index}`} fill={entry.color} />)}
                 </Pie>
                 <RechartsTooltip content={<BITooltip />} />
                 <Legend layout="vertical" align="right" verticalAlign="middle" />
@@ -352,15 +347,15 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
           <LossesTable
-            jobs={jobsWithLosses as any}
+            jobs={jobsWithLosses as unknown as Job[]}
             onExport={handleExport}
             onShowDetails={(job) => handleDrillDown(`PERDAS DETALHADAS: ${job.order_number || job.id}`, 'lost')}
           />
         </div>
         <Suspense fallback={<div className="h-full bg-black/20 animate-pulse rounded-2xl" />}>
-          <BIAIInsights biMetrics={biMetrics as any} oeeData={oeeData} />
+          <BIAIInsights biMetrics={biMetrics} oeeData={oeeData} />
         </Suspense>
-        <BIPredictiveROI biMetrics={biMetrics as any} />
+        <BIPredictiveROI biMetrics={biMetrics as unknown as BIPredictiveROIMetrics} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
