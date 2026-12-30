@@ -1,81 +1,39 @@
 import { useMemo, useState, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { logger } from '@/lib/logger';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 import { useOEE } from '@/features/production';
 import { useSchedulingData } from '@/features/jobs';
 import { useOperators } from '@/features/production';
 import { useOperatorMachines } from '@/features/production';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { BIStatCard } from '@/features/analytics/components/bi/BIStatCard';
 import { BILoadingSkeleton } from '@/features/analytics/components/bi/BILoadingSkeleton';
 import { BIPeriodFilters } from '@/features/analytics/components/bi/BIPeriodFilters';
 import { BIHeader } from '@/features/analytics/components/bi/BIHeader';
 import { FuturisticBI } from '@/features/analytics/components/bi/FuturisticBI';
 import { BINormalView } from '@/features/analytics/components/bi/BINormalView';
+import { BIComparisonView, ComparisonKPICard } from '@/features/analytics/components/bi/BIComparisonView';
 import { DrillDownDialog } from '@/features/analytics/components/bi/drilldown/DrillDownDialog';
 import { BIJob, BIMetrics as BIMetricsTyped } from '@/features/analytics/components/bi/types';
-import { useToast } from '@/hooks/use-toast';
-import {
-  TrendingUp, AlertTriangle, Printer, CheckCircle, Clock, Target,
-  BarChart3, PieChart, LineChart, ArrowUp, ArrowDown, Minus,
-  Gauge, Activity, ArrowRight, Package, Layout
-} from 'lucide-react';
-import {
-  AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
-  LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, Legend
-} from '@/lib/recharts';
+import { toast } from 'sonner';
+import { ClipboardList, Package, AlertTriangle, Target } from 'lucide-react';
+import { sanitizeCsvCell } from '@/lib/csvSafety';
 import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { cn } from '@/lib/utils';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DelaysAnalysis } from '@/features/analytics/components/bi/delays/DelaysAnalysis';
-import { LossesTable } from '@/features/analytics/components/bi/losses/LossesTable';
-import { AIInsights } from '@/features/analytics/components/bi/AIInsights';
 
-import { BIMetrics as BIMetricsLegacy, BIJob as BIJobLegacy } from '@/features/analytics/types';
 type PeriodFilter = '7d' | '30d' | '90d' | 'custom';
 interface DateRange { from: Date; to: Date; }
 
-import { CHART_COLORS, PIE_COLORS, STUDIO_MAP, STUDIO_LIST } from '@/constants/biConstants';
+import { PIE_COLORS, buildStudioOptions, getStudioTechniqueIds } from '@/constants/biConstants';
+import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
+import { formatarNumero } from '@/lib/format';
 
-function getComparisonDelta(current: number, previous: number) {
-  if (previous === 0) return { delta: 0, trend: 'neutral' as const };
-  const delta = ((current - previous) / previous) * 100;
-  return { delta: Math.abs(delta), trend: delta > 0 ? 'up' as const : delta < 0 ? 'down' as const : 'neutral' as const };
-}
 
-function ComparisonKPICard({ title, value1, value2, icon: Icon, format: formatFn = (v: number) => v.toLocaleString(), higherIsBetter = true }: { title: string; value1: number; value2: number; icon: React.ElementType; format?: (v: number) => string; higherIsBetter?: boolean }) {
-  const { delta, trend } = getComparisonDelta(value1, value2);
-  const isPositive = higherIsBetter ? trend === 'up' : trend === 'down';
-  return (
-    <Card className="card-interactive overflow-hidden group hover:shadow-glow-primary transition-all duration-300">
-      <CardContent className="pt-6">
-        <div className="flex items-start justify-between mb-4">
-          <p className="text-sm font-medium text-muted-foreground">{title}</p>
-          <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-all"><Icon className="h-5 w-5 text-primary" /></div>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div><p className="text-xs text-muted-foreground">Período 1</p><p className="text-2xl font-bold gradient-text">{formatFn(value1)}</p></div>
-          <div><p className="text-xs text-muted-foreground">Período 2</p><p className="text-2xl font-bold text-muted-foreground">{formatFn(value2)}</p></div>
-        </div>
-        <div className={cn("mt-4 flex items-center gap-2 text-sm font-medium", isPositive ? "text-success" : trend === 'neutral' ? "text-muted-foreground" : "text-primary")}>
-          {trend === 'up' ? <ArrowUp className="h-4 w-4" /> : trend === 'down' ? <ArrowDown className="h-4 w-4" /> : <Minus className="h-4 w-4" />}
-          <span>{delta.toFixed(1)}% {trend === 'up' ? 'maior' : trend === 'down' ? 'menor' : 'igual'}</span>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
 
 export default function BIDashboard() {
   const navigate = useNavigate();
-  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>('30d');
   const [customRange, setCustomRange] = useState<DateRange>({ from: subDays(new Date(), 30), to: new Date() });
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
@@ -83,10 +41,11 @@ export default function BIDashboard() {
   const [periodFilter2, setPeriodFilter2] = useState<PeriodFilter>('30d');
   const [customRange2, setCustomRange2] = useState<DateRange>({ from: subDays(new Date(), 60), to: subDays(new Date(), 31) });
   const [isCalendarOpen2, setIsCalendarOpen2] = useState(false);
-  const [viewMode, setViewMode] = useState<'futuristic' | 'classic'>('futuristic');
+  const [viewMode] = useState<'futuristic' | 'classic'>('futuristic');
   const [studioFilter, setStudioFilter] = useState<string>('all');
   const [collaboratorFilter, setCollaboratorFilter] = useState<string>('all');
   const [machineFilter, setMachineFilter] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useState<string>('');
   const [drillDownOpen, setDrillDownOpen] = useState(false);
   const [drillDownTitle, setDrillDownTitle] = useState('');
   const [drillDownJobs, setDrillDownJobs] = useState<BIJob[]>([]);
@@ -96,9 +55,9 @@ export default function BIDashboard() {
     return periodFilter === '7d' ? 7 : periodFilter === '90d' ? 90 : 30;
   }, [periodFilter, customRange]);
 
-  const { data: kpis, isLoading: kpisLoading } = useKPIs();
-  const { data: oeeData, isLoading: oeeLoading } = useOEE(periodDays);
-  const { jobs, machines, techniques, isLoading: schedulingLoading } = useSchedulingData();
+  const { data: kpis, isLoading: kpisLoading, error: kpisError } = useKPIs();
+  const { data: oeeData, isLoading: oeeLoading, error: oeeError } = useOEE(periodDays);
+  const { jobs, machines, techniques, isLoading: schedulingLoading, error: schedulingError } = useSchedulingData();
   const { data: operators } = useOperators();
   const { assignments } = useOperatorMachines();
   const isLoading = kpisLoading || oeeLoading || schedulingLoading;
@@ -128,6 +87,14 @@ export default function BIDashboard() {
       filteredJobs = filteredJobs.filter(j => j.machine_id === machineFilter);
     }
 
+    const busca = searchTerm.trim().toLowerCase();
+    if (busca) {
+      filteredJobs = filteredJobs.filter(j =>
+        [j.order_number, j.product, j.client]
+          .some((campo) => String(campo ?? '').toLowerCase().includes(busca)),
+      );
+    }
+
     if (collaboratorFilter !== 'all') {
       const assignedMachineIds = assignments
         ?.filter(a => a.operator_id === collaboratorFilter)
@@ -136,12 +103,10 @@ export default function BIDashboard() {
     }
 
     if (studioFilter !== 'all') {
-      const studioMap: Record<string, string[]> = {
-        'Studio Alfa': ['laser-co2', 'laser-fiber'],
-        'Studio Beta': ['uv-print', 'sublimation'],
-        'Studio Gamma': ['pad-printing', 'silkscreen', 'embroidery']
-      };
-      const allowedTechniques = studioMap[studioFilter] || [];
+      // O segmento é o próprio id da técnica (`jobs.technique_id`), tirado do
+      // cadastro em `buildStudioOptions` — antes o de-para listava ids que não
+      // existiam em `public.techniques` e o filtro deixava a tela vazia.
+      const allowedTechniques = getStudioTechniqueIds(studioFilter, techniques);
       filteredJobs = filteredJobs.filter(j => j.technique_id && allowedTechniques.includes(j.technique_id));
     }
 
@@ -213,14 +178,14 @@ export default function BIDashboard() {
       totalPieces: filteredJobs.reduce((sum, j) => sum + (j.quantity || 0), 0),
       completedPieces: periodCompletedPieces,
       lostPieces: periodLostPieces,
-      avgEfficiency: '95%',
-      lossImpact: periodLostPieces * 15,
       statusDistribution, 
       dailyTrend, 
       techniquePerformance,
       machineUtilization: machineUtilization.slice(0, 10),
       periodJobs: filteredJobs.length, 
-      periodJobsList: filteredJobs.map(j => ({ ...j, efficiency: '95%' } as BIJob)), 
+      // Rendimento calculado do que foi registrado na OS. O '95%' fixo que
+      // ficava aqui vazava para o CSV exportado (useBIExport) como se fosse medição.
+      periodJobsList: filteredJobs.map(j => ({ ...j, efficiency: jobEfficiencyLabel(j) } as BIJob)),
       periodCompletedJobs, 
       periodCompletedPieces,
       periodLostPieces, 
@@ -229,7 +194,7 @@ export default function BIDashboard() {
       activeMachines: machines.filter(m => m.is_active).length, 
       activeTechniques: techniques.length,
     };
-  }, [jobs, machines, techniques, machineFilter, collaboratorFilter, assignments, studioFilter]);
+  }, [jobs, machines, techniques, machineFilter, collaboratorFilter, assignments, studioFilter, searchTerm]);
 
   const biMetrics = useMemo(() => {
     if (!jobs || !machines || !techniques || !kpis || !oeeData) return null;
@@ -257,9 +222,74 @@ export default function BIDashboard() {
     setDrillDownOpen(true);
   }, []);
 
-  const handleExport = async (format: 'csv' | 'pdf') => {
-    // Basic export implementation
-  };
+  const handleExport = useCallback(async (formatType: 'csv' | 'pdf') => {
+    if (!drillDownJobs.length) {
+      toast.error('Nada para exportar', { description: 'A seleção atual não tem ordens.' });
+      return;
+    }
+
+    const headers = ['OS', 'Produto', 'Status', 'Qtd', 'Perdas', 'Eficiência'];
+    const quote = (value: string) => `"${sanitizeCsvCell(value).replace(/"/g, '""')}"`;
+    const rows = drillDownJobs.map((job) => [
+      quote(String(job.order_number ?? '')),
+      quote(String(job.product ?? '')),
+      quote(String(job.status ?? '')),
+      String(job.quantity ?? 0),
+      String(job.lost_pieces ?? 0),
+      quote(String(job.efficiency ?? '')),
+    ]);
+
+    const stamp = format(new Date(), 'yyyy-MM-dd_HHmm');
+    const slug = (drillDownTitle || 'Detalhamento')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9]+/g, '_')
+      .slice(0, 60);
+    const baseName = `BI_${slug}_${stamp}`;
+
+    if (formatType === 'pdf') {
+      const { jsPDF } = await import('jspdf');
+      await import('jspdf-autotable');
+      const doc = new jsPDF() as InstanceType<typeof jsPDF> & { autoTable: (options: Record<string, unknown>) => void };
+      doc.text(drillDownTitle || 'Detalhamento BI', 14, 15);
+      doc.setFontSize(10);
+      doc.text(`Gerado em: ${format(new Date(), 'dd/MM/yyyy HH:mm')}`, 14, 22);
+      doc.autoTable({ startY: 30, head: [headers], body: rows, theme: 'grid' });
+      doc.save(`${baseName}.pdf`);
+    } else {
+      const csv = [headers.join(';'), ...rows.map((row) => row.join(';'))].join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.download = `${baseName}.csv`;
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    toast('Exportação concluída', { description: `${drillDownJobs.length} ordem(ns) em ${formatType.toUpperCase()}.` });
+  }, [drillDownJobs, drillDownTitle]);
+
+  // Etapa 166: antes disso, falha de leitura caia no esqueleto de carregamento
+  // para sempre — a tela parecia estar esperando dado que nunca chegaria.
+  if (kpisError || oeeError || schedulingError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            titleAs="h1"
+            title="Não foi possível carregar os indicadores"
+            description="A leitura das ordens, dos indicadores de produção e da OEE falhou, então os números deste painel não representam o período. Nada foi alterado: tente novamente."
+            action={{ label: 'Tentar novamente', onClick: () => void queryClient.invalidateQueries() }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   if (isLoading || !biMetrics || !kpis || !oeeData) {
     return (
@@ -274,12 +304,22 @@ export default function BIDashboard() {
   const getPeriodLabel = (filter: string = periodFilter, range: { from: Date; to: Date } = customRange) => {
     if (filter === 'custom') return `${format(range.from, 'dd/MM/yyyy')} - ${format(range.to, 'dd/MM/yyyy')}`;
     return filter === '7d' ? 'Últimos 7 dias' : filter === '90d' ? 'Últimos 90 dias' : 'Últimos 30 dias';
+  }
+  // Variacao percentual entre os dois periodos: protegida contra base zero,
+  // que antes devolveria Infinity e a tabela mostraria "Infinity%".
+  const getComparisonDelta = (valorA: number, valorB: number) => {
+    if (valorA === 0) {
+      if (valorB === 0) return { delta: 0, trend: 'neutral' as const };
+      return { delta: 100, trend: 'up' as const };
+    }
+    const delta = ((valorB - valorA) / Math.abs(valorA)) * 100;
+    const trend = delta > 0.01 ? 'up' : delta < -0.01 ? 'down' : 'neutral';
+    return { delta, trend: trend as 'up' | 'down' | 'neutral' };
   };
 
   return (
     <MainLayout>
       <div className="p-6 space-y-8" id="bi-dashboard-content">
-        <Breadcrumbs />
         <BIHeader comparisonMode={comparisonMode} setComparisonMode={setComparisonMode} onNavigate={navigate} />
         
         <BIPeriodFilters
@@ -295,10 +335,38 @@ export default function BIDashboard() {
           studioFilter={studioFilter} setStudioFilter={setStudioFilter}
           collaboratorFilter={collaboratorFilter} setCollaboratorFilter={setCollaboratorFilter}
           machineFilter={machineFilter} setMachineFilter={setMachineFilter}
-          studios={['Studio Alfa', 'Studio Beta', 'Studio Gamma']}
+          searchTerm={searchTerm} setSearchTerm={setSearchTerm}
+          studios={buildStudioOptions(techniques)}
           collaborators={(operators || []).map((o) => ({ id: o.user_id, name: o.full_name || 'Sem nome' }))}
           machines={machines.map(m => ({ id: m.id, name: m.name }))}
         />
+
+        {comparisonMode && biMetrics2 && (
+          <div className="space-y-6 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <ComparisonKPICard title="OS no Período" value1={biMetrics.periodJobs} value2={biMetrics2.periodJobs} icon={ClipboardList} />
+              <ComparisonKPICard title="Peças Produzidas" value1={biMetrics.periodCompletedPieces} value2={biMetrics2.periodCompletedPieces} icon={Package} />
+              <ComparisonKPICard title="Peças Perdidas" value1={biMetrics.periodLostPieces} value2={biMetrics2.periodLostPieces} icon={AlertTriangle} higherIsBetter={false} />
+              <ComparisonKPICard
+                title="Taxa de Perda"
+                value1={biMetrics.periodLossRate}
+                value2={biMetrics2.periodLossRate}
+                icon={Target}
+                format={(v) => `${formatarNumero(v, 2)}%`}
+                higherIsBetter={false}
+              />
+            </div>
+            <BIComparisonView
+              biMetrics={biMetrics}
+              biMetrics2={biMetrics2}
+              getPeriodLabel={getPeriodLabel}
+              periodFilter2={periodFilter2}
+              customRange2={customRange2}
+              getComparisonDelta={getComparisonDelta}
+              ComparisonKPICard={ComparisonKPICard}
+            />
+          </div>
+        )}
 
         {viewMode === 'futuristic' ? (
           <FuturisticBI 
