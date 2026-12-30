@@ -90,7 +90,8 @@ function ToastItem({
   title,
   description,
   type = "default",
-  duration = 5000,
+  // Mesma duracao do sonner (src/components/ui/sonner.tsx): 4s.
+  duration = 4000,
   onUndo,
   undoLabel = "Desfazer",
   action,
@@ -243,7 +244,7 @@ function ToastItem({
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => window.open(sanitizeUrl(link.href), "_blank")}
+                onClick={() => window.open(sanitizeUrl(link.href), "_blank", "noopener,noreferrer")}
                 className="h-7 px-2"
               >
                 <ExternalLink className="h-3.5 w-3.5 mr-1" />
@@ -256,8 +257,7 @@ function ToastItem({
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Fechar notificação"
-          className="h-6 w-6 flex-shrink-0 hover:bg-muted/50"
+          aria-label="Fechar notificação" className="flex-shrink-0 hover:bg-muted/50"
           onClick={() => onDismiss(id)}
         >
           <X className="h-4 w-4" />
@@ -297,8 +297,12 @@ interface ToastContainerProps {
   maxToasts?: number;
 }
 
+// A.18.76: eram dois sistemas de aviso com cantos diferentes — o sonner
+// (avisos do sistema) no canto superior direito e estes cartões no inferior.
+// Quem lia a tela precisava procurar em dois lugares. Agora ambos usam o
+// mesmo canto e a mesma duração.
 export function ToastContainer({
-  position = "bottom-right",
+  position = "top-right",
   maxToasts = 5,
 }: ToastContainerProps) {
   const [toasts, setToasts] = React.useState<UndoableToast[]>([]);
