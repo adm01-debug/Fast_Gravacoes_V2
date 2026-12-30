@@ -18,8 +18,8 @@ interface CachedData {
 }
 
 const STORAGE_KEYS = {
-  PENDING_ACTIONS: 'gravurapro_pending_actions',
-  CACHED_DATA: 'gravurapro_cached_data',
+  PENDING_ACTIONS: 'fastgravacoes_pending_actions',
+  CACHED_DATA: 'fastgravacoes_cached_data',
 };
 
 const MAX_RETRIES = 3;
@@ -39,7 +39,7 @@ export function useOfflineSync() {
         setPendingActions(JSON.parse(stored));
       }
     } catch (error) {
-      console.error('Error loading pending actions:', error);
+      if (import.meta.env.DEV) console.error('Error loading pending actions:', error);
     }
   }, []);
 
@@ -55,7 +55,7 @@ export function useOfflineSync() {
         }
       }
     } catch (error) {
-      console.error('Error loading cached data:', error);
+      if (import.meta.env.DEV) console.error('Error loading cached data:', error);
     }
   }, []);
 
@@ -64,7 +64,7 @@ export function useOfflineSync() {
     try {
       localStorage.setItem(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify(pendingActions));
     } catch (error) {
-      console.error('Error saving pending actions:', error);
+      if (import.meta.env.DEV) console.error('Error saving pending actions:', error);
     }
   }, [pendingActions]);
 
@@ -98,6 +98,7 @@ export function useOfflineSync() {
     if (isOnline && pendingActions.length > 0) {
       syncPendingActions();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only trigger on connectivity change
   }, [isOnline]);
 
   // Cache essential data for offline use
@@ -124,7 +125,7 @@ export function useOfflineSync() {
       
       if (import.meta.env.DEV) console.log('Data cached successfully for offline use');
     } catch (error) {
-      console.error('Error caching data:', error);
+      if (import.meta.env.DEV) console.error('Error caching data:', error);
     }
   }, [isOnline]);
 
@@ -179,7 +180,7 @@ export function useOfflineSync() {
               lost_pieces: lostPieces,
               notes,
               production_photos: photos,
-              status: 'completed',
+              status: 'finished',
               actual_end_time: new Date().toISOString(),
             })
             .eq('id', jobId);
@@ -209,13 +210,13 @@ export function useOfflineSync() {
         }
 
         default:
-          console.warn('Unknown action type:', action.type);
+          if (import.meta.env.DEV) console.warn('Unknown action type:', action.type);
           return false;
       }
 
       return true;
     } catch (error) {
-      console.error('Error processing action:', error);
+      if (import.meta.env.DEV) console.error('Error processing action:', error);
       return false;
     }
   };
@@ -242,7 +243,7 @@ export function useOfflineSync() {
           });
         } else {
           failCount++;
-          console.error('Action exceeded max retries:', action);
+          if (import.meta.env.DEV) console.error('Action exceeded max retries:', action);
         }
       }
     }
@@ -307,7 +308,7 @@ export function useOfflineSync() {
           lost_pieces: lostPieces,
           notes,
           production_photos: photos,
-          status: 'completed',
+          status: 'finished',
           actual_end_time: new Date().toISOString(),
         })
         .eq('id', jobId);
@@ -331,7 +332,7 @@ export function useOfflineSync() {
               lost_pieces: lostPieces,
               notes,
               production_photos: photos,
-              status: 'completed',
+              status: 'finished',
             };
           }
           return job;
