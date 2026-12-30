@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
+import { screen } from '@testing-library/dom';
 import { StatusBadge } from '../status-badge';
 import type { JobStatus } from '@/types/scheduling';
 
@@ -15,6 +16,7 @@ describe('StatusBadge Component', () => {
     { status: 'cancelled', label: 'Cancelado' },
     { status: 'delayed', label: 'Atrasado' },
     { status: 'rework', label: 'Retrabalho' },
+    { status: 'buffer', label: 'Buffer' },
   ];
 
   statuses.forEach(({ status, label }) => {
