@@ -8,10 +8,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { RateLimiter } from '@/lib/rateLimiter';
 import { CircuitBreaker } from '@/lib/circuitBreaker';
 import { sanitizeInput, escapeHtml, sanitizeUrl } from '@/lib/sanitize';
-
-vi.mock('@/lib/logger', () => ({
-  logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(), critical: vi.fn() },
-}));
 import { retryWithBackoff } from '@/lib/retryWithBackoff';
 import { z } from 'zod';
 
@@ -19,7 +15,7 @@ import { z } from 'zod';
 const WebhookPayloadSchema = z.object({
   source: z.enum(['bitrix24', 'stripe', 'external_system']),
   event: z.string().min(1),
-  data: z.record(z.string(), z.any()),
+  data: z.record(z.any()),
   timestamp: z.string().datetime().optional(),
 });
 
@@ -28,6 +24,11 @@ function concurrently<T>(count: number, fn: (i: number) => T): T[] {
   return Array.from({ length: count }, (_, i) => fn(i));
 }
 
+async function measureMs(fn: () => Promise<void>): Promise<number> {
+  const start = performance.now();
+  await fn();
+  return performance.now() - start;
+}
 
 // ── RateLimiter under load ────────────────────────────────────────────────
 describe('Load — RateLimiter (10 000 requests)', () => {
@@ -207,12 +208,9 @@ describe('Load — retryWithBackoff stress (fake timers)', () => {
       return Promise.resolve(`result-${callCount}`);
     });
 
-    // Attach .catch() immediately to prevent unhandled rejections while timers run
-    const promises = concurrently(100, () => {
-      const p = retryWithBackoff(() => fn(), { maxRetries: 1, baseDelay: 10, jitter: false });
-      p.catch(() => {});
-      return p;
-    });
+    const promises = concurrently(100, () =>
+      retryWithBackoff(() => fn(), { maxRetries: 1, baseDelay: 10, jitter: false })
+    );
 
     await vi.runAllTimersAsync();
     const results = await Promise.allSettled(promises);
