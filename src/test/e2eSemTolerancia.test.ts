@@ -69,6 +69,21 @@ describe('suíte de ponta a ponta não aceita negação como sucesso (etapa 211)
     expect(achados, `Verificação tolerante a acesso negado:\n${achados.join('\n')}`).toEqual([]);
   });
 
+  // O papel sem permissão é o único caso em que a negação é o resultado certo.
+  // Se o spec usa a conta de operador e não cita `expectDenied`, voltou a aceitar
+  // o regex frouxo (ou a não verificar nada), que era o defeito da etapa 211.
+  it('quem testa a conta de operador exige a negação explicitamente', () => {
+    const achados: string[] = [];
+    for (const arq of specs()) {
+      const texto = readFileSync(arq, 'utf8');
+      if (!/E2E_OPERATOR_EMAIL/.test(texto)) continue;
+      if (!/expectDenied\(/.test(texto)) {
+        achados.push(`${path.basename(arq)} usa a conta de operador sem expectDenied`);
+      }
+    }
+    expect(achados, achados.join('\n')).toEqual([]);
+  });
+
   it('o helper estrito existe e não há variante tolerante exportada', () => {
     const helper = readFileSync(path.join(raizE2e, 'helpers/e2e-setup.ts'), 'utf8');
     expect(helper).toContain('export async function expectContent(');
