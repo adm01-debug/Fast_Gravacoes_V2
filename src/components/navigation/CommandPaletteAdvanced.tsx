@@ -9,11 +9,10 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import * as React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import {
   CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator,
 } from "@/components/ui/command";
-import { Search, Star, StarOff, ChevronRight, Command, Zap, ArrowRight, Layers, Plus } from "lucide-react";
+import { Search, Star, StarOff, ChevronRight, Command, Zap, ArrowRight } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useAuth } from "@/features/auth";
 import { useDirtyGuard } from "@/contexts/DirtyFormContext";
@@ -84,7 +83,7 @@ export function CommandPaletteAdvanced() {
     try { localStorage.setItem("command_favorites", JSON.stringify(updated)); } catch { /* quota exceeded */ }
   };
 
-  const allCommands = React.useMemo(() => buildAllCommands({ navigateTo, executeAction, theme, setTheme, signOut, setOpen }), [theme, navigate, signOut, setTheme]);
+  const allCommands = React.useMemo(() => buildAllCommands({ navigateTo, executeAction, confirmIfDirty, theme, setTheme, signOut, setOpen }), [theme, navigate, signOut, setTheme, confirmIfDirty]);
   const contextualCommands = React.useMemo(() => buildContextualCommands(location.pathname, setOpen), [location.pathname]);
   const entityCommands = useCommandEntities(query, setOpen);
 
