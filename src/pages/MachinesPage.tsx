@@ -12,7 +12,6 @@ import {
 import { TargetArrowIcon } from '@/components/icons/TargetArrowIcon';
 import { useSchedulingData } from '@/features/jobs';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/empty-state';
 // Breadcrumbs removed - handled by MainLayout
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -31,21 +30,18 @@ import { MachineStatsCards } from '@/components/machines/MachineStatsCards';
 import { MachinesByTechniqueList } from '@/components/machines/MachinesByTechniqueList';
 import { MachineQRDialog } from '@/components/machines/MachineQRDialog';
 import { MachineProfileDialog } from '@/components/machines/MachineProfileDialog';
-import { MachineDetailsModal } from '@/components/machines/MachineDetailsModal';
 import { FactoryHeatmap } from '@/components/machines/FactoryHeatmap';
 import { MachineBulkActions } from '@/components/machines/MachineBulkActions';
-import { useBulkActions } from '@/hooks/useBulkActions';
 import { useOEE } from '@/features/production';
 
 export default function MachinesPage() {
-  const { machines, techniques, isLoadingMachines, getTechniqueById, error: erroMaquinas, refetchAll } = useSchedulingData();
+  const { machines, techniques, isLoadingMachines, getTechniqueById } = useSchedulingData();
   const queryClient = useQueryClient();
   const { user, profile } = useAuth();
   const {
     schedules,
     maintenanceTypes,
     startMaintenance,
-    cancelExecution,
     completeMaintenance,
     createSchedule
   } = useTPM();
@@ -55,20 +51,12 @@ export default function MachinesPage() {
 
   const [selectedMachine, setSelectedMachine] = useState<DbMachine | null>(null);
   const [machineForQR, setMachineForQR] = useState<DbMachine | null>(null);
-  const [machineForDetails, setMachineForDetails] = useState<DbMachine | null>(null);
   const [executionModalOpen, setExecutionModalOpen] = useState(false);
   const [createScheduleModalOpen, setCreateScheduleModalOpen] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState<MaintenanceSchedule | null>(null);
   const [currentRecordId, setCurrentRecordId] = useState<string | null>(null);
 
-  // Lote de maquinas via useBulkActions: o hook fatia em blocos de 50, relata
-  // quantas falharam (antes o catch engolia a causa) e invalida a lista.
-  const {
-    selectedIds: selectedMachines,
-    toggleSelection,
-    deselectAll,
-    bulkUpdate,
-  } = useBulkActions<DbMachine>('machines');
+  const [selectedMachines, setSelectedMachines] = useState<Set<string>>(new Set());
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
 
@@ -109,10 +97,24 @@ export default function MachinesPage() {
     });
   };
 
-  const handleToggleBulk = (active: boolean) => {
+  const handleToggleBulk = async (active: boolean) => {
     if (selectedMachines.size === 0) return;
-    bulkUpdate({ is_active: active });
-    deselectAll();
+
+    try {
+      const { error } = await supabase
+        .from('machines')
+        .update({ is_active: active })
+        .in('id', Array.from(selectedMachines));
+
+      if (error) throw error;
+
+      toast.success(`${selectedMachines.size} máquinas ${active ? 'ativadas' : 'desativadas'}`);
+      setSelectedMachines(new Set());
+      queryClient.invalidateQueries({ queryKey: ['machines'] });
+    } catch (error) {
+
+      toast.error('Erro ao atualizar máquinas');
+    }
   };
 
   const filteredMachines = useMemo(() => {
@@ -138,23 +140,6 @@ export default function MachinesPage() {
   }, [filteredMachines]);
 
 
-  // A1167: a falha de leitura virava lista vazia ("nenhuma maquina"), que o
-  // gestor lia como parque inteiro parado.
-  if (erroMaquinas) {
-    return (
-      <MainLayout>
-        <div className="p-8">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar as máquinas"
-            description="A leitura das máquinas falhou, então a lista não representa o parque real. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: 'Tentar novamente', onClick: () => refetchAll() }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
-
   if (isLoadingMachines) {
     return (
       <MainLayout>
@@ -178,7 +163,7 @@ export default function MachinesPage() {
         <MachineBulkActions
           selectedCount={selectedMachines.size}
           onToggle={handleToggleBulk}
-          onCancel={deselectAll}
+          onCancel={() => setSelectedMachines(new Set())}
         />
 
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -235,17 +220,27 @@ export default function MachinesPage() {
                 machinesByTechnique={machinesByTechnique}
                 getTechniqueById={getTechniqueById}
                 selectedMachines={selectedMachines}
-                onToggleSelect={toggleSelection}
+                onToggleSelect={(id) => {
+                  setSelectedMachines(prev => {
+                    const next = new Set(prev);
+                    if (next.has(id)) next.delete(id);
+                    else next.add(id);
+                    return next;
+                  });
+                }}
                 onToggleGroup={(group, allSelected) => {
-                  group.forEach((m) => {
-                    const selected = selectedMachines.has(m.id);
-                    if (allSelected ? selected : !selected) toggleSelection(m.id);
+                  setSelectedMachines(prev => {
+                    const next = new Set(prev);
+                    group.forEach((m) => {
+                      if (allSelected) next.delete(m.id);
+                      else next.add(m.id);
+                    });
+                    return next;
                   });
                 }}
                 oeeData={oeeData}
                 onOpenSettings={setSelectedMachine}
                 onShowQR={setMachineForQR}
-                onShowDetails={setMachineForDetails}
               />
             </AnimatePresence>
           </TabsContent>
@@ -258,14 +253,6 @@ export default function MachinesPage() {
         <MachineQRDialog
           machine={machineForQR}
           onClose={() => setMachineForQR(null)}
-        />
-        {/* Machine Details (specs, OEE real, confiabilidade, histórico) */}
-        <MachineDetailsModal
-          machine={machineForDetails}
-          open={!!machineForDetails}
-          onOpenChange={(open) => {
-            if (!open) setMachineForDetails(null);
-          }}
         />
         {/* Machine Profile / TPM Dialog */}
         <MachineProfileDialog
@@ -283,18 +270,6 @@ export default function MachinesPage() {
           recordId={currentRecordId}
           onComplete={handleCompleteMaintenance}
           isSubmitting={completeMaintenance.isPending}
-          isCancelling={cancelExecution.isPending}
-          onCancelExecution={(reason) => {
-            if (!currentRecordId) return;
-            // F-6: execucao iniciada por engano era presa no modal — so restava concluir.
-            cancelExecution.mutate({ record_id: currentRecordId, reason }, {
-              onSuccess: () => {
-                setExecutionModalOpen(false);
-                setSelectedSchedule(null);
-                setCurrentRecordId(null);
-              },
-            });
-          }}
         />
 
         {/* Create Schedule Modal */}

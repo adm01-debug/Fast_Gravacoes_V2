@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 import { jobSchema } from '../types/job.schema';
-import { PAGINATION } from '@/constants';
 
 type Job = Database['public']['Tables']['jobs']['Row'];
 type JobKey = keyof Job;
@@ -29,9 +28,7 @@ export interface PaginatedResult<T> {
 
 const DEFAULT_OPTIONS: PaginationOptions = {
   page: 1,
-  // A.2.60: o 20 estava escrito aqui e outra vez em constants.PAGINATION, que
-  // nenhuma tela lia. Agora o tamanho de pagina da listagem sai da constante.
-  pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
+  pageSize: 20,
   sortBy: 'created_at',
   sortOrder: 'desc',
   search: '',
