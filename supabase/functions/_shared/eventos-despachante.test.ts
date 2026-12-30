@@ -1,8 +1,9 @@
-// Nome `index.test.ts` porque o CI roda `supabase/functions/*/index.test.ts`.
+// Teste da function `eventos-despachante`. Mora aqui, e nao na pasta dela, porque a pasta e copia do
+// kit promo-tarefas e a trava reprova arquivo a mais; o CI roda `_shared/*.test.ts`.
 // Importar `index.ts` subiria o `serve()`; o alvo aqui e o handler compartilhado
 // com os mesmos optos que o index monta.
 import { deepStrictEqual as assertEquals, strictEqual as assertStrict } from "node:assert";
-import { criarHandlerDespachante, type FilaDeSaida } from "../_shared/promo-tarefas/eventos.ts";
+import { criarHandlerDespachante, type FilaDeSaida } from "./promo-tarefas/eventos.ts";
 
 const SEGREDO_CRON = "cron-do-teste";
 
