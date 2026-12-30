@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (56)"
+  ],
+  "componentes": [
+   "src/components (404)",
+   "src/features (148)",
+   "src/pages (56)"
+  ],
+  "hooks": [
+   "src/features (117)",
+   "src/hooks (55)",
+   "src/components (15)"
+  ],
+  "servicos_logica": [
+   "src/lib (42)",
+   "scripts/graphify (5)",
+   "src/integrations (3)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (131)",
+   "tests/ (19)",
+   "outro (18)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (6)",
+   "scripts/graphify (5)",
+   "scripts/inventario (5)"
+  ],
+  "docs": [
+   "docs (11)",
+   "(raiz) (10)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (90%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (98%)",
+  "edge_functions": "kebab-case (100%)",
+  "tabelas": "snake_case (95%)"
+ },
+ "barrels_index": 20,
+ "extensao_componentes": [
+  ".tsx (627)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "feat: mostra a saude real das funcoes de servidor no monitoramento (#341)",
+   "feat: tela para ver e liberar contas bloqueadas por tentativas de login (#329)",
+   "feat: cria tela e acao para os alertas de kpi persistidos (#328)",
+   "fix: o teste manual de notificacao TPM grava canal sem provedor, nao falha generica (#339)",
+   "fix: o log de TPM aceita o status de canal sem provedor e nao falha em silencio (#338)"
+  ]
+ },
+ "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
+ "codeowners": null,
+ "contributing": null,
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": false,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
