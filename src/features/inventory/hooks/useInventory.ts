@@ -6,10 +6,11 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
+import { showErrorToast, motivoDeRegraDoBanco } from '@/lib/errorHandling';
 import { subDays, isAfter, parseISO } from 'date-fns';
 import { useMemo } from 'react';
 import { useAuth, useRBAC } from '@/features/auth';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { toInventoryItemRow, type InventoryItemFormData } from '../types/inventory.schema';
 
 
@@ -50,6 +51,15 @@ export interface InventoryMovement {
 
 export function useInventory() {
   const queryClient = useQueryClient();
+  // A.5.24: entrada/saida lancada por outra pessoa invalida a lista, senao o
+  // chao de fabrica pede material que ja chegou.
+  useRealtimeChannel('inventory-items-changes', [{ table: 'inventory_items' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+  });
+  useRealtimeChannel('inventory-movements-changes', [{ table: 'inventory_movements' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
+    queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+  });
   const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
   // A policy `Inventory items managed by managers/coordinators` so permite
@@ -220,7 +230,9 @@ export function useInventory() {
       toast.success('Movimentação registrada');
     },
     onError: (error: unknown) => {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao registrar movimentação');
+      // O banco recusa a movimentação com o motivo pronto (item, quantidade e
+      // saldo); o rótulo genérico só entra quando não há motivo de negócio.
+      showErrorToast(error, motivoDeRegraDoBanco(error) ?? 'Erro ao registrar movimentação');
     },
   });
 
@@ -246,7 +258,9 @@ export function useInventory() {
       toast.success('Movimentação desfeita');
     },
     onError: (error: unknown) => {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao desfazer movimentação');
+      // O banco recusa a movimentação com o motivo pronto (item, quantidade e
+      // saldo); o rótulo genérico só entra quando não há motivo de negócio.
+      showErrorToast(error, motivoDeRegraDoBanco(error) ?? 'Erro ao desfazer movimentação');
     },
   });
 
