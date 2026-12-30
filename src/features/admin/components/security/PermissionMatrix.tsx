@@ -26,7 +26,7 @@ const PERMISSION_CATEGORIES: Record<string, string[]> = {
   'Estoque': ['inventory:read', 'inventory:transfer', 'inventory:adjust', 'inventory:delete'],
   'Energia': ['energy:read', 'energy:manage'],
   'Segurança': ['users:read', 'users:create', 'users:update', 'users:delete', 'users:change_role', 'audit:read'],
-  'Sistema': ['alerts:read', 'alerts:resolve', 'gamification:read', 'gamification:manage', 'goals:read', 'goals:create', 'goals:update', 'goals:delete', 'spc:read', 'spc:manage', 'shifts:read', 'shifts:manage', 'bitrix:read', 'bitrix:sync', 'traceability:read', 'traceability:create'],
+  'Sistema': ['alerts:read', 'alerts:resolve', 'gamification:read', 'gamification:manage', 'goals:read', 'goals:create', 'goals:update', 'goals:delete', 'spc:read', 'spc:manage', 'shifts:read', 'shifts:manage', 'crm:read', 'crm:write', 'traceability:read', 'traceability:create'],
   'Outras': [],
 };
 
@@ -169,7 +169,7 @@ export function PermissionMatrix() {
                     Nenhuma permissão extra cadastrada no banco.
                   </p>
                 ) : (
-                  <Table caption="Matriz de permissoes por perfil">
+                  <Table>
                     <TableHeader>
                       <TableRow>
                         <TableHead className="w-[200px]">Permissão</TableHead>

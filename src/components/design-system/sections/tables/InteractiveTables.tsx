@@ -110,12 +110,12 @@ export function TableUsageGuide() {
       <CardHeader><CardTitle className="flex items-center gap-2"><HelpCircle className="h-5 w-5 text-primary" />Guia de Uso</CardTitle><CardDescription>Quando usar cada estilo de tabela</CardDescription></CardHeader>
       <CardContent>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2"><h3 className="font-semibold text-sm">Tabela Básica</h3><p className="text-xs text-muted-foreground">Listas simples de dados sem muita interação.</p></div>
-          <div className="space-y-2"><h3 className="font-semibold text-sm">Tabela Zebrada</h3><p className="text-xs text-muted-foreground">Tabelas com muitas linhas para melhor legibilidade.</p></div>
-          <div className="space-y-2"><h3 className="font-semibold text-sm">Tabela com Badges</h3><p className="text-xs text-muted-foreground">Quando há status ou categorias para destacar.</p></div>
-          <div className="space-y-2"><h3 className="font-semibold text-sm">Tabela com Ações</h3><p className="text-xs text-muted-foreground">Quando cada linha requer operações CRUD.</p></div>
-          <div className="space-y-2"><h3 className="font-semibold text-sm">Tabela Compacta</h3><p className="text-xs text-muted-foreground">Para exibir muitos dados em espaço limitado.</p></div>
-          <div className="space-y-2"><h3 className="font-semibold text-sm">Tabela com Seleção</h3><p className="text-xs text-muted-foreground">Para ações em lote (excluir, exportar, etc).</p></div>
+          <div className="space-y-2"><h4 className="font-semibold text-sm">Tabela Básica</h4><p className="text-xs text-muted-foreground">Listas simples de dados sem muita interação.</p></div>
+          <div className="space-y-2"><h4 className="font-semibold text-sm">Tabela Zebrada</h4><p className="text-xs text-muted-foreground">Tabelas com muitas linhas para melhor legibilidade.</p></div>
+          <div className="space-y-2"><h4 className="font-semibold text-sm">Tabela com Badges</h4><p className="text-xs text-muted-foreground">Quando há status ou categorias para destacar.</p></div>
+          <div className="space-y-2"><h4 className="font-semibold text-sm">Tabela com Ações</h4><p className="text-xs text-muted-foreground">Quando cada linha requer operações CRUD.</p></div>
+          <div className="space-y-2"><h4 className="font-semibold text-sm">Tabela Compacta</h4><p className="text-xs text-muted-foreground">Para exibir muitos dados em espaço limitado.</p></div>
+          <div className="space-y-2"><h4 className="font-semibold text-sm">Tabela com Seleção</h4><p className="text-xs text-muted-foreground">Para ações em lote (excluir, exportar, etc).</p></div>
         </div>
       </CardContent>
     </Card>
