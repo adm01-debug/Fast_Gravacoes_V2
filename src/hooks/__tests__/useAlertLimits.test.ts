@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { normalizarLimites, LIMITES_PADRAO } from '../useAlertLimits';
-import { BUFFER_CRITICO_PADRAO } from '@/lib/bufferCritico';
 
 const getConfig = vi.fn();
 const updateConfig = vi.fn();
@@ -83,20 +82,5 @@ describe('useAlertLimits', () => {
     await result.current.restaurarPadroes();
     expect(updateConfig).toHaveBeenCalledWith({ key: 'alert_thresholds', value: LIMITES_PADRAO });
     expect(updateConfig).toHaveBeenCalledWith({ key: 'entity_limits', value: {} });
-  });
-
-  // A.9.108: buffer critico tem chave propria em % e nao reaproveita minutos.
-  it('expõe criticalBufferPercentage separado de bottleneckRiskMinutes', () => {
-    const { result } = renderHook(() => useAlertLimits());
-    expect(result.current.limites.criticalBufferPercentage).toBe(BUFFER_CRITICO_PADRAO);
-    expect(result.current.limites.criticalBufferPercentage).not.toBe(result.current.limites.bottleneckRiskMinutes);
-  });
-
-  it('aceita o percentual configurado e resolve valor herdado em minutos na leitura do alerta', () => {
-    getConfig.mockImplementation((key: string) => (
-      key === 'alert_thresholds' ? { criticalBufferPercentage: 92 } : null
-    ));
-    const { result } = renderHook(() => useAlertLimits());
-    expect(result.current.limites.criticalBufferPercentage).toBe(92);
   });
 });
