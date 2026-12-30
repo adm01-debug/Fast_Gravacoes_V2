@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Plus, X, GripVertical } from 'lucide-react';
+import { Plus, X, GripVertical, Link2, Trash2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -29,11 +29,19 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useShiftHandoverMutations, useChecklistTemplates, SHIFT_TYPE_LABELS, getCurrentShiftType } from '@/hooks/useShiftHandover';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { useAuth } from '@/features/auth';
+import { toast } from '@/hooks/use-toast';
+import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
 
 const formSchema = z.object({
   shift_type: z.enum(['morning', 'afternoon', 'night']),
-  machine_id: z.string().optional(),
-  general_notes: z.string().optional(),
+  machine_id: z.string().max(64).optional(),
+  // AT.102: nota de passagem ia sem teto para `shift_handovers.general_notes`.
+  general_notes: z.string().max(2000, 'Resumo com mais de 2000 caracteres').optional(),
+  // A.8.4: aceita so' caminho interno do app -- o mesmo prefixo validado pelo
+  // gatilho shift_handovers_valida_links, para o erro aparecer no campo.
+  link_para_adicionar: z.string().max(500, 'Caminho muito longo').optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -60,14 +68,81 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
   const [checklistItems, setChecklistItems] = useState<string[]>(DEFAULT_CHECKLIST);
   const [newItem, setNewItem] = useState('');
 
+  const { user } = useAuth();
+  // A.18.122: a passagem de turno e' longa; se a aba fechar, o rascunho volta.
+  const { draft, saveDraft, clearDraft, storageKey } = useFormDraft<FormData>({ formId: 'shift-handover', userId: user?.id });
+
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    defaultValues: draft?.values ?? {
       shift_type: getCurrentShiftType(),
       machine_id: '',
-      general_notes: ''
+      general_notes: '',
+      link_para_adicionar: ''
     }
   });
+
+  const [contextLinks, setContextLinks] = useState<string[]>([]);
+
+  // A.18.122: checklist e links tambem sao longos de digitar — vao no rascunho.
+  const DRAFT_LOCAL_KEY = `${storageKey}:local`;
+  const [localDraft] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(DRAFT_LOCAL_KEY) ?? 'null') as
+        | { checklist_items: string[]; context_links: string[] }
+        | null;
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    if (!localDraft) return;
+    if (localDraft.checklist_items?.length) setChecklistItems(localDraft.checklist_items);
+    if (localDraft.context_links?.length) setContextLinks(localDraft.context_links);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        DRAFT_LOCAL_KEY,
+        JSON.stringify({ checklist_items: checklistItems, context_links: contextLinks }),
+      );
+    } catch {
+      /* storage indisponivel */
+    }
+  }, [checklistItems, contextLinks, DRAFT_LOCAL_KEY]);
+
+  useEffect(() => {
+    if (draft) toast.info('Rascunho restaurado — continue de onde parou.');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Persiste os campos a cada alteracao — permite retomar depois.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/incompatible-library -- assinatura de watch() do RHF, nao e' biblioteca externa no sentido da regra
+    const subscription = form.watch((values) => {
+      const preenchido =
+        Boolean(values.machine_id) || Boolean(values.general_notes?.trim());
+      if (preenchido || contextLinks.length > 0) saveDraft(values as FormData, () => false);
+      else clearDraft();
+    });
+    return () => subscription.unsubscribe();
+  }, [form, saveDraft, clearDraft, contextLinks.length]);
+  const PREFIXOS_LINK = ['/jobs', '/cadastro/jobs', '/packaging', '/machines', '/kanban', '/shift-handover', '/operators'];
+
+  const adicionarLink = (bruto: string): boolean => {
+    const caminho = bruto.trim();
+    if (!caminho) return false;
+    const interno = caminho.startsWith('/') && PREFIXOS_LINK.some(p => caminho === p || caminho.startsWith(p + '/'));
+    if (!interno) {
+      form.setError('link_para_adicionar', { message: 'Cole o endereço interno da tela (começa com /jobs, /packaging, /machines...)' });
+      return false;
+    }
+    if (!contextLinks.includes(caminho)) setContextLinks(prev => [...prev, caminho]);
+    form.setValue('link_para_adicionar', '');
+    form.clearErrors('link_para_adicionar');
+    return true;
+  };
 
   const handleAddItem = () => {
     if (newItem.trim()) {
@@ -93,12 +168,20 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
       shift_type: data.shift_type,
       machine_id: data.machine_id || null,
       general_notes: data.general_notes,
-      checklist_items: checklistItems
+      checklist_items: checklistItems,
+      context_links: contextLinks
     });
 
     onOpenChange(false);
     form.reset();
+    clearDraft();
+    try {
+      localStorage.removeItem(DRAFT_LOCAL_KEY);
+    } catch {
+      /* storage indisponivel */
+    }
     setChecklistItems(DEFAULT_CHECKLIST);
+    setContextLinks([]);
   };
 
   return (
@@ -143,14 +226,17 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Máquina (opcional)</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select
+                      onValueChange={(v) => field.onChange(v === SELECT_SEM_OPCAO ? '' : v)}
+                      value={field.value || SELECT_SEM_OPCAO}
+                    >
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Selecione a máquina" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="">Nenhuma (geral)</SelectItem>
+                        <SelectItem value={SELECT_SEM_OPCAO}>Nenhuma (geral)</SelectItem>
                         {machines.map((m) => (
                           <SelectItem key={m.id} value={m.id}>
                             {m.name} ({m.code})
@@ -181,6 +267,59 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                 </FormItem>
               )}
             />
+
+            {/* A.8.4 — links de contexto da passagem */}
+            <div className="space-y-3">
+              <FormField
+                control={form.control}
+                name="link_para_adicionar"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Links de contexto (opcional)</FormLabel>
+                    <div className="flex gap-2">
+                      <FormControl>
+                        <Input
+                          placeholder="Cole o endereço da OS, da embalagem ou da máquina"
+                          {...field}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              adicionarLink(field.value ?? '');
+                            }
+                          }}
+                        />
+                      </FormControl>
+                      <Button type="button" variant="outline" onClick={() => adicionarLink(field.value ?? '')}>
+                        <Link2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      O operador que entrar no turno abre o link com um clique, sem procurar o número da OS.
+                    </p>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              {contextLinks.length > 0 && (
+                <ul className="space-y-1">
+                  {contextLinks.map(link => (
+                    <li key={link} className="flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm">
+                      <Link2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                      <span className="truncate flex-1">{link}</span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        title="Remover link"
+                        onClick={() => setContextLinks(prev => prev.filter(l => l !== link))}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
 
             {/* Checklist Section */}
             <div className="space-y-4">
