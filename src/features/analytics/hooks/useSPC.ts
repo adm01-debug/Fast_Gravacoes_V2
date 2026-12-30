@@ -194,17 +194,11 @@ export function useSPCMutations() {
       const stdDev = Math.sqrt(variance);
 
       // Get parameter to check control limits
-      // A.9.63: as duas leituras engoliam o erro. Sem o parametro, a medicao era
-      // gravada como "sob controle" com o limite faltando; sem a contagem, a
-      // amostra saia sempre como numero 1. Agora o erro sobe e a tela avisa.
-      const { data: param, error: paramError } = await supabase
+      const { data: param } = await supabase
         .from('spc_control_parameters')
         .select('upper_control_limit, lower_control_limit, upper_spec_limit, lower_spec_limit')
         .eq('id', data.parameter_id)
         .single();
-
-      if (paramError) throw paramError;
-      if (!param) throw new Error('Parâmetro SPC não encontrado — a medição não foi gravada.');
 
       let isInControl = true;
       let outOfControlType = null;
@@ -220,12 +214,10 @@ export function useSPCMutations() {
       }
 
       // Get next sample number
-      const { count, error: countError } = await supabase
+      const { count } = await supabase
         .from('spc_measurements')
         .select('*', { count: 'exact', head: true })
         .eq('parameter_id', data.parameter_id);
-
-      if (countError) throw countError;
 
       const { error } = await supabase
         .from('spc_measurements')
@@ -247,10 +239,8 @@ export function useSPCMutations() {
       if (error) throw error;
 
       // Create alert if out of control
-      // A.9.63: o alerta era gravado sem captura. Se o insert falhasse, a medicao
-      // fora de controle ficava sem aviso nenhum no painel de qualidade.
       if (!isInControl) {
-        const { error: alertError } = await supabase.from('spc_alerts').insert({
+        await supabase.from('spc_alerts').insert({
           parameter_id: data.parameter_id,
           alert_type: 'out_of_control',
           severity: 'critical',
@@ -258,11 +248,6 @@ export function useSPCMutations() {
           description: `Média ${mean.toFixed(3)} está ${outOfControlType === 'above_ucl' ? 'acima do UCL' : 'abaixo do LCL'}`,
           value: mean
         });
-        if (alertError) {
-          throw new Error(
-            `Medição gravada, mas o alerta de fora de controle não foi criado: ${alertError.message}`,
-          );
-        }
       }
     },
     onSuccess: (_, variables) => {
@@ -347,38 +332,11 @@ export function useSPCMutations() {
     onError: (error) => showErrorToast(error, 'Erro')
   });
 
-  // Persiste o Cp/Cpk calculado no período analisado. Sem essa gravação a
-  // tabela spc_capability_history nunca recebe linha e a tela de SPC fica sem
-  // histórico de capacidade (só o cálculo em memória da sessão atual).
-  const saveCapabilitySnapshot = useMutation({
-    mutationFn: async (data: {
-      parameter_id: string;
-      period_start: string;
-      period_end: string;
-      sample_count: number;
-      mean: number;
-      std_deviation: number;
-      cp: number | null;
-      cpk: number | null;
-    }) => {
-      const { error } = await supabase
-        .from('spc_capability_history')
-        .insert(data);
-      if (error) throw error;
-    },
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['spc-capability', variables.parameter_id] });
-      toast.success('Capacidade registrada no histórico');
-    },
-    onError: (error) => showErrorToast(error, 'Erro')
-  });
-
   return {
     createParameter,
     addMeasurement,
     acknowledgeAlert,
-    calculateControlLimits,
-    saveCapabilitySnapshot
+    calculateControlLimits
   };
 }
 
