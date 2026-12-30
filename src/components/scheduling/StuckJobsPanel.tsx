@@ -29,14 +29,11 @@ export function StuckJobsPanel() {
             <div className="p-1.5 rounded-lg bg-destructive/20">
               <AlertCircle className="h-4 w-4 text-destructive" />
             </div>
-            <span className="text-destructive font-black uppercase tracking-widest text-[11px]">Risco: Jobs Parados</span>
+            <span className="text-destructive font-bold uppercase tracking-wider text-[11px]">Jobs Possivelmente Travados</span>
           </div>
-          <div className="flex items-center gap-1.5">
-             <Badge variant="outline" className="h-5 px-1.5 text-[9px] font-black bg-destructive/10 text-destructive border-destructive/20 uppercase">Ação Requerida</Badge>
-             <Badge variant="destructive" className="h-5 px-1.5 text-[10px] animate-pulse">
-               {stuckJobs.length} {stuckJobs.length === 1 ? 'Job' : 'Jobs'}
-             </Badge>
-          </div>
+          <Badge variant="destructive" className="h-5 px-1.5 text-[10px] animate-pulse">
+            {stuckJobs.length} {stuckJobs.length === 1 ? 'Job' : 'Jobs'}
+          </Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className="px-4 pb-4">
@@ -70,11 +67,11 @@ export function StuckJobsPanel() {
                   <p className="text-xs font-mono">{Math.round(stuck.hoursInProduction)}h em prod.</p>
                 </div>
                 <Button 
-                  size="sm" 
+                  size="icon" 
                   variant="ghost" 
-                  className="h-8 text-[10px] font-black uppercase text-destructive opacity-50 group-hover:opacity-100 group-hover:bg-destructive/10 gap-1"
+                  className="h-7 w-7 text-destructive opacity-50 group-hover:opacity-100 group-hover:bg-destructive/10"
                 >
-                  Investigar <ArrowRight className="h-3 w-3" />
+                  <ArrowRight className="h-4 w-4" />
                 </Button>
               </div>
             </motion.div>
