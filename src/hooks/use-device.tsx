@@ -51,13 +51,15 @@ function getDeviceInfo(): DeviceInfo {
     navigator.maxTouchPoints > 0 ||
     (nav.msMaxTouchPoints ?? 0) > 0;
 
-  const isStandalone =
-    window.matchMedia('(display-mode: standalone)').matches ||
-    nav.standalone === true;
+  // matchMedia nao existe em ambientes sem DOM real (SSR, jsdom de teste):
+  // sem a guarda o hook derrubava a arvore inteira da pagina.
+  const consultaMidia = (query: string): boolean =>
+    typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false;
 
-  const prefersReducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  ).matches;
+  const isStandalone =
+    consultaMidia('(display-mode: standalone)') || nav.standalone === true;
+
+  const prefersReducedMotion = consultaMidia('(prefers-reduced-motion: reduce)');
 
   // Read safe-area insets via CSS custom properties that resolve env()
   // Check if getComputedStyle and document.documentElement are available (SSR safety)
@@ -144,7 +146,10 @@ export function useDevice(): DeviceInfo {
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const motionQuery =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
     const handleMotionChange = (e: MediaQueryListEvent) => {
       setDevice((prev) =>
         prev.prefersReducedMotion === e.matches
@@ -152,14 +157,14 @@ export function useDevice(): DeviceInfo {
           : { ...prev, prefersReducedMotion: e.matches }
       );
     };
-    motionQuery.addEventListener('change', handleMotionChange);
+    motionQuery?.addEventListener('change', handleMotionChange);
 
     return () => {
       window.removeEventListener('resize', throttledUpdate);
       window.removeEventListener('orientationchange', handleOrientationChange);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
-      motionQuery.removeEventListener('change', handleMotionChange);
+      motionQuery?.removeEventListener('change', handleMotionChange);
       if (throttleTimer) clearTimeout(throttleTimer);
       if (orientationTimer) clearTimeout(orientationTimer);
       if (rafId) cancelAnimationFrame(rafId);
