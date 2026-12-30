@@ -1,5 +1,6 @@
 import { memo, useMemo, useState, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Home,
@@ -17,22 +18,15 @@ import {
   ArrowRightLeft,
   Download,
   X,
-  ChevronRight,
-  ArrowLeft
+  ChevronRight
 } from 'lucide-react';
-import { SoundFeedback } from '@/lib/soundFeedback';
 import { cn } from '@/lib/utils';
-import { useTranslation } from 'react-i18next';
 import { useDevice } from '@/hooks/use-device';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { useAlertCount } from '@/hooks/useAlertCount';
-import { useNotifications } from '@/features/notifications';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
-import { usePrefetchAoToque } from '@/hooks/useRoutePrefetch';
-import { useBackNavigation } from '@/hooks/use-back-navigation';
-import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
-import { deveMostrarBarraMobile, deveRenderizarBarraMobile, rotaTemVoltarMobile } from './mobileNavVisibility';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -98,7 +92,6 @@ interface MobileNavButtonProps {
   badge?: number;
   onClick: () => void;
   onHaptic: () => void;
-  onPrefetch: (href: string) => void;
 }
 
 const MobileNavButton = memo(function MobileNavButton({
@@ -107,34 +100,23 @@ const MobileNavButton = memo(function MobileNavButton({
   badge,
   onClick,
   onHaptic,
-  onPrefetch,
 }: MobileNavButtonProps) {
   const Icon = item.icon;
 
-  // A.18.73: o retorno sai no toque (onPointerDown), antes da troca de tela.
-  // A.19.4: o mesmo toque dispara o prefetch — no celular nao existe hover,
-  // entao a sidebar (hover/focus) nunca aquecia a rota vizinha.
-  const handlePressStart = useCallback(() => {
-    onHaptic();
-    onPrefetch(item.href);
-    SoundFeedback.navForward();
-  }, [onHaptic, onPrefetch, item.href]);
-
   const handleClick = useCallback(() => {
+    onHaptic();
     onClick();
-  }, [onClick]);
+  }, [onHaptic, onClick]);
 
   return (
     <motion.button
-      onPointerDown={handlePressStart}
       onClick={handleClick}
       whileTap={{ scale: 0.92 }}
       transition={{ duration: 0.1 }}
       className={cn(
-        'relative flex flex-col items-center justify-center flex-1 py-1 px-1 min-h-[56px]',
-        'touch-target transition-all duration-300 ease-in-out',
-
-        'focus-visible:bg-sidebar-accent',
+        'relative flex flex-col items-center justify-center flex-1 py-2 px-1 min-h-[60px]',
+        'touch-target transition-colors duration-200 ease-out',
+        'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
         isActive
           ? 'text-primary'
           : 'text-muted-foreground'
@@ -146,26 +128,21 @@ const MobileNavButton = memo(function MobileNavButton({
       <AnimatePresence>
         {isActive && (
           <motion.span
-            layoutId="mobile-nav-active-pill"
-            initial={{ scale: 0.5, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.5, opacity: 0 }}
-            className="absolute inset-0 bg-primary/10 rounded-xl"
+            initial={{ scaleX: 0, opacity: 0 }}
+            animate={{ scaleX: 1, opacity: 1 }}
+            exit={{ scaleX: 0, opacity: 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="absolute top-1 left-1/2 -translate-x-1/2 w-12 h-1 rounded-full bg-primary origin-center"
             aria-hidden="true"
           />
-
         )}
       </AnimatePresence>
 
       <motion.div
-        className="relative"
-        animate={{
-          scale: isActive ? 1.2 : 1,
-          y: isActive ? -2 : 0
-        }}
-        transition={{ type: "spring", stiffness: 400, damping: 17 }}
+        className="relative mt-1"
+        animate={{ scale: isActive ? 1.1 : 1 }}
+        transition={{ duration: 0.2 }}
       >
-
         <Icon className="h-6 w-6" />
         <AnimatePresence>
           {badge !== undefined && badge > 0 && (
@@ -181,12 +158,11 @@ const MobileNavButton = memo(function MobileNavButton({
         </AnimatePresence>
       </motion.div>
       <span className={cn(
-        'text-[10px] mt-1 font-bold tracking-tight truncate max-w-full transition-all duration-300',
-        isActive ? 'text-primary opacity-100' : 'text-muted-foreground opacity-70'
+        'text-[11px] mt-1.5 font-medium truncate max-w-full transition-all duration-200',
+        isActive && 'font-semibold text-primary'
       )}>
         {item.label}
       </span>
-
     </motion.button>
   );
 });
@@ -197,8 +173,7 @@ function MoreMenuContent({
   alertCount,
   notificationCount,
   onNavigate,
-  onClose,
-  onPrefetch,
+  onClose
 }: {
   items: NavItem[];
   currentPath: string;
@@ -206,7 +181,6 @@ function MoreMenuContent({
   notificationCount: number;
   onNavigate: (href: string) => void;
   onClose: () => void;
-  onPrefetch: (href: string) => void;
 }) {
   const { trigger } = useHapticFeedback();
 
@@ -230,7 +204,7 @@ function MoreMenuContent({
         <motion.button
           whileTap={{ scale: 0.9 }}
           onClick={onClose}
-          className="p-2 -mr-2 rounded-full hover:bg-muted active:bg-muted/80 transition-colors"
+          className="p-2 -mr-2 rounded-full hover:bg-muted active:bg-muted/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           aria-label="Fechar menu"
         >
           <X className="h-5 w-5 text-muted-foreground" />
@@ -256,13 +230,11 @@ function MoreMenuContent({
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: index * 0.03, duration: 0.2 }}
                 whileTap={{ scale: 0.98 }}
-                // A.19.4: o toque no item do menu "Mais" tambem aquece a rota.
-                onPointerDown={() => onPrefetch(item.href)}
                 onClick={() => handleNavigate(item.href)}
                 className={cn(
                   'w-full flex items-center gap-3 px-4 py-3.5 rounded-xl',
                   'touch-target transition-colors duration-200',
-                  'focus-visible:bg-sidebar-accent',
+                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset',
                   isActive
                     ? 'bg-primary/10 text-primary'
                     : 'text-foreground hover:bg-muted active:bg-muted/80'
@@ -274,7 +246,7 @@ function MoreMenuContent({
                 )}>
                   <Icon className="h-5 w-5" />
                   {badge !== undefined && badge > 0 && (
-                    <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 flex items-center justify-center text-[11px] font-bold rounded-full bg-destructive text-destructive-foreground shadow-sm">
+                    <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 flex items-center justify-center text-[9px] font-bold rounded-full bg-destructive text-destructive-foreground shadow-sm">
                       {badge > 99 ? '99+' : badge}
                     </span>
                   )}
@@ -294,27 +266,20 @@ function MoreMenuContent({
 }
 
 export function MobileNavigation() {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  // A.18.116: no tablet a barra inferior também aparece (modo de uma mão).
-  const { isMobile, isTablet, prefersReducedMotion } = useDevice();
+  const { isMobile, prefersReducedMotion } = useDevice();
   const { role } = useAuth();
   const alertCount = useAlertCount();
   const { unreadCount: notificationCount } = useNotifications();
   const [sheetOpen, setSheetOpen] = useState(false);
   const { trigger } = useHapticFeedback();
-  // A.19.4: no toque a rota de destino ja comeca a baixar (limite de 2).
-  const prefetchToque = usePrefetchAoToque();
   const { isVisible } = useScrollDirection({ threshold: 20 });
-  // Sem destino fixo para onde voltar: `href` do item so existe porque o
-  // tipo exige, e quem executa a acao e o `onClick` do botao.
-  const { voltar } = useBackNavigation({ origin: 'mobile-header' });
-  const { confirmIfDirty } = useDirtyGuard();
 
+  // Get items based on role
   const primaryItems = useMemo(() => {
     switch (role) {
-      case 'admin':
-        return coordinatorPrimaryItems; // Admin uses coordinator items as base
       case 'operator':
         return operatorPrimaryItems;
       case 'manager':
@@ -325,11 +290,8 @@ export function MobileNavigation() {
     }
   }, [role]);
 
-
   const moreItems = useMemo(() => {
     switch (role) {
-      case 'admin':
-        return coordinatorMoreItems; // Admin uses coordinator items as base
       case 'operator':
         return operatorMoreItems;
       case 'manager':
@@ -346,77 +308,39 @@ export function MobileNavigation() {
   };
 
   const handleNavigate = useCallback((href: string) => {
-    confirmIfDirty(() => navigate(href));
+    navigate(href);
     setSheetOpen(false);
-  }, [navigate, confirmIfDirty]);
-
-  // A.18.114: o rotulo "Voltar" da barra mobile vinha em portugues fixo.
-  const { t } = useTranslation();
+  }, [navigate]);
 
   const handleMoreClick = useCallback(() => {
     trigger('light');
     setSheetOpen(true);
   }, [trigger]);
 
-  // A.18.116: barra inferior no celular e no tablet; no desktop nao rende.
-  if (!deveRenderizarBarraMobile({ isMobile, isTablet })) return null;
-
-  const rotaTemVoltar = rotaTemVoltarMobile(location.pathname);
-  const barraVisivel = deveMostrarBarraMobile({
-    isVisible,
-    sheetOpen,
-    pathname: location.pathname,
-  });
+  // Only render on mobile
+  if (!isMobile) return null;
 
   return (
     <motion.nav
       initial={false}
       animate={{
-        y: barraVisivel ? 0 : 100,
-        opacity: barraVisivel ? 1 : 0
+        y: isVisible || sheetOpen ? 0 : 100,
+        opacity: isVisible || sheetOpen ? 1 : 0
       }}
-
       transition={{
         duration: prefersReducedMotion ? 0 : 0.2,
         ease: 'easeOut'
       }}
       className={cn(
-        // A.14.8: a barra de navegacao inferior nao pode sair na impressao.
-        'print-hidden fixed bottom-0 left-0 right-0 z-50 transition-all duration-300',
-        'bg-background/80 backdrop-blur-2xl border-t border-border/50',
-        'shadow-[0_-8px_30px_rgb(0,0,0,0.12)] dark:shadow-[0_-8px_30px_rgb(0,0,0,0.3)]',
-        'pb-safe px-2',
-        location.pathname === '/auth' && 'hidden'
-
+        'fixed bottom-0 left-0 right-0 z-50',
+        'bg-background/95 backdrop-blur-xl border-t border-border',
+        'shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.1)] dark:shadow-[0_-4px_20px_-4px_rgba(0,0,0,0.3)]',
+        'pb-safe'
       )}
       role="navigation"
       aria-label="Navegação principal mobile"
     >
-      <div className="flex items-stretch justify-around max-w-md mx-auto h-16">
-        {/* Dynamic Back Button for Mobile Nav Bar */}
-        <AnimatePresence>
-          {rotaTemVoltar && (
-            <motion.div
-              initial={{ width: 0, opacity: 0 }}
-              animate={{ width: 'auto', opacity: 1 }}
-              exit={{ width: 0, opacity: 0 }}
-              className="flex-1 flex overflow-hidden"
-            >
-              {/* N60: o item declarava href:'/' para satisfazer o tipo, mas o
-                  MobileNavButton nunca le item.href -- quem navega e o onClick
-                  abaixo (history/fallback). O href mentia: para o leitor de tela
-                  e para qualquer leitura do codigo, "Voltar" apontava para a home. */}
-              <MobileNavButton
-                item={{ id: 'back', icon: ArrowLeft, label: t('common.back', 'Voltar'), href: '#' }}
-                isActive={false}
-                onClick={voltar}
-                onHaptic={() => trigger('light')}
-                onPrefetch={prefetchToque}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
+      <div className="flex items-stretch justify-around max-w-md mx-auto">
         {primaryItems.map((item) => {
           let badge = undefined;
           if (item.id === 'alerts') badge = alertCount;
@@ -430,7 +354,6 @@ export function MobileNavigation() {
               badge={badge}
               onClick={() => handleNavigate(item.href)}
               onHaptic={() => trigger('light')}
-              onPrefetch={prefetchToque}
             />
           );
         })}
@@ -443,39 +366,27 @@ export function MobileNavigation() {
               transition={{ duration: 0.1 }}
               onClick={handleMoreClick}
               className={cn(
-                'relative flex flex-col items-center justify-center flex-1 py-1 px-1 min-h-[56px]',
-                'touch-target transition-all duration-300 ease-in-out',
-                sheetOpen ? 'text-primary' : 'text-muted-foreground'
+                'relative flex flex-col items-center justify-center flex-1 py-2 px-1 min-h-[60px]',
+                'touch-target transition-colors duration-200 ease-out',
+                'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+                sheetOpen
+                  ? 'text-primary'
+                  : 'text-muted-foreground'
               )}
             >
-              <AnimatePresence>
-                {sheetOpen && (
-                  <motion.span
-                    layoutId="mobile-nav-active-pill"
-                    className="absolute inset-0 bg-primary/10 rounded-xl"
-                    aria-hidden="true"
-                  />
-                )}
-              </AnimatePresence>
-
               <motion.div
-                className="relative"
-                animate={{
-                  rotate: sheetOpen ? 90 : 0,
-                  scale: sheetOpen ? 1.2 : 1
-                }}
-                transition={{ duration: 0.3, type: "spring", stiffness: 300 }}
+                className="relative mt-1"
+                animate={{ rotate: sheetOpen ? 90 : 0 }}
+                transition={{ duration: 0.2 }}
               >
                 <Menu className="h-6 w-6" />
               </motion.div>
-
               <span className={cn(
-                'text-[10px] mt-1 font-bold tracking-tight transition-all duration-300',
-                sheetOpen ? 'text-primary opacity-100' : 'text-muted-foreground opacity-70'
+                'text-[11px] mt-1.5 font-medium',
+                sheetOpen && 'font-semibold text-primary'
               )}>
                 Mais
               </span>
-
             </motion.button>
           </SheetTrigger>
           <SheetContent side="bottom" className="h-[65vh] rounded-t-3xl p-0">
@@ -489,7 +400,6 @@ export function MobileNavigation() {
               notificationCount={notificationCount}
               onNavigate={handleNavigate}
               onClose={() => setSheetOpen(false)}
-              onPrefetch={prefetchToque}
             />
           </SheetContent>
         </Sheet>
