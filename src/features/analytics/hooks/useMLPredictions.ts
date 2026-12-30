@@ -123,20 +123,19 @@ export function useMLPredictions() {
       toast.success(`${data.predictions_generated} previsões geradas com sucesso`);
     },
     onError: (error: Error) => {
+      // Registro detalhado de erro de ML para auditoria (Tipagem corrigida)
       supabase.from('error_logs').insert({
         component_name: 'useMLPredictions:generatePredictions',
         message: error.message,
         metadata: { machine_id: generatePredictions.variables, severity: 'high' }
-      }).catch((logErr: unknown) => {
-        console.error('Failed to write error_log', logErr);
-      });
+      }).then();
 
       if (error.message.includes('Rate limit')) {
         toast.error('Limite de requisições excedido. Tente novamente em alguns minutos.');
       } else if (error.message.includes('Payment required')) {
         toast.error('Créditos insuficientes. Adicione créditos ao workspace.');
       } else {
-        toast.error('Erro ao gerar previsões. Tente novamente.');
+        toast.error('Erro ao gerar previsões: ' + error.message);
       }
     },
   });
@@ -158,9 +157,6 @@ export function useMLPredictions() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ml-predictions'] });
       toast.success('Previsão reconhecida');
-    },
-    onError: (error: Error) => {
-      toast.error('Erro ao reconhecer previsão: ' + error.message);
     },
   });
 

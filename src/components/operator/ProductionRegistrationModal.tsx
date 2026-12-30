@@ -62,7 +62,7 @@ function sanitizeOperatorPayload(data: {
   actual_end_time?: string;
   production_photos?: string[] | null;
   notes?: string | null;
-  [key: string]: unknown;
+  [key: string]: any;
 }): SanitizedPayload {
   const sanitized: SanitizedPayload = {};
 
@@ -231,7 +231,6 @@ export function ProductionRegistrationModal({
       if (error) throw error;
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SCHEDULING_DATA });
       toast.success('Produção finalizada com sucesso!');
       onOpenChange(false);

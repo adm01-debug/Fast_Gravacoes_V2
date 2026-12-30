@@ -471,15 +471,14 @@ export default function ReportBuilderPage() {
                    </CardTitle>
                  </CardHeader>
                  <CardContent className="pt-4 space-y-2 max-h-[200px] overflow-y-auto">
-                    {savedTemplates.map((template) => (
+                    {savedTemplates.map((template: any) => (
                       <button
                         key={template.id}
                         onClick={() => {
-                          setSelectedTable(template.table_name as PublicTables);
-                          setSelectedColumns(template.columns as string[]);
+                          setSelectedTable(template.table_name);
+                          setSelectedColumns(template.columns);
                           setFormatType(template.format_type as 'csv' | 'pdf' | 'excel');
-                          const filters = template.filters as { status?: string } | null;
-                          if (filters?.status) setSelectedStatus(filters.status);
+                          if (template.filters?.status) setSelectedStatus(template.filters.status);
                           toast.success(`Template "${template.name}" aplicado`);
                         }}
                         className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group flex items-center justify-between"
@@ -559,14 +558,10 @@ export default function ReportBuilderPage() {
                   {TABLE_COLUMNS[selectedTable].map((col) => (
                     <div
                       key={col}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Alternar coluna ${col}`}
-                      className={`flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      className={`flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer select-none ${
                         selectedColumns.includes(col) ? 'bg-primary/5 border-primary/40 shadow-inner' : 'bg-background border-border/50 hover:border-primary/20'
                       }`}
                       onClick={() => toggleColumn(col)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleColumn(col); } }}
                     >
                       <Checkbox
                         id={col}
