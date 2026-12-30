@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { useSchedulingData } from './useSchedulingData';
+import { useSchedulingData, jobsService } from '@/features/jobs';
 import { useNotificationsContext } from '@/contexts/NotificationsContext';
-import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/features/auth';
+import { logger } from '@/lib/logger';
 
 /**
  * Proactively detects jobs that are approaching or exceeding their estimated duration
  * and alerts coordinators BEFORE the job becomes officially delayed.
- * 
+ *
  * Checks every 2 minutes for:
  * - Jobs in production exceeding 80% of estimated time (warning)
  * - Jobs in production exceeding 100% of estimated time (critical - auto-marks as delayed)
@@ -60,11 +60,14 @@ export function useSmartDelayAlerts() {
             href: '/alerts',
           });
 
-          // Auto-mark as delayed
-          await supabase
-            .from('jobs')
-            .update({ status: 'delayed' })
-            .eq('id', job.id);
+          // Etapa 283 — gravava o status direto, sem `assertTransition`. Se a OS
+          // ja tinha saido de `production` (ex.: concluida no meio do intervalo),
+          // o UPDATE cru a voltava para `delayed`. Agora passa pela maquina de estados.
+          try {
+            await jobsService.updateStatus(job.id, 'delayed');
+          } catch (err) {
+            logger.warn('Nao foi possivel marcar a OS como atrasada', { jobId: job.id, error: String(err) }, 'useSmartDelayAlerts');
+          }
         }
       }
 
