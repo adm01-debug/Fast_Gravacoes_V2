@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
-import { techniquesService } from '@/features/jobs/services/techniquesService';
+import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
-import { Edit2, Plus, Trash2, Hammer, Clock, Printer, Activity } from 'lucide-react';
+import { Edit2, Plus, Trash2, Hammer, Clock, Zap, Printer, Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useSchedulingData } from '@/features/jobs';
 
@@ -33,14 +33,27 @@ export function TechniqueManagement() {
 
   const { data: techniques, isLoading: isLoadingTech } = useQuery({
     queryKey: QUERY_KEYS.TECHNIQUES_ADMIN,
-    queryFn: () => techniquesService.getAll(),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('techniques')
+        .select('*')
+        .order('name');
+      if (error) throw error;
+      return data;
+    }
   });
 
   const isLoading = isLoadingTech || isLoadingData;
 
   const saveMutation = useMutation({
-    mutationFn: (technique: TechniqueRow) =>
-      techniquesService.upsert(technique),
+    mutationFn: async (technique: TechniqueRow) => {
+      const { data, error } = await supabase
+        .from('techniques')
+        .upsert(technique)
+        .select();
+      if (error) throw error;
+      return data;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES_ADMIN });
       setIsDialogOpen(false);
@@ -53,7 +66,10 @@ export function TechniqueManagement() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => techniquesService.delete(id),
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('techniques').delete().eq('id', id);
+      if (error) throw error;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES_ADMIN });
       toast.success('Técnica excluída');
