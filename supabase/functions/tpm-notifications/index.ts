@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'npm:@supabase/supabase-js'
 import { requireCronSecret } from '../_shared/cronAuth.ts'
 
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -63,20 +63,51 @@ serve(async (req) => {
 
     if (queueError) throw queueError
 
+    const resendApiKey = Deno.env.get('RESEND_API_KEY')
+
     for (const item of queueItems || []) {
       console.log(`Processando item da fila: ${item.id} (${item.channel})`)
-      
-      // Simular envio
+
+      // Estado registrado no log quando a tentativa nao entrega. Canal sem
+      // provedor e configuracao, nao falha de entrega (etapa 016 do plano de QA).
+      let logStatus = 'failure'
+
       try {
-        // Aqui chamaria o provedor de Email ou WhatsApp
+        if (item.channel === 'email' && resendApiKey) {
+          // Envio real via Resend — mesmo padrão já usado e validado em send-tpm-email.
+          const subject = item.payload?.subject ?? `Alerta TPM (${item.severity})`
+          const html = item.payload?.html ?? item.payload?.message ?? 'Notificação de manutenção TPM.'
+          const response = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            signal: AbortSignal.timeout(10_000),
+            headers: {
+              'Authorization': `Bearer ${resendApiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              from: '52 STÚDIOS DE GRAVAÇÃO TPM <notifications@resend.dev>',
+              to: [item.recipient],
+              subject,
+              html,
+            }),
+          })
+          if (!response.ok) throw new Error(`Falha ao enviar e-mail: ${await response.text()}`)
+        } else {
+          // Sem provedor real de envio para este canal (ex.: whatsapp/push sem
+          // integração implementada, ou email sem RESEND_API_KEY configurada) —
+          // nunca marcar como enviado sem ter tentado enviar de verdade.
+          logStatus = 'provider_not_configured'
+          throw new Error(`Canal '${item.channel}' sem provedor de envio configurado`)
+        }
+
         await supabase
           .from('tpm_notification_queue')
-          .update({ 
-            status: 'sent', 
-            processed_at: new Date().toISOString() 
+          .update({
+            status: 'sent',
+            processed_at: new Date().toISOString()
           })
           .eq('id', item.id)
-          
+
         // Registrar no log
         await supabase.from('tpm_notification_logs').insert({
           machine_id: item.machine_id,
@@ -89,7 +120,22 @@ serve(async (req) => {
       } catch (e: unknown) {
         console.error('Error processing TPM notification item:', item.id, e)
         const nextRetry = new Date()
-        nextRetry.setMinutes(nextRetry.getMinutes() + Math.pow(2, item.retry_count + 1)) // Exponential backoff
+        nextRetry.setMinutes(nextRetry.getMinutes() + Math.pow(2, item.retry_count + 1))
+
+        // Toda tentativa que nao entrega fica registrada com o motivo: antes so
+        // o envio bem-sucedido gerava linha, entao falha de entrega do provedor
+        // e canal sem provedor ficavam invisiveis no log (etapa 016).
+        const { error: logError } = await supabase.from('tpm_notification_logs').insert({
+          machine_id: item.machine_id,
+          channel: item.channel,
+          severity: item.severity,
+          recipient: item.recipient,
+          status: logStatus,
+          error_message: e instanceof Error ? e.message : String(e)
+        })
+        // Sem esta checagem, um insert recusado pelo banco (ex.: CHECK de status)
+        // deixava o log vazio sem nenhum rastro de que a gravacao falhou.
+        if (logError) console.error('Falha ao gravar o log de notificacao TPM:', item.id, logError.message)
 
         await supabase
           .from('tpm_notification_queue')
@@ -107,8 +153,8 @@ serve(async (req) => {
       JSON.stringify({ success: true, processed: queueItems?.length || 0 }),
       { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
     )
-  } catch (error) {
-    console.error('Erro no processamento TPM:', error)
+  } catch (error: unknown) {
+    console.error('Erro no processamento TPM:', error instanceof Error ? error.message : String(error))
     return new Response(
       JSON.stringify({ error: 'Internal server error' }),
       { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
