@@ -27,6 +27,7 @@ interface DateRange { from: Date; to: Date; }
 
 import { PIE_COLORS, buildStudioOptions, getStudioTechniqueIds } from '@/constants/biConstants';
 import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
+import { formatarNumero } from '@/lib/format';
 
 
 
@@ -352,7 +353,7 @@ export default function BIDashboard() {
                 value1={biMetrics.periodLossRate}
                 value2={biMetrics2.periodLossRate}
                 icon={Target}
-                format={(v) => `${v.toFixed(2)}%`}
+                format={(v) => `${formatarNumero(v, 2)}%`}
                 higherIsBetter={false}
               />
             </div>
