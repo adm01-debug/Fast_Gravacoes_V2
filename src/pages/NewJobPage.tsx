@@ -744,7 +744,12 @@ export default function NewJobPage() {
                       <ArrowRight className="h-4 w-4 ml-2" />
                     </Button>
                   ) : (
-                    <Button type="submit" className="gradient-primary" disabled={isSubmitting}>
+                    <Button
+                      type="submit"
+                      className="gradient-primary"
+                      disabled={isSubmitting}
+                      aria-busy={isSubmitting || undefined}
+                    >
                       <Plus className="h-4 w-4 mr-2" />
                       {isSubmitting ? 'Criando...' : 'Criar Job'}
                     </Button>
