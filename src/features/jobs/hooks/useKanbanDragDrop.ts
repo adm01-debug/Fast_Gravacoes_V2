@@ -6,7 +6,10 @@ import { type Job as DbJob, jobsService } from '@/features/jobs/services/jobsSer
 import { assertTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/features/jobs/types/job.schema';
 import { supabase } from '@/integrations/supabase/client';
+import { Database } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
+
+type JobUpdate = Database['public']['Tables']['jobs']['Update'];
 
 interface UseKanbanDragDropProps {
   jobs: DbJob[];
@@ -78,12 +81,15 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
 
     setIsUpdating(true);
     try {
-      // Upsert vira INSERT ... ON CONFLICT e o banco avalia as colunas NOT NULL
-      // de jobs antes de resolver o conflito. A RPC atualiza so as linhas do
-      // lote, numa transacao, e recusa se alguma OS do lote saiu do alcance.
-      const { error } = await supabase.rpc('apply_job_sort_order', {
-        p_order: newOrder.map((job, index) => ({ job_id: job.id, sort_order: index })),
-      });
+      const updates: JobUpdate[] = newOrder.map((job, index) => ({
+        id: job.id,
+        sort_order: index,
+        updated_at: new Date().toISOString(),
+      }));
+
+      const { error } = await supabase
+        .from('jobs')
+        .upsert(updates as Database['public']['Tables']['jobs']['Insert'][], { onConflict: 'id' });
 
       if (error) throw error;
       toast.success('Ordem atualizada');
