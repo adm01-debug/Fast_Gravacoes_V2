@@ -22,6 +22,9 @@ export function PredictiveHealthCard({ machineId }: PredictiveHealthCardProps) {
         .eq('machine_id', machineId)
         .eq('is_active', true)
         .order('created_at', { ascending: false })
+        // Uma maquina pode acumular varias previsoes ativas; sem o teto o
+        // maybeSingle() estoura com PGRST116 e o cartao mentiria "sem dados".
+        .limit(1)
         .maybeSingle();
 
       if (error) throw error;

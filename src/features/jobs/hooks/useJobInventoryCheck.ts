@@ -23,7 +23,10 @@ export function useJobInventoryCheck(techniqueId?: string) {
 
       const { data: materials } = await supabase
         .from('technical_sheet_materials')
-        .select('name, quantity')
+        // F-155: o vinculo com o estoque e o FK inventory_item_id; antes so
+        // o nome era lido e o casamento era por "includes" (quebrava com
+        // qualquer diferenca de grafia, e "papel" casava com "papelao").
+        .select('name, quantity, inventory_item_id')
         .eq('technical_sheet_id', sheets[0].id);
 
       return materials || [];
@@ -39,7 +42,12 @@ export function useJobInventoryCheck(techniqueId?: string) {
 
   if (sheetMaterials && inventoryItems) {
     sheetMaterials.forEach(mat => {
-      const invItem = inventoryItems.find(i => i.name.toLowerCase().includes(mat.name.toLowerCase()));
+      const invItem = mat.inventory_item_id
+        // Vinculo explicito: id e unico, sem ambiguidade.
+        ? inventoryItems.find(i => i.id === mat.inventory_item_id)
+        // Legado sem vinculo: nome igual, comparado inteiro. "includes"
+        // fazia "papel" casar com "papelao" e escondia falta de estoque.
+        : inventoryItems.find(i => i.name.trim().toLowerCase() === mat.name.trim().toLowerCase());
       if (invItem) {
         if (invItem.current_stock <= 0) {
           availability.isAvailable = false;
