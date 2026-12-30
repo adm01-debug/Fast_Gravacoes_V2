@@ -5,7 +5,7 @@ import { Bell } from 'lucide-react';
 import { AppSidebar } from './AppSidebar';
 import { ThemeToggle } from './ThemeToggle';
 import { OfflineStatusBanner } from '../offline/OfflineStatusBanner';
-import { SkipLinks, MainContent } from '../accessibility';
+import { SkipLinks, MainContent } from '../accessibility/SkipLinks';
 import { NetworkStatusIndicator } from '@/hooks/useNetworkStatus';
 import { SessionProvider } from '@/hooks/useSessionTimeout';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
@@ -25,18 +25,9 @@ const MobileNavigation = lazy(() => import('../navigation/MobileNavigation').the
 const MobileQuickActions = lazy(() => import('../navigation/MobileQuickActions').then(m => ({ default: m.MobileQuickActions })));
 const CommandPaletteAdvanced = lazy(() => import('../navigation/CommandPaletteAdvanced').then(m => ({ default: m.CommandPaletteAdvanced })));
 const SystemOnboarding = lazy(() => import('../onboarding/SystemOnboarding').then(m => ({ default: m.SystemOnboarding })));
-const Breadcrumbs = lazy(() => import('../navigation/Breadcrumbs').then(m => ({ default: m.Breadcrumbs })));
-const BackButton = lazy(() => import('../navigation/BackButton').then(m => ({ default: m.BackButton })));
-
-
 
 import { useDevice } from '@/hooks/use-device';
 import { cn } from '@/lib/utils';
-import { useNavigationHotkeys } from '@/hooks/use-navigation-hotkeys';
-import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
-import { useNavigate } from 'react-router-dom';
-
-
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -48,28 +39,10 @@ const EmptyFallback = null;
 export function MainLayout({ children }: MainLayoutProps) {
   const { isMobile, prefersReducedMotion } = useDevice();
   const location = useLocation();
-  const navigate = useNavigate();
   const { unreadCount } = useNotifications();
-
 
   // Dynamic page title for SEO
   usePageTitle();
-  
-  // Navigation global hotkeys
-  useNavigationHotkeys();
-
-  // Swipe to back on mobile
-  const { ref: swipeRef } = useSwipeGesture({
-    onSwipeRight: () => {
-      if (isMobile && location.pathname !== '/' && location.pathname !== '/auth') {
-        navigate(-1);
-      }
-    },
-    threshold: 80,
-    preventScroll: false
-  });
-
-
 
   const shouldAnimate = !prefersReducedMotion;
 
@@ -77,19 +50,25 @@ export function MainLayout({ children }: MainLayoutProps) {
     <SessionProvider>
       <div className="flex h-screen w-full bg-background overflow-hidden">
         {/* Skip Links for Accessibility */}
+        <a href="#main-navigation" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md outline-none ring-2 ring-primary ring-offset-2 transition-all duration-300 transform hover:scale-105 shadow-glow-primary">
+          Pular para navegação
+        </a>
+
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-40 focus:z-[100] focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md outline-none ring-2 ring-primary ring-offset-2 transition-all duration-300 transform hover:scale-105 shadow-glow-primary">
+          Pular para conteúdo principal
+        </a>
+
         <SkipLinks />
 
         {/* Sidebar - hidden on mobile, shown on tablet+ */}
         <AppSidebar />
 
         <main
-          ref={swipeRef as React.RefObject<HTMLDivElement>}
           className={cn(
             "flex-1 flex flex-col overflow-y-auto overflow-x-hidden relative",
             "h-full scrollbar-thin"
           )}
         >
-
           <OfflineStatusBanner />
 
           {/* Desktop top bar */}
@@ -157,43 +136,20 @@ export function MainLayout({ children }: MainLayoutProps) {
             "pt-12 md:pt-4",
             "pb-24 md:pb-4",
             "px-4 sm:px-6 lg:px-8",
-            "min-h-0",
-            "transition-all duration-300"
+            "min-h-0"
           )}>
-
-            {/* Global Navigation Header - Only show when not on home page or root-level dashboard */}
-            <header className="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 no-export border-b border-border/10 pb-6">
-              <div className="flex items-center gap-4">
-                <Suspense fallback={null}>
-                  <BackButton className="shadow-sm" />
-                </Suspense>
-                
-                <div className="flex flex-col gap-1">
-                  <Suspense fallback={<div className="h-6 bg-muted/40 animate-pulse rounded-md w-48" />}>
-                    <Breadcrumbs />
-                  </Suspense>
-                </div>
-              </div>
-              
-              <div className="hidden sm:flex items-center gap-4">
-                <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground bg-muted/30 px-3 py-1.5 rounded-full border border-border/40 shadow-inner">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                  </span>
-                  Sistema Online
-                </div>
-                <Suspense fallback={null}>
-                  <RealtimeIndicator />
-                </Suspense>
-              </div>
-            </header>
-
-
-            {/* Render direct children as PageTransition is handled in AppRoutes for better SPA experience */}
-            {children}
-
-
+            {shouldAnimate ? (
+              <motion.div
+                key={location.pathname}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.1, ease: 'easeOut' }}
+              >
+                {children}
+              </motion.div>
+            ) : (
+              children
+            )}
           </MainContent>
 
           {/* Mobile navigation spacer */}
