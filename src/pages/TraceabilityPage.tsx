@@ -1,16 +1,14 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { useState, useRef, useMemo, useCallback, useEffect } from 'react';
-import { useUrlState } from '@/hooks/useUrlState';
+import { useState, useRef, useMemo, useCallback } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useOverflowing } from '@/hooks/use-overflowing';
 import { useNavigate } from 'react-router-dom';
-import { EmptyState } from '@/components/ui/empty-state';
+import { Helmet } from 'react-helmet-async';
 import { format, differenceInDays } from 'date-fns';
 import { parseDateOnly } from '@/lib/dateUtils';
-import { sanitizeCsvCell } from '@/lib/csvSafety';
 import {
   Package, Search, Plus, Eye, GitBranch, 
   FileText, QrCode, Download, CheckSquare,
@@ -24,7 +22,6 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { JobsTruncationAlert } from '@/features/jobs/components/JobsTruncationAlert';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
@@ -44,12 +41,9 @@ import { LotLabelPrint } from '@/components/traceability/LotLabelPrint';
 import { CreateLotModal, type NewLotState } from '@/components/traceability/CreateLotModal';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { BlockchainIntegrityCard } from '@/components/traceability/BlockchainIntegrityCard';
-import { ElectronicSignatureDialog, type SignatureConfirmParams } from '@/components/traceability/ElectronicSignatureDialog';
+import { ElectronicSignatureDialog } from '@/components/traceability/ElectronicSignatureDialog';
 import { toast } from 'sonner';
-import { useAuth } from '@/features/auth';
-import { useFormDraft } from '@/hooks/useFormDraft';
 import { motion, AnimatePresence } from 'framer-motion';
-import { usePageTitle } from '@/hooks/usePageTitle';
 
 const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
   active: { label: 'Ativo', variant: 'default' },
@@ -70,24 +64,12 @@ const VALID_TRANSITIONS: Record<string, string[]> = {
 type SortField = 'lot_number' | 'product_name' | 'quantity' | 'production_date' | 'status';
 type SortDir = 'asc' | 'desc';
 
-function novoLoteEmBranco(): NewLotState {
-  return {
-    lot_number: '', product_name: '', quantity: 0, job_id: '',
-    production_date: format(new Date(), 'yyyy-MM-dd'), expiration_date: '', notes: ''
-  };
-}
-
 export default function TraceabilityPage() {
-  usePageTitle("Rastreabilidade | Qualidade + Velocidade");
   const navigate = useNavigate();
-  // A.18.49: filtros na URL (recarregar/Voltar/colar link preserva o filtro).
-  const [searchTerm, setSearchTerm] = useUrlState('q');
-  const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
-  // A.6.34: os dois estados existiam sem setter, entao o filtro de periodo
-  // nunca podia ser preenchido — as linhas 111-112 testavam string vazia para
-  // sempre. Agora a barra de filtros tem os dois campos de data.
-  const [dateFrom, setDateFrom] = useUrlState('de');
-  const [dateTo, setDateTo] = useUrlState('ate');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [dateFrom] = useState('');
+  const [dateTo] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedLot, setSelectedLot] = useState<ProductionLot | null>(null);
   const [showGenealogyView, setShowGenealogyView] = useState(false);
@@ -104,44 +86,13 @@ export default function TraceabilityPage() {
   // e fixar `tabIndex` sempre criaria parada de Tab quando tudo cabe na tela.
   const { overflowing: listaRolavel } = useOverflowing<HTMLDivElement>(parentRef);
 
-  // A.18.122: o lote tem 7 campos e e digitado com o produto na mao; fechar a
-  // aba no meio perdia numero, produto, job e validade.
-  const { user } = useAuth();
-  const { draft: rascunhoLote, saveDraft: salvarRascunhoLote, clearDraft: limparRascunhoLote } =
-    useFormDraft<NewLotState>({ formId: 'create-lot', userId: user?.id });
-  const [newLot, setNewLot] = useState<NewLotState>(() => ({
-    ...novoLoteEmBranco(),
-    ...(rascunhoLote?.values ?? {}),
-  }));
-  const rascunhoLoteAvisado = useRef(false);
-  const loteEnviando = useRef(false);
-
-  // O rascunho e gravado na troca de cada campo (e nao a cada render), para o
-  // timer do debounce nao ser cancelado antes de disparar.
-  const atualizarLote = useCallback<React.Dispatch<React.SetStateAction<NewLotState>>>(
-    (acao) => {
-      setNewLot((atual) => {
-        const proximo = typeof acao === 'function' ? acao(atual) : acao;
-        if (loteEnviando.current) return proximo;
-        if (proximo.lot_number.trim() !== '' || proximo.product_name.trim() !== '') {
-          salvarRascunhoLote(proximo);
-        } else {
-          limparRascunhoLote();
-        }
-        return proximo;
-      });
-    },
-    [salvarRascunhoLote, limparRascunhoLote],
-  );
-
-  useEffect(() => {
-    if (!showCreateModal || !rascunhoLote || rascunhoLoteAvisado.current) return;
-    rascunhoLoteAvisado.current = true;
-    toast.info('Rascunho do lote restaurado: continue de onde parou.');
-  }, [showCreateModal, rascunhoLote]);
+  const [newLot, setNewLot] = useState<NewLotState>({
+    lot_number: '', product_name: '', quantity: 0, job_id: '',
+    production_date: format(new Date(), 'yyyy-MM-dd'), expiration_date: '', notes: ''
+  });
 
 
-  const { data: lots, isError: lotsError, refetch: refetchLots } = useProductionLots();
+  const { data: lots } = useProductionLots();
   const { data: jobs } = useJobs();
   const { createLot } = useTraceabilityMutations();
     const queryClient = useQueryClient();
@@ -188,9 +139,6 @@ export default function TraceabilityPage() {
       toast.error('Preencha todos os campos obrigatórios');
       return;
     }
-    // Mesmo padrao do embarque: o rascunho so cai quando o lote e criado; se a
-    // mutation falhar, o que foi digitado continua guardado.
-    loteEnviando.current = true;
     createLot.mutate({
       ...newLot,
       job_id: newLot.job_id || undefined,
@@ -198,75 +146,63 @@ export default function TraceabilityPage() {
       notes: newLot.notes || undefined
     }, {
       onSuccess: () => {
-        limparRascunhoLote();
         setShowCreateModal(false);
-        setNewLot(novoLoteEmBranco());
-      },
-      onError: () => {
-        // Nao foi criado: o rascunho volta a valer para o usuario nao redigitar.
-        loteEnviando.current = false;
+        setNewLot({
+          lot_number: '', product_name: '', quantity: 0, job_id: '',
+          production_date: format(new Date(), 'yyyy-MM-dd'), expiration_date: '', notes: ''
+        });
       }
     });
   };
 
-  const processBulkStatusUpdate = useCallback(async (
-    validLots: ProductionLot[],
-    newStatus: string,
-    params: SignatureConfirmParams,
-  ): Promise<{ applied: boolean; appliedIds: string[]; abortedIds: string[]; message?: string }> => {
-      // AT.28: sem a assinatura confirmada nao existe operacao. Antes deste
-      // conserto o fluxo sem assinatura (status que nao esta na lista dos tres
-      // criticos) caia aqui com `params` indefinido e so quebrava no
-      // `params.password`; agora a recusa e explicita e vira erro na tela.
-      if (!params?.password) {
-        throw new Error('Assinatura obrigatoria para alterar o status de lotes.');
-      }
+  const processBulkStatusUpdate = useCallback(async (validLots: ProductionLot[], newStatus: string, reason?: string): Promise<{ applied: boolean; appliedIds: string[]; abortedIds: string[]; message?: string }> => {
       const lotIds = validLots.map(l => l.id);
       if (lotIds.length === 0) return { applied: false, appliedIds: [], abortedIds: [], message: 'Nenhum lote selecionado.' };
 
-      // AT.28: a assinatura eletronica e validada e aplicada no servidor
-      // (edge apply-signed-lot-status -> RPC apply_signed_lot_status_bulk).
-      // Antes o navegador validava a senha e alterava os lotes pelo client, entao
-      // a operacao critica podia ser aplicada sem assinatura nenhuma chamando o
-      // banco direto. Agora a RPC so o service_role executa e ela mesma revalida
-      // as transicoes e grava a trilha de auditoria na mesma transacao.
-      const resposta = await supabase.functions.invoke('apply-signed-lot-status', {
-        body: {
-          password: params.password,
-          reason: params.reason,
-          new_status: newStatus,
-          lot_ids: lotIds,
-        },
-      });
+      // Revalida contra o estado ATUAL no banco (nao usa a lista filtrada da tela,
+      // que pode esconder lotes que mudaram de status e pode estar desatualizada).
+      const { data: freshLots, error: fetchError } = await supabase
+        .from('production_lots')
+        .select('id, status, notes')
+        .in('id', lotIds);
+      if (fetchError) throw fetchError;
 
-      if (resposta.error) {
-        const contexto = (resposta.error as { context?: { json?: () => Promise<{ error?: { message?: string } | string }> } }).context;
-        const corpo = contexto?.json ? await contexto.json().catch(() => null) : null;
-        const mensagem = typeof corpo?.error === 'string' ? corpo.error : corpo?.error?.message;
-        throw new Error(mensagem ?? resposta.error.message);
+      const freshById = new Map((freshLots || []).map(l => [l.id, l]));
+      const appliedIds: string[] = [];
+      const abortedIds: string[] = [];
+
+      for (const lot of validLots) {
+        const current = freshById.get(lot.id);
+        // Lote sumiu ou mudou para status que nao permite mais a transicao: aborta so esse.
+        if (!current || !VALID_TRANSITIONS[current.status]?.includes(newStatus)) {
+          abortedIds.push(lot.id);
+          continue;
+      }
+        const { error: updateError } = await supabase
+          .from('production_lots')
+          .update({
+            status: newStatus,
+            notes: reason ? `${current.notes || ''}\n[Assinado]: ${reason}` : (current.notes ?? null),
+          })
+          .eq('id', lot.id)
+          .eq('status', current.status); // guard: nao sobscreve se mudou entre a leitura e o update
+        if (updateError) throw updateError;
+        appliedIds.push(lot.id);
       }
 
-      const envelope = resposta.data as
-        | { ok?: boolean; data?: { applied_ids?: string[]; aborted_ids?: string[] }; error?: { message?: string } }
-        | null;
-      if (envelope?.ok === false) {
-        throw new Error(envelope.error?.message ?? 'Nao foi possivel aplicar a operacao assinada.');
-      }
-
-      const appliedIds = envelope?.data?.applied_ids ?? [];
-      const abortedIds = envelope?.data?.aborted_ids ?? [];
-
-      // Abortou ao menos um lote? Nada foi aplicado a ele e a assinatura so cobre
-      // o que de fato mudou (o servidor grava a trilha apenas do que aplicou).
-      if (appliedIds.length === 0) {
+      // Abortou ao menos um lote? Operacao parcial ou total: nao registra assinatura
+      // de sucesso (o dialogo so audita o que foi aplicado), e informa o conflito.
+      if (abortedIds.length > 0 && appliedIds.length === 0) {
         return { applied: false, appliedIds: [], abortedIds, message: `${abortedIds.length} lote(s) deixaram de ser elegíveis para "${STATUS_CONFIG[newStatus]?.label || newStatus}". Reabra a assinatura para reconfirmar.` };
       }
 
-      toast.success(`${appliedIds.length} lote(s) atualizados para ${STATUS_CONFIG[newStatus]?.label || newStatus}`);
-      setSelectedIds(new Set());
-      await queryClient.invalidateQueries({ queryKey: ['production-lots'] });
-      return { applied: true, appliedIds, abortedIds };
-  }, [queryClient]);
+      if (appliedIds.length > 0) {
+        toast.success(`${appliedIds.length} lote(s) atualizados para ${STATUS_CONFIG[newStatus]?.label || newStatus}`);
+        setSelectedIds(new Set());
+              await queryClient.invalidateQueries({ queryKey: ['production-lots'] });
+      }
+      return { applied: appliedIds.length > 0, appliedIds, abortedIds };
+          }, [queryClient]);
 
   const handleBulkStatusChange = useCallback((newStatus: string) => {
     const validLots = filteredAndSortedLots.filter(l =>
@@ -277,22 +213,16 @@ export default function TraceabilityPage() {
       return;
     }
 
-    // Toda alteracao de status de lote exige assinatura: a RPC no servidor
-    // recusa sem senha e motivo, entao o navegador nao tem caminho alternativo.
-    setSignatureModal({ open: true, status: newStatus, validLots });
-  }, [filteredAndSortedLots, selectedIds]);
+    if (['blocked', 'quarantine', 'active'].includes(newStatus)) {
+        setSignatureModal({ open: true, status: newStatus, validLots });
+    } else {
+        void processBulkStatusUpdate(validLots, newStatus);
+    }
+  }, [filteredAndSortedLots, selectedIds, processBulkStatusUpdate]);
 
 
   const handleExportCSV = () => {
     const headers = ['Lote', 'Produto', 'Quantidade', 'Produzido', 'Status', 'Data Produção', 'Validade', 'Job'];
-    // A.6.24: `r.join(';')` cru quebrava a planilha quando o nome do produto
-    // tinha ponto e virgula, aspas ou quebra de linha — e nada barrava
-    // formula (nome com "=" virava formula no Excel). Mesmo escape do
-    // manifesto de embalagem (PackagingDashboard.tsx).
-    const escape = (v: unknown) => {
-      const str = sanitizeCsvCell(v === null || v === undefined ? '' : String(v));
-      return /[",;\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
-    };
     const rows = filteredAndSortedLots.map(l => [
       l.lot_number, l.product_name, l.quantity, l.produced_quantity,
       STATUS_CONFIG[l.status]?.label || l.status,
@@ -300,7 +230,7 @@ export default function TraceabilityPage() {
       l.expiration_date ? format(parseDateOnly(l.expiration_date) ?? new Date(), 'dd/MM/yyyy') : '',
       l.job?.order_number || ''
     ]);
-    const csv = [headers, ...rows].map(r => r.map(escape).join(';')).join('\n');
+    const csv = [headers, ...rows].map(r => r.join(';')).join('\n');
     const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -347,28 +277,26 @@ export default function TraceabilityPage() {
 
   return (
     <MainLayout>
+      <Helmet>
+        <title>Rastreabilidade | Qualidade + Velocidade</title>
+      </Helmet>
+
       <div className="space-y-6 pb-20">
         <Breadcrumbs />
-
-        {/* A.18.4: sem isto, leitura de lote falha aparecia como "nenhum lote
-            encontrado" — o rastreio parecia limpo quando estava sem dado. */}
-        {lotsError && (
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar os lotes"
-            description="A rastreabilidade está vazia porque a leitura falhou, não porque não há lote. Tente novamente."
-            action={{ label: 'Tentar novamente', onClick: () => void refetchLots() }}
-          />
-        )}
 
         <ElectronicSignatureDialog
           open={signatureModal.open}
           onOpenChange={(open) => setSignatureModal(prev => ({ ...prev, open }))}
-          onConfirm={(params) =>
-            processBulkStatusUpdate(signatureModal.validLots, signatureModal.status, params)
+          onConfirm={(reason) =>
+            processBulkStatusUpdate(signatureModal.validLots, signatureModal.status, reason)
           }
           title={`Assinar Alteração: ${STATUS_CONFIG[signatureModal.status]?.label}`}
                   description={`Você está orquestrando a alteração de status de ${signatureModal.validLots.length} lote(s) elegível(is). Confirmar identidade para compliance.`}
+          operationMetadata={{
+                    lotes: signatureModal.validLots.map(l => l.id),
+            status_destino: signatureModal.status,
+                    quantidade_lotes: signatureModal.validLots.length,
+          }}
         />
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -402,9 +330,6 @@ export default function TraceabilityPage() {
             </Button>
           </div>
         </div>
-
-        {/* Etapa 180 — a página lista os lotes das OS carregadas em conjunto. */}
-        <JobsTruncationAlert />
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="lg:col-span-3">
@@ -456,36 +381,13 @@ export default function TraceabilityPage() {
                     <SelectItem value="blocked">Bloqueados</SelectItem>
                   </SelectContent>
                 </Select>
-                <Input
-                  type="date"
-                  aria-label="Produzido a partir de"
-                  title="Produzido a partir de"
-                  className="w-[145px]"
-                  value={dateFrom}
-                  max={dateTo || undefined}
-                  onChange={(e) => setDateFrom(e.target.value)}
-                />
-                <Input
-                  type="date"
-                  aria-label="Produzido até"
-                  title="Produzido até"
-                  className="w-[145px]"
-                  value={dateTo}
-                  min={dateFrom || undefined}
-                  onChange={(e) => setDateTo(e.target.value)}
-                />
-                {(dateFrom || dateTo) && (
-                  <Button variant="ghost" size="sm" onClick={() => { setDateFrom(''); setDateTo(''); }}>
-                    Limpar período
-                  </Button>
-                )}
               </div>
             </div>
           </CardHeader>
           <CardContent className="p-0">
             {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- regiao rolavel precisa ser alcancavel por teclado (axe scrollable-region-focusable) */}
             <div className="relative h-[600px] overflow-auto scrollbar-thin" ref={parentRef} tabIndex={listaRolavel ? 0 : undefined}>
-              <Table caption="Lotes rastreados, ordenáveis por coluna">
+              <Table>
                 <TableHeader className="sticky top-0 z-20 bg-card">
                   <TableRow className="bg-muted/30 border-b">
                     <TableHead className="w-10 pl-6"><Checkbox checked={selectedIds.size === filteredAndSortedLots.length && filteredAndSortedLots.length > 0} onCheckedChange={selectAll} /></TableHead>
@@ -549,11 +451,10 @@ export default function TraceabilityPage() {
         open={showCreateModal}
         onOpenChange={setShowCreateModal}
         newLot={newLot}
-        setNewLot={atualizarLote}
+        setNewLot={setNewLot}
         jobs={jobs}
         onCreateLot={handleCreateLot}
         isPending={createLot.isPending}
-        valorInicial={novoLoteEmBranco()}
       />
     </MainLayout>
   );
@@ -567,9 +468,9 @@ interface SortableHeadProps {
   onSort: (field: SortField) => void;
 }
 
-function SortableHead({ label, field, current, dir, onSort }: SortableHeadProps) {
+function SortableHead({ label, field, current, onSort }: SortableHeadProps) {
   return (
-    <TableHead aria-sort={current === field ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
+    <TableHead>
       <Button variant="ghost" size="sm" className="h-auto p-0 font-black uppercase text-[10px] tracking-widest hover:bg-transparent" onClick={() => onSort(field)}>
         {label} <ArrowUpDown className={`ml-1 h-3 w-3 ${current === field ? 'text-primary' : 'text-muted-foreground/30'}`} />
       </Button>
