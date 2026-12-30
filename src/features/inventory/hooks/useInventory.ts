@@ -10,7 +10,6 @@ import { showErrorToast } from '@/lib/errorHandling';
 import { subDays, isAfter, parseISO } from 'date-fns';
 import { useMemo } from 'react';
 import { useAuth, useRBAC } from '@/features/auth';
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { toInventoryItemRow, type InventoryItemFormData } from '../types/inventory.schema';
 
 
@@ -51,15 +50,6 @@ export interface InventoryMovement {
 
 export function useInventory() {
   const queryClient = useQueryClient();
-  // A.5.24: entrada/saida lancada por outra pessoa invalida a lista, senao o
-  // chao de fabrica pede material que ja chegou.
-  useRealtimeChannel('inventory-items-changes', [{ table: 'inventory_items' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
-  });
-  useRealtimeChannel('inventory-movements-changes', [{ table: 'inventory_movements' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
-    queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
-  });
   const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
   // A policy `Inventory items managed by managers/coordinators` so permite
@@ -236,18 +226,11 @@ export function useInventory() {
 
   const deleteMovementMutation = useMutation({
     mutationFn: async (movementId: string) => {
-      // Sem devolver as linhas apagadas, DELETE barrado por RLS (ou id de
-      // outro usuario) tambem responde sem erro: a tela dizia "desfeita" e o
-      // saldo continuava com o movimento aplicado.
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('inventory_movements')
         .delete()
-        .eq('id', movementId)
-        .select('id');
+        .eq('id', movementId);
       if (error) throw error;
-      if (!data || data.length === 0) {
-        throw new Error('Nenhuma movimentação foi desfeita. Verifique sua permissão (admin, gestor ou coordenador).');
-      }
       return movementId;
     },
     onSuccess: () => {
@@ -283,11 +266,6 @@ export function useInventory() {
       toast.success('Transferência concluída');
     },
     onError: (error: unknown) => {
-      // A.5.32: a RPC roda em transacao, mas a tela ja podia ter sido desenhada
-      // com estado antigo; sem invalidar, o operador via o item no local que a
-      // transferencia NAO aplicou.
-      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
-      queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao transferir itens');
     },
   });
@@ -326,18 +304,15 @@ export function useInventoryMovements(itemId?: string) {
       let query = supabase
         .from('inventory_movements')
         .select('*, profiles:user_id (full_name), inventory_items:item_id (name)')
-        .order('created_at', { ascending: false })
-        .order('id', { ascending: false });
+        .order('created_at', { ascending: false });
       
       if (itemId) {
         query = query.eq('item_id', itemId);
       }
       
-      // N31: sem paginacao o PostgREST corta em max-rows (1000) e o resto do
-      // historico sumia sem erro. A saida do ledger tem que ser completa —
-      // conferencia de estoque com registro faltando e pior que sem registro.
-      const rows = await fetchAllRows((o, l) => query.range(o, o + l - 1));
-      return rows;
+      const { data, error } = await query;
+      if (error) throw error;
+      return data;
     },
     enabled: Boolean(user?.id),
   });
