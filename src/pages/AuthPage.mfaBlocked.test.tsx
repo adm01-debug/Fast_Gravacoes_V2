@@ -65,11 +65,9 @@ vi.mock('@/components/auth/MFALoginVerification', () => ({
 
 const renderPage = () =>
   render(
-    <>
       <MemoryRouter>
         <AuthPage />
       </MemoryRouter>
-    </>,
   );
 
 describe('AuthPage: 2FA sem desafio possivel (etapa 032)', () => {
@@ -184,11 +182,9 @@ describe('AuthPage: 2FA sem desafio possivel (etapa 032)', () => {
     shared.aal = { ...shared.aal, checked: true, needsMfaChallenge: false, challengeableFactorId: null };
 
     rerender(
-      <>
         <MemoryRouter>
           <AuthPage />
         </MemoryRouter>
-      </>,
     );
 
     expect(await screen.findByTestId('login-form')).toBeInTheDocument();
