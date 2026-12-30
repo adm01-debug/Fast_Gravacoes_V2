@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { startOfMonth, endOfMonth, subMonths, format } from 'date-fns';
 import { showErrorToast } from '@/lib/errorHandling';
+import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
 
 export interface EnergyConsumption {
   id: string;
@@ -55,6 +56,7 @@ export interface EnergyStats {
   dailyConsumption: { date: string; consumption: number; cost: number }[];
   hourlyPattern: { hour: number; avgConsumption: number }[];
   carbonFootprintKg: number;
+  carbonFactor: number;
   energyScore: number;
 }
 
@@ -67,8 +69,17 @@ export interface UseEnergyOptions {
   enabled?: boolean;
 }
 
+/**
+ * Fator médio de emissão da matriz elétrica brasileira (kg CO2 por kWh).
+ * Padrão do próprio sistema; pode ser trocado em `business_config` na chave
+ * `carbon_factor_kg_kwh` (o relatório MCTI publica a série mensal).
+ */
+export const CARBON_FACTOR_DEFAULT = 0.088;
+
 export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseEnergyOptions) {
   const { enabled = true } = options || {};
+  const { getConfig } = useBusinessConfig();
+  const carbonFactor = Number(getConfig<number>('carbon_factor_kg_kwh', CARBON_FACTOR_DEFAULT));
   const queryClient = useQueryClient();
   const now = new Date();
   const start = dateRange?.start || startOfMonth(now);
@@ -218,13 +229,17 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
       };
     });
 
-    // Carbon Footprint Calculation (Based on Brazilian Energy Mix average: 0.088 kg CO2 / kWh)
-    const carbonFootprintKg = totalConsumption * 0.088;
+    // A.9.56: o fator era um 0,088 fixo no código (média histórica da matriz
+    // brasileira). Agora vem de business_config.carbon_factor_kg_kwh, com
+    // 0,088 como reserva, então o número exibido é auditável.
+    const fatorCarbono = Number.isFinite(carbonFactor) && carbonFactor > 0 ? carbonFactor : CARBON_FACTOR_DEFAULT;
+    const carbonFootprintKg = totalConsumption * fatorCarbono;
 
-    // Energy Score Logic (0-100)
-    // Factors: Power Factor (40%), Peak Demand vs Avg (30%), Consumption vs Prev (30%)
+    // Nota de energia (0-100): fator de potência 40%, pico de demanda 30%,
+    // tendência de custo 30%. O pico perde nota quando passa de 5x a média
+    // diária de consumo (indicador de partidas simultâneas).
     const powerFactorBonus = avgPowerFactor >= 0.92 ? 40 : (avgPowerFactor / 0.92) * 40;
-    const peakDemandPenalty = peakDemand > avgDailyConsumption * 5 ? 0 : 30; // Simplified
+    const peakDemandPenalty = peakDemand > avgDailyConsumption * 5 ? 0 : 30;
     const trendBonus = costTrend <= 0 ? 30 : Math.max(0, 30 - costTrend);
     const energyScore = Math.min(100, Math.round(powerFactorBonus + peakDemandPenalty + trendBonus));
 
@@ -239,6 +254,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
       dailyConsumption,
       hourlyPattern,
       carbonFootprintKg,
+      carbonFactor: fatorCarbono,
       energyScore,
     };
   })();
@@ -265,6 +281,50 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
     },
     onError: (error: Error) => {
       showErrorToast(error, 'Erro ao registrar consumo');
+    },
+  });
+
+  // A.9.10: leitura errada (digitacao ou estimativa) nao podia ser corrigida
+  // nem removida, e ficava somando no custo do mes.
+  const updateConsumption = useMutation({
+    mutationFn: async ({ id, ...data }: { id: string } & Partial<{
+      consumption_kwh: number;
+      power_factor: number | null;
+      peak_demand_kw: number | null;
+      voltage: number | null;
+      current_amps: number | null;
+      notes: string | null;
+    }>) => {
+      const totalCost = data.consumption_kwh !== undefined
+        ? null
+        : undefined;
+      const { error } = await supabase
+        .from('energy_consumption')
+        .update({ ...data, ...(totalCost === null ? { total_cost: null } : {}) })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['energy-consumption'] });
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao corrigir leitura');
+    },
+  });
+
+  const deleteConsumption = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('energy_consumption')
+        .delete()
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['energy-consumption'] });
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao excluir leitura');
     },
   });
 
@@ -318,6 +378,8 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
     ),
     addConsumption,
     resolveAlert,
+    updateConsumption,
+    deleteConsumption,
     createTarget,
   };
 }
