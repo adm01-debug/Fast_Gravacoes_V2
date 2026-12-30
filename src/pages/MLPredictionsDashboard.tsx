@@ -16,11 +16,8 @@ import { MLPredictionAccuracyPanel } from '@/components/ml/MLPredictionAccuracyP
 import { EmptyState } from '@/components/ui/empty-state';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { useTabDefault } from '@/hooks/use-tab-default';
 
 export default function MLPredictionsDashboard() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('all', ['all', 'high', 'medium', 'low', 'accuracy']);
   usePageTitle("FAST GRAVAÇÕES | ML Preditivo");
   const {
     predictions,
@@ -190,7 +187,7 @@ export default function MLPredictionsDashboard() {
         </div>
 
         {/* Main Content */}
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="all" className="space-y-6">
           <TabsList className="bg-muted/50">
             <TabsTrigger value="all">
               Todas
@@ -306,10 +303,10 @@ export default function MLPredictionsDashboard() {
               {/* Model Info */}
               <Card className="card-glass">
                 <CardContent className="pt-6">
-                  <h2 className="font-medium mb-3 flex items-center gap-2">
+                  <h3 className="font-medium mb-3 flex items-center gap-2">
                     <Brain className="h-4 w-4 text-primary" />
                     Sobre o Modelo
-                  </h2>
+                  </h3>
                   <div className="space-y-2 text-sm text-muted-foreground">
                     <p>O modelo analisa:</p>
                     <ul className="list-disc list-inside space-y-1">
