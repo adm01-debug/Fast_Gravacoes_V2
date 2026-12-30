@@ -2,12 +2,11 @@
 import "@/lib/envGuard";
 import { createRoot } from "react-dom/client";
 import { onCLS, onFID, onLCP, onTTFB, onINP } from "web-vitals";
+import { initWebVitals } from "@/lib/webVitals";
 import * as Sentry from "@sentry/react";
 import App from "./App.tsx";
 import "./index.css";
 import { logger } from "./lib/logger";
-import { supabase } from "./integrations/supabase/client";
-import { reportException } from "./lib/crashReporting";
 
 // Initialize i18n
 import "./i18n";
@@ -30,40 +29,7 @@ if (SENTRY_ENABLED) {
   });
 }
 
-// Etapa 210 — erros que escapam do React (evento de script, promise sem
-// catch) não passavam por ErrorBoundary nenhum e morriam no console.
-window.addEventListener('error', (event) => {
-  reportException(event.error ?? event.message, {
-    source: 'window-error',
-    extra: { filename: event.filename, lineno: event.lineno, colno: event.colno },
-  });
-});
-
-window.addEventListener('unhandledrejection', (event) => {
-  reportException(event.reason, { source: 'unhandled-rejection' });
-});
-
 // Performance Monitoring (Web Vitals → Sentry apenas quando habilitado)
-// Etapa 075 (UI-17) ? as metricas vitais so iam para o Sentry; o painel de
-// telemetria mostrava numero fixo alegando ser amostra real. Grava no mesmo
-// `telemetry_traces` que o painel ja le (service_name 'web-vitals').
-const reportVital = ({ name, delta, id, value }: { name: string; delta: number; id: string; value: number }) => {
-  void supabase
-    .from("telemetry_traces")
-    .insert({
-      name: `web-vital:${name}`,
-      duration_ms: value,
-      service_name: "web-vitals",
-      span_id: id,
-      trace_id: id,
-      attributes: { delta, id, vital: name },
-    })
-    .then(({ error }: { error: unknown }) => {
-      if (error) logger.warn('Falha ao gravar metrica vital', { vital: name });
-    });
-  sendToSentry({ name, delta, id, value });
-};
-
 const sendToSentry = ({ name, delta, id, value }: { name: string; delta: number; id: string; value: number }) => {
   if (!SENTRY_ENABLED) return;
   Sentry.captureMessage(`Web Vital: ${name}`, {
@@ -73,11 +39,15 @@ const sendToSentry = ({ name, delta, id, value }: { name: string; delta: number;
   });
 };
 
-onCLS(reportVital);
-onFID(reportVital);
-onLCP(reportVital);
-onTTFB(reportVital);
-onINP(reportVital);
+// Grava as medições reais em telemetry_traces para o painel do admin
+// (etapa 075). Sem isto o painel lê a tabela e não encontra nada.
+initWebVitals();
+
+onCLS(sendToSentry);
+onFID(sendToSentry);
+onLCP(sendToSentry);
+onTTFB(sendToSentry);
+onINP(sendToSentry);
 
 // A política CSP em modo Report-Only é acompanhada no cliente até existir um
 // endpoint de reports dedicado. Assim, uma violação não fica restrita ao
@@ -99,6 +69,17 @@ if (SENTRY_ENABLED) {
 }
 
 // Register Service Worker for PWA / push notifications.
+// Etapa 210 (OBS-01): tratador global — erros fora de componente React
+// (promise rejeitada, callback, listener) nao passam por nenhum limite.
+// `captureException` descarta a repeticao do mesmo erro dentro de 10 s, entao o
+// mesmo defeito que derruba um limite e sobe ao tratador sai uma vez so.
+const reportToMonitoring = (error: unknown) => {
+  import('@/lib/errorMonitoring').then(({ captureException }) => {
+    captureException(error, { boundary: 'window' });
+  });
+};
+window.addEventListener('unhandledrejection', (event) => reportToMonitoring(event.reason));
+window.addEventListener('error', (event) => reportToMonitoring(event.error ?? event.message));
 // The hooks in features/notifications/* aguardam `navigator.serviceWorker.ready`,
 // portanto sem registro elas ficariam esperando indefinidamente.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

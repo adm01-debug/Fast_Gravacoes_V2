@@ -24,11 +24,11 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { CalendarSkeleton } from '@/components/calendar/CalendarSkeleton';
 const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
 const CalendarFilters = lazyWithRetry(() => import('@/components/calendar/CalendarFilters').then(m => ({ default: m.CalendarFilters })));
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
 import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
+import { CalendarSkeleton } from '@/components/calendar/CalendarSkeleton';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
 import { useSchedulingData } from '@/features/jobs';
 import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
@@ -44,7 +44,7 @@ const WEEKDAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 export default function MonthlyCalendar() {
   const navigate = useNavigate();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const { jobs, techniques, machines, isLoadingJobs, error: schedulingError, refetchAll } = useSchedulingData();
+  const { jobs, techniques, machines, error: schedulingError, refetchAll, isLoadingJobs } = useSchedulingData();
   const {
     filters,
     updateFilter,
@@ -104,6 +104,19 @@ export default function MonthlyCalendar() {
   };
 
   // Etapa 264: falha de leitura deixava a tela vazia, indistinguivel de "sem OS no periodo".
+  // Etapa 199/215: enquanto as ordens carregam, `jobs` vem vazio e a tela caia
+  // no estado vazio — dizia que o periodo nao tem nada quando so nao tinha
+  // carregado. O CalendarSkeleton existia no repo sem nenhum consumidor.
+  if (isLoadingJobs) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6">
+          <CalendarSkeleton />
+        </div>
+      </MainLayout>
+    );
+  }
+
   if (schedulingError) {
     return (
       <MainLayout>
@@ -122,7 +135,6 @@ export default function MonthlyCalendar() {
     <MainLayout>
       <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up calendar-print-area">
         <Breadcrumbs />
-        {isLoadingJobs && <CalendarSkeleton />}
 
         <SectionErrorBoundary compact><Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
           <CalendarHeader

@@ -41,6 +41,9 @@ export const ROTAS_SEM_MENU = new Set([
   '/acesso-negado',
   '/mfa-enrollment', // ProtectedRoute redireciona quem precisa ativar MFA
   '/operator-productivity', // destino do link "/operators/productivity"
+  '/abc-costing', // alcancada por "/abc" (Navigate replace) e pelo painel de custeio
+  '/new-job', // botao "Novo" do AppSidebar + QuickActions do dashboard
+  '/security', // push notification de alerta de seguranca
 ]);
 
 /** Destinos que nao passam pelo React Router (servico externo, ancora, e-mail, arquivo). */

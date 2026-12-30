@@ -36,193 +36,189 @@ export async function emitTelemetry(
   }
 }
 
-// Deno Deploy chama `serve` no topo do módulo; sob `deno test` o import
-// do módulo não pode abrir socket (etapa 208), por isso o guarda.
-if (import.meta.main) {
-  Deno.serve(async (req: Request) => {
-    const preflight = handleCorsPreflight(req);
-    if (preflight) return preflight;
+Deno.serve(async (req: Request) => {
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
-    const requestId = getOrCreateRequestId(req);
-    const log = createLogger({ fn: "external-db-bridge", requestId });
-    const cors = withRequestId(getCorsHeaders(req), requestId);
+  const requestId = getOrCreateRequestId(req);
+  const log = createLogger({ fn: "external-db-bridge", requestId });
+  const cors = withRequestId(getCorsHeaders(req), requestId);
 
-    try {
-      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-      const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
-      // Etapas 26-27 do plano-50: middleware comum substitui a verificacao manual
-      // duplicada (Bearer -> getUser -> role lookup -> gate).
-      const auth = await authenticate(req, {
-        supabaseUrl,
-        supabaseAnonKey: Deno.env.get("SUPABASE_ANON_KEY")!,
-        requestId,
-        corsHeaders: cors,
-      });
-      if (!auth.ok) {
-        log.warn("auth.rejected");
-        return auth.response;
-      }
+    // Etapas 26-27 do plano-50: middleware comum substitui a verificacao manual
+    // duplicada (Bearer -> getUser -> role lookup -> gate).
+    const auth = await authenticate(req, {
+      supabaseUrl,
+      supabaseAnonKey: Deno.env.get("SUPABASE_ANON_KEY")!,
+      requestId,
+      corsHeaders: cors,
+    });
+    if (!auth.ok) {
+      log.warn("auth.rejected");
+      return auth.response;
+    }
 
-      // Este bridge roda com service-role (bypass de RLS) — restrito a
-      // admin/manager. Contrato preservado; elevacao para AAL2 fica como
-      // evolucao futura do plano-mestre.
-      const forbidden = requireRole(auth.ctx, ["admin", "manager"], { requestId, corsHeaders: cors });
-      if (forbidden) {
-        log.warn("guard.rejected", { roles: auth.ctx.roles });
-        return forbidden;
-      }
+    // Este bridge roda com service-role (bypass de RLS) — restrito a
+    // admin/manager. Contrato preservado; elevacao para AAL2 fica como
+    // evolucao futura do plano-mestre.
+    const forbidden = requireRole(auth.ctx, ["admin", "manager"], { requestId, corsHeaders: cors });
+    if (forbidden) {
+      log.warn("guard.rejected", { roles: auth.ctx.roles });
+      return forbidden;
+    }
 
-      const body = await req.json();
-      const validation = validateBridgeRequest(body);
+    const body = await req.json();
+    const validation = validateBridgeRequest(body);
 
-      if (!validation.valid) {
-        return new Response(JSON.stringify({ error: validation.error }), {
-          status: 400,
-          headers: { ...cors, "Content-Type": "application/json" },
-        });
-      }
-
-      const { action, table, rpc, params } = validation.data!;
-
-      // Escrita por este caminho (service-role, sem RLS) fica so com admin:
-      // manager mantem a leitura que ja usava. Sem isso, um manager autenticado
-      // alterava qualquer tabela liberada sem passar por nenhuma policy.
-      if (!isWriteAllowedForRoles(action, auth.ctx.roles)) {
-        log.warn("guard.write_rejected", { action, roles: auth.ctx.roles });
-        return new Response(
-          JSON.stringify({ error: `Action '${action}' requires the 'admin' role` }),
-          { status: 403, headers: { ...cors, "Content-Type": "application/json" } }
-        );
-      }
-
-      // Defense-in-depth: never allow an unscoped (empty match) update/delete,
-      // which would mutate/wipe an entire table.
-      if (action === "delete" || action === "update") {
-        const match = params?.match;
-        const hasScope = match && typeof match === "object" && Object.keys(match as object).length > 0;
-        if (!hasScope) {
-          return new Response(
-            JSON.stringify({ error: `Action '${action}' requires a non-empty 'match' filter` }),
-            { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
-          );
-        }
-      }
-      const startTime = performance.now();
-      let result: any = null;
-      let errorMessage: string | null = null;
-      let recordCount: number | null = null;
-
-      try {
-        const supabase = createClient(supabaseUrl, serviceRoleKey);
-
-        if (action === "rpc") {
-          const { data, error } = await supabase.rpc(rpc!, params as any);
-          if (error) throw error;
-          result = data;
-          recordCount = Array.isArray(data) ? data.length : data ? 1 : 0;
-        } else {
-          const query = supabase.from(table!);
-          switch (action) {
-            case "select": {
-              const cols = validateColumns(params?.columns);
-              if (cols === null) {
-                return new Response(
-                  JSON.stringify({ error: "Invalid 'columns' parameter: only simple comma-separated identifiers are allowed" }),
-                  { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
-                );
-              }
-              const q = query.select(cols);
-              if (params?.limit) q.limit(params.limit as number);
-              if (params?.offset) q.range(params.offset as number, (params.offset as number) + ((params.limit as number) || 100) - 1);
-              const { data, error } = await q;
-              if (error) throw error;
-              result = data;
-              recordCount = Array.isArray(data) ? data.length : 0;
-              break;
-            }
-            case "insert": {
-              const { data, error } = await query.insert(params?.data as any).select();
-              if (error) throw error;
-              result = data;
-              recordCount = Array.isArray(data) ? data.length : 1;
-              break;
-            }
-            case "update": {
-              const { data, error } = await query.update(params?.data as any).match(params?.match as any).select();
-              if (error) throw error;
-              result = data;
-              recordCount = Array.isArray(data) ? data.length : 0;
-              break;
-            }
-            case "delete": {
-              const { data, error } = await query.delete().match(params?.match as any).select();
-              if (error) throw error;
-              result = data;
-              recordCount = Array.isArray(data) ? data.length : 0;
-              break;
-            }
-            case "upsert": {
-              const { data, error } = await query.upsert(params?.data as any).select();
-              if (error) throw error;
-              result = data;
-              recordCount = Array.isArray(data) ? data.length : 0;
-              break;
-            }
-          }
-        }
-      } catch (err) {
-        errorMessage = err instanceof Error ? err.message : String(err);
-      }
-
-      const durationMs = performance.now() - startTime;
-      const telemetry = buildTelemetryPayload(
-        action,
-        table || null,
-        rpc || null,
-        durationMs,
-        {
-          recordCount,
-          queryLimit: (params?.limit as number) || null,
-          queryOffset: (params?.offset as number) || null,
-          countMode: (params?.count as string) || null,
-          errorMessage,
-          userId: auth.ctx.userId,
-        }
-      );
-
-      // Only persist telemetry for slow/error queries
-      if (telemetry.severity !== "normal") {
-        emitTelemetry(supabaseUrl, serviceRoleKey, telemetry).catch(console.error);
-      }
-
-      if (errorMessage) {
-        // Log the detailed error server-side; return only a generic message to the caller
-        // to prevent DB internals (table names, column names, constraint names) from leaking.
-        console.error("[external-db-bridge] Operation error:", errorMessage);
-        return new Response(
-          JSON.stringify({ error: "Operation failed", telemetry: { severity: telemetry.severity, duration_ms: telemetry.duration_ms } }),
-          { status: 500, headers: { ...cors, "Content-Type": "application/json" } }
-        );
-      }
-
-      return new Response(
-        JSON.stringify({
-          data: result,
-          meta: {
-            duration_ms: telemetry.duration_ms,
-            record_count: recordCount,
-            severity: telemetry.severity,
-          },
-        }),
-        { status: 200, headers: { ...cors, "Content-Type": "application/json" } }
-      );
-    } catch (err) {
-      console.error("[external-db-bridge] Unhandled exception:", err instanceof Error ? err.message : String(err));
-      return new Response(JSON.stringify({ error: "Internal server error" }), {
-        status: 500,
+    if (!validation.valid) {
+      return new Response(JSON.stringify({ error: validation.error }), {
+        status: 400,
         headers: { ...cors, "Content-Type": "application/json" },
       });
     }
-  });
-}
+
+    const { action, table, rpc, params } = validation.data!;
+
+    // Escrita por este caminho (service-role, sem RLS) fica so com admin:
+    // manager mantem a leitura que ja usava. Sem isso, um manager autenticado
+    // alterava qualquer tabela liberada sem passar por nenhuma policy.
+    if (!isWriteAllowedForRoles(action, auth.ctx.roles)) {
+      log.warn("guard.write_rejected", { action, roles: auth.ctx.roles });
+      return new Response(
+        JSON.stringify({ error: `Action '${action}' requires the 'admin' role` }),
+        { status: 403, headers: { ...cors, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Defense-in-depth: never allow an unscoped (empty match) update/delete,
+    // which would mutate/wipe an entire table.
+    if (action === "delete" || action === "update") {
+      const match = params?.match;
+      const hasScope = match && typeof match === "object" && Object.keys(match as object).length > 0;
+      if (!hasScope) {
+        return new Response(
+          JSON.stringify({ error: `Action '${action}' requires a non-empty 'match' filter` }),
+          { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
+        );
+      }
+    }
+    const startTime = performance.now();
+    let result: any = null;
+    let errorMessage: string | null = null;
+    let recordCount: number | null = null;
+
+    try {
+      const supabase = createClient(supabaseUrl, serviceRoleKey);
+
+      if (action === "rpc") {
+        const { data, error } = await supabase.rpc(rpc!, params as any);
+        if (error) throw error;
+        result = data;
+        recordCount = Array.isArray(data) ? data.length : data ? 1 : 0;
+      } else {
+        const query = supabase.from(table!);
+        switch (action) {
+          case "select": {
+            const cols = validateColumns(params?.columns);
+            if (cols === null) {
+              return new Response(
+                JSON.stringify({ error: "Invalid 'columns' parameter: only simple comma-separated identifiers are allowed" }),
+                { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
+              );
+            }
+            const q = query.select(cols);
+            if (params?.limit) q.limit(params.limit as number);
+            if (params?.offset) q.range(params.offset as number, (params.offset as number) + ((params.limit as number) || 100) - 1);
+            const { data, error } = await q;
+            if (error) throw error;
+            result = data;
+            recordCount = Array.isArray(data) ? data.length : 0;
+            break;
+          }
+          case "insert": {
+            const { data, error } = await query.insert(params?.data as any).select();
+            if (error) throw error;
+            result = data;
+            recordCount = Array.isArray(data) ? data.length : 1;
+            break;
+          }
+          case "update": {
+            const { data, error } = await query.update(params?.data as any).match(params?.match as any).select();
+            if (error) throw error;
+            result = data;
+            recordCount = Array.isArray(data) ? data.length : 0;
+            break;
+          }
+          case "delete": {
+            const { data, error } = await query.delete().match(params?.match as any).select();
+            if (error) throw error;
+            result = data;
+            recordCount = Array.isArray(data) ? data.length : 0;
+            break;
+          }
+          case "upsert": {
+            const { data, error } = await query.upsert(params?.data as any).select();
+            if (error) throw error;
+            result = data;
+            recordCount = Array.isArray(data) ? data.length : 0;
+            break;
+          }
+        }
+      }
+    } catch (err) {
+      errorMessage = err instanceof Error ? err.message : String(err);
+    }
+
+    const durationMs = performance.now() - startTime;
+    const telemetry = buildTelemetryPayload(
+      action,
+      table || null,
+      rpc || null,
+      durationMs,
+      {
+        recordCount,
+        queryLimit: (params?.limit as number) || null,
+        queryOffset: (params?.offset as number) || null,
+        countMode: (params?.count as string) || null,
+        errorMessage,
+        userId: auth.ctx.userId,
+      }
+    );
+
+    // Only persist telemetry for slow/error queries
+    if (telemetry.severity !== "normal") {
+      emitTelemetry(supabaseUrl, serviceRoleKey, telemetry).catch(console.error);
+    }
+
+    if (errorMessage) {
+      // Log the detailed error server-side; return only a generic message to the caller
+      // to prevent DB internals (table names, column names, constraint names) from leaking.
+      console.error("[external-db-bridge] Operation error:", errorMessage);
+      return new Response(
+        JSON.stringify({ error: "Operation failed", telemetry: { severity: telemetry.severity, duration_ms: telemetry.duration_ms } }),
+        { status: 500, headers: { ...cors, "Content-Type": "application/json" } }
+      );
+    }
+
+    return new Response(
+      JSON.stringify({
+        data: result,
+        meta: {
+          duration_ms: telemetry.duration_ms,
+          record_count: recordCount,
+          severity: telemetry.severity,
+        },
+      }),
+      { status: 200, headers: { ...cors, "Content-Type": "application/json" } }
+    );
+  } catch (err) {
+    console.error("[external-db-bridge] Unhandled exception:", err instanceof Error ? err.message : String(err));
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
+      status: 500,
+      headers: { ...cors, "Content-Type": "application/json" },
+    });
+  }
+});

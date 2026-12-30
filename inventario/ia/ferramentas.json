@@ -3,14 +3,14 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1169)",
-   "SQL (292)",
+   "TypeScript (1189)",
+   "SQL (295)",
    "Markdown (110)",
-   "JavaScript (58)",
+   "JavaScript (56)",
    "JSON (33)",
    "YAML (16)",
    "Python (13)",
-   "Shell (6)"
+   "Shell (7)"
   ],
   "linguagem_principal": "TypeScript",
   "framework": "React",
@@ -97,7 +97,6 @@
    "quality:any": "node scripts/check-any-baseline.mjs",
    "quality:any:update": "node scripts/check-any-baseline.mjs --update",
    "quality:gate": "npm run lint && npm run quality:any && npm run test && npm run test:scripts",
-   "quality:navigation": "node scripts/check-navigation.mjs",
    "settings:guard": "node scripts/ci/github-settings-guard.mjs",
    "test": "vitest run",
    "test:coverage": "vitest run --coverage",
@@ -106,7 +105,7 @@
    "test:scripts": "node --test scripts/*.test.mjs scripts/ci/*.test.mjs",
    "test:watch": "vitest"
   },
-  "dependencias": 77,
+  "dependencias": 76,
   "dev_dependencias": 35,
   "principais": {
    "@supabase/supabase-js": "^2.119.0",
@@ -263,7 +262,6 @@
     "ci",
     "lint",
     "quality:any",
-    "quality:navigation",
     "test:coverage",
     "test:e2e"
    ],
@@ -855,8 +853,7 @@
    "VAPID_SUBJECT",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
    "VITE_SUPABASE_URL",
-   "WEBHOOK_API_KEY",
-   "WEBHOOK_SECRET_STRIPE"
+   "WEBHOOK_API_KEY"
   ],
   "usadas_no_python": [
    "AI_CONTEXT_INDEX",
@@ -1001,6 +998,10 @@
     "arquivos": 1
    },
    {
+    "host": "local.invalid",
+    "arquivos": 1
+   },
+   {
     "host": "storage.invalid",
     "arquivos": 1
    },
@@ -1028,8 +1029,7 @@
    "VITE_GOOGLE_ANALYTICS_ID",
    "VITE_GOOGLE_MAPS_API_KEY",
    "VITE_SENTRY_DSN",
-   "WEBHOOK_API_KEY",
-   "WEBHOOK_SECRET_STRIPE"
+   "WEBHOOK_API_KEY"
   ],
   "webhooks_recebidos": [
    "bitrix24-sync",
@@ -1047,7 +1047,11 @@
   "papeis_no_codigo": [
    {
     "papel": "coordinator",
-    "ocorrencias": 9
+    "ocorrencias": 10
+   },
+   {
+    "papel": "admin",
+    "ocorrencias": 8
    },
    {
     "papel": "operator",
@@ -1056,10 +1060,6 @@
    {
     "papel": "user",
     "ocorrencias": 7
-   },
-   {
-    "papel": "admin",
-    "ocorrencias": 6
    },
    {
     "papel": "assistant",
@@ -1304,14 +1304,6 @@
     ]
    },
    {
-    "rotulo": "Simulação",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
     "rotulo": "SPC Qualidade",
     "papeis": [
      "admin",
@@ -1362,14 +1354,6 @@
     ]
    },
    {
-    "rotulo": "Digital Twin",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
     "rotulo": "Documentos",
     "papeis": [
      "admin",
@@ -1378,7 +1362,23 @@
     ]
    },
    {
+    "rotulo": "Gêmeo Digital",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
     "rotulo": "ML Preditivo",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
+    "rotulo": "Simulador de Stress e Webhooks",
     "papeis": [
      "admin",
      "coordinator",
@@ -1503,7 +1503,8 @@
     "papeis": [
      "admin",
      "coordinator",
-     "manager"
+     "manager",
+     "operator"
     ]
    },
    {
