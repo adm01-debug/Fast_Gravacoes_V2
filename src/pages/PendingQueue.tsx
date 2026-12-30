@@ -4,9 +4,10 @@ import { jobsService } from '@/features/jobs/services/jobsService';
 import { PendingJobsView } from '@/components/planning/pending-queue/PendingJobsView';
 import { SmartSuggestionsSection, type PendingQueueAISelection } from '@/components/planning/pending-queue/SmartSuggestionsSection';
 
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { parseDateOnly } from "@/lib/dateUtils";
 import { useFuseSearch } from "@/hooks/useFuseSearch";
+import { useIsDesktop } from "@/hooks/use-device";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -61,9 +62,11 @@ export default function PendingQueue() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSmartSectionOpen, setIsSmartSectionOpen] = useState(false);
   const [isAISidePanelOpen, setIsAISidePanelOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<'table' | 'grid'>(() => {
-    return window.innerWidth < 1024 ? 'grid' : 'table';
-  });
+  const isDesktop = useIsDesktop();
+  const [viewMode, setViewMode] = useState<'table' | 'grid'>('grid');
+  useEffect(() => {
+    setViewMode(isDesktop ? 'table' : 'grid');
+  }, [isDesktop]);
   const [selectedAISuggestion, setSelectedAISuggestion] = useState<
     | { type: 'setup'; data: SequencingSuggestion }
     | { type: 'balancing'; data: LoadBalancingSuggestion }

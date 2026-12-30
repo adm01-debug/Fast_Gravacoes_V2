@@ -6,7 +6,7 @@ import { AppSidebar } from './AppSidebar';
 import { ThemeToggle } from './ThemeToggle';
 import { OfflineStatusBanner } from '../offline/OfflineStatusBanner';
 import { SkipLinks, MainContent } from '../accessibility';
-import { NetworkStatusIndicator } from '@/hooks/useNetworkStatus';
+import { NetworkStatusIndicator, NetworkStatusIcon, useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { SessionProvider } from '@/features/auth';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -26,6 +26,7 @@ const MobileQuickActions = lazyWithRetry(() => import('../navigation/MobileQuick
 
 const SystemOnboarding = lazyWithRetry(() => import('../onboarding/SystemOnboarding').then(m => ({ default: m.SystemOnboarding })));
 const Breadcrumbs = lazyWithRetry(() => import('../navigation/Breadcrumbs').then(m => ({ default: m.Breadcrumbs })));
+const GlobalSearchBar = lazyWithRetry(() => import('../navigation/GlobalSearchBar').then(m => ({ default: m.GlobalSearchBar })));
 const BackButton = lazyWithRetry(() => import('../navigation/BackButton').then(m => ({ default: m.BackButton })));
 const SwipeIndicator = lazyWithRetry(() => import('../navigation/SwipeIndicator').then(m => ({ default: m.SwipeIndicator })));
 const TopProgressBar = lazyWithRetry(() => import('../navigation/TopProgressBar').then(m => ({ default: m.TopProgressBar })));
@@ -41,6 +42,7 @@ import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
 import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
 import { trackNavBack } from '@/lib/navTelemetry';
+import { CommandPaletteTriggerAdvanced } from '@/components/navigation/CommandPaletteAdvanced';
 
 
 
@@ -55,6 +57,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { isMobile } = useDevice();
   const location = useLocation();
   const { unreadCount } = useNotifications();
+  const { isOnline } = useNetworkStatus();
   const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
   const { confirmIfDirty } = useDirtyGuard();
 
@@ -238,12 +241,17 @@ export function MainLayout({ children }: MainLayoutProps) {
               </div>
 
               <div className="hidden sm:flex items-center gap-4">
+                <Suspense fallback={null}>
+                  <CommandPaletteTriggerAdvanced />
+                </Suspense>
+                <SectionErrorBoundary section="Busca global" compact>
+                  <Suspense fallback={EmptyFallback}>
+                    <GlobalSearchBar className="hidden md:block w-full min-w-[14rem] max-w-sm" />
+                  </Suspense>
+                </SectionErrorBoundary>
                 <div className="flex items-center gap-2 text-xs font-medium text-foreground/70 bg-muted/30 px-3 py-1.5 rounded-full border border-border/40 shadow-inner">
-                  <span className="relative flex h-2 w-2" aria-hidden="true">
-                    <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
-                  </span>
-                  Sistema Online
+                  <NetworkStatusIcon />
+                  {isOnline ? 'Sistema Online' : 'Sem Conexão'}
                 </div>
                 <Suspense fallback={null}>
                   <RealtimeIndicator />
