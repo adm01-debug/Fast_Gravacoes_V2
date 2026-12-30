@@ -1,16 +1,5 @@
 import { Job } from "@/types/job";
 
-export interface BITechniquePerformance {
-  id: string;
-  name: string;
-  jobs: number;
-  produced: number;
-  lost: number;
-  machines: number;
-  quality: number;
-  color: string;
-}
-
 export interface BIMetrics {
   totalJobs: number;
   completedJobs: number;
@@ -26,7 +15,7 @@ export interface BIMetrics {
   periodJobsList: BIJob[];
   toDoJobs: number;
   periodLossRate: number;
-  techniquePerformance: BITechniquePerformance[];
+  techniquePerformance: any[];
   periodJobs: number;
   periodCompletedJobs: number;
   periodCompletedPieces: number;
@@ -41,21 +30,9 @@ export interface BIJob extends Omit<Job, 'status'> {
   efficiency: string;
 }
 
-export interface BIKPIs {
-  inProgressJobs: number;
-  delayedJobs: number;
-}
-
-export interface BIOEEData {
-  overallAvailability: number;
-  overallOEE: number;
-  overallPerformance: number;
-  overallQuality: number;
-}
-
 export interface BIProps {
   biMetrics: BIMetrics;
-  kpis: BIKPIs;
-  oeeData: BIOEEData;
+  kpis: any;
+  oeeData: any;
   isLoading: boolean;
 }
