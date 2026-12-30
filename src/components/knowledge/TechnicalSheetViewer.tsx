@@ -1,162 +1,28 @@
-import { useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-
-  FileDown,
-  Layers,
-  History } from 'lucide-react';
-import {
-  useTechnicalSheetDetails,
-  useTechnicalSheetAudit,
-  useTechnicalSheetFavorites,
-  useTechnicalSheetMutations
-} from '@/hooks/useTechnicalSheets';
-import { useInventory } from '@/features/inventory';
-import { useLocalStorage } from '@/hooks/useLocalStorage';
-import { KnowledgeSheetQRCode } from './KnowledgeSheetQRCode';
-import { toast } from 'sonner';
-import { TechnicalSheetHeader } from '@/components/knowledge/TechnicalSheetHeader';
-import { TechnicalSheetTab } from '@/components/knowledge/TechnicalSheetTab';
-import { TechnicalSheetHistoryTab } from '@/components/knowledge/TechnicalSheetHistoryTab';
-import { TechnicalSheetVersionsTab } from '@/components/knowledge/TechnicalSheetVersionsTab';
+import { 
+  Edit, 
+  Clock, 
+  Wrench, 
+  ListOrdered, 
+  Package, 
+  Lightbulb,
+  AlertTriangle,
+  Info,
+  CheckCircle2
+} from 'lucide-react';
+import { useTechnicalSheetDetails } from '@/hooks/useTechnicalSheets';
 
 interface TechnicalSheetViewerProps {
   sheetId: string;
   onEdit?: () => void;
-  onDuplicate?: () => void;
 }
 
-export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: TechnicalSheetViewerProps) => {
+export const TechnicalSheetViewer = ({ sheetId, onEdit }: TechnicalSheetViewerProps) => {
   const { sheet, steps, sheetMaterials, tips, isLoading } = useTechnicalSheetDetails(sheetId);
-  const { data: auditLogs = [], isLoading: isLoadingAudit, isError: isAuditError } = useTechnicalSheetAudit(sheetId);
-  const { data: favorites = [] } = useTechnicalSheetFavorites();
-  const { items: inventoryItems } = useInventory();
-  const { toggleFavorite, updateSheet } = useTechnicalSheetMutations();
-  const [checklistMode, setChecklistMode] = useState(false);
-  // A.12.3: o progresso do checklist vivia so em useState — recarregar a tela
-  // zerava o que o operador ja tinha conferido no meio da producao. Persistir
-  // por ficha no navegador mantem o progresso entre recargas e entre abas do
-  // mesmo posto de trabalho, sem inventar linha por usuario no banco.
-  const [passosConcluidos, setPassosConcluidos] = useLocalStorage<string[]>(
-    `ficha-tecnica:checklist:${sheetId}`,
-    [],
-  );
-  const completedSteps = new Set(passosConcluidos);
-  const [showQR, setShowQR] = useState(false);
-  const [productionQuantity, setProductionQuantity] = useState(100);
-
-  const toggleStep = (stepId: string) => {
-    setPassosConcluidos((prev) =>
-      prev.includes(stepId) ? prev.filter((id) => id !== stepId) : [...prev, stepId],
-    );
-  };
-
-  const handleExportPDF = async () => {
-    if (!sheet) return;
-    try {
-      const { default: jsPDF } = await import('jspdf');
-      const doc = new jsPDF();
-      let y = 20;
-
-      doc.setFontSize(18);
-      doc.text(sheet.title, 14, y);
-      y += 10;
-
-      if (sheet.description) {
-        doc.setFontSize(10);
-        const descLines = doc.splitTextToSize(sheet.description, 180);
-        doc.text(descLines, 14, y);
-        y += descLines.length * 5 + 5;
-      }
-
-      if (sheet.techniques) {
-        doc.setFontSize(9);
-        doc.text(`Técnica: ${sheet.techniques.name}`, 14, y);
-        y += 6;
-      }
-      if (sheet.machines) {
-        doc.text(`Máquina: ${sheet.machines.name} (${sheet.machines.code})`, 14, y);
-        y += 6;
-      }
-      if (sheet.estimated_time_minutes) {
-        doc.text(`Tempo estimado: ${sheet.estimated_time_minutes} minutos`, 14, y);
-        y += 10;
-      }
-
-      if (sheetMaterials.length > 0) {
-        doc.setFontSize(12);
-        doc.text('Materiais e Insumos', 14, y);
-        y += 7;
-        doc.setFontSize(9);
-        sheetMaterials.forEach(m => {
-          doc.text(`• ${m.name}${m.quantity ? ` (${m.quantity})` : ''}${m.specification ? ` - ${m.specification}` : ''}`, 18, y);
-          y += 5;
-          if (y > 270) { doc.addPage(); y = 20; }
-        });
-        y += 5;
-      }
-
-      if (sheet.quality_checklist && sheet.quality_checklist.length > 0) {
-        doc.setFontSize(12);
-        doc.text('Critérios de Qualidade', 14, y);
-        y += 7;
-        doc.setFontSize(9);
-        sheet.quality_checklist.forEach(item => {
-          doc.text(`[ ] ${item.description}${item.required ? ' (OBRIGATÓRIO)' : ''}`, 18, y);
-          y += 5;
-          if (y > 270) { doc.addPage(); y = 20; }
-        });
-        y += 5;
-      }
-
-      if (steps.length > 0) {
-        doc.setFontSize(12);
-        doc.text('Passo a Passo', 14, y);
-        y += 7;
-        steps.forEach(step => {
-          if (y > 250) { doc.addPage(); y = 20; }
-          doc.setFontSize(10);
-          doc.text(`${step.step_number}. ${step.title}`, 14, y);
-          y += 6;
-          doc.setFontSize(9);
-          const stepLines = doc.splitTextToSize(step.description, 170);
-          doc.text(stepLines, 18, y);
-          y += stepLines.length * 5 + 3;
-          if (step.tips) {
-            doc.text(`💡 ${step.tips}`, 18, y);
-            y += 5;
-          }
-          if (step.warnings) {
-            doc.text(`⚠️ ${step.warnings}`, 18, y);
-            y += 5;
-          }
-          y += 3;
-        });
-      }
-
-      if (tips.length > 0) {
-        if (y > 250) { doc.addPage(); y = 20; }
-        doc.setFontSize(12);
-        doc.text('Dicas e Observações', 14, y);
-        y += 7;
-        doc.setFontSize(9);
-        tips.forEach(tip => {
-          const prefix = tip.tip_type === 'warning' ? '⚠️' : tip.tip_type === 'important' ? 'ℹ️' : '💡';
-          const tipLines = doc.splitTextToSize(`${prefix} ${tip.content}`, 175);
-          doc.text(tipLines, 18, y);
-          y += tipLines.length * 5 + 3;
-          if (y > 270) { doc.addPage(); y = 20; }
-        });
-      }
-
-      doc.save(`ficha-${sheet.title.replace(/\s+/g, '-').toLowerCase()}.pdf`);
-      toast.success('PDF exportado com sucesso!');
-    } catch {
-      toast.error('Erro ao gerar PDF');
-    }
-  };
 
   if (isLoading) {
     return (
@@ -174,96 +40,194 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
     );
   }
 
+  const getTipIcon = (type: string) => {
+    switch (type) {
+      case 'warning':
+        return <AlertTriangle className="h-4 w-4 text-yellow-400" />;
+      case 'important':
+        return <Info className="h-4 w-4 text-blue-400" />;
+      default:
+        return <Lightbulb className="h-4 w-4 text-green-400" />;
+    }
+  };
 
-
-  const progress = steps.length > 0 ? Math.round((completedSteps.size / steps.length) * 100) : 0;
+  const getTipBgColor = (type: string) => {
+    switch (type) {
+      case 'warning':
+        return 'bg-yellow-500/10 border-yellow-500/30';
+      case 'important':
+        return 'bg-blue-500/10 border-blue-500/30';
+      default:
+        return 'bg-green-500/10 border-green-500/30';
+    }
+  };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 h-full overflow-hidden">
-      <Card className="glass-card border-border/50 flex-1 flex flex-col overflow-hidden">
-        <TechnicalSheetHeader
-          sheet={sheet}
-          steps={steps}
-          isFavorite={favorites.includes(sheetId)}
-          onToggleFavorite={() => toggleFavorite.mutate({ sheetId, isFavorite: favorites.includes(sheetId) })}
-          checklistMode={checklistMode}
-          onChecklistModeChange={(v) => { setChecklistMode(v); if (!v) setPassosConcluidos([]); }}
-          progress={progress}
-          completedCount={completedSteps.size}
-          onShowQR={() => setShowQR(!showQR)}
-          onExportPDF={handleExportPDF}
-          onEdit={onEdit}
-          onDuplicate={onDuplicate}
-          onStatusChange={(status) => {
-            if (status === 'published' && sheet.status !== 'published') {
-              toast('Publicando deixa esta ficha disponível para toda a equipe.', {
-                description: 'Rascunhos ficam restritos ao editor.',
-              });
-            }
-            updateSheet.mutate({ id: sheetId, status });
-          }}
-          isUpdatingStatus={updateSheet.isPending}
-        />
-        <Separator />
-
-        <CardContent className="flex-1 overflow-hidden p-0">
-          <Tabs defaultValue="sheet" className="h-full flex flex-col">
-            <div className="px-6 pt-2">
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="sheet" className="gap-2">
-                  <FileDown className="h-4 w-4" />
-                  Ficha Técnica
-                </TabsTrigger>
-                <TabsTrigger value="history" className="gap-2">
-                  <History className="h-4 w-4" />
-                  Histórico de Auditoria
-                </TabsTrigger>
-                <TabsTrigger value="versions" className="gap-2">
-                  <Layers className="h-4 w-4" />
-                  Versões
-                </TabsTrigger>
-              </TabsList>
+    <Card className="glass-card border-border/50 h-full flex flex-col">
+      <CardHeader className="pb-4">
+        <div className="flex items-start justify-between">
+          <div className="flex-1">
+            <div className="flex items-center gap-2 mb-2">
+              {sheet.techniques && (
+                <Badge 
+                  style={{ backgroundColor: `${sheet.techniques.color}20`, color: sheet.techniques.color, borderColor: `${sheet.techniques.color}50` }}
+                  className="border"
+                >
+                  {sheet.techniques.short_name}
+                </Badge>
+              )}
+              {sheet.product_categories && (
+                <Badge variant="outline">{sheet.product_categories.name}</Badge>
+              )}
+              {sheet.materials && (
+                <Badge variant="secondary">{sheet.materials.name}</Badge>
+              )}
             </div>
-
-            <TabsContent value="sheet" className="flex-1 overflow-hidden m-0 border-none p-0">
-              <TechnicalSheetTab
-                sheet={sheet}
-                steps={steps}
-                sheetMaterials={sheetMaterials}
-                tips={tips}
-                inventoryItems={inventoryItems}
-                checklistMode={checklistMode}
-                completedSteps={completedSteps}
-                onToggleStep={toggleStep}
-                productionQuantity={productionQuantity}
-                onProductionQuantityChange={setProductionQuantity}
-                onEdit={onEdit}
-              />
-            </TabsContent>
-
-            <TabsContent value="history" className="flex-1 overflow-hidden m-0 border-none p-0">
-              <TechnicalSheetHistoryTab
-                auditLogs={auditLogs}
-                isLoading={isLoadingAudit}
-                isError={isAuditError}
-              />
-            </TabsContent>
-
-            <TabsContent value="versions" className="flex-1 overflow-hidden m-0 border-none p-0">
-              <TechnicalSheetVersionsTab
-                sheetId={sheetId}
-                currentSheet={sheet as unknown as Record<string, unknown>}
-              />
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
-
-      {showQR && (
-        <div className="w-full lg:w-56 flex-shrink-0">
-          <KnowledgeSheetQRCode sheetId={sheetId} title={sheet.title} />
+            <CardTitle className="text-xl">{sheet.title}</CardTitle>
+            {sheet.description && (
+              <p className="text-sm text-muted-foreground mt-2">{sheet.description}</p>
+            )}
+          </div>
+          {onEdit && (
+            <Button variant="outline" size="sm" onClick={onEdit} className="gap-2">
+              <Edit className="h-4 w-4" />
+              Editar
+            </Button>
+          )}
         </div>
-      )}
-    </div>
+
+        {/* Meta info */}
+        <div className="flex items-center gap-4 mt-4">
+          {sheet.estimated_time_minutes && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Clock className="h-4 w-4" />
+              <span>{sheet.estimated_time_minutes} minutos</span>
+            </div>
+          )}
+          {sheet.machines && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Wrench className="h-4 w-4" />
+              <span>{sheet.machines.name} ({sheet.machines.code})</span>
+            </div>
+          )}
+        </div>
+      </CardHeader>
+
+      <Separator />
+
+      <CardContent className="flex-1 overflow-hidden p-0">
+        <ScrollArea className="h-full">
+          <div className="p-6 space-y-6">
+            {/* Materials/Supplies */}
+            {sheetMaterials.length > 0 && (
+              <div>
+                <h3 className="flex items-center gap-2 text-sm font-semibold mb-3">
+                  <Package className="h-4 w-4 text-cyan-400" />
+                  Materiais e Insumos
+                </h3>
+                <div className="grid grid-cols-2 gap-2">
+                  {sheetMaterials.map(material => (
+                    <div 
+                      key={material.id}
+                      className="p-3 rounded-lg bg-muted/20 border border-border/30"
+                    >
+                      <div className="font-medium text-sm">{material.name}</div>
+                      {material.specification && (
+                        <div className="text-xs text-muted-foreground mt-1">
+                          {material.specification}
+                        </div>
+                      )}
+                      {material.quantity && (
+                        <Badge variant="outline" className="mt-2 text-xs">
+                          {material.quantity}
+                        </Badge>
+                      )}
+                      {material.notes && (
+                        <div className="text-xs text-muted-foreground mt-2 italic">
+                          {material.notes}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Steps */}
+            {steps.length > 0 && (
+              <div>
+                <h3 className="flex items-center gap-2 text-sm font-semibold mb-3">
+                  <ListOrdered className="h-4 w-4 text-primary" />
+                  Passo a Passo
+                </h3>
+                <div className="space-y-3">
+                  {steps.map((step, index) => (
+                    <div 
+                      key={step.id}
+                      className="relative pl-8 pb-4 border-l-2 border-primary/30 last:border-l-0"
+                    >
+                      <div className="absolute -left-3 top-0 w-6 h-6 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-xs font-bold">
+                        {step.step_number}
+                      </div>
+                      <div className="p-4 rounded-lg bg-muted/20 border border-border/30">
+                        <h4 className="font-medium text-sm">{step.title}</h4>
+                        <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">
+                          {step.description}
+                        </p>
+                        {step.tips && (
+                          <div className="mt-3 p-2 rounded bg-green-500/10 border border-green-500/30 flex items-start gap-2">
+                            <Lightbulb className="h-4 w-4 text-green-400 flex-shrink-0 mt-0.5" />
+                            <span className="text-xs text-green-300">{step.tips}</span>
+                          </div>
+                        )}
+                        {step.warnings && (
+                          <div className="mt-2 p-2 rounded bg-yellow-500/10 border border-yellow-500/30 flex items-start gap-2">
+                            <AlertTriangle className="h-4 w-4 text-yellow-400 flex-shrink-0 mt-0.5" />
+                            <span className="text-xs text-yellow-300">{step.warnings}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Tips */}
+            {tips.length > 0 && (
+              <div>
+                <h3 className="flex items-center gap-2 text-sm font-semibold mb-3">
+                  <Lightbulb className="h-4 w-4 text-yellow-400" />
+                  Dicas e Observações
+                </h3>
+                <div className="space-y-2">
+                  {tips.map(tip => (
+                    <div 
+                      key={tip.id}
+                      className={`p-3 rounded-lg border flex items-start gap-2 ${getTipBgColor(tip.tip_type)}`}
+                    >
+                      {getTipIcon(tip.tip_type)}
+                      <span className="text-sm">{tip.content}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Empty state */}
+            {steps.length === 0 && sheetMaterials.length === 0 && tips.length === 0 && (
+              <div className="text-center py-8 text-muted-foreground">
+                <p>Esta ficha técnica ainda não possui conteúdo detalhado.</p>
+                {onEdit && (
+                  <Button variant="link" onClick={onEdit} className="mt-2">
+                    Adicionar conteúdo
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+        </ScrollArea>
+      </CardContent>
+    </Card>
   );
 };
