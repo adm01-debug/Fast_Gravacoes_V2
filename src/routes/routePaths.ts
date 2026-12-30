@@ -25,8 +25,6 @@ export const ROUTE_PATHS = {
   gamification: '/gamification',
   settings: '/settings',
   archivedJobs: '/archived-jobs',
-  digitalTwin: '/digital-twin',
-  manutencaoAutonoma: '/manutencao-autonoma',
 } as const;
 
 export type RoutePath = (typeof ROUTE_PATHS)[keyof typeof ROUTE_PATHS];
@@ -65,7 +63,4 @@ export const ROUTE_META: Record<keyof typeof ROUTE_PATHS, RouteMeta> = {
   gamification: { label: 'Gamificacao' },
   settings: { label: 'Configuracoes', allowedRoles: ['coordinator', 'manager'] },
   archivedJobs: { label: 'OS arquivadas', allowedRoles: ['coordinator', 'manager'] },
-  digitalTwin: { label: 'Gemeo digital', allowedRoles: ['coordinator', 'manager'] },
-  // A.4.62: o checklist de manutencao autonoma e rotina do OPERADOR.
-  manutencaoAutonoma: { label: 'Manutenção Autônoma', allowedRoles: ['coordinator', 'manager', 'operator', 'admin'], prefetch: true },
 };

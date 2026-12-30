@@ -1,6 +1,6 @@
-import { useEffect, useCallback, useRef } from "react";
+import { useEffect, useCallback } from "react";
 import { useLocation } from "react-router-dom";
-import { prefetchRoute, prefetchRoutes } from "@/lib/prefetch";
+import { prefetchRoute } from "@/lib/prefetch";
 import { routeModules } from "@/lib/prefetchRoutes";
 import { ROUTE_PATHS, type RoutePath } from "@/routes/routePaths";
 
@@ -49,14 +49,14 @@ export function useRoutePrefetch() {
   const location = useLocation();
 
   useEffect(() => {
-    return agendar(() => prefetchRoutes(CRITICAL_PATHS), 2000, 3000);
+    return agendar(() => CRITICAL_PATHS.forEach(prefetchRoute), 2000, 3000);
   }, []);
 
   useEffect(() => {
     const relacionados = RELATED_PATHS[location.pathname.split("?")[0] as RoutePath];
     if (!relacionados) return;
 
-    return agendar(() => prefetchRoutes(relacionados), 1000, 2000);
+    return agendar(() => relacionados.forEach(prefetchRoute), 1000, 2000);
   }, [location.pathname]);
 }
 
@@ -66,38 +66,4 @@ export function useRoutePrefetch() {
  */
 export function usePrefetchRoute() {
   return useCallback((routePath: string) => prefetchRoute(routePath), []);
-}
-
-/** Quantos downloads de toque podem ficar em andamento ao mesmo tempo. */
-export const MAX_PREFETCH_TOQUE = 2;
-
-/**
- * A.19.4: prefetch sob toque (celular). O dedo pode passar por varios itens
- * antes de soltar, e o carregamento disparado por `pointerdown` pode seguir
- * depois da escolha; limitar a 2 simultaneos evita baixar meia duzia de
- * bundles e brigar por banda com a rota que a pessoa realmente abriu. O
- * destino tambem e cortado se outro toque chegar antes de o idle rodar.
- */
-export function usePrefetchAoToque(limite: number = MAX_PREFETCH_TOQUE) {
-  const emAndamento = useRef(0);
-  const ultimo = useRef<string | null>(null);
-
-  useEffect(() => {
-    ultimo.current = null;
-  }, []);
-
-  return useCallback(
-    (routePath: string) => {
-      ultimo.current = routePath;
-      if (emAndamento.current >= limite) return;
-      emAndamento.current += 1;
-      prefetchRoute(routePath);
-      // O download real roda em idle; libera a vaga no proximo tick para nao
-      // travar o item quando o modulo ja esta em cache.
-      setTimeout(() => {
-        emAndamento.current = Math.max(0, emAndamento.current - 1);
-      }, 300);
-    },
-    [limite],
-  );
 }
