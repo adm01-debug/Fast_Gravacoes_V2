@@ -78,6 +78,16 @@ describe('check-navigation', () => {
     assert.deepEqual(r.semRota[0].origens, ['src/pages/Alguma.tsx']);
   });
 
+  it('reprova item de menu que aponta para rota inexistente', () => {
+    montarApp({
+      menu: MENU + "\nexport const extra = [{ icon: List, label: 'Fantasma', href: '/fantasma?aba=1' }];\n",
+    });
+    const r = verificarNavegacao(raiz);
+    assert.deepEqual(r.semRota, [
+      { destino: '/fantasma', origens: ['src/components/layout/sidebar/sidebarNavConfig.ts'] },
+    ]);
+  });
+
   it('aprova destino parametrizado, ancora, arquivo e link externo', () => {
     montarApp({
       extra: {
