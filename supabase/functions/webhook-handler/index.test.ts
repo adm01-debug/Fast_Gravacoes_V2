@@ -6,13 +6,24 @@ import { handler } from "./index.ts";
 // mandavam o payload cru, levavam 401 e nunca eram executados pela CI
 // (o job deno-tests cobria apenas _shared/*.test.ts). Aqui os segredos sao
 // definidos e a assinatura e calculada do mesmo jeito que o fornecedor real.
+export const WEBHOOK_TEST_SECRET = "test-webhook-secret";
 const SECRETS: Record<string, string> = {
-  BITRIX24: "test-bitrix24-webhook-secret",
-  STRIPE: "test-stripe-webhook-secret",
+  EXTERNAL_SYSTEM: WEBHOOK_TEST_SECRET,
+  STRIPE: WEBHOOK_TEST_SECRET,
 };
 
 for (const [source, secret] of Object.entries(SECRETS)) {
   Deno.env.set(`WEBHOOK_SECRET_${source}`, secret);
+}
+
+// O handler cria o cliente Supabase no topo do modulo. Sem estes valores o
+// createClient lanca "supabaseUrl is required" e todo contrato vira 500.
+// Aqui e so o formato da URL: nenhuma requisicao sai do processo.
+if (!Deno.env.get("SUPABASE_URL")) {
+  Deno.env.set("SUPABASE_URL", "http://localhost:54321");
+}
+if (!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")) {
+  Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "test-service-role-key");
 }
 
 async function sign(secret: string, body: string): Promise<string> {
@@ -54,17 +65,21 @@ async function testSignedContract(
   return { status: resp.status, body: await resp.json() };
 }
 
+// O handler recusa com 401 (WEBHOOK_SECRET_* ausente e depois HMAC inválido)
+// antes de chegar à validação de contrato. Os casos válidos existem para provar
+// que o payload aceito chega ao 200 — então a requisição precisa ser assinada.
 Deno.test({
-  name: "webhook-handler: Valid bitrix24 payload",
+  name: "webhook-handler: valid external_system payload",
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
+    Deno.env.set("WEBHOOK_SECRET_EXTERNAL_SYSTEM", WEBHOOK_TEST_SECRET);
     const payload = {
-      source: "bitrix24",
-      event: "ONCRMDEALADD",
-      data: { id: "123", title: "New Deal" }
+      source: "external_system",
+      event: "JOB_CREATED",
+      data: { id: "123", title: "Novo negocio" }
     };
-    await testSignedContract(payload, 200, "Should accept valid Bitrix24 payload");
+    await testSignedContract(payload, 200, "Should accept valid external_system payload");
   }
 });
 
@@ -73,6 +88,7 @@ Deno.test({
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
+    Deno.env.set("WEBHOOK_SECRET_STRIPE", WEBHOOK_TEST_SECRET);
     const payload = {
       source: "stripe",
       event: "checkout.session.completed",
@@ -98,12 +114,28 @@ Deno.test({
 });
 
 Deno.test({
+  name: "webhook-handler: Dados da fonte invalidos",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    // `stripe` e a unica fonte com schema de `data`; payload sem `id` e recusado.
+    const payload = {
+      source: "stripe",
+      event: "checkout.session.completed",
+      data: { title: "Sem id" }
+    };
+    const { body } = await testSignedContract(payload, 400, "Should reject data without id");
+    assertEquals(body.error, "Invalid data payload for source");
+  }
+});
+
+Deno.test({
   name: "webhook-handler: Missing required fields",
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
     const payload = {
-      source: "bitrix24"
+      source: "external_system"
       // Missing event and data
     };
     const { body } = await testSignedContract(payload, 400, "Should reject missing required fields");
@@ -134,9 +166,9 @@ Deno.test({
   sanitizeResources: false,
   async fn() {
     const payload = {
-      source: "bitrix24",
-      event: "ONCRMDEALADD",
-      data: { id: "123", title: "New Deal" },
+      source: "external_system",
+      event: "JOB_CREATED",
+      data: { id: "123", title: "Novo negocio" },
     };
     const resp = await handler(new Request("http://localhost:8000", {
       method: "POST",
@@ -155,9 +187,9 @@ Deno.test({
   sanitizeResources: false,
   async fn() {
     const payload = {
-      source: "bitrix24",
-      event: "ONCRMDEALADD",
-      data: { id: "123", title: "New Deal" },
+      source: "external_system",
+      event: "JOB_CREATED",
+      data: { id: "123", title: "Novo negocio" },
     };
     const resp = await handler(new Request("http://localhost:8000", {
       method: "POST",
