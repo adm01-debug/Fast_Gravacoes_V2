@@ -22,7 +22,7 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
-import { type ActivityType, type ActivityLogEntry } from "@/features/admin";
+import { type ActivityType, type ActivityLogEntry } from "./activityLogTypes";
 import { useAuditTrail } from "@/features/admin/hooks/useAuditTrail";
 
 
@@ -236,7 +236,9 @@ function ActivityEntry({ entry, index }: { entry: ActivityLogEntry; index: numbe
   );
 }
 
-export { useActivityLog } from "@/features/admin";
+// A.8.9: `useActivityLog` (estado local em memória, sem persistência e sem
+// nenhum chamador de addEntry) era código morto; a trilha real agora é
+// `useRecentActivity`, que lê o audit_log gravado por trigger.
 
 // #168/#169: o painel "Atividade Recente" do dashboard recebia `useActivityLog`
 // e NINGUEM chamava `addEntry`, entao ficava eternamente vazio. A trilha real

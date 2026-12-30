@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { conferir, tabelasAssinadas, ISENTAS, PUBLICADAS_ANTES_DA_ETAPA_041 } from './check-realtime-publication.mjs';
+import {
+  conferir,
+  tabelasAssinadas,
+  tabelasPublicadasPorMigrations,
+  ISENTAS,
+} from './check-realtime-publication.mjs';
 
 describe('check-realtime-publication (etapa 298)', () => {
   it('acha as tabelas que o app assina de verdade', () => {
@@ -43,19 +48,13 @@ describe('check-realtime-publication (etapa 298)', () => {
     }
   });
 
-  it('toda assinatura do codigo esta publicada pela migration da etapa 041', () => {
+  it('toda assinatura do codigo esta publicada por alguma migration', () => {
     const raiz = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-    const migration = readFileSync(
-      join(raiz, 'supabase', 'migrations', '20261130092000_realtime_republish_tabelas.sql'),
-      'utf8',
-    );
-    // A migration tem dois ARRAY[...] (add e verificacao); basta o primeiro.
-    const inicio = migration.indexOf('ARRAY[');
-    const fim = migration.indexOf('];', inicio);
-    assert.ok(inicio > 0 && fim > inicio, 'nao achei a lista da migration');
-    const republicadas = [...migration.slice(inicio, fim).matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]);
-    assert.ok(republicadas.length >= 20, 'nao consegui ler a lista da migration');
-    const publicadas = [...new Set([...republicadas, ...PUBLICADAS_ANTES_DA_ETAPA_041])];
+    const publicadas = tabelasPublicadasPorMigrations(raiz);
+
+    // A etapa 041 republicou ~24 tabelas; se a leitura regredir, o gate diria
+    // "ok" sem lista nenhuma.
+    assert.ok(publicadas.length >= 20, `lista de publicadas suspeita: ${publicadas.length}`);
     assert.deepEqual(conferir(tabelasAssinadas(raiz), publicadas), []);
   });
 });
