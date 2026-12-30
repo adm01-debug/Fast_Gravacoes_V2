@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { subDays, subMonths, subWeeks } from 'date-fns';
 import { toast } from 'sonner';
 import { ChevronRight, Clock, Filter, Pencil, Trash2, ListRestart, Mail, Save, Zap } from 'lucide-react';
@@ -38,7 +38,6 @@ interface ReportSourcePanelProps {
 type FrequenciaAutomacao = 'daily' | 'weekly' | 'monthly';
 
 export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChange, selectedStatus, onStatusChange, dateRange, onDateRangeChange, formatType, onFormatChange, templateName, onTemplateNameChange, savedTemplates, onSaveTemplate, isSavingTemplate, onRenameTemplate, onDeleteTemplate, userEmail }: ReportSourcePanelProps) {
-  const campoUid = useId();
   const [frequencia, setFrequencia] = useState<FrequenciaAutomacao>('daily');
   // A.14.5: template salvo so podia ser aplicado — sem renomear nem excluir.
   const [editandoTemplate, setEditandoTemplate] = useState<string | null>(null);
@@ -109,9 +108,9 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
 
                 {STATUS_OPTIONS[selectedTable] && (
                   <div className="space-y-1.5">
-                    <Label htmlFor={`${campoUid}-1`} className="text-[10px] font-bold uppercase text-muted-foreground">Filtrar por Status</Label>
+                    <Label className="text-[10px] font-bold uppercase text-muted-foreground">Filtrar por Status</Label>
                     <Select value={selectedStatus} onValueChange={onStatusChange}>
-                      <SelectTrigger id={`${campoUid}-1`} className="h-8 text-xs font-bold bg-background">
+                      <SelectTrigger className="h-8 text-xs font-bold bg-background">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -158,7 +157,6 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                   >
                     <div className={`p-2 rounded-lg ${selectedTable === table.id ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary transition-colors'}`}>
                       <table.icon className="h-4 w-4" />
-                        <caption className="sr-only">Fontes de dados do relatorio</caption>
                     </div>
                     <span className={`text-sm font-bold ${selectedTable === table.id ? 'text-primary' : 'text-muted-foreground'}`}>{table.name}</span>
                     <ChevronRight className={`h-4 w-4 ml-auto transition-transform ${selectedTable === table.id ? 'rotate-90 text-primary' : 'text-muted-foreground/30'}`} />
@@ -227,8 +225,8 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                 </CardHeader>
                 <CardContent className="pt-4 space-y-3">
                    <div className="space-y-1.5">
-                     <Label htmlFor={`${campoUid}-2`} className="text-[11px] font-bold uppercase text-muted-foreground">Nome do Template</Label>
-                     <Input id={`${campoUid}-2`}
+                     <Label className="text-[11px] font-bold uppercase text-muted-foreground">Nome do Template</Label>
+                     <Input
                        placeholder="Ex: Produtividade Mensal"
                        className="h-8 text-xs font-bold"
                        value={templateName}

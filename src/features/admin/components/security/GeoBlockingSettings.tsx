@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -25,7 +25,6 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 export function GeoBlockingSettings() {
-  const campoUid = useId();
   const { isCoordinator } = useAuth();
   const { data: settings, isLoading: loadingSettings } = useGeoBlockingSettings();
   const { data: rules, isLoading: loadingRules } = useGeoBlockingRules();
@@ -119,14 +118,12 @@ export function GeoBlockingSettings() {
           {/* Toggle Principal */}
           <div className="flex items-center justify-between p-4 border rounded-lg">
             <div className="space-y-0.5">
-              <Label htmlFor="geo-bloqueio-ativo" className="text-base font-medium">Ativar Bloqueio Geográfico</Label>
+              <Label className="text-base font-medium">Ativar Bloqueio Geográfico</Label>
               <p className="text-sm text-muted-foreground">
                 Quando ativo, apenas países na lista de permitidos terão acesso
               </p>
             </div>
             <Switch
-              id="geo-bloqueio-ativo"
-              aria-label="Ativar Bloqueio Geográfico"
               checked={settings?.is_enabled || false}
               onCheckedChange={handleToggleEnabled}
             />
@@ -148,14 +145,12 @@ export function GeoBlockingSettings() {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-0.5">
-                <Label htmlFor="geo-bloquear-desconhecidos">Bloquear Países Desconhecidos</Label>
+                <Label>Bloquear Países Desconhecidos</Label>
                 <p className="text-xs text-muted-foreground">
                   Bloquear quando não for possível identificar o país
                 </p>
               </div>
               <Switch
-                id="geo-bloquear-desconhecidos"
-                aria-label="Bloquear Países Desconhecidos"
                 checked={settings?.block_unknown_countries || false}
                 onCheckedChange={handleToggleBlockUnknown}
               />
@@ -163,14 +158,12 @@ export function GeoBlockingSettings() {
 
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div className="space-y-0.5">
-                <Label htmlFor="geo-log-tentativas">Registrar Tentativas Bloqueadas</Label>
+                <Label>Registrar Tentativas Bloqueadas</Label>
                 <p className="text-xs text-muted-foreground">
                   Manter log de acessos bloqueados
                 </p>
               </div>
               <Switch
-                id="geo-log-tentativas"
-                aria-label="Registrar Tentativas Bloqueadas"
                 checked={settings?.log_blocked_attempts || false}
                 onCheckedChange={handleToggleLogging}
               />
@@ -208,9 +201,9 @@ export function GeoBlockingSettings() {
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label htmlFor={`${campoUid}-1`}>País</Label>
+                    <Label>País</Label>
                     <Select value={selectedCountry} onValueChange={setSelectedCountry}>
-                      <SelectTrigger id={`${campoUid}-1`}>
+                      <SelectTrigger>
                         <SelectValue placeholder="Selecione um país" />
                       </SelectTrigger>
                       <SelectContent>
@@ -225,8 +218,8 @@ export function GeoBlockingSettings() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor={`${campoUid}-2`}>Motivo (opcional)</Label>
-                    <Input id={`${campoUid}-2`}
+                    <Label>Motivo (opcional)</Label>
+                    <Input
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
                       placeholder="Ex: Sede da empresa"

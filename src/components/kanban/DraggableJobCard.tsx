@@ -5,8 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Calendar, GripVertical, AlertCircle, ArrowUp, ArrowDown, Minus, Play, Pause, CheckCircle2, ArrowRightLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
-// A.18.115: leitura falada de numero de OS e cliente.
-import { rotuloFaladoDoJob } from '@/lib/a11y';
 import { parseDateOnly } from '@/lib/dateUtils';
 import { DbJob, DbTechnique, DbMachine } from '@/features/jobs';
 import { format, differenceInHours, differenceInDays } from 'date-fns';
@@ -90,16 +88,17 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
   // Compact view
   if (viewMode === 'compact') {
     return (
-      // O caminho de teclado é o botão sr-only dentro do card; o clique aqui é só o alvo do mouse.
-      // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
       <div
         ref={setNodeRef}
+        role="button"
+        tabIndex={0}
         // Deep-link `?focus=<jobId>` (busca global) precisa deste atributo.
         data-focus-id={job.id}
+        aria-label={`Abrir job ${job.order_number} - ${job.client}`}
         className={cn(
-          "relative flex items-center gap-2 px-2 py-1.5 rounded-md border border-l-2 cursor-pointer transition-all",
+          "flex items-center gap-2 px-2 py-1.5 rounded-md border border-l-2 cursor-pointer transition-all",
           "bg-card/50 border-border/30 hover:bg-card hover:border-border",
-          "group touch-none text-xs",
+          "group touch-none text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
           isDragging && "opacity-50 shadow-xl scale-105 z-50 ring-2 ring-primary",
           isSelected && "ring-2 ring-primary bg-primary/5"
         )}
@@ -108,18 +107,13 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           borderLeftColor: technique?.color || 'transparent',
         }}
         onClick={onClick}
+        onKeyDown={(e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && onClick) {
+            e.preventDefault();
+            onClick();
+          }
+        }}
       >
-        <button
-          type="button"
-          aria-label={rotuloFaladoDoJob(job)}
-          onClick={(e) => {
-            e.stopPropagation();
-            onClick?.();
-          }}
-          className="sr-only focus:not-sr-only focus:absolute focus:left-1 focus:top-1 focus:z-30 focus:rounded focus:bg-primary focus:px-2 focus:py-0.5 focus:text-xs focus:text-primary-foreground"
-        >
-          Abrir detalhes
-        </button>
         <div
           {...attributes}
           {...listeners}
@@ -135,27 +129,15 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         {onSelect && (
           <input
             type="checkbox"
-            aria-label={`Selecionar OS ${job.order_number} para ação em lote`}
             checked={isSelected}
             onChange={() => onSelect(job.id)}
-            onKeyDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
             className="h-3 w-3 rounded border-border accent-primary"
           />
         )}
-        {/* A.18.105: compacto mostrava so o ponto colorido — agora o tempo no
-            status vem escrito, e a prioridade tem rotulo legivel. */}
-        <span className="flex items-center gap-1 shrink-0" title={`Há ${aging.label} neste status`}>
-          <span className={`w-1.5 h-1.5 rounded-full ${aging.dot}`} aria-hidden="true" />
-          <span className={`text-[10px] ${aging.color}`}>{aging.label}</span>
-        </span>
-        <Badge
-          variant="outline"
-          aria-label={`Prioridade ${priority.label}`}
-          className={cn("text-[11px] px-1 py-0 h-4 gap-0.5 shrink-0", priority.color)}
-        >
-          <PriorityIcon className="h-2.5 w-2.5" aria-hidden="true" />
-          <span>{priority.label}</span>
+        <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${aging.dot}`} title={`Há ${aging.label} neste status`} />
+        <Badge variant="outline" className={cn("text-[11px] px-1 py-0 h-4 gap-0.5 shrink-0", priority.color)}>
+          <PriorityIcon className="h-2.5 w-2.5" />
         </Badge>
         <span className="font-medium truncate">{job.client}</span>
         <span className="text-muted-foreground truncate">{job.product}</span>
@@ -174,11 +156,12 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
 
   // Expanded view
   return (
-    // O caminho de teclado é o botão sr-only dentro do card; o clique aqui é só o alvo do mouse.
-    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div
       ref={setNodeRef}
+      role="button"
+      tabIndex={0}
       data-focus-id={job.id}
+      aria-label={`Abrir job ${job.order_number} - ${job.client}`}
       style={{
         ...style,
         borderLeftColor: technique?.color || undefined,
@@ -194,20 +177,13 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         isSelected && "ring-2 ring-primary bg-primary/10"
       )}
       onClick={onClick}
+      onKeyDown={(e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && onClick) {
+          e.preventDefault();
+          onClick();
+        }
+      }}
     >
-      {/* Abrir detalhes: único alvo focável do card — os controles internos
-          (checkbox, alça de arraste) não podem viver dentro de um role="button". */}
-      <button
-        type="button"
-        aria-label={rotuloFaladoDoJob(job)}
-        onClick={(e) => {
-          e.stopPropagation();
-          onClick?.();
-        }}
-        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-30 focus:rounded focus:bg-primary focus:px-2 focus:py-1 focus:text-xs focus:text-primary-foreground"
-      >
-        Abrir detalhes
-      </button>
       {/* Background Glow Effect */}
       <div
         className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none"
@@ -219,10 +195,8 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           {onSelect && (
             <input
               type="checkbox"
-              aria-label={`Selecionar OS ${job.order_number} para ação em lote`}
               checked={isSelected}
               onChange={() => onSelect(job.id)}
-              onKeyDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
               className="h-3.5 w-3.5 rounded border-border accent-primary"
             />
@@ -239,12 +213,8 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           >
             <GripVertical className="h-4 w-4 text-muted-foreground hover:text-foreground transition-colors" />
           </div>
-          <Badge
-            variant="outline"
-            aria-label={`Prioridade ${priority.label}`}
-            className={cn("text-[11px] px-1.5 py-0 h-4 gap-0.5 font-black uppercase tracking-widest", priority.color)}
-          >
-            <PriorityIcon className="h-2.5 w-2.5" aria-hidden="true" />
+          <Badge variant="outline" className={cn("text-[11px] px-1.5 py-0 h-4 gap-0.5 font-black uppercase tracking-widest", priority.color)}>
+            <PriorityIcon className="h-2.5 w-2.5" />
             <span className="hidden sm:inline">{priority.label}</span>
           </Badge>
           {/* Aging dot */}
