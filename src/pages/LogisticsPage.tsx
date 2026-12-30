@@ -1,22 +1,20 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  Truck, 
-  Package, 
-  Search, 
-  Plus, 
-  Clock, 
-  CheckCircle2, 
+import {
+  Truck,
+  Search,
+  Plus,
+  Clock,
+  CheckCircle2,
   AlertTriangle,
-  ArrowRight,
   ExternalLink,
-  Filter,
   MoreVertical,
   RotateCcw,
   DollarSign,
@@ -27,15 +25,15 @@ import {
   BarChart3,
   Activity
 } from 'lucide-react';
-import { useLogistics, DbShipment } from '@/hooks/useLogistics';
+import { useLogistics, DbShipment } from '@/features/inventory';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 import { Skeleton } from '@/components/ui/skeleton';
-import { 
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTrigger 
+  DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { CreateShipmentModal } from '@/components/logistics/CreateShipmentModal';
 import { EditShipmentModal } from '@/components/logistics/EditShipmentModal';
@@ -44,13 +42,13 @@ import { toast } from 'sonner';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-const getStatusConfig = (t: any) => ({
+const getStatusConfig = (t: (key: string) => string) => ({
   pending: { label: t('logistics.status.pending'), color: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20', icon: Clock },
   in_transit: { label: t('logistics.status.in_transit'), color: 'bg-blue-500/10 text-blue-500 border-blue-500/20', icon: Truck },
   delivered: { label: t('logistics.status.delivered'), color: 'bg-green-500/10 text-green-500 border-green-500/20', icon: CheckCircle2 },
   returned: { label: t('logistics.status.returned'), color: 'bg-purple-500/10 text-purple-500 border-purple-500/20', icon: RotateCcw },
   cancelled: { label: t('logistics.status.cancelled'), color: 'bg-red-500/10 text-red-500 border-red-500/20', icon: AlertTriangle },
-});
+}) as const;
 
 export default function LogisticsPage() {
   const { t, i18n } = useTranslation();
@@ -64,7 +62,7 @@ export default function LogisticsPage() {
 
   const isLoading = shipments.isLoading;
 
-  const filteredShipments = shipments.data?.filter(s => 
+  const filteredShipments = shipments.data?.filter(s =>
     s.tracking_code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     s.job?.order_number?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     s.job?.client?.toLowerCase().includes(searchTerm.toLowerCase())
@@ -74,26 +72,59 @@ export default function LogisticsPage() {
     return shipments.data?.reduce((acc, s) => acc + (s.freight_cost || 0), 0) || 0;
   }, [shipments.data]);
 
-  const handleCopyLink = (orderNumber: string) => {
-    const link = `${window.location.origin}/track?q=${orderNumber}`;
+  // Single source for the tracking URL — URLSearchParams encodes order
+  // numbers with reserved characters (e.g. "A&B") for both copy and open.
+  const buildTrackingLink = (orderNumber?: string | null, jobId?: string | null) => {
+    const params: Record<string, string> = { q: orderNumber ?? '' };
+    if (jobId) params.j = jobId;
+    return `/track?${new URLSearchParams(params)}`;
+  };
+
+  const handleCopyLink = (orderNumber: string, jobId?: string | null) => {
+    const link = `${window.location.origin}${buildTrackingLink(orderNumber, jobId)}`;
     navigator.clipboard.writeText(link);
     toast.success(t('logistics.copyLink') + '!');
   };
 
-  const handleStatusUpdate = (id: string, status: DbShipment['status']) => {
-    updateShipment.mutate({ id, data: { status } });
+  const handleStatusUpdate = (id: string, status: DbShipment['status'], currentStatus?: DbShipment['status']) => {
+      // Alinhado ao EditShipmentModal: grava a data real na transição para
+      // delivered — o atalho não pode deixar o envio entregue sem data.
+      // Repetir o atalho num envio já entregue preserva a data original.
+      const isDelivering = status === 'delivered' && currentStatus !== 'delivered';
+      updateShipment.mutate({
+        id,
+        data: isDelivering ? { status, actual_delivery: new Date().toISOString() } : { status },
+      });
   };
+
+  // Etapa 168: falha na leitura dos envios deixava a tela com zero em todos os
+  // cartoes e a lista vazia, indistinguivel de "nenhum envio" — e os custos
+  // somavam 0, o que leva a decisao errada.
+  if (shipments.error) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os envios"
+            description="A leitura dos envios falhou, então os números de frete, prazo e custo nesta tela não representam a operação real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: () => shipments.refetch(), icon: <RotateCcw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in">
         <Breadcrumbs />
-        
+
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold flex items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-2">
               <Truck className="h-8 w-8 text-primary" />
-              <span className="gradient-text">Logística Inteligente 10/10</span>
+              <span className="gradient-text">Logística Inteligente</span>
             </h1>
             <p className="text-muted-foreground mt-1">Orquestração de fretes, rastreamento e auditoria de custos</p>
           </div>
@@ -110,10 +141,10 @@ export default function LogisticsPage() {
         </div>
 
         <CreateShipmentModal open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen} />
-        <EditShipmentModal 
-          shipment={editingShipment} 
-          open={!!editingShipment} 
-          onOpenChange={(open) => !open && setEditingShipment(null)} 
+        <EditShipmentModal
+          shipment={editingShipment}
+          open={!!editingShipment}
+          onOpenChange={(open) => !open && setEditingShipment(null)}
         />
 
         {/* Stats Cards */}
@@ -133,18 +164,18 @@ export default function LogisticsPage() {
               </div>
             </CardContent>
           </Card>
-          
+
           <Card className="glass-card hover-lift">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Custos Totais</p>
-                  <p className="text-2xl font-black mt-1 text-emerald-500">
+                  <p className="text-2xl font-black mt-1 text-success">
                     {totalFreightCost.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                   </p>
                 </div>
-                <div className="p-2 bg-emerald-500/20 rounded-lg">
-                  <DollarSign className="h-5 w-5 text-emerald-500" />
+                <div className="p-2 bg-success/20 rounded-lg">
+                  <DollarSign className="h-5 w-5 text-success" />
                 </div>
               </div>
             </CardContent>
@@ -205,17 +236,12 @@ export default function LogisticsPage() {
               <CardContent className="p-4 flex flex-col md:flex-row gap-4">
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input 
-                    placeholder="Buscar por OS, cliente ou rastreio..." 
+                  <Input
+                    placeholder="Buscar por OS, cliente ou rastreio..."
                     className="pl-10 bg-background"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="icon">
-                    <Filter className="h-4 w-4" />
-                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -231,7 +257,8 @@ export default function LogisticsPage() {
                 </div>
               ) : (
                 filteredShipments?.map((shipment) => {
-                  const config = statusMap[shipment.status] || statusMap.pending;
+                  const status = shipment.status as keyof ReturnType<typeof getStatusConfig>;
+                  const config = statusMap[status] || statusMap.pending;
                   const StatusIcon = config.icon;
                   return (
                     <Card key={shipment.id} className="glass-card hover:border-primary/30 transition-all group overflow-hidden border-l-4" style={{ borderLeftColor: shipment.status === 'delivered' ? '#10b981' : shipment.status === 'in_transit' ? '#3b82f6' : '#f59e0b' }}>
@@ -268,7 +295,7 @@ export default function LogisticsPage() {
                         <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-8">
                           <div className="text-right">
                             <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Custo Frete</p>
-                            <p className="font-bold text-sm text-emerald-500">
+                            <p className="font-bold text-sm text-success">
                               {(shipment.freight_cost || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                             </p>
                           </div>
@@ -279,11 +306,11 @@ export default function LogisticsPage() {
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               className="group-hover:text-primary"
-                              onClick={() => window.open(`/track?q=${shipment.job?.order_number}`, '_blank')}
+                              onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank')}
                             >
                               <ExternalLink className="h-4 w-4" />
                             </Button>
@@ -297,12 +324,14 @@ export default function LogisticsPage() {
                                 <DropdownMenuItem onClick={() => setEditingShipment(shipment)}>
                                   Editar Envio
                                 </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => handleCopyLink(shipment.job?.order_number)}>
+                                <DropdownMenuItem onClick={() => shipment.job?.order_number && handleCopyLink(shipment.job.order_number, shipment.job_id ?? shipment.job?.id)}>
                                   Copiar Link
                                 </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => handleStatusUpdate(shipment.id, 'delivered')}>
-                                  Marcar como Entregue
-                                </DropdownMenuItem>
+                                {shipment.status !== 'delivered' && (
+                                                                  <DropdownMenuItem onClick={() => handleStatusUpdate(shipment.id, 'delivered', shipment.status)}>
+                                                                    Marcar como Entregue
+                                                                  </DropdownMenuItem>
+                                                                )}
                                 <DropdownMenuItem className="text-destructive" onClick={() => handleStatusUpdate(shipment.id, 'cancelled')}>
                                   Cancelar Envio
                                 </DropdownMenuItem>
@@ -313,12 +342,12 @@ export default function LogisticsPage() {
                       </div>
                       {/* Progress bar */}
                       <div className="h-1 bg-muted">
-                        <div 
+                        <div
                           className={cn(
                             "h-full transition-all duration-1000",
-                            shipment.status === 'delivered' ? 'w-full bg-green-500' : 
+                            shipment.status === 'delivered' ? 'w-full bg-green-500' :
                             shipment.status === 'in_transit' ? 'w-1/2 bg-blue-500' : 'w-5 bg-yellow-500'
-                          )} 
+                          )}
                         />
                       </div>
                     </Card>
@@ -333,7 +362,7 @@ export default function LogisticsPage() {
               <Card className="glass-card lg:col-span-2">
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <DollarSign className="h-5 w-5 text-emerald-500" />
+                    <DollarSign className="h-5 w-5 text-success" />
                     Detalhamento de Custos Logísticos
                   </CardTitle>
                 </CardHeader>
@@ -347,7 +376,7 @@ export default function LogisticsPage() {
                             <p className="text-xs text-muted-foreground">{s.provider?.name || 'Transportadora Própria'}</p>
                           </div>
                           <div className="text-right">
-                            <p className="font-black text-emerald-500">
+                            <p className="font-black text-success">
                               {(s.freight_cost || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                             </p>
                             {s.insurance_cost !== null && s.insurance_cost > 0 && <p className="text-[10px] text-muted-foreground">Seguro: {s.insurance_cost.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>}
@@ -359,46 +388,6 @@ export default function LogisticsPage() {
                 </CardContent>
               </Card>
 
-              <div className="space-y-6">
-                <Card className="glass-card border-primary/20 bg-primary/5">
-                  <CardHeader>
-                    <CardTitle className="text-sm font-black uppercase flex items-center gap-2">
-                      <TrendingUp className="h-4 w-4 text-primary" />
-                      Margem Logística
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="text-center py-4">
-                      <p className="text-4xl font-black text-primary">8.4%</p>
-                      <p className="text-[10px] text-muted-foreground font-bold uppercase mt-1">Custo Médio sobre o Job</p>
-                    </div>
-                    <div className="p-3 rounded-lg bg-background/50 border border-border/50 text-[11px] leading-relaxed">
-                      A IA identificou que trocando a transportadora padrão pela <strong>Expresso Veloz</strong> em rotas para o Sudeste, você economizará <strong>15%</strong> no próximo mês.
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="glass-card">
-                  <CardHeader>
-                    <CardTitle className="text-sm font-black uppercase flex items-center gap-2">
-                      <ShieldCheck className="h-4 w-4 text-emerald-500" />
-                      Conformidade Fiscal
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-muted-foreground">CT-e Validados</span>
-                        <span className="font-bold">100%</span>
-                      </div>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-muted-foreground">Divergências de Valor</span>
-                        <span className="font-bold text-emerald-500">Zero</span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
             </div>
           </TabsContent>
 
