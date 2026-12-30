@@ -12,14 +12,39 @@ import { Trash2 as TrashIcon, Save as SaveIcon, Plus as PlusIcon } from 'lucide-
 import { toast } from 'sonner';
 import {
   usePackagingSlaOverrides,
+  usePackagingSlaOverrideHistory,
   usePackagingSlaOverrideMutations,
   type PackagingSlaOverride,
 } from '../hooks/usePackagingSlaOverrides';
-import { useTechniquesData } from '@/features/jobs/hooks/useSchedulingData';
+import { useTechniquesData } from '@/features/jobs';
 import { usePackagingSettings } from '../hooks/usePackagingSettings';
 import { useRBAC } from '@/features/auth';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 const NONE_TECH = '__none__';
+
+const OPERACAO_LABEL: Record<string, string> = {
+  criacao: 'Criacao',
+  alteracao: 'Alteracao',
+  desativacao: 'Desativacao',
+  remocao: 'Remocao',
+};
+
+function formatHistoryDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+}
+
+function prazoTexto(o: Partial<PackagingSlaOverride> | null | undefined): string {
+  if (!o) return '—';
+  const partes = [
+    o.sla_triage_hours != null ? `${o.sla_triage_hours}h triagem` : null,
+    o.sla_packaging_hours != null ? `${o.sla_packaging_hours}h embalagem` : null,
+    o.sla_total_hours != null ? `${o.sla_total_hours}h total` : null,
+  ].filter(Boolean);
+  return partes.length > 0 ? partes.join(' / ') : '—';
+}
 
 interface FormState {
   id?: string;
@@ -52,6 +77,10 @@ export function PackagingSlaOverridesManager() {
   const { data: settings } = usePackagingSettings();
   const { save, remove } = usePackagingSlaOverrideMutations();
   const { isCoordinator, isManager, isAdmin } = useRBAC();
+  const { confirm } = useConfirmation();
+  // R2.4: coordinator, manager e admin escrevem; operator e viewer nao. As
+  // policies de escrita (migration 20261209180000) enumeram os tres papeis,
+  // porque app_private.has_role compara o papel exato, sem hierarquia.
   const canManageSla = isCoordinator || isManager || isAdmin;
 
   const defaults = {
@@ -64,6 +93,22 @@ export function PackagingSlaOverridesManager() {
   const [form, setForm] = useState<FormState>(emptyForm(defaults));
 
   const techniqueById = new Map((techniques ?? []).map((t) => [t.id, t]));
+
+  const {
+    data: history = [],
+    isLoading: historyLoading,
+    error: historyError,
+  } = usePackagingSlaOverrideHistory();
+
+  const scopeLabelOf = (o: Partial<PackagingSlaOverride> | null | undefined) => {
+    if (!o) return '\u2014';
+    const tech = o.technique_id ? techniqueById.get(o.technique_id) : null;
+    return (
+      [tech ? `T\u00e9cnica: ${tech.name}` : null, o.client ? `Cliente: ${o.client}` : null]
+        .filter(Boolean)
+        .join(' \u00b7 ') || '\u2014'
+    );
+  };
 
   const startEdit = (o: PackagingSlaOverride) => {
     setForm({
@@ -117,13 +162,21 @@ export function PackagingSlaOverridesManager() {
   };
 
   const handleDelete = (id: string) => {
-    if (!confirm('Remover este override de SLA?')) return;
-    remove.mutate(id, {
-      onSuccess: () => toast.success('Override removido.'),
-      onError: (err: unknown) => {
-        const msg = err instanceof Error ? err.message : 'Erro ao remover.';
-        toast.error(msg);
-      },
+    // A.18b.42: diálogo da aplicação em vez do confirm() nativo.
+    void confirm({
+      title: 'Remover este override de SLA?',
+      description: 'A combinação volta a usar o SLA padrão do sistema.',
+      confirmLabel: 'Remover',
+      variant: 'destructive',
+    }).then((ok) => {
+      if (!ok) return;
+      remove.mutate(id, {
+        onSuccess: () => toast.success('Override removido.'),
+        onError: (err: unknown) => {
+          const msg = err instanceof Error ? err.message : 'Erro ao remover.';
+          toast.error(msg);
+        },
+      });
     });
   };
 
@@ -241,7 +294,7 @@ export function PackagingSlaOverridesManager() {
                   Cancelar
                 </Button>
               )}
-              <Button onClick={handleSave} disabled={save.isPending || !canManageSla} title={!canManageSla ? 'Apenas coordenadores e gerentes podem gerenciar overrides de SLA' : undefined}>
+              <Button onClick={handleSave} disabled={save.isPending || !canManageSla} title={!canManageSla ? 'Apenas coordenadores, gerentes e administradores podem gerenciar overrides de SLA' : undefined}>
                 <SaveIcon className="w-4 h-4 mr-2" />
                 {form.id ? 'Salvar alterações' : 'Criar override'}
               </Button>
@@ -263,7 +316,7 @@ export function PackagingSlaOverridesManager() {
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <Table>
+              <Table caption="Excecoes de SLA de embalagem">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Escopo</TableHead>
@@ -277,13 +330,7 @@ export function PackagingSlaOverridesManager() {
                 </TableHeader>
                 <TableBody>
                   {overrides.map((o) => {
-                    const tech = o.technique_id ? techniqueById.get(o.technique_id) : null;
-                    const scopeLabel = [
-                      tech ? `Técnica: ${tech.name}` : null,
-                      o.client ? `Cliente: ${o.client}` : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ');
+                    const scopeLabel = scopeLabelOf(o);
                     return (
                       <TableRow key={o.id} className="cursor-pointer" onClick={() => startEdit(o)}>
                         <TableCell className="font-medium">{scopeLabel || '—'}</TableCell>
@@ -326,6 +373,57 @@ export function PackagingSlaOverridesManager() {
           <p className="text-xs text-muted-foreground mt-3">
             Prioridade de resolução: <strong>cliente + técnica</strong> &gt; <strong>cliente</strong> &gt; <strong>técnica</strong> &gt; SLA global.
           </p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Histórico de vigência</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {historyLoading ? (
+            <p className="text-sm text-muted-foreground">Carregando...</p>
+          ) : historyError ? (
+            <p className="text-sm text-destructive">Não foi possível carregar o histórico.</p>
+          ) : history.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Nenhuma alteração registrada ainda. Toda criação, mudança de prazo e desativação aparece aqui com autor e hora.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table caption="Historico de alteracoes dos tempos de embalagem">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Quando</TableHead>
+                    <TableHead>O que</TableHead>
+                    <TableHead>Escopo</TableHead>
+                    <TableHead>Antes</TableHead>
+                    <TableHead>Depois</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {history.map((h) => {
+                    const ref = h.depois ?? h.antes;
+                    return (
+                      <TableRow key={h.id}>
+                        <TableCell className="whitespace-nowrap">
+                          {formatHistoryDate(h.alterado_em)}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline">{OPERACAO_LABEL[h.operacao] ?? h.operacao}</Badge>
+                        </TableCell>
+                        <TableCell className="font-medium">{scopeLabelOf(ref)}</TableCell>
+                        <TableCell className="whitespace-nowrap text-muted-foreground">
+                          {prazoTexto(h.antes)}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">{prazoTexto(h.depois)}</TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
