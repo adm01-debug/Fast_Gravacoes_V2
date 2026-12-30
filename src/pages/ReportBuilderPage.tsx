@@ -1,41 +1,86 @@
-import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Json } from '@/integrations/supabase/types';
+import { useState, useMemo } from 'react';
+import { Database, Json } from '@/integrations/supabase/types';
 
-import { ReportSourcePanel, type SavedTemplateWithOwner } from '@/components/reports/ReportSourcePanel';
-import { ReportConfigPanel } from '@/components/reports/ReportConfigPanel';
-import { ReadyReportsPanel } from '@/components/reports/ReadyReportsPanel';
-import { TABLE_FILTER_FIELDS, STATUS_OPTIONS, TABLE_COLUMNS, type PublicTables } from '@/lib/reportBuilder';
+type PublicTables = keyof Database['public']['Tables'];
 import { MainLayout } from '@/components/layout/MainLayout';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Download, FileDown, Clock, ArrowLeft } from 'lucide-react';
+import {
+  FileText,
+  Download,
+  Settings2,
+  Table2,
+  CheckCircle2,
+  ChevronRight,
+  Filter,
+  BarChart3,
+  LayoutDashboard,
+  FileDown,
+  Clock,
+  Search,
+  Calendar,
+  Save,
+  Trash2,
+  Share2,
+  FileCheck,
+  Zap,
+  Info,
+  Mail,
+  ListRestart
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/features/auth';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
-
-// A.14.7: nomes das telas que abrem o Report Builder com `?from=`.
-const ROTULO_ORIGEM: Record<string, string> = {
-  '/': 'Início',
-  '/kanban': 'Kanban',
-  '/oee': 'OEE',
-  '/bi': 'BI',
-  '/executive': 'Executivo',
-  '/machines': 'Máquinas',
-  '/operator-productivity': 'Produtividade',
-  '/packaging': 'Embalagem',
-  '/energy': 'Energia',
-  '/abc-costing': 'Custos ABC',
-  '/traceability': 'Rastreabilidade',
-  '/inventory': 'Estoque',
-};
 import { format, subDays, startOfDay, endOfDay, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { DateRangePicker } from '@/components/ui/date-range-picker';
 import { DateRange } from 'react-day-picker';
+import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useMutation } from '@tanstack/react-query';
-import { downloadWorkbook, objectsToRows } from '@/lib/excel';
+import { Input } from '@/components/ui/input';
+import * as XLSX from 'xlsx';
+
+interface ReportFilters {
+  status: string;
+  dateRange?: DateRange;
+}
+
+
+const REPORT_TABLES = [
+  { id: 'jobs', name: 'Jobs e Produção', icon: FileText },
+  { id: 'machines', name: 'Máquinas e Ativos', icon: LayoutDashboard },
+  { id: 'profiles', name: 'Operadores e Equipe', icon: BarChart3 },
+  { id: 'inventory_items', name: 'Estoque e Materiais', icon: Table2 },
+  { id: 'maintenance_records', name: 'Manutenção e TPM', icon: Settings2 },
+];
+
+const TABLE_COLUMNS: Record<string, string[]> = {
+  jobs: ['id', 'order_number', 'client', 'product', 'status', 'quantity', 'produced_quantity', 'lost_pieces', 'created_at'],
+  machines: ['id', 'code', 'name', 'technique_id', 'is_active', 'created_at'],
+  profiles: ['id', 'display_name', 'full_name', 'avatar_url', 'created_at'],
+  inventory_items: ['id', 'name', 'category', 'current_stock', 'unit', 'min_stock_level'],
+  maintenance_records: ['id', 'machine_id', 'status', 'maintenance_type_id', 'start_time', 'end_time'],
+};
+
+const TABLE_FILTER_FIELDS: Record<string, string> = {
+  jobs: 'created_at',
+  machines: 'created_at',
+  profiles: 'created_at',
+  inventory_items: 'created_at',
+  maintenance_records: 'start_time',
+};
+
+const STATUS_OPTIONS: Record<string, string[]> = {
+  jobs: ['finished', 'production', 'scheduled', 'queue', 'delayed'],
+  maintenance_records: ['pending', 'in_progress', 'completed', 'cancelled'],
+};
 
 
 export default function ReportBuilderPage() {
@@ -43,23 +88,16 @@ export default function ReportBuilderPage() {
   const [selectedColumns, setSelectedColumns] = useState<string[]>(TABLE_COLUMNS.jobs);
   const [formatType, setFormatType] = useState<'csv' | 'pdf' | 'excel'>('csv');
   const [isGenerating, setIsGenerating] = useState(false);
-  const { user } = useAuth();
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
     from: subDays(new Date(), 30),
     to: new Date()
   });
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [templateName, setTemplateName] = useState('');
-  // A.14.7: rota de onde o usuario abriu o Report Builder (link "Gerar
-  // relatorio" das outras telas). So aceita rota interna.
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-  const origemBruta = searchParams.get('from') ?? '';
-  const origem = origemBruta.startsWith('/') && !origemBruta.startsWith('//') ? origemBruta : '';
-  const originLabel = ROTULO_ORIGEM[origem.split('?')[0]] ?? 'a tela anterior';
+  const [isSavingTemplate, setIsSavingTemplate] = useState(false);
   const queryClient = useQueryClient();
 
-  const { data: reportData, isLoading, isError, refetch } = useQuery({
+  const { data: reportData, isLoading } = useQuery({
     queryKey: ['report-preview', selectedTable, selectedColumns, dateRange, selectedStatus],
     queryFn: async () => {
       let query = supabase
@@ -87,34 +125,16 @@ export default function ReportBuilderPage() {
     }
   });
 
-  const {
-    data: savedTemplates,
-    isLoading: isLoadingTemplates,
-    isError: isErrorTemplates,
-    refetch: refetchTemplates,
-  } = useQuery({
-    queryKey: ['saved-report-templates', user?.id],
-    queryFn: async (): Promise<SavedTemplateWithOwner[]> => {
+  const { data: savedTemplates } = useQuery({
+    queryKey: ['saved-report-templates'],
+    queryFn: async () => {
       const { data, error } = await supabase
         .from('report_templates')
         .select('*')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-
-      // A policy de SELECT ja devolve o template compartilhado de outra pessoa
-      // (`is_public = true`); busca o nome do autor para a lista dizer de quem
-      // e. Perfil de terceiro so e visivel para a coordenacao, entao o nome
-      // pode vir vazio.
-      const linhas = data ?? [];
-      const idsDeOutros = [...new Set(linhas.map((l) => l.user_id).filter((id) => id !== user?.id))];
-      const nomes = new Map<string, string | null>();
-      if (idsDeOutros.length > 0) {
-        const { data: perfis } = await supabase.from('profiles').select('id, full_name').in('id', idsDeOutros);
-        (perfis ?? []).forEach((perfil) => nomes.set(perfil.id, perfil.full_name));
-      }
-
-      return linhas.map((linha) => ({ ...linha, owner_name: nomes.get(linha.user_id) ?? null }));
+      return data;
     }
   });
 
@@ -145,66 +165,7 @@ export default function ReportBuilderPage() {
       queryClient.invalidateQueries({ queryKey: ['saved-report-templates'] });
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao salvar template');
-    }
-  });
-
-  // A.14.5: template salvo agora pode ser renomeado e excluido direto na lista.
-  const renameTemplateMutation = useMutation({
-    mutationFn: async ({ id, name }: { id: string; name: string }) => {
-      const { error } = await supabase
-        .from('report_templates')
-        .update({ name })
-        .eq('id', id);
-
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast.success('Template renomeado');
-      queryClient.invalidateQueries({ queryKey: ['saved-report-templates'] });
-    },
-    onError: (error) => {
-      showErrorToast(error, 'Erro ao renomear template');
-    }
-  });
-
-  // Template salvo nunca podia ser liberado para a equipe, mesmo com
-  // `is_public` e policy prontos no banco. So o dono altera (policy de UPDATE
-  // exige `auth.uid() = user_id`).
-  const toggleShareTemplateMutation = useMutation({
-    mutationFn: async ({ id, isPublic }: { id: string; isPublic: boolean }) => {
-      const { error } = await supabase
-        .from('report_templates')
-        .update({ is_public: isPublic })
-        .eq('id', id);
-
-      if (error) throw error;
-      return isPublic;
-    },
-    onSuccess: (isPublic) => {
-      toast.success(isPublic ? 'Template compartilhado com a equipe' : 'Template voltou a ser privado');
-      queryClient.invalidateQueries({ queryKey: ['saved-report-templates'] });
-    },
-    onError: (error) => {
-      showErrorToast(error, 'Erro ao alterar o compartilhamento');
-    }
-  });
-
-  const deleteTemplateMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase
-        .from('report_templates')
-        .delete()
-        .eq('id', id);
-
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      toast.success('Template excluído');
-      queryClient.invalidateQueries({ queryKey: ['saved-report-templates'] });
-    },
-    onError: (error) => {
-      showErrorToast(error, 'Erro ao excluir template');
+      toast.error('Erro ao salvar template: ' + error.message);
     }
   });
 
@@ -268,9 +229,9 @@ export default function ReportBuilderPage() {
         doc.rect(0, 0, 210, 40, 'F');
         doc.setFontSize(22);
         doc.setTextColor(255, 255, 255);
-        doc.text('FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO', 105, 20, { align: 'center' });
+        doc.text('FAST GRAVAÇÕES - RELATÓRIO OFICIAL', 105, 20, { align: 'center' });
         doc.setFontSize(10);
-        doc.text(`QUALIDADE + VELOCIDADE | MÓDULO: ${selectedTable.replace(/_/g, ' ').toUpperCase()}`, 105, 30, { align: 'center' });
+        doc.text(`MÓDULO: ${selectedTable.replace(/_/g, ' ').toUpperCase()}`, 105, 30, { align: 'center' });
 
         doc.setFontSize(18);
         doc.setTextColor(14, 165, 233); // Primary color
@@ -309,14 +270,14 @@ export default function ReportBuilderPage() {
 
         doc.save(`relatorio_${selectedTable}_${format(new Date(), 'yyyy-MM-dd')}.pdf`);
       } else if (formatType === 'excel') {
-        await downloadWorkbook(
-          [{ name: 'Relatório', rows: objectsToRows(data as unknown as Array<Record<string, unknown>>) }],
-          `relatorio_${selectedTable}_${format(new Date(), 'yyyy-MM-dd')}.xlsx`,
-        );
+        const worksheet = XLSX.utils.json_to_sheet(data);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Relatório");
+        XLSX.writeFile(workbook, `relatorio_${selectedTable}_${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
       }
 
       toast.success(`${data.length} registros exportados!`);
-    } catch {
+    } catch (error) {
 
       toast.error('Erro ao gerar relatório');
     } finally {
@@ -327,26 +288,18 @@ export default function ReportBuilderPage() {
 
   return (
     <MainLayout>
-      <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in print-area">
+      <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in">
         <Breadcrumbs />
-        {/* A.14.7: o relatorio gerado aqui nao tinha caminho de volta ao recorte
-            de origem. `?from=<rota>` guarda de onde o usuario veio e o botao
-            reabre essa tela com os mesmos filtros. */}
-        {origem && (
-          <Button variant="outline" size="sm" className="gap-2 print-hidden" onClick={() => navigate(origem)}>
-            <ArrowLeft className="h-4 w-4" />Voltar para {originLabel}
-          </Button>
-        )}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 print-hidden">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl text-title font-black flex items-center gap-3 tracking-tighter uppercase">
+            <h1 className="text-2xl sm:text-3xl font-display font-bold flex items-center gap-3">
               <FileDown className="h-8 w-8 text-primary" />
-              FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
+              Construtor de Relatórios
             </h1>
-            <p className="text-muted-foreground mt-1 font-black uppercase tracking-widest text-xs opacity-70">QUALIDADE + VELOCIDADE</p>
+            <p className="text-muted-foreground mt-1">Geração dinâmica de dados e exportação personalizada</p>
           </div>
           <Button
-            className="gap-2 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 print-hidden"
+            className="gap-2 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20"
             onClick={handleExport}
             disabled={isGenerating || selectedColumns.length === 0}
           >
@@ -356,47 +309,320 @@ export default function ReportBuilderPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          <div className="print-hidden">
-          <ReportSourcePanel
-            selectedTable={selectedTable}
-            onTableChange={setSelectedTable}
-            onColumnsChange={setSelectedColumns}
-            selectedStatus={selectedStatus}
-            onStatusChange={setSelectedStatus}
-            dateRange={dateRange}
-            onDateRangeChange={setDateRange}
-            formatType={formatType}
-            onFormatChange={setFormatType}
-            templateName={templateName}
-            onTemplateNameChange={setTemplateName}
-            savedTemplates={savedTemplates}
-            onSaveTemplate={() => saveTemplateMutation.mutate()}
-            isSavingTemplate={saveTemplateMutation.isPending}
-            onRenameTemplate={(id, name) => renameTemplateMutation.mutate({ id, name })}
-            onDeleteTemplate={(id) => deleteTemplateMutation.mutate(id)}
-            onToggleShareTemplate={(id, isPublic) => toggleShareTemplateMutation.mutate({ id, isPublic })}
-            isLoadingTemplates={isLoadingTemplates}
-            isErrorTemplates={isErrorTemplates}
-            onRetryTemplates={() => void refetchTemplates()}
-            currentUserId={user?.id}
-            userEmail={user?.email ?? undefined}
-          />
+          {/* Step 1: Source Selection */}
+          <div className="lg:col-span-1 space-y-6">
+            <Card className="glass-card">
+              <CardHeader className="pb-3 border-b border-border/50 bg-muted/20">
+                 <CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                   <Filter className="h-3 w-3 text-primary" />
+                   Filtros Inteligentes
+                 </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-4 space-y-4">
+                <div className="space-y-1.5">
+                  <Label className="text-[10px] font-bold uppercase text-muted-foreground">Período de Dados</Label>
+                  <DateRangePicker date={dateRange} setDate={setDateRange} />
+                </div>
+
+                {STATUS_OPTIONS[selectedTable] && (
+                  <div className="space-y-1.5">
+                    <Label className="text-[10px] font-bold uppercase text-muted-foreground">Filtrar por Status</Label>
+                    <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                      <SelectTrigger className="h-8 text-xs font-bold bg-background">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Todos os Status</SelectItem>
+                        {STATUS_OPTIONS[selectedTable].map(s => (
+                          <SelectItem key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
+                <div className="pt-2">
+                  <Button variant="ghost" size="sm" className="w-full h-7 text-[9px] uppercase font-bold text-muted-foreground hover:text-primary" onClick={() => { setDateRange({ from: subDays(new Date(), 30), to: new Date() }); setSelectedStatus('all'); }}>
+                    Resetar Filtros
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="glass-card">
+              <CardHeader className="pb-3">
+                 <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
+                   <span className="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center text-[10px]">1</span>
+                   Fonte de Dados
+                 </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {REPORT_TABLES.map((table) => (
+                  <button
+                    key={table.id}
+                    onClick={() => {
+                      const tableId = table.id as PublicTables;
+                      setSelectedTable(tableId);
+                      setSelectedColumns(TABLE_COLUMNS[tableId] || []);
+                      if (tableId === 'jobs') setSelectedStatus('finished');
+                      else setSelectedStatus('all');
+                    }}
+                    className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all text-left group ${
+                      selectedTable === table.id
+                        ? 'border-primary bg-primary/10 shadow-sm'
+                        : 'border-border/50 hover:bg-muted/50'
+                    }`}
+                  >
+                    <div className={`p-2 rounded-lg ${selectedTable === table.id ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary transition-colors'}`}>
+                      <table.icon className="h-4 w-4" />
+                    </div>
+                    <span className={`text-sm font-bold ${selectedTable === table.id ? 'text-primary' : 'text-muted-foreground'}`}>{table.name}</span>
+                    <ChevronRight className={`h-4 w-4 ml-auto transition-transform ${selectedTable === table.id ? 'rotate-90 text-primary' : 'text-muted-foreground/30'}`} />
+                  </button>
+                ))}
+              </CardContent>
+            </Card>
+
+            <Card className="glass-card">
+               <CardHeader className="pb-3 border-b border-border/50 bg-muted/20">
+                 <CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                   <Zap className="h-3 w-3 text-primary" />
+                   Templates Oficiais
+                 </CardTitle>
+               </CardHeader>
+               <CardContent className="pt-4 space-y-2">
+                  <button
+                    onClick={() => {
+                      setSelectedTable('jobs');
+                      setSelectedColumns(['order_number', 'client', 'product', 'status', 'quantity', 'lost_pieces', 'created_at']);
+                      setSelectedStatus('finished');
+                      setDateRange({ from: subDays(new Date(), 7), to: new Date() });
+                      setFormatType('pdf');
+                      toast.success('Template "Performance Semanal" aplicado');
+                    }}
+                    className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group"
+                  >
+                    <p className="text-xs font-bold group-hover:text-primary transition-colors">Performance Semanal</p>
+                    <p className="text-[9px] text-muted-foreground uppercase font-medium">Jobs + Status + Perdas</p>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setSelectedTable('inventory_items');
+                      setSelectedColumns(['name', 'category', 'current_stock', 'unit', 'location']);
+                      setSelectedStatus('all');
+                      setFormatType('pdf');
+                      toast.success('Template "Auditoria de Inventário" aplicado');
+                    }}
+                    className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group"
+                  >
+                    <p className="text-xs font-bold group-hover:text-primary transition-colors">Auditoria de Inventário</p>
+                    <p className="text-[9px] text-muted-foreground uppercase font-medium">Estoque + Localização</p>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setSelectedTable('maintenance_records');
+                      setSelectedColumns(['machine_id', 'status', 'start_time', 'end_time']);
+                      setSelectedStatus('completed');
+                      setFormatType('pdf');
+                      toast.success('Template "SLA de Manutenção" aplicado');
+                    }}
+                    className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group"
+                  >
+                    <p className="text-xs font-bold group-hover:text-primary transition-colors">SLA de Manutenção</p>
+                    <p className="text-[9px] text-muted-foreground uppercase font-medium">Ativos + Tempo de Reparo</p>
+                  </button>
+               </CardContent>
+            </Card>
+
+             <Card className="glass-card border-primary/20 bg-primary/5">
+                <CardHeader className="pb-3 border-b border-border/50">
+                  <CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                    <Save className="h-3 w-3 text-primary" />
+                    Salvar Configuração
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-4 space-y-3">
+                   <div className="space-y-1.5">
+                     <Label className="text-[9px] font-bold uppercase text-muted-foreground">Nome do Template</Label>
+                     <Input
+                       placeholder="Ex: Produtividade Mensal"
+                       className="h-8 text-xs font-bold"
+                       value={templateName}
+                       onChange={(e) => setTemplateName(e.target.value)}
+                     />
+                   </div>
+                   <Button
+                     className="w-full h-8 text-[10px] uppercase font-black"
+                     onClick={() => saveTemplateMutation.mutate()}
+                     disabled={!templateName || saveTemplateMutation.isPending}
+                   >
+                     {saveTemplateMutation.isPending ? <Clock className="h-3 w-3 animate-spin mr-2" /> : <Save className="h-3 w-3 mr-2" />}
+                     Salvar Template
+                   </Button>
+                </CardContent>
+             </Card>
+
+             {savedTemplates && savedTemplates.length > 0 && (
+               <Card className="glass-card">
+                 <CardHeader className="pb-3 border-b border-border/50 bg-muted/20">
+                   <CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                     <ListRestart className="h-3 w-3 text-primary" />
+                     Meus Templates
+                   </CardTitle>
+                 </CardHeader>
+                 <CardContent className="pt-4 space-y-2 max-h-[200px] overflow-y-auto">
+                    {savedTemplates.map((template: any) => (
+                      <button
+                        key={template.id}
+                        onClick={() => {
+                          setSelectedTable(template.table_name);
+                          setSelectedColumns(template.columns);
+                          setFormatType(template.format_type as 'csv' | 'pdf' | 'excel');
+                          if (template.filters?.status) setSelectedStatus(template.filters.status);
+                          toast.success(`Template "${template.name}" aplicado`);
+                        }}
+                        className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group flex items-center justify-between"
+                      >
+                        <div>
+                          <p className="text-xs font-bold group-hover:text-primary transition-colors">{template.name}</p>
+                          <p className="text-[9px] text-muted-foreground uppercase font-medium">{template.table_name}</p>
+                        </div>
+                        <ChevronRight className="h-3 w-3 text-muted-foreground/30 group-hover:text-primary transition-transform group-hover:translate-x-0.5" />
+                      </button>
+                    ))}
+                 </CardContent>
+               </Card>
+             )}
+
+             <Card className="glass-card border-indigo-500/20 bg-indigo-500/5">
+                <CardHeader className="pb-3 border-b border-indigo-500/10">
+                  <CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2 text-indigo-600">
+                    <Mail className="h-3 w-3" />
+                    Agendamento (SLA)
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-4 space-y-3">
+                   <p className="text-[10px] text-muted-foreground">Configure o envio automático deste relatório para seu e-mail.</p>
+                   <Select disabled>
+                     <SelectTrigger className="h-8 text-xs font-bold bg-background/50 border-indigo-500/20">
+                       <SelectValue placeholder="Escolha a frequência" />
+                     </SelectTrigger>
+                     <SelectContent>
+                       <SelectItem value="daily">Diário (08:00)</SelectItem>
+                       <SelectItem value="weekly">Semanal (Segunda)</SelectItem>
+                       <SelectItem value="monthly">Mensal (Dia 01)</SelectItem>
+                     </SelectContent>
+                   </Select>
+                   <Button variant="outline" className="w-full h-8 text-[10px] uppercase font-black border-indigo-500/20 text-indigo-600" disabled>
+                     Ativar Automação
+                   </Button>
+                </CardContent>
+             </Card>
+
+             <Card className="glass-card border-amber-500/20 bg-amber-500/5">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-[10px] font-black uppercase tracking-widest text-amber-600">Formato de Saída</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Select value={formatType} onValueChange={(v: 'csv' | 'pdf' | 'excel') => setFormatType(v)}>
+                    <SelectTrigger className="bg-background/50 border-amber-500/20 text-amber-900 font-bold h-9">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="csv">CSV (Excel, Google Sheets)</SelectItem>
+                      <SelectItem value="pdf">PDF (Documento Oficial)</SelectItem>
+                      <SelectItem value="excel">Excel (.xlsx)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </CardContent>
+             </Card>
           </div>
 
-          <ReportConfigPanel
-            selectedTable={selectedTable}
-            selectedColumns={selectedColumns}
-            onToggleColumn={toggleColumn}
-            reportData={reportData as Record<string, unknown>[] | undefined}
-            isLoading={isLoading}
-            isError={isError}
-            onRetry={() => void refetch()}
-          />
-        </div>
+          {/* Step 2: Configuration */}
+          <div className="lg:col-span-3 space-y-6">
+            <Card className="glass-card">
+              <CardHeader className="border-b border-border/50 bg-muted/20">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center text-[10px]">2</span>
+                      Configuração de Colunas
+                    </CardTitle>
+                    <CardDescription>Selecione as dimensões e métricas para o relatório</CardDescription>
+                  </div>
+                  <Badge variant="secondary" className="font-black">{selectedColumns.length} SELECIONADAS</Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                  {TABLE_COLUMNS[selectedTable].map((col) => (
+                    <div
+                      key={col}
+                      className={`flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer select-none ${
+                        selectedColumns.includes(col) ? 'bg-primary/5 border-primary/40 shadow-inner' : 'bg-background border-border/50 hover:border-primary/20'
+                      }`}
+                      onClick={() => toggleColumn(col)}
+                    >
+                      <Checkbox
+                        id={col}
+                        checked={selectedColumns.includes(col)}
+                        onCheckedChange={() => toggleColumn(col)}
+                        className="data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                      />
+                      <Label
+                        htmlFor={col}
+                        className={`text-xs font-bold uppercase tracking-tight cursor-pointer ${selectedColumns.includes(col) ? 'text-primary' : 'text-muted-foreground'}`}
+                      >
+                        {col.replace(/_/g, ' ')}
+                      </Label>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
 
-        {/* A.14.33: as três consultas de `ReportsService` (OEE por máquina,
-            custos ABC e resumos diários) não tinham tela. */}
-        <ReadyReportsPanel />
+            <Card className="glass-card overflow-hidden">
+               <CardHeader className="bg-muted/10 border-b border-border/50">
+                 <div className="flex items-center justify-between">
+                   <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
+                     <Search className="h-4 w-4 text-muted-foreground" />
+                     Pré-visualização (10 primeiros registros)
+                   </CardTitle>
+                   {isLoading && <Clock className="h-4 w-4 animate-spin text-primary" />}
+                 </div>
+               </CardHeader>
+               <CardContent className="p-0">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="bg-muted/30">
+                          {selectedColumns.map(col => (
+                            <th key={col} className="text-left p-3 font-black uppercase tracking-tighter text-muted-foreground border-b border-border/50">{col.replace(/_/g, ' ')}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border/30">
+                        {reportData?.map((row, i) => (
+                          <tr key={i} className="hover:bg-muted/10 transition-colors">
+                            {selectedColumns.map(col => (
+                              <td key={col} className="p-3 font-medium text-muted-foreground truncate max-w-[200px]">
+                                {String(row[col as keyof typeof row] || '-')}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                        {(!reportData || reportData.length === 0) && !isLoading && (
+                          <tr>
+                            <td colSpan={selectedColumns.length} className="p-8 text-center text-muted-foreground italic">Nenhum dado para exibir.</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+               </CardContent>
+            </Card>
+          </div>
+        </div>
       </div>
     </MainLayout>
   );
