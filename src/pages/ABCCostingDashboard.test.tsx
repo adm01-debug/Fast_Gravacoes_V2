@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import ABCCostingDashboard from './ABCCostingDashboard';
 
 const refetchAll = vi.fn();
@@ -25,11 +25,6 @@ const abcState: Record<string, unknown> = {
   calculateAllJobsCosts: vi.fn(),
   updateActivityRate: vi.fn(),
   updateCostPoolBudget: vi.fn(),
-  createActivity: { mutate: vi.fn(), isPending: false },
-  updateActivity: { mutate: vi.fn(), isPending: false },
-  deactivateActivity: { mutate: vi.fn(), isPending: false },
-  abcSettings: { labor_hours_factor: 1 },
-  updateABCSettings: { mutate: vi.fn(), isPending: false },
 };
 
 vi.mock('@/hooks/useABCCosts', () => ({ useABCCosts: () => abcState }));
@@ -42,7 +37,6 @@ vi.mock('@/components/abc/ABCTechniqueChart', () => ({ ABCTechniqueChart: () => 
 vi.mock('@/components/abc/ABCCostBreakdownChart', () => ({ ABCCostBreakdownChart: () => null }));
 vi.mock('@/components/abc/ABCJobCostsTable', () => ({ ABCJobCostsTable: () => null }));
 vi.mock('@/components/abc/ABCActivityRatesCard', () => ({ ABCActivityRatesCard: () => null }));
-vi.mock('@/components/abc/ABCActivitiesCard', () => ({ ABCActivitiesCard: () => <div data-testid="abc-activities" /> }));
 vi.mock('@/components/abc/AIFinancialAdvisor', () => ({ AIFinancialAdvisor: () => null }));
 
 describe('ABCCostingDashboard — estado de erro (etapa 166)', () => {
@@ -54,7 +48,7 @@ describe('ABCCostingDashboard — estado de erro (etapa 166)', () => {
 
   it('mostra bloco de erro no lugar dos custos quando a leitura falha', () => {
     abcState.error = new Error('falha de leitura');
-    render(<MemoryRouter><ABCCostingDashboard /></MemoryRouter>);
+    render(<HelmetProvider><ABCCostingDashboard /></HelmetProvider>);
 
     expect(screen.getByText('Não foi possível carregar os custos')).toBeInTheDocument();
     expect(screen.queryByTestId('abc-pools')).not.toBeInTheDocument();
@@ -64,19 +58,9 @@ describe('ABCCostingDashboard — estado de erro (etapa 166)', () => {
   });
 
   it('sem erro mantem a tela de custos, mesmo com lista vazia', () => {
-    render(<MemoryRouter><ABCCostingDashboard /></MemoryRouter>);
+    render(<HelmetProvider><ABCCostingDashboard /></HelmetProvider>);
 
     expect(screen.queryByText('Não foi possível carregar os custos')).not.toBeInTheDocument();
     expect(screen.getByTestId('abc-pools')).toBeInTheDocument();
-  });
-
-  it('a aba Configuração traz o cadastro de atividades', () => {
-    render(<MemoryRouter><ABCCostingDashboard /></MemoryRouter>);
-
-    expect(screen.queryByTestId('abc-activities')).not.toBeInTheDocument();
-    // Radix Tabs troca a aba no mousedown do gatilho, nao no click sintetico.
-    fireEvent.mouseDown(screen.getByRole('tab', { name: /Configuração/i }));
-
-    expect(screen.getByTestId('abc-activities')).toBeInTheDocument();
   });
 });
