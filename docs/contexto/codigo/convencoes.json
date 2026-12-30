@@ -6,48 +6,48 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (437)",
-   "src/features (172)",
-   "src/pages (57)"
+   "src/components (402)",
+   "src/features (144)",
+   "src/pages (56)"
   ],
   "hooks": [
-   "src/features (140)",
-   "src/hooks (84)",
-   "src/components (13)"
+   "src/features (113)",
+   "src/hooks (53)",
+   "src/components (15)"
   ],
   "servicos_logica": [
-   "src/lib (74)",
+   "src/lib (41)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (597)",
-   "outro (23)",
-   "tests/ (22)"
+   "co-localizado (*.test) (87)",
+   "outro (18)",
+   "tests/ (18)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (13)",
+   "scripts/ci (6)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
   "docs": [
-   "docs (12)",
    "(raiz) (10)",
+   "docs (9)",
    ".github (1)"
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (92%)",
+  "componentes": "PascalCase (90%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (97%)",
+  "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (682)"
+  ".tsx (621)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(ci): lockfile do Deno para o bump de depend?ncias da #762 (#898)",
-   "fix(ci): regenera o deno.lock desatualizado pelo bump de sentry e sonner (#896)",
-   "chore(deps): consolida bumps de sonner 2.0.8 e @sentry/react 11.24.0 (#581 + #583) (#744)",
-   "feat(erp-api): porta de capacidade da gravacao por tecnica (TAREFA 180) (#887)",
-   "feat(gamificacao): avisa o time quando o ranking fecha e na passagem de turno (A.10.57) (#889)"
+   "chore: dossie F-004 marcado resolvido com evidencia (#237)",
+   "fix: blocked_ips agora bloqueia o login (F-004) (#236)",
+   "fix: tracking público /track volta a funcionar (RPC SECURITY DEFINER) (#234)",
+   "fix(inventory): policies INSERT e DELETE para inventory_movements (#235)",
+   "fix: runTests usa --test-force-exit (evita pendência em unit tests com timers vivos) (#233)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

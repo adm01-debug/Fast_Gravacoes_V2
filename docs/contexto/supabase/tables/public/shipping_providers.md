@@ -7,8 +7,8 @@
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
 | policies | 2 |
-| realtime (publication) | sim |
-| replica identity | full |
+| realtime (publication) | não |
+| replica identity | default |
 | vem de extensão | não |
 
 
@@ -17,12 +17,11 @@
 | # | coluna | tipo | nullable | default | identity/generated | comentário |
 |---|---|---|---|---|---|---|
 | 1 | `id` | `uuid` | não | `gen_random_uuid()` |  |  |
-| 2 | `name` | `text` | não |  |  | Cópia do nome da empresa no Singu V2 (mantida pelo trigger sincronizar_nome_transportadora). Não editar à mão. |
-| 3 | `contact_info` | `text` | sim |  |  | Nota operacional local (portal, prazo, observação). O contato oficial da empresa fica no Singu V2. |
+| 2 | `name` | `text` | não |  |  |  |
+| 3 | `contact_info` | `text` | sim |  |  |  |
 | 4 | `is_active` | `boolean` | sim | `true` |  |  |
 | 5 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
 | 6 | `updated_at` | `timestamp with time zone` | não | `now()` |  |  |
-| 7 | `id_origem` | `text` | sim |  |  | id do registro em public.cadastros_espelho (origem singu_empresas). Fonte do cadastro é o Singu V2. |
 
 
 ## Constraints
@@ -43,7 +42,6 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
-| idx_shipping_providers_id_origem | btree | id_origem | não | sim |  | `CREATE INDEX idx_shipping_providers_id_origem ON public.shipping_providers USING btree (id_origem)` |
 | shipping_providers_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX shipping_providers_pkey ON public.shipping_providers USING btree (id)` |
 
 
@@ -66,8 +64,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
-| WITH CHECK | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
+| USING | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |
+| WITH CHECK | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |
 
 
 ## Triggers
@@ -82,6 +80,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, SELECT, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

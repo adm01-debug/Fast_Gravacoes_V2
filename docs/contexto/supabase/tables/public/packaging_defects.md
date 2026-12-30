@@ -6,9 +6,9 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 8 |
+| policies | 5 |
 | realtime (publication) | sim |
-| replica identity | full |
+| replica identity | default |
 | vem de extensão | não |
 
 
@@ -27,8 +27,6 @@
 | 9 | `notes` | `text` | sim |  |  |  |
 | 10 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
 | 11 | `updated_at` | `timestamp with time zone` | não | `now()` |  |  |
-| 12 | `request_id` | `uuid` | sim |  |  |  |
-| 13 | `photo_path` | `text` | sim |  |  | Caminho no balde production-photos (<uid>/...). photo_url guarda o link legado. |
 
 
 ## Constraints
@@ -49,13 +47,21 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | idx_packaging_defects_created_at | btree | created_at | não | sim |  | `CREATE INDEX idx_packaging_defects_created_at ON public.packaging_defects USING btree (created_at DESC)` |
-| idx_packaging_defects_reported_by | btree | reported_by | não | sim |  | `CREATE INDEX idx_packaging_defects_reported_by ON public.packaging_defects USING btree (reported_by)` |
 | idx_packaging_defects_task | btree | packaging_task_id | não | sim |  | `CREATE INDEX idx_packaging_defects_task ON public.packaging_defects USING btree (packaging_task_id)` |
 | packaging_defects_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX packaging_defects_pkey ON public.packaging_defects USING btree (id)` |
-| packaging_defects_request_id_key | btree | request_id | sim | sim | `(request_id IS NOT NULL)` | `CREATE UNIQUE INDEX packaging_defects_request_id_key ON public.packaging_defects USING btree (request_id) WHERE (request_id IS NOT NULL)` |
 
 
 ## Policies (RLS)
+
+### `Anyone can see defects`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `true` |
+| WITH CHECK |  |
 
 ### `Authorized defect management`
 
@@ -64,28 +70,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(EXISTS ( SELECT 1    FROM packaging_tasks   WHERE ((packaging_tasks.id = packaging_defects.packaging_task_id) AND ((packaging_tasks.assigned_to = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)))))` |
+| USING | `(EXISTS ( SELECT 1    FROM packaging_tasks   WHERE ((packaging_tasks.id = packaging_defects.packaging_task_id) AND ((packaging_tasks.assigned_to = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role)))))` |
 | WITH CHECK |  |
-
-### `Operador le os defeitos que registrou`
-
-| campo | valor |
-|---|---|
-| comando | SELECT |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)` |
-| WITH CHECK |  |
-
-### `Operador registra defeito`
-
-| campo | valor |
-|---|---|
-| comando | INSERT |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING |  |
-| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)` |
 
 ### `Operators insert defects on their tasks`
 
@@ -95,7 +81,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND (reported_by = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1    FROM packaging_tasks t   WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = ( SELECT auth.uid() AS uid)))))))` |
+| WITH CHECK | `(app_private.has_role(auth.uid(), 'operator'::app_role) AND (reported_by = auth.uid()) AND (EXISTS ( SELECT 1    FROM packaging_tasks t   WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = auth.uid()))))))` |
 
 ### `Operators view defects of accessible tasks`
 
@@ -104,27 +90,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(has_any_active_role() AND (EXISTS ( SELECT 1    FROM packaging_tasks t   WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = ( SELECT auth.uid() AS uid)))))))` |
-| WITH CHECK |  |
-
-### `Staff grava packaging_defects`
-
-| campo | valor |
-|---|---|
-| comando | ALL |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `is_staff()` |
-| WITH CHECK | `is_staff()` |
-
-### `Staff le packaging_defects`
-
-| campo | valor |
-|---|---|
-| comando | SELECT |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `is_staff()` |
+| USING | `(has_any_active_role() AND (EXISTS ( SELECT 1    FROM packaging_tasks t   WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = auth.uid()))))))` |
 | WITH CHECK |  |
 
 ### `Staff manage all defects`
@@ -134,8 +100,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
-| WITH CHECK | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| USING | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| WITH CHECK | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
 
 
 ## Triggers
@@ -152,6 +118,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, SELECT, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
