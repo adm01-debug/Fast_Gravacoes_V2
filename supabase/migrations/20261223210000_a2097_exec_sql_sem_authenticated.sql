@@ -27,14 +27,9 @@
 
 DO $$
 BEGIN
-  IF EXISTS (
-    SELECT 1
-    FROM pg_proc p
-    JOIN pg_namespace n ON n.oid = p.pronamespace
-    WHERE n.nspname = 'public'
-      AND p.proname = 'exec_sql'
-      AND pg_get_function_identity_arguments(p.oid) = 'text'
-  ) THEN
+  -- `to_regprocedure`, e nao `pg_get_function_identity_arguments(...) = 'text'`: esta ultima
+  -- devolve 'query text' (com o nome do argumento), e o bloco nunca agia.
+  IF to_regprocedure('public.exec_sql(text)') IS NOT NULL THEN
     REVOKE EXECUTE ON FUNCTION public.exec_sql(text) FROM PUBLIC;
     REVOKE EXECUTE ON FUNCTION public.exec_sql(text) FROM anon;
     REVOKE EXECUTE ON FUNCTION public.exec_sql(text) FROM authenticated;
