@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Package, FileSpreadsheet, FileText, AlertTriangle, TrendingDown } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useTranslation } from "react-i18next";
 import { Job } from "@/types/job";
 import { useABCCosts } from "@/hooks/useABCCosts";
+import { formatarMoeda } from "@/lib/format";
 
 interface LossesTableProps {
   jobs: Job[];
@@ -19,7 +19,6 @@ interface LossesTableProps {
 }
 
 export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps) {
-  const navigate = useNavigate();
   const { t } = useTranslation();
   const { averageUnitCost } = useABCCosts();
 
@@ -36,37 +35,33 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
           </div>
         </CardTitle>
         <div className="flex items-center gap-2">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-muted-foreground hover:text-primary"
-                  onClick={() => onExport('csv', 'Perdas_Por_Pedido')}
-                >
-                  <FileSpreadsheet className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Exportar CSV</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-muted-foreground hover:text-primary"
+                onClick={() => onExport('csv', 'Perdas_Por_Pedido')}
+              >
+                <FileSpreadsheet className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Exportar CSV</TooltipContent>
+          </Tooltip>
 
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-muted-foreground hover:text-primary"
-                  onClick={() => onExport('pdf', 'Perdas_Por_Pedido')}
-                >
-                  <FileText className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Exportar PDF</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-muted-foreground hover:text-primary"
+                onClick={() => onExport('pdf', 'Perdas_Por_Pedido')}
+              >
+                <FileText className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Exportar PDF</TooltipContent>
+          </Tooltip>
         </div>
       </CardHeader>
       <CardContent>
@@ -84,8 +79,12 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
               {jobs.length > 0 ? (
                 jobs.map((job: Job) => {
                   const lostPieces = job.lost_pieces || 0;
-                  const total = (job.produced_quantity || job.quantity || 1) + lostPieces;
-                  const lossRate = (lostPieces / total) * 100;
+                  // Etapa 283 — denominador `produced || quantity || 1` inventava
+                  // taxa de perda para OS sem producao registrada. Sem peca
+                  // produzida nao ha taxa: fica 0 e a linha mostra as perdas puras.
+                  const produzidas = job.produced_quantity ?? 0;
+                  const total = produzidas + lostPieces;
+                  const lossRate = total > 0 ? (lostPieces / total) * 100 : 0;
                   const isCritical = lossRate > 5;
                   const isExtreme = lossRate > 15;
 
@@ -93,11 +92,12 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                     <TableRow
                       key={job.id}
                       className={cn(
-                        "border-white/5 hover:bg-white/5 cursor-pointer transition-all duration-300 relative overflow-hidden group/row",
+                        "border-white/5 hover:bg-white/5 transition-all duration-300 relative overflow-hidden group/row",
+                        onShowDetails && "cursor-pointer",
                         isCritical && "bg-rose-500/5 hover:bg-rose-500/10 shadow-[inset_0_0_20px_rgba(244,63,94,0.05)]",
                         isExtreme && "bg-rose-500/10 hover:bg-rose-500/15"
                       )}
-                      onClick={() => onShowDetails ? onShowDetails(job) : navigate(`/job/${job.id}`)}
+                      onClick={() => onShowDetails?.(job)}
                     >
                       <TableCell className="py-4">
                         <div className="flex items-center gap-3">
@@ -174,20 +174,23 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                             R$ {((job.lost_pieces || 0) * averageUnitCost).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                           </span>
                           {isCritical && (
-                            <div className="flex items-center gap-1 text-[9px] text-rose-500 font-bold uppercase">
+                            <div className="flex items-center gap-1 text-[11px] text-rose-500 font-bold uppercase">
                               <TrendingDown className="h-2 w-2" />
                               {t('bi.highImpact', 'Alto Impacto')}
                             </div>
                           )}
                           <div className="absolute right-0 top-full mt-1 bg-black/95 border border-white/10 p-2 rounded-lg opacity-0 group-hover/cost:opacity-100 transition-opacity z-50 min-w-[150px] pointer-events-none shadow-2xl">
                             <p className="text-[10px] text-muted-foreground uppercase mb-1">Impacto Financeiro</p>
-                            <div className="flex justify-between text-[10px]">
-                            <span>{t('bi.materialCost', 'Custo Material')}:</span>
-                            <span className="text-white font-mono">R$ {((job.lost_pieces || 0) * 10).toFixed(2)}</span>
-                          </div>
-                          <div className="flex justify-between text-[10px]">
-                            <span>{t('bi.machineHour', 'Hora Máquina')}:</span>
-                            <span className="text-white font-mono">R$ {((job.lost_pieces || 0) * 5.5).toFixed(2)}</span>
+                            {/* A.9.49/A.9.60: os valores eram peças × R$ 10 e × R$ 5,50,
+                                preços fixos sem origem. Agora o total sai do custo
+                                unitário do ABC, igual ao cartão da linha. */}
+                            <div className="flex justify-between text-[10px] gap-3">
+                              <span>{t('bi.unitCost', 'Custo unitário (ABC)')}:</span>
+                              <span className="text-white font-mono">{formatarMoeda(averageUnitCost)}</span>
+                            </div>
+                            <div className="flex justify-between text-[10px] gap-3">
+                              <span>{t('bi.lostPieces', 'Peças perdidas')}:</span>
+                              <span className="text-white font-mono">{(job.lost_pieces || 0).toFixed(0)}</span>
                             </div>
                           </div>
                         </div>
