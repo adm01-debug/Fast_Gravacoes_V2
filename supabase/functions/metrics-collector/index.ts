@@ -1,9 +1,46 @@
-// Só cron: chamada servidor a servidor (pg_cron, com o CRON_SECRET). Não há
-// navegador, logo não há preflight nem cabeçalho CORS a devolver.
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
-import { startOfOperationalDayUtc } from "../_shared/operationalDay.ts";
+
+const FUSO_OPERACIONAL = "America/Sao_Paulo";
+
+/**
+ * Inicio do dia operacional em America/Sao_Paulo, em UTC.
+ *
+ * O runtime do Deno roda em UTC, entao `setHours(0,0,0,0)` produzia meia-noite
+ * UTC: no horario de Brasilia a contagem de "hoje" reiniciava as 21h e a
+ * atividade da noite entrava no dia seguinte.
+ */
+export function inicioDoDiaOperacional(agora: Date = new Date()): string {
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: FUSO_OPERACIONAL,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).formatToParts(agora);
+  const valor = (tipo: string) => Number(partes.find((p) => p.type === tipo)?.value ?? "0");
+  // Deslocamento do fuso no instante atual (Brasilia hoje = UTC-3, mas derivado
+  // em vez de fixado, para nao quebrar se o horario de verao voltar).
+  const paredeComoUtc = Date.UTC(
+    valor("year"),
+    valor("month") - 1,
+    valor("day"),
+    valor("hour") % 24,
+    valor("minute"),
+    valor("second"),
+  );
+  // O horario de parede e reconstruido sem milissegundos; subtrair `agora`
+  // inteiro faria o deslocamento carregar esses milissegundos e o corte da
+  // meia-noite sairia como 03:00:00.123Z, perdendo a atividade do primeiro
+  // instante do dia.
+  const deslocamentoMs = paredeComoUtc - (agora.getTime() - agora.getMilliseconds());
+  const meiaNoiteUtc = Date.UTC(valor("year"), valor("month") - 1, valor("day"), 0, 0, 0) - deslocamentoMs;
+  return new Date(meiaNoiteUtc).toISOString();
+}
 
 serve(async (req) => {
   const unauthorized = requireCronSecret(req, { failClosed: true });
@@ -15,11 +52,7 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    // Limites do dia no fuso operacional (America/Sao_Paulo) convertidos para
-    // UTC. O runtime da edge function roda em UTC: meia-noite calculada com
-    // setHours() viraria as 21h de Brasilia e a coleta descartaria a producao
-    // da noite.
-    const todayStartISO = startOfOperationalDayUtc(new Date()).toISOString();
+    const todayStartISO = inicioDoDiaOperacional();
     const metrics: Record<string, unknown> = {};
 
     // Jobs metrics
@@ -67,21 +100,10 @@ serve(async (req) => {
     metrics.machines = { total: totalMachines, running: runningMachines };
 
     // Store metrics
-    // A.9.85: o insert nao checava erro e a funcao respondia success:true mesmo
-    // sem gravar nada -- o painel dizia "coletado" com a serie vazia. Agora a
-    // falha de gravacao sobe como 500 com o motivo.
-    const { error: insertError } = await supabase.from("system_metrics").insert({
+    await supabase.from("system_metrics").insert({
       collected_at: new Date().toISOString(),
       metrics,
     });
-
-    if (insertError) {
-      console.error("metrics-collector: system_metrics insert failed:", insertError.message);
-      return new Response(
-        JSON.stringify({ success: false, error: "Falha ao gravar a coleta", detail: insertError.message }),
-        { status: 500, headers: { "Content-Type": "application/json" } },
-      );
-    }
 
     return new Response(JSON.stringify({ success: true, metrics }), {
       headers: { "Content-Type": "application/json" },
