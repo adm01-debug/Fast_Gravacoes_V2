@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
+import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -156,6 +157,11 @@ export default function KanbanBoard() {
     const mapping = quickActionMap[action];
     if (!mapping) return;
 
+    const updateData: TablesUpdate<'jobs'> = {
+      status: mapping.status,
+      updated_at: new Date().toISOString(),
+    };
+
     const job = jobs.find(j => j.id === jobId);
     if (!job) return;
 
@@ -168,12 +174,15 @@ export default function KanbanBoard() {
       return;
     }
 
-    // Etapa 051: inicio, fim, operador e validacao de transicao sao
-    // carimbados por jobsService.updateStatus - as copias locais nao
-    // respeitavam a retomada nem atribuiam o operador.
+    if (mapping.status === 'production' && !job.actual_start_time) {
+      updateData.actual_start_time = new Date().toISOString();
+    }
+    if (mapping.status === 'finished' && !job.actual_end_time) {
+      updateData.actual_end_time = new Date().toISOString();
+    }
 
     try {
-      await jobsService.updateStatus(jobId, mapping.status);
+      await jobsService.update(jobId, updateData);
     } catch {
       toast.error('Erro ao atualizar status');
       return;
@@ -209,9 +218,14 @@ export default function KanbanBoard() {
         return;
       }
 
-      // Etapa 051: uma unica implementacao de carimbo (updateStatus).
+      const updateData: TablesUpdate<'jobs'> = {
+        status: targetStatus,
+        updated_at: new Date().toISOString()
+      };
+      if (targetStatus === 'production') updateData.actual_start_time = new Date().toISOString();
+      if (targetStatus === 'finished') updateData.actual_end_time = new Date().toISOString();
 
-      const results = await Promise.allSettled(selectedJobsList.map(j => jobsService.updateStatus(j.id, targetStatus as JobStatus)));
+      const results = await Promise.allSettled(selectedJobsList.map(j => jobsService.update(j.id, updateData)));
       const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
       if (errors.length > 0) {
         toast.error(`Erro ao mover jobs: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
@@ -238,29 +252,20 @@ export default function KanbanBoard() {
       setSelectedJobs(new Set());
       handleJobsUpdate();
     } else if (action === 'delete') {
-      const ids = Array.from(selectedJobs);
-      try {
-        // Uma unica operacao para o lote: o banco revalida status/contadores no
-        // proprio DELETE e devolve as linhas que realmente sairam, entao a tela
-        // nao anuncia exclusao que a policy ou a promocao automatica impediram.
-        const { deleted, refused } = await jobsService.deleteMany(ids);
+          // Exclusao uma a uma: o banco recusa OS com producao registrada
+          // (trigger da etapa 036), entao o lote pode ser parcial. As recusas sao
+          // mostradas e a lista e recarregada de qualquer forma, senao o Kanban
+          // continua exibindo as OS que ja sairam.
+      const results = await Promise.allSettled(Array.from(selectedJobs).map(id => jobsService.delete(id)));
+          const errors = results.filter(r => r.status === 'rejected').map(r => (r as PromiseRejectedResult).reason);
+          const removed = results.length - errors.length;
 
-        if (deleted.length > 0) {
-          toast.success(`${deleted.length} jobs excluídos permanentemente`);
-          setSelectedJobs(new Set(refused.map(item => item.id)));
-          handleJobsUpdate();
-        }
-        if (refused.length > 0) {
-          toast.error(
-            `${refused.length} job(s) não foram excluídos: ` +
-              refused.map(item => `${item.id.slice(0, 8)} — ${item.reason}`).join('; ')
-          );
-        }
-      } catch (error) {
-        // A recusa do banco chega em `refused`; este catch cobre a falha da API
-        // (rede/edge), que antes sumia como promessa rejeitada sem nenhum aviso.
-        toast.error(`Erro ao excluir jobs: ${error instanceof Error ? error.message : String(error)}`);
+          if (removed > 0) toast.success(`${removed} jobs excluídos permanentemente`);
+      if (errors.length > 0) {
+        toast.error(`Erro ao excluir jobs: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
       }
+      setSelectedJobs(new Set());
+      handleJobsUpdate();
     }
   }, [selectedJobs, jobs, handleJobsUpdate]);
 
