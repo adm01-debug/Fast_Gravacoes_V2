@@ -37,7 +37,7 @@ export function usePackagingSlaHeatmap(
 ) {
   return useQuery<SlaHeatmapData>({
     enabled: !!settings,
-    queryKey: ['packaging-sla-heatmap', days, settings?.id ?? 'defaults', overrides?.length ?? 0],
+    queryKey: ['packaging-sla-heatmap', days, settings?.id ?? 'defaults'],
     queryFn: async () => {
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
       const db = supabase as unknown as UntypedSupabase;
