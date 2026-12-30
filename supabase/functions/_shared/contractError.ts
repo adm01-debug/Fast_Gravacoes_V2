@@ -200,6 +200,19 @@ export interface ContextoDeResposta {
   contractVersion?: ContractVersion;
 }
 
+
+// Le a env sem depender do global Deno tipado (o tsc do painel tambem
+// compila este arquivo) e sem derrubar a resposta quando o teste roda sem
+// --allow-env: nesse caso get lanca NotCapable, nao devolve undefined.
+function lerEnv(nome: string): string | undefined {
+  try {
+    const d = (globalThis as { Deno?: { env?: { get(k: string): string | undefined } } }).Deno;
+    return d?.env?.get(nome) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function cabecalhos(ctx: ContextoDeResposta, versao: ContractVersion): Record<string, string> {
   const base: Record<string, string> = {
     ...ctx.corsHeaders,
@@ -210,7 +223,7 @@ function cabecalhos(ctx: ContextoDeResposta, versao: ContractVersion): Record<st
   if (versao === 1) {
     // RFC 9745: a v1 segue atendida, mas está marcada como a caminho da saída.
     base["Deprecation"] = "true";
-    const sunset = Deno.env.get("CONTRACT_V1_SUNSET");
+    const sunset = lerEnv("CONTRACT_V1_SUNSET");
     if (sunset) base["Sunset"] = sunset;
   }
   return base;
