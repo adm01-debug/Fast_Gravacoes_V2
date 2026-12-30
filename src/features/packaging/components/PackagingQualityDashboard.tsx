@@ -5,7 +5,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { usePackagingQuality } from '../hooks/usePackagingQuality';
 import { PackagingSlaHeatmap } from './PackagingSlaHeatmap';
 import { PackagingDelayParetoCard } from './PackagingDelayParetoCard';
-import { formatarNumero } from '@/lib/format';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -37,7 +36,7 @@ export function PackagingQualityDashboard() {
     );
   }
 
-  const rejectionPct = formatarNumero(data.rejectionRate * 100, 2);
+  const rejectionPct = (data.rejectionRate * 100).toFixed(2);
 
   return (
     <div className="space-y-4">

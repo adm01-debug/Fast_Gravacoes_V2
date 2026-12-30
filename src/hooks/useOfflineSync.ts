@@ -748,8 +748,7 @@ export function useOfflineSync() {
 
   // Record QR scan offline
   const recordQRScanOffline = useCallback((
-    // A.8.60: null em leituras sem OS (cracha do operador).
-    jobId: string | null,
+    jobId: string,
     operatorId: string,
     action: string,
     deviceInfo?: string,
@@ -799,42 +798,10 @@ export function useOfflineSync() {
     localStorage.removeItem(STORAGE_KEYS.PENDING_ACTIONS);
   }, []);
 
-  // A.19.10: devolve uma rejeição para a fila ativa, zerando o contador de
-  // tentativas — quem clicou em "Tentar de novo" quer uma nova rodada completa.
-  // Usado pela lista item a item; sai do dead-letter para não duplicar.
-  const retryFailedAction = useCallback((id: string): boolean => {
-    const alvo = failedActionsRef.current.find((a) => a.id === id);
-    if (!alvo) return false;
-    const acao: PendingAction = {
-      id: alvo.id,
-      type: alvo.type,
-      payload: alvo.payload,
-      createdAt: alvo.createdAt,
-      retryCount: 0,
-    };
-    setFailedActions((prev) => prev.filter((a) => a.id !== id));
-    // Reenfileira pelo mesmo caminho de `addPendingAction` (lê a fila do
-    // storage): a próxima persistência reconcilia com o storage, e uma ação só
-    // em memória seria descartada por ela. Se o storage não puder ser lido,
-    // marca como não persistida para a memória sobreviver à reconciliação.
-    const proxima = [...readQueueFromStorage().filter((a) => a.id !== id), acao];
-    if (!safeLocalStorageSet(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify(proxima))) {
-      unpersistedIdsRef.current.add(acao.id);
-    }
-    pendingActionsRef.current = proxima;
-    setPendingActions(proxima);
-    return true;
-  }, []);
-
   // Clear the dead-letter store (actions that conflicted or exhausted
   // retries) — use only after the underlying data has been reviewed/manually
   // reconciled; this does not retry or apply them.
-  // Com um id, descarta só aquela rejeição (usado item a item na fila).
-  const clearFailedActions = useCallback((id?: string) => {
-    if (id) {
-      setFailedActions((prev) => prev.filter((a) => a.id !== id));
-      return;
-    }
+  const clearFailedActions = useCallback(() => {
     setFailedActions([]);
     localStorage.removeItem(STORAGE_KEYS.FAILED_ACTIONS);
   }, []);
@@ -873,7 +840,6 @@ export function useOfflineSync() {
     forceSync,
     clearPendingActions,
     clearFailedActions,
-    retryFailedAction,
 
     // Offline operations
     updateJobOffline,
