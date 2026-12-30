@@ -1,9 +1,21 @@
+import { useState } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
-import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { AlertTriangle, CheckCircle2, Settings2 } from 'lucide-react';
+import { useRBAC } from '@/features/auth';
 import { usePackagingChecklist } from '../hooks/usePackagingChecklist';
+import { PackagingChecklistItemsManager } from './PackagingChecklistItemsManager';
 
 interface Props {
   taskId: string;
@@ -12,6 +24,30 @@ interface Props {
 export function PackagingChecklistPanel({ taskId }: Props) {
   const { items, isLoading, total, done, requiredMissing, canShip, toggle } =
     usePackagingChecklist(taskId);
+  const { isCoordinator, isManager } = useRBAC();
+  // Policy checklist_items_manage: só coordinator/manager cadastram itens.
+  const canManageItems = isCoordinator || isManager;
+  const [managerOpen, setManagerOpen] = useState(false);
+
+  const manageEntry = canManageItems ? (
+    <Dialog open={managerOpen} onOpenChange={setManagerOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm" className="gap-1">
+          <Settings2 className="h-3.5 w-3.5" /> Cadastrar itens
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Itens de conferência antes do envio</DialogTitle>
+          <DialogDescription>
+            Os itens obrigatórios ativos valem para todas as tarefas de embalagem e bloqueiam a
+            liberação para envio enquanto não forem marcados.
+          </DialogDescription>
+        </DialogHeader>
+        <PackagingChecklistItemsManager />
+      </DialogContent>
+    </Dialog>
+  ) : null;
 
   if (isLoading) {
     return (
@@ -24,9 +60,12 @@ export function PackagingChecklistPanel({ taskId }: Props) {
 
   if (total === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
-        Nenhum item de conferência configurado.
-      </p>
+      <div className="space-y-2">
+        <p className="text-sm text-muted-foreground">
+          Nenhum item de conferência configurado — a liberação para envio não é bloqueada.
+        </p>
+        {manageEntry}
+      </div>
     );
   }
 
@@ -87,6 +126,8 @@ export function PackagingChecklistPanel({ taskId }: Props) {
           </li>
         ))}
       </ul>
+
+      {manageEntry && <div className="flex justify-end">{manageEntry}</div>}
     </div>
   );
 }
