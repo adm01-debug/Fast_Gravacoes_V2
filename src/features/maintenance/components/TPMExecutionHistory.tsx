@@ -6,13 +6,11 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
-  History, Search, Filter, FileSpreadsheet, Download,
+  History, Search, Filter, FileSpreadsheet, 
   Eye, Calendar, Wrench, CheckCircle, Clock, AlertTriangle,
-  CheckSquare, XSquare
-} from 'lucide-react';
+  CheckSquare} from 'lucide-react';
 import { useAuth } from '@/features/auth';
 import { Checkbox } from '@/components/ui/checkbox';
-import { toast } from 'sonner';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -55,6 +53,9 @@ export function TPMExecutionHistory() {
         return <Badge variant="outline" className="text-blue-500 border-blue-200 gap-1"><Clock className="h-3 w-3" /> Em Andamento</Badge>;
       case 'cancelled':
         return <Badge variant="destructive" className="gap-1"><AlertTriangle className="h-3 w-3" /> Cancelado</Badge>;
+      case 'correction_requested':
+        // A.4.94: o status so aparecia como texto cru ("correction_requested").
+        return <Badge variant="destructive" className="gap-1"><AlertTriangle className="h-3 w-3" /> Correção Solicitada</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
@@ -108,7 +109,7 @@ export function TPMExecutionHistory() {
       });
       setSelectedIds([]);
       setIsPreviewModalOpen(false);
-    } catch (error) {
+    } catch {
       // Handled by mutation
     } finally {
       setIsBatchProcessing(false);
@@ -182,6 +183,7 @@ export function TPMExecutionHistory() {
               <SelectItem value="completed">Pendentes</SelectItem>
               <SelectItem value="approved">Aprovados</SelectItem>
               <SelectItem value="in_progress">Em Andamento</SelectItem>
+              <SelectItem value="correction_requested">Correção Solicitada</SelectItem>
             </SelectContent>
           </Select>
           <div className="flex items-center justify-center p-2 rounded-lg bg-secondary/30 border border-border/50">
@@ -198,7 +200,7 @@ export function TPMExecutionHistory() {
           </div>
         ) : filteredRecords.length > 0 ? (
           <div className="rounded-xl border border-border/50 overflow-hidden shadow-sm">
-            <Table>
+            <Table caption="Historico de execucoes de TPM">
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <TableHead className="w-[40px]"></TableHead>
@@ -230,17 +232,17 @@ export function TPMExecutionHistory() {
                     <TableCell>
                       <div className="flex flex-col">
                         <span className="font-semibold">{record.machine?.name}</span>
-                        <span className="text-[10px] text-muted-foreground">{record.machine?.code}</span>
+                        <span className="text-xs text-muted-foreground">{record.machine?.code}</span>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="text-[10px] uppercase font-bold tracking-wider">
+                      <Badge variant="outline" className="text-xs uppercase font-bold tracking-wider">
                         {record.maintenance_type_id.replace('tpm-', '')}
                       </Badge>
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2 text-sm">
-                        <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary">
+                        <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
                           {(record.performed_by_name || 'N').charAt(0)}
                         </div>
                         {record.performed_by_name || 'Técnico Externo'}
