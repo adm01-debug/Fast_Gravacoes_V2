@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Activity as ActivityIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCronHealthHistory } from "@/features/admin/hooks/useCronHealthHistory";
+import { useDocumentVisible } from "@/hooks/useDocumentVisible";
 
 const PERIODS = [7, 30, 90] as const;
 
@@ -31,7 +32,8 @@ function Sparkbars({ values }: { values: number[] }) {
 
 export function CronHealthHistoryCard() {
   const [days, setDays] = useState<(typeof PERIODS)[number]>(7);
-  const { data, isLoading, error } = useCronHealthHistory(days);
+  const documentVisible = useDocumentVisible();
+  const { data, isLoading, error } = useCronHealthHistory(days, documentVisible);
   const trends = data ?? [];
 
   return (
@@ -93,6 +95,11 @@ export function CronHealthHistoryCard() {
                     p95 {t.p95DurationMs}ms
                   </Badge>
                 )}
+                {t.p95DegradationPct != null && t.p95DegradationPct >= 50 && (
+                  <Badge variant="destructive">
+                    p95 +{t.p95DegradationPct}% vs. base
+                  </Badge>
+                )}
                 <Badge variant={t.failureRatePct > 0 ? "destructive" : "outline"}>
                   {t.failureRatePct.toFixed(0)}% amostras com falha
                 </Badge>
@@ -102,6 +109,9 @@ export function CronHealthHistoryCard() {
             <p className="text-xs text-muted-foreground">
               {t.points.length} coleta(s) · pior sequência: {t.worstFailures} falha(s)
               {t.maxDurationMs != null ? ` · pico ${t.maxDurationMs}ms` : ""}
+              {t.p95BaselineMs != null && t.p95RecentMs != null
+                ? ` · p95 24h ${t.p95RecentMs}ms vs. base ${t.p95BaselineMs}ms`
+                : ""}
             </p>
 
           </div>
