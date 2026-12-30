@@ -375,8 +375,12 @@ export function MobileNavigation() {
               exit={{ width: 0, opacity: 0 }}
               className="flex-1 flex overflow-hidden"
             >
+              {/* N60: o item declarava href:'/' para satisfazer o tipo, mas o
+                  MobileNavButton nunca le item.href -- quem navega e o onClick
+                  abaixo (history/fallback). O href mentia: para o leitor de tela
+                  e para qualquer leitura do codigo, "Voltar" apontava para a home. */}
               <MobileNavButton
-                item={{ id: 'back', icon: ArrowLeft, label: 'Voltar', href: '/' }}
+                item={{ id: 'back', icon: ArrowLeft, label: 'Voltar', href: '#' }}
                 isActive={false}
                 onClick={() => {
                   SoundFeedback.navBack();

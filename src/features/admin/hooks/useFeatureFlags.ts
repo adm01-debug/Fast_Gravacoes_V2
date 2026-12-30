@@ -1,6 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useCallback } from 'react';
+import { toast } from 'sonner';
 
 export interface FeatureFlag {
   id: string;
@@ -36,9 +37,32 @@ export function useFeatureFlags() {
     return flags.map.get(flagName) ?? defaultValue;
   }, [flags]);
 
+  const queryClient = useQueryClient();
+
+  // Antes nao havia como alterar uma flag pela interface: a tabela existia e o
+  // hook lia, mas ninguem escrevia. O painel de monitoramento usa esta mutacao.
+  const setFlagMutation = useMutation({
+    mutationFn: async ({ name, enabled }: { name: string; enabled: boolean }) => {
+      const { error } = await supabase
+        .from('feature_flags')
+        .update({ is_enabled: enabled, updated_at: new Date().toISOString() })
+        .eq('name', name);
+      if (error) throw error;
+    },
+    onSuccess: (_data, variavel) => {
+      void queryClient.invalidateQueries({ queryKey: ['feature-flags'] });
+      toast.success(`Flag "${variavel.name}" ${variavel.enabled ? 'ativada' : 'desativada'}`);
+    },
+    onError: (erro: Error) => {
+      toast.error('Nao foi possivel alterar a flag', { description: erro.message });
+    },
+  });
+
   return {
     flags: flags?.raw || [],
     isLoading,
-    isEnabled
+    isEnabled,
+    setFlag: (name: string, enabled: boolean) => setFlagMutation.mutate({ name, enabled }),
+    isUpdating: setFlagMutation.isPending,
   };
 }

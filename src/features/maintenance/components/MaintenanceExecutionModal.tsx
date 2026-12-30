@@ -5,9 +5,11 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Wrench, CheckCircle2 } from 'lucide-react';
+import { Wrench, CheckCircle2, XCircle } from 'lucide-react';
 import { MaintenanceSchedule, ChecklistSnapshot, AdjustmentParameters as IAdjustmentParameters } from '@/features/maintenance/hooks/types';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
@@ -27,6 +29,9 @@ export type { ExecutionAlert };
 interface MaintenanceExecutionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  // F-6: cancelar a execucao em andamento (exige motivo).
+  onCancelExecution?: (reason: string) => void;
+  isCancelling?: boolean;
   schedule: MaintenanceSchedule | null;
   recordId: string | null;
   onComplete: (data: {
@@ -71,6 +76,8 @@ interface MaintenanceExecutionModalProps {
 export function MaintenanceExecutionModal({
   isOpen,
   onClose,
+  onCancelExecution,
+  isCancelling = false,
   schedule,
   onComplete,
   isSubmitting = false,
@@ -78,6 +85,9 @@ export function MaintenanceExecutionModal({
   const { checklists } = useTPM();
   const { sheets: technicalSheets } = useTechnicalSheets();
   const [selectedSheetId, setSelectedSheetId] = useState<string | null>(null);
+  // F-6: cancelamento da execucao em andamento, com motivo obrigatorio.
+  const [cancelando, setCancelando] = useState(false);
+  const [motivoCancelamento, setMotivoCancelamento] = useState('');
   const [adjustmentParams, setAdjustmentParams] = useState({
     squeegee_passes: '',
     pressure: '',
@@ -473,7 +483,48 @@ export function MaintenanceExecutionModal({
           </div>
         </ScrollArea>
 
+        {cancelando && (
+          <div className="mt-4 space-y-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3">
+            <Label htmlFor="cancel-execution-reason" className="text-sm font-medium">
+              Motivo do cancelamento
+            </Label>
+            <Textarea
+              id="cancel-execution-reason"
+              value={motivoCancelamento}
+              onChange={(e) => setMotivoCancelamento(e.target.value)}
+              placeholder="Ex: manutenção iniciada no agendamento errado"
+              rows={2}
+            />
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => { setCancelando(false); setMotivoCancelamento(''); }}
+              >
+                Voltar
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                disabled={isCancelling || motivoCancelamento.trim().length < 3}
+                onClick={() => onCancelExecution?.(motivoCancelamento.trim())}
+              >
+                Confirmar cancelamento
+              </Button>
+            </div>
+          </div>
+        )}
+
         <DialogFooter className="mt-6">
+          {onCancelExecution && !cancelando && (
+            <Button type="button" variant="ghost" className="text-destructive gap-2 mr-auto"
+              onClick={() => setCancelando(true)} disabled={isSubmitting || isCancelling}>
+              <XCircle className="h-4 w-4" />
+              Cancelar execução
+            </Button>
+          )}
           <Button variant="outline" onClick={onClose} disabled={isSubmitting}>Cancelar</Button>
           <Button onClick={handleComplete} disabled={isSubmitting} className="gap-2">
             <CheckCircle2 className="h-4 w-4" />

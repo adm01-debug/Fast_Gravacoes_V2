@@ -37,13 +37,13 @@ function req(origin?: string, method = "GET"): Request {
 Deno.test("ALLOWED_ORIGINS: sem APP_URL, a origem preferida e o dominio que responde", async () => {
   const { ALLOWED_ORIGINS } = await loadCors({ APP_URL: undefined });
   assertEquals(ALLOWED_ORIGINS[0], "https://fast-gravacoes-v2.vercel.app");
-  assertEquals(ALLOWED_ORIGINS.includes("https://fastgravacoes.com.br"), false);
+  assertEquals(ALLOWED_ORIGINS.some((o: string) => o === "https://fastgravacoes.com.br"), false);
 });
 
 Deno.test("ALLOWED_ORIGINS: APP_URL configurado continua na frente da lista", async () => {
   const { ALLOWED_ORIGINS } = await loadCors({ APP_URL: "https://app.exemplo.com.br" });
   assertEquals(ALLOWED_ORIGINS[0], "https://app.exemplo.com.br");
-  assertEquals(ALLOWED_ORIGINS.includes("https://fast-gravacoes-v2.vercel.app"), true);
+  assertEquals(ALLOWED_ORIGINS.some((o: string) => o === "https://fast-gravacoes-v2.vercel.app"), true);
 });
 
 Deno.test("pickAllowedOrigin: retorna o próprio origin quando está na allowlist", async () => {

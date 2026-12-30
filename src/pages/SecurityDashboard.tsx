@@ -9,6 +9,7 @@ import {
   Activity,
   Users,
   Lock,
+  KeyRound,
   Settings,
   AlertTriangle,
   Smartphone,
@@ -27,6 +28,7 @@ import { CspViolationsPanel } from '@/features/admin/components/security/CspViol
 import { PermissionMatrix } from '@/features/admin/components/security/PermissionMatrix';
 import { PermissionManager } from '@/features/admin/components/security/PermissionManager';
 import { MFASettings } from '@/features/admin/components/security/MFASettings';
+import { ChangePasswordCard } from '@/features/admin/components/security/ChangePasswordCard';
 import { GeoBlockingSettings } from '@/features/admin/components/security/GeoBlockingSettings';
 import { IPAllowlist } from '@/components/settings/IPAllowlist';
 import { LoginAuditLog } from '@/components/settings/LoginAuditLog';
@@ -157,7 +159,7 @@ export default function SecurityDashboard() {
 
       {/* Main Content */}
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="grid grid-cols-11 w-full">
+        <TabsList className="grid grid-cols-12 w-full">
           <TabsTrigger value="overview" className="gap-2">
             <LayoutDashboard className="h-4 w-4" />
             <span className="hidden md:inline">Visão Geral</span>
@@ -169,6 +171,10 @@ export default function SecurityDashboard() {
           <TabsTrigger value="mfa" className="gap-2">
             <Key className="h-4 w-4" />
             <span className="hidden md:inline">MFA</span>
+          </TabsTrigger>
+          <TabsTrigger value="password" className="gap-2">
+            <KeyRound className="h-4 w-4" />
+            <span className="hidden md:inline">Senha</span>
           </TabsTrigger>
           <TabsTrigger value="alerts" className="gap-2">
             <Bell className="h-4 w-4" />
@@ -215,6 +221,12 @@ export default function SecurityDashboard() {
 
         <TabsContent value="devices">
           <ActiveDevicesPanel />
+        </TabsContent>
+
+        <TabsContent value="password">
+          <div className="max-w-xl">
+            <ChangePasswordCard />
+          </div>
         </TabsContent>
 
         <TabsContent value="mfa">

@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   DndContext, DragOverlay, closestCorners,
   KeyboardSensor, PointerSensor, useSensor, useSensors,
@@ -30,6 +30,9 @@ import {
   Clock, Package, Calendar, Play, CheckCircle2,
   AlertTriangle, RotateCcw, Pause, Command, Trash2} from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
+// Etapa 180: a leitura em conjunto para em JOBS_LIST_LIMIT. Sem este aviso o
+// Kanban escondia OS excedentes como se fossem todas.
+import { JobsTruncationAlert } from '@/features/jobs/components/JobsTruncationAlert';
 import { DbJob } from '@/features/jobs';
 import { JobStatus, assertTransition, canTransition, jobsService } from '@/features/jobs';
 import { useQueryClient } from '@tanstack/react-query';
@@ -61,8 +64,22 @@ export default function KanbanBoard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
+  // Deep link: /kanban?os=OS-123 abre o quadro ja filtrado pela OS lida no
+  // QR. Sem isso o operador que escaneia a etiqueta tinha que redigitar o
+  // numero no campo de busca para achar a mesma OS.
+  const [searchParams] = useSearchParams();
+  const orderFromUrl = searchParams.get('os') ?? '';
+
   // Filters (initialized from localStorage)
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(orderFromUrl);
+
+  // O parametro pode chegar depois de o componente montar (navegacao interna):
+  // ajusta no render, sem efeito, para nao piscar a lista inteira antes.
+  const [orderAplicada, setOrderAplicada] = useState(orderFromUrl);
+  if (orderFromUrl && orderFromUrl !== orderAplicada) {
+    setOrderAplicada(orderFromUrl);
+    setSearchTerm(orderFromUrl);
+  }
   const safeGetItem = (key: string, fallback: string): string => {
     try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
   };
@@ -175,7 +192,9 @@ export default function KanbanBoard() {
     // respeitavam a retomada nem atribuiam o operador.
 
     try {
-      await jobsService.updateStatus(jobId, mapping.status);
+      await jobsService.updateStatus(jobId, mapping.status, undefined, {
+        expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
+      });
     } catch {
       toast.error('Erro ao atualizar status');
       return;
@@ -184,13 +203,16 @@ export default function KanbanBoard() {
       action: {
         label: 'Desfazer',
         onClick: async () => {
-          if (job) {
-            await jobsService.update(jobId, {
-              status: job.status,
-              updated_at: new Date().toISOString()
+          if (!job) return;
+          try {
+            await jobsService.updateStatus(jobId, job.status as JobStatus, undefined, {
+              expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
             });
-            handleJobsUpdate();
+          } catch {
+            toast.error('Nao foi possivel desfazer: o job ja avancou');
+            return;
           }
+          handleJobsUpdate();
         }
       }
     });
@@ -213,7 +235,8 @@ export default function KanbanBoard() {
 
       // Etapa 051: uma unica implementacao de carimbo (updateStatus).
 
-      const results = await Promise.allSettled(selectedJobsList.map(j => jobsService.updateStatus(j.id, targetStatus as JobStatus)));
+      const results = await Promise.allSettled(selectedJobsList.map(j =>
+        jobsService.updateStatus(j.id, targetStatus as JobStatus, undefined, { expectedUpdatedAt: j.updated_at })));
       const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
       if (errors.length > 0) {
         toast.error(`Erro ao mover jobs: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
@@ -230,7 +253,8 @@ export default function KanbanBoard() {
         toast.error(`${invalid.length} job(s) não podem ser enviados para Retrabalho a partir do estado atual`);
         return;
       }
-      const results = await Promise.allSettled(selectedJobsList.map(j => jobsService.update(j.id, { status: 'rework', updated_at: new Date().toISOString() })));
+      const results = await Promise.allSettled(selectedJobsList.map(j =>
+        jobsService.updateStatus(j.id, 'rework' as JobStatus, undefined, { expectedUpdatedAt: j.updated_at })));
       const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
       if (errors.length > 0) {
         toast.error(`Erro ao marcar retrabalho: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
@@ -390,6 +414,8 @@ export default function KanbanBoard() {
               </Badge>
             </div>
           </div>
+
+          <JobsTruncationAlert filters={{ recentOnly: true }} />
 
           {/* Planning Efficiency Dashboard */}
           <motion.div

@@ -332,7 +332,7 @@ export default function TraceabilityPage() {
           </div>
         </div>
 
-        {/* Etapa 180 — a pagina lista os lotes das OS carregadas em conjunto. */}
+        {/* Etapa 180 — a página lista os lotes das OS carregadas em conjunto. */}
         <JobsTruncationAlert />
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
