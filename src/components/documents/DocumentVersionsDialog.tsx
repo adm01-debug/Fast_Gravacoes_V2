@@ -104,7 +104,7 @@ export function DocumentVersionsDialog({ document, open, onOpenChange }: Documen
                   {format(new Date(document.updated_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
                 </p>
               </div>
-              <Button variant="ghost" size="icon" asChild aria-label="Baixar">
+              <Button variant="ghost" size="icon" asChild>
                 <StoredEvidenceLink
                   stored={document.file_url}
                   bucket="technical-documents"
@@ -161,7 +161,7 @@ export function DocumentVersionsDialog({ document, open, onOpenChange }: Documen
                           <p className="text-xs text-muted-foreground mt-1">{version.change_notes}</p>
                         )}
                       </div>
-                      <Button variant="ghost" size="icon" asChild aria-label="Baixar">
+                      <Button variant="ghost" size="icon" asChild>
                         <StoredEvidenceLink
                           stored={version.file_url}
                           bucket="technical-documents"
