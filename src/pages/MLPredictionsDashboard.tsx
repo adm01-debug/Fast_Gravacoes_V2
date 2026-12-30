@@ -16,8 +16,11 @@ import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useTabDefault } from '@/hooks/use-tab-default';
 
 export default function MLPredictionsDashboard() {
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
+  const { propriedadesAbas } = useTabDefault('all', ['all', 'high', 'medium', 'low', 'accuracy']);
   usePageTitle("FAST GRAVAÇÕES | ML Preditivo");
   const {
     predictions,
@@ -100,7 +103,7 @@ export default function MLPredictionsDashboard() {
           <div className="flex gap-3">
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon">
+                <Button variant="outline" size="icon" aria-label="Configurações">
                   <Settings className="h-4 w-4" />
                 </Button>
               </SheetTrigger>
@@ -193,7 +196,7 @@ export default function MLPredictionsDashboard() {
         </div>
 
         {/* Main Content */}
-        <Tabs defaultValue="all" className="space-y-6">
+        <Tabs {...propriedadesAbas} className="space-y-6">
           <TabsList className="bg-muted/50">
             <TabsTrigger value="all">
               Todas
