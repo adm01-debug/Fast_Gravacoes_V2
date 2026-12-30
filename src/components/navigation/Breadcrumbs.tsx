@@ -13,12 +13,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 // Máximo de itens visíveis antes de colapsar em "..."
 // Estrutura visível: Home > primeiro > ... > penúltimo > último
@@ -98,8 +93,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
   const fullPathLabel = breadcrumbs.map((b) => b.label).join(' › ');
 
   return (
-    <TooltipProvider delayDuration={300}>
-      <nav
+    <nav
         aria-label="Trilha de navegação"
         className={cn(
           "flex items-center gap-2 text-sm text-muted-foreground no-export animate-in fade-in slide-in-from-left-2 duration-500 ease-out",
@@ -235,6 +229,5 @@ export function Breadcrumbs({ className }: { className?: string }) {
           ))}
         </div>
       </nav>
-    </TooltipProvider>
   );
 }
