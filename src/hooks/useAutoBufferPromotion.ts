@@ -39,7 +39,7 @@ export function useAutoBufferPromotion(options?: { showToasts?: boolean }) {
       }
     },
     onError: (error) => {
-      console.error('Failed to trigger auto-promotion:', error);
+
       if (showToasts) {
         toast.error('Falha ao acionar promoção automática');
       }
@@ -47,8 +47,9 @@ export function useAutoBufferPromotion(options?: { showToasts?: boolean }) {
   });
 
   const triggerPromotion = useCallback(async () => {
-    return promotionMutation.mutateAsync();
+    return promotionMutation.mutateAsync(undefined);
   }, [promotionMutation]);
+
 
   const promoteForTechnique = useCallback(async (techniqueId: string) => {
     return promotionMutation.mutateAsync(techniqueId);
