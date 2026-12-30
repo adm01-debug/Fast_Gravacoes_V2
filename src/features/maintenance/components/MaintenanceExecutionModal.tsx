@@ -13,14 +13,21 @@ import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
-import { uploadOwnedFile } from '@/lib/storage';
 import { AlertRiskPanel } from './execution/AlertRiskPanel';
 import { ChecklistSection } from '@/features/maintenance/components/execution/ChecklistSection';
 import { RegulagemSection } from '@/features/maintenance/components/execution/RegulagemSection';
 import { GeneralInfoSection } from '@/features/maintenance/components/execution/GeneralInfoSection';
-import type { ExecutionAlert } from '@/features/maintenance/types/execution';
 
-export type { ExecutionAlert };
+export interface ExecutionAlert {
+  alert_type: string;
+  parameter_name?: string;
+  expected_range?: string;
+  actual_value?: string;
+  severity: 'info' | 'warning' | 'critical';
+  description: string;
+  evidence_urls: string[];
+  is_critical_risk: boolean;
+}
 
 interface MaintenanceExecutionModalProps {
   isOpen: boolean;
@@ -263,10 +270,17 @@ export function MaintenanceExecutionModal({
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `execution-evidences/${fileName}`;
 
-      // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
-      const upload = await uploadOwnedFile('tpm-evidences', filePath, file);
+      const { error: uploadError } = await supabase.storage
+        .from('tpm-evidences')
+        .upload(filePath, file);
 
-      handleResponseUpdate(itemId, { photo_url: upload.path });
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('tpm-evidences')
+        .getPublicUrl(filePath);
+
+      handleResponseUpdate(itemId, { photo_url: publicUrl });
       toast.success('Foto enviada com sucesso');
     } catch (error) {
       toast.error('Erro ao enviar foto');
@@ -282,11 +296,18 @@ export function MaintenanceExecutionModal({
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `execution-alerts/${fileName}`;
 
-      // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
-      const upload = await uploadOwnedFile('execution-evidence', filePath, file);
+      const { error: uploadError } = await supabase.storage
+        .from('execution-evidence')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('execution-evidence')
+        .getPublicUrl(filePath);
 
       const newAlerts = [...activeAlerts];
-      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, upload.path];
+      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, publicUrl];
       setActiveAlerts(newAlerts);
 
       toast.success('Evidência anexada com sucesso');

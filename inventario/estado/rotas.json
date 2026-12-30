@@ -6,7 +6,7 @@
     "protegidas": 50,
     "publicas": 6,
     "redirecionamentos": 2,
-    "hooks_distintos": 191,
+    "hooks_distintos": 192,
     "problemas": 0
   },
   "urls": [
@@ -244,6 +244,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useSchedulingConflicts",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -468,6 +472,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useScrollDirection",
           "arquivo": "src/hooks/use-scroll-direction.tsx"
         },
@@ -593,6 +601,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useScrollDirection",
           "arquivo": "src/hooks/use-scroll-direction.tsx"
         },
@@ -705,6 +717,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useScrollDirection",
           "arquivo": "src/hooks/use-scroll-direction.tsx"
         },
@@ -739,7 +755,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 177,
+      "arquivos_lidos": 181,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -950,6 +966,10 @@
           "arquivo": "src/hooks/useRealtimeResetRequests.tsx"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useSchedulingData",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -1157,6 +1177,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useScrollDirection",
           "arquivo": "src/hooks/use-scroll-direction.tsx"
         },
@@ -1297,6 +1321,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useScrollDirection",
           "arquivo": "src/hooks/use-scroll-direction.tsx"
         },
@@ -1393,7 +1421,7 @@
         "coordinator"
       ],
       "redireciona": null,
-      "arquivos_lidos": 108,
+      "arquivos_lidos": 113,
       "hooks": [
         {
           "nome": "useABCCalculations",
@@ -1540,6 +1568,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useSchedulingData",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -1593,6 +1625,7 @@
         "increment_job_lost_pieces"
       ],
       "tabelas": [
+        "error_logs",
         "job_status_history",
         "jobs",
         "machine_downtime",
@@ -1818,6 +1851,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useSchedulingConflicts",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -2025,6 +2062,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useSchedulingData",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -2076,7 +2117,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 88,
+      "arquivos_lidos": 89,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -2233,6 +2274,10 @@
         {
           "nome": "useRealtimeConnection",
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useSchedulingConflicts",
@@ -2409,6 +2454,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useScrollDirection",
           "arquivo": "src/hooks/use-scroll-direction.tsx"
         },
@@ -2539,6 +2588,10 @@
         {
           "nome": "useRealtimeConnection",
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useScrollDirection",
@@ -2674,6 +2727,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useSchedulingData",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -2804,6 +2861,10 @@
         {
           "nome": "useRealtimeConnection",
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useScrollDirection",
@@ -2987,6 +3048,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useSchedulingData",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -3067,7 +3132,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 41,
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -3140,6 +3205,10 @@
         {
           "nome": "useRealtimeConnection",
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useScrollDirection",
@@ -3283,6 +3352,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useSchedulingData",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -3411,6 +3484,10 @@
         {
           "nome": "useRealtimeConnection",
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useScrollDirection",
@@ -3571,6 +3648,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useScrollDirection",
           "arquivo": "src/hooks/use-scroll-direction.tsx"
         },
@@ -3703,6 +3784,10 @@
         {
           "nome": "useRealtimeConnection",
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useScrollDirection",
@@ -3934,6 +4019,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useSchedulingData",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -4144,6 +4233,10 @@
         {
           "nome": "useTPMNotifications",
           "arquivo": "src/features/notifications/hooks/useTPMNotifications.ts"
+        },
+        {
+          "nome": "useUpdateJobStatus",
+          "arquivo": "src/features/jobs/index.ts"
         }
       ],
       "buckets": [
@@ -4185,7 +4278,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 90,
+      "arquivos_lidos": 92,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -4288,6 +4381,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useSchedulingData",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -4373,7 +4470,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 137,
+      "arquivos_lidos": 138,
       "hooks": [
         {
           "nome": "useABCCalculations",
@@ -4554,6 +4651,10 @@
         {
           "nome": "useRealtimeResetRequests",
           "arquivo": "src/hooks/useRealtimeResetRequests.tsx"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useSchedulingData",
@@ -4752,6 +4853,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useScrollDirection",
           "arquivo": "src/hooks/use-scroll-direction.tsx"
         },
@@ -4797,7 +4902,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 140,
+      "arquivos_lidos": 149,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -4928,6 +5033,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useSchedulingData",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -5048,6 +5157,7 @@
         "tpm_execution_alerts",
         "tpm_execution_parts",
         "tpm_execution_supplies",
+        "tpm_severity_configs",
         "user_roles"
       ],
       "imports_quebrados": []
@@ -5171,6 +5281,10 @@
         {
           "nome": "useRealtimeConnection",
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useSchedulingData",
@@ -5311,6 +5425,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useScrollDirection",
           "arquivo": "src/hooks/use-scroll-direction.tsx"
         },
@@ -5411,6 +5529,10 @@
         {
           "nome": "useRealtimeConnection",
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useScrollDirection",
@@ -5586,6 +5708,10 @@
         {
           "nome": "useRealtimeResetRequests",
           "arquivo": "src/hooks/useRealtimeResetRequests.tsx"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useScrollDirection",
@@ -5778,6 +5904,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useSchedulingData",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -5959,6 +6089,10 @@
         {
           "nome": "useRealtimeResetRequests",
           "arquivo": "src/hooks/useRealtimeResetRequests.tsx"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useScrollDirection",
@@ -6166,6 +6300,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useSchedulingData",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -6265,7 +6403,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 147,
+      "arquivos_lidos": 148,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -6474,6 +6612,10 @@
         {
           "nome": "useRealtimeResetRequests",
           "arquivo": "src/hooks/useRealtimeResetRequests.tsx"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useSchedulingData",
@@ -6694,6 +6836,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useSchedulingData",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -6867,6 +7013,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useSchedulingData",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -6924,7 +7074,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 109,
+      "arquivos_lidos": 110,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -7065,6 +7215,10 @@
         {
           "nome": "useRealtimeConnection",
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useSchedulingData",
@@ -7303,6 +7457,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useScrollDirection",
           "arquivo": "src/hooks/use-scroll-direction.tsx"
         },
@@ -7407,7 +7565,7 @@
         "coordinator"
       ],
       "redireciona": null,
-      "arquivos_lidos": 109,
+      "arquivos_lidos": 111,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -7560,6 +7718,10 @@
         {
           "nome": "useRealtimeConnection",
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useSchedulingData",
@@ -7737,6 +7899,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useScrollDirection",
           "arquivo": "src/hooks/use-scroll-direction.tsx"
         },
@@ -7787,7 +7953,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -7866,6 +8032,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useScrollDirection",
           "arquivo": "src/hooks/use-scroll-direction.tsx"
         },
@@ -7880,6 +8050,10 @@
         {
           "nome": "useThemeSound",
           "arquivo": "src/hooks/useThemeSound.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
         }
       ],
       "buckets": [],
@@ -8053,6 +8227,10 @@
         {
           "nome": "useRemoveCountryRule",
           "arquivo": "src/features/admin/hooks/useGeoBlocking.ts"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useRolePermissions",
@@ -8254,6 +8432,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useSchedulingData",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -8388,6 +8570,10 @@
         {
           "nome": "useRealtimeConnection",
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useScrollDirection",
@@ -8530,6 +8716,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useScrollDirection",
           "arquivo": "src/hooks/use-scroll-direction.tsx"
         },
@@ -8636,6 +8826,10 @@
         {
           "nome": "useRealtimeConnection",
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useScrollDirection",
@@ -8760,6 +8954,10 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useScrollDirection",
           "arquivo": "src/hooks/use-scroll-direction.tsx"
         },
@@ -8798,7 +8996,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 103,
+      "arquivos_lidos": 107,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -8941,6 +9139,10 @@
           "arquivo": "src/hooks/useRealtimeResetRequests.tsx"
         },
         {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
+        },
+        {
           "nome": "useScrollDirection",
           "arquivo": "src/hooks/use-scroll-direction.tsx"
         },
@@ -9056,7 +9258,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 87,
+      "arquivos_lidos": 88,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -9181,6 +9383,10 @@
         {
           "nome": "useRealtimeConnection",
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
+        },
+        {
+          "nome": "useRipple",
+          "arquivo": "src/components/ui/micro-interactions.tsx"
         },
         {
           "nome": "useSchedulingData",
@@ -11359,6 +11565,60 @@
         "/security"
       ]
     },
+    "useRipple": {
+      "arquivo": "src/components/ui/micro-interactions.tsx",
+      "rotas": [
+        "/",
+        "/abc-costing",
+        "/admin/monitoring",
+        "/admin/telemetria",
+        "/alerts",
+        "/assistant",
+        "/audit",
+        "/bi",
+        "/calendar/daily",
+        "/calendar/monthly",
+        "/calendar/weekly",
+        "/code-quality",
+        "/design-system",
+        "/digital-twin",
+        "/documents",
+        "/efficiency",
+        "/energy",
+        "/executive",
+        "/gamification",
+        "/integrations/bitrix24",
+        "/inventory",
+        "/kanban",
+        "/knowledge",
+        "/kpis",
+        "/logistics",
+        "/machines",
+        "/machines/compare",
+        "/master-api",
+        "/mfa-enrollment",
+        "/ml-predictions",
+        "/new-job",
+        "/notifications",
+        "/oee",
+        "/operator",
+        "/operator-history",
+        "/operator-productivity",
+        "/operators",
+        "/packaging",
+        "/pending",
+        "/report-builder",
+        "/scanner",
+        "/security",
+        "/settings",
+        "/shift-handover",
+        "/simulation",
+        "/spc",
+        "/status",
+        "/tpm",
+        "/traceability"
+      ]
+    },
     "useRolePermissions": {
       "arquivo": "src/features/auth/index.ts",
       "rotas": [
@@ -11968,6 +12228,7 @@
         "/operator",
         "/operators",
         "/pending",
+        "/scanner",
         "/security",
         "/tpm",
         "/traceability"
@@ -12014,6 +12275,7 @@
       "rotas": [
         "/calendar/daily",
         "/calendar/weekly",
+        "/kiosk",
         "/operator"
       ]
     },
