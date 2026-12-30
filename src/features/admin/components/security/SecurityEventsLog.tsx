@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Button } from '@/components/ui/button';
 import {
   Shield,
   Loader2,
@@ -73,7 +74,8 @@ const eventTypeLabels: Record<string, string> = {
 };
 
 export function SecurityEventsLog() {
-  const { data: events, isLoading } = useSecurityEvents(200);
+  const { data: events, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } =
+    useSecurityEvents(200);
   const { newEvents } = useRealtimeSecurityEvents();
 
   // Merge realtime events
@@ -151,6 +153,24 @@ export function SecurityEventsLog() {
               </TableBody>
             </Table>
           </ScrollArea>
+        )}
+        {hasNextPage && (
+          <div className="flex justify-center pt-4">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => fetchNextPage()}
+              disabled={isFetchingNextPage}
+            >
+              {isFetchingNextPage ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Carregando...
+                </>
+              ) : (
+                'Carregar mais eventos'
+              )}
+            </Button>
+          </div>
         )}
       </CardContent>
     </Card>

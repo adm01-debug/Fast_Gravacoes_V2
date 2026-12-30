@@ -49,7 +49,7 @@ export const AssistantButton = () => {
         </TooltipTrigger>
         {!isMobile && (
           <TooltipContent side="left" className="bg-popover/90 backdrop-blur-sm border-primary/20">
-            <p className="font-medium">Assistente Técnico IA (Hyper 13/10)</p>
+            <p className="font-medium">Assistente Técnico IA</p>
           </TooltipContent>
         )}
       </Tooltip>

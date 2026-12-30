@@ -75,7 +75,8 @@
     "finish": "Finalizar",
     "skip": "Omitir",
     "average": "media",
-    "languageCoverageNote": "El portugués de Brasil es el idioma oficial. El inglés y el español tienen cobertura parcial: algunas pantallas siguen en portugués."
+    "languageCoverageNote": "El portugués de Brasil es el idioma oficial. El inglés y el español tienen cobertura parcial: algunas pantallas siguen en portugués.",
+    "backToPreviousPage": "Volver a la página anterior"
   },
   "intelligence": {
     "title": "Inteligencia"
