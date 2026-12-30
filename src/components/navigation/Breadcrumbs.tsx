@@ -4,9 +4,11 @@ import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { useCallback } from 'react';
-import { useBackNavigation } from '@/hooks/use-back-navigation';
-import { segmentLabel } from '@/lib/routeLabels';
+import { useSmartBack } from '@/hooks/use-smart-back';
+import { useDirtyGuard } from '@/contexts/DirtyFormContext';
+import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
 import { useBreadcrumbContext } from '@/contexts/BreadcrumbContext';
+import { trackNavBack } from '@/lib/navTelemetry';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,21 +34,85 @@ interface BreadcrumbItem {
   nonNavigable?: boolean;
 }
 
-// A.18.33: nomes de tela vem da fonte unica (src/lib/routeLabels.ts).
-
+// Route to breadcrumb mapping
+const routeLabels: Record<string, string> = {
+  '': 'Início',
+  'dashboard': 'Dashboard',
+  'kanban': 'Kanban',
+  'jobs': 'Jobs',
+  'new-job': 'Novo Job',
+  'operators': 'Operadores',
+  'operator': 'Visão Operador',
+  'operator-view': 'Visão Operador',
+  'productivity': 'Produtividade',
+  'machines': 'Máquinas',
+  'efficiency': 'Eficiência',
+  'energy': 'Energia',
+  'tpm': 'TPM',
+  'oee': 'OEE',
+  'spc': 'SPC',
+  'kpis': 'KPIs',
+  'bi': 'Business Intelligence',
+  'ml-predictions': 'Predições ML',
+  'abc': 'Custeio ABC',
+  'gamification': 'Gamificação',
+  'traceability': 'Rastreabilidade',
+  'documents': 'Documentos',
+  'security': 'Segurança',
+  'settings': 'Configurações',
+  'notifications': 'Notificações',
+  'scanner': 'Scanner QR',
+  'shift-handover': 'Passagem de Turno',
+  'weekly': 'Semanal',
+  'daily': 'Diário',
+  'calendar': 'Calendário',
+  'pending': 'Fila Pendente',
+  'alerts': 'Alertas',
+  'executive': 'Fábrica Autônoma',
+  'assistant': 'Assistente Técnico',
+  'knowledge': 'Base de Conhecimento',
+  'design-system': 'Design System',
+  'integrations': 'Integrações',
+  'bitrix24': 'Bitrix24',
+  'install': 'Instalar App',
+  'auth': 'Autenticação',
+  'reset-password': 'Redefinir Senha',
+  'abc-costing': 'Custeio ABC',
+  'compare': 'Comparação',
+  'audit': 'Auditoria',
+  'master-api': 'Master API',
+  'telemetria': 'Telemetria',
+  'kiosk': 'Kiosk',
+  'track': 'Rastreio Público',
+  'admin': 'Administração',
+  'digital-twin': 'Gêmeo Digital',
+  'inventory': 'Inventário',
+  'logistics': 'Logística',
+  'mfa-enrollment': 'Ativar MFA',
+  'monitoring': 'Monitoramento',
+  'monthly': 'Mensal',
+  'operator-history': 'Histórico do Operador',
+  'operator-productivity': 'Produtividade do Operador',
+  'packaging': 'Embalagem',
+  'report-builder': 'Construtor de Relatórios',
+  'simulation': 'Simulador de Stress e Webhooks',
+  'status': 'Status do Sistema'
+};
 
 export function Breadcrumbs({ className }: { className?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { trigger } = useHapticFeedback();
-  const { voltar } = useBackNavigation({ origin: 'breadcrumb' });
+  const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
+  const { confirmIfDirty } = useDirtyGuard();
   const { items: contextItems } = useBreadcrumbContext();
   const pathnames = location.pathname.split('/').filter(Boolean);
 
   const handleBack = useCallback(() => {
     trigger('light');
-    voltar();
-  }, [trigger, voltar]);
+    trackNavBack('breadcrumb', hasInternalEntry ? 'history' : 'fallback');
+    if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
+  }, [trigger, goBack, hasInternalEntry, confirmIfDirty]);
 
   // Don't show breadcrumbs on home page or specific utility pages
   if (pathnames.length === 0 || ['/auth', '/reset-password', '/install', '/track'].includes(location.pathname)) {
@@ -67,7 +133,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
     const isLast = index === pathnames.length - 1;
 
     breadcrumbs.push({
-      label: segmentLabel(decodeURIComponent(segment)),
+      label: routeLabels[segment] || segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' '),
       // Segmento-pai só vira link quando é uma rota REAL — '/calendar',
       // '/integrations' e '/admin' não existem em AppRoutes e caíam no 404.
       href: isLast || !NAVIGABLE_PARENT_PATHS.has(currentPath) ? undefined : currentPath,
