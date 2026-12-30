@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { motion } from 'framer-motion';
 import { useABCCosts } from '@/hooks/useABCCosts';
 import { useMemo } from 'react';
+import { formatarMoeda } from "@/lib/format";
 
 export function AIFinancialAdvisor() {
   const { costPools, totalBudget, totalAllocatedCost, averageUnitCost, getTechniqueCostSummary } = useABCCosts();
@@ -45,7 +46,7 @@ export function AIFinancialAdvisor() {
       list.push({
         type: 'opportunity',
         title: 'Oportunidade de Escala',
-        description: `Custo unitário médio fixado em R$ ${averageUnitCost.toFixed(2)}. Cada técnica tem seu próprio ponto de equilíbrio: reduzir o tempo de setup da técnica com maior custo unitário rende mais que uma redução percentual genérica aplicada a todas.`,
+        description: `Custo unitário médio fixado em ${formatarMoeda(averageUnitCost)}. Cada técnica tem seu próprio ponto de equilíbrio: reduzir o tempo de setup da técnica com maior custo unitário rende mais que uma redução percentual genérica aplicada a todas.`,
         icon: <DollarSign className="h-4 w-4 text-blue-500" />
       });
     }
@@ -78,7 +79,7 @@ export function AIFinancialAdvisor() {
             <BrainCircuit className="h-5 w-5 text-primary animate-pulse" />
             AI Financial Advisor
           </CardTitle>
-          <Badge variant="outline" className="text-[10px] uppercase font-bold border-primary/30 text-primary">Live Data</Badge>
+          <Badge variant="outline" className="text-xs uppercase font-bold border-primary/30 text-primary">Live Data</Badge>
         </div>
         <CardDescription>Inteligência financeira aplicada ao custeio industrial</CardDescription>
       </CardHeader>
@@ -95,7 +96,7 @@ export function AIFinancialAdvisor() {
               {insight.icon}
             </div>
             <div className="space-y-1">
-              <h4 className="text-sm font-bold leading-none">{insight.title}</h4>
+              <h3 className="text-sm font-bold leading-none">{insight.title}</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {insight.description}
               </p>

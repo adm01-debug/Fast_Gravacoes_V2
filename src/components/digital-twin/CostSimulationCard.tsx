@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { DollarSign, TrendingUp, TrendingDown, Calculator, RefreshCw } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
+import { formatarMoeda } from "@/lib/format";
 
 export function CostSimulationCard() {
   const { data, isLoading } = useKPIs('day');
@@ -54,7 +55,7 @@ export function CostSimulationCard() {
           <DollarSign className="h-4 w-4 text-success" />
           Simulador What-If de Custo
         </CardTitle>
-        <CardDescription className="text-[10px] font-bold">
+        <CardDescription className="text-xs font-bold">
           Estimativa com as premissas que você informa — não é previsão do sistema
         </CardDescription>
       </CardHeader>
@@ -86,21 +87,21 @@ export function CostSimulationCard() {
         <div className="grid grid-cols-2 gap-3">
            <div className="p-3 rounded-lg bg-success/10 border border-success/20 text-center">
               {scenario === 'current' ? <TrendingDown className="h-4 w-4 mx-auto mb-1 text-success" /> : <RefreshCw className="h-4 w-4 mx-auto mb-1 text-success animate-spin-slow" />}
-              <p className="text-[10px] font-black uppercase text-success">
-                {scenario === 'current' ? `-R$ ${(currentCost - optimizedCost).toFixed(0)}` : 'OTIMIZADO'}
+              <p className="text-xs font-black uppercase text-success">
+                {scenario === 'current' ? `-${formatarMoeda(currentCost - optimizedCost, { casasDecimais: 0 })}` : 'OTIMIZADO'}
               </p>
-              <p className="text-[8px] font-bold text-muted-foreground uppercase">Redução estimada</p>
+              <p className="text-[11px] font-bold text-muted-foreground uppercase">Redução estimada</p>
            </div>
            <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 text-center">
               <TrendingUp className="h-4 w-4 mx-auto mb-1 text-blue-600" />
-              <p className="text-[10px] font-black uppercase text-blue-600">{margin.toFixed(1)}%</p>
-              <p className="text-[8px] font-bold text-muted-foreground uppercase">Margem Op.</p>
+              <p className="text-xs font-black uppercase text-blue-600">{margin.toFixed(1)}%</p>
+              <p className="text-[11px] font-bold text-muted-foreground uppercase">Margem Op.</p>
            </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <Label htmlFor="whatif-reducao" className="text-[9px] font-bold uppercase text-muted-foreground">
+            <Label htmlFor="whatif-reducao" className="text-[11px] font-bold uppercase text-muted-foreground">
               Redução de perdas (%)
             </Label>
             <Input
@@ -115,7 +116,7 @@ export function CostSimulationCard() {
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="whatif-receita" className="text-[9px] font-bold uppercase text-muted-foreground">
+            <Label htmlFor="whatif-receita" className="text-[11px] font-bold uppercase text-muted-foreground">
               Aumento de receita (%)
             </Label>
             <Input
@@ -133,7 +134,7 @@ export function CostSimulationCard() {
         <Button
           variant={scenario === 'current' ? "outline" : "default"}
           onClick={() => setScenario(prev => prev === 'current' ? 'optimized' : 'current')}
-          className="w-full h-9 text-[10px] font-black uppercase tracking-widest border-primary/30"
+          className="w-full h-9 text-xs font-black uppercase tracking-widest border-primary/30"
           disabled={isLoading}
         >
           {scenario === 'current' ? 'Aplicar premissas estimadas' : 'Voltar ao realizado'}

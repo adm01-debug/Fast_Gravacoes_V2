@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Helmet } from 'react-helmet-async';
-import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +9,7 @@ import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import { Switch } from '@/components/ui/switch';
 import { useExecutiveDashboard, getDateRangePresets, DateRange } from '@/features/analytics/hooks/useExecutiveDashboard';
 import { exportExecutiveDashboardPDF } from '@/lib/pdfExport';
+import { logger } from '@/lib/logger';
 import { exportExecutiveDashboardExcel } from '@/lib/excelExport';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -22,7 +21,6 @@ import {
   Factory,
   Package,
   Target,
-  AlertTriangle,
   CheckCircle2,
   ShieldCheck,
   FileSpreadsheet,
@@ -38,8 +36,10 @@ import { ExecutiveNorthStar } from '@/features/analytics/components/executive/Ex
 import { ExecutiveChartsRow1 } from '@/features/analytics/components/executive/ExecutiveChartsRow1';
 import { ExecutiveChartsRow2 } from '@/features/analytics/components/executive/ExecutiveChartsRow2';
 import { ExecutiveGoalDialog } from '@/features/analytics/components/executive/ExecutiveGoalDialog';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function ExecutiveDashboard() {
+  usePageTitle("FAST GRAVAÇÕES | Dashboard Executivo", { "description": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - QUALIDADE + VELOCIDADE", "og:title": "Dashboard Executivo - FAST GRAVAÇÕES", "og:description": "QUALIDADE + VELOCIDADE" });
   const datePresets = getDateRangePresets();
   const [selectedRange, setSelectedRange] = useState<DateRange>(datePresets[2] || datePresets[1]); // Este Mês
   const [machineId, setMachineId] = useState<string>('all');
@@ -94,6 +94,7 @@ export default function ExecutiveDashboard() {
       toast.success('Relatório PDF exportado com sucesso!');
     } catch (error) {
       toast.error('Erro ao exportar PDF');
+    logger.warn('Falha na exportacao do dashboard executivo', error, 'ExecutiveDashboard');
     }
   };
 
@@ -108,6 +109,7 @@ export default function ExecutiveDashboard() {
       toast.success('Relatório Excel exportado com sucesso!');
     } catch (error) {
       toast.error('Erro ao exportar Excel');
+    logger.warn('Falha na exportacao do dashboard executivo', error, 'ExecutiveDashboard');
     }
   };
 
@@ -135,6 +137,7 @@ export default function ExecutiveDashboard() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6 lg:p-8 space-y-8">
+          <h1 className="sr-only">Painel Executivo</h1>
           <div className="flex justify-between items-center mb-6">
             <div className="space-y-2">
               <Skeleton className="h-10 w-64" />
@@ -158,6 +161,7 @@ export default function ExecutiveDashboard() {
         <div className="p-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Erro ao carregar o painel executivo"
             description="A leitura dos indicadores falhou, então os números não representam a produção real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetch(), icon: <RefreshCw className="h-4 w-4" /> }}
@@ -222,12 +226,6 @@ export default function ExecutiveDashboard() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-10 animate-fade-in-up">
-        <Helmet>
-          <title>FAST GRAVAÇÕES | Dashboard Executivo</title>
-          <meta name="description" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - QUALIDADE + VELOCIDADE" />
-          <meta property="og:title" content="Dashboard Executivo - FAST GRAVAÇÕES" />
-          <meta property="og:description" content="QUALIDADE + VELOCIDADE" />
-        </Helmet>
         <Breadcrumbs className="mb-0" />
 
         {/* Header Section */}

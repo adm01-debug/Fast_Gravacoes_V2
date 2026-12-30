@@ -68,6 +68,7 @@ export function calculateRealOEE(jobs: DbJob[]) {
   const oee = (availability / 100) * (performance / 100) * (quality / 100) * 100;
 
   return {
+    hasData: finishedJobs.length > 0,
     oee: Math.round(oee * 10) / 10,
     availability: Math.round(availability * 10) / 10,
     performance: Math.round(performance * 10) / 10,
