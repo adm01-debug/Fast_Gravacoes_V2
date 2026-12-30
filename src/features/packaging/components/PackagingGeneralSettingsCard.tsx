@@ -230,7 +230,7 @@ export function PackagingGeneralSettingsCard() {
                       <Button
                         size="icon"
                         variant="ghost"
-                        
+                        className="h-4 w-4"
                         aria-label={`Remover ${tipo}`}
                         disabled={!canManage}
                         onClick={() => removerTipo(tipo)}
@@ -263,7 +263,7 @@ export function PackagingGeneralSettingsCard() {
             </div>
 
             <div className="space-y-2">
-              <Label>Motivos de defeito oferecidos na triagem</Label>
+              <span className="text-sm font-medium leading-none">Motivos de defeito oferecidos na triagem</span>
               <div className="grid gap-2 sm:grid-cols-2">
                 {TIPOS_DE_DEFEITO.map(([chave, rotulo]) => (
                   <div key={chave} className="flex items-center gap-2">

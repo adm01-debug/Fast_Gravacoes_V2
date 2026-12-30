@@ -191,9 +191,10 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs">Zoom Visualizador</Label>
+              <span className="text-xs font-medium leading-none">Zoom Visualizador</span>
               <div className="flex items-center gap-2 pt-1">
                 <Slider
+                  aria-label="Zoom Visualizador"
                   value={[zoom]}
                   min={0.3}
                   max={1.5}
@@ -208,7 +209,7 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
 
           {/* Preview */}
           <div className="border border-border rounded-lg p-6 bg-muted/20 flex flex-col items-center justify-center min-h-[300px] overflow-auto">
-            <Label className="text-[10px] uppercase font-bold text-muted-foreground mb-4">Pré-visualização em Tempo Real</Label>
+            <span className="text-[10px] uppercase font-bold text-muted-foreground mb-4">Pré-visualização em Tempo Real</span>
             {lots.length > 0 ? (
               <div className="p-4 bg-background shadow-2xl rounded-lg border border-primary/20">
                 <div

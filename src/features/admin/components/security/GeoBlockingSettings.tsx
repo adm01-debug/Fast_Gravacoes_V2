@@ -402,8 +402,8 @@ export function GeoBlockingSettings() {
                           variant="ghost"
                           size="icon"
                           className="text-destructive hover:text-destructive"
-                          onClick={() => handleRemoveCountry(rule.id)}
-                         aria-label="Excluir">
+                          onClick={() => handleRemoveCountry(rule.id)} aria-label={'Remover país bloqueado'}
+                        >
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </TableCell>

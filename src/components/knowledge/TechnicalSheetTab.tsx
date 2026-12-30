@@ -3,7 +3,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { MaterialCalculator } from '@/components/knowledge/TechnicalSheetMaterialCalculator';
@@ -68,9 +67,9 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
                         <div className="space-y-3">
                           {sheet.materials?.name && (
                             <div className="p-3 rounded-lg bg-primary/10 border border-primary/20 animate-in fade-in slide-in-from-left-2">
-                              <Label className="text-[10px] text-primary uppercase font-black flex items-center gap-1">
+                              <span className="text-[10px] text-primary uppercase font-black flex items-center gap-1">
                                 <Package className="h-3 w-3" /> Recomendação por Material
-                              </Label>
+                              </span>
                               <p className="text-sm font-bold mt-1">
                                 {sheet.materials.name.toLowerCase().includes('metal') ? 'Aderência Crítica: Use Primer ou Tinta Epóxi' :
                                  sheet.materials.name.toLowerCase().includes('tecido') ? 'Elasticidade: Use Tinta Elástica / Sericryl' :
@@ -80,13 +79,13 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
                           )}
                           {sheet.ink_specifications && (
                             <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
-                              <Label className="text-[10px] text-muted-foreground uppercase">Tinta / Solventes / Pigmentos</Label>
+                              <span className="text-[10px] text-muted-foreground uppercase">Tinta / Solventes / Pigmentos</span>
                               <p className="text-sm font-medium">{sheet.ink_specifications}</p>
                             </div>
                           )}
                           {sheet.tooling_specifications && (
                             <div className="p-3 rounded-lg bg-secondary/20 border border-border/30">
-                              <Label className="text-[10px] text-muted-foreground uppercase">Ferramental (Rodo/Lâmina/Tela)</Label>
+                              <span className="text-[10px] text-muted-foreground uppercase">Ferramental (Rodo/Lâmina/Tela)</span>
                               <p className="text-sm font-medium">{sheet.tooling_specifications}</p>
                             </div>
                           )}
@@ -117,9 +116,9 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
 
                             return (
                               <div key={param} className="p-3 rounded-lg bg-warning/5 border border-warning/10">
-                                <Label className="text-[10px] text-muted-foreground uppercase flex items-center gap-1">
+                                <span className="text-[10px] text-muted-foreground uppercase flex items-center gap-1">
                                   {param === 'temperature' ? <Thermometer className="h-3 w-3" /> : param === 'squeegee_passes' ? <MoveHorizontal className="h-3 w-3" /> : <Zap className="h-3 w-3" />} {labels[param]}
-                                </Label>
+                                </span>
                                 <p className="text-sm font-bold">{String(value ?? '-') || '-'}</p>
                                 {range && (range.min || range.max) && (
                                   <p className="text-[10px] text-muted-foreground mt-1 border-t border-warning/10 pt-1">
@@ -226,13 +225,13 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           {sheet.gap_specifications && (
                             <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/10">
-                              <Label className="text-[10px] text-muted-foreground uppercase font-bold">GAP / Distanciamento</Label>
+                              <span className="text-[10px] text-muted-foreground uppercase font-bold">GAP / Distanciamento</span>
                               <p className="text-sm">{sheet.gap_specifications}</p>
                             </div>
                           )}
                           {sheet.quality_requirements && (
                             <div className="p-3 rounded-lg bg-success/5 border border-success/10">
-                              <Label className="text-[10px] text-muted-foreground uppercase font-bold text-success">Requisitos de Qualidade</Label>
+                              <span className="text-[10px] text-muted-foreground uppercase font-bold text-success">Requisitos de Qualidade</span>
                               <p className="text-sm font-medium">{sheet.quality_requirements}</p>
                             </div>
                           )}
@@ -240,18 +239,18 @@ export function TechnicalSheetTab({ sheet, steps, sheetMaterials, tips, inventor
 
                         {sheet.challenges_notes && (
                           <div className="p-3 rounded-lg bg-warning/5 border border-warning/10">
-                            <Label className="text-[10px] text-warning uppercase font-bold flex items-center gap-1">
+                            <span className="text-[10px] text-warning uppercase font-bold flex items-center gap-1">
                               <AlertTriangle className="h-3 w-3" /> Desafios Técnicos
-                            </Label>
+                            </span>
                             <p className="text-sm mt-1 whitespace-pre-wrap">{sheet.challenges_notes}</p>
                           </div>
                         )}
 
                         {sheet.failure_scenarios && (
                           <div className="p-3 rounded-lg bg-rose-500/5 border border-rose-500/10">
-                            <Label className="text-[10px] text-rose-700 uppercase font-bold flex items-center gap-1">
+                            <span className="text-[10px] text-rose-700 uppercase font-bold flex items-center gap-1">
                               <Info className="h-3 w-3" /> Cenários de Falha (Evitar Perdas)
-                            </Label>
+                            </span>
                             <p className="text-sm mt-1 text-rose-800 whitespace-pre-wrap">{sheet.failure_scenarios}</p>
                           </div>
                         )}
