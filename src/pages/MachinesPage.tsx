@@ -1,12 +1,10 @@
 import { useState, useMemo } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { useSearchParams } from 'react-router-dom';
 import { DbMachine } from '@/features/jobs';
 import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
 
 
 import { MainLayout } from '@/components/layout/MainLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import {
   Map as MapIcon, Search, FileDown, Plus
@@ -42,8 +40,6 @@ import { useMachineMutations } from '@/features/production/hooks/useMachineMutat
 import type { MachineInput } from '@/features/production/services/machinesService';
 
 export default function MachinesPage() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('list', ['list', 'heatmap']);
   const { machines, techniques, isLoadingMachines, getTechniqueById, error: erroMaquinas, refetchAll } = useSchedulingData();
     const { user, profile, isCoordinator, isManager, isAdmin } = useAuth();
   // A policy "Coordinators can manage machines" libera a escrita para esses
@@ -224,30 +220,28 @@ export default function MachinesPage() {
           onCancel={deselectAll}
         />
 
-        {/* A.18.36: titulo e acao primaria no mesmo lugar (PageHeader). */}
-        <PageHeader
-          showBreadcrumbs={false}
-          title="Máquinas"
-          description="Orquestração e monitoramento de equipamentos industriais"
-          actions={
-            <>
-              {podeGerenciarMaquinas && (
-                <Button size="sm" className="gap-2" onClick={handleAbrirNovaMaquina}>
-                  <Plus className="h-4 w-4" />
-                  Nova máquina
-                </Button>
-              )}
-              <Button variant="outline" size="sm" className="gap-2" onClick={() => exportData()}>
-                <FileDown className="h-4 w-4" />
-                Exportar
-              </Button>
-              <VoiceButton />
-            </>
-          }
-        />
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl text-title font-bold gradient-text">Máquinas</h1>
+            <p className="text-muted-foreground">Orquestração e monitoramento de equipamentos industriais</p>
+          </div>
+          <div className="flex items-center gap-3">
+             {podeGerenciarMaquinas && (
+               <Button size="sm" className="gap-2" onClick={handleAbrirNovaMaquina}>
+                 <Plus className="h-4 w-4" />
+                 Nova máquina
+               </Button>
+             )}
+             <Button variant="outline" size="sm" className="gap-2" onClick={() => exportData()}>
+               <FileDown className="h-4 w-4" />
+               Exportar
+             </Button>
+             <VoiceButton />
+          </div>
+        </div>
 
         <MachineStatsCards machines={machines} isLoadingReliability={isLoadingReliability} reliabilitySummary={reliabilitySummary} />
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="list" className="space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <TabsList className="bg-muted/50 p-1 w-fit">
               <TabsTrigger value="list" className="gap-2">
