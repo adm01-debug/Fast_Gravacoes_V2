@@ -1,13 +1,11 @@
 # Registry de Edge Functions — gatilhos e validação de entrada
 
-39 functions. Este arquivo responde: **quem pode chamar cada function, de onde,
+33 functions. Este arquivo responde: **quem pode chamar cada function, de onde,
 e se o gatilho está versionado no repositório.** Sem isso, nenhuma function pode
 ser considerada "órfã" com segurança — algumas são chamadas por fora do código
 (pg_cron, DB webhooks do painel, integrações externas) e não aparecem em grep.
 
 Complementa `README.md` (inventário da camada 2 de autenticação).
-`scripts/ci/check-edge-functions-contract.mjs` compara esta tabela com as pastas
-de `supabase/functions/` (function nova sem linha aqui reprova o CI).
 
 ## Legenda de gatilho
 
@@ -18,7 +16,7 @@ de `supabase/functions/` (function nova sem linha aqui reprova o CI).
   Configurado no painel, **não** versionável por migration — a única fonte de
   verdade é o painel. Ver seção "Webhooks de banco" abaixo.
 - **db-trigger** — `pg_net.http_post` dentro de trigger PL/pgSQL versionado.
-- **externo** — chamado por sistema de fora (ERP, webhooks de push).
+- **externo** — chamado por sistema de fora (ERP, Bitrix24, webhooks de push).
 - **interno** — chamado por outra edge function.
 - **órfã** — nenhum gatilho encontrado em código, migrations ou integrações
   conhecidas. Não deletar sem confirmar no painel de crons/webhooks.
@@ -27,91 +25,58 @@ de `supabase/functions/` (function nova sem linha aqui reprova o CI).
 
 | Function | Gatilho | Versionado onde | Validação de entrada |
 |---|---|---|---|
-| admin-reset-mfa | frontend (`UserManagement`: botão "Resetar MFA") | `src/components/settings/UserManagement.tsx` | corpo `{userId}` ou `{email}`; `requireRole` admin/coordinator/manager em AAL2 + rate limit 10/h |
-| apply-signed-lot-status | frontend (`TraceabilityPage.tsx`, mudança de status de lote em massa) | `src/pages/TraceabilityPage.tsx` | zod própria + senha conferida no Auth e operação na RPC `apply_signed_lot_status_bulk` (papel ativo, transição válida, auditoria na mesma transação) |
 | approve-password-reset | frontend (admin) | `src/` invoke | zod via `_shared` |
-| auth-hooks-password-verification | Auth Hook do Supabase (`password_verification_attempt`) — chamado pelo servidor de Auth, sem JWT | `config.toml` (`verify_jwt=false`); ligar o hook é configuração do painel de Auth | assinatura HMAC Standard Webhooks em `_shared/authHookSignature.ts` (fail-closed sem `AUTH_HOOK_SECRET`) |
 | auto-promote-jobs | frontend + db-trigger (`on_job_finished_promote` → `trigger_auto_promotion`) + pg_cron (`auto-promote-jobs-fallback`, */5min) | migration `20260512110942` + `20261001143100` | própria |
-| backup-scheduler | pg_cron `backup-scheduler-daily` (`20261203270000`, diário 06:30 UTC) | — | própria |
-| calculate-inventory-intelligence | frontend + pg_cron `calculate-inventory-intelligence-daily` (`20261204040000`, 06:20 UTC) | `src/` | `_shared` |
-| calculate-rankings | frontend + pg_cron `calculate-rankings-daily` (`20261204040000`, 06:10 UTC) | `src/` | própria |
+| backup-scheduler | pg_cron **(painel — não versionado)** | — | própria |
+| bitrix24-sync | frontend + externo (webhook Bitrix24) | `src/` | `_shared/contracts` |
+| calculate-inventory-intelligence | frontend + pg_cron (painel) | `src/` | `_shared` |
+| calculate-rankings | frontend + pg_cron (painel) | `src/` | própria |
 | check-login-lockout | frontend (pré-login) | `authService.ts` | `lockoutRequestSchema` |
-| cleanup-security-logs | pg_cron `cleanup-security-logs-daily` (`20261204040000`, 06:00 UTC; reagendado sem chave no comando em `20261215170000`) | — | própria |
+| cleanup-security-logs | pg_cron **(painel — não versionado)** | — | própria |
 | create-operator | frontend (admin, AAL2) | `src/` | zod via `_shared` |
-| cron-alert-email | pg_cron (versionado em `20261126120000`, ver secção abaixo) | — | própria |
-| cron-cleanup | pg_cron `cron-cleanup-daily` (`20261205125000`, diário 06:50 UTC; reagendado sem chave no comando em `20261215170000`) | – | própria |
+| cron-alert-email | pg_cron **(painel — não versionado)** | — | própria |
+| cron-cleanup | pg_cron **(painel — não versionado)** | — | própria |
 | csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | zod própria (strip) |
-| delete-user-account | frontend (`UserManagement`: bot?o de exclus?o/anonimiza??o LGPD) | `src/components/settings/UserManagement.tsx` + `config.toml` (`verify_jwt=true`) | `requireRole` admin em AAL2 + rate limit + `{userId}` validado; chama RPC `anonymize_user` com o JWT do chamador e s? depois usa service_role para neutralizar `auth.users` (e-mail `.invalid` + ban 100 anos) |
-| daily-maintenance-summary | frontend + pg_cron `daily-maintenance-summary-daily` (`20261204040000`, 06:35 UTC) | `src/` | própria |
-| erp-api | externo (ERP, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts` |
-| excel-export | `useDataExport` (aviso "Exportar mais no servidor" quando o limite de 10.000 linhas do navegador corta a exportação) | coordinator/manager/admin | própria |
-| external-db-bridge | API para sistemas externos (sem chamador em `src/` por desenho); allowlist de tabelas/RPCs em `policy.ts`; telemetria só das consultas lentas ou com erro (`severity !== "normal"`) em `query_telemetry`, exibida em `/admin/telemetria` (`AdminTelemetriaPage`, coordinator/manager) | admin/manager (`requireRole`); escrita só para papéis de `isWriteAllowedForRoles` | `_shared` |
+| daily-maintenance-summary | frontend + pg_cron (painel) | `src/` | própria |
+| erp-api | externo (ERP/Bitrix24, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts` |
+| excel-export | **órfã** — frontend usa `src/lib/excelExport.ts` (geração client-side); esta function não tem chamador | — | própria |
+| external-db-bridge | **órfã** — ponte SQL genérica, sem chamador em `src/`; provável uso por ERP/script externo. Confirmar antes de remover. | — | `_shared` |
 | health-check | interno (`health-monitor`) + monitoramento externo | `health-monitor/index.ts` | n/a (GET stub) |
 | health-monitor | pg_cron versionado `health-monitor-every-5min` (`20261126120000`) — a cada 5 min | — | própria |
-| image-optimizer | `src/lib/imageCompression.ts` (plano B quando o aparelho não decodifica a foto) | qualquer usuário autenticado | `_shared` |
+| image-optimizer | nenhum — stub 501 por design | — | n/a |
 | metrics-collector | pg_cron versionado `metrics-collector-every-5min` (`20261126120000`) — a cada 5 min; tela em `SystemMetricsCard` | `src/features/admin/hooks/useSystemMetrics.ts` | própria |
 | ml-predictions | frontend | `src/` | `_shared` |
 | new-device-alert | frontend (pós-login) | `src/` | própria |
 | pdf-generator | frontend | `src/` | própria |
-| query-telemetry | frontend (`src/lib/queryTelemetry.ts`) + interno (`external-db-bridge`, só consultas lentas ou com erro) | `src/lib/queryTelemetry.ts` | `validarCorpoDeTelemetria`; sessão da Promo ou `CRON_SECRET`; grava com service_role (INSERT do navegador removido na BD-12) |
-| security-alert | pg_cron `security-alert-daily` (`20261207180000`, 07:15 UTC) | — | própria |
-| send-email-report | pg_cron `send-email-report-daily` 07:20 UTC, `-weekly` 07:30 de segunda e `-monthly` 07:40 do dia 1 (`20261208010000_a1415`); corpo leva so `report_type` e a função resolve período e destinatários | — | própria |
+| security-alert | pg_cron **(painel — não versionado)** | — | própria |
+| send-email-report | pg_cron **(painel — não versionado)** | — | própria |
 | send-loss-risk-alert | db-trigger versionado `on_tpm_execution_alert` (`20260508144832`) via pg_net + possível db-webhook no painel | — | `tpmExecutionAlertWebhookSchema` |
 | send-push-notification | frontend + interno (`new-device-alert`) | `src/`, `new-device-alert/index.ts` | própria |
 | send-tpm-email | db-trigger versionado `on_maintenance_alert_insert` (`20260508115950`) via pg_net + possível db-webhook no painel; migration `20261001143100` (PR #79) recria `trigger_send_tpm_email` lendo URL/secret de `app.settings.*` | — | `tpmAlertWebhookSchema` |
 | technical-assistant | frontend (`edgeFunctionFetch`) | `src/pages/TechnicalAssistantPage.tsx` | própria |
-| tpm-notifications | pg_cron `tpm-notifications-every-hour` (`20261207120000`, minuto 5 de cada hora) e `tpm-notifications-daily` (`20261207180000`, 08:10 UTC) + fila alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | própria |
-| tpm-notification-test | frontend (`useTpmNotificationTest` na aba de Notificações das Configurações) | `src/features/notifications/hooks/useTpmNotificationTest.ts` | papel admin/manager/coordinator/operator + canal na allowlist; chama `tpm-notifications` com `CRON_SECRET` |
+| tpm-notifications | pg_cron **(painel — não versionado)** | — | própria |
 | update-operator | frontend (admin) | `src/` | própria |
 | validate-login-ip | **órfã** — rate-limit-by-IP fail-open, nunca ligada ao login | — | `validateIPRequestSchema` |
-| webhook-dispatch | db-trigger (enfileira em `webhook_deliveries`) + frontend (botão "Testar" de `WebhooksPanel`) + pg_cron | `20261205152000_int01_webhooks_com_entrega_real.sql`, `20261216133000_fast17_primeira_peca_e_eventos.sql` | `requireUserOrCronSecret`; assina o corpo com HMAC-SHA256 do segredo do endpoint (`X-Fast-Signature`) |
-| eventos-inbox | interno (barramento do ecossistema: Champions, Gifts, Design, Estoki, Fator X) | — (contrato em `_shared/promo-tarefas/eventos.ts`) | assinatura HMAC do emissor (`PROMO_EVENTOS_WEBHOOK_SECRETS`, modos estrito/transicao) + `PROMO_EVENTOS_CONTRATO` + `PROMO_EVENTOS_ENVELOPE` |
-| eventos-despachante | pg_cron (pg_net, a cada minuto) | `20261216133000_fast17_primeira_peca_e_eventos.sql` | `x-cron-secret` conferido por `eventos_cron_valido` contra o Vault (`promo_eventos_cron_secret`); segredo por destino em `evento_destinos.segredo_env` |
 | webhook-handler | frontend + externo (providers de webhook) | `src/` | `_shared/contracts` |
 
 ## Crons versionados vs. painel
 
 Versionados em `supabase/migrations/`:
-
-### Chamam uma edge function (URL + secret lidos na execução)
-
+- `rollup-cron-p95-daily` (`20260726161334`) — SQL interno, sem function.
 - `auto-promote-jobs-fallback` (`20260512110942`, reagendado com URL corrigida
   em `20261001143100`) — */5min → `auto-promote-jobs`.
 - `health-monitor-every-5min`, `metrics-collector-every-5min` e
-  `cron-alert-email-every-30min` (`20261126120000`, reagendados por URL
-  derivada em `20261129190000`) — o comando do job chama
+  `cron-alert-email-every-30min` (`20261126120000`) — o comando do job chama
   `app_private.functions_base_url()` e o secret é lido de
   `app_private.runtime_config` **na execução**, não no agendamento: nem a
   rotação de `CRON_SECRET` nem a troca de host exigem reagendar.
-- `cleanup-security-logs-daily` e `cron-cleanup-daily` só passaram a usar esse
-  formato em `20261215170000`: até então o comando do job guardava
-  `service_role_key` e `cron_secret` em texto dentro de `cron.job.command`.
-- `cleanup-security-logs-daily` (06:00 UTC), `calculate-rankings-daily`
-  (06:10), `calculate-inventory-intelligence-daily` (06:20) e
-  `daily-maintenance-summary-daily` (06:35) — `20261204040000` (etapa 063).
-  Só são agendados se `cron_secret` existir em `runtime_config`.
-- `backup-scheduler-daily` — `20261203270000` (F-116), 06:30 UTC.
-- `cron-cleanup-daily` — `20261205125000` (etapa 063), 06:50 UTC.
-- `security-alert-daily` (07:15 UTC), `send-email-report-daily` (07:20) e
-  `tpm-notifications-daily` (08:10) — `20261207180000` (A.4.74). Só são
-  agendados se `cron_secret` existir em `runtime_config`.
-- `sync-<integracao>` — `20261205153000` (INT-02), um job por integração
-  cadastrada com `cron_expressao` preenchida.
+- `purge-old-logs-daily` (`20261002130000`) — diário → `purge_old_logs()` (SQL).
 
-### SQL puro, sem function
-
-- `rollup-cron-p95-daily` (`20260726161334`, reescrito em `20261019140000`).
-- `purge-old-logs-daily` (`20261002130000`) — diário → `purge_old_logs()`.
-- `archive-finished-jobs-daily` (`20261128130000`, etapa 038) — 04:07 UTC.
-- `refresh-machine-health-metrics` (`20261129110000`) — 04:10 UTC.
-- `auto-reassign-packaging-30min` (`20261108000001`) — */5min.
-- `tpm-maintenance-notifications-daily` (`20261204090000`, etapa 132) — 08:05 UTC.
-
-**Nenhum cron de edge function vive só no painel.** Os três que faltavam
-(`security-alert`, `send-email-report` e `tpm-notifications`) foram versionados
-em `20261207180000` (A.4.74), com URL derivada e secret lido na execução, no
-mesmo padrão dos demais. Se um job desses aparecer no painel com outro horário,
-o painel é que está divergente — a fonte passa a ser a migration.
+**Os demais crons (backup-scheduler, cron-cleanup, cleanup-security-logs,
+security-alert, send-email-report, tpm-notifications, daily-maintenance-summary,
+calculate-rankings, calculate-inventory-intelligence) vivem só no painel do
+Supabase.** Não há fonte de verdade versionada — documentar schedules aqui ou
+migrá-los para `cron.schedule` em migrations futuras.
 
 ## Webhooks/triggers de banco
 
@@ -130,8 +95,8 @@ Além dos triggers, pode haver db-webhooks equivalentes configurados no painel
 
 | Function | Decisão |
 |---|---|
-| excel-export | Manter — chamada por `useDataExport` quando a exportação passa de 10.000 linhas (servidor exporta até 20.000, só CSV; filtros de igualdade ou lista `in`). |
-| external-db-bridge | Manter — não expõe SQL arbitrário: só tabelas e RPCs da allowlist (`policy.ts`, coberta por `externalDbBridgePolicy.test.ts`); tabelas de trilha (`user_roles`, `audit_log`, `job_status_audit`, `security_events`) ficam fora. Consultas lentas ou com erro aparecem na tela de telemetria; as normais não são gravadas. |
+| excel-export | Manter por ora — pode ser chamada por script/ERP externo. Reavaliar após confirmar ausência no painel e nos logs de invocação. |
+| external-db-bridge | Manter — ponte genérica que integrações externas podem usar. Alto risco se for lixo real (expõe SQL arbitrário com service role? revisar). |
 | rate-limit-check | **Removida em `claude/chore-remove-rate-limit-check-*` (2026-11-21)** — órfã, nunca ligada; `check-login-lockout` cobre o fluxo de login. |
 | validate-login-ip | Manter — mesma situação; fail-open por design. |
-| image-optimizer | Manter — reduz JPEG/PNG para JPEG (imagescript), até 12 MB; o navegador segue sendo o caminho normal. |
+| image-optimizer | Manter — stub explícito (501), documentado. |
