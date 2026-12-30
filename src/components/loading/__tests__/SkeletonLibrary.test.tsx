@@ -1,6 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, act } from '@testing-library/react';
-import { screen } from '@testing-library/dom';
+import { render, screen, act } from '@testing-library/react';
 import {
   Shimmer,
   StatsCardSkeleton,
@@ -214,7 +213,7 @@ describe('SkeletonLibrary', () => {
           <div>Content</div>
         </ProgressiveSkeleton>
       );
-
+      
       act(() => { vi.advanceTimersByTime(10); });
       expect(queryByText('Loading...')).toBeInTheDocument();
       vi.useRealTimers();
@@ -227,7 +226,7 @@ describe('SkeletonLibrary', () => {
           <div>Content</div>
         </ProgressiveSkeleton>
       );
-
+      
       act(() => { vi.advanceTimersByTime(10); });
       expect(queryByText('Content')).toBeInTheDocument();
       vi.useRealTimers();
