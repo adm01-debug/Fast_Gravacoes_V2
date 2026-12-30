@@ -154,12 +154,12 @@ describe('Load — sanitize 50 000 inputs', () => {
 
 // ── Webhook schema validation under load ─────────────────────────────────
 describe('Load — webhook schema 5000 validations', () => {
-  const SOURCES = ['bitrix24', 'stripe', 'external_system'] as const;
+  const SOURCES = ['stripe', 'external_system'] as const;
   const EVENTS = ['DEAL_ADD', 'payment.succeeded', 'order.created', 'job.updated'];
 
   function makePayload(i: number) {
     return {
-      source: SOURCES[i % 3],
+      source: SOURCES[i % SOURCES.length],
       event: EVENTS[i % 4],
       data: { id: i, ts: Date.now() },
       timestamp: new Date().toISOString(),
