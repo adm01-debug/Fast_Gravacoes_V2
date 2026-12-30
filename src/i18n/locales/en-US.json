@@ -181,7 +181,9 @@
     "deleteConfirmation": "Are you sure you want to delete job {{order}}? This action cannot be undone.",
     "detailsFor": "Details for job {{order}}",
     "instructions": "Instructions",
-    "noJobsFound": "No jobs found"
+    "noJobsFound": "No jobs found",
+    "statusUpdated": "Status updated to {{status}}.",
+    "viewDetailsAndManage": "Job details and management"
   },
   "operators": {
     "title": "Operators",

@@ -181,7 +181,9 @@
     "deleteConfirmation": "¿Está seguro de que desea eliminar el trabajo {{order}}? Esta acción no se puede deshacer.",
     "detailsFor": "Detalles del trabajo {{order}}",
     "instructions": "Instrucciones",
-    "noJobsFound": "Ningún trabajo encontrado"
+    "noJobsFound": "Ningún trabajo encontrado",
+    "statusUpdated": "Estado actualizado a {{status}}.",
+    "viewDetailsAndManage": "Detalles y gestión del trabajo"
   },
   "operators": {
     "title": "Operadores",
