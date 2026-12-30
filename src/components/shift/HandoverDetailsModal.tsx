@@ -286,7 +286,7 @@ export default function HandoverDetailsModal({ handover, onClose }: Props) {
                       <SelectItem value="critical">Crítica</SelectItem>
                     </SelectContent>
                   </Select>
-                  <Button onClick={handleAddTask} disabled={!newTaskTitle.trim()} aria-label="Adicionar tarefa">
+                  <Button onClick={handleAddTask} disabled={!newTaskTitle.trim()}>
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>
