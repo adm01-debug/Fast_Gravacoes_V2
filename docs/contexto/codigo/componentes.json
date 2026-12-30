@@ -426,7 +426,7 @@
     "AutonomousEventLog"
    ],
    "export_default": null,
-   "linhas": 131,
+   "linhas": 130,
    "dominio": "components/autonomous",
    "hooks_locais": [],
    "tabelas": [],
@@ -1122,7 +1122,7 @@
     "RecentJobsTable"
    ],
    "export_default": null,
-   "linhas": 179,
+   "linhas": 178,
    "dominio": "components/dashboard",
    "hooks_locais": [
     "useOperatorDashboardData"
@@ -1767,7 +1767,7 @@
     "IconsSection"
    ],
    "export_default": null,
-   "linhas": 416,
+   "linhas": 427,
    "dominio": "components/design-system",
    "hooks_locais": [],
    "tabelas": [],
@@ -2209,7 +2209,7 @@
     "CostSimulationCard"
    ],
    "export_default": null,
-   "linhas": 87,
+   "linhas": 86,
    "dominio": "components/digital-twin",
    "hooks_locais": [
     "useKPIs"
@@ -2243,7 +2243,7 @@
     "SupplyChainPanel"
    ],
    "export_default": null,
-   "linhas": 97,
+   "linhas": 96,
    "dominio": "components/digital-twin",
    "hooks_locais": [
     "useAuth"
@@ -2984,7 +2984,7 @@
     "MainLayout"
    ],
    "export_default": null,
-   "linhas": 295,
+   "linhas": 294,
    "dominio": "components/layout",
    "hooks_locais": [
     "useDeepLinkFocus",
@@ -3099,7 +3099,7 @@
     "NavItem"
    ],
    "export_default": null,
-   "linhas": 82,
+   "linhas": 81,
    "dominio": "components/layout",
    "hooks_locais": [
     "useHapticFeedback"
@@ -3209,7 +3209,7 @@
     "TimelineSkeleton"
    ],
    "export_default": "(anônimo)",
-   "linhas": 524,
+   "linhas": 523,
    "dominio": "components/loading",
    "hooks_locais": [],
    "tabelas": [],
@@ -3505,7 +3505,7 @@
     "Breadcrumbs"
    ],
    "export_default": null,
-   "linhas": 289,
+   "linhas": 288,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useBreadcrumbContext",
@@ -3945,7 +3945,7 @@
     "EditOperatorModal"
    ],
    "export_default": null,
-   "linhas": 179,
+   "linhas": 178,
    "dominio": "components/operators",
    "hooks_locais": [],
    "tabelas": [],
@@ -4820,7 +4820,7 @@
     "TwoFactorSetup"
    ],
    "export_default": null,
-   "linhas": 407,
+   "linhas": 388,
    "dominio": "components/settings",
    "hooks_locais": [
     "useAuth"
@@ -5786,7 +5786,7 @@
     "ErrorBoundary"
    ],
    "export_default": null,
-   "linhas": 144,
+   "linhas": 143,
    "dominio": "components/ui",
    "hooks_locais": [],
    "tabelas": [
@@ -6456,7 +6456,7 @@
     "DirtyGuardProvider"
    ],
    "export_default": null,
-   "linhas": 171,
+   "linhas": 170,
    "dominio": "contexts",
    "hooks_locais": [
     "useDirtyForm",
@@ -7854,7 +7854,7 @@
     "AuthProvider"
    ],
    "export_default": null,
-   "linhas": 377,
+   "linhas": 367,
    "dominio": "features/auth",
    "hooks_locais": [
     "useDeviceDetection"
@@ -8136,7 +8136,7 @@
     "ExecutionRow"
    ],
    "export_default": null,
-   "linhas": 314,
+   "linhas": 320,
    "dominio": "features/maintenance",
    "hooks_locais": [
     "useAuth",
@@ -8377,7 +8377,7 @@
     "TPMParameterAlerts"
    ],
    "export_default": null,
-   "linhas": 139,
+   "linhas": 138,
    "dominio": "features/maintenance",
    "hooks_locais": [
     "useRealtimeChannel"
@@ -8582,7 +8582,7 @@
     "DefectTriageForm"
    ],
    "export_default": null,
-   "linhas": 179,
+   "linhas": 178,
    "dominio": "features/packaging",
    "hooks_locais": [],
    "tabelas": [],
@@ -8958,7 +8958,7 @@
     "AuthPage"
    ],
    "export_default": "AuthPage",
-   "linhas": 279,
+   "linhas": 275,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth"
@@ -9284,7 +9284,7 @@
     "LogisticsPage"
    ],
    "export_default": "LogisticsPage",
-   "linhas": 435,
+   "linhas": 432,
    "dominio": "pages",
    "hooks_locais": [
     "useLogistics"
@@ -9403,7 +9403,7 @@
     "NewJobPage"
    ],
    "export_default": "NewJobPage",
-   "linhas": 514,
+   "linhas": 511,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -9620,10 +9620,12 @@
     "PublicTrackingPage"
    ],
    "export_default": "PublicTrackingPage",
-   "linhas": 311,
+   "linhas": 333,
    "dominio": "pages",
    "hooks_locais": [],
-   "tabelas": [],
+   "tabelas": [
+    "jobs"
+   ],
    "edges": [],
    "usado_por": 1,
    "orfao": false
@@ -9648,7 +9650,7 @@
     "ReportBuilderPage"
    ],
    "export_default": "ReportBuilderPage",
-   "linhas": 309,
+   "linhas": 314,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [

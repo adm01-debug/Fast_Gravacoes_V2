@@ -2,9 +2,6 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "arestas": {
-  "scripts/autofix/run.mjs": [
-   "scripts/autofix/unused.mjs"
-  ],
   "scripts/graphify/pipeline.py": [
    "scripts/graphify/corpus.py",
    "scripts/graphify/enrich.py"
@@ -13,12 +10,6 @@
    "scripts/graphify/corpus.py",
    "scripts/graphify/pipeline.py",
    "scripts/graphify/quality.py"
-  ],
-  "scripts/maintenance/run.mjs": [
-   "scripts/maintenance/lib.mjs"
-  ],
-  "scripts/maintenance/typecheck.mjs": [
-   "scripts/maintenance/lib.mjs"
   ],
   "src/App.tsx": [
    "src/components/error/GlobalErrorBoundary.tsx",
@@ -3479,7 +3470,6 @@
   "src/features/analytics/hooks/useMLPredictions.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
-   "src/lib/logger.ts",
    "src/lib/queryConfig.ts"
   ],
   "src/features/analytics/hooks/useRealtimeConnection.ts": [

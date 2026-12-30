@@ -506,7 +506,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 6278,
+   "linhas": 6274,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -986,7 +986,7 @@
     "logger"
    ],
    "export_default": null,
-   "linhas": 366,
+   "linhas": 255,
    "tabelas": [
     "error_logs"
    ],
@@ -1000,7 +1000,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 58,
+   "usado_por": 57,
    "usado_por_modulos": [
     "components/auth",
     "components/chat",
@@ -1178,7 +1178,7 @@
     "hooks",
     "lib/offline"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 0,
    "orfao": false
   },
   {
@@ -1594,7 +1594,7 @@
     "stripTags"
    ],
    "export_default": null,
-   "linhas": 101,
+   "linhas": 79,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

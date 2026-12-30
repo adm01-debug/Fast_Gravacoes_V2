@@ -422,7 +422,7 @@
     "useDirtyForm",
     "useDirtyGuard"
    ],
-   "linhas": 171,
+   "linhas": 170,
    "dominio": "contexts",
    "tabelas": [],
    "rpcs": [],
@@ -1470,7 +1470,7 @@
    "hooks_exportados": [
     "useMLPredictions"
    ],
-   "linhas": 219,
+   "linhas": 218,
    "dominio": "features/analytics",
    "tabelas": [
     "error_logs",
@@ -1627,7 +1627,7 @@
    "hooks_exportados": [
     "useMFA"
    ],
-   "linhas": 169,
+   "linhas": 153,
    "dominio": "features/auth",
    "tabelas": [],
    "rpcs": [],
@@ -1643,7 +1643,7 @@
    "usado_por_arquivos": [
     "src/features/auth/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/auth/hooks/useRBAC.tsx",
@@ -3008,7 +3008,7 @@
    "hooks_exportados": [
     "usePackagingTask"
    ],
-   "linhas": 90,
+   "linhas": 85,
    "dominio": "features/packaging",
    "tabelas": [],
    "rpcs": [],
@@ -3118,7 +3118,7 @@
    "hooks_exportados": [
     "useMachineStatusHub"
    ],
-   "linhas": 71,
+   "linhas": 70,
    "dominio": "features/production",
    "tabelas": [
     "jobs",
@@ -4558,7 +4558,7 @@
    "hooks_exportados": [
     "useOfflineSync"
    ],
-   "linhas": 663,
+   "linhas": 655,
    "dominio": "hooks",
    "tabelas": [
     "jobs",
@@ -4830,7 +4830,7 @@
    "hooks_exportados": [
     "useThemeSound"
    ],
-   "linhas": 193,
+   "linhas": 192,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],

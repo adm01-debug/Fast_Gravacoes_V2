@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `459089963329fa2ec6cb848f7b36d0d73dd7363e` (2026-11-21T10:19:46-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `df3c54d3f41410d22f9d33db11d2392baad159fa` (2026-11-12T09:18:11-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1055), SQL (257), Markdown (100), JavaScript (54), JSON (33), YAML (15), Python (13), Shell (6)
+- linguagens: TypeScript (1051), SQL (253), Markdown (70), JavaScript (40), JSON (23), Python (13), YAML (12), CSS (2)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1569 |
-| arquivos_codigo | 1119 |
-| linhas_codigo | 188336 |
+| arquivos_total | 1498 |
+| arquivos_codigo | 1101 |
+| linhas_codigo | 179009 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -46,23 +46,23 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 196 |
 | edge_functions | 34 |
 | tabelas | 133 |
-| migrations | 249 |
+| migrations | 245 |
 | cron_jobs | 4 |
-| testes | 123 |
-| workflows | 12 |
-| scripts | 41 |
-| docs_md | 100 |
+| testes | 114 |
+| workflows | 10 |
+| scripts | 28 |
+| docs_md | 70 |
 
 ## Onde ficam as coisas
 - telas: src/pages (56)
 - componentes: src/components (402), src/features (144), src/pages (56)
 - hooks: src/features (113), src/hooks (53), src/components (15)
 - servicos_logica: src/lib (41), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (87), outro (18), tests/ (18)
+- testes: co-localizado (*.test) (82), tests/ (18), outro (14)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (6), scripts/graphify (5), scripts/inventario (5)
-- docs: (raiz) (10), docs (9), .github (1)
+- docs: (raiz) (10), docs (7), .github (1)
 - nomenclatura: {"componentes":"PascalCase (90%)","hooks":"use + PascalCase","servicos":"camelCase (98%)","edge_functions":"kebab-case (100%)","tabelas":"snake_case (95%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
 
@@ -180,7 +180,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `bitrix24-sync` (verify_jwt=false) — tabelas: bitrix24_field_mappings, bitrix24_oauth_states, bitrix24_oauth_tokens, bitrix24_sync_history, jobs, user_roles; chamada por 5 arquivo(s) do front
 - `calculate-inventory-intelligence` — tabelas: inventory_items, inventory_movements, user_roles; chamada por 1 arquivo(s) do front
 - `calculate-rankings` — tabelas: jobs, operator_achievements, operator_machines, operator_rankings, user_roles; chamada por 1 arquivo(s) do front
-- `check-login-lockout` — tabelas: blocked_ips, ip_allowlist, login_lockouts, security_events; chamada por 1 arquivo(s) do front
+- `check-login-lockout` — tabelas: login_lockouts, security_events; chamada por 1 arquivo(s) do front
 - `cleanup-security-logs` — tabelas: blocked_ips, login_audit, rate_limit_logs, security_events; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `create-operator` — tabelas: profiles; chamada por 1 arquivo(s) do front
 - `cron-alert-email` — tabelas: cron_health_history, push_notifications, user_notification_settings, user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
@@ -217,7 +217,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: Resend, Sentry, Supabase, i18next, react-query, zod
-- hosts mais citados: api.resend.com, ai.gateway.lovable.dev, fastgravacoes.com.br, api.fastgravacoes.com, api.ipify.org, api.pwnedpasswords.com, api.supabase.com, exemplo.com, fast-gravacoes-v2.vercel.app, xxroejpvloldkmqdydar.lovableproject.com
+- hosts mais citados: api.resend.com, ai.gateway.lovable.dev, fastgravacoes.com.br, api.fastgravacoes.com, api.ipify.org, api.pwnedpasswords.com, api.supabase.com, exemplo.com, xxroejpvloldkmqdydar.lovableproject.com
 - webhooks recebidos: bitrix24-sync, csp-report
 - env de integração (só nomes): BACKUP_API_KEY, BITRIX24_ACCESS_TOKEN, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_REFRESH_TOKEN, BITRIX24_WEBHOOK_SECRET, BITRIX24_WEBHOOK_TOKEN, BITRIX24_WEBHOOK_URL, CRON_API_KEY, CRON_SECRET, LOVABLE_API_KEY, RESEND_API_KEY, SECRET, SENTRY_DSN, VITE_ALERT_WEBHOOK_URL, VITE_GOOGLE_ANALYTICS_ID, VITE_GOOGLE_MAPS_API_KEY, VITE_SENTRY_DSN, WEBHOOK_API_KEY
 
@@ -247,35 +247,33 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 7476 nós · 21950 arestas · 653 comunidades · grafo do commit `45908996`
-- comunidades maiores: card.tsx (189), button.tsx (145), cn (133), input.tsx (116), snapshot.py (111), DailyCalendar.tsx (103), generate.py (101), OperatorsPage.tsx (100), gerar.mjs (96), .write (96), recharts.ts (94), badge.tsx (89)
+- 7146 nós · 21294 arestas · 670 comunidades · grafo do commit `df3c54d3`
+- comunidades maiores: card.tsx (249), Button (199), snapshot.py (111), cn (102), generate.py (101), gerar.mjs (96), .write (96), useAuth (95), skeleton.tsx (87), select.tsx (86), KanbanBoard.tsx (85), OperatorProductivityPage.tsx (81)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/features/auth/hooks/useAuth.ts), .write() (scripts/regras_negocio/test_generate.py), showErrorToast() (src/lib/errorHandling.ts), .schema() (scripts/regras_negocio/test_generate.py), useSchedulingData() (src/features/jobs/hooks/useSchedulingData.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), parseDateOnly() (src/lib/dateUtils.ts), q() (scripts/supabase_snapshot/snapshot.py), createAppError() (src/lib/errorHandling.ts), useRealtimeChannel() (src/lib/realtimeChannel.ts), .cli() (scripts/regras_negocio/test_generate.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- .github/workflows/ci.yml (21)
-- package-lock.json (16)
-- package.json (16)
-- deno.lock (15)
+- .github/workflows/ci.yml (18)
 - AGENTS.md (10)
-- .github/workflows/db-admin.yml (9)
-- scripts/audit-gate.mjs (9)
-- .github/workflows/deploy.yml (8)
+- package-lock.json (9)
+- deno.lock (8)
+- package.json (8)
+- .github/workflows/db-admin.yml (7)
 - PENDENCIAS.md (7)
-- index.html (7)
-- vercel.json (7)
-- .github/workflows/contexto.yml (6)
+- .github/workflows/deploy.yml (6)
 - CLAUDE.md (6)
-- src/components/layout/AppSidebar.tsx (6)
-- src/pages/PublicTrackingPage.tsx (6)
+- index.html (6)
+- scripts/audit-gate.mjs (6)
+- scripts/rls-regression.mjs (5)
+- scripts/supabase_snapshot/snapshot.py (5)
+- scripts/supabase_snapshot/test_snapshot.py (5)
+- src/components/layout/AppSidebar.tsx (5)
 
 ## Workflows
-- `automation-local.yml` — Automação local (pull_request, push, workflow_dispatch)
 - `branch-hygiene-audit.yml` — Branch Hygiene Audit (schedule, workflow_dispatch; cron 56 7 * * 1)
 - `ci.yml` — CI — Quality Gates (pull_request, push, workflow_dispatch)
-- `contexto.yml` — Contexto para agentes de IA (30 min) (push, schedule, workflow_dispatch; cron 3,33 * * * *)
+- `contexto.yml` — Contexto para agentes de IA (10 min) (push, schedule, workflow_dispatch; cron 3-59/10 * * * *)
 - `db-admin.yml` — DB Admin (workflow_dispatch)
-- `dependency-review.yml` — Dependency Review (pull_request)
 - `deploy.yml` — Deploy (push, workflow_dispatch)
 - `graphify.yml` — Architecture graph (pull_request, workflow_dispatch)
 - `inventario-estado-semanal.yml` — Inventário do estado real (semanal) (schedule, workflow_dispatch; cron 27 10 * * 1)
@@ -284,10 +282,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `visual-baselines.yml` — Visual Baselines Generator (workflow_dispatch)
 
 ## Scripts npm
-- `maintenance:doctor`: `sh scripts/maintenance/run.sh doctor --root .`
-- `maintenance:check`: `sh scripts/maintenance/run.sh check --root . --ref origin/main`
-- `maintenance:heal`: `sh scripts/maintenance/run.sh heal --root . --ref origin/main`
-- `test:maintenance`: `node --test scripts/maintenance/maintenance.unit.mjs`
 - `prepare`: `husky`
 - `dev`: `vite`
 - `build`: `vite build`
@@ -329,23 +323,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `ci:docs`: `node scripts/ci/render-workflow-docs.mjs`
 - `ci:docs:check`: `node scripts/ci/render-workflow-docs.mjs --check`
 - `ci:test`: `node --test 'scripts/ci/*.unit.mjs'`
-- `autofix`: `node scripts/autofix/run.mjs`
-- `autofix:apply`: `node scripts/autofix/run.mjs --apply`
-- `autofix:test`: `node --test scripts/autofix.test.mjs`
-- `audit`: `node scripts/audit/run.mjs`
-- `automation:doctor`: `node scripts/automation.mjs doctor`
-- `automation:test`: `node scripts/automation.mjs test`
-- `automation:check`: `node scripts/automation.mjs check --ref HEAD`
-- `automation:heal`: `node scripts/automation.mjs heal --ref origin/main`
-- `automation:nightly`: `node scripts/automation.mjs nightly --ref origin/main`
-- `automation:graph`: `node scripts/automation.mjs graph`
-- `automation:status`: `node scripts/automation.mjs graph status`
-- `automation:install-hooks`: `node scripts/automation.mjs install-hooks`
-- `automation:uninstall-hooks`: `node scripts/automation.mjs uninstall-hooks`
 
 ## Documentos (raiz e docs/)
 - `.github/PULL_REQUEST_TEMPLATE.md` (18 linhas)
-- `AGENTS.md` — AGENTS.md — Fast Gravações V2 (142 linhas)
+- `AGENTS.md` — AGENTS.md — Fast Gravações V2 (139 linhas)
 - `ANALISE_TECNICA_SISTEMA.md` — Relatório de Análise Técnica — FAST GRAVAÇÕES ES v2 (837 linhas)
 - `AUDITORIA_CORRECOES_2026-05-29.md` — Auditoria Técnica — Correções Aplicadas (159 linhas)
 - `AUDITORIA_EXAUSTIVA_2026-07-18.md` — Auditoria Exaustiva & Remediação — FAST GRAVAÇÕES ES v2 (178 linhas)
@@ -356,33 +337,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `README.md` — FAST Gravações - Sistema de Gestão Industrial (53 linhas)
 - `RELATORIO_CI.md` — RELATORIO_CI — Inventário e correção dos workflows (2026-10-28) (87 linhas)
 - `docs/ARCHITECTURE.md` — Guia de Arquitetura e Documentação Técnica (244 linhas)
-- `docs/AUTOMACAO_LOCAL.md` — Automação local — Fast_Gravacoes_V2 (107 linhas)
 - `docs/QA_AUDIT_2026-06-14.md` — QA Audit — FAST GRAVAÇÕES ES v2 (142 linhas)
 - `docs/QA_SIMULACAO_CENARIOS_2026-06-14.md` — Simulação de Cenários & Hardening — FAST GRAVAÇÕES ES v2 (134 linhas)
 - `docs/plano-50-etapas-260924.md` — Plano de correções e melhorias em 50 etapas — FAST GRAVAÇÕES ES v2 (763 linhas)
 - `docs/plano-50-etapas-consolidacao.md` — Plano de consolidação em 50 etapas — FAST GRAVAÇÕES ES v2 (819 linhas)
 - `docs/plano-graphify-50-etapas.md` — Plano de implementação Graphify — 50 etapas (647 linhas)
 - `docs/plano-mestre-10-10.md` — Plano mestre de auditoria e evolução — FAST GRAVAÇÕES V2 rumo ao 10/10 (831 linhas)
-- `docs/prod-readiness.md` — Fast Gravacoes V2 - Prontidao para Producao (189 linhas)
-- subpastas de docs/: docs/estado (20), docs/pendencias (17), docs/agentes (7), docs/adr (5), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/ci (1), docs/post-mortems (1)
+- subpastas de docs/: docs/estado (20), docs/agentes (7), docs/adr (5), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/ci (1), docs/post-mortems (1)
 
 
 ## Últimos commits
-- 2026-11-21 `4590899` chore: dossie F-005 marcado resolvida (#239)
-- 2026-11-21 `ecaa439` fix: enforce allowlist de IP no gate check-login-lockout (F-005) (#238)
-- 2026-11-20 `6032d37` chore: dossie F-004 marcado resolvido com evidencia (#237)
-- 2026-11-20 `46e2219` fix: blocked_ips agora bloqueia o login (F-004) (#236)
-- 2026-11-20 `65e7fc5` fix: tracking público /track volta a funcionar (RPC SECURITY DEFINER) (#234)
-- 2026-11-20 `53cf28e` fix(inventory): policies INSERT e DELETE para inventory_movements (#235)
-- 2026-11-20 `d7111c9` fix: runTests usa --test-force-exit (evita pendência em unit tests com timers vivos) (#233)
-- 2026-11-20 `25e42b9` docs: marca chave Stripe como resolvida na auditoria anterior (#226) (#232)
-- 2026-11-20 `7e8a0f6` infra: cache npm no job de contratos do automation-local (#230)
-- 2026-11-20 `3d5df1f` chore: remove interface ReportFilters morta (autofix obsoleto reaproveitado) (#231)
-- 2026-11-20 `7ddd094` chore: remove CSP report-only duplicado apos 48h sem violacoes (#228)
-- 2026-11-19 `a3d0c08` docs: marca chave Stripe como resolvida no progresso da auditoria (#227)
-- 2026-11-19 `7c1df38` docs: fecha pendencia falsa de chave Stripe (sk_live_fast era ficticia) (#226)
-- 2026-11-19 `3d7a497` fix(sw): nao intercepta requisicoes cross-origin (Google Fonts) (#225)
-- 2026-11-19 `95c091b` docs: versiona auditoria de PRs do agente (12 arquivos untracked) (#224)
+- 2026-11-12 `df3c54d` chore: porta automações de estado real do Zapp_Web_V2 + redige command do cron secret (#165)
+- 2026-11-12 `047e75b` fix(ci): regras/ usa snapshot real de supabase/ e banco/ publica .gitattributes (#164)
+- 2026-11-12 `3fae94c` fix(ci): pinar runner ubuntu-24.04 (ubuntu-latest virou 26.04 e quebra Playwright) (#170)
+- 2026-11-11 `854fc23` fix(ci): autenticar ghcr.io para evitar rate-limit no deploy de 34 edge functions (#171)
+- 2026-11-11 `2f1c7bf` fix(ci): bundle-diff.mjs mostra "undefined KB" com totals antigo (#168)
+- 2026-11-11 `78b8006` fix(migrations): R3.3 — revogar EXECUTE de PUBLIC, não só de anon (#146)
+- 2026-11-11 `a19a8bb` fix(ci): serializa o job E2E entre PRs (concurrency global) (#156)
+- 2026-11-11 `c9c9f66` fix(snapshot): retry da API, erro 400 opcional, carry-over e redação mais fiel (#158)
+- 2026-11-11 `f03fff8` fix(regras): fórmula de coluna gerada e snapshot degradado como erro (#160)
+- 2026-11-11 `6907bc4` fix(ci): rls-regression.mjs reaplica login com retry e não dispara ao importar (#167)
+- 2026-11-10 `86e59b4` fix(snapshot): teste de índice alinhado ao contrato documentado de 'não verificável' (#166)
+- 2026-11-10 `a220f13` fix(ai-context): fecho de rota/módulo resolve barrel pelos nomes importados (#162)
+- 2026-11-10 `346947d` fix(regras): parser SQL fiel a comentários, literais e DDL de migrations; publish.sh com HEAD destacado (#161)
+- 2026-11-10 `dfdb331` fix(ai-context): proteção de rotas-objeto, package.json atípico e pastas env/build/out em src (#159)
+- 2026-11-10 `d39d646` fix(ai-context): rotas públicas, edges em uso, tabelas e testes fiéis ao repo (#153)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

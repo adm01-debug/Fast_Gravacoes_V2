@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 249,
+ "migrations": 245,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -66,7 +66,6 @@
   "get_cron_health",
   "get_packaging_leaderboard",
   "get_packaging_manifest",
-  "get_public_tracking",
   "get_system_status_summary",
   "get_user_role",
   "handle_maintenance_correction_notification",
@@ -1984,7 +1983,6 @@
    },
    "usada_no_front": 1,
    "usada_em_edges": [
-    "check-login-lockout",
     "cleanup-security-logs",
     "rate-limit-check"
    ],
@@ -4549,18 +4547,6 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can delete own inventory movements",
-     "comando": "delete",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Active roles can insert inventory movements",
-     "comando": "insert",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Active roles can view inventory movements",
      "comando": "select",
      "para": "authenticated",
@@ -4734,7 +4720,6 @@
    },
    "usada_no_front": 1,
    "usada_em_edges": [
-    "check-login-lockout",
     "validate-login-ip"
    ],
    "triggers": [],
@@ -5334,7 +5319,7 @@
      "rework_reason"
     ]
    },
-   "usada_no_front": 30,
+   "usada_no_front": 31,
    "usada_em_edges": [
     "auto-promote-jobs",
     "bitrix24-sync",
@@ -17719,11 +17704,6 @@
   },
   {
    "nome": "get_packaging_leaderboard",
-   "definida": true,
-   "usada_em": 1
-  },
-  {
-   "nome": "get_public_tracking",
    "definida": true,
    "usada_em": 1
   },

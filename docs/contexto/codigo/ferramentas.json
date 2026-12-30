@@ -3,14 +3,14 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1055)",
-   "SQL (257)",
-   "Markdown (100)",
-   "JavaScript (54)",
-   "JSON (33)",
-   "YAML (15)",
+   "TypeScript (1051)",
+   "SQL (253)",
+   "Markdown (70)",
+   "JavaScript (40)",
+   "JSON (23)",
    "Python (13)",
-   "Shell (6)"
+   "YAML (12)",
+   "CSS (2)"
   ],
   "linguagem_principal": "TypeScript",
   "framework": "React",
@@ -46,20 +46,7 @@
   "nome": "vite_react_shadcn_ts",
   "versao": "0.0.0",
   "scripts": {
-   "audit": "node scripts/audit/run.mjs",
    "audit:pdf": "echo 'AUDITORIA_ENTERPRISE_2026.md not found' && exit 0",
-   "autofix": "node scripts/autofix/run.mjs",
-   "autofix:apply": "node scripts/autofix/run.mjs --apply",
-   "autofix:test": "node --test scripts/autofix.test.mjs",
-   "automation:check": "node scripts/automation.mjs check --ref HEAD",
-   "automation:doctor": "node scripts/automation.mjs doctor",
-   "automation:graph": "node scripts/automation.mjs graph",
-   "automation:heal": "node scripts/automation.mjs heal --ref origin/main",
-   "automation:install-hooks": "node scripts/automation.mjs install-hooks",
-   "automation:nightly": "node scripts/automation.mjs nightly --ref origin/main",
-   "automation:status": "node scripts/automation.mjs graph status",
-   "automation:test": "node scripts/automation.mjs test",
-   "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks",
    "build": "vite build",
    "build:dev": "vite build --mode development",
    "bundle:diff": "node scripts/bundle-diff.mjs",
@@ -89,9 +76,6 @@
    "inventario:rotas": "node scripts/inventario/gerar-rotas.mjs",
    "inventario:test": "node --test 'scripts/inventario/*.unit.mjs'",
    "lint": "eslint .",
-   "maintenance:check": "sh scripts/maintenance/run.sh check --root . --ref origin/main",
-   "maintenance:doctor": "sh scripts/maintenance/run.sh doctor --root .",
-   "maintenance:heal": "sh scripts/maintenance/run.sh heal --root . --ref origin/main",
    "prepare": "husky",
    "preview": "vite preview",
    "quality:any": "node scripts/check-any-baseline.mjs",
@@ -101,38 +85,38 @@
    "test": "vitest run",
    "test:coverage": "vitest run --coverage",
    "test:e2e": "playwright test",
-   "test:maintenance": "node --test scripts/maintenance/maintenance.unit.mjs",
    "test:scripts": "node --test scripts/*.test.mjs scripts/ci/*.test.mjs",
    "test:watch": "vitest"
   },
-  "dependencias": 82,
+  "dependencias": 83,
   "dev_dependencias": 35,
   "principais": {
-   "@supabase/supabase-js": "^2.119.0",
-   "@tanstack/react-query": "^5.107.1",
-   "@tanstack/react-virtual": "^3.14.26",
+   "@supabase/supabase-js": "^2.87.1",
+   "@tanstack/react-query": "^5.100.9",
+   "@tanstack/react-virtual": "^3.13.13",
    "date-fns": "^3.6.0",
    "date-fns-tz": "^3.2.0",
    "framer-motion": "^12.39.0",
    "i18next": "^26.1.0",
-   "i18next-browser-languagedetector": "^8.3.0",
-   "next-themes": "^0.4.6",
+   "i18next-browser-languagedetector": "^8.2.1",
+   "next-themes": "^0.3.0",
    "react": "^18.3.1",
    "react-day-picker": "^8.10.1",
    "react-dom": "^18.3.1",
    "react-dropzone": "^15.0.0",
    "react-helmet-async": "^2.0.5",
-   "react-hook-form": "^7.92.0",
+   "react-hook-form": "^7.61.1",
    "react-i18next": "^16.5.0",
    "react-intersection-observer": "^9.16.0",
-   "react-joyride": "^3.2.0",
+   "react-joyride": "^3.1.0",
    "react-markdown": "^10.1.0",
    "react-resizable-panels": "^2.1.9",
-   "react-router-dom": "^7.18.5",
+   "react-router-dom": "^7.18.4",
    "recharts": "^2.15.4",
    "tailwindcss-animate": "^1.0.7",
-   "zod": "^4.6.7",
-   "zustand": "^5.1.0"
+   "vite-plugin-pwa": "^1.3.0",
+   "zod": "^3.25.76",
+   "zustand": "^5.0.9"
   },
   "engines": null,
   "packageManager": null
@@ -144,7 +128,6 @@
  },
  "configs": [
   ".github/PULL_REQUEST_TEMPLATE.md",
-  ".github/dependabot.yml",
   ".husky/commit-msg",
   ".husky/pre-commit",
   ".prettierrc",
@@ -165,36 +148,6 @@
   "vitest.config.ts"
  ],
  "workflows": [
-  {
-   "arquivo": ".github/workflows/automation-local.yml",
-   "nome": "Automação local",
-   "gatilhos": [
-    "pull_request",
-    "push",
-    "workflow_dispatch"
-   ],
-   "crons": [],
-   "branches": [
-    "main"
-   ],
-   "jobs": [
-    "contracts"
-   ],
-   "permissoes": [
-    "contents: read"
-   ],
-   "scripts_usados": [
-    "scripts/automation.mjs"
-   ],
-   "npm_scripts": [
-    "ci"
-   ],
-   "secrets": [],
-   "actions": [
-    "actions/checkout",
-    "actions/setup-node"
-   ]
-  },
   {
    "arquivo": ".github/workflows/branch-hygiene-audit.yml",
    "nome": "Branch Hygiene Audit",
@@ -288,14 +241,14 @@
   },
   {
    "arquivo": ".github/workflows/contexto.yml",
-   "nome": "Contexto para agentes de IA (30 min)",
+   "nome": "Contexto para agentes de IA (10 min)",
    "gatilhos": [
     "push",
     "schedule",
     "workflow_dispatch"
    ],
    "crons": [
-    "3,33 * * * *"
+    "3-59/10 * * * *"
    ],
    "branches": [
     "main"
@@ -359,30 +312,6 @@
    "actions": [
     "actions/checkout",
     "supabase/setup-cli"
-   ]
-  },
-  {
-   "arquivo": ".github/workflows/dependency-review.yml",
-   "nome": "Dependency Review",
-   "gatilhos": [
-    "pull_request"
-   ],
-   "crons": [],
-   "branches": [
-    "main"
-   ],
-   "jobs": [
-    "dependency-review"
-   ],
-   "permissoes": [
-    "contents: read"
-   ],
-   "scripts_usados": [],
-   "npm_scripts": [],
-   "secrets": [],
-   "actions": [
-    "actions/checkout",
-    "actions/dependency-review-action"
    ]
   },
   {
@@ -617,7 +546,7 @@
   {
    "arquivo": "AGENTS.md",
    "titulo": "AGENTS.md — Fast Gravações V2",
-   "linhas": 142
+   "linhas": 139
   },
   {
    "arquivo": "ANALISE_TECNICA_SISTEMA.md",
@@ -670,11 +599,6 @@
    "linhas": 244
   },
   {
-   "arquivo": "docs/AUTOMACAO_LOCAL.md",
-   "titulo": "Automação local — Fast_Gravacoes_V2",
-   "linhas": 107
-  },
-  {
    "arquivo": "docs/QA_AUDIT_2026-06-14.md",
    "titulo": "QA Audit — FAST GRAVAÇÕES ES v2",
    "linhas": 142
@@ -703,21 +627,12 @@
    "arquivo": "docs/plano-mestre-10-10.md",
    "titulo": "Plano mestre de auditoria e evolução — FAST GRAVAÇÕES V2 rumo ao 10/10",
    "linhas": 831
-  },
-  {
-   "arquivo": "docs/prod-readiness.md",
-   "titulo": "Fast Gravacoes V2 - Prontidao para Producao",
-   "linhas": 189
   }
  ],
  "docs_em_subpastas": [
   {
    "pasta": "docs/estado",
    "arquivos_md": 20
-  },
-  {
-   "pasta": "docs/pendencias",
-   "arquivos_md": 17
   },
   {
    "pasta": "docs/agentes",
@@ -885,7 +800,7 @@
    {
     "pacote": "@tanstack/react-query",
     "servico": "react-query",
-    "versao": "^5.107.1"
+    "versao": "^5.100.9"
    },
    {
     "pacote": "resend",
@@ -900,12 +815,12 @@
    {
     "pacote": "@supabase/supabase-js",
     "servico": "Supabase",
-    "versao": "^2.119.0"
+    "versao": "^2.87.1"
    },
    {
     "pacote": "zod",
     "servico": "zod",
-    "versao": "^4.6.7"
+    "versao": "^3.25.76"
    }
   ],
   "hosts_externos": [
@@ -939,10 +854,6 @@
    },
    {
     "host": "exemplo.com",
-    "arquivos": 1
-   },
-   {
-    "host": "fast-gravacoes-v2.vercel.app",
     "arquivos": 1
    },
    {
