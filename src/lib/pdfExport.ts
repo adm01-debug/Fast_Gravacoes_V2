@@ -1,36 +1,6 @@
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { parseDateOnly } from '@/lib/dateUtils';
-import type { ExecutiveKPIs, DateRange } from '@/features/analytics/hooks/useExecutiveDashboard';
-import { formatarMoeda } from "@/lib/format";
-
-
-interface jsPDFWithAutoTable {
-  lastAutoTable: { finalY: number };
-}
-
-// jspdf-autotable v5 anexa `lastAutoTable` ao doc em runtime mas não declara
-// na tipagem (`jsPDFDocument = any`). Centraliza o cast num único ponto.
-function lastAutoTableY(doc: object): number {
-  return (doc as jsPDFWithAutoTable).lastAutoTable.finalY;
-}
-
-export interface LossJobRow {
-  id: string;
-  order_number?: string | null;
-  product_name?: string | null;
-  lost_pieces: number;
-  loss_reason?: string | null;
-}
-
-export interface DelayJobRow {
-  id: string;
-  order_number?: string | null;
-  product_name?: string | null;
-  delay_time?: string | null;
-  responsible_name?: string | null;
-  status?: string | null;
-}
+import type { ExecutiveKPIs, DateRange } from '@/hooks/useExecutiveDashboard';
 
 export interface PDFExportOptions {
   title: string;
@@ -45,7 +15,7 @@ export interface PDFExportOptions {
 export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Promise<void> {
   const { default: jsPDF } = await import('jspdf');
   const { default: autoTable } = await import('jspdf-autotable');
-  const { title, dateRange, kpis, companyName = 'FAST GRAVAÇÕES' } = options;
+  const { title, subtitle, dateRange, kpis, companyName = 'Fast Gravações' } = options;
 
   const doc = new jsPDF({
     orientation: 'portrait',
@@ -56,7 +26,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 15;
-  let yPosition: number;
+  let yPosition = margin;
 
   // Header
   doc.setFillColor(15, 23, 42); // Dark blue
@@ -103,7 +73,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
     styles: { fontSize: 10 },
   });
 
-  yPosition = lastAutoTableY(doc) + 10;
+  yPosition = (doc as any).lastAutoTable.finalY + 10;
 
   // Section: Machine KPIs
   yPosition = addSection(doc, 'Indicadores de Máquinas', yPosition, margin);
@@ -124,7 +94,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
     styles: { fontSize: 10 },
   });
 
-  yPosition = lastAutoTableY(doc) + 10;
+  yPosition = (doc as any).lastAutoTable.finalY + 10;
 
   // Section: Quality KPIs
   yPosition = addSection(doc, 'Indicadores de Qualidade', yPosition, margin);
@@ -144,7 +114,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
     styles: { fontSize: 10 },
   });
 
-  yPosition = lastAutoTableY(doc) + 10;
+  yPosition = (doc as any).lastAutoTable.finalY + 10;
 
   // Check if we need a new page
   if (yPosition > pageHeight - 80) {
@@ -171,7 +141,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
     styles: { fontSize: 10 },
   });
 
-  yPosition = lastAutoTableY(doc) + 10;
+  yPosition = (doc as any).lastAutoTable.finalY + 10;
 
   // Section: Top Operators
   if (kpis.topOperators.length > 0) {
@@ -199,7 +169,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
       styles: { fontSize: 10 },
     });
 
-    yPosition = lastAutoTableY(doc) + 10;
+    yPosition = (doc as any).lastAutoTable.finalY + 10;
   }
 
   // Section: Technique Distribution
@@ -226,7 +196,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
       styles: { fontSize: 10 },
     });
 
-    yPosition = lastAutoTableY(doc) + 10;
+    yPosition = (doc as any).lastAutoTable.finalY + 10;
   }
 
   // Section: Machine Performance
@@ -241,7 +211,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
     const performanceData = kpis.machinePerformance.map(m => [
       m.machine,
       `${m.utilization.toFixed(1)}%`,
-          m.oee == null ? '—' : `${m.oee.toFixed(1)}%`,
+      `${m.oee.toFixed(1)}%`,
     ]);
 
     autoTable(doc, {
@@ -327,7 +297,7 @@ export async function exportProductionReport(
     (job.produced_quantity || 0).toLocaleString('pt-BR'),
     (job.lost_pieces || 0).toLocaleString('pt-BR'),
     job.status,
-    job.scheduled_date ? format(parseDateOnly(job.scheduled_date) ?? new Date(), 'dd/MM/yyyy') : '-',
+    job.scheduled_date ? format(new Date(job.scheduled_date), 'dd/MM/yyyy') : '-',
   ]);
 
   autoTable(doc, {
@@ -355,10 +325,9 @@ export async function exportProductionReport(
 }
 
 export async function exportLossesReport(
-  jobs: LossJobRow[],
+  jobs: any[],
   dateRange: { start: Date; end: Date },
-  title = 'Relatório de Perdas e Qualidade',
-  avgUnitCost = 0
+  title = 'Relatório de Perdas e Qualidade'
 ): Promise<void> {
   const { default: jsPDF } = await import('jspdf');
   const { default: autoTable } = await import('jspdf-autotable');
@@ -393,7 +362,7 @@ export async function exportLossesReport(
     job.product_name || 'Produto',
     job.lost_pieces.toString(),
     job.loss_reason || 'Não informado',
-    formatarMoeda(job.lost_pieces * avgUnitCost),
+    `R$ ${(job.lost_pieces * 15.5).toFixed(2)}`,
   ]);
 
   autoTable(doc, {
@@ -411,7 +380,7 @@ export async function exportLossesReport(
 }
 
 export async function exportDelaysReport(
-  jobs: DelayJobRow[],
+  jobs: any[],
   dateRange: { start: Date; end: Date },
   title = 'Relatório de Atrasos e Produtividade'
 ): Promise<void> {
