@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, memo, useMemo } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { 
   Calendar, 
   CalendarDays, 
@@ -14,6 +15,11 @@ import {
   Home,
   Plus,
   BarChart3,
+  Gauge,
+  Coins,
+  Wrench,
+  Brain,
+  Code2,
   UserCircle,
   LogOut,
   Zap,
@@ -23,7 +29,16 @@ import {
   BookOpen,
   Palette,
   Menu,
-  X
+  X,
+  Download,
+  Bell,
+  ArrowRightLeft,
+  Package,
+  Activity,
+  FileDown,
+  Trophy,
+  BatteryCharging,
+  FileText
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { prefetchRoute } from '@/lib/prefetch';
@@ -32,6 +47,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useAuth } from '@/contexts/AuthContext';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useAlertCount } from '@/hooks/useAlertCount';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface NavItem {
   icon: React.ElementType;
@@ -42,14 +58,27 @@ interface NavItem {
 
 const baseMainNavItems: Omit<NavItem, 'badge'>[] = [
   { icon: Home, label: 'Dashboard', href: '/' },
+  { icon: BarChart3, label: 'BI Executivo', href: '/bi' },
+  { icon: FileDown, label: 'Dashboard Executivo', href: '/executive' },
+  { icon: Trophy, label: 'Gamificação', href: '/gamification' },
   { icon: Calendar, label: 'Calendário Diário', href: '/calendar/daily' },
   { icon: CalendarDays, label: 'Calendário Semanal', href: '/calendar/weekly' },
   { icon: LayoutGrid, label: 'Kanban', href: '/kanban' },
   { icon: List, label: 'Lista de Pendências', href: '/pending' },
   { icon: Zap, label: 'Eficiência', href: '/efficiency' },
+  { icon: Gauge, label: 'OEE', href: '/oee' },
+  { icon: Coins, label: 'Custeio ABC', href: '/abc' },
+  { icon: Package, label: 'Rastreabilidade', href: '/traceability' },
+  { icon: Activity, label: 'SPC Qualidade', href: '/spc' },
+  { icon: Wrench, label: 'TPM', href: '/tpm' },
+  { icon: Brain, label: 'ML Preditivo', href: '/ml-predictions' },
+  { icon: BatteryCharging, label: 'Energia', href: '/energy' },
   { icon: BarChart3, label: 'KPIs e Ocupação', href: '/kpis' },
   { icon: AlertTriangle, label: 'Alertas', href: '/alerts' },
+  { icon: Bell, label: 'Notificações', href: '/notifications' },
+  { icon: ArrowRightLeft, label: 'Passagem de Turno', href: '/shift-handover' },
   { icon: BookOpen, label: 'Base de Conhecimento', href: '/knowledge' },
+  { icon: FileText, label: 'Documentos', href: '/documents' },
   { icon: UserCircle, label: 'Visão Operador', href: '/operator' },
   { icon: QrCode, label: 'Scanner QR', href: '/scanner' },
   { icon: Bot, label: 'Assistente IA', href: '/assistant' },
@@ -59,8 +88,10 @@ const secondaryNavItems: NavItem[] = [
   { icon: Printer, label: 'Máquinas', href: '/machines' },
   { icon: Users, label: 'Operadores', href: '/operators' },
   { icon: BarChart3, label: 'Produtividade', href: '/operators/productivity' },
+  { icon: Code2, label: 'Qualidade de Código', href: '/code-quality' },
   { icon: RefreshCw, label: 'Bitrix24', href: '/integrations/bitrix24' },
   { icon: Palette, label: 'Design System', href: '/design-system' },
+  { icon: Download, label: 'Instalar App', href: '/install' },
   { icon: Settings, label: 'Configurações', href: '/settings' },
 ];
 
@@ -131,6 +162,7 @@ const NavButton = memo(function NavButton({ item, collapsed, isMobile, isActive 
 NavButton.displayName = 'NavButton';
 
 export function AppSidebar() {
+  const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -166,10 +198,10 @@ export function AppSidebar() {
   // Filter nav items based on role
   const filteredMainNavItems = mainNavItems.filter(item => {
     if (role === 'operator') {
-      return ['/operator', '/alerts', '/assistant', '/scanner', '/knowledge'].includes(item.href);
+      return ['/operator', '/alerts', '/assistant', '/scanner', '/knowledge', '/shift-handover'].includes(item.href);
     }
     if (role === 'manager') {
-      return ['/', '/calendar/daily', '/calendar/weekly', '/kpis', '/alerts', '/efficiency', '/assistant', '/knowledge'].includes(item.href);
+      return ['/', '/bi', '/calendar/daily', '/calendar/weekly', '/kpis', '/oee', '/abc', '/tpm', '/ml-predictions', '/alerts', '/notifications', '/efficiency', '/assistant', '/knowledge', '/shift-handover'].includes(item.href);
     }
     return true; // coordinator sees all
   });
@@ -317,6 +349,13 @@ export function AppSidebar() {
           'p-3 border-t border-sidebar-border/50',
           collapsed && !isMobile && 'p-2'
         )}>
+          {/* Language Switcher */}
+          {(!collapsed || isMobile) && (
+            <div className="mb-2 px-1">
+              <LanguageSwitcher />
+            </div>
+          )}
+          
           <div className={cn(
             'flex items-center gap-3 rounded-lg p-2',
             collapsed && !isMobile && 'justify-center p-2'
@@ -346,7 +385,7 @@ export function AppSidebar() {
             )}
           >
             <LogOut className="h-4 w-4" />
-            {(!collapsed || isMobile) && <span className="ml-2">Sair</span>}
+            {(!collapsed || isMobile) && <span className="ml-2">{t('common.logout')}</span>}
           </Button>
         </div>
       </aside>
