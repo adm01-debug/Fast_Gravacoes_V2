@@ -7,8 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MobileHeader, MobileHeaderSpacer } from "@/components/navigation/MobileHeader";
 import { cn } from "@/lib/utils";
-import { useSmartBack } from "@/hooks/use-smart-back";
-import { trackNav404 } from "@/lib/navTelemetry";
 
 // Popular pages for suggestions
 const popularPages = [
@@ -55,17 +53,19 @@ const NotFound = () => {
   }, [searchQuery, fuseFilteredPages]);
 
   useEffect(() => {
+    if (import.meta.env.DEV) {
+
+    }
     // Update document title
-    document.title = 'Página não encontrada | FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO';
-    // A.23.21: link quebrado/e-mail antigo tem de aparecer no Sentry, não só
-    // no console de quem abriu.
-    trackNav404(location.pathname);
+    document.title = 'Página não encontrada | Fast Gravações';
   }, [location.pathname]);
 
-  const { goBack } = useSmartBack();
-
   const handleBack = () => {
-    goBack();
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
   };
 
   const handleSearch = (e: React.FormEvent) => {
@@ -113,11 +113,11 @@ const NotFound = () => {
           </motion.div>
 
           <div className="space-y-2">
-            <h1 className="text-2xl md:text-3xl text-title font-bold text-foreground">
+            <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground">
               Página não encontrada
             </h1>
             <p className="text-muted-foreground">
-              A página <span className="font-mono text-sm text-foreground bg-muted px-1.5 py-0.5 rounded">{location.pathname}</span> não existe.
+              A página <span className="font-mono text-sm bg-muted px-1.5 py-0.5 rounded">{location.pathname}</span> não existe.
             </p>
           </div>
 
@@ -206,10 +206,8 @@ const NotFound = () => {
             </Button>
             <Button asChild variant="gradient" className="gap-2">
               <Link to="/">
-                <span className="inline-flex items-center gap-2">
-                  <Home className="w-4 h-4" />
-                  Ir para Dashboard
-                </span>
+                <Home className="w-4 h-4" />
+                Ir para Dashboard
               </Link>
             </Button>
           </div>
