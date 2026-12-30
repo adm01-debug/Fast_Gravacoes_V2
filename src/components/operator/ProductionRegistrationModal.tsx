@@ -1,12 +1,11 @@
 import { useState, useRef } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { DbJob } from '@/hooks/useJobs';
@@ -98,15 +97,6 @@ export function ProductionRegistrationModal({
   const [photos, setPhotos] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  
-  // Checklist de Qualidade (Hyper-Excellence)
-  const [qualityChecks, setQualityChecks] = useState({
-    color: false,
-    burrs: false,
-    packaging: false,
-    dimensions: false
-  });
-
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
 
@@ -117,12 +107,6 @@ export function ProductionRegistrationModal({
       setLostPieces(job.lost_pieces || 0);
       setNotes(job.notes || '');
       setPhotos([]);
-      setQualityChecks({
-        color: false,
-        burrs: false,
-        packaging: false,
-        dimensions: false
-      });
     }
     onOpenChange(open);
   };
@@ -145,7 +129,7 @@ export function ProductionRegistrationModal({
           .upload(fileName, file);
 
         if (uploadError) {
-          if (import.meta.env.DEV) console.error('Upload error:', uploadError);
+          console.error('Upload error:', uploadError);
           toast.error(`Erro ao enviar foto: ${file.name}`);
           continue;
         }
@@ -160,7 +144,7 @@ export function ProductionRegistrationModal({
       setPhotos(prev => [...prev, ...uploadedUrls]);
       toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error uploading photos:', error);
+      console.error('Error uploading photos:', error);
       toast.error('Erro ao enviar fotos');
     } finally {
       setIsUploading(false);
@@ -186,17 +170,15 @@ export function ProductionRegistrationModal({
     setIsSaving(true);
 
     try {
-      // Append checklist to notes for traceability
-      const checklistStr = `[Protocolo Qualidade: ${qualityChecks.color ? 'COR OK, ' : 'COR PENDENTE, '}${qualityChecks.burrs ? 'REBARBA OK, ' : 'REBARBA PENDENTE, '}${qualityChecks.dimensions ? 'DIMENSÕES OK, ' : 'DIMENSÕES PENDENTE, '}${qualityChecks.packaging ? 'EMBALAGEM OK' : 'EMBALAGEM PENDENTE'}]`;
-      const finalNotes = notes ? `${notes}\n\n${checklistStr}` : checklistStr;
-
       // Montar payload com todos os campos desejados
       const rawPayload = {
         actual_end_time: new Date().toISOString(),
         lost_pieces: lostPieces,
-        notes: finalNotes,
+        notes: notes || null,
         produced_quantity: producedQuantity,
         production_photos: photos.length > 0 ? photos : null,
+        // Campos que NÃO devem ser atualizados por operadores (serão filtrados)
+        status: 'finished', // Será removido pelo sanitizer
       };
 
       // SANITIZAR: garantir que apenas campos permitidos sejam enviados
@@ -244,9 +226,6 @@ export function ProductionRegistrationModal({
             <CheckCircle2 className="h-5 w-5 text-green-500" />
             Registro de Produção
           </DialogTitle>
-          <DialogDescription>
-            Informe a quantidade produzida, refugos e observações para finalizar este trabalho.
-          </DialogDescription>
         </DialogHeader>
 
         <ScrollArea className="max-h-[70vh] pr-4">
