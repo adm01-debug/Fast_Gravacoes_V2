@@ -1,10 +1,6 @@
 import { useMemo } from 'react';
-import { useJobs } from './useJobs';
-import { useTechniques } from './useTechniques';
-import type { Job as DbJob } from '../services/jobsService';
-import type { Machine as DbMachine } from '@/features/production/services/machinesService';
+import { useJobs, useTechniques, DbJob, DbMachine, DbTechnique } from '../index';
 import { useMachines } from '@/features/production';
-import { parseDateOnly } from '@/lib/dateUtils';
 
 // Data validation helpers
 function isValidJob(job: DbJob): boolean {
@@ -23,7 +19,7 @@ function isValidMachine(machine: DbMachine): boolean {
   );
 }
 
-function sanitizeNumber(value: unknown, fallback = 0): number {
+function sanitizeNumber(value: any, fallback = 0): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
   return Math.max(0, value);
 }
@@ -102,8 +98,8 @@ export function useSmartSequencing() {
       if (!['scheduled', 'ready', 'queue'].includes(job.status)) return;
 
       try {
-        const jobDate = parseDateOnly(job.scheduled_date);
-        if (!jobDate || !isFinite(jobDate.getTime())) return; // Invalid date
+        const jobDate = new Date(job.scheduled_date);
+        if (!isFinite(jobDate.getTime())) return; // Invalid date
         jobDate.setHours(0, 0, 0, 0);
 
         if (jobDate < today || jobDate > tomorrow) return;

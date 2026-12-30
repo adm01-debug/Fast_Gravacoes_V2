@@ -24,7 +24,7 @@ export function useNotificationSettings() {
   const { data: settings, isLoading } = useQuery({
     queryKey: ['user-notification-settings', user?.id],
     queryFn: async () => {
-      if (!user?.id) return null;
+      if (!user) return null;
 
       const { data, error } = await supabase
         .from('user_notification_settings')
@@ -48,12 +48,12 @@ export function useNotificationSettings() {
 
       return data as UserNotificationSettings;
     },
-    enabled: !!user?.id,
+    enabled: !!user,
   });
 
   const updateSettings = useMutation({
     mutationFn: async (updates: Partial<UserNotificationSettings>) => {
-      if (!user?.id) throw new Error('User not authenticated');
+      if (!user) throw new Error('User not authenticated');
 
       const { data, error } = await supabase
         .from('user_notification_settings')
@@ -69,7 +69,7 @@ export function useNotificationSettings() {
       queryClient.invalidateQueries({ queryKey: ['user-notification-settings', user?.id] });
       toast.success('Configurações atualizadas');
     },
-    onError: () => {
+    onError: (error) => {
 
       toast.error('Erro ao atualizar configurações');
     }
