@@ -3,6 +3,7 @@
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
+import { useUrlState } from '@/hooks/useUrlState';
 import { Helmet } from 'react-helmet-async';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -15,7 +16,8 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { OperatorConfirmDialogs } from '@/components/operators/OperatorConfirmDialogs';
 import { OperatorsStats } from '@/components/operators/OperatorsStats';
-import { Users, Search, X, UserPlus, Command } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Users, Search, X, UserPlus, Command, RotateCcw } from 'lucide-react';
 import { useOperators, OperatorWithProfile } from '@/features/production';
 import { useOperatorPresence } from '@/features/production';
 import { useOperatorMachines } from '@/features/production';
@@ -26,7 +28,6 @@ import { EditOperatorModal } from '@/components/operators/EditOperatorModal';
 import { OperatorAuditHistory } from '@/components/operators/OperatorAuditHistory';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SkillsMatrix } from '@/components/operators/SkillsMatrix';
 import { OperatorSkillsModal } from '@/components/operators/OperatorSkillsModal';
@@ -34,21 +35,23 @@ import { OperatorCard } from '@/components/operators/OperatorCard';
 import { OperatorQRBadgeDialog } from '@/components/operators/OperatorQRBadgeDialog';
 import { OperatorDetailsDialog } from '@/components/operators/OperatorDetailsDialog';
 import { OperatorLeaderboard } from '@/components/operators/OperatorLeaderboard';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 export default function OperatorsPage() {
   const navigate = useNavigate();
-  const { data: operators = [], isLoading, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
+  const { data: operators = [], isLoading, error: operatorsError, refetch: refetchOperators, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
   const { assignments } = useOperatorMachines();
-  const { machines } = useSchedulingData();
+  const { machines, error: schedulingError, refetchAll: refetchScheduling } = useSchedulingData();
   const { isOnline, getLastSeen } = useOperatorPresence();
   const [selectedOperator, setSelectedOperator] = useState<OperatorWithProfile | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editOperator, setEditOperator] = useState<OperatorWithProfile | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [machineFilter, setMachineFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  // A.18.49: filtros na URL — recarregar/Voltar/colar link preserva a lista filtrada.
+  const [searchQuery, setSearchQuery] = useUrlState('q');
+  const [machineFilter, setMachineFilter] = useUrlState('maquina', 'all');
+  const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
   const [operatorToRemove, setOperatorToRemove] = useState<OperatorWithProfile | null>(null);
   const [operatorToToggle, setOperatorToToggle] = useState<OperatorWithProfile | null>(null);
   const [operatorToShowDetails, setOperatorToShowDetails] = useState<OperatorWithProfile | null>(null);
@@ -111,6 +114,26 @@ export default function OperatorsPage() {
 
   const hasActiveFilters = searchQuery || machineFilter !== 'all' || statusFilter !== 'all';
 
+  // Etapa 168: falha de leitura deixava a lista vazia, igual a "nenhum operador cadastrado".
+  if (operatorsError || schedulingError) {
+    return (
+      <MainLayout>
+        <div className="space-y-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os operadores"
+            description="A leitura dos operadores ou das máquinas falhou, então a lista e a matriz de polivalência ficariam vazias sem representar o quadro real. Nada foi alterado: tente novamente para recarregar."
+            action={{
+              label: "Tentar novamente",
+              onClick: () => { void refetchOperators(); void refetchScheduling(); },
+              icon: <RotateCcw className="h-4 w-4" />,
+            }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   return (
     <MainLayout>
       <div className="space-y-6">
@@ -118,35 +141,32 @@ export default function OperatorsPage() {
           <title>FAST GRAVAÇÕES | Gestão de Operadores</title>
           <meta name="description" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Workforce Excellence 10/10" />
         </Helmet>
-        <Breadcrumbs />
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
-              </h1>
+        {/* A.18.71: titulo e acao primaria sempre no mesmo lugar (PageHeader). */}
+        <PageHeader
+          showBreadcrumbs={false}
+          title="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO"
+          description="QUALIDADE + VELOCIDADE"
+          actions={
+            <>
               <FavoriteButton path="/operators" name="Operadores" />
-            </div>
-            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">QUALIDADE + VELOCIDADE</p>
-          </div>
 
-          <div className="flex items-center gap-3">
-            {/* Favorites Dropdown */}
-            <FavoritesDropdown onNavigate={(path) => navigate(path)} />
+              {/* Favorites Dropdown */}
+              <FavoritesDropdown onNavigate={(path) => navigate(path)} />
 
-            {/* Command Palette Hint */}
-            <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-muted transition-colors">
-              <Command className="h-3 w-3" />
-              <span className="text-xs">⌘K</span>
-            </Badge>
+              {/* Command Palette Hint */}
+              <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-muted transition-colors">
+                <Command className="h-3 w-3" />
+                <span className="text-xs">⌘K</span>
+              </Badge>
 
-            <Button onClick={() => setIsCreateModalOpen(true)}>
-              <UserPlus className="h-4 w-4 mr-2" />
-              Novo Operador
-            </Button>
-          </div>
-        </div>
+              <Button onClick={() => setIsCreateModalOpen(true)}>
+                <UserPlus className="h-4 w-4 mr-2" />
+                Novo Operador
+              </Button>
+            </>
+          }
+        />
 
         <OperatorsStats
           total={operators.length}

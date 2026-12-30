@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
-import { DbJob } from '../index';
+import type { Job as DbJob } from '../services/jobsService';
 import { toast } from 'sonner';
 
 /**
