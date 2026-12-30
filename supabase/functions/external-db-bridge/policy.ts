@@ -29,6 +29,7 @@ export const ALLOWED_TABLES = new Set<string>([
   "push_subscriptions",
   "query_telemetry",
   "webhook_logs",
+  "bitrix24_sync_history",
 ]);
 
 /** Acoes que alteram dados; no bridge exigem o papel admin. */

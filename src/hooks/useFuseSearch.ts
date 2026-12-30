@@ -13,6 +13,16 @@ export interface UseFuseSearchOptions<T> {
   findAllMatches?: boolean;
 }
 
+export interface FuseSearchResult<T> {
+  item: T;
+  score: number;
+  matches?: ReadonlyArray<{
+    key?: string;
+    value?: string;
+    indices: ReadonlyArray<[number, number]>;
+  }>;
+}
+
 /**
  * Hook for fuzzy searching with Fuse.js
  *
@@ -44,9 +54,42 @@ export function useFuseSearch<T>(
 }
 
 /**
+ * Hook for fuzzy searching with detailed results (including score and matches)
+ */
+export function useFuseSearchWithDetails<T>(
+  items: T[],
+  searchTerm: string,
+  options: UseFuseSearchOptions<T>
+): FuseSearchResult<T>[] {
+  const fuse = useMemo(
+    () => createFuseInstance<T>(items, options.keys, options),
+    [items, options]
+  );
+
+  const results = useMemo((): FuseSearchResult<T>[] => {
+    if (!searchTerm || searchTerm.trim() === '') {
+      return items.map(item => ({
+        item,
+        score: 0,
+        matches: undefined,
+      }));
+    }
+
+    const searchResults = fuse.search(searchTerm.trim());
+    return searchResults.map(result => ({
+      item: result.item,
+      score: result.score ?? 0,
+      matches: result.matches,
+    }));
+  }, [fuse, searchTerm, items]);
+
+  return results;
+}
+
+/**
  * Simple function to create a Fuse instance for one-time use
  */
-function createFuseInstance<T>(
+export function createFuseInstance<T>(
   items: T[],
   keys: (keyof T | string)[],
   customOptions?: Partial<UseFuseSearchOptions<T>>
