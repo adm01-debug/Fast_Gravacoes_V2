@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { 
   TrendingUp, Activity, AlertTriangle, Gauge, Package, Target, 
-  CheckCircle, Clock, BarChart3, PieChart, LineChart, Printer, Download
+  CheckCircle, Clock, BarChart3, PieChart, LineChart, Printer, Download, ArrowUp, ArrowDown, Minus
 } from 'lucide-react';
 import { 
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
@@ -12,6 +12,10 @@ import {
 } from 'recharts';
 import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
+import { BITooltip } from './BITooltip';
+import { BIEmptyState } from './BIEmptyState';
+import { cn } from '@/lib/utils';
+
 
 const CHART_COLORS = {
   primary: 'hsl(var(--primary))',
@@ -28,9 +32,10 @@ interface StatCardProps {
   trend?: 'up' | 'down' | 'neutral';
   trendValue?: string;
   variant?: 'default' | 'success' | 'warning' | 'danger';
+  onClick?: () => void;
 }
 
-function StatCard({ title, value, subtitle, icon: Icon, trend, trendValue, variant = 'default' }: StatCardProps) {
+function StatCard({ title, value, subtitle, icon: Icon, trend, trendValue, variant = 'default', onClick }: StatCardProps) {
   const variantStyles = {
     default: 'border-border/50 hover:border-primary/30',
     success: 'border-success/30 bg-success/5 hover:shadow-glow-success',
@@ -38,13 +43,18 @@ function StatCard({ title, value, subtitle, icon: Icon, trend, trendValue, varia
     danger: 'border-primary/30 bg-primary/5 hover:shadow-glow-primary',
   };
 
-  const { ArrowUp, ArrowDown, Minus } = require('lucide-react');
   const TrendIcon = trend === 'up' ? ArrowUp : trend === 'down' ? ArrowDown : Minus;
   const trendColor = trend === 'up' ? 'text-success' : trend === 'down' ? 'text-primary' : 'text-muted-foreground';
-  const { cn } = require('@/lib/utils');
 
   return (
-    <Card className={cn(variantStyles[variant], "card-interactive group transition-all duration-300 hover:shadow-lg hover:-translate-y-1")}>
+    <Card 
+      onClick={onClick}
+      className={cn(
+        variantStyles[variant], 
+        "card-interactive group transition-all duration-300 hover:shadow-lg hover:-translate-y-1",
+        onClick && "cursor-pointer"
+      )}
+    >
       <CardContent className="pt-6">
         <div className="flex items-start justify-between">
           <div className="space-y-2">
@@ -67,22 +77,33 @@ function StatCard({ title, value, subtitle, icon: Icon, trend, trendValue, varia
   );
 }
 
+
 interface BINormalViewProps {
   biMetrics: any;
   kpis: any;
   oeeData: any;
   getPeriodLabel: () => string;
+  onDrillDown: (title: string, segment: string) => void;
 }
 
-export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel }: BINormalViewProps) {
+export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrillDown }: BINormalViewProps) {
+  if (!biMetrics.periodJobsList || biMetrics.periodJobsList.length === 0) {
+    return (
+      <div className="py-12">
+        <BIEmptyState />
+      </div>
+    );
+  }
+
   return (
+
     <>
       {/* Primary KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="OEE Geral" value={`${oeeData.overallOEE.toFixed(1)}%`} subtitle="Eficiência Global dos Equipamentos" icon={Gauge} variant={oeeData.overallOEE >= 85 ? 'success' : oeeData.overallOEE >= 65 ? 'warning' : 'danger'} />
-        <StatCard title="Taxa de Qualidade" value={`${oeeData.overallQuality.toFixed(1)}%`} subtitle={`${biMetrics.periodLostPieces.toLocaleString()} peças perdidas`} icon={Target} variant={oeeData.overallQuality >= 95 ? 'success' : oeeData.overallQuality >= 85 ? 'warning' : 'danger'} />
-        <StatCard title="Jobs Concluídos" value={biMetrics.periodCompletedJobs} subtitle={`de ${biMetrics.periodJobs} no período`} icon={CheckCircle} trend={biMetrics.productionTrend} trendValue={`${biMetrics.trendPercentage}% vs período anterior`} />
-        <StatCard title="Peças Produzidas" value={biMetrics.periodCompletedPieces.toLocaleString()} subtitle={`Taxa de perda: ${biMetrics.periodLossRate.toFixed(2)}%`} icon={Package} variant={biMetrics.periodLossRate > 5 ? 'warning' : 'success'} />
+        <StatCard onClick={() => onDrillDown('VISÃO OEE', 'all')} title="OEE Geral" value={`${oeeData.overallOEE.toFixed(1)}%`} subtitle="Eficiência Global dos Equipamentos" icon={Gauge} variant={oeeData.overallOEE >= 85 ? 'success' : oeeData.overallOEE >= 65 ? 'warning' : 'danger'} />
+        <StatCard onClick={() => onDrillDown('PEDIDOS COM PERDAS', 'lost')} title="Taxa de Qualidade" value={`${oeeData.overallQuality.toFixed(1)}%`} subtitle={`${biMetrics.periodLostPieces.toLocaleString()} peças perdidas`} icon={Target} variant={oeeData.overallQuality >= 95 ? 'success' : oeeData.overallQuality >= 85 ? 'warning' : 'danger'} />
+        <StatCard onClick={() => onDrillDown('RECEITA ESTIMADA', 'revenue')} title="Receita Estimada" value={`R$ ${(biMetrics.periodCompletedPieces * 2.5).toLocaleString()}`} subtitle="Projeção baseada na produção" icon={TrendingUp} variant="success" />
+        <StatCard onClick={() => onDrillDown('PEDIDOS PRODUZIDOS', 'finished')} title="Peças Produzidas" value={biMetrics.periodCompletedPieces.toLocaleString()} subtitle={`Taxa de perda: ${biMetrics.periodLossRate.toFixed(2)}%`} icon={Package} variant={biMetrics.periodLossRate > 5 ? 'warning' : 'success'} />
       </div>
 
       {/* Secondary KPIs */}
@@ -113,7 +134,10 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel }: BINor
             </div>
           </CardContent>
         </Card>
-        <Card className="card-interactive bg-gradient-to-br from-success/10 via-success/5 to-transparent border-success/20 group hover:shadow-glow-success">
+        <Card 
+          onClick={() => onDrillDown('PEDIDOS EM PRODUÇÃO', 'production')}
+          className="card-interactive bg-gradient-to-br from-success/10 via-success/5 to-transparent border-success/20 group hover:shadow-glow-success cursor-pointer"
+        >
           <CardContent className="pt-4 pb-4">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-success/10 group-hover:bg-success/20 transition-all">
@@ -126,7 +150,10 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel }: BINor
             </div>
           </CardContent>
         </Card>
-        <Card className="card-interactive bg-gradient-to-br from-warning/10 via-warning/5 to-transparent border-warning/20 group hover:shadow-[0_0_20px_hsl(var(--warning)/0.3)]">
+        <Card 
+          onClick={() => onDrillDown('PEDIDOS ATRASADOS', 'delayed')}
+          className="card-interactive bg-gradient-to-br from-warning/10 via-warning/5 to-transparent border-warning/20 group hover:shadow-[0_0_20px_hsl(var(--warning)/0.3)] cursor-pointer"
+        >
           <CardContent className="pt-4 pb-4">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-warning/10 group-hover:bg-warning/20 transition-all">
@@ -155,7 +182,14 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel }: BINor
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={280}>
-              <AreaChart data={biMetrics.dailyTrend}>
+              <AreaChart 
+                data={biMetrics.dailyTrend}
+                onClick={(data: any) => {
+                  if (data && data.activeLabel) {
+                    onDrillDown(`PEDIDOS EM ${data.activeLabel}`, 'all');
+                  }
+                }}
+              >
                 <defs>
                   <linearGradient id="colorProduced" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor={CHART_COLORS.success} stopOpacity={0.4}/>
@@ -183,7 +217,18 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel }: BINor
           <CardContent>
             <ResponsiveContainer width="100%" height={280}>
               <RechartsPieChart>
-                <Pie data={biMetrics.statusDistribution} cx="50%" cy="50%" innerRadius={60} outerRadius={100} paddingAngle={2} dataKey="value" label={({ name, percent }: any) => `${name} (${(percent * 100).toFixed(0)}%)`} labelLine={false}>
+                <Pie 
+                  data={biMetrics.statusDistribution} 
+                  cx="50%" 
+                  cy="50%" 
+                  innerRadius={60} 
+                  outerRadius={100} 
+                  paddingAngle={2} 
+                  dataKey="value" 
+                  label={({ name, percent }: any) => `${name} (${(percent * 100).toFixed(0)}%)`} 
+                  labelLine={false}
+                  onClick={(data: any) => onDrillDown(`PEDIDOS: ${data.name}`, data.name)}
+                >
                   {biMetrics.statusDistribution.map((entry: any, index: number) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
@@ -213,8 +258,20 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel }: BINor
                 <XAxis type="number" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
                 <YAxis dataKey="name" type="category" width={80} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
                 <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px' }} />
-                <Bar dataKey="produced" fill={CHART_COLORS.success} name="Produzidas" radius={[0, 6, 6, 0]} />
-                <Bar dataKey="lost" fill={CHART_COLORS.danger} name="Perdidas" radius={[0, 6, 6, 0]} />
+                <Bar 
+                  dataKey="produced" 
+                  fill={CHART_COLORS.success} 
+                  name="Produzidas" 
+                  radius={[0, 6, 6, 0]} 
+                  onClick={(data: any) => onDrillDown(`TÉCNICA: ${data.name}`, data.id)}
+                />
+                <Bar 
+                  dataKey="lost" 
+                  fill={CHART_COLORS.danger} 
+                  name="Perdidas" 
+                  radius={[0, 6, 6, 0]} 
+                  onClick={(data: any) => onDrillDown(`PERDAS EM ${data.name}`, data.id)}
+                />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
