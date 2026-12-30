@@ -82,11 +82,13 @@ const MEDICOES = [1, 2, 3, 4, 5, 6].map(i => medicao(i, 10 + i * 0.01));
 function renderPage() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   return render(
+    <>
       <MemoryRouter>
         <QueryClientProvider client={queryClient}>
           <SPCDashboard />
         </QueryClientProvider>
       </MemoryRouter>
+    </>
   );
 }
 

@@ -36,7 +36,6 @@ import {
 import { FirstPieceModal } from '@/components/operator/FirstPieceModal';
 import { useRBAC } from '@/features/auth/hooks/useRBAC';
 import { usePrimeiraPeca } from '@/features/jobs/hooks/useFirstPieceApproval';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 // Campos que operadores podem atualizar (conforme RLS policy)
 
@@ -206,17 +205,14 @@ export function ProductionRegistrationModal({
   // Tirar do array nao apagava nada: a foto continuava no balde privado
   // (production-photos nao tinha policy de DELETE, migration 20261206121500).
   const handleRemovePhoto = async (photo: string) => {
-    if (
-      !(await confirm({
-        title: 'Excluir permanentemente esta foto do servidor?',
-        description: 'A foto sai do servidor e não pode ser recuperada.',
-        confirmLabel: 'Excluir',
-        cancelLabel: 'Cancelar',
-        variant: 'destructive',
-      }))
-    ) {
-      return;
-    }
+    const ok = await confirm({
+      title: 'Excluir permanentemente esta foto do servidor?',
+      description: 'A foto sai do servidor e não pode ser recuperada.',
+      confirmLabel: 'Excluir',
+      cancelLabel: 'Cancelar',
+      variant: 'destructive',
+    });
+    if (!ok) return;
     setRemovingPhoto(photo);
     try {
       await removeStoredFile(photo, 'production-photos');

@@ -80,11 +80,13 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
+      <>
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
+      </>
     );
 
     const skeletons = document.querySelectorAll('.animate-pulse');
@@ -123,11 +125,13 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
+      <>
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
+      </>
     );
 
     await waitFor(() => {
@@ -151,11 +155,13 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
+      <>
         <MemoryRouter>
           <QueryClientProvider client={queryClient}>
             <InventoryPage />
           </QueryClientProvider>
         </MemoryRouter>
+      </>
     );
 
     const searchInput = screen.getByPlaceholderText(/Buscar material/i);
@@ -211,11 +217,13 @@ describe('InventoryPage - edição de item (etapa 281)', () => {
   });
 
   const renderPage = () => render(
+    <>
       <MemoryRouter>
         <QueryClientProvider client={queryClient}>
           <InventoryPage />
         </QueryClientProvider>
       </MemoryRouter>
+    </>
   );
 
   beforeEach(() => {
@@ -310,11 +318,13 @@ describe('InventoryPage - cadastro e edicao de material', () => {
   });
 
   const renderPage = () => render(
+    <>
       <MemoryRouter>
         <QueryClientProvider client={queryClient}>
           <InventoryPage />
         </QueryClientProvider>
       </MemoryRouter>
+    </>
   );
 
   beforeEach(() => {
