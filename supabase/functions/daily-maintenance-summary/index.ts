@@ -1,9 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { requireUserOrCronSecret } from '../_shared/cronAuth.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { getCorsHeaders } from "../_shared/cors.ts";
 
 interface ScheduleItem {
   id: string;
@@ -24,13 +22,20 @@ interface PredictionItem {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: getCorsHeaders(req) });
   }
 
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+  const unauthorized = await requireUserOrCronSecret(req, {
+    supabaseUrl,
+    supabaseAnonKey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+    corsHeaders: getCorsHeaders(req),
+  });
+  if (unauthorized) return unauthorized;
+
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    
+
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     const today = new Date();
@@ -208,7 +213,7 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify(summary),
       { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
         status: 200 
       }
     );
@@ -218,7 +223,7 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify({ error: errorMessage }),
       { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
         status: 500 
       }
     );
