@@ -1,10 +1,9 @@
 import { useMemo, useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useJobs, useTechniques, DbJob } from '../index';
-import type { SequencingSuggestion, ColorGroup } from '../types/sequencing';
+import { useJobs, useTechniques, DbJob, DbMachine, DbTechnique } from '../index';
 import { useMachines } from '@/features/production';
-import { parseDateOnly, formatDateOnly } from '@/lib/dateUtils';
+import { parseDateOnly } from '@/lib/dateUtils';
 import { toast } from 'sonner';
 import { showErrorToast, createAppError } from '@/lib/errorHandling';
 
@@ -13,7 +12,31 @@ const SEQUENCING_ERROR_CONTEXT = {
   applyAllSequencing: { entity: 'jobs', operation: 'apply_all_sequencing' },
 };
 
-export type { SequencingSuggestion, ColorGroup };
+export interface SequencingSuggestion {
+  id: string;
+  machineId: string;
+  machineName: string;
+  machineCode: string;
+  techniqueId: string;
+  techniqueName: string;
+  currentSequence: DbJob[];
+  optimizedSequence: DbJob[];
+  estimatedSavings: number; // minutes saved
+  colorGroups: ColorGroup[];
+  bottleneckRisk: 'low' | 'medium' | 'high';
+  totalMinutes: number;
+  currentChanges: number;
+  optimizedChanges: number;
+  totalQuantity: number;
+  aiPriorityScore: number;
+  setupComplexity: 'low' | 'medium' | 'high';
+}
+
+export interface ColorGroup {
+  color: string;
+  jobs: DbJob[];
+  jobCount: number;
+}
 
 export interface ApplySequencingResult {
   machineId: string;
@@ -68,34 +91,41 @@ export function useSmartSequencingWithActions() {
   const { data: techniques } = useTechniques();
   const queryClient = useQueryClient();
 
-  // Mutation to apply sequencing for a machine — single upsert instead of N individual updates
+  // Mutation to apply sequencing for a machine (parallel execution)
   const applySequencingMutation = useMutation({
     mutationFn: async (suggestion: SequencingSuggestion): Promise<ApplySequencingResult> => {
-      const timeSlots = generateTimeSlots(7, suggestion.optimizedSequence); // Start at 07:00
+      try {
+        const timeSlots = generateTimeSlots(7, suggestion.optimizedSequence); // Start at 07:00
 
-      // RPC transacional: o upsert anterior virava INSERT ... ON CONFLICT e o
-      // banco rejeitava por NOT NULL (order_number, client, product, quantity,
-      // technique_id) antes de resolver o conflito de id.
-      const { data: appliedJobs, error } = await supabase.rpc('apply_job_sequence', {
-        p_slots: timeSlots.map(slot => ({
-          job_id: slot.jobId,
-          start_time: slot.startTime,
-          end_time: slot.endTime,
-        })),
-      });
+        // Execute all updates in parallel
+        const results = await Promise.all(
+          timeSlots.map(async (slot) => {
+            const { error } = await supabase
+              .from('jobs')
+              .update({
+                start_time: slot.startTime,
+                end_time: slot.endTime
+              })
+              .eq('id', slot.jobId);
 
-      if (error) throw createAppError(error, SEQUENCING_ERROR_CONTEXT.applySequencing);
+            if (error) throw error;
+            return slot;
+          })
+        );
 
-      return {
-        machineId: suggestion.machineId,
-        machineName: suggestion.machineName,
-        appliedJobs: appliedJobs ?? timeSlots.length,
-        estimatedSavings: suggestion.estimatedSavings,
-      };
+        return {
+          machineId: suggestion.machineId,
+          machineName: suggestion.machineName,
+          appliedJobs: results.length,
+          estimatedSavings: suggestion.estimatedSavings,
+        };
+      } catch (error) {
+        const appError = createAppError(error, SEQUENCING_ERROR_CONTEXT.applySequencing);
+        throw error;
+      }
     },
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
       toast.success(`Sequência otimizada aplicada`, {
         description: `${result.machineName}: ${result.appliedJobs} jobs reordenados, ~${result.estimatedSavings}min economizados`,
       });
@@ -105,63 +135,58 @@ export function useSmartSequencingWithActions() {
     },
   });
 
-  // Mutation to apply all sequencing suggestions — surfaces partial failures to the user
+  // Mutation to apply all sequencing suggestions (parallel execution)
   const applyAllSequencingMutation = useMutation({
-    mutationFn: async (suggestions: SequencingSuggestion[]): Promise<{ succeeded: ApplySequencingResult[]; failedCount: number }> => {
-      const succeeded: ApplySequencingResult[] = [];
-      let failedCount = 0;
-
-      // Process suggestions in parallel; collect individual outcomes instead of short-circuiting
-      const outcomes = await Promise.all(
+    mutationFn: async (suggestions: SequencingSuggestion[]): Promise<ApplySequencingResult[]> => {
+      // Process all suggestions in parallel
+      const results = await Promise.all(
         suggestions.map(async (suggestion): Promise<ApplySequencingResult | null> => {
           try {
             const timeSlots = generateTimeSlots(7, suggestion.optimizedSequence);
 
-            // RPC transacional: atualiza apenas os jobs do lote e valida o
-            // resultado final por maquina/data dentro da mesma transacao.
-            const { data: appliedJobs, error } = await supabase.rpc('apply_job_sequence', {
-              p_slots: timeSlots.map(slot => ({
-                job_id: slot.jobId,
-                start_time: slot.startTime,
-                end_time: slot.endTime,
-              })),
-            });
+            // Execute all slot updates in parallel for this suggestion
+            await Promise.all(
+              timeSlots.map(async (slot) => {
+                const { error } = await supabase
+                  .from('jobs')
+                  .update({
+                    start_time: slot.startTime,
+                    end_time: slot.endTime
+                  })
+                  .eq('id', slot.jobId);
 
-            if (error) throw createAppError(error, SEQUENCING_ERROR_CONTEXT.applyAllSequencing);
+                if (error) throw error;
+              })
+            );
 
             return {
               machineId: suggestion.machineId,
               machineName: suggestion.machineName,
-              appliedJobs: appliedJobs ?? timeSlots.length,
+              appliedJobs: timeSlots.length,
               estimatedSavings: suggestion.estimatedSavings,
             };
-          } catch {
+          } catch (error) {
+            const appError = createAppError(error, SEQUENCING_ERROR_CONTEXT.applyAllSequencing);
             return null;
           }
         })
       );
 
-      outcomes.forEach(r => {
-        if (r !== null) succeeded.push(r);
-        else failedCount++;
-      });
-
-      // Propagate failure so onError fires when everything failed
-      if (succeeded.length === 0 && failedCount > 0) {
-        throw new Error(`Falha ao otimizar todas as ${failedCount} máquina(s)`);
-      }
-
-      return { succeeded, failedCount };
+      // Filter out failed results
+      return results.filter((r): r is ApplySequencingResult => r !== null);
     },
-    onSuccess: ({ succeeded, failedCount }) => {
+    onSuccess: (results) => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
 
-      const totalJobs = succeeded.reduce((sum, r) => sum + r.appliedJobs, 0);
-      const totalSavings = succeeded.reduce((sum, r) => sum + r.estimatedSavings, 0);
-      toast.success(`${succeeded.length} máquina(s) otimizada(s)`, {
-        description: `${totalJobs} jobs reordenados, ~${totalSavings}min economizados${failedCount > 0 ? ` (${failedCount} falha(s))` : ''}`,
-      });
+      if (results.length > 0) {
+        const totalJobs = results.reduce((sum, r) => sum + r.appliedJobs, 0);
+        const totalSavings = results.reduce((sum, r) => sum + r.estimatedSavings, 0);
+        toast.success(`${results.length} máquina(s) otimizada(s)`, {
+          description: `${totalJobs} jobs reordenados, ~${totalSavings}min economizados`,
+        });
+      } else {
+        toast.error('Nenhuma máquina foi otimizada');
+      }
     },
     onError: (error) => {
       showErrorToast(error, 'Erro ao otimizar sequências');
@@ -196,17 +221,13 @@ export function useSmartSequencingWithActions() {
 
       if (jobDate < today || jobDate > tomorrow) return;
 
-      // Partição por máquina+dia: slots reiniciam às 07:00 por data —
-      // jobs de amanhã não podem continuar a fila de horários de hoje.
-      const groupKey = `${job.machine_id}|${formatDateOnly(jobDate)}`;
-      const existing = jobsByMachine.get(groupKey) || [];
+      const existing = jobsByMachine.get(job.machine_id) || [];
       existing.push(job);
-      jobsByMachine.set(groupKey, existing);
+      jobsByMachine.set(job.machine_id, existing);
     });
 
-    jobsByMachine.forEach((machineJobs, groupKey) => {
+    jobsByMachine.forEach((machineJobs, machineId) => {
       if (machineJobs.length < 2) return;
-      const [machineId, groupDate] = groupKey.split('|');
 
       const machine = machines.find(m => m.id === machineId);
       if (!machine) return;
@@ -265,7 +286,6 @@ export function useSmartSequencingWithActions() {
         result.push({
           id: `seq-${++suggestionId}`,
           machineId,
-          date: groupDate,
           machineName: machine.name,
           machineCode: machine.code,
           techniqueId: machine.technique_id,
