@@ -3,7 +3,6 @@ import { format, subDays } from 'date-fns';
 import { AlertTriangle, Filter, Plus, CheckCircle2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -11,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useShiftOccurrences, useShiftHandoverMutations, ShiftOccurrence } from '@/hooks/useShiftHandover';
+import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { OccurrenceStatsCards } from './occurrences/OccurrenceStatsCards';
@@ -28,6 +28,7 @@ const SEVERITY_CONFIG: Record<string, { label: string }> = {
 };
 
 export default function OccurrencesPanel() {
+  const { user } = useAuth();
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [severityFilter, setSeverityFilter] = useState<string>('all');
   const [machineFilter, setMachineFilter] = useState<string>('all');
@@ -50,16 +51,25 @@ export default function OccurrencesPanel() {
     }
   });
 
-  const { data: openHandovers } = useQuery({
-    queryKey: ['open-handovers'],
+  // A ocorrência precisa pertencer a uma passagem aberta em que o próprio usuário
+  // seja o operador que sai ou que entra: é o que a policy de INSERT exige e o que
+  // evita gravar o relato na passagem de outra pessoa.
+  const usuarioId = user?.id;
+  const { data: openHandover, isLoading: isLoadingHandover, isError: isHandoverError } = useQuery({
+    queryKey: ['open-handover-do-usuario', usuarioId],
+    enabled: !!usuarioId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('shift_handovers').select('id').eq('status', 'open').limit(1).maybeSingle();
+      if (!usuarioId) return null;
+      const { data, error } = await supabase.from('shift_handovers').select('id').eq('status', 'open')
+        .or(`outgoing_operator_id.eq.${usuarioId},incoming_operator_id.eq.${usuarioId}`)
+        .order('started_at', { ascending: false }).limit(1).maybeSingle();
       if (error) throw error;
       return data;
     }
   });
+  const handoverId = openHandover?.id ?? null;
 
-  const startDate = format(subDays(new Date(), parseInt(dateRange)), 'yyyy-MM-dd');
+  const startDate = format(subDays(new Date(), parseInt(dateRange, 10)), 'yyyy-MM-dd');
   const { data: occurrences, isLoading } = useShiftOccurrences(undefined, {
     machineId: machineFilter !== 'all' ? machineFilter : undefined,
     type: typeFilter !== 'all' ? typeFilter : undefined,
@@ -76,9 +86,9 @@ export default function OccurrencesPanel() {
   };
 
   const handleAddOccurrence = async () => {
-    if (!newOccurrence.title.trim() || !newOccurrence.description.trim()) return;
+    if (!handoverId || !newOccurrence.title.trim() || !newOccurrence.description.trim()) return;
     await addOccurrence.mutateAsync({
-      handover_id: openHandovers?.id || '', occurrence_type: newOccurrence.occurrence_type,
+      handover_id: handoverId, occurrence_type: newOccurrence.occurrence_type,
       severity: newOccurrence.severity, title: newOccurrence.title.trim(),
       description: newOccurrence.description.trim(), machine_id: newOccurrence.machine_id || null,
       job_id: null, occurred_at: new Date().toISOString(), resolution: null, photos: [],
@@ -150,14 +160,14 @@ export default function OccurrencesPanel() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>Tipo</Label>
-                      <Select value={newOccurrence.occurrence_type} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, occurrence_type: v as any }))}>
+                      <Select value={newOccurrence.occurrence_type} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, occurrence_type: v as ShiftOccurrence['occurrence_type'] }))}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>{Object.entries(OCCURRENCE_TYPES).map(([key, config]) => (<SelectItem key={key} value={key}>{config.label}</SelectItem>))}</SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
                       <Label>Severidade</Label>
-                      <Select value={newOccurrence.severity} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, severity: v as any }))}>
+                      <Select value={newOccurrence.severity} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, severity: v as ShiftOccurrence['severity'] }))}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>{Object.entries(SEVERITY_CONFIG).map(([key, config]) => (<SelectItem key={key} value={key}>{config.label}</SelectItem>))}</SelectContent>
                       </Select>
@@ -181,9 +191,18 @@ export default function OccurrencesPanel() {
                     <Label>Descrição detalhada</Label>
                     <Textarea value={newOccurrence.description} onChange={(e) => setNewOccurrence(prev => ({ ...prev, description: e.target.value }))} placeholder="Descreva em detalhes o que aconteceu..." rows={4} />
                   </div>
+                  {isLoadingHandover ? (
+                    <p className="text-sm text-muted-foreground">Verificando sua passagem de turno aberta...</p>
+                  ) : isHandoverError ? (
+                    <p className="text-sm text-destructive">Não foi possível verificar sua passagem de turno. Tente novamente.</p>
+                  ) : !handoverId ? (
+                    <p className="text-sm text-destructive">
+                      Você não tem passagem de turno aberta. Abra uma passagem de turno (ou peça para ser incluído na que está aberta) antes de registrar a ocorrência.
+                    </p>
+                  ) : null}
                   <div className="flex justify-end gap-2">
                     <Button variant="outline" onClick={() => setShowAddModal(false)}>Cancelar</Button>
-                    <Button onClick={handleAddOccurrence} disabled={!newOccurrence.title.trim() || !newOccurrence.description.trim() || addOccurrence.isPending}>Registrar</Button>
+                    <Button onClick={handleAddOccurrence} disabled={!handoverId || !newOccurrence.title.trim() || !newOccurrence.description.trim() || addOccurrence.isPending}>Registrar</Button>
                   </div>
                 </div>
               </DialogContent>
