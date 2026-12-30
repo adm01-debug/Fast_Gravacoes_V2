@@ -57,38 +57,29 @@ IMMUTABLE
 SET search_path TO ''
 AS $fn$
 DECLARE
-  -- Os literais sao montados com chr(39) em vez de aspa escrita no codigo: aspa
-  -- literal dentro de um corpo de funcao nao e encontrada por position() neste banco
-  -- (o padrao que comeca com aspa nao casa), o que fazia a reescrita devolver NULL em
-  -- TODAS as rotinas. Montado por chr(39), o mesmo texto casa.
-  v_asp text := chr(39);
-  v_candidatos text[];
-  v_nome text;
-  v_novo text;
-BEGIN
-  v_candidatos := ARRAY[
-    v_asp||'Authorization'||v_asp||', '||v_asp||'Bearer '||v_asp||' || ',
-    v_asp||'Authorization'||v_asp||', '||v_asp||'Bearer '||v_asp||' ||',
-    v_asp||'Authorization'||v_asp||', '||v_asp||'Bearer '||v_asp,
-    v_asp||'Authorization'||v_asp||','||v_asp||'Bearer '||v_asp||' || ',
-    v_asp||'Authorization'||v_asp||','||v_asp||'Bearer '||v_asp,
-    v_asp||'Authorization'||v_asp||','||v_asp||'Bearer'||v_asp,
-    v_asp||'Authorization'||v_asp||', '||v_asp||'Bearer'||v_asp,
-    v_asp||'Authorization'||v_asp||','||v_asp||'Bearer'||v_asp,
+  v_candidatos text[] := ARRAY[
+    -- formato real de producao: jsonb_build_object com aspas simples. O `|| ` que
+    -- concatenava o Bearer sai junto, senao sobra um operador solto.
+    -- FORMATO REAL (lido de cron.job em 29/12/2026, as 16 rotinas): aspa simples
+    -- NORMAL, nao dobrada. Este e o unico formato que ocorre hoje.
+    E'\'Authorization\', \'Bearer \' || ',
+    E'\'Authorization\', \'Bearer \'',
+    E'\'Authorization\', \'Bearer\' || ',
+    E'\'Authorization\', \'Bearer\'',
     -- formato literal JSON (defensivo; nao ocorre em producao hoje)
     '"Authorization": "Bearer "',
     '"Authorization":"Bearer "'
   ];
-
-  -- Ordem: do mais especifico ao mais generico. A variante sem a aspa final cobre o
-  -- caso em que o valor nao tem aspa de fechamento logo depois do espaco.
+  v_nome text;
+  v_novo text;
+BEGIN
   IF p_command IS NULL THEN
     RETURN NULL;
   END IF;
 
   FOREACH v_nome IN ARRAY v_candidatos LOOP
     IF position(v_nome in p_command) > 0 THEN
-      v_novo := replace(p_command, v_nome, v_asp||'apikey'||v_asp||', ');
+      v_novo := replace(p_command, v_nome, '''apikey'', ');
       RETURN v_novo;
     END IF;
   END LOOP;
@@ -211,13 +202,13 @@ DECLARE
 BEGIN
   v_base_url := coalesce(app_private.functions_base_url(), '');
   IF v_base_url = '' THEN
-    RAISE EXCEPTION 'functions_base_url vazio - push pendente nao despachado'
+    RAISE EXCEPTION 'functions_base_url vazio — push pendente nao despachado'
       USING ERRCODE = 'P0001';
   END IF;
 
   SELECT rc.value INTO v_service_key FROM app_private.runtime_config rc WHERE rc.key = 'service_role_key';
   IF coalesce(v_service_key, '') = '' THEN
-    RAISE EXCEPTION 'service_role_key ausente em app_private.runtime_config - push pendente nao despachado'
+    RAISE EXCEPTION 'service_role_key ausente em app_private.runtime_config — push pendente nao despachado'
       USING ERRCODE = 'P0001';
   END IF;
 
@@ -236,6 +227,18 @@ BEGIN
   ) THEN
     RETURN;
   END IF;
+
+-- Aviso criado ANTES desta correcao nunca foi despachado: os 401 derrubaram a rotina
+-- desde 29/12. Se nada for feito, ele fica em 'pending' para sempre e dispara em bloco
+-- no primeiro despacho que o alcance -- aviso de 3 dias atras no telefone de alguem.
+-- Regra do coordenador (mural 4521): marcado como expirado, NAO APAGADO, para que
+-- a contagem e o historico continuem visiveis. O despacho ja ignora o que tem mais
+-- de 2 dias (`created_at > now() - interval '2 days'`), entao nada dispara daqui.
+UPDATE public.push_notifications
+   SET status = 'expired',
+       sent_at = coalesce(sent_at, now())
+ WHERE status IN ('pending', 'sending')
+   AND created_at < now() - interval '2 days';
 
   PERFORM net.http_post(
     url  := v_base_url || '/send-push-notification?mode=dispatch_pending',
@@ -259,14 +262,12 @@ COMMENT ON FUNCTION public.dispatch_pending_push() IS
 -- a primeira execucao bem-sucedida tentaria entregar tudo de uma vez.
 -- Nada e apagado; o texto do aviso continua na Central de Notificacoes.
 UPDATE public.push_notifications
-   SET status = 'expired',
-       sent_at = coalesce(sent_at, now())
+   SET status = 'expired'
  WHERE status = 'pending'
    AND created_at < now() - interval '2 hours';
 
 UPDATE public.push_notifications
-   SET status = 'expired',
-       sent_at = coalesce(sent_at, now())
+   SET status = 'expired'
  WHERE status = 'sending'
    AND coalesce(sent_at, created_at) < now() - interval '2 hours';
 
