@@ -1,17 +1,25 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 /**
  * Returns a throttled version of the callback that executes at most once per `delay` ms.
  */
-export function useThrottle<T extends (...args: any[]) => void>(
+export function useThrottle<T extends (...args: unknown[]) => void>(
   callback: T,
   delay: number
 ): T {
   const lastCall = useRef(0);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Clear any pending trailing-edge timer on unmount so the callback does not
+  // fire against an unmounted component.
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
   return useCallback(
-    ((...args: any[]) => {
+    ((...args: unknown[]) => {
       const now = Date.now();
       const remaining = delay - (now - lastCall.current);
 

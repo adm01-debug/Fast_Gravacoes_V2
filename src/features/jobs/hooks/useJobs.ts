@@ -5,7 +5,7 @@ import { createAppError, createMutationErrorHandler } from '@/lib/errorHandling'
 import { QUERY_KEYS, STALE_TIMES } from '@/lib/queryConfig';
 import { jobsService } from '../services/jobsService';
 import type { Job, JobStatus } from '../services/jobsService';
-import { useTechniques } from './useTechniques';
+import { useTechniques } from '../index';
 import type { Technique } from '../services/techniquesService';
 
 // Error context for debugging
@@ -83,7 +83,7 @@ export function useUpdateJob() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGINATED_JOBS });
     },
     onError: createMutationErrorHandler('Erro ao atualizar job'),
   });
@@ -102,7 +102,7 @@ export function useDeleteJob() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGINATED_JOBS });
     },
     onError: createMutationErrorHandler('Erro ao excluir job'),
   });
