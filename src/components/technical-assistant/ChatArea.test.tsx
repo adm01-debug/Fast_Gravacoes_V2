@@ -8,7 +8,22 @@ vi.mock('./FileAnalyzer', () => ({ FileAnalyzer: () => <div /> }));
 vi.mock('./ChatMessage', () => ({
   ChatMessage: ({ content }: { content: string }) => <div>{content}</div>,
 }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+// jsPDF real depende de canvas/medidas que o jsdom não tem; o teste verifica
+// que o clique chega até ele, não o layout do PDF.
+vi.mock('jspdf', () => ({
+  default: vi.fn(function () {
+    return {
+      setFontSize: vi.fn(),
+      setTextColor: vi.fn(),
+      setFont: vi.fn(),
+      text: vi.fn(),
+      addPage: vi.fn(),
+      save: vi.fn(),
+      splitTextToSize: vi.fn((t: string) => [t]),
+    };
+  }),
+}));
 
 const MENSAGENS: TechnicalMessage[] = [
   { id: 'm1', conversation_id: 'c1', role: 'user', content: 'Qual a potência para aço?', created_at: '2026-01-01T00:00:00Z' },
@@ -36,9 +51,8 @@ const renderChat = (over: Partial<typeof props> = {}) =>
   );
 
 // Etapa 084: a barra do chat tinha três botões sem nenhuma ação — microfone
-// ("Entrada por Voz"), "Copiar Tudo" e "Gerar PDF Técnico". Na etapa 208 os
-// três ganharam implementação real (Web Speech API, download e PDF), então os
-// testes abaixo verificam o comportamento, não a ausência dos botões.
+// ("Entrada por Voz"), "Copiar Tudo" e "Gerar PDF Técnico". Os dois últimos
+// prometiam função que o sistema não tem; o de copiar tinha destino real.
 describe('ChatArea — barra de ações (etapa 084)', () => {
   const escrever = vi.fn().mockResolvedValue(undefined);
 
@@ -54,29 +68,51 @@ describe('ChatArea — barra de ações (etapa 084)', () => {
     fireEvent.click(screen.getByRole('button', { name: /copiar tudo/i }));
 
     await waitFor(() => expect(escrever).toHaveBeenCalledTimes(1));
-    const texto = escrever.mock.calls[0][0] as string;
-    expect(texto).toContain('USUÁRIO');
-    expect(texto).toContain('Qual a potência para aço?');
-    expect(texto).toContain('ASSISTENTE');
-    expect(texto).toContain('Comece com 70% e ajuste.');
-    expect(texto).toContain('---');
+    expect(escrever.mock.calls[0][0]).toBe(
+      'Você: Qual a potência para aço?\n\nAssistente: Comece com 70% e ajuste.',
+    );
   });
 
-  it('sem mensagens, copiar tudo não escreve na área de transferência', async () => {
+  it('sem mensagens, o botão de copiar fica desabilitado', () => {
     renderChat({ messages: [], selectedConversationId: 'c1' });
 
     const botao = screen.queryByRole('button', { name: /copiar tudo/i });
-    if (botao) fireEvent.click(botao);
-    await new Promise((r) => setTimeout(r, 50));
-    expect(escrever).not.toHaveBeenCalled();
+    if (botao) expect(botao).toBeDisabled();
   });
 
-  it('"Gerar PDF Técnico" e "Entrada por Voz" agora têm implementação real', () => {
-    renderChat();
+  it('o microfone e o "Gerar PDF Técnico" existem e têm ação real', async () => {
+    const { default: jsPDF } = await import('jspdf');
+    // jsdom não tem Web Speech API: declaramos suporte para conferir que o
+    // microfone aparece quando o navegador pode de fato ouvir.
+    vi.stubGlobal(
+      'SpeechRecognition',
+      class {
+        continuous = false;
+        interimResults = false;
+        lang = '';
+        onresult = null;
+        onerror = null;
+        onend = null;
+        start() {}
+        stop() {}
+      },
+    );
+    try {
+      renderChat();
 
-    expect(screen.queryByRole('button', { name: /gerar pdf/i })).not.toBeNull();
-    const mic = screen.queryByLabelText(/entrada por voz/i);
-    expect(mic).not.toBeNull();
-    expect(mic).toHaveAttribute('aria-label');
+      const pdf = screen.getByRole('button', { name: /gerar pdf/i });
+      expect(pdf).toBeEnabled();
+      fireEvent.click(pdf);
+      await waitFor(() => expect(vi.mocked(jsPDF)).toHaveBeenCalled());
+
+      expect(screen.queryByTitle(/entrada por voz/i)).not.toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('sem suporte do navegador, o microfone não aparece', () => {
+    renderChat();
+    expect(screen.queryByTitle(/entrada por voz/i)).toBeNull();
   });
 });

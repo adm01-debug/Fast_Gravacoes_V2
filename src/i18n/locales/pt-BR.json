@@ -412,7 +412,6 @@
     "product": "Produto",
     "deliveryForecast": "Previsão de Entrega",
     "shippingStatus": "Status de Envio",
-    "productionEvidence": "Evidências de Produção",
     "supportMessage": "Alguma dúvida sobre seu pedido? Entre em contato com seu consultor comercial mencionando a OS {{order}}.",
     "steps": {
       "received": "Recebido",
