@@ -170,9 +170,7 @@
       "delayed": "Atrasado",
       "rework": "Retrabalho",
       "buffer": "Buffer",
-      "packaging": "Embalagem",
-      "waiting_art": "Aguardando arte",
-      "waiting_material": "Aguardando material"
+      "packaging": "Embalagem"
     },
     "lostPieces": "Peças Perdidas",
     "producedQuantity": "Quantidade Produzida",
