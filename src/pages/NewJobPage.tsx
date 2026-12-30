@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -21,6 +21,7 @@ import { ptBR } from 'date-fns/locale';
 import { Stepper, type StepperStep } from '@/components/ui/stepper';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { FlowOnboarding } from '@/components/onboarding/FlowOnboarding';
 import { MachineSuggestionPanel } from '@/components/scheduling/MachineSuggestionPanel';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -106,6 +107,7 @@ const FIELD_LABELS: Partial<Record<keyof JobFormValues, string>> = {
   machine_id: 'Máquina',
   start_time: 'Início',
   end_time: 'Fim',
+  dispatch_deadline: 'Data-limite de despacho',
   notes: 'Observações',
   gravure_color: 'Cor da gravação',
 };
@@ -119,6 +121,7 @@ const defaultValues: JobFormInput = {
   machine_id: '',
   start_time: '',
   end_time: '',
+  dispatch_deadline: '',
   notes: '',
   priority: 'medium',
   gravure_color: '',
@@ -158,6 +161,10 @@ export function ReviewStep({
         <ReviewItem label="Técnica" value={techniqueName ?? ''} />
         <ReviewItem label="Máquina" value={machineName ?? ''} />
         <ReviewItem label="Data" value={scheduledDate} />
+        <ReviewItem
+          label="Data-limite de despacho"
+          value={values.dispatch_deadline ? values.dispatch_deadline.split('-').reverse().join('/') : ''}
+        />
         <ReviewItem
           label="Horário"
           value={
@@ -383,6 +390,7 @@ export default function NewJobPage() {
         scheduled_date: date ? format(date, 'yyyy-MM-dd') : null,
         start_time: data.start_time || null,
         end_time: data.end_time || null,
+        ...(data.dispatch_deadline ? { dispatch_deadline: data.dispatch_deadline } : {}),
         notes: data.notes || null,
         priority: data.priority,
         gravure_color: data.gravure_color || null,
@@ -461,6 +469,8 @@ export default function NewJobPage() {
           description="Cadastre um novo job de produção"
           showBreadcrumbs={false}
         />
+
+        <FlowOnboarding flow="new-job" />
 
         {/* Stepper de progresso */}
         {/* A.18.121: leitor de tela não tinha noção de progresso — o stepper
@@ -660,6 +670,25 @@ export default function NewJobPage() {
                     </div>
                   </div>
 
+                  <div className="space-y-2">
+                    <Label htmlFor="dispatch_deadline">Data-limite de despacho</Label>
+                    <Controller
+                      name="dispatch_deadline"
+                      control={control}
+                      render={({ field }) => (
+                        <Input
+                          {...field}
+                          id="dispatch_deadline"
+                          type="date"
+                          value={field.value ?? ''}
+                          aria-invalid={Boolean(errors.dispatch_deadline)}
+                          className={cn('md:max-w-xs', errors.dispatch_deadline && 'border-destructive')}
+                        />
+                      )}
+                    />
+                    <p className="text-xs text-muted-foreground">Dia em que a OS precisa sair para a expedição. Opcional.</p>
+                  </div>
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="priority">Prioridade</Label>
@@ -735,15 +764,15 @@ export default function NewJobPage() {
                       <ArrowRight className="h-4 w-4 ml-2" />
                     </Button>
                   ) : (
-                    <Button
+                    <LoadingButton
                       type="submit"
                       className="gradient-primary"
-                      disabled={isSubmitting}
+                      isLoading={isSubmitting}
                       aria-busy={isSubmitting || undefined}
                     >
                       <Plus className="h-4 w-4 mr-2" />
                       {isSubmitting ? 'Criando...' : 'Criar Job'}
-                    </Button>
+                    </LoadingButton>
                   )}
                 </div>
               </div>
