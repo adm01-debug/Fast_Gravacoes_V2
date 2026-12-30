@@ -8,7 +8,6 @@ import { useDetailedAuditTrail } from '@/features/admin';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { KPIData } from '@/features/analytics/hooks/useKPIs';
-import { PersistedKPIAlerts } from './PersistedKPIAlerts';
 
 interface KPIAlertsTabProps {
   goalAlerts: Array<{
@@ -28,8 +27,6 @@ const KPIAlertsTabComponent = ({
 
   return (
     <div className="space-y-6">
-      <PersistedKPIAlerts />
-
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Goals Alerts */}
         <div className="space-y-6">
@@ -135,10 +132,10 @@ const KPIAlertsTabComponent = ({
                         <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center">
                           <User className="h-3 w-3 text-muted-foreground" />
                         </div>
-                        <span className="text-xs font-medium">Operador</span>
+                        <span className="text-xs font-medium">{log.profiles?.full_name || 'Operador'}</span>
                       </div>
                       <span className="text-[10px] text-muted-foreground">
-                        {log.created_at ? format(new Date(log.created_at), "dd MMM, HH:mm", { locale: ptBR }) : '-'}
+                        {format(new Date(log.changed_at), "dd MMM, HH:mm", { locale: ptBR })}
                       </span>
                     </div>
                     <div>
@@ -153,8 +150,14 @@ const KPIAlertsTabComponent = ({
                       <div className="mt-2 text-[11px] text-muted-foreground bg-muted/30 p-2 rounded">
                         <div className="flex justify-between">
                           <span>Status:</span>
-                          <span className="font-medium text-foreground">{log.previous_status ?? 'criada'} → {log.new_status}</span>
+                          <span className="font-medium text-foreground">{log.old_status} → {log.new_status}</span>
                         </div>
+                        {log.new_produced_quantity !== log.old_produced_quantity && (
+                          <div className="flex justify-between">
+                            <span>Produzido:</span>
+                            <span className="font-medium text-foreground">{log.new_produced_quantity}</span>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
