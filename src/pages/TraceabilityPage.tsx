@@ -34,6 +34,7 @@ import {
 import { Progress } from '@/components/ui/progress';
 import { useProductionLots, useTraceabilityMutations, ProductionLot } from '@/features/inventory';
 import { useJobs } from '@/features/jobs';
+import { lotFormSchema } from '@/features/jobs/types/lot.schema';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import LotDetailsModal from '@/components/traceability/LotDetailsModal';
@@ -184,8 +185,18 @@ export default function TraceabilityPage() {
 
 
   const handleCreateLot = () => {
-    if (!newLot.lot_number || !newLot.product_name || newLot.quantity <= 0) {
-      toast.error('Preencha todos os campos obrigatórios');
+    // A checagem manual so via campo vazio e quantidade <= 0: deixava passar
+    // quantidade fracionada, numero de lote/produto acima do limite da coluna e
+    // job_id que nao e uuid — o erro so aparecia como falha do banco.
+    const validacao = lotFormSchema.safeParse({
+      lot_number: newLot.lot_number,
+      product_name: newLot.product_name,
+      quantity: newLot.quantity,
+      job_id: newLot.job_id || null,
+      notes: newLot.notes || null,
+    });
+    if (!validacao.success) {
+      toast.error(validacao.error.issues[0].message);
       return;
     }
     // Mesmo padrao do embarque: o rascunho so cai quando o lote e criado; se a
@@ -522,10 +533,10 @@ export default function TraceabilityPage() {
                         </TableCell>
                         <TableCell className="text-right pr-6">
                            <div className="flex justify-end gap-1">
-                             <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Ver detalhes do lote ${lot.lot_number}`} onClick={() => setSelectedLot(lot)}><Eye className="h-4 w-4" /></Button>
-                             <Button variant="ghost" size="icon" className="h-8 w-8 text-primary" aria-label={`Ver genealogia do lote ${lot.lot_number}`} onClick={() => { setSelectedLot(lot); setShowGenealogyView(true); }}><GitBranch className="h-4 w-4" /></Button>
-                             <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Abrir QR code do lote ${lot.lot_number}`} onClick={() => setQrLot(lot)}><QrCode className="h-4 w-4" /></Button>
-                             <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Imprimir etiqueta do lote ${lot.lot_number}`} onClick={() => setLabelLots([lot])}><Tag className="h-4 w-4" /></Button>
+                             <Button variant="ghost" size="icon" aria-label={`Ver detalhes do lote ${lot.lot_number}`} onClick={() => setSelectedLot(lot)}><Eye className="h-4 w-4" /></Button>
+                             <Button variant="ghost" size="icon" className="text-primary" aria-label={`Ver genealogia do lote ${lot.lot_number}`} onClick={() => { setSelectedLot(lot); setShowGenealogyView(true); }}><GitBranch className="h-4 w-4" /></Button>
+                             <Button variant="ghost" size="icon" aria-label={`Abrir QR code do lote ${lot.lot_number}`} onClick={() => setQrLot(lot)}><QrCode className="h-4 w-4" /></Button>
+                             <Button variant="ghost" size="icon" aria-label={`Imprimir etiqueta do lote ${lot.lot_number}`} onClick={() => setLabelLots([lot])}><Tag className="h-4 w-4" /></Button>
                            </div>
                         </TableCell>
                       </TableRow>
