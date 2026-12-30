@@ -3,7 +3,7 @@ import * as Sentry from '@sentry/react';
 
 vi.mock('@sentry/react', () => ({
   addBreadcrumb: vi.fn(),
-  captureMessage: vi.fn(),
+  metrics: { count: vi.fn(), distribution: vi.fn() },
 }));
 
 type Telemetria = typeof import('@/lib/navTelemetry');
@@ -20,7 +20,7 @@ async function carregarTelemetria(ativa = true): Promise<Telemetria> {
 }
 
 const mensagens = () =>
-  vi.mocked(Sentry.captureMessage).mock.calls.map(([msg]) => String(msg));
+  vi.mocked(Sentry.metrics.count).mock.calls.map(([nome]) => String(nome));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -52,7 +52,7 @@ describe('A.23.19 — sequência de voltas (usuário preso)', () => {
     t.trackNavBack('button', 'fallback');
     t.trackNavBack('button', 'fallback');
     t.trackNavBack('button', 'fallback');
-    expect(Sentry.captureMessage).not.toHaveBeenCalled();
+    expect(Sentry.metrics.count).not.toHaveBeenCalled();
     expect(Sentry.addBreadcrumb).not.toHaveBeenCalled();
     expect(t.sequenciaDeVoltasAtual()).toBe(3);
   });
@@ -99,11 +99,12 @@ describe('A.23.21 / A.23.24 — eventos contáveis de tela e de funil', () => {
     t.trackNav404('/relatorios/antigo');
     t.trackFlowStep('nova-ordem', 2, 4, 'Cliente');
 
-    const [primeira, segunda] = vi.mocked(Sentry.captureMessage).mock.calls;
-    expect(String(primeira[0])).toBe('nav.404');
-    expect((primeira[1] as { extra: { pathname: string } }).extra.pathname).toBe('/relatorios/antigo');
-    // flow.step é amostrado em 10%: pode não emitir; o breadcrumb é sempre gravado.
-    expect(String(segunda?.[0] ?? 'flow.step')).toBe('flow.step');
+    expect(Sentry.metrics.count).toHaveBeenCalledWith('nav.404', 1, {
+      attributes: { pathname: '/relatorios/antigo' },
+    });
+    expect(Sentry.metrics.count).toHaveBeenCalledWith('flow.step', 1, {
+      attributes: { fluxo: 'nova-ordem', etapa: 2, total: 4, rotulo: 'Cliente' },
+    });
     expect(Sentry.addBreadcrumb).toHaveBeenCalledWith(
       expect.objectContaining({ message: expect.stringContaining('flow.step nova-ordem 2/4') }),
     );
