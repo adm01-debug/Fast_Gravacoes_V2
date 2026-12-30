@@ -19,7 +19,6 @@ import { TechnicalTelemetryPanel } from "@/components/technical-assistant/Techni
 import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
-import { createSseDataReader } from "@/lib/sseDataReader";
 import { exportConversationPdf, nomeDoArquivoRelatorioSPC } from "@/lib/assistantReportPdf";
 import type { DocumentoAnalisado } from "@/components/technical-assistant/lerDocumento";
 import { OfflineOverlay, useNetworkStatus } from "@/hooks/useNetworkStatus";
@@ -92,19 +91,14 @@ const TechnicalAssistantPage = () => {
   const streamChat = async (
     userMessages: { role: string; content: string }[],
     documento?: DocumentoAnalisado | null,
-    diagnostico?: boolean,
   ) => {
     const resp = await edgeFunctionFetch("technical-assistant", {
       method: "POST",
-      body: JSON.stringify({
-        messages: userMessages,
-        ...(documento
-          ? { customKnowledge: `DOCUMENTO ANEXADO: ${documento.nome}\n\n${documento.conteudo}` }
-          : {}),
-        // A.11.31: o toggle "Diagnostic Mode" so trocava className. Agora ele
-        // chega a funcao e muda o roteiro da resposta.
-        ...(diagnostico ? { modo: 'diagnostico' } : {}),
-      }),
+      body: JSON.stringify(
+        documento
+          ? { messages: userMessages, customKnowledge: `DOCUMENTO ANEXADO: ${documento.nome}\n\n${documento.conteudo}` }
+          : { messages: userMessages },
+      ),
     });
     if (!resp.ok || !resp.body) throw new Error("Falha ao conectar com o assistente");
 
@@ -112,8 +106,15 @@ const TechnicalAssistantPage = () => {
     const decoder = new TextDecoder();
     let assistantContent = "";
 
-    // N44: so eventos SSE completos chegam ao parse (ver sseDataReader).
-    const aplicarEvento = (jsonStr: string) => {
+    // N44: o pedaco lido do stream nao respeita a fronteira do evento. Dividir
+    // cada pedaco em '\n' e tentar JSON.parse jogava fora a metade que veio
+    // cortada e a resposta do assistente aparecia com buracos. Agora o texto so
+    // e processado em eventos completos (separados por linha em branco).
+    let bufferSse = "";
+    const aplicarEvento = (line: string) => {
+      if (!line.startsWith('data: ')) return;
+      const jsonStr = line.slice(6).trim();
+      if (jsonStr === '[DONE]') return;
       try {
         const parsed = JSON.parse(jsonStr);
         const content = parsed.choices?.[0]?.delta?.content;
@@ -130,18 +131,23 @@ const TechnicalAssistantPage = () => {
         // Evento malformado do provedor: ignora so ele, sem derrubar o stream.
       }
     };
-    const leitorSse = createSseDataReader(aplicarEvento);
 
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      leitorSse.push(decoder.decode(value, { stream: true }));
+      bufferSse += decoder.decode(value, { stream: true });
+      const eventos = bufferSse.split('\n\n');
+      bufferSse = eventos.pop() ?? '';
+      for (const evento of eventos) {
+        for (const line of evento.split('\n')) aplicarEvento(line);
+      }
     }
-    leitorSse.flush();
+    // Sobra sem a linha em branco final (servidor que fecha sem '\n\n').
+    for (const line of bufferSse.split('\n')) aplicarEvento(line);
     return assistantContent;
   };
 
-  const sendMessage = async (text?: string, documento?: DocumentoAnalisado | null, diagnostico?: boolean) => {
+  const sendMessage = async (text?: string, documento?: DocumentoAnalisado | null) => {
     const messageText = text || input.trim() || (documento ? `Analise o documento anexado: ${documento.nome}` : '');
     if (!messageText || !selectedConversationId) return;
     
@@ -167,10 +173,9 @@ const TechnicalAssistantPage = () => {
       const assistantResponse = await streamChat(
         [...localMessages, userMsg].map(m => ({ role: m.role, content: m.content })),
         documento,
-        diagnostico,
       );
       await addMessage.mutateAsync({ role: "assistant", content: assistantResponse });
-    } catch {
+    } catch (error) {
       toast.error("Erro no processamento");
     } finally { 
       setIsStreaming(false); 
@@ -195,10 +200,7 @@ const TechnicalAssistantPage = () => {
             </Badge>
             <div className="flex items-center gap-1.5">
               <span className={cn("w-2 h-2 rounded-full", isOnline ? "bg-success motion-safe:animate-pulse" : "bg-destructive")} aria-hidden="true"></span>
-              {/* A.11.47: o rotulo fixo antigo afirmava sincronia com o servidor
-                  sem checar nada. O texto agora diz so o que o navegador sabe:
-                  se ha conexao de rede. */}
-              <span className="text-[11px] font-bold text-muted-foreground uppercase">{isOnline ? "Conexão com a internet ativa" : "Sem conexão com a internet"}</span>
+              <span className="text-[11px] font-bold text-muted-foreground uppercase">{isOnline ? "Sincronizado com SPC" : "Sem conexao com o servidor"}</span>
             </div>
           </div>
           <div className="flex items-center gap-2">

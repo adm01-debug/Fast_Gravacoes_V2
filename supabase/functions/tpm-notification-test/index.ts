@@ -8,7 +8,7 @@
 //
 // Docs: https://supabase.com/docs/guides/functions
 
-import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
+import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 
 import { authenticate, jsonError, jsonOk, requireRole } from '../_shared/auth.ts';

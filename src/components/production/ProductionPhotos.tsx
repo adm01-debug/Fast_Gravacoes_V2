@@ -104,7 +104,7 @@ export function ProductionPhotos({
                       size="icon"
                       className="absolute left-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/10 hover:bg-white/20 text-white border-none"
                       onClick={handlePrev}
-                     aria-label="Mês anterior">
+                    >
                       <ChevronLeft className="h-8 w-8" />
                     </Button>
                     <Button
@@ -112,7 +112,7 @@ export function ProductionPhotos({
                       size="icon"
                       className="absolute right-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/10 hover:bg-white/20 text-white border-none"
                       onClick={handleNext}
-                     aria-label="Próximo mês">
+                    >
                       <ChevronRight className="h-8 w-8" />
                     </Button>
                   </>
