@@ -28,6 +28,7 @@ interface TPMParameterAlert {
 export function TPMParameterAlerts() {
   const [alerts, setAlerts] = useState<TPMParameterAlert[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const isMountedRef = useRef(true);
 
   const fetchAlerts = async () => {
@@ -44,8 +45,12 @@ export function TPMParameterAlerts() {
 
       if (error) throw error;
       setAlerts((data ?? []) as unknown as TPMParameterAlert[]);
+      setLoadError(null);
     } catch (err) {
       logger.warn('Falha ao carregar alertas de parâmetros TPM', err, 'TPMParameterAlerts');
+      // Falha de leitura nao pode se passar por "nenhum desvio": o painel
+      // precisa aparecer com o aviso para ninguem assumir maquina regulada.
+      setLoadError('Não foi possível carregar os desvios de regulagem.');
     } finally {
       setIsLoading(false);
     }
@@ -65,12 +70,21 @@ export function TPMParameterAlerts() {
 
   const resolveAlert = async (id: string) => {
     try {
-      const { error } = await supabase
+      // A policy de UPDATE e restrita a admin/coordenador: para os demais a
+      // RLS filtra a linha e o update volta sem erro e sem linha afetada, com
+      // o desvio ainda aberto. So confirma quando a linha volta.
+      const { data, error } = await supabase
         .from('tpm_parameter_alerts')
         .update({ is_resolved: true })
-        .eq('id', id);
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
 
       if (error) throw error;
+      if (!data) {
+        toast.error('Desvio não foi marcado: sem permissão para resolver este alerta');
+        return;
+      }
       toast.success('Alerta resolvido');
       fetchAlerts();
     } catch (err) {
@@ -78,7 +92,7 @@ export function TPMParameterAlerts() {
     }
   };
 
-  if (alerts.length === 0 && !isLoading) return null;
+  if (alerts.length === 0 && !isLoading && !loadError) return null;
 
   return (
     <Card className="card-glass border-warning/30">
@@ -87,12 +101,24 @@ export function TPMParameterAlerts() {
           <Zap className="h-5 w-5" />
           Desvios de Regulagem Técnica
           <Badge variant="outline" className="ml-2 bg-warning/10 border-warning/30 text-warning">
-            {alerts.length}
+            {loadError ? '—' : alerts.length}
           </Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 max-h-[400px] overflow-y-auto">
-        {isLoading ? (
+        {loadError ? (
+          <div className="py-4 text-center space-y-2">
+            <p className="text-sm text-destructive">{loadError}</p>
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-8 text-xs"
+              onClick={() => { setLoadError(null); void fetchAlerts(); }}
+            >
+              Tentar novamente
+            </Button>
+          </div>
+        ) : isLoading ? (
           <div className="py-4 text-center text-muted-foreground">Carregando desvios...</div>
         ) : (
           alerts.map((alert) => (
