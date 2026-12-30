@@ -74,12 +74,7 @@ Duas armadilhas de leitura do gate:
 | `visual-baselines.yml` | **dispatch only** | Gera os snapshots de regressão visual no ambiente do CI; o artifact é commitado à mão. Sem `concurrency` |
 | `db-admin.yml` | **dispatch only** (`mode: inspect\|apply`) | GUCs `app.settings.*` e secrets de Edge Function; `apply` só na `main` |
 | `migration-repair.yml` | **dispatch only** (`inspect_only`) | Reconcilia o histórico de migrations para desbloquear `db push` |
-| `automation-local.yml` | `pull_request` em `main` + dispatch | Contratos da automação local (`npm run automation:test`) — é o outro check obrigatório do branch protection |
-| `branch-hygiene-audit.yml` | cron `56 7 * * 1` + dispatch | Relatório semanal de branches e KPI do GitHub Actions, publicado em issue |
-| `db-backup.yml` | cron `17 5 * * *` + schedule/dispatch | Dump de `public` + `app_private`, upload do artifact e restore-test num Postgres descartável |
-| `dependency-review.yml` | `pull_request` em `main` | Revisão de dependências novas da PR (ignora Dependabot e forks) |
-| `inventario-estado-semanal.yml` | cron `27 10 * * 1` + dispatch | Regenera o inventário (`scripts/inventario/`) e entrega por PR na branch `automation/inventario-estado` — nunca faz push em `main` |
-| `settings-guard.yml` | cron `15 7 * * *` + dispatch | Confere branch protection e campos de merge; sem `SETTINGS_GUARD_TOKEN` sai como NÃO VERIFICÁVEL (warning) |
+
 Secrets usados (só nomes): `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_ID`, `SUPABASE_DB_PASSWORD`,
 `SUPABASE_DB_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,
 `VITE_ALERT_WEBHOOK_URL`, `E2E_EMAIL`, `E2E_PASSWORD`, `E2E_TOTP_SECRET`, `E2E_OPERATOR_EMAIL`,
