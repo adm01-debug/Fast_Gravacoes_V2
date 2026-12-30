@@ -120,9 +120,7 @@ export default function InventoryPage() {
 
         {/* Inventory Stats */}
         <SectionErrorBoundary section="Estatísticas de Inventário">
-          <SectionErrorBoundary section="Stats Inner">
-            <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
-          </SectionErrorBoundary>
+          <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
         </SectionErrorBoundary>
 
         <SectionErrorBoundary section="Abas de Inventário">
@@ -170,8 +168,7 @@ export default function InventoryPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              <SectionErrorBoundary section="Grid de Produtos">
-                {(isLoading || isSearching) ? (
+              {(isLoading || isSearching) ? (
                 <div className="col-span-full">
                   <ProductGridSkeleton />
                 </div>
@@ -197,16 +194,13 @@ export default function InventoryPage() {
                   />
                 ))
               )}
-              </SectionErrorBoundary>
             </div>
           </TabsContent>
 
           <TabsContent value="wms" className="space-y-6 animate-fade-in">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                <div className="lg:col-span-2">
-                  <SectionErrorBoundary section="Mapa WMS">
-                    <WarehouseMap items={items} />
-                  </SectionErrorBoundary>
+                  <WarehouseMap items={items} />
                </div>
                <div className="space-y-6">
                   <Card className="glass-card">
