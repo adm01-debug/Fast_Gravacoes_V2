@@ -1,12 +1,10 @@
-import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
-import { Resend } from 'npm:resend@2.1.0';
+import { createClient } from 'npm:@supabase/supabase-js';
+import { Resend } from 'npm:resend';
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
 import { escapeHtml } from '../_shared/htmlEscape.ts';
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts';
 import { authenticate } from '../_shared/auth.ts';
-import { newDeviceAlertSchema, parseOrError } from '../_shared/validation.ts';
 import { classifyResendSend, MOTIVO_SEM_CREDENCIAL } from '../_shared/emailDelivery.ts';
-import { enviarAvisoAColaboradores, type ConsultaDePerfis } from '../_shared/zapp-send.ts';
 
 interface DeviceInfo {
   user_id: string;
@@ -54,12 +52,14 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const corpoDispositivo = await parseOrError(newDeviceAlertSchema, req, {
-      corsHeaders: cors,
-      mensagemLegada: 'Corpo da requisição inválido',
-    });
-    if (corpoDispositivo.response) return corpoDispositivo.response;
-    const deviceInfo: DeviceInfo = { ...corpoDispositivo.data } as DeviceInfo;
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+      return new Response(JSON.stringify({ error: 'Corpo da requisição inválido' }), {
+        status: 400,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+    const deviceInfo: DeviceInfo = rawBody as DeviceInfo;
     // Trust the already-verified JWT principal, not the body, for identity
     // fields — a caller must not be able to forge device records or trigger
     // alert emails for arbitrary users/addresses.
@@ -310,30 +310,11 @@ Deno.serve(async (req) => {
       }
     }
 
-    // WhatsApp do Zapp (decisão do dono 2026-12-15): o alerta de segurança
-    // também vai ao colaborador no WhatsApp. Canal adicional, nunca bloqueia o
-    // e-mail nem o push: sem as variáveis do Zapp a função segue identica.
-    const whatsapp = await enviarAvisoAColaboradores(
-      supabase as unknown as ConsultaDePerfis,
-      {
-        userIds: [auth.ctx.userId],
-        // Idempotência da porta: um envio por dispositivo, não por tentativa.
-        requestId: `novo-dispositivo-${deviceId}`,
-        titulo: '🔐 Novo dispositivo na sua conta',
-        corpo: [
-          `Login detectado em ${deviceInfo.browser_name || 'navegador desconhecido'} / ${deviceInfo.os_name || 'sistema desconhecido'}.`,
-          `IP: ${deviceInfo.ip_address || 'não disponível'}.`,
-          'Se foi você, ignore. Caso contrário, altere sua senha agora.',
-        ].join('\n'),
-      },
-    );
-
     return new Response(
       JSON.stringify({ 
         success: true, 
         is_new_device: isNewDevice,
-        device_id: deviceId,
-        whatsapp: { sent: whatsapp.enviados, failed: whatsapp.falhas },
+        device_id: deviceId
       }),
       { 
         headers: { ...cors, 'Content-Type': 'application/json' }, 
