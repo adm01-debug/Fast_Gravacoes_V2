@@ -21,6 +21,14 @@
     {"id": "sentry", "profile": "frontend", "question": "Onde está monitoramento?", "expected_terms": ["sentry"]},
     {"id": "pdf", "profile": "all", "question": "Onde exportação PDF aparece?", "expected_terms": ["pdf"]},
     {"id": "excel", "profile": "all", "question": "Onde exportação Excel aparece?", "expected_terms": ["excel"]},
-    {"id": "rls", "profile": "backend", "question": "Onde RLS é mencionado?", "expected_terms": ["rls"]}
+    {"id": "rls", "profile": "backend", "question": "Onde RLS é mencionado?", "expected_terms": ["rls"]},
+    {"id": "backend-gate-deploy", "profile": "all", "question": "Quem verifica o backend antes de o front ir ao ar?", "expected_terms": ["verificar-backend.mjs", "aguardar-backend.mjs"]},
+    {"id": "function-inventory-deploy", "profile": "all", "question": "Onde as Edge Functions esperadas no ambiente são conferidas no CI?", "expected_terms": ["scripts/ci/"]},
+    {"id": "db-inventory", "profile": "all", "question": "O que gera o inventário do banco?", "expected_terms": ["gerar-banco.mjs"]},
+    {"id": "rls-regression", "profile": "all", "question": "Onde há regressão de RLS do banco?", "expected_terms": ["rls-regression.mjs"]},
+    {"id": "db-bridge", "profile": "all", "question": "Qual Edge Function faz a ponte com o banco externo?", "expected_terms": ["external-db-bridge"]},
+    {"id": "edge-health", "profile": "backend", "question": "Quais Edge Functions monitoram a saúde do backend?", "expected_terms": ["health-check", "health-monitor"]},
+    {"id": "edge-cron-alerts", "profile": "backend", "question": "Qual Edge Function avisa falha de cron?", "expected_terms": ["cron-alert-email"]},
+    {"id": "edge-shared-guards", "profile": "backend", "question": "Onde estão CORS, logger e segredo de cron das Edge Functions?", "expected_terms": ["_shared/cors.ts", "_shared/logger.ts", "_shared/cronauth.ts"]}
   ]
 }

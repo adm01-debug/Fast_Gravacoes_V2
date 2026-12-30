@@ -31,6 +31,7 @@ vi.mock('../hooks/usePackagingSlaOverrides', () => ({
     ],
     isLoading: false,
   }),
+  usePackagingSlaOverrideHistory: () => ({ data: [], isLoading: false, error: null }),
   usePackagingSlaOverrideMutations: () => ({
     save: { mutate: vi.fn(), isPending: false },
     remove: { mutate: vi.fn() },
@@ -41,7 +42,7 @@ vi.mock('../hooks/usePackagingSettings', () => ({
   usePackagingSettings: () => ({ data: null }),
 }));
 
-vi.mock('@/features/jobs/hooks/useSchedulingData', () => ({
+vi.mock('@/features/jobs', () => ({
   useTechniquesData: () => ({ data: [] }),
 }));
 

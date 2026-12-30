@@ -7,8 +7,10 @@ vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
 
+const sessao = vi.hoisted(() => ({ user: { id: 'coord-1' } as { id: string } | null }));
+
 vi.mock('@/features/auth', () => ({
-  useAuth: () => ({ user: { id: 'coord-1' } }),
+  useAuth: () => ({ user: sessao.user }),
 }));
 
 vi.mock('@/lib/realtimeChannel', () => ({
@@ -133,5 +135,40 @@ describe('useOperatorGoals — escrita barrada pela RLS', () => {
     });
 
     await waitFor(() => expect(ok).toEqual([true]));
+  });
+});
+
+describe('useOperatorGoals — autoria', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    sessao.user = { id: 'coord-1' };
+  });
+
+  it('não insere meta sem usuário na sessão', async () => {
+    const from = mockFrom();
+    sessao.user = null;
+
+    const { result } = renderHook(() => useOperatorGoals(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    from.mockClear();
+
+    const erros: unknown[] = [];
+    await act(async () => {
+      result.current.createGoal(
+        {
+          operator_id: 'op-1',
+          goal_type: 'efficiency',
+          target_value: 90,
+          period_start: '2026-05-01',
+          period_end: '2026-05-31',
+        },
+        { onError: (e) => erros.push(e) }
+      );
+    });
+
+    await waitFor(() => expect(erros).toHaveLength(1));
+    expect((erros[0] as Error).message).toMatch(/Sessão expirada/);
+    expect(from).not.toHaveBeenCalled();
+    sessao.user = { id: 'coord-1' };
   });
 });
