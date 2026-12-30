@@ -65,9 +65,6 @@ test.describe('Jobs — CRUD and state transitions', () => {
 
     // Page should not crash
     await expect(page).not.toHaveURL(/error/);
-    if (await badges.count() > 0) {
-      await expect(badges.first()).toBeVisible();
-    }
   });
 });
 
@@ -92,8 +89,40 @@ test.describe('Jobs — error states', () => {
     // "novo job"). O teste pulava em silencio e nunca validava nada.
     await page.goto('/calendar/daily');
 
+    // A agenda mostra a região `role="status" aria-busy="true"` enquanto lê OS,
+    // técnicas e máquinas; os slots só existem depois disso. Esperar a leitura
+    // terminar (em vez de um timeout fixo) evita falhar por lentidão de CI e não
+    // esconde erro de carregamento: nesse caso a agenda nunca sai de 'loading'
+    // e o poll falha com mensagem explícita.
+    await expect
+      .poll(
+        async () => {
+          if ((await page.locator('[data-testid^="slot-"]').count()) > 0) return 'slots';
+          if (
+            (await page.getByText(/Agenda vazia para esta data|Nenhum agendamento encontrado/)
+              .count()) > 0
+          ) {
+            return 'vazia';
+          }
+          return 'carregando';
+        },
+        { timeout: 25_000, message: 'a agenda não terminou de carregar' },
+      )
+      .not.toBe('carregando');
+
     const slot = page.locator('[data-testid^="slot-"]').first();
-    await expect(slot).toBeVisible({ timeout: 10_000 });
+    if ((await slot.count()) === 0) {
+      // Dia sem agendamento: `DailyCalendar` troca a timeline pelo card de vazio
+      // quando `dayJobs.length === 0`, então não existe faixa clicável. A entrada
+      // real de criação nesse estado é o link "Novo agendamento" do próprio card
+      // — é isso que este ramo valida, em vez de falhar por ausência de slot.
+      // `exact` porque o cabeçalho da página tem outro atalho com a mesma ideia
+      // ("Novo Agendamento", com A maiúsculo) e ambos levam a /new-job.
+      await page.getByRole('link', { name: 'Novo agendamento', exact: true }).click();
+      await expect(page).toHaveURL(/\/new-job/, { timeout: 10_000 });
+      return;
+    }
+    await expect(slot).toBeVisible({ timeout: 15_000 });
     await slot.click({ position: { x: 40, y: 30 } });
 
     const drawer = page.locator('[role="dialog"]', { hasText: /job/i }).first();

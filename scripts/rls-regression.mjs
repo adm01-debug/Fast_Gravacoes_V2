@@ -173,6 +173,45 @@ export async function signInWithRetry(signIn, { attempts = 6, delayMs = (n) => M
   return null;
 }
 
+/**
+ * Grava o veredito em public.rls_test_results, a tabela que o painel
+ * RlsTestResultsPanel (src/features/admin/components/security) le. Ate aqui
+ * nenhum codigo gravava nela e o painel aparecia sempre vazio (A.20.125).
+ *
+ * A policy de INSERT so existe para service_role (a de SELECT libera
+ * authenticated), por isso a gravacao usa SUPABASE_SERVICE_ROLE_KEY. Sem esse
+ * secret o gate de RLS continua valido - so nao alimenta o painel, e o motivo
+ * fica impresso em vez de virar falha silenciosa.
+ *
+ * Nunca derruba o gate: o veredito ja foi calculado e falhar aqui esconderia
+ * justamente a informacao que o painel existe para mostrar.
+ */
+async function recordResult({ testName, tableName, role, operation, passed, errorMessage }) {
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceRoleKey) {
+    console.log('# rls_test_results: gravacao pulada (sem SUPABASE_SERVICE_ROLE_KEY) - o painel de testes de RLS nao recebe esta execucao.');
+    return;
+  }
+  try {
+    const admin = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { error } = await admin.from('rls_test_results').insert({
+      test_name: testName,
+      table_name: tableName,
+      role,
+      operation,
+      passed,
+      error_message: errorMessage ?? null,
+    });
+    if (error) {
+      console.log(`# rls_test_results: nao gravou (${error.code}): ${error.message}`);
+    }
+  } catch (err) {
+    console.log(`# rls_test_results: nao gravou (${describe(err)})`);
+  }
+}
+
 async function main() {
   const foreignUserId = assertValidUuid(FOREIGN_USER_ID);
 
@@ -245,6 +284,28 @@ async function main() {
     console.log('✅ Auditoria de OS: verify_audit_chain respondeu sem erro de gatilho.');
   }
 
+  // A.20.97: `exec_sql` é o helper do Supabase-MCP — SQL arbitrário com
+  // SECURITY DEFINER (owner postgres). Se `authenticated` puder chamá-lo via
+  // PostgREST, RLS e RBAC do sistema inteiro deixam de valer para qualquer
+  // usuário logado. Já aconteceu uma vez: a migration
+  // 20261203170000_f236_revogar_anon_funcoes_privilegiadas.sql concede EXECUTE
+  // a `authenticated` num laço sobre pg_proc, sem lista de exceções, e devolveu
+  // o privilégio que 20260905120000_revoke_exec_sql_public_access.sql havia
+  // tirado. Esta sonda falha fechado: se o banco permitir a chamada, o gate
+  // fica vermelho antes de alguém explorar. Esperado: 42501 (sem privilégio).
+  // Qualquer outro erro (PGRST202: função ausente) também serve — nos dois
+  // casos o operador não executou SQL.
+  const { error: execSqlError } = await supabase.rpc('exec_sql', { sql: 'select 1' });
+  const execSqlBlocked = Boolean(execSqlError)
+    && (execSqlError.code === '42501' || execSqlError.code === 'PGRST202');
+  if (!execSqlBlocked) {
+    console.error('\n# ❌ Privilegio: FALHOU — o operador (authenticated) executou exec_sql via PostgREST.');
+    console.error('# exec_sql roda SQL livre como owner (SECURITY DEFINER) e anula RLS/RBAC. Veja supabase/migrations/20261223210000_a2097_exec_sql_sem_authenticated.sql.');
+    await supabase.auth.signOut({ scope: 'local' });
+    process.exit(1);
+  }
+  console.log('✅ Privilegio: exec_sql nao e executavel por authenticated.');
+
   const { error: insertError } = await supabase.from('technical_conversations').insert({
     user_id: foreignUserId,
   });
@@ -256,6 +317,14 @@ async function main() {
   if (!insertError) {
     console.error('\n# ❌ RLS regression: FALHOU — operador conseguiu inserir technical_conversations em nome de outro usuário.');
     console.error('# A policy "Users can create their own conversations" (technical_conversations, INSERT) não está mais restringindo user_id.');
+    await recordResult({
+      testName: 'technical_conversations insert em nome de outro usuario',
+      tableName: 'technical_conversations',
+      role: 'authenticated',
+      operation: 'INSERT',
+      passed: false,
+      errorMessage: 'INSERT aceito: a policy deixou de restringir user_id',
+    });
     process.exit(1);
   }
 
@@ -266,6 +335,15 @@ async function main() {
   }
 
   console.log('✅ RLS regression: technical_conversations INSERT corretamente rejeitado para user_id de outro usuário (42501).');
+
+  await recordResult({
+    testName: 'technical_conversations insert em nome de outro usuario',
+    tableName: 'technical_conversations',
+    role: 'authenticated',
+    operation: 'INSERT',
+    passed: true,
+    errorMessage: insertError.message,
+  });
 }
 
 // Só executa quando chamado direto — importar o módulo (p.ex. para testar
