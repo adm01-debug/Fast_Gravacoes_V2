@@ -4,7 +4,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
-  Handshake,
   Settings,
   CheckCircle2,
   XCircle,
@@ -26,17 +25,6 @@ interface Integration {
   lastSync?: Date;
 }
 
-const integracoesBase: Integration[] = [
-  {
-    id: "crm",
-    name: "CRM / Negócios",
-    description: "Funil comercial nativo (substitui o Bitrix24)",
-    icon: <Handshake className="h-5 w-5" />,
-    status: "connected",
-    enabled: true,
-  },
-];
-
 export default function IntegrationHub() {
   // Antes o card "ERP API" era constante: dizia "Conectado" mesmo sem nenhuma
   // chave emitida. Agora reflete a tabela public.erp_api_keys.
@@ -51,7 +39,6 @@ export default function IntegrationHub() {
   );
 
   const integrations: Integration[] = React.useMemo(() => [
-    ...integracoesBase,
     {
       id: "erp",
       name: "ERP API",
@@ -111,7 +98,7 @@ export default function IntegrationHub() {
                     aria-label={`${integration.name}: ${integration.enabled ? "ativo" : "inativo"}`}
                     title={integration.id === "erp"
                       ? "A conexão é definida pelas chaves em Administração › API ERP"
-                      : "Módulo nativo do sistema"}
+                      : "A conexão é configurada na tela do próprio canal"}
                   />
                 </div>
               </CardHeader>
@@ -122,11 +109,6 @@ export default function IntegrationHub() {
                     <span>{carregando ? "Verificando..." : status.label}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    {integration.id === "crm" && (
-                      <Button asChild variant="outline" size="sm">
-                        <Link to="/crm">Abrir CRM</Link>
-                      </Button>
-                    )}
                     {integration.lastSync && (
                       <span className="text-xs text-muted-foreground">
                         Sync: {integration.lastSync.toLocaleTimeString("pt-BR")}
@@ -140,6 +122,16 @@ export default function IntegrationHub() {
         })}
       </div>
 
+      {/* O CRM próprio (negócios/kanban) vive em /kanban desde o descomissionamento
+          do Bitrix24: o hub aponta para a tela, sem duplicar o pipeline. */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+        <p className="text-xs text-muted-foreground">
+          Os negócios da Promo ficam no <strong>CRM</strong> do próprio sistema, ligados às ordens de serviço.
+        </p>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/kanban">Abrir CRM</Link>
+        </Button>
+      </div>
       <WebhooksPanel />
       {/* Webhooks de ENTRADA: a edge function `webhook-handler` recebe do
           ERP/CRM, valida a assinatura HMAC e grava em webhook_logs; chaves e
