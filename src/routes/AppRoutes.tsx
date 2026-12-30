@@ -50,6 +50,7 @@ const ABCCostingDashboard = lazyWithRetry(() => import("@/pages/ABCCostingDashbo
 const TPMDashboard = lazyWithRetry(() => import("@/pages/TPMDashboard"));
 const MLPredictionsDashboard = lazyWithRetry(() => import("@/pages/MLPredictionsDashboard"));
 const BIDashboard = lazyWithRetry(() => import("@/pages/BIDashboard"));
+const CodeQualityDashboard = lazyWithRetry(() => import("@/pages/CodeQualityDashboard"));
 const NotificationsPage = lazyWithRetry(() => import("@/pages/NotificationsPage"));
 const TraceabilityPage = lazyWithRetry(() => import("@/pages/TraceabilityPage"));
 const SPCDashboard = lazyWithRetry(() => import("@/pages/SPCDashboard"));
@@ -246,7 +247,7 @@ export function AnimatedRoutes() {
         {/* Knowledge & Documents */}
         <Route path="/assistant" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><TechnicalAssistantPage /></ProtectedPage>} />
         <Route path="/knowledge" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />}><TechnicalKnowledgeBase /></ProtectedPage>} />
-        <Route path="/documents" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager', 'admin']}><DocumentsPage /></ProtectedPage>} />
+        <Route path="/documents" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />}><DocumentsPage /></ProtectedPage>} />
 
         {/* Tools */}
         <Route path="/scanner" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><QRScannerPage /></ProtectedPage>} />
@@ -261,6 +262,7 @@ export function AnimatedRoutes() {
         <Route path="/security" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SecurityDashboard /></ProtectedPage>} />
         <Route path="/audit" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><AuditTrailPage /></ProtectedPage>} />
         <Route path="/master-api" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MasterAPIPage /></ProtectedPage>} />
+        <Route path="/code-quality" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><CodeQualityDashboard /></ProtectedPage>} />
         <Route path="/admin/telemetria" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><AdminTelemetriaPage /></ProtectedPage>} />
         <Route path="/admin/monitoring" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SystemMonitoringPage /></ProtectedPage>} />
         <Route path="/status" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />}><SystemStatusPage /></ProtectedPage>} />
