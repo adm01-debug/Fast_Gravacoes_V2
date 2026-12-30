@@ -229,7 +229,7 @@ function DeviceCard({
             size="icon"
             className="text-destructive hover:text-destructive hover:bg-destructive/10"
             onClick={onRemove}
-           aria-label="Remover dispositivo">
+          >
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>
