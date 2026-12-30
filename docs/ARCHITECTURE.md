@@ -127,7 +127,9 @@ Para manter a consistência e segurança, todos os novos desenvolvimentos devem 
 - Sempre defina um `limit` em operações de `select` para evitar payloads massivos.
 
 ### 2. Tratamento de Erros Padronizado
-A Bridge retorna erros no formato `{ error: string, telemetry: object }`. Nunca exponha stack traces brutos para o frontend; a Bridge já higieniza as mensagens de erro do PostgreSQL.
+Erros de validação e de permissão voltam como `{ error: string }`. Só a falha de operação no banco
+(HTTP 500) acrescenta `telemetry: { severity, duration_ms }`. Nunca exponha stack traces brutos para
+o frontend; a Bridge já higieniza as mensagens de erro do PostgreSQL.
 
 ### 3. Tabelas Permitidas
 A allowlist vive em `supabase/functions/external-db-bridge/policy.ts`
@@ -152,9 +154,9 @@ Ficam **fora** de propósito (o bridge roda com service-role, sem RLS):
 `user_roles`, `audit_log` e `security_events` — por ali um manager podia se
 promover a admin ou adulterar a trilha.
 
-RPCs liberadas (`ALLOWED_RPCS`): `get_user_role`, `has_role`,
+RPCs liberadas (`ALLOWED_RPCS`, `external-db-bridge/policy.ts`): `get_user_role`, `has_role`,
 `has_any_active_role`, `verify_audit_chain`, `increment_sheet_view_count`,
-`check_and_notify_kpi_alert`, `refresh_operator_rankings`.
+`check_and_notify_kpi_alert`.
 
 ### 4. Exemplo de Implementação de Referência (TypeScript)
 
@@ -198,13 +200,17 @@ const { data, error } = await supabase.functions.invoke('external-db-bridge', {
 > `supabase/functions/external-db-bridge/index.ts` (`ALLOWED_TABLES`).
 
 ### Exemplo: Executar RPC (Procedure)
+Só as RPCs de `ALLOWED_RPCS` em `supabase/functions/external-db-bridge/policy.ts`
+(`get_user_role`, `has_role`, `has_any_active_role`, `verify_audit_chain`,
+`increment_sheet_view_count`, `check_and_notify_kpi_alert`) são aceitas; qualquer outra
+responde 400 `RPC não permitida`.
 ```typescript
 const { data, error } = await supabase.functions.invoke('external-db-bridge', {
   body: {
     action: 'rpc',
-    rpc: 'calculate_efficiency_metrics',
+    rpc: 'get_user_role',
     params: {
-      machine_id: 'machine-123'
+      _user_id: '00000000-0000-0000-0000-000000000000'
     }
   }
 });
@@ -213,8 +219,8 @@ const { data, error } = await supabase.functions.invoke('external-db-bridge', {
 ## 6. Modelo de Autorização (RLS)
 
 Etapa 14 do plano de 24/09 (`docs/plano-50-etapas-260924.md`) — padrão já em uso em praticamente todas as
-309 policies do banco canônico (medido via `pg_policies` no snapshot `inventario/estado/banco.json`, `medido_em` 2026-11-14T13:13:45Z: 309 policies, 130 tabelas em `public`), só não estava documentado.
-
+policies do banco canônico (o número atual está em `docs/contexto/supabase/`, snapshot que conta
+policies e tabelas a cada geração), só não estava documentado.
 ### Helpers `SECURITY DEFINER` canônicos
 
 Toda policy nova deve reutilizar um destes em vez de reescrever a lógica de papel inline:
