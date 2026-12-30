@@ -271,22 +271,30 @@ describe('isAutoRefreshEnabled', () => {
     expect(refetchOnWindowFocus()).toBe(false);
   });
 
-  // O client NAO tem intervalo global: um refetchInterval no default punha toda
-  // consulta do app em poll de 60s. Quem precisa de atualizacao automatica
-  // declara `intervaloAuto(AUTO_REFRESH_INTERVAL_MS)` na propria consulta.
-  it('nao poe intervalo de atualizacao no default do client', () => {
-    logIn();
+  it('aplica o intervalo global do client conforme a preferência', () => {
     const client = createQueryClient();
-    expect(client.getDefaultOptions().queries?.refetchInterval).toBeUndefined();
+    const refetchInterval = client.getDefaultOptions().queries?.refetchInterval as
+      | ((...args: unknown[]) => number | false)
+      | undefined;
+    expect(typeof refetchInterval).toBe('function');
+
+    logIn();
+    expect(refetchInterval!()).toBe(AUTO_REFRESH_INTERVAL_MS);
+
+    localStorage.setItem(`app-settings-${USER_ID}`, JSON.stringify({ autoRefresh: false }));
+    expect(refetchInterval!()).toBe(false);
   });
 
   it('a preferência é lida a cada decisão, não presa na criação do client', () => {
     logIn();
     localStorage.setItem(`app-settings-${USER_ID}`, JSON.stringify({ autoRefresh: false }));
-    expect(intervaloAuto(AUTO_REFRESH_INTERVAL_MS)).toBe(false);
+    const client = createQueryClient();
+    const refetchInterval = client.getDefaultOptions().queries?.refetchInterval as
+      | ((...args: unknown[]) => number | false);
+    expect(refetchInterval()).toBe(false);
 
     localStorage.setItem(`app-settings-${USER_ID}`, JSON.stringify({ autoRefresh: true }));
-    expect(intervaloAuto(AUTO_REFRESH_INTERVAL_MS)).toBe(AUTO_REFRESH_INTERVAL_MS);
+    expect(refetchInterval()).toBe(AUTO_REFRESH_INTERVAL_MS);
   });
 });
 
