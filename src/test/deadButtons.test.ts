@@ -41,7 +41,7 @@ const ARQUIVOS_VARRIDOS = [
  */
 function tagsDeAbertura(src: string): Array<{ tag: string; linha: number }> {
   const encontradas: Array<{ tag: string; linha: number }> = [];
-  const re = /<(Button|button)\b/g;
+  const re = /<(Button|button)(\s|>|\/)/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(src)) !== null) {
     const inicio = m.index;
