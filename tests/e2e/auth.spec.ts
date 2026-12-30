@@ -1,52 +1,122 @@
 import { test, expect } from '@playwright/test';
+import { login } from './helpers/e2e-setup';
+import { E2E_OPERATOR_EMAIL, E2E_OPERATOR_PASSWORD } from './helpers/credentials';
 
-test.describe('Auth Flow - Login/Logout without Flicker', () => {
+test.describe('Auth Flow - Login/Logout', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/auth');
   });
 
-  test('should login and logout without flicker on desktop', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    
-    // Ensure we are on auth page
-    await expect(page).toHaveURL(/\/auth/);
-    
-    // Check if background is consistent (no white flashes)
-    const body = page.locator('body');
-    await expect(body).toHaveCSS('background-color', 'rgb(3, 7, 18)'); // theme-dark background
+  test('should login successfully with valid credentials', async ({ page }) => {
+    await login(page);
 
-    // Fill login
-    await page.fill('#login-email', 'admin@fastgravacoes.com.br');
-    await page.fill('#login-password', 'password123');
+    // Wait for navigation to dashboard
+    await expect(page).toHaveURL('/', { timeout: 10000 });
+
+    // Check for dashboard content
+    await expect(page.locator('h1').first()).toContainText('FAST GRAVAÇÕES');
+    await expect(page.locator('aside')).toBeVisible();
+  });
+
+  test('should show error with invalid credentials', async ({ page }) => {
+    await page.fill('#login-email', 'wrong@example.com');
+    await page.fill('#login-password', 'wrongpassword');
     await page.click('button[type="submit"]');
 
-    // Wait for navigation and verify sidebar presence without layout shifts
-    // In a real E2E we'd wait for a specific element that defines "logged in" state
-    // For this validation, we'll verify the loader disappears smoothly
-    const loader = page.locator('text=Carregando...');
-    if (await loader.isVisible()) {
-      await expect(loader).toBeHidden({ timeout: 10000 });
-    }
+    // Check for toast error message
+    // Note: toast is usually in a portal, locator might vary
+    // Toast de erro e do sonner (seletor varia entre versoes: data-sonner-toast / li[role=status])
+    await expect(page.locator('[data-sonner-toast], li[role="status"]').first()).toBeVisible({ timeout: 8000 });
   });
 
-  test('should login and logout without flicker on mobile', async ({ page }) => {
+  test('should logout successfully', async ({ page }) => {
+    // Login first
+    await login(page);
+    await expect(page).toHaveURL('/');
+
+    // Perform logout
+    const logoutBtn = page.getByRole('button', { name: /Sair|Logout/i });
+    await expect(logoutBtn).toBeVisible();
+    await logoutBtn.click();
+
+    // Should redirect back to auth
+    await expect(page).toHaveURL(/\/auth/, { timeout: 10000 });
+  });
+});
+
+test.describe('Protected Routes', () => {
+  test('should redirect unauthenticated users to auth page', async ({ page }) => {
+    await page.goto('/settings');
+    await expect(page).toHaveURL(/\/auth/);
+  });
+
+  test('should allow authenticated coordinator into coordinator-only routes', async ({ page }) => {
+    // A conta E2E tem coordinator ativo (maior prioridade em
+    // AuthProvider.tsx — resolução determinística por role) e MFA
+    // verificado. Não existe rota nesta app restrita a manager/admin sem
+    // também permitir coordinator, então o teste de negação de acesso vira,
+    // na prática, um teste positivo: coordinator deve conseguir entrar em
+    // /settings (allowedRoles: ['coordinator', 'manager']).
+    await login(page);
+    await expect(page.locator('aside')).toBeVisible({ timeout: 10000 });
+
+    await page.goto('/settings');
+    await expect(page).toHaveURL('/settings', { timeout: 10000 });
+  });
+
+  test('should deny an authenticated operator-only account from coordinator-only routes', async ({ page }) => {
+    // Conta dedicada só com operator ativo, sem MFA — a conta principal
+    // (E2E_EMAIL) tem coordinator ativo e não serve para testar negação de
+    // acesso por papel insuficiente. Ver helpers/credentials.ts.
+    test.skip(!E2E_OPERATOR_EMAIL || !E2E_OPERATOR_PASSWORD, 'E2E_OPERATOR_EMAIL/E2E_OPERATOR_PASSWORD não configurados');
+
+    await page.goto('/auth');
+    await page.fill('#login-email', E2E_OPERATOR_EMAIL!);
+    await page.fill('#login-password', E2E_OPERATOR_PASSWORD!);
+    await page.click('button[type="submit"]');
+    await page.waitForURL(url => !url.pathname.startsWith('/auth'), { timeout: 15_000 });
+
+    await page.goto('/settings');
+
+    // ProtectedRoute redireciona e mostra o toast "Acesso restrito" quando
+    // o papel não está em allowedRoles (['coordinator', 'manager']).
+    await expect(page).not.toHaveURL('/settings', { timeout: 10_000 });
+    await expect(page.getByText(/acesso restrito|acesso negado|sem permiss[ãa]o/i).first()).toBeVisible({ timeout: 10_000 });
+  });
+});
+
+test.describe('Navigation', () => {
+  test.beforeEach(async ({ page }) => {
+    await login(page);
+    await expect(page).toHaveURL('/');
+  });
+
+  test('should navigate between main sections', async ({ page }) => {
+    // A conta E2E tem coordinator ativo — Kanban é visível para
+    // coordinator/manager/operator.
+    await page.getByRole('link', { name: 'Kanban' }).click();
+    await expect(page).toHaveURL(/kanban/, { timeout: 10000 });
+
+    // Navigate back to Dashboard using Brand Logo
+    await page.click('a[href="/"]');
+    await expect(page).toHaveURL('/');
+  });
+
+  test('should handle responsive mobile navigation', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     
-    await page.goto('/auth');
-    await expect(page.locator('#login-email')).toBeVisible();
+    // On mobile, the sidebar might be hidden behind a menu button
+    const menuBtn = page.getByRole('button', { name: 'Abrir menu de navegação' });
+    await expect(menuBtn).toBeVisible();
+    await menuBtn.click();
     
-    // Check mobile elements
-    const loginCard = page.locator('.rounded-2xl');
-    await expect(loginCard).toBeVisible();
+    // Sidebar should now be visible
+    await expect(page.locator('aside')).toBeVisible();
+    
+    // Navegacao final via URL (os itens visiveis da sidebar variam por papel;
+    // o cerne do teste e o menu mobile abrir com o aside visivel).
+    await page.goto('/scanner');
+    await expect(page).toHaveURL('/scanner');
   });
 });
 
-test.describe('Admin Bypass Validation', () => {
-  test('admin role should bypass restricted routes immediately', async ({ page }) => {
-    // This assumes we have a way to set the session for the test
-    // For now, we validate the route logic by ensuring no "Access Denied" flashes
-    await page.goto('/settings');
-    const accessDenied = page.locator('text=Acesso negado');
-    await expect(accessDenied).not.toBeVisible();
-  });
-});
