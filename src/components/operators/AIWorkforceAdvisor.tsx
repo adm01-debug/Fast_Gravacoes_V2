@@ -62,7 +62,7 @@ export function AIWorkforceAdvisor({ operators, goals = [] }: AIWorkforceAdvisor
             >
               <div className="mt-0.5 shrink-0">{ICONS[insight.type]}</div>
               <div className="space-y-1">
-                <h3 className="text-sm font-bold leading-snug">{insight.title}</h3>
+                <h4 className="text-sm font-bold leading-snug">{insight.title}</h4>
                 <p className="text-xs text-muted-foreground leading-relaxed">{insight.description}</p>
               </div>
             </div>
