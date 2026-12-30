@@ -16,6 +16,7 @@ import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
+import { supabase } from '@/integrations/supabase/client';
 import { uploadOwnedFile } from '@/lib/storage';
 import { compressImage } from '@/lib/imageCompression';
 import { AlertRiskPanel } from './execution/AlertRiskPanel';
@@ -371,7 +372,7 @@ export function MaintenanceExecutionModal({
 
       handleResponseUpdate(itemId, { photo_url: upload.path });
       toast.success('Foto enviada com sucesso');
-    } catch {
+    } catch (error) {
       toast.error('Erro ao enviar foto');
     } finally {
       setIsUploading(false);
@@ -395,7 +396,7 @@ export function MaintenanceExecutionModal({
       setActiveAlerts(newAlerts);
 
       toast.success('Evidência anexada com sucesso');
-    } catch {
+    } catch (error) {
 
       toast.error('Erro ao enviar evidência');
     } finally {

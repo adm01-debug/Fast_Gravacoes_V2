@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { createInboundThrottle, guardPublicRequest } from "../_shared/publicRateGuard.ts";
@@ -56,7 +56,7 @@ interface OAuthTokens {
 // Get current valid tokens from database or environment
 async function getValidTokens(supabase: any): Promise<OAuthTokens | null> {
   // First, check database for stored tokens
-  const { data: storedTokens } = await supabase
+  const { data: storedTokens, error } = await supabase
     .from('bitrix24_oauth_tokens')
     .select('*')
     .order('created_at', { ascending: false })
