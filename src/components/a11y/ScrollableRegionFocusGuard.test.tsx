@@ -78,4 +78,24 @@ describe("ScrollableRegionFocusGuard", () => {
       await new Promise((resolve) => setTimeout(resolve, 200));
       expect(decoracao.hasAttribute("tabindex")).toBe(false);
     });
-});
+
+    it("torna focavel o viewport do ScrollArea, que so declara overflow no estilo inline", async () => {
+      // O viewport do Radix ScrollArea nao tem classe de overflow (as classes sao
+      // `h-full w-full rounded-[inherit]`): o overflow vem do style inline. O
+      // seletor so por classe deixava esse caso de fora.
+      const viewport = document.createElement("div");
+      viewport.setAttribute("data-radix-scroll-area-viewport", "");
+      viewport.className = "h-full w-full rounded-[inherit]";
+      viewport.style.overflowX = "hidden";
+      viewport.style.overflowY = "scroll";
+      Object.defineProperty(viewport, "scrollHeight", { value: 400, configurable: true });
+      Object.defineProperty(viewport, "clientHeight", { value: 100, configurable: true });
+      const conteudo = document.createElement("div");
+      conteudo.textContent = "linha";
+      viewport.appendChild(conteudo);
+      document.body.appendChild(viewport);
+
+      render(<ScrollableRegionFocusGuard />);
+
+      await waitFor(() => expect(viewport.getAttribute("tabindex")).toBe("0"));
+    });});
