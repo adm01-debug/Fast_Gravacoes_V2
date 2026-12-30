@@ -1,37 +1,5 @@
 import { useMemo } from 'react';
-import { useSchedulingData } from './useSchedulingData';
-import { DbJob, DbMachine, DbTechnique } from './useJobs';
-
-// Data validation helpers
-function isValidJob(job: DbJob): boolean {
-  return (
-    typeof job.id === 'string' && job.id.length > 0 &&
-    typeof job.quantity === 'number' && job.quantity >= 0 &&
-    typeof job.estimated_duration === 'number' && job.estimated_duration >= 0 &&
-    typeof job.status === 'string'
-  );
-}
-
-function isValidMachine(machine: DbMachine): boolean {
-  return (
-    typeof machine.id === 'string' && machine.id.length > 0 &&
-    typeof machine.name === 'string' &&
-    typeof machine.technique_id === 'string'
-  );
-}
-
-function isValidTechnique(technique: DbTechnique): boolean {
-  return (
-    typeof technique.id === 'string' && technique.id.length > 0 &&
-    typeof technique.name === 'string' &&
-    typeof technique.color === 'string'
-  );
-}
-
-function sanitizeNumber(value: unknown, fallback = 0): number {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
-  return Math.max(0, value);
-}
+import { useJobs, useTechniques, useMachines } from './useJobs';
 
 export interface KPIData {
   // Overview
@@ -82,48 +50,40 @@ export interface KPIData {
     inProgress: number;
     delayed: number;
   };
-  // Financial (Simulated for drill-down)
-  estimatedRevenue: number;
-  costOfLosses: number;
 }
 
 export function useKPIs(): { data: KPIData | null; isLoading: boolean } {
-  const { jobs, techniques, machines, isLoading } = useSchedulingData();
+  const { data: jobs, isLoading: jobsLoading } = useJobs();
+  const { data: techniques, isLoading: techniquesLoading } = useTechniques();
+  const { data: machines, isLoading: machinesLoading } = useMachines();
+
+  const isLoading = jobsLoading || techniquesLoading || machinesLoading;
 
   const data = useMemo(() => {
     if (!jobs || !techniques || !machines) return null;
 
-    // Validate and filter data
-    const validJobs = jobs.filter(isValidJob);
-    const validMachines = machines.filter(isValidMachine);
-    const validTechniques = techniques.filter(isValidTechnique);
-
-    if (validJobs.length === 0 && jobs.length > 0) {
-      if (import.meta.env.DEV) console.warn('[useKPIs] All jobs failed validation');
-    }
-
     const today = new Date().toISOString().split('T')[0];
 
     // Overview stats
-    const totalJobs = validJobs.length;
-    const completedJobs = validJobs.filter(j => j.status === 'finished').length;
-    const inProgressJobs = validJobs.filter(j => j.status === 'production').length;
-    const delayedJobs = validJobs.filter(j => j.status === 'delayed').length;
+    const totalJobs = jobs.length;
+    const completedJobs = jobs.filter(j => j.status === 'finished').length;
+    const inProgressJobs = jobs.filter(j => j.status === 'production').length;
+    const delayedJobs = jobs.filter(j => j.status === 'delayed').length;
 
-    // Pieces stats with sanitization — include in-production jobs for real-time visibility
-    const totalPieces = validJobs.reduce((sum, j) => sum + sanitizeNumber(j.quantity), 0);
-    const productionStatuses = ['finished', 'production'];
-    const completedPieces = validJobs
-      .filter(j => productionStatuses.includes(j.status))
-      .reduce((sum, j) => sum + sanitizeNumber(j.produced_quantity ?? j.quantity), 0);
-    const lostPieces = validJobs
-      .filter(j => productionStatuses.includes(j.status))
-      .reduce((sum, j) => sum + sanitizeNumber(j.lost_pieces), 0);
+    // Pieces stats
+    const totalPieces = jobs.reduce((sum, j) => sum + j.quantity, 0);
+    const completedPieces = jobs
+      .filter(j => j.status === 'finished')
+      .reduce((sum, j) => sum + j.quantity, 0);
+    const lostPieces = jobs
+      .filter(j => j.status === 'finished') // Only count losses from finished jobs
+      .reduce((sum, j) => sum + (j.lost_pieces || 0), 0);
+    // Loss rate should be lostPieces / (completedPieces + lostPieces) for accurate percentage
     const totalAttempted = completedPieces + lostPieces;
     const lossRate = totalAttempted > 0 ? (lostPieces / totalAttempted) * 100 : 0;
 
     // Today stats
-    const todayJobs = validJobs.filter(j => j.scheduled_date === today);
+    const todayJobs = jobs.filter(j => j.scheduled_date === today);
     const todayStats = {
       scheduled: todayJobs.length,
       completed: todayJobs.filter(j => j.status === 'finished').length,
@@ -132,12 +92,11 @@ export function useKPIs(): { data: KPIData | null; isLoading: boolean } {
     };
 
     // By machine
-    const productivityByMachine = validMachines.map(machine => {
-      const machineJobs = validJobs.filter(j => j.machine_id === machine.id);
+    const productivityByMachine = machines.map(machine => {
+      const machineJobs = jobs.filter(j => j.machine_id === machine.id);
       const completed = machineJobs.filter(j => j.status === 'finished');
-      const totalPcs = machineJobs.reduce((sum, j) => sum + sanitizeNumber(j.quantity), 0);
-      const lostPcs = machineJobs.reduce((sum, j) => sum + sanitizeNumber(j.lost_pieces), 0);
-      const machineTotalAttempted = totalPcs + lostPcs;
+      const totalPcs = machineJobs.reduce((sum, j) => sum + j.quantity, 0);
+      const lostPcs = machineJobs.reduce((sum, j) => sum + (j.lost_pieces || 0), 0);
       
       return {
         machineId: machine.id,
@@ -147,21 +106,20 @@ export function useKPIs(): { data: KPIData | null; isLoading: boolean } {
         completedJobs: completed.length,
         totalPieces: totalPcs,
         lostPieces: lostPcs,
-        // Use consistent formula: lostPieces / (totalPieces + lostPieces) 
-        lossRate: machineTotalAttempted > 0 ? (lostPcs / machineTotalAttempted) * 100 : 0,
+        lossRate: totalPcs > 0 ? (lostPcs / totalPcs) * 100 : 0,
         avgDuration: machineJobs.length > 0 
-          ? machineJobs.reduce((sum, j) => sum + sanitizeNumber(j.estimated_duration), 0) / machineJobs.length 
+          ? machineJobs.reduce((sum, j) => sum + j.estimated_duration, 0) / machineJobs.length 
           : 0,
       };
     }).filter(m => m.jobCount > 0);
 
     // By technique
-    const productivityByTechnique = validTechniques.map(technique => {
-      const techJobs = validJobs.filter(j => j.technique_id === technique.id);
+    const productivityByTechnique = techniques.map(technique => {
+      const techJobs = jobs.filter(j => j.technique_id === technique.id);
       const completed = techJobs.filter(j => j.status === 'finished');
-      const totalPcs = techJobs.reduce((sum, j) => sum + sanitizeNumber(j.quantity), 0);
-      const lostPcs = techJobs.reduce((sum, j) => sum + sanitizeNumber(j.lost_pieces), 0);
-      const techMachines = validMachines.filter(m => m.technique_id === technique.id);
+      const totalPcs = techJobs.reduce((sum, j) => sum + j.quantity, 0);
+      const lostPcs = techJobs.reduce((sum, j) => sum + (j.lost_pieces || 0), 0);
+      const techMachines = machines.filter(m => m.technique_id === technique.id);
       
       // Calculate occupancy (simplified: jobs in progress or scheduled / total machines)
       const busyMachines = new Set(
@@ -180,7 +138,7 @@ export function useKPIs(): { data: KPIData | null; isLoading: boolean } {
         totalPieces: totalPcs,
         lostPieces: lostPcs,
         avgDuration: techJobs.length > 0 
-          ? techJobs.reduce((sum, j) => sum + sanitizeNumber(j.estimated_duration), 0) / techJobs.length 
+          ? techJobs.reduce((sum, j) => sum + j.estimated_duration, 0) / techJobs.length 
           : 0,
         occupancyRate: techMachines.length > 0 
           ? (busyMachines / techMachines.length) * 100 
@@ -206,8 +164,6 @@ export function useKPIs(): { data: KPIData | null; isLoading: boolean } {
       productivityByMachine,
       productivityByTechnique,
       todayStats,
-      estimatedRevenue: completedPieces * 2.5, // Mock $2.5 per piece
-      costOfLosses: lostPieces * 1.8, // Mock $1.8 loss per piece
     };
   }, [jobs, techniques, machines]);
 
