@@ -121,7 +121,8 @@ const COORDINATOR_ONLY_WIDGETS = ['sequencing', 'loadbalancing', 'bottleneck', '
 const Index = () => {
   usePageTitle("Dashboard | FAST GRAVAÇÕES", { "description": "Painel de controle principal do sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO.", "og:title": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO", "og:description": "QUALIDADE + VELOCIDADE", "og:type": "website" });
   const { t } = useTranslation();
-  const { metrics } = usePerformanceMetrics('Dashboard');
+  // Hook mantido: registra telemetria de performance da tela; o valor nao e exibido aqui.
+  usePerformanceMetrics('Dashboard');
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
     from: startOfDay(new Date()),
     to: endOfDay(new Date()),
@@ -439,9 +440,9 @@ const Index = () => {
                 {/* Bottom Section: Efficiency Widgets (Manager/Coord Only) */}
                 {!isOperator && (
                   <div className="space-y-4">
-                    <h3 className="text-sm font-black uppercase tracking-[0.2em] text-muted-foreground/50 px-1">
+                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-muted-foreground/50 px-1">
                       {t('dashboard.smartLogistics', 'Logística Inteligente')}
-                    </h3>
+                    </h2>
                     <SortableWidgetSection
                       section="efficiency"
                       widgets={efficiencyWidgets}
@@ -486,7 +487,7 @@ const Index = () => {
                    <div className="h-full bg-card/50 rounded-xl border border-dashed border-border flex items-center justify-center p-12 text-center">
                       <div className="max-w-md space-y-4">
                         <TrendingUp className="h-12 w-12 text-primary mx-auto opacity-20" />
-                        <h3 className="text-lg font-bold">Módulo de Eficiência Avançada</h3>
+                        <h2 className="text-lg font-bold">Módulo de Eficiência Avançada</h2>
                         <p className="text-muted-foreground text-sm">Este módulo está sendo consolidado com o Dashboard principal para uma experiência integrada.</p>
                       </div>
                    </div>
@@ -532,6 +533,8 @@ const Index = () => {
                 <PredictiveAnalyticsWidget />
                 <OEELoadTrendWidget />
                 <AlertsWidget />
+                <MaintenanceAlertsWidget />
+                <EnergyWidget />
               </ResponsiveGrid>
             </ScrollArea>
           </TabsContent>

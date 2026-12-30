@@ -1,12 +1,12 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
 import { parseOrError } from "../_shared/validation.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { tpmAlertWebhookSchema } from "../_shared/validation.ts";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
 // mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
@@ -17,9 +17,8 @@ function formatSaoPaulo(value: string | null | undefined): string {
 }
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   // Triggered only by the Supabase DB webhook on maintenance_alerts INSERT —
   // requires the shared secret configured on that webhook's headers.

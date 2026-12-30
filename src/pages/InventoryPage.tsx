@@ -3,6 +3,7 @@
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
+import { useTabDefault } from '@/hooks/use-tab-default';
 import { useSearchParams } from 'react-router-dom';
 import { useRBAC } from '@/features/auth';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -44,14 +45,23 @@ import { useModalParam } from '@/hooks/use-modal-param';
 import { useSchedulingData } from '@/features/jobs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useAnuncioDeCarga } from '@/hooks/useLiveAnnounce';
 
 export default function InventoryPage() {
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
+  const { propriedadesAbas } = useTabDefault('inventory', ['inventory', 'wms', 'abc', 'history']);
   usePageTitle("Gestão de Materiais | Inventory Intelligence", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
   const {
     items, isLoading, error: inventoryError, refetch: refetchInventory, recordMovement, stats, canManageItems,
     createItem, isCreatingItem, updateItem, isUpdatingItem,
     setItemActive,
   } = useInventory();
+  useAnuncioDeCarga({
+    carregando: isLoading,
+    erro: Boolean(inventoryError),
+    rotulo: 'Estoque',
+    quantidade: items.length,
+  });
   const { data: movements } = useInventoryMovements();
   // OS em producao: opcoes para vincular a saida de material ao lote que a
   // consumiu (inventory_movements.job_id).
@@ -261,7 +271,7 @@ export default function InventoryPage() {
         )}
 
         <SectionErrorBoundary section="Abas de Inventário">
-          <Tabs defaultValue="inventory" className="space-y-6">
+          <Tabs {...propriedadesAbas} className="space-y-6">
             <TabsList className="bg-muted/50 p-1">
 
             <TabsTrigger value="inventory" className="gap-2">

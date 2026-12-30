@@ -186,7 +186,9 @@ const RE = {
   hook: /\b(use[A-Z]\w*)\s*\(/g,
   from: /\.from\(\s*['"`]([\w.]+)['"`]/g,
   rpc: /\.rpc\(\s*['"`](\w+)['"`]/g,
-  invoke: /functions\s*\.\s*invoke\s*(?:<[^()]{0,200}?>)?\s*\(\s*['"`]([\w-]+)['"`]/g,
+  // O nome pode vir seguido de query string (`invoke(`image-optimizer?maxDimension=${n}`)`):
+  // sem consumi-la, a edge não era reconhecida como chamada e saía como órfã.
+  invoke: /functions\s*\.\s*invoke\s*(?:<[^()]{0,200}?>)?\s*\(\s*['"`]([\w-]+)(?:\?[^'"`]*)?['"`]/g,
   fnUrl: /\/functions\/v1\/([\w-]+)/g,
   envVite: /import\.meta\.env\.(\w+)/g,
   envNode: /process\.env\.(\w+)/g,
@@ -627,6 +629,10 @@ const componentesDuplicados = sortObj(Object.fromEntries(Object.entries(nomesCom
 // tabelas/enums sem protótipo: uma tabela chamada `constructor` ou `__proto__` é só mais uma chave
 const banco = { tabelas: Object.create(null), dropadas: new Map(), funcoes: new Set(), triggers: [], views: new Set(), enums: Object.create(null), extensoes: new Set(), migrations: 0, fonte: [], cron: [], buckets_sql: new Set(), seeds: [], ddl_dinamico: 0 };
 let SQL_TEXT_LOWER = '';
+// Paths de edge function disparados por SQL. A URL quase nunca está literal nas migrations:
+// elas montam `base_url || '/nome'` — por `format(...)` ou por tabela VALUES percorrida num
+// LOOP, às vezes dezenas de linhas depois do `cron.schedule`. Daí a coleta por ARQUIVO.
+const SQL_EDGE_PATHS = new Set();
 const isCurrentSql = (f) => f.endsWith('.sql') && !/(^|\/)(_foreign|_superseded)\//.test(f);
 const migDir = ['supabase/migrations', 'migrations', 'db/migrations', 'database/migrations', 'prisma/migrations', 'drizzle', 'sql', 'db'].find((d) => exists(d) && ALL.some((f) => f.startsWith(d + '/') && isCurrentSql(f)));
 const tname = (name) => { const n = name.replace(/"/g, ''); return /^public\./i.test(n) ? n.slice(7) : n; };
@@ -715,6 +721,7 @@ secao('banco-sql', () => {
     for (const b of bodies) { let m; const re = /cron\.schedule\s*\(\s*'([^']+)'\s*,\s*'([^']+)'/gi; while ((m = re.exec(b))) if (!banco.cron.some((cj) => cj.nome === m[1])) banco.cron.push({ nome: m[1], agenda: m[2], migration: path.posix.basename(f) }); }
   }
   SQL_TEXT_LOWER = allSql.join('\n');
+  for (const sql of allSql) if (/cron\.schedule|net\.http_post/i.test(sql)) for (const m of sql.matchAll(/['"]\/([a-z][\w-]*)['"]/gi)) SQL_EDGE_PATHS.add(m[1].toLowerCase());
   for (const cj of banco.cron) { const m = new RegExp(`cron\\.schedule\\s*\\(\\s*'${cj.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'[\\s\\S]{0,600}?functions/v1/([\\w-]+)`, 'i').exec(SQL_TEXT_LOWER); if (m) cj.chama_edge = m[1]; }
   banco.seeds = ALL.filter((f) => /(^|\/)seed[\w-]*\.sql$/.test(f));
 });
@@ -768,6 +775,7 @@ const bancoOut = {
 
 // ---------- edge functions / serverless ----------
 const configToml = readText('supabase/config.toml');
+const REGISTRY_LINES = readText('supabase/functions/REGISTRY.md').split('\n').map((l) => l.trim());
 // linha a linha, sem comentários `# ...`: verify_jwt citado em comentário não conta, e a chave vale para a seção [functions.x] em que está
 const verifyJwt = Object.create(null); { let sec = null; for (const l of configToml.replace(/#[^\n]*/g, '').split('\n')) { const s = /^\s*\[([^\]]+)\]/.exec(l); if (s) { sec = (/^functions\.["']?([\w-]+)["']?$/.exec(s[1].trim()) || [])[1] || null; continue; } const v = sec && /^\s*verify_jwt\s*=\s*(true|false)\b/.exec(l); if (v) verifyJwt[sec] = v[1] === 'true'; } }
 const edges = secao('edges', () => {
@@ -782,7 +790,12 @@ const edges = secao('edges', () => {
     const srcAll = files.map((f) => FILE.get(f)?.conteudo || '').join('\n');
     const callers = uniq(appFiles.filter(([f, d]) => !f.startsWith(EDGE_DIR) && d.edges.includes(name)).map(([f]) => f));
     const chamadaPorEdges = uniq(appFiles.filter(([f, d]) => f.startsWith(EDGE_DIR) && !f.startsWith(dir + '/') && !f.includes('/_shared/') && d.edges.includes(name)).map(([f]) => f.split('/').slice(-2)[0]));
-    const noSql = SQL_TEXT_LOWER.includes(`/functions/v1/${name}`);
+    const noSql = SQL_TEXT_LOWER.includes(`/functions/v1/${name}`) || SQL_EDGE_PATHS.has(name.toLowerCase());
+    // `REGISTRY.md` é a decisão versionada sobre cada função. Uma API para sistemas
+    // externos não tem chamador em `src/` por desenho — sem ler isso, toda auditoria
+    // reabre o mesmo caso.
+    const registryLinhas = REGISTRY_LINES.filter((l) => l.startsWith(`| ${name} |`)).join(' ');
+    const porDesenho = /por desenho|sem chamador em/i.test(registryLinhas);
     out.push({
       nome: name, entrada: entry || null, arquivos: files.length, linhas: files.reduce((s, f) => s + (FILE.get(f)?.linhas || 0), 0),
       verify_jwt: name in verifyJwt ? verifyJwt[name] : true, metodos: uniq([...srcAll.matchAll(/req(?:uest)?\.method\s*(?:===|==|!==)\s*['"](\w+)['"]/g)].map((m) => m[1])),
@@ -790,7 +803,8 @@ const edges = secao('edges', () => {
       hosts_externos: uniq(files.flatMap((f) => FILE.get(f)?.hosts_externos || [])).filter((h) => !/supabase\.co$/.test(h)),
       usa_shared: uniq(files.flatMap((f) => FILE.get(f)?.imports || []).filter((i) => i.includes('/_shared/')).map((i) => path.posix.basename(i))),
       chamada_pelo_front: callers, chamada_por_edges: chamadaPorEdges, chamada_por_sql_ou_cron: noSql,
-      orfa: callers.length === 0 && chamadaPorEdges.length === 0 && !noSql && !(name in verifyJwt && !verifyJwt[name]),
+      sem_chamador_por_desenho: porDesenho,
+      orfa: callers.length === 0 && chamadaPorEdges.length === 0 && !noSql && !porDesenho && !(name in verifyJwt && !verifyJwt[name]),
       testes: ALL.filter((f) => TEST_RE.test(f) && (f.includes(`/${name}/`) || f.includes(`${name}.test`) || f.includes(`${name}.spec`))).length,
     });
   }
