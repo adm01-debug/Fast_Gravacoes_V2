@@ -65,7 +65,7 @@ Quatro defeitos somados:
 3. `src/features/auth/services/authService.ts:31-34` chama `resetPasswordForEmail(email)` **sem** `redirectTo`, então o link do e-mail usa o `site_url` defeituoso.
 4. `supabase/functions/approve-password-reset/index.ts:9` usa `APP_URL` com default `https://fastgravacoes.com.br` — domínio que **não responde** (testado ao vivo: conexão fechada) — e `APP_URL` **não está** entre os secrets do projeto (lista completa em `supabase/edge-functions.md`).
 
-Causa raiz: o endereço do aplicativo nunca foi acertado no backend depois que o front mudou de host; e o código usa três fontes diferentes de endereço (site_url implícito, `APP_URL`, `PUBLIC_URL`). **Precisão obtida ao vivo em 23/11:** o host configurado (`fast-gravacoes-v2-juca1.vercel.app`) é o domínio do *time* na Vercel, e está sob a proteção de acesso de deployment — o mesmo acontece com o endereço de pré-visualização de uma PR, testado nesta sessão, que também responde "Login – Vercel". O domínio liberado é `fast-gravacoes-v2.vercel.app`. Ou seja: a proteção da Vercel está **correta** (previews não estão expostos); o defeito é o backend apontar para um endereço protegido em vez do endereço público.
+Causa raiz: o endereço do aplicativo nunca foi acertado no backend depois que o front mudou de host; e o código usa três fontes diferentes de endereço (site_url implícito, `APP_URL`, `PUBLIC_URL`).
 
 Impacto: quem esquece a senha não volta a entrar, mesmo com o gestor aprovando; quem é convidado não confirma a conta. É o tipo de falha que trava a operação num sábado e não tem contorno pela interface.
 
@@ -125,8 +125,6 @@ Impacto: a conta mais poderosa vê todos os botões liberados e falha ao salvar 
 **Laço de redirecionamento entre `/` e `/auth` quando o segundo fator não é TOTP ou a consulta de fatores falha.**
 `src/components/auth/ProtectedRoute.tsx:124-127` decide pelo nível da sessão (AAL); `src/pages/AuthPage.tsx:70-82` só segura o usuário se achar um fator `totp` com status `verified`; `src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts:58-67` apenas registra o erro de `listFactors` sem mudar a decisão. Os dois lados usam `replace`, então nem o botão "voltar" resolve.
 Impacto: numa instabilidade do serviço de autenticação, a pessoa fica presa numa tela que pisca entre login e painel, sem mensagem e sem saída.
-- Correção aplicada (PR #291): o AuthPage parou de navegar quando o desafio é impossível — mostra o motivo em `role="alert"` e oferece "Tentar novamente"/"Sair" (src/pages/AuthPage.tsx:73-92); `navigate` não é chamado nesses casos (src/pages/AuthPage.mfaBlocked.test.tsx).
-- Unificação (PR #291): a decisão de segundo fator passou a viver num só lugar — o hook `useAuthenticatorAssuranceLevel` expõe o fator desafiavel e o estado da consulta de fatores, e tanto o `AuthPage` quanto o `ProtectedRoute` leem essa mesma decisão (src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts, src/components/auth/ProtectedRoute.tsx:76, src/pages/AuthPage.tsx:64-96). O aviso de bloqueio só é descartado quando a sessão termina de verdade: falha no logout mantém o aviso com a explicação e logout por fora (paleta de comandos) devolve o formulário de login.
 
 ---
 
@@ -828,7 +826,6 @@ Total: **86 achados distintos** + 16 confirmações independentes (o mesmo defei
 - Causa raiz: Dois problemas no mesmo painel: (a) `VITE_*` é injetada em texto claro no bundle público — regra explícita em AGENTS.md ('chave de API só em secret de Edge Function'); (b) a lista de endpoints e as métricas foram escritas como maquete e nunca ligadas à erp-api real.
 - Impacto no negócio: Qualquer visitante do site baixa o JavaScript e lê o valor rotulado como 'API Secret Key'. E o integrador que seguir a documentação dessa tela recebe 404 em todas as chamadas, porque os caminhos mostrados não existem.
 - Caminho de correção (resumo): Dívida (a) já está documentada em `docs/plano-190-etapas-261122.md:665-667` com a verificação definida (`grep -o VITE_MASTER_API_DISPLAY_KEY dist/assets/*.js` vazio) e marcada **[DONO]** por envolver rotação — não resolver sozinho. Para (b), diff mínimo: trocar a constante `ENDPOINTS` pelos caminhos reais de `API_DOCS` (`supabase/functions/erp-api/index.ts:65-82`), que é a fonte única já existente, e substituir os números literais por estado vazi
-- **Resolvido em 26/11/2026** (branch `claude/feat-erp-api-keys-ui-261126-1925`): `MasterAPIPage.tsx` deixou de ler `VITE_MASTER_API_DISPLAY_KEY` (a chave fictícia e as métricas literais saíram do JSX), `ENDPOINTS` passou a listar os caminhos reais da `erp-api` e a aba de logs mostra o `last_used_at` real de `public.erp_api_keys`. O painel `ErpApiKeysPanel` emite/revoga chaves de verdade (hash SHA-256 idêntico ao `hashKey` da função) e a migration `20261130000100` incluiu a role `admin` na policy — em produção, o admin `a1bf6650` (sem role `manager`) lia 0 chaves antes da migration.
 
 ### NAV-02 · Media · confiança: confirmado
 **Paleta de comandos (Cmd+K) lista toda rota restrita para qualquer papel, sem nenhum filtro de autorização**
@@ -919,7 +916,6 @@ Total: **86 achados distintos** + 16 confirmações independentes (o mesmo defei
 - Causa raiz: Duas invocações independentes de `generateScenarios()` — uma no módulo da página, outra dentro de `runMassiveSimulation` — produzem ids distintos por construção (`Date.now()` + `Math.random()`), e o gráfico cruza os dois conjuntos por igualdade de id. A simulação em si é real (simulation.ts:114 chama de fato `supabase.functions.invoke('webhook-handler')`); só a agregação por cenário está quebrada.
 - Impacto no negócio: Depois de rodar 1.000 cenários contra as edge functions de produção, o gráfico "aprovados x falhas por cenário" aparece todo zerado — o resultado existe nos cards de KPI, mas a visão que diz QUAL cenário falhou não funciona. Quem usa a tela para validar webhook antes de um deploy não consegue localizar a falha.
 - Caminho de correção (resumo): Agregar pelo cenário base, não pelo id gerado: incluir um campo estável (ex.: o `base.id` já conhecido em src/lib/simulation.ts:82) no `SimulationResult` e agrupar `chartData` por ele, ou fazer `runMassiveSimulation` receber e devolver os cenários usados em vez de a página gerar os seus. Remover o `generateScenarios()` de nível de módulo em src/pages/SimulationDashboard.tsx:11 de qualquer forma — ele também torna o `{SCENARIOS.length} variantes` 
-- Correção aplicada (PR #289): `SimulationResult.scenarioBaseId` (src/lib/simulation.ts:22,134,145), `aggregateScenarioResults` (src/lib/simulation.ts:184), `chartData` (src/pages/SimulationDashboard.tsx:44) e teste src/test/simulationAggregation.test.ts.
 
 ### UI-22 · Media · confiança: confirmado
 **Chaves de Configurações salvas e nunca lidas: "Atualização Automática" e "Notificações Visuais" não têm efeito**
@@ -1356,25 +1352,3 @@ Defeitos encontrados por mais de um auditor, em varreduras separadas — o que e
 - **NAV-03** — Quatro telas de produção sem nenhum ponto de entrada na interface (/logistics, /admin/monitoring, /status, /simulation) _(camada: Navegação (rotas x sidebar x command palette))_
 - **AUT-07** — useRBAC une as permissões do banco com o mapa hard-coded: revogar permissão na tela de permissões nunca tem efeito _(camada: RBAC (front))_
 - **BD-10** — O índice único que limita solicitações de reset pendentes não existe no banco real: anônimo pode inundar a fila de aprovação _(camada: Recuperação de senha (front + banco))_
-
----
-
-## Causa raiz 10 — O conjunto de testes falha todas as noites, e o portão obrigatório trava os merges nessa janela
-
-### TST-07 · Alta · confiança: confirmado · EXECUTADO (observado no CI, em execução real)
-**Três testes de agendamento quebram quando o CI roda entre 21h e meia-noite de Brasília.**
-
-Evidência:
-- Execução real: run **45093592507**, trabalho *Unit & Integration Tests*, iniciada em 2026-11-23 **01:18 UTC** (= 22:18 de Brasília): `Test Files 1 failed | 69 passed`, `Tests 3 failed | 955 passed`, todos em `src/features/jobs/hooks/useSchedulingData.test.tsx` — `expected undefined to be 'high'`, `expected undefined to be 100` e a contagem de `todayScheduled`.
-- `vitest.config.ts:21` fixa o fuso do ambiente de teste: `process.env.TZ = 'America/Sao_Paulo'` — de propósito, com o comentário "Pin the timezone so date assertions are identical on every machine and in CI".
-- O código sob teste usa data **local**: `src/features/jobs/hooks/useSchedulingData.ts:157` (`const today = formatDateOnly(new Date())`), e `:223,:266` idem; `formatDateOnly` (`src/lib/dateUtils.ts:35-40`) monta a data com `getFullYear/getMonth/getDate`.
-- O teste monta "hoje" em **UTC**: `useSchedulingData.test.tsx:133` e `:199` (`new Date().toISOString().split('T')[0]`) e o auxiliar de datas em `:173-176` (`dt.toISOString().split('T')[0]`).
-- Entre 00:00 e 03:00 UTC, em São Paulo ainda é o dia anterior: o teste procura a chave `2026-11-23` e o código produz `2026-11-22`, então a busca devolve `undefined`.
-
-Causa raiz: a correção de fuso horário do commit `ca42441b` (mergeado em 22/11, que trocou `toISOString().split('T')[0]` por data local em 16 arquivos) **não alcançou os testes**: o código passou a usar data local e o teste continuou montando a data esperada em UTC. Com o fuso do ambiente fixado em São Paulo, as duas definições divergem exatamente na faixa das 21h à meia-noite.
-
-Por que não apareceu antes: as execuções do conjunto na `main` aconteceram fora dessa faixa — a última foi às 19:36 UTC (16:36 de Brasília). A falha é determinística **dentro** da janela e invisível fora dela.
-
-Impacto no negócio: `Quality Gate ✅` é o **único** check obrigatório da `main` (`AGENTS.md`). Entre 21h e meia-noite de Brasília, nenhuma correção pode ser mergeada — e quem tentar vai acreditar que a própria mudança quebrou algo, perdendo tempo procurando no lugar errado. Foi o que aconteceu nesta PR, que só tem documentação.
-
-Não é defeito desta auditoria nem desta PR: o diff da PR #262 contém apenas arquivos `docs/qa/*.md`.
