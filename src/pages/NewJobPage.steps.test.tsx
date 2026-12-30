@@ -103,9 +103,11 @@ describe('NewJobPage - etapas (A.18.131, A.18.132)', () => {
   it('nao deixa pular para etapa ainda nao validada', () => {
     renderPage();
 
-    expect(screen.getByRole('button', { name: /ir para a etapa 2/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /ir para a etapa 3/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /ir para a etapa 1/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /etapa 2:/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /etapa 3:/i })).toBeDisabled();
+    // A etapa atual nao e um destino de navegacao: e marcada como `step` e
+    // fica inerte. Para voltar a ela existe o botao Voltar do formulario.
+    expect(screen.getByRole('button', { name: /etapa 1:/i })).toHaveAttribute('aria-current', 'step');
   });
 });
 
