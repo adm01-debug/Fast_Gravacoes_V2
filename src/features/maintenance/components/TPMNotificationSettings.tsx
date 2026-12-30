@@ -413,10 +413,10 @@ export function TPMNotificationSettings() {
             </div>
 
             <div className="space-y-2">
-              <h3 className="text-sm font-semibold flex items-center gap-2">
+              <h4 className="text-sm font-semibold flex items-center gap-2">
                 <Users className="h-4 w-4" />
                 Destinatários ({validationData.recipients.length})
-              </h3>
+              </h4>
               <div className="max-h-[200px] overflow-y-auto space-y-2 pr-2">
                 {validationData.recipients.map((r, idx) => (
                   <div key={idx} className="text-xs p-2 border rounded bg-card flex justify-between items-center">
