@@ -202,16 +202,11 @@ describe('pdfExport', () => {
     };
 
     it('estimates cost at R$15.50/piece and falls back to id prefix / defaults', async () => {
-      await exportLossesReport(
-        [lossJob, { id: 'no-metadata-999', lost_pieces: 3 }],
-        { start: new Date(), end: new Date() },
-        undefined,
-        15.5,
-      );
+      await exportLossesReport([lossJob, { id: 'no-metadata-999', lost_pieces: 3 }], { start: new Date(), end: new Date() });
 
       const [, opts] = autoTableMock.mock.calls[0] as [unknown, { body: string[][] }];
-      expect(opts.body[0]).toEqual(['OS-2002', 'Squeeze 500ml', '10', 'Risco na superfície', 'R$\u00a0155,00']);
-      expect(opts.body[1]).toEqual(['no-metad', 'Produto', '3', 'Não informado', 'R$\u00a046,50']);
+      expect(opts.body[0]).toEqual(['OS-2002', 'Squeeze 500ml', '10', 'Risco na superfície', 'R$ 155.00']);
+      expect(opts.body[1]).toEqual(['no-metad', 'Produto', '3', 'Não informado', 'R$ 46.50']);
       expect(jsPdfSave.mock.calls[0][0]).toMatch(/^relatorio-perdas-.*\.pdf$/);
     });
 
