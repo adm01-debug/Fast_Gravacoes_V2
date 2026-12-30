@@ -10,32 +10,46 @@ const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
-    storage: localStorage,
+    storage: sessionStorage,
     persistSession: true,
     autoRefreshToken: true,
   },
   global: {
     fetch: async (url, options) => {
+      const urlString = url.toString();
       const start = performance.now();
       try {
         const response = await fetch(url, options);
         const duration = performance.now() - start;
-        
-        // Capturar métricas de performance para telemetria interna
-        if (url.toString().includes('postgrest') || url.toString().includes('rpc')) {
+        const urlString = url.toString();
+
+        // Capturar métricas de performance para telemetria interna.
+        // IMPORTANT: never instrument the telemetry table itself. The logger
+        // persists into `error_logs` via this same client; logging a slow/failed
+        // `error_logs` write would re-trigger the logger → another write →
+        // self-amplifying cascade. Skip telemetry endpoints entirely.
+        const isTelemetry = urlString.includes('error_logs');
+        if (!isTelemetry && (urlString.includes('postgrest') || urlString.includes('rpc'))) {
           const route = window.location.pathname;
           const method = options?.method || 'GET';
-          
+
           import('@/lib/logger').then(({ logger }) => {
             if (!response.ok) {
-              logger.error(`Falha na API Supabase (${response.status}): ${url.toString()}`, {
+              const errorData = {
                 status: response.status,
-                url: url.toString(),
-                route
-              });
+                url: urlString,
+                route,
+                timestamp: new Date().toISOString()
+              };
+
+              if (response.status === 401 || response.status === 403) {
+                logger.warn(`Acesso negado (${response.status}): ${urlString}`, errorData);
+              } else {
+                logger.error(`Falha na API Supabase (${response.status}): ${urlString}`, errorData);
+              }
             } else if (duration > 1500) {
               logger.warn(`Query lenta detectada em ${route}: ${duration.toFixed(2)}ms`, {
-                url: url.toString(),
+                url: urlString,
                 method,
                 duration,
                 route
@@ -43,12 +57,18 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
             }
           });
         }
-        
+
         return response;
       } catch (error) {
-        import('@/lib/logger').then(({ logger }) => {
-          logger.critical(`Erro de rede/conectividade com Supabase: ${url.toString()}`, error);
-        });
+        // Skip telemetry endpoints to avoid the logging-of-logging cascade.
+        if (!url.toString().includes('error_logs')) {
+          import('@/lib/logger').then(({ logger }) => {
+            logger.critical(`Erro crítico de infraestrutura (Rede/Supabase): ${url.toString()}`, {
+              error: error instanceof Error ? error.message : String(error),
+              url: urlString
+            });
+          });
+        }
         throw error;
       }
     }
