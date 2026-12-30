@@ -14,7 +14,7 @@ export type MachineInput = {
 
 export const machinesService = {
   async getAll(): Promise<Machine[]> {
-    const { data, error } = await supabase.from('machines').select('id, code, name, technique_id, is_active, created_at').order('name');
+    const { data, error } = await supabase.from('machines').select('*').order('name');
     if (error) {
       // Throw instead of swallowing: a connectivity/RLS failure must not be
       // indistinguishable from "no machines" (see jobsService.getAll).
@@ -25,13 +25,13 @@ export const machinesService = {
   },
 
   async getActive(): Promise<Machine[]> {
-    const { data, error } = await supabase.from('machines').select('id, code, name, technique_id, is_active, created_at').eq('is_active', true).order('name');
+    const { data, error } = await supabase.from('machines').select('*').eq('is_active', true).order('name');
     if (error) throw error;
     return data || [];
   },
 
   async getById(id: string): Promise<Machine> {
-    const { data, error } = await supabase.from('machines').select('id, code, name, technique_id, is_active, created_at').eq('id', id).single();
+    const { data, error } = await supabase.from('machines').select('*').eq('id', id).single();
     if (error) throw error;
     return data;
   },
@@ -110,7 +110,7 @@ export const machinesService = {
   async getHealthMetrics(machineId: string): Promise<MachineHealthMetric | null> {
     const { data, error } = await supabase
       .from('machine_health_metrics')
-      .select('id, machine_id, period_start, period_end, total_jobs, total_produced, total_losses, total_production_hours, maintenance_count, corrective_maintenance_count, avg_time_between_failures, avg_repair_time, oee_score, calculated_at')
+      .select('*')
       .eq('machine_id', machineId)
       .order('calculated_at', { ascending: false })
       .limit(1);
