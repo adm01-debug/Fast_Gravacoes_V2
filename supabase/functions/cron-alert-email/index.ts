@@ -139,6 +139,8 @@ async function enviarAlertaEmail(
         }: ${row.jobname ?? row.jobid}`,
         html: buildHtml(row, kind),
       }),
+      // Resend pendurado nao pode segurar a rodada do cron.
+      signal: AbortSignal.timeout(10_000),
     });
     // 2xx já é aceite do provedor: corpo ilegível não pode derrubar a rodada.
     const corpo = await res.text().catch(() => "");

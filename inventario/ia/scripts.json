@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 43,
+ "total": 42,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -143,22 +143,11 @@
   {
    "arquivo": "scripts/check-any-baseline.mjs",
    "descricao": "* Quality Gate — Any Ratchet",
-   "linhas": 214,
+   "linhas": 207,
    "env": [],
    "npm_scripts": [
     "quality:any",
     "quality:any:update"
-   ],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/check-navigation.mjs",
-   "descricao": "* Gate de navegacao (etapa 299, achados NAV-01/NAV-03).",
-   "linhas": 159,
-   "env": [],
-   "npm_scripts": [
-    "quality:navigation"
    ],
    "workflows": [],
    "orfao": false
@@ -485,7 +474,7 @@
   {
    "arquivo": "scripts/rls-regression.mjs",
    "descricao": "* RLS regression gate — verifica, contra o Supabase de produção, que a",
-   "linhas": 202,
+   "linhas": 252,
    "env": [
     "RLS_FOREIGN_USER_ID",
     "RLS_LOGIN_MAX_RETRY_DELAY_MS",

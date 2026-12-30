@@ -75,11 +75,27 @@ jobs:
         # para rotas inexistentes. Exceções ficam em scripts/check-navigation.mjs.
         run: npm run quality:navigation
 
-      - name: Scripts de CI ? os proprios scripts tem teste
-        # Etapa 141: um script de verificacao quebrado reprova ou aprova por engano
-        # e ninguem percebe, porque nada rodava os testes deles. Hoje sao
-        # check-auth-reset-config e check-realtime-publication (etapas 297/298).
+      - name: Auth reset config - link de recuperacao na allowlist
+        # Etapa 297 (AUT-01): se o redirectTo nao estiver na allowlist do
+        # provedor, o Supabase troca o link pelo site_url e o usuario cai na
+        # tela errada sem aviso.
+        run: npm run quality:auth-reset
+
+      - name: Realtime publication - assinatura viva no banco
+        # Etapa 298 (EST-01): 26 de 27 assinaturas mortas sem erro na tela.
+        run: npm run quality:realtime
+
+      # Etapa 137: scripts de CI sao codigo. Sem estes jobs, um script quebrado
+      # atravessava o pipeline verde (quality:gate ja os rodava localmente, mas
+      # nenhum job do CI os executava).
+      - name: Portao do tracker de execucao
+        run: npm run ci:tracker
+
+      - name: Testes dos scripts de CI
         run: npm run test:scripts
+
+      - name: Testes das ferramentas de CI
+        run: npm run ci:test
 
       - name: AGENTS.md integrity guard
         run: |
@@ -212,7 +228,7 @@ jobs:
           deno-version: v2.9.5
 
       - name: Imports npm das Edge Functions batem com o package.json
-        # Etapa 299: em 05/12 este job morreu aqui — 27 arquivos pediam
+        # Etapa 299: em 05/12 este job morreu aqui - 27 arquivos pediam
         # supabase-js 2.119.0 enquanto o lockfile resolve 2.120.0. Passava na
         # maquina de quem ja tinha o tarball antigo no cache do Deno e falhava
         # no runner limpo. A trava roda antes do check, sem depender do cache.
