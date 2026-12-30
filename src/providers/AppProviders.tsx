@@ -1,5 +1,4 @@
 import { ReactNode, type ComponentType } from "react";
-import { HelmetProvider } from "react-helmet-async";
 import { ProviderComposer } from "./ProviderComposer";
 import { ThemeProvider } from "next-themes";
 import { BrowserRouter } from "react-router-dom";
@@ -39,18 +38,8 @@ import { createQueryClient } from "@/lib/queryConfig";
 const queryClient = createQueryClient();
 
 function ProductDesignFeatureProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
-  // Só depende de `user`, não de `isLoading`: `isLoading` também cobre o
-  // fetch (rede) de profile/role em AuthProvider.fetchUserData, que o
-  // CommandPaletteAdvanced não usa (nem ele nem CommandPaletteCommands
-  // consultam `role`/`profile` — só `signOut`). Gatear nele atrasava a
-  // montagem da paleta em vários segundos após um hard refresh (Cmd+K
-  // silenciosamente não fazia nada nesse intervalo), e era a causa raiz de
-  // accessibility.spec.ts:44/77 falharem: page.goto('/') remonta o
-  // AuthProvider do zero, e a suíte só aguarda 1s antes do Cmd+K — tempo
-  // insuficiente para a viagem de rede de profile+role, mas suficiente para
-  // a sessão ser restaurada (o que já habilita `user`).
-  const isAuthenticated = Boolean(user?.id);
+  const { user, isLoading } = useAuth();
+  const isAuthenticated = Boolean(user?.id) && !isLoading;
 
   return (
     <ProductDesignProvider
@@ -99,12 +88,8 @@ function ComposedProviders({ children }: { children: ReactNode }) {
 }
 
 function Observers() {
-  const { user } = useAuth();
-  // Só depende de `user`, não de `isLoading` (mesmo raciocínio de
-  // ProductDesignFeatureProvider acima): nenhum dos 3 watchers consome
-  // role/profile, só `user?.id` — gatear em isLoading atrasaria a
-  // montagem deles em segundos após um hard refresh sem necessidade.
-  const isAuthenticated = Boolean(user?.id);
+  const { user, isLoading } = useAuth();
+  const isAuthenticated = Boolean(user?.id) && !isLoading;
 
   return (
     <>
@@ -122,17 +107,15 @@ function Observers() {
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <HelmetProvider>
-      <ErrorBoundary>
-        <QueryClientProvider client={queryClient}>
-          <BrowserRouter>
-            <ComposedProviders>
-              <Observers />
-              {children}
-            </ComposedProviders>
-          </BrowserRouter>
-        </QueryClientProvider>
-      </ErrorBoundary>
-    </HelmetProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <ComposedProviders>
+            <Observers />
+            {children}
+          </ComposedProviders>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
