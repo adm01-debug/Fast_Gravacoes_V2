@@ -4,6 +4,7 @@ import { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core';
 import { arrayMove } from '@dnd-kit/sortable';
 import { type Job as DbJob, JobConflictError, jobsService } from '@/features/jobs/services/jobsService';
 import { assertTransition } from '@/features/jobs/services/jobStateMachine';
+import { checkWipCapacity } from '@/features/jobs/services/kanbanWipLimits';
 import { JobStatus } from '@/features/jobs/types/job.schema';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -108,6 +109,17 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
     } catch (err) {
       toast.error('Transição não permitida', {
         description: err instanceof Error ? err.message : 'Estado inválido'
+      });
+      return;
+    }
+
+    // O limite de WIP era só decorativo: a coluna desenhava "10/10" e o drop
+    // acima da capacidade era aceito. A regra vive em kanbanWipLimits para que
+    // a barra e o bloqueio leiam o mesmo número.
+    const capacity = checkWipCapacity(targetStatus, jobs, draggedJob.id);
+    if (!capacity.allowed) {
+      toast.error('Limite de WIP atingido', {
+        description: `${capacity.current}/${capacity.limit} em ${targetStatus}. Conclua uma OS desta coluna antes de mover outra para cá.`,
       });
       return;
     }

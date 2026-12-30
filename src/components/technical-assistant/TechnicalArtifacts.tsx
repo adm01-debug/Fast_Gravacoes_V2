@@ -118,11 +118,14 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
       </div>
       <div className="overflow-x-auto custom-scrollbar">
         <table className="w-full text-[11px] text-left border-collapse">
+          <caption className="sr-only">Artefatos tecnicos</caption>
           <thead>
             <tr className="bg-muted/30 border-b border-border/50">
               {rows[0].map((cell, i) => (
                 <th key={i} className="px-4 py-2.5 font-black uppercase tracking-tighter text-muted-foreground">{cell.trim()}</th>
               ))}
+              {/* Coluna do botão "copiar linha": cabeçalho só para leitor de tela (sem th vazio/ausente). */}
+              <th className="px-4 py-2.5 w-10"><span className="sr-only">Ação</span></th>
             </tr>
           </thead>
           <tbody>
@@ -145,7 +148,6 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
                     <Check className="h-3 w-3" />
                   </button>
                 </td>
-
               </tr>
             ))}
             {/* Etapas 110/272 (UI-23): tabela do artefato sem linha de dado

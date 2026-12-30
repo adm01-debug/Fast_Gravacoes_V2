@@ -145,7 +145,7 @@ export const CelebrationToast = memo(function CelebrationToast({
             <Icon className="w-6 h-6" />
           </motion.div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-semibold text-foreground">{title}</h4>
+            <h2 className="font-semibold text-foreground">{title}</h2>
             {message && <p className="text-sm text-muted-foreground truncate">{message}</p>}
           </div>
         </motion.div>
@@ -249,7 +249,7 @@ export const AchievementBadge = memo(function AchievementBadge({
               {icon}
             </motion.div>
             <div>
-              <h4 className="font-bold text-lg">{title}</h4>
+              <h3 className="font-bold text-lg">{title}</h3>
               {subtitle && <p className="text-white/80 text-sm">{subtitle}</p>}
             </div>
           </div>
