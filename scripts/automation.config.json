@@ -644,21 +644,6 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/ci.yml, .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
-      "id": "legacy-job-triggers",
-      "kind": "legacy",
-      "files": [
-        "scripts/job-triggers.mjs"
-      ],
-      "manual": [
-        "node",
-        "scripts/job-triggers.mjs"
-      ],
-      "triggers": [
-        "manual"
-      ],
-      "reason": "Gate das etapas 252/253 (gatilhos de public.jobs) executado pelo job rls-regression em .github/workflows/ci.yml. O dispatcher nao executa esta operacao."
-    },
-    {
       "id": "legacy-7206065f1e26100f",
       "kind": "legacy",
       "files": [
@@ -1035,6 +1020,115 @@
       "reason": "Rodado por npm run build (etapa 143); mantido no fluxo existente, nao executado pelo dispatcher."
     },
     {
+      "id": "legacy-ci-aguardar-backend",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/aguardar-backend.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/aguardar-backend.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por vercel.json (ignoreCommand) para so construir depois do deploy do mesmo commit; mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-aguardar-backend-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/aguardar-backend.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/aguardar-backend.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do portao de espera do backend (etapa 138); mantida no fluxo do npm run ci:test."
+    },
+    {
+      "id": "legacy-ci-check-tracker",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-tracker.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-tracker.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por package.json (ci:tracker) e pelo dispatcher de CI para checar o tracker de etapas; mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-check-tracker-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-tracker.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/check-tracker.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do checador do tracker de etapas; mantida no fluxo do npm run ci:test."
+    },
+    {
+      "id": "legacy-ci-verificar-backend",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/verificar-backend.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/verificar-backend.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por .github/workflows/deploy.yml (job verificar-backend) para conferir a saude do backend pos-deploy; mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-verificar-backend-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/verificar-backend.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/verificar-backend.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test da verificacao pos-deploy do backend; mantida no fluxo do npm run ci:test."
+    },
+    {
+      "id": "legacy-ci-verificar-backend-passo-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/verificar-backend.passo.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/verificar-backend.passo.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test da verificacao pos-deploy do backend; mantida no fluxo do npm run ci:test."
+    },
+    {
       "id": "legacy-ci-navigation",
       "kind": "legacy",
       "files": [
@@ -1047,7 +1141,7 @@
       "triggers": [
         "manual"
       ],
-      "reason": "Gate etapa 299 (NAV-01/NAV-03). Referências literais: package.json:quality:navigation, .github/workflows/ci.yml. O dispatcher não executa esta operação."
+      "reason": "Gate etapa 299 (NAV-01/NAV-03): rota protegida sem menu e destino de navegacao sem rota. Chamado por package.json (quality:navigation) e pelo job lint do CI."
     },
     {
       "id": "legacy-ci-navigation-unit",
@@ -1063,7 +1157,22 @@
       "triggers": [
         "manual"
       ],
-      "reason": "Suite node --test do gate de navegação (etapa 299); referência literal: package.json:test:scripts (glob scripts/*.test.mjs). O dispatcher não executa esta operação."
+      "reason": "Suite node --test do gate de navegacao (etapa 299); executada por npm run ci:test."
+    },
+    {
+      "id": "legacy-ci-job-triggers",
+      "kind": "legacy",
+      "files": [
+        "scripts/job-triggers.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/job-triggers.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate de comportamento dos gatilhos de public.jobs (etapas 252 e 253); roda no job rls-regression do ci.yml, pois exige o Supabase real."
     },
     {
       "id": "legacy-ci-inject-sw-version-unit",

@@ -15,11 +15,11 @@ const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/Calenda
 import { CalendarFilters } from '@/components/calendar/CalendarFilters';
 const CalendarTimeline = lazyWithRetry(() => import('@/components/calendar/CalendarTimeline').then(m => ({ default: m.CalendarTimeline })));
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
-import { CalendarSkeleton } from '@/components/calendar/CalendarSkeleton';
 import { DensityMinimap } from '@/components/calendar/DensityMinimap';
 import { CalendarToolbar } from '@/components/calendar/CalendarToolbar';
 import { CalendarOnboarding } from '@/components/calendar/CalendarOnboarding';
 import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
+import { CalendarSkeleton } from '@/components/calendar/CalendarSkeleton';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
 import { OptimizationAssistant } from '@/components/calendar/OptimizationAssistant';
 import { ConflictResolutionPanel } from '@/components/calendar/ConflictResolutionPanel';
@@ -64,7 +64,7 @@ export default function DailyCalendar() {
   const printAreaRef = useRef<HTMLDivElement>(null);
   const { isMobile } = useDevice();
 
-  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs } = useSchedulingData();
+  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs, isLoading: isLoadingScheduling } = useSchedulingData();
   const { conflicts } = useSchedulingConflicts();
   const { prefs, setZoom, setGroupBy, toggleOverlay, completeOnboarding } =
     useCalendarPreferences('daily');
@@ -214,7 +214,7 @@ export default function DailyCalendar() {
   }
 
   // Sem este ramo a agenda aparecia vazia durante a leitura, indistinguivel de "sem OS no dia".
-  if (isLoadingJobs) {
+  if (isLoadingScheduling) {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6" role="status" aria-busy="true" aria-label="Carregando a agenda do dia">
