@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
+import { formatDateOnly } from '@/lib/dateUtils';
 import type { Database } from '@/integrations/supabase/types';
 
 type TableName = keyof Database['public']['Tables'];
@@ -12,6 +13,18 @@ export interface ImportColumn {
   index: number;
   mappedTo: string | null;
 }
+
+/** Tipo da coluna de destino no Postgres — decide a conversão da célula. */
+export type ImportColumnType = 'text' | 'numeric' | 'integer' | 'uuid' | 'date' | 'timestamp';
+
+export interface ImportColumnSpec {
+  name: string;
+  type: ImportColumnType;
+  /** NOT NULL sem default aproveitável: célula vazia recusa a linha. */
+  notNull?: boolean;
+}
+
+export type ImportCellValue = string | number;
 
 export interface ImportPreview {
   headers: string[];
@@ -40,7 +53,102 @@ function parseCSV(text: string): { headers: string[]; rows: string[][] } {
   return { headers, rows };
 }
 
-export function useDataImport(tableName: TableName) {
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const BR_DATE_RE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/;
+const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Aceita "1234.56" e o decimal com vírgula do CSV pt-BR ("1.234,56"). */
+function parseDecimal(raw: string): number | null {
+  const normalizado = raw.includes(',') ? raw.replace(/\./g, '').replace(',', '.') : raw;
+  if (!/^[+-]?\d+(\.\d+)?$/.test(normalizado)) return null;
+  return Number(normalizado);
+}
+
+/** Aceita ISO, 'yyyy-MM-dd' e 'dd/MM/yyyy [HH:mm[:ss]]' (hora local). */
+function parseDateCell(raw: string): Date | null {
+  const br = BR_DATE_RE.exec(raw);
+  if (br) {
+    const [dia, mes, ano] = [Number(br[1]), Number(br[2]), Number(br[3])];
+    const dt = new Date(ano, mes - 1, dia, Number(br[4] ?? 0), Number(br[5] ?? 0), Number(br[6] ?? 0));
+    // new Date(2026, 1, 31) rola para março: só aceita a data que voltou igual.
+    if (dt.getFullYear() !== ano || dt.getMonth() !== mes - 1 || dt.getDate() !== dia) return null;
+    return dt;
+  }
+
+  const iso = ISO_DATE_RE.exec(raw);
+  if (iso) {
+    const [ano, mes, dia] = [Number(iso[1]), Number(iso[2]), Number(iso[3])];
+    const dt = new Date(ano, mes - 1, dia);
+    if (dt.getFullYear() !== ano || dt.getMonth() !== mes - 1 || dt.getDate() !== dia) return null;
+    return dt;
+  }
+
+  const dt = new Date(raw);
+  return isNaN(dt.getTime()) ? null : dt;
+}
+
+function convertCell(raw: string, type: ImportColumnType): { value: ImportCellValue } | { error: string } {
+  switch (type) {
+    case 'numeric': {
+      const n = parseDecimal(raw);
+      return n === null ? { error: `"${raw}" não é um número` } : { value: n };
+    }
+    case 'integer': {
+      const n = parseDecimal(raw);
+      if (n === null) return { error: `"${raw}" não é um número` };
+      if (!Number.isInteger(n)) return { error: `"${raw}" não é um número inteiro` };
+      return { value: n };
+    }
+    case 'uuid':
+      return UUID_RE.test(raw) ? { value: raw } : { error: `"${raw}" não é um UUID` };
+    case 'date': {
+      const dt = parseDateCell(raw);
+      return dt === null ? { error: `"${raw}" não é uma data` } : { value: formatDateOnly(dt) };
+    }
+    case 'timestamp': {
+      const dt = parseDateCell(raw);
+      return dt === null ? { error: `"${raw}" não é uma data/hora` } : { value: dt.toISOString() };
+    }
+    case 'text':
+      return { value: raw };
+  }
+}
+
+/**
+ * Converte uma linha do CSV no registro a inserir, pelo TIPO de cada coluna de
+ * destino. Célula vazia nunca vira `''`: ou recusa a linha (coluna NOT NULL) ou
+ * fica fora do registro, para o banco aplicar o default — `''` em coluna
+ * numeric, integer, uuid ou date é erro do banco no melhor caso e dado errado
+ * no pior.
+ */
+export function buildImportRecord(
+  row: string[],
+  mappedColumns: ImportColumn[],
+  specs: ImportColumnSpec[],
+): { record: Record<string, ImportCellValue> } | { error: string } {
+  const record: Record<string, ImportCellValue> = {};
+
+  for (const col of mappedColumns) {
+    if (!col.mappedTo) continue;
+    const destino = col.mappedTo;
+    const spec = specs.find(s => s.name === destino);
+    const raw = (row[col.index] ?? '').trim();
+
+    if (raw === '') {
+      if (spec?.notNull) return { error: `coluna "${destino}" é obrigatória e veio vazia` };
+      continue;
+    }
+
+    const convertido = convertCell(raw, spec?.type ?? 'text');
+    if ('error' in convertido) return { error: `coluna "${destino}": ${convertido.error}` };
+    record[destino] = convertido.value;
+  }
+
+  if (Object.keys(record).length === 0) return { error: 'linha sem nenhum valor nas colunas mapeadas' };
+  return { record };
+}
+
+export function useDataImport(tableName: TableName, columnSpecs: ImportColumnSpec[] = []) {
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const queryClient = useQueryClient();
@@ -90,25 +198,33 @@ export function useDataImport(tableName: TableName) {
       let failed = 0;
       const errors: Array<{ row: number; error: string }> = [];
 
-      const batchSize = 100;
-      for (let i = 0; i < rows.length; i += batchSize) {
-        const batchRows = rows.slice(i, i + batchSize);
-        const records = batchRows.map(row => {
-          const record: Record<string, string> = {};
-          mappedColumns.forEach(col => {
-            if (col.mappedTo) {
-              record[col.mappedTo] = row[col.index] ?? '';
-            }
-          });
-          return record;
-        });
+      // Converte e valida antes de falar com o banco: a linha que não converte
+      // é recusada aqui, com a coluna e o valor na mensagem.
+      const validos: Array<{ row: number; record: Record<string, ImportCellValue> }> = [];
+      rows.forEach((row, rowIndex) => {
+        const resultado = buildImportRecord(row, mappedColumns, columnSpecs);
+        if ('error' in resultado) {
+          failed += 1;
+          errors.push({ row: rowIndex, error: resultado.error });
+          return;
+        }
+        validos.push({ row: rowIndex, record: resultado.record });
+      });
 
-        const { error } = await supabase.from(tableName).insert(records as never);
+      const batchSize = 100;
+      for (let i = 0; i < validos.length; i += batchSize) {
+        const batch = validos.slice(i, i + batchSize);
+        const { error } = await supabase
+          .from(tableName)
+          .insert(batch.map(v => v.record) as never);
         if (error) {
-          failed += batchRows.length;
-          errors.push({ row: i, error: error.message });
+          failed += batch.length;
+          errors.push({
+            row: batch[0].row,
+            error: `lote de ${batch.length} linha(s) recusado pelo banco: ${error.message}`,
+          });
         } else {
-          imported += batchRows.length;
+          imported += batch.length;
         }
       }
 
@@ -117,6 +233,11 @@ export function useDataImport(tableName: TableName) {
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: [tableName] });
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      // Descarta o preview depois de gravar: sem isso o botão continua
+      // habilitado e reclicar insere o mesmo CSV outra vez (essas tabelas não
+      // têm chave única para o banco barrar a duplicata).
+      setPreview(null);
+      setFile(null);
       if (result.failed > 0) {
         toast.warning(`${result.imported} importados, ${result.failed} falharam`);
       } else {
@@ -133,6 +254,7 @@ export function useDataImport(tableName: TableName) {
       toast.error('Nenhum arquivo carregado');
       return;
     }
+    if (importMutation.isPending) return;
     importMutation.mutate(preview.columns);
   }, [preview, importMutation]);
 
