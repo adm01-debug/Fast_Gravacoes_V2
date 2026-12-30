@@ -3,14 +3,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FileDown, FileText, Table as TableIcon, Calendar, Filter, Activity, Archive } from 'lucide-react';
+import { FileDown, FileText, Table as TableIcon, Calendar, Filter, Archive } from 'lucide-react';
 import JSZip from 'jszip';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useMTBFMTTR } from '@/features/production';
 import { format, subDays } from 'date-fns';
-import { jsPDF } from 'jspdf';
-import 'jspdf-autotable';
-import * as XLSX from 'xlsx';
+import { downloadWorkbook, objectsToRows } from '@/lib/excel';
 import { saveAs } from 'file-saver';
 import { toast } from 'sonner';
 
@@ -18,7 +16,7 @@ export function TPMReports() {
   const { machines, records, maintenanceTypes } = useTPM();
   const [selectedMachineId, setSelectedMachineId] = useState<string>('all');
   const [period, setPeriod] = useState<string>('30');
-  const { metrics, summary } = useMTBFMTTR(parseInt(period));
+  const { metrics, summary } = useMTBFMTTR(parseInt(period, 10));
   const [isGenerating, setIsGenerating] = useState(false);
 
   const getFilteredRecords = () => {
@@ -30,16 +28,20 @@ export function TPMReports() {
     }
 
     // Filter by period
-    const startDate = subDays(new Date(), parseInt(period));
+    const startDate = subDays(new Date(), parseInt(period, 10));
     filtered = filtered.filter(r => new Date(r.started_at) >= startDate);
 
     return filtered;
   };
 
-  const generatePDF = () => {
+  const generatePDF = async () => {
     setIsGenerating(true);
     try {
       const filteredRecords = getFilteredRecords();
+      const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+        import('jspdf'),
+        import('jspdf-autotable'),
+      ]);
       const doc = new jsPDF();
       const machineName = selectedMachineId === 'all' ? 'Todas as Máquinas' : machines.find(m => m.id === selectedMachineId)?.name;
 
@@ -88,7 +90,7 @@ export function TPMReports() {
         r.adjustment_parameters ? `Passadas: ${r.adjustment_parameters.squeegee_passes || '-'}\nPressão: ${r.adjustment_parameters.pressure || '-'}\nVelocidade: ${r.adjustment_parameters.speed || '-'}\nTemp: ${r.adjustment_parameters.temperature || '-'}` : '-'
       ]);
 
-      (doc as any).autoTable({
+      autoTable(doc, {
         startY: 70,
         head: [['Data', 'Máquina', 'Tipo', 'Status', 'Executado por', 'Downtime', 'Regulagem']],
         body: tableData,
@@ -108,7 +110,7 @@ export function TPMReports() {
     }
   };
 
-  const generateExcel = () => {
+  const generateExcel = async () => {
     setIsGenerating(true);
     try {
       const filteredRecords = getFilteredRecords();
@@ -149,17 +151,13 @@ export function TPMReports() {
         'Notas': r.notes || ''
       }));
 
-      const workbook = XLSX.utils.book_new();
-
-      const performanceWs = XLSX.utils.json_to_sheet(performanceData);
-      XLSX.utils.book_append_sheet(workbook, performanceWs, 'Métricas de Performance');
-
-      const historyWs = XLSX.utils.json_to_sheet(historyData);
-      XLSX.utils.book_append_sheet(workbook, historyWs, 'Histórico de Atividades');
-
-      const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
-      const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      saveAs(blob, `relatorio-tpm-${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
+      await downloadWorkbook(
+        [
+          { name: 'Métricas de Performance', rows: objectsToRows(performanceData) },
+          { name: 'Histórico de Atividades', rows: objectsToRows(historyData) },
+        ],
+        `relatorio-tpm-${format(new Date(), 'yyyy-MM-dd')}.xlsx`,
+      );
 
       toast.success('Relatório Excel gerado com sucesso');
     } catch (error) {
@@ -205,8 +203,8 @@ export function TPMReports() {
             const response = await fetch(record.photos[i]);
             const blob = await response.blob();
             recordFolder?.file(`evidencia_${i + 1}.jpg`, blob);
-          } catch (err) {
-
+          } catch {
+            // Evidência individual indisponível: pula e continua montando o ZIP.
           }
         }
       }
@@ -319,7 +317,7 @@ export function TPMReports() {
             </div>
             <div className="space-y-1">
               <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Disponibilidade</p>
-              <p className="text-lg font-bold text-emerald-400">
+              <p className="text-lg font-bold text-success">
                 {selectedMachineId === 'all'
                   ? summary.averageAvailability.toFixed(1) + '%'
                   : (metrics.find(m => m.machineId === selectedMachineId)?.availability.toFixed(1) + '%' || '100%')
