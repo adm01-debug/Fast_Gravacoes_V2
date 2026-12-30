@@ -90,3 +90,8 @@ export function LiveRegion({ message, politeness = "polite", className }: LiveRe
     </div>
   );
 }
+
+// Recuperado de branches sem PR (claude/fix-limites-baldes-arquivo-261127-0140):
+// estavam prontos, sem consumidor e fora da main.
+export { AccessibleIconButton } from "./AccessibleIconButton";
+export { FocusTrap } from "./FocusTrap";

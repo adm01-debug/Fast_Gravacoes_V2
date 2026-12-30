@@ -5,7 +5,8 @@ import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, Package, XCircle, Zap, Target } from 'lucide-react';
-import { OperatorProductivityMetrics } from '@/features/production';
+import { useMemo } from 'react';
+import { OperatorProductivityMetrics, useOperatorRankings } from '@/features/production';
 import { OperatorGoalsCard } from '@/components/operators/OperatorGoalsCard';
 import { useOperatorGoals } from '@/features/production';
 
@@ -17,10 +18,18 @@ interface OperatorProductivityCardProps {
 }
 
 export function OperatorProductivityCard({ operator, goals = [], onAddGoal, teamAverage }: OperatorProductivityCardProps) {
-  // Personal Best simulation (real PB would be tracked in a separate history table)
-  const personalBest = operator.efficiencyScore * (1.1); // Simulated 10% higher than current for visualization
+  // A.8.42: o recorde era `efficiencyScore * 1.1` — numero inventado que subia
+  // junto com a eficiencia, entao o operador nunca conseguia alcancar. Agora sai
+  // do historico real de `operator_rankings` (melhor eficiencia registrada).
+  const { rankings } = useOperatorRankings();
+  const personalBest = useMemo(() => {
+    const historico = rankings
+      .filter((r) => r.operatorId === operator.operatorId)
+      .map((r) => r.efficiencyRate);
+    return historico.length > 0 ? Math.max(...historico) : null;
+  }, [rankings, operator.operatorId]);
   const isAboveTeam = teamAverage ? operator.efficiencyScore > teamAverage : false;
-  const isAbovePB = operator.efficiencyScore > (personalBest / 1.1); // Current is PB
+  const isAbovePB = personalBest !== null && operator.efficiencyScore >= personalBest;
 
   const getEfficiencyColor = (score: number) => {
     if (score >= 80) return 'text-success';
@@ -80,6 +89,7 @@ export function OperatorProductivityCard({ operator, goals = [], onAddGoal, team
               <div className="relative h-2 w-full">
                 <Progress value={operator.efficiencyScore} className={`h-full ${getEfficiencyBg(operator.efficiencyScore)}`} />
                 {/* Ghost PB Indicator */}
+                {personalBest !== null && (
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <div
@@ -91,9 +101,10 @@ export function OperatorProductivityCard({ operator, goals = [], onAddGoal, team
                     <p className="text-[10px] font-bold">Personal Best (Recorde): {personalBest.toFixed(1)}%</p>
                   </TooltipContent>
                 </Tooltip>
+                )}
 
                 {/* Team Average Indicator */}
-                {teamAverage && (
+                {teamAverage !== undefined && (
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <div
@@ -115,7 +126,7 @@ export function OperatorProductivityCard({ operator, goals = [], onAddGoal, team
                   </span>
                 </span>
                 <span className="text-[9px] text-muted-foreground uppercase flex items-center gap-1">
-                   Recorde: {personalBest.toFixed(0)}%
+                   {personalBest !== null ? `Recorde: ${personalBest.toFixed(0)}%` : 'Recorde: sem histórico'}
                 </span>
               </div>
             </div>
