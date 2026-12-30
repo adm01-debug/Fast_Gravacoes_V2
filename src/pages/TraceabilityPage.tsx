@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { useState, useRef, useMemo, useCallback, useEffect } from 'react';
+import { useState, useRef, useMemo, useCallback } from 'react';
 import { useUrlState } from '@/hooks/useUrlState';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
@@ -34,7 +34,6 @@ import {
 import { Progress } from '@/components/ui/progress';
 import { useProductionLots, useTraceabilityMutations, ProductionLot } from '@/features/inventory';
 import { useJobs } from '@/features/jobs';
-import { lotFormSchema } from '@/features/jobs/types/lot.schema';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import LotDetailsModal from '@/components/traceability/LotDetailsModal';
@@ -47,8 +46,6 @@ import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { BlockchainIntegrityCard } from '@/components/traceability/BlockchainIntegrityCard';
 import { ElectronicSignatureDialog } from '@/components/traceability/ElectronicSignatureDialog';
 import { toast } from 'sonner';
-import { useAuth } from '@/features/auth';
-import { useFormDraft } from '@/hooks/useFormDraft';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePageTitle } from '@/hooks/usePageTitle';
 
@@ -70,13 +67,6 @@ const VALID_TRANSITIONS: Record<string, string[]> = {
 
 type SortField = 'lot_number' | 'product_name' | 'quantity' | 'production_date' | 'status';
 type SortDir = 'asc' | 'desc';
-
-function novoLoteEmBranco(): NewLotState {
-  return {
-    lot_number: '', product_name: '', quantity: 0, job_id: '',
-    production_date: format(new Date(), 'yyyy-MM-dd'), expiration_date: '', notes: ''
-  };
-}
 
 export default function TraceabilityPage() {
   usePageTitle("Rastreabilidade | Qualidade + Velocidade");
@@ -105,41 +95,10 @@ export default function TraceabilityPage() {
   // e fixar `tabIndex` sempre criaria parada de Tab quando tudo cabe na tela.
   const { overflowing: listaRolavel } = useOverflowing<HTMLDivElement>(parentRef);
 
-  // A.18.122: o lote tem 7 campos e e digitado com o produto na mao; fechar a
-  // aba no meio perdia numero, produto, job e validade.
-  const { user } = useAuth();
-  const { draft: rascunhoLote, saveDraft: salvarRascunhoLote, clearDraft: limparRascunhoLote } =
-    useFormDraft<NewLotState>({ formId: 'create-lot', userId: user?.id });
-  const [newLot, setNewLot] = useState<NewLotState>(() => ({
-    ...novoLoteEmBranco(),
-    ...(rascunhoLote?.values ?? {}),
-  }));
-  const rascunhoLoteAvisado = useRef(false);
-  const loteEnviando = useRef(false);
-
-  // O rascunho e gravado na troca de cada campo (e nao a cada render), para o
-  // timer do debounce nao ser cancelado antes de disparar.
-  const atualizarLote = useCallback<React.Dispatch<React.SetStateAction<NewLotState>>>(
-    (acao) => {
-      setNewLot((atual) => {
-        const proximo = typeof acao === 'function' ? acao(atual) : acao;
-        if (loteEnviando.current) return proximo;
-        if (proximo.lot_number.trim() !== '' || proximo.product_name.trim() !== '') {
-          salvarRascunhoLote(proximo);
-        } else {
-          limparRascunhoLote();
-        }
-        return proximo;
-      });
-    },
-    [salvarRascunhoLote, limparRascunhoLote],
-  );
-
-  useEffect(() => {
-    if (!showCreateModal || !rascunhoLote || rascunhoLoteAvisado.current) return;
-    rascunhoLoteAvisado.current = true;
-    toast.info('Rascunho do lote restaurado: continue de onde parou.');
-  }, [showCreateModal, rascunhoLote]);
+  const [newLot, setNewLot] = useState<NewLotState>({
+    lot_number: '', product_name: '', quantity: 0, job_id: '',
+    production_date: format(new Date(), 'yyyy-MM-dd'), expiration_date: '', notes: ''
+  });
 
 
   const { data: lots, isError: lotsError, refetch: refetchLots } = useProductionLots();
@@ -185,23 +144,10 @@ export default function TraceabilityPage() {
 
 
   const handleCreateLot = () => {
-    // A checagem manual so via campo vazio e quantidade <= 0: deixava passar
-    // quantidade fracionada, numero de lote/produto acima do limite da coluna e
-    // job_id que nao e uuid — o erro so aparecia como falha do banco.
-    const validacao = lotFormSchema.safeParse({
-      lot_number: newLot.lot_number,
-      product_name: newLot.product_name,
-      quantity: newLot.quantity,
-      job_id: newLot.job_id || null,
-      notes: newLot.notes || null,
-    });
-    if (!validacao.success) {
-      toast.error(validacao.error.issues[0].message);
+    if (!newLot.lot_number || !newLot.product_name || newLot.quantity <= 0) {
+      toast.error('Preencha todos os campos obrigatórios');
       return;
     }
-    // Mesmo padrao do embarque: o rascunho so cai quando o lote e criado; se a
-    // mutation falhar, o que foi digitado continua guardado.
-    loteEnviando.current = true;
     createLot.mutate({
       ...newLot,
       job_id: newLot.job_id || undefined,
@@ -209,13 +155,11 @@ export default function TraceabilityPage() {
       notes: newLot.notes || undefined
     }, {
       onSuccess: () => {
-        limparRascunhoLote();
         setShowCreateModal(false);
-        setNewLot(novoLoteEmBranco());
-      },
-      onError: () => {
-        // Nao foi criado: o rascunho volta a valer para o usuario nao redigitar.
-        loteEnviando.current = false;
+        setNewLot({
+          lot_number: '', product_name: '', quantity: 0, job_id: '',
+          production_date: format(new Date(), 'yyyy-MM-dd'), expiration_date: '', notes: ''
+        });
       }
     });
   };
@@ -533,10 +477,10 @@ export default function TraceabilityPage() {
                         </TableCell>
                         <TableCell className="text-right pr-6">
                            <div className="flex justify-end gap-1">
-                             <Button variant="ghost" size="icon" aria-label={`Ver detalhes do lote ${lot.lot_number}`} onClick={() => setSelectedLot(lot)}><Eye className="h-4 w-4" /></Button>
-                             <Button variant="ghost" size="icon" className="text-primary" aria-label={`Ver genealogia do lote ${lot.lot_number}`} onClick={() => { setSelectedLot(lot); setShowGenealogyView(true); }}><GitBranch className="h-4 w-4" /></Button>
-                             <Button variant="ghost" size="icon" aria-label={`Abrir QR code do lote ${lot.lot_number}`} onClick={() => setQrLot(lot)}><QrCode className="h-4 w-4" /></Button>
-                             <Button variant="ghost" size="icon" aria-label={`Imprimir etiqueta do lote ${lot.lot_number}`} onClick={() => setLabelLots([lot])}><Tag className="h-4 w-4" /></Button>
+                             <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Ver detalhes do lote ${lot.lot_number}`} onClick={() => setSelectedLot(lot)}><Eye className="h-4 w-4" /></Button>
+                             <Button variant="ghost" size="icon" className="h-8 w-8 text-primary" aria-label={`Ver genealogia do lote ${lot.lot_number}`} onClick={() => { setSelectedLot(lot); setShowGenealogyView(true); }}><GitBranch className="h-4 w-4" /></Button>
+                             <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Abrir QR code do lote ${lot.lot_number}`} onClick={() => setQrLot(lot)}><QrCode className="h-4 w-4" /></Button>
+                             <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Imprimir etiqueta do lote ${lot.lot_number}`} onClick={() => setLabelLots([lot])}><Tag className="h-4 w-4" /></Button>
                            </div>
                         </TableCell>
                       </TableRow>
@@ -557,11 +501,10 @@ export default function TraceabilityPage() {
         open={showCreateModal}
         onOpenChange={setShowCreateModal}
         newLot={newLot}
-        setNewLot={atualizarLote}
+        setNewLot={setNewLot}
         jobs={jobs}
         onCreateLot={handleCreateLot}
         isPending={createLot.isPending}
-        valorInicial={novoLoteEmBranco()}
       />
     </MainLayout>
   );
