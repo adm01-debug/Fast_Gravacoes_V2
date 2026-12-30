@@ -1,23 +1,27 @@
-import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
-import { requireCronSecret } from '../_shared/cronAuth.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+const ALLOWED_ORIGINS = [
+  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
+  'https://xxroejpvloldkmqdydar.lovableproject.com',
+].filter(Boolean);
+
+function getCorsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') || '';
+  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key, x-webhook-signature, x-forwarded-for, x-real-ip',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
+    'Vary': 'Origin',
+  };
+}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
 
-  // Destructive cleanup of the security audit trail — fail closed if
-  // CRON_SECRET is not configured, same posture as cron-cleanup/backup-scheduler.
-  const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) });
-  if (unauthorized) return unauthorized;
-
   try {
-    // The second lock this function used to require (CRON_API_KEY) was never
-    // provisioned, so every scheduled run died with 401 before deleting
-    // anything. The CRON_SECRET guard above is the real authorization.
-
     console.log('Starting security logs cleanup...');
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -69,9 +73,10 @@ Deno.serve(async (req) => {
       { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, status: 200 }
     );
   } catch (err: unknown) {
-    console.error('Cleanup error:', err instanceof Error ? err.message : String(err));
+    const message = err instanceof Error ? err.message : 'Unknown error';
+    console.error('Cleanup error:', message);
     return new Response(
-      JSON.stringify({ error: 'Internal server error' }),
+      JSON.stringify({ error: message }),
       { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, status: 500 }
     );
   }
