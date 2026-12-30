@@ -36,7 +36,7 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
 
   const getLevelIcon = (level: SkillLevel) => {
     switch (level) {
-      case 'expert': return <Star className="h-3 w-3 text-emerald-500" />;
+      case 'expert': return <Star className="h-3 w-3 text-success" />;
       case 'advanced': return <Award className="h-3 w-3 text-blue-500" />;
       default: return <ShieldCheck className="h-3 w-3 text-slate-400" />;
     }
@@ -131,6 +131,7 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label={`Remover competência ${tech?.name || skill.technique_id}`}
                           className="h-8 w-8 text-muted-foreground hover:text-destructive"
                           onClick={() => deleteSkill(skill.id)}
                         >
