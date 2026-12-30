@@ -22,24 +22,12 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
   const [isConfirming, setIsConfirming] = useState(false);
   const { transferItems, isTransferring: isApiProcessing } = useInventory();
 
-  // Grade padrao do almoxarifado. Nao existe tabela de locais: os corredores e
-  // niveis sao fixos (A-D x 1-4), e o que estiver fora dessa grade precisa
-  // continuar visivel, senao item em local livre "desaparece" do mapa.
+  // Group items by location prefix (e.g., A1, A2 -> Area A)
   const areas = ['A', 'B', 'C', 'D'];
   const levels = [1, 2, 3, 4];
-  const posicoesPadrao = new Set(areas.flatMap(area => levels.map(level => `${area}${level}`)));
-  const locaisForaDaGrade = [...new Set(
-    items
-      .map(item => (item.location ?? '').trim())
-      .filter(location => location !== '' && !posicoesPadrao.has(location)),
-  )].sort();
 
   const getItemsAt = (area: string, level: number) => {
     return items.filter(item => item.location === `${area}${level}`);
-  };
-
-  const getItemsAtLocation = (location: string) => {
-    return items.filter(item => (item.location ?? '').trim() === location);
   };
 
   const handleTransferInit = (location: string) => {
@@ -52,12 +40,9 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
     setIsTransferring(true);
   };
 
-  // Aceita a grade padrao (A1) e tambem locais livres que ja existem no
-  // cadastro (ex.: "EXPEDICAO", "PALETE-3"), para o item poder sair da grade.
   const validateLocation = (loc: string) => {
-    const normalizado = loc.trim().toUpperCase();
-    if (normalizado === '') return false;
-    return /^[A-D][1-4]$/.test(normalizado) || locaisForaDaGrade.includes(normalizado);
+    const pattern = /^[A-D][1-4]$/;
+    return pattern.test(loc);
   };
 
   const handleTransferExecute = async () => {
@@ -80,7 +65,7 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
 
     try {
       await transferItems({
-        fromLocation: selectedLocation ?? '',
+        fromLocation: selectedLocation!,
         toLocation: newLocation,
         itemIds
       });
@@ -118,13 +103,9 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <div
-                            role="button"
-                            tabIndex={0}
-                            aria-label={`Localização ${area}${level}`}
                             onClick={() => handleTransferInit(`${area}${level}`)}
-                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleTransferInit(`${area}${level}`); } }}
                             className={cn(
-                            "h-12 border rounded-md flex items-center justify-center transition-all cursor-pointer relative group active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                            "h-12 border rounded-md flex items-center justify-center transition-all cursor-pointer relative group active:scale-95",
                             locationItems.length > 0 ? "bg-primary/5 border-primary/20" : "bg-muted/10 border-border/30 opacity-50",
                             isLow && "bg-destructive/10 border-destructive/30"
                           )}>
@@ -169,33 +150,6 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
             </div>
           ))}
         </div>
-        {locaisForaDaGrade.length > 0 && (
-          <div className="mt-6 space-y-2">
-            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-              Fora da grade A-D/1-4 ({locaisForaDaGrade.length})
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {locaisForaDaGrade.map(location => {
-                const itens = getItemsAtLocation(location);
-                const baixo = itens.some(item => item.current_stock <= item.min_stock_level);
-                return (
-                  <button
-                    key={location}
-                    type="button"
-                    onClick={() => handleTransferInit(location)}
-                    className={cn(
-                      "px-3 py-2 rounded-md border text-left transition-colors active:scale-95",
-                      baixo ? "bg-destructive/10 border-destructive/30" : "bg-primary/5 border-primary/20",
-                    )}
-                  >
-                    <span className="block font-mono text-[10px] uppercase opacity-60">{location}</span>
-                    <span className="text-[11px] font-bold">{itens.length} item(ns)</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
         <div className="mt-6 flex justify-center gap-6 text-[10px] font-medium uppercase text-muted-foreground">
           <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded bg-primary/10 border border-primary/20" /> Ocupado</div>
           <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded bg-destructive/10 border border-destructive/30" /> Estoque Baixo</div>
@@ -234,7 +188,7 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
                   placeholder="Ex: A2"
                   value={newLocation}
                   onChange={(e) => setNewLocation(e.target.value.toUpperCase())}
-                  maxLength={24}
+                  maxLength={2}
                   className="pl-10 font-black tracking-widest text-lg"
                   disabled={isApiProcessing}
                 />
