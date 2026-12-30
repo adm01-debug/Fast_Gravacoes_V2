@@ -6,14 +6,6 @@ import { useEffect, useState, useCallback } from "react";
 import { useHapticFeedback } from "@/hooks/use-haptic-feedback";
 import { useDevice } from "@/hooks/use-device";
 import { motion, AnimatePresence } from "framer-motion";
-import { SoundFeedback } from "@/lib/soundFeedback";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-
 
 
 interface BackButtonProps {
@@ -28,14 +20,13 @@ export function BackButton({ className }: BackButtonProps) {
   const [canGoBack, setCanGoBack] = useState(false);
 
   useEffect(() => {
-    // Only show if not on home/dashboard or utility pages
-    const isExcluded = ["/", "/operator", "/auth", "/reset-password", "/install", "/track"].includes(location.pathname);
-    setCanGoBack(!isExcluded);
+    // Only show if not on home/dashboard
+    const isHome = location.pathname === "/" || location.pathname === "/operator" || location.pathname === "/auth";
+    setCanGoBack(!isHome);
   }, [location]);
 
   const handleBack = useCallback(() => {
     trigger('light');
-    SoundFeedback.navBack();
     if (window.history.length > 1) {
       navigate(-1);
     } else {
@@ -46,39 +37,48 @@ export function BackButton({ className }: BackButtonProps) {
   if (!canGoBack) return null;
 
   if (isMobile) {
-    return null; // Integrated into MobileNavigation
+    return (
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.8 }}
+          className="fixed bottom-24 left-6 z-[60] md:hidden no-export"
+        >
+          <Button
+            variant="default"
+            size="icon"
+            onClick={handleBack}
+            className={cn(
+              "h-14 w-14 rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.2)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.5)] transition-all active:scale-90 touch-target",
+              "bg-background/80 backdrop-blur-2xl border border-primary/20 text-primary",
+              "hover:bg-background/90 hover:border-primary/40",
+              className
+            )}
+            aria-label="Voltar"
+          >
+            <ArrowLeft className="h-6 w-6" />
+          </Button>
+        </motion.div>
+      </AnimatePresence>
+    );
   }
 
   return (
-    <TooltipProvider delayDuration={400}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleBack}
-            className={cn(
-              "gap-2 px-3 h-10 text-muted-foreground hover:text-primary transition-all duration-300",
-              "border-2 border-transparent hover:border-primary/20 rounded-xl group/back",
-              "hover:bg-primary/5 hover:shadow-[0_0_15px_rgba(var(--primary-rgb),0.1)] active:scale-95",
-              className
-            )}
-            aria-label="Voltar para a página anterior"
-            aria-keyshortcuts="Alt+ArrowLeft"
-          >
-            <div className="flex items-center justify-center w-6 h-6 rounded-full bg-muted/30 group-hover/back:bg-primary/20 transition-colors">
-              <ChevronLeft className="h-4 w-4 transition-transform group-hover/back:-translate-x-0.5" />
-            </div>
-            <span className="text-sm font-bold tracking-tight">Voltar</span>
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="right" className="flex items-center gap-2">
-          <span>Voltar</span>
-          <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
-            <span className="text-xs">⌥</span>←
-          </kbd>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={handleBack}
+      className={cn(
+        "gap-1.5 px-3 h-9 text-muted-foreground hover:text-foreground hover:bg-primary/5 active:scale-95 transition-all border border-transparent hover:border-border/40 rounded-lg",
+        className
+      )}
+      aria-label="Voltar para a página anterior"
+    >
+      <ChevronLeft className="h-4 w-4" />
+      <span className="text-sm font-bold tracking-tight">Voltar</span>
+    </Button>
   );
 }
+

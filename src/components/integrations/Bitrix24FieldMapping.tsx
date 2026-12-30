@@ -26,14 +26,8 @@ interface FieldMappingData {
   statusToStage: Record<string, string>;
 }
 
-interface BitrixCustomField {
-  formLabel?: string;
-  title?: string;
-  type?: string;
-}
-
 interface BitrixFieldsData {
-  customFields: Record<string, BitrixCustomField>;
+  customFields: Record<string, any>;
   totalCustomFields: number;
   currentMapping: Record<string, string[]>;
   techniqueMapping: Record<string, string>;
@@ -47,9 +41,9 @@ export const Bitrix24FieldMapping = () => {
   const { data: mappingData, isLoading: mappingLoading, refetch: refetchMapping } = useQuery({
     queryKey: ['bitrix24-mapping'],
     queryFn: async () => {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
       const response = await fetch(
-        `${supabaseUrl}/functions/v1/bitrix24-sync?action=mapping`,
+        `https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=mapping`,
         {
           headers: {
             'Content-Type': 'application/json',
@@ -65,9 +59,9 @@ export const Bitrix24FieldMapping = () => {
   const { data: fieldsData, isLoading: fieldsLoading, refetch: refetchFields } = useQuery({
     queryKey: ['bitrix24-fields'],
     queryFn: async () => {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
       const response = await fetch(
-        `${supabaseUrl}/functions/v1/bitrix24-sync?action=fields`,
+        `https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=fields`,
         {
           headers: {
             'Content-Type': 'application/json',
@@ -84,9 +78,9 @@ export const Bitrix24FieldMapping = () => {
   const testConnection = async () => {
     setIsTestingConnection(true);
     try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
       const response = await fetch(
-        `${supabaseUrl}/functions/v1/bitrix24-sync?action=test`,
+        `https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=test`,
         {
           headers: {
             'Content-Type': 'application/json',
@@ -309,7 +303,7 @@ export const Bitrix24FieldMapping = () => {
             </div>
             <ScrollArea className="h-[150px]">
               <div className="space-y-1">
-                {fieldsData.customFields && Object.entries(fieldsData.customFields).map(([fieldId, fieldData]) => (
+                {fieldsData.customFields && Object.entries(fieldsData.customFields).map(([fieldId, fieldData]: [string, any]) => (
                   <div
                     key={fieldId}
                     className="p-2 rounded bg-muted/10 border border-border/20 flex items-center justify-between"
