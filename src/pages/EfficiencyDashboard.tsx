@@ -1,405 +1,154 @@
-import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
-import { 
-  Layers, 
-  Scale, 
-  AlertTriangle, 
-  TrendingUp, 
-  Clock, 
-  CheckCircle2,
-  ArrowRight,
-  Palette,
-  Package,
-  Timer,
-  BarChart3,
-  History
-} from 'lucide-react';
-import { useSmartSequencing } from '@/hooks/useSmartSequencing';
-import { useLoadBalancing } from '@/hooks/useLoadBalancing';
-import { useBottleneckPrediction } from '@/hooks/useBottleneckPrediction';
-import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
+import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { KPITooltip } from '@/components/ui/kpi-tooltip';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users, RefreshCw } from 'lucide-react';
+import { useSmartSequencingWithActions } from '@/features/jobs';
+import { useLoadBalancing } from '@/features/analytics/hooks/useLoadBalancing';
+import { useBottleneckPrediction } from '@/features/analytics/hooks/useBottleneckPrediction';
+import { useEfficiencyAlertHistory } from '@/features/analytics/hooks/useEfficiencyAlertHistory';
+import { SequencingTab } from '@/features/analytics/components/efficiency/SequencingTab';
+import { BalancingTab } from '@/features/analytics/components/efficiency/BalancingTab';
+import { BottlenecksTab } from '@/features/analytics/components/efficiency/BottlenecksTab';
+import { HistoryTab } from '@/features/analytics/components/efficiency/HistoryTab';
+import { EfficiencyAlertHistoryWidget } from '@/components/dashboard/EfficiencyAlertHistoryWidget';
+import { OEELoadTrendWidget } from '@/components/dashboard/OEELoadTrendWidget';
+import { LeaderboardWidget } from '@/components/dashboard/LeaderboardWidget';
+import { EfficiencyAlertTrendChart } from '@/components/dashboard/EfficiencyAlertTrendChart';
+import { useOEE } from '@/features/production';
+import { OperatorGoalsWidget } from '@/components/dashboard/OperatorGoalsWidget';
+import { VoiceButton } from '@/components/voice/VoiceCommands';
 
 export default function EfficiencyDashboard() {
-  const { suggestions: sequencingSuggestions, totalSavings } = useSmartSequencing();
-  const { byTechnique, suggestions: balancingSuggestions, isLoading: loadBalancingLoading } = useLoadBalancing();
-  const { alerts, capacityByDate, isLoading: bottleneckLoading, criticalCount } = useBottleneckPrediction();
+  const navigate = useNavigate();
+  const { suggestions: sequencingSuggestions, totalSavings, applySequencing, isApplying: isApplyingSequencing } = useSmartSequencingWithActions();
+  const { byTechnique, suggestions: balancingSuggestions } = useLoadBalancing();
+  const { alerts, capacityByDate, criticalCount } = useBottleneckPrediction();
+  const { alerts: allAlertHistory, resolvedAlerts, isLoading: historyLoading, error: historyError, refetch: refetchHistory } = useEfficiencyAlertHistory();
+  const { data: oeeData, error: oeeError } = useOEE(30);
 
-  const isLoading = loadBalancingLoading || bottleneckLoading;
+  const overallOEE = oeeData?.overallOEE || 0;
 
-  // Calculate overall efficiency metrics
   const totalSetupSaved = totalSavings;
-  
-  // Calculate machine loads from byTechnique data
   const allMachineLoads = byTechnique.flatMap(t => t.machines);
   const balancedMachines = allMachineLoads.filter(m => m.occupancyRate >= 30 && m.occupancyRate <= 80).length;
   const totalMachines = allMachineLoads.length;
   const criticalBottlenecks = criticalCount || 0;
-  const avgOccupancy = totalMachines > 0 
-    ? Math.round(allMachineLoads.reduce((acc, m) => acc + m.occupancyRate, 0) / totalMachines)
-    : 0;
+  const avgOccupancy = totalMachines > 0 ? Math.round(allMachineLoads.reduce((acc, m) => acc + m.occupancyRate, 0) / totalMachines) : 0;
+
+  // Etapa 167: falha de leitura zerava ocupacao, gargalo e economia de setup sem avisar.
+  if (oeeError || historyError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar a eficiência"
+            description="A leitura das ordens de serviço, das máquinas ou do histórico de alerta falhou, então ocupação, gargalos e economia de setup mostrariam zero sem representar a produção real. Nada foi alterado: tente novamente."
+            action={{
+              label: "Tentar novamente",
+              onClick: () => { if (historyError) { void refetchHistory(); } if (oeeError) { window.location.reload(); } },
+              icon: <RefreshCw className="h-4 w-4" />,
+            }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
-      <div className="space-y-6 animate-fade-in">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in">
+        <Breadcrumbs />
+        <div className="flex flex-col sm:flex-row justify-between gap-3 sm:gap-4">
           <div>
-            <h1 className="text-2xl font-display font-bold text-foreground">
-              Eficiência Operacional
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Análises detalhadas e otimizações para maximizar produtividade
-            </p>
+            <div className="flex items-center gap-3">
+              <h1 className="text-xl sm:text-2xl text-title font-bold text-foreground">Eficiência Operacional</h1>
+              <FavoriteButton path="/efficiency" name="Eficiência Operacional" />
+            </div>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">Análises e otimizações para maximizar produtividade</p>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" className="gap-2">
-              <History className="h-4 w-4" />
-              Histórico
-            </Button>
-            <Button className="gap-2 gradient-primary">
-              <TrendingUp className="h-4 w-4" />
-              Aplicar Otimizações
-            </Button>
+          <div className="flex items-center gap-2 flex-wrap">
+            <FavoritesDropdown onNavigate={(url) => navigate(url)} />
+            <Badge
+              variant="outline"
+              className="gap-1 text-xs hidden sm:flex cursor-pointer hover:bg-accent"
+              onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }))}
+            >
+              <Command className="h-3 w-3" />K para buscar
+            </Badge>
+            {/* Etapa 084: "Historico" e "Otimizar" nao tinham acao nem destino.
+                O historico de alertas de eficiencia e o widget da propria pagina. */}
+            <VoiceButton className="no-export" />
           </div>
         </div>
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card className="glass-card border-border/50">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-primary/10">
-                  <Timer className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-foreground">{totalSetupSaved}min</p>
-                  <p className="text-xs text-muted-foreground">Setup Economizado</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <KPITooltip title="Setup Economizado" description="Tempo total economizado através de sequenciamento inteligente de jobs por cor." formula="Soma de (tempo setup normal - tempo setup otimizado)" target="Maximizar" trend={totalSetupSaved > 0 ? 'up' : 'stable'} trendValue={`${totalSetupSaved}min`}>
+            <Card className="glass-card border-border/50"><CardContent className="p-3 sm:p-4"><div className="flex items-center gap-2 sm:gap-3"><div className="p-2 sm:p-2.5 rounded-xl bg-primary/10"><Timer className="h-4 w-4 sm:h-5 sm:w-5 text-primary" /></div><div className="min-w-0"><p className="text-lg sm:text-2xl font-bold text-foreground truncate">{totalSetupSaved}min</p><p className="text-[10px] sm:text-xs text-muted-foreground">Setup Economizado</p></div></div></CardContent></Card>
+          </KPITooltip>
+          <KPITooltip title="Máquinas Balanceadas" description="Máquinas com ocupação entre 30% e 80%." formula="Máquinas (30% ≤ ocupação ≤ 80%) / Total" target="100%" benchmark="Ideal: 80%+">
+            <Card className="glass-card border-border/50"><CardContent className="p-3 sm:p-4"><div className="flex items-center gap-2 sm:gap-3"><div className="p-2 sm:p-2.5 rounded-xl bg-success/10"><Scale className="h-4 w-4 sm:h-5 sm:w-5 text-success" /></div><div className="min-w-0"><p className="text-lg sm:text-2xl font-bold text-foreground">{balancedMachines}/{totalMachines}</p><p className="text-[10px] sm:text-xs text-muted-foreground">Balanceadas</p></div></div></CardContent></Card>
+          </KPITooltip>
+          <KPITooltip title="Gargalos Críticos" description="Técnicas ou máquinas operando acima de 90%." formula="Count(ocupação > 90%)" target="0" trend={criticalBottlenecks > 0 ? 'down' : 'stable'} trendValue={criticalBottlenecks > 0 ? 'Atenção necessária' : 'OK'}>
+            <Card className="glass-card border-border/50"><CardContent className="p-3 sm:p-4"><div className="flex items-center gap-2 sm:gap-3"><div className="p-2 sm:p-2.5 rounded-xl bg-warning/10"><AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-warning" /></div><div className="min-w-0"><p className="text-lg sm:text-2xl font-bold text-foreground">{criticalBottlenecks}</p><p className="text-[10px] sm:text-xs text-muted-foreground">Gargalos</p></div></div></CardContent></Card>
+          </KPITooltip>
+          <KPITooltip title="OEE Global" description="Eficácia Geral do Equipamento considerando Disponibilidade, Performance e Qualidade." formula="Disponibilidade x Performance x Qualidade" target="85%" trend={overallOEE >= 85 ? 'up' : overallOEE >= 65 ? 'stable' : 'down'} trendValue={`${overallOEE}%`}>
+            <Card className="glass-card border-border/50"><CardContent className="p-3 sm:p-4"><div className="flex items-center gap-2 sm:gap-3"><div className="p-2 sm:p-2.5 rounded-xl bg-accent/10"><BarChart3 className="h-4 w-4 sm:h-5 sm:w-5 text-accent" /></div><div className="min-w-0"><p className="text-lg sm:text-2xl font-bold text-foreground">{overallOEE}%</p><p className="text-[10px] sm:text-xs text-muted-foreground">OEE Global</p></div></div></CardContent></Card>
+          </KPITooltip>
+        </div>
 
-          <Card className="glass-card border-border/50">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-success/10">
-                  <Scale className="h-5 w-5 text-success" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-foreground">{balancedMachines}/{totalMachines}</p>
-                  <p className="text-xs text-muted-foreground">Máquinas Balanceadas</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="glass-card border-border/50">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-warning/10">
-                  <AlertTriangle className="h-5 w-5 text-warning" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-foreground">{criticalBottlenecks}</p>
-                  <p className="text-xs text-muted-foreground">Gargalos Críticos</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="glass-card border-border/50">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-accent/10">
-                  <BarChart3 className="h-5 w-5 text-accent" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-foreground">{avgOccupancy}%</p>
-                  <p className="text-xs text-muted-foreground">Ocupação Média</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Historical Trends & Top Performance */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <OEELoadTrendWidget />
+          <LeaderboardWidget />
         </div>
 
         {/* Main Content Tabs */}
         <Tabs defaultValue="sequencing" className="space-y-4">
-          <TabsList className="glass-card p-1">
-            <TabsTrigger value="sequencing" className="gap-2">
-              <Layers className="h-4 w-4" />
-              Sequenciamento
-            </TabsTrigger>
-            <TabsTrigger value="balancing" className="gap-2">
-              <Scale className="h-4 w-4" />
-              Balanceamento
-            </TabsTrigger>
-            <TabsTrigger value="bottlenecks" className="gap-2">
-              <AlertTriangle className="h-4 w-4" />
-              Gargalos
-            </TabsTrigger>
-            <TabsTrigger value="history" className="gap-2">
-              <History className="h-4 w-4" />
-              Histórico
-            </TabsTrigger>
-          </TabsList>
-
-          {/* Sequencing Tab */}
-          <TabsContent value="sequencing" className="space-y-4">
+          <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+            <TabsList className="glass-card p-1 inline-flex w-auto min-w-full sm:min-w-0">
+              <TabsTrigger value="sequencing" className="gap-1.5 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"><Layers className="h-3.5 w-3.5 sm:h-4 sm:w-4" /><span className="hidden xs:inline">Sequenc.</span></TabsTrigger>
+              <TabsTrigger value="balancing" className="gap-1.5 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"><Scale className="h-3.5 w-3.5 sm:h-4 sm:w-4" /><span className="hidden xs:inline">Balanc.</span></TabsTrigger>
+              <TabsTrigger value="bottlenecks" className="gap-1.5 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"><AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4" /><span className="hidden xs:inline">Gargalos</span></TabsTrigger>
+              <TabsTrigger value="performance" className="gap-1.5 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"><Users className="h-3.5 w-3.5 sm:h-4 sm:w-4" /><span className="hidden xs:inline">Operadores</span></TabsTrigger>
+              <TabsTrigger value="history" className="gap-1.5 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"><History className="h-3.5 w-3.5 sm:h-4 sm:w-4" /><span className="hidden xs:inline">Histórico</span></TabsTrigger>
+            </TabsList>
+          </div>
+          <TabsContent value="sequencing" className="space-y-4"><SequencingTab suggestions={sequencingSuggestions} onApply={(s) => applySequencing(s).catch(() => undefined)} isApplying={isApplyingSequencing} /></TabsContent>
+          <TabsContent value="balancing" className="space-y-4"><BalancingTab machineLoads={allMachineLoads} suggestions={balancingSuggestions} /></TabsContent>
+          <TabsContent value="bottlenecks" className="space-y-4"><BottlenecksTab alerts={alerts} capacityByDate={capacityByDate} /></TabsContent>
+          <TabsContent value="performance" className="space-y-4">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {sequencingSuggestions.map((suggestion, index) => (
-                <Card key={index} className="glass-card border-border/50 hover:border-primary/30 transition-all">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div 
-                          className="w-8 h-8 rounded-lg flex items-center justify-center bg-primary/10"
-                        >
-                          <Palette className="h-4 w-4 text-primary" />
-                        </div>
-                        <div>
-                          <CardTitle className="text-base">{suggestion.machineName}</CardTitle>
-                          <CardDescription>{suggestion.techniqueName}</CardDescription>
-                        </div>
-                      </div>
-                      <Badge variant="outline" className="bg-success/10 text-success border-success/30">
-                        -{suggestion.estimatedSavings}min setup
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Package className="h-4 w-4" />
-                      <span>{suggestion.colorGroups.length} grupos de cor</span>
-                    </div>
-                    <div className="space-y-2">
-                      {suggestion.colorGroups.slice(0, 3).map((group, gIdx) => (
-                        <div 
-                          key={gIdx} 
-                          className="flex items-center justify-between p-2 rounded-lg bg-muted/30 text-sm"
-                        >
-                          <span className="font-medium capitalize">{group.color}</span>
-                          <span className="text-muted-foreground">{group.jobCount} jobs</span>
-                        </div>
-                      ))}
-                      {suggestion.colorGroups.length > 3 && (
-                        <p className="text-xs text-muted-foreground text-center">
-                          +{suggestion.colorGroups.length - 3} grupos adicionais
-                        </p>
-                      )}
-                    </div>
-                    <Button variant="outline" size="sm" className="w-full gap-2">
-                      Aplicar Sequenciamento
-                      <ArrowRight className="h-3 w-3" />
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
-
-              {sequencingSuggestions.length === 0 && (
-                <Card className="glass-card border-border/50 col-span-2">
-                  <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                    <CheckCircle2 className="h-12 w-12 text-success mb-4" />
-                    <h3 className="font-semibold text-foreground">Sequenciamento Otimizado</h3>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Não há oportunidades de agrupamento no momento
-                    </p>
-                  </CardContent>
-                </Card>
-              )}
+              <LeaderboardWidget />
+              <OperatorGoalsWidget />
             </div>
           </TabsContent>
-
-          {/* Load Balancing Tab */}
-          <TabsContent value="balancing" className="space-y-4">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              {/* Machine Loads */}
-              <Card className="glass-card border-border/50 lg:col-span-2">
-                <CardHeader>
-                  <CardTitle className="text-lg">Ocupação por Máquina</CardTitle>
-                  <CardDescription>Distribuição atual de carga de trabalho</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {allMachineLoads.slice(0, 10).map((machine) => (
-                    <div key={machine.machine.id} className="space-y-2">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="font-medium">{machine.machine.name}</span>
-                        <span className={
-                          machine.occupancyRate > 80 ? 'text-destructive' :
-                          machine.occupancyRate < 30 ? 'text-warning' : 'text-success'
-                        }>
-                          {Math.round(machine.occupancyRate)}%
-                        </span>
-                      </div>
-                      <Progress 
-                        value={machine.occupancyRate} 
-                        className="h-2"
-                      />
-                      <div className="flex items-center justify-between text-xs text-muted-foreground">
-                        <span>{machine.jobCount} jobs</span>
-                        <span>{machine.scheduledMinutes}min agendados</span>
-                      </div>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-
-              {/* Suggestions */}
-              <Card className="glass-card border-border/50">
-                <CardHeader>
-                  <CardTitle className="text-lg">Sugestões</CardTitle>
-                  <CardDescription>Ações recomendadas</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {balancingSuggestions.slice(0, 5).map((suggestion, index) => (
-                    <div 
-                      key={index}
-                      className="p-3 rounded-lg bg-muted/30 border border-border/50 space-y-2"
-                    >
-                      <div className="flex items-start gap-2">
-                        <Scale className="h-4 w-4 text-primary mt-0.5" />
-                        <div className="flex-1">
-                          <p className="text-sm font-medium">{suggestion.currentMachineName}</p>
-                          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                            <ArrowRight className="h-3 w-3" />
-                            <span>{suggestion.suggestedMachineName}</span>
-                          </div>
-                        </div>
-                        <Badge variant="outline" className="text-xs">
-                          {suggestion.orderNumber}
-                        </Badge>
-                      </div>
-                      <Button variant="outline" size="sm" className="w-full text-xs">
-                        Aplicar
-                      </Button>
-                    </div>
-                  ))}
-
-                  {balancingSuggestions.length === 0 && (
-                    <div className="flex flex-col items-center justify-center py-8 text-center">
-                      <CheckCircle2 className="h-8 w-8 text-success mb-2" />
-                      <p className="text-sm text-muted-foreground">Carga balanceada</p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-
-          {/* Bottlenecks Tab */}
-          <TabsContent value="bottlenecks" className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {alerts.map((alert) => (
-                <Card 
-                  key={alert.id}
-                  className={`glass-card border-border/50 ${
-                    alert.severity === 'critical' ? 'border-destructive/50' :
-                    alert.severity === 'warning' ? 'border-warning/50' : ''
-                  }`}
-                >
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <CardTitle className="text-base">{alert.techniqueName}</CardTitle>
-                      <Badge 
-                        variant={
-                          alert.severity === 'critical' ? 'destructive' :
-                          alert.severity === 'warning' ? 'secondary' : 'outline'
-                        }
-                      >
-                        {alert.severity === 'critical' ? 'Crítico' :
-                         alert.severity === 'warning' ? 'Atenção' : 'Info'}
-                      </Badge>
-                    </div>
-                    <CardDescription>{alert.dateLabel}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">Ocupação</span>
-                        <span className="font-medium">{Math.round(alert.currentCapacity)}%</span>
-                      </div>
-                      <Progress value={alert.currentCapacity} className="h-2" />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3 text-sm">
-                      <div className="p-2 rounded-lg bg-muted/30">
-                        <p className="text-muted-foreground text-xs">Jobs Agendados</p>
-                        <p className="font-semibold">{alert.jobCount}</p>
-                      </div>
-                      <div className="p-2 rounded-lg bg-muted/30">
-                        <p className="text-muted-foreground text-xs">Máquinas</p>
-                        <p className="font-semibold">{alert.machineCount}</p>
-                      </div>
-                    </div>
-
-                    <p className="text-xs text-muted-foreground">
-                      💡 {alert.recommendation}
-                    </p>
-                  </CardContent>
-                </Card>
-              ))}
-
-              {alerts.length === 0 && (
-                <Card className="glass-card border-border/50 col-span-full">
-                  <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                    <CheckCircle2 className="h-12 w-12 text-success mb-4" />
-                    <h3 className="font-semibold text-foreground">Sem Gargalos</h3>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Nenhuma técnica próxima da saturação
-                    </p>
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-          </TabsContent>
-
-          {/* History Tab */}
           <TabsContent value="history" className="space-y-4">
-            <Card className="glass-card border-border/50">
-              <CardHeader>
-                <CardTitle className="text-lg">Histórico de Otimizações</CardTitle>
-                <CardDescription>Ações aplicadas nos últimos dias</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {[
-                    { date: new Date(), type: 'sequencing', description: 'Agrupamento de 5 jobs por cor similar', savings: 45 },
-                    { date: new Date(Date.now() - 86400000), type: 'balancing', description: 'Redistribuição para Silk-01', savings: 30 },
-                    { date: new Date(Date.now() - 172800000), type: 'bottleneck', description: 'Antecipação de jobs em Laser', savings: 60 },
-                    { date: new Date(Date.now() - 259200000), type: 'sequencing', description: 'Otimização de setup Tampografia', savings: 25 },
-                    { date: new Date(Date.now() - 345600000), type: 'balancing', description: 'Balanceamento Hot Stamping', savings: 40 },
-                  ].map((item, index) => (
-                    <div 
-                      key={index}
-                      className="flex items-center gap-4 p-3 rounded-lg bg-muted/30 border border-border/50"
-                    >
-                      <div className={`p-2 rounded-lg ${
-                        item.type === 'sequencing' ? 'bg-primary/10' :
-                        item.type === 'balancing' ? 'bg-success/10' : 'bg-warning/10'
-                      }`}>
-                        {item.type === 'sequencing' ? <Layers className="h-4 w-4 text-primary" /> :
-                         item.type === 'balancing' ? <Scale className="h-4 w-4 text-success" /> :
-                         <AlertTriangle className="h-4 w-4 text-warning" />}
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-medium text-sm">{item.description}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {format(item.date, "dd 'de' MMMM, HH:mm", { locale: ptBR })}
-                        </p>
-                      </div>
-                      <Badge variant="outline" className="bg-success/10 text-success border-success/30">
-                        -{item.savings}min
-                      </Badge>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div className="lg:col-span-2">
+                <Card className="glass-card border-border/50">
+                  <CardHeader>
+                    <CardTitle className="text-sm text-title flex items-center gap-2">
+                      <TrendingUp className="h-4 w-4 text-primary" />
+                      Tendência de Alertas
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <EfficiencyAlertTrendChart alerts={allAlertHistory} />
+                  </CardContent>
+                </Card>
+              </div>
+              <EfficiencyAlertHistoryWidget />
+            </div>
+            <HistoryTab resolvedAlerts={resolvedAlerts} isLoading={historyLoading} />
           </TabsContent>
         </Tabs>
       </div>
