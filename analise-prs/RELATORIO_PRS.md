@@ -152,3 +152,45 @@ Ambas foram analisadas e NAO geraram PR. Veredito: **SUPERADO**.
 - **Fechar (proposto):** PR #128 (superada — conteudo em main d6c9c11c)
 - **Backlog:** branch infra-edge-npm-imports (sem PR)
 - **Barra de fechamento:** fechamento da PR #128 sugerido — requer decisao humana conforme regra 8 (envolve `.github/workflows`)
+
+---
+
+## CI main `d6c9c11c` e PR #127 (2026-11-06)
+
+### Main `d6c9c11c` — CI VERMELHA (causa ambiental)
+
+- **Run:** 42155595023 (2026-11-06T03:23Z), head `d6c9c11c`.
+- **Success:** lint, security, unit-tests, simulation-tests, rls-regression.
+- **Failure:** `Edge Functions (Deno)` (job 127690972677, step 7) e `Quality Gate` (job 127693884237).
+- **Causa (log, exit code 10):**
+  - `Specifier: https://esm.sh/tslib@2.8.1/denonext/tslib.mjs`
+  - `Actual: c38da5dd...` (CDN serviu o hash antigo) vs `Expected: ebce3cd5...` (lockfile de main aponta para o novo).
+- **Interpretacao:** o fix `d6c9c11c` (hash `ebce3cd5`) ESTA no `deno.lock` de main. O CDN esm.sh oscilou de volta para o hash antigo. Re-fix do hash apenas re-inverteria o flake — a solucao estavel e migrar de esm.sh para npm (branch `infra-edge-npm` no backlog) ou vendor lock.
+- **Deploy:** run 42155597785 (deploy.yml, head `d6c9c11c`) = **SUCCESS** (run 413).
+
+### PR #127 — redacao do segredo `sk_live_fast_*` em docs
+
+- **Head:** `de860ea6` (4 arquivos: 3x docs/estado + analise-prs/auditorias-anteriores.md), 9 ocorrencias redigidas.
+- **Run CI:** 42245782250 (2026-11-06T15:46Z).
+- **Success:** Unit & Integration, Simulation & Fuzz, RLS Regression, Lint & Type Check, Security Scan, Vercel Preview Comments.
+- **Failure:** `Edge Functions (Deno)` + `Quality Gate` — **mesma causa ambiental** (tslib@2.8.1, esperado `ebce3cd5`, servido `c38da5dd`, exit 10 em 2026-11-06T15:47:09Z).
+- **Skip:** E2E, Production Build, Bundle Diff vs main.
+- **Conclusao:** a falha NAO tem relacao com o conteudo da PR (redacao de docs). O merge permanece **bloqueado por CI vermelha** ate o CDN estabilizar; re-run dos jobs falhos pode reverter o flake, mas nao foi executado nesta sessao (evidencia atual = vermelho).
+
+### Reruns attempt 2 (2026-11-06T18:05Z) — CONCLUIDOS: ambos ainda FAILURE
+
+- **Main `d6c9c11c`** — run 42155595023 attempt 2: `conclusion: failure` (encerrado 2026-11-06T18:06:14Z). Job `Edge Functions (Deno)` falhou de novo; 5 jobs complementares continuaram success. Resultado via `github_get_workflow_run` (accurate state, nao cache).
+- **PR #127 `de860ea6`** — run 42245782250 attempt 2: `conclusion: failure` (encerrado 2026-11-06T18:05:55Z). Job 128062909478 falhou no step 7 (testes) com exit code 10; step 6 (types) passou.
+- **Evidencia definitiva do attempt 2 (log completo do PR #127, tail 40):** o `Integrity check failed` (18:05:45Z, exit 10) aponta o **unico specifier** `https://esm.sh/tslib@2.8.1/denonext/tslib.mjs` — `Expected: ebce3cd5...` (lock) vs `Actual: c38da5dd...` (CDN). Os downloads de `auth-js@2.112.4`, `storage-js@2.7.1`, `phoenix@0.4.5`, `zod@3.22.4`, `deno.land/std@0.224.0` e dezenas de outros módulos (ws, iceberg-js, tr46...) nos 6s anteriores sao **resolucao normal do grafo em runner com cache zerado**, NAO falha desses módulos. **Correção de leitura:** o "multi-módulo" do resumo anterior foi leitura excessiva; o fato sólido é **mismatch PERSISTENTE do tslib** — 2 attempts consecutivos, mesma dupla de hashes (ebce3cd5→c38da5dd), em runs independentes (main e PR #127).
+- **Por que step 6 passa e step 7 falha:** step 6 roda `deno check --frozen` sobre `_shared/auth.ts` + index.ts das 33 functions; step 7 roda `deno test --frozen` sobre `_shared/*.test.ts`. O tslib entra no grafo pelo código de teste (npm type declarations resolvidas offline + esm.sh). O lock está correto (hash esperado ebce3cd5 presente na linha 8656 local); **o CDN é quem está servindo hash divergente**.
+- **Consequencia:** merge da PR #127 segue **bloqueado por CI vermelha de causa ambiental**. Re-fix do lock para c38da5dd reverteria o erro mas quebraria quando o CDN voltar a servir ebce3cd5 (já observado antes). Solução estável = migração esm.sh→npm (backlog `infra-edge-npm`) ou vendor lock.
+
+### Dimensionamento do fix estrutural (esm.sh→npm) — 2026-11-06
+
+- **Superfície:** 69 imports esm.sh/deno.land em 49 arquivos de `supabase/functions/`; 99 URLs no deno.lock (50 esm.sh + 49 deno.land).
+- **Enforcement:** cada push roda `deno check --frozen` + `deno test --frozen` (ci.yml L208/L215) — qualquer uso de esm.sh/deno.land que oscile deixa o Quality Gate vermelho.
+- **Branch `claude/infra-edge-npm-imports-261106-1648` (head `33c724ce`, 2 commits):** migrou só 2 arquivos com padrão correto (`npm:zod@3.22.4`, `npm:@supabase/supabase-js@2.112.4`, `npm:resend@2.0.0`): `_shared/contracts.ts` e `new-device-alert/index.ts`. PARCIAL por design — ~47 arquivos restantes, incluindo:
+  - imports **dinâmicos** `await import(...)` de supabase-js em `_shared/auth.ts:193` e `_shared/cronAuth.ts:74` (não caem no grep de import estático);
+  - zod em 3 specifiers distintos: `esm.sh/zod@3.22.4`, `deno.land/x/zod@v3.22.4`, `npm:zod@3.22.4` — **risco de duplicar a instância de zod** se a migração for parcial (mix test-utils esm.sh + contracts npm);
+  - `deno.land/std@0.224.0` para `serve` e asserts de teste (~44 arquivos).
+- **Veredito:** migração completa = 1 PR única cobrindo 100% dos arquivos, com `deno check --frozen` local antes e CI verde depois, preferindo `npm:` para tudo (zod incluso) para unificar specifier. Alternativa de menor custo: **vendor lock** (copiar os módulos para `_shared/vendor/` com imports relativos) — elimina qualquer dependência de hash do CDN sem tocar nos 49 arquivos. Sem PR criada (regras do /goal), permanece backlog.
