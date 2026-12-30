@@ -32,13 +32,7 @@ test('branch_protection_main declara os campos comparados pelo guard', () => {
   }
   assert.ok(Array.isArray(bp.required_status_checks));
   assert.ok(bp.required_status_checks.length > 0, 'main sem nenhum check obrigatorio e regressao, nao baseline');
-  // strict=false desde 2026-12-25: com 113 PRs abertas, cada merge invalidava as
-  // outras e obrigava a refazer a bateria inteira. O check obrigatorio continua
-  // exigindo a bateria do proprio commit; so a exigencia de "branch atualizada"
-  // saiu. O guard compara valor-a-valor, entao mudar aqui exige PATCH real no repo.
-  if (bp.strict !== baseline.branch_protection_main.strict) {
-    assert.fail('strict do baseline nao bate com o esperado');
-  }
+  assert.equal(bp.strict, true, 'strict=false deixaria PR desatualizada entrar na main');
 });
 
 test('merge e workflow_permissions nao tem valor nulo (nulo viraria divergencia eterna)', () => {
