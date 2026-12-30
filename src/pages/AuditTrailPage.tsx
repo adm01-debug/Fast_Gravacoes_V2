@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useUrlState } from '@/hooks/useUrlState';
 import { ShieldCheckIcon, LayoutDashboard, History, AlertTriangle, UserCheck, Fingerprint, Lock, Upload, Archive } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -20,6 +20,7 @@ import { ArchivedJobsTab } from '@/components/jobs/ArchivedJobsTab';
 import { useRBAC } from '@/features/auth/hooks/useRBAC';
 import { clickableProps } from '@/lib/a11y';
 
+import { Button } from '@/components/ui/button';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import type { AuditFilters as AuditFiltersType } from '@/lib/schemas/auditLog';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -37,9 +38,21 @@ export default function AuditTrailPage() {
   const [actionUrl, setActionUrl] = useUrlState('acao');
   const [fromUrl, setFromUrl] = useUrlState('de');
   const [toUrl, setToUrl] = useUrlState('ate');
-  const filters = useMemo<AuditFiltersType>(
+  const [entidade, setEntidade] = useState<EntidadeSelecionada | null>(null);
+
+  // A.16.11: "carregar mais" — o limite cresce em paginas de 100 ate o teto da
+  // audit_log. Trocar qualquer filtro reinicia a paginacao (padrao React de
+  // ajuste de estado durante a renderizacao, sem efeito).
+  const POR_PAGINA = 100;
+  const LIMITE_MAX = 2000;
+  const assinaturaFiltros = `${entityTypeUrl}|${actionUrl}|${fromUrl}|${toUrl}`;
+  const [paginacao, setPaginacao] = useState({ assinatura: assinaturaFiltros, limite: POR_PAGINA });
+  if (paginacao.assinatura !== assinaturaFiltros) {
+    setPaginacao({ assinatura: assinaturaFiltros, limite: POR_PAGINA });
+  }
+  const limite = paginacao.assinatura === assinaturaFiltros ? paginacao.limite : POR_PAGINA;
+  const filtrosBase = useMemo<Omit<AuditFiltersType, 'limit'>>(
     () => ({
-      limit: 100,
       entityType: entityTypeUrl || undefined,
       action: (actionUrl || undefined) as AuditFiltersType['action'],
       fromDate: fromUrl || undefined,
@@ -47,14 +60,18 @@ export default function AuditTrailPage() {
     }),
     [entityTypeUrl, actionUrl, fromUrl, toUrl],
   );
+  const filters = useMemo<AuditFiltersType>(() => ({ ...filtrosBase, limit: limite }), [filtrosBase, limite]);
   const setFilters = useCallback((next: AuditFiltersType) => {
     setEntityTypeUrl(next.entityType ?? '');
     setActionUrl(next.action ?? '');
     setFromUrl(next.fromDate ?? '');
     setToUrl(next.toDate ?? '');
   }, [setEntityTypeUrl, setActionUrl, setFromUrl, setToUrl]);
-  const [entidade, setEntidade] = useState<EntidadeSelecionada | null>(null);
-  const { data, isLoading, error } = useAuditTrail(filters);
+  const { data, isLoading, isFetching, error } = useAuditTrail(filters);
+  const podeCarregarMais = (data?.length ?? 0) >= limite && limite < LIMITE_MAX;
+  const carregarMais = useCallback(() => {
+    setPaginacao((atual) => ({ ...atual, limite: Math.min(atual.limite + POR_PAGINA, LIMITE_MAX) }));
+  }, []);
   // /audit libera coordinator+manager, mas a policy de archived_jobs so atende
   // manager e admin (has_role e' estrito: admin nao herda coordinator). Sem este
   // gate o coordenador abriria a aba e receberia lista vazia/erro de RLS.
@@ -131,6 +148,19 @@ export default function AuditTrailPage() {
               {!isLoading && !error && (data?.length ?? 0) === 0 && (
                 <div className="text-sm text-muted-foreground text-center py-16 border border-dashed border-border rounded-md">
                   Nenhum registro encontrado com os filtros atuais.
+                </div>
+              )}
+
+              {podeCarregarMais && (
+                <div className="flex justify-center pt-2">
+                  <Button
+                    variant="outline"
+                    onClick={carregarMais}
+                    disabled={isFetching}
+                    aria-label="Carregar mais registros da auditoria"
+                  >
+                    {isFetching ? 'Carregando...' : 'Carregar mais'}
+                  </Button>
                 </div>
               )}
 

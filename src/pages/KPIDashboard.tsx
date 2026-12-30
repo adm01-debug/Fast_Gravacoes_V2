@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { useTabParam } from '@/hooks/use-tab-param';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -49,12 +48,8 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip,
   ResponsiveContainer} from '@/lib/recharts';
 
-const KPI_TABS = ['overview', 'machines', 'operators', 'alerts'] as const;
-type KPITab = (typeof KPI_TABS)[number];
-
 export default function KPIDashboard() {
-  // A.18.45: a aba vive na URL (?tab=), para o link abrir direto na aba certa.
-  const [activeTab, setActiveTab] = useTabParam<KPITab>('overview', KPI_TABS);
+  const [, setActiveTab] = useState('overview');
   const [period, setPeriod] = useState<KPIPeriod>('all');
   // A.9.80: as metas ficavam só no estado do componente e voltavam ao padrão a
   // cada reload — agora são gravadas em business_config.
@@ -360,7 +355,7 @@ export default function KPIDashboard() {
 
         <div id="kpi-dashboard-content" className="space-y-6">
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <Tabs defaultValue="overview" className="w-full" onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 mb-6">
             <TabsTrigger value="overview">Visão Geral</TabsTrigger>
             <TabsTrigger value="machines">Máquinas</TabsTrigger>
