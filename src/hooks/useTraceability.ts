@@ -29,12 +29,12 @@ export interface LotComponent {
   material_id: string | null;
   component_name: string;
   quantity_used: number;
-  unit: string;
+  unit: string | null;
   supplier: string | null;
   batch_number: string | null;
   notes: string | null;
   created_at: string;
-  component_lot?: ProductionLot;
+  component_lot?: ProductionLot | null;
 }
 
 export interface LotMovement {
@@ -296,6 +296,7 @@ export function useTraceabilityMutations() {
       sample_size?: number;
       defects_found?: number;
       notes?: string;
+      photos?: string[];
     }) => {
       const { error } = await supabase
         .from('lot_quality_inspections')
