@@ -1,9 +1,4 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
-import { memo, useCallback, useRef, useState, useEffect, ReactNode } from 'react';
+import { memo, useCallback, useState, useEffect, ReactNode } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
@@ -16,32 +11,20 @@ interface RippleProps {
 export function useRipple({ color = 'currentColor', duration = 600 }: RippleProps = {}) {
   const [ripples, setRipples] = useState<Array<{ x: number; y: number; id: number }>>([]);
   const prefersReducedMotion = useReducedMotion();
-  const timersRef = useRef<number[]>([]);
-
-  // Sem isso o timer dispara depois do unmount (e, em teste, depois do teardown
-  // do jsdom) e o setState vira "window is not defined".
-  useEffect(() => {
-    return () => {
-      timersRef.current.forEach(timer => clearTimeout(timer));
-      timersRef.current = [];
-    };
-  }, []);
 
   const triggerRipple = useCallback((e: React.MouseEvent<HTMLElement>) => {
     if (prefersReducedMotion) return;
-
+    
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const id = Date.now();
-
+    
     setRipples(prev => [...prev, { x, y, id }]);
-
-    const timer = window.setTimeout(() => {
-      timersRef.current = timersRef.current.filter(t => t !== timer);
+    
+    setTimeout(() => {
       setRipples(prev => prev.filter(r => r.id !== id));
     }, duration);
-    timersRef.current.push(timer);
   }, [duration, prefersReducedMotion]);
 
   const RippleContainer = memo(function RippleContainer() {
@@ -147,19 +130,12 @@ interface StaggeredListProps {
   children: ReactNode[];
   staggerDelay?: number;
   className?: string;
-  /**
-   * A.18.78: animação de entrada é para conteúdo que carrega. A barra lateral
-   * é fixa — animá-la a cada troca de rota desloca a página inteira. `false`
-   * anima só quando os itens realmente aparecem.
-   */
-  animateOnMount?: boolean;
 }
 
 export const StaggeredList = memo(function StaggeredList({
   children,
   staggerDelay = 0.05,
   className,
-  animateOnMount = true,
 }: StaggeredListProps) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -168,7 +144,7 @@ export const StaggeredList = memo(function StaggeredList({
       {children.map((child, index) => (
         <motion.div
           key={index}
-          initial={prefersReducedMotion || !animateOnMount ? false : { opacity: 0, y: 20 }}
+          initial={prefersReducedMotion ? {} : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
             delay: prefersReducedMotion ? 0 : index * staggerDelay,
@@ -317,7 +293,7 @@ export const FadeSlide = memo(function FadeSlide({
   className,
 }: FadeSlideProps) {
   const prefersReducedMotion = useReducedMotion();
-
+  
   const directionMap = {
     up: { y: 20 },
     down: { y: -20 },
