@@ -1,5 +1,4 @@
-import { useState, lazy, Suspense, useMemo, memo, useCallback } from 'react';
-import { Helmet } from 'react-helmet';
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -36,7 +35,11 @@ import {
 import { useOEE, WORLD_CLASS_OEE, getOEEColor } from '@/hooks/useOEE';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
-const OEEGaugeCard = lazy(() => import('@/components/oee/OEEGaugeCard').then(m => ({ default: m.OEEGaugeCard })));
+import { OEEGaugeCard } from '@/components/oee/OEEGaugeCard';
+import { OEEMachineTable } from '@/components/oee/OEEMachineTable';
+import { OEETrendChart } from '@/components/oee/OEETrendChart';
+import { OEELossesChart } from '@/components/oee/OEELossesChart';
+import { OEETechniqueComparison } from '@/components/oee/OEETechniqueComparison';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
@@ -44,26 +47,11 @@ import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
-// Lazy load heavy dashboard components
-const OEEMachineTable = lazy(() => import('@/components/oee/OEEMachineTable').then(m => ({ default: m.OEEMachineTable })));
-const OEETrendChart = lazy(() => import('@/components/oee/OEETrendChart').then(m => ({ default: m.OEETrendChart })));
-const OEELossesChart = lazy(() => import('@/components/oee/OEELossesChart').then(m => ({ default: m.OEELossesChart })));
-const OEETechniqueComparison = lazy(() => import('@/components/oee/OEETechniqueComparison').then(m => ({ default: m.OEETechniqueComparison })));
-
-const ChartSkeleton = () => <Skeleton className="h-[400px] w-full" />;
-const TableSkeleton = () => <Skeleton className="h-[500px] w-full" />;
-
-const OEEDashboard = memo(function OEEDashboard() {
+export default function OEEDashboard() {
   const [period, setPeriod] = useState<string>('30');
   const [showSimulator, setShowSimulator] = useState(false);
   const [simValues, setSimValues] = useState({ availability: 85, performance: 90, quality: 98 });
   const { data, isLoading, downloadReport } = useOEE(parseInt(period));
-  
-  const handleDownloadReport = useCallback(() => {
-    downloadReport();
-    toast.success('Relatório OEE exportado!');
-  }, [downloadReport]);
-
 
   if (isLoading) {
     return (
@@ -97,10 +85,6 @@ const OEEDashboard = memo(function OEEDashboard() {
 
   return (
       <div className="p-6 space-y-6">
-        <Helmet>
-          <title>OEE Dashboard | Fast Gravações</title>
-          <meta name="description" content="Análise de Eficiência Global dos Equipamentos (OEE) e indicadores de performance industrial." />
-        </Helmet>
         <Breadcrumbs />
         
         {/* Header */}
@@ -120,7 +104,10 @@ const OEEDashboard = memo(function OEEDashboard() {
             <Button 
               variant="outline" 
               size="sm" 
-              onClick={handleDownloadReport}
+              onClick={() => {
+                downloadReport();
+                toast.success('Relatório OEE exportado!');
+              }}
               className="hidden md:flex gap-2 border-primary/20 hover:bg-primary/5"
             >
               <FileDown className="h-4 w-4" />
@@ -153,7 +140,7 @@ const OEEDashboard = memo(function OEEDashboard() {
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
                  Sua planta está operando <span className="text-primary font-bold">12% acima</span> do benchmark do último trimestre. 
-                 A técnica <span className="font-bold text-foreground">{data.byTechnique[0]?.techniqueName}</span> é o destaque com <span className="text-indicator-success font-bold">{data.byTechnique[0]?.averageOEE}%</span> de eficiência global.
+                 A técnica <span className="font-bold text-foreground">{data.byTechnique[0]?.techniqueName}</span> é o destaque com <span className="text-emerald-500 font-bold">{data.byTechnique[0]?.averageOEE}%</span> de eficiência global.
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3 bg-background/40 p-4 rounded-2xl border border-border/50 backdrop-blur-sm">
@@ -162,11 +149,11 @@ const OEEDashboard = memo(function OEEDashboard() {
                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Disponib.</p>
               </div>
               <div className="text-center px-4 border-r border-border/50">
-                 <p className="text-2xl font-black text-indicator-info">{data.overallPerformance.toFixed(0)}%</p>
+                 <p className="text-2xl font-black text-blue-500">{data.overallPerformance.toFixed(0)}%</p>
                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Perform.</p>
               </div>
               <div className="text-center px-4">
-                 <p className="text-2xl font-black text-accent-purple">{data.overallQuality.toFixed(0)}%</p>
+                 <p className="text-2xl font-black text-purple-500">{data.overallQuality.toFixed(0)}%</p>
                  <p className="text-[10px] font-bold text-muted-foreground uppercase">Qualidade</p>
               </div>
             </div>
@@ -177,17 +164,17 @@ const OEEDashboard = memo(function OEEDashboard() {
         <div className="flex flex-col lg:flex-row gap-4">
           {/* Smart Actions */}
           <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Card className="border-l-4 border-l-indicator-warning bg-indicator-warning/10">
+            <Card className="border-l-4 border-l-amber-500 bg-amber-50/30">
               <CardContent className="p-4 flex gap-4">
-                <div className="h-10 w-10 rounded-full bg-indicator-warning/20 flex items-center justify-center shrink-0">
-                  <Lightbulb className="h-5 w-5 text-indicator-warning" />
+                <div className="h-10 w-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+                  <Lightbulb className="h-5 w-5 text-amber-600" />
                 </div>
                 <div>
                   <h3 className="font-bold text-sm">Gargalo de Performance</h3>
                   <p className="text-xs text-muted-foreground mt-1">
                     A técnica <span className="font-bold">{data.byTechnique[0]?.techniqueName}</span> está com perda de velocidade de 15%. Recomendamos revisão de setup.
                   </p>
-                  <Button variant="link" size="sm" className="p-0 h-auto text-indicator-warning text-xs mt-2">
+                  <Button variant="link" size="sm" className="p-0 h-auto text-amber-600 text-xs mt-2">
                     Ver Detalhes <ArrowRight className="ml-1 h-3 w-3" />
                   </Button>
                 </div>
@@ -286,98 +273,48 @@ const OEEDashboard = memo(function OEEDashboard() {
           </Card>
         )}
 
-        {/* Main Metrics with OEE Formula Drill-down */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold flex items-center gap-2">
-              <Calculator className="h-5 w-5 text-primary" />
-              Drill-down de Performance (Fórmula OEE)
-            </h2>
-            <Badge variant="outline" className="text-[10px] font-bold">REAL-TIME CALCULATION</Badge>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <KPITooltip {...KPI_DEFINITIONS.oee}>
-              <OEEGaugeCard
-                title="OEE Geral"
-                value={data.overallOEE}
-                icon={<Target className="h-4 w-4" />}
-                description="Eficiência geral de todas as máquinas"
-                benchmark={WORLD_CLASS_OEE}
-                trend={data.comparison ? data.comparison.currentOEE - data.comparison.previousOEE : undefined}
-                className="border-primary/40 shadow-glow-primary/10"
-              />
-            </KPITooltip>
-
-            <KPITooltip {...KPI_DEFINITIONS.availability}>
-              <OEEGaugeCard
-                title="Disponibilidade"
-                value={data.overallAvailability}
-                icon={<Clock className="h-4 w-4" />}
-                description="Tempo operando / Tempo planejado"
-                benchmark={90}
-                trend={data.comparison ? data.comparison.currentAvailability - data.comparison.previousAvailability : undefined}
-              />
-            </KPITooltip>
-
-            <KPITooltip {...KPI_DEFINITIONS.performance}>
-              <OEEGaugeCard
-                title="Performance"
-                value={data.overallPerformance}
-                icon={<Gauge className="h-4 w-4" />}
-                description="Produção Real / Produção Estimada"
-                benchmark={95}
-                trend={data.comparison ? data.comparison.currentPerformance - data.comparison.previousPerformance : undefined}
-              />
-            </KPITooltip>
-
-            <KPITooltip {...KPI_DEFINITIONS.quality}>
-              <OEEGaugeCard
-                title="Qualidade"
-                value={data.overallQuality}
-                icon={<CheckCircle2 className="h-4 w-4" />}
-                description="Peças Boas / Total Produzido"
-                benchmark={99}
-                trend={data.comparison ? data.comparison.currentQuality - data.comparison.previousQuality : undefined}
-              />
-            </KPITooltip>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Card className="bg-muted/20 border-dashed border-border/50">
-              <CardContent className="p-3 text-[10px] space-y-1">
-                <p className="font-bold uppercase text-muted-foreground">Cálculo de Disponibilidade</p>
-                <div className="flex justify-between items-center bg-background/50 p-2 rounded">
-                  <span className="font-mono">{data.byMachine.reduce((s, m) => s + m.actualOperatingMinutes, 0)} min</span>
-                  <span className="text-muted-foreground">/</span>
-                  <span className="font-mono">{data.byMachine.reduce((s, m) => s + m.plannedProductionMinutes, 0)} min</span>
-                  <span className="text-primary font-bold">= {data.overallAvailability.toFixed(1)}%</span>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="bg-muted/20 border-dashed border-border/50">
-              <CardContent className="p-3 text-[10px] space-y-1">
-                <p className="font-bold uppercase text-muted-foreground">Cálculo de Performance</p>
-                <div className="flex justify-between items-center bg-background/50 p-2 rounded">
-                  <span className="font-mono">{data.byMachine.reduce((s, m) => s + m.idealCycleMinutes, 0)} min (Est.)</span>
-                  <span className="text-muted-foreground">/</span>
-                  <span className="font-mono">{data.byMachine.reduce((s, m) => s + m.actualOperatingMinutes, 0)} min (Real)</span>
-                  <span className="text-indicator-info font-bold">= {data.overallPerformance.toFixed(1)}%</span>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="bg-muted/20 border-dashed border-border/50">
-              <CardContent className="p-3 text-[10px] space-y-1">
-                <p className="font-bold uppercase text-muted-foreground">Cálculo de Qualidade</p>
-                <div className="flex justify-between items-center bg-background/50 p-2 rounded">
-                  <span className="font-mono">{data.byMachine.reduce((s, m) => s + m.goodPieces, 0)} pcs (Boas)</span>
-                  <span className="text-muted-foreground">/</span>
-                  <span className="font-mono">{data.byMachine.reduce((s, m) => s + m.totalPiecesProduced, 0)} pcs (Total)</span>
-                  <span className="text-accent-purple font-bold">= {data.overallQuality.toFixed(1)}%</span>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+        {/* Main Metrics */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <KPITooltip {...KPI_DEFINITIONS.oee}>
+            <OEEGaugeCard
+              title="OEE Geral"
+              value={data.overallOEE}
+              icon={<Target className="h-4 w-4" />}
+              description="Eficiência geral de todas as máquinas"
+              benchmark={WORLD_CLASS_OEE}
+              trend={data.comparison ? data.comparison.currentOEE - data.comparison.previousOEE : undefined}
+            />
+          </KPITooltip>
+          <KPITooltip {...KPI_DEFINITIONS.availability}>
+            <OEEGaugeCard
+              title="Disponibilidade"
+              value={data.overallAvailability}
+              icon={<Clock className="h-4 w-4" />}
+              description="Tempo operando vs. tempo planejado"
+              benchmark={90}
+              trend={data.comparison ? data.comparison.currentAvailability - data.comparison.previousAvailability : undefined}
+            />
+          </KPITooltip>
+          <KPITooltip {...KPI_DEFINITIONS.performance}>
+            <OEEGaugeCard
+              title="Performance"
+              value={data.overallPerformance}
+              icon={<Gauge className="h-4 w-4" />}
+              description="Velocidade real vs. velocidade ideal"
+              benchmark={95}
+              trend={data.comparison ? data.comparison.currentPerformance - data.comparison.previousPerformance : undefined}
+            />
+          </KPITooltip>
+          <KPITooltip {...KPI_DEFINITIONS.quality}>
+            <OEEGaugeCard
+              title="Qualidade"
+              value={data.overallQuality}
+              icon={<CheckCircle2 className="h-4 w-4" />}
+              description="Peças boas vs. total produzido"
+              benchmark={99}
+              trend={data.comparison ? data.comparison.currentQuality - data.comparison.previousQuality : undefined}
+            />
+          </KPITooltip>
         </div>
 
         {/* Quick Stats */}
@@ -427,8 +364,8 @@ const OEEDashboard = memo(function OEEDashboard() {
           <Card>
             <CardContent className="pt-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-indicator-info/10">
-                  <BarChart3 className="h-5 w-5 text-indicator-info" />
+                <div className="p-2 rounded-lg bg-blue-500/10">
+                  <BarChart3 className="h-5 w-5 text-blue-500" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{data.byTechnique.length}</p>
@@ -453,79 +390,70 @@ const OEEDashboard = memo(function OEEDashboard() {
           </TabsList>
           
           <TabsContent value="trend">
-            <Suspense fallback={<ChartSkeleton />}>
-              <OEETrendChart 
-                data={data.trendData} 
-                worldClassBenchmark={data.worldClassBenchmark} 
-                comparison={data.comparison}
-              />
-            </Suspense>
+            <OEETrendChart 
+              data={data.trendData} 
+              worldClassBenchmark={data.worldClassBenchmark} 
+              comparison={data.comparison}
+            />
           </TabsContent>
           
           <TabsContent value="losses">
-            <Suspense fallback={<ChartSkeleton />}>
-              <OEELossesChart
-                availabilityLosses={data.availabilityLosses}
-                performanceLosses={data.performanceLosses}
-                qualityLosses={data.qualityLosses}
-                overallOEE={data.overallOEE}
-              />
-            </Suspense>
+            <OEELossesChart
+              availabilityLosses={data.availabilityLosses}
+              performanceLosses={data.performanceLosses}
+              qualityLosses={data.qualityLosses}
+              overallOEE={data.overallOEE}
+            />
           </TabsContent>
           
           <TabsContent value="techniques">
-            <Suspense fallback={<ChartSkeleton />}>
-              <OEETechniqueComparison 
-                techniques={data.byTechnique}
-                worldClassBenchmark={data.worldClassBenchmark}
-              />
-            </Suspense>
+            <OEETechniqueComparison 
+              techniques={data.byTechnique}
+              worldClassBenchmark={data.worldClassBenchmark}
+            />
           </TabsContent>
           
           <TabsContent value="machines">
-            <Suspense fallback={<TableSkeleton />}>
-              <OEEMachineTable machines={data.byMachine} />
-            </Suspense>
+            <OEEMachineTable machines={data.byMachine} />
           </TabsContent>
-
 
           <TabsContent value="sustainability" className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Card className="bg-success/5 border-success/20">
+              <Card className="bg-emerald-50/50 border-emerald-100">
                 <CardContent className="pt-6">
                   <div className="flex flex-col items-center text-center space-y-2">
-                    <div className="p-3 bg-success/20 rounded-full text-success">
+                    <div className="p-3 bg-emerald-100 rounded-full text-emerald-600">
                       <Leaf className="h-6 w-6" />
                     </div>
-                    <h3 className="font-bold text-foreground">Resíduos Evitados</h3>
-                    <p className="text-3xl font-black text-success">{(data.overallQuality * 100).toFixed(0)} kg</p>
-                    <p className="text-xs text-success/80 font-medium">Estimativa de material salvo por alta qualidade</p>
+                    <h3 className="font-bold text-emerald-900">Resíduos Evitados</h3>
+                    <p className="text-3xl font-black text-emerald-600">{(data.overallQuality * 100).toFixed(0)} kg</p>
+                    <p className="text-xs text-emerald-700 font-medium">Estimativa de material salvo por alta qualidade</p>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="bg-indicator-info/5 border-indicator-info/20">
+              <Card className="bg-blue-50/50 border-blue-100">
                 <CardContent className="pt-6">
                   <div className="flex flex-col items-center text-center space-y-2">
-                    <div className="p-3 bg-indicator-info/20 rounded-full text-indicator-info">
+                    <div className="p-3 bg-blue-100 rounded-full text-blue-600">
                       <Droplets className="h-6 w-6" />
                     </div>
-                    <h3 className="font-bold text-foreground">Otimização de Insumos</h3>
-                    <p className="text-3xl font-black text-indicator-info">{(data.overallPerformance * 1.2).toFixed(1)}%</p>
-                    <p className="text-xs text-indicator-info/80 font-medium">Economia de tintas/solventes por performance</p>
+                    <h3 className="font-bold text-blue-900">Otimização de Insumos</h3>
+                    <p className="text-3xl font-black text-blue-600">{(data.overallPerformance * 1.2).toFixed(1)}%</p>
+                    <p className="text-xs text-blue-700 font-medium">Economia de tintas/solventes por performance</p>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="bg-warning/5 border-warning/20">
+              <Card className="bg-amber-50/50 border-amber-100">
                 <CardContent className="pt-6">
                   <div className="flex flex-col items-center text-center space-y-2">
-                    <div className="p-3 bg-warning/20 rounded-full text-warning">
+                    <div className="p-3 bg-amber-100 rounded-full text-amber-600">
                       <Zap className="h-6 w-6" />
                     </div>
-                    <h3 className="font-bold text-foreground">Eficiência Energética</h3>
-                    <p className="text-3xl font-black text-warning">{(data.overallAvailability * 0.9).toFixed(1)}%</p>
-                    <p className="text-xs text-warning/80 font-medium">Redução de tempo em idle (ociosidade)</p>
+                    <h3 className="font-bold text-amber-900">Eficiência Energética</h3>
+                    <p className="text-3xl font-black text-amber-600">{(data.overallAvailability * 0.9).toFixed(1)}%</p>
+                    <p className="text-xs text-amber-700 font-medium">Redução de tempo em idle (ociosidade)</p>
                   </div>
                 </CardContent>
               </Card>
@@ -547,11 +475,11 @@ const OEEDashboard = memo(function OEEDashboard() {
                     <div key={tech.techniqueId} className="space-y-2">
                       <div className="flex justify-between text-sm">
                         <span className="font-medium">{tech.techniqueName}</span>
-                        <span className="text-success font-bold">Eco-Score: {(tech.averageOEE * 0.8 + 20).toFixed(0)}</span>
+                        <span className="text-emerald-600 font-bold">Eco-Score: {(tech.averageOEE * 0.8 + 20).toFixed(0)}</span>
                       </div>
                       <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
                         <div 
-                          className="h-full bg-success transition-all"
+                          className="h-full bg-emerald-500 transition-all" 
                           style={{ width: `${tech.averageOEE}%` }}
                         />
                       </div>
@@ -571,10 +499,10 @@ const OEEDashboard = memo(function OEEDashboard() {
               <div className="text-sm">
                 <p className="font-medium mb-1">Benchmarks de OEE na Indústria</p>
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-xs text-muted-foreground">
-                  <div><span className="text-indicator-success font-medium">≥85%</span> World Class</div>
-                  <div><span className="text-success font-medium">75-84%</span> Excelente</div>
-                  <div><span className="text-indicator-warning font-medium">65-74%</span> Bom</div>
-                  <div><span className="text-priority-high font-medium">50-64%</span> Aceitável</div>
+                  <div><span className="text-success font-medium">≥85%</span> World Class</div>
+                  <div><span className="text-green-600 font-medium">75-84%</span> Excelente</div>
+                  <div><span className="text-yellow-500 font-medium">65-74%</span> Bom</div>
+                  <div><span className="text-orange-500 font-medium">50-64%</span> Aceitável</div>
                   <div><span className="text-primary font-medium">&lt;50%</span> Crítico</div>
                 </div>
               </div>
@@ -583,6 +511,4 @@ const OEEDashboard = memo(function OEEDashboard() {
         </Card>
       </div>
   );
-});
-
-export default OEEDashboard;
+}
