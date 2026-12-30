@@ -1,5 +1,4 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
+import { VisualToasters } from "@/features/notifications/components/VisualToasters";
 import { PushNotificationPrompt } from "@/features/notifications/components/PushNotificationPrompt";
 import { NetworkStatusToaster } from "@/components/offline/NetworkStatusToaster";
 import { AppProviders } from "@/providers/AppProviders";
@@ -10,8 +9,7 @@ import { ScrollableRegionFocusGuard } from "@/components/a11y/ScrollableRegionFo
 const App = () => (
   <GlobalErrorBoundary>
     <AppProviders>
-      <Toaster />
-      <Sonner />
+      <VisualToasters />
       <NetworkStatusToaster />
       <ScrollableRegionFocusGuard />
       <AnimatedRoutes />

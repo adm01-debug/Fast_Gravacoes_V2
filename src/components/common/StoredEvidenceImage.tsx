@@ -15,7 +15,7 @@ interface StoredEvidenceImageProps {
 export function StoredEvidenceImage({ stored, bucket, alt, className }: StoredEvidenceImageProps) {
   const src = useStoredFileUrl(stored, bucket);
 
-  if (!src) {
+  if (!src.startsWith('/') && !src.startsWith('https://') && !src.startsWith('http://')) {
     return <div className={`${className ?? ''} bg-muted animate-pulse`} aria-label={alt} role="img" />;
   }
   return <img src={src} alt={alt} className={className} loading="lazy" />;

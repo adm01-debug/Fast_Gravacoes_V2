@@ -5,12 +5,15 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
+import { DesktopOnly, MobileOnly } from '@/components/layout/ResponsiveContainer';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { KioskModeButton } from '@/components/kiosk/KioskMode';
 import { useOperatorDashboardData } from '@/features/production';
 import { useUpdateJobStatus, DbJob } from '@/features/jobs';
 import { notifyStatusChange } from '@/features/notifications';
@@ -27,7 +30,7 @@ import { OfflineSyncIndicator } from '@/components/offline/OfflineSyncIndicator'
 import { SwipeActions } from '@/components/mobile/SwipeActions';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SoundFeedback } from '@/lib/soundFeedback';
-import { User, Play, Pause, Package, Maximize, Eye, EyeOff, Timer, ArrowRightLeft, Gauge } from 'lucide-react';
+import { User, Play, Pause, Package, Eye, EyeOff, Timer, ArrowRightLeft, Gauge, RotateCcw } from 'lucide-react';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { Card, CardContent } from '@/components/ui/card';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -44,7 +47,7 @@ export default function OperatorView() {
   const [isChecklistOpen, setIsChecklistOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
 
-  const { jobs, machines, isLoading, getTechniqueById, getMachineById, assignedMachineIds } = useOperatorDashboardData();
+  const { jobs, machines, isLoading, error: dashboardError, refetchAll, getTechniqueById, getMachineById, assignedMachineIds } = useOperatorDashboardData();
   const updateStatus = useUpdateJobStatus();
   const { isOnline, cacheData } = useOfflineSyncContext();
 
@@ -89,6 +92,21 @@ export default function OperatorView() {
     return (<MainLayout><div className="p-8 space-y-6"><Skeleton className="h-10 w-64" /><Skeleton className="h-24 w-full" /><div className="grid grid-cols-1 md:grid-cols-2 gap-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-48" />)}</div></div></MainLayout>);
   }
 
+  // Etapa 261: falha de leitura deixava o operador sem tela, indistinguivel de "sem trabalho".
+  if (dashboardError) {
+    return (
+      <MainLayout>
+        <div className="p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o seu painel"
+            description="A leitura das ordens de serviço, das máquinas ou do seu vínculo de operador falhou. Nenhuma produção foi alterada: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
   const inProductionJobs = filteredJobs.filter(j => j.status === 'production');
   const readyJobs = filteredJobs.filter(j => ['ready', 'scheduled'].includes(j.status));
   const pausedJobs = filteredJobs.filter(j => j.status === 'paused');
@@ -99,6 +117,7 @@ export default function OperatorView() {
       <ProductionRegistrationModal job={productionJob} open={isProductionModalOpen} onOpenChange={setIsProductionModalOpen} />
       <PreProductionChecklistModal jobId={checklistJobId} open={isChecklistOpen} onOpenChange={setIsChecklistOpen} onComplete={handleChecklistComplete} />
 
+      <MobilePullToRefresh onRefresh={() => refetchAll()} className="min-h-full">
       <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 animate-fade-in-up">
         {/* Breadcrumbs e BackButton agora centralizados no MainLayout */}
         <OfflineSyncIndicator variant="full" />
@@ -106,7 +125,11 @@ export default function OperatorView() {
         <div className="flex flex-col gap-4">
           <div>
             <h1 className="text-display"><span className="gradient-text">Visão do Operador</span></h1>
-            <p className="text-muted-foreground text-sm">Gerencie suas produções {!isOnline && '(Modo Offline)'}</p>
+                        <p className="text-muted-foreground text-sm">Gerencie suas produções</p>
+            <DesktopOnly>
+              <p className="text-xs text-muted-foreground mt-1">Dica: puxe a tela para baixo para atualizar os dados.</p>
+            </DesktopOnly>
+            {!isOnline && <MobileOnly><p className="text-xs text-warning mt-1">Modo Offline</p></MobileOnly>}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <Select value={effectiveMachineFilter} onValueChange={setSelectedMachine}>
@@ -115,7 +138,8 @@ export default function OperatorView() {
             </Select>
             <Tooltip><TooltipTrigger asChild><Button variant={focusMode ? 'default' : 'outline'} size="icon" aria-label={focusMode ? 'Sair do modo foco' : 'Ativar modo foco'} onClick={() => setFocusMode(!focusMode)} className="shrink-0 transition-all active:scale-95">{focusMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button></TooltipTrigger><TooltipContent>{focusMode ? 'Sair do modo foco' : 'Modo foco'}</TooltipContent></Tooltip>
             <VoiceButton onCommand={(cmd) => { if (cmd.startsWith('navigate:') && cmd.includes('kiosk')) navigate('/kiosk'); }} />
-            <Button variant="outline" size="sm" onClick={() => navigate('/kiosk')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-primary/30"><Maximize className="h-4 w-4" /><span className="hidden sm:inline">Modo Kiosk</span></Button>
+            {/* Etapa 067: a entrada do modo quiosque vive no KioskModeButton. */}
+            <KioskModeButton />
             <Button variant="outline" size="sm" onClick={() => navigate('/shift-handover')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-warning/30"><ArrowRightLeft className="h-4 w-4 text-warning" /><span className="hidden sm:inline">Passagem de Turno</span></Button>
             <Button variant="outline" size="sm" onClick={() => navigate('/oee')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-success/30"><Gauge className="h-4 w-4 text-success" /><span className="hidden sm:inline">Meu OEE</span></Button>
           </div>
@@ -182,6 +206,7 @@ export default function OperatorView() {
 
         {!focusMode && jobs && <OperatorQuickHistory jobs={jobs} getTechniqueName={(id) => getTechniqueById(id)?.name} />}
       </div>
+      </MobilePullToRefresh>
     </MainLayout>
   );
 }
