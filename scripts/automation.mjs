@@ -1,18 +1,12 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process';
 import {
-  constants,
-  openSync,
-  closeSync,
-  fstatSync,
-  readSync,
-  writeSync,
   existsSync,
   lstatSync,
   mkdirSync,
   readFileSync,
   readdirSync,
-  realpathSync as realpathNativeSync,
+  realpathSync,
   renameSync,
   rmSync,
   statSync,
@@ -31,14 +25,6 @@ import {
 } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash, randomUUID } from 'node:crypto';
-
-// No Windows o mkdtemp/paths podem conter nome curto 8.3 (ex.: JOAQUI~1),
-// enquanto o git resolve para o nome longo. realpathSync.native expande 8.3;
-// fica com o JS puro como fallback defensivo.
-const realpathSync =
-  typeof realpathNativeSync.native === 'function'
-    ? realpathNativeSync.native
-    : realpathNativeSync;
 
 const SELF = fileURLToPath(import.meta.url);
 const APPROVED = join(homedir(), '.local/share/repo-maintenance');
@@ -204,7 +190,6 @@ export function validateConfig(c) {
       'aliases',
       'registrations',
       'ci',
-      'ciMainPolicy',
       'nightly',
       'timeoutMs',
       'toolingPatterns',
@@ -307,15 +292,6 @@ export function validateConfig(c) {
     )
       throw fail('ci: contrato inválido');
   }
-  if (c.ciMainPolicy !== undefined) {
-    onlyKeys(c.ciMainPolicy, ['mode', 'reason'], 'ciMainPolicy');
-    if (
-      c.ciMainPolicy.mode !== 'pr-mirror' ||
-      typeof c.ciMainPolicy.reason !== 'string' ||
-      c.ciMainPolicy.reason.length < 60
-    )
-      throw fail('ciMainPolicy: modo pr-mirror e motivo com 60+ caracteres');
-  }
   onlyKeys(c.nightly, ['command', 'file'], 'nightly');
   if (
     !command(c.nightly.command) ||
@@ -371,9 +347,7 @@ export async function execute(
           process.platform === 'win32' ? child.pid : -child.pid,
           signal
         );
-      } catch {
-        /* O processo já pode ter encerrado. */
-      }
+      } catch {}
     };
     const finish = (code, message) => {
       if (finished) return;
@@ -629,16 +603,12 @@ async function doctor(ctx, staticOnly) {
             '(?:\\s|$)'
         ).test(value)
     );
-  if (!c.ci.some((x) => x.events.includes('PR')))
-    issues.push('testes sem gatilho CI PR');
-  if (
-    !c.ci.some((x) => x.events.includes('pushmain')) &&
-    c.ciMainPolicy?.mode !== 'pr-mirror'
-  )
-    issues.push('testes sem gatilho CI pushmain');
+  for (const event of ['PR', 'pushmain'])
+    if (!c.ci.some((x) => x.events.includes(event)))
+      issues.push(`testes sem gatilho CI ${event}`);
   for (const item of c.ci) {
     const path = check(() => locate(root, c, config, item.file));
-        const text = path ? readFileSync(path, 'utf8').replace(/\r\n/g, '\n') : '';
+    const text = path ? readFileSync(path, 'utf8') : '';
     for (const event of item.events)
       if (!workflowEvent(text, event))
         issues.push(`workflow sem evento ${event}: ${item.file}`);
@@ -727,15 +697,8 @@ async function runTests(ctx) {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
   delete env.NODE_TEST_REPORTER;
-  // Fixtures Git não podem herdar o índice/working tree do hook chamador.
-  for (const key of (
-    await git(ctx.root, ['rev-parse', '--local-env-vars'])
-  ).stdout
-    .trim()
-    .split(/\r?\n/))
-    delete env[key];
   return execute(
-    [process.execPath, '--test', '--test-concurrency=1', '--test-force-exit', ...files],
+    [process.execPath, '--test', '--test-concurrency=1', ...files],
     { cwd: ctx.root, timeout: ctx.c.timeoutMs || 300000, env }
   );
 }
@@ -790,94 +753,9 @@ async function motor(ctx, mode, ref) {
   );
 }
 
-function excludeIdentity(path, fd) {
-  const opened = fstatSync(fd),
-    current = lstatSync(path);
-  if (
-    !opened.isFile() ||
-    opened.nlink !== 1 ||
-    current.isSymbolicLink() ||
-    current.dev !== opened.dev ||
-    current.ino !== opened.ino
-  )
-    throw fail('info/exclude mudou de identidade; alteração recusada');
-}
-function excludeFlags(append) {
-  if (typeof constants.O_NOFOLLOW !== 'number')
-    throw fail('O_NOFOLLOW indisponível; alteração de info/exclude bloqueada');
-  return (
-    constants.O_RDWR |
-    constants.O_NOFOLLOW |
-    constants.O_NONBLOCK |
-    (append ? constants.O_APPEND | constants.O_CREAT : 0)
-  );
-}
-export function appendExclude(path, beforeAppend = () => {}) {
-  mkdirSync(dirname(path), { recursive: true });
-  const fd = openSync(path, excludeFlags(true), 0o600);
-  try {
-    excludeIdentity(path, fd);
-    const contents = readFileSync(fd, 'utf8');
-    const addition = contents.includes('/.tools/repo-automation/')
-      ? ''
-      : `${contents.endsWith('\n') || !contents ? '' : '\n'}# repo-automation local bridge\n/.tools/repo-automation/\n`;
-    beforeAppend(addition);
-    excludeIdentity(path, fd);
-    if (addition) {
-      const data = Buffer.from(addition);
-      if (writeSync(fd, data, 0, data.length, null) !== data.length)
-        throw fail('append incompleto em info/exclude');
-      excludeIdentity(path, fd);
-    }
-    return addition;
-  } finally {
-    closeSync(fd);
-  }
-}
-export function removeExclude(path, addition) {
-  if (!addition) return false;
-  let fd;
-  try {
-    fd = openSync(path, excludeFlags(false));
-  } catch (error) {
-    if (error.code === 'ENOENT') return false;
-    throw error;
-  }
-  try {
-    excludeIdentity(path, fd);
-    const contents = readFileSync(fd),
-      block = Buffer.from(addition),
-      offset = contents.indexOf(block);
-    if (offset < 0) return false;
-    excludeIdentity(path, fd);
-    const current = Buffer.alloc(block.length);
-    if (
-      readSync(fd, current, 0, current.length, offset) !== block.length ||
-      !current.equals(block)
-    )
-      throw fail('bloco próprio de info/exclude mudou; remoção recusada');
-    // Não trunque: um append concorrente deve sobreviver à reversão.
-    const blank = Buffer.from(
-      block.map((byte) => (byte === 10 || byte === 13 ? byte : 32))
-    );
-    if (writeSync(fd, blank, 0, blank.length, offset) !== blank.length)
-      throw fail('remoção incompleta de bloco próprio');
-    excludeIdentity(path, fd);
-    return true;
-  } finally {
-    closeSync(fd);
-  }
-}
-
 async function install(ctx) {
   const { root, c, config } = ctx;
-  const common = realpathSync(
-    resolve(
-      root,
-      (await git(root, ['rev-parse', '--git-common-dir'])).stdout.trim()
-    )
-  );
-  const base = join(resolve(common, '..'), '.tools/repo-automation'),
+  const base = join(root, '.tools/repo-automation'),
     hooks = join(base, 'hooks'),
     stateFile = join(base, 'state.json');
   for (const path of [base, hooks, join(base, 'runtime')])
@@ -894,7 +772,7 @@ async function install(ctx) {
   if (existsSync(stateFile)) {
     state = json(stateFile);
     if (
-      state.common !== common ||
+      state.root !== root ||
       state.hooks !== hooks ||
       ![hooks, state.previousEffective || ''].includes(effective)
     )
@@ -936,6 +814,10 @@ async function install(ctx) {
         await git(root, ['rev-parse', '--git-path', 'info/exclude'])
       ).stdout.trim()
     );
+    const oldExclude = existsSync(exclude) ? readFileSync(exclude, 'utf8') : '';
+    const addition = oldExclude.includes('/.tools/repo-automation/')
+      ? ''
+      : `${oldExclude.endsWith('\n') || !oldExclude ? '' : '\n'}# repo-automation local bridge\n/.tools/repo-automation/\n`;
     state = {
       version: 1,
       id: randomUUID(),
@@ -951,14 +833,15 @@ async function install(ctx) {
         )
       ),
       exclude,
-      addition: '',
+      addition,
     };
     mkdirSync(base, { recursive: true, mode: 0o700 });
     chmodSync(base, 0o700);
-    appendExclude(exclude, (addition) => {
-      state.addition = addition;
-      atomic(stateFile, JSON.stringify(state, null, 2));
-    });
+    atomic(stateFile, JSON.stringify(state, null, 2));
+    if (addition) {
+      mkdirSync(dirname(exclude), { recursive: true });
+      writeFileSync(exclude, oldExclude + addition);
+    }
   }
   mkdirSync(hooks, { recursive: true });
   const script = locate(root, c, config, c.entrypoint);
@@ -992,18 +875,11 @@ async function install(ctx) {
   };
 }
 async function uninstall(ctx) {
-  const common = realpathSync(
-    resolve(
-      ctx.root,
-      (await git(ctx.root, ['rev-parse', '--git-common-dir'])).stdout.trim()
-    )
-  );
-  const base = join(resolve(common, '..'), '.tools/repo-automation'),
-    stateFile = join(base, 'state.json'),
-    expected = join(base, 'hooks');
+  const stateFile = join(ctx.root, '.tools/repo-automation/state.json');
   if (!existsSync(stateFile)) return { ok: true, status: 'not_installed' };
-  const state = json(stateFile);
-  if (state.common !== common || state.hooks !== expected)
+  const state = json(stateFile),
+    expected = join(ctx.root, '.tools/repo-automation/hooks');
+  if (state.root !== ctx.root || state.hooks !== expected)
     throw fail('estado de hooks inválido');
   for (const path of [
     dirname(expected),
@@ -1030,7 +906,6 @@ async function uninstall(ctx) {
         'arquivo da ponte alterado por terceiro; desinstalação recusada'
       );
   }
-  removeExclude(state.exclude, state.addition);
   await git(
     ctx.root,
     ['config', '--local', '--unset-all', 'core.hooksPath'],
@@ -1044,6 +919,11 @@ async function uninstall(ctx) {
       'core.hooksPath',
       value,
     ]);
+  if (state.addition && existsSync(state.exclude)) {
+    const contents = readFileSync(state.exclude, 'utf8');
+    if (contents.includes(state.addition))
+      writeFileSync(state.exclude, contents.replace(state.addition, ''));
+  }
   // Remove somente os arquivos conhecidos criados por esta instalação.
   for (const event of EVENTS) rmSync(join(expected, event), { force: true });
   for (const file of [
