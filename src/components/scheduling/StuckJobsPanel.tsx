@@ -69,10 +69,17 @@ export function StuckJobsPanel() {
                   <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest">Tempo</p>
                   <p className="text-xs font-mono">{Math.round(stuck.hoursInProduction)}h em prod.</p>
                 </div>
+                {/* Etapa 084 (UI-21): o botao estava habilitado sem acao. Abre a
+                    OS travada no mesmo JobDetailsModal que o painel ja monta. */}
                 <Button
                   size="sm"
                   variant="ghost"
                   className="h-8 text-[10px] font-black uppercase text-destructive opacity-50 group-hover:opacity-100 group-hover:bg-destructive/10 gap-1"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setSelectedJob(stuck.job);
+                    setIsModalOpen(true);
+                  }}
                 >
                   Investigar <ArrowRight className="h-3 w-3" />
                 </Button>
