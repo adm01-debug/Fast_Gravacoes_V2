@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
+import { Skeleton } from "@/components/ui/skeleton";
+import { MainLayout } from "@/components/layout/MainLayout";
 import { 
   Search, 
   Filter, 
@@ -14,14 +17,15 @@ import {
   AlertTriangle, 
   Calendar,
   Package,
-  User,
   ArrowUpDown,
   ChevronUp,
   ChevronDown,
   RotateCcw
 } from "lucide-react";
-import { mockJobs, techniques, getMachineById, getTechniqueById } from "@/data/mockData";
-import { Job, JobStatus, TechniqueId } from "@/types/scheduling";
+import { useSchedulingData } from "@/hooks/useSchedulingData";
+import { DbJob, DbTechnique, DbMachine } from "@/hooks/useJobs";
+import { JobStatus } from "@/types/scheduling";
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
 type SortField = 'orderNumber' | 'client' | 'scheduledDate' | 'priority' | 'quantity';
 type SortDirection = 'asc' | 'desc';
@@ -44,26 +48,36 @@ const priorityLabels = {
 export default function PendingQueue() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTechnique, setSelectedTechnique] = useState<string>("all");
-  const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [selectedPriority, setSelectedPriority] = useState<string>("all");
-  const [sortField, setSortField] = useState<SortField>('scheduledDate');
+  const [sortField, setSortField] = useState<SortField>('priority');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
-  const [selectedJob, setSelectedJob] = useState<Job | null>(null);
+  const [selectedStatus, setSelectedStatus] = useState<string>("all");
+  const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Fetch real data from Supabase
+  const { 
+    jobs, 
+    techniques, 
+    isLoading: isLoadingJobs,
+    isLoadingTechniques,
+    getTechniqueById,
+    getMachineById
+  } = useSchedulingData();
 
   // Filter pending jobs (queue, ready, scheduled, delayed, rework)
   const pendingStatuses: JobStatus[] = ['queue', 'ready', 'scheduled', 'delayed', 'rework'];
 
   const filteredJobs = useMemo(() => {
-    return mockJobs
-      .filter(job => pendingStatuses.includes(job.status))
+    return jobs
+      .filter(job => pendingStatuses.includes(job.status as JobStatus))
       .filter(job => {
         const matchesSearch = 
-          job.orderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          job.order_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
           job.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
           job.product.toLowerCase().includes(searchTerm.toLowerCase());
         
-        const matchesTechnique = selectedTechnique === "all" || job.techniqueId === selectedTechnique;
+        const matchesTechnique = selectedTechnique === "all" || job.technique_id === selectedTechnique;
         const matchesStatus = selectedStatus === "all" || job.status === selectedStatus;
         const matchesPriority = selectedPriority === "all" || job.priority === selectedPriority;
 
@@ -74,13 +88,15 @@ export default function PendingQueue() {
         
         switch (sortField) {
           case 'orderNumber':
-            comparison = a.orderNumber.localeCompare(b.orderNumber);
+            comparison = a.order_number.localeCompare(b.order_number);
             break;
           case 'client':
             comparison = a.client.localeCompare(b.client);
             break;
           case 'scheduledDate':
-            comparison = new Date(a.scheduledDate).getTime() - new Date(b.scheduledDate).getTime();
+            const dateA = a.scheduled_date ? new Date(a.scheduled_date).getTime() : 0;
+            const dateB = b.scheduled_date ? new Date(b.scheduled_date).getTime() : 0;
+            comparison = dateA - dateB;
             break;
           case 'priority':
             comparison = priorityOrder[a.priority] - priorityOrder[b.priority];
@@ -92,7 +108,7 @@ export default function PendingQueue() {
 
         return sortDirection === 'asc' ? comparison : -comparison;
       });
-  }, [mockJobs, searchTerm, selectedTechnique, selectedStatus, selectedPriority, sortField, sortDirection]);
+  }, [jobs, searchTerm, selectedTechnique, selectedStatus, selectedPriority, sortField, sortDirection]);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -127,277 +143,348 @@ export default function PendingQueue() {
     rework: filteredJobs.filter(j => j.status === 'rework').length,
   }), [filteredJobs]);
 
-  const handleJobClick = (job: Job) => {
-    setSelectedJob(job);
+  // Virtualization
+  const tableContainerRef = useRef<HTMLDivElement>(null);
+  const rowVirtualizer = useVirtualizer({
+    count: filteredJobs.length,
+    getScrollElement: () => tableContainerRef.current,
+    estimateSize: () => 52,
+    overscan: 10,
+  });
+
+  const handleJobClick = (dbJob: DbJob) => {
+    setSelectedJob(dbJob);
     setIsModalOpen(true);
   };
 
-  return (
-    <div className="min-h-screen bg-background p-6 space-y-6">
-      <JobDetailsModal 
-        job={selectedJob} 
-        open={isModalOpen} 
-        onOpenChange={setIsModalOpen} 
-      />
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Lista de Pendências</h1>
-          <p className="text-muted-foreground mt-1">Backlog e jobs aguardando produção</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="bg-muted/50 text-foreground border-border">
-            <Package className="h-4 w-4 mr-1" />
-            {stats.total} pendentes
-          </Badge>
-          {stats.urgent > 0 && (
-            <Badge className="bg-red-500/20 text-red-400 border-red-500/30">
-              <AlertTriangle className="h-4 w-4 mr-1" />
-              {stats.urgent} urgentes
-            </Badge>
-          )}
-        </div>
-      </div>
-
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-cyan-500/20">
-              <Package className="h-5 w-5 text-cyan-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-foreground">{stats.total}</p>
-              <p className="text-sm text-muted-foreground">Total Pendentes</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-red-500/20">
-              <AlertTriangle className="h-5 w-5 text-red-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-foreground">{stats.urgent}</p>
-              <p className="text-sm text-muted-foreground">Urgentes</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-orange-500/20">
-              <Clock className="h-5 w-5 text-orange-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-foreground">{stats.delayed}</p>
-              <p className="text-sm text-muted-foreground">Atrasados</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-purple-500/20">
-              <RotateCcw className="h-5 w-5 text-purple-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-foreground">{stats.rework}</p>
-              <p className="text-sm text-muted-foreground">Retrabalho</p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Filters */}
-      <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-        <CardHeader className="pb-4">
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Filter className="h-5 w-5 text-primary" />
-            Filtros Avançados
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Buscar OS, cliente, produto..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-background/50 border-border/50"
-              />
-            </div>
-
-            <Select value={selectedTechnique} onValueChange={setSelectedTechnique}>
-              <SelectTrigger className="bg-background/50 border-border/50">
-                <SelectValue placeholder="Técnica" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todas as Técnicas</SelectItem>
-                {techniques.map(technique => (
-                  <SelectItem key={technique.id} value={technique.id}>
-                    {technique.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-              <SelectTrigger className="bg-background/50 border-border/50">
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos os Status</SelectItem>
-                <SelectItem value="queue">Na Fila</SelectItem>
-                <SelectItem value="ready">No Jeito</SelectItem>
-                <SelectItem value="scheduled">Agendado</SelectItem>
-                <SelectItem value="delayed">Atrasado</SelectItem>
-                <SelectItem value="rework">Retrabalho</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Select value={selectedPriority} onValueChange={setSelectedPriority}>
-              <SelectTrigger className="bg-background/50 border-border/50">
-                <SelectValue placeholder="Prioridade" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todas as Prioridades</SelectItem>
-                <SelectItem value="urgent">Urgente</SelectItem>
-                <SelectItem value="high">Alta</SelectItem>
-                <SelectItem value="medium">Média</SelectItem>
-                <SelectItem value="low">Baixa</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Button 
-              variant="outline" 
-              onClick={resetFilters}
-              className="border-border/50 hover:bg-muted/50"
-            >
-              <RotateCcw className="h-4 w-4 mr-2" />
-              Limpar Filtros
-            </Button>
+  if (isLoadingJobs || isLoadingTechniques) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 space-y-6">
+          <Skeleton className="h-10 w-64" />
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map(i => (
+              <Skeleton key={i} className="h-24" />
+            ))}
           </div>
-        </CardContent>
-      </Card>
+          <Skeleton className="h-64" />
+        </div>
+      </MainLayout>
+    );
+  }
 
-      {/* Table */}
-      <Card className="bg-card/50 backdrop-blur-sm border-border/50">
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-border/50 hover:bg-transparent">
-                <TableHead 
-                  className="cursor-pointer hover:text-foreground transition-colors"
-                  onClick={() => handleSort('orderNumber')}
-                >
-                  <div className="flex items-center gap-2">
-                    OS <SortIcon field="orderNumber" />
-                  </div>
-                </TableHead>
-                <TableHead 
-                  className="cursor-pointer hover:text-foreground transition-colors"
-                  onClick={() => handleSort('client')}
-                >
-                  <div className="flex items-center gap-2">
-                    Cliente <SortIcon field="client" />
-                  </div>
-                </TableHead>
-                <TableHead>Produto</TableHead>
-                <TableHead 
-                  className="cursor-pointer hover:text-foreground transition-colors"
-                  onClick={() => handleSort('quantity')}
-                >
-                  <div className="flex items-center gap-2">
-                    Qtd <SortIcon field="quantity" />
-                  </div>
-                </TableHead>
-                <TableHead>Técnica</TableHead>
-                <TableHead>Máquina</TableHead>
-                <TableHead 
-                  className="cursor-pointer hover:text-foreground transition-colors"
-                  onClick={() => handleSort('scheduledDate')}
-                >
-                  <div className="flex items-center gap-2">
-                    Data <SortIcon field="scheduledDate" />
-                  </div>
-                </TableHead>
-                <TableHead 
-                  className="cursor-pointer hover:text-foreground transition-colors"
-                  onClick={() => handleSort('priority')}
-                >
-                  <div className="flex items-center gap-2">
-                    Prioridade <SortIcon field="priority" />
-                  </div>
-                </TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredJobs.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
-                    Nenhum job pendente encontrado com os filtros selecionados.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                filteredJobs.map((job) => {
-                  const technique = getTechniqueById(job.techniqueId);
-                  const machine = getMachineById(job.machineId);
-                  
-                  return (
-                    <TableRow 
-                      key={job.id} 
-                      className="border-border/50 hover:bg-muted/30 transition-colors cursor-pointer"
-                      onClick={() => handleJobClick(job)}
+  return (
+    <MainLayout>
+      <div className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6">
+        <Breadcrumbs />
+        
+        <JobDetailsModal 
+          job={selectedJob} 
+          open={isModalOpen} 
+          onOpenChange={setIsModalOpen} 
+        />
+        
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">Lista de Pendências</h1>
+            <p className="text-muted-foreground mt-1 text-sm sm:text-base">Backlog e jobs aguardando produção</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="outline" className="bg-muted/50 text-foreground border-border">
+              <Package className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" />
+              {stats.total} pendentes
+            </Badge>
+            {stats.urgent > 0 && (
+              <Badge className="bg-red-500/20 text-red-400 border-red-500/30">
+                <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" />
+                {stats.urgent} urgentes
+              </Badge>
+            )}
+          </div>
+        </div>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+            <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+              <div className="p-2 sm:p-3 rounded-xl bg-cyan-500/20">
+                <Package className="h-4 w-4 sm:h-5 sm:w-5 text-cyan-400" />
+              </div>
+              <div>
+                <p className="text-lg sm:text-2xl font-bold text-foreground">{stats.total}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Total</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+            <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+              <div className="p-2 sm:p-3 rounded-xl bg-red-500/20">
+                <AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-red-400" />
+              </div>
+              <div>
+                <p className="text-lg sm:text-2xl font-bold text-foreground">{stats.urgent}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Urgentes</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+            <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+              <div className="p-2 sm:p-3 rounded-xl bg-orange-500/20">
+                <Clock className="h-4 w-4 sm:h-5 sm:w-5 text-orange-400" />
+              </div>
+              <div>
+                <p className="text-lg sm:text-2xl font-bold text-foreground">{stats.delayed}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Atrasados</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+            <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
+              <div className="p-2 sm:p-3 rounded-xl bg-purple-500/20">
+                <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5 text-purple-400" />
+              </div>
+              <div>
+                <p className="text-lg sm:text-2xl font-bold text-foreground">{stats.rework}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Retrabalho</p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Filters */}
+        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+          <CardHeader className="pb-3 sm:pb-4 px-3 sm:px-6">
+            <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+              <Filter className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
+              Filtros
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-3 sm:px-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Buscar..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 bg-background/50 border-border/50"
+                />
+              </div>
+
+              <Select value={selectedTechnique} onValueChange={setSelectedTechnique}>
+                <SelectTrigger className="bg-background/50 border-border/50">
+                  <SelectValue placeholder="Técnica" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas</SelectItem>
+                  {techniques.map(technique => (
+                    <SelectItem key={technique.id} value={technique.id}>
+                      {technique.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                <SelectTrigger className="bg-background/50 border-border/50">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos</SelectItem>
+                  <SelectItem value="queue">Na Fila</SelectItem>
+                  <SelectItem value="ready">No Jeito</SelectItem>
+                  <SelectItem value="scheduled">Agendado</SelectItem>
+                  <SelectItem value="delayed">Atrasado</SelectItem>
+                  <SelectItem value="rework">Retrabalho</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select value={selectedPriority} onValueChange={setSelectedPriority}>
+                <SelectTrigger className="bg-background/50 border-border/50">
+                  <SelectValue placeholder="Prioridade" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas</SelectItem>
+                  <SelectItem value="urgent">Urgente</SelectItem>
+                  <SelectItem value="high">Alta</SelectItem>
+                  <SelectItem value="medium">Média</SelectItem>
+                  <SelectItem value="low">Baixa</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Button 
+                variant="outline" 
+                onClick={resetFilters}
+                className="border-border/50 hover:bg-muted/50"
+              >
+                <RotateCcw className="h-4 w-4 mr-2" />
+                Limpar
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Virtualized Table */}
+        <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+              {/* Fixed Header */}
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-border/50 hover:bg-transparent">
+                    <TableHead 
+                      className="cursor-pointer hover:text-foreground transition-colors w-[100px]"
+                      onClick={() => handleSort('orderNumber')}
                     >
-                      <TableCell className="font-medium text-foreground">
-                        {job.orderNumber}
-                      </TableCell>
-                      <TableCell className="text-foreground">{job.client}</TableCell>
-                      <TableCell className="text-muted-foreground max-w-[200px] truncate">
-                        {job.product}
-                      </TableCell>
-                      <TableCell className="text-foreground">
-                        {job.quantity.toLocaleString()}
-                      </TableCell>
-                      <TableCell>
-                        <Badge 
-                          variant="outline" 
-                          className="text-xs"
-                          style={{ 
-                            backgroundColor: `${technique?.color}20`,
-                            borderColor: `${technique?.color}50`,
-                            color: technique?.color 
-                          }}
-                        >
-                          {technique?.shortName || technique?.name}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {machine?.code || '-'}
-                      </TableCell>
-                      <TableCell className="text-foreground">
-                        <div className="flex items-center gap-1">
-                          <Calendar className="h-3 w-3 text-muted-foreground" />
-                          {new Date(job.scheduledDate).toLocaleDateString('pt-BR')}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={`${priorityColors[job.priority]} border`}>
-                          {priorityLabels[job.priority]}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge status={job.status} />
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
+                      <div className="flex items-center gap-2">
+                        OS <SortIcon field="orderNumber" />
+                      </div>
+                    </TableHead>
+                    <TableHead 
+                      className="cursor-pointer hover:text-foreground transition-colors"
+                      onClick={() => handleSort('client')}
+                    >
+                      <div className="flex items-center gap-2">
+                        Cliente <SortIcon field="client" />
+                      </div>
+                    </TableHead>
+                    <TableHead className="hidden md:table-cell">Produto</TableHead>
+                    <TableHead 
+                      className="cursor-pointer hover:text-foreground transition-colors hidden sm:table-cell"
+                      onClick={() => handleSort('quantity')}
+                    >
+                      <div className="flex items-center gap-2">
+                        Qtd <SortIcon field="quantity" />
+                      </div>
+                    </TableHead>
+                    <TableHead className="hidden lg:table-cell">Técnica</TableHead>
+                    <TableHead className="hidden xl:table-cell">Máquina</TableHead>
+                    <TableHead 
+                      className="cursor-pointer hover:text-foreground transition-colors hidden sm:table-cell"
+                      onClick={() => handleSort('scheduledDate')}
+                    >
+                      <div className="flex items-center gap-2">
+                        Data <SortIcon field="scheduledDate" />
+                      </div>
+                    </TableHead>
+                    <TableHead 
+                      className="cursor-pointer hover:text-foreground transition-colors"
+                      onClick={() => handleSort('priority')}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="hidden sm:inline">Prioridade</span>
+                        <span className="sm:hidden">Prio</span>
+                        <SortIcon field="priority" />
+                      </div>
+                    </TableHead>
+                    <TableHead>Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+              </Table>
+
+              {/* Virtualized Body */}
+              {filteredJobs.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  Nenhum job pendente encontrado.
+                </div>
+              ) : (
+                <div
+                  ref={tableContainerRef}
+                  className="max-h-[600px] overflow-auto"
+                >
+                  <div
+                    style={{
+                      height: `${rowVirtualizer.getTotalSize()}px`,
+                      width: "100%",
+                      position: "relative",
+                    }}
+                  >
+                    <Table>
+                      <TableBody>
+                        {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                          const job = filteredJobs[virtualRow.index];
+                          const technique = getTechniqueById(job.technique_id);
+                          const machine = job.machine_id ? getMachineById(job.machine_id) : null;
+
+                          return (
+                            <TableRow
+                              key={job.id}
+                              data-index={virtualRow.index}
+                              ref={rowVirtualizer.measureElement}
+                              className="border-border/50 hover:bg-muted/30 transition-colors cursor-pointer"
+                              onClick={() => handleJobClick(job)}
+                              style={{
+                                position: "absolute",
+                                top: 0,
+                                left: 0,
+                                width: "100%",
+                                height: `${virtualRow.size}px`,
+                                transform: `translateY(${virtualRow.start}px)`,
+                              }}
+                            >
+                              <TableCell className="font-medium text-foreground text-xs sm:text-sm w-[100px]">
+                                {job.order_number}
+                              </TableCell>
+                              <TableCell className="text-foreground text-xs sm:text-sm max-w-[120px] truncate">
+                                {job.client}
+                              </TableCell>
+                              <TableCell className="text-muted-foreground max-w-[150px] truncate hidden md:table-cell text-xs sm:text-sm">
+                                {job.product}
+                              </TableCell>
+                              <TableCell className="text-foreground hidden sm:table-cell text-xs sm:text-sm">
+                                {job.quantity.toLocaleString()}
+                              </TableCell>
+                              <TableCell className="hidden lg:table-cell">
+                                <Badge 
+                                  variant="outline" 
+                                  className="text-xs"
+                                  style={{ 
+                                    backgroundColor: `${technique?.color}20`,
+                                    borderColor: `${technique?.color}50`,
+                                    color: technique?.color 
+                                  }}
+                                >
+                                  {technique?.short_name || technique?.name}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="text-muted-foreground hidden xl:table-cell text-xs sm:text-sm">
+                                {machine?.code || '-'}
+                              </TableCell>
+                              <TableCell className="text-foreground hidden sm:table-cell text-xs sm:text-sm">
+                                <div className="flex items-center gap-1">
+                                  <Calendar className="h-3 w-3 text-muted-foreground" />
+                                  {job.scheduled_date ? new Date(job.scheduled_date).toLocaleDateString('pt-BR') : '-'}
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                <Badge className={`${priorityColors[job.priority]} border text-xs`}>
+                                  <span className="hidden sm:inline">{priorityLabels[job.priority]}</span>
+                                  <span className="sm:hidden">{job.priority.charAt(0).toUpperCase()}</span>
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                <StatusBadge status={job.status} />
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </div>
               )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
-    </div>
+            </div>
+            
+            {/* Info */}
+            {filteredJobs.length > 0 && (
+              <div className="px-4 py-3 border-t border-border/30 text-xs text-muted-foreground">
+                {filteredJobs.length} jobs pendentes
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </MainLayout>
   );
 }
