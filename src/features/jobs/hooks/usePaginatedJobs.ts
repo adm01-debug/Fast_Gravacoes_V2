@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 import { jobSchema } from '../types/job.schema';
 import { PAGINATION } from '@/constants';
-import { AUTO_REFRESH_INTERVAL_MS, calculateRange, intervaloAuto } from '@/lib/queryConfig';
+import { calculateRange } from '@/lib/queryConfig';
 import type { JobListRow } from '../services/jobsService';
 
 // O corte vai para `filteredJobs`, que e' o que as telas renderizam: precisa
@@ -127,9 +127,6 @@ export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
         hasPreviousPage: page > 1,
       };
     },
-    // A fila de OS e' tela de operacao: declara a propria cadencia agora que o
-    // QueryClient nao poe mais todas as consultas do app em poll.
-    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 
   const goToPage = useCallback((page: number) => {
