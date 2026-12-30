@@ -2,8 +2,6 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { requireUserOrCronSecret } from "../_shared/cronAuth.ts";
 import { validarCorpoDeTelemetria } from "../_shared/queryTelemetryRules.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { decidirAcessoPorVinculo, decidirCorpo, TELEMETRIA_JANELA_SEGUNDOS, TELEMETRIA_MAX_POR_JANELA } from "./acesso.ts";
 
 /**
  * Escritora da trilha `query_telemetry`.
@@ -15,14 +13,10 @@ import { decidirAcessoPorVinculo, decidirCorpo, TELEMETRIA_JANELA_SEGUNDOS, TELE
  * Esta funcao e o caminho legitimo: exige sessao da Promo (ou segredo de cron),
  * valida o corpo, recalcula a severidade no servidor e grava com service_role,
  * vinculando `user_id` a identidade do JWT quando existe.
- *
- * A.20.40: a sessao sozinha nao bastava — usuario desativado (nenhum vinculo
- * ativo em user_roles) ainda escrevia na trilha, e nao havia teto de volume.
- * Agora exige vinculo ativo e aplica checkRateLimit por usuario.
  */
-export async function handler(req: Request): Promise<Response> {
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return handleCorsPreflight(req);
   const cors = getCorsHeaders(req);
-  if (req.method === "OPTIONS") return handleCorsPreflight(req) ?? new Response(null, { status: 204, headers: cors });
 
   const unauthorized = await requireUserOrCronSecret(req, {
     supabaseUrl: Deno.env.get("SUPABASE_URL")!,
@@ -30,6 +24,15 @@ export async function handler(req: Request): Promise<Response> {
     corsHeaders: cors,
   });
   if (unauthorized) return unauthorized;
+
+  const body = await req.json().catch(() => null);
+  const validacao = validarCorpoDeTelemetria(body);
+  if (!validacao.ok || !validacao.valor) {
+    return new Response(JSON.stringify({ error: validacao.erro ?? "corpo invalido" }), {
+      status: 400,
+      headers: { ...cors, "Content-Type": "application/json" },
+    });
+  }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -44,48 +47,7 @@ export async function handler(req: Request): Promise<Response> {
     if (user) userId = user.id;
   }
 
-  // A.20.40: sessao valida nao basta. Quem foi desativado (nenhum vinculo com
-  // is_active em user_roles) perde o acesso ao app e tambem a escrita na
-  // trilha. Sem o JWT do usuario (chamada de cron) a checagem nao se aplica.
-  if (userId) {
-    const { data: vinculo, error: vinculoError } = await supabase
-      .from("user_roles")
-      .select("id")
-      .eq("user_id", userId)
-      .eq("is_active", true)
-      .limit(1)
-      .maybeSingle();
-    const decisao = decidirAcessoPorVinculo(vinculo, vinculoError);
-    if (!decisao.permitido) {
-      console.error("[query-telemetry] acesso negado:", decisao.motivo, vinculoError?.message ?? "");
-      return new Response(JSON.stringify({ error: decisao.erro }), {
-        status: decisao.status,
-        headers: { ...cors, "Content-Type": "application/json" },
-      });
-    }
-
-    // Teto de volume: 60 linhas por minuto por usuario (1/s). O painel mostra
-    // tendencia; acima disso vira ruido e serve de enchimento da trilha.
-    const rateLimited = await checkRateLimit(supabase, {
-      endpoint: "query-telemetry",
-      identity: { userId },
-      max: TELEMETRIA_MAX_POR_JANELA,
-      windowSeconds: TELEMETRIA_JANELA_SEGUNDOS,
-      corsHeaders: cors,
-    });
-    if (rateLimited) return rateLimited;
-  }
-
-  const body = await req.json().catch(() => null);
-  const decisao = decidirCorpo(body, userId, validarCorpoDeTelemetria);
-  if (decisao.status === 400) {
-    return new Response(JSON.stringify({ error: decisao.erro }), {
-      status: 400,
-      headers: { ...cors, "Content-Type": "application/json" },
-    });
-  }
-
-  const registro = decisao.registro;
+  const registro = { ...validacao.valor, user_id: userId };
   const { error } = await supabase.from("query_telemetry").insert(registro);
   if (error) {
     console.error("[query-telemetry] insert falhou:", error.message);
@@ -99,10 +61,4 @@ export async function handler(req: Request): Promise<Response> {
     status: 202,
     headers: { ...cors, "Content-Type": "application/json" },
   });
-}
-
-// So sobe o servidor quando este arquivo e o entrypoint: o teste de contrato
-// importa o modulo e nao pode abrir porta.
-if (import.meta.main) {
-  Deno.serve(handler);
-}
+});
