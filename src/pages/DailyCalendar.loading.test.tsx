@@ -17,6 +17,7 @@ vi.mock('@/components/layout/MainLayout', () => ({
 
 vi.mock('@/features/jobs', () => ({
   useSchedulingData: () => schedulingState,
+  useJobNavigation: () => ({}),
   useSchedulingConflicts: () => ({ conflicts: [] }),
 }));
 

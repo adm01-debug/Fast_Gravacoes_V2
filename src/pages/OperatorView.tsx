@@ -22,6 +22,7 @@ import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
 import { useAuth } from '@/features/auth';
 import { useBreadcrumbLabel } from '@/contexts/BreadcrumbContext';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
+import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 import { ProductionRegistrationModal } from '@/components/operator/ProductionRegistrationModal';
 import { PreProductionChecklistModal } from '@/components/operator/PreProductionChecklistModal';
 import { ShiftSummaryCard } from '@/components/operator/ShiftSummaryCard';
@@ -38,6 +39,7 @@ import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { Card, CardContent } from '@/components/ui/card';
 import { AnimatePresence, motion } from 'framer-motion';
 import { tecladoDeAcao } from '@/lib/tecladoDeAcao';
+import { toSpoken } from '@/lib/a11y';
 
 export default function OperatorView() {
   const navigate = useNavigate();
@@ -106,6 +108,9 @@ export default function OperatorView() {
   const handleFinishProduction = useCallback((job: DbJob) => { setProductionJob(job); setIsProductionModalOpen(true); }, []);
   const handleJobClick = useCallback((job: DbJob) => { setSelectedJob(job); setIsModalOpen(true); }, []);
 
+  // A.18.124: `?modal=job&id=` e `?modal=checklist&id=` reabrem o modal do
+  // operador a partir de um link (aviso, notificacao, QR).
+  const { deepLinkJob, modalKind, clearDeepLink } = useJobDeepLink<DbJob>(jobs ?? []);
   // A.18.137: anterior/proxima dentro do detalhe, sobre as OS da maquina filtrada.
   const jobNavigation = useJobNavigation(filteredJobs, selectedJob, handleJobClick);
 
@@ -134,9 +139,19 @@ export default function OperatorView() {
 
   return (
     <MainLayout>
-      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} {...jobNavigation} />
+      <JobDetailsModal
+        job={selectedJob ?? (modalKind === 'job' ? deepLinkJob : null)}
+        open={isModalOpen || (modalKind === 'job' && deepLinkJob !== null)}
+        onOpenChange={(aberto) => { setIsModalOpen(aberto); if (!aberto && modalKind === 'job') clearDeepLink(); }}
+        {...jobNavigation}
+      />
       <ProductionRegistrationModal job={productionJob} open={isProductionModalOpen} onOpenChange={setIsProductionModalOpen} />
-      <PreProductionChecklistModal jobId={checklistJobId} open={isChecklistOpen} onOpenChange={setIsChecklistOpen} onComplete={handleChecklistComplete} />
+      <PreProductionChecklistModal
+        jobId={checklistJobId ?? (modalKind === 'checklist' ? deepLinkJob?.id ?? null : null)}
+        open={isChecklistOpen || (modalKind === 'checklist' && deepLinkJob !== null)}
+        onOpenChange={(aberto) => { setIsChecklistOpen(aberto); if (!aberto && modalKind === 'checklist') clearDeepLink(); }}
+        onComplete={handleChecklistComplete}
+      />
 
       {/* Sem altura: `h-full` sobre o `overflow-y-auto` do PullToRefresh criava
           um segundo contêiner de rolagem dentro do scroll da página. Quem rola
@@ -202,7 +217,7 @@ export default function OperatorView() {
                                     return (
                     <motion.div key={job.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
                       <SwipeActions rightActions={[{ id: 'resume', icon: <Play className="h-5 w-5" />, label: 'Retomar', color: 'hsl(0, 0%, 100%)', bgColor: 'hsl(var(--primary))', onAction: () => handleStartProduction(job) }]}>
-                        <Card className="glass-card border-warning/30 cursor-pointer hover:border-warning/50 transition-colors" onClick={() => handleJobClick(job)} {...tecladoDeAcao(() => handleJobClick(job))} aria-label={`Abrir detalhes do trabalho ${job.client} - ${job.product}`}>
+                        <Card className="glass-card border-warning/30 cursor-pointer hover:border-warning/50 transition-colors" onClick={() => handleJobClick(job)} {...tecladoDeAcao(() => handleJobClick(job))} aria-label={`Abrir detalhes do trabalho ${toSpoken(job.client)} - ${toSpoken(job.product)}`}>
                           <CardContent className="pt-4">
                             <div className="flex items-center justify-between mb-2"><p className="font-medium">{job.client}</p><Badge variant="outline" className="border-warning/50 text-warning">Pausado</Badge></div>
                             <p className="text-sm text-muted-foreground mb-1">{job.product}</p>
