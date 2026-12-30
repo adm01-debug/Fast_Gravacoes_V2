@@ -1,29 +1,33 @@
-import { useMemo, useState, useCallback, Suspense } from 'react';
-import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { useMemo, useState, useCallback, useEffect, lazy, Suspense } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import {
-  TrendingUp, Activity, Gauge, 
-  PieChart, 
-  ShieldAlert, Zap, Package, RefreshCcw} from 'lucide-react';
+  TrendingUp, Activity, Gauge, Target,
+  CheckCircle, PieChart, LineChart, Printer,
+  Users, Wrench, ShieldAlert, Zap, Download, FileText, FileSpreadsheet, Package, Timer, ArrowUpRight, RefreshCcw, Clock, TrendingDown
+} from 'lucide-react';
 import {
-  AreaChart, Area, PieChart as RechartsPieChart, Pie, Cell,
+  AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, Radar, Legend
 } from '@/lib/recharts';
 
+import { format } from 'date-fns';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useOperatorProductivity } from '@/features/production';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
+import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { DrillDownDialog } from './drilldown/DrillDownDialog';
 import { LossesTable } from './losses/LossesTable';
+import { DelaysAnalysis } from './delays/DelaysAnalysis';
 import { FuturisticStatCard } from './FuturisticStatCard';
 import { useBIExport } from '@/features/admin';
 import { BITooltip } from './BITooltip';
 import { BIEmptyState } from './BIEmptyState';
 import { BILoadingSkeleton } from './BILoadingSkeleton';
-const BIAIInsights = lazyWithRetry(() => import('./BIAIInsights').then(m => ({ default: m.BIAIInsights })));
+const BIAIInsights = lazy(() => import('./BIAIInsights').then(m => ({ default: m.BIAIInsights })));
 import { BIPredictiveROI } from './BIPredictiveROI';
 import { CHART_COLORS, GRADIENTS } from '@/constants/biConstants';
 
@@ -38,7 +42,17 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
   const navigate = useNavigate();
   const { operators } = useOperatorProductivity(30);
   const { stats: tpmStats } = useTPM();
-  const { handleExport: baseHandleExport } = useBIExport(biMetrics);
+  const { isExporting, handleExport: baseHandleExport } = useBIExport(biMetrics);
+  const [lastUpdated, setLastUpdated] = useState(new Date());
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (Math.random() > 0.8) {
+        setLastUpdated(new Date());
+      }
+    }, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   const jobsWithLosses = useMemo(() => {
     if (!biMetrics.periodJobsList) return [];
@@ -136,7 +150,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
     const min = Math.min(...values);
     const diff = max - min;
     const avg = values.reduce((a, b) => a + b, 0) / values.length;
-    const deviation = avg > 0 ? (diff / avg) * 100 : 0;
+    const deviation = (diff / avg) * 100;
     let status = 'Equilibrado';
     let color = 'text-success';
     if (deviation > 50) { status = 'Desequilibrado'; color = 'text-destructive'; }
