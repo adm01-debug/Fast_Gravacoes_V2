@@ -125,24 +125,28 @@ interface PresenceEntry {
 const presenceRegistry = new Map<string, PresenceEntry>();
 
 function buildPresenceAndSubscribe(name: string): PresenceEntry {
-  const syncListeners = new Set<PresenceListener>();
-  const joinListeners = new Set<PresenceJoinListener>();
-  const leaveListeners = new Set<PresenceLeaveListener>();
+  const entry: PresenceEntry = {
+    channel: undefined as unknown as RealtimeChannel,
+    refCount: 0,
+    syncListeners: new Set(),
+    joinListeners: new Set(),
+    leaveListeners: new Set(),
+  };
   // All presence callbacks are attached BEFORE subscribe() to satisfy
   // the Supabase client validation. Fanout to the listener sets at runtime.
   const ch = supabase.channel(name)
     .on('presence', { event: 'sync' }, () => {
       const state = ch.presenceState() as RealtimePresenceState<Record<string, unknown>>;
-      syncListeners.forEach((fn) => fn(state));
+      entry.syncListeners.forEach((fn) => fn(state));
     })
     .on('presence', { event: 'join' }, ({ newPresences }) => {
-      joinListeners.forEach((fn) => fn(newPresences));
+      entry.joinListeners.forEach((fn) => fn(newPresences as unknown[]));
     })
     .on('presence', { event: 'leave' }, ({ leftPresences }) => {
-      leaveListeners.forEach((fn) => fn(leftPresences));
+      entry.leaveListeners.forEach((fn) => fn(leftPresences as unknown[]));
     })
     .subscribe();
-  const entry: PresenceEntry = { channel: ch, refCount: 0, syncListeners, joinListeners, leaveListeners };
+  entry.channel = ch;
   presenceRegistry.set(name, entry);
   return entry;
 }
