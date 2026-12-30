@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
-import { supabase } from '@/integrations/supabase/client';
+import { techniquesService } from '@/features/jobs/services/techniquesService';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +13,7 @@ import { showErrorToast } from '@/lib/errorHandling';
 import { Edit2, Plus, Trash2, Hammer, Clock, Printer, Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useSchedulingData } from '@/features/jobs';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 interface TechniqueRow {
   id: string;
@@ -27,33 +28,23 @@ interface TechniqueRow {
 
 export function TechniqueManagement() {
   const queryClient = useQueryClient();
+  // A.18b.42: `confirm()` nativo ignora tema, não é navegável por teclado e
+  // travava a thread — o resto do sistema já usa o diálogo da aplicação.
+  const { confirm } = useConfirmation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTechnique, setEditingTechnique] = useState<TechniqueRow | null>(null);
   const { getMachinesByTechnique, getJobsByTechnique, isLoading: isLoadingData } = useSchedulingData();
 
   const { data: techniques, isLoading: isLoadingTech } = useQuery({
     queryKey: QUERY_KEYS.TECHNIQUES_ADMIN,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('techniques')
-        .select('*')
-        .order('name');
-      if (error) throw error;
-      return data;
-    }
+    queryFn: () => techniquesService.getAll(),
   });
 
   const isLoading = isLoadingTech || isLoadingData;
 
   const saveMutation = useMutation({
-    mutationFn: async (technique: TechniqueRow) => {
-      const { data, error } = await supabase
-        .from('techniques')
-        .upsert(technique)
-        .select();
-      if (error) throw error;
-      return data;
-    },
+    mutationFn: (technique: TechniqueRow) =>
+      techniquesService.upsert(technique),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES_ADMIN });
       setIsDialogOpen(false);
@@ -66,10 +57,7 @@ export function TechniqueManagement() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from('techniques').delete().eq('id', id);
-      if (error) throw error;
-    },
+    mutationFn: (id: string) => techniquesService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES_ADMIN });
       toast.success('Técnica excluída');
@@ -157,16 +145,16 @@ export function TechniqueManagement() {
                   <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Limites de OEE (%)</Label>
                   <div className="grid grid-cols-3 gap-3 mt-2">
                     <div className="grid gap-1.5">
-                      <Label htmlFor="low_threshold" className="text-[10px]">Crítico (&lt;)</Label>
-                      <Input id="low_threshold" name="low_threshold" type="number" defaultValue={editingTechnique?.low_threshold || 30} className="h-8" />
+                      <Label htmlFor="low_threshold" className="text-[10px]">Crítico (&lt; %) de aproveitamento</Label>
+                      <Input id="low_threshold" name="low_threshold" type="number" min={0} max={100} step={1} defaultValue={editingTechnique?.low_threshold || 30} className="h-8" />
                     </div>
                     <div className="grid gap-1.5">
-                      <Label htmlFor="medium_threshold" className="text-[10px]">Alerta (&lt;)</Label>
-                      <Input id="medium_threshold" name="medium_threshold" type="number" defaultValue={editingTechnique?.medium_threshold || 70} className="h-8" />
+                      <Label htmlFor="medium_threshold" className="text-[10px]">Alerta (&lt; %) de aproveitamento</Label>
+                      <Input id="medium_threshold" name="medium_threshold" type="number" min={0} max={100} step={1} defaultValue={editingTechnique?.medium_threshold || 70} className="h-8" />
                     </div>
                     <div className="grid gap-1.5">
-                      <Label htmlFor="high_threshold" className="text-[10px]">Excelente (&gt;)</Label>
-                      <Input id="high_threshold" name="high_threshold" type="number" defaultValue={editingTechnique?.high_threshold || 90} className="h-8" />
+                      <Label htmlFor="high_threshold" className="text-[10px]">Excelente (&gt; %) de aproveitamento</Label>
+                      <Input id="high_threshold" name="high_threshold" type="number" min={0} max={100} step={1} defaultValue={editingTechnique?.high_threshold || 90} className="h-8" />
                     </div>
                   </div>
                 </div>
@@ -237,13 +225,17 @@ export function TechniqueManagement() {
                     <Button variant="ghost" size="icon" className="text-destructive" onClick={() => {
                       const machineCount = getMachinesByTechnique(tech.id).length;
                       const jobCount = getJobsByTechnique(tech.id).length;
-                      let msg = 'Tem certeza que deseja excluir esta técnica?';
-                      if (machineCount > 0 || jobCount > 0) {
-                        msg = `Atenção: Esta técnica possui ${machineCount} máquinas e ${jobCount} jobs vinculados. A exclusão pode causar inconsistências. Continuar?`;
-                      }
-                      if (confirm(msg)) {
-                        deleteMutation.mutate(tech.id);
-                      }
+                      const vinculados = machineCount > 0 || jobCount > 0;
+                      void confirm({
+                        title: `Excluir a técnica ${tech.name}?`,
+                        description: vinculados
+                          ? `Esta técnica possui ${machineCount} máquinas e ${jobCount} jobs vinculados. A exclusão pode causar inconsistências.`
+                          : 'A exclusão não tem desfazer.',
+                        confirmLabel: 'Excluir',
+                        variant: 'destructive',
+                      }).then((ok) => {
+                        if (ok) deleteMutation.mutate(tech.id);
+                      });
                     }}>
                       <Trash2 className="h-4 w-4" />
                     </Button>

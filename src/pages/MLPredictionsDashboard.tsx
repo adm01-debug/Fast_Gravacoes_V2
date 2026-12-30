@@ -18,6 +18,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 export default function MLPredictionsDashboard() {
   const {
     predictions,
+    predictionHistory,
     stats,
     isLoading,
     error,
@@ -279,7 +280,7 @@ export default function MLPredictionsDashboard() {
             </div>
 
             <div className="space-y-6">
-              <MLRiskDistributionChart predictions={predictions} />
+              <MLRiskDistributionChart predictions={predictions} history={predictionHistory} />
 
               {/* Model Info */}
               <Card className="card-glass">

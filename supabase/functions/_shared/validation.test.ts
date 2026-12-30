@@ -1,5 +1,5 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { updateOperatorSchema } from './validation.ts';
+import { pushNotificationPayloadSchema, updateOperatorSchema } from './validation.ts';
 
 // Etapa 065. Antes deste esquema, `update-operator` lia o corpo cru com a unica
 // checagem `if (!operator_id)`: qualquer string chegava ao `.eq('id', ...)` e o
@@ -45,4 +45,55 @@ Deno.test('updateOperatorSchema tira espaco das pontas e aceita telefone ausente
 
 Deno.test('updateOperatorSchema aceita telefone nulo, como a tela envia quando o campo fica vazio', () => {
   assertEquals(updateOperatorSchema.safeParse({ operator_id: UUID, full_name: 'Maria', phone: null }).success, true);
+});
+
+// A.10.56. Antes deste esquema, `send-push-notification` desestruturava o JSON
+// cru: titulo sem teto entrava no registro e `data` levava qualquer tamanho
+// para dentro do payload cifrado de cada inscricao.
+
+Deno.test('pushNotificationPayloadSchema aceita os corpos que o app envia', () => {
+  const corpos = [
+    { user_id: UUID, title: 'Teste de Notifica\u00e7\u00e3o', body: 'Tudo funcionando!', data: { url: '/security' } },
+    { user_id: UUID, title: 'Teste', body: 'Mensagem', icon: '/pwa-icons/icon-192x192.png' },
+    { broadcast: true, title: 'Aviso', body: 'Para todos', data: { tipo: 'geral' } },
+  ];
+  for (const corpo of corpos) {
+    const r = pushNotificationPayloadSchema.safeParse(corpo);
+    assertEquals(r.success, true, `deveria aceitar: ${JSON.stringify(corpo)}`);
+  }
+});
+
+Deno.test('pushNotificationPayloadSchema recusa titulo ou mensagem vazios', () => {
+  for (const parcial of [{ title: '' }, { title: '   ' }, { body: '' }, { body: '\t' }]) {
+    const corpo = { user_id: UUID, title: 'Titulo', body: 'Mensagem', ...parcial };
+    assertEquals(pushNotificationPayloadSchema.safeParse(corpo).success, false, JSON.stringify(parcial));
+  }
+});
+
+Deno.test('pushNotificationPayloadSchema recusa user_id que nao e uuid', () => {
+  for (const id of ['', 'abc', 'or 1=1', `${UUID} `]) {
+    assertEquals(
+      pushNotificationPayloadSchema.safeParse({ user_id: id, title: 'T', body: 'M' }).success,
+      false,
+      `deveria recusar: ${JSON.stringify(id)}`,
+    );
+  }
+});
+
+Deno.test('pushNotificationPayloadSchema recusa texto e data acima do teto', () => {
+  assertEquals(pushNotificationPayloadSchema.safeParse({ title: 'a'.repeat(121), body: 'M' }).success, false);
+  assertEquals(pushNotificationPayloadSchema.safeParse({ title: 'T', body: 'a'.repeat(501) }).success, false);
+  assertEquals(pushNotificationPayloadSchema.safeParse({ title: 'T', body: 'M', icon: 'i'.repeat(501) }).success, false);
+  const grande = { campo: 'x'.repeat(3000) };
+  assertEquals(pushNotificationPayloadSchema.safeParse({ title: 'T', body: 'M', data: grande }).success, false);
+});
+
+Deno.test('pushNotificationPayloadSchema tira espaco das pontas e descarta campo desconhecido', () => {
+  const r = pushNotificationPayloadSchema.safeParse({ title: '  Aviso  ', body: '  Texto  ', admin: true });
+  assertEquals(r.success, true);
+  if (r.success) {
+    assertEquals(r.data.title, 'Aviso');
+    assertEquals(r.data.body, 'Texto');
+    assertEquals('admin' in r.data, false);
+  }
 });

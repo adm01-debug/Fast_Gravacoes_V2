@@ -115,6 +115,44 @@ describe('AuthContext', () => {
       email: 'test@example.com',
       password: 'password123',
     });
+
+    // A.16.75: entrar com senha precisa aparecer no painel de seguranca.
+    await waitFor(() => {
+      expect(supabase.functions.invoke).toHaveBeenCalledWith('security-alert', {
+        body: expect.objectContaining({ event_type: 'login_success' }),
+      });
+    });
+  });
+
+  it('falha de login registra evento de seguranca (A.16.75)', async () => {
+    (supabase.auth.signInWithPassword as any).mockResolvedValue({
+      data: { user: null, session: null },
+      error: new Error('Invalid login credentials'),
+    });
+    (supabase.functions.invoke as any).mockImplementation(async (name: string) =>
+      name === 'security-alert'
+        ? { data: { success: true }, error: null }
+        : { data: { locked: false, attempts_remaining: 4 }, error: null },
+    );
+
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>{children}</AuthProvider>
+      </QueryClientProvider>
+    );
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await act(async () => {
+      const r = await result.current.signIn('test@example.com', 'errada');
+      expect(r.error).toBeTruthy();
+    });
+
+    await waitFor(() => {
+      expect(supabase.functions.invoke).toHaveBeenCalledWith('security-alert', {
+        body: expect.objectContaining({ event_type: 'login_failed', severity: 'warning' }),
+      });
+    });
   });
 
       it('should re-gate a Google session after a failed password sign-in (YTJ_)', async () => {

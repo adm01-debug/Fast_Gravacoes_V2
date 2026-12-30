@@ -39,8 +39,10 @@ const sendToSentry = ({ name, delta, id, value }: { name: string; delta: number;
   });
 };
 
+
 // Grava as medições reais em telemetry_traces para o painel do admin
 // (etapa 075). Sem isto o painel lê a tabela e não encontra nada.
+
 initWebVitals();
 
 onCLS(sendToSentry);

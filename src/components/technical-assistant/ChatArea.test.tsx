@@ -4,6 +4,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { ChatArea } from './ChatArea';
 import type { TechnicalMessage } from '@/hooks/useTechnicalConversations';
 
+// O ChatArea alimenta o apply de parametros com as OS abertas (useJobs).
+vi.mock('@/features/jobs/hooks/useJobs', () => ({
+  useJobs: () => ({ data: [], isLoading: false, error: null }),
+}));
 vi.mock('./FileAnalyzer', () => ({ FileAnalyzer: () => <div /> }));
 vi.mock('./ChatMessage', () => ({
   ChatMessage: ({ content }: { content: string }) => <div>{content}</div>,
@@ -68,9 +72,13 @@ describe('ChatArea — barra de ações (etapa 084)', () => {
     fireEvent.click(screen.getByRole('button', { name: /copiar tudo/i }));
 
     await waitFor(() => expect(escrever).toHaveBeenCalledTimes(1));
-    expect(escrever.mock.calls[0][0]).toBe(
-      'Você: Qual a potência para aço?\n\nAssistente: Comece com 70% e ajuste.',
-    );
+    // Cada parte sai com quem falou e a data, que e como o time cola o
+    // historico num chamado.
+    const copiado = escrever.mock.calls[0][0] as string;
+    expect(copiado).toContain('Comece com 70% e ajuste.');
+    expect(copiado).toMatch(/^USU.*RIO \(/);
+    expect(copiado).toContain('ASSISTENTE (');
+    expect(copiado).toContain('---');
   });
 
   it('sem mensagens, o botão de copiar fica desabilitado', () => {
@@ -105,14 +113,19 @@ describe('ChatArea — barra de ações (etapa 084)', () => {
       fireEvent.click(pdf);
       await waitFor(() => expect(vi.mocked(jsPDF)).toHaveBeenCalled());
 
-      expect(screen.queryByTitle(/entrada por voz/i)).not.toBeNull();
+      expect(screen.queryByLabelText(/entrada por voz/i)).not.toBeNull();
     } finally {
       vi.unstubAllGlobals();
     }
   });
 
-  it('sem suporte do navegador, o microfone não aparece', () => {
+  it('sem suporte do navegador, o microfone avisa em vez de sumir', async () => {
+    const { toast } = await import('sonner');
     renderChat();
-    expect(screen.queryByTitle(/entrada por voz/i)).toBeNull();
+    const mic = screen.getByLabelText(/entrada por voz/i);
+    fireEvent.click(mic);
+    // O botao continua visivel: sumir sem explicacao fazia o operador achar
+    // que o recurso nao existia. O clique diz o que falta.
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/n.o tem reconhecimento de voz/i)));
   });
 });

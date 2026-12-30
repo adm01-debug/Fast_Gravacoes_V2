@@ -16,6 +16,7 @@ interface State {
 }
 
 export class ErrorBoundary extends Component<Props, State> {
+  public static readonly displayName = 'ErrorBoundary';
   constructor(props: Props) {
     super(props);
     this.state = { hasError: false, error: null, errorInfo: null };

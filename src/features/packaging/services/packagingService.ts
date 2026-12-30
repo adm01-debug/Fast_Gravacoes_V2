@@ -29,6 +29,7 @@ type PgBuilder = {
   eq: (col: string, val: unknown) => PgBuilder;
   in: (col: string, vals: unknown[]) => PgBuilder;
   or: (filter: string) => PgBuilder;
+  limit: (count: number) => PgBuilder;
   maybeSingle: () => Promise<PgResult>;
   single: () => Promise<PgResult>;
   then: PromiseLike<PgResult>['then'];
@@ -68,6 +69,13 @@ export interface PackagingDefectRow {
   updated_at: string;
 }
 
+/**
+ * A.7.3 ? teto explicito da fila de embalagem. Antes de `limit`, a resposta
+ * vinha cortada no max-rows do projeto (~1000) sem ninguem saber: a fila
+ * parecia ter menos tarefas do que tem. Mesmo tratamento de `getAll` de OS.
+ */
+export const PACKAGING_QUEUE_LIMIT = 1000;
+
 export const packagingService = {
   async listTasks(filter?: { status?: PackagingTaskStatus | PackagingTaskStatus[] }): Promise<PackagingTaskWithJob[]> {
     let query = db
@@ -83,12 +91,20 @@ export const packagingService = {
       }
     }
 
-    const { data, error } = await query;
+    const { data, error } = await query.limit(PACKAGING_QUEUE_LIMIT);
     if (error) {
       logger.error('packagingService.listTasks failed', error, 'packagingService');
       throw error;
     }
     return (data ?? []) as PackagingTaskWithJob[];
+  },
+
+  /**
+   * A.7.3 ? a fila estourou o teto? Alimenta o aviso de lista parcial na tela
+   * (mesmo padrao de `JobsTruncationAlert`).
+   */
+  isQueueTruncated(tasks: PackagingTaskWithJob[] | undefined): boolean {
+    return (tasks?.length ?? 0) >= PACKAGING_QUEUE_LIMIT;
   },
 
   async getTask(id: string): Promise<PackagingTaskWithJob | null> {
