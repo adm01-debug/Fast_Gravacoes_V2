@@ -335,6 +335,36 @@ export type Database = {
         }
         Relationships: []
       }
+      chat_messages: {
+        Row: {
+          channel: string
+          created_at: string
+          id: string
+          is_read: boolean
+          message: string
+          sender_id: string
+          sender_name: string
+        }
+        Insert: {
+          channel?: string
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message: string
+          sender_id: string
+          sender_name: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          sender_id?: string
+          sender_name?: string
+        }
+        Relationships: []
+      }
       daily_summaries: {
         Row: {
           created_at: string
@@ -672,6 +702,108 @@ export type Database = {
         }
         Relationships: []
       }
+      geo_blocking_logs: {
+        Row: {
+          action: string
+          country_code: string | null
+          country_name: string | null
+          created_at: string
+          id: string
+          ip_address: unknown
+          request_path: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          country_code?: string | null
+          country_name?: string | null
+          created_at?: string
+          id?: string
+          ip_address: unknown
+          request_path?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          country_code?: string | null
+          country_name?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: unknown
+          request_path?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      geo_blocking_rules: {
+        Row: {
+          block_type: string
+          country_code: string
+          country_name: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_blocked: boolean
+          reason: string | null
+          updated_at: string
+        }
+        Insert: {
+          block_type?: string
+          country_code: string
+          country_name: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_blocked?: boolean
+          reason?: string | null
+          updated_at?: string
+        }
+        Update: {
+          block_type?: string
+          country_code?: string
+          country_name?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_blocked?: boolean
+          reason?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      geo_blocking_settings: {
+        Row: {
+          block_unknown_countries: boolean
+          id: string
+          is_enabled: boolean
+          log_blocked_attempts: boolean
+          mode: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          block_unknown_countries?: boolean
+          id?: string
+          is_enabled?: boolean
+          log_blocked_attempts?: boolean
+          mode?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          block_unknown_countries?: boolean
+          id?: string
+          is_enabled?: boolean
+          log_blocked_attempts?: boolean
+          mode?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       ip_allowlist: {
         Row: {
           created_at: string
@@ -828,6 +960,42 @@ export type Database = {
           user_agent?: string | null
           user_email?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      login_lockouts: {
+        Row: {
+          created_at: string
+          failed_attempts: number
+          id: string
+          identifier: string
+          identifier_type: string
+          last_failed_at: string | null
+          locked_until: string | null
+          lockout_count: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          failed_attempts?: number
+          id?: string
+          identifier: string
+          identifier_type: string
+          last_failed_at?: string | null
+          locked_until?: string | null
+          lockout_count?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          failed_attempts?: number
+          id?: string
+          identifier?: string
+          identifier_type?: string
+          last_failed_at?: string | null
+          locked_until?: string | null
+          lockout_count?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -1809,6 +1977,56 @@ export type Database = {
         }
         Relationships: []
       }
+      pre_production_checklists: {
+        Row: {
+          checked_by: string | null
+          checked_by_name: string | null
+          color_verified: boolean
+          completed_at: string | null
+          created_at: string
+          id: string
+          job_id: string
+          machine_clean: boolean
+          material_verified: boolean
+          notes: string | null
+          tools_ready: boolean
+        }
+        Insert: {
+          checked_by?: string | null
+          checked_by_name?: string | null
+          color_verified?: boolean
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          job_id: string
+          machine_clean?: boolean
+          material_verified?: boolean
+          notes?: string | null
+          tools_ready?: boolean
+        }
+        Update: {
+          checked_by?: string | null
+          checked_by_name?: string | null
+          color_verified?: boolean
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          job_id?: string
+          machine_clean?: boolean
+          material_verified?: boolean
+          notes?: string | null
+          tools_ready?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pre_production_checklists_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       prediction_history: {
         Row: {
           accuracy_notes: string | null
@@ -2074,6 +2292,54 @@ export type Database = {
           },
         ]
       }
+      query_telemetry: {
+        Row: {
+          count_mode: string | null
+          created_at: string
+          duration_ms: number
+          error_message: string | null
+          id: string
+          operation: string
+          query_limit: number | null
+          query_offset: number | null
+          record_count: number | null
+          rpc_name: string | null
+          severity: string
+          table_name: string | null
+          user_id: string | null
+        }
+        Insert: {
+          count_mode?: string | null
+          created_at?: string
+          duration_ms?: number
+          error_message?: string | null
+          id?: string
+          operation: string
+          query_limit?: number | null
+          query_offset?: number | null
+          record_count?: number | null
+          rpc_name?: string | null
+          severity?: string
+          table_name?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          count_mode?: string | null
+          created_at?: string
+          duration_ms?: number
+          error_message?: string | null
+          id?: string
+          operation?: string
+          query_limit?: number | null
+          query_offset?: number | null
+          record_count?: number | null
+          rpc_name?: string | null
+          severity?: string
+          table_name?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       rate_limit_logs: {
         Row: {
           created_at: string
@@ -2146,6 +2412,42 @@ export type Database = {
           max_requests?: number
           updated_at?: string
           window_seconds?: number
+        }
+        Relationships: []
+      }
+      role_permissions: {
+        Row: {
+          action: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_granted: boolean
+          permission: string
+          resource: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_granted?: boolean
+          permission: string
+          resource: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_granted?: boolean
+          permission?: string
+          resource?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
         }
         Relationships: []
       }
@@ -3202,6 +3504,72 @@ export type Database = {
           id?: string
           is_active?: boolean
           role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      webauthn_challenges: {
+        Row: {
+          challenge: string
+          created_at: string
+          expires_at: string
+          id: string
+          type: string
+          user_email: string | null
+          user_id: string | null
+        }
+        Insert: {
+          challenge: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          type: string
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          challenge?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          type?: string
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      webauthn_credentials: {
+        Row: {
+          counter: number
+          created_at: string
+          credential_id: string
+          device_name: string | null
+          id: string
+          last_used_at: string | null
+          public_key: string
+          transports: string[] | null
+          user_id: string
+        }
+        Insert: {
+          counter?: number
+          created_at?: string
+          credential_id: string
+          device_name?: string | null
+          id?: string
+          last_used_at?: string | null
+          public_key: string
+          transports?: string[] | null
+          user_id: string
+        }
+        Update: {
+          counter?: number
+          created_at?: string
+          credential_id?: string
+          device_name?: string | null
+          id?: string
+          last_used_at?: string | null
+          public_key?: string
+          transports?: string[] | null
           user_id?: string
         }
         Relationships: []
