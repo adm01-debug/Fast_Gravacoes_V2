@@ -53,7 +53,7 @@ export function PasswordResetRequests() {
 
   const locale = i18n.language === 'pt-BR' ? ptBR : i18n.language === 'es-ES' ? es : enUS;
 
-  const { data: requests, isLoading } = useQuery({
+  const { data: requests, isLoading, isError, refetch } = useQuery({
     queryKey: ['password-reset-requests'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -190,7 +190,17 @@ export function PasswordResetRequests() {
           </div>
         </CardHeader>
         <CardContent>
-          {!requests || requests.length === 0 ? (
+          {isError ? (
+            // F-002: sem isto a fila vazia nao distingue "ninguem pediu" de
+            // "a policy barrou a leitura" — foi assim que o admin ficou sem ver nada.
+            <div className="text-center py-8 text-muted-foreground">
+              <AlertCircle className="h-12 w-12 mx-auto mb-3 opacity-50" />
+              <p>{t('settings.resetRequestsError', 'Não foi possível carregar as solicitações')}</p>
+              <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
+                {t('common.retry', 'Tentar de novo')}
+              </Button>
+            </div>
+          ) : !requests || requests.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <Mail className="h-12 w-12 mx-auto mb-3 opacity-50" />
               <p>{t('settings.noResetRequests', 'Nenhuma solicitação de reset de senha')}</p>

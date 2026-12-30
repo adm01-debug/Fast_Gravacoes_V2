@@ -5,10 +5,23 @@ import { useEffect, useRef, useCallback } from 'react';
 import { startOfDay, endOfDay } from 'date-fns';
 import { logger } from '@/lib/logger';
 import { usePushNotifications, useNotificationSounds } from '@/features/notifications';
+import { isRealtimeAlertEnabled } from '@/features/notifications/lib/notificationPreferencesStore';
 import { toast } from 'sonner';
 import { createAppError } from '@/lib/errorHandling';
 
 const CONTEXT = 'useOEEAlerts';
+
+/** Lê `alert-thresholds` da tela de Configurações (A.3.29). */
+function readThreshold(key: string, fallback: number): number {
+  try {
+    const stored = localStorage.getItem('alert-thresholds');
+    if (!stored) return fallback;
+    const value = Number((JSON.parse(stored) as Record<string, unknown>)[key]);
+    return Number.isFinite(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 export function useOEEAlerts() {
   const { data: oeeData } = useOEE(1, 0, { startDate: startOfDay(new Date()), endDate: endOfDay(new Date()) }); // Check current day OEE strictly
@@ -19,9 +32,9 @@ export function useOEEAlerts() {
   const { playBottleneckAlert } = useNotificationSounds();
 
   const checkMetric = useCallback(async (machine: MachineOEE, name: string, value: number, warningThreshold: number, criticalThreshold?: number) => {
-    const prefs = localStorage.getItem('notification-preferences');
-    const oeeAlertsEnabled = prefs ? JSON.parse(prefs).oeeAlerts !== false : true;
-    if (!oeeAlertsEnabled) return;
+    // Etapa 198 — a preferência vem da fonte única; antes o hook lia uma chave
+    // de localStorage em formato paralelo, que a tela nunca gravava.
+    if (!isRealtimeAlertEnabled('oeeAlerts')) return;
     // Logic to prevent alert spam: only alert once every 4 hours per metric/machine
     const now = Date.now();
     const throttleMs = 4 * 60 * 60 * 1000;
@@ -67,7 +80,7 @@ export function useOEEAlerts() {
         });
 
         // Persist in DB
-        await supabase.rpc('check_and_notify_kpi_alert', {
+        const { error: notifyError } = await supabase.rpc('check_and_notify_kpi_alert', {
           p_machine_id: machine.machineId,
           p_metric_name: name,
           p_metric_value: value,
@@ -75,7 +88,13 @@ export function useOEEAlerts() {
           p_severity: severity
         });
 
-        lastAlertsRef.current[alertKey] = now;
+        // A.2.42: o cooldown era gravado mesmo com a RPC falhando — o alerta sumia
+        // do banco e do sino pelos 15 min seguintes. So descansa se persistiu.
+        if (notifyError) {
+          logger.error(`KPI alert nao persistido para ${machine.machineName}`, createAppError(notifyError, { context: CONTEXT }), CONTEXT);
+        } else {
+          lastAlertsRef.current[alertKey] = now;
+        }
         logger.info(`Alert triggered for ${machine.machineName}: ${name} is ${value}%`, { machine: machine.machineName, metric: name, value }, CONTEXT);
       } catch (err) {
         const appError = createAppError(err, { context: CONTEXT, machine: machine.machineName, metric: name });
@@ -96,8 +115,10 @@ export function useOEEAlerts() {
 
     const thresholds = {
       oee: {
-        warning: Number(getConfig('oee_threshold_warning', 65)),
-        critical: Number(getConfig('oee_threshold_critical', 50)),
+        // A.3.29: os limites salvos em Configurações (oeeWarning/oeeCritical)
+        // prevalecem sobre o padrão do business_config.
+        warning: Number(getConfig('oee_threshold_warning', readThreshold('oeeWarning', 70))),
+        critical: Number(getConfig('oee_threshold_critical', readThreshold('oeeCritical', 50))),
       },
       availability: {
         warning: Number(getConfig('availability_threshold_warning', 70)),
