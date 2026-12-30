@@ -4,17 +4,12 @@
 // defesa é: schema zod estrito + rate limit por IP + insert via service role
 // (tabela sem policy de INSERT para anon/auth).
 
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
-import { z } from "npm:zod@4.6.7";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 // (schema mantido local e não em _shared/validation.ts para evitar conflito
 // de merge com o PR que adiciona schemas novos no mesmo arquivo)
-import {
-  checkRateLimit,
-  isRateLimitSaturated,
-  sanitizeIp,
-  tooManyRequests,
-} from "../_shared/rateLimit.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 
 const cspReportSchema = z.object({
@@ -50,101 +45,6 @@ function getClientIp(req: Request): string | null {
 // declarados com max() próprio.
 const MAX_BODY_BYTES = 16 * 1024;
 
-// Throttle grosso pré-parse EM MEMÓRIA (por isolate, não-durável): um flood
-// público sustentado não pode virar volume de escrita em rate_limit_logs —
-// cada request admitida por bucket durável grava 2 linhas, e a 1800/min isso
-// seria ~5M linhas/dia só de tráfego malformado. Após o parse, os buckets
-// duráveis (rejected/accepted) seguem cobrindo per-IP e global.
-const INBOUND_WINDOW_MS = 60_000;
-const inboundHits = new Map<string, { count: number; resetAt: number }>();
-
-function inboundThrottle(key: string, max: number): boolean {
-  const now = Date.now();
-  let entry = inboundHits.get(key);
-  if (!entry || now >= entry.resetAt) {
-    entry = { count: 0, resetAt: now + INBOUND_WINDOW_MS };
-    inboundHits.set(key, entry);
-  }
-  entry.count += 1;
-  if (entry.count > max) return true;
-  if (inboundHits.size > 50_000) {
-    for (const [k, v] of inboundHits) {
-      if (now >= v.resetAt) inboundHits.delete(k);
-    }
-  }
-  return false;
-}
-
-// Reserva atômica do par per-IP+global (RPC rate_limit_check_and_record_pair):
-// os dois counts são avaliados sob advisory locks e as duas linhas inserem
-// juntas — request negada não grava NADA em nenhum bucket. Nenhuma ordenação
-// de chamadas separadas resolve os dois modos de falha ao mesmo tempo:
-// global-primeiro cobra a cota agregada de requests que o per-IP rejeitaria;
-// per-IP-primeiro grava linhas sem teto depois do global saturado.
-// Fallback (RPC não deployada): peek read-only no global + duas reservas.
-async function guardedRateLimitPair(
-  supabase: Parameters<typeof checkRateLimit>[0],
-  ip: string | null,
-  perIpEndpoint: string,
-  perIpMax: number,
-  globalEndpoint: string,
-  globalMax: number,
-  corsHeaders: Record<string, string>,
-  requestId?: string,
-): Promise<Response | null> {
-  try {
-    const { data: code, error: rpcError } = await supabase.rpc(
-      "rate_limit_check_and_record_pair",
-      {
-        p_per_ip_endpoint: perIpEndpoint,
-        // sanitizeIp garante inet válido — um XFF malformado quebraria o
-        // cast do parâmetro e derrubaria a request pro fallback não-atômico.
-        p_ip: sanitizeIp(ip),
-        p_per_ip_max: perIpMax,
-        p_global_endpoint: globalEndpoint,
-        p_global_max: globalMax,
-        p_window_seconds: 60,
-      },
-    );
-    if (!rpcError && typeof code === "number") {
-      if (code === 1) return tooManyRequests(perIpMax, 60, corsHeaders, requestId);
-      if (code === 2) return tooManyRequests(globalMax, 60, corsHeaders, requestId);
-      return null;
-    }
-  } catch {
-    // cai no fallback abaixo
-  }
-
-  // Fallback: peek read-only (saturado → 429 sem gravar nada) → per-IP →
-  // global. Mantém as duas propriedades principais enquanto a migration
-  // do par não está aplicada.
-  if (await isRateLimitSaturated(supabase, {
-    endpoint: globalEndpoint,
-    identity: { ip: "0.0.0.0" },
-    max: globalMax,
-    windowSeconds: 60,
-  })) {
-    return tooManyRequests(globalMax, 60, corsHeaders, requestId);
-  }
-  const limited = await checkRateLimit(supabase, {
-    endpoint: perIpEndpoint,
-    identity: { ip },
-    max: perIpMax,
-    windowSeconds: 60,
-    corsHeaders,
-    requestId,
-  });
-  if (limited) return limited;
-  return checkRateLimit(supabase, {
-    endpoint: globalEndpoint,
-    identity: { ip: "0.0.0.0" }, // ip_address é INET — 'global' quebraria o cast
-    max: globalMax,
-    windowSeconds: 60,
-    corsHeaders,
-    requestId,
-  });
-}
-
 Deno.serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   const preflight = handleCorsPreflight(req);
@@ -175,16 +75,29 @@ Deno.serve(async (req) => {
   const declaredLength = Number(req.headers.get("content-length") ?? 0);
   if (declaredLength > MAX_BODY_BYTES) return tooLarge();
 
-  // Throttle grosso ANTES de ler/parsear o body, em memória: primeira linha
-  // de defesa contra flood sem custo de escrita no banco. Os buckets
-  // duráveis abaixo ficam com cotas próprias e mais apertadas.
-  const clientIp = getClientIp(req);
-  if (
-    inboundThrottle("inbound-global", 1800) ||
-    inboundThrottle(`inbound:${sanitizeIp(clientIp)}`, 300)
-  ) {
-    return tooManyRequests(300, 60, corsHeaders, requestId);
-  }
+  // Throttle grosso ANTES de ler/parsear o body: endpoint público, então a
+  // primeira linha de defesa cobre todo o tráfego (válido ou não) sem
+  // discriminar origem — limita o custo de stream+zod por flood. Os buckets
+  // de produção/rejeitados abaixo ficam com cotas próprias e mais apertadas.
+  const inboundLimited = await checkRateLimit(supabase, {
+    endpoint: "csp-report-inbound",
+    identity: { ip: getClientIp(req) },
+    max: 300,
+    windowSeconds: 60,
+    corsHeaders,
+    requestId,
+  });
+  if (inboundLimited) return inboundLimited;
+
+  const inboundGlobalLimited = await checkRateLimit(supabase, {
+    endpoint: "csp-report-inbound-global",
+    identity: { ip: "0.0.0.0" },
+    max: 1800,
+    windowSeconds: 60,
+    corsHeaders,
+    requestId,
+  });
+  if (inboundGlobalLimited) return inboundGlobalLimited;
 
   // Leitura streamada com teto: cobre chunked/sem Content-Length sem
   // materializar o body inteiro na memória da function.
@@ -232,51 +145,65 @@ Deno.serve(async (req) => {
   // produção. CSP_REPORT_ALLOWED_HOSTS (vírgula-separado) restringe a origem:
   // relatório de host fora da lista é descartado com 204 — mas antes passa
   // por um bucket per-IP PRÓPRIO ('csp-report-rejected'), que throttles o
-  // spam sem cobrar a cota de produção. Sem a env, o filtro NÃO fica inerte:
-  // previews (*.vercel.app) e localhost são rejeitados por padrão — quem
-  // serve produção num subdomínio .vercel.app precisa declarar a env.
+  // spam sem cobrar a cota de produção. Vazio = aceita tudo (comportamento
+  // anterior).
   const allowedHosts = (Deno.env.get("CSP_REPORT_ALLOWED_HOSTS") ?? "")
     .split(",")
     .map((h) => h.trim().toLowerCase())
     .filter(Boolean);
-  const reportHost = (() => {
-    try {
-      return new URL(parsed.data["csp-report"]["document-uri"] ?? "").hostname.toLowerCase();
-    } catch {
-      return "";
+  if (allowedHosts.length > 0) {
+    const reportHost = (() => {
+      try {
+        return new URL(parsed.data["csp-report"]["document-uri"] ?? "").hostname.toLowerCase();
+      } catch {
+        return "";
+      }
+    })();
+    if (!allowedHosts.some((h) => reportHost === h || reportHost.endsWith("." + h))) {
+      const rejectedLimited = await checkRateLimit(supabase, {
+        endpoint: "csp-report-rejected",
+        identity: { ip: getClientIp(req) },
+        max: 120,
+        windowSeconds: 60,
+        corsHeaders,
+        requestId,
+      });
+      if (rejectedLimited) return rejectedLimited;
+      // Teto agregado próprio: IPs rotativos não podem gerar RPCs ilimitados.
+      const rejectedGlobalLimited = await checkRateLimit(supabase, {
+        endpoint: "csp-report-rejected-global",
+        identity: { ip: "0.0.0.0" },
+        max: 600,
+        windowSeconds: 60,
+        corsHeaders,
+        requestId,
+      });
+      if (rejectedGlobalLimited) return rejectedGlobalLimited;
+      return new Response(null, { status: 204, headers: corsHeaders });
     }
-  })();
-  const hostRejected = allowedHosts.length > 0
-    ? !allowedHosts.some((h) => reportHost === h || reportHost.endsWith("." + h))
-    : reportHost.endsWith(".vercel.app") ||
-      reportHost === "localhost" ||
-      reportHost.endsWith(".localhost");
-  if (hostRejected) {
-    const rejectedLimited = await guardedRateLimitPair(
-      supabase,
-      clientIp,
-      "csp-report-rejected",
-      120,
-      "csp-report-rejected-global",
-      600,
-      corsHeaders,
-      requestId,
-    );
-    if (rejectedLimited) return rejectedLimited;
-    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
-  const limited = await guardedRateLimitPair(
-    supabase,
-    clientIp,
-    "csp-report",
-    120,
-    "csp-report-global",
-    300,
+  const limited = await checkRateLimit(supabase, {
+    endpoint: "csp-report",
+    identity: { ip: getClientIp(req) },
+    max: 120,
+    windowSeconds: 60,
     corsHeaders,
     requestId,
-  );
+  });
   if (limited) return limited;
+
+  // Bucket global: mesmo quem rotaciona IPs forjados no XFF fica limitado
+  // pelo teto agregado do endpoint.
+  const globalLimited = await checkRateLimit(supabase, {
+    endpoint: "csp-report-global",
+    identity: { ip: "0.0.0.0" }, // ip_address é INET — 'global' quebraria o cast
+    max: 300,
+    windowSeconds: 60,
+    corsHeaders,
+    requestId,
+  });
+  if (globalLimited) return globalLimited;
 
   const report = parsed.data["csp-report"];
 
