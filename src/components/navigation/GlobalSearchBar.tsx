@@ -219,11 +219,7 @@ export function GlobalSearchBar({ className, compact = false }: { className?: st
 
   return (
     <div className={className}>
-      {/* A.19.13/A.18b.78: a barra do cabecalho e o unico consumidor de
-          GlobalSearch (via este import), entao o atalho "Ir para busca"
-          (#search-input) precisa estar ligado a esta instancia. */}
       <GlobalSearch
-        searchInputId="search-input"
         onSearch={handleSearch}
         onSelect={handleSelect}
         recentSearches={recentSearches}
