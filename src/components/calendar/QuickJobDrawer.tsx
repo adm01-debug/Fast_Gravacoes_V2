@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { DbMachine, DbTechnique } from '@/features/jobs';
+import { DbMachine, DbTechnique } from '@/hooks/useJobs';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { format, addMinutes, parse } from 'date-fns';
@@ -97,7 +97,7 @@ export function QuickJobDrawer({
         order_number: data.order_number,
         client: data.client,
         product: data.product,
-        quantity: parseInt(data.quantity, 10),
+        quantity: parseInt(data.quantity),
         technique_id: data.technique_id,
         machine_id: data.machine_id,
         scheduled_date: format(selectedDate, 'yyyy-MM-dd'),
