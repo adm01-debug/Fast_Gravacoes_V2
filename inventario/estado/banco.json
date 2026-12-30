@@ -40,10 +40,10 @@
       "max_worker_processes": "6"
     },
     "historico": {
-      "bytes": 29720576,
-      "linhas": 55843,
+      "bytes": 29736960,
+      "linhas": 55881,
       "mais_antigo": "2026-08-31T09:00:00Z",
-      "mais_de_7_dias": 49202
+      "mais_de_7_dias": 49229
     },
     "horas_paradas_7d": [
       {
@@ -135,8 +135,8 @@
           "net.http_post"
         ],
         "duracao_max_s_7d": 0,
-        "execucoes_24h": 174,
-        "execucoes_7d": 174,
+        "execucoes_24h": 185,
+        "execucoes_7d": 185,
         "falhas_24h": 0,
         "falhas_7d": 0,
         "nome": "auto-promote-jobs-fallback",
@@ -152,7 +152,7 @@
         ],
         "duracao_max_s_7d": 4,
         "execucoes_24h": 288,
-        "execucoes_7d": 1589,
+        "execucoes_7d": 1600,
         "falhas_24h": 0,
         "falhas_7d": 196,
         "nome": "auto-reassign-packaging-30min",
@@ -375,11 +375,11 @@
         "versao": 25
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-11-14T12:41Z",
         "slug": "health-check",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 27
       },
       {
         "atualizada_em": "2026-11-11T22:54Z",
@@ -505,13 +505,13 @@
   },
   "fonte": "scripts/inventario/banco.sql + GET /functions + .from() em src/ e supabase/functions/ (scripts/inventario/gerar-banco.mjs)",
   "format_version": 1,
-  "medido_em": "2026-11-14T12:15:42Z",
+  "medido_em": "2026-11-14T13:13:45Z",
   "operacao": {
-    "jobs_7d": 121,
+    "jobs_7d": 124,
     "jobs_por_status": {
       "finished": 6,
       "production": 4,
-      "queue": 189,
+      "queue": 192,
       "scheduled": 4
     },
     "saude_edges": []
@@ -527,7 +527,7 @@
     "postgres": "17.6",
     "tabelas_public": 130,
     "tabelas_sem_rls": 0,
-    "tamanho_bytes": 671304851,
+    "tamanho_bytes": 681856147,
     "triggers_public": 86,
     "views_public": 0
   },
@@ -610,7 +610,7 @@
     {
       "bytes": 991232,
       "citada_no_banco": true,
-      "linhas": 220,
+      "linhas": 223,
       "linhas_exatas": true,
       "nome": "audit_log",
       "policies": 2,
@@ -743,9 +743,9 @@
       }
     },
     {
-      "bytes": 11345920,
+      "bytes": 11362304,
       "citada_no_banco": true,
-      "linhas": 40430,
+      "linhas": 40451,
       "linhas_exatas": true,
       "nome": "cron_health_history",
       "policies": 1,
@@ -923,7 +923,7 @@
       }
     },
     {
-      "bytes": 597024768,
+      "bytes": 607518720,
       "citada_no_banco": true,
       "linhas": 1256521,
       "linhas_exatas": false,
@@ -1090,7 +1090,7 @@
     {
       "bytes": 442368,
       "citada_no_banco": true,
-      "linhas": 203,
+      "linhas": 206,
       "linhas_exatas": true,
       "nome": "jobs",
       "policies": 5,
@@ -2215,7 +2215,7 @@
     {
       "bytes": 1269760,
       "citada_no_banco": true,
-      "linhas": 1348,
+      "linhas": 1386,
       "linhas_exatas": true,
       "nome": "telemetry_traces",
       "policies": 2,
