@@ -3,28 +3,6 @@ import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
 import type { ExecutiveKPIs, DateRange } from '@/features/analytics/hooks/useExecutiveDashboard';
 
-
-interface jsPDFWithAutoTable {
-  lastAutoTable: { finalY: number };
-}
-
-export interface LossJobRow {
-  id: string;
-  order_number?: string | null;
-  product_name?: string | null;
-  lost_pieces: number;
-  loss_reason?: string | null;
-}
-
-export interface DelayJobRow {
-  id: string;
-  order_number?: string | null;
-  product_name?: string | null;
-  delay_time?: string | null;
-  responsible_name?: string | null;
-  status?: string | null;
-}
-
 export interface PDFExportOptions {
   title: string;
   subtitle?: string;
@@ -96,7 +74,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
     styles: { fontSize: 10 },
   });
 
-  yPosition = (doc as unknown as jsPDFWithAutoTable).lastAutoTable.finalY + 10;
+  yPosition = (doc as any).lastAutoTable.finalY + 10;
 
   // Section: Machine KPIs
   yPosition = addSection(doc, 'Indicadores de Máquinas', yPosition, margin);
@@ -117,7 +95,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
     styles: { fontSize: 10 },
   });
 
-  yPosition = (doc as unknown as jsPDFWithAutoTable).lastAutoTable.finalY + 10;
+  yPosition = (doc as any).lastAutoTable.finalY + 10;
 
   // Section: Quality KPIs
   yPosition = addSection(doc, 'Indicadores de Qualidade', yPosition, margin);
@@ -137,7 +115,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
     styles: { fontSize: 10 },
   });
 
-  yPosition = (doc as unknown as jsPDFWithAutoTable).lastAutoTable.finalY + 10;
+  yPosition = (doc as any).lastAutoTable.finalY + 10;
 
   // Check if we need a new page
   if (yPosition > pageHeight - 80) {
@@ -164,7 +142,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
     styles: { fontSize: 10 },
   });
 
-  yPosition = (doc as unknown as jsPDFWithAutoTable).lastAutoTable.finalY + 10;
+  yPosition = (doc as any).lastAutoTable.finalY + 10;
 
   // Section: Top Operators
   if (kpis.topOperators.length > 0) {
@@ -192,7 +170,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
       styles: { fontSize: 10 },
     });
 
-    yPosition = (doc as unknown as jsPDFWithAutoTable).lastAutoTable.finalY + 10;
+    yPosition = (doc as any).lastAutoTable.finalY + 10;
   }
 
   // Section: Technique Distribution
@@ -219,7 +197,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
       styles: { fontSize: 10 },
     });
 
-    yPosition = (doc as unknown as jsPDFWithAutoTable).lastAutoTable.finalY + 10;
+    yPosition = (doc as any).lastAutoTable.finalY + 10;
   }
 
   // Section: Machine Performance
@@ -348,7 +326,7 @@ export async function exportProductionReport(
 }
 
 export async function exportLossesReport(
-  jobs: LossJobRow[],
+  jobs: any[],
   dateRange: { start: Date; end: Date },
   title = 'Relatório de Perdas e Qualidade'
 ): Promise<void> {
@@ -403,7 +381,7 @@ export async function exportLossesReport(
 }
 
 export async function exportDelaysReport(
-  jobs: DelayJobRow[],
+  jobs: any[],
   dateRange: { start: Date; end: Date },
   title = 'Relatório de Atrasos e Produtividade'
 ): Promise<void> {
