@@ -1,20 +1,9 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const ALLOWED_ORIGINS = [
-  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
-  'https://xxroejpvloldkmqdydar.lovableproject.com',
-].filter(Boolean);
-
-function getCorsHeaders(req: Request): Record<string, string> {
-  const origin = req.headers.get('origin') || '';
-  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key, x-webhook-signature, x-forwarded-for, x-real-ip',
-    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
-    'Vary': 'Origin',
-  };
-}
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-forwarded-for, x-real-ip',
+};
 
 interface RateLimitConfig {
   maxRequests: number;
@@ -30,7 +19,7 @@ const DEFAULT_CONFIG: RateLimitConfig = {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: getCorsHeaders(req) });
+    return new Response(null, { headers: corsHeaders });
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -48,18 +37,13 @@ Deno.serve(async (req) => {
 
     console.log(`Rate limit check for IP: ${ip}, endpoint: ${endpoint}`);
 
-    // Check if IP is blocked. Order so that a permanent / longest-lived block
-    // wins when duplicate rows exist for the same IP (otherwise PostgREST could
-    // return an arbitrary, possibly-expired row and let a blocked IP through).
+    // Check if IP is blocked
     const { data: blockedIP } = await supabase
       .from('blocked_ips')
       .select('id, expires_at, is_permanent')
       .eq('ip_address', ip)
       .is('unblocked_at', null)
-      .order('is_permanent', { ascending: false })
-      .order('expires_at', { ascending: false, nullsFirst: false })
-      .limit(1)
-      .maybeSingle();
+      .single();
 
     if (blockedIP) {
       // Check if block has expired
@@ -73,14 +57,14 @@ Deno.serve(async (req) => {
               reason: 'ip_blocked',
               expires_at: blockedIP.expires_at 
             }),
-            { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, status: 429 }
+            { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 429 }
           );
         }
       } else if (blockedIP.is_permanent) {
         console.log(`IP ${ip} is permanently blocked`);
         return new Response(
           JSON.stringify({ allowed: false, reason: 'ip_blocked_permanent' }),
-          { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, status: 429 }
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 429 }
         );
       }
     }
@@ -176,7 +160,7 @@ Deno.serve(async (req) => {
           reason: 'rate_limit_exceeded',
           retry_after: config.blockDurationMinutes * 60,
         }),
-        { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, status: 429 }
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 429 }
       );
     }
 
@@ -186,7 +170,7 @@ Deno.serve(async (req) => {
         remaining: config.maxRequests - requestCount,
         reset_at: new Date(now.getTime() + config.windowSeconds * 1000).toISOString(),
       }),
-      { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, status: 200 }
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     );
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error';
@@ -195,7 +179,7 @@ Deno.serve(async (req) => {
     // On error, allow the request (fail open)
     return new Response(
       JSON.stringify({ allowed: true, error: message }),
-      { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, status: 200 }
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     );
   }
 });
