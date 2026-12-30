@@ -75,7 +75,7 @@ export function useOperatorDashboardData(dateRange?: DateRange) {
     const result = {
       total: jobs.length,
       completed: 0, inProgress: 0, delayed: 0, queue: 0,
-      ready: 0, scheduled: 0, paused: 0, rework: 0,
+      ready: 0, scheduled: 0, paused: 0, rework: 0, buffer: 0,
       todayScheduled: 0, todayCompleted: 0, todayInProgress: 0, todayDelayed: 0,
       totalPieces: 0, completedPieces: 0, lostPieces: 0,
     };
@@ -106,6 +106,7 @@ export function useOperatorDashboardData(dateRange?: DateRange) {
         case 'scheduled': result.scheduled++; break;
         case 'paused': result.paused++; break;
         case 'rework': result.rework++; break;
+        case 'buffer': result.buffer++; break;
       }
     }
     return result;
@@ -150,9 +151,6 @@ export function useOperatorDashboardData(dateRange?: DateRange) {
     isOperator,
     isCoordinator: !isOperator, // Or more specific logic if needed
     assignedMachineIds,
-
-    // Error state (etapa 261): a tela precisa distinguir falha de leitura de "nada para fazer".
-    error: schedulingData.error,
 
     // Refetch functions
     refetchAll: schedulingData.refetchAll,
