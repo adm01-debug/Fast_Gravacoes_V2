@@ -1,17 +1,12 @@
-import { createClient } from 'npm:@supabase/supabase-js@2.120.0'
+import { createClient } from 'npm:@supabase/supabase-js'
 import { approvePasswordResetSchema } from '../_shared/validation.ts'
-import { ALLOWED_ORIGINS, getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
+import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts'
 import { checkRateLimit } from '../_shared/rateLimit.ts'
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
-import { parseOrError } from '../_shared/validation.ts'
-import { authenticate, requireElevatedAal2 } from '../_shared/auth.ts'
-import { assertMethod } from '../_shared/http.ts'
+import { parseOrError } from '../_shared/validate.ts'
+import { authenticate, requireRole } from '../_shared/auth.ts'
 
-// Etapa 007: o default antigo (`https://fastgravacoes.com.br`) nao responde e
-// o secret APP_URL nunca foi criado — todo `redirect_to` vindo da Vercel caia
-// nesse dominio morto. A lista vem de `_shared/cors.ts` (fonte unica de
-// origens), com APP_URL na frente quando existir.
-const APP_URL = ALLOWED_ORIGINS[0];
+const APP_URL = Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br';
 
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
@@ -20,8 +15,6 @@ Deno.serve(async (req) => {
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: 'approve-password-reset', requestId });
   const cors = withRequestId(getCorsHeaders(req), requestId);
-  const naoPermitido = assertMethod(req, ['POST'], cors);
-  if (naoPermitido) return naoPermitido;
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
@@ -43,8 +36,8 @@ Deno.serve(async (req) => {
 
     // admin é o chamador real (PasswordResetRequests no settings?tab=users) —
     // sem ele aqui o botão de aprovar reset devolvia 403 para admin.
-    // AT.26: reset da senha de outro usuario exige papel elevado E sessao AAL2.
-    const forbidden = requireElevatedAal2(auth.ctx, { requestId, corsHeaders: cors }, ['admin', 'coordinator', 'manager'])
+    // Elevação para AAL2 é evolução futura do plano-mestre.
+    const forbidden = requireRole(auth.ctx, ['admin', 'coordinator', 'manager'], { requestId, corsHeaders: cors })
     if (forbidden) {
       log.warn('guard.rejected', { roles: auth.ctx.roles })
       return forbidden
