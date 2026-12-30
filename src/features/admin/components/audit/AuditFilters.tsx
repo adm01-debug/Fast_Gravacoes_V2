@@ -3,13 +3,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import type { AuditFilters as AuditFiltersType } from '@/lib/schemas/auditLog';
+import { AUDIT_LOG_ENTITY_TYPES, auditEntityLabel } from '@/features/admin/lib/auditEntities';
 
 interface AuditFiltersProps {
   filters: AuditFiltersType;
   onChange: (next: AuditFiltersType) => void;
 }
-
-const ENTITY_OPTIONS = ['jobs', 'lot_components', 'lot_quality_inspections'];
 
 export function AuditFilters({ filters, onChange }: AuditFiltersProps) {
   return (
@@ -25,8 +24,8 @@ export function AuditFilters({ filters, onChange }: AuditFiltersProps) {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todas</SelectItem>
-            {ENTITY_OPTIONS.map((e) => (
-              <SelectItem key={e} value={e}>{e}</SelectItem>
+            {AUDIT_LOG_ENTITY_TYPES.map((e) => (
+              <SelectItem key={e} value={e}>{auditEntityLabel(e)}</SelectItem>
             ))}
           </SelectContent>
         </Select>
