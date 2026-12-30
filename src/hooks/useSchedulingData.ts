@@ -1,24 +1,24 @@
-import { useQuery, useQueryClient, useQueries } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useEffect, useMemo, useCallback } from 'react';
 import { differenceInMinutes } from 'date-fns';
 import { DbJob, DbTechnique, DbMachine } from './useJobs';
-import { QUERY_KEYS, STALE_TIMES } from '@/lib/queryConfig';
-import { createAppError } from '@/lib/errorHandling';
-import { jobsService } from '@/services/jobsService';
-import { machinesService } from '@/services/machinesService';
+import { categorizeError, ErrorCodes, createAppError } from '@/lib/errorHandling';
+
+// Stale time for static data (techniques, machines change less frequently)
+const STATIC_DATA_STALE_TIME = 15 * 60 * 1000; // 15 minutes (was 5)
+const JOBS_STALE_TIME = 45 * 1000; // 45 seconds (was 30)
 
 // Retry configuration for connection failures
 const RETRY_CONFIG = {
-  retry: 2, // Reduced from 3 for faster failure reporting
-  retryDelay: (attemptIndex: number) => Math.min(1000 * 2 ** attemptIndex, 10000), // Max 10s
+  retry: 3,
+  retryDelay: (attemptIndex: number) => Math.min(1000 * 2 ** attemptIndex, 30000),
 };
 
-// Context-specific error messages
-const SCHEDULING_ERROR_CONTEXT = {
-  profiles: { entity: 'operator-profiles', operation: 'fetch' },
-  techniques: { entity: 'techniques', operation: 'fetch' },
-  machines: { entity: 'machines', operation: 'fetch' },
+// Context-specific error messages for debugging
+const ERROR_CONTEXT = {
+  techniques: { entity: 'técnicas', operation: 'fetch' },
+  machines: { entity: 'máquinas', operation: 'fetch' },
   jobs: { entity: 'jobs', operation: 'fetch' },
 };
 
@@ -32,83 +32,120 @@ const SCHEDULING_ERROR_CONTEXT = {
 export function useSchedulingData() {
   const queryClient = useQueryClient();
 
-  // Using useQueries for parallel data fetching
-  const results = useQueries({
-    queries: [
-      {
-        queryKey: QUERY_KEYS.OPERATOR_PROFILES,
-        queryFn: async () => {
-          const { data, error } = await supabase.from('profiles').select('id, full_name, avatar_url');
-          if (error) throw createAppError(error, SCHEDULING_ERROR_CONTEXT.profiles);
-          return data;
-        },
-        staleTime: STALE_TIMES.STATIC,
-        ...RETRY_CONFIG,
-      },
-      {
-        queryKey: QUERY_KEYS.TECHNIQUES,
-        queryFn: async () => {
-          const { data, error } = await supabase.from('techniques').select('*').order('name');
-          if (error) throw createAppError(error, SCHEDULING_ERROR_CONTEXT.techniques);
-          return data as DbTechnique[];
-        },
-        staleTime: STALE_TIMES.STATIC,
-        ...RETRY_CONFIG,
-      },
-      {
-        queryKey: QUERY_KEYS.MACHINES,
-        queryFn: async () => {
-          try {
-            return await machinesService.getAll();
-          } catch (error) {
-            throw createAppError(error, SCHEDULING_ERROR_CONTEXT.machines);
-          }
-        },
-        staleTime: STALE_TIMES.STATIC,
-        ...RETRY_CONFIG,
-      },
-      {
-        queryKey: QUERY_KEYS.JOBS,
-        queryFn: async () => {
-          try {
-            const data = await jobsService.getAll({ recentOnly: true });
-            return data as unknown as DbJob[];
-          } catch (error) {
-            throw createAppError(error, SCHEDULING_ERROR_CONTEXT.jobs);
-          }
-        },
-        staleTime: STALE_TIMES.DYNAMIC,
-        ...RETRY_CONFIG,
-      },
-    ],
+  // Fetch operator profiles
+  const profilesQuery = useQuery({
+    queryKey: ['operator-profiles'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name, avatar_url');
+
+      if (error) {
+        console.error('[useSchedulingData] Profiles fetch error:', error);
+        throw error;
+      }
+      return data;
+    },
+    staleTime: STATIC_DATA_STALE_TIME,
+    ...RETRY_CONFIG,
   });
 
-  const [profilesQuery, techniquesQuery, machinesQuery, jobsQuery] = results;
+  // Fetch techniques with longer stale time (they change infrequently)
+  const techniquesQuery = useQuery({
+    queryKey: ['techniques'],
+    queryFn: async () => {
+      try {
+        const { data, error } = await supabase
+          .from('techniques')
+          .select('*')
+          .order('name');
 
-  // Centralized realtime subscription for core tables
+        if (error) {
+          const appError = createAppError(error, ERROR_CONTEXT.techniques);
+          throw error;
+        }
+        return data as DbTechnique[];
+      } catch (err) {
+        throw err;
+      }
+    },
+    staleTime: STATIC_DATA_STALE_TIME,
+    ...RETRY_CONFIG,
+  });
+
+  // Fetch machines with longer stale time
+  const machinesQuery = useQuery({
+    queryKey: ['machines'],
+    queryFn: async () => {
+      try {
+        const { data, error } = await supabase
+          .from('machines')
+          .select('*')
+          // .eq('is_active', true) // Removido para permitir ver todas as máquinas e seu status de técnica
+          .order('code');
+
+        if (error) {
+          const appError = createAppError(error, ERROR_CONTEXT.machines);
+          throw error;
+        }
+        return data as DbMachine[];
+      } catch (err) {
+        throw err;
+      }
+    },
+    staleTime: STATIC_DATA_STALE_TIME,
+    ...RETRY_CONFIG,
+  });
+
+  // Fetch jobs with shorter stale time (they change frequently)
+  const jobsQuery = useQuery({
+    queryKey: ['jobs'],
+    queryFn: async () => {
+      try {
+        const { data, error } = await supabase
+          .from('jobs')
+          .select('*')
+          .or(`status.neq.finished,created_at.gt.${new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()}`)
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          const appError = createAppError(error, ERROR_CONTEXT.jobs);
+          throw error;
+        }
+        return data as DbJob[];
+      } catch (err) {
+        throw err;
+      }
+    },
+    staleTime: JOBS_STALE_TIME,
+    ...RETRY_CONFIG,
+  });
+
+  // Single realtime subscription for all tables
   useEffect(() => {
-    if (!queryClient) return;
+    let isActive = true;
 
     const channel = supabase
-      .channel('app-core-sync')
+      .channel('scheduling-data-changes')
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'jobs' },
-        () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS })
+        () => isActive && queryClient.invalidateQueries({ queryKey: ['jobs'] })
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'techniques' },
-        () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES })
+        () => isActive && queryClient.invalidateQueries({ queryKey: ['techniques'] })
       )
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'machines' },
-        () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MACHINES })
+        () => isActive && queryClient.invalidateQueries({ queryKey: ['machines'] })
       )
       .subscribe();
 
     return () => {
+      isActive = false;
       supabase.removeChannel(channel);
     };
   }, [queryClient]);
@@ -127,7 +164,7 @@ export function useSchedulingData() {
   }, [machinesQuery.data]);
 
   const profilesMap = useMemo(() => {
-    const map = new Map<string, { id: string; full_name: string | null; avatar_url: string | null }>();
+    const map = new Map<string, any>();
     profilesQuery.data?.forEach(p => map.set(p.id, p));
     return map;
   }, [profilesQuery.data]);
