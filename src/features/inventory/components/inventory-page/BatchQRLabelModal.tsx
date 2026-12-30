@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Maximize2, Printer, QrCode } from 'lucide-react';
+import { Maximize2, Minimize, Printer, QrCode } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -13,6 +13,7 @@ import { InventoryItem } from '@/features/inventory/hooks/useInventory';
 export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean, onOpenChange: (o: boolean) => void, items: InventoryItem[] }) {
   const [size, setSize] = useState(150);
   const [showText, setShowText] = useState(true);
+  const [previewExpanded, setPreviewExpanded] = useState(false);
   const printRef = useRef<HTMLDivElement>(null);
 
   const handlePrint = () => {
@@ -53,8 +54,8 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
           <DialogDescription>Ajuste o layout e visualize as etiquetas antes de enviar para a impressora.</DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 flex-1 overflow-hidden">
-          <div className="md:col-span-1 space-y-6 p-1">
+        <div className={`grid grid-cols-1 gap-6 flex-1 overflow-hidden ${previewExpanded ? 'md:grid-cols-1' : 'md:grid-cols-4'}`}>
+          <div className={`md:col-span-1 space-y-6 p-1 ${previewExpanded ? 'hidden' : ''}`}>
             <div className="space-y-4">
               <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Configurações</Label>
               <div className="space-y-2">
@@ -72,11 +73,23 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
             </div>
           </div>
 
-          <div className="md:col-span-3 bg-muted/30 rounded-xl border border-dashed flex flex-col overflow-hidden">
+          <div className={`bg-muted/30 rounded-xl border border-dashed flex flex-col overflow-hidden ${previewExpanded ? 'md:col-span-1' : 'md:col-span-3'}`}>
             <div className="p-2 border-b bg-background/50 flex justify-between items-center">
               <span className="text-[10px] font-bold uppercase text-muted-foreground px-2">Pré-visualização do Lote</span>
-              {/* Etapa 084: o botao de maximizar nao tinha acao; a
-                  pre-visualizacao nao tem modo expandido. */}
+              {/* Etapa 084 (reaberta): maximizar/esconder o painel lateral para
+                  dar à pré-visualização a largura total do dialog. */}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 gap-1 text-[10px] font-bold uppercase text-muted-foreground"
+                onClick={() => setPreviewExpanded((v) => !v)}
+                aria-pressed={previewExpanded}
+                aria-label={previewExpanded ? 'Restaurar painel de configurações' : 'Maximizar pré-visualização'}
+                title={previewExpanded ? 'Restaurar painel' : 'Maximizar pré-visualização'}
+              >
+                {previewExpanded ? <Minimize className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                {previewExpanded ? 'Restaurar' : 'Maximizar'}
+              </Button>
             </div>
             <ScrollArea className="flex-1 p-6">
               <div ref={printRef} className="grid grid-cols-2 gap-6">

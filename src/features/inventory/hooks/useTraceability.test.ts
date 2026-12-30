@@ -176,9 +176,7 @@ describe('useTraceabilityMutations', () => {
   });
 
   it('updateLot remove o campo `job` (relação) antes de atualizar', async () => {
-    const maybeSingle = vi.fn().mockResolvedValue({ data: { id: 'lot-1' }, error: null });
-    const select = vi.fn(() => ({ maybeSingle }));
-    const eq = vi.fn(() => ({ select }));
+    const eq = vi.fn().mockResolvedValue({ error: null });
     const update = vi.fn(() => ({ eq }));
     (supabase.from as unknown as Mock).mockReturnValue({ update });
 
