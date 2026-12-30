@@ -4,6 +4,7 @@ import { authenticate, requireRole } from "../_shared/auth.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { parseOrError, pdfGeneratorSchema, PDF_REPORT_TYPES } from "../_shared/validation.ts";
+import { reportBodySchema } from "./schemas.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
 // mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
@@ -87,14 +88,27 @@ Deno.serve(async (req) => {
       mensagemLegada: "Tipo de relatório inválido",
     });
     if (corpoPdf.response) return corpoPdf.response;
-    const { type, data, options } = corpoPdf.data;
-    type AllowedType = typeof PDF_REPORT_TYPES[number];
 
-    const { type, data, options } = parsed.data;
+    // A.14.19 (preservado da main): `data` era `unknown` e ia direto para o
+    // gerador - payload torto virava campo vazio no arquivo entregue, sem
+    // aviso. O formato unico valida o envelope; o schema por tipo valida o
+    // conteudo de `data` antes de montar qualquer texto.
+    const corpoProfundo = reportBodySchema.safeParse(corpoPdf.data);
+    if (!corpoProfundo.success) {
+      const primeiro = corpoProfundo.error.issues[0];
+      log.warn("validation.rejected", { issue: primeiro?.code, path: primeiro?.path?.join(".") });
+      return new Response(
+        JSON.stringify({ error: `Dados do relat?rio inv?lidos: ${primeiro?.path?.join(".") || "data"} - ${primeiro?.message}` }),
+        { status: 400, headers: { ...cors, "Content-Type": "application/json" } },
+      );
+    }
+
+    const { type, data, options } = corpoProfundo.data;
+    type AllowedType = typeof PDF_REPORT_TYPES[number];
 
     let textContent: Uint8Array;
 
-    switch (type) {
+    switch (type as AllowedType) {
       case "job-report":
         textContent = await generateJobReport(data, options);
         break;
@@ -106,7 +120,7 @@ Deno.serve(async (req) => {
         break;
     }
 
-    return new Response(textContent.buffer as ArrayBuffer, {
+    return new Response(textContent!.buffer as ArrayBuffer, {
       headers: {
         ...cors,
         // Honesto: o corpo é texto UTF-8, não um PDF binário.

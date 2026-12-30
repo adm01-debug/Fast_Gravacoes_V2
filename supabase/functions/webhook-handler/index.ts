@@ -76,6 +76,42 @@ export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Res
       return respostaDeJsonInvalido(ctxContrato);
     }
 
+    const secret = Deno.env.get(`WEBHOOK_SECRET_${String((payload as { source?: unknown })?.source ?? "").toUpperCase()}`);
+    if (!secret) {
+      log.warn("hmac.secret_missing");
+      return new Response(JSON.stringify({ error: "Webhook source not configured", requestId }), {
+        status: 401,
+        headers: jsonHeaders,
+      });
+    }
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      "raw",
+      encoder.encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
+
+    const sigBuffer = new Uint8Array(
+      signature?.match(/.{1,2}/g)?.map(byte => parseInt(byte, 16)) || []
+    );
+
+    const isValid = await crypto.subtle.verify(
+      "HMAC",
+      key,
+      sigBuffer,
+      encoder.encode(bodyText)
+    );
+
+    if (!isValid) {
+      log.warn("hmac.invalid_signature");
+      return new Response(JSON.stringify({ error: "Invalid signature", requestId }), {
+        status: 401,
+        headers: jsonHeaders,
+      });
+    }
+
     const validation = WebhookPayloadSchema.safeParse(payload);
 
     if (!validation.success) {
@@ -112,42 +148,7 @@ export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Res
       });
     }
 
-    const secret = Deno.env.get(`WEBHOOK_SECRET_${source.toUpperCase()}`);
-    if (!secret) {
-      scoped.error("hmac.secret_missing");
-      return new Response(JSON.stringify({ error: "Webhook source not configured", requestId }), {
-        status: 401,
-        headers: jsonHeaders,
-      });
-    }
 
-    const encoder = new TextEncoder();
-    const key = await crypto.subtle.importKey(
-      "raw",
-      encoder.encode(secret),
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["verify"]
-    );
-
-    const sigBuffer = new Uint8Array(
-      signature?.match(/.{1,2}/g)?.map(byte => parseInt(byte, 16)) || []
-    );
-
-    const isValid = await crypto.subtle.verify(
-      "HMAC",
-      key,
-      sigBuffer,
-      encoder.encode(bodyText)
-    );
-
-    if (!isValid) {
-      scoped.error("hmac.invalid_signature");
-      return new Response(JSON.stringify({ error: "Invalid signature", requestId }), {
-        status: 401,
-        headers: jsonHeaders,
-      });
-    }
 
     const { error: logError } = await supabase.from("webhook_logs").insert({
       source,
