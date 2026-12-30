@@ -1,9 +1,10 @@
 import * as React from "react";
 import {
   LayoutDashboard, Calendar, Kanban, BarChart3, Users, Settings, Clock, FileText,
-  Shield, Factory, ScanLine, Bell, Gauge, TrendingUp, Sparkles,
+  Zap, Shield, Factory, ScanLine, Bell, Gauge, TrendingUp, Sparkles,
   Moon, Sun, LogOut, Plus, RefreshCw, Download, Filter,
-  Keyboard, HelpCircle, Activity, Package, Layers } from "lucide-react";
+  ArrowRight, Keyboard, HelpCircle, Activity, Package, Layers, History
+} from "lucide-react";
 
 export type CommandCategory = "navigation" | "actions" | "settings" | "recent" | "contextual" | "jobs" | "search";
 
