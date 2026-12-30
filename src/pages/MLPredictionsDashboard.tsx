@@ -1,9 +1,10 @@
-import { Helmet } from 'react-helmet';
-import { Brain, RefreshCw, AlertTriangle, Shield, TrendingUp, Zap, Settings } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
+import { Brain, RefreshCw, AlertTriangle, Shield, TrendingUp, Zap, Settings, RotateCcw } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { MainLayout } from '@/components/layout/MainLayout';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useMLPredictions } from '@/features/analytics/hooks/useMLPredictions';
@@ -12,12 +13,15 @@ import { MLPredictionCard } from '@/components/ml/MLPredictionCard';
 import { MLRiskDistributionChart } from '@/components/ml/MLRiskDistributionChart';
 import { MLNotificationSettings } from '@/components/ml/MLNotificationSettings';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { EmptyState } from '@/components/ui/empty-state';
 
 export default function MLPredictionsDashboard() {
   const {
     predictions,
     stats,
     isLoading,
+    error,
+    refetchAll,
     generatePredictions,
     acknowledgePrediction,
     getRiskLevel,
@@ -29,13 +33,31 @@ export default function MLPredictionsDashboard() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6 p-6">
-        <Skeleton className="h-10 w-64" />
-        <div className="grid grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-28" />)}
+      <MainLayout>
+        <div className="space-y-6 p-6">
+          <Skeleton className="h-10 w-64" />
+          <div className="grid grid-cols-4 gap-4">
+            {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-28" />)}
+          </div>
+          <Skeleton className="h-[400px]" />
         </div>
-        <Skeleton className="h-[400px]" />
-      </div>
+      </MainLayout>
+    );
+  }
+
+  // Etapa 167: falha de leitura mostrava "nenhuma previsao", indistinguivel de maquina sem risco.
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="space-y-6 p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar as previsões"
+            description="A leitura das previsões de manutenção falhou, então esta tela não mostra o risco real das máquinas. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
     );
   }
 
@@ -44,7 +66,7 @@ export default function MLPredictionsDashboard() {
   const lowRiskPredictions = predictions.filter(p => Number(p.risk_score) < 40);
 
   return (
-    <>
+    <MainLayout>
       <Helmet>
         <title>FAST GRAVAÇÕES | ML Preditivo</title>
       </Helmet>
@@ -55,7 +77,7 @@ export default function MLPredictionsDashboard() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3 uppercase">
+            <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3 uppercase">
               <Brain className="h-8 w-8 text-primary" />
               FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
             </h1>
@@ -95,7 +117,7 @@ export default function MLPredictionsDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Total Previsões</p>
-                  <p className="text-2xl font-bold font-display">{stats.totalPredictions}</p>
+                  <p className="text-2xl font-bold text-title">{stats.totalPredictions}</p>
                 </div>
               </div>
             </CardContent>
@@ -109,7 +131,7 @@ export default function MLPredictionsDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Alto Risco</p>
-                  <p className="text-2xl font-bold font-display text-red-500">{stats.highRisk}</p>
+                  <p className="text-2xl font-bold text-title text-red-500">{stats.highRisk}</p>
                 </div>
               </div>
             </CardContent>
@@ -118,12 +140,12 @@ export default function MLPredictionsDashboard() {
           <Card className="card-glass hover-lift">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-amber-500/10">
-                  <TrendingUp className="h-6 w-6 text-amber-500" />
+                <div className="p-3 rounded-xl bg-warning/10">
+                  <TrendingUp className="h-6 w-6 text-warning" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Risco Médio</p>
-                  <p className="text-2xl font-bold font-display text-amber-500">{stats.mediumRisk}</p>
+                  <p className="text-2xl font-bold text-title text-warning">{stats.mediumRisk}</p>
                 </div>
               </div>
             </CardContent>
@@ -132,12 +154,12 @@ export default function MLPredictionsDashboard() {
           <Card className="card-glass hover-lift">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-emerald-500/10">
-                  <Shield className="h-6 w-6 text-emerald-500" />
+                <div className="p-3 rounded-xl bg-success/10">
+                  <Shield className="h-6 w-6 text-success" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Risco Baixo</p>
-                  <p className="text-2xl font-bold font-display text-emerald-500">{stats.lowRisk}</p>
+                  <p className="text-2xl font-bold text-title text-success">{stats.lowRisk}</p>
                 </div>
               </div>
             </CardContent>
@@ -151,7 +173,7 @@ export default function MLPredictionsDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Confiança Média</p>
-                  <p className="text-2xl font-bold font-display text-purple-500">{stats.avgConfidence}%</p>
+                  <p className="text-2xl font-bold text-title text-purple-500">{stats.avgConfidence}%</p>
                 </div>
               </div>
             </CardContent>
@@ -285,6 +307,6 @@ export default function MLPredictionsDashboard() {
           </div>
         </Tabs>
       </div>
-    </>
+    </MainLayout>
   );
 }
