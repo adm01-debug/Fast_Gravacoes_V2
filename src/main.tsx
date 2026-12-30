@@ -1,6 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { onCLS, onFID, onLCP, onTTFB, onINP } from "web-vitals";
-import * as Sentry from "@sentry/react";
+import { ThemeProvider } from "next-themes";
 import App from "./App.tsx";
 import "./index.css";
 
@@ -8,28 +7,15 @@ import "./index.css";
 import "./i18n";
 
 // Import global providers
-import { AccessibilityProvider } from "./components/accessibility/AccessibilityProvider";
-import { OfflineProvider } from "./hooks/useLocalStorage";
-
-// Performance Monitoring (Web Vitals to Sentry)
-const sendToSentry = ({ name, delta, id, value }: any) => {
-  Sentry.captureMessage(`Web Vital: ${name}`, {
-    level: "info",
-    extra: { delta, id, value },
-    tags: { vital_name: name }
-  });
-};
-
-onCLS(sendToSentry);
-onFID(sendToSentry);
-onLCP(sendToSentry);
-onTTFB(sendToSentry);
-onINP(sendToSentry);
+import { AccessibilityProvider } from "./components/accessibility/SkipLinks";
+import { OfflineProvider } from "./components/offline/OfflineMode";
 
 createRoot(document.getElementById("root")!).render(
-  <AccessibilityProvider>
-    <OfflineProvider>
-      <App />
-    </OfflineProvider>
-  </AccessibilityProvider>
+  <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} storageKey="fast-gravacoes-theme">
+    <AccessibilityProvider>
+      <OfflineProvider>
+        <App />
+      </OfflineProvider>
+    </AccessibilityProvider>
+  </ThemeProvider>
 );
