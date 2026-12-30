@@ -9,6 +9,7 @@ import { ProductionRegistrationModal } from "@/components/operator/ProductionReg
 import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
 import { useWebSocketContext } from "@/contexts/WebSocketContext";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RefreshCw, CloudOff, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
@@ -26,7 +27,7 @@ import { KioskIdleOverlay } from "@/components/kiosk/KioskIdleOverlay";
 export default function KioskPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
-  const { jobs, refetchAll, isLoading, getTechniqueById, getMachineById, error: erroLeitura } = useSchedulingData();
+  const { jobs, machines, refetchAll, isLoading, getTechniqueById, getMachineById, error: erroLeitura } = useSchedulingData();
   const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSyncContext();
   // Com internet boa mas socket de tempo real caído a tela do kiosk congela sem
   // avisar: `isOnline` so reflete navigator.onLine. O status do socket vem do
@@ -35,7 +36,7 @@ export default function KioskPage() {
   // Enquanto o socket negocia a primeira conexão não é falha ainda.
   const realtimeDown = isOnline && realtimeStatus !== "connected" && realtimeStatus !== "connecting";
 
-  const [selectedMachineId] = useState<string | null>(null);
+  const [selectedMachineId, setSelectedMachineId] = useState<string | null>(null);
   // A.18.134/135: inatividade bloqueia a tela (retoma no mesmo ponto) e a
   // saida do quiosque passa por PIN quando VITE_KIOSK_EXIT_PIN esta definido.
   const [saidaAberta, setSaidaAberta] = useState(false);
@@ -231,7 +232,7 @@ export default function KioskPage() {
   return (
     <>
       <ProductionRegistrationModal job={productionJob || null} open={isProductionModalOpen} onOpenChange={setIsProductionModalOpen} />
-      <div className="fixed top-4 left-4 z-50">
+      <div className="fixed top-4 left-4 z-50 flex items-center gap-3">
         {/* A.18.29: botao ghost de 36px e sem contorno sumia no chao de
             fabrica. Alvo de 48px, fundo solido, visivel. A.18.135: a saida
             passa pelo dialogo de PIN em vez de sair direto. */}
@@ -243,6 +244,28 @@ export default function KioskPage() {
         >
           Sair do Kiosk
         </Button>
+        {/* A.KioskFilter: selectedMachineId era código morto — o filtro de
+            máquina nunca era alterado porque setSelectedMachineId não estava
+            na desestruturação do useState. Corrigido: o operador pode filtrar
+            os jobs por máquina diretamente no kiosk. */}
+        {machines && machines.length > 0 && (
+          <Select
+            value={selectedMachineId ?? "todas"}
+            onValueChange={(v) => setSelectedMachineId(v === "todas" ? null : v)}
+          >
+            <SelectTrigger className="w-48 border-2 shadow-lg bg-background">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="todas">Todas as Máquinas</SelectItem>
+              {machines.map((m) => (
+                <SelectItem key={m.id} value={m.id}>
+                  {m.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       </div>
       {claim.isClaimedByOthers && (
         <div className="fixed inset-x-0 top-0 z-[60] bg-amber-500 text-amber-950 px-4 py-2 flex flex-wrap items-center justify-center gap-3 text-sm font-bold shadow-lg">
