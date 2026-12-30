@@ -1,9 +1,7 @@
 import { useMemo, useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useJobs } from './useJobs';
-import { useTechniques } from './useTechniques';
-import type { Job as DbJob } from '../services/jobsService';
+import { useJobs, useTechniques, DbJob } from '../index';
 import type { SequencingSuggestion, ColorGroup } from '../types/sequencing';
 import { useMachines } from '@/features/production';
 import { parseDateOnly, formatDateOnly } from '@/lib/dateUtils';
