@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Calendar, Clock, Sparkles, Settings2, ListTodo, AlertCircle, Check, X, TrendingUp, TrendingDown, Info, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Card } from '@/components/ui/card';
 import { clickableProps } from '@/lib/a11y';
@@ -283,7 +284,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button onClick={handleSubmit} disabled={isSubmitting} aria-busy={isSubmitting || undefined} variant={conflicts.length > 0 ? "destructive" : "default"}>{isSubmitting ? 'Agendando...' : conflicts.length > 0 ? 'Agendar Mesmo Assim' : 'Agendar'}</Button>
+            <Button onClick={handleSubmit} disabled={isSubmitting} variant={conflicts.length > 0 ? "destructive" : "default"}>{isSubmitting ? 'Agendando...' : conflicts.length > 0 ? 'Agendar Mesmo Assim' : 'Agendar'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
