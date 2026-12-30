@@ -2,36 +2,17 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { subDays, format } from 'date-fns';
 import { exportProductionReport, exportLossesReport, exportDelaysReport } from '@/lib/pdfExport';
-import { useABCCosts } from '@/hooks/useABCCosts';
-
-/**
- * Estrutura mínima assumida para linhas de job em exportações.
- * Mantida propositalmente permissiva para acomodar diferentes fontes (BI, KPI, jobs paginados).
- */
-type ExportRow = Record<string, unknown>;
 
 interface ExportData {
-  periodJobsList?: unknown[];
-  dailyTrend?: unknown[];
-  statusDistribution?: unknown[];
+  periodJobsList?: any[];
+  dailyTrend?: any[];
+  statusDistribution?: any[];
 }
-
-interface ExtraExportData {
-  jobsWithLosses?: unknown[];
-  delayedJobsList?: unknown[];
-}
-
-const asNumber = (v: unknown): number => (typeof v === 'number' ? v : Number(v) || 0);
-const asString = (v: unknown, fallback = ''): string => (v == null ? fallback : String(v));
-
-const asExtra = (v: unknown): ExtraExportData => (v && typeof v === 'object' ? (v as ExtraExportData) : {});
 
 export function useBIExport(biMetrics: ExportData) {
   const [isExporting, setIsExporting] = useState(false);
-  const { averageUnitCost } = useABCCosts();
 
-  const handleExport = async (formatType: 'csv' | 'pdf', type: string, extraDataRaw?: unknown) => {
-    const extraData = asExtra(extraDataRaw);
+  const handleExport = async (formatType: 'csv' | 'pdf', type: string, extraData?: any) => {
     setIsExporting(true);
     const dateRange = { start: subDays(new Date(), 30), end: new Date(), label: 'Últimos 30 dias' };
 
@@ -39,31 +20,29 @@ export function useBIExport(biMetrics: ExportData) {
       if (formatType === 'csv') {
         toast.info(`Gerando CSV para ${type}...`);
 
-        let dataToExport: ExportRow[] = [];
+        let dataToExport: any[] = [];
         const filename = `BI_Export_${type}_${format(new Date(), 'yyyyMMdd')}`;
 
-        const listAll = (biMetrics.periodJobsList || []) as ExportRow[];
-
         if (type.includes('Taxa_Perda') || type.includes('Perdas')) {
-          dataToExport = (extraData?.jobsWithLosses as ExportRow[] | undefined) || listAll.filter((j) => asNumber(j.lost_pieces) > 0);
+          dataToExport = extraData?.jobsWithLosses || (biMetrics.periodJobsList || []).filter((j: any) => (j.lost_pieces || 0) > 0);
         } else if (type.includes('Atrasos')) {
-          dataToExport = (extraData?.delayedJobsList as ExportRow[] | undefined) || [];
+          dataToExport = extraData?.delayedJobsList || [];
         } else if (type.includes('Pedidos_A_Fazer')) {
-          dataToExport = listAll.filter((j) => j.status === 'scheduled' || j.status === 'queue');
+          dataToExport = (biMetrics.periodJobsList || []).filter((j: any) => j.status === 'scheduled' || j.status === 'queue');
         } else if (type.includes('Producao_Atual')) {
-          dataToExport = listAll.filter((j) => j.status === 'production');
+          dataToExport = (biMetrics.periodJobsList || []).filter((j: any) => j.status === 'production');
         } else {
-          dataToExport = listAll;
+          dataToExport = biMetrics.periodJobsList || [];
         }
 
         if (dataToExport.length === 0) {
-          toast.warning('Nenhum dado encontrado para exportar.');
+          toast.warning("Nenhum dado encontrado para exportar.");
           return;
         }
 
-        // Clean data for CSV — remove nested objects
-        const cleanedData = dataToExport.map((item) => {
-          const cleaned: Record<string, unknown> = {};
+        // Clean data for CSV
+        const cleanedData = dataToExport.map(item => {
+          const cleaned: any = {};
           Object.entries(item).forEach(([key, val]) => {
             if (typeof val !== 'object' || val === null) {
               cleaned[key] = val;
@@ -73,13 +52,9 @@ export function useBIExport(biMetrics: ExportData) {
         });
 
         const headers = Object.keys(cleanedData[0]).join(',');
-        const rows = cleanedData
-          .map((obj) =>
-            Object.values(obj)
-              .map((val) => `"${String(val).replace(/"/g, '""')}"`)
-              .join(','),
-          )
-          .join('\n');
+        const rows = cleanedData.map(obj =>
+          Object.values(obj).map(val => `"${String(val).replace(/"/g, '""')}"`).join(',')
+        ).join('\n');
 
         const blob = new Blob([`\uFEFF${headers}\n${rows}`], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
@@ -93,31 +68,30 @@ export function useBIExport(biMetrics: ExportData) {
       } else {
         toast.info(`Gerando PDF para ${type}...`);
 
-        const listAll = (biMetrics.periodJobsList || []) as ExportRow[];
-
         if (type.includes('Taxa_Perda') || type.includes('Perdas')) {
-          const losses = (extraData?.jobsWithLosses as ExportRow[] | undefined) || listAll.filter((j) => asNumber(j.lost_pieces) > 0);
-          await exportLossesReport(losses as never, dateRange, undefined, averageUnitCost);
+          const losses = extraData?.jobsWithLosses || (biMetrics.periodJobsList || []).filter((j: any) => (j.lost_pieces || 0) > 0);
+          await exportLossesReport(losses, dateRange);
         } else if (type.includes('Atrasos')) {
-          await exportDelaysReport((extraData?.delayedJobsList || []) as never, dateRange);
+          await exportDelaysReport(extraData?.delayedJobsList || [], dateRange);
         } else {
-          const jobs = listAll.map((j) => ({
-            order_number: asString(j.order_number, `OS-${asString(j.id).slice(0, 5)}`),
-            client: asString(j.client_name ?? j.client, 'Cliente'),
-            product: asString(j.product_name ?? j.product, 'Produto'),
-            status: asString(j.status),
-            quantity: asNumber(j.quantity),
-            produced_quantity: j.produced_quantity == null ? null : asNumber(j.produced_quantity),
-            lost_pieces: j.lost_pieces == null ? null : asNumber(j.lost_pieces),
-            scheduled_date: j.scheduled_date == null ? undefined : asString(j.scheduled_date),
+          const jobs = (biMetrics.periodJobsList || []).map((j: any) => ({
+            order_number: j.order_number || `OS-${j.id?.slice(0, 5)}`,
+            client: j.client_name || 'Cliente',
+            product: j.product_name || 'Produto',
+            status: j.status,
+            quantity: j.quantity,
+            produced_quantity: j.produced_quantity,
+            lost_pieces: j.lost_pieces,
+            scheduled_date: j.scheduled_date
           }));
           await exportProductionReport(jobs, dateRange, `Relatório: ${type.replace(/_/g, ' ')}`);
         }
 
         toast.success(`Relatório PDF de ${type} gerado com sucesso.`);
       }
-    } catch {
-      toast.error('Falha ao gerar exportação.');
+    } catch (error) {
+
+      toast.error("Falha ao gerar exportação.");
     } finally {
       setIsExporting(false);
     }
