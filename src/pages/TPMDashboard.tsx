@@ -1,14 +1,13 @@
 import { useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { Helmet } from 'react-helmet';
 import { useNavigate } from 'react-router-dom';
-import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, BrainCircuit, Activity } from 'lucide-react';
+import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, Zap, BrainCircuit, Activity } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
-import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
 import { useTPMNotifications } from '@/features/notifications';
 import { useAuth } from '@/features/auth';
 import { TPMAlertsPanel } from '@/features/maintenance/components/TPMAlertsPanel';
@@ -30,6 +29,7 @@ import { toast } from 'sonner';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { PredictiveHealthCard } from '@/features/maintenance/components/PredictiveHealthCard';
 import { VirtualSensorPanel } from '@/features/maintenance/components/VirtualSensorPanel';
+import { HolographicReliabilityWidget } from '@/features/maintenance/components/HolographicReliabilityWidget';
 
 export default function TPMDashboard() {
   const navigate = useNavigate();
@@ -49,7 +49,7 @@ export default function TPMDashboard() {
   } = useTPM();
 
   const [executionModalOpen, setExecutionModalOpen] = useState(false);
-  const [selectedSchedule, setSelectedSchedule] = useState<MaintenanceSchedule | null>(null);
+  const [selectedSchedule, setSelectedSchedule] = useState<any>(null);
   const [currentRecordId, setCurrentRecordId] = useState<string | null>(null);
 
   // Initialize TPM notifications listener
@@ -61,8 +61,8 @@ export default function TPMDashboard() {
       return;
     }
 
-    const schedule = schedules.find((s) => s.id === scheduleId);
-    setSelectedSchedule(schedule ?? null);
+    const schedule = schedules.find(s => s.id === scheduleId);
+    setSelectedSchedule(schedule);
 
     startMaintenance.mutate({
       schedule_id: scheduleId,
@@ -76,7 +76,7 @@ export default function TPMDashboard() {
     });
   };
 
-  const handleCompleteMaintenance: NonNullable<React.ComponentProps<typeof MaintenanceExecutionModal>['onComplete']> = (data) => {
+  const handleCompleteMaintenance = (data: any) => {
     if (!currentRecordId) return;
 
     completeMaintenance.mutate({
@@ -97,7 +97,7 @@ export default function TPMDashboard() {
         <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-pulse">
           <Skeleton className="h-10 w-64" />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            {[...Array(5)].map((_, i: number) => <Skeleton key={i} className="h-28" />)}
+            {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-28" />)}
           </div>
           <Skeleton className="h-[400px]" />
         </div>
@@ -108,7 +108,7 @@ export default function TPMDashboard() {
   return (
     <MainLayout>
       <Helmet>
-        <title>FAST GRAVAÇÕES | TPM - Manutenção</title>
+        <title>TPM - Manutenção Preventiva | FAST GRAVAÇÕES</title>
       </Helmet>
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
@@ -118,16 +118,16 @@ export default function TPMDashboard() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl text-title font-black tracking-tighter uppercase">
-                <span className="gradient-text motion-safe:animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
+              <h1 className="text-3xl font-display font-black tracking-tighter">
+                <span className="gradient-text animate-pulse-glow">TPM 5.0 - Holographic Reliability 10/10</span>
               </h1>
               <FavoriteButton
                 path="/tpm"
                 name="TPM"
               />
             </div>
-            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
-              QUALIDADE + VELOCIDADE
+            <p className="text-muted-foreground">
+              Total Productive Maintenance - Gestão de manutenções programadas
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -174,7 +174,7 @@ export default function TPMDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Agendadas</p>
-                  <p className="text-2xl font-bold text-title gradient-text">{stats.totalScheduled}</p>
+                  <p className="text-2xl font-bold font-display gradient-text">{stats.totalScheduled}</p>
                 </div>
               </div>
             </CardContent>
@@ -188,21 +188,21 @@ export default function TPMDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Vence Hoje</p>
-                  <p className="text-2xl font-bold text-title text-blue-500">{stats.dueToday}</p>
+                  <p className="text-2xl font-bold font-display text-blue-500">{stats.dueToday}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="glass-card hover-lift stagger-3 hover:shadow-[0_0_20px_hsl(38_92%_50%/0.3)] hover:border-warning/30 transition-all duration-300 group">
+          <Card className="glass-card hover-lift stagger-3 hover:shadow-[0_0_20px_hsl(38_92%_50%/0.3)] hover:border-amber-500/30 transition-all duration-300 group">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-warning/10 group-hover:bg-warning/20 group-hover:shadow-[0_0_15px_hsl(38_92%_50%/0.4)] transition-all duration-300">
-                  <Clock className="h-6 w-6 text-warning" />
+                <div className="p-3 rounded-xl bg-amber-500/10 group-hover:bg-amber-500/20 group-hover:shadow-[0_0_15px_hsl(38_92%_50%/0.4)] transition-all duration-300">
+                  <Clock className="h-6 w-6 text-amber-500" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Próximos 7 dias</p>
-                  <p className="text-2xl font-bold text-title text-warning">{stats.upcoming7Days}</p>
+                  <p className="text-2xl font-bold font-display text-amber-500">{stats.upcoming7Days}</p>
                 </div>
               </div>
             </CardContent>
@@ -216,21 +216,21 @@ export default function TPMDashboard() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Atrasadas</p>
-                  <p className="text-2xl font-bold text-title text-primary">{stats.overdue}</p>
+                  <p className="text-2xl font-bold font-display text-primary">{stats.overdue}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="glass-card hover-lift stagger-5 hover:shadow-glow-success hover:border-success/30 transition-all duration-300 group">
+          <Card className="glass-card hover-lift stagger-5 hover:shadow-glow-success hover:border-emerald-500/30 transition-all duration-300 group">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 rounded-xl bg-success/10 group-hover:bg-success/20 group-hover:shadow-glow-success transition-all duration-300">
-                  <CheckCircle className="h-6 w-6 text-success" />
+                <div className="p-3 rounded-xl bg-emerald-500/10 group-hover:bg-emerald-500/20 group-hover:shadow-glow-success transition-all duration-300">
+                  <CheckCircle className="h-6 w-6 text-emerald-500" />
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Concluídas/Mês</p>
-                  <p className="text-2xl font-bold text-title text-success">{stats.completedThisMonth}</p>
+                  <p className="text-2xl font-bold font-display text-emerald-500">{stats.completedThisMonth}</p>
                 </div>
               </div>
             </CardContent>
@@ -284,7 +284,7 @@ export default function TPMDashboard() {
               <div className="lg:col-span-2">
                 <TPMCalendar
                   schedules={schedules}
-                  onSelectSchedule={(schedule: MaintenanceSchedule) => handleStartMaintenance(schedule.id)}
+                  onSelectSchedule={(schedule) => handleStartMaintenance(schedule.id)}
                 />
               </div>
               <div className="space-y-6">
@@ -301,6 +301,7 @@ export default function TPMDashboard() {
           <TabsContent value="predictive" className="space-y-6 animate-fade-in">
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
               <div className="lg:col-span-1 space-y-6">
+                <HolographicReliabilityWidget />
                 <PredictiveHealthCard machineId={machines[0]?.id} />
                 <Card className="glass-card">
                   <CardContent className="pt-6">
@@ -311,15 +312,15 @@ export default function TPMDashboard() {
                     <div className="space-y-2">
                       <div className="flex justify-between text-xs">
                         <span>Análise Vibracional</span>
-                        <span className="text-success">OK</span>
+                        <span className="text-emerald-500">OK</span>
                       </div>
                       <div className="flex justify-between text-xs">
                         <span>Perfil Térmico</span>
-                        <span className="text-success">OK</span>
+                        <span className="text-emerald-500">OK</span>
                       </div>
                       <div className="flex justify-between text-xs">
                         <span>Consumo Energético</span>
-                        <span className="text-warning">Nominal</span>
+                        <span className="text-amber-500">Nominal</span>
                       </div>
                     </div>
                   </CardContent>
@@ -368,7 +369,6 @@ export default function TPMDashboard() {
           schedule={selectedSchedule}
           recordId={currentRecordId}
           onComplete={handleCompleteMaintenance}
-          isSubmitting={completeMaintenance.isPending}
         />
       </div>
     </MainLayout>
