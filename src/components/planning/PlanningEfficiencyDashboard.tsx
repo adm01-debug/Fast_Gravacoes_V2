@@ -100,9 +100,9 @@ export function PlanningEfficiencyDashboard() {
           </div>
           <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mb-1">Score de Planejamento</p>
           <div className="flex items-end gap-2 mb-3">
-            <h2 className="text-3xl font-black text-title tracking-tighter">
+            <h3 className="text-3xl font-black text-title tracking-tighter">
               {stats.efficiencyScore === null ? "—" : `${stats.efficiencyScore}%`}
-            </h2>
+            </h3>
             {/* A.3.24: o selo "+2.4%" era numero fixo - nenhuma variacao era medida. */}
             {stats.efficiencyScore === null && (
               <span className="text-[10px] text-muted-foreground font-bold mb-1">sem OS concluídas no período</span>
