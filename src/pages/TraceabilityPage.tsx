@@ -1,22 +1,19 @@
 import { useState } from 'react';
+import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 import {
   Package,
   Search,
   Plus,
   Eye,
   GitBranch,
-  ArrowRight,
-  ArrowLeft,
   CheckCircle,
   XCircle,
   AlertTriangle,
   Layers,
   FileText,
-  ClipboardCheck,
   Command
 } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -24,8 +21,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { FavoriteButton } from '@/components/favorites/FavoriteButton';
-import { FavoritesDropdown } from '@/components/favorites/FavoritesDropdown';
+import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -88,13 +84,16 @@ export default function TraceabilityPage() {
   const { data: jobs } = useJobs();
   const { createLot } = useTraceabilityMutations();
 
-  const filteredLots = lots?.filter(lot => {
-    const matchesSearch = 
-      lot.lot_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      lot.product_name.toLowerCase().includes(searchTerm.toLowerCase());
+  // Apply Fuse.js fuzzy search for lots
+  const fuseSearchedLots = useFuseSearch(lots || [], searchTerm, {
+    keys: ['lot_number', 'product_name'],
+    threshold: 0.3,
+  });
+
+  const filteredLots = fuseSearchedLots.filter(lot => {
     const matchesStatus = statusFilter === 'all' || lot.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  }) || [];
+    return matchesStatus;
+  });
 
   const stats = {
     total: lots?.length || 0,
@@ -152,9 +151,8 @@ export default function TraceabilityPage() {
                 Rastreabilidade de Produtos
               </h1>
               <FavoriteButton 
-                pageId="traceability" 
-                pageName="Rastreabilidade" 
-                pageUrl="/traceability" 
+                path="/traceability" 
+                name="Rastreabilidade" 
               />
             </div>
             <p className="text-muted-foreground">
