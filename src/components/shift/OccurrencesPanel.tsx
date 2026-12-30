@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useShiftOccurrences, useShiftHandoverMutations, ShiftOccurrence } from '@/hooks/useShiftHandover';
+import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { OccurrenceStatsCards } from './occurrences/OccurrenceStatsCards';
@@ -27,6 +28,7 @@ const SEVERITY_CONFIG: Record<string, { label: string }> = {
 };
 
 export default function OccurrencesPanel() {
+  const { user } = useAuth();
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [severityFilter, setSeverityFilter] = useState<string>('all');
   const [machineFilter, setMachineFilter] = useState<string>('all');
@@ -49,14 +51,23 @@ export default function OccurrencesPanel() {
     }
   });
 
-  const { data: openHandovers } = useQuery({
-    queryKey: ['open-handovers'],
+  // A ocorrência precisa pertencer a uma passagem aberta em que o próprio usuário
+  // seja o operador que sai ou que entra: é o que a policy de INSERT exige e o que
+  // evita gravar o relato na passagem de outra pessoa.
+  const usuarioId = user?.id;
+  const { data: openHandover, isLoading: isLoadingHandover, isError: isHandoverError } = useQuery({
+    queryKey: ['open-handover-do-usuario', usuarioId],
+    enabled: !!usuarioId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('shift_handovers').select('id').eq('status', 'open').limit(1).maybeSingle();
+      if (!usuarioId) return null;
+      const { data, error } = await supabase.from('shift_handovers').select('id').eq('status', 'open')
+        .or(`outgoing_operator_id.eq.${usuarioId},incoming_operator_id.eq.${usuarioId}`)
+        .order('started_at', { ascending: false }).limit(1).maybeSingle();
       if (error) throw error;
       return data;
     }
   });
+  const handoverId = openHandover?.id ?? null;
 
   const startDate = format(subDays(new Date(), parseInt(dateRange, 10)), 'yyyy-MM-dd');
   const { data: occurrences, isLoading } = useShiftOccurrences(undefined, {
@@ -75,9 +86,9 @@ export default function OccurrencesPanel() {
   };
 
   const handleAddOccurrence = async () => {
-    if (!newOccurrence.title.trim() || !newOccurrence.description.trim()) return;
+    if (!handoverId || !newOccurrence.title.trim() || !newOccurrence.description.trim()) return;
     await addOccurrence.mutateAsync({
-      handover_id: openHandovers?.id || '', occurrence_type: newOccurrence.occurrence_type,
+      handover_id: handoverId, occurrence_type: newOccurrence.occurrence_type,
       severity: newOccurrence.severity, title: newOccurrence.title.trim(),
       description: newOccurrence.description.trim(), machine_id: newOccurrence.machine_id || null,
       job_id: null, occurred_at: new Date().toISOString(), resolution: null, photos: [],
@@ -180,9 +191,18 @@ export default function OccurrencesPanel() {
                     <Label>Descrição detalhada</Label>
                     <Textarea value={newOccurrence.description} onChange={(e) => setNewOccurrence(prev => ({ ...prev, description: e.target.value }))} placeholder="Descreva em detalhes o que aconteceu..." rows={4} />
                   </div>
+                  {isLoadingHandover ? (
+                    <p className="text-sm text-muted-foreground">Verificando sua passagem de turno aberta...</p>
+                  ) : isHandoverError ? (
+                    <p className="text-sm text-destructive">Não foi possível verificar sua passagem de turno. Tente novamente.</p>
+                  ) : !handoverId ? (
+                    <p className="text-sm text-destructive">
+                      Você não tem passagem de turno aberta. Abra uma passagem de turno (ou peça para ser incluído na que está aberta) antes de registrar a ocorrência.
+                    </p>
+                  ) : null}
                   <div className="flex justify-end gap-2">
                     <Button variant="outline" onClick={() => setShowAddModal(false)}>Cancelar</Button>
-                    <Button onClick={handleAddOccurrence} disabled={!newOccurrence.title.trim() || !newOccurrence.description.trim() || addOccurrence.isPending}>Registrar</Button>
+                    <Button onClick={handleAddOccurrence} disabled={!handoverId || !newOccurrence.title.trim() || !newOccurrence.description.trim() || addOccurrence.isPending}>Registrar</Button>
                   </div>
                 </div>
               </DialogContent>
