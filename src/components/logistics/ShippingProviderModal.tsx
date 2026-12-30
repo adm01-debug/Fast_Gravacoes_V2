@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,6 +10,13 @@ import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/features/auth';
 import { useLogistics, DbShippingProvider } from '@/features/inventory';
 import { Truck } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 interface ShippingProviderModalProps {
   open: boolean;
@@ -30,12 +39,40 @@ function ShippingProviderForm({ open, onOpenChange, provider }: ShippingProvider
   const [name, setName] = useState(provider?.name ?? '');
   const [contactInfo, setContactInfo] = useState(provider?.contact_info ?? '');
   const [isActive, setIsActive] = useState(provider?.is_active ?? true);
+  // Quem é a transportadora (razão social, CNPJ, contato) não se digita aqui:
+  // a fonte é o Singu V2, onde a mesma empresa é cliente/fornecedor/
+  // transportadora ao mesmo tempo (`is_carrier`). Digitar o nome à mão criava
+  // duas verdades sobre a mesma empresa. Aqui só se escolhe qual é — e o
+  // registro local guarda a ligação (`id_origem`), não o cadastro.
+  const transportadoras = useQuery({
+    queryKey: ['cadastros-espelho', 'transportadoras'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('buscar_cadastro_espelho', {
+        p_origem: 'singu_empresas',
+        p_termo: null,
+        p_limite: 100,
+      });
+      if (error) throw error;
+      return (data ?? []).filter((r) => r.papeis.includes('transportadora'));
+    },
+    staleTime: 5 * 60_000,
+  });
+
+  const [idOrigem, setIdOrigem] = useState(provider?.id_origem ?? '');
+
+  // Ao escolher a empresa no Singu, o nome sai do espelho — não do teclado.
+  const escolherTransportadora = (valor: string) => {
+    const id = valor === 'nenhuma' ? '' : valor;
+    setIdOrigem(id);
+    const escolhida = (transportadoras.data ?? []).find((r) => r.id === id);
+    if (escolhida?.nome) setName(escolhida.nome);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
     saveProvider.mutate(
-      { id: provider?.id, name, contact_info: contactInfo, is_active: isActive },
+      { id: provider?.id, name, contact_info: contactInfo, is_active: isActive, id_origem: idOrigem || null },
       { onSuccess: () => onOpenChange(false) },
     );
   };
@@ -54,6 +91,28 @@ function ShippingProviderForm({ open, onOpenChange, provider }: ShippingProvider
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+          <div className="space-y-2">
+            <Label htmlFor="provider-origem">Transportadora no Singu</Label>
+            <Select value={idOrigem || 'nenhuma'} onValueChange={escolherTransportadora}>
+              <SelectTrigger id="provider-origem" aria-label="Transportadora cadastrada no Singu">
+                <SelectValue placeholder="Escolha a empresa" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="nenhuma">Não vincular (digitado manualmente)</SelectItem>
+                {(transportadoras.data ?? []).map((r) => (
+                  <SelectItem key={r.id} value={r.id}>
+                    {r.nome ?? r.documento ?? r.id}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              {transportadoras.isError
+                ? 'Espelho do Singu indisponível agora — o cadastro oficial continua no Singu V2.'
+                : 'A empresa é cadastrada no Singu V2; aqui você só escolhe qual é.'}
+            </p>
+          </div>
+
           <div className="space-y-2">
             <Label htmlFor="provider-name">Nome</Label>
             <Input
