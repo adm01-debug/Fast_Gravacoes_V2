@@ -8,12 +8,17 @@ import { login } from './helpers/e2e-setup';
 // sem parada de Tab) e verificada em teste dedicado logo abaixo.
 // A.18.70: sweep ampliado para as telas de lista e de operacao, alem do
 // nucleo. A regra heading-order (h1 -> h2 -> h3 sem pulos) e verificada em
-// todos eles.
+// todos eles. As telas fora daqui ficam com a trava estatica
+// `src/pages/hierarquiaTitulos.test.tsx`, que roda no quality gate (o e2e so
+// roda na `main`).
 const ROUTES = [
   '/', '/operator', '/kpis', '/oee',
   '/kanban', '/pending', '/alerts', '/packaging',
   '/machines', '/operators', '/inventory', '/documents',
   '/calendar/weekly', '/calendar/daily', '/scanner',
+  // A.18.70: telas cuja hierarquia de titulos foi corrigida (h1 -> h2/h3 sem pulos).
+  '/calendar/monthly', '/ml-predictions', '/operator-productivity',
+  '/logistics', '/knowledge', '/admin/telemetria', '/admin/monitoring', '/master-api',
 ];
 
 test.describe('Acessibilidade - Sweep axe-core WCAG 2.2 AA', () => {
@@ -44,8 +49,9 @@ test.describe('Acessibilidade - Sweep axe-core WCAG 2.2 AA', () => {
       const headingOrder = results.violations.filter((v) => v.id === 'heading-order');
       // A.18.38: toda rota exige um titulo de pagina (h1). A rota e servida
       // inteira, entao `region` e `heading-order` podem passar sem que exista
-      // titulo nenhum. As 15 rotas da varredura tem h1: PageHeader em 6 telas,
-      // CalendarHeader em 2 e o proprio <h1> das demais.
+      // titulo nenhum. As 23 rotas da varredura tem h1 (PageHeader,
+      // CalendarHeader ou o proprio <h1>); as demais telas sao cobertas pela
+      // trava estatica `src/pages/hierarquiaTitulos.test.tsx`.
       const pageHasH1 = results.violations.filter((v) => v.id === 'page-has-heading-one');
 
       const critical = results.violations.filter(
