@@ -22,6 +22,14 @@
 -- cron.job -- neste segundo caso extrai a primeira URL https presente, porque
 -- o ultimo segmento do comando e codigo SQL, nao caminho.
 -- Sem extensao de regex no search_path: usa substring com padrao POSIX.
+
+-- AT.50: o casamento com `net.http_request_queue` sozinho nao basta. O pg_net
+-- apaga o pedido da fila ao processa-lo e a resposta do banco -- que pode
+-- chegar dias depois de um timeout -- perde a URL. Resultado: o JOIN nao casa
+-- nada e o monitor volta a ficar cego (provado em Postgres local: 1 resposta
+-- gravada, 0 casadas com a fila vazia). Por isso o nome da funcao e gravado no
+-- corpo do pedido no momento do enfileiramento (`{"_cron_funcao":"<nome>"}`)
+-- e a leitura prefere esse rotulo, caindo para a fila quando o pedido e antigo.
 create or replace function app_private.nome_da_funcao_na_url(p_entrada text)
 returns text
 language sql
@@ -62,6 +70,57 @@ revoke all on function app_private.nome_da_funcao_na_url(text) from public, anon
 -- mais de 30 dias -- o historico do agendador crescia sem limite.
 
 BEGIN;
+
+-- AT.50: nome da edge function rotulado no corpo do pedido por
+-- `app_private.enfileirar_cron`. Lido sem depender da fila do pg_net.
+-- `jsonb_array_length` so aceita array, por isso o CASE; `jsonb_typeof`
+-- evita erro em corpo que nao e objeto.
+create or replace function app_private.funcao_rotulada_no_corpo(p_corpo text)
+returns text
+language sql
+immutable
+set search_path = pg_catalog, pg_temp
+as $fn$
+  select case
+           when jsonb_typeof(p_corpo::jsonb) = 'object'
+             then nullif(p_corpo::jsonb ->> '_cron_funcao', '')
+         end
+    where p_corpo is not null
+      and btrim(p_corpo) <> ''
+      and left(btrim(p_corpo), 1) = '{'
+$fn$;
+
+comment on function app_private.funcao_rotulada_no_corpo(text) is
+  'AT.50: nome da edge function gravado no corpo do pedido enfileirado pelo cron.';
+
+revoke all on function app_private.funcao_rotulada_no_corpo(text) from public, anon, authenticated;
+
+-- AT.50: unico caminho de enfileiramento do cron. Grava a URL resolvida e o
+-- nome da funcao no mesmo comando, para o monitor nao depender da fila.
+-- Parametros nomeados `url`/`headers` de proposito: os comandos de cron ja
+-- enfileirados chamam `net.http_post(url := ..., headers := ...)` e a troca do
+-- nome da funcao no comando (`20261219220000`) precisa continuar valida.
+create or replace function app_private.enfileirar_cron(url text, headers jsonb)
+returns bigint
+language sql
+volatile
+security definer
+set search_path = public, pg_temp
+as $fn$
+  select net.http_post(
+           url := enfileirar_cron.url,
+           headers := coalesce(enfileirar_cron.headers, '{}'::jsonb),
+           body := jsonb_build_object(
+                     '_cron_funcao', app_private.nome_da_funcao_na_url(enfileirar_cron.url)
+                   )
+         )
+$fn$;
+
+comment on function app_private.enfileirar_cron(text, jsonb) is
+  'AT.50: enfileira a chamada de uma rotina ja rotulando a funcao no corpo do pedido.';
+
+revoke all on function app_private.enfileirar_cron(text, jsonb) from public, anon, authenticated;
+grant execute on function app_private.enfileirar_cron(text, jsonb) to postgres, service_role;
 
 CREATE OR REPLACE FUNCTION public.get_cron_health()
 RETURNS TABLE(
@@ -106,20 +165,22 @@ BEGIN
   -- R8: quando a rotina chama uma edge function por pg_net, o agendador recebe
   -- 200 da fila mesmo que a funcao responda 401/500 -- foi assim que 156 de 156
   -- chamadas ficaram 401 sem ninguem perceber. O veredito real esta em
-  -- net._http_response, ligado ao pedido em net.http_request_queue pela id.
-  -- A rotina e identificada pelo ultimo segmento da URL (o nome da funcao);
-  -- cron.job.command guarda o mesmo endereco, entao o casamento e direto.
+  -- net._http_response. AT.50: a funcao vem do rotulo gravado no corpo do
+  -- pedido; a fila e so o caminho antigo (pedido sem rotulo ou ja apagado).
   http_falhas AS (
-    SELECT app_private.nome_da_funcao_na_url(q.url) AS funcao,
+    SELECT COALESCE(app_private.funcao_rotulada_no_corpo(r.content),
+                    app_private.nome_da_funcao_na_url(q.url)) AS funcao,
            count(*)::integer AS n,
            max(r.created) AS ultima,
            (array_agg(r.status_code ORDER BY r.created DESC))[1] AS codigo,
            (array_agg(r.error_msg ORDER BY r.created DESC))[1] AS erro
       FROM net._http_response r
-      JOIN net.http_request_queue q ON q.id = r.id
+      LEFT JOIN net.http_request_queue q ON q.id = r.id
      WHERE r.created > now() - INTERVAL '7 days'
        AND (r.status_code IS NULL OR r.status_code >= 400 OR r.timed_out)
-     GROUP BY app_private.nome_da_funcao_na_url(q.url)
+       AND (COALESCE(app_private.funcao_rotulada_no_corpo(r.content),
+                     app_private.nome_da_funcao_na_url(q.url)) IS NOT NULL)
+     GROUP BY 1
   ),
   -- Falhas consecutivas: execucoes com status diferente de 'succeeded'
   -- anteriores ao primeiro sucesso (as 50 mais recentes). Sem sucesso nas 50,
@@ -201,20 +262,22 @@ BEGIN
   -- R8: quando a rotina chama uma edge function por pg_net, o agendador recebe
   -- 200 da fila mesmo que a funcao responda 401/500 -- foi assim que 156 de 156
   -- chamadas ficaram 401 sem ninguem perceber. O veredito real esta em
-  -- net._http_response, ligado ao pedido em net.http_request_queue pela id.
-  -- A rotina e identificada pelo ultimo segmento da URL (o nome da funcao);
-  -- cron.job.command guarda o mesmo endereco, entao o casamento e direto.
+  -- net._http_response. AT.50: a funcao vem do rotulo gravado no corpo do
+  -- pedido; a fila e so o caminho antigo (pedido sem rotulo ou ja apagado).
   http_falhas AS (
-    SELECT app_private.nome_da_funcao_na_url(q.url) AS funcao,
+    SELECT COALESCE(app_private.funcao_rotulada_no_corpo(r.content),
+                    app_private.nome_da_funcao_na_url(q.url)) AS funcao,
            count(*)::integer AS n,
            max(r.created) AS ultima,
            (array_agg(r.status_code ORDER BY r.created DESC))[1] AS codigo,
            (array_agg(r.error_msg ORDER BY r.created DESC))[1] AS erro
       FROM net._http_response r
-      JOIN net.http_request_queue q ON q.id = r.id
+      LEFT JOIN net.http_request_queue q ON q.id = r.id
      WHERE r.created > now() - INTERVAL '7 days'
        AND (r.status_code IS NULL OR r.status_code >= 400 OR r.timed_out)
-     GROUP BY app_private.nome_da_funcao_na_url(q.url)
+       AND (COALESCE(app_private.funcao_rotulada_no_corpo(r.content),
+                     app_private.nome_da_funcao_na_url(q.url)) IS NOT NULL)
+     GROUP BY 1
   ),
   falhas AS (
     -- Mesma regra do get_cron_health.

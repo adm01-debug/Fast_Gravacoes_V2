@@ -40,14 +40,6 @@ export const saveTPMNotificationPreferences = (prefs: Partial<TPMNotificationPre
   return updated;
 };
 
-/** O listener de TPM toca o som deste alerta? Se sim, outra tela não repete. */
-export const tpmAlertHasSound = (alertType: string) => {
-  if (!('Notification' in window) || Notification.permission !== 'granted') return false;
-  const prefs = getPreferences();
-  if (!prefs.soundEnabled) return false;
-  return (alertType === 'critical' && prefs.criticalAlerts) || (alertType === 'overdue' && prefs.overdueMaintenance);
-};
-
 export const useTPMNotifications = () => {
   const {
     permission,
@@ -272,6 +264,25 @@ export const useTPMNotifications = () => {
     }
   }, [sendNotification]);
 
+  // Listen to realtime maintenance alerts
+  useRealtimeChannel('tpm-alerts-notifications', [{ table: 'maintenance_alerts' }], async (payload) => {
+    if (permission !== 'granted') return;
+    const newAlert = payload.new as MaintenanceAlert;
+
+    const { data: machine } = await supabase
+      .from('machines')
+      .select('id, name, code')
+      .eq('id', newAlert.machine_id)
+      .single();
+
+    const alertWithMachine = {
+      ...newAlert,
+      machine: machine || undefined
+    };
+
+    sendMaintenanceNotification(alertWithMachine);
+  });
+
   // Cleanup old notified alerts periodically
   useEffect(() => {
     const cleanup = setInterval(() => {
@@ -297,28 +308,4 @@ export const useTPMNotifications = () => {
     savePreferences: saveTPMNotificationPreferences,
     sendTestNotification,
   };
-};
-
-/** Único assinante dos alertas em tempo real: montar só no NotificationIntegrator. */
-export const useTPMAlertListener = () => {
-  const { sendMaintenanceNotification } = useTPMNotifications();
-  // O useRealtimeChannel guarda o callback da 1a renderização; o ref entrega o atual.
-  const notificarRef = useRef(sendMaintenanceNotification);
-  useEffect(() => {
-    notificarRef.current = sendMaintenanceNotification;
-  }, [sendMaintenanceNotification]);
-
-  // Só INSERT: resolver ou marcar como lido é UPDATE e não pode avisar de novo.
-  useRealtimeChannel('tpm-alerts-notifications', [{ table: 'maintenance_alerts', event: 'INSERT' }], async (payload) => {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
-    const newAlert = payload.new as MaintenanceAlert;
-
-    const { data: machine } = await supabase
-      .from('machines')
-      .select('id, name, code')
-      .eq('id', newAlert.machine_id)
-      .single();
-
-    notificarRef.current({ ...newAlert, machine: machine || undefined });
-  });
 };
