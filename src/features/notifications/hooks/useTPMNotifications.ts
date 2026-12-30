@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, useEffect } from 'react';
+import { useCallback, useRef, useEffect } from 'react';
 import { usePushNotifications } from '@/features/notifications/hooks/usePushNotifications';
 import { useNotificationSounds } from '@/features/notifications/hooks/useNotificationSounds';
 import { supabase } from '@/integrations/supabase/client';
@@ -163,7 +163,7 @@ export const useTPMNotifications = () => {
   }, [sendNotification]);
 
   // Send test notification
-  const sendTestNotification = useCallback(async (machineId: string, channel: 'email' | 'whatsapp' | 'push', forceSend = false): Promise<{ success: boolean; needsValidation?: boolean; recipients: unknown[]; machine?: { name: string; code: string } }> => {
+  const sendTestNotification = useCallback(async (machineId: string, channel: 'email' | 'whatsapp' | 'push', forceSend = false): Promise<{ success: boolean; needsValidation?: boolean; recipients: unknown[]; machine?: { name: string; code: string }; reason?: string }> => {
     try {
       const { data: settings } = await supabase
         .from('user_notification_settings')
@@ -198,31 +198,59 @@ export const useTPMNotifications = () => {
         return { success: true, needsValidation: true, recipients, machine };
       }
 
-      const { data: user } = await supabase.auth.getUser();
-
-      const { error: logError } = await supabase
-        .from('tpm_notification_logs')
-        .insert({
-          machine_id: machineId,
-          user_id: user.user?.id,
-          channel,
-          severity: 'critical',
-          status: 'success',
-          recipient: `${recipients.length} destinatários`,
-          payload: { test: true, machine_name: machine.name, recipients: recipients.map(r => r.user_id) }
+      // Etapa 223: a trilha tpm_notification_logs só aceita escrita do servidor
+      // (service role). O navegador registra o evento na trilha de segurança pela
+      // edge function security-alert; a tela de logs continua lendo a tabela.
+      // Email e WhatsApp não têm provedor de envio: registrar o mesmo status que
+      // a função tpm-notifications usa para canal sem provedor, em vez de
+      // 'failure' — é configuração ausente, não falha de entrega.
+      if (channel === 'email' || channel === 'whatsapp') {
+        const { error: logError } = await supabase.functions.invoke('security-alert', {
+          body: {
+            event_type: 'notification_test',
+            machine_id: machineId,
+            channel,
+            severity: 'low',
+            status: 'provider_not_configured',
+            error_message: `Canal ${channel} sem provedor de envio configurado`,
+            recipient: `${recipients.length} destinatários`,
+            payload: { test: true, machine_name: machine.name, recipients: recipients.map(r => r.user_id), reason: 'provider_not_configured' },
+          },
         });
+
+        if (logError) throw logError;
+
+        toast.error(`Canal ${channel} sem provedor de envio configurado — nada foi enviado.`);
+        return { success: false, recipients, reason: 'provider_not_configured' };
+      }
+
+      const delivered = sendNotification({
+        title: '🚨 Teste de Notificação TPM',
+        body: `Máquina: ${machine.name} - Este é um teste para ${recipients.length} destinatários.`,
+        tag: 'tpm-test',
+      });
+
+      const { error: logError } = await supabase.functions.invoke('security-alert', {
+        body: {
+          event_type: 'notification_test',
+          machine_id: machineId,
+          channel,
+          severity: 'low',
+          status: delivered ? 'success' : 'failure',
+          error_message: delivered ? null : 'Push não entregue (permissão negada ou navegador sem suporte)',
+          recipient: `${recipients.length} destinatários`,
+          payload: { test: true, machine_name: machine.name, recipients: recipients.map(r => r.user_id) },
+        },
+      });
 
       if (logError) throw logError;
 
-      if (channel === 'push') {
-        sendNotification({
-          title: '🚨 Teste de Notificação TPM',
-          body: `Máquina: ${machine.name} - Este é um teste para ${recipients.length} destinatários.`,
-          tag: 'tpm-test',
-        });
+      if (!delivered) {
+        toast.error('Notificação push não entregue: permissão negada ou navegador sem suporte.');
+        return { success: false, recipients, reason: 'push_not_delivered' };
       }
 
-      toast.success(`Notificação de teste enviada via ${channel} para ${recipients.length} usuários.`);
+      toast.success(`Alerta de teste solicitado via push neste navegador. Os ${recipients.length} destinatários cadastrados não recebem neste teste (envio em massa é da edge function) e a exibição depende do próprio sistema operacional.`);
       return { success: true, recipients };
     } catch {
 
