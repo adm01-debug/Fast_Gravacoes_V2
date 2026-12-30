@@ -18,8 +18,8 @@ interface CachedData {
 }
 
 const STORAGE_KEYS = {
-  PENDING_ACTIONS: 'fastgravacoes_pending_actions',
-  CACHED_DATA: 'fastgravacoes_cached_data',
+  PENDING_ACTIONS: 'gravurapro_pending_actions',
+  CACHED_DATA: 'gravurapro_cached_data',
 };
 
 const MAX_RETRIES = 3;
@@ -98,7 +98,6 @@ export function useOfflineSync() {
     if (isOnline && pendingActions.length > 0) {
       syncPendingActions();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only trigger on connectivity change
   }, [isOnline]);
 
   // Cache essential data for offline use
@@ -180,7 +179,7 @@ export function useOfflineSync() {
               lost_pieces: lostPieces,
               notes,
               production_photos: photos,
-              status: 'finished',
+              status: 'completed',
               actual_end_time: new Date().toISOString(),
             })
             .eq('id', jobId);
@@ -308,7 +307,7 @@ export function useOfflineSync() {
           lost_pieces: lostPieces,
           notes,
           production_photos: photos,
-          status: 'finished',
+          status: 'completed',
           actual_end_time: new Date().toISOString(),
         })
         .eq('id', jobId);
@@ -332,7 +331,7 @@ export function useOfflineSync() {
               lost_pieces: lostPieces,
               notes,
               production_photos: photos,
-              status: 'finished',
+              status: 'completed',
             };
           }
           return job;

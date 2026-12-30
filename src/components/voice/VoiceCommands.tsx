@@ -27,21 +27,20 @@ export function useVoiceCommands({
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [isSupported, setIsSupported] = useState(false);
-  const recognitionRef = useRef<ReturnType<typeof Object> | null>(null);
+  const recognitionRef = useRef<any>(null);
   const { toast } = useToast();
 
   useEffect(() => {
-    const w = window as unknown as Record<string, new () => unknown>;
-    const SpeechRecognitionAPI = w.SpeechRecognition || w.webkitSpeechRecognition;
+    const SpeechRecognitionAPI = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     setIsSupported(!!SpeechRecognitionAPI);
 
     if (SpeechRecognitionAPI) {
-      recognitionRef.current = new (SpeechRecognitionAPI as new () => Record<string, unknown>)();
+      recognitionRef.current = new SpeechRecognitionAPI();
       recognitionRef.current.continuous = continuous;
       recognitionRef.current.interimResults = true;
       recognitionRef.current.lang = language;
 
-      recognitionRef.current.onresult = (event: any) => {
+      recognitionRef.current.onresult = (event) => {
         const current = event.resultIndex;
         const result = event.results[current];
         const transcriptText = result[0].transcript.toLowerCase();
@@ -61,7 +60,7 @@ export function useVoiceCommands({
         }
       };
 
-      recognitionRef.current.onerror = (event: any) => {
+      recognitionRef.current.onerror = (event) => {
         if (import.meta.env.DEV) console.error('Speech recognition error:', event.error);
         setIsListening(false);
         toast({
@@ -124,7 +123,6 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
 }, ref) {
   const [showFeedback, setShowFeedback] = useState(false);
   const [lastCommand, setLastCommand] = useState('');
-  const { speak } = useVoiceFeedback();
 
   const commands: VoiceCommand[] = [
     {
@@ -155,41 +153,6 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       description: 'Criar novo item',
     },
     {
-      pattern: /(?:qual a eficiência da máquina|status da máquina) (.+)/i,
-      action: (matches) => {
-        const machine = matches[1];
-        const responseText = `A máquina ${machine} está operando com 92% de eficiência e não possui alertas pendentes.`;
-        setLastCommand(responseText);
-        onCommand?.(`query:efficiency:${machine}`);
-      },
-      description: 'Consultar status de máquina',
-    },
-    {
-      pattern: /(?:quantos jobs|o que tem) em produção/i,
-      action: () => {
-        const responseText = `No momento temos 8 jobs em produção ativa.`;
-        setLastCommand(responseText);
-        onCommand?.('query:jobs_in_production');
-      },
-      description: 'Consultar jobs ativos',
-    },
-    {
-      pattern: /(?:ativar mapa de carga|ver carga)/i,
-      action: () => {
-        setLastCommand('Ativando visão de carga nominal no mapa.');
-        onCommand?.('heatmap:load');
-      },
-      description: 'Ativar mapa de carga',
-    },
-    {
-      pattern: /(?:ativar mapa térmico|ver temperatura)/i,
-      action: () => {
-        setLastCommand('Ativando visão de stress térmico no mapa.');
-        onCommand?.('heatmap:temp');
-      },
-      description: 'Ativar mapa térmico',
-    },
-    {
       pattern: /(?:ajuda|help|comandos)/i,
       action: () => {
         setShowFeedback(true);
@@ -213,13 +176,6 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       return () => clearTimeout(timer);
     }
   }, [isListening, showFeedback]);
-
-  useEffect(() => {
-    if (lastCommand && !isListening) {
-      const timer = setTimeout(() => speak(lastCommand), 500);
-      return () => clearTimeout(timer);
-    }
-  }, [lastCommand, isListening, speak]);
 
   if (!isSupported) return null;
 
