@@ -74,6 +74,18 @@ export default tseslint.config(
       "jsx-a11y/no-noninteractive-tabindex": "warn",
       "jsx-a11y/role-has-required-aria-props": "warn",
       "jsx-a11y/aria-props": "warn",
+      // A.22.30: botão-ícone sem rótulo acessível passa despercebido hoje. Não
+      // basta o default: a regra marcava `<td>`/`<th>` de tabelas (o conteúdo
+      // de texto fica aninhado, fora do `depth` padrão) e enchia o lint de
+      // falso positivo. `depth: 3` reconhece texto descendente e as células
+      // saem da lista de controles.
+      "jsx-a11y/control-has-associated-label": [
+        "warn",
+        {
+          depth: 3,
+          ignoreElements: ["audio", "canvas", "embed", "input", "textarea", "tr", "td", "th", "video"],
+        },
+      ],
     },
   },
   {

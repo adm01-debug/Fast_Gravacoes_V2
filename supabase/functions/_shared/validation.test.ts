@@ -1,5 +1,5 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { parseOrError, pushNotificationPayloadSchema, updateOperatorSchema } from './validation.ts';
+import { createOperatorSchema, parseOrError, pushNotificationPayloadSchema, updateOperatorSchema } from './validation.ts';
 
 // Etapa 065. Antes deste esquema, `update-operator` lia o corpo cru com a unica
 // checagem `if (!operator_id)`: qualquer string chegava ao `.eq('id', ...)` e o
@@ -138,4 +138,52 @@ Deno.test('parseOrError aceita objeto ja parseado', async () => {
   const parsed = await parseOrError(updateOperatorSchema, { operator_id: UUID, full_name: 'Ana' }, { corsHeaders: CORS });
   assertEquals(parsed.response, null);
   assertEquals(parsed.data?.operator_id, UUID);
+});
+
+// A.17.46 — antes, create-operator so checava "campo vazio": objeto no lugar do
+// email virava "[object Object]" na regex e numero no lugar da senha passava
+// pelo `password.length >= 8` porque `undefined >= 8` e false (ia adiante).
+
+const OPERADOR = {
+  email: 'maria@promobrindes.com.br',
+  password: 'SenhaForte1',
+  full_name: 'Maria Souza',
+};
+
+Deno.test('createOperatorSchema aceita o corpo que a tela de criacao envia', () => {
+  const r = createOperatorSchema.safeParse({ ...OPERADOR, phone: '(11) 99999-0000' });
+  assertEquals(r.success, true);
+});
+
+Deno.test('createOperatorSchema recusa tipos que nao sejam string', () => {
+  for (const corpo of [
+    { ...OPERADOR, email: { toString: () => 'x@y.z' } },
+    { ...OPERADOR, email: ['maria@promobrindes.com.br'] },
+    { ...OPERADOR, password: 12345678 },
+    { ...OPERADOR, password: null },
+    { ...OPERADOR, full_name: 42 },
+    { ...OPERADOR, phone: 11999990000 },
+  ]) {
+    assertEquals(createOperatorSchema.safeParse(corpo).success, false, JSON.stringify(corpo));
+  }
+});
+
+Deno.test('createOperatorSchema aplica a politica de senha do app', () => {
+  for (const senha of ['Abc123', 'abcdefg1', 'ABCDEFG1', 'Abcdefgh', 'a'.repeat(73)]) {
+    assertEquals(createOperatorSchema.safeParse({ ...OPERADOR, password: senha }).success, false, senha);
+  }
+  const ok = createOperatorSchema.safeParse({ ...OPERADOR, password: 'Abcdefg1' });
+  assertEquals(ok.success, true);
+});
+
+Deno.test('createOperatorSchema recusa email e nome fora do formato', () => {
+  for (const corpo of [
+    { ...OPERADOR, email: 'maria' },
+    { ...OPERADOR, email: 'maria@' },
+    { ...OPERADOR, email: `${'a'.repeat(250)}@x.com` },
+    { ...OPERADOR, full_name: '   ' },
+    { ...OPERADOR, full_name: 'a'.repeat(121) },
+  ]) {
+    assertEquals(createOperatorSchema.safeParse(corpo).success, false, JSON.stringify(corpo).slice(0, 60));
+  }
 });

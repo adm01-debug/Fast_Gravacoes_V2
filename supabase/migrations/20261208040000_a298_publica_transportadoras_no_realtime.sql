@@ -1,6 +1,6 @@
 -- `useLogistics` (src/features/inventory/hooks/useLogistics.ts:49) assina a tabela
 -- shipping_providers no canal `shipping-providers-changes`, mas a publicação
--- supabase_realtime não a continha: cadastrar/editar transportadora não refletia
+-- supabase_realtime não a continha (nem `shipments`, assinada em useLogistics.ts): cadastrar/editar transportadora não refletia
 -- em nenhuma aba aberta. O teste src/test/realtimePublication.test.ts acusava
 -- exatamente esta tabela como órfã. Mesmo padrão idempotente da migration
 -- 20261129190000 (FOREACH + pg_publication_tables).
@@ -13,7 +13,7 @@ BEGIN
     RETURN;
   END IF;
 
-  FOREACH v_tabela IN ARRAY ARRAY['shipping_providers'] LOOP
+  FOREACH v_tabela IN ARRAY ARRAY['shipping_providers','shipments'] LOOP
     IF NOT EXISTS (
       SELECT 1 FROM pg_publication_tables
        WHERE pubname = 'supabase_realtime'

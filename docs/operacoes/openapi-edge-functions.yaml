@@ -3,7 +3,9 @@ info:
   title: FAST GRAVAÇÕES v2 — Edge Functions
   version: "1.0.0"
   description: >-
-    Contrato das 34 Deno Edge Functions do Supabase Cloud (uoujzvpecohinketylud).
+    Contrato das 38 Deno Edge Functions do Supabase Cloud (uoujzvpecohinketylud).
+    Fonte da contagem: pastas em supabase/functions/ (exceto _shared) e
+    supabase/functions/REGISTRY.md.
     Detalhe de gatilhos (quem chama o quê): supabase/functions/REGISTRY.md.
     Todas respondem JSON e exigem POST, salvo indicado
     (technical-assistant responde stream SSE; pdf-generator retorna
@@ -19,10 +21,14 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: >-
-        JWT de usuário Supabase (verify_jwt=true em todas, exceto csp-report e
-        bitrix24-sync — o callback OAuth do Bitrix chega do navegador sem Bearer,
-        ver `supabase/config.toml`). Várias functions rejeitam antes de chegar no
-        handler quando o JWT falta.
+        JWT de usuário Supabase (verify_jwt=true em todas, exceto as três abaixo,
+        declaradas em `supabase/config.toml`). Várias functions rejeitam antes de
+        chegar no handler quando o JWT falta.
+        - `csp-report` — recebe relatório de navegador, sem sessão.
+        - `bitrix24-sync` — o callback OAuth do Bitrix chega do navegador sem Bearer;
+          protege-se por action (webhook exige `BITRIX24_WEBHOOK_SECRET`).
+        - `auth-hooks-password-verification` — chamada pelo próprio Supabase Auth na
+          verificação de senha, antes de existir sessão; valida pelo segredo do hook.
     cronSecret:
       type: apiKey
       in: header
@@ -33,7 +39,10 @@ components:
       in: header
       name: x-api-key
       description: >-
-        Chave estática por function (ex.: ERP_API_KEY, BACKUP_API_KEY).
+        No `backup-scheduler` é uma chave estática do secret `BACKUP_API_KEY`. No
+        `erp-api` não existe chave estática: o valor é conferido contra o hash SHA-256
+        cadastrado no painel de chaves (tabela `erp_api_keys`), onde cada chave pode
+        ser revogada individualmente.
     webhookSignature:
       type: apiKey
       in: header
@@ -242,20 +251,22 @@ paths:
           name: x-bitrix-webhook-secret
           required: false
           schema: { type: string }
-          description: BITRIX24_WEBHOOK_SECRET — 1ª checagem de action=webhook
-        - in: header
-          name: x-webhook-secret
-          required: false
-          schema: { type: string }
-          description: BITRIX24_WEBHOOK_TOKEN — 2ª checagem de action=webhook
-      responses: { '200': { description: OK }, '400': { description: Invalid action } }
+          description: BITRIX24_WEBHOOK_SECRET — única checagem de action=webhook
+      responses:
+        '200': { description: 'OK; action=webhook responde 200 mesmo com erro no corpo (Bitrix reenvia em qualquer status fora de 2xx)' }
+        '400': { description: 'Payload fora do schema da action (Zod), ação inválida ou campo obrigatório ausente' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Deal do Bitrix não encontrado' }
+        '502': { description: 'Falha de terceiro — troca de token OAuth ou escrita de mapeamento no banco' }
   /functions/v1/external-db-bridge:
     post:
       summary: >-
         Ponte para banco externo (órfã — ver REGISTRY.md). Roda com service-role,
         então só `admin`/`manager` passam (`authenticate` + `requireRole`), e
         escrita (`insert`/`update`/`delete`) exige `admin`. update/delete sem
-        `match` não vazio são recusados.
+        `match` não vazio são recusados. `limit` vai a 1000 (default 100), `offset`
+        nunca negativo e `data` aceita no máximo 500 linhas por chamada. `match` e
+        `data` só aceitam nome simples de coluna (até 20 filtros e 100 campos por linha).
       security: [{ bearerAuth: [] }]
       responses:
         '200': { description: '{ result, recordCount, durationMs }' }
@@ -343,8 +354,15 @@ paths:
       responses: { '200': { description: text/csv (.csv) } }
   /functions/v1/image-optimizer:
     post:
-      summary: STUB — retorna 501 JSON em toda chamada (não implementado)
-      responses: { '501': { description: Não implementado } }
+      summary: >-
+        Reduz imagem JPEG/PNG (plano B quando o aparelho não decodifica);
+        exige login, aceita até 12 MB e devolve application/octet-stream
+      responses:
+        '200': { description: Imagem reduzida (JPEG) }
+        '401': { description: Sem login }
+        '413': { description: Imagem acima de 12 MB }
+        '415': { description: Tipo não suportado }
+        '422': { description: Imagem ilegível ou animada }
   /functions/v1/calculate-inventory-intelligence:
     post:
       summary: >-
