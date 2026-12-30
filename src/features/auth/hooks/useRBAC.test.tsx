@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
-import React from 'react';
 import { useRBAC } from './useRBAC';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -32,7 +31,7 @@ function mockUseAuth(overrides: Record<string, unknown> = {}) {
   };
 }
 
-vi.mock('../index', async (importOriginal) => {
+vi.mock('./useAuth', async (importOriginal) => {
   const actual = await importOriginal<any>();
   return {
     ...actual,
@@ -40,7 +39,7 @@ vi.mock('../index', async (importOriginal) => {
   };
 });
 
-import { useAuth } from '../index';
+import { useAuth } from './useAuth';
 
 describe('useRBAC - permissoes do banco (F-007)', () => {
   beforeEach(() => {
