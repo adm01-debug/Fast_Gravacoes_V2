@@ -1,44 +1,70 @@
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, useEffect, ReactNode } from 'react';
 
-interface Breadcrumb {
+interface BreadcrumbItem {
   label: string;
   href?: string;
-  icon?: React.ReactNode;
 }
 
 interface BreadcrumbContextType {
-  breadcrumbs: Breadcrumb[];
-  setBreadcrumbs: (breadcrumbs: Breadcrumb[]) => void;
-  addBreadcrumb: (breadcrumb: Breadcrumb) => void;
-  clearBreadcrumbs: () => void;
+  items: BreadcrumbItem[];
+  setItems: (items: BreadcrumbItem[]) => void;
+  push: (item: BreadcrumbItem) => void;
+  pop: () => void;
+  clear: () => void;
 }
 
-const BreadcrumbContext = createContext<BreadcrumbContextType | undefined>(undefined);
+// A.18.34: valor padrão inerte. Antes o hook lançava fora do provider, então
+// nenhuma tela que roda sem a árvore completa (testes, páginas públicas,
+// preview isolado) podia declarar o próprio rótulo.
+const BreadcrumbContext = createContext<BreadcrumbContextType>({
+  items: [],
+  setItems: () => {},
+  push: () => {},
+  pop: () => {},
+  clear: () => {},
+});
 
 export function BreadcrumbProvider({ children }: { children: ReactNode }) {
-  const [breadcrumbs, setBreadcrumbsState] = useState<Breadcrumb[]>([]);
+  const [items, setItems] = useState<BreadcrumbItem[]>([]);
 
-  const setBreadcrumbs = useCallback((newBreadcrumbs: Breadcrumb[]) => {
-    setBreadcrumbsState(newBreadcrumbs);
+  const push = useCallback((item: BreadcrumbItem) => {
+    setItems((prev) => [...prev, item]);
   }, []);
 
-  const addBreadcrumb = useCallback((breadcrumb: Breadcrumb) => {
-    setBreadcrumbsState(prev => [...prev, breadcrumb]);
+  const pop = useCallback(() => {
+    setItems((prev) => prev.slice(0, -1));
   }, []);
 
-  const clearBreadcrumbs = useCallback(() => {
-    setBreadcrumbsState([]);
-  }, []);
+  const clear = useCallback(() => setItems([]), []);
+
+  const value = useMemo(
+    () => ({ items, setItems, push, pop, clear }),
+    [items, push, pop, clear],
+  );
 
   return (
-    <BreadcrumbContext.Provider value={{ breadcrumbs, setBreadcrumbs, addBreadcrumb, clearBreadcrumbs }}>
+    <BreadcrumbContext.Provider value={value}>
       {children}
     </BreadcrumbContext.Provider>
   );
 }
 
-export function useBreadcrumb() {
-  const context = useContext(BreadcrumbContext);
-  if (!context) throw new Error('useBreadcrumb must be used within BreadcrumbProvider');
-  return context;
+export function useBreadcrumbContext() {
+  return useContext(BreadcrumbContext);
+}
+
+/**
+ * Substitui o último item do breadcrumb pelo nome do recurso da página
+ * (ex.: "Job OS-2024-001"). Limpa ao desmontar/navegar.
+ */
+export function useBreadcrumbLabel(label: string | null | undefined) {
+  // A.18.34: dependia de `setItems`, que é o setter cru do useState e já é
+  // estável; o comentário anterior atribuía a ele um loop de renders que não
+  // existe. O que faltava era alguém declarar o recurso aberto — agora
+  // OperatorView faz isso.
+  const { setItems } = useBreadcrumbContext();
+  useEffect(() => {
+    if (label) setItems([{ label }]);
+    return () => setItems([]);
+  }, [label, setItems]);
 }
