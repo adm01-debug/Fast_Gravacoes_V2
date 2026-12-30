@@ -25,34 +25,34 @@ serve(async (req) => {
   }
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-    const supabaseClient = createClient(supabaseUrl, supabaseServiceKey);
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    const supabaseClient = createClient(supabaseUrl, serviceRoleKey)
 
-    // Auth: accept CRON_API_KEY, service-role Bearer, or user JWT with operator/manager/admin role
-    const cronApiKey = Deno.env.get('CRON_API_KEY');
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-    const xApiKey = req.headers.get('x-api-key');
-    const bearerToken = req.headers.get('authorization')?.match(/^bearer\s+(.+)$/i)?.[1];
-
-    const isCronKey = cronApiKey && (xApiKey === cronApiKey || bearerToken === cronApiKey);
-    const isServiceRole = supabaseServiceKey && bearerToken === supabaseServiceKey;
-    let authorized = !!(isCronKey || isServiceRole);
-
-    if (!authorized && bearerToken && anonKey) {
-      const anonClient = createClient(supabaseUrl, anonKey);
-      const { data: { user } } = await anonClient.auth.getUser(bearerToken);
-      if (user) {
-        const { data: roleData } = await supabaseClient.from('user_roles').select('role').eq('user_id', user.id).maybeSingle();
-        authorized = !!roleData && ['admin', 'manager', 'operator'].includes(roleData.role as string);
+    // Allow cron invocations (no auth header) OR authenticated coordinator/admin calls
+    const authHeader = req.headers.get('Authorization')
+    if (authHeader) {
+      const userClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
+        global: { headers: { Authorization: authHeader } },
+      })
+      const { data: { user } } = await userClient.auth.getUser()
+      if (!user) {
+        return new Response(JSON.stringify({ error: 'Não autorizado' }), {
+          status: 401,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        })
       }
-    }
-
-    if (!authorized) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
+      const { data: roleData } = await supabaseClient
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id)
+        .single()
+      if (!['coordinator', 'admin'].includes(roleData?.role ?? '')) {
+        return new Response(JSON.stringify({ error: 'Sem permissão' }), {
+          status: 403,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        })
+      }
     }
 
     console.log('Starting auto-promotion check...')
@@ -66,7 +66,7 @@ serve(async (req) => {
 
     const results = []
 
-    for (const technique of techniques) {
+    for (const technique of techniques || []) {
       // 2. Count current 'ready' jobs for this technique
       const { count: readyCount, error: countError } = await supabaseClient
         .from('jobs')
@@ -162,10 +162,9 @@ serve(async (req) => {
       status: 200,
     })
 
-  } catch (error: unknown) {
+  } catch (error) {
     console.error('Unexpected error:', error)
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    return new Response(JSON.stringify({ error: message }), {
+    return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       status: 500,
     })

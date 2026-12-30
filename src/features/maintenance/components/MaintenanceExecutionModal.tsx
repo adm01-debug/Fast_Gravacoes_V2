@@ -181,42 +181,39 @@ export function MaintenanceExecutionModal({
     if (!sheet) return;
 
     const ranges = sheet?.settings_ranges || {};
+    const newAlerts: typeof activeAlerts = [];
 
-    // Use functional update so we read the *current* activeAlerts (not a stale
-    // closure capture) when preserving evidence_urls on existing alerts.
-    setActiveAlerts(prevAlerts => {
-      const newAlerts: typeof prevAlerts = [];
+    const checkRange = (name: string, value: string, range: { min?: string; max?: string } | undefined) => {
+      if (!range || (!range.min && !range.max)) return;
+      const val = parseFloat(value.replace(/[^0-9.]/g, ''));
+      if (isNaN(val) && value !== '') return;
 
-      const checkRange = (name: string, value: string, range: { min?: string; max?: string } | undefined) => {
-        if (!range || (!range.min && !range.max)) return;
-        const val = parseFloat(value.replace(/[^0-9.]/g, ''));
-        if (isNaN(val) && value !== '') return;
+      const min = range.min ? parseFloat(range.min.replace(/[^0-9.]/g, '')) : -Infinity;
+      const max = range.max ? parseFloat(range.max.replace(/[^0-9.]/g, '')) : Infinity;
 
-        const min = range.min ? parseFloat(range.min.replace(/[^0-9.]/g, '')) : -Infinity;
-        const max = range.max ? parseFloat(range.max.replace(/[^0-9.]/g, '')) : Infinity;
+      if (!isNaN(val) && (val < min || val > max)) {
+        // Find existing alert to preserve evidence_urls
+        const existingAlert = activeAlerts.find(a => a.parameter_name === name);
 
-        if (!isNaN(val) && (val < min || val > max)) {
-          const existingAlert = prevAlerts.find(a => a.parameter_name === name);
-          newAlerts.push({
-            alert_type: 'out_of_range',
-            parameter_name: name,
-            expected_range: `Mín: ${range.min || '-'} / Máx: ${range.max || '-'}`,
-            actual_value: value,
-            severity: 'critical',
-            description: `Risco de Perda: ${name} fora do intervalo recomendado (${value}).`,
-            evidence_urls: existingAlert?.evidence_urls || [],
-            is_critical_risk: true
-          });
-        }
-      };
+        newAlerts.push({
+          alert_type: 'out_of_range',
+          parameter_name: name,
+          expected_range: `Mín: ${range.min || '-'} / Máx: ${range.max || '-'}`,
+          actual_value: value,
+          severity: 'critical',
+          description: `Risco de Perda: ${name} fora do intervalo recomendado (${value}).`,
+          evidence_urls: existingAlert?.evidence_urls || [],
+          is_critical_risk: true
+        });
+      }
+    };
 
-      checkRange('Passadas de Rodo', adjustmentParams.squeegee_passes, ranges.squeegee_passes);
-      checkRange('Pressão', adjustmentParams.pressure, ranges.pressure);
-      checkRange('Velocidade', adjustmentParams.speed, ranges.speed);
-      checkRange('Temperatura', adjustmentParams.temperature, ranges.temperature);
+    checkRange('Passadas de Rodo', adjustmentParams.squeegee_passes, ranges.squeegee_passes);
+    checkRange('Pressão', adjustmentParams.pressure, ranges.pressure);
+    checkRange('Velocidade', adjustmentParams.speed, ranges.speed);
+    checkRange('Temperatura', adjustmentParams.temperature, ranges.temperature);
 
-      return newAlerts;
-    });
+    setActiveAlerts(newAlerts);
   }, [adjustmentParams, selectedSheetId, technicalSheets]);
 
   useEffect(() => {
@@ -458,7 +455,7 @@ export function MaintenanceExecutionModal({
                 </div>
               </div>
             ) : (
-              <div className="flex items-center gap-3 p-4 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700">
+              <div className="flex items-center gap-3 p-4 rounded-lg bg-warning/10 border border-warning/20 text-warning">
                 <AlertTriangle className="h-5 w-5" />
                 <p className="text-sm">Nenhum checklist configurado para este tipo de manutenção.</p>
               </div>
@@ -474,7 +471,7 @@ export function MaintenanceExecutionModal({
             {/* Technical Sheet & Adjustments */}
             <div className="space-y-4 pt-4 border-t border-border/50">
               <h3 className="text-lg font-semibold flex items-center gap-2">
-                <Zap className="h-5 w-5 text-amber-500" />
+                <Zap className="h-5 w-5 text-warning" />
                 Regulagem Técnica
               </h3>
               <div className="space-y-4">
@@ -589,12 +586,12 @@ export function MaintenanceExecutionModal({
                 {selectedSheetId && technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist && (technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.length || 0) > 0 && (
                   <div className="space-y-3 pt-2">
                     <Label className="text-sm font-semibold flex items-center gap-2">
-                      <CheckSquare className="h-4 w-4 text-emerald-500" />
+                      <CheckSquare className="h-4 w-4 text-success" />
                       Checklist de Qualidade (Obrigatório)
                     </Label>
                     <div className="grid grid-cols-1 gap-3">
                       {technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.map((item) => (
-                        <div key={item.id} className="space-y-2 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/10">
+                        <div key={item.id} className="space-y-2 p-3 rounded-lg bg-success/5 border border-success/10">
                           <div className="flex items-center gap-3">
                             <Checkbox
                               id={`quality-${item.id}`}

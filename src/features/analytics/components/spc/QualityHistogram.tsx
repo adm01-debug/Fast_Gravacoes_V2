@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, ReferenceLine, Cell } from 'recharts';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, ReferenceLine, Cell } from '@/lib/recharts';
 import { SPCParameter } from '@/features/analytics/hooks/useSPC';
 
 interface QualityHistogramProps {
@@ -18,7 +18,7 @@ export function QualityHistogram({ parameter, measurements }: QualityHistogramPr
     const max = Math.max(...values, parameter.upper_spec_limit);
     const range = max - min;
     const binCount = 10;
-    const binSize = range > 0 ? range / binCount : 1;
+    const binSize = range / binCount;
 
     const bins = Array.from({ length: binCount }, (_, i) => ({
       binStart: min + i * binSize,
@@ -38,7 +38,7 @@ export function QualityHistogram({ parameter, measurements }: QualityHistogramPr
   return (
     <Card className="glass-card">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-display uppercase tracking-wider text-muted-foreground">Distribuição de Frequência (Histograma)</CardTitle>
+        <CardTitle className="text-sm text-title uppercase tracking-wider text-muted-foreground">Distribuição de Frequência (Histograma)</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="h-48 w-full">

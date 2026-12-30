@@ -81,7 +81,7 @@ export function useDataExport(tableName: TableName) {
         });
       }
 
-      query = query.order(sortBy, { ascending: sortOrder === 'asc' }).limit(10_000);
+      query = query.order(sortBy, { ascending: sortOrder === 'asc' });
 
       const { data, error } = await query;
       if (error) throw error;
@@ -101,9 +101,6 @@ export function useDataExport(tableName: TableName) {
         downloadFile(json, `${exportFileName}.json`, 'application/json');
       }
 
-      if (data.length === 10_000) {
-        toast.warning('Exportação limitada a 10.000 registros. Pode haver dados adicionais não exportados.');
-      }
       toast.success(`${data.length} registros exportados`);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Erro desconhecido';

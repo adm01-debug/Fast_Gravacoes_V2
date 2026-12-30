@@ -37,32 +37,38 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const resendApiKey = Deno.env.get('RESEND_API_KEY');
+    
+    const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const authHeader = req.headers.get('authorization');
-    if (!authHeader?.startsWith('Bearer ')) {
+    // Require an authenticated caller and derive the identity from the JWT so a
+    // caller cannot forge device records or trigger alert emails for arbitrary
+    // users/addresses.
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
       return new Response(JSON.stringify({ error: 'Não autorizado' }), {
         status: 401,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
-    const userClient = createClient(supabaseUrl, anonKey);
-    const { data: { user }, error: authError } = await userClient.auth.getUser(
-      authHeader.replace('Bearer ', '')
-    );
-    if (authError || !user) {
-      return new Response(JSON.stringify({ error: 'Token inválido' }), {
+    const authClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user: authUser } } = await authClient.auth.getUser();
+    if (!authUser) {
+      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
         status: 401,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
       });
     }
 
-    const resendApiKey = Deno.env.get('RESEND_API_KEY');
-
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
     const deviceInfo: DeviceInfo = await req.json();
-    
+    // Trust the token, not the body, for identity fields. Do NOT fall back to
+    // the body email when the token has none — that would re-open forged
+    // alert recipients.
+    deviceInfo.user_id = authUser.id;
+    deviceInfo.user_email = authUser.email ?? '';
+
     console.log('Checking device for user:', deviceInfo.user_id);
     console.log('Device fingerprint:', deviceInfo.device_fingerprint);
 

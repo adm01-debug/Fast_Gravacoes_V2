@@ -9,7 +9,10 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
+import { QUERY_KEYS } from '@/lib/queryConfig';
 import { DbJob } from '@/features/jobs';
+import { canTransition } from '@/features/jobs/services/jobStateMachine';
+import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { safeParseInt, safeParseFloat } from '@/lib/utils';
@@ -194,12 +197,9 @@ export function ProductionRegistrationModal({
       toast.error('Quantidades não podem ser negativas');
       return;
     }
-    if (producedQuantity > job.quantity * 3) {
-      toast.error(`Quantidade produzida muito alta (máximo ${(job.quantity * 3).toLocaleString()})`);
-      return;
-    }
-    if (notes.length > 2000) {
-      toast.error('Observações excedem o limite de 2000 caracteres');
+
+    if (!canTransition(job.status as JobStatus, 'finished')) {
+      toast.error(`Job não pode ser finalizado no estado atual: "${job.status}"`);
       return;
     }
 
@@ -230,8 +230,8 @@ export function ProductionRegistrationModal({
 
       if (error) throw error;
 
-      queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['scheduling-data'] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SCHEDULING_DATA });
       toast.success('Produção finalizada com sucesso!');
       onOpenChange(false);
     } catch (error) {
@@ -282,7 +282,6 @@ export function ProductionRegistrationModal({
                 id="produced"
                 type="number"
                 min={0}
-                max={job.quantity * 3}
                 value={producedQuantity}
                 onChange={(e) => setProducedQuantity(safeParseInt(e.target.value, 0))}
                 className="bg-background"
@@ -372,7 +371,6 @@ export function ProductionRegistrationModal({
                 placeholder="Adicione observações sobre a produção..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                maxLength={2000}
                 className="bg-background min-h-[80px]"
               />
             </div>

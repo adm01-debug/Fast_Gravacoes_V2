@@ -39,19 +39,14 @@ export default function PublicTrackingPage() {
     e?.preventDefault();
     if (!query) return;
 
-    // Trim only — the query is passed via .eq() parameterized call, not injected into a filter string
-    const safeQuery = query.trim();
-    if (!safeQuery) return;
-
     setLoading(true);
     setError(null);
     setJob(null);
 
     try {
-      // Use separate parameterized queries instead of embedding user input in filter string
-      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safeQuery);
-
-      const selectClause = `
+      const { data, error: supabaseError } = await supabase
+        .from('jobs')
+        .select(`
           *,
           shipment:shipments(
             tracking_code,
@@ -60,24 +55,9 @@ export default function PublicTrackingPage() {
             actual_delivery,
             provider:shipping_providers(name)
           )
-        `;
-
-      let data = null;
-      let supabaseError = null;
-
-      if (isUUID) {
-        ({ data, error: supabaseError } = await supabase
-          .from('jobs')
-          .select(selectClause)
-          .eq('id', safeQuery)
-          .maybeSingle());
-      } else {
-        ({ data, error: supabaseError } = await supabase
-          .from('jobs')
-          .select(selectClause)
-          .eq('order_number', safeQuery)
-          .maybeSingle());
-      }
+        `)
+        .or(`order_number.eq.${query},id.eq.${query}`)
+        .maybeSingle();
 
       if (supabaseError) throw supabaseError;
 
@@ -131,7 +111,7 @@ export default function PublicTrackingPage() {
             <ShieldCheck className="h-3 w-3" />
             {t('tracking.portalName')}
           </div>
-          <h1 className="text-4xl sm:text-5xl font-display font-black tracking-tighter mb-4">
+          <h1 className="text-4xl sm:text-5xl text-title font-black tracking-tighter mb-4">
             {t('tracking.title')}
           </h1>
           <p className="text-muted-foreground max-w-md mx-auto">
