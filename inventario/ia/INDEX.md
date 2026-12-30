@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `714e72e73ec879fc92d8264da49e5408a88f72fa` (2026-12-04T21:35:23-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ab53c7124a2e7ae7e98cbca89d3f851dd10a0d57` (2026-12-03T14:53:47-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1169), SQL (292), Markdown (110), JavaScript (58), JSON (33), YAML (16), Python (13), Shell (6)
+- linguagens: TypeScript (1189), SQL (295), Markdown (110), JavaScript (56), JSON (33), YAML (16), Python (13), Shell (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1731 |
-| arquivos_codigo | 1237 |
-| linhas_codigo | 208045 |
+| arquivos_total | 1753 |
+| arquivos_codigo | 1255 |
+| linhas_codigo | 211464 |
 | rotas | 57 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
-| itens_menu | 72 |
+| itens_menu | 74 |
 | modulos | 76 |
-| componentes | 610 |
-| hooks | 196 |
+| componentes | 611 |
+| hooks | 195 |
 | edge_functions | 33 |
 | tabelas | 133 |
-| migrations | 284 |
+| migrations | 287 |
 | cron_jobs | 6 |
-| testes | 236 |
+| testes | 254 |
 | workflows | 13 |
-| scripts | 43 |
+| scripts | 42 |
 | docs_md | 110 |
 
 ## Onde ficam as coisas
 - telas: src/pages (55)
-- componentes: src/components (385), src/features (152), src/pages (55)
-- hooks: src/features (117), src/hooks (53), src/contexts (13)
+- componentes: src/components (388), src/features (150), src/pages (55)
+- hooks: src/features (116), src/hooks (53), src/contexts (13)
 - servicos_logica: src/lib (47), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (198), outro (19), tests/ (19)
+- testes: co-localizado (*.test) (216), outro (19), tests/ (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (7), scripts/graphify (5), scripts/inventario (5)
@@ -79,7 +79,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/knowledge | 0 | 0 | 15 | 13 | 1 | 14 |
 | components/layout | 0 | 0 | 12 | 41 | 1 | 15 |
 | components/machines | 0 | 0 | 10 | 21 | 3 | 19 |
-| components/navigation | 0 | 0 | 14 | 32 | 2 | 13 |
+| components/navigation | 0 | 0 | 16 | 35 | 2 | 13 |
 | components/offline | 0 | 0 | 5 | 3 | 0 | 5 |
 | components/operator | 0 | 0 | 8 | 4 | 1 | 3 |
 | components/operators | 0 | 0 | 24 | 19 | 3 | 13 |
@@ -87,23 +87,23 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/qrcode | 0 | 0 | 10 | 6 | 0 | 6 |
 | components/settings | 0 | 0 | 13 | 20 | 3 | 13 |
 | components/shift | 0 | 0 | 10 | 17 | 1 | 12 |
-| components/technical-assistant | 0 | 0 | 8 | 4 | 0 | 3 |
+| components/technical-assistant | 0 | 0 | 7 | 4 | 0 | 3 |
 | components/traceability | 0 | 0 | 13 | 17 | 1 | 8 |
-| components/ui | 0 | 0 | 51 | 4 | 0 | 1 |
+| components/ui | 0 | 0 | 52 | 11 | 0 | 1 |
 | contexts | 0 | 0 | 13 | 19 | 0 | 6 |
-| features/admin | 0 | 0 | 56 | 66 | 2 | 37 |
-| features/analytics | 0 | 0 | 76 | 56 | 3 | 40 |
+| features/admin | 0 | 0 | 56 | 66 | 2 | 38 |
+| features/analytics | 0 | 0 | 76 | 55 | 3 | 40 |
 | features/auth | 0 | 0 | 12 | 8 | 2 | 4 |
 | features/inventory | 0 | 0 | 11 | 13 | 1 | 10 |
-| features/jobs | 0 | 0 | 28 | 32 | 3 | 13 |
+| features/jobs | 0 | 0 | 27 | 31 | 3 | 13 |
 | features/maintenance | 0 | 0 | 42 | 19 | 2 | 29 |
-| features/notifications | 0 | 0 | 28 | 42 | 4 | 19 |
+| features/notifications | 0 | 0 | 25 | 42 | 4 | 19 |
 | features/packaging | 0 | 0 | 35 | 22 | 1 | 15 |
-| features/production | 0 | 0 | 25 | 29 | 1 | 19 |
+| features/production | 0 | 0 | 25 | 28 | 1 | 19 |
 | hooks | 0 | 0 | 44 | 60 | 3 | 36 |
 | hooks/abc | 0 | 0 | 5 | 6 | 0 | 7 |
 | lib | 0 | 0 | 43 | 14 | 2 | 15 |
-| pages | 71 | 55 | 55 | 213 | 15 | 113 |
+| pages | 70 | 55 | 55 | 212 | 14 | 114 |
 
 ## Rotas (url → arquivo)
 - `/` [tela] → src/pages/Index.tsx (protegida)
@@ -195,7 +195,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `new-device-alert` — tabelas: new_device_alerts, user_devices; chamada por 1 arquivo(s) do front
 - `pdf-generator` — tabelas: -; chamada por 1 arquivo(s) do front
 - `security-alert` — tabelas: security_events; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `send-email-report` — tabelas: daily_summaries, jobs; chamada por 1 arquivo(s) do front
+- `send-email-report` — tabelas: daily_summaries, jobs; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `send-loss-risk-alert` — tabelas: maintenance_records, tpm_executions, user_notification_settings; chamada por 0 arquivo(s) do front, por SQL/cron
 - `send-push-notification` — tabelas: push_notifications, push_subscriptions, user_roles; chamada por 2 arquivo(s) do front
 - `send-tpm-email` — tabelas: machines, user_notification_settings; chamada por 0 arquivo(s) do front, por SQL/cron
@@ -215,12 +215,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Integrações externas
 - SDKs: Resend, Sentry, Supabase, i18next, react-query, zod
-- hosts mais citados: api.resend.com, ai.gateway.lovable.dev, fastgravacoes.com.br, api.ipify.org, api.pwnedpasswords.com, api.supabase.com, exemplo.com, fast-gravacoes-v2.vercel.app, ipapi.co, ipwho.is, storage.invalid, xxroejpvloldkmqdydar.lovableproject.com
+- hosts mais citados: api.resend.com, ai.gateway.lovable.dev, fastgravacoes.com.br, api.ipify.org, api.pwnedpasswords.com, api.supabase.com, exemplo.com, fast-gravacoes-v2.vercel.app, ipapi.co, ipwho.is, local.invalid, storage.invalid, xxroejpvloldkmqdydar.lovableproject.com
 - webhooks recebidos: bitrix24-sync, csp-report
-- env de integração (só nomes): BACKUP_API_KEY, BITRIX24_ACCESS_TOKEN, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_REFRESH_TOKEN, BITRIX24_WEBHOOK_SECRET, BITRIX24_WEBHOOK_TOKEN, BITRIX24_WEBHOOK_URL, CRON_API_KEY, CRON_SECRET, LOVABLE_API_KEY, RESEND_API_KEY, SECRET, SENTRY_DSN, VITE_ALERT_WEBHOOK_URL, VITE_GOOGLE_ANALYTICS_ID, VITE_GOOGLE_MAPS_API_KEY, VITE_SENTRY_DSN, WEBHOOK_API_KEY, WEBHOOK_SECRET_STRIPE
+- env de integração (só nomes): BACKUP_API_KEY, BITRIX24_ACCESS_TOKEN, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_REFRESH_TOKEN, BITRIX24_WEBHOOK_SECRET, BITRIX24_WEBHOOK_TOKEN, BITRIX24_WEBHOOK_URL, CRON_API_KEY, CRON_SECRET, LOVABLE_API_KEY, RESEND_API_KEY, SECRET, SENTRY_DSN, VITE_ALERT_WEBHOOK_URL, VITE_GOOGLE_ANALYTICS_ID, VITE_GOOGLE_MAPS_API_KEY, VITE_SENTRY_DSN, WEBHOOK_API_KEY
 
 ## Permissões / papéis
-- papéis no código: coordinator (9), operator (7), user (7), admin (6), assistant (4), manager (4), system (2)
+- papéis no código: coordinator (10), admin (8), operator (7), user (7), assistant (4), manager (4), system (2)
 - enums de papel: app_role: coordinator|operator|manager|admin
 - guards: src/components/auth/ProtectedRoute.tsx, src/contexts/DirtyFormContext.tsx · rotas protegidas: 50 · públicas: /*, /auth, /install, /reset-password, /track
 - feature flags: nenhuma
@@ -229,40 +229,40 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - rotas_sem_arquivo: 0
 - rotas_nao_interpretadas: 0
 - componentes_ambiguos: 0
-- menu_sem_destino: 0
-- edges_orfas: 12 — ex.: backup-scheduler, cleanup-security-logs, cron-alert-email
+- menu_sem_destino: 2 — ex.: Estoque indisponível -> aviso-estoque, Ordens e máquinas indisponíveis -> aviso-producao
+- edges_orfas: 13 — ex.: backup-scheduler, cleanup-security-logs, cron-alert-email
 - edges_chamadas_sem_pasta: 0
 - tabelas_sem_rls: 0
 - tabelas_usadas_sem_definicao: 1 — ex.: backups
 - tabelas_so_no_types: 0
-- tabelas_com_drift_migration_vs_types: 9 — ex.: archived_jobs, business_config, jobs
-- rpcs_sem_definicao: 0
-- componentes_orfaos: 0
+- tabelas_com_drift_migration_vs_types: 13 — ex.: archived_jobs, business_config, document_versions
+- rpcs_sem_definicao: 1 — ex.: verify_audit_chain
+- componentes_orfaos: 1 — ex.: src/components/ui/responsive-table.tsx
 - componentes_com_nome_duplicado: 5 — ex.: AdjustmentParameters, DashboardSkeleton, JobQuickActions
 - scripts_orfaos: 0
 - env_usadas_nao_declaradas: 7 — ex.: DEV, NODE_ENV, PROD
-- ciclos_de_import: 5
+- ciclos_de_import: 4
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
 - não gerado neste run. uvx --from "graphifyy[sql]" graphify update .  (ou: npm run graph:build); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (80)
-- .github/workflows/ci.yml (27)
-- package-lock.json (26)
-- package.json (26)
+- docs/qa/05-PROGRESSO.md (65)
+- package-lock.json (25)
+- package.json (25)
+- .github/workflows/ci.yml (22)
 - deno.lock (19)
 - AGENTS.md (11)
 - .github/workflows/db-admin.yml (10)
+- supabase/functions/bitrix24-sync/index.ts (10)
 - .github/workflows/deploy.yml (9)
 - scripts/audit-gate.mjs (9)
-- supabase/functions/bitrix24-sync/index.ts (9)
+- src/components/operator/ProductionRegistrationModal.tsx (9)
 - supabase/functions/erp-api/index.ts (9)
 - index.html (8)
-- src/components/operator/ProductionRegistrationModal.tsx (8)
-- src/features/jobs/hooks/useJobs.ts (8)
-- src/features/jobs/services/jobsService.ts (8)
+- src/pages/PublicTrackingPage.tsx (8)
+- supabase/functions/auto-promote-jobs/index.ts (8)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -294,7 +294,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `test:watch`: `vitest`
 - `test:coverage`: `vitest run --coverage`
 - `quality:any`: `node scripts/check-any-baseline.mjs`
-- `quality:navigation`: `node scripts/check-navigation.mjs`
 - `quality:any:update`: `node scripts/check-any-baseline.mjs --update`
 - `quality:gate`: `npm run lint && npm run quality:any && npm run test && npm run test:scripts`
 - `test:scripts`: `node --test scripts/*.test.mjs scripts/ci/*.test.mjs`
@@ -367,21 +366,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
-- 2026-12-04 `714e72e73` fix: sincronizacao do CRM atualiza os campos do pedido (etapa 064)
-- 2026-12-04 `62d02032f` fix: evita sobrescrita silenciosa de OS e alinha intervalos ao custo (etapas 237 e 178)
-- 2026-12-04 `602282c4f` feat: liga importacao de dados na auditoria (etapas 199 e 290)
-- 2026-12-04 `8d09aa3e4` feat: painel de telemetria mostra Web Vitals reais (etapa 075)
-- 2026-12-04 `cd04e552a` chore: registrar etapas ja entregues no tracker (196, 282, 283, 284, 285, 085, 102, 110, 111, 112, 197)
-- 2026-12-04 `46dcbf513` feat: estado de erro visivel nas telas de BI, produtividade e TPM (etapas 166, 168, 295)
-- 2026-12-04 `88fe3c6ff` fix(ui): etapa 084 - ligar os botoes orfaos de OS travada e sugestao de otimizacao
-- 2026-12-04 `71116ea69` test(bridge): etapa 254 - travar lista de tabelas e escrita admin-only no tunel
-- 2026-12-04 `51868016d` feat(kpi): etapas 170/172 - configurar meta dos indicadores e historico de eficiencia
-- 2026-12-04 `3f6c57dd8` chore: sincronizar com a main (index.test.ts do bridge)
-- 2026-12-04 `c626be5c4` feat(auditoria): etapa 205/108 - consolidar trilhas de auditoria de OS em audit_log
-- 2026-12-04 `1c07f6e61` feat(bitrix): paginar a importacao e limitar o webhook publico (etapas 125, 126)
-- 2026-12-04 `3cd00cbdc` test(etapa 209): teste do bridge valida o codigo real, nao uma copia (#478)
-- 2026-12-04 `1f7a187e7` docs(progresso): fechar etapas 114, 123 e 130 com a verificacao do codigo
-- 2026-12-04 `14ecf8654` test(tunel): teste do bridge exercita o codigo real e defende o SEG-04 (etapa 209)
+- 2026-12-03 `ab53c7124` test(observabilidade): travas na cadeia de alerta e no túnel de banco (etapas 213, 252, 254)
+- 2026-12-03 `10a35f0d6` feat(notificacoes): preferência por categoria com tela única (etapa 198)
+- 2026-12-03 `e9ea335c6` fix(observabilidade): erros de toda a aplicação chegando ao monitoramento (etapa 210) e rótulos Gêmeo Digital
+- 2026-12-03 `17a69c9f9` fix(ui): telas de indicadores mostram falha de leitura em vez de zero
+- 2026-12-03 `36951bb98` fix(storage): recuperar as duas migrations de guarda de caminho e limites dos baldes
+- 2026-12-03 `edde5b7e9` fix(ui): fechar os buracos que sobravam da busca global e do gesto de celular (217b)
+- 2026-12-03 `e05103dd2` test(bitrix24): harness carrega paginacao real; remove varredura duplicada
+- 2026-12-03 `d38c4d078` docs(qa): marcar as etapas recuperadas das branches nao mergeadas
+- 2026-12-03 `528e92fbf` chore(deps): sobe cross-spawn para 7.1.2 via overrides
+- 2026-12-03 `6bf1a89ef` fix(ui): tirar numeros inventados e botoes mortos de 3 telas
+- 2026-12-03 `7fd7e338f` feat(ui): ligar busca global, acoes rapidas e apoio de celular (etapa 217)
+- 2026-12-03 `89df65819` fix(ui): resolver os botoes habilitados sem acao que sobraram
+- 2026-12-03 `97fc68548` feat(auditoria): aba de importacao CSV auditada e data local do Cp/Cpk
+- 2026-12-03 `40b10876f` fix(storage): aceitar image/heif nos quatro baldes de arquivo
+- 2026-12-03 `102ba173e` fix(gemeo-digital): remover botoes sem acao e selo fixo (etapa 171)
 
 ## Arquivos deste diretório
 - `inventario/ia/rotas.json`
