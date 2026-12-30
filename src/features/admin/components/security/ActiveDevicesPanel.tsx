@@ -1,7 +1,18 @@
 /* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle
+} from '@/components/ui/alert-dialog';
 import {
   Smartphone,
   Monitor,
@@ -18,21 +29,18 @@ import { useUserDevices, UserDevice } from '@/hooks/useUserDevices';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 export function ActiveDevicesPanel() {
-  const { devices, isLoading, trustDevice, untrustDevice, removeDevice, isTrusting } = useUserDevices();
-  const { confirm } = useConfirmation();
+  const { devices, isLoading, trustDevice, untrustDevice, removeDevice, isTrusting, isRemoving } = useUserDevices();
+  const [deviceToRemove, setDeviceToRemove] = useState<string | null>(null);
 
-  const handleRemove = async (deviceId: string) => {
-    const confirmado = await confirm({
-      title: 'Remover Dispositivo?',
-      description:
-        'Este dispositivo será removido da sua lista. Se alguém tentar acessar sua conta a partir dele novamente, você receberá um alerta de novo dispositivo.',
-      confirmLabel: 'Remover',
-      variant: 'destructive',
-    });
-    if (confirmado) removeDevice(deviceId);
+
+
+  const handleRemove = () => {
+    if (deviceToRemove) {
+      removeDevice(deviceToRemove);
+      setDeviceToRemove(null);
+    }
   };
 
   if (isLoading) {
@@ -71,7 +79,7 @@ export function ActiveDevicesPanel() {
                 device={device}
                 onTrust={() => trustDevice(device.id)}
                 onUntrust={() => untrustDevice(device.id)}
-                onRemove={() => void handleRemove(device.id)}
+                onRemove={() => setDeviceToRemove(device.id)}
                 isTrusting={isTrusting}
               />
             ))}
@@ -79,6 +87,35 @@ export function ActiveDevicesPanel() {
         )}
       </CardContent>
 
+      {/* Remove Confirmation Dialog */}
+      <AlertDialog open={!!deviceToRemove} onOpenChange={() => setDeviceToRemove(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remover Dispositivo?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Este dispositivo será removido da sua lista. Se alguém tentar acessar
+              sua conta a partir dele novamente, você receberá um alerta de novo dispositivo.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isRemoving}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleRemove}
+              disabled={isRemoving}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isRemoving ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  Removendo...
+                </>
+              ) : (
+                'Remover'
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }

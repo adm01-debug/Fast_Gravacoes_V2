@@ -9,7 +9,6 @@ const { banco, sessao, toastSuccess, toastError } = vi.hoisted(() => ({
     lista: { data: [] as unknown, error: null as unknown },
     remover: { data: true as unknown, error: null as unknown },
     atualizar: { error: null as unknown },
-    alteradas: { data: [{ user_id: 'op-1' }] as unknown, error: null as unknown },
     auditoria: { error: null as unknown },
     chamadas: [] as Array<{ tabela: string; metodo: string; argumentos: unknown[] }>,
     rpc: [] as unknown[][],
@@ -23,18 +22,12 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: (tabela: string) => {
       let resposta: unknown = tabela === 'user_roles' ? banco.lista : { data: { full_name: 'Coordenadora' } };
-      let atualizouUserRoles = false;
       const consulta: Record<string, unknown> = {};
       for (const metodo of ['select', 'eq', 'update', 'insert', 'maybeSingle']) {
         consulta[metodo] = (...argumentos: unknown[]) => {
           banco.chamadas.push({ tabela, metodo, argumentos });
-          if (metodo === 'update') { resposta = banco.atualizar; atualizouUserRoles = tabela === 'user_roles'; }
+          if (metodo === 'update') resposta = banco.atualizar;
           if (metodo === 'insert') resposta = banco.auditoria;
-          // PostgREST devolve as linhas alteradas quando o update pede .select():
-          // é assim que o hook distingue "alterou" de "a RLS barrou".
-          if (metodo === 'select' && atualizouUserRoles) {
-            resposta = { ...banco.alteradas, error: (banco.atualizar as { error: unknown }).error };
-          }
           return consulta;
         };
       }
