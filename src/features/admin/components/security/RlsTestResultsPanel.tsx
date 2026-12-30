@@ -76,6 +76,7 @@ export function RlsTestResultsPanel() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
+              <caption className="sr-only">Resultados dos testes de RLS</caption>
               <thead>
                 <tr className="text-left uppercase text-muted-foreground">
                   <th scope="col" className="py-2">Tabela</th>
@@ -98,7 +99,7 @@ export function RlsTestResultsPanel() {
                         {r.passed ? 'Passou' : 'Falhou'}
                       </Badge>
                       {!r.passed && r.error_message && (
-                        <p className="mt-1 text-[10px] text-destructive">{r.error_message}</p>
+                        <p className="mt-1 text-xs text-destructive">{r.error_message}</p>
                       )}
                     </td>
                   </tr>

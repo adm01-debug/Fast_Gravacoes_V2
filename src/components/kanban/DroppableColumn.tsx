@@ -1,9 +1,4 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +13,7 @@ import { useMemo } from 'react';
 import { ChevronDown, ChevronRight, AlertTriangle, Clock, Activity } from 'lucide-react';
 import { ViewMode } from './KanbanFiltersBar';
 import { useMTBFMTTR } from '@/features/production';
+import { useAlertLimits } from '@/hooks/useAlertLimits';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface DroppableColumnProps {
@@ -60,6 +56,8 @@ const statusOrder: Record<JobStatus, number> = {
   'cancelled': 8,
   'buffer': 9,
   'packaging': 10,
+  'waiting_art': 11,
+  'waiting_material': 12,
 };
 
 const WIP_LIMITS = KANBAN_WIP_LIMITS;
@@ -78,27 +76,10 @@ export function DroppableColumn({
   const [isCollapsedLocal, setIsCollapsedLocal] = useState(false);
   const isCollapsed = isCollapsedProp ?? isCollapsedLocal;
   const setIsCollapsed = setIsCollapsedProp ?? setIsCollapsedLocal;
-  const [thresholds, setThresholds] = useState({ bottleneckRiskMinutes: 480 });
-  const [entityThresholds, setEntityThresholds] = useState<Record<string, number>>({});
+  // A.10.30 / A.17.43: limites gerais e por maquina/tecnica vem de business_config.
+  const { limites, entidades } = useAlertLimits();
   const { metrics: reliabilityMetrics } = useMTBFMTTR(30);
 
-  useEffect(() => {
-    const stored = localStorage.getItem('alert-thresholds');
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        if (parsed.bottleneckRiskMinutes) {
-          setThresholds({ bottleneckRiskMinutes: parsed.bottleneckRiskMinutes });
-        }
-      } catch {
-        // Configuração corrompida no localStorage: mantém os limites padrão.
-      }
-        }
-        const entityStored = localStorage.getItem('entity-thresholds');
-        if (entityStored) {
-          try { setEntityThresholds(JSON.parse(entityStored)); } catch { /* corrupted */ }
-        }
-  }, []);
 
   const { setNodeRef, isOver } = useDroppable({
     id: status,
@@ -165,15 +146,15 @@ export function DroppableColumn({
   // In the general Kanban view, status is the ID.
   const columnLimit = useMemo(() => {
     // Check if any machine in this column has a specific threshold
-    const machineWithThreshold = jobs.map(j => j.machine_id).find(id => id && entityThresholds[id]);
-    if (machineWithThreshold) return entityThresholds[machineWithThreshold];
+    const machineWithThreshold = jobs.map(j => j.machine_id).find(id => id && entidades[id]);
+    if (machineWithThreshold) return entidades[machineWithThreshold];
 
     // Check if any technique in this column has a specific threshold
-    const techniqueWithThreshold = jobs.map(j => j.technique_id).find(id => id && entityThresholds[id]);
-    if (techniqueWithThreshold) return entityThresholds[techniqueWithThreshold];
+    const techniqueWithThreshold = jobs.map(j => j.technique_id).find(id => id && entidades[id]);
+    if (techniqueWithThreshold) return entidades[techniqueWithThreshold];
 
-    return thresholds.bottleneckRiskMinutes;
-  }, [jobs, entityThresholds, thresholds.bottleneckRiskMinutes]);
+    return limites.bottleneckRiskMinutes;
+  }, [jobs, entidades, limites.bottleneckRiskMinutes]);
 
   return (
     <div className={cn(
@@ -185,7 +166,7 @@ export function DroppableColumn({
         <Button
           variant="ghost"
           size="icon"
-          className="h-5 w-5 p-0 hover:bg-primary/10"
+          className="p-0 hover:bg-primary/10"
           onClick={() => setIsCollapsed(!isCollapsed)}
           aria-label={isCollapsed ? `Expandir ${label}` : `Recolher ${label}`}
         >
@@ -194,7 +175,7 @@ export function DroppableColumn({
         <div className={cn("p-1 rounded-md bg-card border border-border/50 shadow-sm", color)}>
           <Icon className="h-4 w-4" />
         </div>
-        <h3 className="font-semibold text-sm tracking-tight">{label}</h3>
+        <h2 className="font-semibold text-sm tracking-tight">{label}</h2>
         <Badge
           variant={isOverWip ? "destructive" : "secondary"}
           className={cn(
@@ -214,7 +195,7 @@ export function DroppableColumn({
               </div>
             </TooltipTrigger>
             <TooltipContent className="bg-red-950 border-red-500 text-red-100">
-              <p className="font-bold text-[10px] mb-1">RISCO DE QUEBRA</p>
+              <p className="font-bold text-xs mb-1">RISCO DE QUEBRA</p>
               <p className="text-[11px]">Máquinas críticas nesta coluna:</p>
               <ul className="list-disc list-inside text-[11px] mt-1">
                 {criticalMachinesInColumn.map(m => (
@@ -225,7 +206,7 @@ export function DroppableColumn({
           </Tooltip>
         )}
         {leadTimeLabel && (
-          <div className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-full border border-border/50 ml-1" title="Tempo total estimado para processar esta coluna">
+          <div className="flex items-center gap-1 text-xs font-medium text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-full border border-border/50 ml-1" title="Tempo total estimado para processar esta coluna">
             <Clock className="h-3 w-3 text-primary/70" />
             {leadTimeLabel}
           </div>
@@ -237,7 +218,7 @@ export function DroppableColumn({
         <Tooltip>
           <TooltipTrigger asChild>
             <div className="flex flex-col gap-1.5 mb-2 px-1 cursor-help group/risk">
-              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
                 <Activity className={cn(
                   "h-3 w-3",
                   totalEstimatedTime > columnLimit ? "text-red-500 animate-pulse" :
@@ -297,7 +278,7 @@ export function DroppableColumn({
                   />
                 </div>
               </div>
-              <p className="text-[10px] text-muted-foreground italic leading-relaxed">
+              <p className="text-xs text-muted-foreground italic leading-relaxed">
                 {totalEstimatedTime > columnLimit
                   ? "Esta coluna representa um gargalo crítico. O tempo de processamento excede a disponibilidade estimada."
                   : totalEstimatedTime > columnLimit * 0.7

@@ -6,6 +6,8 @@ import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfDay, endOfDay 
 import { toast } from 'sonner';
 import { useCelebration } from '@/components/ui/celebration';
 import { useAuth } from '@/features/auth';
+import { logger } from '@/lib/logger';
+import { unwrap } from '@/lib/unwrap';
 
 export interface Achievement {
   id: string;
@@ -101,7 +103,7 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
       // First try to get persisted rankings
       const { data: rankings, error } = await supabase
         .from('operator_rankings')
-        .select('*')
+        .select('id, operator_id, ranking_type, period_start, period_end, position, total_points, total_produced, efficiency_rate, quality_rate, calculated_at')
         .eq('ranking_type', period)
         .gte('period_start', periodStart.toISOString())
         .lte('period_end', periodEnd.toISOString())
@@ -117,10 +119,12 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
         return await calculateRankingsLocally(periodStart, periodEnd, period);
       }
 
-      const { data: profiles } = await supabase
+      const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
         .select('id, full_name, avatar_url')
         .in('id', operatorIds);
+      // Nome é secundário: o ranking aparece com "Operador N".
+      if (profilesError) logger.warn('Falha ao buscar nomes do ranking', profilesError, 'useGamification');
 
       const profileMap = new Map(profiles?.map(p => [p.id, p]) || []);
 
@@ -144,7 +148,7 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     queryFn: async () => {
       const { data, error } = await supabase
         .from('operator_achievements')
-        .select('*')
+        .select('id, operator_id, achievement_type, achievement_name, description, icon, points, achieved_at, period_start, period_end')
         .order('achieved_at', { ascending: false })
         .limit(50);
 
@@ -205,7 +209,7 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
   const rewardsQuery = useQuery({
     queryKey: ['gamification-rewards'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('gamification_rewards').select('*').eq('is_active', true);
+      const { data, error } = await supabase.from('gamification_rewards').select('id, name, description, cost_points, icon, color_class, stock').eq('is_active', true);
       if (error) throw error;
       return data as Reward[];
     },
@@ -378,18 +382,20 @@ async function calculateRankingsLocally(
   // (cap do PostgREST) e distorcer o ranking.
   const jobsQuery = supabase
     .from('jobs')
-    .select('*')
+    .select('id, machine_id, produced_quantity, quantity, lost_pieces')
     .eq('status', 'finished')
     .gte('actual_end_time', periodStart.toISOString())
     .lte('actual_end_time', periodEnd.toISOString())
     .order('id');
   const jobs = await fetchAllRows((o, l) => jobsQuery.range(o, o + l - 1));
 
-  const { data: assignments } = await supabase
-    .from('operator_machines')
-    .select('operator_id, machine_id');
+  // Sem o vínculo operador-máquina o ranking sairia vazio: a falha é da tela.
+  const assignments = unwrap(
+    await supabase.from('operator_machines').select('operator_id, machine_id'),
+  );
 
-  const { data: profiles } = await supabase.from('profiles').select('id, full_name, avatar_url');
+  const { data: profiles, error: profilesError } = await supabase.from('profiles').select('id, full_name, avatar_url');
+  if (profilesError) logger.warn('Falha ao buscar nomes do ranking', profilesError, 'useGamification');
 
   // Build machine to operator map
   const machineToOperator: Record<string, string> = {};

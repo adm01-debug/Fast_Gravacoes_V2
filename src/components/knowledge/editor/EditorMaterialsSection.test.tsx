@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/features/inventory', () => ({ useInventory: () => ({ items: [] }) }));
 
 import { EditorMaterialsSection } from './EditorMaterialsSection';
+import { ConfirmationProvider } from '@/contexts/ConfirmationContext';
 
 const MATERIAIS = [
   {
@@ -29,6 +30,7 @@ describe('EditorMaterialsSection — edicao de material (A.12.1)', () => {
         onDelete={vi.fn()}
         isAdding={false}
       />,
+        { wrapper: ConfirmationProvider },
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Editar material Vinil/i }));

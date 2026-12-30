@@ -34,7 +34,7 @@ export function ReportConfigPanel({
                 <div className="flex items-center justify-between">
                   <div>
                     <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center text-[10px]">2</span>
+                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs">2</span>
                       Configuração de Colunas
                     </CardTitle>
                     <CardDescription>Selecione as dimensões e métricas para o relatório</CardDescription>
@@ -99,6 +99,7 @@ export function ReportConfigPanel({
                   ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
+                      <caption className="sr-only">Configuracao do relatorio</caption>
                       <thead>
                         <tr className="bg-muted/30">
                           {selectedColumns.map(col => (
