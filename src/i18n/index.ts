@@ -82,3 +82,6 @@ export function aplicarIdiomaNoHtml(idioma: string) {
 
 i18n.on('languageChanged', aplicarIdiomaNoHtml);
 aplicarIdiomaNoHtml(i18n.language || 'pt-BR');
+
+// Type-safe translation keys
+export type TranslationKey = keyof typeof ptBR.common | keyof typeof ptBR.dashboard | keyof typeof ptBR.jobs;
