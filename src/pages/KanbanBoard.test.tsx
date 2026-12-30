@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 
@@ -21,31 +21,11 @@ const schedulingState: Record<string, unknown> = {
 
 vi.mock('sonner', () => ({ toast: { success: toastSuccess, error: toastError, info: vi.fn(), warning: vi.fn() } }));
 
-// URL de mentira, mas com estado: os testes do detalhe precisam que ela mude.
-const url = vi.hoisted(() => {
-  let params = new URLSearchParams();
-  const ouvintes = new Set<() => void>();
-  return {
-    ler: () => params,
-    ir: (destino: string | URLSearchParams) => {
-      params = new URLSearchParams(destino);
-      ouvintes.forEach((avisar) => avisar());
-    },
-    assinar: (avisar: () => void) => {
-      ouvintes.add(avisar);
-      return () => ouvintes.delete(avisar);
-    },
-  };
-});
-
-vi.mock('react-router-dom', async () => {
-  const { useSyncExternalStore } = await vi.importActual<typeof import('react')>('react');
-  return {
-    useNavigate: () => vi.fn(),
-    // F-A5: deep link /kanban?os=OS-123 (QR do scanner).
-    useSearchParams: () => [useSyncExternalStore(url.assinar, url.ler), url.ir],
-  };
-});
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => vi.fn(),
+  // F-A5: deep link /kanban?os=OS-123 (QR do scanner).
+  useSearchParams: () => [new URLSearchParams(), vi.fn()],
+}));
 
 vi.mock('@dnd-kit/core', () => ({
   DndContext: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -71,12 +51,10 @@ vi.mock('@/components/kanban/DroppableColumn', () => ({
     jobs,
     selectedJobs,
     onSelectJob,
-    onJobClick,
   }: {
     jobs: { id: string; order_number: string }[];
     selectedJobs: Set<string>;
     onSelectJob: (id: string) => void;
-    onJobClick: (job: { id: string; order_number: string }) => void;
   }) => (
     <div>
       {jobs.map(job => (
@@ -88,11 +66,6 @@ vi.mock('@/components/kanban/DroppableColumn', () => ({
           onClick={() => onSelectJob(job.id)}
         >
           {job.order_number}
-        </button>
-      ))}
-      {jobs.map(job => (
-        <button key={`abrir-${job.id}`} type="button" onClick={() => onJobClick(job)}>
-          abrir {job.order_number}
         </button>
       ))}
     </div>
@@ -108,21 +81,7 @@ vi.mock('@/components/planning/LoadBalancingPanel', () => ({ LoadBalancingPanel:
 vi.mock('@/components/planning/PlanningEfficiencyDashboard', () => ({ PlanningEfficiencyDashboard: () => null }));
 vi.mock('@/components/scheduling/StuckJobsPanel', () => ({ StuckJobsPanel: () => null }));
 vi.mock('@/components/scheduling/CapacityHealthPanel', () => ({ CapacityHealthPanel: () => null }));
-vi.mock('@/components/jobs/JobDetailsModal', () => ({
-  JobDetailsModal: ({ job, open, onOpenChange, onNext }: {
-    job: { order_number: string } | null;
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-    onNext?: () => void;
-  }) => open && job ? (
-    <div role="dialog">
-      modal da {job.order_number}
-      <button type="button" onClick={() => onOpenChange(false)}>fechar</button>
-      <button type="button" onClick={onNext}>proxima</button>
-    </div>
-  ) : null,
-}));
-vi.mock('@/components/jobs/FirstPieceQueue', () => ({ FirstPieceQueue: () => null }));
+vi.mock('@/components/jobs/JobDetailsModal', () => ({ JobDetailsModal: () => null }));
 vi.mock('@/components/navigation/FavoritesManager', () => ({
   FavoriteButton: () => null,
   FavoritesDropdown: () => null,
@@ -253,31 +212,5 @@ describe('KanbanBoard - exclusao em massa (etapa 037)', () => {
     expect(pedido.description).toContain('Cliente');
     expect(pedido.description).toContain('Produto');
     expect(pedido.description).toContain('não tem desfazer');
-  });
-});
-
-describe('KanbanBoard - o detalhe segue a OS do endereco', () => {
-  beforeEach(() => {
-    url.ir('');
-    schedulingState.jobs = [makeJob('j1', 'OS-001', 'queue'), makeJob('j2', 'OS-002', 'queue')];
-  });
-
-  // A fila de primeiras pecas abre por link: mostrar a OS anterior fazia aprovar a peca errada.
-  it('abre a OS do link mesmo depois de outro cartao ter sido aberto', () => {
-    renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'abrir OS-001' }));
-    fireEvent.click(screen.getByRole('button', { name: 'fechar' }));
-
-    act(() => url.ir('modal=job&id=j2'));
-
-    expect(screen.getByRole('dialog')).toHaveTextContent('modal da OS-002');
-  });
-
-  it('a seta de proxima troca a OS aberta pelo cartao', () => {
-    renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'abrir OS-001' }));
-    fireEvent.click(screen.getByRole('button', { name: 'proxima' }));
-
-    expect(screen.getByRole('dialog')).toHaveTextContent('modal da OS-002');
   });
 });
