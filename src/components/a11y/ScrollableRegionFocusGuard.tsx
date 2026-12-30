@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
+import { useThrottle } from "@/hooks/useThrottle";
 
 /**
  * Guarda global do `scrollable-region-focusable` (axe / WCAG 2.1.1).
@@ -13,7 +14,11 @@ import { useEffect } from "react";
  * RecentJobsTable, CalendarTimeline, FactoryHeatmap, OEEMachineTable) nao sao
  * tocados: o guard so age em quem ainda nao tem parada de Tab.
  */
-const CANDIDATOS = '[class*="overflow"]';
+// Radix ScrollArea escreve o overflow no *inline style* do viewport
+// (`overflow: hidden scroll`), nao em classe — so o seletor por classe deixava
+// esses viewports de fora e o sweep axe pegou um deles rolavel sem parada de Tab
+// logo depois de os dados da rota `/` chegarem.
+const CANDIDATOS = '[class*="overflow"],[style*="overflow"],[data-radix-scroll-area-viewport]';
 const FOCAVEIS =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 const MARCA = 'data-scroll-focus-guard';
@@ -52,6 +57,11 @@ function sincronizar(el: HTMLElement): void {
 }
 
 export function ScrollableRegionFocusGuard() {
+  // A.18b.9: arrastar a janela dispara `resize` dezenas de vezes por segundo.
+  // O throttle segura a rajada; o timeout interno continua coalescendo o resto.
+  const aoRedimensionar = useCallback(() => {}, []);
+  const resizeThrottled = useThrottle(aoRedimensionar, 150);
+
   useEffect(() => {
     let agendado = 0;
 
@@ -65,8 +75,13 @@ export function ScrollableRegionFocusGuard() {
       agendado = window.setTimeout(varrer, 120);
     };
 
+    const aoRedimensionarJanela = () => {
+      resizeThrottled();
+      agendar();
+    };
+
     agendar();
-    window.addEventListener('resize', agendar);
+    window.addEventListener('resize', aoRedimensionarJanela);
     const observador = new MutationObserver(agendar);
     observador.observe(document.body, {
       childList: true,
@@ -80,10 +95,10 @@ export function ScrollableRegionFocusGuard() {
 
     return () => {
       window.clearTimeout(agendado);
-      window.removeEventListener('resize', agendar);
+      window.removeEventListener('resize', aoRedimensionarJanela);
       observador.disconnect();
     };
-  }, []);
+  }, [resizeThrottled]);
 
   return null;
 }
