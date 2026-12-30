@@ -22,7 +22,7 @@ describe('A.18b.42 — exclusão de foto usa o diálogo do sistema', () => {
       const codigo = ler(tela);
       expect(codigo).toMatch(/useConfirmation/);
       expect(codigo).toMatch(/variant:\s*'destructive'/);
-      expect(codigo).toMatch(/Excluir permanentemente esta foto\?/);
+      expect(codigo).toMatch(/Excluir foto do servidor\?/);
     });
   }
 });
