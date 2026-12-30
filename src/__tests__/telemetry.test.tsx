@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, fireEvent, waitFor } from '@testing-library/react';
+import { screen } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { TelemetryCharts } from '@/components/admin/telemetry/TelemetryCharts';
 import React from 'react';
@@ -37,6 +38,8 @@ vi.mock('recharts', () => {
     Line: () => null,
     BarChart: MockComponent,
     Bar: () => null,
+    AreaChart: MockComponent,
+    Area: () => null,
     PieChart: MockComponent,
     Pie: ({ children }: any) => React.createElement('div', null, children),
     Cell: () => null,
@@ -44,6 +47,7 @@ vi.mock('recharts', () => {
     YAxis: () => null,
     CartesianGrid: () => null,
     Tooltip: () => null,
+    Legend: () => null,
   };
 });
 
