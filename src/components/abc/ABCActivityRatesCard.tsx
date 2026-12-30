@@ -6,9 +6,6 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { ABCActivity, ABCCostPool, ABCActivityRate } from '@/hooks/useABCCosts';
-import { toast } from 'sonner';
-import { formatDateOnly } from '@/lib/dateUtils';
-import { formatarMoeda } from "@/lib/format";
 
 interface ABCActivityRatesCardProps {
   activities: ABCActivity[];
@@ -30,11 +27,11 @@ const costDriverLabels: Record<string, string> = {
   labor_hours: 'Hora Trabalho',
 };
 
-export function ABCActivityRatesCard({
-  activities,
-  costPools,
+export function ABCActivityRatesCard({ 
+  activities, 
+  costPools, 
   activityRates,
-  onUpdateRate
+  onUpdateRate 
 }: ABCActivityRatesCardProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editData, setEditData] = useState({
@@ -42,9 +39,9 @@ export function ABCActivityRatesCard({
     rate_per_unit: '',
   });
 
-  const currentMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`
+  const currentMonth = new Date().toISOString().slice(0, 7);
   const periodStart = `${currentMonth}-01`;
-  const periodEnd = formatDateOnly(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0));
+  const periodEnd = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split('T')[0];
 
   const handleEdit = (activity: ABCActivity) => {
     const currentRate = activityRates.find(
@@ -53,31 +50,20 @@ export function ABCActivityRatesCard({
     setEditingId(activity.id);
     setEditData({
       cost_pool_id: currentRate?.cost_pool_id || '',
-      rate_per_unit: currentRate?.rate_per_unit != null ? String(currentRate.rate_per_unit) : '',
+      rate_per_unit: currentRate?.rate_per_unit?.toString() || '',
     });
   };
 
   const handleSave = (activityId: string) => {
-    // Sem pool de custo a gravação falha no banco (cost_pool_id é obrigatório):
-    // avisa e mantém o editor aberto em vez de fechar como se tivesse gravado.
-    if (!editData.cost_pool_id) {
-      toast.error('Selecione o pool de custo antes de salvar a taxa.');
-      return;
+    if (editData.cost_pool_id && editData.rate_per_unit) {
+      onUpdateRate({
+        activity_id: activityId,
+        cost_pool_id: editData.cost_pool_id,
+        rate_per_unit: parseFloat(editData.rate_per_unit),
+        period_start: periodStart,
+        period_end: periodEnd,
+      });
     }
-
-    const rate = Number(editData.rate_per_unit);
-    if (editData.rate_per_unit.trim() === '' || !Number.isFinite(rate) || rate < 0) {
-      toast.error('Informe uma taxa por unidade válida (zero ou maior).');
-      return;
-    }
-
-    onUpdateRate({
-      activity_id: activityId,
-      cost_pool_id: editData.cost_pool_id,
-      rate_per_unit: rate,
-      period_start: periodStart,
-      period_end: periodEnd,
-    });
     setEditingId(null);
   };
 
@@ -89,7 +75,7 @@ export function ABCActivityRatesCard({
   return (
     <Card className="card-glass">
       <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-2 text-title">
+        <CardTitle className="flex items-center gap-2 text-lg font-display">
           <Activity className="h-5 w-5 text-primary" />
           Taxas por Atividade
         </CardTitle>
@@ -102,13 +88,13 @@ export function ABCActivityRatesCard({
           const pool = costPools.find(p => p.id === currentRate?.cost_pool_id);
 
           return (
-            <div
-              key={activity.id}
+            <div 
+              key={activity.id} 
               className="p-4 rounded-lg border border-border/50 bg-card/50 space-y-3"
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="font-medium">{activity.name}</h3>
+                  <h4 className="font-medium">{activity.name}</h4>
                   <p className="text-sm text-muted-foreground">{activity.description}</p>
                 </div>
                 <Badge variant="secondary" className="text-xs">
@@ -118,8 +104,8 @@ export function ABCActivityRatesCard({
 
               {editingId === activity.id ? (
                 <div className="flex items-center gap-2">
-                  <Select
-                    value={editData.cost_pool_id}
+                  <Select 
+                    value={editData.cost_pool_id} 
                     onValueChange={(v) => setEditData(prev => ({ ...prev, cost_pool_id: v }))}
                   >
                     <SelectTrigger className="w-[180px] h-9">
@@ -145,10 +131,10 @@ export function ABCActivityRatesCard({
                     />
                     <span className="text-sm text-muted-foreground">/unidade</span>
                   </div>
-                  <Button size="icon" variant="ghost" aria-label="Salvar taxa" title={!editData.cost_pool_id ? 'Selecione o pool de custo para salvar' : undefined} disabled={!editData.cost_pool_id} onClick={() => handleSave(activity.id)}>
+                  <Button size="icon" variant="ghost" className="h-9 w-9" onClick={() => handleSave(activity.id)}>
                     <Save className="h-4 w-4 text-green-500" />
                   </Button>
-                  <Button size="icon" variant="ghost" aria-label="Cancelar edição" onClick={handleCancel}>
+                  <Button size="icon" variant="ghost" className="h-9 w-9" onClick={handleCancel}>
                     <X className="h-4 w-4 text-red-500" />
                   </Button>
                 </div>
@@ -159,7 +145,7 @@ export function ABCActivityRatesCard({
                       <>
                         <Badge variant="outline">{pool.name}</Badge>
                         <span className="font-mono font-semibold text-primary">
-                          {formatarMoeda(Number(currentRate?.rate_per_unit || 0), { casasDecimais: 4 })}
+                          R$ {Number(currentRate?.rate_per_unit || 0).toFixed(4)}
                         </span>
                         <span className="text-sm text-muted-foreground">
                           /{costDriverLabels[activity.cost_driver]?.toLowerCase() || 'unidade'}
