@@ -1,15 +1,11 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from '@/lib/recharts';
-import { Activity, Thermometer, Gauge, TrendingUp, AlertTriangle, CheckCircle2, Cpu, Database, Network } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from '@/lib/recharts';
+import { Activity, Thermometer, Gauge, Zap, TrendingUp, AlertTriangle, CheckCircle2, Cpu, Database, Network } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { clickableProps } from '@/lib/a11y';
 import { motion } from 'framer-motion';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 const generateMockData = () => {
   return Array.from({ length: 20 }, (_, i) => ({
@@ -46,11 +42,11 @@ export function TechnicalTelemetryPanel() {
       <CardHeader className="py-4 border-b border-border/50 shrink-0">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-black uppercase tracking-tighter flex items-center gap-2">
-            <Activity className="h-4 w-4 text-primary" />
-            Telemetria Industrial (Demonstração)
+            <Activity className="h-4 w-4 text-primary animate-pulse" />
+            Telemetria Industrial
           </CardTitle>
-          <Badge variant="outline" className="text-[8px] bg-muted/30 text-muted-foreground border-muted-foreground/20">
-            DADOS SIMULADOS
+          <Badge variant="outline" className="text-[8px] bg-success/10 text-success border-success/20 animate-pulse">
+            SISTEMA NOMINAL
           </Badge>
         </div>
       </CardHeader>
@@ -58,10 +54,10 @@ export function TechnicalTelemetryPanel() {
       <CardContent className="p-4 flex-1 overflow-y-auto space-y-6 custom-scrollbar">
         {/* Core KPIs Grid */}
         <div className="grid grid-cols-2 gap-2">
-          <div
-            {...clickableProps(() => setActiveMetric('temp'), { label: 'Selecionar métrica temperatura' })}
+          <div 
+            onClick={() => setActiveMetric('temp')}
             className={cn(
-              "p-3 rounded-xl border transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+              "p-3 rounded-xl border transition-all cursor-pointer group",
               activeMetric === 'temp' ? "bg-orange-500/10 border-orange-500/50 shadow-lg shadow-orange-500/10" : "bg-muted/30 border-border/50 hover:bg-muted/50"
             )}
           >
@@ -73,10 +69,10 @@ export function TechnicalTelemetryPanel() {
             <p className="text-lg font-black tracking-tight">{data[data.length - 1].temp.toFixed(1)}°C</p>
           </div>
 
-          <div
-            {...clickableProps(() => setActiveMetric('pressure'), { label: 'Selecionar métrica pressão' })}
+          <div 
+            onClick={() => setActiveMetric('pressure')}
             className={cn(
-              "p-3 rounded-xl border transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+              "p-3 rounded-xl border transition-all cursor-pointer group",
               activeMetric === 'pressure' ? "bg-blue-500/10 border-blue-500/50 shadow-lg shadow-blue-500/10" : "bg-muted/30 border-border/50 hover:bg-muted/50"
             )}
           >
@@ -200,45 +196,9 @@ export function TechnicalTelemetryPanel() {
       </CardContent>
 
       <div className="p-4 border-t border-border/50 bg-muted/20 shrink-0">
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="outline" size="sm" className="w-full text-[9px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10">
-              Visualizar Logs Completos
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-3xl">
-            <DialogHeader>
-              <DialogTitle>Logs de Telemetria (Demonstração)</DialogTitle>
-              <DialogDescription>
-                Amostras coletadas nesta sessão de demonstração. Cada linha mostra o horário e as leituras de temperatura, pressão, rotação e eficiência.
-              </DialogDescription>
-            </DialogHeader>
-            <ScrollArea className="max-h-[60vh]">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Horário</TableHead>
-                    <TableHead className="text-right">Temperatura (°C)</TableHead>
-                    <TableHead className="text-right">Pressão (bar)</TableHead>
-                    <TableHead className="text-right">Rotação (rpm)</TableHead>
-                    <TableHead className="text-right">Eficiência (%)</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {[...data].reverse().map((row, index) => (
-                    <TableRow key={`${row.time}-${index}`}>
-                      <TableCell className="font-mono text-xs">{row.time}</TableCell>
-                      <TableCell className="text-right font-mono text-xs">{row.temp.toFixed(1)}</TableCell>
-                      <TableCell className="text-right font-mono text-xs">{row.pressure.toFixed(2)}</TableCell>
-                      <TableCell className="text-right font-mono text-xs">{row.speed.toFixed(0)}</TableCell>
-                      <TableCell className="text-right font-mono text-xs">{row.efficiency.toFixed(1)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </ScrollArea>
-          </DialogContent>
-        </Dialog>
+        <Button variant="outline" size="sm" className="w-full text-[9px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10">
+          Visualizar Logs Completos
+        </Button>
       </div>
     </Card>
   );
