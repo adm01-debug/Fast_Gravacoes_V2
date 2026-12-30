@@ -51,7 +51,6 @@ export interface NotificationPreferences {
   realtimeAlerts: {
     delayedJobs: boolean;
     lowBuffer: boolean;
-    criticalBuffer: boolean;
     bottleneck: boolean;
     statusChanges: boolean;
     productionComplete: boolean;
@@ -94,7 +93,6 @@ const DEFAULT_PREFERENCES: NotificationPreferences = {
   realtimeAlerts: {
     delayedJobs: true,
     lowBuffer: true,
-    criticalBuffer: true,
     bottleneck: true,
     statusChanges: false,
     productionComplete: false,

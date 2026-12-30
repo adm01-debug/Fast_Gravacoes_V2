@@ -16,7 +16,6 @@ interface State {
 }
 
 export class GlobalErrorBoundary extends Component<Props, State> {
-  public static readonly displayName = 'GlobalErrorBoundary';
   public state: State = {
     hasError: false,
     error: null
@@ -115,7 +114,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
                   className="flex items-center gap-2 h-11 font-bold uppercase tracking-widest text-[10px] shadow-glow-primary"
                 >
                   <RefreshCw className="h-4 w-4" />
-                  Tentar novamente
+                  Recarregar
                 </Button>
               </div>
 

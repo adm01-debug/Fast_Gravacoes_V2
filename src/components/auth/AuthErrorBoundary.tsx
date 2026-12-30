@@ -15,7 +15,6 @@ interface State {
 }
 
 export class AuthErrorBoundary extends Component<Props, State> {
-  public static readonly displayName = 'AuthErrorBoundary';
   public state: State = {
     hasError: false,
     error: null

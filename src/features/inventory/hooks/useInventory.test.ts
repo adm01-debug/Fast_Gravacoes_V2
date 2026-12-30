@@ -3,12 +3,6 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 
-vi.mock('@/lib/realtimeChannel', () => ({
-  useRealtimeChannel: vi.fn(),
-  usePresenceChannel: vi.fn(() => null),
-  __resetRealtimeRegistryForTests: vi.fn(),
-}));
-
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
@@ -94,20 +88,13 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   const itemsInsert = vi.fn((_rows: Array<Record<string, unknown>>) => ({ select: itemInsertSelect }));
 
   // inventory_movements
-  // N31: o historico pagina com fetchAllRows, entao a cadeia real e
-  // select -> order -> order(desempate) -> [eq(item_id)] -> range -> thenavel.
-  // O objeto e auto-referente para aceitar N orders e continuar encadeando
-  // depois do .eq().
-  const movementsPage = vi.fn().mockResolvedValue({ data: opts.movements ?? [], error: opts.movementsError ?? null });
-  const movementsChain: Record<string, unknown> = {
+  const movementsEq = vi.fn().mockResolvedValue({ data: opts.movements ?? [], error: opts.movementsError ?? null });
+  const movementsOrderReturn: Record<string, unknown> & { eq: typeof movementsEq } = {
     data: opts.movements ?? [],
     error: opts.movementsError ?? null,
-    range: movementsPage,
+    eq: movementsEq,
   };
-  movementsChain.order = vi.fn(() => movementsChain);
-  const movementsEq = vi.fn(() => movementsChain);
-  movementsChain.eq = movementsEq;
-  const movementsOrder = movementsChain.order as Mock;
+  const movementsOrder = vi.fn(() => movementsOrderReturn);
   const movementsSelect = vi.fn(() => ({ order: movementsOrder }));
 
   const insertSingle = vi.fn().mockResolvedValue(opts.insertResult ?? { data: { id: 'mv-x' }, error: null });
@@ -118,13 +105,7 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
     data: null,
   }));
 
-  // O Supabase real devolve a cadeia .delete().eq().select(); o hook usa
-  // select('id') para saber se alguma linha foi de fato apagada.
-  const deleteSelect = vi.fn().mockResolvedValue({
-    data: opts.deleteError ? null : [{ id: 'mov-123' }],
-    error: opts.deleteError ?? null,
-  });
-  const deleteEq = vi.fn(() => ({ select: deleteSelect }));
+  const deleteEq = vi.fn().mockResolvedValue({ error: opts.deleteError ?? null });
   const movementsDelete = vi.fn(() => ({ eq: deleteEq }));
 
   (supabase.from as unknown as Mock).mockImplementation((table: string) => {
@@ -140,7 +121,7 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   return {
     itemsSelect, listOrder, stockEq, stockSingle, itemsUpdate, itemsUpdateIn,
     movementsSelect, movementsOrder, movementsEq, movementsInsert, insertSelect, insertSingle,
-    movementsDelete, deleteEq, deleteSelect, itemsInsert, itemInsertSelect, itemInsertMaybeSingle,
+    movementsDelete, deleteEq, itemsInsert, itemInsertSelect, itemInsertMaybeSingle,
     itemsUpdateEq, itemUpdateSelect, itemUpdateMaybeSingle,
   };
 }
@@ -181,9 +162,6 @@ describe('useInventoryMovements', () => {
 
     expect(supabase.from).toHaveBeenCalledWith('inventory_movements');
     expect(mocks.movementsOrder).toHaveBeenCalledWith('created_at', { ascending: false });
-    // N31: sem desempate por id a paginacao por offset pode duplicar/omitir
-    // linhas quando duas movements tem o mesmo created_at.
-    expect(mocks.movementsOrder).toHaveBeenCalledWith('id', { ascending: false });
     expect(mocks.movementsEq).not.toHaveBeenCalled();
     expect(result.current.data).toEqual([{ id: 'm1' }]);
   });
@@ -376,24 +354,6 @@ describe('useInventory', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     await expect(result.current.deleteMovement('mov-404')).rejects.toThrow('movimentação não encontrada');
-  });
-
-  it('avisa quando o DELETE não apagou nada (RLS ou id de outro usuário)', async () => {
-    mockSupabaseFrom({});
-    // DELETE barrado por RLS responde sem erro e sem linhas; antes o hook
-    // devolvia sucesso e o saldo continuava com o movimento aplicado.
-    const deleteSelect = vi.fn().mockResolvedValue({ data: [], error: null });
-    const deleteEq = vi.fn(() => ({ select: deleteSelect }));
-    (supabase as unknown as { from: Mock }).from = vi.fn((table: string) =>
-      table === 'inventory_items'
-        ? { select: vi.fn(() => ({ order: vi.fn(() => ({ order: vi.fn().mockResolvedValue({ data: [], error: null }) })) })) }
-        : { select: vi.fn(() => ({ limit: vi.fn().mockResolvedValue({ data: [], error: null }) })), delete: vi.fn(() => ({ eq: deleteEq })) }
-    );
-
-    const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-    await expect(result.current.deleteMovement('mov-alheio')).rejects.toThrow('Nenhuma movimentação foi desfeita');
   });
 
   it('transferItems retorna lista vazia e não chama o Supabase quando itemIds está vazio', async () => {

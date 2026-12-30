@@ -1,4 +1,4 @@
-import { useState, useMemo, useId } from 'react';
+import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
@@ -45,7 +45,6 @@ const roleColors: Record<AppRole, string> = {
 };
 
 export function UserManagement() {
-  const campoUid = useId();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { user: currentUser } = useAuth();
@@ -485,15 +484,15 @@ export function UserManagement() {
                       {selectedUser?.id === currentUser?.id && (
                         <>
                           <div className="space-y-2">
-                            <Label htmlFor={`${campoUid}-1`}>{t('operators.fullName')}</Label>
-                            <Input id={`${campoUid}-1`}
+                            <Label>{t('operators.fullName')}</Label>
+                            <Input
                               value={editForm.full_name}
                               onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor={`${campoUid}-2`}>Telefone</Label>
-                            <Input id={`${campoUid}-2`}
+                            <Label>Telefone</Label>
+                            <Input
                               value={editForm.phone}
                               onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
                             />
@@ -501,12 +500,12 @@ export function UserManagement() {
                         </>
                       )}
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-3`}>Papel</Label>
+              <Label>Papel</Label>
               <Select
                 value={editForm.role}
                 onValueChange={(value: AppRole) => setEditForm({ ...editForm, role: value })}
               >
-                <SelectTrigger id={`${campoUid}-3`}>
+                <SelectTrigger>
                   <SelectValue placeholder="Sem papel (sem acesso)" />
                 </SelectTrigger>
                 <SelectContent>
@@ -571,8 +570,8 @@ export function UserManagement() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-4`}>{t('auth.email')}</Label>
-              <Input id={`${campoUid}-4`}
+              <Label>{t('auth.email')}</Label>
+              <Input
                 type="email"
                 placeholder="email@exemplo.com"
                 value={inviteEmail}
@@ -580,24 +579,24 @@ export function UserManagement() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-5`}>Nome completo</Label>
-              <Input id={`${campoUid}-5`}
+              <Label>Nome completo</Label>
+              <Input
                 placeholder="Nome que aparece no sistema"
                 value={inviteFullName}
                 onChange={(e) => setInviteFullName(e.target.value)}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-6`}>Telefone (opcional)</Label>
-              <Input id={`${campoUid}-6`}
+              <Label>Telefone (opcional)</Label>
+              <Input
                 placeholder="(11) 99999-9999"
                 value={invitePhone}
                 onChange={(e) => setInvitePhone(e.target.value)}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-7`}>Senha inicial</Label>
-              <Input id={`${campoUid}-7`}
+              <Label>Senha inicial</Label>
+              <Input
                 type="password"
                 placeholder="Mín. 8 caracteres, com maiúscula, minúscula e número"
                 value={invitePassword}
@@ -606,12 +605,12 @@ export function UserManagement() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-8`}>Papel Inicial</Label>
+              <Label>Papel Inicial</Label>
               <Select
                 value={inviteRole}
                 onValueChange={(value: AppRole) => setInviteRole(value)}
               >
-                <SelectTrigger id={`${campoUid}-8`}>
+                <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
