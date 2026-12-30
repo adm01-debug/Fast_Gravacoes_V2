@@ -1,72 +1,43 @@
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { authenticate, requireRole } from "../_shared/auth.ts";
+import { authenticate, requireElevatedAal2 } from "../_shared/auth.ts";
 import { isWriteAllowedForRoles, validateBridgeRequest } from "./policy.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
+import {
+  campo as campoInvalido,
+  resolverVersaoDeContrato,
+  respostaDeContratoInvalido,
+  respostaDeJsonInvalido,
+  respostaDeVersaoNaoSuportada,
+} from "../_shared/contractError.ts";
+// Logica pura num modulo proprio para ser testavel: index.ts chama Deno.serve
+// no topo e nao e importavel fora do Deno (etapa 209).
+import {
+  buildTelemetryPayload,
+  classifySeverity,
+  validateColumns,
+  type TelemetryPayload,
+} from "./telemetry.ts";
+export { buildTelemetryPayload, classifySeverity, validateColumns };
 
 export { ALLOWED_RPCS, ALLOWED_TABLES, isWriteAllowedForRoles, validateBridgeRequest, WRITE_ACTIONS } from "./policy.ts";
 
-interface TelemetryPayload {
-  operation: string;
-  table_name?: string | null;
-  rpc_name?: string | null;
-  duration_ms: number;
-  record_count?: number | null;
-  query_limit?: number | null;
-  query_offset?: number | null;
-  count_mode?: string | null;
-  severity: string;
-  error_message?: string | null;
-  user_id?: string | null;
-}
-
-/** Classify query duration into severity levels */
-export function classifySeverity(durationMs: number, hasError: boolean): string {
-  if (hasError) return "error";
-  if (durationMs >= 8000) return "very_slow";
-  if (durationMs >= 3000) return "slow";
-  return "normal";
-}
-
-/** Build a telemetry payload from request data */
-export function buildTelemetryPayload(
-  operation: string,
-  tableName: string | null,
-  rpcName: string | null,
-  durationMs: number,
-  opts: {
-    recordCount?: number | null;
-    queryLimit?: number | null;
-    queryOffset?: number | null;
-    countMode?: string | null;
-    errorMessage?: string | null;
-    userId?: string | null;
-  } = {}
-): TelemetryPayload {
-  const hasError = !!opts.errorMessage;
-  return {
-    operation,
-    table_name: tableName,
-    rpc_name: rpcName,
-    duration_ms: Math.max(0, Math.round(durationMs)),
-    record_count: opts.recordCount ?? null,
-    query_limit: opts.queryLimit ?? null,
-    query_offset: opts.queryOffset ?? null,
-    count_mode: opts.countMode ?? null,
-    severity: classifySeverity(durationMs, hasError),
-    error_message: opts.errorMessage ?? null,
-    user_id: opts.userId ?? null,
-  };
-}
-
-/** Persist telemetry to the database (fire-and-forget) */
+/**
+ * Persist telemetry to the database (fire-and-forget).
+ *
+ * A.9.53/A.9.106: a RLS de `query_telemetry` so aceita INSERT de `authenticated`
+ * (`auth.uid() IS NOT NULL`); com a service_role o `auth.uid()` e nulo e o
+ * insert era recusado — por isso a tabela nunca teve linha. O registro vai com
+ * o token do proprio usuario da requisicao quando ele existe.
+ */
 export async function emitTelemetry(
   supabaseUrl: string,
-  serviceRoleKey: string,
+  supabaseKey: string,
   payload: TelemetryPayload
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const supabase = createClient(supabaseUrl, supabaseKey);
     const { error } = await supabase.from("query_telemetry").insert(payload);
     if (error) {
       console.error("[emitTelemetry] Insert error:", error.message);
@@ -78,21 +49,6 @@ export async function emitTelemetry(
     console.error("[emitTelemetry] Exception:", msg);
     return { success: false, error: msg };
   }
-}
-
-/**
- * Validates a columns string to prevent FK path traversal.
- * Only simple comma-separated identifiers are allowed — no spaces, no nested
- * selects, no FK relationship expansion (e.g. "*, related_table(*)").
- */
-const COLUMNS_PATTERN = /^[a-zA-Z_][a-zA-Z0-9_]*(,[a-zA-Z_][a-zA-Z0-9_]*)*$/;
-
-export function validateColumns(columns: unknown): string | null {
-  if (!columns || columns === "*") return "*";
-  if (typeof columns !== "string") return null;
-  const trimmed = columns.trim();
-  if (!COLUMNS_PATTERN.test(trimmed)) return null;
-  return trimmed;
 }
 
 // Deno Deploy chama `serve` no topo do módulo; sob `deno test` o import
@@ -122,23 +78,67 @@ if (import.meta.main) {
         log.warn("auth.rejected");
         return auth.response;
       }
+      // BD-12 (etapas 218..223) removeu a policy de INSERT do navegador nas
+      // trilhas: com o token do usuário o insert em `query_telemetry` passou a
+      // ser recusado e o bridge ficou sem registrar nada. A trilha agora só
+      // aceita escrita de servidor — a identidade segue vinculada porque o
+      // payload leva `userId` de `auth.ctx` (ver `buildTelemetryPayload`).
+      const telemetryKey = serviceRoleKey;
 
       // Este bridge roda com service-role (bypass de RLS) — restrito a
       // admin/manager. Contrato preservado; elevacao para AAL2 fica como
       // evolucao futura do plano-mestre.
-      const forbidden = requireRole(auth.ctx, ["admin", "manager"], { requestId, corsHeaders: cors });
+      const forbidden = requireElevatedAal2(auth.ctx, { requestId, corsHeaders: cors }, ["admin", "manager"]);
       if (forbidden) {
         log.warn("guard.rejected", { roles: auth.ctx.roles });
         return forbidden;
       }
 
-      const body = await req.json();
+      // A.16.50/A.16.59: o bridge roda com service-role (bypass de RLS) e nao
+      // tinha teto por chamador.
+      const rateClient = createClient(supabaseUrl, serviceRoleKey);
+      const rateLimited = await checkRateLimit(rateClient, {
+        endpoint: "external-db-bridge",
+        identity: {
+          userId: auth.ctx.userId,
+          email: auth.ctx.email,
+          ip: req.headers.get("x-forwarded-for"),
+        },
+        max: 120,
+        windowSeconds: 60,
+        corsHeaders: cors,
+        requestId,
+      });
+      if (rateLimited) {
+        log.warn("rate_limited", { userId: auth.ctx.userId });
+        return rateLimited;
+      }
+
+      // Formato unico de falha de validacao: v1 por padrao (400 + `{error}`, o
+      // que os clientes ja recebiam) e v2 por `x-contract-version: 2` (422 +
+      // `{ok:false, error:{code,message,fields}}`). Antes, corpo ilegivel nem
+      // chegava aqui: `req.json()` lancava e virava 500.
+      const versaoDoContrato = resolverVersaoDeContrato(req);
+      if (versaoDoContrato.versao === null) {
+        return respostaDeVersaoNaoSuportada(versaoDoContrato.valorRecebido, { requestId, corsHeaders: cors });
+      }
+      const ctxContrato = { requestId, corsHeaders: cors, contractVersion: versaoDoContrato.versao };
+
+      let body: unknown;
+      try {
+        body = await req.json();
+      } catch {
+        return respostaDeJsonInvalido(ctxContrato, "Request body must be a JSON object");
+      }
+
       const validation = validateBridgeRequest(body);
 
       if (!validation.valid) {
-        return new Response(JSON.stringify({ error: validation.error }), {
-          status: 400,
-          headers: { ...cors, "Content-Type": "application/json" },
+        const mensagem = validation.error ?? "Request body must be a JSON object";
+        return respostaDeContratoInvalido({
+          campos: [campoInvalido(validation.campo ?? "body", "invalid", mensagem)],
+          ctx: ctxContrato,
+          mensagemLegada: mensagem,
         });
       }
 
@@ -252,7 +252,7 @@ if (import.meta.main) {
 
       // Only persist telemetry for slow/error queries
       if (telemetry.severity !== "normal") {
-        emitTelemetry(supabaseUrl, serviceRoleKey, telemetry).catch(console.error);
+        emitTelemetry(supabaseUrl, telemetryKey, telemetry).catch(console.error);
       }
 
       if (errorMessage) {

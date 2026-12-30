@@ -1,7 +1,9 @@
 import { useState, useMemo } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -23,12 +25,13 @@ import { EvolutionChart } from '@/components/operators/EvolutionChart';
 import { EfficiencyChart } from '@/components/operators/EfficiencyChart';
 import { ProductionRadarChart } from '@/components/operators/ProductionRadarChart';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { EmptyState } from "@/components/ui/empty-state";
+import { AIWorkforceAdvisor } from '@/components/operators/AIWorkforceAdvisor';
 
 
 export default function OperatorProductivityPage() {
   const [period, setPeriod] = useState<ProductivityPeriod>(30);
-  const { operators, overallStats, isLoading, isError } = useOperatorProductivity(period);
+  const { operators, overallStats, isLoading, error } = useOperatorProductivity(period);
+  const queryClient = useQueryClient();
   const { goals, activeGoals, getGoalsByOperator } = useOperatorGoals();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
@@ -40,7 +43,7 @@ export default function OperatorProductivityPage() {
   const [isExporting, setIsExporting] = useState(false);
 
   const evolutionDays = period === 'all' ? 30 : period;
-  const { evolutionData, overallDailyData, isLoading: isLoadingEvolution } = useOperatorEvolution(evolutionDays);
+  const { evolutionData, overallDailyData, isLoading: isLoadingEvolution, error: evolutionError } = useOperatorEvolution(evolutionDays);
 
   const periodLabels: Record<ProductivityPeriod, string> = { 7: 'Últimos 7 dias', 30: 'Últimos 30 dias', 90: 'Últimos 90 dias', 'all': 'Todo o período' };
 
@@ -69,21 +72,6 @@ export default function OperatorProductivityPage() {
     } finally { setIsExporting(false); }
   };
 
-  if (isError) {
-    return (
-      <MainLayout>
-        <div className="space-y-6">
-          <Breadcrumbs />
-          <EmptyState
-            variant="error"
-            title={"Não foi possível carregar a produtividade"}
-            description={"A leitura dos operadores, das leituras de QR ou das máquinas falhou, então esta tela não mostra a produção real. Nada foi alterado: recarregue a página."}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
-
   if (isLoading) {
     return (
       <MainLayout>
@@ -91,6 +79,24 @@ export default function OperatorProductivityPage() {
           <div className="flex items-center justify-between"><div><Skeleton className="h-8 w-64 mb-2" /><Skeleton className="h-4 w-96" /></div></div>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">{[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-32" />)}</div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6"><Skeleton className="h-[400px]" /><Skeleton className="h-[400px]" /></div>
+        </div>
+      </MainLayout>
+    );
+  }
+
+  // Etapa 168: falha de leitura deixava a tela com todos os indicadores em
+  // zero, indistinguivel de "ninguem produziu".
+  if (error || evolutionError) {
+    return (
+      <MainLayout>
+        <div className="space-y-6 p-4 sm:p-6 lg:p-8">
+          <Breadcrumbs />
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar a produtividade"
+            description="A leitura das ordens, dos operadores e das marcações falhou, então os indicadores desta tela não representam o período. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: () => void queryClient.invalidateQueries() }}
+          />
         </div>
       </MainLayout>
     );
@@ -139,12 +145,19 @@ export default function OperatorProductivityPage() {
           <OperatorProductivityStatCard title="Taxa de Perda Média" value={`${overallStats.averageLossRate.toFixed(1)}%`} subtitle="Índice de refugo geral" icon={AlertTriangle} trend={overallStats.averageLossRate <= 5 ? 'up' : 'down'} />
         </div>
 
-        {activeGoals.length > 0 && (
-          <div className="grid grid-cols-1 gap-4">
-            <GoalsSummary allGoals={activeGoals} allMetrics={operators} />
-            <GoalAlertsWidget maxVisible={3} />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            {activeGoals.length > 0 && (
+              <div className="grid grid-cols-1 gap-4">
+                <GoalsSummary allGoals={activeGoals} allMetrics={operators} />
+                <GoalAlertsWidget maxVisible={3} />
+              </div>
+            )}
           </div>
-        )}
+          <div className="lg:col-span-1">
+            <AIWorkforceAdvisor operators={operators} goals={activeGoals} />
+          </div>
+        </div>
 
         {overallStats.topPerformer && overallStats.topPerformer.totalJobsCompleted > 0 && (
           <Card className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border-primary/20">
@@ -199,7 +212,7 @@ export default function OperatorProductivityPage() {
           <Card className="card-elevated">
             <CardContent className="py-12 text-center">
               <Users className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-              <h3 className="text-lg font-medium mb-2">Nenhum operador encontrado</h3>
+              <h2 className="text-lg font-medium mb-2">Nenhum operador encontrado</h2>
               <p className="text-muted-foreground">{searchQuery || statusFilter !== 'all' ? 'Tente ajustar os filtros de busca' : 'Cadastre operadores para visualizar métricas de produtividade'}</p>
             </CardContent>
           </Card>
