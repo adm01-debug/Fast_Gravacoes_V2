@@ -8,7 +8,8 @@ import {
   ResponsiveContainer,
   Cell,
   PieChart,
-  Pie
+  Pie,
+  asNumber
 } from '@/lib/recharts';
 import { Clock, Gauge, Target, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState, useMemo } from 'react';
@@ -21,6 +22,8 @@ interface OEELossesChartProps {
   performanceLosses: number;
   qualityLosses: number;
   overallOEE: number;
+  /** A.9.11: sem os filtros da tela o grafico somava perdas de todo o historico. */
+  filters?: { shift?: string; startDate?: string; endDate?: string; machineId?: string; techniqueId?: string };
 }
 
 import { memo } from 'react';
@@ -29,10 +32,11 @@ export const OEELossesChart = memo(function OEELossesChart({
   availabilityLosses,
   performanceLosses,
   qualityLosses,
-  overallOEE
+  overallOEE,
+  filters,
 }: OEELossesChartProps) {
   const [showDrilldown, setShowDrilldown] = useState(true);
-  const { losses, isLoading } = useProductionLosses();
+  const { losses, isLoading } = useProductionLosses(undefined, filters);
 
   const lossCategories = useMemo(() => {
     if (!losses) return [];
@@ -101,7 +105,7 @@ export const OEELossesChart = memo(function OEELossesChart({
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          {data.map((item, index) => (
+          {data.map((item, _index) => (
             <div
               key={item.name}
               className="p-4 rounded-lg border bg-card"
@@ -131,7 +135,7 @@ export const OEELossesChart = memo(function OEELossesChart({
               <XAxis type="number" domain={[0, 100]} tickFormatter={v => `${v}%`} stroke="hsl(var(--muted-foreground))" fontSize={10} />
               <YAxis type="category" dataKey="name" tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', fontWeight: 'bold' }} />
               <Tooltip
-                formatter={(value: number) => [`${Math.abs(value).toFixed(1)}%`]}
+                formatter={(value) => [`${Math.abs(asNumber(value)).toFixed(1)}%`]}
                 contentStyle={{
                   backgroundColor: 'rgba(0,0,0,0.8)',
                   backdropFilter: 'blur(10px)',
@@ -151,6 +155,31 @@ export const OEELossesChart = memo(function OEELossesChart({
               </Bar>
             </BarChart>
           </ResponsiveContainer>
+          {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+          <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+            <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              Ver dados em tabela
+            </summary>
+            <div className="overflow-x-auto px-3 pb-3">
+              <table className="w-full text-[10px]">
+                <caption className="sr-only">Perdas por etapa</caption>
+                <thead>
+                  <tr className="text-left text-muted-foreground uppercase">
+                    <th scope="col" className="py-1">Etapa</th>
+                    <th scope="col" className="py-1 text-right">Perda</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {waterfallData.map((entry) => (
+                    <tr key={`tab-${entry.name}`} className="border-t border-white/5">
+                      <th scope="row" className="py-1 text-left font-bold uppercase">{entry.name}</th>
+                      <td className="py-1 text-right font-black">{Math.abs(entry.value).toFixed(1)}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
         </div>
 
         <div className="mt-4 p-4 rounded-lg bg-muted/50">
@@ -209,6 +238,30 @@ export const OEELossesChart = memo(function OEELossesChart({
                         />
                       </PieChart>
                     </ResponsiveContainer>
+                    <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+                      <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                        Ver dados em tabela
+                      </summary>
+                      <div className="overflow-x-auto px-3 pb-3">
+                        <table className="w-full text-[10px]">
+                          <caption className="sr-only">Unidades perdidas por categoria</caption>
+                          <thead>
+                            <tr className="text-left text-muted-foreground uppercase">
+                              <th scope="col" className="py-1">Categoria</th>
+                              <th scope="col" className="py-1 text-right">Unidades</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {lossCategories.map((cat) => (
+                              <tr key={`tab-${cat.name}`} className="border-t border-white/5">
+                                <th scope="row" className="py-1 text-left font-bold uppercase">{cat.name}</th>
+                                <td className="py-1 text-right font-black">{cat.value}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </details>
                   </div>
                   <div className="space-y-3">
                     <h4 className="text-xs font-bold uppercase text-muted-foreground tracking-wider">Top Causas Identificadas</h4>
