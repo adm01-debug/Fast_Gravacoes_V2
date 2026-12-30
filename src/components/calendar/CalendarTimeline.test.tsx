@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, fireEvent, screen } from '@testing-library/react';
+import { render, fireEvent, screen, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CalendarTimeline } from './CalendarTimeline';
@@ -85,6 +85,24 @@ describe('ordem de desenho dos cartoes na linha do tempo (etapa 053)', () => {
     expect((ativa as HTMLElement).className).toContain('hover:z-10');
   });
 });
+describe('cabecalho de horarios na rolagem horizontal — A.18b.58', () => {
+  it('o cabecalho acompanha a rolagem do corpo, em vez de ficar parado', () => {
+    renderTimeline([job('a1', 'OS-A1', 'scheduled')]);
+
+    const cabecalho = screen.getByText('07:00').closest('[data-timeline-header]') as HTMLElement;
+    const corpo = screen.getByText('OS-A1').closest('[data-timeline-body]') as HTMLElement;
+    expect(cabecalho).toBeTruthy();
+    expect(corpo).toBeTruthy();
+
+    act(() => {
+      corpo.scrollLeft = 240;
+      fireEvent.scroll(corpo);
+    });
+
+    expect(cabecalho.scrollLeft).toBe(240);
+  });
+});
+
 describe('Otimizar Agenda (IA) — A.18b.41', () => {
   it('o botao entrega a otimizacao real ao handler da tela, em vez de so anunciar no toast', () => {
     const onOptimize = vi.fn();
