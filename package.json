@@ -112,6 +112,7 @@
     "react-router-dom": "^7.18.4",
     "recharts": "^2.15.4",
     "remark-gfm": "^4.0.1",
+    "resend": "^2.1.0",
     "sonner": "^1.7.4",
     "tailwind-merge": "^3.6.0",
     "tailwindcss-animate": "^1.0.7",
@@ -150,13 +151,12 @@
     "jsdom": "^29.0.0",
     "lint-staged": "^17.1.0",
     "lovable-tagger": "^1.1.13",
-    "md-to-pdf": "^5.2.5",
     "postcss": "^8.5.6",
     "rollup-plugin-visualizer": "^7.0.1",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.38.0",
-    "vite": "^7.3.3",
+    "vite": "^7.3.7",
     "vitest": "^4.1.11"
   },
   "lint-staged": {
@@ -166,7 +166,7 @@
   },
   "overrides": {
     "vitest": {
-      "vite": "8.1.5"
+      "vite": "8.1.6"
     },
     "exceljs": {
       "uuid": "^11.1.1"
