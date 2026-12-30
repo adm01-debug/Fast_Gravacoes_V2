@@ -125,7 +125,7 @@ Sem chamador no repositorio (chamadas de cron/API externa/interna): backup-sched
 
 ### Banco
 - Tabelas modeladas no schema publico no front: 133 modeladas no front (src/integrations/supabase/types.ts)  (contagem de baseline)
-- Migrations SQL no repo: **364**
+- Migrations SQL no repo: mais de **420** em 09/12/2026 (a contagem anda a cada migration nova: conferir com `ls supabase/migrations/*.sql | wc -l`; eram 364 em 05/12)
 - Extensoes habilitadas (query read-only anterior): pg_cron, pg_net, pg_stat_statements, pgcrypto, plpgsql, supabase_vault, uuid-ossp
 
 ### Workflows ativos (na main)

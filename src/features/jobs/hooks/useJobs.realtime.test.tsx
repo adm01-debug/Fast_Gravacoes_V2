@@ -30,7 +30,12 @@ vi.mock('@/integrations/supabase/client', async () => {
   return { supabase: holder.realtime.supabase };
 });
 
-import { useJobs, __resetJobsRealtimeCoalescingForTests } from './useJobs';
+import {
+  useJobs,
+  useUpdateJobStatus,
+  useDeleteJob,
+  __resetJobsRealtimeCoalescingForTests,
+} from './useJobs';
 
 function makeWrapper(client: QueryClient) {
   return ({ children }: { children: React.ReactNode }) =>
@@ -143,6 +148,36 @@ describe('useJobs — Realtime invalidation', () => {
     act(() => assertNonNull(holder.realtime, 'realtime').emit({ eventType: 'INSERT' }));
 
     await waitFor(() => expect(recentFn).toHaveBeenCalledTimes(2));
+  });
+
+  // N80: as mutacoes invalidam so ['jobs'] e a listagem paginada; a consulta de
+  // OS recentes (['jobs', 'recent']) e atingida pelo prefixo, sem 3a chamada.
+  it.each([
+    ['useUpdateJobStatus', () => useUpdateJobStatus(), { jobId: 'j1', status: 'ready' }],
+    ['useDeleteJob', () => useDeleteJob(), 'j1'],
+  ] as const)('%s invalida a consulta de OS recentes pelo prefixo de JOBS', async (_nome, useHook, vars) => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = makeWrapper(client);
+    const recentFn = vi.fn().mockResolvedValue([]);
+    const spy = vi.spyOn(client, 'invalidateQueries');
+
+    const { result } = renderHook(
+      () => {
+        useQuery({ queryKey: QUERY_KEYS.JOBS_RECENT, queryFn: recentFn });
+        return useHook();
+      },
+      { wrapper },
+    );
+    await waitFor(() => expect(recentFn).toHaveBeenCalledTimes(1));
+
+    await act(async () => {
+      await (result.current.mutateAsync as (v: unknown) => Promise<unknown>)(vars);
+    });
+
+    await waitFor(() => expect(recentFn).toHaveBeenCalledTimes(2));
+    const chaves = spy.mock.calls.map(c => JSON.stringify(c[0]?.queryKey));
+    expect(chaves).toContain(JSON.stringify(QUERY_KEYS.JOBS));
+    expect(chaves).not.toContain(JSON.stringify(QUERY_KEYS.JOBS_RECENT));
   });
 
   it('chama removeChannel no unmount e ignora eventos posteriores', async () => {

@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
-import { Users, UserPlus, Mail, Shield, Trash2, Edit, Loader2, Search, UserX } from 'lucide-react';
+import { Users, UserPlus, Mail, Shield, Trash2, Edit, Loader2, Search, UserX, FileDown } from 'lucide-react';
 
 interface Profile {
   id: string;
@@ -246,6 +246,34 @@ export function UserManagement() {
         error.message === 'MFA_REQUIRED' || /MFA_REQUIRED/.test(error.message)
           ? 'Anonimização exige verificação em duas etapas. Ative o MFA e tente de novo.'
           : `Erro ao anonimizar: ${error.message}`,
+      );
+    },
+  });
+
+  // N60 (LGPD art. 18 II/V): acesso e portabilidade do titular. Gera um JSON so
+  // com os dados da pessoa; o export de Configuracoes -> Backup leva a base inteira.
+  const exportUserDataMutation = useMutation({
+    mutationFn: async (user: Profile) => {
+      const { data, error } = await supabase.rpc('export_user_data', { p_user_id: user.id });
+      if (error) throw error;
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `dados-do-titular-${user.id.slice(0, 8)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    },
+    onSuccess: () => {
+      toast.success('Arquivo com os dados do titular gerado.');
+    },
+    onError: (error: Error) => {
+      toast.error(
+        /MFA_REQUIRED/.test(error.message)
+          ? 'A exportação exige verificação em duas etapas. Ative o MFA e tente de novo.'
+          : `Erro ao exportar dados: ${error.message}`,
       );
     },
   });
@@ -513,6 +541,22 @@ export function UserManagement() {
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
+                    {isAdminViewer ? (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => requireReauth('manage_users', () => exportUserDataMutation.mutate(user))}
+                        disabled={exportUserDataMutation.isPending}
+                        title="Exportar dados do titular (LGPD)"
+                        aria-label={`Exportar dados pessoais de ${user.full_name || user.id}`}
+                      >
+                        {exportUserDataMutation.isPending && exportUserDataMutation.variables?.id === user.id ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <FileDown className="h-4 w-4" />
+                        )}
+                      </Button>
+                    ) : null}
                     {isAdminViewer ? (
                       <Button
                         variant="ghost"
