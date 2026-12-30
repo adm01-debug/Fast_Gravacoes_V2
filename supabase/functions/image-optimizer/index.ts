@@ -1,36 +1,24 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+// STUB — esta função foi identificada como não implementada durante auditoria
+// (retornava os bytes originais sem otimizar). Enquanto uma implementação real
+// não estiver disponível (ex.: via `imagescript` ou `sharp` server-side), a
+// função responde 501 para que o cliente saiba que o serviço está indisponível
+// em vez de assumir que a otimização ocorreu.
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
-serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+Deno.serve((req) => {
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
-  try {
-    const formData = await req.formData();
-    const file = formData.get("file") as File;
-    const quality = parseInt(formData.get("quality") as string) || 80;
-    const maxWidth = parseInt(formData.get("maxWidth") as string) || 1920;
-
-    if (!file) throw new Error("No file provided");
-
-    // In a real implementation, use image processing library
-    const arrayBuffer = await file.arrayBuffer();
-    const optimizedImage = new Uint8Array(arrayBuffer);
-
-    return new Response(optimizedImage, {
-      headers: {
-        ...corsHeaders,
-        "Content-Type": file.type,
-        "Content-Disposition": `attachment; filename="optimized-${file.name}"`,
-      },
-    });
-  } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
+  return new Response(
+    JSON.stringify({
+      error: "image-optimizer is not implemented",
+      status: "not_implemented",
+      hint: "Use client-side optimization (browser-image-compression) or wire up a real server-side image pipeline before calling this endpoint.",
+    }),
+    {
+      status: 501,
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+    },
+  );
 });
