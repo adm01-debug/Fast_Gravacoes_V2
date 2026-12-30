@@ -1,7 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "npm ci --legacy-peer-deps",
-  "ignoreCommand": "node scripts/ci/aguardar-backend.mjs",
   "rewrites": [
     {
       "source": "/(.*)",

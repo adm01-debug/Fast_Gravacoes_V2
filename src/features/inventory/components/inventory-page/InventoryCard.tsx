@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ArrowUpRight, ArrowDownRight, Map, QrCode, Timer, Pencil } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, Map, QrCode, Timer } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -22,22 +22,12 @@ export function InventoryCard({
   isSelected,
   onSelect,
   canAdjustStock,
-  onEdit,
-  activeJobs = [],
 }: {
   item: InventoryItem,
   onMovement: (data: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => Promise<unknown>,
   isSelected: boolean,
   onSelect: (id: string, checked: boolean) => void,
   canAdjustStock: boolean,
-  /** Ausente quando o usuario nao pode gerenciar itens: o lapis nao aparece. */
-  onEdit?: (item: InventoryItem) => void,
-  /**
-   * OS em producao, para vincular a saida de material ao lote que a consumiu
-   * (`inventory_movements.job_id`). Sem isso o movimento nasce orfao e o custo
-   * por OS nao fecha.
-   */
-  activeJobs?: { id: string; order_number: string; client: string | null }[],
 }) {
   const isLowStock = item.current_stock <= item.min_stock_level;
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -45,7 +35,6 @@ export function InventoryCard({
   const [movementType, setMovementType] = useState<'IN' | 'OUT'>('IN');
 
   const [quantity, setQuantity] = useState('1');
-  const [jobId, setJobId] = useState<string>('none');
 
   const handleRecord = async () => {
       if (movementType === 'OUT' && !canAdjustStock) {
@@ -65,10 +54,9 @@ export function InventoryCard({
       reason: movementType === 'IN' ? 'Reposição' : 'Saída para produção',
       from_location: null,
       to_location: null,
-      job_id: jobId === 'none' ? null : jobId,
+      job_id: null,
     });
     setIsModalOpen(false);
-    setJobId('none');
   };
 
   const depletionDate = useMemo(() => {
@@ -77,13 +65,10 @@ export function InventoryCard({
   }, [item.days_of_supply]);
 
   return (
-    <Card
-      data-focus-id={item.id}
-      className={cn(
-        "glass-card hover:border-primary/30 transition-all overflow-hidden hover:shadow-glow-primary group",
-        isLowStock && "border-red-500/30"
-      )}
-    >
+    <Card className={cn(
+      "glass-card hover:border-primary/30 transition-all overflow-hidden hover:shadow-glow-primary group",
+      isLowStock && "border-red-500/30"
+    )}>
       <CardHeader className="pb-3 border-b border-border/50 bg-muted/20 relative">
         <div className="absolute top-3 left-3 z-10" role="presentation" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
           <Checkbox
@@ -110,22 +95,9 @@ export function InventoryCard({
         </div>
         <div className="flex justify-between items-center mt-2">
           <CardTitle className="text-lg font-bold group-hover:text-primary transition-colors">{item.name}</CardTitle>
-          <div className="flex items-center gap-1">
-            {onEdit && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
-                aria-label={`Editar ${item.name}`}
-                onClick={() => onEdit(item)}
-              >
-                <Pencil className="h-4 w-4" />
-              </Button>
-            )}
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary" aria-label={`Etiqueta de ${item.name}`} onClick={() => setIsQRModalOpen(true)}>
-              <QrCode className="h-4 w-4" />
-            </Button>
-          </div>
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary" onClick={() => setIsQRModalOpen(true)}>
+            <QrCode className="h-4 w-4" />
+          </Button>
         </div>
         <p className="text-xs text-muted-foreground line-clamp-1">{item.specification || 'Sem especificação'}</p>
       </CardHeader>
@@ -204,27 +176,6 @@ export function InventoryCard({
                   <Input type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
                 </div>
               </div>
-              {movementType === 'OUT' && (
-                <div className="space-y-2">
-                  <Label htmlFor={`job-${item.id}`}>Lote em produção (opcional)</Label>
-                  <Select value={jobId} onValueChange={setJobId}>
-                    <SelectTrigger id={`job-${item.id}`}>
-                      <SelectValue placeholder="Sem vínculo com OS" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">Sem vínculo com OS</SelectItem>
-                      {activeJobs.map((job) => (
-                        <SelectItem key={job.id} value={job.id}>
-                          {job.order_number}{job.client ? ` · ${job.client}` : ''}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-muted-foreground">
-                    Vincule o material à OS que o consumiu para o custo por lote fechar.
-                  </p>
-                </div>
-              )}
               <Button onClick={handleRecord} className="w-full">Confirmar Movimentação</Button>
             </DialogContent>
           </Dialog>
