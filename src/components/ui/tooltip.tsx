@@ -5,7 +5,21 @@ import { cn } from "@/lib/utils";
 
 const TooltipProvider = TooltipPrimitive.Provider;
 
-const Tooltip = TooltipPrimitive.Root;
+// A.18b.66: o Radix exige um TooltipProvider acima do Root (sem ele o Tooltip
+// quebra com "must be used within TooltipProvider"). Montamos um provider por
+// Tooltip para que nenhum consumidor — inclusive testes que renderizam o
+// componente isolado — precise envolver a árvore manualmente.
+// A.18b.66 (fechamento): quem precisa de outro tempo de abertura passa
+// `delayDuration` no proprio Tooltip — o provider interno repassa ao Radix —
+// em vez de montar um TooltipProvider aninhado.
+const Tooltip = ({
+  delayDuration,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Root> & { delayDuration?: number }) => (
+  <TooltipProvider delayDuration={delayDuration}>
+    <TooltipPrimitive.Root {...props} />
+  </TooltipProvider>
+);
 
 const TooltipTrigger = TooltipPrimitive.Trigger;
 
