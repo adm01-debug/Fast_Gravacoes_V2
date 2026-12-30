@@ -1,15 +1,15 @@
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import { 
-  Shield, 
-  ShieldCheck, 
-  ShieldAlert, 
-  Activity, 
-  Users, 
+import {
+  Shield,
+  ShieldCheck,
+  ShieldAlert,
+  Activity,
+  Users,
   Lock,
   Settings,
   AlertTriangle,
@@ -20,27 +20,27 @@ import {
   Globe,
   Command
 } from 'lucide-react';
-import { useBlockedIPs, useRateLimitLogs, useSecurityEvents } from '@/hooks/useRateLimitLogs';
-import { BlockedIPsPanel } from '@/components/security/BlockedIPsPanel';
-import { RateLimitSettings } from '@/components/security/RateLimitSettings';
-import { SecurityEventsLog } from '@/components/security/SecurityEventsLog';
-import { PermissionMatrix } from '@/components/security/PermissionMatrix';
-import { PermissionManager } from '@/components/security/PermissionManager';
-import { MFASettings } from '@/components/security/MFASettings';
-import { GeoBlockingSettings } from '@/components/security/GeoBlockingSettings';
+import { useBlockedIPs, useRateLimitLogs, useSecurityEvents } from '@/features/admin';
+import { BlockedIPsPanel } from '@/features/admin/components/security/BlockedIPsPanel';
+import { RateLimitSettings } from '@/features/admin/components/security/RateLimitSettings';
+import { SecurityEventsLog } from '@/features/admin/components/security/SecurityEventsLog';
+import { PermissionMatrix } from '@/features/admin/components/security/PermissionMatrix';
+import { PermissionManager } from '@/features/admin/components/security/PermissionManager';
+import { MFASettings } from '@/features/admin/components/security/MFASettings';
+import { GeoBlockingSettings } from '@/features/admin/components/security/GeoBlockingSettings';
 import { IPAllowlist } from '@/components/settings/IPAllowlist';
 import { LoginAuditLog } from '@/components/settings/LoginAuditLog';
-import { SecurityOverviewCard } from '@/components/security/SecurityOverviewCard';
-import { ActiveDevicesPanel } from '@/components/security/ActiveDevicesPanel';
-import { SecurityAlertsPanel } from '@/components/security/SecurityAlertsPanel';
-import { PushNotificationSettings } from '@/components/security/PushNotificationSettings';
-import { PasskeySettings } from '@/components/security/PasskeySettings';
-import { useMFA } from '@/hooks/useMFA';
+import { SecurityOverviewCard } from '@/features/admin/components/security/SecurityOverviewCard';
+import { ActiveDevicesPanel } from '@/features/admin/components/security/ActiveDevicesPanel';
+import { SecurityAlertsPanel } from '@/features/admin/components/security/SecurityAlertsPanel';
+import { PushNotificationSettings } from '@/features/admin/components/security/PushNotificationSettings';
+
+import { useMFA } from '@/features/auth';
 import { useUserDevices } from '@/hooks/useUserDevices';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { CyberResilienceScore } from '@/components/security/CyberResilienceScore';
-import { AICyberAdvisor } from '@/components/security/AICyberAdvisor';
+import { CyberResilienceScore } from '@/features/admin/components/security/CyberResilienceScore';
+import { AICyberAdvisor } from '@/features/admin/components/security/AICyberAdvisor';
 import { MainLayout } from '@/components/layout/MainLayout';
 
 
@@ -60,7 +60,7 @@ export default function SecurityDashboard() {
   // Calculate stats
   const activeBlocks = blockedIPs?.length || 0;
   const recentRateLimits = rateLimitLogs?.filter(l => l.is_blocked).length || 0;
-  const criticalEvents = securityEvents?.filter(e => 
+  const criticalEvents = securityEvents?.filter(e =>
     e.severity === 'critical' || e.severity === 'error'
   ).length || 0;
   const trustedDevices = devices?.filter(d => d.is_trusted).length || 0;
@@ -69,7 +69,7 @@ export default function SecurityDashboard() {
     <MainLayout>
       <div className="container mx-auto py-6 space-y-6">
         <Breadcrumbs />
-        
+
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
@@ -77,9 +77,9 @@ export default function SecurityDashboard() {
               <h1 className="text-3xl font-display font-black tracking-tighter">
                 <span className="gradient-text animate-pulse-glow">Cyber Resilience 10/10</span>
               </h1>
-              <FavoriteButton 
-                path="/security" 
-                name="Segurança" 
+              <FavoriteButton
+                path="/security"
+                name="Segurança"
               />
             </div>
             <p className="text-muted-foreground mt-1">
@@ -229,7 +229,7 @@ export default function SecurityDashboard() {
               <MFASettings />
               <PushNotificationSettings />
             </div>
-            <PasskeySettings />
+            
           </div>
         </TabsContent>
 
