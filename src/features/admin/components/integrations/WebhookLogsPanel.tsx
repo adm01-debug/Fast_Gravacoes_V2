@@ -149,7 +149,7 @@ const WebhookLogsPanelComponent = () => {
                         {formatarRecebimento(log.created_at)}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="secondary" className="text-xs uppercase">{log.source}</Badge>
+                        <Badge variant="secondary" className="text-[10px] uppercase">{log.source}</Badge>
                       </TableCell>
                       <TableCell className="text-xs font-bold">{log.event}</TableCell>
                       <TableCell className="text-xs">

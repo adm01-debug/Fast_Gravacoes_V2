@@ -39,5 +39,10 @@ CREATE POLICY "Autores anulam amostras SPC"
     AND voided_by = (SELECT auth.uid())
   );
 
+-- Anular nao e corrigir: a policy acima decide QUEM e QUAL linha, mas deixaria trocar a medida junto.
+-- Por isso so as tres colunas da anulacao aceitam UPDATE; o resto da amostra fica como foi lancado.
+REVOKE UPDATE ON public.spc_measurements FROM PUBLIC, anon, authenticated;
+GRANT UPDATE (voided_at, voided_by, void_reason) ON public.spc_measurements TO authenticated;
+
 -- Leitura continua a mesma (policy de SELECT por papel ativo ja existente).
-GRANT SELECT, INSERT, UPDATE ON public.spc_measurements TO authenticated;
+GRANT SELECT, INSERT ON public.spc_measurements TO authenticated;

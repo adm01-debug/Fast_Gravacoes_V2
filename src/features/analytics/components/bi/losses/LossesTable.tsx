@@ -31,7 +31,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
           </div>
           <div className="flex flex-col">
             <span className="text-title tracking-wider uppercase text-lg">{t('bi.lossMetrics', 'Métricas de Perda por Pedido')}</span>
-            <span className="text-xs text-muted-foreground font-sans uppercase tracking-widest">{t('bi.anomallyIdentification', 'Identificação de anomalias críticas')}</span>
+            <span className="text-[10px] text-muted-foreground font-sans uppercase tracking-widest">{t('bi.anomallyIdentification', 'Identificação de anomalias críticas')}</span>
           </div>
         </CardTitle>
         <div className="flex items-center gap-2">
@@ -69,10 +69,10 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
           <Table caption="Perdas por ordem">
             <TableHeader>
               <TableRow className="border-white/10 hover:bg-transparent">
-                <TableHead className="text-muted-foreground text-xs uppercase font-bold tracking-widest">{t('jobs.orderNumber', 'OS')} / {t('common.product', 'Produto')}</TableHead>
-                <TableHead className="text-center text-muted-foreground text-xs uppercase font-bold tracking-widest">{t('bi.losses', 'Perdas')}</TableHead>
-                <TableHead className="text-muted-foreground text-xs uppercase font-bold tracking-widest">{t('common.efficiency', 'Eficiência')}</TableHead>
-                <TableHead className="text-right text-muted-foreground text-xs uppercase font-bold tracking-widest">{t('bi.estCost', 'Custo Est.')}</TableHead>
+                <TableHead className="text-muted-foreground text-[10px] uppercase font-bold tracking-widest">{t('jobs.orderNumber', 'OS')} / {t('common.product', 'Produto')}</TableHead>
+                <TableHead className="text-center text-muted-foreground text-[10px] uppercase font-bold tracking-widest">{t('bi.losses', 'Perdas')}</TableHead>
+                <TableHead className="text-muted-foreground text-[10px] uppercase font-bold tracking-widest">{t('common.efficiency', 'Eficiência')}</TableHead>
+                <TableHead className="text-right text-muted-foreground text-[10px] uppercase font-bold tracking-widest">{t('bi.estCost', 'Custo Est.')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -120,7 +120,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                             )}>
                               {job.order_number || `OS-${job.id.slice(0, 5)}`}
                             </div>
-                            <div className="text-xs text-muted-foreground font-medium uppercase">{job.product_name || t('common.product', 'Produto')}</div>
+                            <div className="text-[10px] text-muted-foreground font-medium uppercase">{job.product_name || t('common.product', 'Produto')}</div>
                           </div>
                         </div>
                       </TableCell>
@@ -148,7 +148,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col gap-1.5 min-w-[100px]">
-                          <div className="flex justify-between items-center text-xs font-bold">
+                          <div className="flex justify-between items-center text-[10px] font-bold">
                             <span className={isCritical ? "text-rose-500" : "text-muted-foreground"}>
                               {lossRate.toFixed(1)}% {t('bi.loss', 'PERDA')}
                             </span>
@@ -180,15 +180,15 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                             </div>
                           )}
                           <div className="absolute right-0 top-full mt-1 bg-black/95 border border-white/10 p-2 rounded-lg opacity-0 group-hover/cost:opacity-100 transition-opacity z-50 min-w-[150px] pointer-events-none shadow-2xl">
-                            <p className="text-xs text-muted-foreground uppercase mb-1">Impacto Financeiro</p>
+                            <p className="text-[10px] text-muted-foreground uppercase mb-1">Impacto Financeiro</p>
                             {/* A.9.49/A.9.60: os valores eram peças × R$ 10 e × R$ 5,50,
                                 preços fixos sem origem. Agora o total sai do custo
                                 unitário do ABC, igual ao cartão da linha. */}
-                            <div className="flex justify-between text-xs gap-3">
+                            <div className="flex justify-between text-[10px] gap-3">
                               <span>{t('bi.unitCost', 'Custo unitário (ABC)')}:</span>
                               <span className="text-white font-mono">{formatarMoeda(averageUnitCost)}</span>
                             </div>
-                            <div className="flex justify-between text-xs gap-3">
+                            <div className="flex justify-between text-[10px] gap-3">
                               <span>{t('bi.lostPieces', 'Peças perdidas')}:</span>
                               <span className="text-white font-mono">{(job.lost_pieces || 0).toFixed(0)}</span>
                             </div>

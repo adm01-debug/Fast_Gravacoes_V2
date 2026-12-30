@@ -190,7 +190,7 @@ export function TPMNotificationQueue() {
                     <span className="font-medium text-sm">{item.machine?.name}</span>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="capitalize text-xs">{item.channel}</Badge>
+                    <Badge variant="outline" className="capitalize text-[10px]">{item.channel}</Badge>
                   </TableCell>
                   <TableCell>
                     {item.status === 'pending' && <Badge variant="secondary" className="animate-pulse">Aguardando</Badge>}

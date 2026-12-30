@@ -87,7 +87,7 @@ export function GeneralInfoSection({
                     onChange={(e) => onSignatureChange(e.target.value)}
                     className="max-w-md mx-auto text-center font-serif italic text-lg"
                   />
-                  <p className="text-xs text-muted-foreground mt-2">Esta assinatura declara a veracidade dos dados informados.</p>
+                  <p className="text-[10px] text-muted-foreground mt-2">Esta assinatura declara a veracidade dos dados informados.</p>
                 </div>
               </div>
             </div>

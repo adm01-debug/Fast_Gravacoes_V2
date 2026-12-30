@@ -180,13 +180,13 @@ export function InventoryCard({
       <CardContent className="pt-4 space-y-4">
         <div className="flex justify-between items-end">
           <div>
-            <p className="text-xs text-muted-foreground font-black uppercase tracking-widest">Saldo Atual</p>
+            <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Saldo Atual</p>
             <p className="text-3xl font-black text-foreground">
               {item.current_stock} <span className="text-sm font-bold text-muted-foreground uppercase">{item.unit}</span>
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-muted-foreground font-black uppercase tracking-widest">Previsão AI</p>
+            <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Previsão AI</p>
             {diasDeEstoque !== null ? (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -199,7 +199,7 @@ export function InventoryCard({
                   </div>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p className="text-xs">Esgotamento previsto para:</p>
+                  <p className="text-[10px]">Esgotamento previsto para:</p>
                   <p className="font-bold">{depletionDate ? format(depletionDate, "dd 'de' MMMM", { locale: ptBR }) : '---'}</p>
                 </TooltipContent>
               </Tooltip>

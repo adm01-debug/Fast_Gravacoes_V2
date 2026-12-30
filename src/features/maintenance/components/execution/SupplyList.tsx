@@ -40,7 +40,7 @@ export function SupplyList({ supplies, onUpdate }: SupplyListProps) {
               </div>
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2">
-                  <Label htmlFor={`supply-qty-${id}`} className="text-xs text-muted-foreground">Qtd:</Label>
+                  <Label htmlFor={`supply-qty-${id}`} className="text-[10px] text-muted-foreground">Qtd:</Label>
                   <Input
                     id={`supply-qty-${id}`}
                     className="h-7 w-16 text-xs"
@@ -56,7 +56,7 @@ export function SupplyList({ supplies, onUpdate }: SupplyListProps) {
                 checked={data.alternative_used}
                 onCheckedChange={(checked) => onUpdate(id, { alternative_used: !!checked })}
               />
-              <Label htmlFor={`alt-${id}`} className="text-xs text-muted-foreground cursor-pointer">
+              <Label htmlFor={`alt-${id}`} className="text-[10px] text-muted-foreground cursor-pointer">
                 Utilizado Insumo Alternativo
               </Label>
             </div>

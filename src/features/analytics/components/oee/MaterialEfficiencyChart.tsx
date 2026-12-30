@@ -36,16 +36,16 @@ export function MaterialEfficiencyChart({ materials }: MaterialEfficiencyChartPr
             {materials.length > 0 ? 'Dados do período' : 'Sem leitura'}
           </Badge>
         </div>
-        <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Performance Industrial por Substrato</p>
+        <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">Performance Industrial por Substrato</p>
       </CardHeader>
 
       <CardContent className="space-y-6">
         <details className="rounded-lg border border-primary/10 bg-background/40">
-          <summary className="cursor-pointer px-3 py-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
+          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
             Ver dados em tabela ({sortedData.length})
           </summary>
           <div className="overflow-x-auto px-3 pb-3">
-            <table className="w-full text-xs">
+            <table className="w-full text-[10px]">
               <caption className="sr-only">OEE por substrato</caption>
               <thead>
                 <tr className="text-left text-muted-foreground uppercase">
@@ -99,16 +99,16 @@ export function MaterialEfficiencyChart({ materials }: MaterialEfficiencyChartPr
                     const data = payload[0].payload as MaterialOEE;
                     return (
                       <div className="bg-black/95 border border-primary/30 p-3 rounded-xl shadow-2xl backdrop-blur-xl">
-                        <p className="text-xs font-black uppercase text-primary mb-2 border-b border-primary/10 pb-1">{data.material}</p>
+                        <p className="text-[10px] font-black uppercase text-primary mb-2 border-b border-primary/10 pb-1">{data.material}</p>
                         <div className="grid grid-cols-2 gap-x-4 gap-y-1">
                           <span className="text-[11px] font-bold text-muted-foreground uppercase">OEE:</span>
-                          <span className="text-xs font-black text-right" style={{ color: getOEEColor(data.oee) }}>{data.oee.toFixed(1)}%</span>
+                          <span className="text-[10px] font-black text-right" style={{ color: getOEEColor(data.oee) }}>{data.oee.toFixed(1)}%</span>
                           <span className="text-[11px] font-bold text-muted-foreground uppercase">Disp.:</span>
-                          <span className="text-xs font-black text-right">{data.availability.toFixed(1)}%</span>
+                          <span className="text-[10px] font-black text-right">{data.availability.toFixed(1)}%</span>
                           <span className="text-[11px] font-bold text-muted-foreground uppercase">Perf.:</span>
-                          <span className="text-xs font-black text-right">{data.performance.toFixed(1)}%</span>
+                          <span className="text-[10px] font-black text-right">{data.performance.toFixed(1)}%</span>
                           <span className="text-[11px] font-bold text-muted-foreground uppercase">Qual.:</span>
-                          <span className="text-xs font-black text-right">{data.quality.toFixed(1)}%</span>
+                          <span className="text-[10px] font-black text-right">{data.quality.toFixed(1)}%</span>
                         </div>
                       </div>
                     );
@@ -126,7 +126,7 @@ export function MaterialEfficiencyChart({ materials }: MaterialEfficiencyChartPr
         </div>
         
         <div className="space-y-3">
-          <p className="text-xs font-black uppercase tracking-widest text-muted-foreground border-b border-white/5 pb-2">Insights por Substrato</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground border-b border-white/5 pb-2">Insights por Substrato</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {sortedData.slice(0, 4).map((m) => (
               <div key={m.material} className="p-3 rounded-xl bg-background/40 border border-primary/10 hover:border-primary/30 transition-all group/item">
