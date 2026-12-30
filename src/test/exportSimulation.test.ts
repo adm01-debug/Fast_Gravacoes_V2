@@ -251,8 +251,8 @@ describe('exportOEETabledData ? CSV injection neutralizada no nome da maquina', 
   });
 
   it('nome comum nao recebe apostrofo', async () => {
-    const csv = await capturarCsv(['M?quina 12']);
-    expect(csv).toContain('"M?quina 12"');
-    expect(csv).not.toContain("'M?quina 12");
+    const csv = await capturarCsv(['Maquina 12']);
+    expect(csv).toContain('"Maquina 12"');
+    expect(csv).not.toContain("'Maquina 12");
   });
 });
