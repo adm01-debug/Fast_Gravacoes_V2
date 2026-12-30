@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { usePageTitle } from '@/hooks/usePageTitle';
 import { AlertTriangle, CheckCircle2, History } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -45,15 +45,13 @@ export default function ManutencaoAutonomaPage() {
   const podeCorrigir = (registro: RegistroAutonomo) =>
     registro.operator_id === user?.id || isManager || isAdmin;
 
+  usePageTitle('Manutenção Autônoma | 52 Stúdios', {
+    description:
+      'Checklist de manutenção autônoma do operador e abnormalidades encontradas na rotina das máquinas.',
+  });
+
   return (
     <MainLayout>
-      <Helmet>
-        <title>Manutenção Autônoma | 52 Stúdios</title>
-        <meta
-          name="description"
-          content="Checklist de manutenção autônoma do operador e abnormalidades encontradas na rotina das máquinas."
-        />
-      </Helmet>
 
       <div className="space-y-6">
         <PageHeader
