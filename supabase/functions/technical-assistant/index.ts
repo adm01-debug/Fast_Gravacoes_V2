@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, type UserClient } from "../_shared/auth.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
@@ -369,29 +369,9 @@ DIRETRIZES:
 FORMATO DE RESPOSTA:
 - Use tópicos e listas quando apropriado
 - Destaque valores numéricos importantes
-- Organize em seções se a resposta for longa
-- A.11.33/A.11.51: quando a explicação for um fluxo (sintoma -> causa ->
-  verificação -> correção) ou uma sequência de passos com decisão, desenhe o
-  fluxo em um bloco \`\`\`mermaid (graph TD ou flowchart LR), com no máximo 8 nós
-  e rótulos curtos. O aplicativo renderiza esse bloco como diagrama; não use
-  mermaid para respostas curtas nem para listas simples.`;
+- Organize em seções se a resposta for longa`;
 
 // Detecta a técnica mencionada na mensagem
-// A.11.31: o chat tem um toggle "Diagnostic Mode" que no front so trocava
-// className. Com `modo: 'diagnostico'` a resposta passa a seguir um roteiro de
-// diagnostico (sintoma -> causa provavel -> verificacao -> correcao) em vez da
-// resposta tecnica generica.
-const MODO_DIAGNOSTICO = `
-
-MODO DIAGNOSTICO ATIVO. O operador esta procurando a causa de um problema.
-Responda SEMPRE nesta ordem, em secoes curtas:
-1. SINTOMA - repita o que foi relatado em uma frase.
-2. CAUSAS PROVAVEIS - liste de 2 a 4, da mais para a menos provavel, com o porque.
-3. COMO VERIFICAR - o teste ou a leitura de parametro que confirma ou elimina cada causa.
-4. CORRECAO - o ajuste recomendado, com parametro e unidade.
-5. SE PERSISTIR - quando parar de tentar e chamar a manutencao.
-Nao invente medicao: se faltar dado, peca o valor exato antes de concluir.`;
-
 function detectTechnique(message: string): string[] {
   const techniques: string[] = [];
   const lowerMessage = message.toLowerCase();
@@ -465,8 +445,9 @@ export function normalizarMensagens(
 }
 
 export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Response> => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: getCorsHeaders(req) });
+  }
 
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: "technical-assistant", requestId });
@@ -486,26 +467,6 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
     if (!auth.ok) {
       log.warn("auth.rejected");
       return auth.response;
-    }
-
-    // A.11.47/A.11.48: a tela mostrava "Sincronizado com SPC" so porque a rede
-    // do navegador respondia — a funcao podia estar sem provedor de IA e toda
-    // pergunta falhava em silencio. Este endpoint responde o estado real da
-    // funcao sem gastar chamada paga (nao toca o gateway).
-    if (new URL(req.url).searchParams.get("action") === "health") {
-      const provedorConfigurado = Boolean(Deno.env.get("LOVABLE_API_KEY"));
-      return new Response(
-        JSON.stringify({
-          ok: provedorConfigurado,
-          provedor: "lovable-ai",
-          provedor_configurado: provedorConfigurado,
-          checked_at: new Date().toISOString(),
-        }),
-        {
-          status: provedorConfigurado ? 200 : 503,
-          headers: { ...cors, "Content-Type": "application/json" },
-        }
-      );
     }
 
     // Teto por usuário, logo após a autenticação e ANTES de qualquer chamada
@@ -530,7 +491,7 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
     }
 
     const body = await req.json().catch(() => null);
-    const { messages, customKnowledge, modo } = body ?? {};
+    const { messages, customKnowledge } = body ?? {};
 
     // Validate the request body up front so malformed input returns 400, not 500.
     if (!Array.isArray(messages) || messages.length === 0) {
@@ -575,16 +536,7 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
     if (!LOVABLE_API_KEY) {
-      // A.11.47: 500 com texto tecnico virava "Erro no processamento" na tela.
-      // 503 nomeia a causa para o usuario e para o health check da UI.
-      log.error("provider.not_configured");
-      return new Response(
-        JSON.stringify({
-          error: "O assistente esta sem provedor de IA configurado. Avise o administrador.",
-          codigo: "PROVEDOR_NAO_CONFIGURADO",
-        }),
-        { status: 503, headers: { ...cors, "Content-Type": "application/json" } }
-      );
+      throw new Error("LOVABLE_API_KEY is not configured");
     }
 
     // Detectar técnica na última mensagem do usuário
@@ -607,10 +559,6 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
     // Adicionar conhecimento customizado se fornecido
     if (customKnowledge) {
       contextualKnowledge += "\n\n## CONHECIMENTO ADICIONAL:\n" + customKnowledge;
-    }
-
-    if (modo === "diagnostico") {
-      contextualKnowledge += MODO_DIAGNOSTICO;
     }
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {

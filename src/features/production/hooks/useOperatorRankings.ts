@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useMemo } from 'react';
-import { format, startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
 import { useAuth } from '@/features/auth';
 
 export interface OperatorRanking {
@@ -17,44 +16,31 @@ export interface OperatorRanking {
   periodEnd: string;
 }
 
-/** Janela do período corrente para o tipo de ranking, igual ao useGamification. */
-function getPeriodRange(rankingType: string): { start: Date; end: Date } {
-  const now = new Date();
-
-  if (rankingType === 'daily') {
-    return { start: startOfDay(now), end: endOfDay(now) };
-  }
-  if (rankingType === 'monthly') {
-    return { start: startOfMonth(now), end: endOfMonth(now) };
-  }
-  return { start: startOfWeek(now, { weekStartsOn: 1 }), end: endOfWeek(now, { weekStartsOn: 1 }) };
-}
-
 export function useOperatorRankings(rankingType: string = 'weekly') {
   const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
 
-  const { start: periodStart, end: periodEnd } = getPeriodRange(rankingType);
-  // period_start/period_end são colunas `date`: enviar o timestamp UTC jogaria a
-  // borda superior um dia adiante (23:59 em -03:00 vira o dia seguinte em UTC).
-  const periodStartDate = format(periodStart, 'yyyy-MM-dd');
-  const periodEndDate = format(periodEnd, 'yyyy-MM-dd');
-
-  const {
-    data: rankings,
-    isLoading: isLoadingRankings,
-    isError: isErrorRankings,
-  } = useQuery({
-    queryKey: ['operator-rankings', rankingType, periodStartDate, periodEndDate],
+  const { data: rankings, isLoading } = useQuery({
+    queryKey: ['operator-rankings', rankingType],
     queryFn: async () => {
-      // Sem o filtro de período o ranking soma todos os períodos já gravados
-      // e aparece mais de um 1º lugar.
+      // As linhas historicas de cada periodo ficam gravadas na mesma tabela;
+      // sem filtrar period_end o placar somava/exibia rodizio antigo junto do atual.
+      const { data: latest, error: latestError } = await supabase
+        .from('operator_rankings')
+        .select('period_end')
+        .eq('ranking_type', rankingType)
+        .order('period_end', { ascending: false })
+        .limit(1);
+
+      if (latestError) throw latestError;
+      const periodEnd = latest?.[0]?.period_end;
+      if (!periodEnd) return [];
+
       const { data, error } = await supabase
         .from('operator_rankings')
         .select('*')
         .eq('ranking_type', rankingType)
-        .gte('period_start', periodStartDate)
-        .lte('period_end', periodEndDate)
+        .eq('period_end', periodEnd)
         .order('position', { ascending: true });
 
       if (error) throw error;
@@ -63,11 +49,7 @@ export function useOperatorRankings(rankingType: string = 'weekly') {
     enabled: isAuthenticated,
   });
 
-  const {
-    data: profiles,
-    isLoading: isLoadingProfiles,
-    isError: isErrorProfiles,
-  } = useQuery({
+  const { data: profiles } = useQuery({
     queryKey: ['profiles-for-rankings'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -112,37 +94,6 @@ export function useOperatorRankings(rankingType: string = 'weekly') {
     rankings: enrichedRankings,
     topPerformers,
     getRankingByOperator,
-    isLoading: isLoadingRankings || isLoadingProfiles,
-    isError: isErrorRankings || isErrorProfiles,
-    periodStart,
-    periodEnd,
+    isLoading,
   };
-}
-
-/**
- * A.8.42: recorde pessoal = melhor eficiencia semanal de todos os periodos ja
- * gravados. `useOperatorRankings` so enxerga a janela corrente.
- */
-export function useOperatorPersonalBest(operatorId: string): number | null {
-  const { user } = useAuth();
-
-  const { data } = useQuery({
-    queryKey: ['operator-rankings', 'personal-best', operatorId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('operator_rankings')
-        .select('efficiency_rate')
-        .eq('operator_id', operatorId)
-        .eq('ranking_type', 'weekly')
-        .order('efficiency_rate', { ascending: false, nullsFirst: false })
-        .limit(1);
-
-      if (error) throw error;
-      const melhor = data?.[0]?.efficiency_rate;
-      return melhor == null ? null : Number(melhor);
-    },
-    enabled: Boolean(user?.id),
-  });
-
-  return data ?? null;
 }

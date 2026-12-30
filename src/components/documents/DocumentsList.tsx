@@ -100,7 +100,7 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
     return (
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="font-medium text-sm">Documentos Anexos</h3>
+          <h4 className="font-medium text-sm">Documentos Anexos</h4>
           <RoleGate roles={['coordinator']}>
             <Button size="sm" variant="outline" onClick={() => setShowUpload(true)}>
               <Upload className="h-4 w-4 mr-1" />
@@ -194,7 +194,7 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger aria-label="Filtrar documentos por status" className="w-[150px]">
+            <SelectTrigger className="w-[150px]">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
