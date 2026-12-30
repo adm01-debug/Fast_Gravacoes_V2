@@ -2,7 +2,8 @@ import { useState, useMemo } from "react";
 import { parseDateOnly } from "@/lib/dateUtils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { MainLayout } from "@/components/layout/MainLayout";
+import { EmptyState } from '@/components/ui/empty-state';
+import { MainLayout } from '@/components/layout/MainLayout';
 import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertTriangle, Clock, AlertCircle, RotateCcw, Zap, Bell, RefreshCw } from "lucide-react";
@@ -35,7 +36,7 @@ export default function AlertsDashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewAllModal, setViewAllModal] = useState<ViewAllModalData | null>(null);
 
-  const { jobs, getTechniqueById } = useSchedulingData();
+  const { jobs, getTechniqueById, error: schedulingError, refetchAll } = useSchedulingData();
 
   const alertData = useMemo(() => {
     const now = new Date();
@@ -75,6 +76,21 @@ export default function AlertsDashboard() {
     { title: "Aguardando Retrabalho", icon: RotateCcw, iconColor: "text-purple-400", bgColor: "bg-purple-500/20", jobs: alertData.rework, emptyMessage: "Nenhum job aguardando retrabalho" },
   ];
 
+  // Etapa 265: falha de leitura deixava o painel dizendo "nenhum alerta", o que é falso.
+  if (schedulingError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os alertas"
+            description="A leitura das ordens de serviço falhou, então a lista não representa a produção real — pode haver alerta que não aparece. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
   return (
     <MainLayout>
     <div className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6">
