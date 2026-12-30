@@ -95,7 +95,7 @@ export function useDashboardLayout() {
     staleTime: Infinity,
     gcTime: 0,
     retry: false,
-    // Offline a leitura precisa rodar para cair na copia do localStorage.
+    // Offline a leitura roda e falha na hora, em vez de ficar pausada ate reconectar.
     networkMode: 'always',
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
