@@ -13,6 +13,13 @@ export interface OwnedFileUpload {
   signedUrl: string;
 }
 
+export interface OwnedFileUpload {
+  /** Objeto no balde, `<uid>/...` — e isto que deve ser gravado no banco. */
+  path: string;
+  /** URL assinada curta, so para exibir logo apos o envio. */
+  signedUrl: string;
+}
+
 /**
  * Uploads a file to a private storage bucket under the authenticated user's
  * ownership prefix (`<uid>/...`), required by the storage RLS policies
