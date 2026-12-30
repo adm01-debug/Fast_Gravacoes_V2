@@ -2,13 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { toast } from '@/hooks/use-toast';
-import { showErrorToast, createAppError } from '@/lib/errorHandling';
-
-const FAVORITES_ERROR_CONTEXT = {
-  fetch: { entity: 'user_favorites', operation: 'fetch' },
-  save: { entity: 'user_favorites', operation: 'save' },
-};
 
 export interface QuickFavorite {
   id: string;
@@ -46,38 +39,25 @@ export function useQuickFavorites() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [hasMigrated, setHasMigrated] = useState(false);
-  const [isSyncing, setIsSyncing] = useState(false);
   
   // Fetch favorites from database
   const { data: dbFavorites, isLoading, isFetched } = useQuery({
     queryKey: ['user-favorites', user?.id],
     queryFn: async () => {
-      if (!user?.id) return DEFAULT_FAVORITES;
+      if (!user?.id) return null;
       
-      try {
-        const { data, error } = await supabase
-          .from('user_favorites')
-          .select('favorites')
-          .eq('user_id', user.id)
-          .maybeSingle();
-        
-        if (error) {
-          const appError = createAppError(error, FAVORITES_ERROR_CONTEXT.fetch);
-          if (import.meta.env.DEV) console.error('[useQuickFavorites]', appError);
-          return DEFAULT_FAVORITES;
-        }
-        
-        // Return default favorites if no data or null
-        if (!data?.favorites) {
-          return DEFAULT_FAVORITES;
-        }
-        
-        return data.favorites as unknown as QuickFavorite[];
-      } catch (error) {
-        const appError = createAppError(error, FAVORITES_ERROR_CONTEXT.fetch);
-        if (import.meta.env.DEV) console.error('[useQuickFavorites]', appError);
-        return DEFAULT_FAVORITES;
+      const { data, error } = await supabase
+        .from('user_favorites')
+        .select('favorites')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      
+      if (error) {
+        console.error('Error fetching favorites:', error);
+        return null;
       }
+      
+      return data?.favorites as unknown as QuickFavorite[] | null;
     },
     enabled: !!user?.id,
     staleTime: 1000 * 60 * 5, // 5 minutes
@@ -87,12 +67,8 @@ export function useQuickFavorites() {
   useEffect(() => {
     if (!user?.id || !isFetched || hasMigrated) return;
     
-    // Only migrate if favorites are still default (no custom saved)
-    const isDefaultFavorites = dbFavorites && 
-      dbFavorites.length === DEFAULT_FAVORITES.length &&
-      dbFavorites.every((f, i) => f.id === DEFAULT_FAVORITES[i]?.id);
-    
-    if (isDefaultFavorites) {
+    // Only migrate if no favorites exist in database
+    if (dbFavorites === null) {
       const storageKey = `quick-favorites-${user.id}`;
       const localStorageFavorites = localStorage.getItem(storageKey);
       
@@ -100,38 +76,29 @@ export function useQuickFavorites() {
         try {
           const parsed = JSON.parse(localStorageFavorites) as QuickFavorite[];
           if (Array.isArray(parsed) && parsed.length > 0) {
-            if (import.meta.env.DEV) console.log('Migrating favorites from localStorage to database:', parsed);
+            console.log('Migrating favorites from localStorage to database:', parsed);
             
             // Save to database
             supabase
               .from('user_favorites')
-              .upsert([{
+              .insert([{
                 user_id: user.id,
                 favorites: JSON.parse(JSON.stringify(parsed)),
-              }], { onConflict: 'user_id' })
+              }])
               .then(({ error }) => {
                 if (error) {
-                  if (import.meta.env.DEV) console.error('Error migrating favorites:', error);
-                  toast({
-                    title: 'Erro na migração',
-                    description: 'Não foi possível migrar seus favoritos para a nuvem.',
-                    variant: 'destructive',
-                  });
+                  console.error('Error migrating favorites:', error);
                 } else {
-                  if (import.meta.env.DEV) console.log('Successfully migrated favorites to database');
+                  console.log('Successfully migrated favorites to database');
                   // Update query cache
                   queryClient.setQueryData(['user-favorites', user.id], parsed);
                   // Clean up localStorage
                   localStorage.removeItem(storageKey);
-                  toast({
-                    title: 'Favoritos sincronizados',
-                    description: 'Seus atalhos foram migrados para a nuvem e agora sincronizam entre dispositivos.',
-                  });
                 }
               });
           }
         } catch (e) {
-          if (import.meta.env.DEV) console.error('Error parsing localStorage favorites:', e);
+          console.error('Error parsing localStorage favorites:', e);
         }
       }
     }
@@ -154,17 +121,12 @@ export function useQuickFavorites() {
           filter: `user_id=eq.${user.id}`,
         },
         (payload) => {
-          if (import.meta.env.DEV) console.log('Favorites updated from another device/tab:', payload);
+          console.log('Favorites updated from another device/tab:', payload);
           if (payload.new && 'favorites' in payload.new) {
             queryClient.setQueryData(
               ['user-favorites', user.id],
               payload.new.favorites as unknown as QuickFavorite[]
             );
-            toast({
-              title: '🔄 Favoritos atualizados',
-              description: 'Seus atalhos foram sincronizados de outro dispositivo.',
-              duration: 3000,
-            });
           }
         }
       )
@@ -175,7 +137,7 @@ export function useQuickFavorites() {
     };
   }, [user?.id, queryClient]);
 
-  const favorites = dbFavorites || DEFAULT_FAVORITES;
+  const favorites = dbFavorites ?? DEFAULT_FAVORITES;
 
   // Mutation to save favorites
   const saveMutation = useMutation({
@@ -217,7 +179,7 @@ export function useQuickFavorites() {
   });
 
   const addFavorite = useCallback((shortcut: QuickFavorite) => {
-    const currentFavorites = dbFavorites || DEFAULT_FAVORITES;
+    const currentFavorites = dbFavorites ?? DEFAULT_FAVORITES;
     if (currentFavorites.some(f => f.id === shortcut.id)) return;
     if (currentFavorites.length >= MAX_FAVORITES) return;
     
@@ -226,7 +188,7 @@ export function useQuickFavorites() {
   }, [dbFavorites, saveMutation]);
 
   const removeFavorite = useCallback((id: string) => {
-    const currentFavorites = dbFavorites || DEFAULT_FAVORITES;
+    const currentFavorites = dbFavorites ?? DEFAULT_FAVORITES;
     const newFavorites = currentFavorites.filter(f => f.id !== id);
     saveMutation.mutate(newFavorites);
   }, [dbFavorites, saveMutation]);
@@ -253,6 +215,5 @@ export function useQuickFavorites() {
     isFavorite,
     maxFavorites: MAX_FAVORITES,
     isLoading,
-    isSyncing: isSyncing || saveMutation.isPending,
   };
 }
