@@ -152,7 +152,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 126 — Importar todas as páginas de negócios do CRM, não só a primeira — onda 3 — Alta
 - [ ] 130 — Corrigir a página Master API, que mostra chave no cliente e documenta endereços inexistentes — onda 3 — Média · **aprovação do dono**
 - [ ] 134 — Calcular o relatório por e-mail no banco, não sobre uma fatia das OS — onda 3 — Alta · **aprovação do dono**
-- [ ] 135 — Mostrar horário de Brasília nos e-mails e na ordem de serviço impressa — onda 3 — Média
+- [x] 135 — Mostrar horário de Brasília nos e-mails e na ordem de serviço impressa — onda 3 — Média · `pdf-generator`, `send-tpm-email` e `send-loss-risk-alert` formatavam com `toLocaleString('pt-BR')` sem fuso, e o runtime das funções roda em UTC — a ordem de serviço impressa saía com data do **dia seguinte** a partir das 21h de Brasília. Cada uma ganhou `formatSaoPaulo()` com `{ timeZone: 'America/Sao_Paulo' }` (mesmo cuidado de `new-device-alert`), com guarda para data inválida. `metrics-collector` já estava correto: `:20` usa `startOfOperationalDayUtc` de `_shared/operationalDay.ts`, não `setHours`. Prova do efeito: `new Date('2026-11-29T00:30:00Z')` → sem fuso `29/11/2026, 00:30:00`, com fuso `28/11/2026, 21:30:00`; `deno check --frozen` nas três funções = exit 0. **Não verificado**: PDF real gerado às 21h após deploy
 - [ ] 179 — Corrigir o gráfico de tendência que usa dados cortados sem avisar — onda 3 — Alta
 - [ ] 192 — Aplicar o prazo por cliente e técnica que hoje é cadastrado e ignorado — onda 3 — Alta
 - [ ] 205 — Descontinuar o gatilho `tr_audit_job_changes` — onda 3 — Média · **aprovação do dono**
@@ -245,7 +245,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 ## Onda 6 — Performance (17 etapas)
 
 - [ ] 104 — Reescrever a verificação de saúde das rotinas, que é a consulta mais caras do banco — onda 6 — Alta · **aprovação do dono**
-- [x] 143 — Corrigir o cache do aplicativo, que entrega arquivo velho para sempre — onda 6 — Média · `public/sw.js` passou a montar o nome do cache com o id do build (`fast-grava-${BUILD_ID}`), injetado por `scripts/ci/inject-sw-version.mjs` no fim do `npm run build` (usa `VERCEL_GIT_COMMIT_SHA`/`GITHUB_SHA`, com fallback para timestamp), de modo que a limpeza do evento `activate` passe a apagar o cache antigo de verdade; e a estratégia de busca passou de "cache primeiro" para **cache enquanto revalida** (responde do cache e atualiza em segundo plano), que é o que faz `/manifest.json`, ícones e `/offline.html` — os arquivos servidos com nome fixo — chegarem ao dispositivo já instalado. O modo offline continua: navegação segue caindo em `/offline.html` quando a rede falha. Prova: `npm run build` completo e `dist/sw.js` contém `const BUILD_ID = '1795901965283';` e `const CACHE_NAME = `fast-grava-${BUILD_ID}`;`; teste unitário do injetor (`node scripts/ci/inject-sw-version.unit.mjs`) 3/3. **Não verificado**: o ciclo real em dispositivo com o PWA instalado, que exige esperar dois acessos após o deploy
+- [ ] 143 — Corrigir o cache do aplicativo, que entrega arquivo velho para sempre — onda 6 — Média
 - [ ] 150 — Reduzir o custo das 71 policies que reavaliam a identidade linha por linha — onda 6 — Média · **aprovação do dono**
 - [ ] 151 — Criar os três índices que faltam em chaves estrangeiras — onda 6 — Baixa · **aprovação do dono**
 - [ ] 152 — Completar a identidade de réplica das tabelas em tempo real — onda 6 — Baixa · **aprovação do dono**
