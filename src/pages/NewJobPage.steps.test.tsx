@@ -66,6 +66,14 @@ function renderPage() {
   );
 }
 
+function renderPageComRepeticao(state: { repetir: Record<string, string> }) {
+  return render(
+    <MemoryRouter initialEntries={[{ pathname: '/new-job', state }]}>
+      <NewJobPage />
+    </MemoryRouter>,
+  );
+}
+
 describe('NewJobPage - etapas (A.18.131, A.18.132)', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -95,9 +103,47 @@ describe('NewJobPage - etapas (A.18.131, A.18.132)', () => {
   it('nao deixa pular para etapa ainda nao validada', () => {
     renderPage();
 
-    expect(screen.getByRole('button', { name: /ir para a etapa 2/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /ir para a etapa 3/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /ir para a etapa 1/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /etapa 2:/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /etapa 3:/i })).toBeDisabled();
+    // A etapa atual nao e um destino de navegacao: e marcada como `step` e
+    // fica inerte. Para voltar a ela existe o botao Voltar do formulario.
+    expect(screen.getByRole('button', { name: /etapa 1:/i })).toHaveAttribute('aria-current', 'step');
+  });
+});
+
+describe('NewJobPage - criar outro igual (A.2.17)', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.clearAllMocks();
+  });
+
+  it('reabre o formulário preenchido com a OS anterior e sugere número livre', async () => {
+    // O toast do envio normal aparece depois do redirect ao Kanban: o pedido de
+    // repetição chega pela navegação (`state.repetir`), não por estado local.
+    renderPageComRepeticao({
+      repetir: {
+        order_number: 'OS-2026-100',
+        client: 'Cliente A',
+        product: 'Caneca',
+        quantity: '25',
+        technique_id: 't1',
+        machine_id: '',
+        start_time: '08:00',
+        end_time: '10:00',
+        notes: 'urgente',
+        priority: 'high',
+        gravure_color: 'Preto',
+      },
+    });
+
+    await waitFor(() => expect(screen.getByLabelText(/número da os/i)).toHaveValue('OS-2026-100-COPIA'));
+    expect(screen.getByLabelText(/cliente/i)).toHaveValue('Cliente A');
+    expect(screen.getByLabelText(/produto/i)).toHaveValue('Caneca');
+    expect(
+      vi.mocked(toast.info).mock.calls.some(([msg]) => String(msg).includes('Ajuste o nº da OS')),
+    ).toBe(true);
+    // Volta para a primeira etapa: o operador revisa antes de salvar.
+    expect(screen.getByText(/etapa 1 de 3/i)).toBeInTheDocument();
   });
 });
 

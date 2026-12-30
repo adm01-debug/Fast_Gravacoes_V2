@@ -46,6 +46,11 @@ additional_redirect_urls = [
   "https://*-adm01-debug.vercel.app/reset-password",
 ]
 
+# A.15.27/A.15.29: break-glass de MFA (usuario perdeu o celular).
+# Exige papel admin/coordinator/manager E aal2 do chamador.
+[functions.admin-reset-mfa]
+verify_jwt = true
+
 [functions.approve-password-reset]
 verify_jwt = true
 
