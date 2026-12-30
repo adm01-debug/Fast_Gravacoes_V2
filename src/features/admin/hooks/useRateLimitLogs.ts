@@ -1,13 +1,7 @@
-import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
-import {
-  cursorDaUltimaPagina,
-  filtroKeyset,
-  juntarPaginasSemDuplicata,
-  type CursorDePagina,
-} from '@/lib/paginacaoKeyset';
 
 export interface RateLimitLog {
   id: string;
@@ -138,32 +132,21 @@ export function useRateLimitSettings() {
 }
 
 export function useSecurityEvents(limit = 100) {
-  // A.16.11: keyset (created_at, id) em vez de lista truncada. `data` continua
-  // sendo a lista achatada para os consumidores que so contam eventos.
-  const consulta = useInfiniteQuery({
+  return useQuery({
     queryKey: ['security-events', limit],
-    initialPageParam: undefined as CursorDePagina | undefined,
-    queryFn: async ({ pageParam }) => {
-      let query = supabase
+    // A.16.11: ao crescer o limite do "carregar mais", mantem a tabela na tela.
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const { data, error } = await supabase
         .from('security_events')
         .select('*')
         .order('created_at', { ascending: false })
-        .order('id', { ascending: false });
+        .limit(limit);
 
-      const keyset = filtroKeyset(pageParam);
-      if (keyset) query = query.or(keyset);
-
-      const { data, error } = await query.limit(limit);
       if (error) throw error;
       return data as SecurityEvent[];
     },
-    getNextPageParam: (ultima) => cursorDaUltimaPagina(ultima, limit),
   });
-
-  return {
-    ...consulta,
-    data: consulta.data ? juntarPaginasSemDuplicata(consulta.data.pages) : undefined,
-  };
 }
 
 export function useBlockIP() {
