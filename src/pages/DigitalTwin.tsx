@@ -1,4 +1,4 @@
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FactoryFloorMap } from '@/components/digital-twin/FactoryFloorMap';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,21 +18,34 @@ import {
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { SupplyChainPanel } from '@/components/digital-twin/SupplyChainPanel';
 import { CostSimulationCard } from '@/components/digital-twin/CostSimulationCard';
-import { useKPIs } from '@/hooks/useKPIs';
-import { useEnergy } from '@/hooks/useEnergy';
+import { useKPIs } from '@/features/analytics/hooks/useKPIs';
+import { useEnergy } from '@/features/analytics/hooks/useEnergy';
+import { useRBAC } from '@/features/auth';
 
 export default function DigitalTwin() {
   const { data: kpiData } = useKPIs('day');
-  const { stats: energyStats } = useEnergy();
+  const { hasPermission } = useRBAC();
+  const canReadEnergy = hasPermission('energy:read');
+    // Sem energy:read o RLS filtraria a leitura (retorno vazio, indistinguivel
+    // de consumo zero); por isso a consulta so roda quando a permissao existe
+    // (enabled=false tambem descarta dados de cache). hasError cobre falhas
+    // reais de query de consumo - alertas/metas/historico nao escondem o total.
+  const { stats: energyStats, hasError: energyError } = useEnergy(undefined, { enabled: canReadEnergy });
 
-  const oee = kpiData?.productivityByTechnique?.[0]?.occupancyRate || 92.4;
-  const machinesCount = kpiData?.totalJobs || 0;
+  // Etapa 068: sem dado a tela afirmava 92,4% e o veredito "Excelente". Agora a
+  // ausencia de dado aparece como ausencia; zero tambem seria uma afirmacao.
+  const occupancyRate = kpiData?.productivityByTechnique?.[0]?.occupancyRate;
+  const oee: number | null = typeof occupancyRate === 'number' && Number.isFinite(occupancyRate) ? occupancyRate : null;
+  // Etapa 068: o numero exibido sempre foi a contagem de OS, nao a frota.
+
+  const jobsCount = kpiData?.totalJobs;
   const totalEnergyToday = energyStats?.totalConsumption || 0;
+  const energyUnavailable = !canReadEnergy || energyError;
 
   return (
     <MainLayout>
       <Helmet>
-        <title>Digital Twin - Gêmeo Digital | Sistema de Produção</title>
+        <title>Digital Twin - Gêmeo Digital | Qualidade + Velocidade</title>
       </Helmet>
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-8 animate-fade-in">
@@ -40,14 +53,14 @@ export default function DigitalTwin() {
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3">
-              <Cpu className="h-8 w-8 text-primary animate-pulse" />
+            <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3">
+              <Cpu className="h-8 w-8 text-primary motion-safe:animate-pulse" />
               Gêmeo Digital 12/10 (IA Quântica)
             </h1>
             <p className="text-muted-foreground mt-1 font-medium italic">Simulação de Hiper-Performance e Orquestração Global Autônoma</p>
           </div>
           <div className="flex flex-wrap gap-2">
-             <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 font-black gap-2 h-9 px-4">
+             <Badge variant="outline" className="bg-success/10 text-success border-success/20 font-black gap-2 h-9 px-4">
                 <Sparkles className="h-4 w-4" /> SECURE HASH: 100% OK
              </Badge>
              <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5">
@@ -74,9 +87,17 @@ export default function DigitalTwin() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-3xl font-black">{totalEnergyToday.toFixed(1)} <span className="text-sm font-bold text-muted-foreground">kW/h</span></p>
-                    <div className="mt-2 flex items-center gap-1 text-emerald-500 text-[10px] font-bold">
-                       <TrendingUp className="h-3 w-3" /> Sincronizado com Fábrica
+                    {energyUnavailable ? (
+                      <p className="text-3xl font-black text-muted-foreground">--</p>
+                    ) : (
+                      <p className="text-3xl font-black">
+                        {totalEnergyToday.toFixed(1)}{' '}
+                        <span className="text-sm font-bold text-muted-foreground">kW/h</span>
+                      </p>
+                    )}
+                    <div className="mt-2 flex items-center gap-1 text-success text-[10px] font-bold">
+                      <TrendingUp className="h-3 w-3" />
+                      {energyUnavailable ? 'Indisponível (sem acesso à energia)' : 'Sincronizado com Fábrica'}
                     </div>
                   </CardContent>
                </Card>
@@ -89,9 +110,13 @@ export default function DigitalTwin() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-3xl font-black text-primary">{oee.toFixed(1)} <span className="text-sm font-bold text-muted-foreground">%</span></p>
-                    <div className="mt-2 flex items-center gap-1 text-emerald-500 text-[10px] font-bold">
-                       <TrendingUp className="h-3 w-3" /> {oee > 90 ? 'Excelente' : 'Abaixo da Meta'}
+                    {oee === null ? (
+                      <p className="text-3xl font-black text-muted-foreground">--</p>
+                    ) : (
+                      <p className="text-3xl font-black text-primary">{oee.toFixed(1)} <span className="text-sm font-bold text-muted-foreground">%</span></p>
+                    )}
+                    <div className="mt-2 flex items-center gap-1 text-success text-[10px] font-bold">
+                       <TrendingUp className="h-3 w-3" /> {oee === null ? 'Sem leitura de ocupacao' : oee > 90 ? 'Excelente' : 'Abaixo da Meta'}
                     </div>
                   </CardContent>
                </Card>
@@ -100,12 +125,12 @@ export default function DigitalTwin() {
                   <CardHeader className="pb-2">
                     <CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                       <Settings className="h-4 w-4 text-blue-500" />
-                      Frota Ativa
+                      OS no periodo
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-3xl font-black">{machinesCount} <span className="text-sm font-bold text-muted-foreground">Estatísticas</span></p>
-                    <div className="mt-2 flex items-center gap-1 text-amber-500 text-[10px] font-bold">
+                    <p className="text-3xl font-black">{jobsCount ?? '--'} <span className="text-sm font-bold text-muted-foreground">OS</span></p>
+                    <div className="mt-2 flex items-center gap-1 text-warning text-[10px] font-bold">
                        <Info className="h-3 w-3" /> {kpiData?.inProgressJobs || 0} OPs em execução
                     </div>
                   </CardContent>
