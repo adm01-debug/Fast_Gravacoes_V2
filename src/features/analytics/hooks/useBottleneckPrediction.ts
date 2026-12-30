@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { useJobs, useMachines, useTechniques, DbJob } from '@/features/jobs';
+import { useJobs, useTechniques, DbJob } from '@/features/jobs';
+import { useMachines } from '@/features/production';
 import { format, addDays } from 'date-fns';
 import { BottleneckAlert, TechniqueCapacity } from '../types';
 
@@ -13,7 +14,7 @@ function isValidJob(job: DbJob): boolean {
   );
 }
 
-function sanitizeNumber(value: any, fallback = 0): number {
+function sanitizeNumber(value: unknown, fallback = 0): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
   return Math.max(0, value);
 }
@@ -47,9 +48,6 @@ export function useBottleneckPrediction() {
     const validTechniques = techniques.filter(t =>
       typeof t.id === 'string' && typeof t.name === 'string'
     );
-
-    if (validJobs.length === 0 && jobs.length > 0) {
-    }
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
