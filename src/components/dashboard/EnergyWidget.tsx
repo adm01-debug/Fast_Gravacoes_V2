@@ -1,7 +1,7 @@
 import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Zap, TrendingUp, TrendingDown } from 'lucide-react';
+import { Zap, TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   AreaChart,
@@ -10,9 +10,8 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
-  asNumber
-} from '@/lib/recharts';
+  ResponsiveContainer
+} from 'recharts';
 
 export function EnergyWidget() {
   const { stats, isLoading } = useEnergy();
@@ -35,7 +34,7 @@ export function EnergyWidget() {
   return (
     <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.25s]">
       <CardHeader className="pb-2 pt-3 px-3">
-        <CardTitle className="text-sm text-title flex items-center justify-between">
+        <CardTitle className="text-sm font-display flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-lg bg-yellow-500/20 flex items-center justify-center">
               <Zap className="w-3 h-3 text-yellow-500" />
@@ -83,7 +82,7 @@ export function EnergyWidget() {
               <YAxis hide />
               <Tooltip
                 contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px', fontSize: '10px' }}
-                formatter={(value) => [`${asNumber(value)} kWh`, 'Consumo']}
+                formatter={(value: number) => [`${value} kWh`, 'Consumo']}
               />
               <Area
                 type="monotone"
@@ -96,28 +95,6 @@ export function EnergyWidget() {
             </AreaChart>
           </ResponsiveContainer>
         </div>
-        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-            Ver dados em tabela
-          </summary>
-          <div className="overflow-x-auto px-3 pb-3">
-            <table className="w-full text-[10px]">
-              <caption className="sr-only">Consumo de energia por data</caption>
-              <thead>
-                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Consumo (kWh)</th></tr>
-              </thead>
-              <tbody>
-          {(stats.dailyConsumption || []).map((d, i) => (
-            <tr key={`tab-${i}`} className="border-t border-white/5">
-              <th scope="row" className="py-1 text-left font-bold">{d.date}</th>
-            <td className="py-1 text-right">{d.consumption}</td>
-            </tr>
-          ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
       </CardContent>
     </Card>
   );
