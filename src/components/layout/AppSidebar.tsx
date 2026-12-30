@@ -1,11 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, memo, useMemo } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { 
   Calendar, 
   CalendarDays, 
   LayoutGrid, 
   List, 
-  PieChart, 
   AlertTriangle,
   Settings,
   Users,
@@ -15,6 +14,11 @@ import {
   Home,
   Plus,
   BarChart3,
+  Gauge,
+  Coins,
+  Wrench,
+  Brain,
+  Code2,
   UserCircle,
   LogOut,
   Zap,
@@ -27,10 +31,12 @@ import {
   X
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { prefetchRoute } from '@/lib/prefetch';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAuth } from '@/contexts/AuthContext';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useAlertCount } from '@/hooks/useAlertCount';
 
 interface NavItem {
   icon: React.ElementType;
@@ -39,16 +45,19 @@ interface NavItem {
   badge?: number;
 }
 
-const mainNavItems: NavItem[] = [
+const baseMainNavItems: Omit<NavItem, 'badge'>[] = [
   { icon: Home, label: 'Dashboard', href: '/' },
   { icon: Calendar, label: 'Calendário Diário', href: '/calendar/daily' },
   { icon: CalendarDays, label: 'Calendário Semanal', href: '/calendar/weekly' },
   { icon: LayoutGrid, label: 'Kanban', href: '/kanban' },
   { icon: List, label: 'Lista de Pendências', href: '/pending' },
   { icon: Zap, label: 'Eficiência', href: '/efficiency' },
-  { icon: PieChart, label: 'Ocupação', href: '/occupancy' },
-  { icon: BarChart3, label: 'KPIs', href: '/kpis' },
-  { icon: AlertTriangle, label: 'Alertas', href: '/alerts', badge: 3 },
+  { icon: Gauge, label: 'OEE', href: '/oee' },
+  { icon: Coins, label: 'Custeio ABC', href: '/abc' },
+  { icon: Wrench, label: 'TPM', href: '/tpm' },
+  { icon: Brain, label: 'ML Preditivo', href: '/ml-predictions' },
+  { icon: BarChart3, label: 'KPIs e Ocupação', href: '/kpis' },
+  { icon: AlertTriangle, label: 'Alertas', href: '/alerts' },
   { icon: BookOpen, label: 'Base de Conhecimento', href: '/knowledge' },
   { icon: UserCircle, label: 'Visão Operador', href: '/operator' },
   { icon: QrCode, label: 'Scanner QR', href: '/scanner' },
@@ -58,18 +67,94 @@ const mainNavItems: NavItem[] = [
 const secondaryNavItems: NavItem[] = [
   { icon: Printer, label: 'Máquinas', href: '/machines' },
   { icon: Users, label: 'Operadores', href: '/operators' },
+  { icon: BarChart3, label: 'Produtividade', href: '/operators/productivity' },
+  { icon: Code2, label: 'Qualidade de Código', href: '/code-quality' },
   { icon: RefreshCw, label: 'Bitrix24', href: '/integrations/bitrix24' },
   { icon: Palette, label: 'Design System', href: '/design-system' },
   { icon: Settings, label: 'Configurações', href: '/settings' },
 ];
+
+interface NavButtonProps {
+  item: NavItem;
+  collapsed: boolean;
+  isMobile: boolean;
+  isActive: boolean;
+}
+
+const NavButton = memo(function NavButton({ item, collapsed, isMobile, isActive }: NavButtonProps) {
+  const Icon = item.icon;
+  
+  const handlePrefetch = useCallback(() => {
+    prefetchRoute(item.href);
+  }, [item.href]);
+
+  const button = (
+    <Link 
+      to={item.href} 
+      className="block"
+      onMouseEnter={handlePrefetch}
+      onFocus={handlePrefetch}
+    >
+      <Button
+        variant="ghost"
+        className={cn(
+          'w-full justify-start gap-3 h-11 px-3 relative transition-all duration-200',
+          'hover:bg-sidebar-muted/50 hover:text-sidebar-foreground',
+          isActive && 'bg-gradient-to-r from-primary/20 to-accent/10 text-primary font-medium border-l-2 border-primary',
+          collapsed && !isMobile && 'justify-center px-0'
+        )}
+      >
+        <Icon className={cn('h-5 w-5 shrink-0', isActive && 'text-primary')} />
+        {(!collapsed || isMobile) && <span className="truncate">{item.label}</span>}
+        {(!collapsed || isMobile) && item.badge && (
+          <span className="ml-auto gradient-primary text-primary-foreground text-xs font-semibold px-2 py-0.5 rounded-full">
+            {item.badge}
+          </span>
+        )}
+        {(collapsed && !isMobile) && item.badge && (
+          <span className="absolute -top-1 -right-1 gradient-primary text-primary-foreground text-xs font-semibold w-5 h-5 rounded-full flex items-center justify-center">
+            {item.badge}
+          </span>
+        )}
+      </Button>
+    </Link>
+  );
+
+  if (collapsed && !isMobile) {
+    return (
+      <Tooltip delayDuration={0}>
+        <TooltipTrigger asChild>{button}</TooltipTrigger>
+        <TooltipContent side="right" className="flex items-center gap-2 bg-card border-border">
+          {item.label}
+          {item.badge && (
+            <span className="gradient-primary text-primary-foreground text-xs font-semibold px-2 py-0.5 rounded-full">
+              {item.badge}
+            </span>
+          )}
+        </TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  return button;
+});
+NavButton.displayName = 'NavButton';
 
 export function AppSidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { profile, role, signOut, isCoordinator, isManager } = useAuth();
+  const { profile, role, signOut, isCoordinator } = useAuth();
   const isMobile = useIsMobile();
+  const alertCount = useAlertCount();
+
+  // Build nav items with dynamic badge
+  const mainNavItems: NavItem[] = useMemo(() => 
+    baseMainNavItems.map(item => ({
+      ...item,
+      badge: item.href === '/alerts' && alertCount > 0 ? alertCount : undefined
+    })), [alertCount]);
 
   // Close mobile menu on route change
   useEffect(() => {
@@ -83,10 +168,10 @@ export function AppSidebar() {
     }
   }, [isMobile]);
 
-  const handleSignOut = async () => {
+  const handleSignOut = useCallback(async () => {
     await signOut();
     navigate('/auth');
-  };
+  }, [signOut, navigate]);
 
   // Filter nav items based on role
   const filteredMainNavItems = mainNavItems.filter(item => {
@@ -94,67 +179,21 @@ export function AppSidebar() {
       return ['/operator', '/alerts', '/assistant', '/scanner', '/knowledge'].includes(item.href);
     }
     if (role === 'manager') {
-      return ['/', '/calendar/daily', '/calendar/weekly', '/kpis', '/alerts', '/efficiency', '/assistant', '/knowledge'].includes(item.href);
+      return ['/', '/calendar/daily', '/calendar/weekly', '/kpis', '/oee', '/abc', '/tpm', '/ml-predictions', '/alerts', '/efficiency', '/assistant', '/knowledge'].includes(item.href);
     }
     return true; // coordinator sees all
   });
 
   const filteredSecondaryNavItems = isCoordinator ? secondaryNavItems : [];
 
-  const isActive = (href: string) => {
+  const isActive = useCallback((href: string) => {
     if (href === '/') return location.pathname === '/';
     return location.pathname.startsWith(href);
-  };
+  }, [location.pathname]);
 
-  const NavButton = ({ item }: { item: NavItem }) => {
-    const active = isActive(item.href);
-    const Icon = item.icon;
-
-    const button = (
-      <Link to={item.href} className="block">
-        <Button
-          variant="ghost"
-          className={cn(
-            'w-full justify-start gap-3 h-11 px-3 relative transition-all duration-200',
-            'hover:bg-sidebar-muted/50 hover:text-sidebar-foreground',
-            active && 'bg-gradient-to-r from-primary/20 to-accent/10 text-primary font-medium border-l-2 border-primary',
-            collapsed && 'justify-center px-0'
-          )}
-        >
-          <Icon className={cn('h-5 w-5 shrink-0', active && 'text-primary')} />
-          {!collapsed && <span className="truncate">{item.label}</span>}
-          {!collapsed && item.badge && (
-            <span className="ml-auto gradient-primary text-primary-foreground text-xs font-semibold px-2 py-0.5 rounded-full">
-              {item.badge}
-            </span>
-          )}
-          {collapsed && item.badge && (
-            <span className="absolute -top-1 -right-1 gradient-primary text-primary-foreground text-xs font-semibold w-5 h-5 rounded-full flex items-center justify-center">
-              {item.badge}
-            </span>
-          )}
-        </Button>
-      </Link>
-    );
-
-    if (collapsed) {
-      return (
-        <Tooltip delayDuration={0}>
-          <TooltipTrigger asChild>{button}</TooltipTrigger>
-          <TooltipContent side="right" className="flex items-center gap-2 bg-card border-border">
-            {item.label}
-            {item.badge && (
-              <span className="gradient-primary text-primary-foreground text-xs font-semibold px-2 py-0.5 rounded-full">
-                {item.badge}
-              </span>
-            )}
-          </TooltipContent>
-        </Tooltip>
-      );
-    }
-
-    return button;
-  };
+  const handleNewJobPrefetch = useCallback(() => {
+    prefetchRoute('/new-job');
+  }, []);
 
   // Mobile hamburger button
   const MobileMenuButton = () => (
@@ -227,7 +266,11 @@ export function AppSidebar() {
 
         {/* New Job Button */}
         <div className={cn('p-3', collapsed && !isMobile && 'px-2')}>
-          <Link to="/new-job">
+          <Link 
+            to="/new-job"
+            onMouseEnter={handleNewJobPrefetch}
+            onFocus={handleNewJobPrefetch}
+          >
             <Button 
               className={cn(
                 'w-full gap-2 gradient-primary hover:opacity-90 transition-opacity glow-primary',
@@ -248,7 +291,13 @@ export function AppSidebar() {
             </p>
           )}
           {filteredMainNavItems.map((item) => (
-            <NavButton key={item.href} item={item} />
+            <NavButton 
+              key={item.href} 
+              item={item}
+              collapsed={collapsed}
+              isMobile={isMobile}
+              isActive={isActive(item.href)}
+            />
           ))}
           
           {filteredSecondaryNavItems.length > 0 && (
@@ -261,7 +310,13 @@ export function AppSidebar() {
                 </p>
               )}
               {filteredSecondaryNavItems.map((item) => (
-                <NavButton key={item.href} item={item} />
+                <NavButton 
+                  key={item.href} 
+                  item={item}
+                  collapsed={collapsed}
+                  isMobile={isMobile}
+                  isActive={isActive(item.href)}
+                />
               ))}
             </>
           )}
