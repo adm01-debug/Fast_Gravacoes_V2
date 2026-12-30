@@ -28,6 +28,9 @@ const abcState: Record<string, unknown> = {
   createActivity: { mutate: vi.fn(), isPending: false },
   updateActivity: { mutate: vi.fn(), isPending: false },
   deactivateActivity: { mutate: vi.fn(), isPending: false },
+  createCostPool: { mutate: vi.fn(), isPending: false },
+  updateCostPool: { mutate: vi.fn(), isPending: false },
+  deactivateCostPool: { mutate: vi.fn(), isPending: false },
   abcSettings: { labor_hours_factor: 1 },
   updateABCSettings: { mutate: vi.fn(), isPending: false },
 };
