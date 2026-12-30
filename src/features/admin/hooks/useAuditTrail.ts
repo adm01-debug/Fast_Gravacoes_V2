@@ -29,14 +29,15 @@ async function fetchAuditEntries(
   let query = client
     .from('audit_log')
     .select('*, actor_email')
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false })
+    // Mesmo tamanho de página que o cursor de `useAuditTrail` assume.
+    .limit(filters.limit ?? 100);
 
   // A.16.11: cursor composto (created_at, id) evita pular/duplicar registros
   // quando novos eventos entram entre a pagina atual e a proxima.
   const keyset = filtroKeyset(cursor);
   if (keyset) query = query.or(keyset);
 
-  if (filters.limit) query = query.limit(filters.limit);
   if (filters.entityType) query = query.eq('entity_type', filters.entityType);
   if (filters.entityId) query = query.eq('entity_id', filters.entityId);
   if (filters.actorId) query = query.eq('actor_id', filters.actorId);

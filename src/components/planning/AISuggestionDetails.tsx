@@ -117,11 +117,11 @@ export function AISuggestionDetails({ isOpen, onOpenChange, suggestion }: AISugg
             </h3>
             <div className="grid grid-cols-2 gap-3">
               <div className="p-2 rounded bg-card border border-border text-center">
-                <p className="text-[10px] text-muted-foreground uppercase">Técnica</p>
+                <p className="text-xs text-muted-foreground uppercase">Técnica</p>
                 <p className="text-xs font-bold">{suggestion.type === 'setup' ? suggestion.data.techniqueName : (suggestion.data.suggestedMachineName || 'Digital')}</p>
               </div>
               <div className="p-2 rounded bg-card border border-border text-center">
-                <p className="text-[10px] text-muted-foreground uppercase">Carga Total</p>
+                <p className="text-xs text-muted-foreground uppercase">Carga Total</p>
                 <p className="text-xs font-bold">
                   {suggestion.type === 'setup'
                     ? suggestion.data.totalMinutes
@@ -129,7 +129,7 @@ export function AISuggestionDetails({ isOpen, onOpenChange, suggestion }: AISugg
                 </p>
               </div>
               <div className="p-2 rounded bg-card border border-border text-center">
-                <p className="text-[10px] text-muted-foreground uppercase">Trocas (Setup)</p>
+                <p className="text-xs text-muted-foreground uppercase">Trocas (Setup)</p>
                 <p className="text-xs font-bold">
                   {suggestion.type === 'setup'
                     ? `${suggestion.data.currentChanges} → ${suggestion.data.optimizedChanges}`
@@ -140,7 +140,7 @@ export function AISuggestionDetails({ isOpen, onOpenChange, suggestion }: AISugg
                   `business_config.operating_hours`; quando nao carrega, o painel
                   admite em vez de exibir jornada que pode nao existir. */}
               <div className="p-2 rounded bg-card border border-border text-center">
-                <p className="text-[10px] text-muted-foreground uppercase">Jornada/dia</p>
+                <p className="text-xs text-muted-foreground uppercase">Jornada/dia</p>
                 <p className="text-xs font-bold">{operatingHoursLabel}</p>
               </div>
             </div>
@@ -177,7 +177,7 @@ export function AISuggestionDetails({ isOpen, onOpenChange, suggestion }: AISugg
               </div>
               <div className="grid grid-cols-2 gap-4 pt-2">
                 <div>
-                  <p className="text-[10px] text-muted-foreground uppercase font-bold">Trocas de Setup</p>
+                  <p className="text-xs text-muted-foreground uppercase font-bold">Trocas de Setup</p>
                   <p className="text-lg font-bold text-success">
                     {suggestion.type === 'setup'
                       ? `${suggestion.data.currentChanges} → ${suggestion.data.optimizedChanges}`
@@ -185,7 +185,7 @@ export function AISuggestionDetails({ isOpen, onOpenChange, suggestion }: AISugg
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-muted-foreground uppercase font-bold">Máquina Sugerida</p>
+                  <p className="text-xs text-muted-foreground uppercase font-bold">Máquina Sugerida</p>
                   <p className="text-sm font-bold text-blue-500">
                     {suggestion.type === 'balancing' ? suggestion.data.suggestedMachineName : suggestion.data.machineName}
                   </p>
