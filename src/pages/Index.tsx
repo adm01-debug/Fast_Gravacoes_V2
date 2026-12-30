@@ -121,7 +121,8 @@ const COORDINATOR_ONLY_WIDGETS = ['sequencing', 'loadbalancing', 'bottleneck', '
 const Index = () => {
   usePageTitle("Dashboard | FAST GRAVAÇÕES", { "description": "Painel de controle principal do sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO.", "og:title": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO", "og:description": "QUALIDADE + VELOCIDADE", "og:type": "website" });
   const { t } = useTranslation();
-  const { metrics } = usePerformanceMetrics('Dashboard');
+  // Hook mantido: registra telemetria de performance da tela; o valor nao e exibido aqui.
+  usePerformanceMetrics('Dashboard');
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
     from: startOfDay(new Date()),
     to: endOfDay(new Date()),
@@ -532,6 +533,8 @@ const Index = () => {
                 <PredictiveAnalyticsWidget />
                 <OEELoadTrendWidget />
                 <AlertsWidget />
+                <MaintenanceAlertsWidget />
+                <EnergyWidget />
               </ResponsiveGrid>
             </ScrollArea>
           </TabsContent>

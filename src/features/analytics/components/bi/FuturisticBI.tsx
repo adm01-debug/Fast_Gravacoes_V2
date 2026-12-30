@@ -13,8 +13,6 @@ import {
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useOperatorProductivity } from '@/features/production';
-import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useNavigate } from 'react-router-dom';
 import { DrillDownDialog } from './drilldown/DrillDownDialog';
 import { LossesTable } from './losses/LossesTable';
@@ -38,8 +36,6 @@ type StatusSlice = BIMetrics['statusDistribution'][number];
 
 export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
   const navigate = useNavigate();
-  const { operators } = useOperatorProductivity(30);
-  const { stats: tpmStats } = useTPM();
   const { handleExport: baseHandleExport } = useBIExport(biMetrics);
 
   const jobsWithLosses = useMemo(() => {

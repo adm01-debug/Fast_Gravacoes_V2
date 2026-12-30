@@ -131,16 +131,20 @@ export const packagingService = {
    * Bulk-assign multiple packaging tasks to a single user.
    * - Overrides current assignee (used for SLA rescue).
    * - Leaves status untouched (does not force in_triage) so an already-in-progress task keeps its state.
-   * - Returns count of rows affected client-side.
+   * - Returns the real number of rows updated by the database (A.7.9/A.7.19:
+   *   antes devolvia `taskIds.length`, contando tambem as tarefas que a RLS
+   *   ou um id inexistente deixaram de fora — o toast anunciava mais do que
+   *   aconteceu).
    */
   async bulkAssign(taskIds: string[], userId: string): Promise<number> {
     if (taskIds.length === 0) return 0;
-    const { error } = await db
+    const { data, error } = await db
       .from('packaging_tasks')
       .update({ assigned_to: userId })
-      .in('id', taskIds);
+      .in('id', taskIds)
+      .select('id');
     if (error) throw error;
-    return taskIds.length;
+    return Array.isArray(data) ? data.length : 0;
   },
 
   async updateStatus(
