@@ -19,7 +19,6 @@ export const navGroups: NavGroup[] = [
   { id: 'analytics', icon: BarChart3, label: 'Analytics', items: [
     { icon: BarChart3, label: 'BI Executivo', href: '/bi' },
     { icon: FileDown, label: 'Dashboard Executivo', href: '/executive' },
-    { icon: FileText, label: 'Construtor de Relatórios', href: '/report-builder' },
     { icon: TrendingUp, label: 'KPIs e Ocupação', href: '/kpis' },
     { icon: Gauge, label: 'OEE', href: '/oee' },
     { icon: Zap, label: 'Eficiência', href: '/efficiency' },
@@ -31,7 +30,6 @@ export const navGroups: NavGroup[] = [
     { icon: Cpu, label: 'Máquinas', href: '/machines' },
     { icon: ArrowRightLeft, label: 'Comparativo Máquinas', href: '/machines/compare' },
     { icon: BatteryCharging, label: 'Energia', href: '/energy' },
-    { icon: Package, label: 'Estoque', href: '/inventory' },
     { icon: Package, label: 'Rastreabilidade', href: '/traceability' },
   ]},
   { id: 'team', icon: Users, label: 'Equipe', items: [
