@@ -78,11 +78,37 @@ export function useDashboardPresets(dashboardId: string) {
     }
   });
 
+  // A.14.5: preset salvo com nome errado ou filtros desatualizados nao tinha
+  // como ser corrigido — so apagar e criar outro. Agora existe a atualizacao
+  // do nome e dos filtros da mesma linha.
+  const updatePreset = useMutation({
+    mutationFn: async ({ id, name, filters }: { id: string; name: string; filters?: Record<string, unknown> }) => {
+      const patch: Record<string, unknown> = { name };
+      if (filters) patch.filters = filters;
+      const { error } = await supabase
+        .from('dashboard_presets')
+        .update(patch as never)
+        .eq('id', id);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dashboard-presets', dashboardId] });
+      toast.success('Filtro atualizado');
+    },
+    onError: (error: unknown) => {
+      const appError = createAppError(error, { dashboardId, operation: 'updatePreset' });
+      showErrorToast(appError, 'Erro ao atualizar filtro');
+    }
+  });
+
   return {
     presets,
     isLoading,
     savePreset: savePreset.mutate,
     isSaving: savePreset.isPending,
-    deletePreset: deletePreset.mutate
+    deletePreset: deletePreset.mutate,
+    updatePreset: updatePreset.mutate,
+    isUpdating: updatePreset.isPending
   };
 }
