@@ -33,7 +33,7 @@ interface ChatAreaProps {
   isLoadingMessages: boolean;
   input: string;
   onInputChange: (v: string) => void;
-  onSend: (text?: string, documento?: DocumentoAnalisado | null) => void;
+  onSend: (text?: string, documento?: DocumentoAnalisado | null, diagnostico?: boolean) => void;
   onNewConversation: () => void;
   isCreating: boolean;
   suggestions: TechniqueSuggestion[];
@@ -69,7 +69,7 @@ export function ChatArea({
 
   const [isListening, setIsListening] = useState(false);
   const [isDictating, setIsDictating] = useState(false);
-  const recognitionRef = useRef<{ stop: () => void } | null>(null);
+    const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   // OS ainda em producao: so elas aceitam a anotacao de parametros vinda da
   // conversa.
@@ -235,7 +235,7 @@ export function ChatArea({
   }, [messages]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSend(undefined, documento); setDocumento(null); }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSend(undefined, documento, diagnosticMode); setDocumento(null); }
   };
 
   const highlightText = (text: string) => {
@@ -339,7 +339,7 @@ export function ChatArea({
                     <Button
                       variant="outline"
                       className="w-full h-auto py-4 px-5 flex flex-col items-start gap-2 text-left hover:bg-primary/5 hover:border-primary/30 group transition-all rounded-2xl border-border/40"
-                      onClick={() => onSend(suggestion.question)}
+                      onClick={() => onSend(suggestion.question, undefined, diagnosticMode)}
                     >
                       <div className="p-2 rounded-xl bg-muted group-hover:bg-primary/10 transition-colors">
                         <suggestion.icon className="h-5 w-5 text-primary" />
@@ -449,14 +449,14 @@ export function ChatArea({
                           ? "text-destructive bg-destructive/10 hover:bg-destructive/20 animate-pulse"
                           : "text-muted-foreground hover:text-primary hover:bg-primary/10"
                       )}
-                      title={isListening ? 'Ouvindo — clique para parar' : 'Entrada por Voz'}
+                      title={isListening ? (isDictating ? 'Transcrevendo — clique para parar' : 'Ouvindo — clique para parar') : 'Entrada por Voz'}
                     >
                       {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                     </Button>
                   </div>
                 </div>
                 <Button
-                  onClick={() => { onSend(undefined, documento); setDocumento(null); }}
+                  onClick={() => { onSend(undefined, documento, diagnosticMode); setDocumento(null); }}
                   disabled={isStreaming || !input.trim()}
                   className="h-[52px] px-6 rounded-2xl shrink-0 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-95 group overflow-hidden relative"
                 >

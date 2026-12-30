@@ -7,6 +7,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { createAppError } from '@/lib/errorHandling';
+import { logger } from '@/lib/logger';
 import { navigateTo } from '@/lib/navigation';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
@@ -28,6 +29,7 @@ const PUSH_NOTIFICATIONS_ERROR_CONTEXT = {
   requestPermission: { entity: 'push_notifications', operation: 'request_permission' },
   sendNotification: { entity: 'push_notifications', operation: 'send' },
   subscribe: { entity: 'push_notifications', operation: 'subscribe' },
+  unsubscribe: { entity: 'push_notifications', operation: 'unsubscribe' },
 };
 
 interface NotificationOptions {
@@ -170,6 +172,7 @@ export const usePushNotifications = () => {
       return false;
     } catch (error) {
       const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.requestPermission);
+     logger.warn(appError.message, appError, 'usePushNotifications');
       return false;
     }
   }, [isSupported, toast, registrarSubscription]);
@@ -206,6 +209,7 @@ export const usePushNotifications = () => {
       return notification;
     } catch (error) {
       const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.sendNotification);
+     logger.warn(appError.message, appError, 'usePushNotifications');
       return null;
     }
   }, [isSupported, permission]);
@@ -218,16 +222,6 @@ export const usePushNotifications = () => {
       tag: `delayed-${jobInfo.orderNumber}`,
       requireInteraction: true,
       data: { route: '/alerts', type: 'delayed' }
-    });
-  }, [sendNotification]);
-
-  const sendLowBufferAlert = useCallback((technique: string, count: number) => {
-    return sendNotification({
-      title: '🔴 Buffer Baixo',
-      body: `${technique}: apenas ${count} jobs "no jeito"`,
-      tag: `buffer-${technique}`,
-      requireInteraction: true,
-      data: { route: '/alerts', type: 'buffer' }
     });
   }, [sendNotification]);
 
@@ -275,10 +269,23 @@ export const usePushNotifications = () => {
         createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
       }
 
-      await supabase
+      // A.10.49: engolir o erro do delete deixava a linha viva no banco e o
+      // push voltava a chegar logo depois de "desativar".
+      const { error: erroDelete } = await supabase
         .from('push_subscriptions')
         .delete()
         .eq('user_id', user.id);
+
+      if (erroDelete) {
+        const appError = createAppError(erroDelete, PUSH_NOTIFICATIONS_ERROR_CONTEXT.unsubscribe);
+       logger.warn(appError.message, appError, 'usePushNotifications');
+        toast({
+          title: "Não foi possível desativar no servidor",
+          description: "As notificações push continuam ativas. Tente novamente.",
+          variant: "destructive"
+        });
+        return false;
+      }
 
       setIsSubscribed(false);
       toast({
@@ -288,6 +295,7 @@ export const usePushNotifications = () => {
       return true;
     } catch (error) {
       const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
+     logger.warn(appError.message, appError, 'usePushNotifications');
       return false;
     } finally {
       setIsLoading(false);
@@ -304,7 +312,6 @@ export const usePushNotifications = () => {
     sendNotification,
     // Specific alert types
     sendDelayedJobAlert,
-    sendLowBufferAlert,
     sendBottleneckAlert,
     sendStatusChangeAlert,
     sendProductionCompleteAlert

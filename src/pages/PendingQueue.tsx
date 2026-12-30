@@ -34,7 +34,6 @@ import {
   List} from "lucide-react";
 import { useSchedulingData } from "@/features/jobs";
 import { useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { DbJob } from "@/features/jobs";
 import { JobStatus } from "@/types/scheduling";
@@ -51,7 +50,7 @@ import type { SequencingSuggestion } from "@/features/jobs";
 import { useLoadBalancingWithActions } from "@/features/analytics/hooks/useLoadBalancingWithActions";
 import type { LoadBalancingSuggestion } from "@/features/analytics";
 import { useAutoBufferPromotion } from "@/features/jobs";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isAfter, subHours } from "date-fns";
 import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 
@@ -349,7 +348,7 @@ export default function PendingQueue() {
         // Só o que sobrou continua selecionado: o que saiu do banco não pode
         // permanecer marcado na tela.
         setSelectedJobs(new Set(refused.map(item => item.id)));
-      } catch (error) {
+      } catch {
         toast.error('Erro ao excluir as OS selecionadas');
       }
     };
@@ -381,7 +380,7 @@ export default function PendingQueue() {
 
       setSelectedJobs(new Set());
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-    } catch (error) {
+    } catch {
       toast.error('Erro ao processar ação em massa');
     }
   };
@@ -516,25 +515,23 @@ export default function PendingQueue() {
             )}
 
             <div className="flex items-center gap-2 ml-auto sm:ml-0">
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => triggerPromotion()}
-                      disabled={isPromoting}
-                      className={`h-8 border-violet-500/30 text-violet-400 hover:bg-violet-500/10 ${isPromoting ? 'animate-pulse' : ''}`}
-                    >
-                      <Zap className={`h-4 w-4 mr-1 ${isPromoting ? 'animate-spin' : ''}`} />
-                      {isPromoting ? 'Promovendo...' : 'Buffer Force'}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Acionar promoção automática manual do Buffer agora</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => triggerPromotion()}
+                    disabled={isPromoting}
+                    className={`h-8 border-violet-500/30 text-violet-400 hover:bg-violet-500/10 ${isPromoting ? 'animate-pulse' : ''}`}
+                  >
+                    <Zap className={`h-4 w-4 mr-1 ${isPromoting ? 'animate-spin' : ''}`} />
+                    {isPromoting ? 'Promovendo...' : 'Buffer Force'}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Acionar promoção automática manual do Buffer agora</p>
+                </TooltipContent>
+              </Tooltip>
 
               <Button
                 variant="outline"
@@ -603,7 +600,7 @@ export default function PendingQueue() {
               </div>
 
               <Select value={selectedTechnique} onValueChange={setSelectedTechnique}>
-                <SelectTrigger className="bg-background/50 border-border/50">
+                <SelectTrigger aria-label="Filtrar por técnica" className="bg-background/50 border-border/50">
                   <SelectValue placeholder="Técnica" />
                 </SelectTrigger>
                 <SelectContent>
@@ -617,7 +614,7 @@ export default function PendingQueue() {
               </Select>
 
               <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                <SelectTrigger className="bg-background/50 border-border/50">
+                <SelectTrigger aria-label="Filtrar por status" className="bg-background/50 border-border/50">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -631,7 +628,7 @@ export default function PendingQueue() {
               </Select>
 
               <Select value={selectedPriority} onValueChange={setSelectedPriority}>
-                <SelectTrigger className="bg-background/50 border-border/50">
+                <SelectTrigger aria-label="Filtrar por prioridade" className="bg-background/50 border-border/50">
                   <SelectValue placeholder="Prioridade" />
                 </SelectTrigger>
                 <SelectContent>

@@ -195,8 +195,7 @@ export default function OperatorView() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <AnimatePresence>
                 {pausedJobs.map(job => {
-                  const technique = getTechniqueById(job.technique_id);
-                  return (
+                                    return (
                     <motion.div key={job.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
                       <SwipeActions rightActions={[{ id: 'resume', icon: <Play className="h-5 w-5" />, label: 'Retomar', color: 'hsl(0, 0%, 100%)', bgColor: 'hsl(var(--primary))', onAction: () => handleStartProduction(job) }]}>
                         <Card className="glass-card border-warning/30 cursor-pointer hover:border-warning/50 transition-colors" onClick={() => handleJobClick(job)} {...tecladoDeAcao(() => handleJobClick(job))} aria-label={`Abrir detalhes do trabalho ${job.client} - ${job.product}`}>

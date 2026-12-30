@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Keyboard } from "lucide-react";
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
 interface Shortcut {
   keys: string[];
@@ -92,7 +93,7 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       { keys: ["g", "s"], description: "Ir para Configurações", action: () => navigate("/settings"), category: "navigation" },
 
       // Actions
-      { keys: ["n"], description: "Nova Ordem", action: () => navigate("/new-job"), category: "actions" },
+      { keys: ["n"], description: "Nova Ordem", action: () => navigate(ROUTE_PATHS.newJob), category: "actions" },
       { keys: ["s"], description: "Abrir Scanner", action: () => navigate("/scanner"), category: "actions" },
 
       // View

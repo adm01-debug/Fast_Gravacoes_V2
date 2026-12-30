@@ -224,7 +224,17 @@ export const packagingService = {
       throw new Error('Foto muito grande (máximo 10 MB). Tire outra com menos resolução.');
     }
 
-    const path = `${user.id}/packaging/${taskId}/${crypto.randomUUID()}-${file.name}`;
+    // AT.104: o nome vinha do cliente direto para o caminho do objeto — um
+    // nome com "../" escrevia fora da pasta da tarefa e um nome com "/" criava
+    // subpasta. O caminho agora é só uuid + extensão derivada do tipo já
+    // validado por magic bytes.
+    const EXTENSAO_POR_TIPO: Record<string, string> = {
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp',
+    };
+    const extensao = EXTENSAO_POR_TIPO[file.type] ?? 'jpg';
+    const path = `${user.id}/packaging/${taskId}/${crypto.randomUUID()}.${extensao}`;
     const { error } = await supabase.storage.from('production-photos').upload(path, file, {
       cacheControl: '3600',
       upsert: false,

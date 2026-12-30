@@ -7,10 +7,7 @@ import { logger } from '@/lib/logger';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-  BarChart3, Target, Zap, Clock,
-  ArrowUpRight, AlertTriangle, Sparkles, ChevronDown, ChevronUp, Activity,
-  LayoutGrid, BrainCircuit } from 'lucide-react';
+import { BarChart3, Target, Zap, Clock, AlertTriangle, Sparkles, ChevronDown, ChevronUp, Activity, LayoutGrid, BrainCircuit } from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
 import { useSmartSequencingWithActions } from '@/features/jobs';
 import { useLoadBalancingWithActions } from '@/features/analytics/hooks/useLoadBalancingWithActions';
@@ -19,7 +16,7 @@ import { useMTBFMTTR } from '@/features/production';
 import { OEETrendChart } from '@/features/analytics/components/oee/OEETrendChart';
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 export function PlanningEfficiencyDashboard() {
   const { jobs } = useSchedulingData();
@@ -300,25 +297,23 @@ export function PlanningEfficiencyDashboard() {
                         </span>
                       </div>
                       <div className="flex gap-1 h-1.5">
-                        {tech.machines.map((machine, idx) => (
-                          <TooltipProvider key={machine.machine.id}>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <div
-                                  className={cn(
-                                    "flex-1 rounded-sm transition-all cursor-help",
-                                    machine.occupancyRate > 95 ? "bg-red-500" :
-                                    machine.occupancyRate > 80 ? "bg-warning" :
-                                    machine.occupancyRate < 20 ? "bg-blue-400/50" : "bg-primary/40"
-                                  )}
-                                />
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p className="text-[10px] font-bold">{machine.machine.name}</p>
-                                <p className="text-[10px]">{Math.round(machine.occupancyRate)}% de ocupação</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
+                        {tech.machines.map((machine, _idx) => (
+                          <Tooltip key={machine.machine.id}>
+                            <TooltipTrigger asChild>
+                              <div
+                                className={cn(
+                                  "flex-1 rounded-sm transition-all cursor-help",
+                                  machine.occupancyRate > 95 ? "bg-red-500" :
+                                  machine.occupancyRate > 80 ? "bg-warning" :
+                                  machine.occupancyRate < 20 ? "bg-blue-400/50" : "bg-primary/40"
+                                )}
+                              />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p className="text-[10px] font-bold">{machine.machine.name}</p>
+                              <p className="text-[10px]">{Math.round(machine.occupancyRate)}% de ocupação</p>
+                            </TooltipContent>
+                          </Tooltip>
                         ))}
                       </div>
                       {tech.isUnbalanced && (
