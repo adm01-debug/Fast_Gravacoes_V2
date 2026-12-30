@@ -21,7 +21,6 @@ import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { safeParseInt, safeParseFloat } from '@/lib/utils';
-import { atualizarLotesDaOS } from '@/lib/productionLotProgress';
 import {
   Camera,
   Upload,
@@ -288,11 +287,6 @@ export function ProductionRegistrationModal({
       await jobsService.update(job.id, semStatus as Parameters<typeof jobsService.update>[1], {
         expectedUpdatedAt: comStatus.updated_at,
       });
-
-      // A.6.28/A.6.29: o lote de rastreio da OS recebe o que foi produzido
-      // aqui; sem isso o progresso do lote ficava em zero e o encarregado
-      // digitava a quantidade uma segunda vez.
-      await atualizarLotesDaOS(job.id, producedQuantity);
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
