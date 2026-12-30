@@ -127,7 +127,7 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
               <TableBody>
                 {filteredJobs.length > 0 ? (
                   filteredJobs.map((job: Job) => (
-                    <TableRow key={job.id} className="border-white/5 hover:bg-primary/10 transition-colors cursor-pointer group/row" onClick={() => navigate(`/job/${job.id}`)}>
+                    <TableRow key={job.id} className="border-white/5 hover:bg-primary/10 transition-colors group/row">
                       <TableCell className="font-mono text-sm font-bold group-hover:text-primary transition-colors">{job.order_number}</TableCell>
                       <TableCell className="text-xs max-w-[200px] truncate">{job.product}</TableCell>
                       <TableCell className="text-center">
