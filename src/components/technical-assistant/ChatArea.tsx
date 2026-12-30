@@ -9,14 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Mic, MicOff, Copy, Download, Paperclip, Activity, ShieldCheck } from "lucide-react";
-import { toast } from "sonner";
+import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Mic, Copy, Download, Paperclip, Activity, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FileAnalyzer } from "./FileAnalyzer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
-import { useJobs } from "@/features/jobs/hooks/useJobs";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TechniqueSuggestion {
@@ -48,140 +46,6 @@ export function ChatArea({
   const [messageSearchQuery, setMessageSearchQuery] = useState("");
   const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
   const [diagnosticMode, setDiagnosticMode] = useState(false);
-
-  const [isListening, setIsListening] = useState(false);
-  const [isDictating, setIsDictating] = useState(false);
-  const recognitionRef = useRef<{ stop: () => void } | null>(null);
-  const [isExportingPdf, setIsExportingPdf] = useState(false);
-  // OS ainda em producao: so elas aceitam a anotacao de parametros vinda da
-  // conversa.
-  const { data: allJobs } = useJobs();
-  const openJobs = useMemo(
-    () => (allJobs ?? []).filter((j: { status: string }) => j.status === 'pending' || j.status === 'in_progress'),
-    [allJobs],
-  );
-
-  // Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando
-  // depois que o usuario troca de pagina).
-  useEffect(() => () => { recognitionRef.current?.stop(); }, []);
-
-  /**
-   * Entrada por voz. Usa a Web Speech API, que so existe em navegador com
-   * suporte; sem ela o botao avisa em vez de ficar inerte. O microfone
-   * tambem exige HTTPS (ou localhost) — noutro contexto `getUserMedia` nega.
-   */
-  const toggleDictation = () => {
-    if (isListening) {
-      recognitionRef.current?.stop();
-      return;
-    }
-    interface SpeechCtor {
-      new (): {
-        lang: string;
-        interimResults: boolean;
-        continuous: boolean;
-        onresult: (e: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void;
-        onerror: (e: { error: string }) => void;
-        onend: () => void;
-        start: () => void;
-        stop: () => void;
-      };
-    }
-    const w = window as unknown as { SpeechRecognition?: SpeechCtor; webkitSpeechRecognition?: SpeechCtor };
-    const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
-    if (!Ctor) {
-      toast.error('Este navegador não tem reconhecimento de voz. Use Chrome ou Edge.');
-      return;
-    }
-    const recognition = new Ctor();
-    recognition.lang = 'pt-BR';
-    recognition.interimResults = true;
-    recognition.continuous = false;
-    recognition.onresult = (event) => {
-      let texto = '';
-      for (let i = event.resultIndex; i < event.results.length; i += 1) {
-        texto += event.results[i][0].transcript;
-      }
-      if (texto.trim()) setIsDictating(true);
-      onInputChange(`${input}${input && !input.endsWith(' ') ? ' ' : ''}${texto.trim()}`);
-    };
-    recognition.onerror = (event) => {
-      if (event.error === 'not-allowed') toast.error('Permissão de microfone negada.');
-      else if (event.error !== 'aborted') toast.error('Não foi possível ouvir o microfone.');
-      setIsListening(false);
-      setIsDictating(false);
-    };
-    recognition.onend = () => {
-      setIsListening(false);
-      setIsDictating(false);
-    };
-    recognitionRef.current = recognition;
-    try {
-      recognition.start();
-      setIsListening(true);
-      toast.info('Fale o pedido — o texto aparece no campo abaixo.');
-    } catch {
-      toast.error('Não foi possível iniciar o microfone.');
-    }
-  };
-
-  const conversationPlainText = () => messages
-    .map((m) => `${m.role === 'user' ? 'USUÁRIO' : 'ASSISTENTE'} (${new Date(m.created_at).toLocaleString('pt-BR')})\n${m.content}`)
-    .join('\n\n---\n\n');
-
-  const handleCopyAll = async () => {
-    if (messages.length === 0) {
-      toast.info('Não há mensagens para copiar.');
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(conversationPlainText());
-      toast.success(`${messages.length} mensagens copiadas`);
-    } catch {
-      toast.error('Não foi possível copiar — o navegador bloqueou a área de transferência.');
-    }
-  };
-
-  /** PDF técnico da conversa: histórico numerado, com data e papel de cada fala. */
-  const handleExportPdf = async () => {
-    if (messages.length === 0) {
-      toast.info('Não há conversa para exportar.');
-      return;
-    }
-    setIsExportingPdf(true);
-    try {
-      const { default: jsPDF } = await import('jspdf');
-      const { default: autoTable } = await import('jspdf-autotable');
-      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      doc.setFontSize(14);
-      doc.text('Relatório Técnico — Assistente IA', 14, 16);
-      doc.setFontSize(9);
-      doc.text(`Gerado em ${new Date().toLocaleString('pt-BR')}`, 14, 22);
-      autoTable(doc, {
-        startY: 28,
-        head: [['#', 'Quando', 'Papel', 'Conteúdo']],
-        body: messages.map((m, i) => [
-          String(i + 1),
-          new Date(m.created_at).toLocaleString('pt-BR'),
-          m.role === 'user' ? 'Usuário' : 'Assistente',
-          m.content,
-        ]),
-        styles: { fontSize: 8, cellPadding: 2 },
-        columnStyles: { 0: { cellWidth: 8 }, 1: { cellWidth: 26 }, 2: { cellWidth: 20 } },
-        didParseCell: (data) => {
-          if (data.section === 'body' && data.column.index === 3) {
-            data.cell.text = String(data.cell.raw ?? '').split('\n');
-          }
-        },
-      });
-      doc.save(`diagnostico-tecnico-${new Date().toISOString().slice(0, 10)}.pdf`);
-      toast.success('PDF técnico gerado');
-    } catch {
-      toast.error('Não foi possível gerar o PDF.');
-    } finally {
-      setIsExportingPdf(false);
-    }
-  };
 
   const matchingMessageIndices = useMemo(() => {
     if (!messageSearchQuery.trim()) return [];
@@ -240,7 +104,7 @@ export function ChatArea({
             <div>
               <CardTitle className="flex items-center gap-2 text-sm font-black uppercase tracking-widest">
                 Assistente Técnico IA
-                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 animate-pulse text-[8px]">ELITE</Badge>
+                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 animate-pulse text-[8px]">ELITE 10/10</Badge>
               </CardTitle>
               <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
                 <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-success" /> System Online</span>
@@ -349,7 +213,6 @@ export function ChatArea({
                       content={message.content}
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
                       highlightText={highlightText}
-                      jobs={openJobs}
                     />
                   );
                 })}
@@ -417,18 +280,10 @@ export function ChatArea({
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={toggleDictation}
-                      aria-pressed={isListening}
-                      aria-label={isListening ? 'Parar entrada por voz' : 'Entrada por Voz'}
-                      className={cn(
-                        "h-8 w-8 rounded-xl transition-all",
-                        isListening
-                          ? "text-destructive bg-destructive/10 hover:bg-destructive/20 animate-pulse"
-                          : "text-muted-foreground hover:text-primary hover:bg-primary/10"
-                      )}
-                      title={isListening ? 'Ouvindo — clique para parar' : 'Entrada por Voz'}
+                      className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
+                      title="Entrada por Voz (Industrial Mode)"
                     >
-                      {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                      <Mic className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
@@ -468,18 +323,11 @@ export function ChatArea({
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Button variant="ghost" size="sm" onClick={handleCopyAll} disabled={messages.length === 0} className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
-
+                  <Button variant="ghost" size="sm" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
                     <Copy className="h-3 w-3" /> Copiar Tudo
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => { void handleExportPdf(); }}
-                    disabled={isExportingPdf}
-                    className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors"
-                  >
-                    {isExportingPdf ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />} Gerar PDF Técnico
+                  <Button variant="ghost" size="sm" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
+                    <Download className="h-3 w-3" /> Gerar PDF Técnico
                   </Button>
                 </div>
               </div>
