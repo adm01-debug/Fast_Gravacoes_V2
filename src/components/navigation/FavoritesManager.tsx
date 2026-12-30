@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import * as React from "react";
 import { Star, StarOff, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,7 +36,7 @@ export function useFavorites() {
 
   const saveFavorites = (items: FavoriteItem[]) => {
     setFavorites(items);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch { /* quota exceeded */ }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   };
 
   const addFavorite = (item: Omit<FavoriteItem, "id">) => {
@@ -118,10 +113,9 @@ export function FavoriteButton({ path, name, icon, variant = "icon", className }
       variant="ghost"
       className={cn(
         "transition-colors h-9 w-9",
-        isStarred ? "text-warning hover:text-warning" : "text-muted-foreground hover:text-warning",
+        isStarred ? "text-amber-500 hover:text-amber-600" : "text-muted-foreground hover:text-amber-500",
         className
       )}
-      aria-label={isStarred ? `Remover ${name} dos favoritos` : `Adicionar ${name} aos favoritos`}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -195,7 +189,6 @@ export function FavoritesDropdown({ onNavigate, className }: FavoritesDropdownPr
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={`Remover ${item.name} dos favoritos`}
                     className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
                     onClick={() => removeFavorite(item.id)}
                   >
