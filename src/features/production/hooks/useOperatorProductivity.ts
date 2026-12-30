@@ -65,7 +65,7 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
   }, [period]);
 
   // Fetch operators with profiles
-  const { data: operators, isLoading: isLoadingOperators, isError: operatorsError } = useQuery({
+  const { data: operators, isLoading: isLoadingOperators, error: operatorsError } = useQuery({
     queryKey: ['operators-productivity'],
     queryFn: async () => {
       // First get user_roles
@@ -97,7 +97,7 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
   });
 
   // Fetch QR scan history for activity metrics
-  const { data: scanHistory, isLoading: isLoadingScans, isError: scansError } = useQuery({
+  const { data: scanHistory, isLoading: isLoadingScans, error: scansError } = useQuery({
     queryKey: ['scan-history-productivity', period],
     queryFn: async () => {
       let query = supabase
@@ -117,7 +117,7 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
   });
 
   // Fetch operator machine assignments
-  const { data: machineAssignments, isLoading: isLoadingAssignments, isError: assignmentsError } = useQuery({
+  const { data: machineAssignments, isLoading: isLoadingAssignments, error: assignmentsError } = useQuery({
     queryKey: ['operator-machines-productivity'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -326,8 +326,10 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
   return {
     operators: sortedMetrics,
     overallStats,
+    // Etapa 168: sem expor a falha, produtividade zerada se confundia com
+    // "ninguem produziu no periodo".
+    error: schedulingError ?? operatorsError ?? scansError ?? assignmentsError ?? null,
     isLoading: isLoadingOperators || isLoadingScheduling || isLoadingScans || isLoadingAssignments,
-    // Etapa 168: a tela nao distinguia falha de leitura de 'ninguem produziu'.
-    isError: Boolean(operatorsError) || Boolean(scansError) || Boolean(assignmentsError) || Boolean(schedulingError),
+
   };
 }
