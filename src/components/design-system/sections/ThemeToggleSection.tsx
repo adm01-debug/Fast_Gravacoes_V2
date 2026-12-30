@@ -21,7 +21,7 @@ export function ThemeToggleSection() {
         <CardContent className="space-y-6">
           {/* Live Demo */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Demonstração</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Demonstração</h4>
             <div className="flex items-center gap-4 p-6 bg-muted/30 rounded-xl border">
               <ThemeToggle />
               <div className="text-sm text-muted-foreground">
@@ -33,7 +33,7 @@ export function ThemeToggleSection() {
 
           {/* Features */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Recursos</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Recursos</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-lg bg-muted/20 border space-y-2">
                 <div className="flex items-center gap-2">
@@ -79,7 +79,7 @@ export function ThemeToggleSection() {
 
           {/* Sound Control */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Controle de Som</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Controle de Som</h4>
             <div className="p-4 rounded-lg bg-muted/20 border">
               <div className="flex items-start gap-4">
                 <div className="p-2 rounded-lg bg-muted/40">
@@ -98,7 +98,7 @@ export function ThemeToggleSection() {
 
           {/* Usage Code */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Como Usar</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Como Usar</h4>
             <div className="p-4 rounded-lg bg-background border font-mono text-sm overflow-x-auto">
               <pre className="text-muted-foreground">
 {`import { ThemeToggle } from '@/components/layout/ThemeToggle';
@@ -111,7 +111,7 @@ export function ThemeToggleSection() {
 
           {/* Hook Usage */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Hook useThemeSound</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Hook useThemeSound</h4>
             <div className="p-4 rounded-lg bg-background border font-mono text-sm overflow-x-auto">
               <pre className="text-muted-foreground">
 {`import { useThemeSound } from '@/hooks/useThemeSound';
@@ -128,7 +128,7 @@ const {
 
           {/* Transitions */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Transições Globais</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Transições Globais</h4>
             <p className="text-sm text-muted-foreground">
               Ao trocar de tema, transições suaves são aplicadas automaticamente a:
             </p>
@@ -160,7 +160,7 @@ const {
         <CardContent className="space-y-6">
           {/* Custom Sun Animation */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Animação do Sol</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Animação do Sol</h4>
             <div className="p-4 rounded-lg bg-background border font-mono text-sm overflow-x-auto">
               <pre className="text-muted-foreground">
 {`/* Rotação lenta contínua - padrão */
@@ -193,7 +193,7 @@ const {
 
           {/* Custom Moon Animation */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Animação da Lua</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Animação da Lua</h4>
             <div className="p-4 rounded-lg bg-background border font-mono text-sm overflow-x-auto">
               <pre className="text-muted-foreground">
 {`/* Pulsação suave - padrão */
@@ -225,7 +225,7 @@ const {
 
           {/* Custom Transition Overlay */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Overlay de Transição</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Overlay de Transição</h4>
             <div className="p-4 rounded-lg bg-background border font-mono text-sm overflow-x-auto">
               <pre className="text-muted-foreground">
 {`/* Gradiente radial cinematográfico - padrão */
@@ -265,7 +265,7 @@ const {
 
           {/* Custom Sound Effects */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Efeitos Sonoros Customizados</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Efeitos Sonoros Customizados</h4>
             <div className="p-4 rounded-lg bg-background border font-mono text-sm overflow-x-auto">
               <pre className="text-muted-foreground">
 {`// Customizar frequências e duração dos sons
@@ -302,7 +302,7 @@ const addHarmonic = (ctx, baseFreq, multiplier, delay) => {
 
           {/* CSS Variables */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variáveis CSS Relevantes</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variáveis CSS Relevantes</h4>
             <div className="p-4 rounded-lg bg-background border font-mono text-sm overflow-x-auto">
               <pre className="text-muted-foreground">
 {`:root {
@@ -334,7 +334,7 @@ html, body, .bg-background, .bg-card {
 
           {/* Animation Timing Tips */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Dicas de Timing</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Dicas de Timing</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-lg bg-muted/20 border space-y-2">
                 <span className="font-medium">Easing Functions</span>
