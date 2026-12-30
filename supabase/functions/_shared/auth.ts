@@ -294,7 +294,7 @@ export async function verifyWebhook(
  * A.16.94: fonte unica da comparacao em tempo constante e `secretEquals.ts`.
  * Esta funcao continua exportada (contrato de _shared/auth.ts e dos testes),
  * mas nao reimplementa o algoritmo - antes existiam tres copias identicas
- * (aqui, em secretEquals.ts e em bitrixWebhookAuth.ts) que podiam divergir.
+ * (aqui, em secretEquals.ts e no webhook legado) que podiam divergir.
  */
 export function timingSafeEqual(a: string, b: string): boolean {
   return secretEquals(a, b);
