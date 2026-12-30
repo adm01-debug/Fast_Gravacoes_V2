@@ -1,4 +1,16 @@
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface ConfirmationOptions {
   title: string;
@@ -37,9 +49,49 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
     setResolveRef(null);
   }, [resolveRef]);
 
+  const value = useMemo(
+    () => ({ confirm, isOpen, options, resolve: handleResolve }),
+    [confirm, isOpen, options, handleResolve],
+  );
+
+  // A.18.41: o provider guardava o pedido e ninguém o desenhava — todo
+  // `confirm()` ficava pendente para sempre, e as ações sensíveis (excluir OS,
+  // desligar leitura de energia, remover técnica) nunca executavam. O diálogo
+  // agora é montado aqui, uma vez, e resolve o pedido como o chamador espera.
+  const destino = options?.variant === 'destructive';
+
   return (
-    <ConfirmationContext.Provider value={{ confirm, isOpen, options, resolve: handleResolve }}>
+    <ConfirmationContext.Provider value={value}>
       {children}
+      <AlertDialog
+        open={isOpen}
+        onOpenChange={(aberto) => {
+          if (!aberto) handleResolve(false);
+        }}
+      >
+        <AlertDialogContent
+          onEscapeKeyDown={() => handleResolve(false)}
+          data-testid="confirmacao-app"
+        >
+          <AlertDialogHeader>
+            <AlertDialogTitle>{options?.title}</AlertDialogTitle>
+            {options?.description ? (
+              <AlertDialogDescription>{options.description}</AlertDialogDescription>
+            ) : null}
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => handleResolve(false)}>
+              {options?.cancelLabel ?? 'Cancelar'}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className={cn(destino && buttonVariants({ variant: 'destructive' }))}
+              onClick={() => handleResolve(true)}
+            >
+              {options?.confirmLabel ?? 'Confirmar'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </ConfirmationContext.Provider>
   );
 }
