@@ -5,10 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useLogistics } from '@/features/inventory';
-import { useJobs } from '@/features/jobs';
+import { useLogistics } from '@/hooks/useLogistics';
+import { useJobs } from '@/hooks/useJobs';
 import { Truck } from 'lucide-react';
-import { safeParseFloat } from '@/lib/utils';
 
 interface CreateShipmentModalProps {
   open: boolean;
@@ -32,7 +31,7 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
       provider_id: selectedProviderId || null,
       tracking_code: trackingCode,
       destination: destination,
-      freight_cost: safeParseFloat(freightCost, 0),
+      freight_cost: parseFloat(freightCost) || 0,
       status: 'pending'
     }, {
       onSuccess: () => onOpenChange(false)
@@ -92,31 +91,31 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
 
           <div className="space-y-2">
             <Label htmlFor="tracking">{t('logistics.trackingCode')} ({t('common.optional')})</Label>
-            <Input
-              id="tracking"
-              value={trackingCode}
-              onChange={(e) => setTrackingCode(e.target.value)}
+            <Input 
+              id="tracking" 
+              value={trackingCode} 
+              onChange={(e) => setTrackingCode(e.target.value)} 
               placeholder="Ex: LOG-123456"
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="dest">{t('logistics.destination')}</Label>
-            <Input
-              id="dest"
-              value={destination}
-              onChange={(e) => setDestination(e.target.value)}
+            <Input 
+              id="dest" 
+              value={destination} 
+              onChange={(e) => setDestination(e.target.value)} 
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="freight">{t('logistics.freightCost')}</Label>
-            <Input
-              id="freight"
+            <Input 
+              id="freight" 
               type="number"
               step="0.01"
-              value={freightCost}
-              onChange={(e) => setFreightCost(e.target.value)}
+              value={freightCost} 
+              onChange={(e) => setFreightCost(e.target.value)} 
               placeholder="0.00"
             />
           </div>
