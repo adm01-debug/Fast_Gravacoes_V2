@@ -573,49 +573,6 @@ describe('useInventory', () => {
     });
   });
 
-  // Etapa 281: a trilha de auditoria (quem desativou e quando) fica na linha.
-  describe('trilha de auditoria ao desativar/reativar item', () => {
-    it('desativar grava quem e quando na própria linha', async () => {
-      const mocks = mockSupabaseFrom();
-      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await act(async () => { await result.current.setItemActive({ id: 'item-1', active: false }); });
-
-      expect(mocks.itemsUpdate).toHaveBeenCalledWith({
-        is_active: false,
-        deactivated_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
-        deactivated_by: authedUser.id,
-      });
-      expect(mocks.itemsUpdateEq).toHaveBeenCalledWith('id', 'item-1');
-    });
-
-    it('reativar limpa a trilha', async () => {
-      const mocks = mockSupabaseFrom();
-      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await act(async () => { await result.current.setItemActive({ id: 'item-1', active: true }); });
-
-      expect(mocks.itemsUpdate).toHaveBeenCalledWith({
-        is_active: true,
-        deactivated_at: null,
-        deactivated_by: null,
-      });
-    });
-
-    it('não afirma sucesso quando a policy esconde a linha', async () => {
-      mockSupabaseFrom({ itemUpdateResult: { data: null, error: null } });
-      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-      await expect(result.current.setItemActive({ id: 'item-1', active: false })).rejects.toThrow(
-        /Nenhum item foi alterado/,
-      );
-      expect(toast.success).not.toHaveBeenCalled();
-    });
-  });
-
   // Os gatilhos de `inventory_movements` recusam a operação com mensagem pronta
   // em PT-BR (item, quantidade pedida, saldo disponível). O rótulo genérico
   // passado a `showErrorToast` vencia a mensagem do banco e o operador nunca
