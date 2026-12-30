@@ -355,6 +355,21 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-check-promo-tarefas",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-promo-tarefas.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-promo-tarefas.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Cópia do adm01-debug/promo-tarefas (vendor-sync): reprova edição local de supabase/functions/_shared/promo-tarefas, eventos-inbox, eventos-despachante e supabase/promo-tarefas contra o .promo-tarefas.lock. Execução manual; ainda não ligado a workflow. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-cfb6af160a6179d3",
       "kind": "legacy",
       "files": [
@@ -521,6 +536,51 @@
         "manual"
       ],
       "reason": "Legado sem chamador literal no inventário; execução manual controlada após revisar parâmetros e ambiente. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "legacy-graphify-test-alias-real",
+      "kind": "legacy",
+      "files": [
+        "scripts/graphify/tests/test_alias_real.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/graphify/tests/test_alias_real.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Teste do extrator sobre arquivos reais; sem gatilho no CI, execucao manual apos revisar parametros e ambiente."
+    },
+    {
+      "id": "legacy-graphify-test-classificacao",
+      "kind": "legacy",
+      "files": [
+        "scripts/graphify/tests/test_classificacao.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/graphify/tests/test_classificacao.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Teste da classificacao do grafo; sem gatilho no CI, execucao manual apos revisar parametros e ambiente."
+    },
+    {
+      "id": "legacy-graphify-test-sql-parser",
+      "kind": "legacy",
+      "files": [
+        "scripts/graphify/tests/test_sql_parser.py"
+      ],
+      "manual": [
+        "python3",
+        "scripts/graphify/tests/test_sql_parser.py"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Teste do parser de SQL do grafo; sem gatilho no CI, execucao manual apos revisar parametros e ambiente."
     },
     {
       "id": "legacy-6add96711eef222b",
@@ -808,6 +868,37 @@
         "manual"
       ],
       "reason": "Chamado por workflow/package.json (PR #165); mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "ci-freio-atualizacoes",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/freio-atualizacoes.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/freio-atualizacoes.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Executado por .github/workflows/freio-atualizacoes.yml. O dispatcher não executa esta operação."
+    },
+    {
+      "id": "ci-freio-atualizacoes-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/freio-atualizacoes.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/freio-atualizacoes.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Executado por .github/workflows/freio-atualizacoes.yml. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-ci-settings-guard",
@@ -1420,11 +1511,42 @@
         "manual"
       ],
       "reason": "A.24.59/A.24.43: OpenAPI (docs/operacoes), REGISTRY (supabase/functions) e as pastas de supabase/functions precisam listar as mesmas functions. Chamado por package.json (quality:edge-contract) e pelo job lint do CI."
+    },
+    {
+      "id": "legacy-check-ui-db-imports",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-ui-db-imports.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-ui-db-imports.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Ratchet de import do client Supabase na UI (AT.13); o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-check-ui-db-imports-test",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-ui-db-imports.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/check-ui-db-imports.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Teste do ratchet de import do client na UI, roda com node --test; o dispatcher nao executa esta operacao."
     }
   ],
   "ci": [
     {
-      "file": ".github/workflows/automation-local.yml",
+      "file": ".github/workflows/ci.yml",
       "events": [
         "PR"
       ],
