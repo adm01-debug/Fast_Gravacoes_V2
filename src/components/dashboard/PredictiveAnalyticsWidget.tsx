@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { useMLPredictions } from '@/features/analytics/hooks/useMLPredictions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -9,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export function PredictiveAnalyticsWidget() {
   const { predictions, stats, isLoading, getRiskLevel, getPredictionTypeLabel } = useMLPredictions();
+  const navigate = useNavigate();
 
   if (isLoading) {
     return (
@@ -92,7 +94,12 @@ export function PredictiveAnalyticsWidget() {
             })}
 
             {predictions.length > 3 && (
-              <Button variant="ghost" size="sm" className="w-full h-6 text-[10px] text-muted-foreground hover:text-primary">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full h-6 text-[10px] text-muted-foreground hover:text-primary"
+                onClick={() => navigate('/ml-predictions')}
+              >
                 Ver todas as {predictions.length} previsões <ChevronRight className="h-3 w-3 ml-1" />
               </Button>
             )}
