@@ -24,7 +24,7 @@ concurrency:
 jobs:
   dependency-review:
     name: Dependency Review
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     # Dependabot e forks: o token restrito não chama a API de comparação de dependências.
     if: github.actor != 'dependabot[bot]' && !github.event.pull_request.head.repo.fork
@@ -33,6 +33,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Falha em dependência nova com CVE de severidade alta ou crítica
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
         with:
           fail-on-severity: high
