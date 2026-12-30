@@ -1,4 +1,4 @@
-import { useState, useId, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useState, useId, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { safeParseFloat } from '@/lib/utils';
 import { useAuth } from '@/features/auth';
 import { useFormDraft } from '@/hooks/useFormDraft';
+import { useDirtyForm } from '@/contexts/DirtyFormContext';
 
 interface ShipmentDraft {
   jobId: string;
@@ -89,6 +90,23 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
     }
   }, [open, valoresDoRascunho, draft, saveDraft, clearDraft]);
 
+  // A.18.43: sair com embarque pela metade pede confirmacao. "Sair sem salvar"
+  // limpa o rascunho; cancelar deixa o modal aberto com os dados.
+  // `enviadoAgora` entra na conta: depois do sucesso o formulario zera antes de
+  // desmontar, e o guarda pediria confirmacao para uma saida ja concluida.
+  const [enviadoAgora, setEnviadoAgora] = useState(false);
+  const sujo =
+    !enviadoAgora &&
+    (Object.keys(VALORES_INICIAIS_EMBARQUE) as Array<keyof ShipmentDraft>).some(
+      (campo) => valoresDoRascunho[campo] !== VALORES_INICIAIS_EMBARQUE[campo],
+    );
+  const descartar = useCallback(() => {
+    enviado.current = true;
+    setEnviadoAgora(true);
+    clearDraft();
+  }, [clearDraft]);
+  useDirtyForm(open && sujo, descartar);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     enviado.current = true;
@@ -108,6 +126,7 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
         // `onOpenChange` fecha o modal: o pai desmonta. O efeito nao pode
         // reabrir o rascunho nesse caminho.
         enviado.current = true;
+        setEnviadoAgora(true);
         clearDraft();
         onOpenChange(false);
       },
@@ -123,7 +142,13 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent
+        className="sm:max-w-[500px]"
+        onInteractOutside={(e) => {
+          // Fechar clicando fora tambem passa pela confirmacao do DirtyGuard.
+          if (sujo) e.preventDefault();
+        }}
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Truck className="h-5 w-5 text-primary" />

@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 import React from 'react';
 
@@ -29,6 +28,10 @@ vi.mock('@/features/maintenance/components/AutonomousChecklistForm', () => ({
 
 vi.mock('@/features/maintenance/components/AutonomousAbnormalitiesPanel', () => ({
   AutonomousAbnormalitiesPanel: () => <div data-testid="painel-abnormalidades" />,
+}));
+
+vi.mock('@/features/maintenance/components/AutonomousChecklistTemplatesManager', () => ({
+  AutonomousChecklistTemplatesManager: () => <div data-testid="gerenciador-modelos" />,
 }));
 
 vi.mock('@/features/maintenance/components/CorrigirRegistroAutonomoDialog', () => ({
@@ -66,13 +69,13 @@ import ManutencaoAutonomaPage from './ManutencaoAutonomaPage';
 function montar() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
-    <HelmetProvider>
+    <>
       <MemoryRouter>
         <QueryClientProvider client={client}>
           <ManutencaoAutonomaPage />
         </QueryClientProvider>
       </MemoryRouter>
-    </HelmetProvider>,
+    </>,
   );
 }
 
