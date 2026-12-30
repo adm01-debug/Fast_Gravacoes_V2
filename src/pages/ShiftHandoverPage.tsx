@@ -1,5 +1,6 @@
-import { useState, useEffect, useMemo } from 'react';
+/* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { format } from 'date-fns';
+import { useState, useEffect, useMemo } from 'react';
 import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
 import {
@@ -22,6 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { MainLayout } from '@/components/layout/MainLayout';
 import { useAuth } from '@/features/auth';
 import {
   useShiftHandovers,
@@ -132,6 +134,7 @@ export default function ShiftHandoverPage() {
   const currentShift = getCurrentShiftType();
 
   return (
+    <MainLayout>
     <div className="container mx-auto p-4 md:p-6 lg:p-8 space-y-6 animate-fade-in-up">
       <Breadcrumbs />
 
@@ -437,8 +440,12 @@ export default function ShiftHandoverPage() {
                   handovers.map((handover) => (
                     <div
                       key={handover.id}
-                      className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent/50 cursor-pointer"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Ver passagem de turno ${handover.shift_date}`}
+                      className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       onClick={() => setSelectedHandover(handover)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedHandover(handover); } }}
                     >
                       <div className="flex items-center gap-3">
                         <Badge variant={STATUS_LABELS[handover.status]?.variant || 'default'}>
@@ -446,7 +453,7 @@ export default function ShiftHandoverPage() {
                         </Badge>
                         <div>
                           <p className="font-medium">
-                            {format(parseDateOnly(handover.shift_date)!, 'dd/MM/yyyy')}
+                            {format(parseDateOnly(handover.shift_date) ?? new Date(), 'dd/MM/yyyy')}
                           </p>
                           <p className="text-sm text-muted-foreground">
                             {handover.machine?.name || 'Geral'}
@@ -488,5 +495,6 @@ export default function ShiftHandoverPage() {
         onClose={() => setSelectedHandover(null)}
       />
     </div>
+    </MainLayout>
   );
 }

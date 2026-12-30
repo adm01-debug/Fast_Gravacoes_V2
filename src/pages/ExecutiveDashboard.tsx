@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -446,7 +446,7 @@ export default function ExecutiveDashboard() {
         </div>
 
         {/* KPI Grid */}
-        <ExecutiveKPICardsGrid kpiCards={kpiCards as any} />
+        <ExecutiveKPICardsGrid kpiCards={kpiCards as unknown as Parameters<typeof ExecutiveKPICardsGrid>[0]['kpiCards']} />
 
         {/* Charts Row 1 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -661,8 +661,20 @@ export default function ExecutiveDashboard() {
                 {kpis.machinePerformance.slice(0, 5).map((m, index) => (
                   <div
                     key={index}
-                    className="space-y-1 cursor-pointer hover:bg-primary/5 p-1 rounded-lg transition-colors"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Filtrar por máquina ${m.machine}`}
+                    className="space-y-1 cursor-pointer hover:bg-primary/5 p-1 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     onClick={() => {
+                      const machine = machines?.find(mac => (mac.code || mac.name) === m.machine);
+                      if (machine) {
+                        setMachineId(machine.id);
+                        toast.success(`Filtrando por máquina: ${machine.code || machine.name}`);
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter' && e.key !== ' ') return;
+                      e.preventDefault();
                       const machine = machines?.find(mac => (mac.code || mac.name) === m.machine);
                       if (machine) {
                         setMachineId(machine.id);
