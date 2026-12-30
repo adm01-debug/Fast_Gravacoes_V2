@@ -1339,10 +1339,7 @@ export type Database = {
           current_stock: number
           daily_usage_avg: number | null
           days_of_supply: number | null
-          deactivated_at: string | null
-          deactivated_by: string | null
           id: string
-          is_active: boolean
           location: string | null
           min_stock_level: number
           name: string
@@ -1357,10 +1354,7 @@ export type Database = {
           current_stock?: number
           daily_usage_avg?: number | null
           days_of_supply?: number | null
-          deactivated_at?: string | null
-          deactivated_by?: string | null
           id?: string
-          is_active?: boolean
           location?: string | null
           min_stock_level?: number
           name: string
@@ -1375,10 +1369,7 @@ export type Database = {
           current_stock?: number
           daily_usage_avg?: number | null
           days_of_supply?: number | null
-          deactivated_at?: string | null
-          deactivated_by?: string | null
           id?: string
-          is_active?: boolean
           location?: string | null
           min_stock_level?: number
           name?: string
@@ -6064,15 +6055,6 @@ export type Database = {
         Returns: number
       }
       exec_sql: { Args: { query: string }; Returns: Json }
-      escalate_job_priorities: {
-        Args: never
-        Returns: {
-          job_id: string
-          order_number: string
-          novo_prioridade: string
-          de_prioridade: string
-        }[]
-      }
       get_cron_health: {
         Args: never
         Returns: {
@@ -6122,7 +6104,7 @@ export type Database = {
         }[]
       }
       get_public_tracking: {
-        Args: { p_job_id?: string | null; p_order_number?: string | null; p_confirmacao?: string | null }
+        Args: { p_job_id?: string; p_order_number?: string }
         Returns: Json
       }
       get_system_status_summary: {
@@ -6198,10 +6180,6 @@ export type Database = {
           table_name: string
         }[]
       }
-      request_password_reset: {
-        Args: { p_email: string; p_expires_days?: number; p_requested_by_name?: string }
-        Returns: Json
-      }
       rate_limit_check_and_record: {
         Args: {
           p_endpoint: string
@@ -6241,10 +6219,6 @@ export type Database = {
       refresh_operator_rankings: {
         Args: { p_type: string }
         Returns: undefined
-      }
-      deactivate_user: {
-        Args: { p_user_id: string }
-        Returns: number
       }
       rollup_cron_p95_daily: { Args: { _days?: number }; Returns: number }
       snapshot_cron_health: { Args: never; Returns: number }
