@@ -10,8 +10,6 @@ const JOBS_ERROR_CONTEXT = {
     machines: { entity: 'machines', operation: 'fetch' },
     jobs: { entity: 'jobs', operation: 'fetch' },
     updateStatus: { entity: 'jobs', operation: 'update_status' },
-    updateJob: { entity: 'jobs', operation: 'update' },
-    deleteJob: { entity: 'jobs', operation: 'delete' },
   }
 };
 
@@ -28,21 +26,15 @@ export interface DbJob {
   start_time: string | null;
   end_time: string | null;
   estimated_duration: number;
-  status: 'queue' | 'ready' | 'scheduled' | 'production' | 'finished' | 'paused' | 'cancelled' | 'delayed' | 'rework' | 'buffer';
+  status: 'queue' | 'ready' | 'scheduled' | 'production' | 'finished' | 'paused' | 'cancelled' | 'delayed' | 'rework';
   gravure_color: string | null;
   notes: string | null;
   actual_start_time: string | null;
   actual_end_time: string | null;
   lost_pieces: number | null;
   priority: 'low' | 'medium' | 'high' | 'urgent';
-  product_category_id: string | null;
-  operator_id: string | null;
   created_at: string;
   updated_at: string;
-  sort_order: number | null;
-  production_photos: string[] | null;
-  shipment_id: string | null;
-  shipping_status: string | null;
 }
 
 export interface DbTechnique {
@@ -51,9 +43,6 @@ export interface DbTechnique {
   short_name: string;
   color: string;
   setup_time: number;
-  low_threshold: number | null;
-  medium_threshold: number | null;
-  high_threshold: number | null;
 }
 
 export interface DbMachine {
@@ -219,12 +208,10 @@ export function useUpdateJobStatus() {
   return useMutation({
     mutationFn: async ({ jobId, status }: { jobId: string; status: DbJob['status'] }) => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
         const updateData: Partial<DbJob> = { status };
         
         if (status === 'production') {
           updateData.actual_start_time = new Date().toISOString();
-          if (user) updateData.operator_id = user.id;
         } else if (status === 'finished') {
           updateData.actual_end_time = new Date().toISOString();
         }
@@ -247,7 +234,7 @@ export function useUpdateJobStatus() {
                 'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
               },
               body: JSON.stringify({ jobId, status })
-            }).catch(() => { /* fire and forget */ });
+            }).catch(console.error);
           }
         } catch (e) {
           if (import.meta.env.DEV) console.error('[useUpdateJobStatus] Bitrix24 sync error:', e);
@@ -262,58 +249,6 @@ export function useUpdateJobStatus() {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
     },
     onError: createMutationErrorHandler('Erro ao atualizar status do job'),
-  });
-}
-
-export function useUpdateJob() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async ({ jobId, data }: { jobId: string; data: Partial<DbJob> }) => {
-      try {
-        const { error } = await supabase
-          .from('jobs')
-          .update(data)
-          .eq('id', jobId);
-        
-        if (error) throw error;
-      } catch (error) {
-        const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.updateJob);
-        if (import.meta.env.DEV) console.error('[useUpdateJob]', appError);
-        throw error;
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
-    },
-    onError: createMutationErrorHandler('Erro ao atualizar job'),
-  });
-}
-
-export function useDeleteJob() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (jobId: string) => {
-      try {
-        const { error } = await supabase
-          .from('jobs')
-          .delete()
-          .eq('id', jobId);
-        
-        if (error) throw error;
-      } catch (error) {
-        const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.deleteJob);
-        if (import.meta.env.DEV) console.error('[useDeleteJob]', appError);
-        throw error;
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
-    },
-    onError: createMutationErrorHandler('Erro ao excluir job'),
   });
 }
 

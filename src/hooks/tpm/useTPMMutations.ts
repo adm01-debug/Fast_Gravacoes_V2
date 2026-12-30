@@ -32,7 +32,7 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
       toast.success('Manutenção agendada com sucesso');
     },
     onError: (error) => {
-      if (import.meta.env.DEV) console.error('[useTPM] createSchedule failed:', categorizeError(error), error);
+      console.error('[useTPM] createSchedule failed:', categorizeError(error), error);
       showErrorToast(error, 'Erro ao agendar manutenção', TPM_ERROR_CONTEXT.schedules);
     },
   });
@@ -74,7 +74,7 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
       toast.success('Manutenção iniciada');
     },
     onError: (error) => {
-      if (import.meta.env.DEV) console.error('[useTPM] startMaintenance failed:', categorizeError(error), error);
+      console.error('[useTPM] startMaintenance failed:', categorizeError(error), error);
       showErrorToast(error, 'Erro ao iniciar manutenção', TPM_ERROR_CONTEXT.records);
     },
   });
@@ -86,42 +86,6 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
       notes?: string;
       total_cost?: number;
       downtime_minutes?: number;
-      checklist_version?: number;
-      checklist_snapshot?: any;
-      technical_sheet_id?: string;
-      technical_sheet_version?: number;
-      adjustment_parameters?: any;
-      quality_checklist_results?: any[];
-      failure_risk_detected?: boolean;
-      responses?: Array<{
-        checklist_item_id: string;
-        is_checked: boolean;
-        measurement_value?: number;
-        notes?: string;
-        photo_url?: string;
-      }>;
-      parts?: Array<{
-        name: string;
-        code?: string;
-        quantity: number;
-        cost?: number;
-      }>;
-      supplies_used?: Array<{
-        name: string;
-        quantity: string;
-        alternative_used?: boolean;
-        original_recommended_id?: string;
-      }>;
-      execution_alerts?: Array<{
-        alert_type: string;
-        parameter_name?: string;
-        expected_range?: string;
-        actual_value?: string;
-        severity?: string;
-        description?: string;
-        evidence_urls?: string[];
-      }>;
-      signature?: string;
     }) => {
       const { data: recordData, error: recordFetchError } = await supabase
         .from('maintenance_records')
@@ -133,7 +97,6 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
         throw new Error('Registro não encontrado');
       }
 
-      // Update the main record to 'completed' (Pending Approval)
       const { error: recordError } = await supabase
         .from('maintenance_records')
         .update({
@@ -142,181 +105,28 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
           notes: data.notes,
           total_cost: data.total_cost || 0,
           downtime_minutes: data.downtime_minutes || 0,
-          signature_url: data.signature,
-          checklist_version: data.checklist_version,
-          checklist_snapshot: data.checklist_snapshot,
-          technical_sheet_id: data.technical_sheet_id,
-          technical_sheet_version: data.technical_sheet_version,
-          adjustment_parameters: data.adjustment_parameters,
-          quality_checklist_results: data.quality_checklist_results,
-          failure_risk_detected: data.failure_risk_detected || false,
         })
         .eq('id', data.record_id);
-      
       if (recordError) throw recordError;
 
-      // Register specific execution alerts if provided
-      if (data.execution_alerts && data.execution_alerts.length > 0) {
-        const { error: alertsErr } = await supabase
-          .from('tpm_execution_alerts')
-          .insert(data.execution_alerts.map(alert => ({
-            ...alert,
-            execution_id: data.record_id
-          })));
-        if (alertsErr) throw alertsErr;
-      }
-
-      // Register supplies used
-      if (data.supplies_used && data.supplies_used.length > 0) {
-        const { error: suppliesErr } = await supabase
-          .from('tpm_execution_supplies')
-          .insert(data.supplies_used.map(supply => ({
-            ...supply,
-            execution_id: data.record_id
-          })));
-        if (suppliesErr) throw suppliesErr;
-      }
-
-      // Se houver parâmetros fora do recomendado, registrar alertas na tabela legada tpm_parameter_alerts também
-      // para compatibilidade com painéis existentes se necessário, mas tpm_execution_alerts é o novo padrão.
-      if (data.adjustment_parameters?.ranges) {
-        const params = data.adjustment_parameters;
-        const ranges = params.ranges;
-        const alertsToInsert: any[] = [];
-
-        const checkRange = (name: string, value: string, range: any) => {
-          if (!range || (!range.min && !range.max)) return;
-          const val = parseFloat(value.replace(/[^0-9.]/g, ''));
-          const min = range.min ? parseFloat(range.min.replace(/[^0-9.]/g, '')) : -Infinity;
-          const max = range.max ? parseFloat(range.max.replace(/[^0-9.]/g, '')) : Infinity;
-          
-          if (!isNaN(val)) {
-            if (val < min || val > max) {
-              alertsToInsert.push({
-                execution_id: data.record_id,
-                parameter_name: name,
-                recorded_value: value,
-                recommended_range: `Mín: ${range.min || '-'} / Máx: ${range.max || '-'}`,
-                severity: 'warning'
-              });
-            }
-          }
-        };
-
-        checkRange('Passadas de Rodo', params.squeegee_passes, ranges.squeegee_passes);
-        checkRange('Pressão', params.pressure, ranges.pressure);
-        checkRange('Velocidade', params.speed, ranges.speed);
-        checkRange('Temperatura', params.temperature, ranges.temperature);
-
-        if (alertsToInsert.length > 0) {
-          await supabase.from('tpm_parameter_alerts').insert(alertsToInsert);
-        }
-      }
-
-      // Insert checklist responses if provided
-      if (data.responses && data.responses.length > 0) {
-        const responsesToInsert = data.responses.map(resp => ({
-          record_id: data.record_id,
-          ...resp
-        }));
-
-        const { error: respError } = await supabase
-          .from('maintenance_item_responses')
-          .insert(responsesToInsert);
-        
-        if (respError) throw respError;
-      }
-
-      // Insert parts if provided
-      if (data.parts && data.parts.length > 0) {
-        const partsToInsert = data.parts.map(part => ({
-          execution_id: data.record_id, // Map record_id to execution_id for the new table
-          part_name: part.name,
-          part_code: part.code,
-          quantity: part.quantity,
-          cost: part.cost
-        }));
-
-        // Insert into tpm_execution_parts (new table)
-        const { error: partsError } = await supabase
-          .from('tpm_execution_parts')
-          .insert(partsToInsert);
-        
-        if (partsError) throw partsError;
-      }
-
-      // Scheduling recalculation moved to approveMaintenance
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
-      queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
-      toast.success('Execução concluída e enviada para revisão');
-    },
-    onError: (error) => {
-      if (import.meta.env.DEV) console.error('[useTPM] completeMaintenance failed:', categorizeError(error), error);
-      showErrorToast(error, 'Erro ao concluir manutenção', TPM_ERROR_CONTEXT.records);
-    },
-  });
-
-  // Approve maintenance mutation
-  const approveMaintenance = useMutation({
-    mutationFn: async (data: {
-      record_id: string;
-      approver_id: string;
-    }) => {
-      // Validação de requisitos mínimos (fotos e assinaturas)
-      const { data: record, error: fetchErr } = await supabase
-        .from('maintenance_records')
-        .select('*, responses:maintenance_item_responses(*)')
-        .eq('id', data.record_id)
-        .single();
-
-      if (fetchErr || !record) throw new Error('Registro não encontrado');
-
-      // Requisito: Pelo menos uma foto se houver itens que exigem foto
-      const needsPhoto = record.responses.some((r: any) => r.photo_url);
-      if (!record.signature_url) throw new Error('Assinatura obrigatória ausente');
-
-      const { data: recordData, error: recordFetchError } = await supabase
-        .from('maintenance_records')
-        .select('*, schedule:maintenance_schedules(*)')
-        .eq('id', data.record_id)
+      const { data: scheduleData } = await supabase
+        .from('maintenance_schedules')
+        .select('interval_days')
+        .eq('id', recordData.schedule_id)
         .maybeSingle();
       
-      if (recordFetchError || !recordData) {
-        throw new Error('Registro não encontrado');
-      }
-
-      const scheduleData = recordData.schedule;
-      const nextDue = addDays(new Date(), scheduleData?.interval_days || 30).toISOString();
-
-      // Update the record to 'approved'
-      const { error: recordError } = await supabase
-        .from('maintenance_records')
-        .update({
-          status: 'approved',
-          approver_id: data.approver_id,
-          approved_at: new Date().toISOString(),
-          next_scheduled_date_after_approval: nextDue,
-        })
-        .eq('id', data.record_id);
-      
-      if (recordError) throw recordError;
-
-      // Update the schedule
       if (scheduleData) {
+        const nextDue = addDays(new Date(), scheduleData.interval_days).toISOString();
         const { error: scheduleError } = await supabase
           .from('maintenance_schedules')
           .update({
             last_completed_at: new Date().toISOString(),
             next_due_at: nextDue,
           })
-          .eq('id', scheduleData.id);
-        
+          .eq('id', recordData.schedule_id);
         if (scheduleError) throw scheduleError;
       }
 
-      // Resolve alerts
       await supabase
         .from('maintenance_alerts')
         .update({ is_resolved: true, resolved_at: new Date().toISOString() })
@@ -327,46 +137,19 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
       queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
       queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
       queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
-      toast.success('Manutenção aprovada e próximo agendamento atualizado');
+      toast.success('Manutenção concluída');
     },
     onError: (error) => {
-      if (import.meta.env.DEV) console.error('[useTPM] approveMaintenance failed:', categorizeError(error), error);
-      showErrorToast(error, 'Erro ao aprovar manutenção', TPM_ERROR_CONTEXT.records);
+      console.error('[useTPM] completeMaintenance failed:', categorizeError(error), error);
+      showErrorToast(error, 'Erro ao concluir manutenção', TPM_ERROR_CONTEXT.records);
     },
   });
 
-  // Request correction mutation
-  const requestCorrection = useMutation({
-    mutationFn: async (data: {
-      record_id: string;
-      notes: string;
-      deadline?: string;
-    }) => {
-      const { error } = await supabase
-        .from('maintenance_records')
-        .update({
-          status: 'correction_requested',
-          correction_notes: data.notes,
-          correction_deadline: data.deadline,
-        })
-        .eq('id', data.record_id);
-      
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
-      toast.info('Solicitação de correção enviada ao técnico');
-    },
-    onError: (error) => {
-      showErrorToast(error, 'Erro ao solicitar correção', TPM_ERROR_CONTEXT.records);
-    },
-  });
-
+  // Generate alerts for due maintenance (parallel execution)
   const checkAndGenerateAlerts = useMutation({
     mutationFn: async () => {
       const now = new Date();
 
-      // 1. Static checks (due dates)
       const alertsToCreate = schedules
         .filter(schedule => {
           const existingAlert = alerts.find(
@@ -407,36 +190,6 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
         })
         .filter((alert): alert is NonNullable<typeof alert> => alert !== null);
 
-      // 2. Predictive AI Check (Edge Function)
-      try {
-        console.log('Invoking ML predictive engine...');
-        const { data: mlResult, error: mlError } = await supabase.functions.invoke('ml-predictions', {
-          body: { action: 'batch_analyze' }
-        });
-
-        if (!mlError && mlResult?.predictions) {
-          mlResult.predictions.forEach((p: any) => {
-            if (p.prediction?.risk_score > 75) {
-              // High risk detected by AI, find the primary schedule for this machine
-              const machineSchedule = schedules.find(s => s.machine_id === p.machine.id && s.is_active);
-              if (machineSchedule) {
-                const existingAlert = alerts.find(a => a.schedule_id === machineSchedule.id && a.alert_type === 'predictive' && !a.is_resolved);
-                if (!existingAlert) {
-                  alertsToCreate.push({
-                    schedule_id: machineSchedule.id,
-                    machine_id: p.machine.id,
-                    alert_type: 'predictive' as any,
-                    message: `IA PREDIZ FALHA (Risco: ${p.prediction.risk_score}%): ${p.prediction.recommendations?.[0] || 'Inspeção urgente necessária'}`,
-                  });
-                }
-              }
-            }
-          });
-        }
-      } catch (err) {
-        console.warn('ML predictions skipped:', err);
-      }
-
       const results = await Promise.all(
         alertsToCreate.map(async (alertData) => {
           const { error } = await supabase.from('maintenance_alerts').insert(alertData);
@@ -448,11 +201,8 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
     },
     onSuccess: (count) => {
       queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
-      queryClient.invalidateQueries({ queryKey: ['machine-predictions'] });
       if (count > 0) {
-        toast.info(`${count} alertas de manutenção (Estáticos + IA) gerados`);
-      } else {
-        toast.success('Diagnóstico concluído: Nenhum novo risco detectado.');
+        toast.info(`${count} alertas de manutenção gerados`);
       }
     },
   });
@@ -474,60 +224,9 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
     },
   });
 
-  // Approve batch mutation
-  const approveBatch = useMutation({
-    mutationFn: async (data: {
-      record_ids: string[];
-      approver_id: string;
-    }) => {
-      const results = [];
-      for (const id of data.record_ids) {
-        const { data: record } = await supabase
-          .from('maintenance_records')
-          .select('*, schedule:maintenance_schedules(*)')
-          .eq('id', id)
-          .single();
-
-        if (!record) continue;
-
-        const nextDue = addDays(new Date(), record.schedule?.interval_days || 30).toISOString();
-
-        await supabase
-          .from('maintenance_records')
-          .update({
-            status: 'approved',
-            approver_id: data.approver_id,
-            approved_at: new Date().toISOString(),
-            next_scheduled_date_after_approval: nextDue,
-          })
-          .eq('id', id);
-
-        if (record.schedule) {
-          await supabase
-            .from('maintenance_schedules')
-            .update({
-              last_completed_at: new Date().toISOString(),
-              next_due_at: nextDue,
-            })
-            .eq('id', record.schedule.id);
-        }
-        results.push(id);
-      }
-      return results;
-    },
-    onSuccess: (ids) => {
-      queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
-      queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
-      toast.success(`${ids.length} manutenções aprovadas em lote`);
-    },
-  });
-
   return {
     createSchedule,
     startMaintenance,
-    approveMaintenance,
-    approveBatch,
-    requestCorrection,
     completeMaintenance,
     checkAndGenerateAlerts,
     resolveAlert,
