@@ -75,11 +75,7 @@ const RESOURCE_ICONS: Record<string, React.ReactNode> = {
 };
 
 export function PermissionManager() {
-  // A policy "Coordinators can manage permissions" usa app_private.has_role,
-  // que é estrito: admin não satisfaz 'coordinator'. O isCoordinator do
-  // contexto inclui admin, então a trava desta tela olha o papel real.
-  const { role } = useAuth();
-  const isCoordinator = role === 'coordinator';
+  const { isCoordinator } = useAuth();
   const [selectedRole, setSelectedRole] = useState<AppRole>('coordinator');
   
   const {

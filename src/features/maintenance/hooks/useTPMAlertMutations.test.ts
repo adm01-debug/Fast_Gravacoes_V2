@@ -44,29 +44,16 @@ vi.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }));
 
-type PrevisaoStatus = 'ok' | 'parcial' | 'indisponivel';
-
 type AlertMutations = {
   checkAndGenerateAlerts: {
-    mutationFn: () => Promise<{ gravados: number; previsaoStatus: PrevisaoStatus }>;
-    onSuccess: (r: { gravados: number; previsaoStatus: PrevisaoStatus }) => void;
+    mutationFn: () => Promise<{ created: number; predictiveFailed: boolean }>;
+    onSuccess: (r: { created: number; predictiveFailed: boolean }) => void;
   };
 };
 
 function comAgendamentos(schedules: unknown[] = []) {
   schedulesLimit.mockResolvedValue({ data: schedules, error: null });
 }
-
-// Em dia: nao gera alerta por prazo, mas a maquina entra na analise por IA.
-const emDia = [
-  {
-    id: 'sched-2',
-    machine_id: 'maq-1',
-    name: 'Inspeção mensal',
-    is_active: true,
-    next_due_at: '2099-01-01T00:00:00Z',
-  },
-];
 
 const atrasado = [
   {
@@ -88,12 +75,12 @@ describe('useTPMAlertMutations — diagnóstico preditivo', () => {
 
   it('marca a análise por IA como não avaliada quando a edge function devolve erro', async () => {
     invoke.mockResolvedValue({ data: null, error: { message: 'LOVABLE_API_KEY not configured' } });
-    comAgendamentos(emDia);
+    comAgendamentos();
     const hook = useTPMAlertMutations({ schedules: [], alerts: [] } as unknown as Parameters<typeof useTPMAlertMutations>[0]) as unknown as AlertMutations;
 
     const result = await hook.checkAndGenerateAlerts.mutationFn();
 
-    expect(result).toEqual({ gravados: 0, previsaoStatus: 'indisponivel' });
+    expect(result).toEqual({ created: 0, predictiveFailed: true });
     expect(warn).toHaveBeenCalledWith(
       'ml-predictions nao respondeu (TPM)',
       { message: 'LOVABLE_API_KEY not configured' },
@@ -105,45 +92,44 @@ describe('useTPMAlertMutations — diagnóstico preditivo', () => {
     comAgendamentos();
     const hook = useTPMAlertMutations({ schedules: [], alerts: [] } as unknown as Parameters<typeof useTPMAlertMutations>[0]) as unknown as AlertMutations;
 
-    hook.checkAndGenerateAlerts.onSuccess({ gravados: 0, previsaoStatus: 'indisponivel' });
+    hook.checkAndGenerateAlerts.onSuccess({ created: 0, predictiveFailed: true });
 
     expect(toastSuccess).not.toHaveBeenCalled();
     expect(toastWarning).toHaveBeenCalledTimes(1);
-    expect(toastWarning.mock.calls[0][0]).toContain('as máquinas não foram avaliadas');
+    expect(toastWarning.mock.calls[0][0]).toContain('risco preditivo das máquinas não foi avaliado');
   });
 
   it('avisa que a IA ficou de fora mesmo quando alertas por prazo foram gerados', async () => {
     comAgendamentos();
     const hook = useTPMAlertMutations({ schedules: [], alerts: [] } as unknown as Parameters<typeof useTPMAlertMutations>[0]) as unknown as AlertMutations;
 
-    hook.checkAndGenerateAlerts.onSuccess({ gravados: 3, previsaoStatus: 'indisponivel' });
+    hook.checkAndGenerateAlerts.onSuccess({ created: 3, predictiveFailed: true });
 
-    expect(toastSuccess).not.toHaveBeenCalled();
-    expect(toastWarning).toHaveBeenCalledTimes(1);
-    expect(toastWarning.mock.calls[0][0]).toContain('análise preditiva por IA não respondeu');
+    expect(toastInfo).toHaveBeenCalledTimes(1);
+    expect(toastInfo.mock.calls[0][0]).toContain('análise por IA não respondeu');
   });
 
   it('mantém a mensagem de sucesso quando a IA respondeu', async () => {
     invoke.mockResolvedValue({ data: { predictions: [] }, error: null });
-    comAgendamentos(emDia);
+    comAgendamentos();
     const hook = useTPMAlertMutations({ schedules: [], alerts: [] } as unknown as Parameters<typeof useTPMAlertMutations>[0]) as unknown as AlertMutations;
 
     const result = await hook.checkAndGenerateAlerts.mutationFn();
     hook.checkAndGenerateAlerts.onSuccess(result);
 
-    expect(result.previsaoStatus).toBe('ok');
+    expect(result.predictiveFailed).toBe(false);
     expect(toastSuccess).toHaveBeenCalledWith('Diagnóstico concluído: Nenhum novo risco detectado.');
     expect(warn).not.toHaveBeenCalled();
   });
 
   it('trata resposta sem predições como análise não avaliada', async () => {
     invoke.mockResolvedValue({ data: {}, error: null });
-    comAgendamentos(emDia);
+    comAgendamentos();
     const hook = useTPMAlertMutations({ schedules: [], alerts: [] } as unknown as Parameters<typeof useTPMAlertMutations>[0]) as unknown as AlertMutations;
 
     const result = await hook.checkAndGenerateAlerts.mutationFn();
 
-    expect(result.previsaoStatus).toBe('indisponivel');
+    expect(result.predictiveFailed).toBe(true);
     expect(warn).toHaveBeenCalledWith('ml-predictions respondeu sem predicoes (TPM)', {}, 'useTPMAlertMutations');
   });
 
@@ -155,6 +141,6 @@ describe('useTPMAlertMutations — diagnóstico preditivo', () => {
     const result = await hook.checkAndGenerateAlerts.mutationFn();
 
     expect(insert).toHaveBeenCalledTimes(1);
-    expect(result).toEqual({ gravados: 1, previsaoStatus: 'indisponivel' });
+    expect(result).toEqual({ created: 1, predictiveFailed: true });
   });
 });
