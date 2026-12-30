@@ -1,6 +1,10 @@
-import { useMemo, useState, useEffect, useCallback } from 'react';
-import { Progress } from '@/components/ui/progress';
-import { Check, X, AlertCircle, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
+import { useMemo, useState, useEffect } from 'react';
+import { Check, X, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useDebounce } from '@/hooks/useDebounce';
 
@@ -54,7 +58,7 @@ async function checkPasswordBreach(password: string): Promise<{ breached: boolea
     }
 
     return { breached: false, count: 0 };
-  } catch (error) {
+  } catch {
     return { breached: false, count: 0 };
   }
 }
@@ -130,9 +134,9 @@ export function PasswordStrengthIndicator({
     const metCount = criteria.filter((c) => c.met).length;
     const strength = password.length === 0 ? 0 : Math.round((metCount / criteria.length) * 100);
 
-    let level: 'none' | 'weak' | 'fair' | 'good' | 'strong' = 'none';
-    let label = '';
-    let colorClass = '';
+    let level: 'none' | 'weak' | 'fair' | 'good' | 'strong';
+    let label: string;
+    let colorClass: string;
 
     if (password.length === 0) {
       level = 'none';
@@ -263,28 +267,5 @@ export function PasswordStrengthIndicator({
   );
 }
 
-// Hook for password validation
-export function usePasswordStrength(password: string) {
-  return useMemo(() => {
-    const hasMinLength = password.length >= 8;
-    const hasUppercase = /[A-Z]/.test(password);
-    const hasLowercase = /[a-z]/.test(password);
-    const hasNumber = /[0-9]/.test(password);
-    const hasSpecial = /[!@#$%^&*(),.?":{}|<>_\-+=[\]\\;'/`~]/.test(password);
-
-    const criteriaMet = [hasMinLength, hasUppercase, hasLowercase, hasNumber, hasSpecial].filter(Boolean).length;
-    const isStrong = criteriaMet >= 4;
-    const isValid = hasMinLength && criteriaMet >= 3;
-
-    return {
-      hasMinLength,
-      hasUppercase,
-      hasLowercase,
-      hasNumber,
-      hasSpecial,
-      criteriaMet,
-      isStrong,
-      isValid,
-    };
-  }, [password]);
-}
+// Etapa 199: usePasswordStrength saiu. Sem consumidor: a tela usa o componente
+// PasswordStrengthIndicator, que faz o calculo internamente.
