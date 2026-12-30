@@ -18,6 +18,7 @@ import { calculateEstimatedTime } from '@/features/analytics/hooks/useKPIs';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { Stepper, type StepperStep } from '@/components/ui/stepper';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { MachineSuggestionPanel } from '@/components/scheduling/MachineSuggestionPanel';
@@ -90,6 +91,10 @@ const STEPS: Array<{ id: string; title: string; fields: Array<keyof JobFormValue
     fields: [],
   },
 ];
+
+// A.18.55: o Stepper usa `id` numerico 0-based igual ao `step` da pagina.
+// O Stepper pinta a bolinha pelo numero de ordem, ignorando `id`.
+const PASSOS_DO_CADASTRO: StepperStep[] = STEPS.map((s, i) => ({ id: i + 1, title: s.title }));
 
 /** A.18.131: nome humano do campo invalido, usado no anuncio do erro. */
 const FIELD_LABELS: Partial<Record<keyof JobFormValues, string>> = {
@@ -470,45 +475,14 @@ export default function NewJobPage() {
           </p>
         )}
 
-        <nav aria-label="Etapas do cadastro" className="flex items-center gap-2">
-          {STEPS.map((s, i) => (
-            <div key={s.id} className="flex items-center gap-2 flex-1">
-              {/* A.18.132: voltar clicando na etapa ja validada, sem redigitar. */}
-              <button
-                type="button"
-                onClick={() => goToStep(i)}
-                disabled={i > furthestStep}
-                aria-label={`Ir para a etapa ${i + 1}: ${s.title}`}
-                className={cn(
-                  'flex items-center gap-2 rounded-md text-left',
-                  i <= furthestStep ? 'cursor-pointer' : 'cursor-default',
-                )}
-              >
-              <div
-                className={cn(
-                  'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold transition-colors',
-                  i < step && 'bg-primary text-primary-foreground border-primary',
-                  i === step && 'bg-primary/10 text-primary border-primary',
-                  i > step && 'text-muted-foreground border-border'
-                )}
-                aria-current={i === step ? 'step' : undefined}
-              >
-                {i < step ? <Check className="h-4 w-4" /> : i + 1}
-              </div>
-              <span
-                className={cn(
-                  'text-sm truncate',
-                  i === step ? 'font-semibold text-foreground' : 'text-muted-foreground',
-                  i > furthestStep && 'opacity-60',
-                )}
-              >
-                {s.title}
-              </span>
-              </button>
-              {i < STEPS.length - 1 && <div className="flex-1 h-px bg-border min-w-4" aria-hidden />}
-            </div>
-          ))}
-        </nav>
+        {/* A.18.55: o indicador de etapas era um nav montado a mao. Passou a
+            usar o Stepper, o mesmo da execucao de manutencao. */}
+        <Stepper
+          steps={PASSOS_DO_CADASTRO}
+          current={step + 1}
+          maxReached={furthestStep}
+          onStepClick={(ordem) => goToStep(ordem - 1)}
+        />
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <Card className="glass-card">

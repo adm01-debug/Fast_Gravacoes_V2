@@ -1,6 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import type { SetURLSearchParams as SetURLSearchParamsArg } from 'react-router-dom';
 
 /**
  * A.18.44: guarda a aba aberta em `?tab=`, para o link enviado por outra pessoa
@@ -14,11 +13,8 @@ export function useTabParam<T extends string>(
   /** Nome do parametro quando a tela tem mais de uma aba na URL (ex.: modal sobre uma pagina com abas). */
   param = 'tab'
 ): readonly [T, (next: T) => void] {
-  // Fora de um <Router> (montagem isolada em teste) a URL nao existe: a aba
-  // escolhida fica so em memoria, em vez de derrubar a tela.
-  const [paramsDaUrl, gravarNaUrl] = useSearchParamsComSeguranca();
-  const [abaEmMemoria, setAbaEmMemoria] = useState<T>(defaultTab);
-  const raw = paramsDaUrl ? paramsDaUrl.get(param) : abaEmMemoria;
+  const [searchParams, setSearchParams] = useSearchParams();
+  const raw = searchParams.get(param);
 
   const tab = useMemo<T>(() => {
     if (!raw) return defaultTab;
@@ -28,11 +24,7 @@ export function useTabParam<T extends string>(
 
   const setTab = useCallback(
     (next: T) => {
-      if (!gravarNaUrl) {
-        setAbaEmMemoria(next);
-        return;
-      }
-      gravarNaUrl(
+      setSearchParams(
         (params) => {
           const novos = new URLSearchParams(params);
           if (next === defaultTab) novos.delete(param);
@@ -42,27 +34,8 @@ export function useTabParam<T extends string>(
         { replace: true }
       );
     },
-    [defaultTab, param, gravarNaUrl]
+    [defaultTab, param, setSearchParams]
   );
 
   return [tab, setTab] as const;
-}
-
-function useSearchParamsComSeguranca() {
-  // Fora de um <Router> (ou com o modulo mockado em teste) nao ha parametro na URL:
-  // a aba escolhida fica so em memoria, em vez de derrubar a tela.
-  const parametros = useParametrosOuNulo();
-  const [searchParams, setSearchParams] = parametros
-    ? parametros
-    : ([new URLSearchParams(), null] as readonly [URLSearchParams, SetURLSearchParamsArg | null]);
-  const gravar = useMemo(() => (parametros ? setSearchParams : null), [parametros, setSearchParams]);
-  return [parametros ? searchParams : null, gravar] as const;
-}
-
-function useParametrosOuNulo() {
-  try {
-    return useSearchParams();
-  } catch {
-    return null;
-  }
 }
