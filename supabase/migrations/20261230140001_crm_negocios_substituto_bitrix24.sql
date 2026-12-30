@@ -1,3 +1,15 @@
+-- NAO APLICAR. Guardado para consulta, fora de supabase/migrations de proposito (27/12/2026).
+--
+-- Era a migration 20261230140000_crm_negocios_substituto_bitrix24 (#1218). Nunca chegou ao banco:
+-- tinha o numero da barramento_kit_eventos_0201 e travaria o deploy com "duplicate key".
+--
+-- Por que nao entra: o dono dos negocios e o Promo Champions. O Fast nao mantem um segundo cadastro.
+-- Alem disso, aqui excluir um negocio apaga o historico dele (ON DELETE CASCADE), e historico nao
+-- se apaga. A tela /crm mostra "Em preparacao" ate ler os negocios do Champions.
+--
+-- O que aproveitar quando a leitura chegar: a ligacao negocio -> O.S. (job_id) e o aviso de mudanca
+-- da O.S. na linha do tempo, que deve ir para o Champions pelo barramento, e nao para tabela daqui.
+
 -- Substituicao do Bitrix24: CRM de negocios nativo.
 -- O Bitrix24 era o CRM onde os negocios nasciam e viravam OS (order_number BTX-*).
 -- Este modulo traz o funil para dentro do sistema: negocios com estagio, historico
