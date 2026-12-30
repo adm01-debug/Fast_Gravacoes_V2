@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -110,11 +105,9 @@ const InstallAppPage = () => {
   ];
 
   return (
-    <main className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background">
       {/* Mobile Header with back navigation */}
-      {/* A.18.30: esta tela tambem abre por link direto; sem entrada interna
-          o Voltar levava para fora do app em vez da home. */}
-      <MobileHeader title="Instalar App" showBack={true} backTo="/" />
+      <MobileHeader title="Instalar App" showBack={true} />
       <MobileHeaderSpacer />
 
       <div className="p-4 md:p-8">
@@ -305,7 +298,7 @@ const InstallAppPage = () => {
         </motion.div>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 
