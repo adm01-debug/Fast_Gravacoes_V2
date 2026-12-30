@@ -21,9 +21,7 @@ import {
   Building,
   QrCode,
   Copy,
-  History,
-  DollarSign,
-  Activity
+  History
 } from "lucide-react";
 import { useSchedulingData } from "@/hooks/useSchedulingData";
 import { DbJob } from "@/hooks/useJobs";
@@ -33,12 +31,7 @@ import { useEntityAuditTrail } from "@/hooks/useAuditTrail";
 import { AuditEntryCard } from "@/components/audit/AuditEntryCard";
 import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/components/audit/HistoryPeriodFilter";
 import { Skeleton } from "@/components/ui/skeleton";
-import { JobCostsTab } from "./JobCostsTab";
-import { JobTraceabilityTab } from "./JobTraceabilityTab";
-import { JobQualityTab } from "./JobQualityTab";
-import { JobInstructionsTab } from "./JobInstructionsTab";
-import { useState, useCallback } from "react";
-import { useDataExport } from "@/hooks/useDataExport";
+import { useState } from "react";
 
 interface JobDetailsModalProps {
   job: DbJob | null;
@@ -133,26 +126,10 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
         </DialogHeader>
 
         <Tabs defaultValue="details" className="mt-4">
-          <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 h-auto">
-            <TabsTrigger value="details" className="text-[10px] sm:text-xs">Detalhes</TabsTrigger>
-            <TabsTrigger value="instructions" className="flex items-center gap-1 text-[10px] sm:text-xs">
-              <FileText className="h-3 w-3" />
-              Instruções
-            </TabsTrigger>
-            <TabsTrigger value="quality" className="flex items-center gap-1 text-[10px] sm:text-xs">
-              <Activity className="h-3 w-3" />
-              Qualidade
-            </TabsTrigger>
-            <TabsTrigger value="costs" className="flex items-center gap-1 text-[10px] sm:text-xs">
-              <DollarSign className="h-3 w-3" />
-              Custos
-            </TabsTrigger>
-            <TabsTrigger value="traceability" className="flex items-center gap-1 text-[10px] sm:text-xs">
-              <Package className="h-3 w-3" />
-              Rastreio
-            </TabsTrigger>
-            <TabsTrigger value="history" className="flex items-center gap-1 text-[10px] sm:text-xs">
-              <History className="h-3 w-3" />
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="details">Detalhes</TabsTrigger>
+            <TabsTrigger value="history" className="flex items-center gap-2">
+              <History className="h-4 w-4" />
               Histórico
             </TabsTrigger>
           </TabsList>
@@ -325,22 +302,6 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
             </div>
           </TabsContent>
 
-          <TabsContent value="instructions">
-            <JobInstructionsTab techniqueId={job.technique_id} productCategoryId={job.product_category_id} />
-          </TabsContent>
-
-          <TabsContent value="quality">
-            <JobQualityTab jobId={job.id} techniqueId={job.technique_id} machineId={job.machine_id} />
-          </TabsContent>
-
-          <TabsContent value="costs">
-            <JobCostsTab jobId={job.id} />
-          </TabsContent>
-
-          <TabsContent value="traceability">
-            <JobTraceabilityTab jobId={job.id} />
-          </TabsContent>
-
           <TabsContent value="history">
             <JobHistoryTab jobId={job.id} />
           </TabsContent>
@@ -356,25 +317,10 @@ function JobHistoryTab({ jobId }: { jobId: string }) {
     fromDate: period.fromDate,
     toDate: period.toDate,
   });
-  const { exportAuditTrail } = useDataExport('jobs' as any);
-
-  const handleExport = useCallback((format: 'csv' | 'pdf') => {
-    exportAuditTrail({
-      entityType: 'jobs',
-      entityId: jobId,
-      fromDate: period.fromDate,
-      toDate: period.toDate,
-    }, `auditoria_job_${jobId.slice(0, 8)}`, format);
-  }, [jobId, period, exportAuditTrail]);
 
   return (
     <div className="mt-4">
-      <HistoryPeriodFilter 
-        value={period} 
-        onChange={setPeriod} 
-        onExport={handleExport}
-        resultCount={data?.length} 
-      />
+      <HistoryPeriodFilter value={period} onChange={setPeriod} resultCount={data?.length} />
       {isLoading ? (
         <div className="space-y-3">
           <Skeleton className="h-24 w-full" />
