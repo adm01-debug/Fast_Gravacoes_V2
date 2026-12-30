@@ -1,7 +1,9 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { authenticate, type AuthContext } from "../_shared/auth.ts";
+import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { createInboundThrottle, guardPublicRequest } from "../_shared/publicRateGuard.ts";
 import { verifyBitrixWebhookSecret } from "../_shared/bitrixWebhookAuth.ts";
 import {
@@ -939,57 +941,57 @@ interface AuthResult {
 
 // Any authenticated app user may trigger a status push for a job they can see
 // (fired automatically by jobsService.syncToBitrix24 on every status change).
-async function requireAuthenticatedUser(req: Request): Promise<AuthResult> {
+/**
+ * A0164: a sessao e lida pelo authenticate() comum (envelope padronizado de
+ * 401) em vez de um getUser() local por verificacao.
+ *
+ * - Qualquer usuario autenticado pode pedir o envio de status de uma OS que
+ *   ele enxerga (disparado por jobsService.syncToBitrix24 a cada mudanca).
+ * - Acoes de configuracao/gestao exigem coordenador, gerente ou admin.
+ *
+ * Bearer que nao resolve sessao (service_role dos crons) devolve 401 aqui,
+ * mas os crons passam por verifyBitrixWebhookSecret/guardPublicRequest antes
+ * de chegar a estas funcoes, como ja era.
+ */
+async function sessaoDoChamador(req: Request, cors: Record<string, string>): Promise<AuthResult & {
+  ctx?: AuthContext;
+}> {
   const authHeader = req.headers.get('Authorization');
   if (!authHeader || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    return { ok: false, status: 401, error: 'Não autorizado' };
+    return { ok: false, status: 401, error: 'Nao autorizado' };
   }
-  const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    global: { headers: { Authorization: authHeader } },
+  const auth = await authenticate(req, {
+    supabaseUrl: SUPABASE_URL,
+    supabaseAnonKey: SUPABASE_ANON_KEY,
+    requestId: getOrCreateRequestId(req),
+    corsHeaders: cors,
   });
-  const { data: { user } } = await userClient.auth.getUser();
-  if (!user) {
-    return { ok: false, status: 401, error: 'Não autorizado' };
+  if (!auth.ok) {
+    return { ok: false, status: auth.response.status, error: 'Nao autorizado' };
   }
-  return { ok: true };
+  return { ok: true, ctx: auth.ctx };
 }
 
-// Management/config actions require an active coordinator/manager/admin role.
-async function requireElevatedRole(req: Request, supabase: any): Promise<AuthResult> {
-  const authHeader = req.headers.get('Authorization');
-  if (!authHeader || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
-    return { ok: false, status: 401, error: 'Não autorizado' };
-  }
-  const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    global: { headers: { Authorization: authHeader } },
-  });
-  const { data: { user } } = await userClient.auth.getUser();
-  if (!user) {
-    return { ok: false, status: 401, error: 'Não autorizado' };
-  }
+async function requireAuthenticatedUser(req: Request): Promise<AuthResult> {
+  const sessao = await sessaoDoChamador(req, getCorsHeaders(req));
+  return sessao.ok ? { ok: true } : { ok: false, status: sessao.status, error: sessao.error };
+}
 
-  const { data: roleRows, error: roleError } = await supabase
-    .from('user_roles')
-    .select('role')
-    .eq('user_id', user.id)
-    .eq('is_active', true);
-
-  if (roleError) {
-    // A backend failure must not be silently reported as an authorization denial.
-    return { ok: false, status: 500, error: 'Falha ao verificar permissão' };
+async function requireElevatedRole(req: Request): Promise<AuthResult> {
+  const cors = getCorsHeaders(req);
+  const sessao = await sessaoDoChamador(req, cors);
+  if (!sessao.ok || !sessao.ctx) {
+    return { ok: false, status: sessao.status, error: sessao.error };
   }
-
-  const roles = (roleRows ?? []).map((r: { role: string }) => r.role);
-  if (!roles.some((role: string) => ['coordinator', 'manager', 'admin'].includes(role))) {
-    return { ok: false, status: 403, error: 'Apenas coordenadores, gerentes e administradores podem gerenciar a integração Bitrix24' };
+  if (!sessao.ctx.roles.some((role) => ['coordinator', 'manager', 'admin'].includes(role))) {
+    return { ok: false, status: 403, error: 'Apenas coordenadores, gerentes e administradores podem gerenciar a integracao Bitrix24' };
   }
   return { ok: true };
 }
 
 serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   const supabase = createClient(
     SUPABASE_URL!,
@@ -1060,7 +1062,7 @@ serve(async (req) => {
       });
     }
   } else if (action !== 'oauth-callback') {
-    const auth = await requireElevatedRole(req, supabase);
+    const auth = await requireElevatedRole(req);
     if (!auth.ok) {
       return new Response(JSON.stringify({ error: auth.error }), {
         status: auth.status,
