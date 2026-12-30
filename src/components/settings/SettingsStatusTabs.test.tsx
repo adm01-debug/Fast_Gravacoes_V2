@@ -1,30 +1,52 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 // #189/#214/#215: as abas Geral e Backup exibiam status fixo ("Conectado",
 // "Configurar", "Ativa e segura") que nunca refletia o servidor.
 
 const health: { data?: unknown; isLoading?: boolean; isError?: boolean } = {};
-const bitrix: { data?: unknown } = {};
 const backup: { data?: unknown; isLoading?: boolean } = {};
 
 vi.mock('./useSystemStatus', () => ({
   useSystemHealth: () => ({ data: undefined, isLoading: false, isError: false, ...health }),
-  useBitrixStatus: () => ({ data: undefined, ...bitrix }),
   useLastBackup: () => ({ data: null, isLoading: false, ...backup }),
 }));
 // Radix/Slider exige ResizeObserver, que o jsdom nao tem.
 class RO { observe() {} unobserve() {} disconnect() {} }
 (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = RO;
 
+// A.9.44/A.9.61: os limites de gargalo agora vem de business_config.
+const businessConfig: { data?: Record<string, unknown> } = {};
+const updateConfig = vi.fn().mockResolvedValue(undefined);
+vi.mock('@/features/admin/hooks/useBusinessConfig', () => ({
+  useBusinessConfig: () => ({
+    configs: businessConfig.data ?? {},
+    isLoading: false,
+    getConfig: (key: string, fallback: unknown) =>
+      businessConfig.data && key in businessConfig.data ? businessConfig.data[key] : fallback,
+    updateConfig,
+    isUpdating: false,
+  }),
+}));
+
 vi.mock('next-themes', () => ({ useTheme: () => ({ theme: 'light', setTheme: vi.fn() }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
+// A.18.111: a aba Geral mostra o interruptor de vibração.
+vi.mock('@/contexts/UserPreferencesContext', () => ({
+  useUserPreferences: () => ({
+    preferences: { hapticEnabled: true },
+    updatePreference: vi.fn(),
+    resetPreferences: vi.fn(),
+  }),
+}));
 
 import { SettingsGeneralTab } from './SettingsGeneralTab';
 import { SettingsBackupTab } from './SettingsBackupTab';
 
 describe('SettingsGeneralTab — status real', () => {
   beforeEach(() => {
+    delete businessConfig.data;
+    updateConfig.mockClear();
     delete health.data;
     health.isLoading = false;
     health.isError = false;
@@ -65,14 +87,11 @@ describe('SettingsBackupTab — status real', () => {
     health.isError = false;
     backup.data = null;
     backup.isLoading = false;
-    bitrix.data = { state: 'unknown', detail: 'Não verificável neste perfil (token protegido)' };
   });
 
-  it('nao mostra Bitrix como "Configurar" sem checar', () => {
+  it('nao mostra status fixo de integracao sem checar', () => {
     render(<SettingsBackupTab onExportData={vi.fn()} />);
     expect(screen.queryByText('Configurar')).toBeNull();
-    expect(screen.getAllByText('Não verificável').length).toBeGreaterThan(0);
-    expect(screen.getByText('Não verificável neste perfil (token protegido)')).toBeInTheDocument();
   });
 
   it('mostra backup como conectado so quando ha registro', () => {
@@ -84,5 +103,26 @@ describe('SettingsBackupTab — status real', () => {
   it('sem registro diz que nao houve backup', () => {
     render(<SettingsBackupTab onExportData={vi.fn()} />);
     expect(screen.getByText('Nenhum backup registrado')).toBeInTheDocument();
+  });
+});
+
+describe('SettingsGeneralTab — limites de gargalo persistidos (A.9.44/A.9.61)', () => {
+  it('carrega os limites salvos em business_config', () => {
+    businessConfig.data = { bottleneck_thresholds: { warning: 60, critical: 80 } };
+    render(<SettingsGeneralTab settings={{ autoRefresh: true }} onSettingChange={vi.fn()} />);
+    expect(screen.getByText('60%')).toBeInTheDocument();
+    expect(screen.getByText('80%')).toBeInTheDocument();
+  });
+
+  it('grava o novo limite em business_config ao salvar', async () => {
+    businessConfig.data = { bottleneck_thresholds: { warning: 60, critical: 80 } };
+    render(<SettingsGeneralTab settings={{ autoRefresh: true }} onSettingChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Salvar Thresholds/i }));
+    await waitFor(() =>
+      expect(updateConfig).toHaveBeenCalledWith({
+        key: 'bottleneck_thresholds',
+        value: { warning: 60, critical: 80 },
+      }),
+    );
   });
 });

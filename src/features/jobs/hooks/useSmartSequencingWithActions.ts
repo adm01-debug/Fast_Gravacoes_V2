@@ -9,6 +9,8 @@ import { useMachines } from '@/features/production';
 import { parseDateOnly, formatDateOnly } from '@/lib/dateUtils';
 import { toast } from 'sonner';
 import { showErrorToast, createAppError } from '@/lib/errorHandling';
+import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
+import { operatingWindowMinutes } from '@/lib/businessHours';
 
 const SEQUENCING_ERROR_CONTEXT = {
   applySequencing: { entity: 'jobs', operation: 'apply_sequencing' },
@@ -68,7 +70,13 @@ export function useSmartSequencingWithActions() {
   const { data: jobs } = useJobs();
   const { data: machines } = useMachines();
   const { data: techniques } = useTechniques();
+  const { getConfig } = useBusinessConfig();
   const queryClient = useQueryClient();
+  // A.9.104: a capacidade do dia era 11h fixas; usa a jornada real.
+  const dailyCapacityMinutes = useMemo(() => {
+    const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
+    return operatingWindowMinutes(hours);
+  }, [getConfig]);
 
   // Mutation to apply sequencing for a machine — one transactional RPC for the batch
   const applySequencingMutation = useMutation({
@@ -261,7 +269,6 @@ export function useSmartSequencingWithActions() {
       // 12/05/2026 — não minutos. O risco sai da fração ocupada do dia útil.
       const lowT = technique.low_threshold || 30;
       const medT = technique.medium_threshold || 70;
-      const dailyCapacityMinutes = 11 * 60; // 07:00 - 18:00
       const occupancyPercentage = (totalMinutes / dailyCapacityMinutes) * 100;
 
       const bottleneckRisk = occupancyPercentage > medT ? 'high' : occupancyPercentage > lowT ? 'medium' : 'low';
@@ -295,7 +302,7 @@ export function useSmartSequencingWithActions() {
     });
 
     return result.sort((a, b) => b.estimatedSavings - a.estimatedSavings);
-  }, [jobs, machines, techniques]);
+  }, [jobs, machines, techniques, dailyCapacityMinutes]);
 
   // Apply sequencing for a single machine
   const applySequencing = useCallback((suggestion: SequencingSuggestion) => {

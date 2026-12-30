@@ -107,6 +107,10 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
         });
 
       // 2. Predictive AI Check (Edge Function)
+      // A.4.102: quando a edge falhava o diagnóstico terminava com
+      // "Nenhum novo risco detectado" — o gestor lia sucesso absoluto com a
+      // análise preditiva fora do ar. O estado sobe até o onSuccess.
+      let previsaoStatus: 'ok' | 'parcial' | 'indisponivel' = 'ok';
       try {
 
         // A.4.64: a edge analisa no máximo 10 máquinas por chamada
@@ -121,17 +125,34 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
         const mlPredictions: Array<{ machine: { id: string }, prediction: { risk_score: number, recommendations?: string[] } }> = [];
         let mlTruncated = false;
         let mlError: unknown = null;
+        let mlSemPredicoes = false;
 
         for (let i = 0; i < maquinasParaAnalise.length && i / LOTE_ML < MAX_LOTES_ML; i += LOTE_ML) {
           const lote = maquinasParaAnalise.slice(i, i + LOTE_ML);
           const { data: loteResult, error: loteError } = await supabase.functions.invoke('ml-predictions', {
             body: { action: 'batch_analyze', machine_ids: lote }
           });
-          if (loteError) { mlError = loteError; break; }
+          // `functions.invoke` DEVOLVE o erro em vez de lancar; resposta sem
+          // `predictions` tambem nao significa "sem risco" — e lote nao avaliado.
+          if (loteError) {
+            mlError = loteError;
+            logger.warn('ml-predictions nao respondeu (TPM)', loteError, 'useTPMAlertMutations');
+            break;
+          }
           if (loteResult?.batchTruncated) mlTruncated = true;
-          if (Array.isArray(loteResult?.predictions)) mlPredictions.push(...loteResult.predictions);
+          if (Array.isArray(loteResult?.predictions)) {
+            mlPredictions.push(...loteResult.predictions);
+          } else {
+            mlSemPredicoes = true;
+            logger.warn('ml-predictions respondeu sem predicoes (TPM)', loteResult, 'useTPMAlertMutations');
+          }
         }
         if (maquinasParaAnalise.length > LOTE_ML * MAX_LOTES_ML) mlTruncated = true;
+        if (mlError || mlSemPredicoes) {
+          previsaoStatus = mlPredictions.length > 0 ? 'parcial' : 'indisponivel';
+        } else if (mlTruncated) {
+          previsaoStatus = 'parcial';
+        }
         if (mlTruncated) {
           logger.warn(
             `Análise preditiva cobriu ${mlPredictions.length} de ${maquinasParaAnalise.length} máquinas (lote máximo da edge).`,
@@ -161,6 +182,7 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
         }
       } catch (err) {
         // Verificação preditiva por IA é best-effort; não bloqueia o fluxo principal.
+        previsaoStatus = 'indisponivel';
         logger.warn('Falha na análise preditiva de IA (TPM)', err, 'useTPMMutations');
       }
 
@@ -232,13 +254,25 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
         );
       }
 
-      return results.filter(r => r !== null).length;
+      return { gravados: results.filter(r => r !== null).length, previsaoStatus };
     },
-    onSuccess: (count) => {
+    onSuccess: ({ gravados, previsaoStatus }) => {
       queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
       queryClient.invalidateQueries({ queryKey: ['machine-predictions'] });
-      if (count > 0) {
-        toast.info(`${count} alertas de manutenção (Estáticos + IA) gerados`);
+      if (previsaoStatus === 'indisponivel') {
+        // A.4.102: sem a IA o diagnóstico está incompleto — avisar, não dizer
+        // que não há risco.
+        toast.warning(
+          gravados > 0
+            ? `${gravados} alerta(s) gerados, mas a análise preditiva por IA não respondeu: as máquinas ainda não foram avaliadas.`
+            : 'Análise preditiva por IA indisponível — as máquinas não foram avaliadas. Tente novamente em alguns minutos.',
+        );
+        return;
+      }
+      if (gravados > 0) {
+        toast.info(`${gravados} alertas de manutenção (Estáticos + IA) gerados`);
+      } else if (previsaoStatus === 'parcial') {
+        toast.warning('Sem alertas estáticos; a análise preditiva cobriu só parte das máquinas (limite por chamada).');
       } else {
         toast.success('Diagnóstico concluído: Nenhum novo risco detectado.');
       }
