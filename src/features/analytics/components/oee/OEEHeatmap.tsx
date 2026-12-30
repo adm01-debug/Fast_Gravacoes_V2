@@ -92,6 +92,15 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
               </tr>
             </thead>
             <tbody>
+              {/* Etapa 110 (UI-23): sem maquina no periodo o mapa mostrava so
+                  os cabecalhos, indistinguivel de falha de leitura. */}
+              {data.length === 0 && (
+                <tr>
+                  <td colSpan={dates.length + 1} className="py-8 px-2 text-center text-xs text-muted-foreground">
+                    Nenhuma máquina com leitura de OEE neste período.
+                  </td>
+                </tr>
+              )}
               {data.map((machine) => (
                 <tr key={machine.machineId}>
                   <td className="text-left text-[11px] font-medium p-1 sticky left-0 bg-background/80 backdrop-blur-sm z-10 whitespace-nowrap border-r border-border/50">
