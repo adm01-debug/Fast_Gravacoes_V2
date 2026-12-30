@@ -110,27 +110,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
+      async (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
 
         if (session?.user) {
-          setTimeout(() => {
-            fetchUserData(session.user.id);
-          }, 0);
+          if (!profile || profile.id !== session.user.id) {
+            setIsLoading(true);
+            await fetchUserData(session.user.id);
+            setIsLoading(false);
+          }
         } else {
           setProfile(null);
           setRole(null);
+          setIsLoading(false);
         }
-        setIsLoading(false);
       }
     );
 
-    AuthService.getSession().then((session) => {
+    AuthService.getSession().then(async (session) => {
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
-        fetchUserData(session.user.id);
+        await fetchUserData(session.user.id);
       }
       setIsLoading(false);
     }).catch(() => {
@@ -221,9 +223,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signIn,
     signUp,
     signOut,
-    isCoordinator: role === 'coordinator',
+    isCoordinator: role === 'coordinator' || role === 'admin',
     isOperator: role === 'operator',
     isManager: role === 'manager',
+    isAdmin: role === 'admin',
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
