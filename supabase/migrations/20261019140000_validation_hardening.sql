@@ -170,10 +170,7 @@ GRANT EXECUTE ON FUNCTION public.complete_maintenance_record(jsonb) TO authentic
 
 -- 4) rollup-cron-p95-daily — o nome e o RUNBOOK dizem "daily" mas a agenda era
 --    '20 * * * *' (a cada hora no minuto 20). Reagenda para 03:20 diário.
--- O corpo do DO usa tag $do$ porque o comando do cron também é
--- dollar-quoted: $$ interno fecharia o corpo do bloco antes do tempo
--- e quebrava a migration com "syntax error at or near SELECT" no deploy.
-DO $do$
+DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
     IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'rollup-cron-p95-daily') THEN
@@ -182,21 +179,18 @@ BEGIN
     PERFORM cron.schedule(
       'rollup-cron-p95-daily',
       '20 3 * * *',
-      $cmd$SELECT public.rollup_cron_p95_daily(2);$cmd$
+      $$SELECT public.rollup_cron_p95_daily(2);$$
     );
   END IF;
-END $do$;
+END $$;
 
 -- 5) geo_blocking_settings — a UI assume linha única de configuração.
 -- Dedupe ANTES do índice único: se a tabela já tiver linhas duplicadas,
 -- CREATE UNIQUE INDEX falha e reverte a migration inteira. Mantém a linha
--- mais recentemente alterada (updated_at DESC; id só desempata de forma
--- determinística — uuid é aleatório e não ordena por recência).
+-- mais recente (id maior) como configuração vigente.
 DELETE FROM public.geo_blocking_settings a
- WHERE EXISTS (
-   SELECT 1 FROM public.geo_blocking_settings b
-    WHERE (b.updated_at, b.id) > (a.updated_at, a.id)
- );
+  USING public.geo_blocking_settings b
+ WHERE a.id < b.id;
 
 CREATE UNIQUE INDEX IF NOT EXISTS geo_blocking_settings_singleton
   ON public.geo_blocking_settings ((true));
