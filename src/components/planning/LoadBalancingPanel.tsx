@@ -7,23 +7,22 @@ import {
   DialogDescription, DialogFooter
 } from '@/components/ui/dialog';
 import {
-  Scale, ArrowRight, TrendingDown, 
-  Info, ArrowLeftRight, Sparkles, Zap
+  Scale, ArrowRight, TrendingDown, AlertCircle,
+  CheckCircle2, Info, ArrowLeftRight, Sparkles, Clock, Zap
 } from 'lucide-react';
-import { useLoadBalancing, LoadBalancingSuggestion } from '@/features/analytics';
+import { useLoadBalancing, useLoadBalancingWithActions, LoadBalancingSuggestion } from '@/features/analytics';
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
-import { QUERY_KEYS } from '@/lib/queryConfig';
 
 interface LoadBalancingPanelProps {
   onExplain?: (suggestion: LoadBalancingSuggestion) => void;
 }
 
 export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
-  const { suggestions, isLoading } = useLoadBalancing();
+  const { suggestions, byTechnique, isLoading } = useLoadBalancing();
   const [isApplying, setIsApplying] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [selectedSuggestion, setSelectedSuggestion] = useState<LoadBalancingSuggestion | null>(null);
@@ -47,8 +46,7 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
         icon: <ArrowLeftRight className="h-4 w-4 text-primary" />
       });
 
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
     } catch (error) {
 
       toast.error('Erro ao reequilibrar carga');
