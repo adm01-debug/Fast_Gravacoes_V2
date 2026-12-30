@@ -1,22 +1,23 @@
 import { useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { logger } from '@/lib/logger';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useKPIs } from '@/hooks/useKPIs';
+import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 import { useOEE } from '@/features/production';
 import { useSchedulingData } from '@/features/jobs';
 import { useOperators } from '@/features/production';
 import { useOperatorMachines } from '@/features/production';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { BIStatCard } from '@/components/bi/BIStatCard';
-import { BILoadingSkeleton } from '@/components/bi/BILoadingSkeleton';
-import { BIPeriodFilters } from '@/components/bi/BIPeriodFilters';
-import { BIHeader } from '@/components/bi/BIHeader';
-import { FuturisticBI } from '@/components/bi/FuturisticBI';
-import { BINormalView } from '@/components/bi/BINormalView';
-import { DrillDownDialog } from '@/components/bi/drilldown/DrillDownDialog';
+import { BIStatCard } from '@/features/analytics/components/bi/BIStatCard';
+import { BILoadingSkeleton } from '@/features/analytics/components/bi/BILoadingSkeleton';
+import { BIPeriodFilters } from '@/features/analytics/components/bi/BIPeriodFilters';
+import { BIHeader } from '@/features/analytics/components/bi/BIHeader';
+import { FuturisticBI } from '@/features/analytics/components/bi/FuturisticBI';
+import { BINormalView } from '@/features/analytics/components/bi/BINormalView';
+import { DrillDownDialog } from '@/features/analytics/components/bi/drilldown/DrillDownDialog';
 import { useToast } from '@/hooks/use-toast';
 import {
   TrendingUp, AlertTriangle, Printer, CheckCircle, Clock, Target,
@@ -32,11 +33,11 @@ import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO, diff
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DelaysAnalysis } from '@/components/bi/delays/DelaysAnalysis';
-import { LossesTable } from '@/components/bi/losses/LossesTable';
-import { AIInsights } from '@/components/bi/AIInsights';
+import { DelaysAnalysis } from '@/features/analytics/components/bi/delays/DelaysAnalysis';
+import { LossesTable } from '@/features/analytics/components/bi/losses/LossesTable';
+import { AIInsights } from '@/features/analytics/components/bi/AIInsights';
 
-import { BIMetrics, BIJob } from '@/types/bi';
+import { BIMetrics, BIJob } from '@/features/analytics/types';
 type PeriodFilter = '7d' | '30d' | '90d' | 'custom';
 interface DateRange { from: Date; to: Date; }
 
@@ -301,9 +302,9 @@ export default function BIDashboard() {
         doc.rect(0, 0, 210, 30, 'F');
         doc.setFontSize(18);
         doc.setTextColor(255, 255, 255);
-        doc.text('FAST GRAVAÇÕES - DETALHAMENTO BI', 105, 15, { align: 'center' });
+        doc.text('FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO', 105, 15, { align: 'center' });
         doc.setFontSize(10);
-        doc.text(`RELATÓRIO: ${drillDownTitle.toUpperCase()}`, 105, 22, { align: 'center' });
+        doc.text(`QUALIDADE + VELOCIDADE | RELATÓRIO: ${drillDownTitle.toUpperCase()}`, 105, 22, { align: 'center' });
 
         // Info
         doc.setTextColor(100);
@@ -342,7 +343,7 @@ export default function BIDashboard() {
         description: `O relatório foi baixado com sucesso.`,
       });
     } catch (error) {
-      console.error('Export error:', error);
+      logger.error('Falha na exportação de relatório BI', error, 'BIDashboard');
       toast({
         title: "Erro na exportação",
         description: "Não foi possível gerar o arquivo.",
@@ -384,7 +385,7 @@ export default function BIDashboard() {
         description: "O PDF foi baixado com sucesso.",
       });
     } catch (error) {
-      console.error('Full export error:', error);
+      logger.error('Falha na exportação full do dashboard BI', error, 'BIDashboard');
       toast({
         title: "Erro na exportação",
         description: "Não foi possível capturar o dashboard.",
