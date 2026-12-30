@@ -4,8 +4,8 @@
 // defesa é: schema zod estrito + rate limit por IP + insert via service role
 // (tabela sem policy de INSERT para anon/auth).
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { z } from "npm:zod@4.6.7";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 // (schema mantido local e não em _shared/validation.ts para evitar conflito
 // de merge com o PR que adiciona schemas novos no mesmo arquivo)
@@ -16,6 +16,7 @@ import {
   tooManyRequests,
 } from "../_shared/rateLimit.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
+import { jsonError } from "../_shared/auth.ts";
 
 const cspReportSchema = z.object({
   "csp-report": z.object({
@@ -151,12 +152,14 @@ Deno.serve(async (req) => {
   if (preflight) return preflight;
 
   const requestId = getOrCreateRequestId(req);
+  // Envelope canônico de erro da plataforma. O navegador descarta o corpo do
+  // relatório, então o formato é para quem debuga o coletor: antes só vinha
+  // `{error:"..."}`, sem código e sem requestId para cruzar com o log.
+  const falhar = (code: string, message: string, status: number) =>
+    jsonError(code, message, { status, requestId, corsHeaders });
 
   if (req.method !== "POST") {
-    return new Response(JSON.stringify({ error: "Method not allowed" }), {
-      status: 405,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return falhar("METHOD_NOT_ALLOWED", "Método não permitido: envie POST.", 405);
   }
 
   const supabase = createClient(
@@ -164,11 +167,7 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
   );
 
-  const tooLarge = () =>
-    new Response(JSON.stringify({ error: "Payload too large" }), {
-      status: 413,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+  const tooLarge = () => falhar("PAYLOAD_TOO_LARGE", "Relatório acima do limite aceito.", 413);
 
   // Rejeição precoce quando o cliente declara o tamanho — evita bufferizar
   // um body gigante só para descartá-lo.
@@ -213,18 +212,12 @@ Deno.serve(async (req) => {
     }
     body = JSON.parse(new TextDecoder().decode(merged));
   } catch {
-    return new Response(JSON.stringify({ error: "Invalid JSON" }), {
-      status: 400,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return falhar("INVALID_JSON", "Corpo do relatório não é JSON válido.", 400);
   }
 
   const parsed = cspReportSchema.safeParse(body);
   if (!parsed.success) {
-    return new Response(JSON.stringify({ error: "Invalid CSP report" }), {
-      status: 400,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return falhar("INVALID_CSP_REPORT", "Relatório não segue o formato da CSP Reporting API.", 400);
   }
 
   // Vercel preview deploys herdam o mesmo vercel.json e reportam para este
@@ -232,34 +225,38 @@ Deno.serve(async (req) => {
   // produção. CSP_REPORT_ALLOWED_HOSTS (vírgula-separado) restringe a origem:
   // relatório de host fora da lista é descartado com 204 — mas antes passa
   // por um bucket per-IP PRÓPRIO ('csp-report-rejected'), que throttles o
-  // spam sem cobrar a cota de produção. Vazio = aceita tudo (comportamento
-  // anterior).
+  // spam sem cobrar a cota de produção. Sem a env, o filtro NÃO fica inerte:
+  // previews (*.vercel.app) e localhost são rejeitados por padrão — quem
+  // serve produção num subdomínio .vercel.app precisa declarar a env.
   const allowedHosts = (Deno.env.get("CSP_REPORT_ALLOWED_HOSTS") ?? "")
     .split(",")
     .map((h) => h.trim().toLowerCase())
     .filter(Boolean);
-  if (allowedHosts.length > 0) {
-    const reportHost = (() => {
-      try {
-        return new URL(parsed.data["csp-report"]["document-uri"] ?? "").hostname.toLowerCase();
-      } catch {
-        return "";
-      }
-    })();
-    if (!allowedHosts.some((h) => reportHost === h || reportHost.endsWith("." + h))) {
-      const rejectedLimited = await guardedRateLimitPair(
-        supabase,
-        clientIp,
-        "csp-report-rejected",
-        120,
-        "csp-report-rejected-global",
-        600,
-        corsHeaders,
-        requestId,
-      );
-      if (rejectedLimited) return rejectedLimited;
-      return new Response(null, { status: 204, headers: corsHeaders });
+  const reportHost = (() => {
+    try {
+      return new URL(parsed.data["csp-report"]["document-uri"] ?? "").hostname.toLowerCase();
+    } catch {
+      return "";
     }
+  })();
+  const hostRejected = allowedHosts.length > 0
+    ? !allowedHosts.some((h) => reportHost === h || reportHost.endsWith("." + h))
+    : reportHost.endsWith(".vercel.app") ||
+      reportHost === "localhost" ||
+      reportHost.endsWith(".localhost");
+  if (hostRejected) {
+    const rejectedLimited = await guardedRateLimitPair(
+      supabase,
+      clientIp,
+      "csp-report-rejected",
+      120,
+      "csp-report-rejected-global",
+      600,
+      corsHeaders,
+      requestId,
+    );
+    if (rejectedLimited) return rejectedLimited;
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   const limited = await guardedRateLimitPair(
@@ -309,10 +306,7 @@ Deno.serve(async (req) => {
 
   if (error) {
     console.error("[csp-report] insert failed", requestId, error.message);
-    return new Response(JSON.stringify({ error: "Failed to store report" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return falhar("STORE_FAILED", "Não foi possível gravar o relatório.", 500);
   }
 
   return new Response(null, { status: 204, headers: corsHeaders });
