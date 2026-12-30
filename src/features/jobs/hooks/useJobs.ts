@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { createAppError, createMutationErrorHandler, showErrorToast } from '@/lib/errorHandling';
-import { AUTO_REFRESH_INTERVAL_MS, QUERY_KEYS, STALE_TIMES, intervaloAuto } from '@/lib/queryConfig';
+import { QUERY_KEYS, STALE_TIMES } from '@/lib/queryConfig';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { jobsService, ArchiveRefusedError } from '../services/jobsService';
 import type { Job, JobStatus } from '../services/jobsService';
@@ -93,10 +93,6 @@ export function useJobs() {
       }
     },
     staleTime: JOBS_STALE_TIME,
-    // Cadencia propria: o QueryClient nao poe mais toda consulta em poll, e as
-    // telas que leem daqui (EfficiencyDashboard, sequenciamento, balanceamento)
-    // precisam da lista de OS se atualizando sozinha.
-    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 
   // Shared realtime channel — see src/lib/realtimeChannel.ts. Multiple
@@ -124,6 +120,7 @@ export function useUpdateJobStatus() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGINATED_JOBS });
     },
     onError: createMutationErrorHandler('Erro ao atualizar status do job'),
@@ -143,6 +140,7 @@ export function useUpdateJob() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGINATED_JOBS });
     },
     onError: createMutationErrorHandler('Erro ao atualizar job'),
@@ -162,6 +160,7 @@ export function useDeleteJob() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGINATED_JOBS });
     },
     onError: createMutationErrorHandler('Erro ao excluir job'),
@@ -184,6 +183,7 @@ export function useArchiveJob() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGINATED_JOBS });
     },
         onError: (error) => {
@@ -253,12 +253,4 @@ export function useBufferStatus() {
 
     return { bufferByTechnique, isLoading: false };
   }, [jobs, techniques]);
-}
-
-export function useArchivedJobs(opts?: { limit?: number; search?: string }) {
-  return useQuery({
-    queryKey: ['jobs', 'archived', opts?.limit ?? 200, opts?.search ?? ''],
-    queryFn: () => jobsService.listArchived(opts),
-    staleTime: 60_000,
-  });
 }
