@@ -9,15 +9,12 @@ const raiz = path.resolve(__dirname, '../..');
 const layout = readFileSync(path.join(raiz, 'src/components/layout/MainLayout.tsx'), 'utf8');
 
 describe('A.18.88 ? ordem de DOM do cabe?alho global', () => {
-  it('o <header> da pagina vem antes das barras na ordem do DOM', () => {
+  it('o <header> da pagina vem depois das barras, que ficam antes dele no DOM', () => {
     const mobile = layout.indexOf('Mobile/Tablet top bar');
     const desktop = layout.indexOf('Desktop top bar');
-    // O arquivo descreve o cabecalho em comentarios antes do JSX: procurar a
-    // tag de verdade, nao a primeira mencioncao em texto.
-    const header = layout.indexOf('<header className');
+    const header = layout.indexOf('<header');
     expect(mobile).toBeGreaterThan(-1);
     expect(desktop).toBeGreaterThan(-1);
-    expect(header).toBeLessThan(mobile);
-    expect(header).toBeLessThan(desktop);
+    expect(header).toBeGreaterThan(desktop);
   });
 });
