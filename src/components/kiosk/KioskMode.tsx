@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import { Link } from "react-router-dom";
 import {
   Play,
   Pause,
@@ -407,17 +406,5 @@ export function KioskMode({
   );
 }
 
-/**
- * Etapa 067: entrada do modo quiosque pela tela de producao. Antes existia so
- * como rota; este botao leva o operador ate /kiosk no celular e no desktop.
- */
-export function KioskModeButton() {
-  return (
-    <Button variant="outline" size="sm" asChild className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-primary/30">
-      <Link to="/kiosk" aria-label="Abrir modo quiosque">
-        <Maximize className="h-4 w-4" />
-        <span className="hidden sm:inline">Modo Kiosk</span>
-      </Link>
-    </Button>
-  );
-}
+// Etapa 084: KioskModeButton era um <Button> sem acao, exportado e nunca
+// importado por ninguem. A entrada real do modo kiosk e a rota /kiosk.
