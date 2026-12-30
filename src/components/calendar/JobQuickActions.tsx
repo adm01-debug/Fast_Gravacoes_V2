@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { Play, Pause, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { JobStatus } from '@/types/scheduling';
+import { canTransition } from '@/features/jobs/services/jobStateMachine';
 
 export interface JobQuickActionsProps {
   jobId: string;
@@ -21,7 +22,8 @@ export const JobQuickActions = memo(function JobQuickActions({
     { status: 'finished', icon: Check, label: 'Finalizar' },
   ];
 
-  const availableActions = actions.filter(a => a.status !== currentStatus);
+  const availableActions = actions.filter(a => canTransition(currentStatus, a.status));
+  if (availableActions.length === 0) return null;
 
   return (
     <div className="flex gap-1">
