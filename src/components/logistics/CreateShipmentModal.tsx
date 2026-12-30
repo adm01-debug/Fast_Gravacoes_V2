@@ -66,11 +66,26 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
     [selectedJobId, selectedProviderId, trackingCode, destination, freightCost, insuranceCost, taxCost],
   );
 
+  // A.18.123: o aviso de rascunho restaurado oferece "Descartar" — limpa o
+  // rascunho e zera os campos, sem obrigar a apagar campo por campo.
+  const descartarRascunho = useCallback(() => {
+    clearDraft();
+    setSelectedJobId('');
+    setSelectedProviderId('');
+    setTrackingCode('');
+    setDestination('');
+    setFreightCost('0');
+    setInsuranceCost('0');
+    setTaxCost('0');
+  }, [clearDraft]);
+
   useEffect(() => {
     if (!open || enviado.current) return;
     if (draft && !rascunhoAvisado.current) {
       rascunhoAvisado.current = true;
-      toast.info('Rascunho restaurado: continue de onde parou.');
+      toast.info('Rascunho restaurado: continue de onde parou.', {
+        action: { label: 'Descartar', onClick: descartarRascunho },
+      });
     }
     const vazio = (Object.keys(VALORES_INICIAIS_EMBARQUE) as Array<keyof ShipmentDraft>).every(
       (campo) => valoresDoRascunho[campo] === VALORES_INICIAIS_EMBARQUE[campo],
@@ -88,7 +103,7 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
     ) {
       saveDraft(valoresDoRascunho);
     }
-  }, [open, valoresDoRascunho, draft, saveDraft, clearDraft]);
+  }, [open, valoresDoRascunho, draft, saveDraft, clearDraft, descartarRascunho]);
 
   // A.18.43: sair com embarque pela metade pede confirmacao. "Sair sem salvar"
   // limpa o rascunho; cancelar deixa o modal aberto com os dados.
