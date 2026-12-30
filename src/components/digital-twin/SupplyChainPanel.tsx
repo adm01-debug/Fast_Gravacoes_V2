@@ -6,12 +6,18 @@ import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 import { useAuth } from '@/features/auth';
 import { Globe, Truck, Package, Clock, AlertTriangle, MapPin } from 'lucide-react';
+import { diasDeCobertura } from '@/features/inventory/utils/diasDeEstoque';
 
 type InventoryItemRow = Database['public']['Tables']['inventory_items']['Row'];
 type ItemCritico = Pick<
   InventoryItemRow,
-  'id' | 'name' | 'current_stock' | 'min_stock_level' | 'unit' | 'location' | 'days_of_supply'
+  'id' | 'name' | 'current_stock' | 'min_stock_level' | 'unit' | 'location' | 'days_of_supply' | 'is_active'
 >;
+
+const FORMATO_DIAS = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+// Cobertura (days_of_supply, consumo médio de 30 dias) igual ou abaixo disso
+// também conta como urgente, mesmo acima do mínimo.
+const LIMITE_DIAS_URGENTE = 7;
 
 /**
  * Ordena pela urgência real de reposição: primeiro quem está mais abaixo do
@@ -24,8 +30,8 @@ function compararUrgencia(a: ItemCritico, b: ItemCritico): number {
   const deficitB = b.min_stock_level - b.current_stock;
   if (deficitA !== deficitB) return deficitB - deficitA;
 
-  const diasA = a.days_of_supply ?? Number.POSITIVE_INFINITY;
-  const diasB = b.days_of_supply ?? Number.POSITIVE_INFINITY;
+  const diasA = diasDeCobertura(a.days_of_supply) ?? Number.POSITIVE_INFINITY;
+  const diasB = diasDeCobertura(b.days_of_supply) ?? Number.POSITIVE_INFINITY;
   return diasA - diasB;
 }
 
@@ -37,11 +43,13 @@ export function SupplyChainPanel() {
     queryFn: async (): Promise<ItemCritico[]> => {
       const { data, error } = await supabase
         .from('inventory_items')
-        .select('id, name, current_stock, min_stock_level, unit, location, days_of_supply');
+        .select('id, name, current_stock, min_stock_level, unit, location, days_of_supply, is_active');
 
       if (error) throw error;
 
-      return data || [];
+      // Item desativado não é reposição pendente (o filtro fica aqui, e não
+      // em `.eq`, porque a ordenação por déficit também é feita no cliente).
+      return (data || []).filter(item => item.is_active !== false);
     },
     enabled: Boolean(user?.id),
   });
@@ -85,7 +93,10 @@ export function SupplyChainPanel() {
               Nenhum item de estoque cadastrado
             </div>
           ) : criticos.map((item) => {
-            const alerta = item.current_stock < item.min_stock_level;
+            const abaixoMinimo = item.current_stock < item.min_stock_level;
+            const dias = diasDeCobertura(item.days_of_supply);
+            const semConsumo = dias === null;
+            const alerta = abaixoMinimo || (dias !== null && dias <= LIMITE_DIAS_URGENTE);
 
             return (
               <div key={item.id} className="p-3 flex items-start gap-3 hover:bg-primary/5 transition-colors">
@@ -95,18 +106,31 @@ export function SupplyChainPanel() {
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-center mb-1">
                     <span className="text-[10px] font-black uppercase truncate">{item.name}</span>
-                    <Badge variant={alerta ? "destructive" : "outline"} className="text-[8px] h-4 py-0 border-primary/30">
-                      {alerta ? 'REPOR' : 'ESTOQUE OK'}
+                    <Badge variant={alerta ? "destructive" : semConsumo ? "secondary" : "outline"} className="text-[11px] h-4 py-0 border-primary/30">
+                      {alerta ? 'REPOR' : semConsumo ? 'SEM CONSUMO' : 'ESTOQUE OK'}
                     </Badge>
                   </div>
-                  <div className="flex items-center gap-2 text-[9px] text-muted-foreground flex-wrap">
+                  <div className="flex items-center gap-2 text-[11px] text-muted-foreground flex-wrap">
                     <span className="flex items-center gap-1 font-bold">
                       <Package className="h-2.5 w-2.5" /> {item.current_stock} {item.unit}
                       <span className="font-normal">(mín. {item.min_stock_level})</span>
                     </span>
-                    {item.days_of_supply !== null && (
+                    {dias === null ? (
+                      <span className="flex items-center gap-1">
+                        <Clock className="h-2.5 w-2.5" /> sem consumo medido
+                      </span>
+                    ) : dias === 0 && item.current_stock > 0 ? (
+                      // FLOOR no gatilho + coluna integer transformam 0,5 dia em
+                      // 0: "0 dias de estoque" parece saldo zerado, quando é
+                      // cobertura de menos de um dia. Só vale com saldo em mãos:
+                      // com saldo zerado o 0 é literal e "menos de 1 dia" diria
+                      // que ainda há cobertura.
+                      <span className="flex items-center gap-1 font-bold text-warning">
+                        <Clock className="h-2.5 w-2.5" /> menos de 1 dia de estoque
+                      </span>
+                    ) : (
                       <span className={`flex items-center gap-1 font-bold ${alerta ? 'text-warning' : ''}`}>
-                        <Clock className="h-2.5 w-2.5" /> {item.days_of_supply} dias de estoque
+                        <Clock className="h-2.5 w-2.5" /> {FORMATO_DIAS.format(dias)} dias de estoque
                       </span>
                     )}
                     {item.location && (
@@ -122,7 +146,7 @@ export function SupplyChainPanel() {
         </div>
         {!isLoading && !isError && items.length > 0 && (
           <div className="p-3 bg-primary/5 border-t border-primary/10">
-            <span className="text-[9px] font-black uppercase text-muted-foreground">
+            <span className="text-[11px] font-black uppercase text-muted-foreground">
               {abaixoDoMinimo} de {items.length} itens abaixo do mínimo
             </span>
           </div>

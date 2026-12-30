@@ -26,6 +26,14 @@ vi.mock('sonner', () => ({
 
 const leituraFileUrl = vi.fn();
 const delecaoDaLinha = vi.fn();
+vi.mock('@/features/jobs/hooks/useFirstPieceApproval', () => ({
+  // FAST[17] entrou no registro de producao: aqui o teste so olha a foto.
+  usePrimeiraPeca: () => ({ isLoading: false, aprovada: true, vigente: null, registros: [] }),
+  useRegistrarPrimeiraPeca: () => ({ mutateAsync: vi.fn() }),
+}));
+vi.mock('@/features/auth/hooks/useRBAC', () => ({
+  useRBAC: () => ({ role: 'operator', isLoading: false }),
+}));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: () => ({
@@ -52,6 +60,9 @@ vi.mock('@/lib/file-validation', () => ({ validateFileMagicBytes: () => Promise.
 vi.mock('@/lib/imageCompression', () => ({
   compressImage: (file: File) => Promise.resolve(file),
   mapComLimite: <T, R>(itens: T[], _limite: number, fn: (item: T) => Promise<R>) => Promise.all(itens.map(fn)),
+}));
+vi.mock('@/contexts/OfflineSyncContext', () => ({
+  useOfflineSyncContext: () => ({ isOnline: true, registerProductionOffline: vi.fn() }),
 }));
 vi.mock('@/components/common/StoredEvidenceImage', () => ({
   StoredEvidenceImage: ({ stored }: { stored: string }) => <span>{stored}</span>,
