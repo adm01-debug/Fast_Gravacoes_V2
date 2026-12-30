@@ -14,7 +14,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 
 interface ParetoLossesChartProps {
-  losses: Array<{ notes?: string | null; quantity?: number | null }>;
+  losses: any[];
 }
 
 export const ParetoLossesChart = memo(function ParetoLossesChart({ losses }: ParetoLossesChartProps) {
