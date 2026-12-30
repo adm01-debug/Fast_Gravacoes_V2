@@ -36,7 +36,7 @@ export function AlertDialogExamples() {
           </AlertDialog>
         </div>
         <div className="space-y-4 pt-4 border-t">
-          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h3>
           <CodeBlock label="Alert Dialog" code={`<AlertDialog>
   <AlertDialogTrigger asChild>
     <Button variant="destructive">Excluir</Button>
