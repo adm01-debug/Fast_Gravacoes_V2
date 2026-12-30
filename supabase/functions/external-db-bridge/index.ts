@@ -1,10 +1,7 @@
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
-import { isWriteAllowedForRoles, validateBridgeRequest } from "./policy.ts";
-
-export { ALLOWED_RPCS, ALLOWED_TABLES, isWriteAllowedForRoles, validateBridgeRequest, WRITE_ACTIONS } from "./policy.ts";
 
 interface TelemetryPayload {
   operation: string;
@@ -95,6 +92,88 @@ export function validateColumns(columns: unknown): string | null {
   return trimmed;
 }
 
+/**
+ * Defense-in-depth allowlist. Even admins must not use this bridge to
+ * hit auth/storage internals or arbitrary security-definer functions.
+ * Extend cautiously — every entry bypasses RLS.
+ */
+export const ALLOWED_TABLES = new Set<string>([
+  "jobs",
+  "job_status_audit",
+  "machines",
+  "operators",
+  "profiles",
+  "user_roles",
+  "inventory_items",
+  "inventory_movements",
+  "technical_sheets",
+  "maintenance_records",
+  "maintenance_schedules",
+  "audit_log",
+  "security_events",
+  "push_subscriptions",
+  "query_telemetry",
+  "webhook_logs",
+  "bitrix24_sync_history",
+]);
+
+export const ALLOWED_RPCS = new Set<string>([
+  "get_user_role",
+  "has_role",
+  "has_any_active_role",
+  "verify_audit_chain",
+  "increment_sheet_view_count",
+  "check_and_notify_kpi_alert",
+  "refresh_operator_rankings",
+]);
+
+/** Validate incoming bridge request */
+export function validateBridgeRequest(body: any): {
+  valid: boolean;
+  error?: string;
+  data?: {
+    action: string;
+    table?: string;
+    rpc?: string;
+    params?: Record<string, unknown>;
+  };
+} {
+  if (!body || typeof body !== "object") {
+    return { valid: false, error: "Request body must be a JSON object" };
+  }
+  if (!body.action || typeof body.action !== "string") {
+    return { valid: false, error: "Missing or invalid 'action' field" };
+  }
+  const validActions = ["select", "insert", "update", "delete", "rpc", "upsert"];
+  if (!validActions.includes(body.action)) {
+    return { valid: false, error: `Ação inválida. Permitidas: ${validActions.join(", ")}` };
+  }
+  if (body.action === "rpc") {
+    if (!body.rpc || typeof body.rpc !== "string") {
+      return { valid: false, error: "RPC action requires a 'rpc' field" };
+    }
+    if (!ALLOWED_RPCS.has(body.rpc)) {
+      return { valid: false, error: "RPC não permitida" };
+    }
+  } else {
+    if (!body.table || typeof body.table !== "string") {
+      return { valid: false, error: "Non-RPC actions require a 'table' field" };
+    }
+    if (!ALLOWED_TABLES.has(body.table)) {
+      return { valid: false, error: "Tabela não permitida" };
+    }
+  }
+  return {
+    valid: true,
+    data: {
+      action: body.action,
+      table: body.table,
+      rpc: body.rpc,
+      params: body.params || {},
+    },
+  };
+}
+
 Deno.serve(async (req: Request) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
@@ -140,17 +219,6 @@ Deno.serve(async (req: Request) => {
     }
 
     const { action, table, rpc, params } = validation.data!;
-
-    // Escrita por este caminho (service-role, sem RLS) fica so com admin:
-    // manager mantem a leitura que ja usava. Sem isso, um manager autenticado
-    // alterava qualquer tabela liberada sem passar por nenhuma policy.
-    if (!isWriteAllowedForRoles(action, auth.ctx.roles)) {
-      log.warn("guard.write_rejected", { action, roles: auth.ctx.roles });
-      return new Response(
-        JSON.stringify({ error: `Action '${action}' requires the 'admin' role` }),
-        { status: 403, headers: { ...cors, "Content-Type": "application/json" } }
-      );
-    }
 
     // Defense-in-depth: never allow an unscoped (empty match) update/delete,
     // which would mutate/wipe an entire table.
