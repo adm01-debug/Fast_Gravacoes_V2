@@ -56,6 +56,10 @@ export default defineConfig(({ mode }) => ({
     cssCodeSplit: true,
     chunkSizeWarningLimit: 1000,
     reportCompressedSize: false,
+    // O orçamento por rota (scripts/bundle-report.mjs) soma o fechamento
+    // transitivo das importações estáticas; sem o manifesto ele não tem de
+    // onde ler o grafo e o portão mediria só o chunk de entrada da rota.
+    manifest: true,
     rollupOptions: {
       output: {
         manualChunks(id) {

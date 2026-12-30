@@ -6180,6 +6180,10 @@ export type Database = {
           table_name: string
         }[]
       }
+      request_password_reset: {
+        Args: { p_email: string; p_expires_days?: number; p_requested_by_name?: string }
+        Returns: Json
+      }
       rate_limit_check_and_record: {
         Args: {
           p_endpoint: string

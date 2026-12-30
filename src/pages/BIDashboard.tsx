@@ -1,6 +1,8 @@
 import { useMemo, useState, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { EmptyState } from '@/components/ui/empty-state';
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 import { useOEE } from '@/features/production';
 import { useSchedulingData } from '@/features/jobs';
@@ -28,6 +30,7 @@ import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
 
 export default function BIDashboard() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { toast } = useToast();
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>('30d');
   const [customRange, setCustomRange] = useState<DateRange>({ from: subDays(new Date(), 30), to: new Date() });
@@ -49,9 +52,9 @@ export default function BIDashboard() {
     return periodFilter === '7d' ? 7 : periodFilter === '90d' ? 90 : 30;
   }, [periodFilter, customRange]);
 
-  const { data: kpis, isLoading: kpisLoading } = useKPIs();
-  const { data: oeeData, isLoading: oeeLoading } = useOEE(periodDays);
-  const { jobs, machines, techniques, isLoading: schedulingLoading } = useSchedulingData();
+  const { data: kpis, isLoading: kpisLoading, error: kpisError } = useKPIs();
+  const { data: oeeData, isLoading: oeeLoading, error: oeeError } = useOEE(periodDays);
+  const { jobs, machines, techniques, isLoading: schedulingLoading, error: schedulingError } = useSchedulingData();
   const { data: operators } = useOperators();
   const { assignments } = useOperatorMachines();
   const isLoading = kpisLoading || oeeLoading || schedulingLoading;
@@ -211,6 +214,23 @@ export default function BIDashboard() {
   const handleExport = async (format: 'csv' | 'pdf') => {
     // Basic export implementation
   };
+
+  // Etapa 166: antes disso, falha de leitura caia no esqueleto de carregamento
+  // para sempre — a tela parecia estar esperando dado que nunca chegaria.
+  if (kpisError || oeeError || schedulingError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os indicadores"
+            description="A leitura das ordens, dos indicadores de produção e da OEE falhou, então os números deste painel não representam o período. Nada foi alterado: tente novamente."
+            action={{ label: 'Tentar novamente', onClick: () => void queryClient.invalidateQueries() }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   if (isLoading || !biMetrics || !kpis || !oeeData) {
     return (

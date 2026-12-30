@@ -2,9 +2,23 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { createInboundThrottle, guardPublicRequest } from "../_shared/publicRateGuard.ts";
 import { verifyBitrixWebhookSecret } from "../_shared/bitrixWebhookAuth.ts";
+import {
+  BITRIX_MAX_PAGES,
+  derivePullStatus,
+  fetchAllBitrixPages,
+  resumeStartFromDetails
+} from "./pagination.ts";
 
 // OAuth credentials from environment (initial values)
+
+// Teto por IP da function (ver guardPublicRequest no handler). O contador em
+// memória vive no isolate e é a barreira que impede que um flood anônimo
+// vire volume de escrita em rate_limit_logs.
+const RATE_PER_IP_MAX = 120;
+const inboundThrottle = createInboundThrottle();
+
 const BITRIX24_WEBHOOK_URL = Deno.env.get('BITRIX24_WEBHOOK_URL');
 const BITRIX24_CLIENT_ID = Deno.env.get('BITRIX24_CLIENT_ID');
 const BITRIX24_CLIENT_SECRET = Deno.env.get('BITRIX24_CLIENT_SECRET');
@@ -497,6 +511,11 @@ function normalizePriorityDynamic(value: string | null | undefined, priorityMapp
 }
 
 async function callBitrix(method: string, params: Record<string, any> = {}, supabase?: any) {
+  // Causa real da falha do webhook, para nao terminar com a mensagem de
+  // "autenticacao nao configurada" quando o webhook existe e respondeu erro
+  // (QUERY_LIMIT_EXCEEDED, por exemplo).
+  let webhookFailure: string | null = null;
+
   // PRIORITY 1: Try webhook URL first (most reliable)
   if (BITRIX24_WEBHOOK_URL) {
     try {
@@ -513,6 +532,7 @@ async function callBitrix(method: string, params: Record<string, any> = {}, supa
       if (!response.ok) {
         const errorText = await response.text();
         console.error('Bitrix24 Webhook error response:', errorText);
+        webhookFailure = `webhook HTTP ${response.status}: ${errorText}`;
         // Don't throw, try OAuth fallback
         console.log('Webhook failed, trying OAuth...');
       } else {
@@ -520,6 +540,7 @@ async function callBitrix(method: string, params: Record<string, any> = {}, supa
         
         if (data.error) {
           console.error('Bitrix24 Webhook API error:', data.error, data.error_description);
+          webhookFailure = `webhook ${data.error}${data.error_description ? ` - ${data.error_description}` : ''}`;
           // Don't throw, try OAuth fallback
           console.log('Webhook returned error, trying OAuth...');
         } else {
@@ -529,6 +550,7 @@ async function callBitrix(method: string, params: Record<string, any> = {}, supa
       }
     } catch (webhookError) {
       console.error('Webhook exception:', webhookError);
+      webhookFailure = `webhook ${webhookError instanceof Error ? webhookError.message : String(webhookError)}`;
       console.log('Trying OAuth fallback...');
     }
   }
@@ -576,7 +598,47 @@ async function callBitrix(method: string, params: Record<string, any> = {}, supa
     }
   }
   
+  // Sem fallback OAuth disponivel: se o webhook falhou, a causa e a dele — nao
+  // "autenticacao nao configurada".
+  if (webhookFailure) {
+    throw new Error(`Bitrix24 API error (${method}): ${webhookFailure}`);
+  }
   throw new Error('No valid Bitrix24 authentication configured. Please configure BITRIX24_WEBHOOK_URL or OAuth tokens.');
+}
+
+/**
+ * Ponto de parada da ultima importacao: o deslocamento que o bloco anterior
+ * deixou em `details.nextStart` no historico de sincronizacao. Sem isso o teto
+ * de paginas seria um limite permanente — toda execucao releria as paginas
+ * iniciais e os negocios acima do teto nunca entrariam.
+ *
+ * Guardado no historico que ja existe (bitrix24_sync_history.details), sem
+ * tabela nem coluna nova.
+ */
+async function loadPullResumeStart(supabase: any, categoryId?: string): Promise<number> {
+  try {
+    const { data, error } = await supabase
+      .from('bitrix24_sync_history')
+      .select('details')
+      .eq('sync_type', 'pull')
+      .order('started_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Erro lendo ponto de parada da importacao:', error);
+      return 0;
+    }
+
+    const resumeStart = resumeStartFromDetails(data?.details, categoryId);
+    if (resumeStart > 0) {
+      console.log(`[bitrix24-sync] retomando a importacao no deslocamento ${resumeStart}`);
+    }
+    return resumeStart;
+  } catch (e) {
+    console.error('Erro lendo ponto de parada da importacao:', e);
+    return 0;
+  }
 }
 
 // Pull deals from Bitrix24 and sync to our system
@@ -591,12 +653,22 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
     filter['CATEGORY_ID'] = categoryId;
   }
 
-  const result = await callBitrix('crm.deal.list', {
+  // crm.deal.list devolve 50 negocios por pagina: sem o laco de paginacao
+  // (parametro `start` + campo `next`) tudo alem do 50o era descartado. O bloco
+  // comeca onde o anterior parou, para o teto nao virar limite permanente.
+  const resumeStart = await loadPullResumeStart(supabase, categoryId);
+  const page = await fetchAllBitrixPages<BitrixDeal>((start) => callBitrix('crm.deal.list', {
     filter,
-    select: ['ID', 'TITLE', 'STAGE_ID', 'UF_*']
-  }, supabase);
+    select: ['ID', 'TITLE', 'STAGE_ID', 'UF_*'],
+    start
+  }, supabase), BITRIX_MAX_PAGES, { startOffset: resumeStart });
 
-  const deals = result.result || [];
+  const deals = page.items;
+  console.log(`Bitrix24 deals lidos: ${deals.length} a partir do deslocamento ${page.startOffset}, de ${page.reportedTotal ?? '?'} em ${page.pages} pagina(s)`);
+  if (!page.complete) {
+    console.warn(`[bitrix24-sync] ${page.incompleteReason}`);
+  }
+
   const synced: string[] = [];
   const errors: string[] = [];
 
@@ -635,14 +707,25 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
       };
 
       if (existingJob) {
-        // Update existing job if status changed
-        if (existingJob.status !== status) {
-          const { error: updateError } = await supabase
-            .from('jobs')
-            .update({ status, updated_at: new Date().toISOString() })
-            .eq('id', existingJob.id);
-          if (updateError) throw new Error(updateError.message || String(updateError));
-        }
+        // O caminho de atualização foi escrito antes do mapeamento de campos e
+        // só gravava o status. Agora reaproveita o `jobData`, mas só os campos
+        // que o negócio pode sobrescrever: cliente e produto ficam com a
+        // correção manual feita no sistema; `notes` também, para não apagar o
+        // registro de quem trabalhou na OS.
+        const { error: updateError } = await supabase
+          .from('jobs')
+          .update({
+            status,
+            quantity: jobData.quantity,
+            scheduled_date: jobData.scheduled_date,
+            priority: jobData.priority,
+            technique_id: jobData.technique_id,
+            gravure_color: jobData.gravure_color,
+            estimated_duration: jobData.estimated_duration,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', existingJob.id);
+        if (updateError) throw new Error(updateError.message || String(updateError));
       } else {
         // Create new job
         const { error: insertError } = await supabase.from('jobs').insert(jobData);
@@ -657,7 +740,20 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
     }
   }
 
-  return { synced, errors, total: deals.length };
+  return {
+    synced,
+    errors,
+    total: deals.length,
+    reportedTotal: page.reportedTotal,
+    pages: page.pages,
+    truncated: page.truncated,
+    startOffset: page.startOffset,
+    nextStart: page.nextStart,
+    stopReason: page.stopReason,
+    complete: page.complete,
+    incompleteReason: page.incompleteReason,
+    categoryId: categoryId ?? null
+  };
 }
 
 // Push status update to Bitrix24
@@ -887,6 +983,44 @@ serve(async (req) => {
     SUPABASE_SERVICE_ROLE_KEY!
   );
 
+  // Teto de volume antes de qualquer trabalho: esta é a única function
+  // pública (verify_jwt desligado) que usa a chave de serviço, então um flood
+  // anônimo chegaria às consultas de papel e à API do Bitrix24. Mesmo padrão
+  // do csp-report, a outra function anônima: último IP do XFF (o primeiro é
+  // forjável), teto em memória antes do banco e par durável per-IP + global.
+  // 120/min por IP é folgado para a sincronização legítima e para o retorno
+  // do OAuth, que vem do navegador do usuário.
+  const guard = await guardPublicRequest(supabase, req, {
+    endpoint: 'bitrix24-sync',
+    globalEndpoint: 'bitrix24-sync-global',
+    perIpMax: RATE_PER_IP_MAX,
+    globalMax: 240,
+    // Igual ao per-IP durável: a partir da 121ª requisição do mesmo IP neste
+    // isolate a recusa sai sem nenhuma ida ao banco. O global em memória é o
+    // piso contra flood distribuído.
+    memoryIpMax: RATE_PER_IP_MAX,
+    memoryGlobalMax: 600,
+    throttle: inboundThrottle,
+    corsHeaders: getCorsHeaders(req),
+  });
+  if (guard.kind === 'limited') {
+    console.warn(`[bitrix24-sync] rate limit excedido (bucket ${guard.bucket}) — recusada com 429`);
+    return guard.response;
+  }
+  if (guard.kind === 'unavailable') {
+    // Decisão explícita: fail CLOSED. Numa function anônima com a chave de
+    // serviço, seguir sem teto é pior que ficar indisponível — e o sinal fica
+    // no log em vez de a recusa desaparecer em silêncio.
+    console.error(`[bitrix24-sync] teto de volume indisponível (${guard.reason}) — recusando com 503`);
+    return new Response(
+      JSON.stringify({ error: 'Serviço temporariamente indisponível' }),
+      {
+        status: 503,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json', 'Retry-After': '60' },
+      },
+    );
+  }
+
   const url = new URL(req.url);
   const action = url.searchParams.get('action');
   const triggeredBy = url.searchParams.get('triggered_by') || 'manual';
@@ -931,18 +1065,40 @@ serve(async (req) => {
         const categoryId = url.searchParams.get('categoryId') || undefined;
         result = await pullFromBitrix(supabase, categoryId);
 
-        // Log the sync
-        const pullStatus = result.errors?.length > 0
-          ? (result.synced?.length > 0 ? 'partial' : 'error')
-          : 'success';
+        // Log the sync. `complete` compara o que entrou com o `total`
+        // informado pela API: cobre o teto de paginas, o deslocamento que nao
+        // avanca, a pagina vazia e a lista que acaba cedo. So e 'success'
+        // quando veio tudo.
+        const pullStatus = derivePullStatus({
+          errors: result.errors?.length || 0,
+          synced: result.synced?.length || 0,
+          complete: result.complete
+        });
+        const pullMessages = [
+          ...(result.errors || []),
+          ...(result.incompleteReason ? [result.incompleteReason] : [])
+        ];
         await logSyncHistory(
           supabase,
           'pull',
           pullStatus,
           result.synced?.length || 0,
           result.errors?.length || 0,
-          result.errors?.join('; ') || null,
-          { total: result.total, synced: result.synced },
+          pullMessages.length > 0 ? pullMessages.join('; ') : null,
+          {
+            total: result.total,
+            reportedTotal: result.reportedTotal,
+            pages: result.pages,
+            truncated: result.truncated,
+            complete: result.complete,
+            stopReason: result.stopReason,
+            startOffset: result.startOffset,
+            // Lido por loadPullResumeStart na proxima execucao: null fecha o
+            // ciclo e a importacao seguinte recomeca do inicio da lista.
+            nextStart: result.nextStart,
+            categoryId: result.categoryId,
+            synced: result.synced
+          },
           triggeredBy
         );
         break;
