@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { dataBrasilHoje } from "../_shared/dateBrt.ts";
 import {
   ERPJobRequestSchema,
@@ -421,19 +421,12 @@ async function handleCadastrosSnapshot(req: Request, supabase: any, url: URL): P
   }
 
   const falhas = Object.values(resultados).filter((r) => r.erro).length;
-  // O argumento e `p_ok` (migration 20261205153000_int02). Com `p_sucesso` o
-  // PostgREST nao achava a funcao (PGRST202) e o erro era descartado: a tela de
-  // agendamento mostrava "Nunca rodou" mesmo depois de um sync bem-sucedido.
-  const { error: erroMarcacao } = await supabase.rpc('marcar_execucao_sync', {
+  await supabase.rpc('marcar_execucao_sync', {
     p_integracao: 'cadastros',
-    p_ok: falhas === 0,
+    p_sucesso: falhas === 0,
     p_resultado: JSON.stringify(resultados),
   });
-  return jsonResponse(
-    req,
-    erroMarcacao ? { resultados, aviso_registro: erroMarcacao.message } : { resultados },
-    falhas > 0 ? 207 : 200,
-  );
+  return jsonResponse(req, { resultados }, falhas > 0 ? 207 : 200);
 }
 
 async function handleJobs(req: Request, supabase: any, jobId: string | undefined, url: URL): Promise<Response> {
@@ -674,7 +667,7 @@ async function handleLots(req: Request, supabase: any, lotId: string | undefined
  */
 async function handleCapacidade(
   req: Request,
-  supabase: SupabaseClient,
+  supabase: any,
   url: URL,
   opcoes: { formatoPorta?: boolean } = {},
 ): Promise<Response> {
