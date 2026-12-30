@@ -5,18 +5,21 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
-import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
+import type { SwipeDirection } from '@/hooks/use-swipe-gesture';
 import { useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 
-export function SwipeIndicator() {
+interface SwipeIndicatorProps {
+  /** Estado do gesto medido no `MainLayout` — o indicador só desenha. */
+  swiping?: boolean;
+  direction?: SwipeDirection | null;
+  distance?: number;
+}
+
+export function SwipeIndicator({ swiping = false, direction = null, distance = 0 }: SwipeIndicatorProps) {
   const location = useLocation();
   const isRoot = location.pathname === '/' || location.pathname === '/operator' || location.pathname === '/auth';
-  const { direction, distance, swiping } = useSwipeGesture({
-    threshold: 80,
-    preventScroll: false
-  });
 
   const [isVisible, setIsVisible] = useState(false);
 
@@ -31,7 +34,7 @@ export function SwipeIndicator() {
   if (isRoot) return null;
 
   return (
-    <div className="fixed inset-y-0 left-0 w-12 z-[100] pointer-events-none flex items-center justify-center">
+    <div data-testid="swipe-indicator" className="fixed inset-y-0 left-0 w-12 z-[100] pointer-events-none flex items-center justify-center">
       <motion.div
         initial={{ opacity: 0, x: -20, scale: 0.8 }}
         animate={{

@@ -254,7 +254,7 @@ export function InventoryItemFormModal({
               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" disabled={isSubmitting} aria-busy={isSubmitting || undefined}>
                 {isSubmitting
                   ? (emEdicao ? 'Salvando…' : 'Cadastrando…')
                   : (emEdicao ? 'Salvar alterações' : 'Cadastrar item')}
