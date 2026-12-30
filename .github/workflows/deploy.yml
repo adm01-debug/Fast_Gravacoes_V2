@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
   packages: read
+  # O aviso de deploy quebrado abre (ou reabre) uma issue: o painel de Actions
+  # ninguém olha, e em 22/11/2026 quatro deploys falharam sem ninguém saber.
+  issues: write
 
 concurrency:
   group: deploy-${{ github.ref }}
@@ -154,6 +157,14 @@ jobs:
     timeout-minutes: 10
     needs: [security-scan, test, validate-supabase]
     if: github.ref == 'refs/heads/main'
+    # R9: este job aplica DDL no banco de producao. Sem `environment`, ele roda
+    # sozinho a cada push na main, sem nenhum portao humano. Com o environment
+    # `production` configurado no repositorio (Settings > Environments) com
+    # required reviewers, o job fica em espera ate alguem aprovar. Se o
+    # environment nao existir, o GitHub o cria sem revisores e o comportamento
+    # continua o de hoje -- por isso a protecao de verdade e o cadastro em
+    # Settings > Environments > production.
+    environment: production
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -237,3 +248,114 @@ jobs:
             attempt=$((attempt + 1))
             sleep 60
           done
+
+  # ──────────────────────────────────────────────────────────────────────
+  # Etapa 140 (INF-03): as migrations aplicam primeiro e as funções publicam
+  # depois. Se a segunda etapa falhar, o banco fica com o esquema novo e as
+  # funções na versão anterior — e até agora nada avisava. Este job lê o
+  # `health-check` e escreve numa linha qual dos dois estados é o real.
+  # Nunca derruba a execução: a falha de verdade aparece no job que quebrou.
+  # ──────────────────────────────────────────────────────────────────────
+  verificar-backend:
+    name: Verificar estado do backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [apply-migrations, deploy-edge-functions]
+    if: always() && github.ref == 'refs/heads/main' && needs.apply-migrations.result == 'success'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Estado real do backend (banco x funções)
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          RES_FUNCTIONS: ${{ needs.deploy-edge-functions.result }}
+        run: |
+          set -euo pipefail
+          if [ "$RES_FUNCTIONS" != "success" ]; then
+            echo "::error title=Backend em estado parcial::esquema aplicado, funções na versão anterior (deploy-edge-functions: $RES_FUNCTIONS)."
+          fi
+          node scripts/ci/verificar-backend.mjs
+
+  # ──────────────────────────────────────────────────────────────────────
+  # Aviso de deploy quebrado. Só roda quando algum job de publicação falha,
+  # e diz o que ficou sem chegar em produção (migration, função ou build).
+  # ──────────────────────────────────────────────────────────────────────
+  avisar-falha-de-deploy:
+    name: Avisar deploy quebrado
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [build, validate-supabase, apply-migrations, deploy-edge-functions]
+    if: failure() && github.ref == 'refs/heads/main'
+    steps:
+      - name: Abrir ou atualizar a issue de deploy quebrado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RES_BUILD: ${{ needs.build.result }}
+          RES_VALIDATE: ${{ needs.validate-supabase.result }}
+          RES_MIGRATIONS: ${{ needs.apply-migrations.result }}
+          RES_FUNCTIONS: ${{ needs.deploy-edge-functions.result }}
+        run: |
+          set -euo pipefail
+          # O que ficou sem aplicar, em linguagem de negócio.
+          nao_aplicado() {
+            case "$1" in
+              failure|cancelled) echo "- $2: **não aplicado** (job: $1)" ;;
+              success)           echo "- $2: já estava publicado antes da falha" ;;
+              skipped)           echo "- $2: não chegou a rodar (job: skipped)" ;;
+              *)                 echo "- $2: estado desconhecido (job: $1)" ;;
+            esac
+          }
+          CORPO="$(
+            echo "O deploy de \`${SHA:0:7}\` falhou. O que está publicado **pode não ser** o que está no repositório."
+            echo
+            echo "### O que ficou sem aplicar"
+            nao_aplicado "$RES_BUILD" "Pacote da aplicação (a versão em produção continua a anterior)"
+            nao_aplicado "$RES_VALIDATE" "Validação do alvo Supabase (o deploy foi interrompido antes de publicar)"
+            nao_aplicado "$RES_MIGRATIONS" "Alterações de banco (migrations)"
+            nao_aplicado "$RES_FUNCTIONS" "Funções de servidor (edge functions)"
+            echo
+            echo "### Onde ver o erro"
+            echo "[Execução do deploy]($RUN_URL) — abra o job vermelho e leia o último passo."
+            echo
+            echo "_Issue aberta e atualizada automaticamente pelo \`deploy.yml\`. Ela é fechada no próximo deploy bem-sucedido._"
+          )"
+          TITULO="🚨 Deploy quebrado na main (último: ${SHA:0:7})"
+          EXISTENTE="$(gh issue list --repo "$REPO" --label deploy-quebrado --state open --limit 1 --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTENTE" ]; then
+            # Uma issue só: 4 deploys seguidos não podem virar 4 avisos iguais.
+            gh issue comment "$EXISTENTE" --repo "$REPO" --body "$CORPO"
+            gh issue edit "$EXISTENTE" --repo "$REPO" --title "$TITULO" >/dev/null
+            echo "Comentado na issue #$EXISTENTE."
+          else
+            gh label create deploy-quebrado --repo "$REPO" --color B60205 --description "Deploy na main falhou" 2>/dev/null || true
+            gh issue create --repo "$REPO" --title "$TITULO" --label deploy-quebrado --body "$CORPO"
+          fi
+
+  fechar-aviso-de-deploy:
+    name: Fechar aviso de deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [build, validate-supabase, apply-migrations, deploy-edge-functions]
+    if: success() && github.ref == 'refs/heads/main'
+    steps:
+      - name: Fechar a issue de deploy quebrado, se estiver aberta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          ABERTA="$(gh issue list --repo "$REPO" --label deploy-quebrado --state open --limit 1 --json number --jq '.[0].number // empty')"
+          [ -n "$ABERTA" ] || { echo "Nenhuma issue aberta — nada a fechar."; exit 0; }
+          gh issue comment "$ABERTA" --repo "$REPO" --body "Deploy de \`${SHA:0:7}\` concluído com sucesso: tudo o que o repositório tem está publicado. [Execução]($RUN_URL)"
+          gh issue close "$ABERTA" --repo "$REPO" --reason completed

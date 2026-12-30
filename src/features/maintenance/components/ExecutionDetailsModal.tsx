@@ -16,7 +16,6 @@ import { saveAs } from 'file-saver';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { ExecutionRecordView } from '@/features/maintenance/components/ExecutionRecordView';
-import { TPMFrozenExecutionNote } from '@/features/maintenance/components/TPMFrozenExecutionNote';
 import { ExecutionAuditTrail } from './ExecutionAuditTrail';
 
 interface ExecutionDetailsModalProps {
@@ -294,12 +293,6 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
             </div>
           </div>
         </DialogHeader>
-
-        {record?.status === 'approved' && (
-          <div className="px-6 pt-2">
-            <TPMFrozenExecutionNote recordId={record.id} currentNotes={record.notes} />
-          </div>
-        )}
 
         <Separator className="mt-4" />
 
