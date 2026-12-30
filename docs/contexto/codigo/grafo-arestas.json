@@ -5,6 +5,9 @@
   "scripts/autofix/run.mjs": [
    "scripts/autofix/unused.mjs"
   ],
+  "scripts/check-navigation.mjs": [
+   "scripts/inventario/gerar-rotas.mjs"
+  ],
   "scripts/graphify/pipeline.py": [
    "scripts/graphify/corpus.py",
    "scripts/graphify/enrich.py"
@@ -14,6 +17,9 @@
    "scripts/graphify/pipeline.py",
    "scripts/graphify/quality.py"
   ],
+  "scripts/job-triggers.mjs": [
+   "scripts/rls-regression.mjs"
+  ],
   "scripts/maintenance/run.mjs": [
    "scripts/maintenance/lib.mjs"
   ],
@@ -21,11 +27,11 @@
    "scripts/maintenance/lib.mjs"
   ],
   "src/App.tsx": [
+   "src/components/a11y/ScrollableRegionFocusGuard.tsx",
    "src/components/error/GlobalErrorBoundary.tsx",
    "src/components/offline/NetworkStatusToaster.tsx",
-   "src/components/ui/sonner.tsx",
-   "src/components/ui/toaster.tsx",
    "src/features/notifications/components/PushNotificationPrompt.tsx",
+   "src/features/notifications/components/VisualToasters.tsx",
    "src/providers/AppProviders.tsx",
    "src/routes/AppRoutes.tsx"
   ],
@@ -67,12 +73,6 @@
    "src/components/ui/card.tsx",
    "src/hooks/useABCCosts.ts"
   ],
-  "src/components/accessibility/AccessibleIconButton.tsx": [
-   "src/lib/utils.ts"
-  ],
-  "src/components/accessibility/FocusTrap.tsx": [
-   "src/hooks/utils/focus.ts"
-  ],
   "src/components/accessibility/index.tsx": [
    "src/lib/utils.ts"
   ],
@@ -83,15 +83,6 @@
    "src/components/ui/separator.tsx",
    "src/features/admin/index.ts",
    "src/lib/utils.ts"
-  ],
-  "src/components/alerts/AlertCard.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/status-badge.tsx",
-   "src/features/jobs/index.ts",
-   "src/lib/a11y.ts",
-   "src/lib/dateUtils.ts"
   ],
   "src/components/alerts/AlertJobCard.tsx": [
    "src/components/ui/badge.tsx",
@@ -111,9 +102,6 @@
    "src/lib/a11y.ts"
   ],
   "src/components/alerts/AlertStatsGrid.tsx": [
-   "src/components/ui/card.tsx"
-  ],
-  "src/components/alerts/AlertSummaryStats.tsx": [
    "src/components/ui/card.tsx"
   ],
   "src/components/alerts/AlertViewAllModals.tsx": [
@@ -154,13 +142,6 @@
    "src/components/ui/label.tsx",
    "src/components/ui/password-input.tsx"
   ],
-  "src/components/auth/AuthSignupForm.tsx": [
-   "src/components/auth/PasswordStrengthIndicator.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/input.tsx",
-   "src/components/ui/label.tsx",
-   "src/components/ui/password-input.tsx"
-  ],
   "src/components/auth/MFALoginVerification.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/input.tsx",
@@ -173,6 +154,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/auth/ProtectedRoute.tsx": [
+   "src/components/ui/button.tsx",
    "src/features/auth/index.ts",
    "src/lib/logger.ts"
   ],
@@ -236,6 +218,7 @@
    "src/components/ui/button.tsx",
    "src/constants/index.ts",
    "src/features/jobs/index.ts",
+   "src/hooks/use-overflowing.ts",
    "src/lib/a11y.ts",
    "src/lib/utils.ts"
   ],
@@ -277,6 +260,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/features/analytics/index.ts",
    "src/lib/utils.ts"
   ],
   "src/components/calendar/QuickJobDrawer.tsx": [
@@ -302,6 +286,12 @@
    "src/lib/logger.ts",
    "src/lib/utils.ts"
   ],
+  "src/components/common/StoredEvidenceImage.tsx": [
+   "src/lib/useStoredFileUrl.ts"
+  ],
+  "src/components/common/StoredEvidenceLink.tsx": [
+   "src/lib/useStoredFileUrl.ts"
+  ],
   "src/components/dashboard/ActivityFeedWidget.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
@@ -316,6 +306,7 @@
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
    "src/constants/index.ts",
+   "src/features/jobs/services/jobsService.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/a11y.ts",
    "src/lib/utils.ts"
@@ -351,6 +342,7 @@
    "src/components/ui/progress.tsx",
    "src/components/ui/skeleton.tsx",
    "src/features/jobs/index.ts",
+   "src/hooks/use-overflowing.ts",
    "src/lib/utils.ts"
   ],
   "src/components/dashboard/CompactTimeline.tsx": [
@@ -507,6 +499,7 @@
    "src/components/ui/table.tsx",
    "src/features/jobs/index.ts",
    "src/features/production/index.ts",
+   "src/hooks/use-overflowing.ts",
    "src/integrations/supabase/client.ts",
    "src/types/scheduling.ts"
   ],
@@ -738,16 +731,6 @@
    "src/components/ui/card.tsx",
    "src/components/ui/code-block.tsx"
   ],
-  "src/components/design-system/sections/code-quality/CodeQualityPerformanceTab.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/progress.tsx"
-  ],
-  "src/components/design-system/sections/code-quality/CodeQualityTestsTab.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/card.tsx",
-   "src/lib/recharts.ts"
-  ],
   "src/components/design-system/sections/empty-states/BasicEmptyStates.tsx": [
    "src/components/ui/card.tsx",
    "src/components/ui/code-block.tsx"
@@ -964,12 +947,16 @@
    "src/hooks/useTechnicalSheets.ts"
   ],
   "src/components/documents/DocumentViewer.tsx": [
+   "src/components/common/StoredEvidenceImage.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
-   "src/hooks/useDocuments.ts"
+   "src/hooks/useDocuments.ts",
+   "src/lib/storageUrl.ts",
+   "src/lib/useStoredFileUrl.ts"
   ],
   "src/components/documents/DocumentsList.tsx": [
+   "src/components/common/StoredEvidenceLink.tsx",
    "src/components/documents/DocumentUploadModal.tsx",
    "src/components/documents/DocumentViewer.tsx",
    "src/components/ui/badge.tsx",
@@ -989,10 +976,6 @@
   ],
   "src/components/error/StackTrace.tsx": [
    "src/hooks/use-overflowing.ts"
-  ],
-  "src/components/feedback/CelebrationMoment.tsx": [
-   "src/hooks/use-haptic-feedback.tsx",
-   "src/lib/utils.ts"
   ],
   "src/components/feedback/FeedbackProvider.tsx": [
    "src/lib/utils.ts"
@@ -1038,7 +1021,7 @@
   "src/components/inventory/QRLabelModal.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
-   "src/features/inventory/index.ts"
+   "src/features/inventory/hooks/useInventory.ts"
   ],
   "src/components/inventory/WarehouseMap.tsx": [
    "src/components/ui/badge.tsx",
@@ -1051,6 +1034,18 @@
    "src/features/inventory/index.ts",
    "src/lib/utils.ts"
   ],
+  "src/components/jobs/ArchivedJobsTab.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/features/jobs/hooks/useArchivedJobs.ts",
+   "src/hooks/useDebounce.ts",
+   "src/lib/dateUtils.ts"
+  ],
   "src/components/jobs/JobCostsTab.tsx": [
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
@@ -1061,8 +1056,10 @@
    "src/components/jobs/JobCostsTab.tsx",
    "src/components/jobs/JobInfoGrid.tsx",
    "src/components/jobs/JobInstructionsTab.tsx",
+   "src/components/jobs/JobLossesTab.tsx",
    "src/components/jobs/JobQualityTab.tsx",
    "src/components/jobs/JobQuickActions.tsx",
+   "src/components/jobs/JobStatusAuditLegacy.tsx",
    "src/components/jobs/JobTraceabilityTab.tsx",
    "src/components/production/ProductionPhotos.tsx",
    "src/components/qrcode/JobQRCode.tsx",
@@ -1084,6 +1081,7 @@
    "src/features/admin/index.ts",
    "src/features/auth/index.ts",
    "src/features/jobs/index.ts",
+   "src/features/jobs/types/job.schema.ts",
    "src/lib/utils.ts"
   ],
   "src/components/jobs/JobInfoGrid.tsx": [
@@ -1099,7 +1097,19 @@
    "src/hooks/technical-sheets/technicalSheetsTypes.ts",
    "src/hooks/useDocuments.ts",
    "src/hooks/useTechnicalSheets.ts",
-   "src/lib/sanitize.ts"
+   "src/lib/sanitize.ts",
+   "src/lib/storage.ts"
+  ],
+  "src/components/jobs/JobLossesTab.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/features/production/index.ts"
   ],
   "src/components/jobs/JobQualityTab.tsx": [
    "src/components/ui/badge.tsx",
@@ -1117,6 +1127,9 @@
    "src/components/ui/button.tsx",
    "src/features/jobs/index.ts",
    "src/features/jobs/services/jobStateMachine.ts"
+  ],
+  "src/components/jobs/JobStatusAuditLegacy.tsx": [
+   "src/features/jobs/hooks/useJobStatusAuditLegacy.ts"
   ],
   "src/components/jobs/JobTraceabilityTab.tsx": [
    "src/components/ui/badge.tsx",
@@ -1210,6 +1223,14 @@
    "src/components/ui/badge.tsx",
    "src/hooks/technical-sheets/technicalSheetsTypes.ts"
   ],
+  "src/components/knowledge/SheetCatalogManagerDialog.tsx": [
+   "src/components/ui/alert-dialog.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/hooks/technical-sheets/useSheetCatalogMutations.ts"
+  ],
   "src/components/knowledge/TechnicalSheetEditor.tsx": [
    "src/components/knowledge/editor/EditorBasicInfo.tsx",
    "src/components/knowledge/editor/EditorMaterialsSection.tsx",
@@ -1219,8 +1240,8 @@
    "src/components/ui/card.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/separator.tsx",
-   "src/hooks/useTechnicalSheets.ts",
-   "src/integrations/supabase/client.ts"
+   "src/features/production/index.ts",
+   "src/hooks/useTechnicalSheets.ts"
   ],
   "src/components/knowledge/TechnicalSheetHeader.tsx": [
    "src/components/knowledge/KnowledgeStatusBadge.tsx",
@@ -1250,11 +1271,26 @@
    "src/features/inventory/hooks/useInventory.ts",
    "src/hooks/technical-sheets/technicalSheetsTypes.ts"
   ],
+  "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx": [
+   "src/components/ui/alert-dialog.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/hooks/technical-sheets/useTechnicalSheetVersions.ts"
+  ],
+  "src/components/knowledge/TechnicalSheetVersionsTab.tsx": [
+   "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/features/auth/hooks/useAuth.ts",
+   "src/hooks/technical-sheets/useTechnicalSheetVersions.ts"
+  ],
   "src/components/knowledge/TechnicalSheetViewer.tsx": [
    "src/components/knowledge/KnowledgeSheetQRCode.tsx",
    "src/components/knowledge/TechnicalSheetHeader.tsx",
    "src/components/knowledge/TechnicalSheetHistoryTab.tsx",
    "src/components/knowledge/TechnicalSheetTab.tsx",
+   "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/separator.tsx",
    "src/components/ui/tabs.tsx",
@@ -1267,6 +1303,7 @@
    "src/lib/sanitize.ts"
   ],
   "src/components/knowledge/editor/EditorBasicInfo.tsx": [
+   "src/components/knowledge/SheetCatalogManagerDialog.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/checkbox.tsx",
    "src/components/ui/input.tsx",
@@ -1274,6 +1311,8 @@
    "src/components/ui/select.tsx",
    "src/components/ui/separator.tsx",
    "src/components/ui/textarea.tsx",
+   "src/features/auth/index.ts",
+   "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
    "src/hooks/useTechnicalSheets.ts"
   ],
   "src/components/knowledge/editor/EditorMaterialsSection.tsx": [
@@ -1459,6 +1498,7 @@
    "src/components/ui/card.tsx",
    "src/components/ui/tooltip.tsx",
    "src/features/jobs/index.ts",
+   "src/hooks/use-overflowing.ts",
    "src/lib/dateUtils.ts",
    "src/lib/utils.ts"
   ],
@@ -1473,15 +1513,11 @@
    "src/lib/utils.ts"
   ],
   "src/components/machines/MachineDetailsModal.tsx": [
+   "src/components/machines/MachineHistoryTab.tsx",
    "src/components/machines/MachineReliabilityTab.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/dialog.tsx",
-   "src/components/ui/scroll-area.tsx",
-   "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
-   "src/features/admin/components/audit/AuditEntryCard.tsx",
-   "src/features/admin/components/audit/HistoryPeriodFilter.tsx",
-   "src/features/admin/index.ts",
    "src/features/jobs/index.ts",
    "src/features/production/index.ts"
   ],
@@ -1538,6 +1574,22 @@
    "src/components/ui/switch.tsx",
    "src/features/notifications/index.ts"
   ],
+  "src/components/ml/MLPredictionAccuracyPanel.tsx": [
+   "src/components/ui/alert-dialog.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/checkbox.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/radio-group.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/table.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/features/analytics/hooks/useMLPredictions.ts",
+   "src/lib/dateUtils.ts"
+  ],
   "src/components/ml/MLPredictionCard.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -1588,6 +1640,10 @@
    "src/features/auth/index.ts",
    "src/lib/utils.ts"
   ],
+  "src/components/navigation/CommandPaletteCommands.tsx": [
+   "src/components/layout/sidebar/sidebarNavConfig.ts",
+   "src/features/auth/index.ts"
+  ],
   "src/components/navigation/DialogHistoryGuard.tsx": [
    "src/hooks/use-modal-param.ts",
    "src/lib/navHistory.ts"
@@ -1597,13 +1653,6 @@
    "src/components/ui/popover.tsx",
    "src/hooks/use-toast.ts",
    "src/lib/utils.ts"
-  ],
-  "src/components/navigation/GlobalSearch.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/input.tsx",
-   "src/components/ui/popover.tsx",
-   "src/hooks/useDebounce.ts"
   ],
   "src/components/navigation/MobileHeader.tsx": [
    "src/components/navigation/DialogHistoryGuard.tsx",
@@ -1724,6 +1773,7 @@
    "src/components/ui/dialog.tsx"
   ],
   "src/components/operator/ProductionRegistrationModal.tsx": [
+   "src/components/common/StoredEvidenceImage.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/checkbox.tsx",
@@ -1734,9 +1784,9 @@
    "src/components/ui/textarea.tsx",
    "src/features/jobs/index.ts",
    "src/features/jobs/services/jobStateMachine.ts",
-   "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
    "src/lib/file-validation.ts",
+   "src/lib/imageCompression.ts",
    "src/lib/queryConfig.ts",
    "src/lib/storage.ts",
    "src/lib/utils.ts",
@@ -1753,10 +1803,6 @@
    "src/components/ui/progress.tsx",
    "src/features/jobs/index.ts",
    "src/lib/dateUtils.ts"
-  ],
-  "src/components/operators/AIWorkforceAdvisor.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/card.tsx"
   ],
   "src/components/operators/CreateGoalModal.tsx": [
    "src/components/ui/button.tsx",
@@ -1846,18 +1892,9 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/tooltip.tsx",
+   "src/features/admin/hooks/useMfaStatus.ts",
    "src/features/production/hooks/useOperators.ts",
    "src/features/production/services/machinesService.ts"
-  ],
-  "src/components/operators/OperatorCardDetailed.tsx": [
-   "src/components/operators/OperatorGoalsCard.tsx",
-   "src/components/ui/avatar.tsx",
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/progress.tsx",
-   "src/components/ui/tooltip.tsx",
-   "src/features/production/index.ts"
   ],
   "src/components/operators/OperatorConfirmDialogs.tsx": [
    "src/components/ui/alert-dialog.tsx",
@@ -1933,9 +1970,6 @@
    "src/components/ui/select.tsx",
    "src/features/jobs/index.ts",
    "src/features/production/index.ts"
-  ],
-  "src/components/operators/OperatorStatCard.tsx": [
-   "src/components/ui/card.tsx"
   ],
   "src/components/operators/OperatorsStats.tsx": [
    "src/components/ui/card.tsx",
@@ -2043,6 +2077,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/skeleton.tsx",
    "src/integrations/supabase/client.ts",
@@ -2074,6 +2109,7 @@
   "src/components/qrcode/ScanStatsChart.tsx": [
    "src/components/ui/card.tsx",
    "src/components/ui/chart.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
    "src/integrations/supabase/client.ts",
@@ -2198,7 +2234,16 @@
    "src/components/ui/switch.tsx",
    "src/features/analytics/hooks/useBottleneckPrediction.ts"
   ],
+  "src/components/settings/SettingsNotificationPreferences.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/separator.tsx",
+   "src/components/ui/switch.tsx",
+   "src/features/notifications/hooks/useNotificationPreferences.ts"
+  ],
   "src/components/settings/SettingsNotificationsTab.tsx": [
+   "src/components/settings/SettingsNotificationPreferences.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -2215,6 +2260,7 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/table.tsx",
+   "src/features/auth/index.ts",
    "src/features/jobs/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
@@ -2239,6 +2285,7 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/features/auth/index.ts",
+   "src/features/auth/services/mfaMirror.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
    "src/lib/logger.ts"
@@ -2272,6 +2319,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/dialog.tsx",
+   "src/features/auth/hooks/useRBAC.tsx",
    "src/features/jobs/index.ts",
    "src/hooks/useShiftHandover.ts",
    "src/integrations/supabase/client.ts",
@@ -2349,9 +2397,6 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/dialog.tsx",
    "src/contexts/DirtyFormContext.tsx"
-  ],
-  "src/components/technical-assistant/BiometricSecurity.tsx": [
-   "src/components/ui/button.tsx"
   ],
   "src/components/technical-assistant/ChatArea.tsx": [
    "src/components/technical-assistant/ChatMessage.tsx",
@@ -2451,6 +2496,7 @@
    "src/lib/dateUtils.ts"
   ],
   "src/components/traceability/LotInspectionsTab.tsx": [
+   "src/components/common/StoredEvidenceImage.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -2515,9 +2561,6 @@
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx"
   ],
-  "src/components/ui/accordion.tsx": [
-   "src/lib/utils.ts"
-  ],
   "src/components/ui/alert-dialog.tsx": [
    "src/components/ui/button.tsx",
    "src/lib/utils.ts"
@@ -2543,10 +2586,6 @@
    "src/lib/utils.ts"
   ],
   "src/components/ui/card.tsx": [
-   "src/lib/utils.ts"
-  ],
-  "src/components/ui/carousel.tsx": [
-   "src/components/ui/button.tsx",
    "src/lib/utils.ts"
   ],
   "src/components/ui/celebration.tsx": [
@@ -2582,9 +2621,6 @@
   "src/components/ui/dialog.tsx": [
    "src/lib/utils.ts"
   ],
-  "src/components/ui/drawer.tsx": [
-   "src/lib/utils.ts"
-  ],
   "src/components/ui/dropdown-menu.tsx": [
    "src/lib/utils.ts"
   ],
@@ -2601,9 +2637,6 @@
    "src/lib/utils.ts"
   ],
   "src/components/ui/hover-card.tsx": [
-   "src/lib/utils.ts"
-  ],
-  "src/components/ui/input-otp.tsx": [
    "src/lib/utils.ts"
   ],
   "src/components/ui/input.tsx": [
@@ -2640,9 +2673,6 @@
   "src/components/ui/radio-group.tsx": [
    "src/lib/utils.ts"
   ],
-  "src/components/ui/resizable.tsx": [
-   "src/lib/utils.ts"
-  ],
   "src/components/ui/responsive-table.tsx": [
    "src/components/ui/card.tsx",
    "src/components/ui/table.tsx",
@@ -2666,16 +2696,6 @@
   "src/components/ui/sheet.tsx": [
    "src/lib/utils.ts"
   ],
-  "src/components/ui/sidebar.tsx": [
-   "src/components/ui/button.tsx",
-   "src/components/ui/input.tsx",
-   "src/components/ui/separator.tsx",
-   "src/components/ui/sheet.tsx",
-   "src/components/ui/skeleton.tsx",
-   "src/components/ui/tooltip.tsx",
-   "src/hooks/use-device.tsx",
-   "src/lib/utils.ts"
-  ],
   "src/components/ui/skeleton.tsx": [
    "src/lib/utils.ts"
   ],
@@ -2686,13 +2706,11 @@
    "src/lib/utils.ts",
    "src/types/job.ts"
   ],
-  "src/components/ui/stepper.tsx": [
-   "src/lib/utils.ts"
-  ],
   "src/components/ui/switch.tsx": [
    "src/lib/utils.ts"
   ],
   "src/components/ui/table.tsx": [
+   "src/hooks/use-overflowing.ts",
    "src/lib/utils.ts"
   ],
   "src/components/ui/tabs.tsx": [
@@ -2707,10 +2725,6 @@
   "src/components/ui/toaster.tsx": [
    "src/components/ui/toast.tsx",
    "src/hooks/use-toast.ts"
-  ],
-  "src/components/ui/toggle-group.tsx": [
-   "src/components/ui/toggle.tsx",
-   "src/lib/utils.ts"
   ],
   "src/components/ui/toggle.tsx": [
    "src/lib/utils.ts"
@@ -2729,9 +2743,6 @@
   "src/contexts/OfflineSyncContext.tsx": [
    "src/hooks/useOfflineSync.ts"
   ],
-  "src/contexts/PermissionsContext.tsx": [
-   "src/features/auth/index.ts"
-  ],
   "src/contexts/ReauthContext.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
@@ -2748,6 +2759,16 @@
    "src/integrations/supabase/client.ts",
    "src/lib/realtimeChannel.ts"
   ],
+  "src/features/admin/components/BusinessConfigCard.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/features/admin/hooks/useBusinessConfig.ts",
+   "src/features/auth/index.ts"
+  ],
   "src/features/admin/components/audit/AuditAIAdvisor.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx"
@@ -2757,6 +2778,17 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/features/admin/hooks/useAuditTrail.ts"
+  ],
+  "src/features/admin/components/audit/AuditDataImportTab.tsx": [
+   "src/components/ui/alert-dialog.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/table.tsx",
+   "src/features/admin/hooks/useDataImport.ts"
   ],
   "src/features/admin/components/audit/AuditEntryCard.tsx": [
    "src/components/ui/badge.tsx",
@@ -2778,14 +2810,23 @@
    "src/features/admin/components/audit/AuditEntryCard.tsx",
    "src/features/admin/components/audit/HistoryPeriodFilter.tsx",
    "src/features/admin/hooks/useAuditTrail.ts",
-   "src/features/admin/hooks/useDataExport.ts",
-   "src/integrations/supabase/types.ts"
+   "src/features/admin/hooks/useDataExport.ts"
   ],
   "src/features/admin/components/audit/HistoryPeriodFilter.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/calendar.tsx",
    "src/components/ui/popover.tsx",
    "src/lib/utils.ts"
+  ],
+  "src/features/admin/components/integrations/ErpApiKeysPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/components/ui/table.tsx",
+   "src/features/admin/hooks/useErpApiKeys.ts"
   ],
   "src/features/admin/components/monitoring/CronEmailPreferenceCard.tsx": [
    "src/components/ui/card.tsx",
@@ -2817,6 +2858,21 @@
    "src/features/admin/hooks/useCronP95Daily.ts",
    "src/lib/utils.ts"
   ],
+  "src/features/admin/components/monitoring/EdgeHealthCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/features/admin/hooks/useEdgeHealthHistory.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/features/admin/components/monitoring/SystemMetricsCard.tsx": [
+   "src/components/ui/alert.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/features/admin/hooks/useSystemMetrics.ts",
+   "src/features/auth/index.ts"
+  ],
   "src/features/admin/components/security/ActiveDevicesPanel.tsx": [
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
@@ -2841,6 +2897,13 @@
    "src/features/admin/hooks/useRateLimitLogs.ts",
    "src/features/admin/hooks/useSecurityEvents.ts"
   ],
+  "src/features/admin/components/security/CspViolationsPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/components/ui/table.tsx",
+   "src/features/admin/hooks/useCspViolationReports.ts"
+  ],
   "src/features/admin/components/security/GeoBlockingSettings.tsx": [
    "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
@@ -2855,6 +2918,14 @@
    "src/components/ui/table.tsx",
    "src/features/admin/hooks/useGeoBlocking.ts",
    "src/features/auth/index.ts"
+  ],
+  "src/features/admin/components/security/LoginLockoutsPanel.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/components/ui/table.tsx",
+   "src/features/admin/hooks/useLoginLockouts.ts"
   ],
   "src/features/admin/components/security/MFAEnroll.tsx": [
    "src/components/ui/button.tsx",
@@ -2919,6 +2990,7 @@
    "src/components/ui/scroll-area.tsx",
    "src/features/auth/index.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/errorHandling.ts",
    "src/lib/utils.ts"
   ],
   "src/features/admin/components/security/SecurityEventsLog.tsx": [
@@ -2964,17 +3036,18 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/features/admin/hooks/useCronHealthHistory.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/fetchAllRows.ts"
   ],
   "src/features/admin/hooks/useCronP95Daily.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/features/admin/hooks/useCspViolationReports.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/features/admin/hooks/useDashboardPresets.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts"
-  ],
-  "src/features/admin/hooks/useDashboardSettings.ts": [
-   "src/integrations/supabase/client.ts"
   ],
   "src/features/admin/hooks/useDataExport.ts": [
    "src/integrations/supabase/client.ts",
@@ -2986,9 +3059,17 @@
   "src/features/admin/hooks/useDataImport.ts": [
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
+   "src/lib/dateUtils.ts",
    "src/lib/errorHandling.ts"
   ],
   "src/features/admin/hooks/useDetailedAuditTrail.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/features/admin/hooks/useEdgeHealthHistory.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/features/admin/hooks/useErpApiKeys.ts": [
+   "src/features/auth/index.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/features/admin/hooks/useFeatureFlags.ts": [
@@ -2997,6 +3078,14 @@
   "src/features/admin/hooks/useGeoBlocking.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts"
+  ],
+  "src/features/admin/hooks/useLoginLockouts.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/features/admin/hooks/useMfaStatus.ts": [
+   "src/features/auth/index.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
   ],
   "src/features/admin/hooks/useMonitoringData.ts": [
    "src/integrations/supabase/client.ts"
@@ -3016,6 +3105,9 @@
    "src/integrations/supabase/types.ts",
    "src/lib/realtimeChannel.ts"
   ],
+  "src/features/admin/hooks/useSystemMetrics.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
   "src/features/admin/hooks/useSystemStatusSummary.ts": [
    "src/integrations/supabase/client.ts"
   ],
@@ -3025,9 +3117,7 @@
    "src/features/admin/hooks/useBIExport.ts",
    "src/features/admin/hooks/useBitrix24Sync.ts",
    "src/features/admin/hooks/useBusinessConfig.ts",
-   "src/features/admin/hooks/useCodeQualityMetrics.ts",
    "src/features/admin/hooks/useDashboardPresets.ts",
-   "src/features/admin/hooks/useDashboardSettings.ts",
    "src/features/admin/hooks/useDataExport.ts",
    "src/features/admin/hooks/useDataImport.ts",
    "src/features/admin/hooks/useDetailedAuditTrail.ts",
@@ -3035,30 +3125,18 @@
    "src/features/admin/hooks/useGeoBlocking.ts",
    "src/features/admin/hooks/useOrphanedDataDetection.ts",
    "src/features/admin/hooks/useRateLimitLogs.ts",
-   "src/features/admin/hooks/useSavedFilters.ts",
    "src/features/admin/hooks/useSecurityEvents.ts",
    "src/features/admin/hooks/useVersionHistory.ts",
-   "src/features/admin/services/integrationsService.ts",
    "src/features/admin/services/reportsService.ts"
-  ],
-  "src/features/admin/services/integrationsService.ts": [
-   "src/integrations/supabase/client.ts"
   ],
   "src/features/admin/services/reportsService.ts": [
    "src/integrations/supabase/client.ts"
-  ],
-  "src/features/admin/types/index.ts": [
-   "src/features/admin/types/audit.ts",
-   "src/features/admin/types/security.ts"
-  ],
-  "src/features/analytics/components/bi/AIInsights.tsx": [
-   "src/components/ui/card.tsx",
-   "src/features/analytics/types/index.ts"
   ],
   "src/features/analytics/components/bi/BIAIInsights.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/features/admin/index.ts",
    "src/features/production/index.ts",
    "src/hooks/useABCCosts.ts",
    "src/lib/utils.ts"
@@ -3126,9 +3204,11 @@
    "src/features/analytics/components/bi/BIPredictiveROI.tsx",
    "src/features/analytics/components/bi/BITooltip.tsx",
    "src/features/analytics/components/bi/FuturisticStatCard.tsx",
+   "src/features/analytics/components/bi/delays/DelaysAnalysis.tsx",
    "src/features/analytics/components/bi/drilldown/DrillDownDialog.tsx",
    "src/features/analytics/components/bi/losses/LossesTable.tsx",
    "src/features/analytics/components/bi/types.ts",
+   "src/features/analytics/lib/biJobEfficiency.ts",
    "src/features/analytics/types/index.ts",
    "src/features/maintenance/hooks/useTPM.ts",
    "src/features/production/index.ts",
@@ -3170,6 +3250,7 @@
    "src/components/ui/card.tsx",
    "src/components/ui/progress.tsx",
    "src/features/admin/index.ts",
+   "src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx",
    "src/features/analytics/hooks/useKPIs.ts",
    "src/lib/utils.ts"
   ],
@@ -3189,12 +3270,19 @@
   ],
   "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx": [
    "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/kpi-tooltip.tsx",
    "src/components/ui/progress.tsx",
    "src/features/analytics/hooks/useKPIs.ts",
    "src/lib/recharts.ts",
+   "src/lib/utils.ts"
+  ],
+  "src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/features/analytics/hooks/useKPIAlerts.ts",
    "src/lib/utils.ts"
   ],
   "src/features/analytics/components/bi/losses/LossesTable.tsx": [
@@ -3220,7 +3308,6 @@
   ],
   "src/features/analytics/components/efficiency/BalancingTab.tsx": [
    "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/progress.tsx"
   ],
@@ -3481,6 +3568,9 @@
    "src/integrations/supabase/types.ts",
    "src/lib/fetchAllRows.ts"
   ],
+  "src/features/analytics/hooks/useKPIAlerts.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
   "src/features/analytics/hooks/useKPIs.ts": [
    "src/features/admin/index.ts",
    "src/features/jobs/index.ts",
@@ -3588,7 +3678,7 @@
    "src/lib/offlineStorage.ts"
   ],
   "src/features/auth/hooks/useAuth.ts": [
-   "src/features/auth/index.ts"
+   "src/features/auth/types/auth.types.ts"
   ],
   "src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts": [
    "src/features/auth/hooks/useAuth.ts",
@@ -3596,19 +3686,20 @@
    "src/lib/logger.ts"
   ],
   "src/features/auth/hooks/useMFA.ts": [
-   "src/features/auth/index.ts",
+   "src/features/auth/hooks/useAuth.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
    "src/lib/logger.ts"
   ],
   "src/features/auth/hooks/useRBAC.tsx": [
-   "src/features/auth/index.ts",
+   "src/features/auth/hooks/useAuth.ts",
    "src/features/auth/permissions.ts",
+   "src/features/auth/types/auth.types.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/features/auth/hooks/useRolePermissions.ts": [
-   "src/features/auth/index.ts",
    "src/features/auth/permissions.ts",
+   "src/features/auth/types/auth.types.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
    "src/lib/logger.ts"
@@ -3638,6 +3729,9 @@
   "src/features/auth/services/authService.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/logger.ts"
+  ],
+  "src/features/auth/services/mfaMirror.ts": [
+   "src/integrations/supabase/client.ts"
   ],
   "src/features/inventory/components/inventory-page/AIPredictionValidationModal.tsx": [
    "src/components/ui/button.tsx",
@@ -3682,15 +3776,27 @@
    "src/hooks/utils/inventoryExport.ts",
    "src/lib/utils.ts"
   ],
+  "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/form.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/features/inventory/hooks/useInventory.ts",
+   "src/features/inventory/types/inventory.schema.ts"
+  ],
   "src/features/inventory/hooks/useInventory.ts": [
    "src/features/auth/index.ts",
+   "src/features/inventory/types/inventory.schema.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
    "src/lib/fetchAllRows.ts"
   ],
   "src/features/inventory/hooks/useLogistics.ts": [
    "src/integrations/supabase/client.ts",
-   "src/lib/errorHandling.ts"
+   "src/lib/errorHandling.ts",
+   "src/lib/realtimeChannel.ts"
   ],
   "src/features/inventory/hooks/useTraceability.ts": [
    "src/integrations/supabase/client.ts",
@@ -3701,16 +3807,24 @@
    "src/features/inventory/components/inventory-page/BatchQRLabelModal.tsx",
    "src/features/inventory/components/inventory-page/InventoryCard.tsx",
    "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
+   "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
    "src/features/inventory/hooks/useInventory.ts",
    "src/features/inventory/hooks/useLogistics.ts",
    "src/features/inventory/hooks/useTraceability.ts",
-   "src/features/inventory/services/traceabilityService.ts"
+   "src/features/inventory/services/traceabilityService.ts",
+   "src/features/inventory/types/inventory.schema.ts"
   ],
   "src/features/inventory/services/traceabilityService.ts": [
    "src/integrations/supabase/client.ts"
   ],
+  "src/features/jobs/hooks/useArchivedJobs.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts",
+   "src/lib/errorHandling.ts",
+   "src/lib/queryConfig.ts"
+  ],
   "src/features/jobs/hooks/useAutoBufferPromotion.ts": [
-   "src/features/admin/index.ts",
+   "src/features/admin/hooks/useBusinessConfig.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/features/jobs/hooks/useDailyDragDrop.ts": [
@@ -3720,18 +3834,21 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/features/jobs/hooks/useDuplicateJob.ts": [
-   "src/features/jobs/index.ts",
+   "src/features/jobs/services/jobsService.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/features/jobs/hooks/useJobInventoryCheck.ts": [
    "src/features/inventory/index.ts",
    "src/integrations/supabase/client.ts"
   ],
+  "src/features/jobs/hooks/useJobStatusAuditLegacy.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
   "src/features/jobs/hooks/useJobStatusHistory.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/features/jobs/hooks/useJobs.ts": [
-   "src/features/jobs/index.ts",
+   "src/features/jobs/hooks/useTechniques.ts",
    "src/features/jobs/services/jobsService.ts",
    "src/features/jobs/services/techniquesService.ts",
    "src/lib/errorHandling.ts",
@@ -3742,8 +3859,7 @@
    "src/features/jobs/services/jobStateMachine.ts",
    "src/features/jobs/services/jobsService.ts",
    "src/features/jobs/types/job.schema.ts",
-   "src/integrations/supabase/client.ts",
-   "src/integrations/supabase/types.ts"
+   "src/integrations/supabase/client.ts"
   ],
   "src/features/jobs/hooks/usePaginatedJobs.ts": [
    "src/features/jobs/types/job.schema.ts",
@@ -3754,7 +3870,7 @@
   "src/features/jobs/hooks/usePriorityEscalation.ts": [
    "src/contexts/NotificationsContext.tsx",
    "src/features/auth/index.ts",
-   "src/features/jobs/index.ts",
+   "src/features/jobs/hooks/useSchedulingData.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/dateUtils.ts",
    "src/lib/logger.ts"
@@ -3766,7 +3882,7 @@
   ],
   "src/features/jobs/hooks/useSchedulingConflicts.ts": [
    "src/constants/index.ts",
-   "src/features/jobs/index.ts",
+   "src/features/jobs/hooks/useJobs.ts",
    "src/features/production/index.ts"
   ],
   "src/features/jobs/hooks/useSchedulingData.ts": [
@@ -3780,12 +3896,17 @@
    "src/lib/queryConfig.ts"
   ],
   "src/features/jobs/hooks/useSmartSequencing.ts": [
-   "src/features/jobs/index.ts",
+   "src/features/jobs/hooks/useJobs.ts",
+   "src/features/jobs/hooks/useTechniques.ts",
+   "src/features/jobs/services/jobsService.ts",
    "src/features/production/index.ts",
+   "src/features/production/services/machinesService.ts",
    "src/lib/dateUtils.ts"
   ],
   "src/features/jobs/hooks/useSmartSequencingWithActions.ts": [
-   "src/features/jobs/index.ts",
+   "src/features/jobs/hooks/useJobs.ts",
+   "src/features/jobs/hooks/useTechniques.ts",
+   "src/features/jobs/services/jobsService.ts",
    "src/features/jobs/types/sequencing.ts",
    "src/features/production/index.ts",
    "src/integrations/supabase/client.ts",
@@ -3834,11 +3955,11 @@
    "src/features/production/services/machinesService.ts"
   ],
   "src/features/jobs/lib/pending-queue.ts": [
-   "src/features/jobs/services/jobsService.ts",
+   "src/types/job.ts",
    "src/types/scheduling.ts"
   ],
   "src/features/jobs/services/jobStateMachine.ts": [
-   "src/features/jobs/services/jobsService.ts"
+   "src/features/jobs/types/job.schema.ts"
   ],
   "src/features/jobs/services/jobsService.ts": [
    "src/features/jobs/lib/pending-queue.ts",
@@ -3886,6 +4007,7 @@
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/textarea.tsx",
+   "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
    "src/features/maintenance/hooks/useTPM.ts",
    "src/lib/dateUtils.ts"
   ],
@@ -3901,16 +4023,21 @@
    "src/features/auth/index.ts",
    "src/features/maintenance/components/ExecutionRecordView.tsx",
    "src/features/maintenance/hooks/useTPM.ts",
+   "src/features/maintenance/types/execution.ts",
    "src/integrations/supabase/client.ts",
-   "src/lib/logger.ts"
+   "src/lib/logger.ts",
+   "src/lib/storage.ts"
   ],
   "src/features/maintenance/components/ExecutionRecordView.tsx": [
+   "src/components/common/StoredEvidenceImage.tsx",
+   "src/components/common/StoredEvidenceLink.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/textarea.tsx",
    "src/features/maintenance/components/ExecutionAdjustmentParameters.tsx",
-   "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-   "src/features/maintenance/components/ExecutionSupplies.tsx"
+   "src/features/maintenance/components/ExecutionSupplies.tsx",
+   "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts",
+   "src/features/maintenance/types/execution.ts"
   ],
   "src/features/maintenance/components/MTBFMTTRWidget.tsx": [
    "src/components/ui/badge.tsx",
@@ -3946,9 +4073,22 @@
    "src/features/maintenance/components/execution/RegulagemSection.tsx",
    "src/features/maintenance/hooks/types.ts",
    "src/features/maintenance/hooks/useTPM.ts",
+   "src/features/maintenance/types/execution.ts",
    "src/hooks/useTechnicalSheets.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/imageCompression.ts",
    "src/lib/storage.ts"
+  ],
+  "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx": [
+   "src/components/ui/alert-dialog.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/features/auth/index.ts",
+   "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
+   "src/features/maintenance/hooks/useTPM.ts"
   ],
   "src/features/maintenance/components/PredictiveHealthCard.tsx": [
    "src/components/ui/badge.tsx",
@@ -4070,15 +4210,18 @@
    "src/hooks/useTechnicalSheets.ts"
   ],
   "src/features/maintenance/components/execution/AlertRiskPanel.tsx": [
+   "src/components/common/StoredEvidenceImage.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx"
   ],
   "src/features/maintenance/components/execution/ChecklistItem.tsx": [
    "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/checkbox.tsx",
    "src/components/ui/input.tsx",
-   "src/components/ui/label.tsx"
+   "src/components/ui/label.tsx",
+   "src/lib/useStoredFileUrl.ts"
   ],
   "src/features/maintenance/components/execution/ChecklistSection.tsx": [
    "src/features/maintenance/components/execution/ChecklistItem.tsx",
@@ -4091,15 +4234,16 @@
    "src/features/maintenance/components/execution/ReplacementParts.tsx"
   ],
   "src/features/maintenance/components/execution/RegulagemSection.tsx": [
+   "src/components/common/StoredEvidenceImage.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/checkbox.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/separator.tsx",
-   "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
    "src/features/maintenance/components/execution/AdjustmentParameters.tsx",
    "src/features/maintenance/components/execution/SupplyList.tsx",
+   "src/features/maintenance/types/execution.ts",
    "src/hooks/useTechnicalSheets.ts"
   ],
   "src/features/maintenance/components/execution/ReplacementParts.tsx": [
@@ -4113,9 +4257,15 @@
   ],
   "src/features/maintenance/hooks/index.ts": [
    "src/features/maintenance/hooks/types.ts",
+   "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
    "src/features/maintenance/hooks/useTPMData.ts",
+   "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts",
    "src/features/maintenance/hooks/useTPMMutations.ts",
    "src/features/maintenance/hooks/useTPMStats.ts"
+  ],
+  "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/errorHandling.ts"
   ],
   "src/features/maintenance/hooks/useTPM.ts": [
    "src/features/maintenance/hooks/types.ts",
@@ -4139,6 +4289,10 @@
    "src/integrations/supabase/client.ts",
    "src/lib/queryConfig.ts",
    "src/lib/realtimeChannel.ts"
+  ],
+  "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/features/maintenance/hooks/useTPMLifecycleMutations.ts": [
    "src/features/maintenance/hooks/types.ts",
@@ -4171,16 +4325,13 @@
    "src/features/auth/index.ts",
    "src/lib/realtimeChannel.ts"
   ],
-  "src/features/notifications/components/NotificationCard.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/lib/utils.ts"
-  ],
   "src/features/notifications/components/NotificationIntegrator.tsx": [
    "src/features/auth/index.ts",
    "src/features/notifications/hooks/useGoalAlerts.ts",
    "src/features/notifications/hooks/useNotificationSounds.ts",
    "src/features/notifications/hooks/usePushNotifications.ts",
    "src/features/notifications/hooks/useTPMNotifications.ts",
+   "src/features/notifications/lib/notificationPreferencesStore.ts",
    "src/features/production/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/realtimeChannel.ts"
@@ -4193,7 +4344,9 @@
    "src/components/ui/button.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/skeleton.tsx",
+   "src/features/notifications/hooks/useNotificationPreferences.ts",
    "src/features/notifications/hooks/useNotifications.ts",
+   "src/features/notifications/lib/notificationsListFilter.ts",
    "src/lib/utils.ts"
   ],
   "src/features/notifications/components/PushNotificationManager.tsx": [
@@ -4223,6 +4376,12 @@
    "src/components/ui/button.tsx",
    "src/lib/sanitize.ts"
   ],
+  "src/features/notifications/components/VisualToasters.tsx": [
+   "src/components/ui/sonner.tsx",
+   "src/components/ui/toaster.tsx",
+   "src/features/auth/index.ts",
+   "src/lib/visualNotifications.ts"
+  ],
   "src/features/notifications/hooks/useDailySummaryNotifications.ts": [
    "src/features/notifications/hooks/useNotificationSounds.ts",
    "src/features/notifications/hooks/usePushNotifications.ts",
@@ -4245,6 +4404,9 @@
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
    "src/lib/realtimeChannel.ts"
+  ],
+  "src/features/notifications/hooks/useNotificationPreferences.ts": [
+   "src/features/notifications/lib/notificationPreferencesStore.ts"
   ],
   "src/features/notifications/hooks/useNotificationSettings.ts": [
    "src/features/auth/index.ts",
@@ -4305,6 +4467,12 @@
    "src/features/notifications/hooks/useTPMNotifications.ts",
    "src/features/notifications/hooks/useWebPushNotifications.ts",
    "src/features/notifications/types/index.ts"
+  ],
+  "src/features/notifications/lib/notificationPreferencesStore.ts": [
+   "src/features/notifications/hooks/useNotificationPreferences.ts"
+  ],
+  "src/features/notifications/lib/notificationsListFilter.ts": [
+   "src/features/notifications/hooks/useNotificationPreferences.ts"
   ],
   "src/features/packaging/components/BulkReassignDialog.tsx": [
    "src/components/ui/button.tsx",
@@ -4382,6 +4550,7 @@
    "src/components/ui/button.tsx",
    "src/features/packaging/hooks/usePackagingSettings.ts",
    "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
+   "src/features/packaging/hooks/usePackagingSlaServer.ts",
    "src/features/packaging/services/packagingService.ts"
   ],
   "src/features/packaging/components/PackagingSlaHeatmap.tsx": [
@@ -4389,7 +4558,8 @@
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",
    "src/features/packaging/hooks/usePackagingSettings.ts",
-   "src/features/packaging/hooks/usePackagingSlaHeatmap.ts"
+   "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
+   "src/features/packaging/hooks/usePackagingSlaOverrides.ts"
   ],
   "src/features/packaging/components/PackagingSlaOverridesManager.tsx": [
    "src/components/ui/badge.tsx",
@@ -4423,6 +4593,7 @@
    "src/features/packaging/types/packaging.schema.ts"
   ],
   "src/features/packaging/components/PackagingTaskDetail.tsx": [
+   "src/components/common/StoredEvidenceLink.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/sheet.tsx",
@@ -4492,12 +4663,17 @@
   ],
   "src/features/packaging/hooks/usePackagingSlaHeatmap.ts": [
    "src/features/packaging/hooks/usePackagingSettings.ts",
+   "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/features/packaging/hooks/usePackagingSlaOverrides.ts": [
    "src/features/packaging/hooks/usePackagingSettings.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/logger.ts"
+  ],
+  "src/features/packaging/hooks/usePackagingSlaServer.ts": [
+   "src/features/packaging/hooks/usePackagingSettings.ts",
+   "src/integrations/supabase/client.ts"
   ],
   "src/features/packaging/hooks/usePackagingTask.ts": [
    "src/features/packaging/services/packagingService.ts",
@@ -4518,6 +4694,7 @@
   "src/features/packaging/services/packagingService.ts": [
    "src/features/packaging/types/packaging.schema.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/file-validation.ts",
    "src/lib/logger.ts"
   ],
   "src/features/production/hooks/useMTBFMTTR.ts": [
@@ -4539,7 +4716,7 @@
    "src/features/jobs/index.ts"
   ],
   "src/features/production/hooks/useMachines.ts": [
-   "src/features/production/index.ts",
+   "src/features/production/services/machinesService.ts",
    "src/lib/errorHandling.ts",
    "src/lib/queryConfig.ts",
    "src/lib/realtimeChannel.ts"
@@ -4553,6 +4730,7 @@
   "src/features/production/hooks/useOEEAlerts.ts": [
    "src/features/admin/index.ts",
    "src/features/notifications/index.ts",
+   "src/features/notifications/lib/notificationPreferencesStore.ts",
    "src/features/production/hooks/useOEE.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
@@ -4599,6 +4777,7 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/features/production/hooks/useOperatorSkills.ts": [
+   "src/features/auth/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts"
   ],
@@ -4636,9 +4815,7 @@
    "src/features/production/hooks/usePerformanceMetrics.ts",
    "src/features/production/hooks/useProductionLosses.ts",
    "src/features/production/services/machinesService.ts",
-   "src/features/production/services/maintenanceService.ts",
    "src/features/production/services/oeeCalculations.ts",
-   "src/features/production/services/operatorsService.ts",
    "src/features/production/types/machine.schema.ts",
    "src/features/production/types/maintenance.schema.ts",
    "src/features/production/types/operator.schema.ts"
@@ -4648,14 +4825,8 @@
    "src/integrations/supabase/types.ts",
    "src/lib/logger.ts"
   ],
-  "src/features/production/services/maintenanceService.ts": [
-   "src/integrations/supabase/client.ts"
-  ],
   "src/features/production/services/oeeCalculations.ts": [
    "src/features/jobs/index.ts"
-  ],
-  "src/features/production/services/operatorsService.ts": [
-   "src/integrations/supabase/client.ts"
   ],
   "src/hooks/abc/index.ts": [
    "src/hooks/abc/types.ts",
@@ -4668,7 +4839,7 @@
    "src/integrations/supabase/types.ts"
   ],
   "src/hooks/abc/useABCData.ts": [
-   "src/features/jobs/index.ts",
+   "src/features/jobs/hooks/useTechniques.ts",
    "src/hooks/abc/types.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
@@ -4693,11 +4864,27 @@
    "src/hooks/shift-handover/shiftHandoverTypes.ts",
    "src/integrations/supabase/client.ts"
   ],
+  "src/hooks/technical-sheets/useRegisterSheetView.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
+  ],
+  "src/hooks/technical-sheets/useSheetCatalogMutations.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/errorHandling.ts",
+   "src/lib/queryConfig.ts",
+   "src/lib/realtimeChannel.ts"
+  ],
   "src/hooks/technical-sheets/useTechnicalSheetMutations.ts": [
    "src/hooks/technical-sheets/technicalSheetsTypes.ts",
    "src/hooks/use-toast.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts"
+  ],
+  "src/hooks/technical-sheets/useTechnicalSheetVersions.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts",
+   "src/lib/errorHandling.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts": [
    "src/hooks/technical-sheets/technicalSheetsTypes.ts",
@@ -4790,6 +4977,9 @@
    "src/lib/offline/replayPendingAction.ts",
    "src/lib/offlineStorage.ts"
   ],
+  "src/hooks/usePageTitle.ts": [
+   "src/components/accessibility/AccessibilityProvider.tsx"
+  ],
   "src/hooks/useQuickFavorites.ts": [
    "src/features/auth/index.ts",
    "src/hooks/use-toast.ts",
@@ -4854,14 +5044,6 @@
    "src/features/auth/index.ts",
    "src/integrations/supabase/client.ts"
   ],
-  "src/hooks/utils/index.ts": [
-   "src/hooks/useClickOutside.ts",
-   "src/hooks/useDebounce.ts",
-   "src/hooks/useInfiniteScroll.ts",
-   "src/hooks/useLocalStorage.ts",
-   "src/hooks/useMediaQuery.ts",
-   "src/hooks/useThrottle.ts"
-  ],
   "src/hooks/utils/inventoryExport.ts": [
    "src/lib/csvSafety.ts"
   ],
@@ -4892,15 +5074,8 @@
    "src/features/analytics/hooks/useExecutiveDashboard.ts",
    "src/lib/excel.ts"
   ],
-  "src/lib/index.ts": [
-   "src/lib/circuitBreaker.ts",
-   "src/lib/errorHandling.ts",
-   "src/lib/logger.ts",
-   "src/lib/rateLimiter.ts",
-   "src/lib/retryWithBackoff.ts",
-   "src/lib/sanitize.ts",
-   "src/lib/utils.ts",
-   "src/lib/validation.ts"
+  "src/lib/imageCompression.ts": [
+   "src/integrations/supabase/client.ts"
   ],
   "src/lib/logger.ts": [
    "src/integrations/supabase/client.ts",
@@ -4923,6 +5098,9 @@
    "src/lib/dateUtils.ts"
   ],
   "src/lib/prefetch.ts": [
+   "src/lib/prefetchRoutes.ts"
+  ],
+  "src/lib/prefetchRoutes.ts": [
    "src/pages/AlertsDashboard.tsx",
    "src/pages/AuthPage.tsx",
    "src/pages/Bitrix24ConfigPage.tsx",
@@ -4949,6 +5127,9 @@
    "src/features/production/index.ts",
    "src/lib/dateUtils.ts"
   ],
+  "src/lib/queryConfig.ts": [
+   "src/lib/errorHandling.ts"
+  ],
   "src/lib/realtimeChannel.ts": [
    "src/integrations/supabase/client.ts"
   ],
@@ -4969,7 +5150,12 @@
    "src/features/analytics/hooks/useSPC.ts"
   ],
   "src/lib/storage.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/storageUrl.ts"
+  ],
+  "src/lib/useStoredFileUrl.ts": [
+   "src/lib/storage.ts",
+   "src/lib/storageUrl.ts"
   ],
   "src/lib/validation.ts": [
    "src/lib/logger.ts"
@@ -4993,6 +5179,7 @@
    "src/components/navigation/Breadcrumbs.tsx",
    "src/components/ui/DashboardSkeleton.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
    "src/hooks/useABCCosts.ts"
@@ -5024,6 +5211,8 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/features/admin/components/BusinessConfigCard.tsx",
    "src/features/admin/index.ts",
    "src/features/analytics/index.ts",
    "src/features/jobs/index.ts",
@@ -5031,6 +5220,7 @@
    "src/lib/dateUtils.ts"
   ],
   "src/pages/AuditTrailPage.tsx": [
+   "src/components/jobs/ArchivedJobsTab.tsx",
    "src/components/layout/MainLayout.tsx",
    "src/components/navigation/Breadcrumbs.tsx",
    "src/components/ui/badge.tsx",
@@ -5039,9 +5229,13 @@
    "src/components/ui/tabs.tsx",
    "src/features/admin/components/audit/AuditAIAdvisor.tsx",
    "src/features/admin/components/audit/AuditChainStatus.tsx",
+   "src/features/admin/components/audit/AuditDataImportTab.tsx",
    "src/features/admin/components/audit/AuditEntryCard.tsx",
    "src/features/admin/components/audit/AuditFilters.tsx",
+   "src/features/admin/components/audit/AuditTrailDrawer.tsx",
    "src/features/admin/index.ts",
+   "src/features/auth/hooks/useRBAC.tsx",
+   "src/lib/a11y.ts",
    "src/lib/schemas/auditLog.ts"
   ],
   "src/pages/AuthPage.tsx": [
@@ -5055,12 +5249,14 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/features/auth/index.ts",
+   "src/features/auth/services/classificarErroLogin.ts",
    "src/integrations/lovable/index.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/pages/BIDashboard.tsx": [
    "src/components/layout/MainLayout.tsx",
    "src/components/navigation/Breadcrumbs.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/constants/biConstants.ts",
    "src/features/analytics/components/bi/BIHeader.tsx",
    "src/features/analytics/components/bi/BILoadingSkeleton.tsx",
@@ -5070,6 +5266,7 @@
    "src/features/analytics/components/bi/drilldown/DrillDownDialog.tsx",
    "src/features/analytics/components/bi/types.ts",
    "src/features/analytics/hooks/useKPIs.ts",
+   "src/features/analytics/lib/biJobEfficiency.ts",
    "src/features/jobs/index.ts",
    "src/features/production/index.ts",
    "src/hooks/use-toast.ts"
@@ -5090,18 +5287,6 @@
    "src/hooks/use-toast.ts",
    "src/lib/edgeFunctionFetch.ts",
    "src/lib/errorHandling.ts"
-  ],
-  "src/pages/CodeQualityDashboard.tsx": [
-   "src/components/design-system/sections/code-quality/CodeQualityPerformanceTab.tsx",
-   "src/components/design-system/sections/code-quality/CodeQualityTestsTab.tsx",
-   "src/components/layout/MainLayout.tsx",
-   "src/components/navigation/Breadcrumbs.tsx",
-   "src/components/ui/badge.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/progress.tsx",
-   "src/components/ui/tabs.tsx",
-   "src/features/admin/index.ts",
-   "src/lib/recharts.ts"
   ],
   "src/pages/DailyCalendar.tsx": [
    "src/components/calendar/AgendaView.tsx",
@@ -5124,6 +5309,7 @@
    "src/components/planning/PlanningEfficiencyDashboard.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/section-error-boundary.tsx",
    "src/features/jobs/index.ts",
    "src/features/production/index.ts",
@@ -5173,9 +5359,9 @@
    "src/components/digital-twin/SupplyChainPanel.tsx",
    "src/components/layout/MainLayout.tsx",
    "src/components/navigation/Breadcrumbs.tsx",
-   "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/features/analytics/hooks/useEnergy.ts",
    "src/features/analytics/hooks/useKPIs.ts",
    "src/features/auth/index.ts"
@@ -5197,6 +5383,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/kpi-tooltip.tsx",
    "src/components/ui/tabs.tsx",
    "src/components/voice/VoiceCommands.tsx",
@@ -5233,17 +5420,20 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/switch.tsx",
    "src/components/voice/VoiceCommands.tsx",
+   "src/features/admin/index.ts",
    "src/features/analytics/components/bi/executive/ExecutiveKPICards.tsx",
    "src/features/analytics/components/executive/ExecutiveChartsRow1.tsx",
    "src/features/analytics/components/executive/ExecutiveChartsRow2.tsx",
    "src/features/analytics/components/executive/ExecutiveGoalDialog.tsx",
    "src/features/analytics/components/executive/ExecutiveNorthStar.tsx",
    "src/features/analytics/hooks/useExecutiveDashboard.ts",
+   "src/features/auth/index.ts",
    "src/features/jobs/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/excelExport.ts",
@@ -5256,10 +5446,12 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/progress.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
    "src/components/voice/VoiceCommands.tsx",
+   "src/features/auth/index.ts",
    "src/hooks/useGamification.ts",
    "src/lib/utils.ts"
   ],
@@ -5339,6 +5531,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
    "src/components/ui/dropdown-menu.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/switch.tsx",
@@ -5375,10 +5568,10 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/skeleton.tsx",
    "src/features/jobs/index.ts",
-   "src/hooks/useFuseSearch.ts",
-   "src/integrations/supabase/types.ts"
+   "src/hooks/useFuseSearch.ts"
   ],
   "src/pages/KioskPage.tsx": [
    "src/components/kiosk/KioskMode.tsx",
@@ -5400,6 +5593,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/dropdown-menu.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/skeleton.tsx",
@@ -5410,16 +5604,19 @@
   "src/pages/MLPredictionsDashboard.tsx": [
    "src/components/layout/MainLayout.tsx",
    "src/components/ml/MLNotificationSettings.tsx",
+   "src/components/ml/MLPredictionAccuracyPanel.tsx",
    "src/components/ml/MLPredictionCard.tsx",
    "src/components/ml/MLRiskDistributionChart.tsx",
    "src/components/navigation/Breadcrumbs.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/sheet.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
    "src/features/analytics/hooks/useMLPredictions.ts",
+   "src/features/auth/hooks/useAuth.ts",
    "src/features/notifications/index.ts"
   ],
   "src/pages/MachineComparisonPage.tsx": [
@@ -5428,6 +5625,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/progress.tsx",
    "src/features/jobs/index.ts",
    "src/features/production/index.ts",
@@ -5439,6 +5637,7 @@
    "src/components/layout/MainLayout.tsx",
    "src/components/machines/FactoryHeatmap.tsx",
    "src/components/machines/MachineBulkActions.tsx",
+   "src/components/machines/MachineDetailsModal.tsx",
    "src/components/machines/MachineProfileDialog.tsx",
    "src/components/machines/MachineQRDialog.tsx",
    "src/components/machines/MachineStatsCards.tsx",
@@ -5464,10 +5663,10 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
-   "src/components/ui/demo-data-badge.tsx",
-   "src/components/ui/label.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/tabs.tsx",
+   "src/features/admin/components/integrations/ErpApiKeysPanel.tsx",
+   "src/features/admin/hooks/useErpApiKeys.ts",
    "src/lib/utils.ts"
   ],
   "src/pages/MfaEnrollmentPage.tsx": [
@@ -5487,6 +5686,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/popover.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/section-error-boundary.tsx",
@@ -5514,6 +5714,7 @@
    "src/features/analytics/hooks/useKPIs.ts",
    "src/features/auth/index.ts",
    "src/features/jobs/index.ts",
+   "src/features/jobs/types/job.schema.ts",
    "src/hooks/use-smart-back.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/utils.ts"
@@ -5549,6 +5750,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/dropdown-menu.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/kpi-tooltip.tsx",
    "src/components/ui/popover.tsx",
@@ -5580,6 +5782,8 @@
    "src/features/analytics/hooks/useOEEDashboardFilters.ts",
    "src/features/analytics/index.ts",
    "src/features/analytics/lib/oeeReportExport.ts",
+   "src/features/maintenance/components/CreateScheduleModal.tsx",
+   "src/features/maintenance/hooks/useTPM.ts",
    "src/features/production/index.ts",
    "src/hooks/use-haptic-feedback.tsx",
    "src/hooks/use-overflowing.ts",
@@ -5592,6 +5796,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/select.tsx",
    "src/features/auth/index.ts",
@@ -5600,7 +5805,6 @@
   "src/pages/OperatorProductivityPage.tsx": [
    "src/components/layout/MainLayout.tsx",
    "src/components/navigation/Breadcrumbs.tsx",
-   "src/components/operators/AIWorkforceAdvisor.tsx",
    "src/components/operators/CreateGoalModal.tsx",
    "src/components/operators/EfficiencyChart.tsx",
    "src/components/operators/EvolutionChart.tsx",
@@ -5613,6 +5817,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",
@@ -5666,10 +5871,12 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
+   "src/features/admin/hooks/useMfaStatus.ts",
    "src/features/jobs/index.ts",
    "src/features/production/index.ts",
    "src/hooks/useDebounce.ts",
@@ -5679,6 +5886,7 @@
    "src/components/layout/MainLayout.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/tabs.tsx",
    "src/components/ui/toggle.tsx",
@@ -5694,6 +5902,7 @@
    "src/features/packaging/components/PackagingThroughputTable.tsx",
    "src/features/packaging/hooks/usePackagingQueue.ts",
    "src/features/packaging/hooks/usePackagingSettings.ts",
+   "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
    "src/hooks/useDebounce.ts",
    "src/hooks/useLocalStorage.ts",
    "src/lib/csvSafety.ts",
@@ -5705,6 +5914,7 @@
    "src/features/packaging/components/SlaBadge.tsx",
    "src/features/packaging/hooks/usePackagingQueue.ts",
    "src/features/packaging/hooks/usePackagingSettings.ts",
+   "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
    "src/features/packaging/services/packagingService.ts",
    "src/features/packaging/types/packaging.schema.ts"
   ],
@@ -5734,7 +5944,6 @@
    "src/features/jobs/services/jobsService.ts",
    "src/hooks/useFuseSearch.ts",
    "src/integrations/supabase/client.ts",
-   "src/integrations/supabase/types.ts",
    "src/lib/dateUtils.ts",
    "src/types/scheduling.ts"
   ],
@@ -5746,7 +5955,8 @@
    "src/components/ui/input.tsx",
    "src/components/ui/skeleton.tsx",
    "src/integrations/supabase/client.ts",
-   "src/lib/dateUtils.ts"
+   "src/lib/dateUtils.ts",
+   "src/lib/rateLimiter.ts"
   ],
   "src/pages/QRScannerPage.tsx": [
    "src/components/layout/MainLayout.tsx",
@@ -5800,6 +6010,7 @@
    "src/features/analytics/components/spc/SPCControlChart.tsx",
    "src/features/analytics/components/spc/SPCCreateParameterModal.tsx",
    "src/features/analytics/hooks/useSPC.ts",
+   "src/lib/dateUtils.ts",
    "src/lib/spcExport.ts",
    "src/lib/utils.ts"
   ],
@@ -5815,7 +6026,9 @@
    "src/components/voice/VoiceCommands.tsx",
    "src/features/admin/components/security/ActiveDevicesPanel.tsx",
    "src/features/admin/components/security/BlockedIPsPanel.tsx",
+   "src/features/admin/components/security/CspViolationsPanel.tsx",
    "src/features/admin/components/security/GeoBlockingSettings.tsx",
+   "src/features/admin/components/security/LoginLockoutsPanel.tsx",
    "src/features/admin/components/security/MFASettings.tsx",
    "src/features/admin/components/security/PermissionManager.tsx",
    "src/features/admin/components/security/PermissionMatrix.tsx",
@@ -5846,7 +6059,8 @@
    "src/components/ui/tabs.tsx",
    "src/features/auth/index.ts",
    "src/integrations/supabase/client.ts",
-   "src/lib/fetchAllRows.ts"
+   "src/lib/fetchAllRows.ts",
+   "src/lib/visualNotifications.ts"
   ],
   "src/pages/ShiftHandoverPage.tsx": [
    "src/components/layout/MainLayout.tsx",
@@ -5884,6 +6098,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/popover.tsx",
@@ -5893,6 +6108,8 @@
    "src/features/admin/components/monitoring/CronHealthCard.tsx",
    "src/features/admin/components/monitoring/CronHealthHistoryCard.tsx",
    "src/features/admin/components/monitoring/CronP95TrendCard.tsx",
+   "src/features/admin/components/monitoring/EdgeHealthCard.tsx",
+   "src/features/admin/components/monitoring/SystemMetricsCard.tsx",
    "src/features/admin/hooks/useMonitoringData.ts"
   ],
   "src/pages/SystemStatusPage.tsx": [
@@ -5910,6 +6127,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/sheet.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
@@ -5952,8 +6170,10 @@
    "src/components/navigation/Breadcrumbs.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/features/auth/index.ts",
    "src/features/jobs/index.ts",
+   "src/hooks/technical-sheets/useRegisterSheetView.ts",
    "src/hooks/useFuseSearch.ts",
    "src/hooks/useTechnicalSheets.ts",
    "src/integrations/supabase/client.ts"
@@ -5963,18 +6183,18 @@
    "src/components/navigation/Breadcrumbs.tsx",
    "src/components/navigation/FavoritesManager.tsx",
    "src/components/traceability/BlockchainIntegrityCard.tsx",
+   "src/components/traceability/CreateLotModal.tsx",
    "src/components/traceability/ElectronicSignatureDialog.tsx",
    "src/components/traceability/LotDetailsModal.tsx",
    "src/components/traceability/LotGenealogyView.tsx",
+   "src/components/traceability/LotLabelPrint.tsx",
    "src/components/traceability/LotQRCode.tsx",
    "src/components/traceability/TraceabilityStatsCards.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/checkbox.tsx",
-   "src/components/ui/dialog.tsx",
    "src/components/ui/input.tsx",
-   "src/components/ui/label.tsx",
    "src/components/ui/progress.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/table.tsx",
@@ -6003,6 +6223,7 @@
    "src/components/scheduling/UtilizationHeatmap.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/section-error-boundary.tsx",
    "src/components/ui/tooltip.tsx",
@@ -6029,7 +6250,6 @@
    "src/contexts/FeatureFlagsContext.tsx",
    "src/contexts/NotificationsContext.tsx",
    "src/contexts/OfflineSyncContext.tsx",
-   "src/contexts/PermissionsContext.tsx",
    "src/contexts/ReauthContext.tsx",
    "src/contexts/SearchContext.tsx",
    "src/contexts/SidebarContext.tsx",
@@ -6065,7 +6285,6 @@
    "src/pages/AuthPage.tsx",
    "src/pages/BIDashboard.tsx",
    "src/pages/Bitrix24ConfigPage.tsx",
-   "src/pages/CodeQualityDashboard.tsx",
    "src/pages/DailyCalendar.tsx",
    "src/pages/DesignSystemPage.tsx",
    "src/pages/DigitalTwin.tsx",
@@ -6127,6 +6346,9 @@
   "src/types/job.ts": [
    "src/integrations/supabase/types.ts"
   ],
+  "supabase/functions/_shared/publicRateGuard.ts": [
+   "supabase/functions/_shared/rateLimit.ts"
+  ],
   "supabase/functions/approve-password-reset/index.ts": [
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
@@ -6143,15 +6365,19 @@
    "supabase/functions/_shared/cronAuth.ts"
   ],
   "supabase/functions/bitrix24-sync/index.ts": [
-   "supabase/functions/_shared/cors.ts"
+   "supabase/functions/_shared/bitrixWebhookAuth.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/publicRateGuard.ts"
   ],
   "supabase/functions/calculate-inventory-intelligence/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cronAuth.ts"
   ],
   "supabase/functions/calculate-rankings/index.ts": [
+   "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/cronAuth.ts"
+   "supabase/functions/_shared/cronAuth.ts",
+   "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/check-login-lockout/index.ts": [
    "supabase/functions/_shared/cors.ts",
@@ -6203,22 +6429,28 @@
   "supabase/functions/external-db-bridge/index.ts": [
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/logger.ts"
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/external-db-bridge/policy.ts",
+   "supabase/functions/external-db-bridge/telemetry.ts"
   ],
   "supabase/functions/health-check/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/health-monitor/index.ts": [
+   "supabase/functions/_shared/checkStatus.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cronAuth.ts",
    "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/image-optimizer/index.ts": [
-   "supabase/functions/_shared/cors.ts"
+   "supabase/functions/_shared/auth.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/metrics-collector/index.ts": [
-   "supabase/functions/_shared/cronAuth.ts"
+   "supabase/functions/_shared/cronAuth.ts",
+   "supabase/functions/_shared/operationalDay.ts"
   ],
   "supabase/functions/ml-predictions/index.ts": [
    "supabase/functions/_shared/auth.ts",
@@ -6273,7 +6505,8 @@
   "supabase/functions/technical-assistant/index.ts": [
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/logger.ts"
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/rateLimit.ts"
   ],
   "supabase/functions/tpm-notifications/index.ts": [
    "supabase/functions/_shared/cors.ts",
@@ -6282,7 +6515,9 @@
   "supabase/functions/update-operator/index.ts": [
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/logger.ts"
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/rateLimit.ts",
+   "supabase/functions/_shared/validation.ts"
   ],
   "supabase/functions/validate-login-ip/index.ts": [
    "supabase/functions/_shared/cors.ts",

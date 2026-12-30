@@ -1,6 +1,6 @@
 # public.erp_api_keys
 
-> Stores SHA-256 hashed API keys for ERP integration authentication.
+> Chaves de API do ERP (edge function erp-api). Guarda somente o SHA-256 da chave (coluna key_hash); a chave original nunca e persistida.
 
 | propriedade | valor |
 |---|---|
@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 1 |
+| policies | 3 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -42,19 +42,40 @@
 |---|---|---|---|---|---|---|
 | erp_api_keys_key_hash_key | btree | key_hash | sim | sim |  | `CREATE UNIQUE INDEX erp_api_keys_key_hash_key ON public.erp_api_keys USING btree (key_hash)` |
 | erp_api_keys_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX erp_api_keys_pkey ON public.erp_api_keys USING btree (id)` |
+| idx_erp_api_keys_created_by | btree | created_by | não | sim |  | `CREATE INDEX idx_erp_api_keys_created_by ON public.erp_api_keys USING btree (created_by)` |
 
 
 ## Policies (RLS)
 
-### `Managers can manage API keys`
+### `Managers and admins can manage API keys`
 
 | campo | valor |
 |---|---|
 | comando | ALL |
 | tipo | PERMISSIVE |
-| roles | public |
-| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
-| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
+| roles | authenticated |
+| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| WITH CHECK | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+
+### `Staff grava erp_api_keys`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_staff()` |
+| WITH CHECK | `is_staff()` |
+
+### `Staff le erp_api_keys`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_staff()` |
+| WITH CHECK |  |
 
 
 ## Triggers
@@ -66,6 +87,5 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | DELETE, INSERT, SELECT, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

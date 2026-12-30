@@ -52,10 +52,10 @@
 | campo | valor |
 |---|---|
 | comando | ALL |
-| tipo | PERMISSIVE |
-| roles | public |
+| tipo | RESTRICTIVE |
+| roles | anon, authenticated |
 | USING | `false` |
-| WITH CHECK |  |
+| WITH CHECK | `false` |
 
 
 ## Triggers
@@ -69,6 +69,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

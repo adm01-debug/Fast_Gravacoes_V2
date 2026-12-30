@@ -10,7 +10,7 @@ Contagens de usuários em `stats.md` (apenas agregados — sem dados pessoais).
 | site_url | https://fast-gravacoes-v2-juca1.vercel.app/ |
 | providers habilitados | email |
 | jwt_exp (s) | 3600 |
-| signup desabilitado | não |
+| signup desabilitado | sim |
 | confirmação de e-mail | sim |
 | MFA TOTP | sim |
 | hooks |  |
@@ -26,7 +26,7 @@ Contagens de usuários em `stats.md` (apenas agregados — sem dados pessoais).
   "custom_oauth_max_providers": 3,
   "db_max_pool_size": 10,
   "db_max_pool_size_unit": "connections",
-  "disable_signup": false,
+  "disable_signup": true,
   "external_anonymous_users_enabled": false,
   "external_apple_additional_client_ids": null,
   "external_apple_client_id": null,
@@ -233,7 +233,7 @@ Contagens de usuários em `stats.md` (apenas agregados — sem dados pessoais).
   "oauth_server_enabled": false,
   "passkey_enabled": false,
   "password_hibp_enabled": false,
-  "password_min_length": 6,
+  "password_min_length": 8,
   "password_required_characters": null,
   "rate_limit_anonymous_users": 30,
   "rate_limit_email_sent": 2,

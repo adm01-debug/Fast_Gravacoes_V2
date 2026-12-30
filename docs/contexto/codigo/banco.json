@@ -6,12 +6,12 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 268,
+ "migrations": 414,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "30 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "62 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -38,11 +38,15 @@
  },
  "views": [],
  "funcoes": [
+  "agendar_sync",
+  "anonymize_user",
   "app_private",
   "apply_job_sequence",
+  "apply_job_sort_order",
   "approve_maintenance_record",
   "archive_finished_jobs",
   "archive_jobs",
+  "archive_shipment",
   "assign_packaging_task",
   "audit_job_changes",
   "audit_job_status_change",
@@ -54,18 +58,25 @@
   "audit_tpm_execution_changes",
   "audit_trigger_func",
   "auto_reassign_stale_packaging_tasks",
+  "buscar_cadastro_espelho",
   "calculate_audit_hash",
   "calculate_days_of_supply",
   "check_and_notify_kpi_alert",
+  "check_backup_freshness",
   "check_job_overlap",
-  "check_tpm_schedules_notifications",
   "complete_maintenance_record",
   "compute_audit_hash",
   "count_active_operators_since",
   "count_running_machines",
   "create_technical_sheet_version",
   "cron_expected_interval_minutes",
+  "deactivate_user",
+  "email_has_account",
+  "enfileirar_webhook",
   "enforce_packaging_checklist_before_ship",
+  "enqueue_tpm_maintenance_notifications",
+  "escalate_job_priorities",
+  "executar_fonte_cadastros",
   "get_cron_health",
   "get_finished_jobs_for_evolution",
   "get_packaging_leaderboard",
@@ -84,9 +95,15 @@
   "increment_sheet_view_count",
   "increment_technical_sheet_version",
   "insert_csp_report_dedup",
+  "is_staff",
+  "jobs_production_report",
+  "list_login_lockouts",
+  "listar_abnormalidades_autonomas",
   "log_job_status_change",
   "log_security_violation",
   "log_technical_sheet_change",
+  "marcar_execucao_sync",
+  "notificar_webhook_status_job",
   "notify_loss_risk",
   "notify_packaging_defect_critical",
   "notify_packaging_task_created",
@@ -98,17 +115,34 @@
   "packaging_task_sla_status",
   "preventDefault_hold_shipment_update",
   "process_audit_log_hashing",
-  "process_tpm_notifications_cron",
+  "production_losses_aplicar_contador",
   "purge_old_logs",
   "rate_limit_check_and_record",
   "rate_limit_check_and_record_pair",
   "record_packaging_defect",
+  "record_server_failure",
   "refresh_machine_health_metrics",
   "refresh_operator_rankings",
+  "registrar_entrega_webhook",
+  "release_login_lockout",
+  "remove_operator",
+  "remover_agendamento_sync",
+  "request_password_reset",
+  "resgatar_recompensa",
+  "resolve_kpi_alert",
   "rollback_inventory_stock",
   "rollup_cron_p95_daily",
   "save_tpm_checklist_snapshot",
+  "security_events_limita_severidade_do_cliente",
+  "shift_handovers_valida_links",
+  "sincronizar_fornecedor_componente",
+  "sincronizar_nome_transportadora",
   "snapshot_cron_health",
+  "tg_autonomous_touch_updated_at",
+  "tocar_updated_at_webhook",
+  "transfer_inventory_items",
+  "trg_lot_movements_performed_by",
+  "trg_production_lots_audit",
   "trigger_auto_promotion",
   "trigger_send_tpm_email",
   "update_audit_hash",
@@ -118,10 +152,10 @@
   "validate_inventory_stock",
   "validate_job_cancel_reason",
   "validate_job_delete_allowed",
+  "validate_job_external_ref_imutavel",
   "validate_job_rework_depth",
   "validate_packaging_loss_reason",
-  "validate_stock_before_movement",
-  "verify_audit_chain"
+  "validate_stock_before_movement"
  ],
  "triggers": [
   {
@@ -144,6 +178,13 @@
    "evento": "update",
    "tabela": "abc_cost_pools",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_normalize_functions_base_url",
+   "quando": "before",
+   "evento": "insert or update",
+   "tabela": "app_private.runtime_config",
+   "funcao": "app_private"
   },
   {
    "nome": "audit_log_no_delete",
@@ -174,6 +215,20 @@
    "funcao": "handle_new_user"
   },
   {
+   "nome": "trg_autonomous_templates_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "autonomous_checklist_templates",
+   "funcao": "tg_autonomous_touch_updated_at"
+  },
+  {
+   "nome": "trg_autonomous_checks_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "autonomous_maintenance_checks",
+   "funcao": "tg_autonomous_touch_updated_at"
+  },
+  {
    "nome": "update_bitrix24_field_mappings_updated_at",
    "quando": "before",
    "evento": "update",
@@ -193,6 +248,13 @@
    "evento": "update",
    "tabela": "business_config",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_sync_nome_transportadora",
+   "quando": "after",
+   "evento": "insert or update of nome",
+   "tabela": "cadastros_espelho",
+   "funcao": "sincronizar_nome_transportadora"
   },
   {
    "nome": "update_cron_p95_daily_updated_at",
@@ -279,13 +341,6 @@
    "funcao": "trigger_auto_promotion"
   },
   {
-   "nome": "tr_audit_job_changes",
-   "quando": "after",
-   "evento": "update",
-   "tabela": "jobs",
-   "funcao": "audit_job_changes"
-  },
-  {
    "nome": "tr_audit_job_status",
    "quando": "after",
    "evento": "update",
@@ -307,6 +362,13 @@
    "funcao": "on_job_finished_create_packaging_task"
   },
   {
+   "nome": "trg_validar_transicao_status_os",
+   "quando": "before",
+   "evento": "update of status",
+   "tabela": "jobs",
+   "funcao": "app_private"
+  },
+  {
    "nome": "trg_validate_job_delete_allowed",
    "quando": "before",
    "evento": "delete",
@@ -314,11 +376,25 @@
    "funcao": "validate_job_delete_allowed"
   },
   {
+   "nome": "trg_validate_job_external_ref",
+   "quando": "before",
+   "evento": "insert or update",
+   "tabela": "jobs",
+   "funcao": "validate_job_external_ref_imutavel"
+  },
+  {
    "nome": "trg_validate_job_rework_depth",
    "quando": "before",
    "evento": "insert or update of parent_job_id",
    "tabela": "jobs",
    "funcao": "validate_job_rework_depth"
+  },
+  {
+   "nome": "trg_webhook_job_status",
+   "quando": "after",
+   "evento": "update of status",
+   "tabela": "jobs",
+   "funcao": "notificar_webhook_status_job"
   },
   {
    "nome": "trigger_check_job_overlap",
@@ -354,6 +430,13 @@
    "evento": "insert or update or delete",
    "tabela": "lot_components",
    "funcao": "audit_trigger_func"
+  },
+  {
+   "nome": "trg_lot_movements_performed_by",
+   "quando": "before",
+   "evento": "insert",
+   "tabela": "lot_movements",
+   "funcao": "trg_lot_movements_performed_by"
   },
   {
    "nome": "audit_lot_quality_inspections",
@@ -538,6 +621,20 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "trg_production_losses_contador",
+   "quando": "after",
+   "evento": "insert",
+   "tabela": "production_losses",
+   "funcao": "production_losses_aplicar_contador"
+  },
+  {
+   "nome": "trg_production_lots_audit",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "production_lots",
+   "funcao": "trg_production_lots_audit"
+  },
+  {
    "nome": "update_production_lots_updated_at",
    "quando": "before",
    "evento": "update",
@@ -557,6 +654,13 @@
    "evento": "update",
    "tabela": "profiles",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_log_security_violation",
+   "quando": "after",
+   "evento": "insert or update or delete",
+   "tabela": "public",
+   "funcao": "log_security_violation"
   },
   {
    "nome": "update_push_subscriptions_updated_at",
@@ -594,11 +698,25 @@
    "funcao": "ensure_single_default_filter"
   },
   {
+   "nome": "security_events_limita_severidade_do_cliente",
+   "quando": "before",
+   "evento": "insert",
+   "tabela": "security_events",
+   "funcao": "security_events_limita_severidade_do_cliente"
+  },
+  {
    "nome": "update_shift_checklist_templates_updated_at",
    "quando": "before",
    "evento": "update",
    "tabela": "shift_checklist_templates",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_shift_handovers_valida_links",
+   "quando": "before",
+   "evento": "insert or update of context_links",
+   "tabela": "shift_handovers",
+   "funcao": "shift_handovers_valida_links"
   },
   {
    "nome": "update_shift_handovers_updated_at",
@@ -746,6 +864,13 @@
    "evento": "update",
    "tabela": "user_notification_settings",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_webhook_endpoints_updated",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "webhook_endpoints",
+   "funcao": "tocar_updated_at_webhook"
   }
  ],
  "cron_jobs": [
@@ -766,6 +891,31 @@
    "migration": "20261108000001_business_rules_ddl.sql"
   },
   {
+   "nome": "backup-retention-weekly",
+   "agenda": "45 6 * * 0",
+   "migration": "20261207160000_g17_backup_de_verdade.sql"
+  },
+  {
+   "nome": "backup-scheduler-daily",
+   "agenda": "30 6 * * *",
+   "migration": "20261203270000_f116_agendar_backup.sql"
+  },
+  {
+   "nome": "cron-cleanup-daily",
+   "agenda": "50 6 * * *",
+   "migration": "20261205125000_f063_agendar_cron_cleanup.sql"
+  },
+  {
+   "nome": "manutencao-poda-leituras-simuladas",
+   "agenda": "15 4 * * *",
+   "migration": "20261207290000_g21_leituras_de_telemetria.sql"
+  },
+  {
+   "nome": "operator-achievements-daily",
+   "agenda": "45 2 * * *",
+   "migration": "20261207250000_a815_cron_das_conquistas.sql"
+  },
+  {
    "nome": "purge-old-logs-daily",
    "agenda": "15 3 * * *",
    "migration": "20261002130000_csp_reports_retention.sql"
@@ -779,9 +929,24 @@
    "nome": "rollup-cron-p95-daily",
    "agenda": "20 * * * *",
    "migration": "20260726161334_0dc2a73a-2f32-4855-acb2-6ce7fc124ee7.sql"
+  },
+  {
+   "nome": "tpm-maintenance-notifications-daily",
+   "agenda": "5 8 * * *",
+   "migration": "20261204090000_f132_alimenta_fila_tpm.sql"
+  },
+  {
+   "nome": "tpm-notifications-every-hour",
+   "agenda": "5 * * * *",
+   "migration": "20261207120000_g13_agenda_a_notificacao_tpm.sql"
   }
  ],
  "buckets": [
+  {
+   "nome": "backups",
+   "criado_em_sql": true,
+   "usado_em": 0
+  },
   {
    "nome": "execution-evidence",
    "criado_em_sql": true,
@@ -1270,7 +1435,9 @@
    "criada_em": "20261008160000_runtime_config_edge_auth.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_normalize_functions_base_url"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -1387,7 +1554,7 @@
      "updated_at"
     ]
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "erp-api"
    ],
@@ -1519,16 +1686,6 @@
      "nome": "audit_log_entity_idx",
      "colunas": "entity_type, entity_id, created_at DESC",
      "unico": false
-    },
-    {
-     "nome": "idx_audit_log_entity",
-     "colunas": "entity_type, entity_id, created_at DESC",
-     "unico": false
-    },
-    {
-     "nome": "idx_audit_log_entity_created",
-     "colunas": "entity_type, entity_id, created_at DESC",
-     "unico": false
     }
    ],
    "fks": [],
@@ -1562,6 +1719,259 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "autonomous_checklist_templates": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "created_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "is_active": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "items": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'[]'::jsonb",
+     "ref": null
+    },
+    "machine_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "machines"
+    },
+    "name": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "shift": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Gestores atualizam modelos de checklist autonomo",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Gestores criam modelos de checklist autonomo",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Leitura de modelos de checklist autonomo",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_autonomous_templates_machine",
+     "colunas": "machine_id",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "created_by->auth",
+    "machine_id->machines"
+   ],
+   "criada_em": "20261207170000_g18_manutencao_autonoma.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_autonomous_templates_updated_at"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "autonomous_maintenance_checks": {
+   "colunas": {
+    "abnormality_found": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
+    "completed_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "machine_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "machines"
+    },
+    "notes": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "operator_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "photo_urls": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'",
+     "ref": null
+    },
+    "responses": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'[]'::jsonb",
+     "ref": null
+    },
+    "shift": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'concluido'",
+     "ref": null
+    },
+    "template_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "autonomous_checklist_templates"
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Autor ou gestao atualiza registro autonomo",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Operador cria o proprio registro autonomo",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Operador ve os proprios registros autonomos",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_autonomous_checks_abnormality",
+     "colunas": "machine_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_autonomous_checks_machine_completed",
+     "colunas": "machine_id, completed_at DESC",
+     "unico": false
+    },
+    {
+     "nome": "idx_autonomous_checks_operator_completed",
+     "colunas": "operator_id, completed_at DESC",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "machine_id->machines",
+    "operator_id->auth",
+    "template_id->autonomous_checklist_templates"
+   ],
+   "criada_em": "20261207170000_g18_manutencao_autonoma.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_autonomous_checks_updated_at"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "backup_logs": {
    "colunas": {
     "backup_id": {
@@ -1585,11 +1995,32 @@
      "default": "gen_random_uuid()",
      "ref": null
     },
+    "row_counts": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "storage_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "tables_backed_up": {
      "tipo": "jsonb",
      "nn": true,
      "pk": false,
      "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "truncated_tables": {
+     "tipo": "text[]",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     }
    },
@@ -1612,7 +2043,11 @@
     "tables_backed_up": "Json"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "storage_path",
+     "row_counts",
+     "truncated_tables"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 0,
@@ -1714,7 +2149,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [
     "bitrix24-sync"
    ],
@@ -1972,7 +2407,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [
     "bitrix24-sync",
     "webhook-handler"
@@ -2163,19 +2598,19 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Apenas gestores podem atualizar configs",
-     "comando": "update",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Configs são visíveis por todos autenticados",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Gestores podem inserir configs",
+     "nome": "Gestores, coordenadores e admins atualizam configs",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Gestores, coordenadores e admins inserem configs",
      "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
@@ -2205,13 +2640,167 @@
      "key"
     ]
    },
-   "usada_no_front": 2,
-   "usada_em_edges": [],
+   "usada_no_front": 1,
+   "usada_em_edges": [
+    "auto-promote-jobs",
+    "tpm-notifications"
+   ],
    "triggers": [
     "tr_update_business_config_timestamp"
    ],
    "sem_rls": false,
    "nao_usada": false
+  },
+  "cadastros_espelho": {
+   "colunas": {
+    "atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "detalhe": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "documento": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "id_origem": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "nome": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "papeis": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'",
+     "ref": null
+    },
+    "sincronizado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "cadastros_espelho_leitura_operacional",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_cadastros_espelho_documento",
+     "colunas": "documento",
+     "unico": false
+    },
+    {
+     "nome": "idx_cadastros_espelho_origem_nome",
+     "colunas": "origem, nome",
+     "unico": false
+    },
+    {
+     "nome": "idx_cadastros_espelho_papeis",
+     "colunas": "papeis",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20261207190000_g20_cadastros_espelho.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_sync_nome_transportadora"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "cadastros_espelho_fontes": {
+   "colunas": {
+    "descricao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "entregue_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "registros": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'[]'::jsonb",
+     "ref": null
+    },
+    "total": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261207190000_g20_cadastros_espelho.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
   },
   "chat_messages": {
    "colunas": {
@@ -2735,11 +3324,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "daily_summaries": {
    "colunas": {
@@ -3061,6 +3650,13 @@
      "default": null,
      "ref": null
     },
+    "file_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "file_size": {
      "tipo": "integer",
      "nn": true,
@@ -3135,7 +3731,9 @@
     "version": "number"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "file_path"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 1,
@@ -3227,7 +3825,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "health-monitor"
    ],
@@ -3498,6 +4096,12 @@
     {
      "nome": "Active roles can update energy alerts",
      "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can delete energy alerts",
+     "comando": "delete",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -3855,7 +4459,7 @@
   "erp_api_keys": {
    "colunas": {
     "created_at": {
-     "tipo": "timestamp with time zone",
+     "tipo": "timestamptz",
      "nn": true,
      "pk": false,
      "default": "now()",
@@ -3866,11 +4470,11 @@
      "nn": false,
      "pk": false,
      "default": null,
-     "ref": "auth"
+     "ref": "profiles"
     },
     "id": {
      "tipo": "uuid",
-     "nn": true,
+     "nn": false,
      "pk": true,
      "default": "gen_random_uuid()",
      "ref": null
@@ -3890,7 +4494,7 @@
      "ref": null
     },
     "last_used_at": {
-     "tipo": "timestamp with time zone",
+     "tipo": "timestamptz",
      "nn": false,
      "pk": false,
      "default": null,
@@ -3907,15 +4511,22 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Managers can manage API keys",
+     "nome": "Managers and admins can manage API keys",
      "comando": "all",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     }
    ],
-   "indices": [],
+   "indices": [
+    {
+     "nome": "idx_erp_api_keys_created_by",
+     "colunas": "created_by",
+     "unico": false
+    }
+   ],
    "fks": [
-    "created_by->auth"
+    "created_by->auth",
+    "created_by->profiles"
    ],
    "criada_em": "20260520000001_security_rls_indexes_fixes.sql",
    "colunas_types": {
@@ -3931,7 +4542,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "erp-api"
    ],
@@ -4001,9 +4612,15 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Users can insert error logs",
+     "nome": "Elevated roles can view all error logs",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Operador ativo registra erro",
      "comando": "insert",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -4017,6 +4634,11 @@
     {
      "nome": "idx_error_logs_created_at_desc",
      "colunas": "created_at DESC",
+     "unico": false
+    },
+    {
+     "nome": "idx_error_logs_user_id",
+     "colunas": "user_id",
      "unico": false
     }
    ],
@@ -4330,9 +4952,7 @@
     "so_no_types": []
    },
    "usada_no_front": 1,
-   "usada_em_edges": [
-    "check-login-lockout"
-   ],
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -4589,11 +5209,32 @@
      "default": "0",
      "ref": null
     },
+    "deactivated_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "deactivated_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
     "id": {
      "tipo": "uuid",
      "nn": false,
      "pk": true,
      "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "is_active": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
      "ref": null
     },
     "location": {
@@ -4661,8 +5302,16 @@
      "tipo": "permissive"
     }
    ],
-   "indices": [],
-   "fks": [],
+   "indices": [
+    {
+     "nome": "idx_inventory_items_active",
+     "colunas": "category, name",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "deactivated_by->auth"
+   ],
    "criada_em": "20260509124023_04666a2c-f77e-47dc-88f8-dd50f6615c3d.sql",
    "colunas_types": {
     "category": "string",
@@ -4680,7 +5329,11 @@
     "updated_at": "string | null"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "is_active",
+     "deactivated_at",
+     "deactivated_by"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 2,
@@ -4718,7 +5371,7 @@
     },
     "item_id": {
      "tipo": "uuid",
-     "nn": false,
+     "nn": true,
      "pk": false,
      "default": null,
      "ref": "inventory_items"
@@ -5082,7 +5735,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -5567,7 +6220,7 @@
      "rework_reason"
     ]
    },
-   "usada_no_front": 27,
+   "usada_no_front": 23,
    "usada_em_edges": [
     "auto-promote-jobs",
     "bitrix24-sync",
@@ -5580,12 +6233,14 @@
    "triggers": [
     "audit_jobs",
     "on_job_finished_promote",
-    "tr_audit_job_changes",
     "tr_audit_job_status",
     "trg_job_cancelled_hold_packaging",
     "trg_on_job_finished_create_packaging_task",
+    "trg_validar_transicao_status_os",
     "trg_validate_job_delete_allowed",
+    "trg_validate_job_external_ref",
     "trg_validate_job_rework_depth",
+    "trg_webhook_job_status",
     "trigger_check_job_overlap",
     "trigger_log_job_status_change",
     "update_jobs_updated_at"
@@ -5686,11 +6341,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "login_audit": {
    "colunas": {
@@ -5963,6 +6618,13 @@
      "default": "gen_random_uuid()",
      "ref": null
     },
+    "id_origem_fornecedor": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "lot_id": {
      "tipo": "uuid",
      "nn": true,
@@ -6028,6 +6690,11 @@
      "unico": false
     },
     {
+     "nome": "idx_lot_components_id_origem_fornecedor",
+     "colunas": "id_origem_fornecedor",
+     "unico": false
+    },
+    {
      "nome": "idx_lot_components_lot_id",
      "colunas": "lot_id",
      "unico": false
@@ -6058,7 +6725,9 @@
     "unit": "string | null"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "id_origem_fornecedor"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 2,
@@ -6210,7 +6879,9 @@
    },
    "usada_no_front": 2,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_lot_movements_performed_by"
+   ],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -6304,8 +6975,8 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage inspections",
-     "comando": "all",
+     "nome": "Active roles can register quality inspections",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -6316,8 +6987,14 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Coordinators can manage quality inspections",
-     "comando": "all",
+     "nome": "Elevated roles can delete quality inspections",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can update quality inspections",
+     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -6438,14 +7115,26 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage machine downtime",
-     "comando": "all",
+     "nome": "Active roles can register machine downtime",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
      "nome": "Authenticated users can view machine downtime",
      "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can delete machine downtime",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Owner or elevated can update machine downtime",
+     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -7432,6 +8121,13 @@
      "default": null,
      "ref": null
     },
+    "photo_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "photo_url": {
      "tipo": "text",
      "nn": false,
@@ -7457,14 +8153,26 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage item responses",
-     "comando": "all",
+     "nome": "Active users can view item responses",
+     "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Active users can view item responses",
-     "comando": "select",
+     "nome": "Elevated roles can delete item responses",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can update item responses",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Executors can insert their item responses",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -7497,7 +8205,9 @@
     "responded_at": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "photo_path"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 2,
@@ -7814,7 +8524,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 6,
+   "usada_no_front": 5,
    "usada_em_edges": [
     "ml-predictions",
     "send-loss-risk-alert",
@@ -7985,7 +8695,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 4,
+   "usada_no_front": 3,
    "usada_em_edges": [
     "daily-maintenance-summary",
     "ml-predictions",
@@ -7996,6 +8706,138 @@
    ],
    "sem_rls": false,
    "nao_usada": false
+  },
+  "maintenance_sensor_readings": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "machine_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "machines"
+    },
+    "notes": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "power_w": {
+     "tipo": "numeric(10,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "recorded_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "recorded_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "sensor_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "source": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'manual'",
+     "ref": null
+    },
+    "speed_rpm": {
+     "tipo": "numeric(10,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "temperature": {
+     "tipo": "numeric(8,3)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "vibration": {
+     "tipo": "numeric(8,3)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Admin e gestor apagam leitura",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Equipe de manutencao e gestao leem leituras",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Operador registra leitura propria",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Quem lancou ou gestao corrige leitura",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_maintenance_sensor_readings_machine_time",
+     "colunas": "machine_id, recorded_at DESC",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "machine_id->machines",
+    "recorded_by->auth"
+   ],
+   "criada_em": "20261207290000_g21_leituras_de_telemetria.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
   },
   "maintenance_types": {
    "colunas": {
@@ -8072,7 +8914,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -8145,7 +8987,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "update_materials_updated_at"
@@ -8524,7 +9366,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "update_operator_goals_updated_at"
@@ -8762,7 +9604,7 @@
     ],
     "so_no_types": []
    },
-   "usada_no_front": 3,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "calculate-rankings"
    ],
@@ -9175,6 +10017,13 @@
      "default": null,
      "ref": "packaging_tasks"
     },
+    "photo_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "photo_url": {
      "tipo": "text",
      "nn": false,
@@ -9221,14 +10070,20 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Anyone can see defects",
+     "nome": "Authorized defect management",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Operador le os defeitos que registrou",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Authorized defect management",
-     "comando": "all",
+     "nome": "Operador registra defeito",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -9255,6 +10110,11 @@
     {
      "nome": "idx_packaging_defects_created_at",
      "colunas": "created_at DESC",
+     "unico": false
+    },
+    {
+     "nome": "idx_packaging_defects_reported_by",
+     "colunas": "reported_by",
      "unico": false
     },
     {
@@ -9288,7 +10148,9 @@
     "updated_at": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "photo_path"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 3,
@@ -9661,6 +10523,16 @@
    ],
    "indices": [
     {
+     "nome": "idx_packaging_task_checklist_checked_by",
+     "colunas": "checked_by",
+     "unico": false
+    },
+    {
+     "nome": "idx_packaging_task_checklist_item_id",
+     "colunas": "item_id",
+     "unico": false
+    },
+    {
      "nome": "idx_pkg_task_checklist_task",
      "colunas": "packaging_task_id",
      "unico": false
@@ -9835,6 +10707,18 @@
    "rls": true,
    "policies": [
     {
+     "nome": "Operador conclui tarefas de embalagem",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Operador le tarefas de embalagem",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Operators update their own packaging tasks",
      "comando": "update",
      "para": "authenticated",
@@ -9992,12 +10876,6 @@
    },
    "rls": true,
    "policies": [
-    {
-     "nome": "Anyone can request password reset",
-     "comando": "insert",
-     "para": "anon, authenticated",
-     "tipo": "permissive"
-    },
     {
      "nome": "Coordinators and managers can update requests",
      "comando": "update",
@@ -10173,6 +11051,11 @@
      "nome": "idx_pre_production_checklists_job_id",
      "colunas": "job_id",
      "unico": false
+    },
+    {
+     "nome": "uq_pre_production_checklists_job",
+     "colunas": "job_id",
+     "unico": true
     }
    ],
    "fks": [
@@ -10415,7 +11298,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "update_product_categories_updated_at"
@@ -10546,7 +11429,9 @@
    },
    "usada_no_front": 1,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_production_losses_contador"
+   ],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -10558,6 +11443,20 @@
      "pk": false,
      "default": "now()",
      "ref": null
+    },
+    "deleted_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "deleted_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
     },
     "expiration_date": {
      "tipo": "date",
@@ -10635,6 +11534,13 @@
      "pk": false,
      "default": "now()",
      "ref": null
+    },
+    "updated_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
     }
    },
    "rls": true,
@@ -10653,6 +11559,11 @@
     }
    ],
    "indices": [
+    {
+     "nome": "idx_production_lots_ativos",
+     "colunas": "created_at DESC",
+     "unico": false
+    },
     {
      "nome": "idx_production_lots_job_id",
      "colunas": "job_id",
@@ -10675,7 +11586,9 @@
     }
    ],
    "fks": [
-    "job_id->jobs"
+    "deleted_by->auth",
+    "job_id->jobs",
+    "updated_by->auth"
    ],
    "criada_em": "20251220142015_2e9cca54-f820-43ff-b527-c074f79eebb4.sql",
    "colunas_types": {
@@ -10693,7 +11606,11 @@
     "updated_at": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "deleted_at",
+     "deleted_by",
+     "updated_by"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 3,
@@ -10701,6 +11618,7 @@
     "erp-api"
    ],
    "triggers": [
+    "trg_production_lots_audit",
     "update_production_lots_updated_at"
    ],
    "sem_rls": false,
@@ -10760,6 +11678,18 @@
      "tipo": "permissive"
     },
     {
+     "nome": "Staff can update other profiles",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Staff can view all profiles",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Users can insert own profile",
      "comando": "insert",
      "para": "public",
@@ -10807,13 +11737,12 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 17,
+   "usada_no_front": 19,
    "usada_em_edges": [
     "approve-password-reset",
     "create-operator",
     "erp-api",
     "health-check",
-    "metrics-collector",
     "update-operator"
    ],
    "triggers": [
@@ -11770,6 +12699,18 @@
    "rls": true,
    "policies": [
     {
+     "nome": "Coordenacao aprova resgates",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Coordenacao ve todos os resgates",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Users can create redemptions",
      "comando": "insert",
      "para": "public",
@@ -12173,7 +13114,9 @@
     "health-monitor",
     "security-alert"
    ],
-   "triggers": [],
+   "triggers": [
+    "security_events_limita_severidade_do_cliente"
+   ],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -12368,20 +13311,26 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage handover checklist",
-     "comando": "all",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Active users can view shift handover checklist",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Coordinators can manage shift handover checklist",
-     "comando": "all",
+     "nome": "Elevated roles can delete checklist items",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Handover participants can insert checklist items",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Handover participants can update checklist items",
+     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -12431,6 +13380,13 @@
      "nn": false,
      "pk": false,
      "default": null,
+     "ref": null
+    },
+    "context_links": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'",
      "ref": null
     },
     "created_at": {
@@ -12520,9 +13476,9 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Authenticated users can create handovers",
+     "nome": "Operador ativo cria passagem",
      "comando": "insert",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -12559,12 +13515,15 @@
     "updated_at": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "context_links"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 3,
    "usada_em_edges": [],
    "triggers": [
+    "trg_shift_handovers_valida_links",
     "update_shift_handovers_updated_at"
    ],
    "sem_rls": false,
@@ -12673,12 +13632,6 @@
    },
    "rls": true,
    "policies": [
-    {
-     "nome": "Active roles can manage occurrences",
-     "comando": "all",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
     {
      "nome": "Active roles can view shift occurrences",
      "comando": "select",
@@ -12856,12 +13809,6 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage pending tasks",
-     "comando": "all",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Active roles can view shift pending tasks",
      "comando": "select",
      "para": "authenticated",
@@ -12956,6 +13903,20 @@
      "pk": false,
      "default": null,
      "ref": null
+    },
+    "archived_at": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "archived_by": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
     },
     "cost_currency": {
      "tipo": "text",
@@ -13088,9 +14049,20 @@
      "nome": "idx_shipments_provider_id",
      "colunas": "provider_id",
      "unico": false
+    },
+    {
+     "nome": "shipments_active_created_idx",
+     "colunas": "created_at desc",
+     "unico": false
+    },
+    {
+     "nome": "shipments_job_id_ativa_key",
+     "colunas": "job_id",
+     "unico": true
     }
    ],
    "fks": [
+    "archived_by->auth",
     "job_id->jobs",
     "provider_id->shipping_providers"
    ],
@@ -13114,7 +14086,10 @@
     "updated_at": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "archived_at",
+     "archived_by"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 1,
@@ -13148,6 +14123,13 @@
      "nn": true,
      "pk": true,
      "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "id_origem": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     },
     "is_active": {
@@ -13187,7 +14169,13 @@
      "tipo": "permissive"
     }
    ],
-   "indices": [],
+   "indices": [
+    {
+     "nome": "idx_shipping_providers_id_origem",
+     "colunas": "id_origem",
+     "unico": false
+    }
+   ],
    "fks": [],
    "criada_em": "20260512173356_65d07680-ffcc-472a-964f-9081f8a186c6.sql",
    "colunas_types": {
@@ -13199,7 +14187,9 @@
     "updated_at": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "id_origem"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 1,
@@ -13935,8 +14925,8 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Active roles can upload own tpm signatures",
-     "comando": "insert",
+     "nome": "Active roles can view production photos",
+     "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -13977,7 +14967,7 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Owner or staff can view production photos",
+     "nome": "Gestores leem backups",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
@@ -13995,19 +14985,7 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Owner or staff view tpm signatures",
-     "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Owners and staff can delete execution-evidence",
-     "comando": "delete",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Owners and staff can delete tpm_signatures",
      "comando": "delete",
      "para": "authenticated",
      "tipo": "permissive"
@@ -14020,12 +14998,6 @@
     },
     {
      "nome": "Owners and staff can update execution-evidence",
-     "comando": "update",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Owners and staff can update tpm_signatures",
      "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
@@ -14052,6 +15024,96 @@
    "indices": [],
    "fks": [],
    "criada_em": null,
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "sync_agendamentos": {
+   "colunas": {
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "criado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": "auth.uid()",
+     "ref": null
+    },
+    "cron_expressao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "descricao_horario": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "integracao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "ultima_execucao": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "ultimo_resultado": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Gestao apaga agenda de sync",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Perfis ativos leem agenda de sync",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261205153000_int02_agendamento_de_sincronizacao.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -14103,7 +15165,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "metrics-collector"
    ],
@@ -14241,6 +15303,13 @@
      "default": null,
      "ref": null
     },
+    "file_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "file_size": {
      "tipo": "integer",
      "nn": true,
@@ -14372,7 +15441,9 @@
     "version": "number"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "file_path"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 1,
@@ -15112,11 +16183,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "technical_sheets": {
    "colunas": {
@@ -15416,7 +16487,7 @@
      "consumables"
     ]
    },
-   "usada_no_front": 4,
+   "usada_no_front": 5,
    "usada_em_edges": [],
    "triggers": [
     "on_technical_sheet_save",
@@ -15617,7 +16688,7 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Authenticated users can insert traces",
+     "nome": "Operador ativo grava trace",
      "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
@@ -15754,14 +16825,26 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage tpm execution alerts",
-     "comando": "all",
+     "nome": "Authenticated users can view tpm execution alerts",
+     "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Authenticated users can view tpm execution alerts",
-     "comando": "select",
+     "nome": "Elevated roles can delete execution alerts",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can update execution alerts",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Executors can insert their execution alerts",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -15894,11 +16977,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "tpm_execution_parts": {
    "colunas": {
@@ -15962,14 +17045,26 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage tpm parts",
-     "comando": "all",
+     "nome": "Active roles can view tpm parts",
+     "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Active roles can view tpm parts",
-     "comando": "select",
+     "nome": "Elevated roles can delete execution parts",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can update execution parts",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Executors can insert their execution parts",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -16095,20 +17190,26 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can insert execution supplies",
-     "comando": "insert",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Active roles can manage execution supplies",
-     "comando": "all",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Authenticated users can view tpm execution supplies",
      "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can delete execution supplies",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can update execution supplies",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Executors can insert their execution supplies",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -16583,6 +17684,13 @@
      "default": "gen_random_uuid()",
      "ref": null
     },
+    "idempotency_key": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "machine_id": {
      "tipo": "uuid",
      "nn": false,
@@ -16657,8 +17765,8 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can access tpm notification queue",
-     "comando": "all",
+     "nome": "Elevated roles can retry tpm notifications",
+     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -16678,6 +17786,11 @@
      "nome": "idx_tpm_queue_pending",
      "colunas": "status, next_retry_at",
      "unico": false
+    },
+    {
+     "nome": "ux_tpm_queue_idempotency_key",
+     "colunas": "idempotency_key",
+     "unico": true
     }
    ],
    "fks": [
@@ -16702,7 +17815,9 @@
     "template_id": "string | null"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "idempotency_key"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 1,
@@ -16886,6 +18001,12 @@
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "tpm_notification_templates_published_write",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "permissive"
     }
    ],
    "indices": [
@@ -16893,6 +18014,11 @@
      "nome": "idx_tpm_notification_templates_published_template_id",
      "colunas": "template_id",
      "unico": false
+    },
+    {
+     "nome": "uq_tpm_notification_templates_published_template",
+     "colunas": "template_id",
+     "unico": true
     }
    ],
    "fks": [
@@ -17133,8 +18259,20 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage severity configs",
-     "comando": "all",
+     "nome": "Elevated roles can delete severity configs",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can insert severity configs",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can update severity configs",
+     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -17520,7 +18658,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -17750,6 +18888,12 @@
      "tipo": "permissive"
     },
     {
+     "nome": "Staff can view all user_roles",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
      "nome": "Users can view their own roles",
      "comando": "select",
      "para": "authenticated",
@@ -17795,14 +18939,230 @@
     "auto-promote-jobs",
     "bitrix24-sync",
     "calculate-inventory-intelligence",
-    "calculate-rankings",
     "cron-alert-email",
     "erp-api",
-    "send-push-notification"
+    "metrics-collector",
+    "send-push-notification",
+    "update-operator"
    ],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
+  },
+  "webhook_deliveries": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "endpoint_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "webhook_endpoints"
+    },
+    "entregue_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "evento": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "payload": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "proxima_tentativa": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'pendente'",
+     "ref": null
+    },
+    "status_code": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tentativas": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "ultimo_erro": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Perfis ativos leem entregas",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_webhook_deliveries_endpoint",
+     "colunas": "endpoint_id, created_at desc",
+     "unico": false
+    },
+    {
+     "nome": "idx_webhook_deliveries_pendentes",
+     "colunas": "proxima_tentativa",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "endpoint_id->webhook_endpoints"
+   ],
+   "criada_em": "20261205152000_int01_webhooks_com_entrega_real.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "webhook_endpoints": {
+   "colunas": {
+    "ativo": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "true",
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "criado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": "auth.uid()",
+     "ref": null
+    },
+    "eventos": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": "array['job.status_changed']",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "nome": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "segredo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "encode(gen_random_bytes(24), 'hex')",
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "url": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Gestao atualiza webhooks",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Gestao cadastra webhooks",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Gestao remove webhooks",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Perfis ativos leem webhooks",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20261205152000_int01_webhooks_com_entrega_real.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_webhook_endpoints_updated"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
   },
   "webhook_logs": {
    "colunas": {
@@ -17912,6 +19272,11 @@
    "usada_em": 1
   },
   {
+   "nome": "apply_job_sort_order",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "approve_maintenance_record",
    "definida": true,
    "usada_em": 1
@@ -17952,6 +19317,11 @@
    "usada_em": 1
   },
   {
+   "nome": "email_has_account",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "get_finished_jobs_for_evolution",
    "definida": true,
    "usada_em": 1
@@ -17967,12 +19337,17 @@
    "usada_em": 1
   },
   {
-   "nome": "increment_job_lost_pieces",
+   "nome": "increment_sheet_view_count",
    "definida": true,
    "usada_em": 1
   },
   {
    "nome": "insert_csp_report_dedup",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "packaging_task_sla_status",
    "definida": true,
    "usada_em": 1
   },
@@ -17989,10 +19364,15 @@
   {
    "nome": "rate_limit_check_and_record_pair",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
    "nome": "record_packaging_defect",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "record_server_failure",
    "definida": true,
    "usada_em": 1
   },
@@ -18003,7 +19383,7 @@
   },
   {
    "nome": "verify_audit_chain",
-   "definida": true,
+   "definida": false,
    "usada_em": 1
   }
  ]

@@ -4,58 +4,84 @@ CREATE OR REPLACE FUNCTION public.purge_old_logs()
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-DECLARE
-  v_deleted BIGINT;
-BEGIN
-  DELETE FROM public.rate_limit_logs WHERE created_at < now() - INTERVAL '7 days';
-  GET DIAGNOSTICS v_deleted = ROW_COUNT;
-  table_name := 'rate_limit_logs'; deleted_count := v_deleted; RETURN NEXT;
+declare
+  v_deleted bigint;
+begin
+  delete from public.rate_limit_logs where created_at < now() - interval '7 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'rate_limit_logs'; deleted_count := v_deleted; return next;
 
-  DELETE FROM public.login_audit WHERE created_at < now() - INTERVAL '90 days';
-  GET DIAGNOSTICS v_deleted = ROW_COUNT;
-  table_name := 'login_audit'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.login_audit where created_at < now() - interval '90 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'login_audit'; deleted_count := v_deleted; return next;
 
-  DELETE FROM public.security_events WHERE created_at < now() - INTERVAL '180 days';
-  GET DIAGNOSTICS v_deleted = ROW_COUNT;
-  table_name := 'security_events'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.security_events where created_at < now() - interval '180 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'security_events'; deleted_count := v_deleted; return next;
 
-  DELETE FROM public.webhook_logs WHERE created_at < now() - INTERVAL '30 days';
-  GET DIAGNOSTICS v_deleted = ROW_COUNT;
-  table_name := 'webhook_logs'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.webhook_logs where created_at < now() - interval '30 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'webhook_logs'; deleted_count := v_deleted; return next;
 
-  DELETE FROM public.error_logs WHERE created_at < now() - INTERVAL '30 days';
-  GET DIAGNOSTICS v_deleted = ROW_COUNT;
-  table_name := 'error_logs'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.error_logs where created_at < now() - interval '30 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'error_logs'; deleted_count := v_deleted; return next;
 
-  DELETE FROM public.geo_blocking_logs WHERE created_at < now() - INTERVAL '60 days';
-  GET DIAGNOSTICS v_deleted = ROW_COUNT;
-  table_name := 'geo_blocking_logs'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.geo_blocking_logs where created_at < now() - interval '60 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'geo_blocking_logs'; deleted_count := v_deleted; return next;
 
-  DELETE FROM public.push_notifications
-    WHERE created_at < now() - INTERVAL '60 days'
-      AND status IN ('sent', 'delivered', 'failed');
-  GET DIAGNOSTICS v_deleted = ROW_COUNT;
-  table_name := 'push_notifications'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.push_notifications
+    where created_at < now() - interval '60 days'
+      and status in ('sent', 'delivered', 'failed');
+  get diagnostics v_deleted = row_count;
+  table_name := 'push_notifications'; deleted_count := v_deleted; return next;
 
-  DELETE FROM public.query_telemetry WHERE created_at < now() - INTERVAL '14 days';
-  GET DIAGNOSTICS v_deleted = ROW_COUNT;
-  table_name := 'query_telemetry'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.query_telemetry where created_at < now() - interval '14 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'query_telemetry'; deleted_count := v_deleted; return next;
 
-  DELETE FROM public.telemetry_traces WHERE created_at < now() - INTERVAL '14 days';
-  GET DIAGNOSTICS v_deleted = ROW_COUNT;
-  table_name := 'telemetry_traces'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.telemetry_traces where created_at < now() - interval '14 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'telemetry_traces'; deleted_count := v_deleted; return next;
 
-  DELETE FROM public.edge_health_history WHERE captured_at < now() - INTERVAL '30 days';
-  GET DIAGNOSTICS v_deleted = ROW_COUNT;
-  table_name := 'edge_health_history'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.edge_health_history where captured_at < now() - interval '30 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'edge_health_history'; deleted_count := v_deleted; return next;
 
-  -- tabela pode não existir em ambientes onde 20261001152000 ainda não rodou
-  IF to_regclass('public.csp_violation_reports') IS NOT NULL THEN
-    DELETE FROM public.csp_violation_reports WHERE created_at < now() - INTERVAL '14 days';
-    GET DIAGNOSTICS v_deleted = ROW_COUNT;
-    table_name := 'csp_violation_reports'; deleted_count := v_deleted; RETURN NEXT;
-  END IF;
+  -- --------------------------------------------------------- A.4.77 (novas)
+  -- audit_log e append-only (trigger audit_log_no_delete). A retenção é a
+  -- única exceção prevista: o trigger sai só dentro desta transação e volta
+  -- no bloco EXCEPTION se qualquer coisa falhar.
+  if to_regclass('public.audit_log') is not null then
+    v_deleted := 0;
+    begin
+      alter table public.audit_log disable trigger audit_log_no_delete;
+      delete from public.audit_log where created_at < now() - interval '12 months';
+      get diagnostics v_deleted = row_count;
+      alter table public.audit_log enable trigger audit_log_no_delete;
+    exception when others then
+      alter table public.audit_log enable trigger audit_log_no_delete;
+      raise warning 'purge_old_logs: audit_log nao purgado (%), %', sqlstate, sqlerrm;
+      v_deleted := 0;
+    end;
+    table_name := 'audit_log'; deleted_count := v_deleted; return next;
+  end if;
 
-  RETURN;
-END;
+  if to_regclass('public.machine_health_metrics') is not null then
+    delete from public.machine_health_metrics where calculated_at < now() - interval '12 months';
+    get diagnostics v_deleted = row_count;
+    table_name := 'machine_health_metrics'; deleted_count := v_deleted; return next;
+  end if;
+
+  if to_regclass('public.webhook_deliveries') is not null then
+    delete from public.webhook_deliveries
+      where created_at < now() - interval '90 days'
+        and status in ('entregue', 'falhou');
+    get diagnostics v_deleted = row_count;
+    table_name := 'webhook_deliveries'; deleted_count := v_deleted; return next;
+  end if;
+
+  return;
+end;
 $function$

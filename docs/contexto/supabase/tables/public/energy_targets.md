@@ -65,7 +65,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` |
+| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 
 ### `Coordinators can delete energy targets`
 
@@ -74,7 +74,7 @@
 | comando | DELETE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` |
+| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | WITH CHECK |  |
 
 ### `Coordinators can update energy targets`
@@ -84,8 +84,8 @@
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` |
-| WITH CHECK | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` |
+| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 
 ### `Energy readers can view energy targets`
 
@@ -109,6 +109,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

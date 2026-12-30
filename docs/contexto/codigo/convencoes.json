@@ -3,43 +3,43 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (56)"
+   "src/pages (55)"
   ],
   "componentes": [
-   "src/components (403)",
-   "src/features (144)",
-   "src/pages (56)"
+   "src/components (392)",
+   "src/features (153)",
+   "src/pages (55)"
   ],
   "hooks": [
-   "src/features (113)",
-   "src/hooks (54)",
-   "src/components (15)"
+   "src/features (122)",
+   "src/hooks (55)",
+   "src/contexts (13)"
   ],
   "servicos_logica": [
-   "src/lib (42)",
+   "src/lib (46)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (119)",
-   "tests/ (19)",
-   "outro (18)"
+   "co-localizado (*.test) (244)",
+   "outro (23)",
+   "tests/ (19)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (6)",
+   "scripts/ci (13)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
   "docs": [
-   "docs (11)",
+   "docs (12)",
    "(raiz) (10)",
    ".github (1)"
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (90%)",
+  "componentes": "PascalCase (91%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
@@ -47,7 +47,7 @@
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (622)"
+  ".tsx (618)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat: calcula e exibe OEE, MTBF e MTTR por maquina (painel executivo) (#323)",
-   "fix: trilha de auditoria deixa de descartar todos os registros (#319)",
-   "fix: CORS aceita servidores locais para o lockout valer em dev e E2E (#318)",
-   "fix: OS com tecnica textual deixa de falhar na validacao do schema (#317)",
-   "fix: regioes rolaveis de rastreabilidade e presets aceitam Tab (#316)"
+   "fix(banco): não apagar tpm_executions nem notify_tpm_email (órfãs ficam) (#613)",
+   "feat(exportacao): \"Exportar mais no servidor\" quando o limite do navegador corta (excel-export) (#616)",
+   "docs(edge): external-db-bridge é API externa mantida, com telemetria na tela (#618)",
+   "feat(imagem): image-optimizer deixa de ser stub e vira plano B da compressão (#617)",
+   "feat(embalagem): alerta de SLA confere o nível no banco (packaging_task_sla_status) (#615)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

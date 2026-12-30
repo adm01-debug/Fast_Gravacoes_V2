@@ -1,19 +1,40 @@
 CREATE OR REPLACE FUNCTION public.audit_profile_change()
  RETURNS trigger
  LANGUAGE plpgsql
- SET search_path TO 'public'
+ SECURITY DEFINER
+ SET search_path TO ''
 AS $function$
-BEGIN
-    IF OLD.full_name IS DISTINCT FROM NEW.full_name OR OLD.avatar_url IS DISTINCT FROM NEW.avatar_url THEN
-        INSERT INTO public.operator_status_audit (operator_id, previous_data, new_data, changed_by, reason)
-        VALUES (
-            NEW.id, 
-            jsonb_build_object('full_name', OLD.full_name, 'avatar_url', OLD.avatar_url),
-            jsonb_build_object('full_name', NEW.full_name, 'avatar_url', NEW.avatar_url),
-            auth.uid(), 
-            'Profile update'
-        );
-    END IF;
-    RETURN NEW;
-END;
+declare
+  v_nome_antes text;
+  v_nome_depois text;
+begin
+  if old.full_name is distinct from new.full_name
+     or old.avatar_url is distinct from new.avatar_url then
+    v_nome_antes := old.full_name;
+    v_nome_depois := new.full_name;
+
+    insert into public.operator_status_audit (
+      operator_id,
+      operator_name,
+      action,
+      performed_by,
+      performed_by_name,
+      reason
+    ) values (
+      new.id,
+      coalesce(v_nome_depois, v_nome_antes),
+      'profile_updated',
+      coalesce(auth.uid(), new.id),
+      coalesce((select full_name from public.profiles where id = auth.uid()),
+               (select full_name from public.profiles where id = new.id)),
+      case
+        when old.full_name is distinct from new.full_name then
+          'Nome alterado de ' || coalesce(v_nome_antes, '(vazio)') ||
+          ' para ' || coalesce(new.full_name, '(vazio)')
+        else 'Foto de perfil alterada'
+      end
+    );
+  end if;
+  return new;
+end;
 $function$

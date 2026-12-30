@@ -23,10 +23,11 @@
 | 5 | `component_name` | `text` | não |  |  |  |
 | 6 | `quantity_used` | `numeric` | não | `0` |  |  |
 | 7 | `unit` | `text` | sim | `'un'::text` |  |  |
-| 8 | `supplier` | `text` | sim |  |  |  |
+| 8 | `supplier` | `text` | sim |  |  | Cópia do nome do fornecedor no Singu V2 (mantida pelo trigger sincronizar_fornecedor_componente). Não editar à mão. |
 | 9 | `batch_number` | `text` | sim |  |  |  |
 | 10 | `notes` | `text` | sim |  |  |  |
 | 11 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
+| 12 | `id_origem_fornecedor` | `text` | sim |  |  | id do registro em public.cadastros_espelho (origem singu_empresas). A fonte do cadastro do fornecedor é o Singu V2. |
 
 
 ## Constraints
@@ -44,6 +45,7 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | idx_lot_components_component_lot_id | btree | component_lot_id | não | sim |  | `CREATE INDEX idx_lot_components_component_lot_id ON public.lot_components USING btree (component_lot_id)` |
+| idx_lot_components_id_origem_fornecedor | btree | id_origem_fornecedor | não | sim |  | `CREATE INDEX idx_lot_components_id_origem_fornecedor ON public.lot_components USING btree (id_origem_fornecedor)` |
 | idx_lot_components_lot_id | btree | lot_id | não | sim |  | `CREATE INDEX idx_lot_components_lot_id ON public.lot_components USING btree (lot_id)` |
 | idx_lot_components_material_id | btree | material_id | não | sim |  | `CREATE INDEX idx_lot_components_material_id ON public.lot_components USING btree (material_id)` |
 | lot_components_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX lot_components_pkey ON public.lot_components USING btree (id)` |
@@ -83,6 +85,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

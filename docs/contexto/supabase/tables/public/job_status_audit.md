@@ -1,5 +1,7 @@
 # public.job_status_audit
 
+> Etapa 108: trilha DESCONTINUADA (somente leitura). O historico vivo de status e public.job_status_history; audit_log guarda a trilha completa. Linhas antigas preservadas.
+
 | propriedade | valor |
 |---|---|
 | tipo | table |
@@ -53,7 +55,7 @@
 | campo | valor |
 |---|---|
 | comando | ALL |
-| tipo | PERMISSIVE |
+| tipo | RESTRICTIVE |
 | roles | anon, authenticated |
 | USING | `false` |
 | WITH CHECK | `false` |
@@ -78,6 +80,6 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | REFERENCES, SELECT, TRIGGER |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

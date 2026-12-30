@@ -30,7 +30,7 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
-| operator_status_audit_action_check | CHECK | `CHECK (action = ANY (ARRAY['activated'::text, 'deactivated'::text, 'removed'::text]))` |  |  | sim |
+| operator_status_audit_action_check | CHECK | `CHECK (action = ANY (ARRAY['activated'::text, 'deactivated'::text, 'removed'::text, 'profile_updated'::text]))` |  |  | sim |
 | operator_status_audit_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 
 
@@ -75,6 +75,6 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

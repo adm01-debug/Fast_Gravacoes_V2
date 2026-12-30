@@ -10,6 +10,9 @@
  "shared": [
   "supabase/functions/_shared/auth.test.ts",
   "supabase/functions/_shared/auth.ts",
+  "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
+  "supabase/functions/_shared/bitrixWebhookAuth.ts",
+  "supabase/functions/_shared/checkStatus.ts",
   "supabase/functions/_shared/contracts.test.ts",
   "supabase/functions/_shared/contracts.ts",
   "supabase/functions/_shared/cors.test.ts",
@@ -21,10 +24,14 @@
   "supabase/functions/_shared/htmlEscape.ts",
   "supabase/functions/_shared/logger.test.ts",
   "supabase/functions/_shared/logger.ts",
+  "supabase/functions/_shared/operationalDay.ts",
+  "supabase/functions/_shared/publicRateGuard.test.ts",
+  "supabase/functions/_shared/publicRateGuard.ts",
   "supabase/functions/_shared/rateLimit.test.ts",
   "supabase/functions/_shared/rateLimit.ts",
   "supabase/functions/_shared/test-utils.ts",
   "supabase/functions/_shared/validate.ts",
+  "supabase/functions/_shared/validation.test.ts",
   "supabase/functions/_shared/validation.ts",
   "supabase/functions/_shared/webpushEncrypt.test.ts",
   "supabase/functions/_shared/webpushEncrypt.ts"
@@ -73,12 +80,13 @@
    "nome": "auto-promote-jobs",
    "entrada": "supabase/functions/auto-promote-jobs/index.ts",
    "arquivos": 1,
-   "linhas": 215,
+   "linhas": 269,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
+    "business_config",
     "jobs",
     "techniques",
     "user_roles"
@@ -103,7 +111,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "backup-scheduler",
@@ -138,7 +146,7 @@
    "nome": "bitrix24-sync",
    "entrada": "supabase/functions/bitrix24-sync/index.ts",
    "arquivos": 1,
-   "linhas": 1306,
+   "linhas": 1338,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -158,8 +166,6 @@
     "BITRIX24_CLIENT_SECRET",
     "BITRIX24_DOMAIN",
     "BITRIX24_REFRESH_TOKEN",
-    "BITRIX24_WEBHOOK_SECRET",
-    "BITRIX24_WEBHOOK_TOKEN",
     "BITRIX24_WEBHOOK_URL",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -169,12 +175,13 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
-    "cors.ts"
+    "bitrixWebhookAuth.ts",
+    "cors.ts",
+    "publicRateGuard.ts"
    ],
    "chamada_pelo_front": [
     "src/components/integrations/Bitrix24SyncHistory.tsx",
     "src/features/admin/hooks/useBitrix24Sync.ts",
-    "src/features/admin/services/integrationsService.ts",
     "src/features/jobs/services/jobsService.ts",
     "src/pages/Bitrix24ConfigPage.tsx"
    ],
@@ -222,7 +229,7 @@
    "nome": "calculate-rankings",
    "entrada": "supabase/functions/calculate-rankings/index.ts",
    "arquivos": 1,
-   "linhas": 386,
+   "linhas": 339,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -231,8 +238,7 @@
     "jobs",
     "operator_achievements",
     "operator_machines",
-    "operator_rankings",
-    "user_roles"
+    "operator_rankings"
    ],
    "rpcs": [],
    "env": [
@@ -245,8 +251,10 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "auth.ts",
     "cors.ts",
-    "cronAuth.ts"
+    "cronAuth.ts",
+    "logger.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/useGamification.ts"
@@ -260,28 +268,33 @@
    "nome": "check-login-lockout",
    "entrada": "supabase/functions/check-login-lockout/index.ts",
    "arquivos": 1,
-   "linhas": 596,
+   "linhas": 675,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
     "blocked_ips",
-    "geo_blocking_logs",
     "geo_blocking_rules",
     "geo_blocking_settings",
     "ip_allowlist",
     "login_lockouts",
     "security_events"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "email_has_account",
+    "record_server_failure"
+   ],
    "env": [
+    "CRON_SECRET",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "buckets": [],
-   "chama_edges": [],
+   "chama_edges": [
+    "security-alert"
+   ],
    "hosts_externos": [
     "ipapi.co",
     "ipwho.is"
@@ -299,7 +312,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "cleanup-security-logs",
@@ -508,7 +521,7 @@
    "nome": "erp-api",
    "entrada": "supabase/functions/erp-api/index.ts",
    "arquivos": 1,
-   "linhas": 379,
+   "linhas": 418,
    "verify_jwt": true,
    "metodos": [
     "GET",
@@ -538,17 +551,19 @@
     "cors.ts",
     "logger.ts"
    ],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/pages/MasterAPIPage.tsx"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {
    "nome": "excel-export",
    "entrada": "supabase/functions/excel-export/index.ts",
    "arquivos": 1,
-   "linhas": 155,
+   "linhas": 156,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -568,17 +583,19 @@
     "cors.ts",
     "logger.ts"
    ],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/features/admin/hooks/useDataExport.ts"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {
    "nome": "external-db-bridge",
    "entrada": "supabase/functions/external-db-bridge/index.ts",
-   "arquivos": 2,
-   "linhas": 448,
+   "arquivos": 4,
+   "linhas": 489,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -602,7 +619,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 1
+   "testes": 0
   },
   {
    "nome": "health-check",
@@ -640,7 +657,7 @@
    "nome": "health-monitor",
    "entrada": "supabase/functions/health-monitor/index.ts",
    "arquivos": 1,
-   "linhas": 118,
+   "linhas": 132,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -659,6 +676,7 @@
    ],
    "hosts_externos": [],
    "usa_shared": [
+    "checkStatus.ts",
     "cors.ts",
     "cronAuth.ts",
     "logger.ts"
@@ -673,17 +691,24 @@
    "nome": "image-optimizer",
    "entrada": "supabase/functions/image-optimizer/index.ts",
    "arquivos": 1,
-   "linhas": 25,
+   "linhas": 107,
    "verify_jwt": true,
-   "metodos": [],
+   "metodos": [
+    "POST"
+   ],
    "tabelas": [],
    "rpcs": [],
-   "env": [],
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_URL"
+   ],
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
-    "cors.ts"
+    "auth.ts",
+    "cors.ts",
+    "logger.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -695,14 +720,14 @@
    "nome": "metrics-collector",
    "entrada": "supabase/functions/metrics-collector/index.ts",
    "arquivos": 1,
-   "linhas": 73,
+   "linhas": 81,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
     "jobs",
     "machines",
-    "profiles",
-    "system_metrics"
+    "system_metrics",
+    "user_roles"
    ],
    "rpcs": [
     "count_active_operators_since",
@@ -716,7 +741,8 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
-    "cronAuth.ts"
+    "cronAuth.ts",
+    "operationalDay.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -728,7 +754,7 @@
    "nome": "ml-predictions",
    "entrada": "supabase/functions/ml-predictions/index.ts",
    "arquivos": 1,
-   "linhas": 285,
+   "linhas": 292,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -808,7 +834,7 @@
    "nome": "pdf-generator",
    "entrada": "supabase/functions/pdf-generator/index.ts",
    "arquivos": 1,
-   "linhas": 187,
+   "linhas": 195,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [],
@@ -860,16 +886,18 @@
     "cronAuth.ts"
    ],
    "chamada_pelo_front": [],
-   "chamada_por_edges": [],
+   "chamada_por_edges": [
+    "check-login-lockout"
+   ],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {
    "nome": "send-email-report",
    "entrada": "supabase/functions/send-email-report/index.ts",
    "arquivos": 1,
-   "linhas": 413,
+   "linhas": 429,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -905,7 +933,7 @@
    "nome": "send-loss-risk-alert",
    "entrada": "supabase/functions/send-loss-risk-alert/index.ts",
    "arquivos": 1,
-   "linhas": 213,
+   "linhas": 221,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -946,7 +974,7 @@
    "nome": "send-push-notification",
    "entrada": "supabase/functions/send-push-notification/index.ts",
    "arquivos": 1,
-   "linhas": 408,
+   "linhas": 435,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -985,7 +1013,7 @@
    "nome": "send-tpm-email",
    "entrada": "supabase/functions/send-tpm-email/index.ts",
    "arquivos": 1,
-   "linhas": 160,
+   "linhas": 168,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1025,7 +1053,7 @@
    "nome": "technical-assistant",
    "entrada": "supabase/functions/technical-assistant/index.ts",
    "arquivos": 1,
-   "linhas": 549,
+   "linhas": 589,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1035,6 +1063,7 @@
    "env": [
     "LOVABLE_API_KEY",
     "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "buckets": [],
@@ -1045,7 +1074,8 @@
    "usa_shared": [
     "auth.ts",
     "cors.ts",
-    "logger.ts"
+    "logger.ts",
+    "rateLimit.ts"
    ],
    "chamada_pelo_front": [
     "src/components/assistant/TechnicalAssistant.tsx",
@@ -1054,18 +1084,19 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 0
+   "testes": 3
   },
   {
    "nome": "tpm-notifications",
    "entrada": "supabase/functions/tpm-notifications/index.ts",
    "arquivos": 1,
-   "linhas": 144,
+   "linhas": 244,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
+    "business_config",
     "maintenance_records",
     "maintenance_schedules",
     "tpm_notification_logs",
@@ -1090,17 +1121,18 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "update-operator",
    "entrada": "supabase/functions/update-operator/index.ts",
    "arquivos": 1,
-   "linhas": 106,
+   "linhas": 142,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
-    "profiles"
+    "profiles",
+    "user_roles"
    ],
    "rpcs": [],
    "env": [
@@ -1114,7 +1146,9 @@
    "usa_shared": [
     "auth.ts",
     "cors.ts",
-    "logger.ts"
+    "logger.ts",
+    "rateLimit.ts",
+    "validation.ts"
    ],
    "chamada_pelo_front": [
     "src/components/operators/EditOperatorModal.tsx"

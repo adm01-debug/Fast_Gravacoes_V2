@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2fac28ac0b` · branch `main` · 2026-11-26 14:06 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c662ffa509` · branch `main` · 2026-12-09 10:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-11-26T13:39:59Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,11 +107,11 @@ Status: **aguardando dono (DDL)**.
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-11-26T13:39:59Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-09T07:56:16Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
-337 política(s) em 132 tabela(s), agrupadas por tabela — lista completa, sem cortes.
+399 política(s) em 138 tabela(s), agrupadas por tabela — lista completa, sem cortes.
 
 | Tabela | Política | Comando | Roles | Modo | USING | WITH CHECK |
 |---|---|---|---|---|---|---|
@@ -123,28 +123,46 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `abc_cost_pools` | Authenticated users can view cost pools | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `abc_job_costs` | Coordinators can manage job costs | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `abc_job_costs` | Authenticated users can view job costs | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `archived_jobs` | Managers and admins can read archived jobs | SELECT | public | permissive | `(app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
+| `archived_jobs` | Staff grava archived_jobs | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `archived_jobs` | Managers and admins can read archived jobs | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
+| `archived_jobs` | Staff le archived_jobs | SELECT | authenticated | permissive | `is_staff()` |  |
 | `audit_log` | Deny all changes to audit logs | ALL | public | permissive | `false` | `false` |
-| `audit_log` | Coordinators and managers can view audit log | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `backup_logs` | Managers and admins can read backup logs | SELECT | public | permissive | `(app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
+| `audit_log` | Staff grava audit_log | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `audit_log` | Coordinators and managers can view audit log | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |  |
+| `audit_log` | Staff le audit_log | SELECT | authenticated | permissive | `is_staff()` |  |
+| `autonomous_checklist_templates` | Leitura de modelos de checklist autonomo | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
+| `autonomous_checklist_templates` | Gestores criam modelos de checklist autonomo | INSERT | authenticated | permissive |  | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `autonomous_checklist_templates` | Gestores atualizam modelos de checklist autonomo | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `autonomous_maintenance_checks` | Operador ve os proprios registros autonomos | SELECT | authenticated | permissive | `((operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
+| `autonomous_maintenance_checks` | Operador cria o proprio registro autonomo | INSERT | authenticated | permissive |  | `((operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `autonomous_maintenance_checks` | Autor ou gestao atualiza registro autonomo | UPDATE | authenticated | permissive | `((operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (operator_id IN ( SELECT c.operator_id FROM autonomous_maintenance_checks c WHERE (c.id = autonomous_maintenance_checks.id))))` |
+| `backup_logs` | Staff grava backup_logs | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `backup_logs` | Managers and admins can read backup logs | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
+| `backup_logs` | Staff le backup_logs | SELECT | authenticated | permissive | `is_staff()` |  |
 | `bitrix24_field_mappings` | Coordinators can manage mappings | ALL | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `bitrix24_field_mappings` | Authenticated users can view field mappings | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `bitrix24_oauth_states` | Service role only access | ALL | public | permissive | `false` | `false` |
 | `bitrix24_oauth_tokens` | Service role only access | ALL | public | permissive | `false` | `false` |
 | `bitrix24_sync_history` | Coordinators and managers can view sync history | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `bitrix24_sync_history` | Elevated can insert sync records | INSERT | authenticated | permissive |  | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `bitrix24_sync_history` | Elevated can update sync records | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `blocked_ips` | Coordinators can manage blocked IPs | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
-| `blocked_ips` | Managers can view blocked IPs | SELECT | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
+| `bitrix24_sync_history` | Elevated can insert sync records | INSERT | authenticated | permissive |  | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `bitrix24_sync_history` | Elevated can update sync records | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `blocked_ips` | Coordinators can manage blocked IPs | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
+| `blocked_ips` | Managers can view blocked IPs | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
 | `business_config` | Configs são visíveis por todos autenticados | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `business_config` | Gestores podem inserir configs | INSERT | authenticated | permissive |  | `app_private.has_role(auth.uid(), 'manager'::app_role)` |
-| `business_config` | Apenas gestores podem atualizar configs | UPDATE | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
+| `business_config` | Gestores podem inserir configs | INSERT | authenticated | permissive |  | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
+| `business_config` | Gestores, coordenadores e admins inserem configs | INSERT | authenticated | permissive |  | `has_any_active_role()` |
+| `business_config` | Gestores, coordenadores e admins atualizam configs | UPDATE | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
+| `cadastros_espelho` | cadastros_espelho_leitura_operacional | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |  |
 | `chat_messages` | Authenticated users can view chat messages | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `chat_messages` | Authenticated users can send chat messages | INSERT | authenticated | permissive |  | `(( SELECT auth.uid() AS uid) = sender_id)` |
 | `chat_messages` | Users can update own messages | UPDATE | authenticated | permissive | `(( SELECT auth.uid() AS uid) = sender_id)` | _= USING_ |
-| `cron_health_history` | Coordenadores e gestores leem historico de cron | SELECT | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |  |
-| `cron_p95_daily` | Coordenadores e gestores leem tendencia p95 | SELECT | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |  |
-| `csp_violation_reports` | Coordinators and managers can view csp reports | SELECT | public | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
+| `cron_health_history` | Staff grava cron_health_history | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `cron_health_history` | Coordenadores e gestores leem historico de cron | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
+| `cron_health_history` | Staff le cron_health_history | SELECT | authenticated | permissive | `is_staff()` |  |
+| `cron_p95_daily` | Staff grava cron_p95_daily | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `cron_p95_daily` | Coordenadores e gestores leem tendencia p95 | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
+| `cron_p95_daily` | Staff le cron_p95_daily | SELECT | authenticated | permissive | `is_staff()` |  |
+| `csp_violation_reports` | Coordinators and managers can view csp reports | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
 | `daily_summaries` | Coordinators can manage summaries | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | `daily_summaries` | Authenticated users can view summaries | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `dashboard_layouts` | Users can view their own dashboard layout | SELECT | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
@@ -157,91 +175,104 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `dashboard_presets` | Users can delete their own presets | DELETE | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
 | `document_versions` | Coordinators can manage versions | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `document_versions` | Active roles can view approved document versions | SELECT | authenticated | permissive | `(has_any_active_role() AND (EXISTS ( SELECT 1 FROM technical_documents td WHERE ((td.id = document_versions.document_id) AND ((td.status = 'approved'::text) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))))))` |  |
-| `edge_health_history` | Coordinators and managers can view edge health | SELECT | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |  |
+| `edge_health_history` | Staff grava edge_health_history | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `edge_health_history` | Coordinators and managers can view edge health | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
+| `edge_health_history` | Staff le edge_health_history | SELECT | authenticated | permissive | `is_staff()` |  |
 | `efficiency_alert_history` | Authenticated users can view efficiency alert history | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `efficiency_alert_history` | Elevated can insert efficiency alerts | INSERT | authenticated | permissive |  | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `efficiency_alert_history` | Elevated can update efficiency alerts | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `efficiency_alert_history` | Elevated can insert efficiency alerts | INSERT | authenticated | permissive |  | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `efficiency_alert_history` | Elevated can update efficiency alerts | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `energy_alerts` | Authenticated users can view energy alerts | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `energy_alerts` | Energy readers can view energy alerts | SELECT | authenticated | permissive | `has_permission('energy:read'::text)` |  |
-| `energy_alerts` | Active roles can create energy alerts | INSERT | authenticated | permissive |  | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `energy_alerts` | Active roles can update energy alerts | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `energy_alerts` | Active roles can delete energy alerts | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
+| `energy_alerts` | Active roles can create energy alerts | INSERT | authenticated | permissive |  | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `energy_alerts` | Active roles can update energy alerts | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `energy_alerts` | Active roles can delete energy alerts | DELETE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
+| `energy_alerts` | Elevated roles can delete energy alerts | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `energy_consumption` | Authenticated users can view energy consumption | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `energy_consumption` | Energy readers can view energy consumption | SELECT | authenticated | permissive | `has_permission('energy:read'::text)` |  |
-| `energy_consumption` | Coordinators can create energy consumption | INSERT | authenticated | permissive |  | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` |
-| `energy_consumption` | Coordinators can update energy consumption | UPDATE | authenticated | permissive | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` |
-| `energy_consumption` | Coordinators can delete energy consumption | DELETE | authenticated | permissive | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` |  |
+| `energy_consumption` | Coordinators can create energy consumption | INSERT | authenticated | permissive |  | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| `energy_consumption` | Coordinators can update energy consumption | UPDATE | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| `energy_consumption` | Coordinators can delete energy consumption | DELETE | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |  |
 | `energy_targets` | Authenticated users can view energy targets | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `energy_targets` | Energy readers can view energy targets | SELECT | authenticated | permissive | `has_permission('energy:read'::text)` |  |
-| `energy_targets` | Coordinators can create energy targets | INSERT | authenticated | permissive |  | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` |
-| `energy_targets` | Coordinators can update energy targets | UPDATE | authenticated | permissive | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` |
-| `energy_targets` | Coordinators can delete energy targets | DELETE | authenticated | permissive | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` |  |
-| `erp_api_keys` | Managers can manage API keys | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
+| `energy_targets` | Coordinators can create energy targets | INSERT | authenticated | permissive |  | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| `energy_targets` | Coordinators can update energy targets | UPDATE | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| `energy_targets` | Coordinators can delete energy targets | DELETE | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |  |
+| `erp_api_keys` | Managers and admins can manage API keys | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `erp_api_keys` | Staff grava erp_api_keys | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `erp_api_keys` | Staff le erp_api_keys | SELECT | authenticated | permissive | `is_staff()` |  |
+| `error_logs` | Elevated roles can view all error logs | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
 | `error_logs` | Users can view their own error logs | SELECT | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
-| `error_logs` | Users can insert error logs | INSERT | public | permissive |  | `(( SELECT auth.uid() AS uid) IS NOT NULL)` |
+| `error_logs` | Operador ativo registra erro | INSERT | authenticated | permissive |  | `has_any_active_role()` |
 | `feature_flags` | Apenas administradores gerenciam flags | ALL | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
 | `feature_flags` | Flags visíveis por todos autenticados | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `gamification_rewards` | Active roles can view active rewards | SELECT | authenticated | permissive | `((is_active = true) AND has_any_active_role())` |  |
 | `geo_blocking_logs` | Coordinators and managers can view geo logs | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `geo_blocking_logs` | Users can insert own log entries | INSERT | authenticated | permissive |  | `((user_id = auth.uid()) OR (user_id IS NULL) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `geo_blocking_rules` | Coordinators and managers can manage geo rules | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `geo_blocking_rules` | Coordinators and managers can manage geo rules | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `geo_blocking_rules` | Coordinators can manage geo blocking rules | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `geo_blocking_rules` | Coordinators and managers can view geo blocking rules | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `geo_blocking_settings` | Coordinators and managers can manage geo settings | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `geo_blocking_settings` | Coordinators and managers can manage geo settings | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `geo_blocking_settings` | Coordinators can manage geo settings | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `geo_blocking_settings` | Coordinators and managers can view geo settings | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `inventory_items` | Inventory items managed by managers/coordinators | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))` | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))` |
+| `inventory_items` | Inventory items managed by managers/coordinators | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
 | `inventory_items` | Active roles can view inventory items | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `inventory_movements` | Active roles can view inventory movements | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `inventory_movements` | Active roles can insert inventory movements | INSERT | authenticated | permissive |  | `(has_any_active_role() AND (user_id = ( SELECT auth.uid() AS uid)))` |
 | `inventory_movements` | Active roles can delete own inventory movements | DELETE | authenticated | permissive | `(has_any_active_role() AND (user_id = ( SELECT auth.uid() AS uid)))` |  |
-| `ip_allowlist` | Coordinators can manage IP allowlist | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
-| `ip_allowlist` | Coordinators can view IP allowlist | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `job_status_audit` | Deny direct client writes to job_status_audit | ALL | anon, authenticated | permissive | `false` | `false` |
+| `ip_allowlist` | Coordinators can manage IP allowlist | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
+| `ip_allowlist` | Coordinators can view IP allowlist | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |  |
+| `job_status_audit` | Deny direct client writes to job_status_audit | ALL | anon, authenticated | **RESTRICTIVE (E obrigatório)** | `false` | `false` |
 | `job_status_audit` | Staff can view job status audit | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
 | `job_status_history` | Authenticated users can view job status history | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `jobs` | Authenticated users can view jobs | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `jobs` | Coordinators and managers can insert jobs | INSERT | public | permissive |  | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
-| `jobs` | Coordinators and managers can update jobs | UPDATE | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | _= USING_ |
-| `jobs` | Operators can update jobs on assigned machines | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND (machine_id IN ( SELECT operator_machines.machine_id FROM operator_machines WHERE (operator_machines.operator_id = ( SELECT auth.uid() AS uid)))))` | _= USING_ |
-| `jobs` | Coordinators and managers can delete jobs | DELETE | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
+| `jobs` | Authenticated users can view jobs | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_any_active_role())` |  |
+| `jobs` | Coordinators and managers can insert jobs | INSERT | public | permissive |  | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |
+| `jobs` | Coordinators and managers can update jobs | UPDATE | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` | _= USING_ |
+| `jobs` | Operators can update jobs on assigned machines | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND (machine_id IN ( SELECT operator_machines.machine_id FROM operator_machines WHERE (operator_machines.operator_id = ( SELECT auth.uid() AS uid))))))` | _= USING_ |
+| `jobs` | Coordinators and managers can delete jobs | DELETE | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |  |
 | `kpi_alerts` | Admins can view all alerts | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
 | `login_audit` | Coordinators can view all login audit | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
 | `login_audit` | Users can view own login audit | SELECT | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
-| `login_audit` | Users can insert own log entries | INSERT | authenticated | permissive |  | `((user_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `login_lockouts` | Service role only | ALL | public | permissive | `false` | _= USING_ |
+| `login_lockouts` | Service role only | ALL | anon, authenticated | **RESTRICTIVE (E obrigatório)** | `false` | `false` |
 | `lot_components` | Coordinators can manage lot components | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | `lot_components` | Authenticated users can view lot components | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `lot_movements` | Authenticated users can view lot movements | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `lot_movements` | Active roles can insert movements | INSERT | authenticated | permissive |  | `has_any_active_role()` |
-| `lot_quality_inspections` | Active roles can manage inspections | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
-| `lot_quality_inspections` | Coordinators can manage quality inspections | ALL | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `lot_quality_inspections` | Authenticated users can view quality inspections | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `machine_downtime` | Active roles can manage machine downtime | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
+| `lot_quality_inspections` | Active roles can register quality inspections | INSERT | authenticated | permissive |  | `(has_any_active_role() AND ((inspector_id IS NULL) OR (inspector_id = auth.uid())))` |
+| `lot_quality_inspections` | Elevated roles can update quality inspections | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `lot_quality_inspections` | Elevated roles can delete quality inspections | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `machine_downtime` | Authenticated users can view machine downtime | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `machine_downtime` | Active roles can register machine downtime | INSERT | authenticated | permissive |  | `(has_any_active_role() AND ((operator_id IS NULL) OR (operator_id = auth.uid())))` |
+| `machine_downtime` | Owner or elevated can update machine downtime | UPDATE | authenticated | permissive | `((operator_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `((operator_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `machine_downtime` | Elevated roles can delete machine downtime | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `machine_event_audit` | Staff can view machine event audit | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `machine_health_metrics` | Only coordinators can manage health metrics | ALL | public | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `machine_health_metrics` | Only coordinators can manage health metrics | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `machine_health_metrics` | Authenticated users can view health metrics | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `machine_predictions` | Only coordinators can manage predictions | ALL | public | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `machine_predictions` | Only coordinators can manage predictions | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `machine_predictions` | Authenticated users can view predictions | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `machines` | Coordinators can manage machines | ALL | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `machines` | Authenticated users can view machines | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `maintenance_alerts` | Authenticated users can view maintenance alerts | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `maintenance_alerts` | Elevated can insert maintenance alerts | INSERT | authenticated | permissive |  | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `maintenance_alerts` | Elevated can update maintenance alerts | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `maintenance_alerts` | Elevated can insert maintenance alerts | INSERT | authenticated | permissive |  | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `maintenance_alerts` | Elevated can update maintenance alerts | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `maintenance_checklist_items` | Coordinators can manage checklist items | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `maintenance_checklist_items` | Authenticated users can view maintenance checklist items | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `maintenance_checklists` | Coordinators can manage maintenance checklists | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `maintenance_checklists` | Authenticated users can view maintenance checklists | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `maintenance_item_responses` | Active roles can manage item responses | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
 | `maintenance_item_responses` | Authenticated users can view item responses | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `maintenance_item_responses` | Executors can insert their item responses | INSERT | authenticated | permissive |  | `(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = maintenance_item_responses.record_id) AND (mr.performed_by = auth.uid()))))` |
+| `maintenance_item_responses` | Elevated roles can update item responses | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `maintenance_item_responses` | Elevated roles can delete item responses | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `maintenance_records` | Authenticated users can view maintenance records | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `maintenance_records` | Active roles can insert maintenance records | INSERT | authenticated | permissive |  | `has_any_active_role()` |
-| `maintenance_records` | Owner or elevated can update maintenance records | UPDATE | authenticated | permissive | `((performed_by = auth.uid()) OR (approver_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `((performed_by = auth.uid()) OR (approver_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `maintenance_schedules` | Admins can manage maintenance schedules | ALL | public | permissive | `app_private.has_role(auth.uid(), 'admin'::app_role)` | `app_private.has_role(auth.uid(), 'admin'::app_role)` |
+| `maintenance_records` | Owner or elevated can update maintenance records | UPDATE | authenticated | permissive | `((performed_by = ( SELECT auth.uid() AS uid)) OR (approver_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `((performed_by = ( SELECT auth.uid() AS uid)) OR (approver_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `maintenance_schedules` | Admins can manage maintenance schedules | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)` |
 | `maintenance_schedules` | Coordinators can manage maintenance schedules | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
-| `maintenance_schedules` | Managers can manage maintenance schedules | ALL | public | permissive | `app_private.has_role(auth.uid(), 'manager'::app_role)` | `app_private.has_role(auth.uid(), 'manager'::app_role)` |
+| `maintenance_schedules` | Managers can manage maintenance schedules | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
 | `maintenance_schedules` | Authenticated users can view maintenance schedules | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `maintenance_sensor_readings` | Equipe de manutencao e gestao leem leituras | SELECT | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'coordinator'::app_role))` |  |
+| `maintenance_sensor_readings` | Operador registra leitura propria | INSERT | authenticated | permissive |  | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'coordinator'::app_role) OR (recorded_by = auth.uid()))` |
+| `maintenance_sensor_readings` | Quem lancou ou gestao corrige leitura | UPDATE | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR (recorded_by = auth.uid()))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR (recorded_by = auth.uid()))` |
+| `maintenance_sensor_readings` | Admin e gestor apagam leitura | DELETE | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
 | `maintenance_types` | Coordinators can manage maintenance types | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `maintenance_types` | Authenticated users can view maintenance types | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `materials` | Coordinators can manage materials | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
@@ -261,27 +292,33 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `operator_skills` | Authenticated users can view operator skills | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `operator_status_audit` | Coordinators can view operator audit logs | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
 | `operator_status_audit` | Coordinators can insert operator audit logs | INSERT | public | permissive |  | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
-| `packaging_checklist_items` | checklist_items_manage | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |
+| `packaging_checklist_items` | checklist_items_manage | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | `packaging_checklist_items` | checklist_items_read | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `packaging_defects` | Authorized defect management | ALL | authenticated | permissive | `(EXISTS ( SELECT 1 FROM packaging_tasks WHERE ((packaging_tasks.id = packaging_defects.packaging_task_id) AND ((packaging_tasks.assigned_to = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role)))))` | _= USING_ |
-| `packaging_defects` | Staff manage all defects | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `packaging_defects` | Anyone can see defects | SELECT | authenticated | permissive | `true` |  |
-| `packaging_defects` | Operators view defects of accessible tasks | SELECT | authenticated | permissive | `(has_any_active_role() AND (EXISTS ( SELECT 1 FROM packaging_tasks t WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = auth.uid()))))))` |  |
-| `packaging_defects` | Operators insert defects on their tasks | INSERT | authenticated | permissive |  | `(app_private.has_role(auth.uid(), 'operator'::app_role) AND (reported_by = auth.uid()) AND (EXISTS ( SELECT 1 FROM packaging_tasks t WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = auth.uid()))))))` |
-| `packaging_settings` | Staff manage settings | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `packaging_defects` | Authorized defect management | ALL | authenticated | permissive | `(EXISTS ( SELECT 1 FROM packaging_tasks WHERE ((packaging_tasks.id = packaging_defects.packaging_task_id) AND ((packaging_tasks.assigned_to = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)))))` | _= USING_ |
+| `packaging_defects` | Staff grava packaging_defects | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `packaging_defects` | Staff manage all defects | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `packaging_defects` | Operador le os defeitos que registrou | SELECT | authenticated | permissive | `app_private.has_role(auth.uid(), 'operator'::app_role)` |  |
+| `packaging_defects` | Operators view defects of accessible tasks | SELECT | authenticated | permissive | `(has_any_active_role() AND (EXISTS ( SELECT 1 FROM packaging_tasks t WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = ( SELECT auth.uid() AS uid)))))))` |  |
+| `packaging_defects` | Staff le packaging_defects | SELECT | authenticated | permissive | `is_staff()` |  |
+| `packaging_defects` | Operador registra defeito | INSERT | authenticated | permissive |  | `app_private.has_role(auth.uid(), 'operator'::app_role)` |
+| `packaging_defects` | Operators insert defects on their tasks | INSERT | authenticated | permissive |  | `(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND (reported_by = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1 FROM packaging_tasks t WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = ( SELECT auth.uid() AS uid)))))))` |
+| `packaging_settings` | Staff manage settings | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `packaging_settings` | All active users read settings | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `packaging_sla_overrides` | packaging_sla_overrides_select_authenticated | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `packaging_sla_overrides` | packaging_sla_overrides_insert_coord | INSERT | authenticated | permissive |  | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |
-| `packaging_sla_overrides` | packaging_sla_overrides_update_coord | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |
-| `packaging_sla_overrides` | packaging_sla_overrides_delete_coord | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |  |
-| `packaging_task_checklist` | pkg_task_checklist_write | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role))` |
+| `packaging_sla_overrides` | packaging_sla_overrides_insert_coord | INSERT | authenticated | permissive |  | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
+| `packaging_sla_overrides` | packaging_sla_overrides_update_coord | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
+| `packaging_sla_overrides` | packaging_sla_overrides_delete_coord | DELETE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
+| `packaging_task_checklist` | pkg_task_checklist_write | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role))` |
 | `packaging_task_checklist` | pkg_task_checklist_read | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `packaging_tasks` | Staff manage all packaging tasks | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `packaging_tasks` | Operators view unassigned or own packaging tasks | SELECT | authenticated | permissive | `(has_any_active_role() AND ((assigned_to IS NULL) OR (assigned_to = auth.uid())))` |  |
-| `packaging_tasks` | Operators update their own packaging tasks | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'operator'::app_role) AND ((assigned_to IS NULL) OR (assigned_to = auth.uid())))` | `(app_private.has_role(auth.uid(), 'operator'::app_role) AND ((assigned_to IS NULL) OR (assigned_to = auth.uid())))` |
+| `packaging_tasks` | Staff grava packaging_tasks | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `packaging_tasks` | Staff manage all packaging tasks | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `packaging_tasks` | Operador le tarefas de embalagem | SELECT | authenticated | permissive | `app_private.has_role(auth.uid(), 'operator'::app_role)` |  |
+| `packaging_tasks` | Operators view unassigned or own packaging tasks | SELECT | authenticated | permissive | `(has_any_active_role() AND ((assigned_to IS NULL) OR (assigned_to = ( SELECT auth.uid() AS uid))))` |  |
+| `packaging_tasks` | Staff le packaging_tasks | SELECT | authenticated | permissive | `is_staff()` |  |
+| `packaging_tasks` | Operador conclui tarefas de embalagem | UPDATE | authenticated | permissive | `app_private.has_role(auth.uid(), 'operator'::app_role)` | `app_private.has_role(auth.uid(), 'operator'::app_role)` |
+| `packaging_tasks` | Operators update their own packaging tasks | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND ((assigned_to IS NULL) OR (assigned_to = ( SELECT auth.uid() AS uid))))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND ((assigned_to IS NULL) OR (assigned_to = ( SELECT auth.uid() AS uid))))` |
 | `password_reset_requests` | Coordinators and managers can view all requests | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `password_reset_requests` | Anyone can request password reset | INSERT | anon, authenticated | permissive |  | `(status = 'pending'::text)` |
-| `password_reset_requests` | Coordinators and managers can update requests | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |
+| `password_reset_requests` | Coordinators and managers can update requests | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | `password_reset_requests` | Coordinators can update password reset requests | UPDATE | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `pre_production_checklists` | Anyone can view checklists | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `pre_production_checklists` | Active roles can insert pre-prod checklists | INSERT | authenticated | permissive |  | `has_any_active_role()` |
@@ -295,88 +332,96 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `production_lots` | Coordinators can manage production lots | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | `production_lots` | Authenticated users can view production lots | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `profiles` | Coordinators can view all profiles | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `profiles` | Staff can view all profiles | SELECT | authenticated | permissive | `((id = auth.uid()) OR is_staff())` |  |
+| `profiles` | Staff can view all profiles | SELECT | authenticated | permissive | `((id = ( SELECT auth.uid() AS uid)) OR is_staff())` |  |
 | `profiles` | Users can view own profile | SELECT | public | permissive | `(( SELECT auth.uid() AS uid) = id)` |  |
 | `profiles` | Users view own profile or staff view all | SELECT | authenticated | permissive | `((id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
 | `profiles` | Users can insert own profile | INSERT | public | permissive |  | `(( SELECT auth.uid() AS uid) = id)` |
+| `profiles` | Staff can update other profiles | UPDATE | authenticated | permissive | `((( SELECT auth.uid() AS uid) <> id) AND (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) AND (NOT (EXISTS ( SELECT 1 FROM user_roles ur WHERE ((ur.user_id = profiles.id) AND (ur.role = 'admin'::app_role))))))` | `((( SELECT auth.uid() AS uid) <> id) AND (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) AND (NOT (EXISTS ( SELECT 1 FROM user_roles ur WHERE ((ur.user_id = profiles.id) AND (ur.role = 'admin'::app_role))))))` |
 | `profiles` | Users can update own profile | UPDATE | public | permissive | `(( SELECT auth.uid() AS uid) = id)` | _= USING_ |
 | `profiles` | Users can update their own profile | UPDATE | public | permissive | `(( SELECT auth.uid() AS uid) = id)` | _= USING_ |
 | `push_notifications` | Users can view their own notifications | SELECT | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
-| `push_notifications` | Users can insert own notifications | INSERT | authenticated | permissive |  | `((user_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `push_notifications` | Users can insert own notifications | INSERT | authenticated | permissive |  | `((user_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `push_notifications` | Users can update their own notifications | UPDATE | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` | `(( SELECT auth.uid() AS uid) = user_id)` |
 | `push_notifications` | Users can delete their own notifications | DELETE | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
 | `push_subscriptions` | Users can manage their own subscriptions | ALL | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` | `(( SELECT auth.uid() AS uid) = user_id)` |
 | `qr_scan_history` | Authenticated users can view scan history | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `qr_scan_history` | Users can insert their own scans | INSERT | authenticated | permissive |  | `(( SELECT auth.uid() AS uid) = operator_id)` |
 | `query_telemetry` | Coordinators and managers can view telemetry | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `query_telemetry` | Users can insert own log entries | INSERT | authenticated | permissive |  | `((user_id = auth.uid()) OR (user_id IS NULL) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
 | `query_telemetry` | Coordinators can delete telemetry | DELETE | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |  |
 | `rate_limit_logs` | Coordinators and managers can view rate limit logs | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `rate_limit_logs` | Users can insert own log entries | INSERT | authenticated | permissive |  | `((user_id = auth.uid()) OR (user_id IS NULL) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `rate_limit_settings` | Coordinators can manage rate limit settings | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
-| `rate_limit_settings` | Managers can view rate limit settings | SELECT | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
+| `rate_limit_settings` | Coordinators can manage rate limit settings | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
+| `rate_limit_settings` | Managers can view rate limit settings | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
 | `report_templates` | Users can view their own templates | SELECT | public | permissive | `((( SELECT auth.uid() AS uid) = user_id) OR (is_public = true))` |  |
 | `report_templates` | Users can create their own templates | INSERT | public | permissive |  | `(( SELECT auth.uid() AS uid) = user_id)` |
 | `report_templates` | Users can update their own templates | UPDATE | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` | _= USING_ |
 | `report_templates` | Users can delete their own templates | DELETE | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
+| `reward_redemptions` | Coordenacao ve todos os resgates | SELECT | authenticated | permissive | `(has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |  |
 | `reward_redemptions` | Users can view their redemptions | SELECT | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
 | `reward_redemptions` | Users can create redemptions | INSERT | public | permissive |  | `(( SELECT auth.uid() AS uid) = user_id)` |
+| `reward_redemptions` | Coordenacao aprova resgates | UPDATE | authenticated | permissive | `(has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | `(has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
 | `rls_test_results` | Allow authenticated to view test results | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `role_permissions` | Coordinators can manage permissions | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
-| `role_permissions` | Authenticated users can view permissions | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `role_permissions` | Coordinators can manage permissions | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
+| `role_permissions` | Authenticated users can view permissions | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_any_active_role())` |  |
 | `security_events` | Coordinators and managers can view security events | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `security_events` | Users can insert own log entries | INSERT | authenticated | permissive |  | `((user_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
 | `shift_checklist_templates` | Coordinators can manage templates | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `shift_checklist_templates` | Authenticated users can view shift checklist templates | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `shift_handover_checklist` | Active roles can manage handover checklist | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
-| `shift_handover_checklist` | Coordinators can manage shift handover checklist | ALL | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `shift_handover_checklist` | Authenticated users can view checklist items | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `shift_handover_checklist` | Handover participants can insert checklist items | INSERT | authenticated | permissive |  | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `shift_handover_checklist` | Handover participants can update checklist items | UPDATE | authenticated | permissive | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `shift_handover_checklist` | Elevated roles can delete checklist items | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `shift_handovers` | Authenticated users can view shift handovers | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `shift_handovers` | Authenticated users can create handovers | INSERT | public | permissive |  | `(( SELECT auth.uid() AS uid) IS NOT NULL)` |
+| `shift_handovers` | Operador ativo cria passagem | INSERT | authenticated | permissive |  | `(has_any_active_role() AND ((outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (incoming_operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)))` |
 | `shift_handovers` | Operators can update their handovers | UPDATE | public | permissive | `((outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (incoming_operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | _= USING_ |
-| `shift_occurrences` | Active roles can manage occurrences | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
 | `shift_occurrences` | Active roles can view shift occurrences | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `shift_occurrences` | Authenticated users can view occurrences | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `shift_occurrences` | Handover participants can insert occurrences | INSERT | authenticated | permissive |  | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_occurrences.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `shift_occurrences` | Handover participants can update occurrences | UPDATE | authenticated | permissive | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_occurrences.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_occurrences.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `shift_occurrences` | Elevated can delete occurrences | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
-| `shift_pending_tasks` | Active roles can manage pending tasks | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
+| `shift_occurrences` | Handover participants can insert occurrences | INSERT | authenticated | permissive |  | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_occurrences.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `shift_occurrences` | Handover participants can update occurrences | UPDATE | authenticated | permissive | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_occurrences.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_occurrences.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `shift_occurrences` | Elevated can delete occurrences | DELETE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
 | `shift_pending_tasks` | Coordinators can manage shift pending tasks | ALL | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `shift_pending_tasks` | Active roles can view shift pending tasks | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `shift_pending_tasks` | Authenticated users can view pending tasks | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `shift_pending_tasks` | Handover participants can insert tasks | INSERT | authenticated | permissive |  | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `shift_pending_tasks` | Handover participants can update tasks | UPDATE | authenticated | permissive | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR (completed_by = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR (completed_by = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `shift_pending_tasks` | Elevated can delete tasks | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
-| `shipments` | Coordinators and above can manage shipments | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))` | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))` |
+| `shift_pending_tasks` | Handover participants can insert tasks | INSERT | authenticated | permissive |  | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `shift_pending_tasks` | Handover participants can update tasks | UPDATE | authenticated | permissive | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR (completed_by = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR (completed_by = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `shift_pending_tasks` | Elevated can delete tasks | DELETE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
+| `shipments` | Coordinators and above can manage shipments | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
 | `shipments` | Active roles can view shipments | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `shipping_providers` | Managers and admins can manage shipping providers | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |
+| `shipping_providers` | Managers and admins can manage shipping providers | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | `shipping_providers` | Active roles can view shipping providers | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `spc_alerts` | Coordinators can manage SPC alerts | ALL | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `spc_alerts` | Authenticated users can view spc alerts | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `spc_capability_history` | Only coordinators can manage capability history | ALL | public | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `spc_capability_history` | Only coordinators can manage capability history | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `spc_capability_history` | Authenticated users can view capability history | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `spc_control_parameters` | Coordinators can manage SPC parameters | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | `spc_control_parameters` | Authenticated users can view control parameters | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `spc_measurements` | Authenticated users can view SPC measurements | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `spc_measurements` | Active roles can insert measurements | INSERT | authenticated | permissive |  | `has_any_active_role()` |
-| `spc_measurements` | Operators insert own spc measurements | INSERT | authenticated | permissive |  | `((operator_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `storage.objects` | Owner or staff can view production photos | SELECT | authenticated | permissive | `((bucket_id = 'production-photos'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))` |  |
+| `spc_measurements` | Operators insert own spc measurements | INSERT | authenticated | permissive |  | `((operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `storage.objects` | Active roles can view production photos | SELECT | authenticated | permissive | `((bucket_id = 'production-photos'::text) AND has_any_active_role())` |  |
+| `storage.objects` | Gestores leem backups | SELECT | authenticated | permissive | `((bucket_id = 'backups'::text) AND (app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))` |  |
 | `storage.objects` | Owner or staff view execution evidence | SELECT | authenticated | permissive | `((bucket_id = 'execution-evidence'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))` |  |
 | `storage.objects` | Owner or staff view tpm evidences | SELECT | authenticated | permissive | `((bucket_id = 'tpm-evidences'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))` |  |
-| `storage.objects` | Owner or staff view tpm signatures | SELECT | authenticated | permissive | `((bucket_id = 'tpm_signatures'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))` |  |
 | `storage.objects` | Staff or approved-only view technical documents | SELECT | authenticated | permissive | `((bucket_id = 'technical-documents'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))` |  |
 | `storage.objects` | Active roles can upload own execution evidence | INSERT | authenticated | permissive |  | `((bucket_id = 'execution-evidence'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))` |
 | `storage.objects` | Active roles can upload own production photos | INSERT | authenticated | permissive |  | `((bucket_id = 'production-photos'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))` |
 | `storage.objects` | Active roles can upload own technical documents | INSERT | authenticated | permissive |  | `((bucket_id = 'technical-documents'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))` |
 | `storage.objects` | Active roles can upload own tpm evidences | INSERT | authenticated | permissive |  | `((bucket_id = 'tpm-evidences'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))` |
-| `storage.objects` | Active roles can upload own tpm signatures | INSERT | authenticated | permissive |  | `((bucket_id = 'tpm_signatures'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))` |
-| `storage.objects` | Owners and staff can update execution-evidence | UPDATE | authenticated | permissive | `((bucket_id = 'execution-evidence'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` | _= USING_ |
-| `storage.objects` | Owners and staff can update tpm-evidences | UPDATE | authenticated | permissive | `((bucket_id = 'tpm-evidences'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` | _= USING_ |
-| `storage.objects` | Owners and staff can update tpm_signatures | UPDATE | authenticated | permissive | `((bucket_id = 'tpm_signatures'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` | _= USING_ |
-| `storage.objects` | Owners and staff can delete execution-evidence | DELETE | authenticated | permissive | `((bucket_id = 'execution-evidence'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` |  |
-| `storage.objects` | Owners and staff can delete tpm-evidences | DELETE | authenticated | permissive | `((bucket_id = 'tpm-evidences'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` |  |
-| `storage.objects` | Owners and staff can delete tpm_signatures | DELETE | authenticated | permissive | `((bucket_id = 'tpm_signatures'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` |  |
-| `system_metrics` | Managers and admins can read system metrics | SELECT | public | permissive | `(app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
+| `storage.objects` | Owners and staff can update execution-evidence | UPDATE | authenticated | permissive | `((bucket_id = 'execution-evidence'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` | `((bucket_id = 'execution-evidence'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |
+| `storage.objects` | Owners and staff can update production-photos | UPDATE | authenticated | permissive | `((bucket_id = 'production-photos'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` | _= USING_ |
+| `storage.objects` | Owners and staff can update technical-documents | UPDATE | authenticated | permissive | `((bucket_id = 'technical-documents'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` | _= USING_ |
+| `storage.objects` | Owners and staff can update tpm-evidences | UPDATE | authenticated | permissive | `((bucket_id = 'tpm-evidences'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` | `((bucket_id = 'tpm-evidences'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |
+| `storage.objects` | Owners and staff can update tpm_signatures | UPDATE | authenticated | permissive | `((bucket_id = 'tpm-signatures'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` | `((bucket_id = 'tpm-signatures'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |
+| `storage.objects` | Elevated roles can delete technical documents | DELETE | authenticated | permissive | `((bucket_id = 'technical-documents'::text) AND (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` |  |
+| `storage.objects` | Owners and staff can delete execution-evidence | DELETE | authenticated | permissive | `((bucket_id = 'execution-evidence'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |  |
+| `storage.objects` | Owners and staff can delete production-photos | DELETE | authenticated | permissive | `((bucket_id = 'production-photos'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` |  |
+| `storage.objects` | Owners and staff can delete tpm-evidences | DELETE | authenticated | permissive | `((bucket_id = 'tpm-evidences'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |  |
+| `storage.objects` | Owners and staff can delete tpm_signatures | DELETE | authenticated | permissive | `((bucket_id = 'tpm-signatures'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |  |
+| `sync_agendamentos` | Staff grava sync_agendamentos | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `sync_agendamentos` | Perfis ativos leem agenda de sync | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `sync_agendamentos` | Staff le sync_agendamentos | SELECT | authenticated | permissive | `is_staff()` |  |
+| `sync_agendamentos` | Gestao apaga agenda de sync | DELETE | authenticated | permissive | `has_any_active_role()` |  |
+| `system_metrics` | Staff grava system_metrics | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `system_metrics` | Managers and admins can read system metrics | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
+| `system_metrics` | Staff le system_metrics | SELECT | authenticated | permissive | `is_staff()` |  |
 | `technical_conversations` | Users can view their own conversations | SELECT | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
 | `technical_conversations` | Users can create their own conversations | INSERT | public | permissive |  | `(( SELECT auth.uid() AS uid) = user_id)` |
 | `technical_conversations` | Users can update their own conversations | UPDATE | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` | _= USING_ |
@@ -386,7 +431,9 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `technical_messages` | Users can view messages from their conversations | SELECT | public | permissive | `(EXISTS ( SELECT 1 FROM technical_conversations WHERE ((technical_conversations.id = technical_messages.conversation_id) AND (technical_conversations.user_id = ( SELECT auth.uid() AS uid)))))` |  |
 | `technical_messages` | Users can insert messages to their conversations | INSERT | public | permissive |  | `(EXISTS ( SELECT 1 FROM technical_conversations WHERE ((technical_conversations.id = technical_messages.conversation_id) AND (technical_conversations.user_id = ( SELECT auth.uid() AS uid)))))` |
 | `technical_sheet_audit` | Technical sheet audit visible to active roles | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `technical_sheet_audit_logs` | Elevated or published sheets audit visibility | SELECT | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role) OR (EXISTS ( SELECT 1 FROM technical_sheets ts WHERE ((ts.id = technical_sheet_audit_logs.technical_sheet_id) AND (ts.status = 'published'::sheet_status)))))` |  |
+| `technical_sheet_audit_logs` | Staff grava technical_sheet_audit_logs | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `technical_sheet_audit_logs` | Elevated or published sheets audit visibility | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (EXISTS ( SELECT 1 FROM technical_sheets ts WHERE ((ts.id = technical_sheet_audit_logs.technical_sheet_id) AND (ts.status = 'published'::sheet_status)))))` |  |
+| `technical_sheet_audit_logs` | Staff le technical_sheet_audit_logs | SELECT | authenticated | permissive | `is_staff()` |  |
 | `technical_sheet_favorites` | Users can manage their own favorites | ALL | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` | _= USING_ |
 | `technical_sheet_materials` | Coordinators can manage sheet materials | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `technical_sheet_materials` | Authenticated users can view technical sheet materials | SELECT | authenticated | permissive | `has_any_active_role()` |  |
@@ -402,30 +449,36 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `techniques` | Coordinators can manage techniques | ALL | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `techniques` | Authenticated users can view techniques | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `telemetry_traces` | Apenas administradores veem traces | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
-| `telemetry_traces` | Authenticated users can insert traces | INSERT | authenticated | permissive |  | `(( SELECT auth.uid() AS uid) IS NOT NULL)` |
-| `tpm_execution_alerts` | Active roles can manage tpm execution alerts | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
+| `telemetry_traces` | Operador ativo grava trace | INSERT | authenticated | permissive |  | `has_any_active_role()` |
 | `tpm_execution_alerts` | Authenticated users can view tpm execution alerts | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `tpm_execution_alerts` | Executors can insert their execution alerts | INSERT | authenticated | permissive |  | `(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_alerts.execution_id) AND (mr.performed_by = auth.uid()))))` |
+| `tpm_execution_alerts` | Elevated roles can update execution alerts | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `tpm_execution_alerts` | Elevated roles can delete execution alerts | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `tpm_execution_audit_logs` | Active roles can view tpm execution audit logs | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `tpm_execution_parts` | Active roles can manage tpm parts | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
 | `tpm_execution_parts` | Active roles can view tpm parts | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `tpm_execution_supplies` | Active roles can manage execution supplies | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
+| `tpm_execution_parts` | Executors can insert their execution parts | INSERT | authenticated | permissive |  | `(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_parts.execution_id) AND (mr.performed_by = auth.uid()))))` |
+| `tpm_execution_parts` | Elevated roles can update execution parts | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `tpm_execution_parts` | Elevated roles can delete execution parts | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `tpm_execution_supplies` | Authenticated users can view tpm execution supplies | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `tpm_execution_supplies` | Active roles can insert execution supplies | INSERT | authenticated | permissive |  | `has_any_active_role()` |
-| `tpm_executions` | Active roles can view tpm executions | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `tpm_executions` | Technicians can insert own tpm executions | INSERT | authenticated | permissive |  | `((technician_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `tpm_executions` | Technician or elevated can update tpm executions | UPDATE | authenticated | permissive | `((technician_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `((technician_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `tpm_executions` | Elevated can delete tpm executions | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
+| `tpm_execution_supplies` | Executors can insert their execution supplies | INSERT | authenticated | permissive |  | `(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_supplies.execution_id) AND (mr.performed_by = auth.uid()))))` |
+| `tpm_execution_supplies` | Elevated roles can update execution supplies | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `tpm_execution_supplies` | Elevated roles can delete execution supplies | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `tpm_notification_logs` | Logs viewable by authenticated users | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `tpm_notification_logs` | Users can insert own log entries | INSERT | authenticated | permissive |  | `((user_id = auth.uid()) OR (user_id IS NULL) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `tpm_notification_queue` | Active roles can access tpm notification queue | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
+| `tpm_notification_queue` | Active roles can select tpm_notification_queue | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `tpm_notification_queue` | Active roles can insert tpm_notification_queue | INSERT | authenticated | permissive |  | `has_any_active_role()` |
+| `tpm_notification_queue` | Elevated roles can retry tpm notifications | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `tpm_notification_queue` | Elevated can delete tpm_notification_queue | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `tpm_notification_templates` | Templates editable by admins | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | _= USING_ |
 | `tpm_notification_templates` | Templates viewable by authenticated users | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `tpm_notification_templates_published` | tpm_notification_templates_published_write | ALL | authenticated | permissive | `(has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))` | `(has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))` |
 | `tpm_notification_templates_published` | Published templates viewable by everyone | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `tpm_parameter_alerts` | Coordinators and admins can manage alerts | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))` | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))` |
+| `tpm_parameter_alerts` | Coordinators and admins can manage alerts | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
 | `tpm_parameter_alerts` | Authenticated users can view parameter alerts | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `tpm_parameter_alerts` | Managers can create parameter alerts | INSERT | authenticated | permissive |  | `app_private.has_role(auth.uid(), 'manager'::app_role)` |
-| `tpm_severity_configs` | Active roles can manage severity configs | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
+| `tpm_parameter_alerts` | Managers can create parameter alerts | INSERT | authenticated | permissive |  | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
 | `tpm_severity_configs` | Severity configs viewable by authenticated users | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `tpm_severity_configs` | Elevated roles can insert severity configs | INSERT | authenticated | permissive |  | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `tpm_severity_configs` | Elevated roles can update severity configs | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `tpm_severity_configs` | Elevated roles can delete severity configs | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `user_devices` | Users can view their own devices | SELECT | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
 | `user_devices` | Authenticated can insert own devices | INSERT | authenticated | permissive |  | `(( SELECT auth.uid() AS uid) = user_id)` |
 | `user_devices` | Authenticated can update own devices | UPDATE | authenticated | permissive | `(( SELECT auth.uid() AS uid) = user_id)` | _= USING_ |
@@ -445,15 +498,24 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `user_roles` | Managers can manage non-privileged roles | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role])))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role])))` |
 | `user_roles` | Coordinators can view all roles | SELECT | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |  |
 | `user_roles` | Managers can view all roles | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `user_roles` | Staff can view all user_roles | SELECT | authenticated | permissive | `((user_id = auth.uid()) OR is_staff())` |  |
+| `user_roles` | Staff can view all user_roles | SELECT | authenticated | permissive | `((user_id = ( SELECT auth.uid() AS uid)) OR is_staff())` |  |
 | `user_roles` | Users can view their own roles | SELECT | authenticated | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
-| `user_roles` | AAL2 required for user_roles inserts | INSERT | authenticated | **RESTRICTIVE (E obrigatório)** |  | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |
-| `user_roles` | Staff can update non-privileged roles | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR ((app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role]))))` | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR ((app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role]))))` |
-| `user_roles` | AAL2 required for user_roles updates | UPDATE | authenticated | **RESTRICTIVE (E obrigatório)** | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |
-| `user_roles` | AAL2 required for user_roles deletes | DELETE | authenticated | **RESTRICTIVE (E obrigatório)** | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |  |
+| `user_roles` | AAL2 required for user_roles inserts | INSERT | authenticated | **RESTRICTIVE (E obrigatório)** |  | `(COALESCE((( SELECT auth.jwt() AS jwt) ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |
+| `user_roles` | Staff can update non-privileged roles | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR ((app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role]))))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR ((app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role]))))` |
+| `user_roles` | AAL2 required for user_roles updates | UPDATE | authenticated | **RESTRICTIVE (E obrigatório)** | `(COALESCE((( SELECT auth.jwt() AS jwt) ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` | `(COALESCE((( SELECT auth.jwt() AS jwt) ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |
+| `user_roles` | AAL2 required for user_roles deletes | DELETE | authenticated | **RESTRICTIVE (E obrigatório)** | `(COALESCE((( SELECT auth.jwt() AS jwt) ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |  |
+| `webhook_deliveries` | Staff grava webhook_deliveries | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `webhook_deliveries` | Perfis ativos leem entregas | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `webhook_deliveries` | Staff le webhook_deliveries | SELECT | authenticated | permissive | `is_staff()` |  |
+| `webhook_endpoints` | Staff grava webhook_endpoints | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `webhook_endpoints` | Perfis ativos leem webhooks | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `webhook_endpoints` | Staff le webhook_endpoints | SELECT | authenticated | permissive | `is_staff()` |  |
+| `webhook_endpoints` | Gestao cadastra webhooks | INSERT | authenticated | permissive |  | `(has_any_active_role() AND (criado_por = auth.uid()))` |
+| `webhook_endpoints` | Gestao atualiza webhooks | UPDATE | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
+| `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-11-26T13:39:59Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-09T07:56:16Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -522,6 +584,26 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `audit_log` | `metadata` | default '{}'::jsonb |
 | `audit_log` | `created_at` | default now() |
 | `audit_log` | `(tabela)` | constraint audit_log_action_check CHECK (action = ANY (ARRAY['INSERT'::text, 'UPDATE'::text, 'DELETE'::text, 'CREATE'::text])) |
+| `autonomous_checklist_templates` | `id` | PK; default gen_random_uuid() |
+| `autonomous_checklist_templates` | `machine_id` | obrigatório; FK → machines.id on delete cascade |
+| `autonomous_checklist_templates` | `name` | obrigatório |
+| `autonomous_checklist_templates` | `items` | default '[]'::jsonb |
+| `autonomous_checklist_templates` | `is_active` | default true |
+| `autonomous_checklist_templates` | `created_by` | FK → users.id on delete set null |
+| `autonomous_checklist_templates` | `created_at` | default now() |
+| `autonomous_checklist_templates` | `updated_at` | default now() |
+| `autonomous_maintenance_checks` | `id` | PK; default gen_random_uuid() |
+| `autonomous_maintenance_checks` | `template_id` | FK → autonomous_checklist_templates.id on delete set null |
+| `autonomous_maintenance_checks` | `machine_id` | obrigatório; FK → machines.id on delete cascade |
+| `autonomous_maintenance_checks` | `operator_id` | obrigatório; FK → users.id on delete cascade |
+| `autonomous_maintenance_checks` | `responses` | default '[]'::jsonb |
+| `autonomous_maintenance_checks` | `status` | default 'concluido'::text |
+| `autonomous_maintenance_checks` | `abnormality_found` | default false |
+| `autonomous_maintenance_checks` | `photo_urls` | default '{}'::text[] |
+| `autonomous_maintenance_checks` | `completed_at` | default now() |
+| `autonomous_maintenance_checks` | `created_at` | default now() |
+| `autonomous_maintenance_checks` | `updated_at` | default now() |
+| `autonomous_maintenance_checks` | `(tabela)` | constraint autonomous_maintenance_checks_status_check CHECK (status = ANY (ARRAY['concluido'::text, 'abnormalidade'::text])) |
 | `backup_logs` | `id` | PK; default gen_random_uuid() |
 | `backup_logs` | `backup_id` | obrigatório |
 | `backup_logs` | `tables_backed_up` | default '{}'::jsonb |
@@ -565,6 +647,20 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `business_config` | `value` | obrigatório |
 | `business_config` | `updated_at` | default now() |
 | `business_config` | `updated_by` | FK → users.id |
+| `cadastros_espelho` | `id` | PK |
+| `cadastros_espelho` | `origem` | obrigatório |
+| `cadastros_espelho` | `id_origem` | obrigatório |
+| `cadastros_espelho` | `papeis` | default '{}'::text[] |
+| `cadastros_espelho` | `detalhe` | default '{}'::jsonb |
+| `cadastros_espelho` | `sincronizado_em` | default now() |
+| `cadastros_espelho` | `(tabela)` | constraint cadastros_espelho_id_origem_uk UNIQUE (origem, id_origem) |
+| `cadastros_espelho` | `(tabela)` | constraint cadastros_espelho_origem_check CHECK (origem = ANY (ARRAY['singu_empresas'::text, 'singu_contatos'::text, 'promo_produtos'::text, 'dp_colaboradores'::text])) |
+| `cadastros_espelho_fontes` | `origem` | PK |
+| `cadastros_espelho_fontes` | `descricao` | obrigatório |
+| `cadastros_espelho_fontes` | `registros` | default '[]'::jsonb |
+| `cadastros_espelho_fontes` | `total` | default 0 |
+| `cadastros_espelho_fontes` | `entregue_em` | default now() |
+| `cadastros_espelho_fontes` | `(tabela)` | constraint cadastros_espelho_fontes_origem_check CHECK (origem = ANY (ARRAY['singu_empresas'::text, 'singu_contatos'::text, 'promo_produtos'::text, 'dp_colaboradores'::text])) |
 | `chat_messages` | `id` | PK; default gen_random_uuid() |
 | `chat_messages` | `sender_id` | obrigatório |
 | `chat_messages` | `sender_name` | obrigatório |
@@ -712,16 +808,17 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `inventory_items` | `price_per_unit` | default 0 |
 | `inventory_items` | `daily_usage_avg` | default 0 |
 | `inventory_items` | `days_of_supply` | default 0 |
-| `inventory_items` | `(tabela)` | constraint check_positive_stock CHECK (current_stock >= 0::numeric) |
-| `inventory_items` | `(tabela)` | constraint inventory_stock_positive CHECK (current_stock >= 0::numeric) |
+| `inventory_items` | `is_active` | default true |
+| `inventory_items` | `deactivated_by` | FK → users.id on delete set null |
 | `inventory_items` | `(tabela)` | constraint stock_non_negative CHECK (current_stock >= 0::numeric) |
 | `inventory_movements` | `id` | PK; default gen_random_uuid() |
-| `inventory_movements` | `item_id` | FK → inventory_items.id on delete cascade |
+| `inventory_movements` | `item_id` | obrigatório; FK → inventory_items.id on delete cascade |
 | `inventory_movements` | `user_id` | FK → profiles.id on delete set null |
 | `inventory_movements` | `type` | obrigatório |
 | `inventory_movements` | `quantity` | obrigatório |
 | `inventory_movements` | `job_id` | FK → jobs.id on delete set null |
 | `inventory_movements` | `created_at` | default now() |
+| `inventory_movements` | `(tabela)` | constraint inventory_movements_type_check CHECK (type = ANY (ARRAY['IN'::text, 'OUT'::text, 'ADJUST'::text, 'TRANSFER'::text])) |
 | `ip_allowlist` | `id` | PK; default gen_random_uuid() |
 | `ip_allowlist` | `ip_address` | obrigatório |
 | `ip_allowlist` | `is_global` | default false |
@@ -905,6 +1002,14 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `maintenance_schedules` | `created_at` | default now() |
 | `maintenance_schedules` | `updated_at` | default now() |
 | `maintenance_schedules` | `(tabela)` | constraint maintenance_schedule_dates_valid CHECK (next_due_at >= created_at) |
+| `maintenance_sensor_readings` | `id` | PK; default gen_random_uuid() |
+| `maintenance_sensor_readings` | `machine_id` | obrigatório; FK → machines.id on delete cascade |
+| `maintenance_sensor_readings` | `source` | default 'manual'::text |
+| `maintenance_sensor_readings` | `recorded_by` | FK → users.id |
+| `maintenance_sensor_readings` | `recorded_at` | default now() |
+| `maintenance_sensor_readings` | `created_at` | default now() |
+| `maintenance_sensor_readings` | `(tabela)` | constraint maintenance_sensor_readings_source_check CHECK (source = ANY (ARRAY['manual'::text, 'sensor'::text, 'simulado'::text])) |
+| `maintenance_sensor_readings` | `(tabela)` | constraint maintenance_sensor_readings_valores_check CHECK (vibration IS NOT NULL OR temperature IS NOT NULL OR power_w IS NOT NULL OR speed_rpm IS NOT NULL) |
 | `maintenance_types` | `id` | PK |
 | `maintenance_types` | `name` | obrigatório |
 | `maintenance_types` | `default_interval_days` | default 30 |
@@ -957,6 +1062,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `operator_rankings` | `quality_rate` | default 0 |
 | `operator_rankings` | `calculated_at` | default now() |
 | `operator_rankings` | `(tabela)` | constraint operator_rankings_operator_id_ranking_type_period_start_per_key UNIQUE (operator_id, ranking_type, period_start, period_end) |
+| `operator_rankings` | `(tabela)` | constraint operator_rankings_operator_periodo_key UNIQUE (operator_id, ranking_type, period_start, period_end) |
 | `operator_skills` | `id` | PK; default gen_random_uuid() |
 | `operator_skills` | `operator_id` | obrigatório; FK → users.id on delete cascade |
 | `operator_skills` | `technique_id` | obrigatório |
@@ -970,7 +1076,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `operator_status_audit` | `action` | obrigatório |
 | `operator_status_audit` | `performed_by` | obrigatório |
 | `operator_status_audit` | `created_at` | default now() |
-| `operator_status_audit` | `(tabela)` | constraint operator_status_audit_action_check CHECK (action = ANY (ARRAY['activated'::text, 'deactivated'::text, 'removed'::text])) |
+| `operator_status_audit` | `(tabela)` | constraint operator_status_audit_action_check CHECK (action = ANY (ARRAY['activated'::text, 'deactivated'::text, 'removed'::text, 'profile_updated'::text])) |
 | `packaging_checklist_items` | `id` | PK; default gen_random_uuid() |
 | `packaging_checklist_items` | `label` | obrigatório |
 | `packaging_checklist_items` | `is_required` | default true |
@@ -1081,6 +1187,8 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `production_lots` | `production_date` | default CURRENT_DATE |
 | `production_lots` | `created_at` | default now() |
 | `production_lots` | `updated_at` | default now() |
+| `production_lots` | `deleted_by` | FK → users.id on delete set null |
+| `production_lots` | `updated_by` | FK → users.id on delete set null |
 | `profiles` | `id` | PK; FK → users.id on delete cascade |
 | `profiles` | `created_at` | default now() |
 | `profiles` | `updated_at` | default now() |
@@ -1189,6 +1297,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `shift_handovers` | `started_at` | default now() |
 | `shift_handovers` | `created_at` | default now() |
 | `shift_handovers` | `updated_at` | default now() |
+| `shift_handovers` | `context_links` | default '{}'::text[] |
 | `shift_handovers` | `(tabela)` | constraint shift_handovers_shift_type_check CHECK (shift_type = ANY (ARRAY['morning'::text, 'afternoon'::text, 'night'::text])) |
 | `shift_handovers` | `(tabela)` | constraint shift_handovers_status_check CHECK (status = ANY (ARRAY['open'::text, 'pending_acceptance'::text, 'completed'::text, 'cancelled'::text])) |
 | `shift_occurrences` | `id` | PK; default gen_random_uuid() |
@@ -1225,6 +1334,8 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `shipments` | `insurance_cost` | default 0 |
 | `shipments` | `tax_cost` | default 0 |
 | `shipments` | `cost_currency` | default 'BRL'::text |
+| `shipments` | `archived_by` | FK → users.id |
+| `shipments` | `(tabela)` | constraint shipments_status_check CHECK (status = ANY (ARRAY['pending'::text, 'in_transit'::text, 'delivered'::text, 'returned'::text, 'cancelled'::text])) |
 | `shipping_providers` | `id` | PK; default gen_random_uuid() |
 | `shipping_providers` | `name` | obrigatório |
 | `shipping_providers` | `is_active` | default true |
@@ -1271,6 +1382,14 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `spc_measurements` | `is_in_control` | default true |
 | `spc_measurements` | `measured_at` | default now() |
 | `spc_measurements` | `created_at` | default now() |
+| `sync_agendamentos` | `id` | PK; default gen_random_uuid() |
+| `sync_agendamentos` | `integracao` | obrigatório; único |
+| `sync_agendamentos` | `cron_expressao` | obrigatório |
+| `sync_agendamentos` | `descricao_horario` | obrigatório |
+| `sync_agendamentos` | `ativo` | default true |
+| `sync_agendamentos` | `criado_por` | default auth.uid() |
+| `sync_agendamentos` | `criado_em` | default now() |
+| `sync_agendamentos` | `(tabela)` | constraint sync_agendamentos_integracao_check CHECK (integracao = ANY (ARRAY['bitrix24'::text, 'erp'::text, 'cadastros'::text])) |
 | `system_metrics` | `id` | PK; default gen_random_uuid() |
 | `system_metrics` | `collected_at` | default now() |
 | `system_metrics` | `metrics` | default '{}'::jsonb |
@@ -1393,18 +1512,6 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `tpm_execution_supplies` | `quantity` | obrigatório |
 | `tpm_execution_supplies` | `alternative_used` | default false |
 | `tpm_execution_supplies` | `created_at` | default now() |
-| `tpm_executions` | `id` | PK; default gen_random_uuid() |
-| `tpm_executions` | `schedule_id` | FK → maintenance_schedules.id on delete cascade |
-| `tpm_executions` | `machine_id` | FK → machines.id on delete cascade |
-| `tpm_executions` | `technician_id` | FK → users.id |
-| `tpm_executions` | `started_at` | default now() |
-| `tpm_executions` | `status` | default 'in_progress'::text |
-| `tpm_executions` | `created_at` | default now() |
-| `tpm_executions` | `updated_at` | default now() |
-| `tpm_executions` | `technical_sheet_id` | FK → technical_sheets.id |
-| `tpm_executions` | `adjustment_parameters` | default '{}'::jsonb |
-| `tpm_executions` | `quality_checklist_results` | default '[]'::jsonb |
-| `tpm_executions` | `failure_risk_detected` | default false |
 | `tpm_notification_logs` | `id` | PK; default gen_random_uuid() |
 | `tpm_notification_logs` | `machine_id` | FK → machines.id on delete set null |
 | `tpm_notification_logs` | `user_id` | FK → users.id on delete set null |
@@ -1413,7 +1520,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `tpm_notification_logs` | `status` | obrigatório |
 | `tpm_notification_logs` | `sent_at` | default now() |
 | `tpm_notification_logs` | `retry_attempts` | default 0 |
-| `tpm_notification_logs` | `(tabela)` | constraint tpm_notification_logs_status_check CHECK (status = ANY (ARRAY['success'::text, 'failure'::text])) |
+| `tpm_notification_logs` | `(tabela)` | constraint tpm_notification_logs_status_check CHECK (status = ANY (ARRAY['success'::text, 'failure'::text, 'provider_not_configured'::text])) |
 | `tpm_notification_queue` | `id` | PK; default gen_random_uuid() |
 | `tpm_notification_queue` | `machine_id` | FK → machines.id on delete cascade |
 | `tpm_notification_queue` | `template_id` | FK → tpm_notification_templates_published.id |
@@ -1497,12 +1604,31 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `user_roles` | `created_at` | default now() |
 | `user_roles` | `is_active` | default true |
 | `user_roles` | `(tabela)` | constraint user_roles_user_id_role_key UNIQUE (user_id, role) |
+| `webhook_deliveries` | `id` | PK; default gen_random_uuid() |
+| `webhook_deliveries` | `endpoint_id` | obrigatório; FK → webhook_endpoints.id on delete cascade |
+| `webhook_deliveries` | `evento` | obrigatório |
+| `webhook_deliveries` | `payload` | obrigatório |
+| `webhook_deliveries` | `status` | default 'pendente'::text |
+| `webhook_deliveries` | `tentativas` | default 0 |
+| `webhook_deliveries` | `proxima_tentativa` | default now() |
+| `webhook_deliveries` | `created_at` | default now() |
+| `webhook_deliveries` | `(tabela)` | constraint webhook_deliveries_status_check CHECK (status = ANY (ARRAY['pendente'::text, 'tentando'::text, 'entregue'::text, 'falhou'::text])) |
+| `webhook_endpoints` | `id` | PK; default gen_random_uuid() |
+| `webhook_endpoints` | `nome` | obrigatório |
+| `webhook_endpoints` | `url` | obrigatório |
+| `webhook_endpoints` | `eventos` | default ARRAY['job.status_changed'::text] |
+| `webhook_endpoints` | `ativo` | default true |
+| `webhook_endpoints` | `segredo` | default encode(gen_random_bytes(24) |
+| `webhook_endpoints` | `criado_por` | default auth.uid() |
+| `webhook_endpoints` | `created_at` | default now() |
+| `webhook_endpoints` | `updated_at` | default now() |
+| `webhook_endpoints` | `(tabela)` | constraint webhook_endpoints_url_check CHECK (url ~* '^https://'::text) |
 | `webhook_logs` | `id` | PK; default gen_random_uuid() |
 | `webhook_logs` | `source` | obrigatório |
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-11-26T13:39:59Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-09T07:56:16Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1513,9 +1639,14 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | audit_log_no_delete | BEFORE DELETE | `audit_log` | `audit_log_immutable` |  |
 | audit_log_no_update | BEFORE UPDATE | `audit_log` | `audit_log_immutable` |  |
 | tr_audit_log_hashing | BEFORE INSERT | `audit_log` | `process_audit_log_hashing` |  |
+| trg_log_security_violation | AFTER INSERT OR DELETE OR UPDATE | `audit_log` | `log_security_violation` |  |
+| trg_autonomous_templates_updated_at | BEFORE UPDATE | `autonomous_checklist_templates` | `tg_autonomous_touch_updated_at` |  |
+| trg_autonomous_checks_updated_at | BEFORE UPDATE | `autonomous_maintenance_checks` | `tg_autonomous_touch_updated_at` |  |
 | update_bitrix24_field_mappings_updated_at | BEFORE UPDATE | `bitrix24_field_mappings` | `update_updated_at_column` |  |
 | update_bitrix24_oauth_tokens_updated_at | BEFORE UPDATE | `bitrix24_oauth_tokens` | `update_updated_at_column` |  |
 | tr_update_business_config_timestamp | BEFORE UPDATE | `business_config` | `update_updated_at_column` |  |
+| trg_sync_fornecedor_componente | AFTER INSERT OR UPDATE OF nome, papeis | `cadastros_espelho` | `sincronizar_fornecedor_componente` |  |
+| trg_sync_nome_transportadora | AFTER INSERT OR UPDATE OF nome | `cadastros_espelho` | `sincronizar_nome_transportadora` |  |
 | update_cron_p95_daily_updated_at | BEFORE UPDATE | `cron_p95_daily` | `update_updated_at_column` |  |
 | update_dashboard_layouts_updated_at | BEFORE UPDATE | `dashboard_layouts` | `update_updated_at_column` |  |
 | update_dashboard_presets_updated_at | BEFORE UPDATE | `dashboard_presets` | `update_updated_at_column` |  |
@@ -1528,18 +1659,21 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | trigger_validate_stock_movement | BEFORE INSERT | `inventory_movements` | `validate_stock_before_movement` |  |
 | audit_jobs | AFTER INSERT OR DELETE OR UPDATE | `jobs` | `audit_trigger_func` |  |
 | on_job_finished_promote | AFTER UPDATE OF status | `jobs` | `trigger_auto_promotion` | `new.status = 'finished'::text AND old.status <> 'finished'::text` |
-| tr_audit_job_changes | AFTER UPDATE | `jobs` | `audit_job_changes` |  |
 | tr_audit_job_status | AFTER UPDATE | `jobs` | `audit_job_status_change` |  |
 | trg_job_cancelled_hold_packaging | AFTER UPDATE OF status | `jobs` | `on_job_cancelled_hold_packaging` |  |
 | trg_on_job_finished_create_packaging_task | AFTER UPDATE | `jobs` | `on_job_finished_create_packaging_task` |  |
+| trg_validar_transicao_status_os | BEFORE UPDATE OF status | `jobs` | `app_private.validar_transicao_status_os` |  |
 | trg_validate_job_cancel_reason | BEFORE INSERT OR UPDATE OF status, cancel_reason | `jobs` | `validate_job_cancel_reason` |  |
 | trg_validate_job_delete_allowed | BEFORE DELETE | `jobs` | `validate_job_delete_allowed` |  |
+| trg_validate_job_external_ref | BEFORE INSERT OR UPDATE | `jobs` | `validate_job_external_ref_imutavel` |  |
 | trg_validate_job_rework_depth | BEFORE INSERT OR UPDATE OF parent_job_id | `jobs` | `validate_job_rework_depth` |  |
+| trg_webhook_job_status | AFTER UPDATE OF status | `jobs` | `notificar_webhook_status_job` |  |
 | trigger_check_job_overlap | BEFORE INSERT OR UPDATE | `jobs` | `check_job_overlap` |  |
 | trigger_log_job_status_change | AFTER UPDATE | `jobs` | `log_job_status_change` |  |
 | update_jobs_updated_at | BEFORE UPDATE | `jobs` | `update_updated_at_column` |  |
 | update_login_lockouts_updated_at | BEFORE UPDATE | `login_lockouts` | `update_updated_at_column` |  |
 | audit_lot_components | AFTER INSERT OR DELETE OR UPDATE | `lot_components` | `audit_trigger_func` |  |
+| trg_lot_movements_performed_by | BEFORE INSERT | `lot_movements` | `trg_lot_movements_performed_by` |  |
 | audit_lot_quality_inspections | AFTER INSERT OR DELETE OR UPDATE | `lot_quality_inspections` | `audit_trigger_func` |  |
 | tr_audit_machine_changes | AFTER UPDATE | `machines` | `audit_machine_changes` |  |
 | on_maintenance_alert_insert | AFTER INSERT | `maintenance_alerts` | `trigger_send_tpm_email` |  |
@@ -1567,13 +1701,17 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | trg_packaging_tasks_updated_at | BEFORE UPDATE | `packaging_tasks` | `update_updated_at_column` |  |
 | trg_validate_packaging_loss_reason | BEFORE INSERT OR UPDATE OF rejected_quantity, received_quantity, loss_reason | `packaging_tasks` | `validate_packaging_loss_reason` |  |
 | update_product_categories_updated_at | BEFORE UPDATE | `product_categories` | `update_updated_at_column` |  |
+| trg_production_losses_contador | AFTER INSERT | `production_losses` | `production_losses_aplicar_contador` |  |
+| trg_production_lots_audit | BEFORE UPDATE | `production_lots` | `trg_production_lots_audit` |  |
 | update_production_lots_updated_at | BEFORE UPDATE | `production_lots` | `update_updated_at_column` |  |
 | tr_audit_profile_change | AFTER UPDATE | `profiles` | `audit_profile_change` |  |
 | update_profiles_updated_at | BEFORE UPDATE | `profiles` | `update_updated_at_column` |  |
 | update_push_subscriptions_updated_at | BEFORE UPDATE | `push_subscriptions` | `update_updated_at_column` |  |
 | update_report_templates_updated_at | BEFORE UPDATE | `report_templates` | `update_updated_at_column` |  |
 | update_role_permissions_updated_at | BEFORE UPDATE | `role_permissions` | `update_updated_at_column` |  |
+| security_events_limita_severidade_do_cliente | BEFORE INSERT | `security_events` | `security_events_limita_severidade_do_cliente` |  |
 | update_shift_checklist_templates_updated_at | BEFORE UPDATE | `shift_checklist_templates` | `update_updated_at_column` |  |
+| trg_shift_handovers_valida_links | BEFORE INSERT OR UPDATE OF context_links | `shift_handovers` | `shift_handovers_valida_links` |  |
 | update_shift_handovers_updated_at | BEFORE UPDATE | `shift_handovers` | `update_updated_at_column` |  |
 | update_shift_pending_tasks_updated_at | BEFORE UPDATE | `shift_pending_tasks` | `update_updated_at_column` |  |
 | audit_shipments_trigger | AFTER INSERT OR DELETE OR UPDATE | `shipments` | `audit_logistics_changes` |  |
@@ -1601,21 +1739,39 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | tr_log_technical_sheet_changes | AFTER INSERT OR DELETE OR UPDATE | `technical_sheets` | `log_technical_sheet_change` |  |
 | update_technical_sheets_updated_at | BEFORE UPDATE | `technical_sheets` | `update_updated_at_column` |  |
 | on_tpm_execution_alert | AFTER INSERT | `tpm_execution_alerts` | `notify_loss_risk` |  |
-| set_tpm_executions_updated_at | BEFORE UPDATE | `tpm_executions` | `handle_tpm_updated_at` |  |
 | tr_parameter_alert_notification | AFTER INSERT | `tpm_parameter_alerts` | `handle_parameter_alert_notification` |  |
 | update_user_favorites_updated_at | BEFORE UPDATE | `user_favorites` | `update_updated_at_column` |  |
 | update_user_notification_settings_updated_at | BEFORE UPDATE | `user_notification_settings` | `update_updated_at_column` |  |
 | tr_audit_role_changes | AFTER INSERT OR UPDATE | `user_roles` | `log_role_changes` |  |
+| trg_log_security_violation | AFTER INSERT OR DELETE OR UPDATE | `user_roles` | `log_security_violation` |  |
+| trg_webhook_endpoints_updated | BEFORE UPDATE | `webhook_endpoints` | `tocar_updated_at_webhook` |  |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
 | Função | Mensagem | Origem |
 |---|---|---|
-| `approve_maintenance_record` | Registro já foi processado por outra aprovação/correção | `docs/contexto/supabase/functions/public/approve_maintenance_record__5db177f44d48f661.sql` |
+| `agendar_sync` | Sem permissao para agendar sincronizacao. | `docs/contexto/supabase/functions/public/agendar_sync__cd67b2894f98f5d9.sql` |
+| `agendar_sync` | Horario invalido: % | `docs/contexto/supabase/functions/public/agendar_sync__cd67b2894f98f5d9.sql` |
+| `agendar_sync` | Integracao invalida: % | `docs/contexto/supabase/functions/public/agendar_sync__cd67b2894f98f5d9.sql` |
+| `agendar_sync` | O agendador do banco (pg_cron) nao esta disponivel neste projeto. | `docs/contexto/supabase/functions/public/agendar_sync__cd67b2894f98f5d9.sql` |
+| `agendar_sync` | Endereco das funcoes nao configurado; o sync nao conseguiria ser chamado. | `docs/contexto/supabase/functions/public/agendar_sync__cd67b2894f98f5d9.sql` |
+| `anonymize_user` | nao autenticado | `docs/contexto/supabase/functions/public/anonymize_user__3f8eaa7e0f000602.sql` |
+| `anonymize_user` | MFA_REQUIRED | `docs/contexto/supabase/functions/public/anonymize_user__3f8eaa7e0f000602.sql` |
+| `anonymize_user` | nao e possivel anonimizar o proprio usuario | `docs/contexto/supabase/functions/public/anonymize_user__3f8eaa7e0f000602.sql` |
+| `anonymize_user` | sem permissao para anonimizar dados pessoais | `docs/contexto/supabase/functions/public/anonymize_user__3f8eaa7e0f000602.sql` |
+| `anonymize_user` | perfil nao encontrado para o usuario informado | `docs/contexto/supabase/functions/public/anonymize_user__3f8eaa7e0f000602.sql` |
+| `app_private.validar_transicao_status_os` | Transicao de status invalida: "%" -> "%" (permitidas: %). | `docs/contexto/supabase/functions/app_private/validar_transicao_status_os__12ae32cb1ec02d01.sql` |
+| `approve_maintenance_record` | Aprovacao exige sessao autenticada | `docs/contexto/supabase/functions/public/approve_maintenance_record__5db177f44d48f661.sql` |
+| `approve_maintenance_record` | Aprovacao de manutencao exige papel de coordenador, gerente ou administrador | `docs/contexto/supabase/functions/public/approve_maintenance_record__5db177f44d48f661.sql` |
+| `approve_maintenance_record` | Quem executou a manutencao nao pode aprova-la; peca a aprovacao a outra pessoa | `docs/contexto/supabase/functions/public/approve_maintenance_record__5db177f44d48f661.sql` |
+| `approve_maintenance_record` | Registro ja foi processado por outra aprovacao/correcao | `docs/contexto/supabase/functions/public/approve_maintenance_record__5db177f44d48f661.sql` |
 | `archive_jobs` | Apenas gerentes e administradores podem arquivar uma OS. | `docs/contexto/supabase/functions/public/archive_jobs__a1e6696f492fc266.sql` |
 | `archive_jobs` | Arquivar OS exige sessao com MFA verificado (aal2). | `docs/contexto/supabase/functions/public/archive_jobs__a1e6696f492fc266.sql` |
 | `archive_jobs` | OS com embalagem em andamento nao pode ser arquivada. | `docs/contexto/supabase/functions/public/archive_jobs__a1e6696f492fc266.sql` |
 | `archive_jobs` | OS com remessa em andamento nao pode ser arquivada. | `docs/contexto/supabase/functions/public/archive_jobs__a1e6696f492fc266.sql` |
+| `archive_shipment` | Não autenticado | `docs/contexto/supabase/functions/public/archive_shipment__53ebbe8e9b8470bb.sql` |
+| `archive_shipment` | Sem permissão para arquivar envio | `docs/contexto/supabase/functions/public/archive_shipment__53ebbe8e9b8470bb.sql` |
+| `archive_shipment` | Envio não encontrado | `docs/contexto/supabase/functions/public/archive_shipment__53ebbe8e9b8470bb.sql` |
 | `assign_packaging_task` | Não autenticado | `docs/contexto/supabase/functions/public/assign_packaging_task__6963602e5353aa3a.sql` |
 | `assign_packaging_task` | Usuário sem papel ativo | `docs/contexto/supabase/functions/public/assign_packaging_task__6963602e5353aa3a.sql` |
 | `assign_packaging_task` | Sem autorização para assumir esta tarefa | `docs/contexto/supabase/functions/public/assign_packaging_task__6963602e5353aa3a.sql` |
@@ -1623,12 +1779,20 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `check_job_overlap` | Conflito de agendamento: A maquina % ja possui um job agendado entre % e % nesta data. | `docs/contexto/supabase/functions/public/check_job_overlap__12ae32cb1ec02d01.sql` |
 | `complete_maintenance_record` | record_id ausente no payload | `docs/contexto/supabase/functions/public/complete_maintenance_record__d2762f2fe9095c6b.sql` |
 | `complete_maintenance_record` | Registro de manutenção não encontrado, já concluído ou já aprovado. | `docs/contexto/supabase/functions/public/complete_maintenance_record__d2762f2fe9095c6b.sql` |
+| `deactivate_user` | nao autenticado | `docs/contexto/supabase/functions/public/deactivate_user__3f8eaa7e0f000602.sql` |
+| `deactivate_user` | MFA_REQUIRED | `docs/contexto/supabase/functions/public/deactivate_user__3f8eaa7e0f000602.sql` |
+| `deactivate_user` | nao e possivel desativar o proprio usuario | `docs/contexto/supabase/functions/public/deactivate_user__3f8eaa7e0f000602.sql` |
+| `deactivate_user` | sem permissao para desativar um administrador | `docs/contexto/supabase/functions/public/deactivate_user__3f8eaa7e0f000602.sql` |
+| `deactivate_user` | sem permissao para desativar usuarios | `docs/contexto/supabase/functions/public/deactivate_user__3f8eaa7e0f000602.sql` |
+| `deactivate_user` | usuario nao possui vinculo ativo para desativar | `docs/contexto/supabase/functions/public/deactivate_user__3f8eaa7e0f000602.sql` |
 | `enforce_packaging_checklist_before_ship` | Existem % item(ns) obrigatório(s) do checklist de conferência ainda não marcados. Conclua o checklist antes de liberar para envio. | `docs/contexto/supabase/functions/public/enforce_packaging_checklist_before_ship__12ae32cb1ec02d01.sql` |
+| `executar_fonte_cadastros` | Acesso negado | `docs/contexto/supabase/functions/public/executar_fonte_cadastros__1fcbf63bb77d7bb4.sql` |
 | `get_cron_health` | Access denied | `docs/contexto/supabase/functions/public/get_cron_health__12ae32cb1ec02d01.sql` |
 | `get_finished_jobs_for_evolution` | Apenas gerentes, administradores e coordenadores podem ver a evolucao da producao. | `docs/contexto/supabase/functions/public/get_finished_jobs_for_evolution__96e2d22335c352a6.sql` |
 | `get_finished_jobs_for_evolution` | Historico arquivado exige sessao com MFA verificado (aal2). | `docs/contexto/supabase/functions/public/get_finished_jobs_for_evolution__96e2d22335c352a6.sql` |
 | `get_system_status_summary` | Access denied | `docs/contexto/supabase/functions/public/get_system_status_summary__12ae32cb1ec02d01.sql` |
 | `increment_job_lost_pieces` | nenhuma linha de public.jobs atualizada para o job % (inexistente ou sem permissao de escrita) | `docs/contexto/supabase/functions/public/increment_job_lost_pieces__77e4a0e80d908dca.sql` |
+| `list_login_lockouts` | sem permissao para consultar bloqueios de login | `docs/contexto/supabase/functions/public/list_login_lockouts__392a67ea4728569f.sql` |
 | `preventdefault_hold_shipment_update` | Envio retido pela embalagem em espera; use update_shipment_status | `docs/contexto/supabase/functions/public/preventdefault_hold_shipment_update__12ae32cb1ec02d01.sql` |
 | `record_packaging_defect` | Não autenticado | `docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql` |
 | `record_packaging_defect` | Quantidade deve ser positiva | `docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql` |
@@ -1636,26 +1800,50 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `record_packaging_defect` | Sem autorização para registrar defeito nesta tarefa | `docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql` |
 | `record_packaging_defect` | Rejeição excede a quantidade recebida (restante: %) | `docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql` |
 | `record_packaging_defect` | Sem autorização para registrar defeito nesta tarefa | `docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql` |
-| `update_shipment_status` | Não autenticado | `docs/contexto/supabase/functions/public/update_shipment_status__8b78382b7537b10e.sql` |
-| `update_shipment_status` | Sem permissão para alterar envio | `docs/contexto/supabase/functions/public/update_shipment_status__8b78382b7537b10e.sql` |
-| `update_shipment_status` | Envio não encontrado | `docs/contexto/supabase/functions/public/update_shipment_status__8b78382b7537b10e.sql` |
+| `record_server_failure` | Email obrigatório | `docs/contexto/supabase/functions/public/record_server_failure__41dae9dd695292bf.sql` |
+| `refresh_operator_rankings` | ranking_type invalido: % (esperado daily, weekly ou monthly) | `docs/contexto/supabase/functions/public/refresh_operator_rankings__217ba1462cf32f56.sql` |
+| `release_login_lockout` | sem permissao para liberar contas bloqueadas | `docs/contexto/supabase/functions/public/release_login_lockout__1d5042eb17707e16.sql` |
+| `remove_operator` | nao autenticado | `docs/contexto/supabase/functions/public/remove_operator__212daca8f458c3f2.sql` |
+| `remove_operator` | sem permissao para remover operador | `docs/contexto/supabase/functions/public/remove_operator__212daca8f458c3f2.sql` |
+| `remove_operator` | nao e possivel remover o proprio operador | `docs/contexto/supabase/functions/public/remove_operator__212daca8f458c3f2.sql` |
+| `remover_agendamento_sync` | Sem permissao para remover agendamento. | `docs/contexto/supabase/functions/public/remover_agendamento_sync__98f55a4e52bb4394.sql` |
+| `resgatar_recompensa` | Precisa estar logado para resgatar. | `docs/contexto/supabase/functions/public/resgatar_recompensa__f281414b4a74e77f.sql` |
+| `resgatar_recompensa` | Premio nao encontrado. | `docs/contexto/supabase/functions/public/resgatar_recompensa__f281414b4a74e77f.sql` |
+| `resgatar_recompensa` | Este premio esta esgotado. | `docs/contexto/supabase/functions/public/resgatar_recompensa__f281414b4a74e77f.sql` |
+| `resgatar_recompensa` | Saldo insuficiente. Voce tem % pontos, mas este resgate custa %. | `docs/contexto/supabase/functions/public/resgatar_recompensa__f281414b4a74e77f.sql` |
+| `resolve_kpi_alert` | sem permissao para resolver alertas de KPI | `docs/contexto/supabase/functions/public/resolve_kpi_alert__fd9014f885470e4d.sql` |
+| `rollback_inventory_stock` | Ajuste não pode ser desfeito: o saldo anterior não foi registrado. Faça um novo ajuste com a quantidade correta. | `docs/contexto/supabase/functions/public/rollback_inventory_stock__12ae32cb1ec02d01.sql` |
+| `rollback_inventory_stock` | Tipo de movimento desconhecido: %. | `docs/contexto/supabase/functions/public/rollback_inventory_stock__12ae32cb1ec02d01.sql` |
+| `shift_handovers_valida_links` | Link de contexto invalido: use um caminho interno começando com /jobs, /packaging, /machines, /kanban, /shift-handover ou /operators | `docs/contexto/supabase/functions/public/shift_handovers_valida_links__12ae32cb1ec02d01.sql` |
+| `transfer_inventory_items` | Sessao expirada. Faca login novamente. | `docs/contexto/supabase/functions/public/transfer_inventory_items__e1648620caa520bb.sql` |
+| `transfer_inventory_items` | Seu perfil nao pode transferir itens de estoque. | `docs/contexto/supabase/functions/public/transfer_inventory_items__e1648620caa520bb.sql` |
+| `transfer_inventory_items` | Informe o local de destino. | `docs/contexto/supabase/functions/public/transfer_inventory_items__e1648620caa520bb.sql` |
+| `transfer_inventory_items` | O local de destino precisa ser diferente do local de origem. | `docs/contexto/supabase/functions/public/transfer_inventory_items__e1648620caa520bb.sql` |
+| `update_inventory_stock` | Tipo de movimento desconhecido: %. Use IN, OUT, ADJUST ou TRANSFER. | `docs/contexto/supabase/functions/public/update_inventory_stock__12ae32cb1ec02d01.sql` |
+| `update_shipment_status(p_shipment_id uuid, p_status text, p_reason text)` | Não autenticado | `docs/contexto/supabase/functions/public/update_shipment_status__3ff7f4963060ddc6.sql` |
+| `update_shipment_status(p_shipment_id uuid, p_status text, p_reason text)` | Sem permissão para alterar envio | `docs/contexto/supabase/functions/public/update_shipment_status__3ff7f4963060ddc6.sql` |
+| `update_shipment_status(p_shipment_id uuid, p_status text, p_reason text)` | Envio não encontrado | `docs/contexto/supabase/functions/public/update_shipment_status__3ff7f4963060ddc6.sql` |
+| `update_shipment_status(p_shipment_id uuid, p_status text, p_reason text)` | Informe o motivo do cancelamento | `docs/contexto/supabase/functions/public/update_shipment_status__3ff7f4963060ddc6.sql` |
 | `validate_inventory_stock` | Estoque insuficiente para o item %: solicitado %, disponível % | `docs/contexto/supabase/functions/public/validate_inventory_stock__12ae32cb1ec02d01.sql` |
 | `validate_job_cancel_reason` | cancel_reason é obrigatório ao cancelar um job | `docs/contexto/supabase/functions/public/validate_job_cancel_reason__12ae32cb1ec02d01.sql` |
 | `validate_job_delete_allowed` | Nao e possivel excluir a OS %: ela ja tem producao registrada (% pecas produzidas, % pecas perdidas). | `docs/contexto/supabase/functions/public/validate_job_delete_allowed__12ae32cb1ec02d01.sql` |
 | `validate_job_delete_allowed` | Nao e possivel excluir a OS %: o status atual (%) so permite exclusao de OS em fila, agendada ou cancelada. | `docs/contexto/supabase/functions/public/validate_job_delete_allowed__12ae32cb1ec02d01.sql` |
+| `validate_job_external_ref_imutavel` | external_ref e reservado a integracao externa | `docs/contexto/supabase/functions/public/validate_job_external_ref_imutavel__12ae32cb1ec02d01.sql` |
+| `validate_job_external_ref_imutavel` | external_ref e imutavel (chave de idempotencia da integracao) | `docs/contexto/supabase/functions/public/validate_job_external_ref_imutavel__12ae32cb1ec02d01.sql` |
 | `validate_job_rework_depth` | Cadeia de rework não pode ter mais de 2 níveis (pai já tem pai) | `docs/contexto/supabase/functions/public/validate_job_rework_depth__12ae32cb1ec02d01.sql` |
 | `validate_packaging_loss_reason` | loss_reason é obrigatório quando rejeição supera 5%% da quantidade recebida | `docs/contexto/supabase/functions/public/validate_packaging_loss_reason__12ae32cb1ec02d01.sql` |
 | `validate_stock_before_movement` | Saldo insuficiente em estoque para o item % | `docs/contexto/supabase/functions/public/validate_stock_before_movement__12ae32cb1ec02d01.sql` |
-| `verify_audit_chain(_limit integer)` | Access denied | `docs/contexto/supabase/functions/public/verify_audit_chain__150fe0300b13032f.sql` |
+| `verify_audit_chain` | Access denied | `docs/contexto/supabase/functions/public/verify_audit_chain__150fe0300b13032f.sql` |
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-11-26T13:39:59Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-09T07:56:16Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
 | `archived_jobs` | `status` | `buffer`, `cancelled`, `delayed`, `finished`, `packaging`, `paused`, `production`, `queue`, `ready`, `rework`, `scheduled` | `queue` |
 | `archived_jobs` | `shipping_status` | **livre (sem enum/CHECK)** |  |
+| `autonomous_maintenance_checks` | `status` | `abnormalidade`, `concluido` | `concluido` |
 | `bitrix24_oauth_states` | `state` | **livre (sem enum/CHECK)** |  |
 | `bitrix24_sync_history` | `status` | `error`, `partial`, `success` |  |
 | `cron_health_history` | `last_status` | **livre (sem enum/CHECK)** |  |
@@ -1675,21 +1863,21 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `reward_redemptions` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `shift_handovers` | `status` | `cancelled`, `completed`, `open`, `pending_acceptance` | `open` |
 | `shift_pending_tasks` | `status` | `cancelled`, `completed`, `in_progress`, `pending` | `pending` |
-| `shipments` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `shipments` | `status` | `cancelled`, `delivered`, `in_transit`, `pending`, `returned` | `pending` |
 | `technical_documents` | `status` | `approved`, `pending`, `rejected` | `pending` |
 | `technical_sheet_steps` | `step_number` | **livre (sem enum/CHECK)** |  |
 | `technical_sheets` | `status` | `draft`, `published`, `review_needed` | `draft` |
 | `telemetry_traces` | `status` | **livre (sem enum/CHECK)** |  |
-| `tpm_executions` | `status` | **livre (sem enum/CHECK)** | `in_progress` |
-| `tpm_notification_logs` | `status` | `failure`, `success` |  |
+| `tpm_notification_logs` | `status` | `failure`, `provider_not_configured`, `success` |  |
 | `tpm_notification_queue` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `tpm_notification_templates` | `status` | `draft`, `published` | `published` |
+| `webhook_deliveries` | `status` | `entregue`, `falhou`, `pendente`, `tentando` | `pendente` |
 
 ### E.2 Mapas de transição declarados no código
 
 - **TRANSITIONS** (`src/features/jobs/services/jobStateMachine.ts`):
   ```ts
-  queue: ['scheduled', 'ready', 'cancelled'], scheduled: ['ready', 'production', 'queue', 'cancelled'], ready: ['production', 'scheduled', 'queue', 'cancelled'], production: ['paused', 'delayed', 'finished', 'rework', 'cancelled'], paused: ['production', 'cancelled'], delayed: ['production', 'cancelled'], rework: ['production', 'finished', 'cancelled'], buffer: ['ready', 'scheduled', 'cancelled'], packaging: ['finished', 'rework', 'cancelled'], finished: ['packaging'], cancelled: ['queue'],
+  queue: ['scheduled', 'ready', 'cancelled'], scheduled: ['ready', 'production', 'queue', 'cancelled'], ready: ['production', 'scheduled', 'queue', 'cancelled'], production: ['paused', 'delayed', 'finished', 'rework', 'cancelled'], paused: ['production', 'cancelled'], delayed: ['production', 'cancelled'], rework: ['production', 'finished', 'cancelled'], finished: [], cancelled: ['queue'],
   ```
 - **DEFAULT_TRANSITION_CONFIG** (`src/lib/transitions/index.ts`):
   ```ts
@@ -1721,7 +1909,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `SYNC_PENDING_ACTIONS` | compara, escreve | `public/sw.js`<br>`src/hooks/useOfflineSync.ts` |
 | `type` | `TRANSFER` | compara, escreve | `src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx`<br>`src/features/inventory/hooks/useInventory.ts`<br>`src/hooks/utils/inventoryExport.ts` |
 | `type` | `UPDATE_TOAST` | compara, escreve | `src/hooks/use-toast.ts` |
-| `type` | `alert` | compara | `src/features/notifications/components/NotificationsList.tsx`<br>`src/pages/NotificationsPage.tsx` |
+| `type` | `alert` | compara | `src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/lib/notificationsListFilter.ts`<br>`src/pages/NotificationsPage.tsx` |
 | `type` | `availability` | compara, escreve | `src/features/analytics/components/oee/OEERecommendations.tsx` |
 | `type` | `balancing` | escreve | `src/components/planning/AISuggestionDetails.tsx`<br>`src/components/planning/pending-queue/SmartSuggestionsSection.tsx`<br>`src/pages/PendingQueue.tsx` |
 | `type` | `basic` | compara | `public/sw.js` |
@@ -1738,6 +1926,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `critical` | escreve | `src/features/notifications/hooks/useTPMNotifications.ts` |
 | `type` | `critical_failure` | escreve | `src/features/notifications/hooks/useMLPredictionNotifications.ts` |
 | `type` | `danger` | compara, escreve | `src/features/analytics/components/bi/BIAIInsights.tsx` |
+| `type` | `date` | compara | `src/features/admin/hooks/useDataImport.ts` |
 | `type` | `degradation` | escreve | `src/components/design-system/hooks/PredictionHooksDemos.tsx` |
 | `type` | `delay` | compara, escreve | `src/features/analytics/components/bi/executive/KPIAlertsTab.tsx`<br>`src/features/analytics/hooks/useKPIs.ts` |
 | `type` | `delayed` | escreve | `src/components/dashboard/AlertsWidget.tsx`<br>`src/features/notifications/hooks/usePushNotifications.ts` |
@@ -1758,7 +1947,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `high_risk` | escreve | `src/features/notifications/hooks/useMLPredictionNotifications.ts` |
 | `type` | `important` | compara | `src/components/knowledge/TechnicalSheetTab.tsx` |
 | `type` | `improved` | compara, escreve | `src/components/design-system/sections/ChangelogSection.tsx` |
-| `type` | `info` | escreve | `src/components/abc/AIFinancialAdvisor.tsx`<br>`src/components/feedback/FeedbackProvider.tsx`<br>`src/components/operators/AIWorkforceAdvisor.tsx`<br>`src/contexts/NotificationsContext.tsx`<br>`src/features/analytics/components/bi/AIInsights.tsx`<br>… +6 |
+| `type` | `info` | escreve | `src/components/abc/AIFinancialAdvisor.tsx`<br>`src/components/feedback/FeedbackProvider.tsx`<br>`src/contexts/NotificationsContext.tsx`<br>`src/features/analytics/components/bi/BIAIInsights.tsx`<br>`src/features/analytics/components/energy/AIEnergyAdvisor.tsx`<br>… +4 |
+| `type` | `integer` | compara, escreve | `src/features/admin/components/audit/AuditDataImportTab.tsx`<br>`src/features/admin/hooks/useDataImport.ts` |
 | `type` | `integrity` | escreve | `src/features/admin/components/audit/AuditAIAdvisor.tsx` |
 | `type` | `inventory` | escreve | `src/components/inventory/QRLabelModal.tsx`<br>`src/features/inventory/components/inventory-page/BatchQRLabelModal.tsx` |
 | `type` | `job` | compara, escreve | `src/components/kanban/DraggableJobCard.tsx`<br>`src/components/qrcode/QRScanner.tsx`<br>`src/features/analytics/components/oee/OEELossDrilldown.tsx`<br>`src/features/jobs/hooks/useKanbanDragDrop.ts` |
@@ -1770,7 +1960,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `loss` | compara, escreve | `src/features/analytics/components/bi/executive/KPIAlertsTab.tsx`<br>`src/features/analytics/hooks/useKPIs.ts` |
 | `type` | `loss_rate` | compara | `src/components/operators/CreateGoalModal.tsx`<br>`src/components/operators/GoalAlertsWidget.tsx`<br>`src/components/operators/GoalsHistoryCard.tsx`<br>`src/components/operators/OperatorGoalsCard.tsx`<br>`src/components/operators/OperatorGoalsTab.tsx`<br>… +1 |
 | `type` | `machine` | escreve | `src/components/calendar/CalendarTimeline.tsx`<br>`src/components/machines/MachineQRDialog.tsx`<br>`src/features/analytics/components/oee/OEERankingGap.tsx` |
-| `type` | `maintenance` | compara, escreve | `src/components/autonomous/AutonomousEventLog.tsx`<br>`src/components/design-system/hooks/PredictionHooksDemos.tsx`<br>`src/features/notifications/components/NotificationCard.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/hooks/useTPMNotifications.ts`<br>… +1 |
+| `type` | `maintenance` | compara, escreve | `src/components/autonomous/AutonomousEventLog.tsx`<br>`src/components/design-system/hooks/PredictionHooksDemos.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/hooks/useTPMNotifications.ts`<br>`src/features/notifications/lib/notificationsListFilter.ts`<br>… +1 |
 | `type` | `maintenance-report` | escreve | `src/features/maintenance/components/ExecutionDetailsModal.tsx` |
 | `type` | `maintenance_needed` | compara | `src/features/analytics/hooks/useMLPredictions.ts`<br>`src/features/notifications/hooks/useMLPredictionNotifications.ts` |
 | `type` | `maintenance_recommendation` | escreve | `src/features/notifications/hooks/useMLPredictionNotifications.ts` |
@@ -1779,6 +1969,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `ml_prediction` | escreve | `src/features/notifications/hooks/useMLPredictionNotifications.ts` |
 | `type` | `new` | compara, escreve | `src/components/design-system/sections/ChangelogSection.tsx` |
 | `type` | `new_device` | escreve | `supabase/functions/new-device-alert/index.ts` |
+| `type` | `numeric` | compara, escreve | `src/features/admin/components/audit/AuditDataImportTab.tsx`<br>`src/features/admin/hooks/useDataImport.ts` |
 | `type` | `occupancy` | escreve | `src/features/analytics/hooks/useKPIs.ts` |
 | `type` | `oee-alert` | escreve | `src/features/production/hooks/useOEEAlerts.ts` |
 | `type` | `operator_badge` | escreve | `src/components/operators/OperatorQRBadgeDialog.tsx` |
@@ -1793,7 +1984,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `personal` | compara | `src/features/notifications/components/NotificationsList.tsx`<br>`src/pages/NotificationsPage.tsx` |
 | `type` | `pie` | compara | `src/components/loading/SkeletonLibrary.tsx` |
 | `type` | `pieces_produced` | compara | `src/components/operators/CreateGoalModal.tsx`<br>`src/components/operators/GoalAlertsWidget.tsx`<br>`src/components/operators/OperatorGoalsCard.tsx`<br>`src/components/operators/OperatorGoalsTab.tsx` |
-| `type` | `prediction` | compara, escreve | `src/features/notifications/components/NotificationCard.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/pages/NotificationsPage.tsx` |
+| `type` | `prediction` | compara, escreve | `src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/lib/notificationsListFilter.ts`<br>`src/pages/NotificationsPage.tsx` |
 | `type` | `priority` | compara, escreve | `src/pages/Bitrix24ConfigPage.tsx` |
 | `type` | `production_without_machine` | escreve | `src/features/admin/hooks/useOrphanedDataDetection.ts` |
 | `type` | `profit` | escreve | `src/components/abc/AIFinancialAdvisor.tsx` |
@@ -1815,32 +2006,34 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `security` | escreve | `src/features/admin/components/audit/AuditAIAdvisor.tsx` |
 | `type` | `setup` | compara, escreve | `src/components/planning/AISuggestionDetails.tsx`<br>`src/components/planning/pending-queue/SmartSuggestionsSection.tsx`<br>`src/pages/PendingQueue.tsx` |
 | `type` | `sine` | escreve | `src/components/qrcode/scanHistorySounds.ts`<br>`src/features/notifications/hooks/useNotificationSounds.ts` |
-| `type` | `spring` | escreve | `src/components/digital-twin/CostSimulationCard.tsx`<br>`src/components/feedback/CelebrationMoment.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/mobile/PullToRefresh.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>… +9 |
+| `type` | `spring` | escreve | `src/components/digital-twin/CostSimulationCard.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/mobile/PullToRefresh.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/onboarding/OnboardingTour.tsx`<br>… +8 |
 | `type` | `square` | escreve | `src/features/notifications/hooks/useNotificationSounds.ts` |
 | `type` | `started` | escreve | `src/components/dashboard/ActivityFeedWidget.tsx` |
 | `type` | `status` | escreve | `src/features/notifications/hooks/usePushNotifications.ts` |
 | `type` | `stuckJobs` | compara, escreve | `src/pages/AlertsDashboard.tsx` |
-| `type` | `success` | compara, escreve | `src/components/feedback/FeedbackProvider.tsx`<br>`src/components/operators/AIWorkforceAdvisor.tsx`<br>`src/features/analytics/components/bi/AIInsights.tsx`<br>`src/features/analytics/components/bi/BIAIInsights.tsx`<br>`src/features/analytics/components/energy/AIEnergyAdvisor.tsx`<br>… +4 |
-| `type` | `summary` | compara, escreve | `src/features/notifications/components/NotificationCard.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/pages/NotificationsPage.tsx` |
+| `type` | `success` | compara, escreve | `src/components/feedback/FeedbackProvider.tsx`<br>`src/features/analytics/components/bi/BIAIInsights.tsx`<br>`src/features/analytics/components/energy/AIEnergyAdvisor.tsx`<br>`src/features/notifications/components/InAppNotificationWatcher.tsx`<br>`src/features/notifications/components/ToastWithUndo.tsx`<br>… +2 |
+| `type` | `summary` | compara, escreve | `src/features/notifications/components/NotificationsList.tsx`<br>`src/pages/NotificationsPage.tsx` |
 | `type` | `sync` | escreve | `src/components/autonomous/AutonomousEventLog.tsx` |
 | `type` | `technique` | compara, escreve | `src/components/calendar/CalendarTimeline.tsx`<br>`src/features/analytics/components/oee/OEERankingGap.tsx`<br>`src/pages/Bitrix24ConfigPage.tsx` |
-| `type` | `tip` | escreve | `src/components/operators/AIWorkforceAdvisor.tsx`<br>`src/features/analytics/components/energy/AIEnergyAdvisor.tsx` |
+| `type` | `text` | compara, escreve | `src/features/admin/components/audit/AuditDataImportTab.tsx`<br>`src/features/admin/hooks/useDataImport.ts` |
+| `type` | `timestamp` | compara, escreve | `src/features/admin/components/audit/AuditDataImportTab.tsx`<br>`src/features/admin/hooks/useDataImport.ts` |
+| `type` | `tip` | escreve | `src/features/analytics/components/energy/AIEnergyAdvisor.tsx` |
 | `type` | `totp` | escreve | `src/features/auth/hooks/useMFA.ts` |
 | `type` | `triangle` | escreve | `src/components/qrcode/scanHistorySounds.ts` |
 | `type` | `upcoming` | escreve | `src/features/notifications/hooks/useTPMNotifications.ts` |
 | `type` | `update_job` | compara, escreve | `src/lib/offline/offlineQueue.ts`<br>`src/lib/offline/replayPendingAction.ts`<br>`src/lib/offlineStorage.ts` |
 | `type` | `urgent` | compara | `src/pages/NotificationsPage.tsx` |
-| `type` | `warning` | compara, escreve | `src/components/dashboard/AlertsWidget.tsx`<br>`src/components/feedback/FeedbackProvider.tsx`<br>`src/components/knowledge/TechnicalSheetTab.tsx`<br>`src/components/operators/AIWorkforceAdvisor.tsx`<br>`src/features/analytics/components/bi/AIInsights.tsx`<br>… +9 |
+| `type` | `uuid` | compara, escreve | `src/features/admin/components/audit/AuditDataImportTab.tsx`<br>`src/features/admin/hooks/useDataImport.ts` |
+| `type` | `warning` | compara, escreve | `src/components/dashboard/AlertsWidget.tsx`<br>`src/components/feedback/FeedbackProvider.tsx`<br>`src/components/knowledge/TechnicalSheetTab.tsx`<br>`src/features/analytics/components/bi/BIAIInsights.tsx`<br>`src/features/analytics/components/energy/AIEnergyAdvisor.tsx`<br>… +7 |
 | `type` | `webhook` | compara | `src/components/integrations/Bitrix24SyncHistory.tsx` |
 | `type` | `window` | escreve | `public/sw.js` |
-| `role` | `admin` | compara, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/features/admin/components/security/PermissionMatrix.tsx`<br>`src/features/auth/components/AuthProvider.tsx`<br>… +4 |
+| `role` | `admin` | compara, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/features/admin/components/security/PermissionMatrix.tsx`<br>`src/features/auth/components/AuthProvider.tsx`<br>… +3 |
 | `role` | `assistant` | compara, escreve | `src/components/assistant/TechnicalAssistant.tsx`<br>`src/components/technical-assistant/ChatArea.tsx`<br>`src/components/technical-assistant/ChatMessage.tsx`<br>`src/pages/TechnicalAssistantPage.tsx` |
-| `role` | `coordinator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentsList.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/features/auth/components/AuthProvider.tsx`<br>… +5 |
-| `role` | `manager` | compara | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>`src/features/auth/components/AuthProvider.tsx` |
-| `role` | `operator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/layout/OperatorMachinesIndicator.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>… +6 |
+| `role` | `coordinator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentsList.tsx`<br>`src/components/knowledge/TechnicalSheetVersionsTab.tsx`<br>`src/components/knowledge/editor/EditorBasicInfo.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>… +12 |
+| `role` | `manager` | compara | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>`src/features/admin/hooks/useMfaStatus.ts`<br>… +1 |
+| `role` | `operator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/layout/OperatorMachinesIndicator.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>… +8 |
 | `role` | `system` | escreve | `supabase/functions/ml-predictions/index.ts`<br>`supabase/functions/technical-assistant/index.ts` |
 | `role` | `user` | compara, escreve | `src/components/assistant/TechnicalAssistant.tsx`<br>`src/components/technical-assistant/ChatArea.tsx`<br>`src/components/technical-assistant/ChatMessage.tsx`<br>`src/hooks/useTechnicalConversations.ts`<br>`src/pages/TechnicalAssistantPage.tsx`<br>… +2 |
-| `status` | `Bom` | escreve | `src/components/design-system/sections/code-quality/CodeQualityPerformanceTab.tsx` |
 | `status` | `Cancelado` | escreve | `src/components/design-system/sections/tables/BasicAndStripedTables.tsx`<br>`src/components/design-system/sections/tables/InteractiveTables.tsx` |
 | `status` | `Conectado` | escreve | `src/components/settings/SettingsBackupTab.tsx` |
 | `status` | `Configurar` | escreve | `src/components/settings/SettingsBackupTab.tsx` |
@@ -1848,13 +2041,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `Pago` | compara, escreve | `src/components/design-system/sections/tables/BasicAndStripedTables.tsx`<br>`src/components/design-system/sections/tables/InteractiveTables.tsx` |
 | `status` | `Pendente` | compara, escreve | `src/components/design-system/sections/tables/BasicAndStripedTables.tsx`<br>`src/components/design-system/sections/tables/InteractiveTables.tsx` |
 | `status` | `SUBSCRIBED` | compara | `src/pages/NotificationsPage.tsx` |
+| `status` | `Status` | escreve | `src/features/maintenance/components/ExecutionRecordView.tsx` |
 | `status` | `active` | compara | `src/components/traceability/TraceabilityStatsCards.tsx`<br>`src/pages/TraceabilityPage.tsx` |
 | `status` | `approved` | compara, escreve | `src/components/documents/DocumentViewer.tsx`<br>`src/components/documents/DocumentsList.tsx`<br>`src/components/settings/PasswordResetRequests.tsx`<br>`src/features/maintenance/components/ExecutionDetailsModal.tsx`<br>`src/features/maintenance/components/ExecutionRecordView.tsx`<br>… +5 |
 | `status` | `blocked` | compara | `src/components/traceability/TraceabilityStatsCards.tsx` |
-| `status` | `buffer` | compara | `src/features/jobs/hooks/useSchedulingData.ts`<br>`src/features/production/hooks/useOperatorDashboardData.ts` |
 | `status` | `cancelled` | compara, escreve, filtra | `src/components/jobs/JobDetailsModal.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/shift/PendingTasksPanel.tsx`<br>`src/features/jobs/services/jobsService.ts`<br>`src/features/maintenance/components/TPMExecutionHistory.tsx`<br>… +5 |
 | `status` | `completed` | compara, escreve, filtra | `src/components/shift/PendingTasksPanel.tsx`<br>`src/features/maintenance/components/ExecutionDetailsModal.tsx`<br>`src/features/maintenance/components/ExecutionRecordView.tsx`<br>`src/features/maintenance/components/MachineTPMPanel.tsx`<br>`src/features/maintenance/components/MachineTPMTimeline.tsx`<br>… +7 |
-| `status` | `concluido` | compara, escreve | `src/pages/CodeQualityDashboard.tsx` |
 | `status` | `connected` | compara, escreve | `src/components/integrations/IntegrationHub.tsx`<br>`src/features/analytics/hooks/useRealtimeConnection.ts` |
 | `status` | `connecting` | compara | `src/components/dashboard/RealtimeIndicator.tsx` |
 | `status` | `correction_requested` | compara, escreve | `src/features/maintenance/components/ExecutionDetailsModal.tsx`<br>`src/features/maintenance/components/ExecutionRecordView.tsx`<br>`src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
@@ -1864,9 +2056,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `disconnected` | escreve | `src/components/integrations/IntegrationHub.tsx` |
 | `status` | `draft` | compara, escreve | `src/features/maintenance/components/TPMNotificationTemplates.tsx`<br>`src/hooks/technical-sheets/technicalSheetsTypes.ts` |
 | `status` | `error` | compara | `src/components/integrations/Bitrix24SyncHistory.tsx` |
-| `status` | `fail` | compara, escreve | `src/features/admin/components/security/SecurityOverviewCard.tsx`<br>`src/features/maintenance/hooks/useTPMLifecycleMutations.ts`<br>`src/lib/simulation.ts`<br>`src/pages/SimulationDashboard.tsx`<br>`supabase/functions/health-monitor/index.ts` |
+| `status` | `fail` | compara, escreve | `src/features/admin/components/security/SecurityOverviewCard.tsx`<br>`src/features/admin/hooks/useEdgeHealthHistory.ts`<br>`src/features/maintenance/hooks/useTPMLifecycleMutations.ts`<br>`src/lib/simulation.ts`<br>`src/pages/SimulationDashboard.tsx`<br>… +1 |
 | `status` | `failed` | compara, escreve | `src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`supabase/functions/tpm-notifications/index.ts` |
-| `status` | `failure` | escreve | `src/features/notifications/hooks/useTPMNotifications.ts` |
 | `status` | `finished` | compara, escreve, filtra | `src/components/calendar/JobQuickActions.tsx`<br>`src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`src/components/jobs/JobDetailsModal.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/jobs/JobTraceabilityTab.tsx`<br>… +41 |
 | `status` | `fulfilled` | compara | `src/features/auth/components/AuthProvider.tsx`<br>`src/hooks/abc/useABCMutations.ts`<br>`supabase/functions/send-email-report/index.ts` |
 | `status` | `good` | escreve | `src/components/operator/ProductionTimer.tsx` |
@@ -1876,7 +2067,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `in_triage` | compara, escreve | `src/features/packaging/components/PackagingStatsCards.tsx`<br>`src/features/packaging/hooks/usePackagingSettings.ts`<br>`src/pages/PackagingDashboard.tsx`<br>`src/pages/PackagingKioskPage.tsx` |
 | `status` | `logged_only` | escreve | `supabase/functions/webhook-handler/index.ts` |
 | `status` | `normal` | escreve | `src/hooks/useTechniqueCapacityAlerts.ts` |
-| `status` | `not_implemented` | escreve | `supabase/functions/image-optimizer/index.ts` |
+| `status` | `ok` | escreve | `supabase/migrations/20261207170000_g18_manutencao_autonoma.sql` |
 | `status` | `on_hold` | compara | `src/features/packaging/components/PackagingTaskDetail.tsx`<br>`src/features/packaging/hooks/usePackagingSettings.ts`<br>`src/pages/PackagingDashboard.tsx` |
 | `status` | `open` | compara, escreve, filtra | `src/components/shift/HandoverDetailsModal.tsx`<br>`src/components/shift/OccurrencesPanel.tsx`<br>`src/hooks/shift-handover/shiftHandoverTypes.ts`<br>`src/pages/ShiftHandoverPage.tsx` |
 | `status` | `overdue` | compara, escreve | `src/components/design-system/hooks/MaintenanceOperatorDemos.tsx` |
@@ -1884,22 +2075,23 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `partial` | compara, escreve | `src/components/integrations/Bitrix24SyncHistory.tsx`<br>`supabase/functions/webhook-handler/index.ts` |
 | `status` | `pass` | compara, escreve | `src/features/admin/components/security/SecurityOverviewCard.tsx`<br>`src/features/maintenance/components/MaintenanceExecutionModal.tsx`<br>`src/features/maintenance/hooks/types.ts`<br>`src/lib/simulation.ts`<br>`src/pages/SimulationDashboard.tsx`<br>… +2 |
 | `status` | `paused` | compara, escreve | `src/components/calendar/JobQuickActions.tsx`<br>`src/components/dashboard/LiveMachineStatusPanel.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/kanban/DraggableJobCard.tsx`<br>`src/components/kiosk/KioskMode.tsx`<br>… +8 |
-| `status` | `pending` | compara, escreve, filtra | `src/components/dashboard/ShiftHandoverWidget.tsx`<br>`src/components/documents/DocumentViewer.tsx`<br>`src/components/logistics/CreateShipmentModal.tsx`<br>`src/components/settings/PasswordResetRequests.tsx`<br>`src/components/shift/HandoverDetailsModal.tsx`<br>… +18 |
+| `status` | `pending` | compara, escreve, filtra | `src/components/dashboard/ShiftHandoverWidget.tsx`<br>`src/components/documents/DocumentViewer.tsx`<br>`src/components/logistics/CreateShipmentModal.tsx`<br>`src/components/settings/PasswordResetRequests.tsx`<br>`src/components/shift/HandoverDetailsModal.tsx`<br>… +17 |
 | `status` | `pending_acceptance` | compara, escreve | `src/components/shift/HandoverDetailsModal.tsx`<br>`src/hooks/shift-handover/useShiftHandoverMutations.ts`<br>`src/pages/ShiftHandoverPage.tsx` |
 | `status` | `processing` | compara | `src/features/maintenance/components/TPMNotificationQueue.tsx` |
 | `status` | `producing` | compara | `src/components/dashboard/LiveMachineStatusPanel.tsx` |
 | `status` | `production` | compara, escreve, filtra | `src/components/calendar/AgendaView.tsx`<br>`src/components/calendar/JobQuickActions.tsx`<br>`src/components/dashboard/LiveMachineStatusPanel.tsx`<br>`src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`src/components/digital-twin/FactoryFloorMap.tsx`<br>… +37 |
+| `status` | `provider_not_configured` | compara, escreve | `src/features/maintenance/components/TPMNotificationLogs.tsx`<br>`src/features/notifications/hooks/useTPMNotifications.ts`<br>`supabase/functions/send-push-notification/index.ts` |
 | `status` | `published` | compara, escreve, filtra | `src/components/knowledge/KnowledgeStatusBadge.tsx`<br>`src/features/jobs/hooks/useJobInventoryCheck.ts`<br>`src/features/maintenance/components/TPMNotificationTemplates.tsx` |
 | `status` | `quarantine` | compara | `src/components/traceability/TraceabilityStatsCards.tsx` |
 | `status` | `queue` | compara, escreve, filtra | `src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/features/admin/hooks/useBIExport.ts`<br>`src/features/analytics/components/bi/FuturisticBI.tsx`<br>`src/features/jobs/hooks/useDuplicateJob.ts`<br>… +10 |
 | `status` | `read` | compara, escreve, filtra | `src/features/notifications/hooks/useNotifications.ts` |
 | `status` | `ready` | compara, escreve, filtra | `src/components/dashboard/AlertsWidget.tsx`<br>`src/components/dashboard/BufferPromotionStatus.tsx`<br>`src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/kiosk/KioskMode.tsx`<br>… +8 |
 | `status` | `ready_to_ship` | compara, escreve | `src/features/packaging/components/PackagingStatsCards.tsx`<br>`src/features/packaging/components/PackagingTaskDetail.tsx`<br>`src/features/packaging/hooks/usePackagingQuality.ts`<br>`src/features/packaging/hooks/usePackagingSettings.ts`<br>`src/features/packaging/hooks/usePackagingThroughput.ts`<br>… +3 |
-| `status` | `rejected` | compara, escreve | `src/components/documents/DocumentsList.tsx`<br>`src/components/settings/PasswordResetRequests.tsx`<br>`src/hooks/abc/useABCMutations.ts`<br>`src/hooks/useDocuments.ts`<br>`src/pages/KanbanBoard.tsx`<br>… +1 |
+| `status` | `rejected` | compara, escreve | `src/components/documents/DocumentsList.tsx`<br>`src/components/settings/PasswordResetRequests.tsx`<br>`src/hooks/abc/useABCMutations.ts`<br>`src/hooks/useDocuments.ts`<br>`src/pages/KanbanBoard.tsx`<br>… +2 |
 | `status` | `returned` | compara | `src/pages/LogisticsPage.tsx` |
 | `status` | `review_needed` | compara | `src/components/knowledge/KnowledgeStatusBadge.tsx` |
 | `status` | `rework` | compara, escreve | `src/components/jobs/JobQuickActions.tsx`<br>`src/features/jobs/hooks/useSchedulingData.ts`<br>`src/features/production/hooks/useOperatorDashboardData.ts`<br>`src/hooks/useAlertCount.ts`<br>`src/pages/AlertsDashboard.tsx`<br>… +3 |
-| `status` | `scheduled` | compara, escreve | `src/components/calendar/QuickJobDrawer.tsx`<br>`src/components/dashboard/AlertScheduleModal.tsx`<br>`src/components/design-system/hooks/MaintenanceOperatorDemos.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/kanban/DraggableJobCard.tsx`<br>… +8 |
+| `status` | `scheduled` | compara, escreve | `src/components/calendar/QuickJobDrawer.tsx`<br>`src/components/design-system/hooks/MaintenanceOperatorDemos.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/kanban/DraggableJobCard.tsx`<br>`src/features/admin/components/audit/AuditEntryCard.tsx`<br>… +7 |
 | `status` | `sending` | escreve | `supabase/functions/send-push-notification/index.ts` |
 | `status` | `sent` | compara, escreve | `src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`supabase/functions/cron-alert-email/index.ts`<br>`supabase/functions/send-email-report/index.ts`<br>`supabase/functions/tpm-notifications/index.ts` |
 | `status` | `string` | compara | `src/features/analytics/hooks/useBottleneckPrediction.ts`<br>`src/features/analytics/hooks/useKPIs.ts`<br>`src/features/analytics/hooks/useLoadBalancing.ts`<br>`src/features/jobs/hooks/useSmartSequencing.ts` |
@@ -1910,9 +2102,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `warn` | compara, escreve | `src/features/admin/components/security/SecurityOverviewCard.tsx` |
 | `status` | `warning` | compara | `src/components/operator/ProductionTimer.tsx`<br>`src/components/scheduling/CapacityHealthPanel.tsx`<br>`src/hooks/useTechniqueCapacityAlerts.ts` |
 | `state` | `closed` | escreve | `src/lib/circuitBreaker.ts` |
-| `state` | `collapsed` | compara | `src/components/ui/sidebar.tsx` |
 | `state` | `error` | compara | `src/components/design-system/hooks/PredictionHooksDemos.tsx` |
-| `state` | `expanded` | escreve | `src/components/ui/sidebar.tsx` |
 | `state` | `half_open` | compara | `src/lib/circuitBreaker.ts` |
 | `state` | `idle` | compara | `src/components/design-system/hooks/PredictionHooksDemos.tsx` |
 | `state` | `loading` | compara | `src/components/design-system/hooks/PredictionHooksDemos.tsx` |
@@ -1922,6 +2112,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `state` | `suspended` | compara | `src/components/layout/QuickFavoritesBar.tsx`<br>`src/features/notifications/hooks/useNotificationSounds.ts`<br>`src/hooks/useThemeSound.ts`<br>`src/lib/soundFeedback.ts` |
 | `login_status` | `failed` | filtra | `src/features/admin/hooks/useMonitoringData.ts` |
 | `sheet_status` | `draft` | escreve | `src/integrations/supabase/types.ts` |
+| `tipo` | `ok_nao_ok` | escreve | `supabase/migrations/20261207170000_g18_manutencao_autonoma.sql` |
 
 ### E.4 Enums e listas de valores
 
@@ -1937,11 +2128,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | HistoryPeriodPreset | today \| 7d \| 30d \| all \| custom | `src/features/admin/components/audit/HistoryPeriodFilter.tsx` |
 | ActivityType | create \| update \| delete \| view \| login \| logout \| settings \| error \| success \| warning | `src/features/admin/hooks/useActivityLog.ts` |
 | ExportFormat | csv \| json | `src/features/admin/hooks/useDataExport.ts` |
+| ImportColumnType | text \| numeric \| integer \| uuid \| date \| timestamp | `src/features/admin/hooks/useDataImport.ts` |
 | MonitoringWindow | 1h \| 24h \| 7d | `src/features/admin/hooks/useMonitoringData.ts` |
 | KPIPeriod | day \| week \| month \| year \| all | `src/features/analytics/hooks/useKPIs.ts` |
 | ConnectionStatus | connecting \| connected \| disconnected \| error | `src/features/analytics/hooks/useRealtimeConnection.ts` |
+| AuthErrorKind | geo-blocked \| ip-blocked \| lockout \| credentials | `src/features/auth/services/classificarErroLogin.ts` |
 | AppRole | coordinator \| operator \| manager \| admin | `src/features/auth/types/auth.types.ts` |
 | InventoryCategory | ink \| screen \| solvent \| consumable \| other | `src/features/inventory/hooks/useInventory.ts` |
+| INVENTORY_CATEGORIES | { value: 'ink', label: 'Tintas' }, { value: 'screen', label: 'Telas' }, { value: 'solvent', label: 'Solventes' }, { value: 'consumable', label: 'Consumíveis' }, { value: 'other', label: 'Outros' }, | `src/features/inventory/types/inventory.schema.ts` |
 | SortField | orderNumber \| client \| scheduledDate \| priority \| quantity \| created_at | `src/features/jobs/lib/pending-queue.ts` |
 | SortDirection | asc \| desc | `src/features/jobs/lib/pending-queue.ts` |
 | SlaLevel | ok \| warning \| overdue | `src/features/packaging/hooks/usePackagingSettings.ts` |
@@ -1951,6 +2145,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SkillLevel | basic \| advanced \| expert | `src/features/production/hooks/useOperatorSkills.ts` |
 | HapticPattern | light \| medium \| heavy \| selection \| success \| warning \| error | `src/hooks/use-haptic-feedback.tsx` |
 | SwipeDirection | left \| right \| up \| down | `src/hooks/use-swipe-gesture.tsx` |
+| SheetCatalogKind | materials \| product-categories | `src/hooks/technical-sheets/useSheetCatalogMutations.ts` |
 | CircuitState | closed \| open \| half_open | `src/lib/circuitBreaker.ts` |
 | ErrorSeverity | info \| warning \| error \| critical | `src/lib/errorHandling.ts` |
 | LogLevel | debug \| info \| warn \| error \| critical | `src/lib/logger.ts` |
@@ -1968,8 +2163,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | ViewMode | daily \| weekly \| kanban \| list \| occupancy \| alerts | `src/types/scheduling.ts` |
 | AppRole | admin \| manager \| coordinator \| operator | `supabase/functions/_shared/auth.ts` |
 | Aal | aal1 \| aal2 | `supabase/functions/_shared/auth.ts` |
+| CheckStatus | pass \| warn \| fail | `supabase/functions/_shared/checkStatus.ts` |
 | RegistroAlerta | confirmado \| aviso_no_app \| nada | `supabase/functions/_shared/emailDelivery.ts` |
 | LogLevel | debug \| info \| warn \| error | `supabase/functions/_shared/logger.ts` |
+| RateGuardBucket | memory-global \| memory-ip \| per-ip \| global | `supabase/functions/_shared/publicRateGuard.ts` |
 
 ## F. Validações de entrada
 
@@ -1979,9 +2176,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   { order_number: z.string().min(1, 'OS obrigatória'), client: z.string().min(1, 'Cliente obrigatório'), product: z.string().min(1, 'Produto obrigatório'), quantity: z.string().min(1, 'Qtd obrigatória'), technique_id: z.string().min(1, 'Técnica obrigatória'), machine_id: z.string().min(1, 'Máquina obrigatória'), start_time: z.string().min(1, 'Início obrigatório'), end_time: z.string().min(1, 'Fim obrigatório'), }
   ```
-- **jobEditSchema** (`src/components/jobs/JobDetailsModal.tsx`, z.object):
+- **jobEditSchema** (`src/components/jobs/JobDetailsModal.tsx`, derivado de `jobEditFieldsSchema`, encadeia pick):
   ```ts
-  { order_number: z.string().min(1, 'Número da OS é obrigatório'), client: z.string().min(1, 'Cliente é obrigatório'), product: z.string().min(1, 'Produto é obrigatório'), quantity: z.number().min(1, 'Quantidade é obrigatória'), gravure_color: z.string().optional(), notes: z.string().optional(), priority: z.enum(['low', 'medium', 'high', 'urgent']), }
+  jobEditFieldsSchema.pick({ order_number: true, client: true, product: true, gravure_color: true, notes: true, priority: true, quantity: true, })
   ```
 - **formSchema** (`src/components/shift/CreateHandoverModal.tsx`, z.object):
   ```ts
@@ -2011,6 +2208,38 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   cronP95DailyRowSchema
   ```
+- **cspReportSchema** (`src/features/admin/hooks/useCspViolationReports.ts`, z.object):
+  ```ts
+  { id: z.string(), document_uri: z.string().nullish(), violated_directive: z.string().nullish(), effective_directive: z.string().nullish(), blocked_uri: z.string().nullish(), source_file: z.string().nullish(), line_number: z.number().nullish(), disposition: z.string().nullish(), created_at: z.string(), }
+  ```
+- **parsed** (`src/features/admin/hooks/useCspViolationReports.ts`, z.array):
+  ```ts
+  cspReportSchema
+  ```
+- **edgeCheckStatusSchema** (`src/features/admin/hooks/useEdgeHealthHistory.ts`, z.enum):
+  ```ts
+  ["pass", "warn", "fail"]
+  ```
+- **edgeCheckSchema** (`src/features/admin/hooks/useEdgeHealthHistory.ts`, z.object):
+  ```ts
+  { status: z.unknown().optional(), time: z.string().optional(), observedUnit: z.string().nullish(), observedValue: z.number().nullish(), }
+  ```
+- **edgeHealthRowSchema** (`src/features/admin/hooks/useEdgeHealthHistory.ts`, z.object):
+  ```ts
+  { id: z.string(), status: z.unknown(), checks: z.record(z.string(), edgeCheckSchema).nullish(), latency_ms: z.number().nullish(), source: z.string(), captured_at: z.string(), }
+  ```
+- **parsed** (`src/features/admin/hooks/useEdgeHealthHistory.ts`, z.array):
+  ```ts
+  edgeHealthRowSchema
+  ```
+- **systemMetricsSnapshotSchema** (`src/features/admin/hooks/useSystemMetrics.ts`, z.object):
+  ```ts
+  { id: z.string(), collected_at: z.string(), metrics: z.record(z.string(), z.unknown()).default({}), }
+  ```
+- **parsed** (`src/features/admin/hooks/useSystemMetrics.ts`, z.array):
+  ```ts
+  systemMetricsSnapshotSchema
+  ```
 - **overallStatusSchema** (`src/features/admin/hooks/useSystemStatusSummary.ts`, z.enum):
   ```ts
   ["operational", "degraded", "outage", "unknown"]
@@ -2022,6 +2251,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **parsed** (`src/features/admin/hooks/useSystemStatusSummary.ts`, z.array):
   ```ts
   systemStatusSummarySchema
+  ```
+- **inventoryCategorySchema** (`src/features/inventory/types/inventory.schema.ts`, z.enum):
+  ```ts
+  ['ink', 'screen', 'solvent', 'consumable', 'other']
+  ```
+- **inventoryItemFormSchema** (`src/features/inventory/types/inventory.schema.ts`, z.object):
+  ```ts
+  { name: z.string().trim().min(2, 'Dê um nome com pelo menos 2 letras').max(120, 'No máximo 120 caracteres'), category: inventoryCategorySchema, unit: z.string().trim().min(1, 'Informe a unidade (ex.: kg, L, un)').max(16, 'No máximo 16 caracteres'), min_stock_level: z .number({ error: 'Informe um número' }) .min(0, 'O mínimo não pode ser negativo') .max(1_000_000, 'Valor acima do limite'), price_per_unit: z .number({ error: 'Informe um número' }) .min(0, 'O preço não pode ser negativo') .max(1_000_000, 'Valor acima do limite'), location: z.string().trim().max(80, 'No máximo 80 caracteres').optional().or(z.literal('')), specification: z.string().trim().max(500, 'No máximo 500 caracteres').optional().or(z.literal('')), }
   ```
 - **jobStatusSchema** (`src/features/jobs/types/job.schema.ts`, z.enum):
   ```ts
@@ -2039,9 +2276,22 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   { id: uuidDoBanco, order_number: z.string().min(1, 'Número do pedido é obrigatório').max(100, 'Número do pedido muito longo'), client: z.string().min(1, 'Cliente é obrigatório').max(200, 'Nome do cliente muito longo'), product: z.string().min(1, 'Produto é obrigatório').max(200, 'Nome do produto muito longo'), quantity: z.number().int().positive('Quantidade deve ser positiva').max(1_000_000, 'Quantidade muito alta'), technique_id: z.string().min(1, 'Técnica é obrigatória'), machine_id: uuidDoBanco.nullable().optional(), priority: jobPrioritySchema.catch('medium'), status: jobStatusSchema.catch('queue'), estimated_duration: z.number().positive().max(43_200, 'Duração estimada não pode exceder 30 dias').default(60), scheduled_date: z.string().nullable().optional(), start_time: z.string().nullable().optional(), end_time: z.string().nullable().optional(), notes: z.string().max(2000, 'Observações muito longas').nullable().optional(), cancel_reason: z.string().max(2000, 'Motivo do cancelamento muito longo').nullable().optional(), gravure_color: z.string().max(50, 'Cor muito longa').nullable().optional(), produced_quantity: z.coerce.number().nullable().optional(), lost_pieces: z.coerce.number().nullable().optional(), }
   ```
+- **jobQuantityFromInput** (`src/features/jobs/types/job.schema.ts`, z.string, encadeia refine):
+  ```ts
+  
+  ```
+  - Regras cruzadas (refine): “Quantidade deve ser maior que zero” · “Quantidade muito alta”
 - **jobFormSchema** (`src/features/jobs/types/job.schema.ts`, derivado de `jobCamposBase`, encadeia extend, omit):
   ```ts
   jobCamposBase.omit({ id: true, status: true, produced_quantity: true, lost_pieces: true }).extend({ quantity: z.coerce.number().int().positive('Quantidade deve ser positiva').max(1_000_000, 'Quantidade muito alta'), estimated_duration: z.coerce.number().positive('Duração estimada deve ser positiva').max(43_200, 'Duração estimada não pode exceder 30 dias').default(60), })
+  ```
+- **jobFormFieldsSchema** (`src/features/jobs/types/job.schema.ts`, derivado de `jobFormSchema`, encadeia extend, omit):
+  ```ts
+  jobFormSchema .omit({ quantity: true, notes: true, gravure_color: true, machine_id: true }) .extend({ quantity: jobQuantityFromInput, notes: z.string().max(2000, 'Observações muito longas').default(''), gravure_color: z.string().max(50, 'Cor muito longa').default(''), machine_id: uuidDoBanco.or(z.literal('')).default(''), })
+  ```
+- **jobEditFieldsSchema** (`src/features/jobs/types/job.schema.ts`, derivado de `jobFormFieldsSchema`, encadeia extend, omit):
+  ```ts
+  jobFormFieldsSchema .omit({ quantity: true, machine_id: true, start_time: true, end_time: true }) .extend({ quantity: z.number().int().positive('Quantidade deve ser positiva').max(1_000_000, 'Quantidade muito alta'), })
   ```
 - **lotSchema** (`src/features/jobs/types/lot.schema.ts`, z.object):
   ```ts
@@ -2149,11 +2399,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   { email: z.string().email(t('auth.invalidEmail')), password: z.string().min(6, t('auth.passwordMinLength', { min: 6 })) }
   ```
-- **jobSchema** (`src/pages/NewJobPage.tsx`, z.object):
+- **jobSchema** (`src/pages/NewJobPage.tsx`, derivado de `jobFormFieldsSchema`, encadeia extend):
   ```ts
-  { order_number: z.string().min(1, 'Número da OS é obrigatório').trim(), client: z.string().min(1, 'Cliente é obrigatório').trim(), product: z.string().min(1, 'Produto é obrigatório').trim(), quantity: z.string().refine(v => !isNaN(parseInt(v, 10)) && parseInt(v, 10) > 0, { message: 'Quantidade deve ser um número maior que zero' }), technique_id: z.string().min(1, 'Técnica é obrigatória'), machine_id: z.string().optional(), start_time: z.string().optional(), end_time: z.string().optional(), notes: z.string().optional(), priority: z.string().default('medium'), gravure_color: z.string().optional(), }
+  jobFormFieldsSchema.extend({ start_time: z.string().max(5).default(''), end_time: z.string().max(5).default(''), })
   ```
-  - Regras cruzadas (refine): “Quantidade deve ser um número maior que zero”
 - **passwordSchema** (`src/pages/ResetPasswordPage.tsx`, z.object, encadeia refine):
   ```ts
   { password: newPasswordSchema(t), confirmPassword: z.string(), }
@@ -2192,7 +2441,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **ERPLotRequestSchema** (`supabase/functions/_shared/contracts.ts`, z.object):
   ```ts
-  { job_id: z.string().uuid(), lot_number: z.string().min(1), quantity: z.number().positive(), operator_id: z.string().uuid().optional(), notes: z.string().optional(), }
+  { job_id: z.string().uuid(), lot_number: z.string().min(1), quantity: z.number().positive(), product_name: z.string().min(1).optional(), notes: z.string().optional(), }
   ```
 - **ERPListResponseSchema** (`supabase/functions/_shared/contracts.ts`, z.object):
   ```ts
@@ -2224,7 +2473,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **lockoutRequestSchema** (`supabase/functions/_shared/validation.ts`, z.object):
   ```ts
-  { email: z.string().email("E-mail inválido"), action: z.enum(["check", "record_failure", "record_success"]), }
+  { email: z.string().email("E-mail inválido"), action: z.enum(["check", "record_failure", "record_success", "record_server_failure"]), password: z.string().min(1).optional(), }
   ```
 - **validateIPRequestSchema** (`supabase/functions/_shared/validation.ts`, z.object):
   ```ts
@@ -2237,6 +2486,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **tpmExecutionAlertWebhookSchema** (`supabase/functions/_shared/validation.ts`, z.object):
   ```ts
   { event_type: z.string().optional(), schema: z.string().optional(), table: z.string().optional(), record: z.object({ execution_id: z.string().optional().nullable(), parameter_name: z.string().optional().nullable(), actual_value: z.string().optional().nullable(), expected_range: z.string().optional().nullable(), description: z.string().optional().nullable(), severity: z.string().optional().nullable(), created_at: z.string().optional().nullable(), evidence_urls: z.array(z.string()).optional().nullable(), }).passthrough().optional().nullable(), old_record: z.record(z.string(), z.unknown()).optional().nullable(), }
+  ```
+- **updateOperatorSchema** (`supabase/functions/_shared/validation.ts`, z.object):
+  ```ts
+  { operator_id: z.string().uuid('ID do operador inválido'), full_name: z.string().trim().min(1, 'Nome é obrigatório').max(120, 'Nome muito longo'), phone: z.string().trim().max(30, 'Telefone muito longo').optional().nullable(), }
   ```
 - **cspReportSchema** (`supabase/functions/csp-report/index.ts`, z.object):
   ```ts
@@ -2252,7 +2505,6 @@ _nenhum item encontrado_
 | Campo | Restrições | Arquivo |
 |---|---|---|
 | `login-email` | type=email | `src/components/auth/AuthLoginForm.tsx` |
-| `signup-email` | type=email | `src/components/auth/AuthSignupForm.tsx` |
 | `mfa-code` | pattern=[0-9]*, max | `src/components/auth/MFALoginVerification.tsx` |
 | `form-email` | type=email | `src/components/design-system/sections/forms/FormsCompleteExample.tsx` |
 | `form-phone` | type=tel | `src/components/design-system/sections/forms/FormsCompleteExample.tsx` |
@@ -2264,11 +2516,15 @@ _nenhum item encontrado_
 | `textarea-disabled` | disabled, disabled | `src/components/design-system/sections/forms/FormsTextInputs.tsx` |
 | `modal-email` | type=email | `src/components/design-system/sections/modals/DialogExamples.tsx` |
 | `sheet-email` | type=email | `src/components/design-system/sections/modals/SheetExamples.tsx` |
+| `arquivadas-de` | type=date | `src/components/jobs/ArchivedJobsTab.tsx` |
+| `arquivadas-ate` | type=date | `src/components/jobs/ArchivedJobsTab.tsx` |
+| `loss-quantity` | type=number, min=1, step=1 | `src/components/jobs/JobLossesTab.tsx` |
 | `high` | type=number | `src/components/kanban/KanbanAIAdvisor.tsx` |
 | `medium` | type=number | `src/components/kanban/KanbanAIAdvisor.tsx` |
 | `freight` | type=number, step=0.01 | `src/components/logistics/CreateShipmentModal.tsx` |
 | `delivery-date` | type=date | `src/components/logistics/EditShipmentModal.tsx` |
 | `freight-edit` | type=number, step=0.01 | `src/components/logistics/EditShipmentModal.tsx` |
+| `failure-date` | type=date | `src/components/ml/MLPredictionAccuracyPanel.tsx` |
 | `produced` | type=number, min=0, max=job.quantity * 3 | `src/components/operator/ProductionRegistrationModal.tsx` |
 | `lost` | type=number, min=0, max=job.quantity | `src/components/operator/ProductionRegistrationModal.tsx` |
 | `email` | type=email | `src/components/operators/CreateOperatorModal.tsx` |
@@ -2282,12 +2538,19 @@ _nenhum item encontrado_
 | `verify-code` | pattern=[0-9]*, max | `src/components/settings/TwoFactorSetup.tsx` |
 | `disable-code` | pattern=[0-9]*, max | `src/components/settings/TwoFactorSetup.tsx` |
 | `password` | type=password | `src/components/traceability/ElectronicSignatureDialog.tsx` |
+| `business-config-jornada-inicio` | disabled=somenteLeitura | `src/features/admin/components/BusinessConfigCard.tsx` |
+| `business-config-jornada-fim` | disabled=somenteLeitura | `src/features/admin/components/BusinessConfigCard.tsx` |
+| `import-file` | accept=.csv,text/csv, disabled=isImporting | `src/features/admin/components/audit/AuditDataImportTab.tsx` |
 | `from-date` | type=datetime-local | `src/features/admin/components/audit/AuditFilters.tsx` |
 | `to-date` | type=datetime-local | `src/features/admin/components/audit/AuditFilters.tsx` |
+| `erp-api-key-nome` | max | `src/features/admin/components/integrations/ErpApiKeysPanel.tsx` |
 | `expires` | type=number, min=1 | `src/features/admin/components/security/BlockedIPsPanel.tsx` |
 | `max_requests` | max, type=number, min=1, max | `src/features/admin/components/security/RateLimitSettings.tsx` |
 | `window` | type=number, min=1 | `src/features/admin/components/security/RateLimitSettings.tsx` |
 | `block` | type=number, min=1 | `src/features/admin/components/security/RateLimitSettings.tsx` |
+| `field.name` | type=number, min=0, step=0.01 | `src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx` |
+| `field.name` | type=number, min=0, step=0.01 | `src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx` |
+| `tipo-manutencao-intervalo` | type=number, min=1 | `src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx` |
 | `quantity` | type=number, min=1 | `src/features/packaging/components/DefectTriageForm.tsx` |
 | `defect-photo` | accept=image/*, disabled=uploading | `src/features/packaging/components/DefectTriageForm.tsx` |
 | `packages_count` | type=number, min=1 | `src/features/packaging/components/PackagingRegisterForm.tsx` |
@@ -2301,7 +2564,7 @@ _nenhum item encontrado_
 | `kpi-target-completion` | type=number | `src/pages/KPIDashboard.tsx` |
 | `kpi-target-occupancy` | type=number | `src/pages/KPIDashboard.tsx` |
 | `kpi-target-loss` | type=number | `src/pages/KPIDashboard.tsx` |
-| `quantity` | type=number, min=1 | `src/pages/NewJobPage.tsx` |
+| `quantity` | type=number, min=1, max=1000000 | `src/pages/NewJobPage.tsx` |
 
 ## G. Fórmulas e derivações (como valores são calculados)
 
@@ -2367,17 +2630,45 @@ _nenhum item encontrado_
   ```
   return `LOT:${lot.lot_number}`;
   ```
+- **valorAtual(p: NumericParam)** — `src/features/admin/components/BusinessConfigCard.tsx`
+  ```
+  const n = Number(getConfig(p.key, p.fallback)); return Number.isFinite(n) ? n : p.fallback;
+  ```
+- **valorExibido(chave: string, atual: string)** — `src/features/admin/components/BusinessConfigCard.tsx`
+  ```
+  
+  ```
 - **computePeriodRange(preset: HistoryPeriodPreset, range?: DateRange)** — `src/features/admin/components/audit/HistoryPeriodFilter.tsx`
   ```
   fromDate?: string; toDate?: string
+  ```
+- **gerar()** — `src/features/admin/components/integrations/ErpApiKeysPanel.tsx`
+  ```
+  const apelido = nome.trim(); if (apelido.length === 0) { toast.error('Dê um nome para identificar quem vai usar a chave'); return; } const chave = await create.mutateAsync(apelido).catch(() => null); if (chave) { setChaveGerada(chave); setNome(''); }
   ```
 - **computeDrift(p95Series: Array<number | null>)** — `src/features/admin/hooks/useCronP95Daily.ts`
   ```
   const valid = p95Series.filter((v): v is number => typeof v === "number"); if (valid.length < 4) return null; const latest = valid[valid.length - 1]; const baseline = median(valid.slice(0, -1)); if (baseline === null || baseline <= 0) return null; return Math.round(((latest - baseline) / baseline) * 100);
   ```
+- **podeExportarNoServidor(tabela: string, formato: ExportFormat = 'csv')** — `src/features/admin/hooks/useDataExport.ts`
+  ```
+  return formato === 'csv' && TABELAS_EXPORTAVEIS_NO_SERVIDOR.has(tabela);
+  ```
 - **convertToCSV(data: Record<string, unknown>[], columns?: string[])** — `src/features/admin/hooks/useDataExport.ts`
   ```
   if (data.length === 0) return ''; const keys = columns ?? Object.keys(data[0]); const header = keys.join(','); const rows = data.map(row => keys.map(key => { const value = row[key]; if (value === null || value === undefined) return ''; const str = sanitizeCsvCell(String(value)); if (str.includes(',') || str.includes('"') || str.includes('\n')) { return `"${str.replace(/"/g, '""')}"`; } return str; }).join(',') ); return [header, ...rows].join('\n');
+  ```
+- **convertCell(raw: string, type: ImportColumnType)** — `src/features/admin/hooks/useDataImport.ts`
+  ```
+  value: ImportCellValue
+  ```
+- **valido(s)** — `src/features/admin/hooks/useDataImport.ts`
+  ```
+  row: number; cells: string[]; record: Record<string, ImportCellValue>
+  ```
+- **generateErpApiKey()** — `src/features/admin/hooks/useErpApiKeys.ts`
+  ```
+  const bytes = new Uint8Array(24); crypto.getRandomValues(bytes); const aleatorio = Array.from(bytes) .map((byte) => byte.toString(16).padStart(2, '0')) .join(''); return `fgv_live_${aleatorio}`;
   ```
 - **calculateChange(current: number, previous: number)** — `src/features/analytics/hooks/useExecutiveDashboard.ts`
   ```
@@ -2433,7 +2724,7 @@ _nenhum item encontrado_
   ```
 - **generatePDF()** — `src/features/maintenance/components/TPMReports.tsx`
   ```
-  setIsGenerating(true); try { const filteredRecords = getFilteredRecords(); const doc = new jsPDF(); const machineName = selectedMachineId === 'all' ? 'Todas as Máquinas' : machines.find(m => m.id === selectedMachineId)?.name; doc.setFontSize(18); doc.text('Relatório de Manutenção TPM', 14, 22); doc.setFontSize(11); doc.setTextColor(100); doc.text(`Máquina: ${machineName}`, 14, 30); doc.text(`Período: Últimos ${period} dias`, 14, 35); doc.text(`Gerado em: ${format(new Date(), 'dd/MM/yyyy HH:mm')} …
+  setIsGenerating(true); try { const filteredRecords = getFilteredRecords(); const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([ import('jspdf'), import('jspdf-autotable'), ]); const doc = new jsPDF(); const machineName = selectedMachineId === 'all' ? 'Todas as Máquinas' : machines.find(m => m.id === selectedMachineId)?.name; doc.setFontSize(18); doc.text('Relatório de Manutenção TPM', 14, 22); doc.setFontSize(11); doc.setTextColor(100); doc.text(`Máquina: ${machineName}`, 14, …
   ```
 - **generateExcel()** — `src/features/maintenance/components/TPMReports.tsx`
   ```
@@ -2442,6 +2733,10 @@ _nenhum item encontrado_
 - **generateZIP()** — `src/features/maintenance/components/TPMReports.tsx`
   ```
   setIsGenerating(true); try { const filteredRecords = getFilteredRecords(); const zip = new JSZip(); const photosFolder = zip.folder("evidencias_fotograficas"); const headers = ['Data', 'Máquina', 'Tipo', 'Técnico', 'Status', 'Downtime', 'Custo', 'Notas']; const rows = filteredRecords.map(r => [ format(new Date(r.started_at), 'dd/MM/yyyy HH:mm'), r.machine?.name || 'N/A', r.maintenance_type_id, r.performed_by_name || 'N/A', r.status, r.downtime_minutes, r.total_cost, r.notes || '' ]); const csvCo …
+  ```
+- **invalidarLista()** — `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts`
+  ```
+  
   ```
 - **invalidate()** — `src/features/packaging/hooks/usePackagingTask.ts`
   ```
@@ -2475,9 +2770,17 @@ _nenhum item encontrado_
   ```
   const level = Math.floor(points / 1000) + 1; const xp_progress = points % 1000; const xp_target = 1000; return { level, xp_progress, xp_target };
   ```
+- **invalidate()** — `src/hooks/technical-sheets/useSheetCatalogMutations.ts`
+  ```
+  queryClient.invalidateQueries({ queryKey: [kind] }); queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
+  ```
 - **validateFileMagicBytes(file: File, allowedMimeTypes: string[] = ['image/jpeg', 'image/png', 'image/webp'])** — `src/lib/file-validation.ts`
   ```
   isValid: boolean, error?: string
+  ```
+- **podeComprimir(file: File)** — `src/lib/imageCompression.ts`
+  ```
+  if (!COMPRIMIVEL.test(file.type)) return false; return typeof document !== 'undefined' && typeof createImageBitmap === 'function';
   ```
 - **generateProductivityReport(data: ProductivityReportData)** — `src/lib/productivityReport.ts`
   ```
@@ -2489,7 +2792,7 @@ _nenhum item encontrado_
   ```
 - **shouldRetry(error: unknown)** — `src/lib/queryConfig.ts`
   ```
-  if (error instanceof Error) { const code = (error as Error & { code?: string }).code; if (code && NO_RETRY_POSTGREST_CODES.has(code)) { return false; } const message = error.message.toLowerCase(); if (message.includes('network') || message.includes('fetch')) { return true; } if (message.includes('timeout') || message.includes('408')) { return true; } if (message.includes('rate limit') || message.includes('429') || message.includes('too many')) { return true; } if (message.includes('500') || mess …
+  if (isAppErrorLike(error) && !error.retryable) { return false; } if (error instanceof Error) { const code = (error as Error & { code?: string }).code; if (code && NO_RETRY_POSTGREST_CODES.has(code)) { return false; } const message = error.message.toLowerCase(); if (message.includes('network') || message.includes('fetch')) { return true; } if (message.includes('timeout') || message.includes('408')) { return true; } if (message.includes('rate limit') || message.includes('429') || message.includes( …
   ```
 - **calculateRange(page: number, pageSize: number)** — `src/lib/queryConfig.ts`
   ```
@@ -2511,10 +2814,6 @@ _nenhum item encontrado_
   ```
   const p = preset as unknown as OEEPreset; if (p.filters.period) setPeriod(p.filters.period); if (p.filters.machineId) setMachineId(p.filters.machineId); if (p.filters.techniqueId) setTechniqueId(p.filters.techniqueId); if (p.filters.shift) setShift(p.filters.shift); toast.success(`Filtro "${p.name}" aplicado`);
   ```
-- **generateLotNumber()** — `src/pages/TraceabilityPage.tsx`
-  ```
-  const date = format(new Date(), 'yyyyMMdd'); const random = Math.random().toString(36).substring(2, 6).toUpperCase(); return `LOT-${date}-${random}`;
-  ```
 - **generateOAuthState(supabase: any)** — `supabase/functions/bitrix24-sync/index.ts`
   ```
   const ts = Date.now().toString(); const nonce = crypto.randomUUID(); const keyMat = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'); if (!keyMat) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set'); const enc = new TextEncoder(); const key = await crypto.subtle.importKey('raw', enc.encode(keyMat), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(`${ts}.${nonce}`))); const sigHex = Array.from(sig).map(b => b.toString(16 …
@@ -2527,13 +2826,13 @@ _nenhum item encontrado_
   ```
   const authHeader = req.headers.get('authorization'); const apiKey = req.headers.get('x-api-key'); if (authHeader?.startsWith('Bearer ')) { const token = authHeader.slice(7); const { data: { user }, error } = await supabase.auth.getUser(token); if (!error && user) { const { data: roleRows } = await supabase .from('user_roles') .select('role') .eq('user_id', user.id) .eq('is_active', true); const roles = (roleRows ?? []).map((r: { role: string }) => r.role); if (roles.some((role: string) => ['coor …
   ```
-- **validateColumns(columns: unknown)** — `supabase/functions/external-db-bridge/index.ts`
-  ```
-  if (!columns || columns === "*") return "*"; if (typeof columns !== "string") return null; const trimmed = columns.trim(); if (!COLUMNS_PATTERN.test(trimmed)) return null; return trimmed;
-  ```
-- **validateBridgeRequest(body: any)** — `supabase/functions/external-db-bridge/index.ts`
+- **validateBridgeRequest(body: any)** — `supabase/functions/external-db-bridge/policy.ts`
   ```
   valid: boolean; error?: string; data?: { action: string; table?: string; rpc?: string; params?: Record<string, unknown>; };
+  ```
+- **validateColumns(columns: unknown)** — `supabase/functions/external-db-bridge/telemetry.ts`
+  ```
+  if (!columns || columns === "*") return "*"; if (typeof columns !== "string") return null; const trimmed = columns.trim(); if (!COLUMNS_PATTERN.test(trimmed)) return null; return trimmed;
   ```
 - **generateJobReport(data: any, options: any)** — `supabase/functions/pdf-generator/index.ts`
   ```
@@ -2545,7 +2844,7 @@ _nenhum item encontrado_
   ```
 - **generateMaintenanceReport(data: any, _options: any)** — `supabase/functions/pdf-generator/index.ts`
   ```
-  const { execution, machine, technical_sheet, supplies, alerts } = data; let content = `ORDEM DE SERVIÇO TÉCNICA - TPM\n`; content += `====================================\n\n`; content += `ID Execução: ${sanitizeText(execution?.id) || 'N/A'}\n`; content += `Data: ${new Date(execution?.completed_at || execution?.started_at).toLocaleString('pt-BR')}\n`; content += `Operador: ${sanitizeText(execution?.performed_by_name) || 'N/A'}\n\n`; content += `DADOS DA MÁQUINA E SERVIÇO\n`; content += `-------- …
+  const { execution, machine, technical_sheet, supplies, alerts } = data; let content = `ORDEM DE SERVIÇO TÉCNICA - TPM\n`; content += `====================================\n\n`; content += `ID Execução: ${sanitizeText(execution?.id) || 'N/A'}\n`; content += `Data: ${formatSaoPaulo(execution?.completed_at || execution?.started_at)}\n`; content += `Operador: ${sanitizeText(execution?.performed_by_name) || 'N/A'}\n\n`; content += `DADOS DA MÁQUINA E SERVIÇO\n`; content += `-------------------------- …
   ```
 
 ### G.4 Percentuais e multiplicadores no código
@@ -2605,8 +2904,6 @@ _nenhum item encontrado_
 | `sparkleGain.gain.setValueAtTime(0, now + i * 0.05);` | `src/components/design-system/sections/overview/OverviewStatCard.tsx` |
 | `// Simulation: IA optimization reduces losses by 35% and increases revenue by 10%` | `src/components/digital-twin/CostSimulationCard.tsx` |
 | `const optimizedCost = currentCost * 0.65;` | `src/components/digital-twin/CostSimulationCard.tsx` |
-| `const randomScale = 0.5 + Math.random() * 0.5;` | `src/components/feedback/CelebrationMoment.tsx` |
-| `delay={i * 0.02}` | `src/components/feedback/CelebrationMoment.tsx` |
 | `: totalEstimatedTime > columnLimit * 0.7` | `src/components/kanban/DroppableColumn.tsx` |
 | `Risco de Gargalo: {totalEstimatedTime > columnLimit ? "Crítico" : totalEstimatedTime > columnLimit * 0.7 ? "Moderado" : "Baixo"}` | `src/components/kanban/DroppableColumn.tsx` |
 | `totalEstimatedTime > columnLimit * 0.7 ? "bg-orange-500" : "bg-success"` | `src/components/kanban/DroppableColumn.tsx` |
@@ -2616,11 +2913,10 @@ _nenhum item encontrado_
 | `delay: i * 0.15,` | `src/components/loading/LoadingSpinner.tsx` |
 | `transition={{ delay: i * 0.01 }}` | `src/components/machines/FactoryHeatmap.tsx` |
 | `transition={{ delay: index * 0.03 }}` | `src/components/machines/MachineCard.tsx` |
-| `transition={{ delay: index * 0.05 }}` | `src/components/navigation/GlobalSearch.tsx` |
+| `// calculateRealOEE devolve 100% em tudo quando não há job finalizado (é o` | `src/components/machines/MachineDetailsModal.tsx` |
 | `transition={{ delay: index * 0.03, duration: 0.2 }}` | `src/components/navigation/MobileNavigation.tsx` |
 | `transition: { delay: (actions.length - index - 1) * 0.03 }` | `src/components/navigation/MobileQuickActions.tsx` |
 | `transition: { delay: index * 0.05 }` | `src/components/navigation/MobileQuickActions.tsx` |
-| `transition={{ delay: idx * 0.1 }}` | `src/components/operators/AIWorkforceAdvisor.tsx` |
 | `100% atingidas` | `src/components/operators/GoalsHistoryCard.tsx` |
 | `const personalBest = operator.efficiencyScore * (1.1); // Simulated 10% higher than current for visualization` | `src/components/operators/OperatorProductivityCard.tsx` |
 | `Garantia de cumprimento do prazo (Deadline) com margem de segurança de 20%.` | `src/components/planning/LoadBalancingPanel.tsx` |
@@ -2633,12 +2929,12 @@ _nenhum item encontrado_
 | `delay: Math.random() * 0.5,` | `src/components/ui/celebration.tsx` |
 | `transition={{ delay: idx * 0.1 }}` | `src/features/admin/components/audit/AuditAIAdvisor.tsx` |
 | `v === null ? "bg-muted" : v >= max * 0.8 ? "bg-warning" : "bg-primary/60",` | `src/features/admin/components/monitoring/CronP95TrendCard.tsx` |
-| `transition={{ delay: idx * 0.1 }}` | `src/features/analytics/components/bi/AIInsights.tsx` |
 | `transition={{ delay: index * 0.15 }}` | `src/features/analytics/components/bi/BIAIInsights.tsx` |
 | `<CardDescription>Últimos 14 dias • Meta: 85%</CardDescription>` | `src/features/analytics/components/bi/BINormalView.tsx` |
 | `// Target reduction: 50% reduction in losses` | `src/features/analytics/components/bi/BIPredictiveROI.tsx` |
 | `Reduzindo a variabilidade térmica na técnica <strong>Laser</strong> e otimizando o setup em 8%, o sistema prevê um retorno de capital em <strong>42 dias</strong …` | `src/features/analytics/components/bi/BIPredictiveROI.tsx` |
 | `const potentialSaving = currentLossCost * 0.5;` | `src/features/analytics/components/bi/BIPredictiveROI.tsx` |
+| `// por isso mostrava 100% para OS sem nenhum registro (etapa 071).` | `src/features/analytics/components/bi/FuturisticBI.tsx` |
 | `transition={{ delay: idx * 0.1 }}` | `src/features/analytics/components/energy/AIEnergyAdvisor.tsx` |
 | `recommendation: `Considere redistribuir ${scheduledJobs.length - Math.floor(scheduledJobs.length * 0.7)} jobs para outras datas ou técnicas alternativas`` | `src/features/analytics/hooks/useBottleneckPrediction.ts` |
 | `const carbonFootprintKg = totalConsumption * 0.088;` | `src/features/analytics/hooks/useEnergy.ts` |
@@ -2668,10 +2964,10 @@ _nenhum item encontrado_
 | `// Critical at 100% — auto-mark as delayed` | `src/hooks/useSmartDelayAlerts.ts` |
 | `// Warning at 80%` | `src/hooks/useSmartDelayAlerts.ts` |
 | `const jitter = delay * 0.25 * (Math.random() * 2 - 1);` | `src/lib/queryConfig.ts` |
-| `A IA identificou que mover o <strong>Almoxarifado de Tintas</strong> 5 metros para a esquerda reduzirá o tempo de deslocamento em 12%.` | `src/pages/DigitalTwin.tsx` |
+| `// Etapa 068: sem dado a tela afirmava 92,4% e o veredito "Excelente". Agora a` | `src/pages/DigitalTwin.tsx` |
+| `// e voltava a 85% a cada recarregamento. A meta de OEE da empresa ja existe` | `src/pages/ExecutiveDashboard.tsx` |
 | `transition={{ delay: 0.2 + index * 0.1 }}` | `src/pages/InstallAppPage.tsx` |
 | `94.2%` | `src/pages/LogisticsPage.tsx` |
-| `A IA identificou que trocando a transportadora padrão pela <strong>Expresso Veloz</strong> em rotas para o Sudeste, você economizará <strong>15%</strong> no pró …` | `src/pages/LogisticsPage.tsx` |
 | `? `hsl(var(--primary) / ${0.06 + ratio * 0.28})`` | `src/pages/MonthlyCalendar.tsx` |
 | `transition={{ delay: index * 0.05 }}` | `src/pages/NotFound.tsx` |
 | `p95Latency: results.length > 0 ? results.sort((a, b) => a.latency - b.latency)[Math.floor(results.length * 0.95)]?.latency : 0,` | `src/pages/SimulationDashboard.tsx` |
@@ -2683,34 +2979,39 @@ _nenhum item encontrado_
 
 | Constante | Valor | Arquivo |
 |---|---|---|
+| `CANDIDATOS` | `'[class*="` | `src/components/a11y/ScrollableRegionFocusGuard.tsx` |
+| `MARCA` | `'data-scroll-focus-guard'` | `src/components/a11y/ScrollableRegionFocusGuard.tsx` |
 | `WORK_DAY_MINUTES` | `13` | `src/components/dashboard/AlertScheduleModal.tsx` |
 | `WORK_START` | `7` | `src/components/dashboard/AlertScheduleModal.tsx` |
 | `WORK_START` | `7` | `src/components/dashboard/AlertScheduleModal.tsx` |
-| `BUFFER_TARGET` | `3` | `src/components/dashboard/BufferStatusWidget.tsx` |
 | `MAX_VISIBLE_ITEMS` | `4` | `src/components/navigation/Breadcrumbs.tsx` |
 | `LABEL_MAX_CHARS` | `22` | `src/components/navigation/Breadcrumbs.tsx` |
 | `DIALOG_SELECTOR` | `'[role="` | `src/components/navigation/DialogHistoryGuard.tsx` |
 | `MAX_ENTRIES` | `30` | `src/components/navigation/ScrollRestoration.tsx` |
 | `FORECAST_DAYS` | `7` | `src/components/operators/EvolutionChart.tsx` |
-| `SIDEBAR_COOKIE_MAX_AGE` | `60` | `src/components/ui/sidebar.tsx` |
-| `SIDEBAR_WIDTH` | `"16rem"` | `src/components/ui/sidebar.tsx` |
-| `SIDEBAR_WIDTH_MOBILE` | `"18rem"` | `src/components/ui/sidebar.tsx` |
 | `REAUTH_VALIDITY_MINUTES` | `5` | `src/contexts/ReauthContext.tsx` |
+| `IGNORE_VALUE` | `'__ignorar__'` | `src/features/admin/components/audit/AuditDataImportTab.tsx` |
 | `OPT_OUT_FLAG` | `"cron_alerts_off"` | `src/features/admin/components/monitoring/CronEmailPreferenceCard.tsx` |
+| `VISIBLE_ROWS` | `12` | `src/features/admin/components/security/CspViolationsPanel.tsx` |
 | `CONTEXT` | `'useAuditTrail'` | `src/features/admin/hooks/useAuditTrail.ts` |
 | `MAX_RETRIES` | `3` | `src/features/admin/hooks/useBitrix24Sync.ts` |
 | `RETRY_DELAY_MS` | `1000` | `src/features/admin/hooks/useBitrix24Sync.ts` |
 | `CRON_FAILURE_ALERT_THRESHOLD` | `3` | `src/features/admin/hooks/useCronHealth.ts` |
 | `MIN_SAMPLES` | `3` | `src/features/admin/hooks/useCronHealthHistory.ts` |
 | `MAX_EXPORT_ROWS` | `10000` | `src/features/admin/hooks/useDataExport.ts` |
+| `COLUNA_ERRO_REENVIO` | `'erro_importacao'` | `src/features/admin/hooks/useDataImport.ts` |
+| `METRICS_STALE_AFTER_MINUTES` | `30` | `src/features/admin/hooks/useSystemMetrics.ts` |
 | `MAX_VERSIONS` | `50` | `src/features/admin/hooks/useVersionHistory.ts` |
 | `DAILY_CAPACITY_MINUTES` | `11` | `src/features/analytics/hooks/useBottleneckPrediction.ts` |
 | `DAYS_AHEAD` | `14` | `src/features/analytics/hooks/useBottleneckPrediction.ts` |
 | `DAILY_CAPACITY_MINUTES` | `11` | `src/features/analytics/hooks/useLoadBalancingWithActions.ts` |
+| `EFICIENCIA_NAO_MEDIDA` | `'--'` | `src/features/analytics/lib/biJobEfficiency.ts` |
 | `AUTH_BOOT_TIMEOUT_MS` | `8000` | `src/features/auth/components/AuthProvider.tsx` |
 | `USER_DATA_TIMEOUT_MS` | `6000` | `src/features/auth/components/AuthProvider.tsx` |
 | `ACTIVITY_TIMEOUT_MINUTES` | `60` | `src/features/auth/components/AuthProvider.tsx` |
 | `REFRESH_INTERVAL_MINUTES` | `30` | `src/features/auth/components/AuthProvider.tsx` |
+| `LIMITE` | `200` | `src/features/jobs/hooks/useArchivedJobs.ts` |
+| `JOBS_REALTIME_COALESCE_MS` | `300` | `src/features/jobs/hooks/useJobs.ts` |
 | `WARNING_HOURS` | `8` | `src/features/jobs/hooks/useStuckJobsDetection.ts` |
 | `CRITICAL_HOURS` | `24` | `src/features/jobs/hooks/useStuckJobsDetection.ts` |
 | `GLOBAL_TECHNIQUE_VALUE` | `'__global__'` | `src/features/maintenance/components/ChecklistManager.tsx` |
@@ -2718,6 +3019,7 @@ _nenhum item encontrado_
 | `MARCADOR_INTERNO` | `'cron_email_sent'` | `src/features/notifications/hooks/useNotifications.ts` |
 | `NOTIFIED_PUSH_IDS_LIMIT` | `200` | `src/features/notifications/hooks/useNotifications.ts` |
 | `NONE_TECH` | `'__none__'` | `src/features/packaging/components/PackagingSlaOverridesManager.tsx` |
+| `MAX_DEFECT_PHOTO_BYTES` | `10` | `src/features/packaging/services/packagingService.ts` |
 | `SP_TIMEZONE` | `'America/Sao_Paulo'` | `src/features/production/hooks/useOEE.ts` |
 | `CONTEXT` | `'useOEEAlerts'` | `src/features/production/hooks/useOEEAlerts.ts` |
 | `PLANNED_MINUTES_PER_DAY` | `11` | `src/features/production/services/oeeCalculations.ts` |
@@ -2730,6 +3032,7 @@ _nenhum item encontrado_
 | `MAX_FAVORITES` | `6` | `src/hooks/useQuickFavorites.ts` |
 | `DAILY_CAPACITY` | `480` | `src/hooks/useTechniqueCapacityAlerts.ts` |
 | `BATCH_SIZE` | `5` | `src/hooks/abc/useABCMutations.ts` |
+| `FK_VIOLATION` | `'23503'` | `src/hooks/technical-sheets/useSheetCatalogMutations.ts` |
 | `MAX_ATTEMPTS` | `3` | `src/lib/lazyWithRetry.ts` |
 | `RELOAD_FLAG` | `'lazy-chunk-reload-attempted'` | `src/lib/lazyWithRetry.ts` |
 | `RELOAD_FLAG_TTL_MS` | `60` | `src/lib/lazyWithRetry.ts` |
@@ -2738,12 +3041,15 @@ _nenhum item encontrado_
 | `MAX_QUEUE` | `100` | `src/lib/logger.ts` |
 | `FLUSH_DEBOUNCE_MS` | `2000` | `src/lib/logger.ts` |
 | `FLUSH_AT_SIZE` | `25` | `src/lib/logger.ts` |
+| `DEDUP_WINDOW_MS` | `60` | `src/lib/logger.ts` |
 | `MAX_STACK` | `60` | `src/lib/navHistory.ts` |
 | `NAV_STACK_STATE` | `'__fgNavStack'` | `src/lib/navHistory.ts` |
 | `NAVIGATION_EVENT` | `'app:navigate'` | `src/lib/navigation.ts` |
 | `DB_VERSION` | `1` | `src/lib/offlineStorage.ts` |
+| `AUTO_REFRESH_INTERVAL_MS` | `60` | `src/lib/queryConfig.ts` |
 | `DEFAULT_PAGE_SIZE` | `50` | `src/lib/queryConfig.ts` |
 | `MAX_PAGE_SIZE` | `200` | `src/lib/queryConfig.ts` |
+| `APP_SETTINGS_CHANGED_EVENT` | `'app-settings-changed'` | `src/lib/visualNotifications.ts` |
 | `MAX_RETRIES` | `3` | `src/lib/offline/offlineQueue.ts` |
 | `QUARANTINE_TTL_MS` | `24` | `src/lib/offline/offlineQueue.ts` |
 | `RETRY_BACKOFF_BASE_MS` | `3000` | `src/lib/offline/offlineQueue.ts` |
@@ -2753,9 +3059,11 @@ _nenhum item encontrado_
 | `DEFAULT_ALLOWED_METHODS` | `"GET, POST, PATCH, PUT, DELETE, OPTIONS"` | `supabase/functions/_shared/cors.ts` |
 | `MOTIVO_SEM_CREDENCIAL` | `"RESEND_API_KEY ausente"` | `supabase/functions/_shared/emailDelivery.ts` |
 | `REQUEST_ID_HEADER` | `"x-request-id"` | `supabase/functions/_shared/logger.ts` |
-| `BUFFER_TARGET` | `3` | `supabase/functions/auto-promote-jobs/index.ts` |
+| `OPERATIONAL_TIMEZONE` | `"America/Sao_Paulo"` | `supabase/functions/_shared/operationalDay.ts` |
+| `DEFAULT_BUFFER_TARGET` | `3` | `supabase/functions/auto-promote-jobs/index.ts` |
 | `PAGE_SIZE` | `5000` | `supabase/functions/backup-scheduler/index.ts` |
 | `MAX_PAGES` | `20` | `supabase/functions/backup-scheduler/index.ts` |
+| `RATE_PER_IP_MAX` | `120` | `supabase/functions/bitrix24-sync/index.ts` |
 | `CACHE_TTL_MS` | `60` | `supabase/functions/bitrix24-sync/index.ts` |
 | `MAX_FAILED_ATTEMPTS` | `5` | `supabase/functions/check-login-lockout/index.ts` |
 | `BASE_LOCKOUT_MINUTES` | `1` | `supabase/functions/check-login-lockout/index.ts` |
@@ -2767,11 +3075,15 @@ _nenhum item encontrado_
 | `INBOUND_WINDOW_MS` | `60` | `supabase/functions/csp-report/index.ts` |
 | `SP_TIMEZONE` | `'America/Sao_Paulo'` | `supabase/functions/daily-maintenance-summary/index.ts` |
 | `EXPORT_ROW_LIMIT` | `20000` | `supabase/functions/excel-export/index.ts` |
+| `MAX_BYTES` | `12` | `supabase/functions/image-optimizer/index.ts` |
 | `MAX_BATCH_SIZE` | `10` | `supabase/functions/ml-predictions/index.ts` |
 | `RESEND_MAX_RECIPIENTS` | `50` | `supabase/functions/send-loss-risk-alert/index.ts` |
 | `MAX_MESSAGES` | `40` | `supabase/functions/technical-assistant/index.ts` |
 | `MAX_MESSAGE_CHARS` | `8000` | `supabase/functions/technical-assistant/index.ts` |
 | `MAX_CUSTOM_KNOWLEDGE_CHARS` | `20000` | `supabase/functions/technical-assistant/index.ts` |
+| `RATE_LIMIT_MAX` | `30` | `supabase/functions/technical-assistant/index.ts` |
+| `RATE_LIMIT_WINDOW_SECONDS` | `3600` | `supabase/functions/technical-assistant/index.ts` |
+| `TETO_TENTATIVAS_PADRAO` | `3` | `supabase/functions/tpm-notifications/index.ts` |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -2780,7 +3092,6 @@ _nenhum item encontrado_
 | `timeout: 120_000,` | `playwright.config.ts` |
 | `assertiveTimeoutRef.current = setTimeout(() => setAssertiveMessage(''), 1000);` | `src/components/accessibility/AccessibilityProvider.tsx` |
 | `politeTimeoutRef.current = setTimeout(() => setPoliteMessage(''), 1000);` | `src/components/accessibility/AccessibilityProvider.tsx` |
-| `setTimeout(() => setMessage(""), 1000);` | `src/components/accessibility/hooks.ts` |
 | `const endTime = addMinutes(startTime, 60);` | `src/components/calendar/QuickJobDrawer.tsx` |
 | `const days = eachDayOfInterval({ start: subDays(today, 13), end: today });` | `src/components/dashboard/EfficiencyAlertTrendChart.tsx` |
 | `const days = eachDayOfInterval({ start: subDays(today, 29), end: today });` | `src/components/dashboard/OEELoadTrendWidget.tsx` |
@@ -2789,6 +3100,7 @@ _nenhum item encontrado_
 | `const simulateLoading = () => { setIsLoading(true); setTimeout(() => setIsLoading(false), 2000); };` | `src/components/design-system/sections/loading/ButtonLoadingSection.tsx` |
 | `setTimeout(() => setConfetti(prev => prev.filter(p => p.id < id \|\| p.id >= id + 40)), 1600);` | `src/components/design-system/sections/overview/OverviewStatCard.tsx` |
 | `const date = startOfDay(subDays(new Date(), 13 - i));` | `src/components/integrations/Bitrix24SyncHistory.tsx` |
+| `const limit = period === 'all' ? null : new Date().getTime() - Number(period) * 24 * 60 * 60 * 1000;` | `src/components/ml/MLPredictionAccuracyPanel.tsx` |
 | `const timer = setTimeout(() => setShowTour(true), 1000);` | `src/components/onboarding/OnboardingTour.tsx` |
 | `const timer = setTimeout(() => setRun(true), 2000);` | `src/components/onboarding/SystemOnboarding.tsx` |
 | `end = endOfMonth(addMonths(now, 1));` | `src/components/operators/CreateGoalModal.tsx` |
@@ -2798,6 +3110,7 @@ _nenhum item encontrado_
 | `<Button variant="ghost" size="sm" className="w-full h-7 text-[9px] uppercase font-bold text-muted-foreground hover:text-primary" onClick={() => { onDateRangeCha …` | `src/components/reports/ReportSourcePanel.tsx` |
 | `onDateRangeChange({ from: subDays(new Date(), 7), to: new Date() });` | `src/components/reports/ReportSourcePanel.tsx` |
 | `sequenceTimeout.current = setTimeout(() => { setKeySequence([]); }, 1000);` | `src/components/shortcuts/KeyboardShortcuts.tsx` |
+| `setTimeout(() => setCopiedAll(false), 2000);` | `src/components/technical-assistant/ChatArea.tsx` |
 | `setTimeout(() => setCopied(false), 2000);` | `src/components/technical-assistant/ChatMessage.tsx` |
 | `setTimeout(() => setCopied(false), 2000);` | `src/components/technical-assistant/TechnicalArtifacts.tsx` |
 | `setTimeout(() => setCopied(false), 2000);` | `src/components/ui/code-block.tsx` |
@@ -2819,7 +3132,6 @@ _nenhum item encontrado_
 | `const cutoff = Date.now() - 24 * 60 * 60 * 1000;` | `src/features/admin/hooks/useCronHealthHistory.ts` |
 | `const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();` | `src/features/admin/hooks/useCronHealthHistory.ts` |
 | `const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000)` | `src/features/admin/hooks/useCronP95Daily.ts` |
-| `staleTime: 5 * 60 * 1000,` | `src/features/admin/hooks/useDashboardSettings.ts` |
 | `staleTime: 5 * 60 * 1000, // 5 minutes` | `src/features/admin/hooks/useFeatureFlags.ts` |
 | `const days = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));` | `src/features/analytics/hooks/useEnergy.ts` |
 | `const prevEnd = endOfMonth(subMonths(start, 1));` | `src/features/analytics/hooks/useEnergy.ts` |
@@ -2928,6 +3240,25 @@ _nenhum item encontrado_
 | `(updated_at < now() - interval '30 minutes')` | `supabase/migrations/20260802113515_15352d5c-bbea-4170-9300-d918db96318b.sql` |
 | `AND updated_at < now() - interval '30 minutes';` | `supabase/migrations/20261108000001_business_rules_ddl.sql` |
 | `$cron$SELECT public.archive_finished_jobs(now() - interval '180 days')$cron$` | `supabase/migrations/20261128130000_f038_arquivar_os_concluida.sql` |
+| `v_janela interval := interval '24 hours';` | `supabase/migrations/20261203280000_f024_pedido_senha_por_rpc.sql` |
+| `AND created_at >= now() - interval '10 minutes'` | `supabase/migrations/20261203290000_f025_rastreio_sem_varredura.sql` |
+| `OR (ms.next_due_at >= date_trunc('day', p_now) AND ms.next_due_at < date_trunc('day', p_now) + interval '1 day')` | `supabase/migrations/20261204090000_f132_alimenta_fila_tpm.sql` |
+| `$cmd$DELETE FROM public.backup_logs WHERE created_at < now() - interval '30 days'; DELETE FROM storage.objects WHERE bucket_id = 'backups' AND created_at < now( …` | `supabase/migrations/20261207160000_g17_backup_de_verdade.sql` |
+| `WHEN now() - v_last > interval '2 days' THEN 'atrasado'` | `supabase/migrations/20261207160000_g17_backup_de_verdade.sql` |
+| `WHERE created_at < now() - interval '30 days';` | `supabase/migrations/20261207160000_g17_backup_de_verdade.sql` |
+| `delete from public.audit_log where created_at < now() - interval '12 months';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.edge_health_history where captured_at < now() - interval '30 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.error_logs where created_at < now() - interval '30 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.geo_blocking_logs where created_at < now() - interval '60 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.login_audit where created_at < now() - interval '90 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.machine_health_metrics where calculated_at < now() - interval '12 months';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.query_telemetry where created_at < now() - interval '14 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.rate_limit_logs where created_at < now() - interval '7 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.security_events where created_at < now() - interval '180 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.telemetry_traces where created_at < now() - interval '14 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.webhook_logs where created_at < now() - interval '30 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `where created_at < now() - interval '60 days'` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `where created_at < now() - interval '90 days'` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
 
 ### H.3 Limites de paginação
 
@@ -2947,14 +3278,13 @@ _nenhum item encontrado_
 | 1 | `src/features/admin/hooks/useGeoBlocking.ts` |
 | 1000 | `src/features/admin/hooks/useMonitoringData.ts` |
 | 200 | `src/features/admin/hooks/useMonitoringData.ts` |
-| 50 | `src/features/admin/services/integrationsService.ts` |
 | 50 | `src/features/analytics/hooks/useEnergy.ts` |
+| 20 | `src/features/analytics/hooks/useKPIAlerts.ts` |
 | 200 | `src/features/analytics/hooks/useMLPredictions.ts` |
 | 1 | `src/features/analytics/hooks/useSPC.ts` |
 | 100 | `src/features/analytics/hooks/useSPC.ts` |
 | 25 | `src/features/analytics/hooks/useSPC.ts` |
 | 1 | `src/features/auth/components/AuthProvider.tsx` |
-| 10 | `src/features/inventory/hooks/useTraceability.ts` |
 | 1 | `src/features/jobs/hooks/useJobInventoryCheck.ts` |
 | 100 | `src/features/maintenance/components/TPMNotificationLogs.tsx` |
 | 50 | `src/features/maintenance/components/TPMNotificationQueue.tsx` |
@@ -2972,10 +3302,9 @@ _nenhum item encontrado_
 | 100 | `src/pages/NotificationsPage.tsx` |
 | 30 | `src/pages/NotificationsPage.tsx` |
 | 10 | `src/pages/ReportBuilderPage.tsx` |
-| 20 | `supabase/functions/auto-promote-jobs/index.ts` |
+| 500 | `supabase/functions/auto-promote-jobs/index.ts` |
 | 1 | `supabase/functions/bitrix24-sync/index.ts` |
 | 1 | `supabase/functions/calculate-inventory-intelligence/index.ts` |
-| 1 | `supabase/functions/calculate-rankings/index.ts` |
 | 1 | `supabase/functions/check-login-lockout/index.ts` |
 | 1000 | `supabase/functions/cron-alert-email/index.ts` |
 | 500 | `supabase/functions/cron-alert-email/index.ts` |
@@ -3003,8 +3332,16 @@ _nenhum item encontrado_
 | bundle-budget.json:  | `scripts/bundle-report.mjs` |
 | bundle-budget.json: ${key}[ | `scripts/bundle-report.mjs` |
 | não foi possível carregar o pacote  | `scripts/check-any-baseline.mjs` |
+| eslint não devolveu JSON: ${(res.stderr ??  | `scripts/check-unused-baseline.mjs` |
 | GRAPHIFY_PYTHON (${explicitly}) não tem graphify ${config.version} instalado  | `scripts/graphify.mjs` |
 | GRAPHIFY_PYTHON não pôde ser executado (${explicitly}): ${probe.error.message} | `scripts/graphify.mjs` |
+| UPDATE de status falhou (${error.code} ${error.message}).  | `scripts/job-triggers.mjs` |
+| esperava a recusa do gatilho (FG001) ao excluir OS com produção, recebi  | `scripts/job-triggers.mjs` |
+| não consegui criar a OS de teste ${orderNumber}: ${error.code} ${error.message} | `scripts/job-triggers.mjs` |
+| não consegui ler job_status_history: ${erroHistorico.message} | `scripts/job-triggers.mjs` |
+| o banco deixou excluir a OS ${ORDEM_PRODUCAO}, que tem produção registrada —  | `scripts/job-triggers.mjs` |
+| o banco recusou excluir uma OS em fila sem produção (${error.code} ${error.message}) —  | `scripts/job-triggers.mjs` |
+| o status mudou para  | `scripts/job-triggers.mjs` |
 | ${msg}: esperado ${JSON.stringify(b)} obtido ${JSON.stringify(a)} | `scripts/ai-context/cenarios.mjs` |
 | /><Tabs role={ | `scripts/ai-context/gerar.unit.mjs` |
 | --commit exige --apply | `scripts/autofix/run.mjs` |
@@ -3032,6 +3369,7 @@ _nenhum item encontrado_
 | índice Git contém alterações; execução não pode incorporar staging de terceiros | `scripts/autofix/run.mjs` |
 | autofix recusa symlink: ${relative(root, cursor)} | `scripts/autofix/unused.mjs` |
 | ${metodo} ${caminho} -> ${r.status} | `scripts/ci/actions-kpi.mjs` |
+| GitHub API ${resp.status} | `scripts/ci/aguardar-backend.mjs` |
 | PR sem headRefName | `scripts/ci/branch-podaveis.mjs` |
 | a lista de PRs abertas não é um array | `scripts/ci/branch-podaveis.mjs` |
 | a lista de PRs abertas veio cheia (${dados.length} >= limite ${limite}); pode haver PR que não veio | `scripts/ci/branch-podaveis.mjs` |
@@ -3116,13 +3454,15 @@ _nenhum item encontrado_
 | O destino não pode ser igual à origem | `src/components/inventory/WarehouseMap.tsx` |
 | Informe o motivo do cancelamento. | `src/components/jobs/JobDetailsModal.tsx` |
 | O motivo do cancelamento deve ter no máximo 2000 caracteres. | `src/components/jobs/JobDetailsModal.tsx` |
+|  className= | `src/components/jobs/JobStatusAuditLegacy.tsx` |
+|  className= | `src/components/knowledge/SheetCatalogManagerDialog.tsx` |
 | Preencha a técnica e o título | `src/components/knowledge/TechnicalSheetEditor.tsx` |
 | Erro ao gerar PDF | `src/components/knowledge/TechnicalSheetViewer.tsx` |
 | , icon: AlertTriangle, label:  | `src/components/navigation/MobileQuickActions.tsx` |
 | Você está offline | `src/components/offline/NetworkStatusToaster.tsx` |
 | Erro ao salvar checklist | `src/components/operator/PreProductionChecklist.tsx` |
 | Arquivo inválido: ${file.name}. ${validation.error} | `src/components/operator/ProductionRegistrationModal.tsx` |
-| Erro ao enviar foto: ${file.name} | `src/components/operator/ProductionRegistrationModal.tsx` |
+| Erro ao enviar foto: ${original.name} | `src/components/operator/ProductionRegistrationModal.tsx` |
 | Erro ao enviar fotos | `src/components/operator/ProductionRegistrationModal.tsx` |
 | Job não pode ser finalizado no estado atual:  | `src/components/operator/ProductionRegistrationModal.tsx` |
 | Observações excedem o limite de 2000 caracteres | `src/components/operator/ProductionRegistrationModal.tsx` |
@@ -3139,6 +3479,9 @@ _nenhum item encontrado_
 | Erro ao atualizar status | `src/components/settings/IPAllowlist.tsx` |
 | Erro ao remover IP | `src/components/settings/IPAllowlist.tsx` |
 | Formato de IP inválido. Use: xxx.xxx.xxx.xxx ou xxx.xxx.xxx.xxx/xx | `src/components/settings/IPAllowlist.tsx` |
+| Nenhuma técnica foi excluída. ${semPermissao}. | `src/components/settings/TechniqueManagement.tsx` |
+| Nenhuma técnica foi salva. ${semPermissao}. | `src/components/settings/TechniqueManagement.tsx` |
+| Técnica em uso por máquinas, jobs, fichas técnicas ou checklists. Remova os vínculos antes de excluir. | `src/components/settings/TechniqueManagement.tsx` |
 | ; import { toast } from  | `src/components/settings/TwoFactorSetup.tsx` |
 | Digite um código de 6 dígitos | `src/components/settings/TwoFactorSetup.tsx` |
 | Digite um código válido | `src/components/settings/TwoFactorSetup.tsx` |
@@ -3154,6 +3497,7 @@ _nenhum item encontrado_
 | Adicione pelo menos um item ao checklist | `src/components/shift/ChecklistTemplatesManager.tsx` |
 | Nome do template é obrigatório | `src/components/shift/ChecklistTemplatesManager.tsx` |
 | useKeyboardShortcuts must be used within KeyboardShortcutsProvider | `src/components/shortcuts/KeyboardShortcuts.tsx` |
+| Não foi possível copiar. Selecione o texto manualmente. | `src/components/technical-assistant/ChatArea.tsx` |
 | O motivo da alteração é obrigatório para auditoria | `src/components/traceability/ElectronicSignatureDialog.tsx` |
 | Senha de assinatura é obrigatória | `src/components/traceability/ElectronicSignatureDialog.tsx` |
 | Senha incorreta | `src/components/traceability/ElectronicSignatureDialog.tsx` |
@@ -3163,18 +3507,15 @@ _nenhum item encontrado_
 | Erro ao enviar fotos | `src/components/traceability/LotInspectionsTab.tsx` |
 | Pop-up bloqueado. Permita pop-ups para imprimir. | `src/components/traceability/LotLabelPrint.tsx` |
 |  className={cn(alertVariants({ variant }), className)} {...props} /> )); Alert.displayName =  | `src/components/ui/alert.tsx` |
-| useCarousel must be used within a <Carousel /> | `src/components/ui/carousel.tsx` |
 | useCelebration must be used within a CelebrationProvider | `src/components/ui/celebration.tsx` |
 | useChart must be used within a <ChartContainer /> | `src/components/ui/chart.tsx` |
 | useFormField should be used within <FormField> | `src/components/ui/form.tsx` |
-| useSidebar must be used within a SidebarProvider. | `src/components/ui/sidebar.tsx` |
 | Erro no reconhecimento de voz | `src/components/voice/VoiceCommands.tsx` |
 | useBreadcrumbContext must be used within BreadcrumbProvider | `src/contexts/BreadcrumbContext.tsx` |
 | useConfirmation must be used within ConfirmationProvider | `src/contexts/ConfirmationContext.tsx` |
 | useFeatureFlags must be used within FeatureFlagsProvider | `src/contexts/FeatureFlagsContext.tsx` |
 | useNotificationsContext must be used within NotificationsProvider | `src/contexts/NotificationsContext.tsx` |
 | useOfflineSyncContext must be used within OfflineSyncProvider | `src/contexts/OfflineSyncContext.tsx` |
-| usePermissionsContext must be used within PermissionsProvider | `src/contexts/PermissionsContext.tsx` |
 | Digite sua senha | `src/contexts/ReauthContext.tsx` |
 | Senha incorreta | `src/contexts/ReauthContext.tsx` |
 | Usuário não encontrado | `src/contexts/ReauthContext.tsx` |
@@ -3184,9 +3525,18 @@ _nenhum item encontrado_
 | useThemeContext must be used within ThemeContextProvider | `src/contexts/ThemeContext.tsx` |
 | useUserPreferences must be used within UserPreferencesProvider | `src/contexts/UserPreferencesContext.tsx` |
 | useWebSocketContext must be used within WebSocketProvider | `src/contexts/WebSocketContext.tsx` |
+| ${p.label}: informe um número entre ${p.min} e ${p.max}. | `src/features/admin/components/BusinessConfigCard.tsx` |
+| Jornada: informe horários no formato HH:MM. | `src/features/admin/components/BusinessConfigCard.tsx` |
+| Jornada: o fim precisa ser depois do início. | `src/features/admin/components/BusinessConfigCard.tsx` |
+| Não foi possível ler o arquivo CSV selecionado. | `src/features/admin/components/audit/AuditDataImportTab.tsx` |
+| O arquivo não tem linhas de dados além do cabeçalho. | `src/features/admin/components/audit/AuditDataImportTab.tsx` |
+| Dê um nome para identificar quem vai usar a chave | `src/features/admin/components/integrations/ErpApiKeysPanel.tsx` |
+| Não foi possível copiar — selecione o texto e copie manualmente | `src/features/admin/components/integrations/ErpApiKeysPanel.tsx` |
 | ; import { Skeleton } from  | `src/features/admin/components/monitoring/CronHealthCard.tsx` |
+| ; import { Skeleton } from  | `src/features/admin/components/monitoring/SystemMetricsCard.tsx` |
 | ; import {   Globe,   Plus,   Trash2,   ShieldCheck,   AlertTriangle,   History,   MapPin } from  | `src/features/admin/components/security/GeoBlockingSettings.tsx` |
 | O código deve ter 6 dígitos | `src/features/admin/components/security/MFAEnroll.tsx` |
+| Nenhum alerta foi atualizado. Recarregue a página e tente novamente. | `src/features/admin/components/security/SecurityAlertsPanel.tsx` |
 | Falha ao gerar exportação. | `src/features/admin/hooks/useBIExport.ts` |
 | Nenhum dado encontrado para exportar. | `src/features/admin/hooks/useBIExport.ts` |
 | Erro ao limpar tokens | `src/features/admin/hooks/useBitrix24Sync.ts` |
@@ -3194,25 +3544,39 @@ _nenhum item encontrado_
 | Erro de conexão | `src/features/admin/hooks/useBitrix24Sync.ts` |
 | Erro na sincronização | `src/features/admin/hooks/useBitrix24Sync.ts` |
 | Token expirado | `src/features/admin/hooks/useBitrix24Sync.ts` |
+| Nenhuma configuração foi gravada: apenas gestores podem alterar os parâmetros de negócio. | `src/features/admin/hooks/useBusinessConfig.ts` |
 | Sessão expirada. Faça login novamente. | `src/features/admin/hooks/useBusinessConfig.ts` |
 | Not authenticated | `src/features/admin/hooks/useDashboardPresets.ts` |
 | Erro na exportação de auditoria | `src/features/admin/hooks/useDataExport.ts` |
 | Exportação limitada a ${MAX_EXPORT_ROWS.toLocaleString( | `src/features/admin/hooks/useDataExport.ts` |
 | Exportação limitada a 10.000 registros. Pode haver dados adicionais não exportados. | `src/features/admin/hooks/useDataExport.ts` |
-| ${result.imported} importados, ${result.failed} falharam | `src/features/admin/hooks/useDataImport.ts` |
+| ${result.imported} importados, ${result.failed} falharam — baixe o CSV das linhas que  | `src/features/admin/hooks/useDataImport.ts` |
 | Nenhum arquivo carregado | `src/features/admin/hooks/useDataImport.ts` |
 | Nenhum arquivo selecionado | `src/features/admin/hooks/useDataImport.ts` |
 | Nenhuma coluna mapeada | `src/features/admin/hooks/useDataImport.ts` |
+| Nenhuma chave foi criada. Verifique sua permissão (papel manager ou admin). | `src/features/admin/hooks/useErpApiKeys.ts` |
+| Nenhuma chave foi revogada. Verifique sua permissão (papel manager ou admin). | `src/features/admin/hooks/useErpApiKeys.ts` |
+| Não foi possível criar a chave:  | `src/features/admin/hooks/useErpApiKeys.ts` |
+| Não foi possível revogar a chave:  | `src/features/admin/hooks/useErpApiKeys.ts` |
 | País já está na lista | `src/features/admin/hooks/useGeoBlocking.ts` |
+| Não foi possível liberar o bloqueio:  | `src/features/admin/hooks/useLoginLockouts.ts` |
+| registro de bloqueio nao encontrado | `src/features/admin/hooks/useLoginLockouts.ts` |
 | Alerta de Segurança: ${event.event_type} | `src/features/admin/hooks/useSecurityEvents.ts` |
 | Aviso de Segurança: ${event.event_type} | `src/features/admin/hooks/useSecurityEvents.ts` |
 | IP Bloqueado: ${block.ip_address} | `src/features/admin/hooks/useSecurityEvents.ts` |
+| .  * Sem esta superficie a tabela  | `src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx` |
 | ; import { AlertTriangle, ShieldCheck, ArrowDownRight, Wrench } from  | `src/features/analytics/components/oee/PredictiveAlerts.tsx` |
+| Não foi possível resolver o alerta:  | `src/features/analytics/hooks/useKPIAlerts.ts` |
 | Créditos insuficientes. Adicione créditos ao workspace. | `src/features/analytics/hooks/useMLPredictions.ts` |
 | Erro ao gerar previsões. Tente novamente. | `src/features/analytics/hooks/useMLPredictions.ts` |
 | Limite de requisições excedido. Tente novamente em alguns minutos. | `src/features/analytics/hooks/useMLPredictions.ts` |
+| Nenhum registro foi gravado. Verifique sua permissão (coordenador). | `src/features/analytics/hooks/useMLPredictions.ts` |
+| Nenhum registro foi removido. Verifique sua permissão (coordenador). | `src/features/analytics/hooks/useMLPredictions.ts` |
 | Conexão instável | `src/features/analytics/hooks/useRealtimeConnection.ts` |
+| Medição registrada, mas o alerta de ponto fora de controle NÃO foi aberto${result.alertError ?  | `src/features/analytics/hooks/useSPC.ts` |
+| Medição registrada: ponto fora de controle, alerta aberto. | `src/features/analytics/hooks/useSPC.ts` |
 | Mínimo de 10 medições necessárias | `src/features/analytics/hooks/useSPC.ts` |
+| Nenhum alerta foi reconhecido. Verifique sua permissão (coordenador). | `src/features/analytics/hooks/useSPC.ts` |
 | Nenhum valor finito fornecido para medição | `src/features/analytics/hooks/useSPC.ts` |
 | Atenção: ${result.attempts_remaining} tentativa(s) restante(s) | `src/features/auth/components/AuthProvider.tsx` |
 | useAuth must be used within an AuthProvider | `src/features/auth/hooks/useAuth.ts` |
@@ -3222,6 +3586,7 @@ _nenhum item encontrado_
 | Saldo insuficiente para realizar a saída | `src/features/inventory/components/inventory-page/InventoryCard.tsx` |
 | Você não tem permissão para registrar saídas de estoque | `src/features/inventory/components/inventory-page/InventoryCard.tsx` |
 | Estoque insuficiente de ${item.name} para realizar esta saída. | `src/features/inventory/hooks/useInventory.ts` |
+| Nenhum item foi alterado. Verifique sua permissão (admin, gestor ou coordenador). | `src/features/inventory/hooks/useInventory.ts` |
 | Sessão expirada. Faça login novamente. | `src/features/inventory/hooks/useInventory.ts` |
 | Envio atualizado, mas falha ao sincronizar o job ${shipment.job_id}: ${jobError.message} | `src/features/inventory/hooks/useLogistics.ts` |
 | Envio bloqueado: a embalagem deste pedido está em espera. | `src/features/inventory/hooks/useLogistics.ts` |
@@ -3237,6 +3602,7 @@ _nenhum item encontrado_
 | Erro ao mover agendamento | `src/features/jobs/hooks/useWeeklyDragDrop.ts` |
 | Transição inválida:  | `src/features/jobs/services/jobStateMachine.ts` |
 | Esta OS nao pode ser excluida: ${refusal.reason}. | `src/features/jobs/services/jobsService.ts` |
+| Esta OS não existe mais. Recarregue a lista. | `src/features/jobs/services/jobsService.ts` |
 | Informe o motivo do cancelamento. | `src/features/jobs/services/jobsService.ts` |
 | Nenhuma OS foi arquivada: só OS com status  | `src/features/jobs/services/jobsService.ts` |
 | O motivo do cancelamento deve ter no máximo 2000 caracteres. | `src/features/jobs/services/jobsService.ts` |
@@ -3253,44 +3619,7 @@ _nenhum item encontrado_
 | Erro ao enviar evidência | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | Erro ao enviar foto | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | Existem itens críticos não marcados: ${missingCritical.map(i => i.description).join( | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
-| Existem requisitos de qualidade obrigatórios não atendidos ou reprovados. | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
-| Riscos críticos detectados. Por favor, preencha as Observações/Justificativa final antes de concluir. | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
-| Seleção de Ficha Técnica (Produto/Técnica) é obrigatória para esta execução. | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
-| Selecione uma máquina para o teste | `src/features/maintenance/components/TPMNotificationSettings.tsx` |
-| Erro ao resolver alerta | `src/features/maintenance/components/TPMParameterAlerts.tsx` |
-| Erro ao gerar Excel | `src/features/maintenance/components/TPMReports.tsx` |
-| Erro ao gerar PDF | `src/features/maintenance/components/TPMReports.tsx` |
-| Erro ao gerar arquivo ZIP | `src/features/maintenance/components/TPMReports.tsx` |
-| ${failed.length} manutenções não puderam ser aprovadas | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
-| Assinatura obrigatória ausente | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
-| Pelo menos uma foto de evidência é obrigatória para itens que exigem foto. | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
-| Registro já foi processado por outra aprovação/correção | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
-| Registro não encontrado | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
-| Agendamento não encontrado | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| Custo de manutenção elevado detectado. Verifique se o valor está em centavos ou reais. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| Existem ${criticalAlerts.length} parâmetros fora do range crítico sem evidências fotográficas anexadas. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| Parâmetros de ajuste inválidos: formato incorreto. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| Registro de manutenção não encontrado no sistema. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| Reprovação em ${failures.length} itens de qualidade exige justificativa técnica detalhada. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| Snapshot do checklist inválido: estrutura de dados corrompida ou incompleta. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| Tempo de parada muito alto (>8h) detectado. Certifique-se de que o valor está correto. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| : return <Server className= | `src/features/notifications/components/NotificationsList.tsx` |
-| ;   title: string;   message: string;   severity:  | `src/features/notifications/components/NotificationsList.tsx` |
-| );     } else if (summary.alerts.total_attention_items > 0 && isEnabled()) {       playSound( | `src/features/notifications/hooks/useDailySummaryNotifications.ts` |
-| ${criticalCount} gargalo(s) crítico(s) detectado(s) | `src/features/notifications/hooks/useEfficiencyNotifications.ts` |
-| ${newAlerts} novo(s) alerta(s) de gargalo | `src/features/notifications/hooks/useEfficiencyNotifications.ts` |
-| ${warningCount} alerta(s) de capacidade | `src/features/notifications/hooks/useEfficiencyNotifications.ts` |
-| ${criticalCount} meta(s) em risco crítico! | `src/features/notifications/hooks/useGoalAlerts.ts` |
-| ${warningCount} meta(s) em alerta | `src/features/notifications/hooks/useGoalAlerts.ts` |
-| Meta em alerta | `src/features/notifications/hooks/useGoalAlerts.ts` |
-| Meta em risco crítico! | `src/features/notifications/hooks/useGoalAlerts.ts` |
-| Erro ao atualizar configurações | `src/features/notifications/hooks/useNotificationSettings.ts` |
-| User not authenticated | `src/features/notifications/hooks/useNotificationSettings.ts` |
-| ), [playSound]);    const setEnabled = useCallback((enabled: boolean) => {     isEnabledRef.current = enabled;     localStorage.setItem( | `src/features/notifications/hooks/useNotificationSounds.ts` |
-| Erro ao dispensar notificação | `src/features/notifications/hooks/useNotifications.ts` |
-| Erro ao excluir notificação | `src/features/notifications/hooks/useNotifications.ts` |
-| Erro ao marcar notificação como lida | `src/features/notifications/hooks/useNotifications.ts` |
-| … +264 linhas — lista completa em `context.json` | |
+| … +322 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3304,6 +3633,8 @@ _nenhum item encontrado_
 | `null` | `src/components/auth/ProtectedRoute.tsx` |
 | `operator` | `src/components/auth/ProtectedRoute.tsx` |
 | `coordinator` | `src/components/documents/DocumentsList.tsx` |
+| `coordinator` | `src/components/knowledge/TechnicalSheetVersionsTab.tsx` |
+| `coordinator` | `src/components/knowledge/editor/EditorBasicInfo.tsx` |
 | `admin` | `src/components/layout/AppSidebar.tsx` |
 | `coordinator` | `src/components/layout/AppSidebar.tsx` |
 | `manager` | `src/components/layout/AppSidebar.tsx` |
@@ -3313,6 +3644,8 @@ _nenhum item encontrado_
 | `granted` | `src/components/ml/MLNotificationSettings.tsx` |
 | `manager` | `src/components/navigation/MobileQuickActions.tsx` |
 | `operator` | `src/components/navigation/MobileQuickActions.tsx` |
+| `coordinator` | `src/components/settings/TechniqueManagement.tsx` |
+| `coordinator` | `src/components/shift/HandoverDetailsModal.tsx` |
 | `assistant` | `src/components/technical-assistant/ChatArea.tsx` |
 | `user` | `src/components/technical-assistant/ChatArea.tsx` |
 | `assistant` | `src/components/technical-assistant/ChatMessage.tsx` |
@@ -3321,6 +3654,8 @@ _nenhum item encontrado_
 | `selectedRole` | `src/features/admin/components/security/PermissionManager.tsx` |
 | `admin` | `src/features/admin/components/security/PermissionMatrix.tsx` |
 | `denied` | `src/features/admin/components/security/PushNotificationSettings.tsx` |
+| `coordinator` | `src/features/admin/hooks/useMfaStatus.ts` |
+| `manager` | `src/features/admin/hooks/useMfaStatus.ts` |
 | `admin` | `src/features/auth/components/AuthProvider.tsx` |
 | `coordinator` | `src/features/auth/components/AuthProvider.tsx` |
 | `manager` | `src/features/auth/components/AuthProvider.tsx` |
@@ -3331,6 +3666,7 @@ _nenhum item encontrado_
 | `target` | `src/features/auth/hooks/useRBAC.tsx` |
 | `admin` | `src/features/auth/hooks/useRolePermissions.ts` |
 | `permissionStr` | `src/features/auth/hooks/useRolePermissions.ts` |
+| `coordinator` | `src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx` |
 | `granted` | `src/features/maintenance/components/TPMNotificationSettings.tsx` |
 | `granted` | `src/features/notifications/components/DailySummaryCard.tsx` |
 | `denied` | `src/features/notifications/components/PushNotificationManager.tsx` |
@@ -3342,10 +3678,13 @@ _nenhum item encontrado_
 | `granted` | `src/features/notifications/hooks/usePushSubscription.ts` |
 | `granted` | `src/features/notifications/hooks/useTPMNotifications.ts` |
 | `granted` | `src/features/notifications/hooks/useWebPushNotifications.ts` |
+| `coordinator` | `src/features/production/hooks/useOperatorMachines.ts` |
+| `coordinator` | `src/features/production/hooks/useOperatorSkills.ts` |
+| `coordinator` | `src/pages/MLPredictionsDashboard.tsx` |
 | `granted` | `src/pages/NotificationsPage.tsx` |
 | `assistant` | `src/pages/TechnicalAssistantPage.tsx` |
 | `coordinator` | `src/pages/TechnicalKnowledgeBase.tsx` |
-| `admin` | `supabase/functions/external-db-bridge/index.ts` |
+| `admin` | `supabase/functions/external-db-bridge/policy.ts` |
 | `user` | `supabase/functions/technical-assistant/index.ts` |
 | `g` | `supabase/migrations/20261019140000_validation_hardening.sql` |
 | `admin` | `supabase/migrations/20261122120000_f010_rpc_record_defect_atomic.sql` |
@@ -3357,143 +3696,286 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
+| `admin` | `supabase/migrations/20261204010500_jobs_external_ref_imutavel.sql` |
+| `admin` | `supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql` |
+| `coordinator` | `supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql` |
+| `manager` | `supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql` |
+| `admin` | `supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
+| `coordinator` | `supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
+| `manager` | `supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
+| `admin` | `supabase/migrations/20261205170000_f123_motivo_cancelamento_envio.sql` |
+| `coordinator` | `supabase/migrations/20261205170000_f123_motivo_cancelamento_envio.sql` |
+| `manager` | `supabase/migrations/20261205170000_f123_motivo_cancelamento_envio.sql` |
+| `admin` | `supabase/migrations/20261205180000_f159_arquivar_envio.sql` |
+| `coordinator` | `supabase/migrations/20261205180000_f159_arquivar_envio.sql` |
+| `manager` | `supabase/migrations/20261205180000_f159_arquivar_envio.sql` |
+| `admin` | `supabase/migrations/20261206181000_g11_aprovador_precisa_papel_e_nao_aprova_a_propria.sql` |
+| `coordinator` | `supabase/migrations/20261206181000_g11_aprovador_precisa_papel_e_nao_aprova_a_propria.sql` |
+| `manager` | `supabase/migrations/20261206181000_g11_aprovador_precisa_papel_e_nao_aprova_a_propria.sql` |
+| `admin` | `supabase/migrations/20261208020000_a826_remover_operador_transacional.sql` |
+| `coordinator` | `supabase/migrations/20261208020000_a826_remover_operador_transacional.sql` |
+| `manager` | `supabase/migrations/20261208020000_a826_remover_operador_transacional.sql` |
+| `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
+| `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 
-## K. Testes como especificação (1532 testes em 137 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2259 testes em 259 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
-| `supabase/functions/external-db-bridge/index.test.ts` | 80 | CS-001: error always returns  · CS-002: error with high duration still returns  · CS-003: 0ms no error = normal · CS-004: 1ms = normal … |
-| `src/test/jobStateMachine.test.ts` | 71 | canTransition · queue · allows queue → scheduled · allows queue → ready … |
+| `src/test/jobStateMachine.test.ts` | 77 | canTransition · queue · allows queue → scheduled · allows queue → ready … |
+| `src/test/queryConfig.test.ts` | 43 | calculateRetryDelay · returns a positive number for each attempt index · respects the max delay cap · generally increases with attempt index (exponential growth) … |
 | `src/lib/offlineStorage.test.ts` | 42 | offlineStorage · generic CRUD against an object store · put/get round-trips a record · get returns undefined for a key that was never stored … |
 | `src/test/erpApiContracts.test.ts` | 39 | ERP Job Create — valid payloads · priority=%s → valid · without priority (uses default) → valid · with optional machine_id → valid … |
 | `src/test/errorHandling.test.ts` | 36 | categorizeError · returns UNKNOWN_ERROR for null/undefined · returns NETWORK_ERROR for network errors · returns TIMEOUT for timeout errors … |
 | `src/test/webhookSimulation.test.ts` | 35 | Webhook — valid combinations (happy path) · source=%s event=%s → 200 · Webhook — data field variations · data=%s → 200 … |
-| `src/test/queryConfig.test.ts` | 34 | calculateRetryDelay · returns a positive number for each attempt index · respects the max delay cap · generally increases with attempt index (exponential growth) … |
+| `scripts/bundle.test.mjs` | 33 | remove hash Vite de 8 chars · remove hash Vite de 16 chars (configuravel) · nao come o nome quando o chunk tem multiplos dash segments · aceita hash com  … |
 | `scripts/autofix.test.mjs` | 30 | getter na desestruturação permanece avaliado e entra na fila manual · iterador e valor padrão de desestruturação ficam na fila manual · incremento, coerção e nome computado não são tratados como puros · inicializador que é chamada fica na fila manual: a chamada pode ter efeito … |
-| `scripts/bundle.test.mjs` | 30 | remove hash Vite de 8 chars · remove hash Vite de 16 chars (configuravel) · nao come o nome quando o chunk tem multiplos dash segments · aceita hash com  … |
-| `src/features/inventory/hooks/useTraceability.test.ts` | 29 | useProductionLots · busca lotes de produção com o job vinculado, mais recentes primeiro · useProductionLot · não consulta o Supabase quando lotId é null … |
 | `src/test/offlineStorage.test.ts` | 29 | sanitize - additional edge cases · sanitizeUrl · allows https URLs · allows http URLs … |
 | `src/test/utils.test.ts` | 29 | merges class strings · removes falsy values · resolves Tailwind conflicts (last class wins) · handles conditional classes via object syntax … |
 | `src/test/authFlow.test.ts` | 27 | AuthService · signIn · calls supabase.auth.signInWithPassword with correct credentials · throws when Supabase returns an error … |
 | `src/test/jobsService.test.ts` | 27 | jobsService.getAll · returns an array of jobs on success · preserves cancel_reason of a cancelled job for the details panel · throws when Supabase returns an error … |
 | `src/test/webhookFuzz.test.ts` | 27 | Fuzz — webhook string injections in event field · Fuzz — webhook malformed source injections · Fuzz — webhook deeply nested / circular-like data · deeply nested object in data field → accepted … |
+| `src/features/admin/hooks/useDataImport.test.ts` | 26 | buildImportRecord — conversão por tipo da coluna de destino · numeric: converte para número, aceitando decimal com vírgula do CSV pt-BR · numeric: recusa a linha quando o valor não é número · numeric vazio: fica FORA do registro, nunca vira string vazia … |
 | `src/test/exportRegression.test.ts` | 25 | inventoryExport — regressão de formato · gera cabeçalho canônico exato · mapeia tipos IN/OUT/TRANSFER/ADJUST para labels em pt-BR · faz fallback para full_name quando display_name está ausente … |
+| `src/features/inventory/hooks/useInventory.test.ts` | 24 | useInventoryMovements · não consulta quando não há usuário autenticado · busca todas as movimentações ordenadas por data quando nenhum item é informado · filtra movimentações por item_id quando um itemId é informado … |
 | `src/test/sanitize.test.ts` | 24 | escapeHtml · escapes & < >  · leaves safe strings unchanged · stripTags … |
+| `src/features/auth/components/AuthProvider.test.tsx` | 21 | AuthContext · should initialize with loading state · should sign in successfully · should re-gate a Google session after a failed password sign-in (YTJ_) … |
+| `src/features/inventory/hooks/useTraceability.test.ts` | 21 | useProductionLots · busca lotes de produção com o job vinculado, mais recentes primeiro · useLotComponents / useLotMovements / useLotInspections · useLotComponents não consulta quando lotId é null e retorna array vazio … |
 | `src/test/loadStress.test.ts` | 21 | Load — RateLimiter (10 000 requests) · correctly tracks allowed vs throttled across 10k requests · multiple limiters in parallel do not interfere · completes 10k tryAcquire calls in < 50ms … |
-| `src/features/auth/components/AuthProvider.test.tsx` | 19 | AuthContext · should initialize with loading state · should sign in successfully · should re-gate a Google session after a failed password sign-in (YTJ_) … |
+| `src/test/externalDbBridgePolicy.test.ts` | 19 | external-db-bridge: allowlist de tabelas · nao traz %s de volta para ALLOWED_TABLES · recusa qualquer acao sobre %s · recusa %s, que nao esta na allowlist, mesmo para admin … |
+| `src/test/rateLimiterAdvanced.test.ts` | 19 | RateLimiter — advanced scenarios · basic token consumption · allows requests up to maxTokens · rejects when tokens are exhausted … |
 | `supabase/functions/_shared/auth.test.ts` | 19 | jsonOk: envelope {ok:true,data,meta.requestId} · jsonError: envelope {ok:false,error{code,message},meta} · requireRole: sucesso quando papel está na allowlist · requireRole: 403 FORBIDDEN com papéis exigidos em details … |
-| `src/features/inventory/hooks/useInventory.test.ts` | 18 | useInventoryMovements · não consulta quando não há usuário autenticado · busca todas as movimentações ordenadas por data quando nenhum item é informado · filtra movimentações por item_id quando um itemId é informado … |
+| `src/features/admin/hooks/useCspViolationReports.test.ts` | 18 | cspDirective · prefere a diretiva efetiva e cai na violada · usa  · cspDirectiveLabel … |
 | `src/hooks/useOfflineSync.test.ts` | 18 | useOfflineSync · should queue actions when offline · should sync actions when coming back online · drains a queue hydrated from localStorage on cold mount while online … |
 | `src/lib/pdfExport.test.ts` | 18 | pdfExport · exportExecutiveDashboardPDF · renders one autoTable section per KPI group present in the data · skips the Top Operadores/Técnica/Performance sections when those arrays are empty … |
-| `src/test/rateLimiterAdvanced.test.ts` | 18 | RateLimiter — advanced scenarios · basic token consumption · allows requests up to maxTokens · rejects when tokens are exhausted … |
+| `scripts/rls-regression.test.mjs` | 16 | sonda de auditoria: gatilho quebrado (42703) reprova o gate · sonda de auditoria: RAISE de funcao (P0001) e CHECK (23514) tambem reprovam · sonda de auditoria: sem erro, o passo passa · sonda de auditoria: erro de rede nao passa como verde nem como falha do gatilho … |
+| `src/features/packaging/types/packaging.schema.test.ts` | 16 | defectTriageFormSchema · aceita o apontamento minimo · recusa quantidade zero, negativa ou fracionada · converte quantidade que vem como texto do formulario … |
 | `src/pages/PendingQueue.test.tsx` | 16 | PendingQueue - estado de erro da fila (etapa 260) · mostra bloco de erro com ação de tentar novamente no lugar da fila · depois da nova tentativa bem-sucedida a fila volta na mesma montagem · sem erro e sem jobs mantém o estado vazio legítimo, não o de erro … |
 | `supabase/functions/_shared/emailDelivery.test.ts` | 16 | classifyResendSend: id presente conta como enviado · classifyResendSend: erro do provedor não conta como enviado · classifyResendSend: sem id e sem erro não conta como enviado · classifyResendSend: resposta ausente não conta como enviado … |
+| `scripts/check-any-baseline.test.mjs` | 15 | conta todo any em posição de tipo · não conta a palavra fora de posição de tipo · linhas reportadas são 1-based e na ordem do arquivo · seleção de arquivos … |
 | `src/features/inventory/services/traceabilityService.test.ts` | 15 | TraceabilityService · getLots · busca todos os lotes ordenados por data de criação quando nenhum jobId é informado · filtra lotes por job_id quando informado … |
 | `src/features/jobs/hooks/useSchedulingConflicts.test.tsx` | 15 | useSchedulingConflicts · retorna lista vazia enquanto jobs ou machines ainda não carregaram · não aponta conflito quando só há um job na máquina/data · detecta sobreposição de horário entre dois jobs na mesma máquina e data … |
+| `src/features/jobs/services/jobStateMachine.test.ts` | 15 | jobStateMachine · canTransition · permite fluxo padrão: queue → scheduled → ready → production → finished · bloqueia transições ilegais críticas … |
+| `src/features/jobs/services/jobsService.test.ts` | 15 | jobsService · deve chamar select ao buscar todos os jobs · deve criar um novo job com sucesso · deve lidar com erros na busca de jobs … |
 | `src/features/jobs/services/scheduling.test.ts` | 15 | findNextAvailableSlot · retorna o início do expediente quando não há jobs existentes · encontra um espaço antes do primeiro job quando ele é grande o suficiente · pula para depois do job quando o espaço antes dele é pequeno demais … |
 | `src/lib/calendarExports.test.ts` | 15 | calendarExports · exportElementToPdf · captures the element and saves a landscape PDF when width > height · uses portrait orientation when height >= width … |
+| `src/lib/imageCompression.test.ts` | 15 | podeComprimir (etapa 183) · sem createImageBitmap no ambiente, nada e comprimido · aceita imagem e recusa PDF, Word e tipo vazio · compressImage (etapa 183) … |
+| `src/lib/storageUrl.test.ts` | 15 | parseStoragePath · le o caminho de uma URL assinada do Storage · reconhece o balde no caminho cru gravado como  · usa o balde informado quando o caminho e  … |
 | `src/test/exportSimulation.test.ts` | 15 | inventoryExport — simulação de cenários · não lança erro em 300 movimentos aleatórios com dados sujos · retorna silenciosamente com array vazio · retorna silenciosamente com null/undefined … |
 | `src/test/validation.test.ts` | 15 | safeParse · returns success:true with parsed data for valid input · returns success:false with ZodError for invalid input · captures missing required fields … |
 | `tests/e2e/navigation.spec.ts` | 15 | Botão Voltar · volta uma entrada do histórico interno · deep-link sem histórico interno cai no fallback (home, não sai do app) · Alt+B navega para trás … |
 | `src/features/auth/hooks/useRBAC.test.tsx` | 14 | useRBAC - permissoes do banco (F-007) · usa permissoes do banco como fonte primaria · faz fallback para o mapa estatico quando a consulta falha · banco autoritativo: permissao presente no mapa estatico mas ausente no banco e negada (revogacao F-007) … |
-| `src/features/jobs/services/jobsService.test.ts` | 14 | jobsService · deve chamar select ao buscar todos os jobs · deve criar um novo job com sucesso · deve lidar com erros na busca de jobs … |
+| `src/lib/logger.test.ts` | 14 | logger persistence · batches multiple events into a single insert after the debounce window · collapses repeated identical events into one row with an occurrence counter · keeps one row per component and level, and normalizes ids and numbers in the key … |
+| `src/pages/InventoryPage.test.tsx` | 14 | InventoryPage - Skeletons e Estabilidade · deve exibir skeletons enquanto os itens do estoque estão carregando · deve manter o layout estável durante a transição de carregamento · deve filtrar itens corretamente … |
 | `scripts/audit-gate.test.mjs` | 13 | advisory isento passa · source renumerado pelo npm com a mesma GHSA continua isento · GHSA em caixa diferente na URL continua isenta · GHSA nova em pacote isento reprova … |
 | `src/features/admin/hooks/useSystemStatusSummary.test.ts` | 13 | deriveCronStatus · retorna  · retorna  · retorna  … |
 | `src/features/inventory/hooks/useLogistics.test.ts` | 13 | useLogistics · busca apenas transportadoras ativas, ordenadas por nome · busca envios com transportadora e job vinculados, mais recentes primeiro · cria um envio removendo campos de relação (provider/job) antes de inserir e sincroniza o job vinculado … |
-| `src/features/jobs/services/jobStateMachine.test.ts` | 13 | jobStateMachine · canTransition · permite fluxo padrão: queue → scheduled → ready → production → finished · bloqueia transições ilegais críticas … |
+| `src/features/packaging/services/packagingService.test.ts` | 13 | packagingService.uploadDefectPhoto · recusa executavel renomeado para .jpg sem tocar no storage · aceita imagem com assinatura PNG e devolve o caminho do objeto · recusa foto acima de 10 MB sem tocar no storage … |
 | `src/lib/oeeExport.test.ts` | 13 | oeeExport · pdf · renders the header row via doc.autoTable with a grid theme · writes an unsanitized (raw) machineName into the PDF body, unlike the CSV path … |
 | `src/test/circuitBreakerAdvanced.test.ts` | 13 | CircuitBreaker — advanced scenarios · stays CLOSED on success · opens after failureThreshold consecutive failures · throws CircuitOpenError when circuit is OPEN … |
-| `scripts/check-any-baseline.test.mjs` | 12 | conta todo any em posição de tipo · não conta a palavra fora de posição de tipo · linhas reportadas são 1-based e na ordem do arquivo · seleção de arquivos … |
+| `src/test/externalDbBridgeTelemetry.test.ts` | 13 | classifySeverity — faixas de severidade da consulta · erro vence a duração, em qualquer faixa · %ims sem erro = %s · duração negativa não vira faixa alta … |
 | `src/components/jobs/JobDetailsModal.cancel.test.tsx` | 12 | JobDetailsModal - cancelamento de OS · shows the cancel reason of a cancelled job · keeps the confirmation disabled while the reason is empty · sends the trimmed reason and closes the dialog on confirmation … |
+| `src/features/admin/hooks/useEdgeHealthHistory.test.ts` | 12 | toEdgeStatus · aceita os dois vocabularios (banco e health-check) · trata valor desconhecido como falha em vez de otimismo · formatObserved … |
+| `src/features/jobs/types/job.schema.test.ts` | 12 | jobSchema · valida a OS com a técnica textual usada no banco · recusa OS sem técnica · preserva as relações e os timestamps que a consulta traz … |
 | `src/components/dashboard/AlertScheduleModal.test.tsx` | 11 | AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053) · nao avisa conflito para OS concluida, que o banco libera desde a etapa 053 · nao avisa conflito para OS cancelada, que o banco libera · avisa do conflito com OS em producao, comportamento que ja existia … |
+| `src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx` | 11 | InventoryItemFormModal (etapa 280) · nao pede saldo: o campo de estoque atual nao existe no formulario · envia o cadastro e fecha o modal · nao envia sem nome e mostra a mensagem do campo … |
 | `src/lib/utils.test.ts` | 11 | merges tailwind classes and dedupes conflicts · safeParseInt · parses common integer strings · returns fallback for invalid/empty input … |
 | `src/pages/AuthPage.mfaBlocked.test.tsx` | 11 | AuthPage: 2FA sem desafio possivel (etapa 032) · mostra saida explicita em vez de navegar quando nao ha fator TOTP verificado · mostra saida explicita quando a consulta de fatores falha · tentar novamente reconsulta pelo hook compartilhado … |
 | `src/test/retryBackoffAdvanced.test.ts` | 11 | retryWithBackoff — advanced scenarios · returns immediately on first success · retries up to maxRetries times then throws · stops retrying when isRetryable returns false … |
 | `src/test/retryWithBackoff.test.ts` | 11 | retryWithBackoff · resolves immediately on first success · retries after failure and eventually succeeds · throws after exhausting all retries … |
+| `supabase/functions/_shared/publicRateGuard.test.ts` | 11 | furo 1 ANTES: 300 requisições forjadas passam todas e gravam 300 linhas · furo 1 DEPOIS: o IP do ingress colapsa os 300 buckets em um e o teto corta na 121ª · getClientIp ignora o primeiro IP do XFF e cai em x-real-ip · furo 2 ANTES: 300 requisições do mesmo IP = 300 RPCs (uma ida ao banco por requisição) … |
 | `tests/e2e/auth.spec.ts` | 11 | Auth Flow - Login/Logout · should login successfully with valid credentials · should show error with invalid credentials · should logout successfully … |
+| `scripts/ci/check-auth-reset-config.test.mjs` | 10 | check-auth-reset-config (etapa 297) · le site_url e a lista de enderecos extras da secao [auth] · le array multilinha de additional_redirect_urls · passa quando a allowlist so existe no array multilinha … |
+| `src/features/admin/components/audit/AuditDataImportTab.test.tsx` | 10 | AuditDataImportTab · usa o hook preso a uma tabela da whitelist e mostra o estado vazio · oferece apenas as tabelas auditadas como destino · lê o arquivo escolhido chamando parseFile do hook … |
 | `src/features/jobs/hooks/useSchedulingData.test.tsx` | 10 | useSchedulingData · mantém as consultas desabilitadas quando não há usuário autenticado · carrega jobs, técnicas, máquinas e perfis quando autenticado · propaga erro do jobsService através de error … |
-| `src/lib/logger.test.ts` | 10 | logger persistence · batches multiple events into a single insert after the debounce window · does not recurse when the error_logs insert itself fails · redacts email addresses from the persisted message and error data … |
 | `tests/e2e/jobs.spec.ts` | 10 | Jobs — CRUD and state transitions · calendar page loads with job blocks · quick job drawer opens and closes · job priority filter changes visible jobs … |
 | `tests/e2e/packaging.spec.ts` | 10 | Packaging — Acesso anônimo · redireciona para /auth ao acessar /packaging sem sessão · sub-rota inexistente de /packaging sem sessão não expõe conteúdo protegido · Packaging — Abertura via sidebar … |
-| `scripts/rls-regression.test.mjs` | 9 | signInWithRetry: sucesso de primeira não espera nem repete · signInWithRetry: falha transitória (ex.:  · signInWithRetry: falha em todas as tentativas retorna null (não lança) · signInWithRetry: resposta sem user e sem error também conta como falha … |
+| `src/components/dashboard/DashboardExport.test.tsx` | 9 | DashboardExport — bibliotecas pesadas fora do carregamento inicial · nao carrega html2canvas nem jspdf ao renderizar · carrega html2canvas so no clique e ainda gera a imagem · carrega jspdf so no clique e ainda salva o PDF … |
+| `src/features/admin/components/monitoring/SystemMetricsCard.test.tsx` | 9 | SystemMetricsCard · mostra as contagens do coletor quando o snapshot está fresco · usa traço em vez de zero quando o coletor não conseguiu contar · alerta quando o snapshot mais recente é anterior ao intervalo do coletor … |
 | `src/features/admin/hooks/useCronP95Daily.test.ts` | 9 | median · retorna null para amostra vazia · calcula mediana ímpar e par · computeDrift … |
+| `src/features/admin/hooks/useErpApiKeys.test.ts` | 9 | useErpApiKeys · gera chave com prefixo e 48 caracteres hexadecimais, sempre diferente · calcula SHA-256 hexadecimal igual ao hashKey da edge function erp-api · lista as chaves e conta apenas as ativas … |
+| `src/features/admin/hooks/useSystemMetrics.test.ts` | 9 | useSystemMetrics · busca uma vez na montagem, sem refetch extra do primeiro render · pede nova consulta ao mudar o refreshKey mesmo com o cache preenchido · volta para a tela com o cache preenchido e o primeiro clique ainda consulta … |
+| `src/features/inventory/types/inventory.schema.test.ts` | 9 | inventoryItemFormSchema (etapa 280) · aceita um cadastro completo · aceita os opcionais vazios · recusa nome com menos de 2 letras e unidade vazia … |
+| `src/features/notifications/components/VisualToasters.test.tsx` | 9 | areVisualNotificationsEnabled · respeita o opt-out gravado em app-settings-<uid> · fica ligado quando a preferência está ligada, ausente ou corrompida · não lê a chave de outro usuário nem sem identificador … |
 | `src/lib/excelExport.test.ts` | 9 | excelExport · builds the 3 documented sheets in order: Resumo, Tendência de Produção, Performance Máquinas · Resumo sheet contains the KPI rows with formatted percentages · Tendência de Produção sheet header + one row per productionTrend entry … |
 | `src/test/circuitBreaker.test.ts` | 9 | CircuitBreaker · starts in closed state · opens after failureThreshold failures · throws CircuitOpenError immediately when open … |
 | `src/test/dateUtils.test.ts` | 9 | parseDateOnly · parses a date-only string at local midnight (no UTC shift) · keeps the calendar day stable regardless of timezone offset · delegates full timestamps to new Date() … |
 | `src/test/oeeCalculations.test.ts` | 9 | calculateRealOEE · returns 100% quality when no jobs · calculates standard metrics correctly · floors goodPieces at 0 when lost > produced (data quality issue) … |
 | `supabase/functions/_shared/cors.test.ts` | 9 | pickAllowedOrigin: retorna o próprio origin quando está na allowlist · pickAllowedOrigin: origin fora da allowlist cai para o primeiro permitido, nunca * · pickAllowedOrigin: ausência de header Origin cai para o primeiro permitido · EXTRA_ALLOWED_ORIGINS: entradas extras são aceitas quando presentes na env … |
+| `tests/e2e/accessibility.spec.ts` | 9 | Acessibilidade - Sweep axe-core WCAG 2.2 AA · rota ${route} não deve apresentar violações críticas · TraceabilityPage - regiao rolavel alcancavel por teclado · /traceability nao deve ter regiao rolavel inacessivel por teclado … |
 | `scripts/ci/check-claude-md-integrity.test.mjs` | 8 | estado íntegro passa, com e sem base explícita, e de qualquer cwd · AGENTS.md ausente ou sem seção obrigatória reprova · wipe do conjunto ou de um arquivo reprova · doc apagado ou esvaziado reprova, inclusive com espaço, acento e .MD no nome … |
+| `scripts/ci/check-realtime-publication.test.mjs` | 8 | check-realtime-publication (etapa 298) · acha as tabelas que o app assina de verdade · passa quando todas as assinaturas estao publicadas · reprova assinatura sem publicacao (a falha de 26 de 27 mortas) … |
+| `src/components/knowledge/TechnicalSheetVersionsTab.test.tsx` | 8 | TechnicalSheetVersionsTab · mostra a versão numerada com autor e data · abre o conteúdo da versão e mostra só o campo que mudou · esconde o restaurar de %s, que a policy de escrita barra … |
+| `src/components/settings/TwoFactorSetup.espelho.test.tsx` | 8 | TwoFactorSetup — espelho em user_mfa_settings · nao diz  · avisa tambem quando o PostgREST devolve erro na gravacao do espelho · confirma sucesso quando o espelho grava de fato … |
+| `src/features/analytics/hooks/useSPCAlertas.test.ts` | 8 | useSPCMutations.addMeasurement — alerta de ponto fora de controle · avisa na tela quando o alerta de ponto fora de controle nao pode ser gravado · avisa fora de controle quando o alerta e gravado · useSPCMutations.acknowledgeAlert … |
 | `src/features/auth/hooks/useAuthenticatorAssuranceLevel.test.tsx` | 8 | useAuthenticatorAssuranceLevel - decisao compartilhada de 2FA (etapa 032) · expoe o fator TOTP verificado que a tela de login sabe desafiar · sem TOTP verificado nao ha fator desafiavel, mas a conta tem fator · erro em listFactors nao vira  … |
+| `src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx` | 8 | cadastro de tipo de manutencao no agendamento TPM · coordenador cria um tipo novo pelo modal de agendamento e a lista e invalidada · edicao mantem o id e so muda nome, descricao, intervalo e cor · excluir exige confirmacao antes de apagar … |
+| `src/features/notifications/hooks/useNotifications.test.ts` | 8 | useNotifications · should fetch and transform notifications correctly · should handle unread count · nao mostra avisos da conta anterior ao trocar de sessao … |
+| `src/hooks/technical-sheets/useSheetCatalogMutations.test.ts` | 8 | catálogo da ficha técnica: material e categoria de produto · cadastra material novo e invalida a lista [ · cadastra categoria de produto nova e invalida [ · renomeia e não confirma gravação quando a RLS devolve 0 linhas sem erro … |
+| `src/lib/fetchAllRows.test.ts` | 8 | fetchAllRows (por offset) · junta todas as paginas e para na pagina incompleta · respeita maxRows sem pedir pagina alem do teto · propaga o erro da consulta em vez de devolver lista parcial … |
 | `src/lib/spcExport.test.ts` | 8 | spcExport · renders parameter details, capability indices and measurement history when capability is provided · skips the capability section entirely when capability is null · flags out-of-control measurements with the  … |
+| `src/test/bitrix24SyncWriteErrors.test.ts` | 8 | bitrix24-sync nao conta gravacao falhada como sincronizada · pull: insert com erro vai para errors, nao para synced · pull: update com erro vai para errors, nao para synced · pull: um negocio invalido nao interrompe a importacao dos outros … |
 | `src/test/i18nRuntime.test.ts` | 8 | i18n runtime (i18next 27 / react-i18next 18) · resolve traducao padrao pt-BR · interpola variaveis · troca de idioma em runtime … |
+| `src/test/internalRoutinesContracts.test.ts` | 8 | toCheckStatus · traduz o vocabulario do health-check para o CHECK da tabela · aceita o vocabulario antigo e tolera caixa/espacos · trata valor desconhecido ou ausente como fail, nunca como pass … |
+| `supabase/functions/_shared/bitrixWebhookAuth.test.ts` | 8 | aceita o segredo correto no cabeçalho · recusa chamada sem segredo com 401 · recusa segredo errado no cabeçalho com 401 · aceita o segredo correto em ?token= — único canal do webhook do Bitrix … |
 | `supabase/functions/_shared/cronAuth.test.ts` | 8 | aceita header x-cron-secret correto · aceita Authorization: Bearer com o segredo · rejeita segredo incorreto com 401 e CORS · rejeita ausência total de credencial quando o segredo existe … |
+| `scripts/ci/check-npm-pins.test.mjs` | 7 | extrai versao cravada e ignora range · extrai pacote com escopo e versao pre-release · lock e secao npm sao lidos por versao, nao por specifier · versao cravada fora da faixa do package.json vira problema (defeito da CI de 05/12) … |
 | `scripts/ci/session-start.test.mjs` | 7 | fora da nuvem não faz nada · primeira sessão: declara async, instala, constrói e carimba o commit · grafo já carimbado e árvore limpa: nada a fazer · edição não commitada invalida a marca: reconstrói … |
-| `src/features/notifications/hooks/useNotifications.test.ts` | 7 | useNotifications · should fetch and transform notifications correctly · should handle unread count · nao mostra avisos da conta anterior ao trocar de sessao … |
+| `src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx` | 7 | ErpApiKeysPanel · mostra o estado vazio quando nao ha chave · traduz a negativa de RLS em mensagem de permissao · lista as chaves e revoga somente depois da confirmacao … |
+| `src/features/auth/services/authService.test.ts` | 7 | AuthService.resetPassword · devolve o link para o host em que o pedido foi feito · propaga o erro do provedor · AuthService.recordLoginAttempt — etapa 058 … |
+| `src/features/auth/services/classificarErroLogin.test.ts` | 7 | classificarErroLogin (Etapa 255) · erro comum de credencial nao e bloqueio · conta bloqueada depois de 5 tentativas informa o prazo · sem remainingMinutes cai para lockoutMinutes, e sem nenhum fica 0 … |
+| `src/features/jobs/services/jobsService.concorrencia.test.ts` | 7 | jobsService.update — concorrência otimista (etapa 237) · sem marca de versão grava como antes: nenhum filtro por updated_at e nenhum carimbo · com marca de versão filtra por ela e carimba a marca nova · nenhuma linha gravada com a OS ainda existindo = conflito, não sucesso … |
+| `src/features/maintenance/hooks/useTPMLifecycleMutations.test.ts` | 7 | updateSchedule (etapa 282) · reagendar para o futuro encerra os alertas pendentes, menos o preditivo · data no passado nao encerra alerta nenhum · falha quando a policy esconde a linha (sem erro e sem linha) … |
 | `src/hooks/use-modal-param.test.tsx` | 7 | useModalParam · abre o modal quando a URL traz ?modal=<name> · está fechado sem o param ou com outro nome · setOpen(true) escreve o param e setOpen(false) remove … |
+| `src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx` | 7 | useTechnicalSheetVersions · lista as versões da ficha com autor resolvido fora do embed · propaga erro de leitura em vez de devolver lista vazia · não consulta sem ficha selecionada … |
 | `src/lib/excel.test.ts` | 7 | excel helper · objectsToRows · emits a header row followed by data rows in key order · coerces missing/undefined values to null … |
+| `src/lib/queryConfig.test.ts` | 7 | shouldRetry (etapa 045) · nao repete consulta que o AppError marcou como nao repetivel · continua repetindo quando o AppError marcou o erro como repetivel · mantem a classificacao por mensagem para erros sem AppError … |
+| `src/test/auditTriggersMigrations.test.ts` | 7 | gatilhos de auditoria de OS (estado vigente das migrations) · audit_log guarda old_data/new_data — old_values/new_values nunca existiram · nenhuma funcao de nenhuma migration grava em audit_log usando coluna inexistente · nenhuma funcao de nenhuma migration grava action fora de audit_log_action_check … |
 | `src/test/rateLimiter.test.ts` | 7 | RateLimiter · allows requests up to max tokens · refills tokens over time · does not exceed maxTokens on refill … |
 | `supabase/functions/_shared/rateLimit.test.ts` | 7 | checkRateLimit returns null when under limit · checkRateLimit returns 429 when at/over limit · checkRateLimit fails open on infra error · checkRateLimit atomic path: allows under limit without legacy insert … |
-| `tests/e2e/accessibility.spec.ts` | 7 | Acessibilidade - Sweep axe-core WCAG 2.2 AA · rota ${route} não deve apresentar violações críticas · TraceabilityPage - regiao rolavel alcancavel por teclado · /traceability nao deve ter regiao rolavel inacessivel por teclado … |
+| `supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts` | 7 | lista negra libera pais sem regra (antes bloqueava) · lista branca barra pais sem regra · pais marcado como bloqueado cai nos dois modos · motivo da regra tem prioridade sobre o texto padrao … |
 | `tests/e2e/critical-flows.spec.ts` | 7 | Authentication and Authorization Flow · User Login and Dashboard Access · Protected Route Enforcement · User Logout Flow … |
+| `scripts/check-trail-writes.test.mjs` | 6 | check-trail-writes · reprova quando um dump antigo recria a policy INSERT da trilha · aprova quando o lockdown e a ultima palavra · ignora policy de escrita em tabela que nao e trilha … |
+| `scripts/check-unused-baseline.test.mjs` | 6 | conta só mensagens da regra de variável sem uso · mensagem sem ruleId (erro de parser) não entra na contagem · reprova aumento em relação ao baseline · aceita redução fora do CI (o número cai quando alguém limpa) … |
 | `scripts/seed-users.test.mjs` | 6 | falha fechado sem token, sem ref ou com ref fora da lista · trava de produção vale mesmo com espaço ou maiúscula no ref · todos criados ou já existentes: sai 0 · qualquer usuário com erro faz o seed sair 1 … |
+| `src/components/a11y/ScrollableRegionFocusGuard.test.tsx` | 6 | ScrollableRegionFocusGuard · torna a regiao rolavel alcancavel por teclado quando ela transborda · nao adiciona parada de Tab quando existe filho focavel na lista · nao sobrescreve um tabIndex definido pelo componente … |
+| `src/components/jobs/ArchivedJobsTab.test.tsx` | 6 | ArchivedJobsTab · lista a OS arquivada lendo archived_jobs e resolve o nome da máquina sem embed · abre o detalhe da OS arquivada com o pacote de filhos · mostra estado vazio quando não há OS arquivada … |
 | `src/contexts/ReauthContext.test.tsx` | 6 | ReauthProvider · não prossegue com senha incorreta (etapa 233) · confere a senha sem trocar a sessão do cliente compartilhado (etapa 233) · mantém a confirmação para o mesmo operador sem novo login (etapa 233) … |
+| `src/features/admin/components/BusinessConfigCard.test.tsx` | 6 | BusinessConfigCard · grava no banco o limite de qualidade que o gestor alterou · mescla a jornada para nao apagar extended_end · recusa valor fora da faixa sem chamar o banco … |
 | `src/features/admin/components/security/SecurityOverviewCard.test.tsx` | 6 | SecurityOverviewCard (etapa 066) · não dá pontos nem aprova itens sem verificação na conta nova · aprova e pontua só o que foi verificado de verdade · marca a verificação de senha como não verificada em qualquer conta … |
 | `src/features/admin/hooks/useCronHealthHistory.test.ts` | 6 | percentile (R-7) · retorna null para amostra vazia · retorna o único valor quando há uma amostra · interpola linearmente entre posições … |
-| `src/features/jobs/types/job.schema.test.ts` | 6 | jobSchema · valida a OS com a técnica textual usada no banco · recusa OS sem técnica · preserva as relações e os timestamps que a consulta traz … |
-| `src/features/notifications/hooks/useTPMNotifications.test.ts` | 6 | useTPMNotifications.sendTestNotification · registra falha em vez de sucesso quando o canal email não tem provedor · registra falha quando o canal whatsapp não tem provedor · registra sucesso quando o push é entregue ao navegador … |
+| `src/features/analytics/lib/biJobEfficiency.test.ts` | 6 | rendimento por OS no BI (etapa 071) · calcula a partir das peças produzidas e perdidas · dá valores diferentes para perdas diferentes · nunca devolve um número fixo de exemplo … |
+| `src/features/jobs/hooks/useJobs.realtime.test.tsx` | 6 | useJobs — Realtime invalidation · refetches when a Realtime postgres_changes event arrives · agrupa a rajada de eventos de tempo real numa unica releitura · um evento gera uma unica releitura com 4 consumidores montados … |
+| `src/features/maintenance/components/ExecutionRecordView.auditTrail.test.tsx` | 6 | ExecutionRecordView — histórico de alterações da execução TPM · mostra quem mudou o status, o valor anterior e o novo · mantem a observacao reescrita visivel mesmo sem o nome do autor · avisa quando nao ha alteracao registrada … |
+| `src/features/notifications/hooks/useTPMNotifications.test.ts` | 6 | useTPMNotifications.sendTestNotification · registra canal sem provedor quando o email não tem provedor · registra canal sem provedor quando o whatsapp não tem provedor · registra sucesso quando o push é entregue ao navegador … |
+| `src/hooks/technical-sheets/useRegisterSheetView.test.ts` | 6 | useRegisterSheetView · incrementa o contador da ficha aberta · conta uma vez por ficha, mesmo com re-render · conta de novo ao abrir outra ficha … |
 | `src/lib/csvSafety.test.ts` | 6 | sanitizeCsvCell · prefixes a leading = with a quote (formula injection) · prefixes a leading + - @ with a quote · prefixes a leading tab or carriage return (used to smuggle a formula past naive checks) … |
 | `src/lib/dateUtils.test.ts` | 6 | parseDateOnly · interpreta data pura como meia-noite local · devolve null para entrada vazia ou invalida · formatDateOnly … |
+| `src/pages/ExecutiveDashboard.goal.test.tsx` | 6 | ExecutiveDashboard — meta salva de verdade (etapa 197) · mostra a meta vinda de business_config, nao o 85 fixo · sem valor salvo cai na reserva de 85% · salvar grava em kpi_thresholds preservando as outras metas … |
+| `src/test/jobDeleteTriggerSql.test.ts` | 6 | regra de exclusao de OS com producao (etapa 253 / RN-04) · o gatilho BEFORE DELETE segue ativo em public.jobs e aponta para a funcao · recusa a exclusao de OS com peca produzida ou perdida · recusa a exclusao fora dos status permitidos, na mesma lista que o front usa … |
+| `src/test/realtimePublication.test.ts` | 6 | publicação de tempo real (etapa 298) · toda tabela assinada pelo código tem migration que a publica · a migration da etapa 298 publica password_reset_requests e as 6 feitas pela UI · a checagem reprova tabela assinada sem publicação … |
 | `src/test/simulationAggregation.test.ts` | 6 | aggregateScenarioResults · soma variantes e vetores de fuzz no mesmo cenário base · não perde resultado: a soma dos grupos é o total de resultados · devolve as categorias zeradas quando não há resultado … |
 | `supabase/functions/_shared/logger.test.ts` | 6 | getOrCreateRequestId reuses valid header · getOrCreateRequestId generates uuid when missing · getOrCreateRequestId ignores oversize header · logger emits structured JSON … |
+| `supabase/functions/_shared/validation.test.ts` | 6 | updateOperatorSchema aceita o corpo que a tela de edicao envia · updateOperatorSchema recusa id que nao e uuid · updateOperatorSchema recusa nome vazio ou so espaco · updateOperatorSchema recusa nome e telefone absurdamente longos … |
+| `scripts/check-navigation.test.mjs` | 5 | check-navigation · reprova rota protegida sem entrada no menu · aprova quando a rota tem entrada no menu ou esta na lista de excecoes · reprova destino de navegacao sem rota … |
 | `scripts/graphify.test.mjs` | 5 | fixa PYTHONHASHSEED=0 para o build ser determinístico; respeita valor explícito · repassa argumentos intactos, sem shell · propaga o código de saída do Python · interpretador apontado com versão errada ou inexistente falha com mensagem clara … |
-| `src/components/ui/resizable.test.tsx` | 5 | resizable (react-resizable-panels v4) · renderiza paineis e divisor sem quebrar · grupo vertical marca o divisor como aria-orientation=horizontal · grupo horizontal marca o divisor como aria-orientation=vertical … |
+| `src/components/machines/MachineDetailsModal.oee.test.tsx` | 5 | MachineDetailsModal — OEE sem base real · não mostra 100% quando a máquina não tem job finalizado · diz que está carregando em vez de medir sobre uma lista vazia · diz que a consulta falhou em vez de medir sobre uma lista vazia … |
+| `src/components/operators/OperatorCard.mfa.test.tsx` | 5 | OperatorCard — status de 2FA · mostra 2FA ativo quando o espelho tem registro habilitado · trata ausencia de registro como nao ativado, nao como erro · avisa quando a leitura do status falhou … |
+| `src/components/settings/TechniqueManagement.rls.test.tsx` | 5 | TechniqueManagement — exclusao barrada pela RLS · nao diz  · confirma a exclusao quando o DELETE devolve a linha apagada · explica o vinculo quando a FK (23503) barra a exclusao … |
+| `src/components/shift/ChecklistTemplatesManager.test.tsx` | 5 | ChecklistTemplatesManager — editar/excluir só confirmam se gravou · sem papel coordenador não mostra editar nem excluir · coordenador vê editar e excluir · update que a RLS barrou (0 linhas) não diz  … |
 | `src/components/ui/scroll-area.test.tsx` | 5 | ScrollArea (axe scrollable-region-focusable) · nao cria parada de Tab quando o conteudo cabe no viewport · torna a regiao focavel quando o conteudo transborda · torna a regiao focavel mesmo sem ResizeObserver … |
+| `src/constants/biConstants.test.ts` | 5 | segmento por Studio (etapa 072) · monta os segmentos a partir do cadastro, sem nome fixo no código · ordena pelo rótulo exibido · usa o id da técnica como valor do filtro … |
+| `src/features/admin/components/security/CspViolationsPanel.test.tsx` | 5 | CspViolationsPanel · explica o modo Report-Only quando nao ha relato · mostra o erro com o motivo do acesso restrito · resume os relatos e lista as linhas … |
+| `src/features/admin/components/security/SecurityAlertsPanel.test.tsx` | 5 | SecurityAlertsPanel — retorno ao marcar alerta como ciente · avisa o usuario quando o update falha (rede/5xx) · avisa quando nenhuma linha foi alterada (update barrado pela RLS: 204 sem linha) · confirma o sucesso quando a linha foi alterada … |
+| `src/features/admin/hooks/useDataExport.servidor.test.ts` | 5 | exportação pelo servidor (excel-export) · só oferece o servidor para tabela da allowlist e formato CSV · quando o navegador corta em 10.000 linhas, o aviso traz a ação que chama a edge · envia filtro com lista de valores (status) como lista, para o servidor aplicar  … |
+| `src/features/admin/hooks/useLoginLockouts.test.ts` | 5 | useLoginLockouts · lista os bloqueios e conta apenas os que estao valendo · libera o bloqueio pela RPC e recarrega a lista · avisa quando a liberacao falha … |
+| `src/features/admin/hooks/useMfaStatus.test.ts` | 5 | useMfaStatus · coordenador ve quem ativou o 2FA e desde quando · operador nao consulta a tabela (policy exige coordinator/manager) · admin nao consulta: app_private.has_role e estrito e admin nao herda coordinator … |
+| `src/features/analytics/components/bi/FuturisticBI.delays.test.tsx` | 5 | FuturisticBI — analise de atrasos na tela de BI · monta o cartao de atrasos com os pedidos atrasados do periodo · a aba de causas raiz mostra os baldes derivados dos campos reais da OS · clicar na linha do atraso leva ao pedido na tela de alertas … |
 | `src/features/analytics/hooks/useExecutiveDashboard.test.ts` | 5 | escolherRetratoDoPeriodo · escolhe o retrato do período pedido, não o mais recente · prefere a janela que contém o fim do período mesmo com fim mais distante · desempata pela apuração mais recente … |
+| `src/features/analytics/hooks/useKPIAlerts.test.ts` | 5 | useKPIAlerts · lista os alertas abertos com o total exato · resolve um alerta pela RPC e recarrega a lista · expoe o erro da consulta … |
+| `src/features/analytics/hooks/useKPIs.test.ts` | 5 | useKPIs · should return null when data is loading · should calculate correct metrics when data is provided · etapa 193: periodJobs devolve as OS do periodo, nao uma lista vazia … |
 | `src/features/jobs/hooks/useDragDrop.test.ts` | 5 | horarios livres ao arrastar uma OS (etapa 053) · ignora OS concluida na maquina de destino, no calendario do dia · ignora OS concluida na maquina de destino, no calendario da semana · continua empurrando a OS para depois de uma OS que ainda produz, no calendario do dia … |
 | `src/features/jobs/hooks/useSmartSequencingWithActions.test.tsx` | 5 | useSmartSequencingWithActions · agrupa por maquina e dia usando a data local do calendario · aplica a sequencia via RPC transacional com os horarios calculados · usa o tamanho do lote quando o banco nao retorna a contagem … |
+| `src/features/maintenance/components/TPMScheduleList.test.tsx` | 5 | TPMScheduleList — editar e desativar (etapas 282/283) · sem papel de escrita a linha so oferece Executar · com papel de escrita, Editar chama o callback com o agendamento da linha · desativar exige confirmacao e avisa que o historico fica … |
+| `src/features/notifications/lib/notificationsListFilter.test.ts` | 5 | preferências de notificação (etapa 198) · mapeia tipo e alerta de rotina para a categoria certa · esconde a notificação quando o canal  · mantém visível o que não tem categoria mapeada … |
 | `src/features/production/services/oeeCalculations.test.ts` | 5 | calculateRealOEE · treats a finished job with unrecorded production (produced_quantity=null) as zero produced, not as the full ordered quantity · counts a recorded produced_quantity normally, including recorded losses · ignores non-finished jobs entirely … |
 | `src/hooks/use-smart-back.test.tsx` | 5 | useSmartBack · reporta canGoBack=false em deep-link (primeira entrada  · vai para o fallback quando não há entrada interna · usa fallbackTo customizado quando não há entrada interna … |
+| `src/hooks/useQuickFavorites.test.tsx` | 5 | useQuickFavorites — falha de leitura (etapa 102) · leitura com erro nao vira  · depois de falha de leitura, adicionar favorito NAO grava (nao sobrescreve o que esta salvo) · depois de falha de leitura, remover favorito tambem NAO grava … |
+| `src/lib/storage.test.ts` | 5 | evidencia gravada no banco (etapa 021) · le o caminho cru gravado pelos registros novos · recupera balde e caminho de uma URL assinada antiga · pede assinatura nova para o caminho gravado … |
 | `src/lib/schemas/auditLog.test.ts` | 5 | auditLogEntrySchema · descarta a linha crua do banco (old_data/new_data) — era a causa da trilha vazia · aceita a linha apos a troca de colunas e expoe os dados em new_values · aceita registro historico sem hash (41 linhas em producao) … |
+| `src/pages/MLPredictionsDashboard.accuracy.test.tsx` | 5 | MLPredictionsDashboard — acurácia da previsão de falha · mostra a taxa de acerto do modelo a partir dos fechamentos gravados · coordenador fecha a previsão e a gravação carrega os campos NOT NULL da previsão · gravação barrada pela RLS volta sem linha e não é confirmada como salva … |
 | `src/pages/NotificationsPage.test.tsx` | 5 | NotificationsPage - avisos pessoais na Central · lista o aviso pessoal que gerou o contador do sino · rotula o aviso pessoal com a aba Avisos e o badge de tipo Aviso · rotula alerta de rotina como Sistema, nao como Aviso … |
+| `src/pages/SPCDashboard.capability.test.tsx` | 5 | SPCDashboard — histórico de capacidade · mostra o estado vazio do histórico e grava a capacidade atual pelo botão da tela · usa o dia LOCAL da medição no período, não o dia em UTC · exibe o último registro persistido quando existe histórico … |
+| `src/test/anuncioLeitorDeTela.test.tsx` | 5 | anúncio para leitor de tela na troca de tela · anuncia o nome da tela na região polite ao abrir · anuncia a tela nova depois de navegar · o anúncio é polite, não assertive: não interrompe a leitura em curso … |
+| `src/test/cronRotinasAgendadas.test.ts` | 5 | rotinas agendadas por cron · encontra as rotinas ja agendadas no repositorio · toda rota agendada existe como edge function · a limpeza diaria (cron-cleanup) esta agendada … |
 | `src/test/cspSync.test.ts` | 5 | CSP · mantem o connect-src identico entre vercel.json e index.html · mantem o script-src identico entre vercel.json e index.html · libera o Google Fonts no connect-src (o service worker refaz o pedido via fetch) … |
+| `src/test/e2eSemTolerancia.test.ts` | 5 | suíte de ponta a ponta não aceita negação como sucesso (etapa 211) · existem specs para examinar · nenhum spec usa uma forma tolerante · o helper estrito existe e não há variante tolerante exportada … |
 | `supabase/functions/_shared/contracts.test.ts` | 5 | Webhook Contract - Valid Payload · Webhook Contract - Invalid Source · ERP Job Contract - Valid Request · ERP Job Contract - Missing Required Field … |
-| `tests/e2e/admin.spec.ts` | 5 | Admin and Settings Flow · should verify settings page structure · should navigate to Admin Telemetry · should navigate to Audit Trail … |
 | `tests/e2e/production.spec.ts` | 5 | Production and Jobs Flow · should navigate to Kanban and verify jobs · should create a new job · should verify OEE Dashboard … |
+| `src/components/calendar/OptimizationAssistant.test.tsx` | 4 | OptimizationAssistant · aplica o rebalanceamento de verdade ao clicar na sugestao · mostra o estado de carregando e bloqueia o clique durante a aplicacao · nao oferece botao quando nao existe redistribuicao aplicavel |
+| `src/components/documents/DocumentsList.error.test.tsx` | 4 | DocumentsList — falha de leitura (etapa 166) · não diz  · o botão de tentar de novo relê a lista · sem erro, volta a dizer que não há documento |
+| `src/components/jobs/JobStatusAuditLegacy.test.tsx` | 4 | JobStatusAuditLegacy · não mostra nada quando não há histórico (ou a RLS devolve vazio) · mostra status, produção e perdas antes/depois e quem alterou · avisa quando a leitura falha, sem fingir histórico vazio |
+| `src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx` | 4 | editor da ficha técnica: cadastro do catálogo · coordenador alcança o cadastro de material a partir do select · coordenador alcança o cadastro de categoria de produto · esconde a ação de quem não tem o papel coordinator (admin não herda na policy) |
+| `src/components/layout/sidebar/NavButton.test.tsx` | 4 | NavButton — botão dentro de link (etapas 111/273) · rende um unico <a>, sem <button> aninhado dentro dele · anuncia o rotulo uma unica vez · mantem o layout do botao: inline-flex, nao block |
+| `src/components/navigation/CommandPaletteCommands.test.ts` | 4 | paleta de comandos por papel (etapa 098) · operador não vê telas administrativas na busca rápida · coordenador vê as telas de gestão · sem papel carregado a lista não é truncada (a rota continua sendo a autoridade) |
+| `src/components/shift/HandoverDetailsModal.aceite.test.tsx` | 4 | HandoverDetailsModal - botão Aceitar Turno · esconde o aceite de quem a policy não deixa gravar (operador comum) · mostra o aceite para coordenador ativo · esconde o aceite do admin, que não herda coordinator no banco |
 | `src/features/admin/components/audit/AuditEntryCard.test.tsx` | 4 | AuditEntryCard · mostra o novo status em UPDATE que trocou de status · nao mostra transicao quando o status nao mudou · nao mostra transicao em INSERT |
+| `src/features/admin/components/monitoring/EdgeHealthCard.test.tsx` | 4 | EdgeHealthCard · explica a restricao de acesso quando a leitura falha · nao mostra status quando nunca houve coleta · mostra cada checagem com valor observado, estado e resumo da janela |
+| `src/features/admin/components/security/LoginLockoutsPanel.test.tsx` | 4 | LoginLockoutsPanel · mostra o estado vazio quando nao ha bloqueio · lista as linhas e libera a conta escolhida · exibe o erro da consulta |
+| `src/features/admin/hooks/useBusinessConfig.test.ts` | 4 | useBusinessConfig · cria a chave que nunca foi semeada em vez de tentar atualizar linha inexistente · falha quando a RLS esconde a gravacao (0 linhas, sem erro) · expoe o erro de leitura para a tela nao mostrar default como se fosse do banco |
 | `src/features/analytics/components/bi/BIStatCard.test.tsx` | 4 | BIStatCard · renders correctly with basic props · shows trend indicator when trend prop is provided · calls onClick when clicked |
+| `src/features/analytics/components/bi/executive/KPIOverviewTab.drilldown.test.tsx` | 4 | KPIOverviewTab - Etapa 172: drill-down nos tres cartoes · Taxa de Conclusao abre o detalhamento de jobs finalizados · Ocupacao Media abre o detalhamento de producao · Indice de Perdas continua abrindo o detalhamento de perdas |
+| `src/features/analytics/components/bi/executive/KPIOverviewTab.test.tsx` | 4 | KPIOverviewTab · não renderiza botões  · não deixa nenhum botão sem ação na visão geral · mantém o detalhamento do card de Índice de Perdas |
 | `src/features/analytics/components/efficiency/SequencingTab.test.tsx` | 4 | SequencingTab · identifica o dia da sugestao no cartao · omite o dia quando a sugestao nao tem data · envia a sugestao do cartao ao aplicar |
+| `src/features/analytics/components/oee/PredictiveAlerts.test.tsx` | 4 | PredictiveAlerts — ações dos alertas (etapa 082) · Agendar Manutenção abre o agendamento com a máquina do alerta · Ignorar dispensa o alerta e fica desabilitado enquanto a dispensa corre · sem handlers não renderiza botões inertes |
 | `src/features/analytics/hooks/useEnergy.test.ts` | 4 | useEnergy (F-007 contrato) · enabled=false oculta dados ja carregados do cache e nao refaz fetch · falha em alerts/targets nao acende hasError nem esconde o consumo real · falha na consulta principal de consumo acende hasError |
 | `src/features/analytics/hooks/useRealtimeConnection.test.ts` | 4 | useRealtimeConnection · should connect to realtime channel on mount · should handle connection errors · should remove channel on unmount |
+| `src/features/packaging/components/PackagingSlaAlerts.test.tsx` | 4 | PackagingSlaAlerts — confirmação pela RPC packaging_task_sla_status · manda ao banco as horas de SLA da etapa e mantém o alerta quando o servidor confirma · tira o alerta quando o servidor diz que a tarefa está no prazo (relógio local errado) · se a RPC falha, vale o cálculo local |
+| `src/features/production/hooks/useOperatorMachines.test.ts` | 4 | useOperatorMachines — desalocacao barrada pela RLS · DELETE que volta 0 linhas rejeita em vez de dizer  · DELETE que apaga a linha confirma sucesso · gestor (sem papel coordinator) nao recebe permissao de gerenciar |
+| `src/features/production/hooks/useOperatorSkills.test.ts` | 4 | useOperatorSkills — remocao barrada pela RLS · DELETE que volta 0 linhas nao confirma  · DELETE que apaga a linha confirma sucesso · gestor (sem papel coordinator) nao recebe permissao de gerenciar |
 | `src/hooks/use-overflowing.test.tsx` | 4 | useOverflowing · detecta transbordo a partir do tamanho medido · nao marca conteudo que cabe · reavalia quando o conteudo cresce depois do mount |
-| `src/pages/InventoryPage.test.tsx` | 4 | InventoryPage - Skeletons e Estabilidade · deve exibir skeletons enquanto os itens do estoque estão carregando · deve manter o layout estável durante a transição de carregamento · deve filtrar itens corretamente |
+| `src/pages/AuditTrailPage.arquivadas.test.tsx` | 4 | AuditTrailPage - aba Arquivadas · registra a aba de OS arquivadas para gerente e abre o histórico · registra a aba de OS arquivadas para admin · esconde a aba para coordenador, que não passa pela policy de archived_jobs |
+| `src/pages/AuditTrailPage.drawer.test.tsx` | 4 | AuditTrailPage — trilha por entidade · a gaveta fica fechada e sem consulta por entidade antes do clique · clicar na linha da tabela abre a gaveta e consulta a entidade daquela linha · os botoes de exportacao da gaveta respeitam o formato escolhido |
+| `src/pages/GamificationPage.error.test.tsx` | 4 | GamificationPage — falha de leitura (etapa 080) · mostra o erro em vez de saldo zero e ranking vazio · o botão de tentar de novo relê as quatro consultas · sem erro, a tela normal volta a aparecer |
 | `src/pages/KanbanBoard.test.tsx` | 4 | KanbanBoard - exclusao em massa (etapa 037) · mantem visivel e selecionada a OS que o banco recusou · nao anuncia exclusao quando o banco nao apaga nenhuma linha · avisa quando a chamada de exclusao falha na API |
+| `src/pages/LogisticsPage.error.test.tsx` | 4 | LogisticsPage — falha de leitura e botão de filtro morto · mostra o erro em vez de zerar os números quando a leitura falha · o botão de tentar de novo relê os envios · não tem botão de filtro sem ação ao lado da busca |
+| `src/pages/LogisticsPage.test.tsx` | 4 | LogisticsPage - atalho  · primeira transicao grava actual_delivery · repetir o atalho em envio ja entregue e impossivel e preserva a data original · nao mostra numero inventado na aba de custos |
+| `src/pages/MachinesPage.details.test.tsx` | 4 | MachinesPage → MachineDetailsModal · abre o detalhe da máquina pelo cartão e calcula o OEE real só com os jobs dela · encosta o botão de detalhes na faixa de controles, ao lado do QR · fecha o detalhe quando o diálogo pede o fechamento |
+| `src/pages/PackagingKioskPage.error.test.tsx` | 4 | PackagingKioskPage — falha de leitura (etapa 294) · não diz  · o botão de tentar de novo relê a fila · sem erro e sem tarefa, volta a dizer que a fila está zerada |
+| `src/pages/TechnicalKnowledgeBase.error.test.tsx` | 4 | TechnicalKnowledgeBase — falha de leitura (etapa 295) · mostra o erro em vez da lista vazia quando a leitura falha · o botão de tentar de novo relê as fichas · sem erro, a tela normal volta a aparecer |
+| `src/pages/TraceabilityPage.lote.test.tsx` | 4 | TraceabilityPage — criação de lote e etiqueta · o botão  · o botão  · a ação de etiqueta na linha do lote abre o LotLabelPrint |
+| `src/test/biEfficiencyRegression.test.ts` | 4 | eficiência do BI tem uma definição só · %s usa jobEfficiencyLabel · %s não calcula eficiência por conta própria · OS sem produção registrada não vale 100% |
+| `src/test/botoesSemAcao.test.ts` | 4 | botões sem ação (etapa 084) · nenhum botão sem ação além da linha de base documentada · os botões que foram ligados continuam com destino · os rótulos que prometiam função inexistente não voltaram |
+| `src/test/pageTitles.test.ts` | 4 | titulos de pagina (Etapa 112) · %s tem titulo de aba registrado · %s usa o rotulo do menu como titulo · DigitalTwin.tsx mantem o titulo em portugues |
+| `src/test/techniqueNamesUnicos.test.ts` | 4 | migration: saneia a tecnica tamposec · renomeia tamposec sem apagar o id que os jobs referenciam · e idempotente: so age enquanto o nome antigo estiver la · nao repete um nome que outra tecnica do catalogo ja usa |
+| `tests/e2e/admin.spec.ts` | 4 | Admin and Settings Flow · should verify settings page structure · should navigate to Admin Telemetry · should navigate to Audit Trail |
 | `tests/e2e/error-states.spec.ts` | 4 | Error boundaries and fallback states · should not have unhandled page errors on auth page · login with wrong credentials shows error message · navigating to non-existent route shows not found state |
 | `tests/e2e/inventory-intelligence.spec.ts` | 4 | Fluxos de Inventário e Inteligência · deve permitir visualizar e filtrar o inventário · deve abrir o modal de registro de movimentação · deve validar o Mapa WMS e sugestões de IA |
 | `tests/e2e/logistics.spec.ts` | 4 | Logistics Flow · should verify Logistics page structure · should verify Fleet Management tab · should verify public tracking page |
 | `tests/e2e/system-status.spec.ts` | 4 | Status do sistema · renderiza o painel consolidado com os agregados · não expõe detalhes de erro interno · painel de monitoramento exibe tendência das rotinas |
 | `tests/e2e/visual-regression.spec.ts` | 4 | Regressão Visual · snapshot da dashboard principal · snapshot da sidebar colapsada e expandida · snapshot responsivo mobile |
 | `src/components/calendar/CalendarTimeline.test.tsx` | 3 | ordem de desenho dos cartoes na linha do tempo (etapa 053) · desenha a OS concluida por baixo da OS ativa que ocupa o mesmo horario · nao eleva no hover a OS concluida, para ela nao roubar o clique da OS ativa |
+| `src/components/dashboard/PredictiveAnalyticsWidget.test.tsx` | 3 | PredictiveAnalyticsWidget — botão  · leva para o painel de previsões ML ao clicar · não renderiza o botão quando há 3 previsões ou menos |
 | `src/components/error/StackTrace.test.tsx` | 3 | StackTrace · torna o bloco focavel por teclado quando o trace transborda · nao cria parada de Tab quando o trace cabe |
+| `src/components/knowledge/TechnicalSheetViewer.versions.test.tsx` | 3 | TechnicalSheetViewer — aba de versoes · registra a aba  · abre a lista de versoes da ficha pela aba, sem passar pelo editor |
 | `src/components/logistics/EditShipmentModal.test.tsx` | 3 | EditShipmentModal · nao sobrescreve actual_delivery ao corrigir rastreio de envio ja entregue (F-010/Devin) · nao envia status/actual_delivery quando nenhum campo de status muda (correcao de frete) |
+| `src/components/operators/MachineAssignmentModal.test.tsx` | 3 | MachineAssignmentModal — salvar alocacao por papel · coordenador pode salvar a alocacao · gestor nao pode salvar e ve o aviso de papel |
+| `src/components/operators/OperatorSkillsModal.test.tsx` | 3 | OperatorSkillsModal — acao de remover por papel · coordenador ve o botao de remover competencia · gestor nao ve o botao de remover e recebe o aviso de papel |
+| `src/components/operators/sem-diagnostico-inventado.test.ts` | 3 | diagnóstico inventado com nome de operador (etapa 073) · varre arquivos de fonte de verdade · nenhum arquivo de src/ contém  |
 | `src/components/settings/TwoFactorSetup.test.tsx` | 3 | TwoFactorSetup · gera o QR a partir do otpauth uri, nao do svg pronto do Supabase · remove fatores TOTP nao verificados antes de criar um novo (evita 422) |
+| `src/components/technical-assistant/ChatArea.test.tsx` | 3 | ChatArea — barra de ações (etapa 084) · sem mensagens, o botão de copiar fica desabilitado · os botões que não faziam nada saíram da tela |
+| `src/components/technical-assistant/ParameterTable.test.tsx` | 3 | ParameterTable — separador e estado vazio (etapa 110) · nao trata a linha separadora do markdown como dado · tabela com cabecalho e so separador avisa que nao veio linha de dado |
 | `src/features/admin/components/security/MFASettings.test.tsx` | 3 | MFASettings — remoção do segundo fator exige re-autenticação (etapa 233) · pede a senha em vez de remover o fator direto · remove o fator depois que a senha é confirmada |
-| `src/features/analytics/hooks/useKPIs.test.ts` | 3 | useKPIs · should return null when data is loading · should calculate correct metrics when data is provided |
+| `src/features/analytics/components/oee/OEEHeatmap.test.tsx` | 3 | OEEHeatmap — estado vazio (etapas 110/272) · sem leitura mostra o cartao com a explicacao, em vez de desaparecer · com leitura desenha o mapa e nao mostra a mensagem de vazio |
+| `src/features/analytics/components/oee/OEERecommendations.test.tsx` | 3 | OEERecommendations — botão  · leva para o TPM ao clicar na recomendação · cada recomendação exibida tem seu próprio botão ligado ao TPM |
+| `src/features/analytics/hooks/useSPCCapability.test.ts` | 3 | useSPCMutations.saveCapabilitySnapshot · grava o snapshot de capacidade em spc_capability_history · propaga erro do banco para o tratamento de erro da tela |
 | `src/features/auth/hooks/useMFA.test.tsx` | 3 | useMFA.startEnrollment · remove fatores TOTP nao verificados antes de criar um novo (evita 422) · nao remove um fator TOTP ja verificado |
-| `src/features/auth/services/authService.test.ts` | 3 | AuthService.resetPassword · devolve o link para o host em que o pedido foi feito · propaga o erro do provedor |
-| `src/features/jobs/hooks/useJobs.realtime.test.tsx` | 3 | useJobs — Realtime invalidation · refetches when a Realtime postgres_changes event arrives · chama removeChannel no unmount e ignora eventos posteriores |
 | `src/features/jobs/hooks/useTechniques.realtime.test.tsx` | 3 | useTechniques — Realtime invalidation · chama removeChannel no unmount e ignora eventos posteriores · refetches when a Realtime postgres_changes event arrives |
 | `src/features/jobs/hooks/useTechniques.test.tsx` | 3 | useTechniques · fetches techniques once and caches them · reuses the cache across multiple consumers (no duplicate queries) |
 | `src/features/production/hooks/useMachines.realtime.test.tsx` | 3 | useMachines — Realtime invalidation · chama removeChannel no unmount e ignora eventos posteriores · refetches when a Realtime postgres_changes event arrives |
 | `src/features/production/hooks/useMachines.test.tsx` | 3 | useMachines · fetches active machines and caches the result · shares cache across multiple consumers (no duplicate queries) |
 | `src/features/production/hooks/useOperatorProductivity.test.ts` | 3 | useOperatorProductivity · should fetch and calculate productivity data · should handle errors gracefully |
-| `src/pages/LogisticsPage.test.tsx` | 3 | LogisticsPage - atalho  · primeira transicao grava actual_delivery · repetir o atalho em envio ja entregue e impossivel e preserva a data original |
+| `src/hooks/shift-handover/useShiftHandoverMutations.test.ts` | 3 | useShiftHandoverMutations - acceptHandover · não confirma aceite quando a RLS barra o UPDATE (204 sem linha) · confirma aceite quando o UPDATE devolve a linha gravada |
+| `src/pages/ABCCostingDashboard.test.tsx` | 3 | ABCCostingDashboard — estado de erro (etapa 166) · mostra bloco de erro no lugar dos custos quando a leitura falha · sem erro mantem a tela de custos, mesmo com lista vazia |
+| `src/pages/AdminTelemetriaPage.test.tsx` | 3 | Painel de Telemetria (Lite) · deve carregar dados de telemetria e exibir na tabela · aba de performance resume os traços reais e nao exibe Web Vitals fixos |
+| `src/pages/MLPredictionsDashboard.test.tsx` | 3 | MLPredictionsDashboard — estado de erro (etapa 167) · mostra bloco de erro no lugar das previsoes quando a leitura falha · sem erro mantem a tela de previsoes, mesmo sem nenhum risco |
+| `src/pages/ShiftHandoverPage.detalhes.test.tsx` | 3 | ShiftHandoverPage - botão  · abre os detalhes da passagem (checklist, ocorrências e notas) ao clicar em  · não dispara o aceite do turno ao pedir os detalhes |
+| `src/pages/SystemMonitoringPage.test.tsx` | 3 | SystemMonitoringPage — estado de erro (etapa 169) · mostra bloco de erro em vez de zero em falha de RLS e erro de API · sem erro mantem a tela de monitoramento |
+| `src/test/codeQualityPanel.test.ts` | 3 | painel de Qualidade de Codigo · nao reintroduz %s · nao deixa referencia a /code-quality em %s |
+| `src/test/emailReportSummary.test.ts` | 3 | send-email-report: registro em daily_summaries · mantém uma única linha por dia/tipo e guarda o envio mais recente · não engole falha de gravação |
 | `src/test/realtimeMock.test.ts` | 3 | createRealtimeMock — contrato de tabelas não assinadas · emitFor lança quando a tabela não tem handler registrado · não dispara callbacks de outras tabelas ao emitir para tabela não assinada |
+| `src/test/routePathMaps.test.ts` | 3 | mapas com chave de rota · so usam caminhos registrados em AppRoutes.tsx · a checagem reprova um mapa com rota inexistente |
+| `src/test/techniquesSeedMigration.test.ts` | 3 | migration: tecnicas do seed ausentes em producao · insere exatamente os 11 ids, com os valores do seed · e idempotente e nao sobrescreve tecnica existente |
 | `src/test/zodResolver.test.ts` | 3 | zodResolver + zod v4 · propaga a mensagem de cada campo invalido · retorna os valores ja coagidos quando tudo e valido |
 | `tests/e2e/dashboard.spec.ts` | 3 | Dashboard de KPIs · deve carregar o dashboard de KPIs e navegar entre abas · deve permitir alterar o período do dashboard |
 | `tests/e2e/inventory-stability.spec.ts` | 3 | Estabilidade Visual do Inventário · deve exibir skeletons durante a busca no inventário · layout deve permanecer estável entre estados de carregamento |
 | `tests/e2e/maintenance.spec.ts` | 3 | Dashboard de Manutenção (TPM) · deve carregar o dashboard de TPM · deve navegar para a aba de alertas |
+| `src/components/ui/micro-interactions.test.tsx` | 2 | useRipple · cancela o timer pendente no unmount |
+| `src/features/analytics/components/efficiency/BalancingTab.test.tsx` | 2 | BalancingTab · mostra a sugestao de transferencia sem oferecer um botao que nao aplica nada |
 | `src/features/analytics/hooks/useOEE.test.ts` | 2 | useOEE · should calculate OEE components correctly |
-| `src/pages/AdminTelemetriaPage.test.tsx` | 2 | Painel de Telemetria (Lite) · deve carregar dados de telemetria e exibir na tabela |
+| `src/features/maintenance/components/TPMNotificationLogs.test.tsx` | 2 | TPMNotificationLogs · distingue canal sem provedor de falha de entrega |
+| `src/pages/BIDashboard.error.test.tsx` | 2 | BIDashboard — falha de leitura (etapa 166) · mostra o erro em vez do esqueleto de carregamento quando a leitura falha |
+| `src/pages/OperatorProductivityPage.error.test.tsx` | 2 | OperatorProductivityPage — falha de leitura (etapa 168) · mostra o erro em vez de zerar a produtividade quando a leitura falha |
 | `supabase/functions/_shared/webpushEncrypt.test.ts` | 2 | encryptPushPayload produz corpo aes128gcm descriptografável (RFC 8291/8188) · encryptPushPayload aceita p256dh/auth em base64url |
 | `tests/e2e/offline.spec.ts` | 2 | Offline Syncing and Persistence · should queue actions offline and show sync indicators |
 | `tests/e2e/rotas-protegidas.spec.ts` | 2 | Rotas internas sem login · visitante em /design-system vai para /auth |
@@ -3507,7 +3989,7 @@ _nenhum item encontrado_
 | `dismiss` | `public/sw.js` |
 | `Atrasados` | `src/features/analytics/components/bi/BINormalView.tsx` |
 | `Finalizados` | `src/features/analytics/components/bi/BINormalView.tsx` |
-| `rpc` | `supabase/functions/external-db-bridge/index.ts` |
+| `rpc` | `supabase/functions/external-db-bridge/policy.ts` |
 
 ## M. Efeitos colaterais (e-mail, SMS, cobrança, fila — não são idempotentes por padrão)
 
@@ -3516,7 +3998,7 @@ _nenhum item encontrado_
 | `invoke(` | `src/components/operators/CreateOperatorModal.tsx` |
 | `invoke(` | `src/components/operators/EditOperatorModal.tsx` |
 | `invoke(` | `src/components/settings/PasswordResetRequests.tsx` |
-| `invoke(` | `src/features/admin/services/integrationsService.ts` |
+| `invoke(` | `src/features/admin/hooks/useDataExport.ts` |
 | `invoke(` | `src/features/analytics/hooks/useMLPredictions.ts` |
 | `invoke(` | `src/features/auth/services/authService.ts` |
 | `invoke(` | `src/features/inventory/hooks/useInventory.ts` |
@@ -3541,6 +4023,8 @@ _nenhum item encontrado_
 | `invoke(` | `src/hooks/useDeviceDetection.ts` |
 | `invoke(` | `src/hooks/useGamification.ts` |
 | `notify` | `src/lib/circuitBreaker.ts` |
+| `invoke(` | `src/lib/imageCompression.ts` |
+| `enqueue(` | `src/lib/logger.ts` |
 | `notify` | `src/lib/navHistory.ts` |
 | `invoke(` | `src/lib/simulation.ts` |
 | `.add('simulate-reduced-motion'` | `src/pages/DesignSystemPage.tsx` |
@@ -3568,25 +4052,37 @@ _nenhum item encontrado_
 | `notify_loss_risk` | `supabase/migrations/20261002120000_fix_notify_loss_risk_and_tpm_alerts_rls.sql` |
 | `notify_loss_risk` | `supabase/migrations/20261008160000_runtime_config_edge_auth.sql` |
 | `notify_loss_risk` | `supabase/migrations/20261019140000_validation_hardening.sql` |
+| `notify_loss_risk` | `supabase/migrations/20261203150000_f012_search_path_todos_os_schemas.sql` |
+| `notify_loss_risk` | `supabase/migrations/20261204040200_f287_f288_revoke_anon_public_functions.sql` |
+| `notify_packaging_defect_critical` | `supabase/migrations/20261204040200_f287_f288_revoke_anon_public_functions.sql` |
+| `notify_packaging_task_created` | `supabase/migrations/20261204040200_f287_f288_revoke_anon_public_functions.sql` |
+| `notify_tpm_email` | `supabase/migrations/20261204040200_f287_f288_revoke_anon_public_functions.sql` |
+| `notify_tpm_email` | `supabase/migrations/20261207140000_g15_liga_vigia_de_acesso_negado.sql` |
 
 ## N. Regras citadas em comentários do código
 
 | Comentário | Arquivo |
 |---|---|
+| `scripts/check-unused-baseline.mjs` (npm run quality:unused). A regra | `eslint.config.js` |
+| basta o default: a regra marcava `<td>`/`<th>` de tabelas (o conteúdo | `eslint.config.js` |
 | idiomatic pattern for required secrets validated at boot. | `eslint.config.js` |
 | Background Sync — tag must match registerBackgroundSync() in | `public/sw.js` |
 | Env validation must precede every other import — see envGuard.ts. | `src/main.tsx` |
 | Performance Monitoring (Web Vitals → Sentry apenas quando habilitado) | `src/main.tsx` |
+| rolavel. Corrigir caso a caso deixava a regra dependente de alguem lembrar | `src/components/a11y/ScrollableRegionFocusGuard.tsx` |
 | Persistir o log de erro é best-effort; nunca deve mascarar o erro original. | `src/components/auth/AuthErrorBoundary.tsx` |
-| Hook for password validation | `src/components/auth/PasswordStrengthIndicator.tsx` |
+| AuthProvider) não é o mesmo que "sem permissão". Antes, a rota mandava a | `src/components/auth/ProtectedRoute.tsx` |
 | precisam de um fator MFA VERIFICADO — não apenas do desafio de login. | `src/components/auth/ProtectedRoute.tsx` |
 | on the permission loader. Redirect to the safest available authenticated route. | `src/components/auth/ProtectedRoute.tsx` |
 | Permission gate: when a required permission is defined, the RBAC runtime | `src/components/auth/ProtectedRoute.tsx` |
 | the exhaustive-deps lint rule when used inside useEffect. | `src/components/autonomous/AutonomousEventLog.tsx` |
+| no historico de arquivadas", mas nenhuma tela lia `archived_jobs`. Somente | `src/components/jobs/ArchivedJobsTab.tsx` |
+| A quantidade ja chega numero (vem da OS); o resto segue a regra da criacao. | `src/components/jobs/JobDetailsModal.tsx` |
 | Determine the bottleneck limit for this specific column if applicable | `src/components/kanban/DroppableColumn.tsx` |
 | deve pedir confirmação de descarte do formulário atr��s dele. | `src/components/layout/MainLayout.tsx` |
 | Hooks must be called before any conditional returns | `src/components/layout/QuickFavoritesBar.tsx` |
 | rastreio/frete de um envio já entregue não pode sobrescrever a data | `src/components/logistics/EditShipmentModal.tsx` |
+| que so deve virar parada de Tab quando transbordar. | `src/components/machines/FactoryHeatmap.tsx` |
 | Permission Status */} | `src/components/ml/MLNotificationSettings.tsx` |
 | Máximo de itens visíveis antes de colapsar em "..." | `src/components/navigation/Breadcrumbs.tsx` |
 | Pai sem rota própria: texto apagado — não pode parecer | `src/components/navigation/Breadcrumbs.tsx` |
@@ -3594,7 +4090,8 @@ _nenhum item encontrado_
 | alcançar o offset antigo — aceita o máximo alcançável para | `src/components/navigation/ScrollRestoration.tsx` |
 | não prender o scroll do usuário até o deadline. Exige | `src/components/navigation/ScrollRestoration.tsx` |
 | * Sanitiza o payload para garantir que apenas campos permitidos sejam enviados. | `src/components/operator/ProductionRegistrationModal.tsx` |
-| Validação por Magic Bytes (Segurança 10/10) | `src/components/operator/ProductionRegistrationModal.tsx` |
+| Etapa 183 (PERF-07): a validacao por magic bytes roda no arquivo ORIGINAL | `src/components/operator/ProductionRegistrationModal.tsx` |
+| a copia local recarimbava o fim sem a regra de retorno de embalagem. | `src/components/operator/ProductionRegistrationModal.tsx` |
 | SANITIZAR: garantir que apenas campos permitidos sejam enviados | `src/components/operator/ProductionRegistrationModal.tsx` |
 | Calculate planning efficiency based on deadline adherence and optimization potential | `src/components/planning/PlanningEfficiencyDashboard.tsx` |
 | The deadline is the whole scheduled day, so compare against its end. | `src/components/planning/PlanningEfficiencyDashboard.tsx` |
@@ -3611,12 +4108,16 @@ _nenhum item encontrado_
 | best-effort; nunca deve mascarar o erro original. | `src/components/ui/error-boundary.tsx` |
 | Persistir o log de erro é best-effort; nunca deve mascarar o erro original. | `src/components/ui/error-boundary.tsx` |
 | descendente focavel ele viola a regra axe scrollable-region-focusable. | `src/components/ui/scroll-area.tsx` |
+| solucao do ScrollArea: vira parada de tab apenas quando ha transbordo. | `src/components/ui/table.tsx` |
+| Um "Studio" aqui é apenas o agrupamento exibido de uma técnica real, tirado | `src/constants/biConstants.ts` |
 | e não pode ser cancelado — a confirmação pendente apontaria para a | `src/contexts/DirtyFormContext.tsx` |
 | (popstate) não pode ser cancelado; formulários com rascunho | `src/contexts/DirtyFormContext.tsx` |
 | Deve ser chamado dentro do provider (MainLayout). | `src/contexts/DirtyFormContext.tsx` |
 | troca de conta na mesma aba (quiosque) a janela de 5 minutos não pode | `src/contexts/ReauthContext.tsx` |
 | realtime WS is reachable. The handler must be stable (useCallback) so | `src/contexts/WebSocketContext.tsx` |
+| * Parâmetros de negócio que o sistema inteiro lê de `business_config` e que | `src/features/admin/components/BusinessConfigCard.tsx` |
 | * Tendência de longo prazo (até 365 dias) do p95 de duração por rotina, | `src/features/admin/components/monitoring/CronP95TrendCard.tsx` |
+| falta permissao, e nao diagnosticar (falsamente) coleta parada. | `src/features/admin/components/monitoring/SystemMetricsCard.tsx` |
 | Permission Groups */} | `src/features/admin/components/security/PermissionManager.tsx` |
 | parte do catálogo estático (ex.: admin:all, ou uma permissão cadastrada | `src/features/admin/components/security/PermissionMatrix.tsx` |
 | Mesma fonte do hasPermission: com fallback estatico, permissao presente | `src/features/admin/components/security/PermissionMatrix.tsx` |
@@ -3624,8 +4125,15 @@ _nenhum item encontrado_
 | * Peso máximo do item. `0` quando o item não é verificável no navegador. */ | `src/features/admin/components/security/SecurityOverviewCard.tsx` |
 | Itens não verificáveis no navegador (maxPoints 0) não entram no máximo, | `src/features/admin/components/security/SecurityOverviewCard.tsx` |
 | apenas por coordenadores/gestores (RLS). | `src/features/admin/hooks/useCronHealthHistory.ts` |
+| O projeto corta em max-rows (~1000) no servidor: pedir .limit(2000) | `src/features/admin/hooks/useCronHealthHistory.ts` |
 | degradação de longo prazo, além da janela de 90 dias do histórico bruto. | `src/features/admin/hooks/useCronP95Daily.ts` |
+| Quando o limite do navegador corta a exportação, o servidor refaz o mesmo | `src/features/admin/hooks/useDataExport.ts` |
+| pedido com limite maior (edge `excel-export`). Falha vira aviso: o arquivo | `src/features/admin/hooks/useDataExport.ts` |
 | limit(10000) era inútil: o servidor trunca em max-rows (~1000) antes. | `src/features/admin/hooks/useDataExport.ts` |
+| * A tabela guarda apenas o hash SHA-256 da chave — o mesmo valor conferido por | `src/features/admin/hooks/useErpApiKeys.ts` |
+| isso como "nenhuma chave emitida" — convidando quem nao pode a criar a | `src/features/admin/hooks/useErpApiKeys.ts` |
+| primeira. A permissao autoritativa continua sendo a policy; isto apenas | `src/features/admin/hooks/useErpApiKeys.ts` |
+| INSERT apenas: desbloquear um IP e um UPDATE (unblocked_at) e o monitor | `src/features/admin/hooks/useSecurityEvents.ts` |
 | Função SECURITY DEFINER que exige apenas um papel ativo — devolve somente | `src/features/admin/hooks/useSystemStatusSummary.ts` |
 | Data validation helpers | `src/features/analytics/hooks/useBottleneckPrediction.ts` |
 | false desativa as consultas (ex.: sem permissao energy:read o RLS | `src/features/analytics/hooks/useEnergy.ts` |
@@ -3634,6 +4142,7 @@ _nenhum item encontrado_
 | Data validation helpers | `src/features/analytics/hooks/useKPIs.ts` |
 | Data validation helpers | `src/features/analytics/hooks/useLoadBalancing.ts` |
 | Assign jobs to machines with validation | `src/features/analytics/hooks/useLoadBalancing.ts` |
+| tela dizia apenas "Medição registrada": o ponto fora de controle | `src/features/analytics/hooks/useSPC.ts` |
 | Rule 1: Point outside control limits (already handled in db trigger usually, but good to have) | `src/features/analytics/hooks/useSPC.ts` |
 | Rule 2: Seven or more points in a row on one side of the mean | `src/features/analytics/hooks/useSPC.ts` |
 | Rule 3: Seven points in a row steadily increasing or decreasing | `src/features/analytics/hooks/useSPC.ts` |
@@ -3647,7 +4156,14 @@ _nenhum item encontrado_
 | 429 = rate limit esgotado no gate pré-login. Um IP que saturou o | `src/features/auth/services/authService.ts` |
 | bucket de check-login-lockout é exatamente quem a allowlist deve | `src/features/auth/services/authService.ts` |
 | sessão já emitida não deve ser revogada só porque a cota acabou. | `src/features/auth/services/authService.ts` |
+| campo nao pode simplesmente deixar de contar: sem contagem o bloqueio | `src/features/auth/services/authService.ts` |
+| conta bloqueada melhora sozinha com o prazo. | `src/features/auth/services/classificarErroLogin.ts` |
+| diferente de "usuário sem papel": o acesso deve oferecer tentar de novo, | `src/features/auth/types/auth.types.ts` |
+| * Ausente quando o usuario nao pode gerenciar itens: o lapis nao aparece. */ | `src/features/inventory/components/inventory-page/InventoryCard.tsx` |
+| nao pode produziria erro de RLS no envio. | `src/features/inventory/hooks/useInventory.ts` |
+| Etapa 280: o catalogo era somente leitura — `InventoryPage` trazia o | `src/features/inventory/hooks/useInventory.ts` |
 | Validação de segurança: estoque insuficiente | `src/features/inventory/hooks/useInventory.ts` |
+| A mutation de arquivar invalida apenas as chaves de `jobs`, entao a OS | `src/features/jobs/hooks/useArchivedJobs.ts` |
 | Recusa de negocio ja' carrega o motivo exato da RPC: embrulhar em | `src/features/jobs/hooks/useJobs.ts` |
 | Runtime validation | `src/features/jobs/hooks/usePaginatedJobs.ts` |
 | Per-job try/catch: one failed update must not abort the loop for | `src/features/jobs/hooks/usePriorityEscalation.ts` |
@@ -3657,10 +4173,14 @@ _nenhum item encontrado_
 | * Recusa de negocio do arquivamento (OS com embalagem ou remessa em andamento). | `src/features/jobs/services/jobsService.ts` |
 | * IDs preservados, com o motivo em linguagem de negócio. */ | `src/features/jobs/services/jobsService.ts` |
 | Runtime validation with Schema fallback | `src/features/jobs/services/jobsService.ts` |
+| gatilhos da tabela sao de auditoria, promocao, embalagem e validacao de | `src/features/jobs/services/jobsService.ts` |
+| deixam de precisar repetir a validacao e nenhum deles fura a regra. | `src/features/jobs/services/jobsService.ts` |
 | coordenador/manager não pode roubar a produção do operador | `src/features/jobs/services/jobsService.ts` |
 | Recusa de negocio vem do banco com o motivo exato (FG002 embalagem, | `src/features/jobs/services/jobsService.ts` |
 | Throw instead of swallowing: a connectivity/RLS failure must not be | `src/features/jobs/services/techniquesService.ts` |
 | .loose() apenas na schema de leitura: a consulta de jobs traz relacoes | `src/features/jobs/types/job.schema.ts` |
+| Mesmo limite de `quantity`, para quem recebe o valor como texto (campo | `src/features/jobs/types/job.schema.ts` |
+| mesma regra: antes havia tres recortes divergentes (esta etapa 055). | `src/features/jobs/types/job.schema.ts` |
 | so "foto obrigatória ausente" (the same rule approveBatch enforces | `src/features/maintenance/components/BatchApprovalPreviewModal.tsx` |
 | Validation Feedback */} | `src/features/maintenance/components/ExecutionRecordView.tsx` |
 | Real-time parameter validation | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
@@ -3678,6 +4198,7 @@ _nenhum item encontrado_
 | * Mostrar apenas uma vez por sessão */ | `src/features/notifications/components/PushNotificationPrompt.tsx` |
 | * Prompt flutuante para solicitar permissão de Push Notifications | `src/features/notifications/components/PushNotificationPrompt.tsx` |
 | - Permissão negada | `src/features/notifications/components/PushNotificationPrompt.tsx` |
+| Só força o re-render que relê a preferência. `storage` dispara apenas | `src/features/notifications/components/VisualToasters.tsx` |
 | por isso o `is.null` no `or`. Filtrar no banco, antes do limite, evita | `src/features/notifications/hooks/useNotifications.ts` |
 | coleta) mas nao pode inflar o sino, que o lista como lido. | `src/features/notifications/hooks/useNotifications.ts` |
 | .select('id') expõe falha silenciosa de RLS (update sem permissão | `src/features/notifications/hooks/useNotifications.ts` |
@@ -3685,6 +4206,9 @@ _nenhum item encontrado_
 | Pedir permissão | `src/features/notifications/hooks/useWebPushNotifications.ts` |
 | Sem permissão (operador) devolve lista vazia sem quebrar UI | `src/features/packaging/hooks/usePackagingAuditTimeline.ts` |
 | ').limit(1).maybeSingle(); | `src/features/packaging/hooks/usePackagingSettings.ts` |
+| tarefas que o navegador já sinalizou (atrasada/próxima do limite) e só vale | `src/features/packaging/hooks/usePackagingSlaServer.ts` |
+| Teto de tamanho da foto de defeito. E o mesmo limite do balde | `src/features/packaging/services/packagingService.ts` |
+| Validacao no cliente e conveniencia: quem manda e a restricao do balde. | `src/features/packaging/services/packagingService.ts` |
 | Data validation helpers | `src/features/production/hooks/useOEE.ts` |
 | must be the same job subset (see note above). | `src/features/production/hooks/useOperatorProductivity.ts` |
 | Throw instead of swallowing: a connectivity/RLS failure must not be | `src/features/production/services/machinesService.ts` |
@@ -3702,6 +4226,8 @@ _nenhum item encontrado_
 | ').order('created_at', { ascending: false }).limit(100), | `src/hooks/useOfflineSync.ts` |
 | storage that aren't part of this pass's snapshot must survive the | `src/hooks/useOfflineSync.ts` |
 | Tenta encontrar em CRITICAL_ROUTES ou RELATED_ROUTES ou apenas tenta importar se for um padrão conhecido | `src/hooks/useRoutePrefetch.ts` |
+| conteudo nao deve publicar nem despublicar a ficha. | `src/hooks/technical-sheets/useTechnicalSheetVersions.ts` |
+| linhas visiveis (operador ve apenas a propria). Falha aqui nao | `src/hooks/technical-sheets/useTechnicalSheetVersions.ts` |
 | every CSV writer must run cell values through this before serializing. | `src/lib/csvSafety.ts` |
 | * Startup guard for required environment variables. | `src/lib/envGuard.ts` |
 | * MUST be the first import in main.tsx: ES module imports are evaluated | `src/lib/envGuard.ts` |
@@ -3711,19 +4237,27 @@ _nenhum item encontrado_
 | // A query DEVE ter .order() determinístico (chave única como 'id', ou | `src/lib/fetchAllRows.ts` |
 | (cursor, limit) => { | `src/lib/fetchAllRows.ts` |
 | return q.limit(limit); | `src/lib/fetchAllRows.ts` |
+| * Nada aqui substitui o limite do balde (etapa 023): o cliente comprime, o | `src/lib/imageCompression.ts` |
+| Nunca lanca: upload de evidencia nao pode falhar por causa da compressao. | `src/lib/imageCompression.ts` |
 | - Rede intermitente/offline: espera o evento `online` e tenta de novo (limite de | `src/lib/lazyWithRetry.ts` |
 | apenas instável (bug de produção real). | `src/lib/lazyWithRetry.ts` |
+| (etapa 027): 1.014.036 linhas de um unico aviso de validacao e 35.863 do mesmo | `src/lib/logger.ts` |
+| que 'Job validation failed for ID <uuid>' de duas OS diferentes seja a mesma linha. | `src/lib/logger.ts` |
 | o client instrumenta fetch via logger, então o logger não pode | `src/lib/logger.ts` |
 | an error was being recorded ? the moment it must not hang. This scanner | `src/lib/logger.ts` |
 | Login screens must NOT reuse this — they validate existing credentials. | `src/lib/passwordPolicy.ts` |
 | JOBS key's full history. They must never share a cache entry — whichever | `src/lib/queryConfig.ts` |
 | PostgREST error codes that must not be retried (auth/permission/client errors). | `src/lib/queryConfig.ts` |
+| timeout, rate limit, 5xx). Trust it instead of re-deriving from the message. | `src/lib/queryConfig.ts` |
 | Don't retry on 4xx errors (client errors) except 408 (timeout) and 429 (rate limit) | `src/lib/queryConfig.ts` |
 | Rate limit - retry with backoff | `src/lib/queryConfig.ts` |
 | Auth/permission errors - don't retry | `src/lib/queryConfig.ts` |
 | Validation errors - don't retry | `src/lib/queryConfig.ts` |
+| * Intervalo da atualização automática global. Vale apenas para consultas que | `src/lib/queryConfig.ts` |
+| auth-token velho no localStorage (setup anterior) não pode | `src/lib/queryConfig.ts` |
 | the Supabase client validation. Fanout to the listener sets at runtime. | `src/lib/realtimeChannel.ts` |
 | auth-token velho no localStorage (setup anterior) não pode | `src/lib/soundFeedback.ts` |
+| * Objeto no balde, `<uid>/...` — e isto que deve ser gravado no banco. */ | `src/lib/storage.ts` |
 | ownership prefix (`<uid>/...`), required by the storage RLS policies | `src/lib/storage.ts` |
 | * Runtime validation utilities using Zod. | `src/lib/validation.ts` |
 | Logs validation failures in dev mode. | `src/lib/validation.ts` |
@@ -3734,12 +4268,20 @@ _nenhum item encontrado_
 | próximo operador do mesmo aparelho, mas também não pode ser descartada: no | `src/lib/offline/offlineQueue.ts` |
 | cópia do próprio dono não basta: até ele voltar, o prazo não vale para quem | `src/lib/offline/offlineQueue.ts` |
 | errors must not throw into the caller; the caller already has the data in | `src/lib/offline/offlineQueue.ts` |
+| Etapa 255: a ordem (geo > IP > conta bloqueada) e o prazo ficam em | `src/pages/AuthPage.tsx` |
 | de consumo zero); por isso a consulta so roda quando a permissao existe | `src/pages/DigitalTwin.tsx` |
+| `Apenas gestores podem atualizar configs` (policy de UPDATE em | `src/pages/ExecutiveDashboard.tsx` |
+| business_config) so alcanca `manager` — nem admin grava. Quem nao pode ve | `src/pages/ExecutiveDashboard.tsx` |
 | items antigo SEM modal — voltar até ela não pode restaurar a | `src/pages/InventoryPage.tsx` |
+| (etapa 281). O item nao vai para a URL porque o link compartilhado deve | `src/pages/InventoryPage.tsx` |
+| Etapa 051: inicio, fim, operador e validacao de transicao sao | `src/pages/KanbanBoard.tsx` |
 | delivered — o atalho não pode deixar o envio entregue sem data. | `src/pages/LogisticsPage.tsx` |
+| index.ts handleLots/handleKPIs): /lots so pagina por limit e /kpis sempre | `src/pages/MasterAPIPage.tsx` |
 | ').gte('created_at', subDays(new Date(), parseInt(dateRange, 10)).toISOString()).order('created_at', { ascending: false }).limit(30); if (error) throw error; return data as DailySummaryRecord[]; }, | `src/pages/NotificationsPage.tsx` |
+| e o prazo (SLA) era calculado sem as excecoes cadastradas. | `src/pages/PackagingDashboard.tsx` |
 | Só o que sobrou continua selecionado: o que saiu do banco não pode | `src/pages/PendingQueue.tsx` |
 | As listas de impedidas e de ocultas crescem: o limite de altura com | `src/pages/PendingQueue.tsx` |
+| Limite do lado do navegador e conveniencia de UI: evita rajada de | `src/pages/PublicTrackingPage.tsx` |
 | papel ativo. Mostra apenas agregados; detalhes ficam em /admin/monitoring. | `src/pages/SystemStatusPage.tsx` |
 | Seed que não criou todos os usuários não pode sair 0 (quem chama acharia que semeou). | `supabase/seed-users.mjs` |
 | const forbidden = requireRole(auth.ctx, ['admin']); if (forbidden) return forbidden; | `supabase/functions/_shared/auth.ts` |
@@ -3747,25 +4289,34 @@ _nenhum item encontrado_
 | reportada como negação de permissão). | `supabase/functions/_shared/auth.ts` |
 | Falha de infraestrutura ≠ negação de permissão. | `supabase/functions/_shared/auth.ts` |
 | // Premissa do plano: webhooks aceitam SOMENTE assinatura HMAC verificada sobre | `supabase/functions/_shared/auth.ts` |
+| * POR QUE `?token=` É ACEITO (e não pode deixar de ser): | `supabase/functions/_shared/bitrixWebhookAuth.ts` |
+| no webhook de saída do Bitrix24 configura-se apenas a URL de destino — não há | `supabase/functions/_shared/bitrixWebhookAuth.ts` |
+| nenhum caminho de autenticação possível e todo negócio fechado no CRM | `supabase/functions/_shared/bitrixWebhookAuth.ts` |
 | --- Validation Helper --- | `supabase/functions/_shared/contracts.ts` |
 | *  - If the `CRON_SECRET` environment variable is set, callers MUST send a | `supabase/functions/_shared/cronAuth.ts` |
 | immediately when it must be rejected. Any `corsHeaders` provided are attached | `supabase/functions/_shared/cronAuth.ts` |
 | text) must never be interpolated raw into HTML — an attacker-controlled | `supabase/functions/_shared/htmlEscape.ts` |
+| silencioso. Quando o teto não pode ser consultado, o resultado é | `supabase/functions/_shared/publicRateGuard.ts` |
 | - When the count exceeds `max`, returns a rate-limit response. | `supabase/functions/_shared/rateLimit.ts` |
 | os dois caminhos (RPC e legado) e o rate limit por IP abria bypass. | `supabase/functions/_shared/rateLimit.ts` |
 | * Helper to perform contract validation tests against a handler | `supabase/functions/_shared/test-utils.ts` |
 | Central Zod validation helper for Edge Functions. | `supabase/functions/_shared/validate.ts` |
+| Obrigatoria apenas em record_server_failure (etapa 058): a funcao repete o | `supabase/functions/_shared/validation.ts` |
+| `.eq('id', ...)` e um nome sem limite entrava no perfil. Os tetos de tamanho | `supabase/functions/_shared/validation.ts` |
 | Um record só: o plaintext não pode exceder o record size declarado (rs). | `supabase/functions/_shared/webpushEncrypt.ts` |
 | Rate limit: 30 approvals per hour per reviewer. | `supabase/functions/approve-password-reset/index.ts` |
+| medium < urgent, o oposto do que o negocio quer, e com mais de 20 OS na | `supabase/functions/auto-promote-jobs/index.ts` |
+| fila o LIMIT cortava antes desse sort em JS ver a OS urgente. | `supabase/functions/auto-promote-jobs/index.ts` |
 | must not run unauthenticated on an unconfigured deployment. | `supabase/functions/auto-promote-jobs/index.ts` |
 | call (BufferStatusWidget -> promoteForTechnique) must only touch that | `supabase/functions/auto-promote-jobs/index.ts` |
-| Shared secret Bitrix24 must send (as ?token= query param or x-bitrix-webhook-secret | `supabase/functions/bitrix24-sync/index.ts` |
+| Etapa 049: o alvo do buffer e um parametro de negocio (business_config.buffer_size), | `supabase/functions/auto-promote-jobs/index.ts` |
+| limite fica bem acima do tamanho real de fila por tecnica para que | `supabase/functions/auto-promote-jobs/index.ts` |
 | callback — um state capturado não pode ser reutilizado para trocar o code | `supabase/functions/bitrix24-sync/index.ts` |
 | A backend failure must not be silently reported as an authorization denial. | `supabase/functions/bitrix24-sync/index.ts` |
-| Fail-closed: BITRIX24_WEBHOOK_TOKEN must be configured before webhooks work. | `supabase/functions/bitrix24-sync/index.ts` |
 | inventory and must not be callable by any signed-in user. | `supabase/functions/calculate-inventory-intelligence/index.ts` |
-| padrão dual-header (service_role) não resolve usuário e não deve ser | `supabase/functions/calculate-rankings/index.ts` |
-| so an unconfigured deployment must never run it unauthenticated. | `supabase/functions/calculate-rankings/index.ts` |
+| * Regra de geobloqueio do painel. Ver decidirGeobloqueio.test.ts. */ | `supabase/functions/check-login-lockout/index.ts` |
+| * Antes o `mode` era lido e ignorado: pais sem regra caia em qualquer modo, | `supabase/functions/check-login-lockout/index.ts` |
+| Sem resolucao de pais, sem IP ou falha ao ler a regra: vale a politica de | `supabase/functions/check-login-lockout/index.ts` |
 | Teto total entre os dois providers: um provedor fora do ar não pode | `supabase/functions/check-login-lockout/index.ts` |
 | Hard block FIRST: IP em blocked_ips (painel admin / rate-limit) nunca | `supabase/functions/check-login-lockout/index.ts` |
 | chega a tentar login nem consome o bucket de rate limit. Checa antes do | `supabase/functions/check-login-lockout/index.ts` |
@@ -3775,6 +4326,8 @@ _nenhum item encontrado_
 | F-006: geo-blocking (painel admin). Modo whitelist: só países com regra | `supabase/functions/check-login-lockout/index.ts` |
 | ativa is_blocked=false passam; países sem regra são bloqueados. País | `supabase/functions/check-login-lockout/index.ts` |
 | record_success must prove the caller actually holds a session for this | `supabase/functions/check-login-lockout/index.ts` |
+| REGISTRO DE FALHA (etapa 058) — o contador nao pode ser movido por quem | `supabase/functions/check-login-lockout/index.ts` |
+| Limite de e-mail do Supabase ou indisponibilidade: nao e prova de | `supabase/functions/check-login-lockout/index.ts` |
 | Clean up old rate limit logs | `supabase/functions/cleanup-security-logs/index.ts` |
 | Rate limit: 10 operator-creations per hour per requesting user. | `supabase/functions/create-operator/index.ts` |
 | Password policy — must match src/lib/passwordPolicy.ts (newPasswordSchema) | `supabase/functions/create-operator/index.ts` |
@@ -3790,7 +4343,7 @@ _nenhum item encontrado_
 | Clamp limit to [1, 200] so zero/negative values can't break .range(). | `supabase/functions/erp-api/index.ts` |
 | ').order('created_at', { ascending: false }).limit(limit); | `supabase/functions/erp-api/index.ts` |
 | ").limit(EXPORT_ROW_LIMIT); | `supabase/functions/excel-export/index.ts` |
-| * Defense-in-depth allowlist. Even admins must not use this bridge to | `supabase/functions/external-db-bridge/index.ts` |
+| * Defense-in-depth allowlist. Even admins must not use this bridge to | `supabase/functions/external-db-bridge/policy.ts` |
 | Swallow — Sentry outages must never fail the monitor. | `supabase/functions/health-monitor/index.ts` |
 | Falha na persistência nunca deve derrubar o monitor. | `supabase/functions/health-monitor/index.ts` |
 | porque o deno check do CI cobria apenas 2 arquivos). | `supabase/functions/ml-predictions/index.ts` |
@@ -3799,10 +4352,15 @@ _nenhum item encontrado_
 | ").order("started_at", { ascending: false }).limit(200), | `supabase/functions/ml-predictions/index.ts` |
 | fields — a caller must not be able to forge device records or trigger | `supabase/functions/new-device-alert/index.ts` |
 | de PDF real deve ser implementada com `pdf-lib` ou similar; até lá o texto | `supabase/functions/pdf-generator/index.ts` |
+| Falha de registro não invalida o e-mail já enviado, mas não pode | `supabase/functions/send-email-report/index.ts` |
 | we must walk every page or subscribers beyond the first page silently | `supabase/functions/send-loss-risk-alert/index.ts` |
 | "failed" and must NOT cause the subscription to be deleted. | `supabase/functions/send-push-notification/index.ts` |
 | Filter by eligible roles before limit(1) to handle users with multiple role rows. | `supabase/functions/send-push-notification/index.ts` |
 | Non-broadcast requests must always provide a user_id | `supabase/functions/send-push-notification/index.ts` |
+| apenas logava "would send" e incrementava o contador de sucesso, gravando | `supabase/functions/send-push-notification/index.ts` |
 | 3. Get subscriber emails — must paginate: default listUsers() returns only 50 rows | `supabase/functions/send-tpm-email/index.ts` |
+| operadores saem pelo mesmo endereço e um limite por IP puniria o turno todo. | `supabase/functions/technical-assistant/index.ts` |
+| Teto de tentativas da fila: parametro de negocio, nao numero fixo no meio da | `supabase/functions/tpm-notifications/index.ts` |
 | Rate limit: 120 webhooks/min per source IP. | `supabase/functions/webhook-handler/index.ts` |
 | confere o elo: previous_hash deve ser o hash do registro anterior com | `supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql` |
+| … +2 linhas — lista completa em `context.json` | |
