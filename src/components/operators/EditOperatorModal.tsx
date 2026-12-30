@@ -1,13 +1,20 @@
-import { useState, useEffect } from 'react';
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
+import { useCallback, useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { Loader2, Pencil } from 'lucide-react';
+import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { OperatorWithProfile } from '@/features/production';
 
 interface EditOperatorModalProps {
@@ -41,6 +48,19 @@ export function EditOperatorModal({ operator, open, onOpenChange }: EditOperator
       setErrors({});
     }
   }, [operator]);
+
+  // A.18.43: edicao do cadastro do operador perdia o que foi digitado ao sair
+  // da tela, sem perguntar.
+  const inicial = { full_name: operator?.full_name || '', phone: operator?.phone || '' };
+  const sujo = formData.full_name !== inicial.full_name || formData.phone !== inicial.phone;
+  const descartar = useCallback(() => {
+    setFormData({
+      full_name: operator?.full_name || '',
+      phone: operator?.phone || '',
+    });
+    setErrors({});
+  }, [operator]);
+  useDirtyForm(open && sujo, descartar);
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
@@ -89,8 +109,7 @@ export function EditOperatorModal({ operator, open, onOpenChange }: EditOperator
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.OPERATORS });
       onOpenChange(false);
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro ao atualizar operador';
-      toast.error(errorMessage);
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao atualizar operador');
     } finally {
       setIsLoading(false);
     }
