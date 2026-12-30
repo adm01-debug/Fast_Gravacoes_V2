@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,12 +25,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { formatDistanceToNow, format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 import { Check, X, Clock, Loader2, KeyRound, Mail, AlertCircle } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { erroDeLimite, LIMITES_CONFIG, motivoSchema } from '@/lib/settingsLimits.schema';
 
 interface PasswordResetRequest {
   id: string;
@@ -54,7 +52,7 @@ export function PasswordResetRequests() {
 
   const locale = i18n.language === 'pt-BR' ? ptBR : i18n.language === 'es-ES' ? es : enUS;
 
-  const { data: requests, isLoading, isError, refetch } = useQuery({
+  const { data: requests, isLoading } = useQuery({
     queryKey: ['password-reset-requests'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -87,7 +85,7 @@ export function PasswordResetRequests() {
       queryClient.invalidateQueries({ queryKey: ['password-reset-requests'] });
     },
     onError: (error: Error) => {
-      showErrorToast(error, t('settings.resetApproveError', 'Erro ao aprovar solicitação'));
+      toast.error(error.message || t('errors.generic'));
     },
   });
 
@@ -113,7 +111,7 @@ export function PasswordResetRequests() {
       setSelectedRequest(null);
     },
     onError: (error: Error) => {
-      showErrorToast(error, t('settings.resetRejectError', 'Erro ao rejeitar solicitação'));
+      toast.error(error.message || t('errors.generic'));
     },
   });
 
@@ -128,11 +126,6 @@ export function PasswordResetRequests() {
 
   const handleRejectConfirm = () => {
     if (!selectedRequest) return;
-    const erro = erroDeLimite(motivoSchema, rejectionReason);
-    if (erro) {
-      toast.error(erro);
-      return;
-    }
     rejectMutation.mutate({
       requestId: selectedRequest.id,
       reason: rejectionReason,
@@ -196,24 +189,14 @@ export function PasswordResetRequests() {
           </div>
         </CardHeader>
         <CardContent>
-          {isError ? (
-            // F-002: sem isto a fila vazia nao distingue "ninguem pediu" de
-            // "a policy barrou a leitura" — foi assim que o admin ficou sem ver nada.
-            <div className="text-center py-8 text-muted-foreground">
-              <AlertCircle className="h-12 w-12 mx-auto mb-3 opacity-50" />
-              <p>{t('settings.resetRequestsError', 'Não foi possível carregar as solicitações')}</p>
-              <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
-                {t('common.retry', 'Tentar de novo')}
-              </Button>
-            </div>
-          ) : !requests || requests.length === 0 ? (
+          {!requests || requests.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <Mail className="h-12 w-12 mx-auto mb-3 opacity-50" />
               <p>{t('settings.noResetRequests', 'Nenhuma solicitação de reset de senha')}</p>
             </div>
           ) : (
             <ScrollArea className="h-[400px]">
-              <Table caption="Solicitacoes de redefinicao de senha">
+              <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t('auth.email', 'E-mail')}</TableHead>
@@ -227,7 +210,7 @@ export function PasswordResetRequests() {
                   {requests.map((request) => {
                     const expired = isExpired(request.expires_at);
                     const isPending = request.status === 'pending' && !expired;
-
+                    
                     return (
                       <TableRow key={request.id} className={expired && request.status === 'pending' ? 'opacity-50' : ''}>
                         <TableCell className="font-medium">{request.user_email}</TableCell>
@@ -261,11 +244,11 @@ export function PasswordResetRequests() {
                         <TableCell className="text-right">
                           {isPending && (
                             <div className="flex gap-2 justify-end">
-                              <LoadingButton
+                              <Button
                                 size="sm"
                                 variant="default"
                                 onClick={() => handleApprove(request)}
-                                isLoading={approveMutation.isPending}
+                                disabled={approveMutation.isPending}
                                 className="gap-1"
                               >
                                 {approveMutation.isPending ? (
@@ -274,17 +257,17 @@ export function PasswordResetRequests() {
                                   <Check className="h-3 w-3" />
                                 )}
                                 {t('common.approve', 'Aprovar')}
-                              </LoadingButton>
-                              <LoadingButton
+                              </Button>
+                              <Button
                                 size="sm"
                                 variant="destructive"
                                 onClick={() => handleRejectClick(request)}
-                                isLoading={rejectMutation.isPending}
+                                disabled={rejectMutation.isPending}
                                 className="gap-1"
                               >
                                 <X className="h-3 w-3" />
                                 {t('common.reject', 'Rejeitar')}
-                              </LoadingButton>
+                              </Button>
                             </div>
                           )}
                           {request.status === 'rejected' && request.rejection_reason && (
@@ -320,7 +303,6 @@ export function PasswordResetRequests() {
               <Label htmlFor="rejection-reason">{t('settings.reason', 'Motivo')}</Label>
               <Input
                 id="rejection-reason"
-                maxLength={LIMITES_CONFIG.motivoMax}
                 placeholder={t('settings.reasonPlaceholder', 'Ex: Usuário não identificado')}
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
@@ -331,16 +313,16 @@ export function PasswordResetRequests() {
             <Button variant="outline" onClick={() => setRejectDialogOpen(false)}>
               {t('common.cancel', 'Cancelar')}
             </Button>
-            <LoadingButton
+            <Button
               variant="destructive"
               onClick={handleRejectConfirm}
-              isLoading={rejectMutation.isPending}
+              disabled={rejectMutation.isPending}
             >
               {rejectMutation.isPending ? (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               ) : null}
               {t('common.reject', 'Rejeitar')}
-            </LoadingButton>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
