@@ -193,9 +193,9 @@ export function FavoritesDropdown({ onNavigate, className }: FavoritesDropdownPr
                   </button>
                   <Button
                     variant="ghost"
-                    size="icon-xs"
+                    size="icon"
                     aria-label={`Remover ${item.name} dos favoritos`}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
                     onClick={() => removeFavorite(item.id)}
                   >
                     <StarOff className="h-3 w-3" />

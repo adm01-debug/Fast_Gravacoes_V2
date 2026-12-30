@@ -333,7 +333,8 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-0.5">
           {job.status === 'scheduled' && (
             <Button
-              size="icon-xs" variant="ghost"
+              size="icon" variant="ghost"
+              className="h-6 w-6"
               title="Iniciar produção"
               onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'start'); }}
             >
@@ -343,14 +344,16 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           {job.status === 'production' && (
             <>
               <Button
-                size="icon-xs" variant="ghost"
+                size="icon" variant="ghost"
+                className="h-6 w-6"
                 title="Pausar"
                 onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'pause'); }}
               >
                 <Pause className="h-3 w-3 text-orange-400" />
               </Button>
               <Button
-                size="icon-xs" variant="ghost"
+                size="icon" variant="ghost"
+                className="h-6 w-6"
                 title="Finalizar"
                 onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'finish'); }}
               >
@@ -360,7 +363,8 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           )}
           {job.status === 'paused' && (
             <Button
-              size="icon-xs" variant="ghost"
+              size="icon" variant="ghost"
+              className="h-6 w-6"
               title="Retomar"
               onClick={(e) => { e.stopPropagation(); onQuickAction(job.id, 'resume'); }}
             >
@@ -371,7 +375,8 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
-                  size="icon-xs" variant="ghost"
+                  size="icon" variant="ghost"
+                  className="h-6 w-6"
                   title="Mover para…"
                   aria-label="Mover a OS para outra etapa"
                   onClick={(e) => e.stopPropagation()}

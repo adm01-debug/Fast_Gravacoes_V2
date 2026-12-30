@@ -7,7 +7,7 @@ vi.mock('@/components/layout/MainLayout', () => ({
   MainLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock('@/features/analytics/hooks/useKPIs', () => ({
-  useKPIs: () => ({ data: { totalJobs: 4, completedJobs: 3, inProgressJobs: 1, delayedJobs: 0, targets: { completionRate: 90, occupancyRate: 80, lossRate: 5, avgDuration: 45 }, performanceHistory: [], comparison: { completionRateDiff: 0, occupancyDiff: 0, lossRateDiff: 0, volumeDiff: 0 }, predictions: [], anomalies: [], productivityByMachine: [], productivityByTechnique: [], productivityByProduct: [], todayStats: { scheduled: 0, completed: 0, inProgress: 0, delayed: 0 }, totalPieces: 0, piecesWithLoss: 0, lossRate: 0, completedPieces: 0, inProgressPieces: 0, delayedPieces: 0, avgDuration: 0, estimatedRevenue: 0, costOfLosses: 0, occupiedMinutes: 0, availableMinutes: 0, occupancyRate: 0, onTimeRate: 0 }, periodJobs: [], isLoading: false, completionRate: 0, visibleKPIs: [], period: 'all', error: null }),
+  useKPIs: () => ({ data: { totalJobs: 4, completedJobs: 3, inProgressJobs: 1, delayedJobs: 0 }, periodJobs: [], isLoading: false, completionRate: 0, visibleKPIs: [], period: 'all', targets: {}, error: null }),
   formatDuration: () => '-',
 }));
 vi.mock('@/features/production', () => ({ useOperatorProductivity: () => ({ operators: [], data: [], isLoading: false }) }));
@@ -21,10 +21,8 @@ vi.mock('@/features/admin/hooks/useBusinessConfig', () => ({
   useBusinessConfig: () => ({ getConfig: () => null, updateConfig: vi.fn(), isUpdating: false }),
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
-// A pagina traz o botao de voz, que usa React Query; o alvo do teste nao e' o botao.
-vi.mock('@/components/voice/VoiceCommands', () => ({ VoiceButton: () => null }));
 
-// Abas viram markup minimo e o conteudo das abas nao renderiza: o alvo e' a aba na URL.
+// Abas e conteudo viram markup minimo: o teste verifica qual aba esta ativa.
 vi.mock('@/components/ui/tabs', () => ({
   Tabs: ({ value, onValueChange, children }: { value: string; onValueChange: (v: string) => void; children: React.ReactNode }) => (
     <div data-value={value} data-testid="tabs">
@@ -34,7 +32,7 @@ vi.mock('@/components/ui/tabs', () => ({
   ),
   TabsList: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   TabsTrigger: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  TabsContent: () => null,
+  TabsContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
 import KPIDashboard from './KPIDashboard';

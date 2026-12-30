@@ -411,9 +411,9 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
         <PopoverTrigger asChild>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             aria-label="Editar favoritos"
-            className="text-muted-foreground hover:text-foreground"
+            className="h-8 w-8 text-muted-foreground hover:text-foreground"
           >
             <Settings2 className="h-4 w-4" />
           </Button>
@@ -421,7 +421,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
         <PopoverContent align="end" className="w-72 p-3 bg-popover border-border">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="font-medium text-sm">Editar Favoritos</h2>
+              <h4 className="font-medium text-sm">Editar Favoritos</h4>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button
