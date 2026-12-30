@@ -10,7 +10,7 @@ import {
   ResponsiveContainer,
   Tooltip as RechartsTooltip,
   Legend
-} from '@/lib/recharts';
+} from 'recharts';
 
 interface JobCostsTabProps {
   jobId: string;

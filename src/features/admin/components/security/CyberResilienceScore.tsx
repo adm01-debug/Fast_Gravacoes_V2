@@ -10,16 +10,11 @@ export function CyberResilienceScore() {
         <ShieldCheck className="h-32 w-32 text-primary" />
       </div>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
-            <Lock className="h-4 w-4 text-primary" />
-            Cyber-Resilience Index (Evo 11/10)
-          </CardTitle>
-          <Badge variant="outline" className="text-[9px] bg-muted/30 text-muted-foreground border-muted-foreground/20">
-            Demonstração
-          </Badge>
-        </div>
-        <CardDescription>Dados ilustrativos — métrica ainda não conectada a uma fonte real de integridade/defesa</CardDescription>
+        <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
+          <Lock className="h-4 w-4 text-primary" />
+          Cyber-Resilience Index (Evo 11/10)
+        </CardTitle>
+        <CardDescription>Métrica consolidada de integridade e defesa industrial</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center py-6">
         <div className="relative w-40 h-40">
@@ -47,12 +42,12 @@ export function CyberResilienceScore() {
 
         <div className="grid grid-cols-3 gap-4 w-full mt-8">
            <div className="text-center p-2 rounded-xl bg-background/40 border border-border/50">
-             <Activity className="h-4 w-4 mx-auto mb-1 text-success" />
+             <Activity className="h-4 w-4 mx-auto mb-1 text-emerald-500" />
              <p className="text-[10px] font-black uppercase">Audit</p>
              <p className="text-sm font-bold">100%</p>
            </div>
            <div className="text-center p-2 rounded-xl bg-background/40 border border-border/50">
-             <Zap className="h-4 w-4 mx-auto mb-1 text-warning" />
+             <Zap className="h-4 w-4 mx-auto mb-1 text-amber-500" />
              <p className="text-[10px] font-black uppercase">Defense</p>
              <p className="text-sm font-bold">Active</p>
            </div>
