@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { BarChart3 } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Cell, asNumber } from '@/lib/recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Cell } from 'recharts';
 import { OperatorProductivityMetrics } from '@/features/production';
 
 export const EfficiencyChart = memo(({ operators }: { operators: OperatorProductivityMetrics[] }) => {
@@ -48,8 +48,8 @@ export const EfficiencyChart = memo(({ operators }: { operators: OperatorProduct
             <YAxis dataKey="name" type="category" width={80} className="text-xs" />
             <RechartsTooltip
               contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }}
-              formatter={(value, name) => [
-                `${asNumber(value)}${name === 'efficiency' ? '%' : ''}`,
+              formatter={(value: number, name: string) => [
+                `${value}${name === 'efficiency' ? '%' : ''}`,
                 name === 'efficiency' ? 'Eficiência' : name === 'jobs' ? 'Jobs' : 'Peças'
               ]}
             />
@@ -60,30 +60,6 @@ export const EfficiencyChart = memo(({ operators }: { operators: OperatorProduct
             </Bar>
           </BarChart>
         </ResponsiveContainer>
-        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-            Ver dados em tabela
-          </summary>
-          <div className="overflow-x-auto px-3 pb-3">
-            <table className="w-full text-[10px]">
-              <caption className="sr-only">Eficiencia por operador</caption>
-              <thead>
-                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Operador</th><th scope="col" className="py-1 text-right">Eficiência (%)</th><th scope="col" className="py-1 text-right">Jobs</th><th scope="col" className="py-1 text-right">Peças</th></tr>
-              </thead>
-              <tbody>
-          {(chartData || []).map((d, i) => (
-            <tr key={`tab-${i}`} className="border-t border-white/5">
-              <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
-            <td className="py-1 text-right">{d.efficiency}</td>
-            <td className="py-1 text-right">{d.jobs}</td>
-            <td className="py-1 text-right">{d.pieces}</td>
-            </tr>
-          ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
       </CardContent>
     </Card>
   );
