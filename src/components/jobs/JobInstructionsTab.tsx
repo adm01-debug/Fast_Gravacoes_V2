@@ -1,27 +1,23 @@
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { useDocuments } from '@/hooks/useDocuments';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   FileText,
   Settings,
-  Layers,
   Lightbulb,
   AlertTriangle,
-  ChevronRight,
   BookOpen,
   Wrench,
   CheckCircle2,
-  ExternalLink,
   Download
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { TechnicalSheet } from '@/hooks/technical-sheets/technicalSheetsTypes';
 import { Button } from '@/components/ui/button';
 import { sanitizeUrl } from '@/lib/sanitize';
+import { resolveStoredFileUrl } from '@/lib/storage';
 
 interface JobInstructionsTabProps {
   techniqueId: string;
@@ -203,7 +199,10 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
                       size="icon"
                       variant="ghost"
                       className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={() => window.open(sanitizeUrl(doc.file_url), '_blank')}
+                      onClick={async () => {
+                        const url = await resolveStoredFileUrl(doc.file_url, 'technical-documents');
+                        window.open(sanitizeUrl(url), '_blank');
+                      }}
                     >
                       <Download className="h-4 w-4" />
                     </Button>
