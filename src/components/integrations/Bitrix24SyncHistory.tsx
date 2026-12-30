@@ -7,13 +7,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { History, CheckCircle2, AlertCircle, AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Webhook, Filter, BarChart3, Clock, TrendingUp, Activity } from 'lucide-react';
 import { formatDistanceToNow, format, subDays, parseISO, startOfDay, differenceInSeconds } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from '@/lib/recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 
 interface SyncDetails {
   synced_ids?: string[];
   failed_ids?: string[];
-  [key: string]: unknown;
+  [key: string]: any;
 }
 
 interface SyncHistoryItem {
@@ -110,7 +110,7 @@ export const Bitrix24SyncHistory = () => {
     let avgTimeSeconds = 0;
     if (completedSyncs.length > 0) {
       const totalSeconds = completedSyncs.reduce((acc, item) => {
-        const diff = differenceInSeconds(parseISO(item.completed_at ?? item.started_at), parseISO(item.started_at));
+        const diff = differenceInSeconds(parseISO(item.completed_at!), parseISO(item.started_at));
         return acc + Math.max(0, diff);
       }, 0);
       avgTimeSeconds = Math.round(totalSeconds / completedSyncs.length);
