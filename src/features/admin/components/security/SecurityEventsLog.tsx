@@ -1,5 +1,7 @@
-import { useSecurityEvents } from '@/features/admin';
-import { useRealtimeSecurityEvents } from '@/features/admin';
+import { useState } from 'react';
+import { useSecurityEvents } from '@/features/admin/hooks/useRateLimitLogs';
+import { Button } from '@/components/ui/button';
+import { useRealtimeSecurityEvents } from '@/features/admin/hooks/useSecurityEvents';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -40,6 +42,19 @@ const severityConfig: Record<string, {
     variant: 'destructive',
     className: 'text-red-700'
   },
+  // Aliases do vocabulario gravado por algumas edge functions
+  // (check-login-lockout grava 'high'). Sem eles o evento cai no fallback e
+  // aparece como informativo.
+  high: {
+    icon: AlertCircle,
+    variant: 'destructive',
+    className: 'text-red-500'
+  },
+  medium: {
+    icon: AlertTriangle,
+    variant: 'outline',
+    className: 'text-warning'
+  },
 };
 
 const eventTypeLabels: Record<string, string> = {
@@ -55,17 +70,25 @@ const eventTypeLabels: Record<string, string> = {
   suspicious_activity: 'Atividade suspeita',
   permission_denied: 'Permissão negada',
   account_locked: 'Conta bloqueada',
+  HEALTH_DEGRADED: 'Saude do sistema degradada',
+  login_lockout: 'Bloqueio por tentativas de login',
 };
 
 export function SecurityEventsLog() {
-  const { data: events, isLoading } = useSecurityEvents(200);
+  // A.16.11: "carregar mais" — o limite cresce de 200 em 200 ate 1000.
+  const POR_PAGINA = 200;
+  const LIMITE_MAX = 1000;
+  const [limite, setLimite] = useState(POR_PAGINA);
+  const { data: events, isLoading, isFetching } = useSecurityEvents(limite);
   const { newEvents } = useRealtimeSecurityEvents();
 
   // Merge realtime events
-  const allEvents = [
+  const todosEventos = [
     ...newEvents.filter(ne => !events?.some(e => e.id === ne.id)),
     ...(events || [])
-  ].slice(0, 200);
+  ];
+  const allEvents = todosEventos.slice(0, limite);
+  const podeCarregarMais = (events?.length ?? 0) >= limite && limite < LIMITE_MAX;
 
   return (
     <Card>
@@ -123,8 +146,8 @@ export function SecurityEventsLog() {
                         {event.ip_address || '-'}
                       </TableCell>
                       <TableCell className="max-w-[200px] truncate text-sm text-muted-foreground">
-                        {event.details?.message ||
-                         event.details?.reason ||
+                        {(event.details?.message as string | undefined) ||
+                         (event.details?.reason as string | undefined) ||
                          JSON.stringify(event.details).slice(0, 50)}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
@@ -136,6 +159,18 @@ export function SecurityEventsLog() {
               </TableBody>
             </Table>
           </ScrollArea>
+        )}
+        {podeCarregarMais && (
+          <div className="flex justify-center pt-4">
+            <Button
+              variant="outline"
+              onClick={() => setLimite((atual) => Math.min(atual + POR_PAGINA, LIMITE_MAX))}
+              disabled={isFetching}
+              aria-label="Carregar mais eventos de segurança"
+            >
+              {isFetching ? 'Carregando...' : 'Carregar mais'}
+            </Button>
+          </div>
         )}
       </CardContent>
     </Card>
