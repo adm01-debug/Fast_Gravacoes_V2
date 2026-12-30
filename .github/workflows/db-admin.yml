@@ -52,10 +52,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Supabase CLI
-        uses: supabase/setup-cli@ab058987d8d6c725971f6cf9d0b5c98467e30bd1 # v1
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
         with:
           version: latest
 
@@ -91,6 +91,7 @@ jobs:
           if [ -n "${SUPABASE_DB_URL:-}" ]; then
             if timeout 15 psql "$SUPABASE_DB_URL" -Atqc 'select 1' >/dev/null 2>&1; then
               echo "conectado via SUPABASE_DB_URL"
+              echo "::add-mask::$SUPABASE_DB_URL"
               echo "DB_URL=$SUPABASE_DB_URL" >> "$GITHUB_ENV"
               exit 0
             fi
@@ -149,6 +150,7 @@ jobs:
           PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+          E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
         run: |
           set -euo pipefail
 
@@ -211,6 +213,16 @@ jobs:
             echo "pg_cron não está instalado neste banco."
           fi
 
+          echo "===== app_private.runtime_config (mascarado) ====="
+          if run_sql -Atqc "SELECT to_regclass('app_private.runtime_config') IS NOT NULL" | grep -qx t; then
+            run_sql -v ON_ERROR_STOP=1 -At <<'SQL' || true
+              SELECT key || ' = <set len=' || length(value) || '>'
+              FROM app_private.runtime_config ORDER BY key;
+          SQL
+          else
+            echo "tabela ausente — cron jobs não têm fonte de config."
+          fi
+
           echo "===== funções que leem app.settings (GUCs anexados) ====="
           # Trigger SECURITY DEFINER em sessão PostgREST (authenticator) só
           # enxerga GUC via proconfig (ALTER FUNCTION ... SET), não ALTER ROLE.
@@ -231,6 +243,98 @@ jobs:
             SELECT 'csp_violation_reports: ' || CASE WHEN to_regclass('public.csp_violation_reports') IS NULL
               THEN 'tabela ausente'
               ELSE (SELECT count(*)::text FROM public.csp_violation_reports) || ' linhas' END;
+          SQL
+
+          echo "===== has_role — definições (diagnóstico RLS) ====="
+          # Compara public.has_role (legado divergente do remote) com
+          # app_private.has_role (canônico). Se o remoto divergir das
+          # migrations, as policies reescritas podem estar negando SELECT.
+          run_sql -v ON_ERROR_STOP=1 -At <<'SQL' || true
+            SELECT 'fn: ' || n.nspname || '.' || p.proname ||
+                   ' secdef=' || p.prosecdef ||
+                   ' search_path=' || coalesce((SELECT c FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%'), '<default>')
+            FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+            WHERE p.proname = 'has_role' ORDER BY 1;
+          SQL
+          run_sql -v ON_ERROR_STOP=1 -At <<'SQL' || true
+            SELECT n.nspname || '.' || p.proname || ' body: ' || pg_get_functiondef(p.oid)
+            FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+            WHERE p.proname = 'has_role' AND n.nspname IN ('public','app_private')
+            ORDER BY 1;
+          SQL
+
+          echo "===== user_roles — policies + agregados ====="
+          run_sql -v ON_ERROR_STOP=1 -At <<'SQL' || true
+            SELECT pol.polname::text || ' ' || pol.polcmd::text || ' using=' || coalesce(pg_get_expr(pol.polqual, pol.polrelid), '<none>')
+                 || ' check=' || coalesce(pg_get_expr(pol.polwithcheck, pol.polrelid), '<none>')
+            FROM pg_policy pol
+            WHERE pol.polrelid = 'public.user_roles'::regclass
+            ORDER BY pol.polname;
+          SQL
+          run_sql -v ON_ERROR_STOP=1 -At <<'SQL' || true
+            SELECT 'user_roles por papel: ' || role::text || ' ativo=' || is_active || ' n=' || count(*)
+            FROM public.user_roles GROUP BY role, is_active ORDER BY role, is_active;
+            SELECT 'contagens: jobs=' || (SELECT count(*) FROM public.jobs)
+                 || ' profiles=' || (SELECT count(*) FROM public.profiles)
+                 || ' user_roles=' || (SELECT count(*) FROM public.user_roles);
+          SQL
+
+          echo "===== funções de auth referenciadas por policies ====="
+          # Policies podem chamar helpers que só existem no remoto (drift):
+          # se faltar a função, TODA query na tabela aborta no planejador.
+          run_sql -v ON_ERROR_STOP=1 -At <<'SQL' || true
+            SELECT 'fn: ' || n.nspname || '.' || p.proname || ' secdef=' || p.prosecdef
+            FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+            WHERE p.proname IN ('is_staff','has_role','is_admin','current_user_role','get_my_role')
+            ORDER BY 1;
+          SQL
+          run_sql -v ON_ERROR_STOP=1 -At <<'SQL' || true
+            SELECT 'is_staff body: ' || pg_get_functiondef(p.oid)
+            FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+            WHERE p.proname = 'is_staff' AND n.nspname = 'public';
+          SQL
+
+          echo "===== simulação como usuário E2E (RLS real) ====="
+          # Reproduz exatamente o que o app faz pós-login: SELECT em
+          # user_roles/jobs como `authenticated` com claim.sub do usuário E2E.
+          if [ -n "${E2E_EMAIL:-}" ]; then
+            run_sql -v ON_ERROR_STOP=1 -At -v e2e_email="$E2E_EMAIL" <<'SQL' || true
+              SELECT 'e2e id=' || id || ' criado=' || created_at::date
+                   || ' confirmed=' || (email_confirmed_at IS NOT NULL)
+              FROM auth.users WHERE email = :'e2e_email';
+              SELECT 'e2e user_roles: ' || coalesce(string_agg(role::text || ' ativo=' || is_active, ' | '), 'NENHUMA')
+              FROM public.user_roles
+              WHERE user_id = (SELECT id FROM auth.users WHERE email = :'e2e_email');
+              -- Fatores MFA (sem o secret): papel elevado sem fator verificado
+              -- é redirecionado p/ /mfa-enrollment pelo ProtectedRoute.
+              SELECT 'e2e mfa_factors: ' || coalesce(string_agg(factor_type::text || ' status=' || status::text, ' | '), 'NENHUM')
+              FROM auth.mfa_factors
+              WHERE user_id = (SELECT id FROM auth.users WHERE email = :'e2e_email');
+              BEGIN;
+              SELECT set_config('tmp.e2e_id',
+                     (SELECT id::text FROM auth.users WHERE email = :'e2e_email'), true);
+              SET LOCAL ROLE authenticated;
+              SELECT set_config('request.jwt.claim.sub', current_setting('tmp.e2e_id'), true);
+              SELECT set_config('request.jwt.claims',
+                     json_build_object('sub', current_setting('tmp.e2e_id'),
+                       'role','authenticated','aal','aal2')::text, true);
+              SELECT 'e2e RLS user_roles visiveis: ' || count(*) FROM public.user_roles;
+              SELECT 'e2e RLS proprias ativas: ' || count(*) FROM public.user_roles
+                WHERE user_id = auth.uid() AND is_active;
+              SELECT 'e2e RLS jobs visiveis: ' || count(*) FROM public.jobs;
+              SELECT 'e2e RLS profile: ' || count(*) FROM public.profiles WHERE id = auth.uid();
+              ROLLBACK;
+          SQL
+          else
+            echo "E2E_EMAIL não configurado — pulando simulação."
+          fi
+
+          echo "===== dicionario de tecnicas (public.techniques) ====="
+          # Prova, sem escrever nada, quais ids existem de fato no remoto.
+          run_sql -v ON_ERROR_STOP=1 -At <<'SQL' || true
+            SELECT 'technique: ' || id || ' | ' || name || ' | ' || coalesce(short_name, '-')
+                 || ' | setup=' || coalesce(setup_time::text, '-')
+            FROM public.techniques ORDER BY id;
           SQL
 
           echo "===== edge function secrets (nomes) ====="
@@ -268,14 +372,13 @@ jobs:
           # runs: pooler e Management API executam como postgres; session SET
           # funciona, ALTER ROLE nega). Cobertura equivalente sem superuser:
           #  - ALTER FUNCTION ... SET: triggers SECURITY DEFINER via PostgREST
-          #    leem o GUC escopado à chamada (tentativa — degrada a WARNING).
-          #  - pg_cron: reescreve o command dos jobs trocando
-          #    current_setting('app.settings.*') pelos valores literais, e
-          #    agenda o fallback com literais embutidos — self-contained,
-          #    não depende de GUC nenhum.
+          #    leem o GUC escopado à chamada (best-effort — degrada a WARNING).
+          #  - pg_cron: os commands leem de app_private.runtime_config (schema
+          #    privado, fora do PostgREST). Re-rodar o apply só dá UPDATE na
+          #    tabela — commands ficam estáveis entre rotações de segredo.
           BASE_URL='https://supabase.atomicabr.com.br/functions/v1'
 
-          echo "== 1/6 resolve service_role_key (leitura) =="
+          echo "== 1/5 resolve service_role_key (leitura) =="
           SVC="${SUPABASE_SERVICE_ROLE_KEY:-}"
           if [ -z "$SVC" ]; then
             echo "secret SUPABASE_SERVICE_ROLE_KEY ausente; tentando Management API…"
@@ -293,21 +396,25 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
-          echo "== 2/6 CRON_SECRET → edge secret =="
-          # Guarda o valor atual do GUC para restaurar o edge secret se o SQL
-          # falhar. A ordem edge→DB sai limpa quando a API (a parte mais
-          # frágil) falha; falha no SQL reverte o secret.
-          OLD_CRON="$(run_sql -Atqc "SELECT coalesce(current_setting('app.settings.cron_secret', true), '')")"
+          echo "== 2/5 CRON_SECRET → edge secret =="
+          # Lê o valor atual (runtime_config primeiro, GUC como fallback) para
+          # restaurar o edge secret se o SQL falhar. A ordem edge→DB sai limpa
+          # quando a API (a parte mais frágil) falha; falha no SQL reverte.
+          if run_sql -Atqc "SELECT to_regclass('app_private.runtime_config') IS NOT NULL" | grep -qx t; then
+            OLD_CRON="$(run_sql -Atqc "SELECT coalesce((SELECT value FROM app_private.runtime_config WHERE key='cron_secret'), '')")"
+          else
+            OLD_CRON="$(run_sql -Atqc "SELECT coalesce(current_setting('app.settings.cron_secret', true), '')")"
+          fi
           CRON_SECRET="$(openssl rand -hex 32)"
           echo "::add-mask::$CRON_SECRET"
           [ -n "$OLD_CRON" ] && echo "::add-mask::$OLD_CRON"
-          supabase secrets set "CRON_SECRET=$CRON_SECRET" --project-ref "$SUPABASE_PROJECT_ID"
+          supabase secrets set "CRON_SECRET=$CRON_SECRET" --project-ref "$SUPABASE_PROJECT_ID" --yes
 
-          echo "== 3/5 tx: ALTER FUNCTION (best-effort) + cron jobs com literais =="
-          # Um único DO block: anexa GUCs às trigger functions (best-effort —
-          # sem superuser pode ser negado como ALTER ROLE; degrada a WARNING)
-          # e reescreve os cron jobs com valores literais (caminho garantido:
-          # o command fica self-contained e não lê GUC nenhum).
+          echo "== 3/5 tx: runtime_config + ALTER FUNCTION (best-effort) + cron =="
+          # Um único DO block: cria/atualiza app_private.runtime_config, anexa
+          # GUCs às trigger functions (best-effort — pode ser negado como
+          # ALTER ROLE; degrada a WARNING) e aponta os cron jobs para a tabela
+          # (commands ficam estáveis — re-rodar só dá UPDATE na tabela).
           if ! run_sql -v ON_ERROR_STOP=1 -v base_url="$BASE_URL" -v cron_secret="$CRON_SECRET" -v svc="$SVC" <<'SQL'
             SET app.settings.functions_base_url = :'base_url';
             SET app.settings.cron_secret = :'cron_secret';
@@ -321,6 +428,24 @@ jobs:
               v_cron  text := current_setting('app.settings.cron_secret', true);
               v_svc   text := current_setting('app.settings.service_role_key', true);
             BEGIN
+              -- 0) runtime_config: fonte única de verdade p/ os cron jobs
+              CREATE SCHEMA IF NOT EXISTS app_private;
+              CREATE TABLE IF NOT EXISTS app_private.runtime_config (
+                key   text PRIMARY KEY,
+                value text NOT NULL
+              );
+              INSERT INTO app_private.runtime_config (key, value) VALUES
+                ('functions_base_url', v_fbase),
+                ('cron_secret',        v_cron)
+              ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+              IF coalesce(v_svc, '') <> '' THEN
+                INSERT INTO app_private.runtime_config (key, value)
+                VALUES ('service_role_key', v_svc)
+                ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+              ELSE
+                RAISE WARNING 'sem service_role_key — linha anterior preservada na tabela';
+              END IF;
+
               -- 1) GUCs escopados por função (sessões PostgREST/authenticator)
               FOREACH fn IN ARRAY ARRAY[
                 'public.trigger_send_tpm_email()',
@@ -336,6 +461,15 @@ jobs:
                     END IF;
                     RAISE NOTICE '%: GUCs anexados', fn;
                   EXCEPTION WHEN OTHERS THEN
+                    -- Se a função já tinha cron_secret anexado, deixar velho
+                    -- contra edge novo = 401 silencioso → aborta (rollback).
+                    IF EXISTS (
+                      SELECT 1 FROM pg_proc p
+                      WHERE p.oid = to_regprocedure(fn)
+                        AND p.proconfig::text LIKE '%app.settings.cron_secret%'
+                    ) THEN
+                      RAISE;
+                    END IF;
                     RAISE WARNING '%: ALTER FUNCTION negado (%): triggers seguirão sem GUCs', fn, SQLERRM;
                   END;
                 ELSE
@@ -343,56 +477,61 @@ jobs:
                 END IF;
               END LOOP;
 
-              -- 2) cron jobs: troca current_setting('app.settings.*') por literal
+              -- 2) cron jobs: current_setting('app.settings.*') → runtime_config
               IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
-                FOR r IN SELECT jobid, jobname, command FROM cron.job
+                FOR r IN SELECT jobid, jobname, username, command FROM cron.job
                          WHERE command LIKE '%app.settings.%' LOOP
+                  -- job de outro role precisa ler a tabela no próximo run
+                  IF r.username IS NOT NULL AND r.username <> current_user THEN
+                    EXECUTE format('GRANT USAGE ON SCHEMA app_private TO %I', r.username);
+                    EXECUTE format('GRANT SELECT ON app_private.runtime_config TO %I', r.username);
+                    RAISE NOTICE 'grant SELECT em runtime_config p/ %', r.username;
+                  END IF;
                   v_cmd := r.command;
                   v_cmd := replace(v_cmd,
                     'current_setting(''app.settings.functions_base_url'', true)',
-                    quote_literal(v_fbase));
+                    '(SELECT value FROM app_private.runtime_config WHERE key = ''functions_base_url'')');
                   v_cmd := replace(v_cmd,
                     'current_setting(''app.settings.cron_secret'', true)',
-                    quote_literal(v_cron));
+                    '(SELECT value FROM app_private.runtime_config WHERE key = ''cron_secret'')');
                   v_cmd := replace(v_cmd,
                     'current_setting(''app.settings.service_role_key'', true)',
-                    quote_literal(v_svc));
+                    '(SELECT value FROM app_private.runtime_config WHERE key = ''service_role_key'')');
                   BEGIN
                     PERFORM cron.alter_job(r.jobid, command => v_cmd);
                   EXCEPTION WHEN undefined_function THEN
                     UPDATE cron.job SET command = v_cmd WHERE jobid = r.jobid;
                   END;
-                  RAISE NOTICE 'job %: command reescrito com literais', r.jobname;
+                  RAISE NOTICE 'job %: command aponta para runtime_config', r.jobname;
                 END LOOP;
 
-                -- 3) fallback auto-promotion: agenda com literais embutidos
+                -- 3) fallback auto-promotion: command estável lendo a tabela
                 BEGIN
                   PERFORM cron.unschedule('auto-promote-jobs-fallback');
                 EXCEPTION WHEN OTHERS THEN
                   NULL;
                 END;
-                IF coalesce(v_svc, '') <> '' THEN
-                  PERFORM cron.schedule(
-                    'auto-promote-jobs-fallback',
-                    '*/5 * * * *',
-                    format(
-                      'SELECT net.http_post(url := %L || ''/auto-promote-jobs'', headers := jsonb_build_object(''Content-Type'', ''application/json'', ''Authorization'', ''Bearer '' || %L, ''x-cron-secret'', %L), body := ''{}''::jsonb)',
-                      v_fbase, v_svc, v_cron
-                    )
-                  );
-                  RAISE NOTICE 'auto-promote-jobs-fallback agendado (literais).';
-                ELSE
-                  RAISE WARNING 'sem service_role_key — fallback não agendado.';
-                END IF;
+                PERFORM cron.schedule(
+                  'auto-promote-jobs-fallback',
+                  '*/5 * * * *',
+                  'SELECT net.http_post(
+                     url := (SELECT value FROM app_private.runtime_config WHERE key = ''functions_base_url'') || ''/auto-promote-jobs'',
+                     headers := jsonb_build_object(
+                       ''Content-Type'', ''application/json'',
+                       ''Authorization'', ''Bearer '' || coalesce((SELECT value FROM app_private.runtime_config WHERE key = ''service_role_key''), ''''),
+                       ''x-cron-secret'', coalesce((SELECT value FROM app_private.runtime_config WHERE key = ''cron_secret''), '''')),
+                     body := ''{}''::jsonb)'
+                );
+                RAISE NOTICE 'auto-promote-jobs-fallback agendado (runtime_config).';
               END IF;
             END $$;
           SQL
           then
             echo "::error::transação falhou após edge secret ser atualizado — revertendo CRON_SECRET."
             if [ -n "$OLD_CRON" ]; then
-              supabase secrets set "CRON_SECRET=$OLD_CRON" --project-ref "$SUPABASE_PROJECT_ID" || true
+              supabase secrets set "CRON_SECRET=$OLD_CRON" --project-ref "$SUPABASE_PROJECT_ID" --yes || true
             else
-              supabase secrets unset CRON_SECRET --project-ref "$SUPABASE_PROJECT_ID" || true
+              supabase secrets unset CRON_SECRET --project-ref "$SUPABASE_PROJECT_ID" --yes || true
             fi
             exit 1
           fi
@@ -400,18 +539,194 @@ jobs:
           echo "== 4/5 CSP_REPORT_ALLOWED_HOSTS =="
           supabase secrets set \
             "CSP_REPORT_ALLOWED_HOSTS=fastgravacoes.com.br,fast-gravacoes-v2.vercel.app" \
-            --project-ref "$SUPABASE_PROJECT_ID"
+            --project-ref "$SUPABASE_PROJECT_ID" --yes
 
           echo "== 5/5 verificação =="
           run_sql -v ON_ERROR_STOP=1 -At <<'SQL'
             SELECT 'funções com GUCs: ' ||
                    coalesce((SELECT string_agg(proname, ', ' ORDER BY proname)
                              FROM pg_proc WHERE proconfig::text LIKE '%app.settings%'), '(nenhuma)');
-            SELECT 'cron jobs ainda lendo app.settings: ' ||
-                   coalesce((SELECT string_agg(jobname, ', ' ORDER BY jobid)
-                             FROM cron.job WHERE command LIKE '%app.settings.%'), '(nenhum)');
-            SELECT 'fallback: ' ||
-                   coalesce((SELECT jobname || ' [' || schedule || '] active=' || active
-                             FROM cron.job WHERE jobname = 'auto-promote-jobs-fallback'), '(ausente)');
+            SELECT 'runtime_config keys: ' ||
+                   coalesce((SELECT string_agg(key, ', ' ORDER BY key)
+                             FROM app_private.runtime_config), '(nenhuma)');
           SQL
+          if run_sql -Atqc "SELECT to_regnamespace('cron') IS NOT NULL" | grep -qx t; then
+            run_sql -v ON_ERROR_STOP=1 -At <<'SQL'
+              SELECT 'cron jobs ainda lendo app.settings: ' ||
+                     coalesce((SELECT string_agg(jobname, ', ' ORDER BY jobid)
+                               FROM cron.job WHERE command LIKE '%app.settings.%'), '(nenhum)');
+              SELECT 'fallback: ' ||
+                     coalesce((SELECT jobname || ' [' || schedule || '] active=' || active
+                               FROM cron.job WHERE jobname = 'auto-promote-jobs-fallback'), '(ausente)');
+          SQL
+          else
+            echo "pg_cron ausente — verificação de jobs pulada."
+          fi
           supabase secrets list --project-ref "$SUPABASE_PROJECT_ID" || true
+
+      - name: Apply — papéis do usuário E2E
+        if: ${{ inputs.mode == 'apply' && github.ref == 'refs/heads/main' }}
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+        run: |
+          set -euo pipefail
+
+          run_sql() {
+            if [ -n "${DB_URL:-}" ]; then
+              psql "$DB_URL" "$@"
+            else
+              psql "$@"
+            fi
+          }
+
+          if [ -z "${E2E_EMAIL:-}" ]; then
+            echo "E2E_EMAIL não configurado — pulando provisionamento."
+            exit 0
+          fi
+
+          # A conta E2E ficou sem nenhuma linha em user_roles (recriada ou
+          # linhas apagadas): o app resolve role=null e TODA rota protegida
+          # redireciona p/ "/" em silêncio — a suíte quebrava com páginas
+          # vazias. Reprovisiona operator+coordinator, como a conta tinha
+          # quando os specs passavam (AuthProvider: prioridade → coordinator).
+          run_sql -v ON_ERROR_STOP=1 -v e2e_email="$E2E_EMAIL" <<'SQL'
+            BEGIN;
+
+            -- psql não interpola :'var' dentro de corpos DO $$ — passa o
+            -- e-mail por GUC de transação.
+            SELECT set_config('tmp.e2e_email', :'e2e_email', true);
+
+            -- Conta precisa existir; perfil é pré-requisito do FK de
+            -- user_roles (handle_new_user pode ter falhado na criação).
+            DO $$
+            DECLARE v_uid uuid;
+            BEGIN
+              SELECT id INTO v_uid FROM auth.users
+              WHERE email = current_setting('tmp.e2e_email');
+              IF v_uid IS NULL THEN
+                RAISE EXCEPTION 'conta E2E não encontrada em auth.users — confira o secret E2E_EMAIL';
+              END IF;
+              INSERT INTO public.profiles (id, full_name)
+              VALUES (v_uid, 'E2E')
+              ON CONFLICT (id) DO NOTHING;
+              INSERT INTO public.user_roles (user_id, role, is_active)
+              SELECT v_uid, r.role, true
+              FROM (VALUES
+                ('operator'::public.app_role),
+                ('coordinator'::public.app_role)
+              ) AS r(role)
+              ON CONFLICT (user_id, role) DO UPDATE SET is_active = true;
+            END $$;
+
+            DO $$
+            DECLARE n int;
+            BEGIN
+              SELECT count(*) INTO n FROM public.user_roles
+              WHERE user_id = (SELECT id FROM auth.users
+                               WHERE email = current_setting('tmp.e2e_email'))
+                AND role IN ('operator','coordinator') AND is_active;
+              IF n < 2 THEN
+                RAISE EXCEPTION 'papéis E2E incompletos após grant (%/2)', n;
+              END IF;
+            END $$;
+
+            SELECT 'e2e user_roles após grant: ' ||
+                   coalesce(string_agg(role::text || ' ativo=' || is_active, ' | '), 'NENHUMA')
+            FROM public.user_roles
+            WHERE user_id = (SELECT id FROM auth.users WHERE email = :'e2e_email');
+
+            COMMIT;
+          SQL
+
+      - name: Apply — fator MFA TOTP do usuário E2E
+        if: ${{ inputs.mode == 'apply' && github.ref == 'refs/heads/main' }}
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+          E2E_TOTP_SECRET: ${{ secrets.E2E_TOTP_SECRET }}
+        run: |
+          set -euo pipefail
+
+          run_sql() {
+            if [ -n "${DB_URL:-}" ]; then
+              psql "$DB_URL" "$@"
+            else
+              psql "$@"
+            fi
+          }
+
+          if [ -z "${E2E_EMAIL:-}" ]; then
+            echo "E2E_EMAIL não configurado — conta E2E ausente, pulando enrollment."
+            exit 0
+          fi
+          if [ -z "${E2E_TOTP_SECRET:-}" ]; then
+            echo "ERRO: conta E2E configurada (E2E_EMAIL) mas E2E_TOTP_SECRET ausente."
+            echo "Sem fator TOTP verificado, o papel coordinator é redirecionado p/"
+            echo "/mfa-enrollment e a suíte E2E continua vermelha. Cadastre o secret"
+            echo "E2E_TOTP_SECRET (seed base32 do 2FA da conta) e rode o apply de novo."
+            exit 1
+          fi
+          echo "::add-mask::$E2E_TOTP_SECRET"
+
+          # A conta E2E recriada perdeu também o fator TOTP: papel elevado
+          # (coordinator) sem fator verificado é redirecionado p/
+          # /mfa-enrollment pelo ProtectedRoute → ~30 specs falham. Re-enrola
+          # com o MESMO seed do secret E2E_TOTP_SECRET — a suíte gera o
+          # código do desafio a partir dele (tests/e2e/helpers/totp.ts).
+          run_sql -v ON_ERROR_STOP=1 -v e2e_email="$E2E_EMAIL" -v e2e_totp="$E2E_TOTP_SECRET" <<'SQL'
+            BEGIN;
+
+            -- psql não interpola :'var' dentro de corpos DO $$ — passa os
+            -- valores por GUCs de transação. Os resultados são embrulhados
+            -- em IS NOT NULL para o seed não aparecer no log do job.
+            SELECT (set_config('tmp.e2e_email', :'e2e_email', true)) IS NOT NULL AS email_cfg;
+            SELECT (set_config('tmp.e2e_totp', :'e2e_totp', true)) IS NOT NULL AS totp_cfg;
+
+            DO $$
+            DECLARE v_uid uuid;
+            BEGIN
+              SELECT id INTO v_uid FROM auth.users
+              WHERE email = current_setting('tmp.e2e_email');
+              IF v_uid IS NULL THEN
+                RAISE EXCEPTION 'conta E2E não encontrada em auth.users — confira o secret E2E_EMAIL';
+              END IF;
+              -- Promove/realinha qualquer fator totp existente ao seed do
+              -- secret; se não houver nenhum, enrola um fator verificado.
+              UPDATE auth.mfa_factors
+                 SET status = 'verified'::auth.factor_status,
+                     secret = current_setting('tmp.e2e_totp'),
+                     updated_at = now()
+               WHERE user_id = v_uid
+                 AND factor_type = 'totp'::auth.factor_type;
+              IF NOT FOUND THEN
+                INSERT INTO auth.mfa_factors
+                  (id, user_id, friendly_name, factor_type, status, secret,
+                   created_at, updated_at)
+                VALUES
+                  (gen_random_uuid(), v_uid, 'e2e-ci',
+                   'totp'::auth.factor_type, 'verified'::auth.factor_status,
+                   current_setting('tmp.e2e_totp'), now(), now());
+              END IF;
+            END $$;
+
+            DO $$
+            DECLARE n int;
+            BEGIN
+              SELECT count(*) INTO n FROM auth.mfa_factors
+              WHERE user_id = (SELECT id FROM auth.users
+                               WHERE email = current_setting('tmp.e2e_email'))
+                AND factor_type = 'totp'::auth.factor_type
+                AND status = 'verified'::auth.factor_status;
+              IF n < 1 THEN
+                RAISE EXCEPTION 'fator TOTP verificado ausente após enrollment';
+              END IF;
+            END $$;
+
+            SELECT 'e2e mfa_factors após enrollment: ' ||
+                   coalesce(string_agg(factor_type::text || ' status=' || status::text, ' | '), 'NENHUM')
+            FROM auth.mfa_factors
+            WHERE user_id = (SELECT id FROM auth.users WHERE email = :'e2e_email');
+
+            COMMIT;
+          SQL
