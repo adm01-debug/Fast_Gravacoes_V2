@@ -308,17 +308,12 @@ export function useOfflineSync() {
   }, []);
 
   // Add a pending action
-  // E417: quem chama pode informar o id (carimbo unico). A leitura de QR de
-  // cracha nao tem chave natural no servidor; com id gerado aqui, cada
-  // tentativa offline virava uma linha nova. O id estavel deixa o replay
-  // repetir sem duplicar.
   const addPendingAction = useCallback((
     type: PendingAction['type'],
-    payload: Record<string, unknown>,
-    id?: string,
+    payload: Record<string, unknown>
   ) => {
     const action: PendingAction = {
-      id: id ?? crypto.randomUUID(),
+      id: crypto.randomUUID(),
       type,
       payload,
       createdAt: new Date().toISOString(),
@@ -758,25 +753,18 @@ export function useOfflineSync() {
     operatorId: string,
     action: string,
     deviceInfo?: string,
-    notes?: string,
-    // E417: carimbo unico da leitura. Reenviar a MESMA leitura (resposta
-    // perdida, fila repetida, dois toques) nao pode virar duas linhas.
-    // Sem carimbo, um id novo e gerado, como antes.
-    scanId?: string,
+    notes?: string
   ) => {
-    const id = scanId ?? crypto.randomUUID();
     if (isOnline) {
-      // `.upsert` na chave: se esta leitura ja foi gravada, repetir e no-op.
       return supabase
         .from('qr_scan_history')
-        .upsert({
-          id,
+        .insert({
           job_id: jobId,
           operator_id: operatorId,
           action,
           device_info: deviceInfo,
           notes,
-        }, { onConflict: 'id' });
+        });
     } else {
       addPendingAction('qr_scan', {
         jobId,
@@ -784,7 +772,7 @@ export function useOfflineSync() {
         action,
         deviceInfo,
         notes,
-      }, id);
+      });
 
       return { error: null, data: null };
     }
