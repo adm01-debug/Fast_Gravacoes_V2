@@ -46,7 +46,7 @@ vi.mock('@/hooks/useSmartDelayAlerts', () => ({ useSmartDelayAlerts: vi.fn() }))
 
 vi.mock('@/components/activity/ActivityLog', () => ({
   ActivityLog: () => null,
-  useRecentActivity: () => ({ entries: [], isLoading: false }),
+  useActivityLog: () => ({ entries: [] }),
 }));
 
 vi.mock('@/components/dashboard/DraggableWidget', () => ({ DraggableWidget: () => null }));

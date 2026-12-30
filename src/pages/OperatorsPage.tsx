@@ -3,7 +3,6 @@
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
-import { useUrlState } from '@/hooks/useUrlState';
 import { Helmet } from 'react-helmet-async';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -28,6 +27,7 @@ import { EditOperatorModal } from '@/components/operators/EditOperatorModal';
 import { OperatorAuditHistory } from '@/components/operators/OperatorAuditHistory';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SkillsMatrix } from '@/components/operators/SkillsMatrix';
 import { OperatorSkillsModal } from '@/components/operators/OperatorSkillsModal';
@@ -35,7 +35,6 @@ import { OperatorCard } from '@/components/operators/OperatorCard';
 import { OperatorQRBadgeDialog } from '@/components/operators/OperatorQRBadgeDialog';
 import { OperatorDetailsDialog } from '@/components/operators/OperatorDetailsDialog';
 import { OperatorLeaderboard } from '@/components/operators/OperatorLeaderboard';
-import { PageHeader } from '@/components/layout/PageHeader';
 
 export default function OperatorsPage() {
   const navigate = useNavigate();
@@ -48,10 +47,9 @@ export default function OperatorsPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editOperator, setEditOperator] = useState<OperatorWithProfile | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  // A.18.49: filtros na URL — recarregar/Voltar/colar link preserva a lista filtrada.
-  const [searchQuery, setSearchQuery] = useUrlState('q');
-  const [machineFilter, setMachineFilter] = useUrlState('maquina', 'all');
-  const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [machineFilter, setMachineFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
   const [operatorToRemove, setOperatorToRemove] = useState<OperatorWithProfile | null>(null);
   const [operatorToToggle, setOperatorToToggle] = useState<OperatorWithProfile | null>(null);
   const [operatorToShowDetails, setOperatorToShowDetails] = useState<OperatorWithProfile | null>(null);
@@ -141,32 +139,35 @@ export default function OperatorsPage() {
           <title>FAST GRAVAÇÕES | Gestão de Operadores</title>
           <meta name="description" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Workforce Excellence 10/10" />
         </Helmet>
+        <Breadcrumbs />
 
-        {/* A.18.71: titulo e acao primaria sempre no mesmo lugar (PageHeader). */}
-        <PageHeader
-          showBreadcrumbs={false}
-          title="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO"
-          description="QUALIDADE + VELOCIDADE"
-          actions={
-            <>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl text-title font-black tracking-tighter">
+                <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
+              </h1>
               <FavoriteButton path="/operators" name="Operadores" />
+            </div>
+            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">QUALIDADE + VELOCIDADE</p>
+          </div>
 
-              {/* Favorites Dropdown */}
-              <FavoritesDropdown onNavigate={(path) => navigate(path)} />
+          <div className="flex items-center gap-3">
+            {/* Favorites Dropdown */}
+            <FavoritesDropdown onNavigate={(path) => navigate(path)} />
 
-              {/* Command Palette Hint */}
-              <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-muted transition-colors">
-                <Command className="h-3 w-3" />
-                <span className="text-xs">⌘K</span>
-              </Badge>
+            {/* Command Palette Hint */}
+            <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-muted transition-colors">
+              <Command className="h-3 w-3" />
+              <span className="text-xs">⌘K</span>
+            </Badge>
 
-              <Button onClick={() => setIsCreateModalOpen(true)}>
-                <UserPlus className="h-4 w-4 mr-2" />
-                Novo Operador
-              </Button>
-            </>
-          }
-        />
+            <Button onClick={() => setIsCreateModalOpen(true)}>
+              <UserPlus className="h-4 w-4 mr-2" />
+              Novo Operador
+            </Button>
+          </div>
+        </div>
 
         <OperatorsStats
           total={operators.length}
