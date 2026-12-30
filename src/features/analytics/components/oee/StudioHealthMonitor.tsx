@@ -62,12 +62,12 @@ export function StudioHealthMonitor({ studios }: StudioHealthMonitorProps) {
               <div className="pt-2 border-t border-primary/5">
                 <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">Consumables / Wear</p>
                 {studio.consumables.length === 0 ? (
-                  <p className="text-[9px] text-muted-foreground italic">Sem dados de consumíveis para este estúdio</p>
+                  <p className="text-[11px] text-muted-foreground italic">Sem dados de consumíveis para este estúdio</p>
                 ) : (
                 <div className="space-y-2">
                   {studio.consumables.map((item, idx) => (
                     <div key={idx} className="space-y-1">
-                      <div className="flex justify-between text-[9px] font-medium">
+                      <div className="flex justify-between text-[11px] font-medium">
                         <span>{item.name}</span>
                         <span className={cn(
                           item.level < 20 ? "text-red-500 font-bold" : 
@@ -94,7 +94,7 @@ export function StudioHealthMonitor({ studios }: StudioHealthMonitorProps) {
               
               {studio.maintenanceStatus !== 'optimal' && (
                 <div className="mt-2 p-2 bg-yellow-500/5 rounded border border-yellow-500/10">
-                  <p className="text-[9px] text-yellow-600 font-bold flex items-center gap-1">
+                  <p className="text-[11px] text-yellow-600 font-bold flex items-center gap-1">
                     <AlertCircle className="h-3 w-3" />
                     Recommended maintenance in 48h
                   </p>

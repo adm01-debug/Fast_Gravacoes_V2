@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { DbMachine } from '@/features/jobs';
 import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
 
@@ -23,8 +24,6 @@ import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import { useMTBFMTTR } from '@/features/production';
 import { useDataExport } from '@/features/admin';
-import { supabase } from '@/integrations/supabase/client';
-import { useQueryClient } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import { MachineStatsCards } from '@/components/machines/MachineStatsCards';
 import { MachinesByTechniqueList } from '@/components/machines/MachinesByTechniqueList';
@@ -34,6 +33,7 @@ import { MachineDetailsModal } from '@/components/machines/MachineDetailsModal';
 import { FactoryHeatmap } from '@/components/machines/FactoryHeatmap';
 import { MachineBulkActions } from '@/components/machines/MachineBulkActions';
 import { MachineFormDialog } from '@/components/machines/MachineFormDialog';
+import { MachineFiltersBar } from '@/components/machines/MachineFiltersBar';
 import { useBulkActions } from '@/hooks/useBulkActions';
 import { useOEE } from '@/features/production';
 import { useMachineMutations } from '@/features/production/hooks/useMachineMutations';
@@ -41,8 +41,7 @@ import type { MachineInput } from '@/features/production/services/machinesServic
 
 export default function MachinesPage() {
   const { machines, techniques, isLoadingMachines, getTechniqueById, error: erroMaquinas, refetchAll } = useSchedulingData();
-  const queryClient = useQueryClient();
-  const { user, profile, isCoordinator, isManager, isAdmin } = useAuth();
+    const { user, profile, isCoordinator, isManager, isAdmin } = useAuth();
   // A policy "Coordinators can manage machines" libera a escrita para esses
   // papeis; mostrar o botao para quem nao pode gravar so geraria erro de RLS.
   const podeGerenciarMaquinas = isCoordinator || isManager || isAdmin;
@@ -77,7 +76,10 @@ export default function MachinesPage() {
     deselectAll,
     bulkUpdate,
   } = useBulkActions<DbMachine>('machines');
-  const [searchTerm, setSearchTerm] = useState("");
+  // A.11.5: /machines?maquina=<nome> chega do chat do assistente tecnico e abre
+  // a lista ja filtrada pela maquina citada.
+  const [searchParams] = useSearchParams();
+  const [searchTerm, setSearchTerm] = useState(() => searchParams.get('maquina') ?? "");
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
 
   const handleStartMaintenance = (scheduleId: string) => {
@@ -262,6 +264,13 @@ export default function MachinesPage() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
+              <MachineFiltersBar
+                filters={{ searchTerm, statusFilter }}
+                onApply={({ searchTerm: busca, statusFilter: status }) => {
+                  setSearchTerm(busca);
+                  setStatusFilter(status);
+                }}
+              />
               <Button
                 variant={statusFilter === 'all' ? 'outline' : 'secondary'}
                 size="sm"
@@ -304,6 +313,11 @@ export default function MachinesPage() {
         />
         {/* Machine Details (specs, OEE real, confiabilidade, histórico) */}
         <MachineDetailsModal
+          onRestaurarVersao={(maquina, snapshot) => {
+            setMachineForDetails(null);
+            setMaquinaEmEdicao({ ...maquina, ...(snapshot as Partial<DbMachine>) } as DbMachine);
+            setFormOpen(true);
+          }}
           machine={machineForDetails}
           open={!!machineForDetails}
           onOpenChange={(open) => {
