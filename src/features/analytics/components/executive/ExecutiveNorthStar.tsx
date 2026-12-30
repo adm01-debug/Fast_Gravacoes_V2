@@ -1,30 +1,21 @@
-import { BrainCircuit, Clock, Lightbulb, Target, TrendingUp, Zap } from 'lucide-react';
-import { toast } from 'sonner';
+import { Clock, Lightbulb, ShieldCheck, Target, TrendingUp, Zap } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { AutonomousEventLog } from '@/components/autonomous/AutonomousEventLog';
 import type { ExecutiveKPIs } from '@/features/analytics/hooks/useExecutiveDashboard';
+import { tecladoDeAcao } from '@/lib/tecladoDeAcao';
 
 export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
-  // Insights calculados a partir dos KPIs do período. Nada aqui é inventado:
-  // quando o dado não existe, o card diz que não existe em vez de estimar.
-  const totalPorTecnica = kpis.techniqueDistribution.reduce((soma, t) => soma + t.count, 0);
+  const navigate = useNavigate();
+  // A.9.64/A.9.84: os dois primeiros cartões traziam números fixos (15% acima
+  // da média, ganho de até 4,2%, pico em 48h) sem cálculo nenhum. Agora leem
+  // só o que o período mediu; sem máquina medida, o cartão não aparece.
+  // So entra na comparacao maquina com OEE medido: a lista vem na ordem do
+  // cadastro, entao o "melhor" precisa ser o maior OEE, nao o primeiro item.
+  const maquinasMedidas = kpis.machinePerformance.filter(m => m.oee !== null);
+  const melhorMaquina = [...maquinasMedidas].sort((a, b) => (b.oee ?? 0) - (a.oee ?? 0))[0];
+  const piorMaquina = [...maquinasMedidas].sort((a, b) => (a.oee ?? 0) - (b.oee ?? 0))[0];
   const tecnicaLider = kpis.techniqueDistribution[0];
-  const participacaoLider = tecnicaLider && totalPorTecnica > 0
-    ? (tecnicaLider.count / totalPorTecnica) * 100
-    : null;
-  const comOee = kpis.machinePerformance.filter(
-    (maquina): maquina is typeof maquina & { oee: number } => maquina.oee !== null,
-  );
-  const maquinaMenorOee = comOee.reduce<(typeof comOee)[number] | null>(
-    (pior, atual) => (pior === null || atual.oee < pior.oee ? atual : pior),
-    null,
-  );
-  const oeeMedio = comOee.length > 0
-    ? comOee.reduce((soma, maquina) => soma + maquina.oee, 0) / comOee.length
-    : null;
-  const maquinasSemOee = kpis.machinePerformance.length - comOee.length;
-  const pecasAvaliadas = kpis.totalPiecesProduced + kpis.totalPiecesLost;
-
   return (
     <>
 {/* Autonomous Control & North Star Metric Section */}
@@ -32,7 +23,7 @@ export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
           <div className="lg:col-span-1 h-full overflow-hidden">
              <AutonomousEventLog />
           </div>
-          <Card className="glass-card lg:col-span-1 border-primary/20 bg-gradient-to-br from-primary/5 to-transparent h-full flex flex-col cursor-pointer hover:border-primary/40 transition-all" onClick={() => toast.info('Drill-down: OEE Global')}>
+          <Card className="glass-card lg:col-span-1 border-primary/20 bg-gradient-to-br from-primary/5 to-transparent h-full flex flex-col cursor-pointer hover:border-primary/40 transition-all" onClick={() => navigate('/oee')} {...tecladoDeAcao(() => navigate('/oee'))} aria-label="Abrir o OEE (North Star Metric)">
             <CardHeader className="pb-0">
               <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                 <Target className="h-4 w-4 text-primary" />
@@ -87,75 +78,71 @@ export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
             <CardHeader>
               <CardTitle className="text-sm font-semibold uppercase tracking-wider text-warning flex items-center gap-2">
                 <Lightbulb className="h-4 w-4" />
-                Sinais do Período
+                AI Operational Insights
               </CardTitle>
-              <CardDescription>Calculado a partir dos KPIs do período — sem estimativa</CardDescription>
+              <CardDescription>Análise inteligente de performance do período</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 flex-1 overflow-y-auto pr-2 custom-scrollbar">
-              <div className="p-4 rounded-xl bg-warning/10 border border-amber-500/20 flex items-start gap-4 hover:bg-warning/15 transition-all duration-300">
-                <div className="h-10 w-10 rounded-full bg-warning/20 flex items-center justify-center flex-shrink-0">
-                  <TrendingUp className="h-5 w-5 text-warning" />
+              {(melhorMaquina || piorMaquina) && (
+                <div className="p-4 rounded-xl bg-warning/10 border border-amber-500/20 flex items-start gap-4 hover:bg-warning/15 transition-all duration-300">
+                  <div className="h-10 w-10 rounded-full bg-warning/20 flex items-center justify-center flex-shrink-0">
+                    <TrendingUp className="h-5 w-5 text-warning" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-sm">Onde está o ganho</h4>
+                    <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                      {piorMaquina && melhorMaquina && piorMaquina.machine !== melhorMaquina.machine ? (
+                        <>
+                          <span className="text-foreground font-semibold">{piorMaquina.machine}</span> opera com OEE de {piorMaquina.oee?.toFixed(1)}%, contra {melhorMaquina.oee?.toFixed(1)}% de <span className="text-foreground font-semibold">{melhorMaquina.machine}</span>. Igualar o setup das duas vale {((melhorMaquina.oee ?? 0) - (piorMaquina.oee ?? 0)).toFixed(1)} p.p. de OEE nesta máquina.
+                        </>
+                      ) : (
+                        <>
+                          {melhorMaquina
+                            ? <>A máquina com melhor OEE medido no período é <span className="text-foreground font-semibold">{melhorMaquina.machine}</span> ({melhorMaquina.oee?.toFixed(1)}%). Não há outra máquina medida para comparar.</>
+                            : 'Nenhuma máquina teve OEE medido no período.'}
+                        </>
+                      )}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-bold text-sm">Concentração de Produção</h4>
-                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    {tecnicaLider && participacaoLider !== null ? (
-                      <>
-                        A técnica <span className="text-foreground font-semibold">{tecnicaLider.technique}</span> concentra{' '}
-                        <span className="text-foreground font-semibold">{tecnicaLider.count} jobs</span>{' '}
-                        ({participacaoLider.toFixed(0)}% do período).
-                        {maquinaMenorOee && oeeMedio !== null ? (
-                          <>
-                            {' '}O menor OEE medido é o da máquina{' '}
-                            <span className="text-foreground font-semibold">{maquinaMenorOee.machine}</span>{' '}
-                            ({maquinaMenorOee.oee.toFixed(1)}%), contra média de {oeeMedio.toFixed(1)}% do parque.
-                          </>
-                        ) : (
-                          ' Nenhuma máquina tem OEE medido no período para comparar.'
-                        )}
-                      </>
-                    ) : (
-                      'Nenhum job classificado por técnica no período.'
-                    )}
-                  </p>
-                </div>
-              </div>
+              )}
 
               <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-start gap-4 hover:bg-blue-500/15 transition-all duration-300">
                 <div className="h-10 w-10 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
                   <Clock className="h-5 w-5 text-blue-600" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm">Carga em Produção</h4>
+                  <h4 className="font-bold text-sm">Fila em produção</h4>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    <span className="text-foreground font-semibold">{kpis.totalJobsInProgress} jobs</span> em produção e{' '}
-                    <span className="text-foreground font-semibold">{kpis.activeMachines} de {kpis.totalMachines}</span>{' '}
-                    máquinas ativas ({kpis.machineUtilization.toFixed(0)}% de utilização).{' '}
-                    {kpis.averageCycleTime > 0
-                      ? `Tempo médio de ciclo medido: ${kpis.averageCycleTime.toFixed(0)} min por OS.`
-                      : 'Nenhuma OS com início e fim registrados no período: tempo de ciclo não medido.'}
-                    {maquinasSemOee > 0 && ` ${maquinasSemOee} máquina(s) sem OEE no período.`}
+                    Há <span className="text-foreground font-semibold">{kpis.totalJobsInProgress} OS</span> em andamento e <span className="text-foreground font-semibold">{kpis.totalPiecesProduced.toFixed(0)} peças</span> produzidas no período{tecnicaLider ? <>; a técnica com mais OS é <span className="text-foreground font-semibold">{tecnicaLider.technique}</span> ({tecnicaLider.count})</> : null}. O prazo das OS depende do cronograma de cada uma — veja a lista em Produção.
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-start gap-4 hover:bg-emerald-500/15 transition-all duration-300">
+                <div className="h-10 w-10 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                  <Clock className="h-5 w-5 text-emerald-600" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm">Tempo de ciclo</h4>
+                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                    {kpis.averageCycleTime > 0 ? (
+                      <>Cada OS concluída levou em média <span className="text-foreground font-semibold">{kpis.averageCycleTime.toFixed(0)} min</span>, medido do início ao fim das {kpis.totalJobsCompleted.toFixed(0)} OS do período.</>
+                    ) : (
+                      <>Tempo de ciclo não medido: nenhuma OS do período tem início e fim registrados. Sem as duas marcações o sistema não estima o número.</>
+                    )}
                   </p>
                 </div>
               </div>
 
               <div className="p-4 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-start gap-4 hover:bg-purple-500/15 transition-all duration-300">
                 <div className="h-10 w-10 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-                  <BrainCircuit className="h-5 w-5 text-purple-600" />
+                  <ShieldCheck className="h-5 w-5 text-purple-600" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm">Qualidade e Manutenção</h4>
+                  <h4 className="font-bold text-sm">Qualidade no período</h4>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    {pecasAvaliadas > 0 ? (
-                      <>
-                        <span className="text-foreground font-semibold">{kpis.qualityRate.toFixed(1)}%</span> de aproveitamento:{' '}
-                        {kpis.totalPiecesProduced} peças boas e {kpis.totalPiecesLost} perdidas de {pecasAvaliadas} apuradas.
-                      </>
-                    ) : (
-                      'Nenhuma peça apurada no período.'
-                    )}{' '}
-                    {kpis.maintenanceCompleted} manutenção(ões) concluída(s) e {kpis.maintenancePending} pendente(s)
-                    {kpis.averageDowntime > 0 && `, com ${kpis.averageDowntime.toFixed(0)} min de parada em média`}.
+                    Taxa de qualidade de <span className="text-foreground font-semibold">{kpis.qualityRate.toFixed(1)}%</span> e {kpis.totalPiecesLost.toFixed(0)} peças perdidas em {kpis.totalJobsCompleted.toFixed(0)} OS concluídas. Indicadores calculados sobre os registros de produção do período, não sobre uma projeção fixa.
                   </p>
                 </div>
               </div>

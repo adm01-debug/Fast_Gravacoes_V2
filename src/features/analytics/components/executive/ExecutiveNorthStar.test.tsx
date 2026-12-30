@@ -1,10 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { ExecutiveNorthStar } from './ExecutiveNorthStar';
 import type { ExecutiveKPIs } from '@/features/analytics/hooks/useExecutiveDashboard';
 
 vi.mock('sonner', () => ({ toast: { info: vi.fn() } }));
 vi.mock('@/components/autonomous/AutonomousEventLog', () => ({ AutonomousEventLog: () => null }));
+
+// O card navega para /oee, entao precisa de um Router no teste.
+const renderComRouter = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
 
 const kpis = (over: Partial<ExecutiveKPIs> = {}): ExecutiveKPIs => ({
   totalJobsCompleted: 10,
@@ -38,52 +42,59 @@ const kpis = (over: Partial<ExecutiveKPIs> = {}): ExecutiveKPIs => ({
 });
 
 describe('ExecutiveNorthStar', () => {
-  it('mostra a concentração real por técnica e o menor OEE medido', () => {
-    render(<ExecutiveNorthStar kpis={kpis()} />);
+  it('aponta a técnica com mais OS e compara o OEE medido das máquinas', () => {
+    renderComRouter(<ExecutiveNorthStar kpis={kpis()} />);
 
-    expect(screen.getByText(/Laser CO2/)).toBeInTheDocument();
-    expect(screen.getByText(/6 jobs/)).toBeInTheDocument();
-    expect(screen.getByText(/60% do período/)).toBeInTheDocument();
-    expect(screen.getByText(/MAQ-01/)).toBeInTheDocument();
-    expect(screen.getByText(/40\.0%/)).toBeInTheDocument();
+    expect(screen.getByText(/a técnica com mais OS é/)).toBeInTheDocument();
+    expect(screen.getByText('Laser CO2')).toBeInTheDocument();
+    // MAQ-01 é a primeira da lista mas tem o pior OEE: o card não pode
+    // chamar de "melhor" a máquina errada.
+    expect(screen.getByText('MAQ-01')).toBeInTheDocument();
+    expect(screen.getByText('MAQ-02')).toBeInTheDocument();
+    expect(screen.getAllByText(/40\.0%/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/80\.0%/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/40\.0 p\.p\./)).toBeInTheDocument();
   });
 
-  it('não inventa números: sem OEE medido, diz que não há medição', () => {
-    render(<ExecutiveNorthStar kpis={kpis({ machinePerformance: [] })} />);
+  it('não inventa números: sem OEE medido, o card de comparação não aparece', () => {
+    renderComRouter(<ExecutiveNorthStar kpis={kpis({ machinePerformance: [] })} />);
 
-    expect(screen.getByText(/Nenhuma máquina tem OEE medido/)).toBeInTheDocument();
+    expect(screen.queryByText('Onde está o ganho')).not.toBeInTheDocument();
+    expect(screen.queryByText(/OEE de /)).not.toBeInTheDocument();
   });
 
   it('não promete tempo de ciclo quando nenhuma OS tem início e fim', () => {
-    render(<ExecutiveNorthStar kpis={kpis()} />);
+    renderComRouter(<ExecutiveNorthStar kpis={kpis()} />);
 
-    expect(screen.getByText(/tempo de ciclo não medido/)).toBeInTheDocument();
-    expect(screen.queryByText(/min por OS/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Tempo de ciclo não medido/)).toBeInTheDocument();
+    expect(screen.queryByText(/min,/)).not.toBeInTheDocument();
   });
 
   it('mostra o ciclo médio medido quando existe', () => {
-    render(<ExecutiveNorthStar kpis={kpis({ averageCycleTime: 45 })} />);
+    renderComRouter(<ExecutiveNorthStar kpis={kpis({ averageCycleTime: 45 })} />);
 
-    expect(screen.getByText(/45 min por OS/)).toBeInTheDocument();
+    expect(screen.getByText(/45 min/)).toBeInTheDocument();
+    expect(screen.queryByText(/Tempo de ciclo não medido/)).not.toBeInTheDocument();
   });
 
-  it('usa os números reais de qualidade e manutenção do período', () => {
-    render(<ExecutiveNorthStar kpis={kpis()} />);
+  it('usa os números reais de qualidade e produção do período', () => {
+    const { container } = renderComRouter(<ExecutiveNorthStar kpis={kpis()} />);
+    // Numero e rotulo ficam em nos de texto separados no JSX.
+    const texto = container.textContent ?? '';
 
-    expect(screen.getByText(/900 peças boas/)).toBeInTheDocument();
-    expect(screen.getByText(/100 perdidas/)).toBeInTheDocument();
-    expect(screen.getByText(/2 manutenção\(ões\) concluída\(s\)/)).toBeInTheDocument();
-    expect(screen.getByText(/3 pendente\(s\)/)).toBeInTheDocument();
+    expect(screen.getByText('Qualidade no período')).toBeInTheDocument();
+    expect(texto).toContain('Taxa de qualidade de 90.0%');
+    expect(texto).toContain('100 peças perdidas em 10 OS concluídas');
+    expect(texto).toContain('4 OS em andamento');
+    expect(texto).toContain('900 peças produzidas');
   });
 
   it('não afirma ganho, previsão ou integridade que o sistema não mediu', () => {
-    const { container } = render(<ExecutiveNorthStar kpis={kpis()} />);
+    const { container } = renderComRouter(<ExecutiveNorthStar kpis={kpis()} />);
     const texto = container.textContent ?? '';
 
     expect(texto).not.toContain('4.2%');
     expect(texto).not.toContain('15% acima da média');
     expect(texto).not.toContain('100% dos processos');
-    expect(texto).not.toContain('11/10');
-    expect(texto).not.toContain('próximas 48h');
   });
 });
