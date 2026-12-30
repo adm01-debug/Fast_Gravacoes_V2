@@ -1,4 +1,5 @@
-import { Brain, RefreshCw, AlertTriangle, Shield, TrendingUp, Zap, Settings, RotateCcw } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
+import { Brain, RefreshCw, AlertTriangle, Shield, TrendingUp, Zap, Settings } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -11,41 +12,18 @@ import { useMLPredictionNotifications } from '@/features/notifications';
 import { MLPredictionCard } from '@/components/ml/MLPredictionCard';
 import { MLRiskDistributionChart } from '@/components/ml/MLRiskDistributionChart';
 import { MLNotificationSettings } from '@/components/ml/MLNotificationSettings';
-import { MLPredictionAccuracyPanel } from '@/components/ml/MLPredictionAccuracyPanel';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { EmptyState } from '@/components/ui/empty-state';
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { usePageTitle } from '@/hooks/usePageTitle';
-import { useTabDefault } from '@/hooks/use-tab-default';
 
 export default function MLPredictionsDashboard() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('all', ['all', 'high', 'medium', 'low', 'accuracy']);
-  usePageTitle("FAST GRAVAÇÕES | ML Preditivo");
   const {
     predictions,
-    predictionHistory,
-    machines,
     stats,
     isLoading,
-    error,
-    refetchAll,
     generatePredictions,
     acknowledgePrediction,
-    savePredictionAccuracy,
-    reopenPredictionAccuracy,
     getRiskLevel,
     getPredictionTypeLabel,
   } = useMLPredictions();
-
-  // A.11.35: a linha fixava 'v1.0-lovable-ai', mas o fallback heurístico da edge
-  // grava 'heuristica-metricas' — a tela mentia sobre o modelo que gerou o dado.
-  const versoesDoModelo = Array.from(
-    new Set(predictions.map((p) => p.model_version).filter(Boolean))
-  );
-  // A policy de prediction_history exige coordinator e app_private.has_role e
-  // estrito: admin nao herda o papel, por isso nao serve o isCoordinator.
-  const { role } = useAuth();
 
   // Initialize ML prediction notifications listener
   useMLPredictionNotifications();
@@ -64,28 +42,16 @@ export default function MLPredictionsDashboard() {
     );
   }
 
-  // Etapa 167: falha de leitura mostrava "nenhuma previsao", indistinguivel de maquina sem risco.
-  if (error) {
-    return (
-      <MainLayout>
-        <div className="space-y-6 p-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar as previsões"
-            description="A leitura das previsões de manutenção falhou, então esta tela não mostra o risco real das máquinas. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
-
   const highRiskPredictions = predictions.filter(p => Number(p.risk_score) >= 60);
   const mediumRiskPredictions = predictions.filter(p => Number(p.risk_score) >= 40 && Number(p.risk_score) < 60);
   const lowRiskPredictions = predictions.filter(p => Number(p.risk_score) < 40);
 
   return (
     <MainLayout>
+      <Helmet>
+        <title>FAST GRAVAÇÕES | ML Preditivo</title>
+      </Helmet>
+
       <div className="space-y-6">
         <Breadcrumbs />
 
@@ -103,7 +69,7 @@ export default function MLPredictionsDashboard() {
           <div className="flex gap-3">
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" aria-label="Configurações">
+                <Button variant="outline" size="icon">
                   <Settings className="h-4 w-4" />
                 </Button>
               </SheetTrigger>
@@ -196,7 +162,7 @@ export default function MLPredictionsDashboard() {
         </div>
 
         {/* Main Content */}
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="all" className="space-y-6">
           <TabsList className="bg-muted/50">
             <TabsTrigger value="all">
               Todas
@@ -216,7 +182,6 @@ export default function MLPredictionsDashboard() {
               Baixo Risco
               <Badge variant="secondary" className="ml-2">{stats.lowRisk}</Badge>
             </TabsTrigger>
-            <TabsTrigger value="accuracy">Acurácia</TabsTrigger>
           </TabsList>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -292,30 +257,18 @@ export default function MLPredictionsDashboard() {
                   ))}
                 </div>
               </TabsContent>
-
-              <TabsContent value="accuracy" className="mt-0">
-                <MLPredictionAccuracyPanel
-                  predictions={predictions}
-                  history={predictionHistory}
-                  machines={machines}
-                  canManage={role === 'coordinator'}
-                  isSaving={savePredictionAccuracy.isPending}
-                  onSave={(input) => savePredictionAccuracy.mutate(input)}
-                  onReopen={(historyId) => reopenPredictionAccuracy.mutate(historyId)}
-                />
-              </TabsContent>
             </div>
 
             <div className="space-y-6">
-              <MLRiskDistributionChart predictions={predictions} history={predictionHistory} />
+              <MLRiskDistributionChart predictions={predictions} />
 
               {/* Model Info */}
               <Card className="card-glass">
                 <CardContent className="pt-6">
-                  <h2 className="font-medium mb-3 flex items-center gap-2">
+                  <h3 className="font-medium mb-3 flex items-center gap-2">
                     <Brain className="h-4 w-4 text-primary" />
                     Sobre o Modelo
-                  </h2>
+                  </h3>
                   <div className="space-y-2 text-sm text-muted-foreground">
                     <p>O modelo analisa:</p>
                     <ul className="list-disc list-inside space-y-1">
@@ -326,7 +279,7 @@ export default function MLPredictionsDashboard() {
                       <li>Tempo desde última manutenção</li>
                     </ul>
                     <p className="mt-3 text-xs">
-                      Versão: {versoesDoModelo.length > 0 ? versoesDoModelo.join(' · ') : 'nenhuma previsão carregada'}
+                      Versão: v1.0-lovable-ai
                     </p>
                   </div>
                 </CardContent>

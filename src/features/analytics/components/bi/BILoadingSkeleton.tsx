@@ -1,16 +1,9 @@
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
-/**
- * Etapa 17: a tela parava em carregamento sem h1 enquanto os dados nao
- * chegavam — o foco pos-navegacao do MainLayout procura `#main-content-scroll
- * h1` e desistia apos 10 tentativas. O titulo vai em `sr-only` para nao
- * duplicar o cabecalho real que aparece quando os dados chegam.
- */
-export function BILoadingSkeleton({ title = 'Business Intelligence' }: { title?: string }) {
+export function BILoadingSkeleton() {
   return (
-    <div className="space-y-8 animate-fade-in p-1" role="status" aria-busy="true" aria-label={title}>
-      <h1 className="sr-only">{title}</h1>
+    <div className="space-y-8 animate-fade-in p-1">
       {/* Top Stats Skeleton */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[...Array(4)].map((_, i) => (

@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { AUTO_REFRESH_INTERVAL_MS, intervaloAuto } from '@/lib/queryConfig';
 
 export interface OperatorThroughput {
   operatorId: string;
@@ -12,13 +11,25 @@ export interface OperatorThroughput {
   rejectionRate: number; // 0..1
 }
 
+type UntypedSupabase = {
+  from: (t: string) => {
+    select: (cols?: string) => {
+      gte: (col: string, v: string) => {
+        not: (col: string, op: string, v: unknown) => Promise<{ data: unknown[] | null; error: unknown }>;
+      };
+      in: (col: string, v: string[]) => Promise<{ data: unknown[] | null; error: unknown }>;
+    };
+  };
+};
+
 export function usePackagingThroughput(days = 30) {
   return useQuery<OperatorThroughput[]>({
     queryKey: ['packaging-throughput', days],
     queryFn: async () => {
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+      const db = supabase as unknown as UntypedSupabase;
 
-      const tasksRes = await supabase
+      const tasksRes = await db
         .from('packaging_tasks')
         .select('id,assigned_to,approved_quantity,rejected_quantity,started_at,completed_at,status')
         .gte('completed_at', since)
@@ -62,7 +73,7 @@ export function usePackagingThroughput(days = 30) {
       const ids = Array.from(byOp.keys());
       const nameMap = new Map<string, string>();
       if (ids.length > 0) {
-        const profRes = await supabase.from('profiles').select('id,full_name').in('id', ids);
+        const profRes = await db.from('profiles').select('id,full_name').in('id', ids);
         if (!profRes.error) {
           for (const p of (profRes.data ?? []) as Array<{ id: string; full_name: string | null }>) {
             nameMap.set(p.id, p.full_name ?? 'Operador');
@@ -86,6 +97,5 @@ export function usePackagingThroughput(days = 30) {
         .sort((a, b) => b.piecesApproved - a.piecesApproved);
     },
     staleTime: 60_000,
-    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 }

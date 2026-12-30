@@ -36,7 +36,7 @@ export function GlowEffects() {
           </div>
         </div>
         <div className="space-y-3 pt-4 border-t border-border">
-          <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
+          <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <CodeBlock code={'<div className="xp-bar xp-bar-glow">\n  Barra de XP\n</div>'} label="XP Bar" />
             <CodeBlock code={'<div className="streak-fire">\n  <Flame /> 7\n</div>'} label="Streak Fire" />

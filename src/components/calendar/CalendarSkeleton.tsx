@@ -1,20 +1,8 @@
 import { Skeleton } from '@/components/ui/skeleton';
 
-/**
- * Etapa 17: durante o carregamento a pagina nao tinha h1 nenhum, e o foco
- * pos-navegacao do MainLayout procura `#main-content-scroll h1` — sem ele
- * retenta 10 vezes e desiste (MainLayout.tsx:98-105); o leitor de tela
- * tambem nao anunciava a tela nova. O `title` e o texto real da tela
- * (ex.: "Calendario Mensal") e vai em `sr-only` para nao duplicar o titulo
- * que o cabecalho de verdade desenha quando os dados chegam.
- */
-export function CalendarSkeleton({ title, description }: { title?: string; description?: string }) {
+export function CalendarSkeleton() {
   return (
-    <div className="space-y-4 animate-pulse" role="status" aria-busy="true" aria-label={title}>
-      {title ? (
-        <h1 className="sr-only">{title}</h1>
-      ) : null}
-      {description ? <p className="sr-only">{description}</p> : null}
+    <div className="space-y-4 animate-pulse">
       <div className="flex items-center justify-between gap-3">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-9 w-24" />

@@ -11,7 +11,7 @@ export function SpinnersSection() {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tamanhos</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tamanhos</h4>
           <div className="flex flex-wrap items-center gap-6">
             {[{ size: 'h-4 w-4', label: 'Small (16px)' }, { size: 'h-6 w-6', label: 'Default (24px)' }, { size: 'h-8 w-8', label: 'Large (32px)' }, { size: 'h-12 w-12', label: 'XL (48px)' }].map(s => (
               <div key={s.label} className="space-y-2 text-center">
@@ -22,7 +22,7 @@ export function SpinnersSection() {
           </div>
         </div>
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Cores</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Cores</h4>
           <div className="flex flex-wrap items-center gap-6">
             {[{ color: 'text-primary', label: 'Primary' }, { color: 'text-success', label: 'Success' }, { color: 'text-warning', label: 'Warning' }, { color: 'text-destructive', label: 'Destructive' }, { color: 'text-info', label: 'Info' }].map(c => (
               <div key={c.label} className="space-y-2 text-center">
@@ -33,7 +33,7 @@ export function SpinnersSection() {
           </div>
         </div>
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Alternativas</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Alternativas</h4>
           <div className="flex flex-wrap items-center gap-6">
             <div className="space-y-2 text-center"><RefreshCw className="h-6 w-6 animate-spin text-primary mx-auto" /><p className="text-xs text-muted-foreground">RefreshCw</p></div>
             <div className="space-y-2 text-center"><RotateCw className="h-6 w-6 animate-spin text-primary mx-auto" /><p className="text-xs text-muted-foreground">RotateCw</p></div>
@@ -55,7 +55,7 @@ export function SpinnersSection() {
           </div>
         </div>
         <div className="space-y-4 pt-4 border-t">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
           <CodeBlock label="Spinners" code={`<Loader2 className="h-6 w-6 animate-spin text-primary" />
 <div className="h-6 w-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
 <div className="flex gap-1">
