@@ -41,14 +41,6 @@
     "graph:benchmark": "node scripts/graphify.mjs benchmark",
     "graph:test": "node scripts/graphify.mjs test",
     "ci": "npm run quality:any && npm run build && npm run test:e2e",
-    "inventario:rotas": "node scripts/inventario/gerar-rotas.mjs",
-    "inventario:edges": "node scripts/inventario/gerar-repo.mjs",
-    "inventario:banco": "node scripts/inventario/gerar-banco.mjs",
-    "inventario:test": "node --test 'scripts/inventario/*.unit.mjs'",
-    "settings:guard": "node scripts/ci/github-settings-guard.mjs",
-    "ci:docs": "node scripts/ci/render-workflow-docs.mjs",
-    "ci:docs:check": "node scripts/ci/render-workflow-docs.mjs --check",
-    "ci:test": "node --test 'scripts/ci/*.unit.mjs'",
     "autofix": "node scripts/autofix/run.mjs",
     "autofix:apply": "node scripts/autofix/run.mjs --apply",
     "autofix:test": "node --test scripts/autofix.test.mjs",
@@ -67,7 +59,7 @@
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
-    "@hookform/resolvers": "^7.0.7",
+    "@hookform/resolvers": "^3.10.0",
     "@lovable.dev/cloud-auth-js": "^1.0.0",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-alert-dialog": "^1.1.14",
@@ -121,7 +113,7 @@
     "jspdf-autotable": "^5.0.7",
     "jszip": "^3.10.1",
     "lucide-react": "0.454.0",
-    "mermaid": "^12.3.0",
+    "mermaid": "^11.15.0",
     "next-themes": "^0.3.0",
     "qrcode.react": "^4.2.0",
     "react": "^18.3.1",
@@ -143,9 +135,9 @@
     "tailwind-merge": "^3.6.0",
     "tailwindcss-animate": "^1.0.7",
     "vaul": "^1.1.2",
-    "vite-plugin-pwa": "^2.0.0",
+    "vite-plugin-pwa": "^1.3.0",
     "web-vitals": "^4.2.4",
-    "zod": "^4.6.7",
+    "zod": "^3.25.76",
     "zustand": "^5.0.9"
   },
   "devDependencies": {
@@ -166,7 +158,7 @@
     "@types/react": "^18.3.23",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react-swc": "^3.11.0",
-    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/coverage-v8": "^4.1.11",
     "autoprefixer": "^10.4.21",
     "eslint": "^9.32.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
@@ -183,7 +175,7 @@
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.38.0",
     "vite": "^7.3.7",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.11"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
@@ -196,8 +188,6 @@
     },
     "exceljs": {
       "uuid": "^11.1.1"
-    },
-    "glob": "^14.0.2",
-    "postcss-selector-parser": "^6.1.5"
+    }
   }
 }
