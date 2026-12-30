@@ -7,12 +7,6 @@
  * todo recebedor recusa evento sem assinatura válida.
  */
 import { z, type ZodError } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
-import {
-  campo as campoInvalido,
-  camposDeTextos,
-  CODIGO_FALHA_VALIDACAO,
-  MENSAGEM_FALHA_VALIDACAO,
-} from '../contractError.ts';
 import { cabecalhosAssinados } from './assinatura.ts';
 import { validarContrato } from './contrato.ts';
 import {
@@ -253,14 +247,6 @@ export function lerModoContrato(valor: string | undefined): ModoContrato {
   return valor === 'avisar' || valor === 'exigir' ? valor : 'off';
 }
 
-/** Campo que cada recusa do envelope v2 aponta, para `campos` do formato unico. */
-const CAMPO_DO_ENVELOPE: Record<string, string> = {
-  correlacao_ausente: 'correlacao_id',
-  contrato_versao_ausente: 'versao',
-  ocorrido_em_ausente: 'ocorrido_em',
-  ids_ausentes: 'ids',
-};
-
 export function criarHandlerRecebedor(opts: {
   segredos: string[];
   caixa: CaixaDeEntrada;
@@ -281,18 +267,7 @@ export function criarHandlerRecebedor(opts: {
     const correlacao = correlacaoDe(r.envelope);
     if ((opts.modoEnvelope ?? 'v1') === 'v2') {
       const falta = conferirEnvelopeV2({ corpo: lido.corpo, ids: r.envelope.ids, correlacao_id: correlacao });
-      // `erro` e `detalhes` seguem iguais: quem consome esta malha e outro
-      // sistema (Champions, Gifts, Design, Estoki) e nenhum deles pode quebrar.
-      // `codigo`, `mensagem` e `campos` sao ADICIONADOS para que a recusa 422
-      // daqui tenha a mesma forma do resto das Edge Functions.
-      if (falta) {
-        return json({
-          erro: falta,
-          codigo: CODIGO_FALHA_VALIDACAO,
-          mensagem: MENSAGEM_FALHA_VALIDACAO,
-          campos: [campoInvalido(CAMPO_DO_ENVELOPE[falta] ?? 'body', falta, falta)],
-        }, 422);
-      }
+      if (falta) return json({ erro: falta }, 422);
     }
     // A correlação é metadado do envelope, não id de negócio: fica fora da
     // conferência do contrato e entra em `ids` só na hora de gravar.
@@ -305,29 +280,12 @@ export function criarHandlerRecebedor(opts: {
         conferencia = validarContrato(e.tipo, e.versao ?? 1, { ids: idsSemCorrelacao(e.ids), dados: e.dados });
       } catch {
         // Tipo (ou versao) que ninguem registrou: em `exigir` nao entra calado.
-        if (modo === 'exigir') {
-          return json({
-            erro: 'contrato_nao_registrado',
-            tipo: e.tipo,
-            versao: e.versao ?? 1,
-            codigo: 'CONTRACT_NOT_REGISTERED',
-            mensagem: 'Tipo ou versao de contrato nao registrado.',
-            campos: [campoInvalido('tipo', 'contrato_nao_registrado', `${e.tipo}@${e.versao ?? 1}`)],
-          }, 422);
-        }
+        if (modo === 'exigir') return json({ erro: 'contrato_nao_registrado', tipo: e.tipo, versao: e.versao ?? 1 }, 422);
         log('eventos-inbox: contrato_nao_registrado', e.tipo, e.versao ?? 1, e.evento_id);
       }
       if (conferencia && !conferencia.ok) {
         if (modo === 'exigir') {
-          return json({
-            erro: 'contrato_invalido',
-            tipo: e.tipo,
-            versao: e.versao ?? 1,
-            detalhes: conferencia.erros,
-            codigo: CODIGO_FALHA_VALIDACAO,
-            mensagem: MENSAGEM_FALHA_VALIDACAO,
-            campos: camposDeTextos(conferencia.erros, 'contrato_invalido'),
-          }, 422);
+          return json({ erro: 'contrato_invalido', tipo: e.tipo, versao: e.versao ?? 1, detalhes: conferencia.erros }, 422);
         }
         log('eventos-inbox: contrato_invalido', e.tipo, e.evento_id, conferencia.erros.join(' | '));
       }
