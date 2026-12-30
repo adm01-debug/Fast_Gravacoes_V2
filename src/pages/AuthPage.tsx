@@ -12,7 +12,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
-import { Loader2, LogIn, UserPlus, Printer, Moon, Sun, KeyRound, Chrome, Github } from 'lucide-react';
+import { Loader2, LogIn, UserPlus, Printer, Moon, Sun, KeyRound, Chrome } from 'lucide-react';
+import { lovable } from '@/integrations/lovable/index';
 import { z } from 'zod';
 import { useTheme } from 'next-themes';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
@@ -65,8 +66,13 @@ export default function AuthPage() {
     }
   }, []);
 
+  useEffect(() => {
+    if (user) {
+      navigate('/', { replace: true });
+    }
+  }, [user, navigate]);
+
   if (user) {
-    navigate('/');
     return null;
   }
 
@@ -116,17 +122,14 @@ export default function AuthPage() {
     navigate('/');
   };
 
-  const handleSocialLogin = async (provider: 'google' | 'github') => {
-    setSocialLoading(provider);
+  const handleGoogleLogin = async () => {
+    setSocialLoading('google');
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          redirectTo: `${window.location.origin}/`,
-        },
+      const result = await lovable.auth.signInWithOAuth('google', {
+        redirect_uri: window.location.origin,
       });
-      if (error) {
-        toast.error(`Erro ao conectar com ${provider === 'google' ? 'Google' : 'GitHub'}`);
+      if (result.error) {
+        toast.error('Erro ao conectar com Google');
       }
     } catch {
       toast.error('Erro ao iniciar login social');
@@ -161,7 +164,7 @@ export default function AuthPage() {
       });
 
     if (error) {
-      console.error('Error creating reset request:', error);
+      if (import.meta.env.DEV) console.error('Error creating reset request:', error);
       toast.error(t('errors.generic'));
       setIsSendingReset(false);
       return;
@@ -229,20 +232,40 @@ export default function AuthPage() {
         </Button>
       </div>
 
-      <div className="w-full max-w-md space-y-8 animate-fade-in relative z-10">
+      <div className="w-full max-w-md space-y-8 relative z-10">
         <div className="text-center space-y-3">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-primary to-accent mb-4 shadow-xl shadow-primary/25">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, ease: [0.175, 0.885, 0.32, 1.275] }}
+            className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-br from-primary to-accent mb-4 shadow-xl shadow-primary/25"
+          >
             <Printer className="h-10 w-10 text-white" />
-          </div>
-          <h1 className="text-4xl font-display font-bold tracking-tight">
+          </motion.div>
+          <motion.h1
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.15, ease: [0, 0, 0.2, 1] }}
+            className="text-4xl font-display font-bold tracking-tight"
+          >
             <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">{t('common.appName')}</span>
-          </h1>
-          <p className="text-muted-foreground text-lg">
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.25, ease: [0, 0, 0.2, 1] }}
+            className="text-muted-foreground text-lg"
+          >
             Sistema de Gestão de Produção
-          </p>
+          </motion.p>
         </div>
 
-        <Card variant="elevated" className="border-border/50">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.35, ease: [0, 0, 0.2, 1] }}
+        >
+        <Card variant="elevated" className="border-border/60 shadow-xl dark:shadow-glow-primary/20 backdrop-blur-xl">
           <CardContent className="pt-6">
             <Tabs defaultValue="login" className="w-full">
               <TabsList className="grid w-full grid-cols-2 mb-6">
@@ -298,7 +321,7 @@ export default function AuthPage() {
                     </div>
                   </div>
 
-                  <Button type="submit" variant="gradient" className="w-full h-11" disabled={isLoading || !!socialLoading}>
+                  <Button type="submit" variant="gradient" className="w-full h-12 text-base font-semibold tracking-wide" disabled={isLoading || !!socialLoading}>
                     {isLoading ? (
                       <>
                         <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -327,37 +350,21 @@ export default function AuthPage() {
                     className="w-full"
                   />
 
-                  {/* Social Login Buttons */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="w-full h-11 gap-2"
-                      onClick={() => handleSocialLogin('google')}
-                      disabled={isLoading || !!socialLoading}
-                    >
-                      {socialLoading === 'google' ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Chrome className="h-4 w-4" />
-                      )}
-                      Google
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="w-full h-11 gap-2"
-                      onClick={() => handleSocialLogin('github')}
-                      disabled={isLoading || !!socialLoading}
-                    >
-                      {socialLoading === 'github' ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Github className="h-4 w-4" />
-                      )}
-                      GitHub
-                    </Button>
-                  </div>
+                   {/* Social Login Button */}
+                   <Button
+                     type="button"
+                     variant="outline"
+                     className="w-full h-11 gap-2"
+                     onClick={handleGoogleLogin}
+                     disabled={isLoading || !!socialLoading}
+                   >
+                     {socialLoading === 'google' ? (
+                       <Loader2 className="h-4 w-4 animate-spin" />
+                     ) : (
+                       <Chrome className="h-4 w-4" />
+                     )}
+                     Entrar com Google
+                   </Button>
 
                   <Button
                     type="button"
@@ -431,7 +438,7 @@ export default function AuthPage() {
                     )}
                   </div>
 
-                  <Button type="submit" variant="gradient" className="w-full h-11" disabled={isLoading}>
+                  <Button type="submit" variant="gradient" className="w-full h-12 text-base font-semibold tracking-wide" disabled={isLoading}>
                     {isLoading ? (
                       <>
                         <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -449,6 +456,7 @@ export default function AuthPage() {
             </Tabs>
           </CardContent>
         </Card>
+        </motion.div>
       </div>
 
       <Dialog open={showForgotPassword} onOpenChange={setShowForgotPassword}>
