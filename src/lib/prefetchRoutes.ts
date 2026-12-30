@@ -33,7 +33,6 @@ const routeModules: Record<string, () => Promise<unknown>> = {
   [ROUTE_PATHS.settings]: () => import('@/pages/SettingsPage'),
   '/calendar/daily': () => import('@/pages/DailyCalendar'),
   '/calendar/weekly': () => import('@/pages/WeeklyCalendar'),
-  '/crm': () => import('@/pages/CrmPipelinePage'),
   '/design-system': () => import('@/pages/DesignSystemPage'),
   '/auth': () => import('@/pages/AuthPage'),
   '/operator-history': () => import('@/pages/OperatorHistoryPage'),
