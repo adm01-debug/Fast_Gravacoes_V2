@@ -32,7 +32,7 @@ import { useShiftHandoverMutations, useChecklistTemplates, SHIFT_TYPE_LABELS, ge
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { useAuth } from '@/features/auth';
-import { toast } from 'sonner';
+import { toast } from '@/hooks/use-toast';
 import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
 
 const formSchema = z.object({
