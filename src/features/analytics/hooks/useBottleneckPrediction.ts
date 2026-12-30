@@ -3,6 +3,8 @@ import { useJobs, useTechniques, DbJob } from '@/features/jobs';
 import { useMachines } from '@/features/production';
 import { format, addDays } from 'date-fns';
 import { BottleneckAlert, TechniqueCapacity } from '../types';
+import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
+import { operatingWindowMinutes } from '@/lib/businessHours';
 
 // Data validation helpers
 function isValidJob(job: DbJob): boolean {
@@ -19,21 +21,43 @@ function sanitizeNumber(value: unknown, fallback = 0): number {
   return Math.max(0, value);
 }
 
-const DAILY_CAPACITY_MINUTES = 11 * 60; // 07:00 - 18:00
-let CRITICAL_THRESHOLD = 90;
-let WARNING_THRESHOLD = 75;
 const DAYS_AHEAD = 14;
 
-
-export function setBottleneckThresholds(warning: number, critical: number) {
-  WARNING_THRESHOLD = warning;
-  CRITICAL_THRESHOLD = critical;
+// A.9.44/A.9.61: os limites ficavam em variáveis de módulo, então o "Salvar"
+// das configurações valia só até o próximo F5 e cada sessão de navegador
+// começava com 75/90. Agora tudo vem de `business_config`, inclusive a janela
+// de produção (que estava fixa em 11h).
+export interface BottleneckThresholds {
+  warning: number;
+  critical: number;
 }
+
+const DEFAULT_THRESHOLDS: BottleneckThresholds = { warning: 75, critical: 90 };
+
+export function readBottleneckThresholds(value: unknown): BottleneckThresholds {
+  const v = (value ?? {}) as { warning?: unknown; critical?: unknown };
+  const warning = typeof v.warning === 'number' && Number.isFinite(v.warning) ? v.warning : DEFAULT_THRESHOLDS.warning;
+  const critical = typeof v.critical === 'number' && Number.isFinite(v.critical) ? v.critical : DEFAULT_THRESHOLDS.critical;
+  return { warning, critical };
+}
+
+export { DEFAULT_THRESHOLDS as DEFAULT_BOTTLENECK_THRESHOLDS };
 
 export function useBottleneckPrediction() {
   const { data: jobs } = useJobs();
   const { data: machines } = useMachines();
   const { data: techniques } = useTechniques();
+  const { getConfig } = useBusinessConfig();
+
+  const { warning: WARNING_THRESHOLD, critical: CRITICAL_THRESHOLD } = useMemo(
+    () => readBottleneckThresholds(getConfig<unknown>('bottleneck_thresholds', null)),
+    [getConfig],
+  );
+
+  const DAILY_CAPACITY_MINUTES = useMemo(() => {
+    const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
+    return operatingWindowMinutes(hours);
+  }, [getConfig]);
 
   const analysis = useMemo(() => {
     if (!jobs || !machines || !techniques) {
@@ -185,7 +209,7 @@ export function useBottleneckPrediction() {
       warningCount: alerts.filter(a => a.severity === 'warning').length,
       infoCount: alerts.filter(a => a.severity === 'info').length
     };
-  }, [jobs, machines, techniques]);
+  }, [jobs, machines, techniques, WARNING_THRESHOLD, CRITICAL_THRESHOLD, DAILY_CAPACITY_MINUTES]);
 
   return analysis;
 }
