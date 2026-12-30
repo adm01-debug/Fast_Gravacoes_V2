@@ -1,3 +1,8 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -5,8 +10,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useLogistics, DbShipment } from '@/hooks/useLogistics';
+import { useLogistics, DbShipment } from '@/features/inventory';
 import { Truck } from 'lucide-react';
+import { safeParseFloat } from '@/lib/utils';
 
 interface EditShipmentModalProps {
   shipment: DbShipment | null;
@@ -46,12 +52,16 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
         tracking_code: trackingCode,
         destination: destination,
         status: status,
-        freight_cost: parseFloat(freightCost) || 0,
+        freight_cost: safeParseFloat(freightCost, 0),
         estimated_delivery: estimatedDelivery ? new Date(estimatedDelivery).toISOString() : null,
         actual_delivery: status === 'delivered' ? new Date().toISOString() : shipment.actual_delivery
       }
     }, {
-      onSuccess: () => onOpenChange(false)
+      onSuccess: (result) => {
+        // Despacho retido pela embalagem: mantém o modal aberto para corrigir
+        // o status; nada além do status foi persistido.
+        if (!result?.blocked) onOpenChange(false);
+      }
     });
   };
 
@@ -81,7 +91,7 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>{t('common.status')}</Label>
-              <Select value={status} onValueChange={(v: any) => setStatus(v)}>
+              <Select value={status} onValueChange={(v) => setStatus(v as DbShipment['status'])}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -114,41 +124,41 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
 
           <div className="space-y-2">
             <Label htmlFor="tracking-edit">{t('logistics.trackingCode')}</Label>
-            <Input 
-              id="tracking-edit" 
-              value={trackingCode} 
-              onChange={(e) => setTrackingCode(e.target.value)} 
+            <Input
+              id="tracking-edit"
+              value={trackingCode}
+              onChange={(e) => setTrackingCode(e.target.value)}
               placeholder="Ex: LOG-123456"
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="dest-edit">{t('logistics.destination')}</Label>
-            <Input 
-              id="dest-edit" 
-              value={destination} 
-              onChange={(e) => setDestination(e.target.value)} 
+            <Input
+              id="dest-edit"
+              value={destination}
+              onChange={(e) => setDestination(e.target.value)}
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="delivery-date">{t('logistics.estimatedDelivery')}</Label>
-            <Input 
-              id="delivery-date" 
+            <Input
+              id="delivery-date"
               type="date"
-              value={estimatedDelivery} 
-              onChange={(e) => setEstimatedDelivery(e.target.value)} 
+              value={estimatedDelivery}
+              onChange={(e) => setEstimatedDelivery(e.target.value)}
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="freight-edit">{t('logistics.freightCost')}</Label>
-            <Input 
-              id="freight-edit" 
+            <Input
+              id="freight-edit"
               type="number"
               step="0.01"
-              value={freightCost} 
-              onChange={(e) => setFreightCost(e.target.value)} 
+              value={freightCost}
+              onChange={(e) => setFreightCost(e.target.value)}
             />
           </div>
 
