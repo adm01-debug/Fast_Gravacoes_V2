@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
 import { uploadOwnedFile } from '@/lib/storage';
 import { compressImage } from '@/lib/imageCompression';
+import { validateFileMagicBytes } from '@/lib/file-validation';
 import { AlertRiskPanel } from './execution/AlertRiskPanel';
 import { ChecklistSection } from '@/features/maintenance/components/execution/ChecklistSection';
 import { RegulagemSection } from '@/features/maintenance/components/execution/RegulagemSection';
@@ -370,6 +371,13 @@ export function MaintenanceExecutionModal({
   const handleFileUpload = async (itemId: string, file: File) => {
     try {
       setIsUploading(true);
+      // A.1.44: valida o conteudo real do arquivo original (magic bytes) antes de
+      // comprimir e subir; extensao/nome vindos do navegador nao provam o tipo.
+      const validacao = await validateFileMagicBytes(file);
+      if (!validacao.isValid) {
+        toast.error(`Arquivo inválido: ${file.name}. ${validacao.error}`);
+        return;
+      }
       // Etapa 183 (PERF-07): foto de celular ia inteira para o balde. Redimensiona
       // e recomprime antes de subir; o tipo que nao e imagem passa intacto.
       const paraEnviar = await compressImage(file);
@@ -392,6 +400,12 @@ export function MaintenanceExecutionModal({
   const handleAlertEvidenceUpload = async (alertIndex: number, file: File) => {
     try {
       setIsUploading(true);
+      // A.1.44: mesma validacao por magic bytes do arquivo original da evidencia.
+      const validacao = await validateFileMagicBytes(file);
+      if (!validacao.isValid) {
+        toast.error(`Arquivo inválido: ${file.name}. ${validacao.error}`);
+        return;
+      }
       // Etapa 183 (PERF-07): mesma compressao da evidencia de checklist.
       const paraEnviar = await compressImage(file);
       const fileExt = paraEnviar.name.split('.').pop();
