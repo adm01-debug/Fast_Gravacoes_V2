@@ -8,7 +8,7 @@ const actions = [
   { icon: Plus, label: 'Novo Job', href: '/new-job', primary: true },
   { icon: Calendar, label: 'Calendário', href: '/calendar/daily', primary: false },
   { icon: LayoutGrid, label: 'Kanban', href: '/kanban', primary: false },
-  { icon: BarChart3, label: 'Relatórios', href: '/occupancy', primary: false },
+  { icon: BarChart3, label: 'KPIs', href: '/kpis', primary: false },
 ];
 
 export function QuickActions() {
@@ -22,10 +22,10 @@ export function QuickActions() {
           const Icon = action.icon;
           return (
             <Link key={action.href} to={action.href}>
-              <Button 
+              <Button
                 variant="outline"
                 className={cn(
-                  "w-full h-auto py-4 flex-col gap-2 border-border/30 transition-all group",
+                  "w-full h-auto py-4 flex-col gap-2 border-border/30 transition-all group press-scale",
                   "hover:border-primary/50 hover:-translate-y-1 hover:shadow-lg",
                   action.primary && "gradient-primary border-0 text-primary-foreground hover:opacity-90 animate-glow-pulse"
                 )}
