@@ -267,13 +267,12 @@ export function useCreateRateLimitSetting() {
   return useMutation({
     mutationFn: async (setting: Omit<RateLimitSetting, 'id' | 'created_at' | 'updated_at' | 'created_by'>) => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user?.id) throw new Error('Sessão expirada. Entre novamente para criar a configuração.');
 
       const { data, error } = await supabase
         .from('rate_limit_settings')
         .insert({
           ...setting,
-          created_by: user.id,
+          created_by: user?.id,
         })
         .select()
         .single();
