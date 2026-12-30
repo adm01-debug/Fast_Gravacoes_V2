@@ -16,7 +16,7 @@ export function TypographySection() {
               <CardContent className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-4">
-                    <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Display / Títulos</h3>
+                    <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Display / Títulos</h4>
                     <div className="p-4 rounded-lg bg-muted/50 space-y-2">
                       <p className="font-display text-2xl font-bold">Plus Jakarta Sans</p>
                       <p className="text-sm text-muted-foreground">font-family: Plus Jakarta Sans, system-ui, sans-serif</p>
@@ -24,7 +24,7 @@ export function TypographySection() {
                     </div>
                   </div>
                   <div className="space-y-4">
-                    <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Body / Texto</h3>
+                    <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Body / Texto</h4>
                     <div className="p-4 rounded-lg bg-muted/50 space-y-2">
                       <p className="font-sans text-2xl">Plus Jakarta Sans</p>
                       <p className="text-sm text-muted-foreground">font-family: Plus Jakarta Sans, system-ui, sans-serif</p>
@@ -84,7 +84,6 @@ export function TypographySection() {
                 <div className="space-y-4">
                   <div className="overflow-x-auto">
                     <table className="w-full">
-                      <caption className="sr-only">Classes de tipografia por tamanho</caption>
                       <thead>
                         <tr className="border-b">
                           <th className="text-left py-3 px-4 text-sm font-semibold text-muted-foreground">Classe</th>
@@ -180,7 +179,7 @@ export function TypographySection() {
 
                   {/* Code Examples for Headings */}
                   <div className="space-y-3 pt-4 border-t border-border">
-                    <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
+                    <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <CodeBlock
                         code={'<h1 className="text-4xl font-bold tracking-tight">\n  Título Principal\n</h1>'}
@@ -197,7 +196,7 @@ export function TypographySection() {
                         label="Heading 3"
                       />
                       <CodeBlock
-                        code={'<h3 className="text-xl font-medium">\n  Card Title\n</h3>'}
+                        code={'<h4 className="text-xl font-medium">\n  Card Title\n</h4>'}
                         label="Heading 4"
                       />
                     </div>
@@ -215,7 +214,7 @@ export function TypographySection() {
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-4">
-                    <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Estilos Básicos</h3>
+                    <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Estilos Básicos</h4>
                     <div className="space-y-3">
                       <div className="p-3 rounded-lg bg-muted/50">
                         <p className="text-foreground">Texto padrão (foreground)</p>
@@ -245,7 +244,7 @@ export function TypographySection() {
                   </div>
 
                   <div className="space-y-4">
-                    <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Efeitos Especiais</h3>
+                    <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Efeitos Especiais</h4>
                     <div className="space-y-3">
                       <div className="p-3 rounded-lg bg-muted/50">
                         <p className="text-2xl font-bold gradient-text">Texto com Gradiente</p>
@@ -304,7 +303,7 @@ export function TypographySection() {
 
                   {/* Code Examples */}
                   <div className="space-y-3 pt-4 border-t border-border">
-                    <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h3>
+                    <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       <CodeBlock
                         code={'<code className="px-1.5 py-0.5 rounded bg-muted text-primary text-sm font-mono">\n  .classe-exemplo\n</code>'}

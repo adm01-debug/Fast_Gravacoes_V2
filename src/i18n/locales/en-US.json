@@ -74,9 +74,7 @@
     "close": "Close",
     "finish": "Finish",
     "skip": "Skip",
-    "average": "average",
-    "languageCoverageNote": "Brazilian Portuguese is the official language. English and Spanish are partially covered: some screens stay in Portuguese.",
-    "backToPreviousPage": "Go back to the previous page"
+    "average": "average"
   },
   "intelligence": {
     "title": "Intelligence"
@@ -158,7 +156,6 @@
       "high": "High",
       "urgent": "Urgent"
     },
-    "statusUpdated": "Status updated to {{status}}",
     "statuses": {
       "queue": "Queue",
       "ready": "Ready",
@@ -166,11 +163,7 @@
       "production": "In Production",
       "paused": "Paused",
       "finished": "Finished",
-      "cancelled": "Cancelled",
-      "delayed": "Delayed",
-      "rework": "Rework",
-      "buffer": "Buffer",
-      "packaging": "Packaging"
+      "cancelled": "Cancelled"
     },
     "lostPieces": "Lost Pieces",
     "producedQuantity": "Produced Quantity",
@@ -188,8 +181,7 @@
     "deleteConfirmation": "Are you sure you want to delete job {{order}}? This action cannot be undone.",
     "detailsFor": "Details for job {{order}}",
     "instructions": "Instructions",
-    "noJobsFound": "No jobs found",
-    "viewDetailsAndManage": "View details and manage"
+    "noJobsFound": "No jobs found"
   },
   "operators": {
     "title": "Operators",
@@ -348,6 +340,7 @@
       "system": "System"
     },
     "integrations": "Integrations",
+    "bitrix24": "Bitrix24",
     "connected": "Connected",
     "disconnected": "Disconnected",
     "sync": "Sync",
@@ -383,9 +376,6 @@
     "newShipment": "New Shipment",
     "editShipment": "Edit Shipment",
     "shipmentDetails": "Shipment Details",
-    "freightCost": "Freight Cost",
-    "insuranceCost": "Insurance Cost",
-    "taxCost": "Tax Cost",
     "trackingCode": "Tracking Code",
     "provider": "Carrier",
     "destination": "Destination",
@@ -409,27 +399,24 @@
   "tracking": {
     "title": "Track your Order",
     "portalName": "Official Tracking Portal",
-    "description": "Enter the order number and the verification code printed on it to follow the status in real time.",
-    "placeholder": "E.g. ORD-1791726972006",
+    "description": "Enter the OS number or tracking code to check the status in real time.",
+    "placeholder": "Ex: OS-123456",
     "trackButton": "Track",
     "trackingButton": "Searching...",
     "orderNotFound": "No order found with this code.",
     "errorFetching": "Error fetching order. Try again.",
-    "tooManyRequests": "Too many searches in a row. Wait a few seconds and try again.",
     "orderNumber": "Order OS",
     "client": "Client",
     "product": "Product",
     "deliveryForecast": "Delivery Forecast",
     "shippingStatus": "Shipping Status",
+    "productionEvidence": "Production Evidence",
     "supportMessage": "Any questions about your order? Contact your commercial consultant mentioning OS {{order}}.",
     "steps": {
       "received": "Received",
       "production": "Production",
       "finished": "Finished"
-    },
-    "codePlaceholder": "Verification code (4 characters)",
-    "codeHint": "The 4-character code is printed on the order/label next to the order number. If you have the carrier tracking code instead, that works too.",
-    "missingCode": "Also enter the verification code printed on the order."
+    }
   },
   "gamification": {
     "ranking": "Operator Ranking",
@@ -443,8 +430,6 @@
     "insufficientBalance": "Insufficient points balance",
     "pointsNeeded": "{{points}} pts needed",
     "sufficientBalance": "Sufficient Balance",
-    "recalculate": "Recalculate",
-    "recalculateHint": "Recalculates this period ranking from the current work orders",
     "stock": "Stock: {{stock}}",
     "infiniteStock": "Stock: ∞",
     "noRanking": "No ranking data for this period",

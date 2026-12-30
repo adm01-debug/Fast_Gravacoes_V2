@@ -18,7 +18,7 @@ export function BadgesSection() {
               <CardContent className="space-y-6">
                 {/* Standard Variants */}
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Padrão</h3>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Padrão</h4>
                   <div className="flex flex-wrap gap-3">
                     <Badge variant="default">Default</Badge>
                     <Badge variant="secondary">Secondary</Badge>
@@ -31,7 +31,7 @@ export function BadgesSection() {
 
                 {/* Gamification Variants */}
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Gamificação</h3>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Gamificação</h4>
                   <div className="flex flex-wrap gap-3">
                     <Badge variant="xp" animated><Sparkles className="h-3 w-3" /> +150 XP</Badge>
                     <Badge variant="coins" animated><Coins className="h-3 w-3" /> 500 Coins</Badge>
@@ -44,7 +44,7 @@ export function BadgesSection() {
 
                 {/* Status Badges */}
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Status Badges (9 variantes)</h3>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Status Badges (9 variantes)</h4>
                   <p className="text-xs text-muted-foreground">Badges específicas para status de jobs no sistema de agendamento</p>
                   <div className="flex flex-wrap gap-3">
                     <StatusBadge status="queue" />
@@ -61,7 +61,7 @@ export function BadgesSection() {
 
                 {/* StatusBadge Sizes */}
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tamanhos de StatusBadge</h3>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tamanhos de StatusBadge</h4>
                   <div className="flex flex-wrap items-center gap-4">
                     <div className="flex flex-col items-center gap-2">
                       <StatusBadge status="production" size="sm" />
@@ -80,7 +80,7 @@ export function BadgesSection() {
 
                 {/* StatusBadge with Animation */}
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">StatusBadge Animadas</h3>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">StatusBadge Animadas</h4>
                   <p className="text-xs text-muted-foreground">Prop <code className="text-primary">animated</code> ativa animações específicas por status</p>
                   <div className="flex flex-wrap gap-3">
                     <StatusBadge status="ready" animated />
@@ -99,7 +99,7 @@ export function BadgesSection() {
 
                 {/* StatusBadge without Icon */}
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">StatusBadge sem Ícone</h3>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">StatusBadge sem Ícone</h4>
                   <div className="flex flex-wrap gap-3">
                     <StatusBadge status="production" showIcon={false} />
                     <StatusBadge status="finished" showIcon={false} />
@@ -109,7 +109,7 @@ export function BadgesSection() {
 
                 {/* StatusBadge Pop Animation */}
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Animação Pop Automática</h3>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Animação Pop Automática</h4>
                   <p className="text-xs text-muted-foreground">StatusBadge detecta mudanças de status e aplica <code className="text-primary">animate-pop</code> automaticamente</p>
                   <div className="p-3 rounded-lg bg-info/10 border border-info/30">
                     <p className="text-xs text-info">
@@ -120,7 +120,7 @@ export function BadgesSection() {
 
                 {/* Code Examples */}
                 <div className="space-y-3 pt-4 border-t border-border">
-                  <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
+                  <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
 
                   {/* Standard Badges */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -151,7 +151,7 @@ export function BadgesSection() {
                   </div>
 
                   {/* Status Badges - Expanded */}
-                  <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider pt-2">StatusBadge Props</h4>
+                  <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider pt-2">StatusBadge Props</h5>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                     <CodeBlock
                       code={'<StatusBadge status="production" />'}

@@ -57,7 +57,7 @@ export function CardDashboardExample() {
           </Card>
         </div>
         <div className="space-y-3 pt-4 border-t border-border">
-          <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Estrutura do Layout</h4>
+          <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Estrutura do Layout</h5>
           <CodeBlock code={`<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
   <Card variant="stat" className="hover-lift-sm">
     <CardContent className="p-4">

@@ -5,7 +5,10 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useDevice } from '@/hooks/use-device';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
-import { useBackNavigation } from '@/hooks/use-back-navigation';
+import { useSmartBack } from '@/hooks/use-smart-back';
+import { useDirtyGuard } from '@/contexts/DirtyFormContext';
+import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
+import { trackNavBack } from '@/lib/navTelemetry';
 
 interface MobileHeaderProps {
   title?: string;
@@ -44,14 +47,14 @@ export function MobileHeader({
 
   const { trigger } = useHapticFeedback();
 
-  // A.18.27: sem `backTo` explicito o destino vem do pai logico da rota,
-  // nao de um "/" fixo.
-  const { voltar } = useBackNavigation({ fallbackTo: backTo, origin: 'mobile-header' });
+  const { canGoBack: hasInternalEntry, goBack } = useSmartBack(backTo ?? '/');
+  const { confirmIfDirty } = useDirtyGuard();
 
   const handleBack = useCallback(() => {
     trigger('light');
-    voltar();
-  }, [trigger, voltar]);
+    trackNavBack('mobile-header', hasInternalEntry ? 'history' : 'fallback');
+    if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
+  }, [trigger, goBack, hasInternalEntry, confirmIfDirty]);
 
   const handleHome = useCallback(() => {
     trigger('light');
@@ -73,8 +76,7 @@ export function MobileHeader({
   return (
     <header
       className={cn(
-        // A.14.8: cabecalho mobile nao pode sair na impressao.
-        'print-hidden fixed top-0 left-0 right-0 z-40',
+        'fixed top-0 left-0 right-0 z-40',
         'flex items-center justify-between h-14 px-3',
         'safe-area-top',
         transparent
@@ -92,7 +94,7 @@ export function MobileHeader({
                 variant="ghost"
                 size="icon"
                 onClick={handleMenu}
-                className="touch-target active:scale-95 transition-transform"
+                className="h-10 w-10 touch-target active:scale-95 transition-transform"
                 aria-label="Abrir menu"
               >
                 <Menu className="h-5 w-5" />
@@ -103,7 +105,7 @@ export function MobileHeader({
                 variant="ghost"
                 size="icon"
                 onClick={handleBack}
-                className="touch-target active:scale-95 transition-transform"
+                className="h-10 w-10 touch-target active:scale-95 transition-transform"
                 aria-label="Voltar"
               >
                 <ArrowLeft className="h-5 w-5" />
@@ -114,7 +116,7 @@ export function MobileHeader({
                 variant="ghost"
                 size="icon"
                 onClick={handleHome}
-                className="touch-target active:scale-95 transition-transform"
+                className="h-10 w-10 touch-target active:scale-95 transition-transform"
                 aria-label="Ir para início"
               >
                 <Home className="h-5 w-5" />

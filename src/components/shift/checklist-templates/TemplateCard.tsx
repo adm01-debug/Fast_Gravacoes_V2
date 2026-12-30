@@ -20,11 +20,9 @@ interface TemplateCardProps {
   onDuplicate: (template: ChecklistTemplate) => void;
   onDelete: (id: string) => void;
   isDuplicating: boolean;
-  /** Papel coordenador: sem ele a RLS bloqueia editar/excluir. */
-  canManage: boolean;
 }
 
-export function TemplateCard({ template, onEdit, onDuplicate, onDelete, isDuplicating, canManage }: TemplateCardProps) {
+export function TemplateCard({ template, onEdit, onDuplicate, onDelete, isDuplicating }: TemplateCardProps) {
   return (
     <Card className={!template.is_active ? 'opacity-60' : ''}>
       <CardContent className="pt-4">
@@ -37,7 +35,7 @@ export function TemplateCard({ template, onEdit, onDuplicate, onDelete, isDuplic
           </div>
           <div className="flex gap-1">
             <Button
-              variant="ghost" size="icon"
+              variant="ghost" size="icon" className="h-8 w-8"
               onClick={() => onDuplicate(template)}
               disabled={isDuplicating}
               title="Duplicar template"
@@ -45,26 +43,22 @@ export function TemplateCard({ template, onEdit, onDuplicate, onDelete, isDuplic
             >
               <Copy className="h-4 w-4" />
             </Button>
-            {canManage && (
-              <>
-                <Button
-                  variant="ghost" size="icon"
-                  onClick={() => onEdit(template)}
-                  title="Editar template"
-                  aria-label="Editar template"
-                >
-                  <Edit2 className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="ghost" size="icon" className="text-destructive"
-                  onClick={() => onDelete(template.id)}
-                  title="Excluir template"
-                  aria-label="Excluir template"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </>
-            )}
+            <Button
+              variant="ghost" size="icon" className="h-8 w-8"
+              onClick={() => onEdit(template)}
+              title="Editar template"
+              aria-label="Editar template"
+            >
+              <Edit2 className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="ghost" size="icon" className="h-8 w-8 text-destructive"
+              onClick={() => onDelete(template.id)}
+              title="Excluir template"
+              aria-label="Excluir template"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
           </div>
         </div>
 

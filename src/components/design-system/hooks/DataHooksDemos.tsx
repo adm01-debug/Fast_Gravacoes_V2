@@ -95,7 +95,7 @@ export const UseKPIsDemo = () => {
       title="useKPIs"
       description="Indicadores chave de performance calculados"
       icon={BarChart}
-      code={`const { data, periodJobs } = useKPIs(period, customTargets);
+      code={`const { data } = useKPIs(jobs, machines, techniques);
 
 // Métricas disponíveis
 <div>Ocupação: {data.occupancyRate}%</div>

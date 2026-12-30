@@ -13,7 +13,7 @@ export function NavigationMenuExamples() {
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Menu Básico</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Menu Básico</h4>
             <NavigationMenu>
               <NavigationMenuList>
                 <NavigationMenuItem>
@@ -54,7 +54,7 @@ export function NavigationMenuExamples() {
             </NavigationMenu>
           </div>
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Links Simples</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Links Simples</h4>
             <NavigationMenu>
               <NavigationMenuList>
                 {[{ icon: Home, label: 'Home' }, { icon: Users, label: 'Equipe' }, { icon: Settings, label: 'Configurações' }].map(l => (
@@ -64,7 +64,7 @@ export function NavigationMenuExamples() {
             </NavigationMenu>
           </div>
           <div className="space-y-4 pt-4 border-t">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h3>
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
             <CodeBlock label="Navigation Menu" code={`<NavigationMenu>
   <NavigationMenuList>
     <NavigationMenuItem>
@@ -86,9 +86,9 @@ export function NavigationMenuExamples() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="space-y-2"><h3 className="font-semibold text-sm">Breadcrumb</h3><p className="text-xs text-muted-foreground">Use para mostrar a hierarquia de navegação e permitir retorno fácil a páginas anteriores.</p></div>
-            <div className="space-y-2"><h3 className="font-semibold text-sm">Tabs</h3><p className="text-xs text-muted-foreground">Use para organizar conteúdo relacionado em uma mesma página, alternando entre diferentes visualizações.</p></div>
-            <div className="space-y-2"><h3 className="font-semibold text-sm">Navigation Menu</h3><p className="text-xs text-muted-foreground">Use para navegação principal do site com submenus ricos em conteúdo.</p></div>
+            <div className="space-y-2"><h4 className="font-semibold text-sm">Breadcrumb</h4><p className="text-xs text-muted-foreground">Use para mostrar a hierarquia de navegação e permitir retorno fácil a páginas anteriores.</p></div>
+            <div className="space-y-2"><h4 className="font-semibold text-sm">Tabs</h4><p className="text-xs text-muted-foreground">Use para organizar conteúdo relacionado em uma mesma página, alternando entre diferentes visualizações.</p></div>
+            <div className="space-y-2"><h4 className="font-semibold text-sm">Navigation Menu</h4><p className="text-xs text-muted-foreground">Use para navegação principal do site com submenus ricos em conteúdo.</p></div>
           </div>
         </CardContent>
       </Card>

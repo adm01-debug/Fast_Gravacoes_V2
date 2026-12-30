@@ -59,8 +59,6 @@ const JobCard = memo(function JobCard({ job, machine, technique, onClick, onStat
 
   const cardContent = (
     <Card
-      // A.18.138: fechar o detalhe devolve foco e destaque para este cartao.
-      data-focus-id={job.id}
       onClick={onClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
