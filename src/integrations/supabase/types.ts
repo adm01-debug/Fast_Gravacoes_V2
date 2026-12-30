@@ -14,6 +14,105 @@ export type Database = {
   }
   public: {
     Tables: {
+      bitrix24_field_mappings: {
+        Row: {
+          created_at: string
+          id: string
+          is_active: boolean
+          mapping_type: string
+          priority: number
+          source_key: string
+          target_key: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          mapping_type: string
+          priority?: number
+          source_key: string
+          target_key: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          mapping_type?: string
+          priority?: number
+          source_key?: string
+          target_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      bitrix24_oauth_tokens: {
+        Row: {
+          access_token: string
+          created_at: string
+          expires_at: string
+          id: string
+          refresh_token: string
+          updated_at: string
+        }
+        Insert: {
+          access_token: string
+          created_at?: string
+          expires_at: string
+          id?: string
+          refresh_token: string
+          updated_at?: string
+        }
+        Update: {
+          access_token?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          refresh_token?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      bitrix24_sync_history: {
+        Row: {
+          completed_at: string | null
+          details: Json | null
+          error_message: string | null
+          id: string
+          jobs_failed: number | null
+          jobs_synced: number | null
+          started_at: string
+          status: string
+          sync_type: string
+          triggered_by: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          details?: Json | null
+          error_message?: string | null
+          id?: string
+          jobs_failed?: number | null
+          jobs_synced?: number | null
+          started_at?: string
+          status: string
+          sync_type: string
+          triggered_by?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          details?: Json | null
+          error_message?: string | null
+          id?: string
+          jobs_failed?: number | null
+          jobs_synced?: number | null
+          started_at?: string
+          status?: string
+          sync_type?: string
+          triggered_by?: string | null
+        }
+        Relationships: []
+      }
       efficiency_alert_history: {
         Row: {
           alert_type: string
@@ -195,6 +294,54 @@ export type Database = {
           },
         ]
       }
+      materials: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      product_categories: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -221,6 +368,288 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      qr_scan_history: {
+        Row: {
+          action: string
+          device_info: string | null
+          id: string
+          job_id: string
+          notes: string | null
+          operator_id: string
+          scanned_at: string
+        }
+        Insert: {
+          action: string
+          device_info?: string | null
+          id?: string
+          job_id: string
+          notes?: string | null
+          operator_id: string
+          scanned_at?: string
+        }
+        Update: {
+          action?: string
+          device_info?: string | null
+          id?: string
+          job_id?: string
+          notes?: string | null
+          operator_id?: string
+          scanned_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "qr_scan_history_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      technical_conversations: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      technical_messages: {
+        Row: {
+          content: string
+          conversation_id: string
+          created_at: string
+          id: string
+          role: string
+        }
+        Insert: {
+          content: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          role: string
+        }
+        Update: {
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "technical_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      technical_sheet_materials: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          quantity: string | null
+          specification: string | null
+          technical_sheet_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          quantity?: string | null
+          specification?: string | null
+          technical_sheet_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          quantity?: string | null
+          specification?: string | null
+          technical_sheet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_sheet_materials_technical_sheet_id_fkey"
+            columns: ["technical_sheet_id"]
+            isOneToOne: false
+            referencedRelation: "technical_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      technical_sheet_steps: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          step_number: number
+          technical_sheet_id: string
+          tips: string | null
+          title: string
+          warnings: string | null
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          id?: string
+          step_number: number
+          technical_sheet_id: string
+          tips?: string | null
+          title: string
+          warnings?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          step_number?: number
+          technical_sheet_id?: string
+          tips?: string | null
+          title?: string
+          warnings?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_sheet_steps_technical_sheet_id_fkey"
+            columns: ["technical_sheet_id"]
+            isOneToOne: false
+            referencedRelation: "technical_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      technical_sheet_tips: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          technical_sheet_id: string
+          tip_type: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          technical_sheet_id: string
+          tip_type?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          technical_sheet_id?: string
+          tip_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_sheet_tips_technical_sheet_id_fkey"
+            columns: ["technical_sheet_id"]
+            isOneToOne: false
+            referencedRelation: "technical_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      technical_sheets: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          estimated_time_minutes: number | null
+          id: string
+          is_active: boolean
+          material_id: string | null
+          product_category_id: string | null
+          recommended_machine_id: string | null
+          technique_id: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          estimated_time_minutes?: number | null
+          id?: string
+          is_active?: boolean
+          material_id?: string | null
+          product_category_id?: string | null
+          recommended_machine_id?: string | null
+          technique_id: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          estimated_time_minutes?: number | null
+          id?: string
+          is_active?: boolean
+          material_id?: string | null
+          product_category_id?: string | null
+          recommended_machine_id?: string | null
+          technique_id?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_sheets_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "technical_sheets_product_category_id_fkey"
+            columns: ["product_category_id"]
+            isOneToOne: false
+            referencedRelation: "product_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "technical_sheets_recommended_machine_id_fkey"
+            columns: ["recommended_machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "technical_sheets_technique_id_fkey"
+            columns: ["technique_id"]
+            isOneToOne: false
+            referencedRelation: "techniques"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       techniques: {
         Row: {

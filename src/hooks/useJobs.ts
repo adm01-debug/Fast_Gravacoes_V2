@@ -42,7 +42,9 @@ export interface DbMachine {
 }
 
 export function useTechniques() {
-  return useQuery({
+  const queryClient = useQueryClient();
+
+  const query = useQuery({
     queryKey: ['techniques'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -54,10 +56,36 @@ export function useTechniques() {
       return data as DbTechnique[];
     },
   });
+
+  // Subscribe to realtime updates
+  useEffect(() => {
+    const channel = supabase
+      .channel('techniques-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'techniques'
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['techniques'] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
+
+  return query;
 }
 
 export function useMachines() {
-  return useQuery({
+  const queryClient = useQueryClient();
+
+  const query = useQuery({
     queryKey: ['machines'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -70,6 +98,30 @@ export function useMachines() {
       return data as DbMachine[];
     },
   });
+
+  // Subscribe to realtime updates
+  useEffect(() => {
+    const channel = supabase
+      .channel('machines-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'machines'
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['machines'] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
+
+  return query;
 }
 
 export function useJobs() {
@@ -132,6 +184,23 @@ export function useUpdateJobStatus() {
         .eq('id', jobId);
       
       if (error) throw error;
+
+      // Push status update to Bitrix24 (fire and forget)
+      try {
+        const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+        if (projectId) {
+          fetch(`https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=push`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            },
+            body: JSON.stringify({ jobId, status })
+          }).catch(console.error);
+        }
+      } catch (e) {
+        console.error('Bitrix24 sync error:', e);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });

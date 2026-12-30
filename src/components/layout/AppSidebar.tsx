@@ -17,7 +17,12 @@ import {
   BarChart3,
   UserCircle,
   LogOut,
-  Zap
+  Zap,
+  Bot,
+  QrCode,
+  RefreshCw,
+  BookOpen,
+  Palette
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -41,12 +46,17 @@ const mainNavItems: NavItem[] = [
   { icon: PieChart, label: 'Ocupação', href: '/occupancy' },
   { icon: BarChart3, label: 'KPIs', href: '/kpis' },
   { icon: AlertTriangle, label: 'Alertas', href: '/alerts', badge: 3 },
+  { icon: BookOpen, label: 'Base de Conhecimento', href: '/knowledge' },
   { icon: UserCircle, label: 'Visão Operador', href: '/operator' },
+  { icon: QrCode, label: 'Scanner QR', href: '/scanner' },
+  { icon: Bot, label: 'Assistente IA', href: '/assistant' },
 ];
 
 const secondaryNavItems: NavItem[] = [
   { icon: Printer, label: 'Máquinas', href: '/machines' },
   { icon: Users, label: 'Operadores', href: '/operators' },
+  { icon: RefreshCw, label: 'Bitrix24', href: '/integrations/bitrix24' },
+  { icon: Palette, label: 'Design System', href: '/design-system' },
   { icon: Settings, label: 'Configurações', href: '/settings' },
 ];
 
@@ -64,10 +74,10 @@ export function AppSidebar() {
   // Filter nav items based on role
   const filteredMainNavItems = mainNavItems.filter(item => {
     if (role === 'operator') {
-      return ['/operator', '/alerts'].includes(item.href);
+      return ['/operator', '/alerts', '/assistant', '/scanner', '/knowledge'].includes(item.href);
     }
     if (role === 'manager') {
-      return ['/', '/calendar/daily', '/calendar/weekly', '/kpis', '/alerts', '/efficiency'].includes(item.href);
+      return ['/', '/calendar/daily', '/calendar/weekly', '/kpis', '/alerts', '/efficiency', '/assistant', '/knowledge'].includes(item.href);
     }
     return true; // coordinator sees all
   });
@@ -133,6 +143,7 @@ export function AppSidebar() {
     <aside
       className={cn(
         'flex flex-col h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300',
+        'shadow-[2px_0_12px_-4px_hsl(220_20%_20%/0.08)] dark:shadow-none',
         collapsed ? 'w-16' : 'w-64'
       )}
     >

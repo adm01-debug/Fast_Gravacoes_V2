@@ -15,6 +15,11 @@ import KanbanBoard from "./pages/KanbanBoard";
 import KPIDashboard from "./pages/KPIDashboard";
 import OperatorView from "./pages/OperatorView";
 import EfficiencyDashboard from "./pages/EfficiencyDashboard";
+import TechnicalAssistantPage from "./pages/TechnicalAssistantPage";
+import QRScannerPage from "./pages/QRScannerPage";
+import Bitrix24ConfigPage from "./pages/Bitrix24ConfigPage";
+import TechnicalKnowledgeBase from "./pages/TechnicalKnowledgeBase";
+import DesignSystemPage from "./pages/DesignSystemPage";
 import AuthPage from "./pages/AuthPage";
 import NotFound from "./pages/NotFound";
 
@@ -75,6 +80,27 @@ const App = () => (
                   <EfficiencyDashboard />
                 </ProtectedRoute>
               } />
+              <Route path="/assistant" element={
+                <ProtectedRoute>
+                  <TechnicalAssistantPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/scanner" element={
+                <ProtectedRoute>
+                  <QRScannerPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/integrations/bitrix24" element={
+                <ProtectedRoute allowedRoles={['coordinator']}>
+                  <Bitrix24ConfigPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/knowledge" element={
+                <ProtectedRoute>
+                  <TechnicalKnowledgeBase />
+                </ProtectedRoute>
+              } />
+              <Route path="/design-system" element={<DesignSystemPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </EfficiencyNotificationProvider>
