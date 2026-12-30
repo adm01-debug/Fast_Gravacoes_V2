@@ -6,7 +6,7 @@
  * devem funcionar com este usuário.
  */
 
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { E2E_EMAIL, E2E_PASSWORD, E2E_TOTP_SECRET } from './credentials';
 import { generateTotpCode } from './totp';
 
@@ -156,22 +156,4 @@ export async function expectContent(page: Page, contentPattern: RegExp): Promise
  */
 export async function expectDenied(page: Page): Promise<void> {
   await expect(page.getByText(PADRAO_NEGACAO).first()).toBeVisible({ timeout: 15000 });
-}
-
-/**
- * A.22.37: com um formulário sujo aberto, tentar sair (Alt+H, o mesmo caminho
- * dos atalhos) abre a confirmação, e "Continuar editando" mantém tela e dados.
- */
-export async function expectDirtyGuard(page: Page, campo: Locator): Promise<void> {
-  const valor = await campo.inputValue();
-  const url = page.url();
-  await page.evaluate(() => {
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', altKey: true, bubbles: true }));
-  });
-  const confirmacao = page.getByRole('alertdialog');
-  await expect(confirmacao).toContainText('Descartar alterações não salvas?');
-  await confirmacao.getByRole('button', { name: 'Continuar editando' }).click();
-  await expect(confirmacao).toHaveCount(0);
-  expect(page.url()).toBe(url);
-  await expect(campo).toHaveValue(valor);
 }
