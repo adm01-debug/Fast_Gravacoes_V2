@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { supabase } from '@/integrations/supabase/client';
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ShieldCheck, Fingerprint, Lock } from 'lucide-react';
@@ -20,6 +21,7 @@ interface ElectronicSignatureDialogProps {
   title?: string;
   description?: string;
   actionLabel?: string;
+  operationMetadata?: Record<string, unknown>;
 }
 
 export function ElectronicSignatureDialog({
@@ -28,13 +30,14 @@ export function ElectronicSignatureDialog({
   onConfirm,
   title = "Assinatura Eletrônica (21 CFR Part 11)",
   description = "Para prosseguir com esta operação crítica, confirme sua identidade e o motivo da alteração.",
-  actionLabel = "Confirmar e Assinar"
+  actionLabel = "Confirmar e Assinar",
+  operationMetadata,
 }: ElectronicSignatureDialogProps) {
   const [password, setPassword] = useState('');
   const [reason, setReason] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (!password) {
       toast.error('Senha de assinatura é obrigatória');
       return;
@@ -45,15 +48,47 @@ export function ElectronicSignatureDialog({
     }
 
     setIsSubmitting(true);
-    // Em um sistema real, validaríamos a senha contra o Supabase Auth ou um PIN específico
-    setTimeout(() => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user?.email) {
+        throw new Error('Usuário não encontrado');
+      }
+
+      // Valida a senha via chamada REST direta ao endpoint de token.
+      // Nao persiste/usurpa a sessao: o supabase-js continua com a sessao MFA atual,
+      // entao assinar um lote nao derruba o usuario para um novo desafio 2FA.
+      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL as string}/auth/v1/token?grant_type=password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string,
+        },
+        body: JSON.stringify({ email: user.email, password }),
+      });
+
+      if (!res.ok) {
+        throw new Error('Senha incorreta');
+      }
+
+      await supabase.from('security_events').insert({
+        event_type: 'electronic_signature',
+        severity: 'info',
+        user_id: user.id,
+        user_email: user.email,
+        details: { reason, ...operationMetadata },
+        user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
+      });
+
       onConfirm(reason);
       setIsSubmitting(false);
       onOpenChange(false);
       setPassword('');
       setReason('');
       toast.success('Operação assinada e registrada na trilha de auditoria imutável');
-    }, 800);
+    } catch (err) {
+      setIsSubmitting(false);
+      toast.error(err instanceof Error ? err.message : 'Falha na validação da senha');
+    }
   };
 
   return (
