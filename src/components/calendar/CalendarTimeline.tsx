@@ -1,18 +1,13 @@
-/* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useMemo, useState, Fragment, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-import { useOverflowing } from '@/hooks/use-overflowing';
 import { ChevronDown, ChevronRight as ChevronRightIcon, Sparkles } from 'lucide-react';
-import { DbJob, DbMachine, DbTechnique, useUpdateJobStatus } from '@/features/jobs';
+import { DbJob, DbMachine, DbTechnique } from '@/hooks/useJobs';
 import { JobBlock } from './JobBlock';
 import { CalendarGroupBy, CalendarOverlays, CalendarZoomLevel, getOccupancyColor } from './types';
 import { Button } from '@/components/ui/button';
-import { DndContext, closestCenter, useDroppable, DragOverlay } from '@dnd-kit/core';
-import { useDailyDragDrop } from '@/features/jobs';
-import { JobQuickActions } from './JobQuickActions';
-import { clickableProps } from '@/lib/a11y';
-import { MACHINE_BLOCKING_STATUSES } from '@/constants';
+import { toast } from 'sonner';
 
 interface CalendarTimelineProps {
   machines: DbMachine[];
@@ -29,41 +24,6 @@ interface CalendarTimelineProps {
   groupBy?: CalendarGroupBy;
   overlays?: CalendarOverlays;
   utilizationByMachine?: Record<string, number>;
-  onRefresh?: () => void;
-  allJobs?: DbJob[];
-  /** A.18b.41: acao real de otimizacao; sem handler o botao nao aparece. */
-  onOptimize?: () => void;
-  optimizing?: boolean;
-}
-
-interface DroppableRowProps {
-  children: React.ReactNode;
-  id: string;
-  className?: string;
-  onClick?: React.MouseEventHandler<HTMLDivElement>;
-  style?: React.CSSProperties;
-  testId?: string;
-}
-
-function DroppableRow({ children, id, className, onClick, style, testId }: DroppableRowProps) {
-  const { setNodeRef, isOver } = useDroppable({ id });
-  const interactive = onClick
-    ? clickableProps<HTMLDivElement>((e: React.MouseEvent<HTMLDivElement> | React.KeyboardEvent<HTMLDivElement>) => {
-        if ('button' in e) onClick(e as React.MouseEvent<HTMLDivElement>);
-        else onClick(e as unknown as React.MouseEvent<HTMLDivElement>);
-      }, { label: 'Selecionar linha do calendário' })
-    : {};
-  return (
-    <div
-      ref={setNodeRef}
-      className={cn(className, isOver && 'bg-primary/10 ring-1 ring-inset ring-primary/30', onClick && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary')}
-      style={style}
-      data-testid={testId}
-      {...interactive}
-    >
-      {children}
-    </div>
-  );
 }
 
 export function CalendarTimeline({
@@ -81,25 +41,12 @@ export function CalendarTimeline({
   groupBy = 'machine',
   overlays = { showHeatmap: false, showActualVsPlanned: false },
   utilizationByMachine = {},
-  onRefresh,
-  allJobs = [],
-  onOptimize,
-  optimizing = false,
 }: CalendarTimelineProps) {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
-  const { mutate: updateStatus } = useUpdateJobStatus();
-  const totalMinutes = (endHour - startHour) * 60;
-  const { handleDragStart, handleDragEnd, activeId } = useDailyDragDrop({
-    onUpdate: onRefresh || (() => {}),
-    allJobs,
-    startHour,
-    totalMinutes
-  });
-
-  const activeJob = useMemo(() => allJobs.find(j => j.id === activeId), [allJobs, activeId]);
 
   // E11 — zoom recalculates header tick interval
   const tickIntervalMin = zoom;
+  const totalMinutes = (endHour - startHour) * 60;
   const ticks = useMemo(() => {
     const arr: { minute: number; label: string }[] = [];
     for (let m = 0; m <= totalMinutes; m += tickIntervalMin) {
@@ -146,7 +93,7 @@ export function CalendarTimeline({
       const tech = techniques.find((t) => t.id === m.technique_id);
       if (!tech) return;
       if (!map.has(tech.id)) map.set(tech.id, { technique: tech, machines: [] });
-      map.get(tech.id)?.machines.push(m);
+      map.get(tech.id)!.machines.push(m);
     });
     return Array.from(map.values()).sort((a, b) => a.technique.name.localeCompare(b.technique.name));
   }, [machines, techniques, groupBy]);
@@ -193,12 +140,10 @@ export function CalendarTimeline({
           )}
         </div>
 
-        <DroppableRow
-          id={machine.id}
-          testId={`slot-${machine.id}`}
+        <div
           className="flex-1 relative h-16 cursor-pointer"
           style={overlays.showHeatmap ? { background: getOccupancyColor(utilization) } : undefined}
-          onClick={(e: React.MouseEvent<HTMLDivElement>) => {
+          onClick={(e) => {
             const target = e.target as HTMLElement;
             if (target.closest('button')) return;
             handleSlotClick(e, machine.id);
@@ -223,12 +168,7 @@ export function CalendarTimeline({
             </div>
           )}
 
-          {/* OS concluída/cancelada não reserva a máquina (etapa 053): desenha por baixo,
-              para que a OS que ainda produz no mesmo horário receba o clique. */}
-          {machineJobs
-            .slice()
-            .sort((a, b) => Number(MACHINE_BLOCKING_STATUSES.includes(a.status)) - Number(MACHINE_BLOCKING_STATUSES.includes(b.status)))
-            .map((job) => {
+          {machineJobs.map((job) => {
             const actualPos = overlays.showActualVsPlanned ? getActualPosition(job) : null;
             return (
               <Fragment key={job.id}>
@@ -249,7 +189,7 @@ export function CalendarTimeline({
               </Fragment>
             );
           })}
-        </DroppableRow>
+        </div>
       </div>
     );
   };
@@ -268,18 +208,18 @@ export function CalendarTimeline({
     if (groupBy !== 'technique') {
       return machines.map(m => ({ type: 'machine' as const, data: m }));
     }
-
+    
     const rows: ({ type: 'technique', data: DbTechnique, totalJobs: number, machineCount: number } | { type: 'machine', data: DbMachine })[] = [];
     groupedMachines?.forEach(group => {
       const totalJobs = group.machines.reduce(
         (sum, m) => sum + (jobsByMachine[m.id]?.length || 0),
         0
       );
-      rows.push({
-        type: 'technique',
-        data: group.technique,
-        totalJobs,
-        machineCount: group.machines.length
+      rows.push({ 
+        type: 'technique', 
+        data: group.technique, 
+        totalJobs, 
+        machineCount: group.machines.length 
       });
       if (!collapsed.has(group.technique.id)) {
         group.machines.forEach(m => {
@@ -291,9 +231,6 @@ export function CalendarTimeline({
   }, [machines, groupBy, groupedMachines, collapsed, jobsByMachine]);
 
   const parentRef = useRef<HTMLDivElement>(null);
-  // O conteudo tem largura minima de 1200px: em telas estreitas o container rola
-  // na horizontal e precisa ser alcancavel por teclado (axe scrollable-region-focusable).
-  const { overflowing: timelineOverflowing } = useOverflowing(parentRef);
   const rowVirtualizer = useVirtualizer({
     count: flattenedRows.length,
     getScrollElement: () => parentRef.current,
@@ -302,31 +239,27 @@ export function CalendarTimeline({
   });
 
   return (
-    <DndContext
-      collisionDetection={closestCenter}
-      onDragStart={handleDragStart}
-      onDragEnd={handleDragEnd}
-    >
-      <div className="w-full h-[calc(100vh-320px)] border rounded-md bg-card overflow-hidden flex flex-col">
+    <div className="w-full h-[calc(100vh-320px)] border rounded-md bg-card overflow-hidden flex flex-col">
       {/* Fixed Header */}
       <div className="flex-none min-w-[1200px] flex border-b border-border/40 bg-muted/10 sticky top-0 z-20">
         <div className="w-28 shrink-0 p-3 border-r border-border/40 flex flex-col justify-between">
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
             {groupBy === 'technique' ? 'Técnica' : 'Máquina'}
           </span>
-          {onOptimize && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-6 w-6 mt-1 text-primary hover:bg-primary/10"
-              title="Otimizar Agenda (IA)"
-              aria-label="Otimizar a sequencia de hoje com IA"
-              disabled={optimizing}
-              onClick={() => onOptimize()}
-            >
-              <Sparkles className={cn("h-3.5 w-3.5", optimizing && "animate-pulse")} />
-            </Button>
-          )}
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="h-6 w-6 mt-1 text-primary hover:bg-primary/10"
+            title="Otimizar Agenda (IA)"
+            onClick={() => {
+              toast.success("Otimização inteligente iniciada...", {
+                icon: <Sparkles className="h-4 w-4 text-primary" />,
+                description: "A IA está recalculando a melhor sequência para hoje."
+              });
+            }}
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+          </Button>
         </div>
         <div className="flex-1 flex overflow-hidden">
           {ticks.slice(0, -1).map((t) => (
@@ -341,15 +274,17 @@ export function CalendarTimeline({
       </div>
 
       {/* Virtualized Rows Container */}
-      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- regiao rolavel precisa ser alcancavel por teclado (axe scrollable-region-focusable) */}
-      <div ref={parentRef} tabIndex={timelineOverflowing ? 0 : undefined} className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-border">
-        <div
+      <div 
+        ref={parentRef}
+        className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-border"
+      >
+        <div 
           className="min-w-[1200px] relative"
           style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
         >
           {rowVirtualizer.getVirtualItems().map((virtualRow) => {
             const row = flattenedRows[virtualRow.index];
-
+            
             return (
               <div
                 key={virtualRow.key}
@@ -402,30 +337,5 @@ export function CalendarTimeline({
         </div>
       </div>
     </div>
-      <DragOverlay>
-        {activeJob ? (
-          <div
-            className={cn(
-              "px-3 py-2 rounded-md border shadow-2xl bg-card min-w-[120px]",
-              "border-primary/50 ring-2 ring-primary/20 animate-pulse"
-            )}
-          >
-            <div className="text-xs font-bold text-foreground">
-              {activeJob.order_number}
-            </div>
-            <div className="text-[10px] text-muted-foreground truncate">
-              {activeJob.client}
-            </div>
-            <div className="mt-2 flex justify-end">
-              <JobQuickActions
-                jobId={activeJob.id}
-                currentStatus={activeJob.status}
-                onStatusChange={(id, status) => updateStatus({ jobId: id, status })}
-              />
-            </div>
-          </div>
-        ) : null}
-      </DragOverlay>
-    </DndContext>
   );
 }
