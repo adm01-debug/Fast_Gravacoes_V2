@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
-import { showErrorToast, createAppError, createMutationErrorHandler } from '@/lib/errorHandling';
+import { createAppError, createMutationErrorHandler } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
 const EFFICIENCY_ALERTS_CONTEXT = {
@@ -33,7 +33,7 @@ export const useEfficiencyAlertHistory = (options?: { limit?: number; offset?: n
   const limit = options?.limit ?? 100;
   const offset = options?.offset ?? 0;
 
-  const { data: alerts = [], isLoading, refetch } = useQuery({
+  const { data: alerts = [], isLoading, refetch, error } = useQuery({
     queryKey: ['efficiency-alert-history', limit, offset],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -132,6 +132,8 @@ export const useEfficiencyAlertHistory = (options?: { limit?: number; offset?: n
     activeAlerts,
     resolvedAlerts,
     isLoading,
+    // Etapa 167: falha de leitura escondia o historico de alerta atras de uma lista vazia.
+    error,
     recordAlert,
     resolveAlert,
     refetch,
