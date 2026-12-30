@@ -1,0 +1,15 @@
+fix: entrega avisos pessoais na Central e elimina duplicidade do pop-up
+
+- NotificationsPage passa a listar push_notifications (aba Avisos), com filtro
+  de periodo, estatistica e refetch no botao Atualizar; sem a fonte, o sino
+  subia o contador e a Central nao mostrava o aviso.
+- useNotifications deduplica o pop-up por id: o hook e montado em 6 pontos e o
+  canal compartilhado repassava o mesmo INSERT a todos.
+- migration: REPLICA IDENTITY FULL em push_notifications para que o DELETE
+  tambem passe pela policy de SELECT (auth.uid() = user_id).
+
+Prova: com o bloco de avisos pessoais removido da pagina, 2 casos falham com
+'Unable to find an element with the text: Falha na rotina de alertas'; sem o
+guarda de dedupe, o caso do pop-up falha com 'expected 1 times, but got 4'.
+
+Co-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>
