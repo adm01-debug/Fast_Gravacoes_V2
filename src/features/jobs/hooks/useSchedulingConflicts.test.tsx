@@ -8,7 +8,7 @@ vi.mock('./useJobs', () => ({
   useJobs: (...args: unknown[]) => useJobsMock(...args),
 }));
 
-vi.mock('@/features/production/hooks/useMachines', () => ({
+vi.mock('@/features/production', () => ({
   useMachines: (...args: unknown[]) => useMachinesMock(...args),
 }));
 
