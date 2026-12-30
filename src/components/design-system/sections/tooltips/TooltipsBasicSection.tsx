@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CodeBlock } from '@/components/ui/code-block';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Bell, HelpCircle, Info, Settings, Trash2, User } from 'lucide-react';
 
 export function TooltipsBasicSection() {
@@ -13,6 +13,7 @@ export function TooltipsBasicSection() {
         <CardDescription>Dicas contextuais que aparecem ao passar o mouse</CardDescription>
       </CardHeader>
       <CardContent>
+        <TooltipProvider>
           <div className="space-y-6">
             <div className="space-y-3">
               <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Posições</h3>
@@ -29,9 +30,9 @@ export function TooltipsBasicSection() {
               <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Em Ícones</h3>
               <div className="flex flex-wrap gap-4">
                 {[{ icon: Settings, label: 'Configurações' }, { icon: Bell, label: 'Notificações' }, { icon: User, label: 'Meu Perfil' }].map(({ icon: Icon, label }) => (
-                  <Tooltip key={label}><TooltipTrigger asChild><Button variant="ghost" size="icon"><Icon className="h-5 w-5" /></Button></TooltipTrigger><TooltipContent><p>{label}</p></TooltipContent></Tooltip>
+                  <Tooltip key={label}><TooltipTrigger asChild><Button variant="ghost" size="icon" aria-label="Ação"><Icon className="h-5 w-5" /></Button></TooltipTrigger><TooltipContent><p>{label}</p></TooltipContent></Tooltip>
                 ))}
-                <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" className="text-destructive"><Trash2 className="h-5 w-5" /></Button></TooltipTrigger><TooltipContent><p>Excluir item</p></TooltipContent></Tooltip>
+                <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" className="text-destructive" aria-label="Excluir"><Trash2 className="h-5 w-5" /></Button></TooltipTrigger><TooltipContent><p>Excluir item</p></TooltipContent></Tooltip>
               </div>
             </div>
             <div className="space-y-3">
@@ -42,9 +43,10 @@ export function TooltipsBasicSection() {
               </div>
             </div>
           </div>
+        </TooltipProvider>
         <div className="space-y-4 pt-4 border-t">
-          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-          <CodeBlock label="Tooltip" code={`<Tooltip>\n    <TooltipTrigger asChild>\n      <Button variant="outline">Hover me</Button>\n    </TooltipTrigger>\n    <TooltipContent side="top">\n      <p>Tooltip no topo</p>\n    </TooltipContent>\n  </Tooltip>`} />
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h3>
+          <CodeBlock label="Tooltip" code={`<TooltipProvider>\n  <Tooltip>\n    <TooltipTrigger asChild>\n      <Button variant="outline">Hover me</Button>\n    </TooltipTrigger>\n    <TooltipContent side="top">\n      <p>Tooltip no topo</p>\n    </TooltipContent>\n  </Tooltip>\n</TooltipProvider>`} />
         </div>
       </CardContent>
     </Card>
