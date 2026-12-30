@@ -57,7 +57,7 @@ export default function ABCCostingDashboard() {
   return (
     <MainLayout>
       <Helmet>
-        <title>Financial Intelligence | FAST GRAVAÇÕES</title>
+        <title>Financial Intelligence | Sistema de Gravação</title>
       </Helmet>
 
       <div className="space-y-6">
