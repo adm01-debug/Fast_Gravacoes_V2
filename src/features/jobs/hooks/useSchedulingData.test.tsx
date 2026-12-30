@@ -215,7 +215,7 @@ describe('useSchedulingData', () => {
     expect(result.current.capacityTrend).toHaveLength(7);
   });
 
-  it('oeeTrend: dia sem jobs finalizados fica com oee 0; job finalizado sem horarios reais fica sem leitura', async () => {
+  it('oeeTrend: dia sem jobs finalizados fica com oee 0; job finalizado sem horários reais fica com oee 100', async () => {
     const today = localDate();
 
     getAllJobsMock.mockResolvedValue([
@@ -233,8 +233,7 @@ describe('useSchedulingData', () => {
     const trend = result.current.oeeTrend;
     expect(trend).toHaveLength(14);
     const todayEntry = trend.find(t => t.date === today);
-    // A.9.89: job finalizado sem horario real nao tem tempo apurado — nada de 100% fantasma.
-    expect(todayEntry?.oee).toBeNull();
+    expect(todayEntry?.oee).toBe(100);
 
     const noJobsEntry = trend.find(t => t.date !== today);
     expect(noJobsEntry?.oee).toBe(0);

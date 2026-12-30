@@ -1,28 +1,18 @@
-import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
-import { requireUserOrCronSecret } from '../_shared/cronAuth.ts';
+import { createClient } from 'npm:@supabase/supabase-js';
+import { requireCronSecret } from '../_shared/cronAuth.ts';
 
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 
 Deno.serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: getCorsHeaders(req) });
+  }
 
   // Writes to the security_events audit table with the service-role key, so
   // gate it behind CRON_SECRET when configured (prevents forged audit records).
   // Writes to security_events (the audit trail) — fail closed so forged
   // records can't be planted just because CRON_SECRET isn't configured yet.
-  // Escreve na trilha `security_events` com service_role. Dois chamadores
-  // legítimos: crons do servidor (CRON_SECRET) e o próprio app em nome do
-  // usuário logado (assinatura eletrônica, reautenticação, eventos de
-  // segurança, teste de notificação TPM — enviados com o JWT da sessão).
-  // Exigir só CRON_SECRET dava 401 em todos esses cinco caminhos e os
-  // registros sumiam sem erro visível. `requireUserOrCronSecret` aceita
-  // sessão válida OU o segredo, nunca um request sem credencial.
-  const unauthorized = await requireUserOrCronSecret(req, {
-    supabaseUrl: Deno.env.get('SUPABASE_URL')!,
-    supabaseAnonKey: Deno.env.get('SUPABASE_ANON_KEY')!,
-    corsHeaders: getCorsHeaders(req),
-  });
+  const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) });
   if (unauthorized) return unauthorized;
 
   try {
