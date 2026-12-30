@@ -1,0 +1,267 @@
+name: DB Backup
+
+# Backup diário dos dados de negócio (schemas public + app_private) do banco
+# canônico (uoujzvpecohinketylud), fora do Supabase: sobe como artifact do
+# GitHub Actions. Não cobre PITR nem os schemas internos do Supabase
+# (auth/storage/extensions) — isso é a plataforma, não o nosso dado.
+#
+# A tabela error_logs (log descartável, ~93% do banco — ver auditoria
+# 2026-11-28) entra só com o schema, sem os dados: não vale o tempo/espaço
+# de um backup que existe para recuperar dado de negócio.
+#
+# O job restore-test roda em TODA execução (agendada ou manual): restaura o
+# dump do dia num Postgres descartável do próprio runner e confere a
+# contagem de `jobs` contra a produção. Isso é o que torna "backup" em
+# "backup restaurável comprovado" — sem esse job, só teríamos um arquivo que
+# ninguém testou abrir.
+
+on:
+  schedule:
+    # 05:17 UTC (~02:17 em São Paulo) — fora do horário comercial, minuto
+    # não-redondo para não cair na fila de runs no :00 (mesma convenção do
+    # contexto.yml).
+    - cron: '17 5 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Dump public + app_private
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v1
+        with:
+          version: v3.2.0
+
+      - name: Dump schema + data
+        id: dump
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${SUPABASE_ACCESS_TOKEN:?SUPABASE_ACCESS_TOKEN não configurado}"
+          : "${SUPABASE_PROJECT_ID:?SUPABASE_PROJECT_ID não configurado}"
+          : "${SUPABASE_DB_PASSWORD:?SUPABASE_DB_PASSWORD não configurado}"
+
+          configured_ref="$(sed -n 's/^project_id = "\([^"]*\)"/\1/p' supabase/config.toml)"
+          if [ -z "$configured_ref" ] || [ "$SUPABASE_PROJECT_ID" != "$configured_ref" ]; then
+            echo "::error title=Supabase target mismatch::SUPABASE_PROJECT_ID não corresponde ao project_id versionado."
+            exit 1
+          fi
+
+          supabase link --project-ref "$SUPABASE_PROJECT_ID"
+
+          supabase db dump --remote="$SUPABASE_PROJECT_ID" --schema public,app_private -f /tmp/schema.sql
+          supabase db dump --remote="$SUPABASE_PROJECT_ID" --schema public,app_private --data-only -f /tmp/data.sql
+
+          wc -l /tmp/schema.sql /tmp/data.sql
+
+          # Remove só os DADOS de error_logs (o schema fica, a tabela volta
+          # vazia no restore). O dump é um COPY por tabela terminado em uma
+          # linha só com "\."; isolamos pelo header "COPY public.error_logs ".
+          python3 - <<'PYEOF'
+          import re
+          with open('/tmp/data.sql', encoding='utf-8') as f:
+              lines = f.readlines()
+          out = []
+          skipping = False
+          removed = 0
+          for line in lines:
+              if not skipping and line.startswith('COPY public.error_logs '):
+                  skipping = True
+                  out.append(line)  # mantém o header, sem as linhas de dado
+                  continue
+              if skipping:
+                  removed += 1
+                  if line.rstrip('\n') == '\\.':
+                      out.append(line)
+                      skipping = False
+                  continue
+              out.append(line)
+          with open('/tmp/data.sql', 'w', encoding='utf-8') as f:
+              f.writelines(out)
+          print(f"linhas de dado removidas de error_logs: {removed}")
+          PYEOF
+
+          STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+          mkdir -p /tmp/backup
+          mv /tmp/schema.sql "/tmp/backup/schema-${STAMP}.sql"
+          mv /tmp/data.sql "/tmp/backup/data-${STAMP}.sql"
+          gzip -9 /tmp/backup/schema-"${STAMP}".sql /tmp/backup/data-"${STAMP}".sql
+          echo "STAMP=${STAMP}" >> "$GITHUB_ENV"
+          echo "stamp=${STAMP}" >> "$GITHUB_OUTPUT"
+          du -h /tmp/backup/*
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: db-backup-${{ env.STAMP }}
+          path: /tmp/backup/*.gz
+          if-no-files-found: error
+          retention-days: 35
+
+      - name: Snapshot de contagem em produção (para o restore-test comparar)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+          fi
+
+          REGION="$(supabase projects list --output json \
+            | jq -r --arg ref "$SUPABASE_PROJECT_ID" \
+                '.[] | select((.id? // .ref? // "") == $ref) | (.region // "")' \
+            | head -1)"
+          case "$REGION" in
+            *[Ss]ao*Paulo*|*sa-east*) REGION=sa-east-1 ;;
+            *[Uu]S*East*)            REGION=us-east-1 ;;
+          esac
+
+          try_conn() {
+            PGPASSWORD="$SUPABASE_DB_PASSWORD" timeout 15 psql \
+              "host=$1 port=5432 dbname=postgres user=$2 sslmode=require connect_timeout=10" \
+              -Atqc 'select 1' >/dev/null 2>&1
+          }
+
+          HOST=""; USER=""
+          if try_conn "db.${SUPABASE_PROJECT_ID}.supabase.co" "postgres"; then
+            HOST="db.${SUPABASE_PROJECT_ID}.supabase.co"; USER="postgres"
+          elif [ -n "$REGION" ] && try_conn "aws-0-${REGION}.pooler.supabase.com" "postgres.${SUPABASE_PROJECT_ID}"; then
+            HOST="aws-0-${REGION}.pooler.supabase.com"; USER="postgres.${SUPABASE_PROJECT_ID}"
+          elif [ -n "$REGION" ] && try_conn "aws-1-${REGION}.pooler.supabase.com" "postgres.${SUPABASE_PROJECT_ID}"; then
+            HOST="aws-1-${REGION}.pooler.supabase.com"; USER="postgres.${SUPABASE_PROJECT_ID}"
+          else
+            echo "::error title=DB unreachable::Nenhum endpoint respondeu para o snapshot de contagem."
+            exit 1
+          fi
+
+          COUNT="$(PGPASSWORD="$SUPABASE_DB_PASSWORD" psql "host=$HOST port=5432 dbname=postgres user=$USER sslmode=require" -Atqc 'select count(*) from public.jobs')"
+          echo "PROD_JOBS_COUNT=${COUNT}" >> "$GITHUB_ENV"
+          echo "jobs em produção no momento do dump: ${COUNT}"
+
+      - name: Registrar contagem para o job de restore
+        run: |
+          mkdir -p /tmp/backup-meta
+          echo "${PROD_JOBS_COUNT}" > /tmp/backup-meta/prod_jobs_count.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: db-backup-${{ env.STAMP }}-meta
+          path: /tmp/backup-meta/prod_jobs_count.txt
+          retention-days: 35
+
+    outputs:
+      stamp: ${{ steps.dump.outputs.stamp }}
+
+  restore-test: # drill real de restore: roda em todo backup, não só quando alguém lembrar
+    name: Restaurar o dump num Postgres descartável e validar
+    needs: backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Instalar psql
+        run: |
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+          fi
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: db-backup-${{ needs.backup.outputs.stamp }}
+          path: /tmp/backup
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: db-backup-${{ needs.backup.outputs.stamp }}-meta
+          path: /tmp/backup-meta
+
+      - name: Descompactar
+        run: gunzip -f /tmp/backup/*.gz && ls -la /tmp/backup
+
+      - name: Andaime mínimo compatível com Supabase (roles + auth stub)
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          psql "host=127.0.0.1 port=5432 dbname=postgres user=postgres" -v ON_ERROR_STOP=1 <<'SQL'
+          do $$ begin
+            if not exists (select from pg_roles where rolname = 'anon') then create role anon; end if;
+            if not exists (select from pg_roles where rolname = 'authenticated') then create role authenticated; end if;
+            if not exists (select from pg_roles where rolname = 'service_role') then create role service_role; end if;
+          end $$;
+
+          create schema if not exists auth;
+          create table if not exists auth.users (
+            id uuid primary key default gen_random_uuid(),
+            email text
+          );
+          create or replace function auth.uid() returns uuid language sql stable as $f$ select null::uuid $f$;
+          create or replace function auth.role() returns text language sql stable as $f$ select 'service_role'::text $f$;
+          create or replace function auth.jwt() returns jsonb language sql stable as $f$ select '{}'::jsonb $f$;
+          grant usage on schema auth to anon, authenticated, service_role;
+          grant all on all tables in schema auth to anon, authenticated, service_role;
+          SQL
+
+      - name: Restaurar schema
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          SCHEMA_FILE="$(ls /tmp/backup/schema-*.sql)"
+          psql "host=127.0.0.1 port=5432 dbname=postgres user=postgres" -v ON_ERROR_STOP=1 -f "$SCHEMA_FILE"
+
+      - name: Restaurar dados
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          DATA_FILE="$(ls /tmp/backup/data-*.sql)"
+          # replica: ignora FK/triggers no load (auth.users real não existe
+          # aqui, só o stub) — restauração de dados, não validação de auth.
+          {
+            echo "SET session_replication_role = replica;"
+            cat "$DATA_FILE"
+            echo "SET session_replication_role = origin;"
+          } | psql "host=127.0.0.1 port=5432 dbname=postgres user=postgres" -v ON_ERROR_STOP=1
+
+      - name: Validar — contagem de jobs restaurada bate com a de produção
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          EXPECTED="$(cat /tmp/backup-meta/prod_jobs_count.txt)"
+          RESTORED="$(psql "host=127.0.0.1 port=5432 dbname=postgres user=postgres" -Atqc 'select count(*) from public.jobs')"
+          echo "jobs esperado (produção no momento do dump): ${EXPECTED}"
+          echo "jobs restaurado: ${RESTORED}"
+          if [ "$EXPECTED" != "$RESTORED" ]; then
+            echo "::error title=Restore drill falhou::contagem de jobs não bate (esperado ${EXPECTED}, restaurado ${RESTORED})"
+            exit 1
+          fi
+          echo "✅ restore drill ok: dump de ${{ needs.backup.outputs.stamp }} restaura e bate a contagem de jobs."
