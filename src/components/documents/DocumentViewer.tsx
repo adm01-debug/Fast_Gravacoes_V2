@@ -1,12 +1,10 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Download, ExternalLink, FileText } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { TechnicalDocument } from '@/hooks/useDocuments';
-import { useStoredFileUrl } from '@/lib/useStoredFileUrl';
-import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 
 interface DocumentViewerProps {
   document: TechnicalDocument | null;
@@ -15,9 +13,6 @@ interface DocumentViewerProps {
 }
 
 export function DocumentViewer({ document, open, onOpenChange }: DocumentViewerProps) {
-  // Hooks antes de qualquer return: a URL assinada do documento e pedida na
-  // abertura, e nao mais lida de uma assinatura gravada no banco (etapa 021).
-  const resolvedFileUrl = useStoredFileUrl(document?.file_url, 'technical-documents');
   if (!document) return null;
 
   const isImage = document.file_type?.startsWith('image/');
@@ -31,9 +26,6 @@ export function DocumentViewer({ document, open, onOpenChange }: DocumentViewerP
             <FileText className="h-5 w-5 text-primary" />
             {document.title}
           </DialogTitle>
-          <DialogDescription className="sr-only">
-            Visualização do documento {document.title}
-          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
@@ -55,15 +47,14 @@ export function DocumentViewer({ document, open, onOpenChange }: DocumentViewerP
 
           <div className="rounded-lg border bg-muted/30 p-4">
             {isImage && document.file_url ? (
-              <StoredEvidenceImage
-                stored={document.file_url}
-                bucket="technical-documents"
+              <img
+                src={document.file_url}
                 alt={document.title}
                 className="max-w-full max-h-[50vh] object-contain mx-auto rounded"
               />
             ) : isPDF && document.file_url ? (
               <iframe
-                src={resolvedFileUrl}
+                src={document.file_url}
                 className="w-full h-[50vh] rounded"
                 title={document.title}
               />
@@ -87,13 +78,13 @@ export function DocumentViewer({ document, open, onOpenChange }: DocumentViewerP
           {document.file_url && (
             <div className="flex gap-2">
               <Button variant="outline" size="sm" asChild>
-                <a href={resolvedFileUrl || undefined} target="_blank" rel="noopener noreferrer">
+                <a href={document.file_url} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="h-4 w-4 mr-2" />
                   Abrir em nova aba
                 </a>
               </Button>
               <Button variant="outline" size="sm" asChild>
-                <a href={resolvedFileUrl || undefined} download={document.file_name}>
+                <a href={document.file_url} download={document.file_name}>
                   <Download className="h-4 w-4 mr-2" />
                   Download
                 </a>
