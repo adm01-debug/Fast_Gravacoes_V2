@@ -1,14 +1,16 @@
-import { useState } from 'react';
-import { Helmet } from 'react-helmet-async';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useTabDefault } from '@/hooks/use-tab-default';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, BrainCircuit, Activity } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
-import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
+import type { MaintenanceSchedule, ChecklistSnapshot } from '@/features/maintenance/hooks/types';
 import { useTPMNotifications } from '@/features/notifications';
 import { useAuth, useRBAC } from '@/features/auth';
 import { TPMAlertsPanel } from '@/features/maintenance/components/TPMAlertsPanel';
@@ -17,6 +19,7 @@ import { TPMCalendar } from '@/features/maintenance/components/TPMCalendar';
 import { TPMScheduleList } from '@/features/maintenance/components/TPMScheduleList';
 import { CreateScheduleModal } from '@/features/maintenance/components/CreateScheduleModal';
 import { TPMNotificationSettings } from '@/features/maintenance/components/TPMNotificationSettings';
+import { AutonomousAbnormalitiesPanel } from '@/features/maintenance/components/AutonomousAbnormalitiesPanel';
 import { ChecklistManager } from '@/features/maintenance/components/ChecklistManager';
 import { MTBFMTTRWidget } from '@/features/maintenance/components/MTBFMTTRWidget';
 import { MaintenanceExecutionModal } from '@/features/maintenance/components/MaintenanceExecutionModal';
@@ -24,14 +27,22 @@ import { TPMReports } from '@/features/maintenance/components/TPMReports';
 import { TPMExecutionHistory } from '@/features/maintenance/components/TPMExecutionHistory';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { PredictiveHealthCard } from '@/features/maintenance/components/PredictiveHealthCard';
+import { MonitoramentoAtivoCard } from '@/features/maintenance/components/MonitoramentoAtivoCard';
 import { VirtualSensorPanel } from '@/features/maintenance/components/VirtualSensorPanel';
+import { resolverMaquinaPreditiva } from '@/features/maintenance/utils/maquinaPreditiva';
+import { AutonomousMaintenancePanel } from '@/features/maintenance/components/AutonomousMaintenancePanel';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { useModalParam } from '@/hooks/use-modal-param';
 
 export default function TPMDashboard() {
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
+  const { propriedadesAbas } = useTabDefault('calendar', ['calendar', 'autonomous', 'predictive', 'reliability', 'list', 'history']);
+  usePageTitle("FAST GRAVAÇÕES | TPM - Manutenção");
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const {
@@ -41,16 +52,30 @@ export default function TPMDashboard() {
     machines,
     stats,
     isLoading,
+    error,
+    refetchAll,
     createSchedule,
     updateSchedule,
     deactivateSchedule,
     startMaintenance,
     completeMaintenance,
+    cancelExecution,
     checkAndGenerateAlerts,
     resolveAlert,
+    fetchRecordDetails,
+    records,
   } = useTPM();
 
-  const [executionModalOpen, setExecutionModalOpen] = useState(false);
+  // A.4.83: a aba preditiva passava `machines[0]` fixo, então saúde, monitoramento
+  // e sensores só falavam da primeira máquina da lista. O seletor escolhe qual.
+  const [maquinaEscolhida, setMaquinaPreditiva] = useState<string>('');
+  const maquinaSelecionada = resolverMaquinaPreditiva(machines, maquinaEscolhida);
+
+  // A.4.8: `?modal=execucao&execucao=<id do registro>` abre a execucao por link
+  // (o checklist de um operador pode ser mandado no chat em vez de caçar no
+  // painel). O registro traz o agendamento dele, entao o modal abre completo.
+  const [executionModalOpen, setExecutionModalOpen] = useModalParam('execucao');
+  const [searchParams] = useSearchParams();
   const [selectedSchedule, setSelectedSchedule] = useState<MaintenanceSchedule | null>(null);
   // Etapas 282/283: o mesmo modal de criacao abre em modo de edicao.
   const [scheduleEmEdicao, setScheduleEmEdicao] = useState<MaintenanceSchedule | null>(null);
@@ -77,9 +102,84 @@ export default function TPMDashboard() {
     }, {
       onSuccess: (record) => {
         setCurrentRecordId(record.id);
-        setExecutionModalOpen(true);
+        setExecutionModalOpen(true, { execucao: record.id });
       }
     });
+  };
+
+  // A.4.93/A.4.94: execucao reaberta de uma correcao — reenviada por cima do
+  // mesmo registro em vez de abrir uma execucao nova.
+  const [reopenedRecord, setReopenedRecord] = useState<{ id: string; checklist_snapshot?: ChecklistSnapshot | null; technical_sheet_id?: string | null } | null>(null);
+
+  // Deep-link `?modal=execucao&execucao=<registro>`: sem este efeito o modal
+  // abria vazio, porque schedule/record vivem no estado do painel.
+  const registroDoLink = searchParams.get('execucao');
+  useEffect(() => {
+    if (!executionModalOpen || !registroDoLink || currentRecordId === registroDoLink) return;
+    let cancelado = false;
+    fetchRecordDetails(registroDoLink)
+      .then((detalhes) => {
+        if (cancelado) return;
+        const agendamento = schedules.find((s) => s.id === detalhes?.schedule_id) ?? null;
+        if (!agendamento) {
+          toast.error('Execução não encontrada neste agendamento.');
+          setExecutionModalOpen(false);
+          return;
+        }
+        setSelectedSchedule(agendamento);
+        setCurrentRecordId(registroDoLink);
+        setReopenedRecord({
+          id: registroDoLink,
+          checklist_snapshot: (detalhes?.checklist_snapshot as ChecklistSnapshot | null) ?? null,
+          technical_sheet_id: detalhes?.technical_sheet_id ?? null,
+        });
+      })
+      .catch(() => {
+        if (!cancelado) toast.error('Não foi possível abrir a execução do link.');
+      });
+    return () => {
+      cancelado = true;
+    };
+  }, [executionModalOpen, registroDoLink, currentRecordId, schedules, fetchRecordDetails, setExecutionModalOpen]);
+
+  // Um agendamento pode ter varias execucoes devolvidas; vale a mais recente.
+  const correcoesPendentes = useMemo(() => {
+    const mapa: Record<string, { id: string; notes: string | null; deadline: string | null }> = {};
+    for (const registro of records) {
+      if (registro.status !== 'correction_requested') continue;
+      if (mapa[registro.schedule_id]) continue;
+      mapa[registro.schedule_id] = {
+        id: registro.id,
+        notes: registro.correction_notes ?? null,
+        deadline: registro.correction_deadline ?? null,
+      };
+    }
+    return mapa;
+  }, [records]);
+
+  const handleRetomarCorrecao = async (recordId: string) => {
+    try {
+      const detalhes = await fetchRecordDetails(recordId);
+      if (!detalhes?.schedule_id) {
+        toast.error('Registro sem agendamento vinculado — abra os detalhes para corrigir.');
+        return;
+      }
+      const agendamento = schedules.find((s) => s.id === detalhes.schedule_id) ?? null;
+      if (!agendamento) {
+        toast.error('Agendamento do registro não está mais ativo.');
+        return;
+      }
+      setSelectedSchedule(agendamento);
+      setCurrentRecordId(recordId);
+      setReopenedRecord({
+        id: recordId,
+        checklist_snapshot: (detalhes.checklist_snapshot as ChecklistSnapshot | null) ?? null,
+        technical_sheet_id: detalhes.technical_sheet_id ?? null,
+      });
+      setExecutionModalOpen(true, { execucao: recordId });
+    } catch {
+      toast.error('Não foi possível carregar o registro para correção.');
+    }
   };
 
   const handleCompleteMaintenance: NonNullable<React.ComponentProps<typeof MaintenanceExecutionModal>['onComplete']> = (data) => {
@@ -111,40 +211,42 @@ export default function TPMDashboard() {
     );
   }
 
+  // Etapa 295: sem este bloco, falha de leitura deixava o painel com zero em
+  // todos os cartoes de manutencao, e maquina parada nao aparecia em lugar
+  // nenhum — o gestor concluia que a planta estava em dia.
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar a manutenção"
+            description="A leitura dos agendamentos, alertas e registros falhou, então os números desta tela não representam a planta. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: () => void refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   return (
     <MainLayout>
-      <Helmet>
-        <title>FAST GRAVAÇÕES | TPM - Manutenção</title>
-      </Helmet>
-
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
-        <Breadcrumbs />
-
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl text-title font-black tracking-tighter uppercase">
-                <span className="gradient-text motion-safe:animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
-              </h1>
-              <FavoriteButton
-                path="/tpm"
-                name="TPM"
-              />
-            </div>
-            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
-              QUALIDADE + VELOCIDADE
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <VoiceButton />
-            <FavoritesDropdown onNavigate={(url) => navigate(url)} />
-            <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
-              <Command className="h-3 w-3" />K para buscar
-            </Badge>
+        <PageHeader
+          showBreadcrumbs={false}
+          title="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO"
+          description="QUALIDADE + VELOCIDADE"
+          actions={
+            <>
+              <FavoriteButton path="/tpm" name="TPM" />
+              <VoiceButton />
+              <FavoritesDropdown onNavigate={(url) => navigate(url)} />
+              <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
+                <Command className="h-3 w-3" />K para buscar
+              </Badge>
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300">
+                <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300" aria-label="Configurações">
                   <Settings className="h-4 w-4" />
                 </Button>
               </SheetTrigger>
@@ -167,8 +269,9 @@ export default function TPMDashboard() {
               onSubmit={(data) => createSchedule.mutate(data)}
               isSubmitting={createSchedule.isPending}
             />
-          </div>
-        </div>
+            </>
+          }
+        />
 
         {/* KPI Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -246,10 +349,14 @@ export default function TPMDashboard() {
         {/* MTBF/MTTR Widget */}
 
         {/* Main Content */}
-        <Tabs defaultValue="calendar" className="space-y-6">
+        <Tabs {...propriedadesAbas} className="space-y-6">
           <TabsList className="glass-card p-1 flex-wrap h-auto">
             <TabsTrigger value="calendar" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               Calendário
+            </TabsTrigger>
+            <TabsTrigger value="autonomous" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
+              <CheckCircle className="h-4 w-4 mr-2" />
+              Autônoma
             </TabsTrigger>
             <TabsTrigger value="predictive" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               <BrainCircuit className="h-4 w-4 mr-2" />
@@ -273,6 +380,9 @@ export default function TPMDashboard() {
                 </span>
               )}
             </TabsTrigger>
+            <TabsTrigger value="autonoma" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
+              Autônoma
+            </TabsTrigger>
             <TabsTrigger value="reports" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               Relatórios
             </TabsTrigger>
@@ -280,6 +390,10 @@ export default function TPMDashboard() {
               Configurações
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="autonomous" className="space-y-6">
+            <AutonomousMaintenancePanel machines={machines} operatorId={user?.id} />
+          </TabsContent>
 
           <TabsContent value="reliability" className="space-y-6 animate-fade-in">
              <MTBFMTTRWidget />
@@ -305,34 +419,41 @@ export default function TPMDashboard() {
           </TabsContent>
 
           <TabsContent value="predictive" className="space-y-6 animate-fade-in">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-lg font-semibold">Saúde preditiva</h2>
+                <p className="text-sm text-muted-foreground">
+                  Escolha a máquina para ver a previsão de falha, o monitoramento ativo e as leituras de sensores dela.
+                </p>
+              </div>
+              <Select value={maquinaSelecionada} onValueChange={setMaquinaPreditiva}>
+                <SelectTrigger aria-label="Máquina da análise preditiva" className="w-[260px]" data-testid="predictive-machine-select">
+                  <SelectValue placeholder="Selecione a máquina" />
+                </SelectTrigger>
+                <SelectContent>
+                  {machines.map((machine) => (
+                    <SelectItem key={machine.id} value={machine.id}>
+                      {machine.code ? `${machine.code} — ` : ''}{machine.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
               <div className="lg:col-span-1 space-y-6">
-                <PredictiveHealthCard machineId={machines[0]?.id} />
-                <Card className="glass-card">
-                  <CardContent className="pt-6">
-                    <h3 className="text-sm font-bold mb-2">Monitoramento Ativo</h3>
-                    <p className="text-xs text-muted-foreground mb-4">
-                      Sensores virtuais processando telemetria em tempo real para detecção de anomalias.
-                    </p>
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-xs">
-                        <span>Análise Vibracional</span>
-                        <span className="text-success">OK</span>
-                      </div>
-                      <div className="flex justify-between text-xs">
-                        <span>Perfil Térmico</span>
-                        <span className="text-success">OK</span>
-                      </div>
-                      <div className="flex justify-between text-xs">
-                        <span>Consumo Energético</span>
-                        <span className="text-warning">Nominal</span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                {maquinaSelecionada ? (
+                  <>
+                    <PredictiveHealthCard machineId={maquinaSelecionada} />
+                    <MonitoramentoAtivoCard machineId={maquinaSelecionada} />
+                  </>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Nenhuma máquina cadastrada para analisar.
+                  </p>
+                )}
               </div>
               <div className="lg:col-span-3">
-                <VirtualSensorPanel machineId={machines[0]?.id} />
+                {maquinaSelecionada && <VirtualSensorPanel machineId={maquinaSelecionada} />}
               </div>
             </div>
           </TabsContent>
@@ -341,6 +462,8 @@ export default function TPMDashboard() {
             <TPMScheduleList
               schedules={schedules}
               onStartMaintenance={handleStartMaintenance}
+              correcoesPendentes={correcoesPendentes}
+              onRetomarCorrecao={handleRetomarCorrecao}
               canManageSchedules={podeGerenciarAgendamentos}
               onEditSchedule={setScheduleEmEdicao}
               onDeactivateSchedule={(schedule) => deactivateSchedule.mutate(schedule.id)}
@@ -361,6 +484,13 @@ export default function TPMDashboard() {
               />
               <TPMParameterAlerts />
             </div>
+          </TabsContent>
+
+          {/* A.4.62: abnormalidades que o operador registra na manutencao autonoma.
+              A tabela e a RPC existiam em producao sem nenhuma tela que as lesse;
+              o registro em si fica em /manutencao-autonoma, que aceita operador. */}
+          <TabsContent value="autonoma" className="animate-fade-in">
+            <AutonomousAbnormalitiesPanel />
           </TabsContent>
 
           <TabsContent value="reports" className="animate-fade-in">
@@ -391,11 +521,24 @@ export default function TPMDashboard() {
 
         <MaintenanceExecutionModal
           isOpen={executionModalOpen}
-          onClose={() => setExecutionModalOpen(false)}
+          onClose={() => { setExecutionModalOpen(false); setReopenedRecord(null); }}
+          reopenedRecord={reopenedRecord}
           schedule={selectedSchedule}
           recordId={currentRecordId}
           onComplete={handleCompleteMaintenance}
           isSubmitting={completeMaintenance.isPending}
+          isCancelling={cancelExecution.isPending}
+          onCancelExecution={(reason) => {
+            if (!currentRecordId) return;
+            // F-6: execucao iniciada por engano era presa no modal.
+            cancelExecution.mutate({ record_id: currentRecordId, reason }, {
+              onSuccess: () => {
+                setExecutionModalOpen(false);
+                setSelectedSchedule(null);
+                setCurrentRecordId(null);
+              },
+            });
+          }}
         />
       </div>
     </MainLayout>
