@@ -335,7 +335,7 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 
 ## Backlog (além das 300)
 
-- [ ] B-01 — Fazer os testes de agendamento usarem a mesma definição de "hoje" que o código — onda 2 — Alta
+- [x] B-01 — Fazer os testes de agendamento usarem a mesma definição de "hoje" que o código — onda 2 — Alta · entregue por outra sessão no commit `c90ebd5` (PR #279); evidência abaixo
 
 ---
 
@@ -403,6 +403,12 @@ Como a tela dispara: `src/pages/GamificationPage.tsx` ganhou o botão Recalcular
 PR: #330 · estado: mergeada (c0d5d7d2) e deploy confirmado
 Depois do deploy: chamada em produção pelo `net.http_post` com `service_role_key` + `x-cron-secret` devolveu **200** `{"success":true,"rankings_count":0,"achievements_awarded":0,"period":{"type":"weekly","start":"2026-11-23T00:00:00.000Z","end":"2026-11-30T00:00:00.000Z"}}`; sem credencial devolveu **401** `UNAUTHORIZED_NO_AUTH_HEADER`. O botão Recalcular está publicado no bundle servido: o chunk `assets/GamificationPage-xMeEh1EV.js` (declarado em `/assets/index-BOsfzArA.js`) contém a chamada `t("gamification.recalculate")` do próprio componente e o `assets/useGamification-d1hYetPR.js` contém o `invoke("calculate-rankings")`. Correção de uma evidência fraca anterior: a mera presença das chaves no bundle global de i18n **não** provava o botão, porque as traduções carregam sem abrir a página (achado do review automático da #332).
 
+### B-01 — 2026-12-01
+Comando/consulta: leitura de `src/features/jobs/hooks/useSchedulingData.test.tsx` na `main` (`git show origin/main:…`), `git log` do arquivo, `git merge-base --is-ancestor` do commit e conclusão do job `Unit Tests` em run posterior.
+Resultado: **já corrigido por outra sessão**, no commit `c90ebd5` ("fix: usar dia local nos testes de agenda (evita falha apos 21h)", PR [#279](https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/279)), confirmado ancestral da `main`. O teste deixou de montar a data com `new Date().toISOString().split('T')[0]` (dia em UTC) e passou a usar getters locais em `localDate()`/`localNoonIso()` (linhas 64-75); o `beforeEach` (linha 82) fixa o relógio ao meio-dia local com `vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date().setHours(12, 0, 0, 0) })` — a mesma definição de "hoje" que o `formatDateOnly` dá ao hook em `useSchedulingData.ts:157,223,266`. Como `vitest.config.ts:21` fixa `TZ='America/Sao_Paulo'`, a divergência que derrubava os 3 testes entre 21h e 23h59 BRT deixa de existir.
+Prova de execução: `Unit Tests` em `success` no run 46495110530 (commit `09aee7f5`, 30/11 19:25Z), posterior ao `c90ebd5` — os testes rodaram verdes já com o arquivo corrigido. Nenhuma mudança de código nesta entrada.
+PR: (apenas registro de progresso)
+
 ---
 
 ## Achados novos durante a execução
@@ -437,6 +443,12 @@ Onde: `supabase/functions/calculate-rankings/index.ts:111-113` (filtro `status =
 O que acontece: a OS `b5b4f9b2-0812-463a-b341-7bbf363e87ad` está `finished`, com `operator_id` preenchido e `actual_end_time` **nulo** — nenhum dos dois cálculos a enxerga. As outras 5 OS `finished` são semente (`a1111111-…`, julho/2026) e não têm `operator_id`, então o cálculo do servidor descarta todas (linha 144: `operator_id` nulo → `continue`). Em produção, hoje, o ranking persistido não tem como produzir linha: a tela só mostra algo pelo cálculo local, que atribui por `operator_machines` em vez de `operator_id` — duas regras de atribuição diferentes para a mesma pergunta, uma no backend e outra no navegador.
 Como foi notado: durante a prova da etapa 059, ao tentar exercitar o caminho de escrita.
 Efeito: decidir qual regra vale (operador que executou × máquina atribuída) e o que fazer com OS concluída sem `actual_end_time` é decisão de negócio — não entra nesta PR.
+
+### 2026-12-01 — Mexer no `package.json` sem regerar o `deno.lock` derruba o job das funções de servidor
+Onde: `.github/workflows/ci.yml` — job `Edge Functions (Deno)`, step `Check Edge Function types with frozen imports` (`deno check --frozen`) — e `deno.lock` (versão 5, com `workspace.packageJson.dependencies`)
+O que acontece: o `deno check --frozen` compara o `deno.lock` com o `package.json` do repositório. Entrada acrescentada ao `package.json` — inclusive em `overrides`, que não é dependência declarada — faz o job falhar com `error: The lockfile is out of date. Run 'deno install --frozen=false', or rerun with '--frozen=false' to update it.`, e isso derruba o `Quality Gate ✅`, que é o único check obrigatório da `main`.
+Como foi notado: duas PRs com o mesmo bump de `cross-spawn` para 7.1.2, do mesmo commit-base, divergiram no CI em 36 segundos — a [#424](https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/424), que só editou `package-lock.json`, teve `Edge Functions (Deno)` em `success` (10:49:36Z); a [#425](https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/425), que além do lockfile acrescentou uma linha em `overrides`, teve o mesmo job em `failure` (10:50:12Z, job 142583530779).
+Efeito: quem mexer em `package.json` (dependência, `overrides`, script) tem de regerar o `deno.lock` na mesma PR; quando o ajuste cabe só no `package-lock.json`, esse é o caminho curto. Regra de processo, sem correção de código.
 
 ---
 
