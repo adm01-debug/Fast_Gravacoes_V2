@@ -1,20 +1,20 @@
 import { useOfflineSync } from '@/hooks/useOfflineSync';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Wifi,
-  WifiOff,
-  Cloud,
-  CloudOff,
+import { 
+  Wifi, 
+  WifiOff, 
+  Cloud, 
+  CloudOff, 
   RefreshCw,
   CheckCircle2,
   AlertCircle
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger
+import { 
+  Tooltip, 
+  TooltipContent, 
+  TooltipTrigger 
 } from '@/components/ui/tooltip';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -24,14 +24,14 @@ interface OfflineSyncIndicatorProps {
   className?: string;
 }
 
-export function OfflineSyncIndicator({
+export function OfflineSyncIndicator({ 
   variant = 'minimal',
-  className
+  className 
 }: OfflineSyncIndicatorProps) {
-  const {
-    isOnline,
-    isSyncing,
-    pendingActionsCount,
+  const { 
+    isOnline, 
+    isSyncing, 
+    pendingActionsCount, 
     lastSyncedAt,
     forceSync,
     hasCachedData
@@ -48,9 +48,9 @@ export function OfflineSyncIndicator({
               <WifiOff className="w-4 h-4 text-destructive" />
             )}
             {pendingActionsCount > 0 && (
-              <Badge
-                variant="secondary"
-                className="h-5 px-1.5 text-xs bg-warning/20 text-warning"
+              <Badge 
+                variant="secondary" 
+                className="h-5 px-1.5 text-xs bg-amber-500/20 text-amber-500"
               >
                 {pendingActionsCount}
               </Badge>
@@ -69,9 +69,9 @@ export function OfflineSyncIndicator({
             )}
             {lastSyncedAt && (
               <p className="text-xs text-muted-foreground">
-                Última sincronização: {formatDistanceToNow(lastSyncedAt, {
-                  addSuffix: true,
-                  locale: ptBR
+                Última sincronização: {formatDistanceToNow(lastSyncedAt, { 
+                  addSuffix: true, 
+                  locale: ptBR 
                 })}
               </p>
             )}
@@ -84,15 +84,15 @@ export function OfflineSyncIndicator({
   return (
     <div className={cn(
       'flex items-center gap-3 p-3 rounded-lg border',
-      isOnline
-        ? 'bg-green-500/5 border-green-500/20'
-        : 'bg-warning/5 border-warning/20',
+      isOnline 
+        ? 'bg-green-500/5 border-green-500/20' 
+        : 'bg-amber-500/5 border-amber-500/20',
       className
     )}>
       {/* Status Icon */}
       <div className={cn(
         'w-10 h-10 rounded-lg flex items-center justify-center',
-        isOnline ? 'bg-green-500/10' : 'bg-warning/10'
+        isOnline ? 'bg-green-500/10' : 'bg-amber-500/10'
       )}>
         {isOnline ? (
           isSyncing ? (
@@ -101,7 +101,7 @@ export function OfflineSyncIndicator({
             <Cloud className="w-5 h-5 text-green-500" />
           )
         ) : (
-          <CloudOff className="w-5 h-5 text-warning" />
+          <CloudOff className="w-5 h-5 text-amber-500" />
         )}
       </div>
 
@@ -110,7 +110,7 @@ export function OfflineSyncIndicator({
         <div className="flex items-center gap-2">
           <p className={cn(
             'font-medium text-sm',
-            isOnline ? 'text-green-500' : 'text-warning'
+            isOnline ? 'text-green-500' : 'text-amber-500'
           )}>
             {isOnline ? (isSyncing ? 'Sincronizando...' : 'Conectado') : 'Modo Offline'}
           </p>
@@ -124,7 +124,7 @@ export function OfflineSyncIndicator({
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {pendingActionsCount > 0 ? (
-            <span className="flex items-center gap-1 text-warning">
+            <span className="flex items-center gap-1 text-amber-500">
               <AlertCircle className="w-3 h-3" />
               {pendingActionsCount} ação(ões) pendente(s)
             </span>
@@ -136,9 +136,9 @@ export function OfflineSyncIndicator({
             <>
               <span>•</span>
               <span>
-                Sync: {formatDistanceToNow(lastSyncedAt, {
-                  addSuffix: true,
-                  locale: ptBR
+                Sync: {formatDistanceToNow(lastSyncedAt, { 
+                  addSuffix: true, 
+                  locale: ptBR 
                 })}
               </span>
             </>
