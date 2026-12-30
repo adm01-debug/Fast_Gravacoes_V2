@@ -28,6 +28,7 @@ import { useAuth } from '@/features/auth';
 import { useAlertCount } from '@/hooks/useAlertCount';
 import { useNotifications } from '@/features/notifications';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
+import { usePrefetchAoToque } from '@/hooks/useRoutePrefetch';
 import { useBackNavigation } from '@/hooks/use-back-navigation';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
@@ -97,6 +98,7 @@ interface MobileNavButtonProps {
   badge?: number;
   onClick: () => void;
   onHaptic: () => void;
+  onPrefetch: (href: string) => void;
 }
 
 const MobileNavButton = memo(function MobileNavButton({
@@ -105,14 +107,18 @@ const MobileNavButton = memo(function MobileNavButton({
   badge,
   onClick,
   onHaptic,
+  onPrefetch,
 }: MobileNavButtonProps) {
   const Icon = item.icon;
 
   // A.18.73: o retorno sai no toque (onPointerDown), antes da troca de tela.
+  // A.19.4: o mesmo toque dispara o prefetch — no celular nao existe hover,
+  // entao a sidebar (hover/focus) nunca aquecia a rota vizinha.
   const handlePressStart = useCallback(() => {
     onHaptic();
+    onPrefetch(item.href);
     SoundFeedback.navForward();
-  }, [onHaptic]);
+  }, [onHaptic, onPrefetch, item.href]);
 
   const handleClick = useCallback(() => {
     onClick();
@@ -191,7 +197,8 @@ function MoreMenuContent({
   alertCount,
   notificationCount,
   onNavigate,
-  onClose
+  onClose,
+  onPrefetch,
 }: {
   items: NavItem[];
   currentPath: string;
@@ -199,6 +206,7 @@ function MoreMenuContent({
   notificationCount: number;
   onNavigate: (href: string) => void;
   onClose: () => void;
+  onPrefetch: (href: string) => void;
 }) {
   const { trigger } = useHapticFeedback();
 
@@ -248,6 +256,8 @@ function MoreMenuContent({
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: index * 0.03, duration: 0.2 }}
                 whileTap={{ scale: 0.98 }}
+                // A.19.4: o toque no item do menu "Mais" tambem aquece a rota.
+                onPointerDown={() => onPrefetch(item.href)}
                 onClick={() => handleNavigate(item.href)}
                 className={cn(
                   'w-full flex items-center gap-3 px-4 py-3.5 rounded-xl',
@@ -293,6 +303,8 @@ export function MobileNavigation() {
   const { unreadCount: notificationCount } = useNotifications();
   const [sheetOpen, setSheetOpen] = useState(false);
   const { trigger } = useHapticFeedback();
+  // A.19.4: no toque a rota de destino ja comeca a baixar (limite de 2).
+  const prefetchToque = usePrefetchAoToque();
   const { isVisible } = useScrollDirection({ threshold: 20 });
   // Sem destino fixo para onde voltar: `href` do item so existe porque o
   // tipo exige, e quem executa a acao e o `onClick` do botao.
@@ -399,6 +411,7 @@ export function MobileNavigation() {
                 isActive={false}
                 onClick={voltar}
                 onHaptic={() => trigger('light')}
+                onPrefetch={prefetchToque}
               />
             </motion.div>
           )}
@@ -417,6 +430,7 @@ export function MobileNavigation() {
               badge={badge}
               onClick={() => handleNavigate(item.href)}
               onHaptic={() => trigger('light')}
+              onPrefetch={prefetchToque}
             />
           );
         })}
@@ -475,6 +489,7 @@ export function MobileNavigation() {
               notificationCount={notificationCount}
               onNavigate={handleNavigate}
               onClose={() => setSheetOpen(false)}
+              onPrefetch={prefetchToque}
             />
           </SheetContent>
         </Sheet>
