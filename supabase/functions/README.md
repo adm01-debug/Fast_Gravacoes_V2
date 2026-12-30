@@ -1,10 +1,10 @@
 # Edge Functions — inventário de autenticação
 
-32 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
+33 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
 (declarado explicitamente em `supabase/config.toml`, ver o comentário lá para
-o porquê) — exceto `csp-report` (`verify_jwt = false`: o report-uri do CSP
-chega sem Bearer; ela se protege no handler — justificativa no config.toml e
-na linha dela abaixo). Esta tabela documenta a **camada 2** — a
+o porquê) — exceto `csp-report` e `bitrix24-sync` (`verify_jwt = false`: o
+report-uri do CSP e o callback OAuth do Bitrix chegam sem Bearer; cada uma se
+protege no handler — justificativa no config.toml e na linha dela abaixo). Esta tabela documenta a **camada 2** — a
 checagem feita pelo próprio código da function, por cima do gate de JWT do
 gateway — para que qualquer decisão futura sobre uma function específica não
 dependa de reler o código do zero.
@@ -35,6 +35,7 @@ Classificação:
 | approve-password-reset | user+role | `auth.getUser()` + checagem de papel do solicitante |
 | auto-promote-jobs | cron | `requireCronSecret` |
 | backup-scheduler | cron | `requireCronSecret({ failClosed: true })`; exporta tabelas completas |
+| bitrix24-sync | user + hmac | `auth.getUser()` para chamadas internas; valida assinatura do webhook Bitrix24 |
 | calculate-inventory-intelligence | user-or-cron | `requireUserOrCronSecret` |
 | calculate-rankings | cron | `requireCronSecret` |
 | check-login-lockout | rate-limit-only | `getUser()` opcional (contexto), fluxo de login pré-sessão |
