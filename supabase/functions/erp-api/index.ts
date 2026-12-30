@@ -1,5 +1,13 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { 
+  ERPJobRequestSchema, 
+  ERPJobResponseSchema, 
+  ERPListResponseSchema,
+  ERPLotRequestSchema,
+  validateContract,
+  ErrorResponseSchema
+} from "../_shared/contracts.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -9,7 +17,7 @@ const corsHeaders = {
 // API Documentation
 const API_DOCS = {
   version: "1.0.0",
-  title: "API de Integração ERP - Sistema de Produção",
+  title: "API de Integração ERP - FAST GRAVAÇÕES",
   description: "API REST para integração com sistemas ERP externos",
   baseUrl: "/functions/v1/erp-api",
   authentication: "Bearer token ou x-api-key header",
