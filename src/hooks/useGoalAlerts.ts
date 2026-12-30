@@ -2,6 +2,7 @@ import { useMemo, useEffect, useRef, useCallback } from 'react';
 import { toast } from 'sonner';
 import { useOperatorGoals, calculateGoalProgress, GOAL_TYPE_LABELS, GoalType, GoalWithProgress } from './useOperatorGoals';
 import { useOperatorProductivity } from './useOperatorProductivity';
+import { navigateTo } from '@/lib/navigation';
 
 export interface GoalAlert {
   goalId: string;
@@ -76,7 +77,7 @@ export function useGoalAlerts(config: Partial<GoalAlertConfig> = {}) {
       if (progress.progress_percentage < settings.criticalThreshold && daysRemaining <= 7) {
         riskLevel = 'critical';
         message = `Meta crítica! ${operator.operatorName} está em ${progress.progress_percentage.toFixed(0)}% com apenas ${daysRemaining} dia(s) restante(s)`;
-      } else if (progress.progress_percentage < settings.warningThreshold && daysRemaining <= 14) {
+      } else if (progress.progress_percentage <= settings.warningThreshold && daysRemaining <= 14) {
         riskLevel = 'warning';
         message = `Atenção: ${operator.operatorName} precisa acelerar para atingir a meta de ${GOAL_TYPE_LABELS[goal.goal_type as GoalType]}`;
       } else if (progress.progress_percentage < 50) {
@@ -127,7 +128,7 @@ export function useGoalAlerts(config: Partial<GoalAlertConfig> = {}) {
             description: alert.message,
             action: {
               label: 'Ver Metas',
-              onClick: () => window.location.href = '/kpis',
+              onClick: () => navigateTo('/kpis'),
             },
             duration: 10000,
           });
@@ -136,7 +137,7 @@ export function useGoalAlerts(config: Partial<GoalAlertConfig> = {}) {
             description: alert.message,
             action: {
               label: 'Ver Metas',
-              onClick: () => window.location.href = '/kpis',
+              onClick: () => navigateTo('/kpis'),
             },
             duration: 8000,
           });
@@ -152,7 +153,7 @@ export function useGoalAlerts(config: Partial<GoalAlertConfig> = {}) {
         description: goalAlerts.find(a => a.riskLevel === 'critical')?.message,
         action: {
           label: 'Ver Metas',
-          onClick: () => window.location.href = '/kpis',
+          onClick: () => navigateTo('/kpis'),
         },
       });
     } else if (warningCount > 0) {
@@ -160,7 +161,7 @@ export function useGoalAlerts(config: Partial<GoalAlertConfig> = {}) {
         description: goalAlerts.find(a => a.riskLevel === 'warning')?.message,
         action: {
           label: 'Ver Metas',
-          onClick: () => window.location.href = '/kpis',
+          onClick: () => navigateTo('/kpis'),
         },
       });
     } else if (activeGoals.length > 0) {
