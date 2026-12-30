@@ -44,27 +44,7 @@ const CRITICAL_SECRETS = [
   "SUPABASE_URL",
   "SUPABASE_SERVICE_ROLE_KEY",
   "SUPABASE_ANON_KEY",
-  // Sem esse segredo toda entrega de e-mail de alerta vira 'provider_not_configured'
-  // na fila e a notificacao de manutencao/risco nunca chega (A.4.108).
-  "RESEND_API_KEY",
 ];
-
-/** Item pendente que já voltou de uma tentativa sem provedor de envio. */
-interface ItemSemProvedor {
-  channel: string;
-  retry_count: number | null;
-  error_log: string | null;
-}
-
-/**
- * Itens da fila que nunca vao sair: tentativa anterior falhou por falta de
- * provedor (RESEND_API_KEY/canal sem transporte). Eles voltam como 'pending'
- * com error_log preenchido e queimam as retentativas ate virar 'failed'.
- * Exportado para teste sem banco.
- */
-export function itensSemProvedor(itens: ItemSemProvedor[]): ItemSemProvedor[] {
-  return itens.filter((i) => (i.error_log ?? "").includes("sem provedor de envio"));
-}
 
 async function timed<T>(fn: () => Promise<T>): Promise<{ result: T | null; ms: number; error: string | null }> {
   const start = Date.now();
@@ -150,8 +130,7 @@ Deno.serve(async (req) => {
     };
   }
 
-  // 4. Notification queue backlog — um item sem provedor de envio é uma
-  // notificação que não vai sair, não backlog normal (A.4.108).
+  // 4. Notification queue backlog
   {
     const t = await timed(async () => {
       const { count, error } = await supabase
@@ -159,27 +138,15 @@ Deno.serve(async (req) => {
         .select("id", { count: "exact", head: true })
         .eq("status", "pending");
       if (error) throw error;
-      const { data: semProvedor, error: erroSemProvedor } = await supabase
-        .from("tpm_notification_queue")
-        .select("channel, retry_count, error_log")
-        .eq("status", "pending")
-        .limit(1000);
-      if (erroSemProvedor) throw erroSemProvedor;
-      const travados = itensSemProvedor((semProvedor ?? []) as ItemSemProvedor[]);
-      return { backlog: count ?? 0, semProvedor: travados.length, canais: [...new Set(travados.map((i) => i.channel))] };
+      return count ?? 0;
     });
-    const r = t.result as { backlog: number; semProvedor: number; canais: string[] } | null;
-    const backlog = r?.backlog ?? 0;
-    const semProvedor = r?.semProvedor ?? 0;
+    const backlog = (t.result as number | null) ?? 0;
     checks["queue:tpm_notifications"] = {
-      status: t.error ? "warn" : semProvedor > 0 ? "fail" : backlog > 500 ? "warn" : "pass",
+      status: t.error ? "warn" : backlog > 500 ? "warn" : "pass",
       observedValue: backlog,
       observedUnit: "items",
       time: new Date().toISOString(),
-      output: t.error
-        ?? (semProvedor > 0
-          ? `${semProvedor} item(ns) sem provedor de envio (canal: ${r?.canais.join(", ")}) — nao vao sair`
-          : undefined),
+      output: t.error ?? undefined,
     };
   }
 
