@@ -1,9 +1,9 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 
 serve(async (req) => {
-  const unauthorized = requireCronSecret(req, { failClosed: true });
+  const unauthorized = requireCronSecret(req);
   if (unauthorized) return unauthorized;
 
   try {
@@ -16,7 +16,7 @@ serve(async (req) => {
     const todayStart = new Date(now);
     todayStart.setHours(0, 0, 0, 0);
     const todayStartISO = todayStart.toISOString();
-    const metrics: Record<string, unknown> = {};
+    const metrics: Record<string, any> = {};
 
     // Jobs metrics
     const { count: totalJobs } = await supabase.from("jobs").select("*", { count: "exact", head: true });
@@ -30,15 +30,14 @@ serve(async (req) => {
     metrics.jobs = { total: totalJobs, active: activeJobs, completedToday };
 
     // Operators metrics. The profiles table has no "status" column, so an
-    // operator is considered "active" when they scanned a job today. Distinct
-    // count is done in SQL (RPC) to avoid the PostgREST row cap undercounting.
+    // operator is considered "active" when they scanned a job today.
     const { count: totalOperators } = await supabase.from("profiles").select("*", { count: "exact", head: true });
-    const { data: activeOperatorsRpc, error: activeOperatorsError } = await supabase.rpc("count_active_operators_since", { p_since: todayStartISO });
-    if (activeOperatorsError) {
-      console.error("metrics-collector: count_active_operators_since failed:", activeOperatorsError.message);
-    }
-    // null (unknown) on failure — never persist a fake 0 that looks like real data.
-    const activeOperators = activeOperatorsError ? null : Number(activeOperatorsRpc ?? 0);
+    const { data: scansToday } = await supabase
+      .from("qr_scan_history")
+      .select("operator_id")
+      .gte("scanned_at", todayStartISO)
+      .not("operator_id", "is", null);
+    const activeOperators = new Set((scansToday ?? []).map((s: { operator_id: string }) => s.operator_id)).size;
 
     metrics.operators = { total: totalOperators, active: activeOperators };
 
@@ -48,11 +47,12 @@ serve(async (req) => {
       .from("machines")
       .select("*", { count: "exact", head: true })
       .eq("is_active", true);
-    const { data: runningMachinesRpc, error: runningMachinesError } = await supabase.rpc("count_running_machines");
-    if (runningMachinesError) {
-      console.error("metrics-collector: count_running_machines failed:", runningMachinesError.message);
-    }
-    const runningMachines = runningMachinesError ? null : Number(runningMachinesRpc ?? 0);
+    const { data: productionJobs } = await supabase
+      .from("jobs")
+      .select("machine_id")
+      .eq("status", "production")
+      .not("machine_id", "is", null);
+    const runningMachines = new Set((productionJobs ?? []).map((j: { machine_id: string }) => j.machine_id)).size;
 
     metrics.machines = { total: totalMachines, running: runningMachines };
 
@@ -66,7 +66,7 @@ serve(async (req) => {
       headers: { "Content-Type": "application/json" },
     });
   } catch (error) {
-    console.error('Metrics collector error:', error instanceof Error ? error.message : String(error));
-    return new Response(JSON.stringify({ error: 'Internal server error' }), { status: 500 });
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    return new Response(JSON.stringify({ error: message }), { status: 500 });
   }
 });

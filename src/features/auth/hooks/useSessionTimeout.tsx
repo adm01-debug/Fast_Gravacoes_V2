@@ -67,7 +67,7 @@ export function useSessionTimeout({
   const warningTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const logoutTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const countdownRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
-  const lastActivityRef = React.useRef<number>(0);
+  const lastActivityRef = React.useRef<number>(Date.now());
   // Mirror of showWarning so the activity listener can read it without being a
   // dependency of the setup effect (which would tear down/rebuild all timers
   // every time the warning toggles — that bug made the warning flash and reset,
@@ -184,16 +184,15 @@ export function useSessionTimeout({
     const events = ["mousedown", "mousemove", "keydown", "scroll", "touchstart", "click"];
 
     const handleActivity = () => {
-      // `lastActivityRef` tracks the time of the last TIMER RESET (updated by
-      // resetTimers), not the last raw event. Debouncing against the last reset
-      // means continuous activity still re-arms the timers every minute — keying
-      // it to every event would let an active user reach the inactivity timeout.
       const now = Date.now();
-      const timeSinceLastReset = now - lastActivityRef.current;
+      const timeSinceLastActivity = now - lastActivityRef.current;
 
-      if (timeSinceLastReset > 60000 && !showWarningRef.current) {
+      // Only reset if more than 1 minute since last activity (debounce)
+      if (timeSinceLastActivity > 60000 && !showWarningRef.current) {
         resetTimersRef.current();
       }
+
+      lastActivityRef.current = now;
     };
 
     events.forEach((event) => {
