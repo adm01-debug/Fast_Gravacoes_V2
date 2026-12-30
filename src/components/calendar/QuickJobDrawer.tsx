@@ -16,7 +16,6 @@ import { toast } from 'sonner';
 import { format, addMinutes, parse } from 'date-fns';
 import { Loader2, Plus, Zap } from 'lucide-react';
 import { quickJobSchema, type QuickJobFormValues } from './quickJobSchema';
-import { useFormDraft } from '@/hooks/useFormDraft';
 
 interface QuickJobDrawerProps {
   open: boolean;
@@ -41,29 +40,27 @@ export function QuickJobDrawer({
 }: QuickJobDrawerProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // A.18.122: o agendamento rapido perde o que foi digitado se a aba fechar.
-  // O rascunho devolve os campos de texto; a tecnica e a maquina dependem do
-  // dia/horario escolhido no calendario, que e recalculado na abertura.
-  const { draft, clearDraft, watchForDraft } = useFormDraft<QuickJobFormValues>({ formId: 'quick-job' });
+  // A.18.122: o agendamento rapido tem 8 campos e fecha sem aviso ao trocar de
+  // dia; a aba fechada no meio perdia OS, cliente, produto e horario.
+  const { user } = useAuth();
+  const { draft: rascunho, saveDraft: salvarRascunho, clearDraft: limparRascunho } =
+    useFormDraft<QuickJobFormValues>({ formId: 'quick-job', userId: user?.id });
+  const rascunhoAvisado = useRef(false);
+  const enviando = useRef(false);
 
-  const { control, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<QuickJobFormValues>({
+  const { control, handleSubmit, setValue, watch, reset, getValues, formState: { errors } } = useForm<QuickJobFormValues>({
     resolver: zodResolver(quickJobSchema),
-    defaultValues: {
-      order_number: draft?.values.order_number ?? '',
-      client: draft?.values.client ?? '',
-      product: draft?.values.product ?? '',
-      quantity: draft?.values.quantity ?? '',
+    defaultValues: rascunho?.values ?? {
+      order_number: '',
+      client: '',
+      product: '',
+      quantity: '',
       technique_id: '',
       machine_id: '',
       start_time: '',
       end_time: '',
     }
   });
-
-  useEffect(() => {
-    const desligar = watchForDraft(watch);
-    return desligar;
-  }, [watchForDraft, watch]);
 
   const techniqueId = watch('technique_id');
   const availableMachines = machines.filter(m => m.technique_id === techniqueId);
@@ -73,7 +70,6 @@ export function QuickJobDrawer({
   const descartar = useCallback(() => {
     limparRascunho();
     reset();
-    clearDraft();
     if (selectedMachineId) {
       const machine = machines.find(m => m.id === selectedMachineId);
       if (machine) {
@@ -86,7 +82,7 @@ export function QuickJobDrawer({
       setValue('start_time', inicio);
       setValue('end_time', format(addMinutes(parse(inicio, 'HH:mm', new Date()), 60), 'HH:mm'));
     }
-  }, [reset, setValue, selectedMachineId, selectedTime, machines, clearDraft]);
+  }, [reset, setValue, selectedMachineId, selectedTime, machines, limparRascunho]);
   useDirtyForm(open && sujo, descartar);
 
   // A.18.122: grava a cada alteracao e apaga quando nada foi digitado. O
@@ -177,7 +173,7 @@ export function QuickJobDrawer({
       }
 
       toast.success('Job agendado com sucesso!');
-      clearDraft();
+      limparRascunho();
       onSuccess();
       onOpenChange(false);
     } catch {
