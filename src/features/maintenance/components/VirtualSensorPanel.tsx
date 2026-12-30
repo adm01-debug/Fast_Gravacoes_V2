@@ -150,7 +150,7 @@ export function VirtualSensorPanel({ machineId }: VirtualSensorPanelProps) {
           </CardTitle>
           <div className="flex items-center gap-2">
             <div className={`h-2 w-2 rounded-full ${ultima ? (ultima.source === 'simulado' ? 'bg-warning' : 'bg-success') : 'bg-muted-foreground'}`} />
-            <span className="text-xs font-medium text-muted-foreground uppercase">
+            <span className="text-[10px] font-medium text-muted-foreground uppercase">
               {ultima ? `${ROTULO_ORIGEM[ultima.source] ?? ultima.source} · ${formatarHora(ultima.recorded_at)}` : 'Sem leitura'}
             </span>
             <Button
@@ -193,22 +193,22 @@ export function VirtualSensorPanel({ machineId }: VirtualSensorPanelProps) {
             <div className="grid grid-cols-2 md:grid-cols-4 border-b border-border/50">
               <div className="p-4 border-r border-border/50 flex flex-col items-center">
                 <Activity className="h-4 w-4 text-blue-500 mb-1" />
-                <span className="text-xs text-muted-foreground uppercase">Vibração</span>
+                <span className="text-[10px] text-muted-foreground uppercase">Vibração</span>
                 <span className="text-xl font-bold text-title">{valor(ultima.vibration, 2, 'mm/s')}</span>
               </div>
               <div className="p-4 border-r border-border/50 flex flex-col items-center">
                 <Thermometer className="h-4 w-4 text-warning mb-1" />
-                <span className="text-xs text-muted-foreground uppercase">Temp</span>
+                <span className="text-[10px] text-muted-foreground uppercase">Temp</span>
                 <span className="text-xl font-bold text-title">{valor(ultima.temperature, 1, '°C')}</span>
               </div>
               <div className="p-4 border-r border-border/50 flex flex-col items-center">
                 <Zap className="h-4 w-4 text-yellow-500 mb-1" />
-                <span className="text-xs text-muted-foreground uppercase">Potência</span>
+                <span className="text-[10px] text-muted-foreground uppercase">Potência</span>
                 <span className="text-xl font-bold text-title">{valor(ultima.power_w, 0, 'W')}</span>
               </div>
               <div className="p-4 flex flex-col items-center">
                 <Gauge className="h-4 w-4 text-primary mb-1" />
-                <span className="text-xs text-muted-foreground uppercase">Rotação</span>
+                <span className="text-[10px] text-muted-foreground uppercase">Rotação</span>
                 <span className="text-xl font-bold text-title">{valor(ultima.speed_rpm, 0, 'rpm')}</span>
               </div>
             </div>

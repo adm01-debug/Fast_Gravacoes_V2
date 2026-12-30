@@ -76,7 +76,7 @@ export const AuditEntryCard = memo(function AuditEntryCard({ entry }: AuditEntry
             {transicaoDeStatus && (
               <div className="flex items-center gap-2 mt-2">
                 <span className="text-xs text-muted-foreground italic">Alterado para:</span>
-                            <Badge variant="outline" className={cn("text-xs uppercase font-bold", getStatusColor(String(novoStatus)))}>
+                            <Badge variant="outline" className={cn("text-[10px] uppercase font-bold", getStatusColor(String(novoStatus)))}>
                               {String(novoStatus)}
                 </Badge>
               </div>
@@ -96,7 +96,7 @@ export const AuditEntryCard = memo(function AuditEntryCard({ entry }: AuditEntry
       {entry.changed_fields && entry.changed_fields.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {entry.changed_fields.map((field) => (
-            <Badge key={field} variant="outline" className="text-xs uppercase font-bold bg-muted/30">
+            <Badge key={field} variant="outline" className="text-[10px] uppercase font-bold bg-muted/30">
               {field}
             </Badge>
           ))}

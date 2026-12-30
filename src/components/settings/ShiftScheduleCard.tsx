@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Clock } from 'lucide-react';
 import { useBusinessConfig } from '@/features/admin';
 import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
-import { toast } from 'sonner';
+import { toast } from '@/hooks/use-toast';
 import { showErrorToast } from '@/lib/errorHandling';
 import {
   DEFAULT_SHIFT_SCHEDULE,
@@ -46,7 +46,11 @@ export function ShiftScheduleCard() {
   const salvar = async () => {
     const normalizado = normalizeShiftSchedule(rascunho);
     if (JSON.stringify(normalizado) !== JSON.stringify(rascunho)) {
-      toast.error('Horários encadeados', { description: 'Cada turno precisa terminar exatamente quando o próximo começa.' });
+      toast({
+        title: 'Horários encadeados',
+        description: 'Cada turno precisa terminar exatamente quando o próximo começa.',
+        variant: 'destructive',
+      });
       return;
     }
     try {
@@ -54,7 +58,7 @@ export function ShiftScheduleCard() {
         key: 'shift_schedule',
         value: normalizado as unknown as Record<string, { start: number; end: number; label: string }>,
       });
-      toast('Turnos atualizados', { description: 'Passagem de turno e OEE já usam os novos horários.' });
+      toast({ title: 'Turnos atualizados', description: 'Passagem de turno e OEE já usam os novos horários.' });
     } catch (erro) {
       showErrorToast(erro, 'Não foi possível salvar os turnos');
     }
@@ -85,7 +89,7 @@ export function ShiftScheduleCard() {
               <p className="text-xs text-muted-foreground">{shiftLabelWithHours(chave, rascunho)}</p>
             </div>
             <div className="space-y-1">
-              <Label htmlFor={`turno-${chave}-inicio`} className="text-xs uppercase text-muted-foreground">Início</Label>
+              <Label htmlFor={`turno-${chave}-inicio`} className="text-[10px] uppercase text-muted-foreground">Início</Label>
               <Select
                 value={String(rascunho[chave].start)}
                 onValueChange={(v) => alterar(chave, 'start', Number(v))}
@@ -95,7 +99,7 @@ export function ShiftScheduleCard() {
               </Select>
             </div>
             <div className="space-y-1">
-              <Label htmlFor={`turno-${chave}-fim`} className="text-xs uppercase text-muted-foreground">Fim</Label>
+              <Label htmlFor={`turno-${chave}-fim`} className="text-[10px] uppercase text-muted-foreground">Fim</Label>
               <Select
                 value={String(rascunho[chave].end)}
                 onValueChange={(v) => alterar(chave, 'end', Number(v))}

@@ -61,7 +61,7 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
       {/* Sheet Selection if multiple exist */}
       {relevantSheets.length > 1 && (
         <section className="space-y-2">
-          <h4 className="text-xs font-bold uppercase tracking-widest text-muted-foreground px-1">Documentos Disponíveis</h4>
+          <h4 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground px-1">Documentos Disponíveis</h4>
           <div className="flex flex-wrap gap-2">
             {relevantSheets.map(sheet => (
               <Badge
@@ -98,14 +98,14 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
                     {selectedSheet.setup_instructions}
                   </p>
                 ) : (
-                  <p className="text-xs italic text-muted-foreground">Instruções de setup não especificadas.</p>
+                  <p className="text-[10px] italic text-muted-foreground">Instruções de setup não especificadas.</p>
                 )}
 
                 {selectedSheet.machine_settings && Object.keys(selectedSheet.machine_settings).length > 0 && (
                   <div className="mt-4 grid grid-cols-2 gap-2">
                     {Object.entries(selectedSheet.machine_settings).map(([key, value]) => (
                       <div key={key} className="p-2 rounded bg-background border border-border/30">
-                        <p className="text-xs font-bold uppercase text-muted-foreground">{key}</p>
+                        <p className="text-[10px] font-bold uppercase text-muted-foreground">{key}</p>
                         <p className="text-xs font-mono">{String(value)}</p>
                       </div>
                     ))}
@@ -127,7 +127,7 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
                     {selectedSheet.quality_requirements}
                   </p>
                 ) : (
-                  <p className="text-xs italic text-muted-foreground">Requisitos de qualidade não especificados.</p>
+                  <p className="text-[10px] italic text-muted-foreground">Requisitos de qualidade não especificados.</p>
                 )}
               </CardContent>
             </Card>
@@ -144,13 +144,13 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
               <CardContent className="p-4 pt-0 space-y-3">
                 {selectedSheet.tooling_specifications && (
                    <div className="space-y-1">
-                      <p className="text-xs font-bold uppercase text-muted-foreground">Ferramental</p>
+                      <p className="text-[10px] font-bold uppercase text-muted-foreground">Ferramental</p>
                       <p className="text-xs">{selectedSheet.tooling_specifications}</p>
                    </div>
                 )}
                 {selectedSheet.ink_specifications && (
                    <div className="space-y-1">
-                      <p className="text-xs font-bold uppercase text-muted-foreground">Tintas/Químicos</p>
+                      <p className="text-[10px] font-bold uppercase text-muted-foreground">Tintas/Químicos</p>
                       <p className="text-xs">{selectedSheet.ink_specifications}</p>
                    </div>
                 )}
@@ -170,7 +170,7 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
                     {selectedSheet.failure_scenarios}
                   </p>
                 ) : (
-                  <p className="text-xs italic text-muted-foreground">Nenhum cenário de falha mapeado.</p>
+                  <p className="text-[10px] italic text-muted-foreground">Nenhum cenário de falha mapeado.</p>
                 )}
               </CardContent>
             </Card>
@@ -189,7 +189,7 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
               {documentsError ? (
                 <div className="p-4 rounded-lg border border-destructive/30 bg-destructive/5 text-center space-y-2">
                   <p className="text-xs font-bold text-destructive">Não foi possível carregar os arquivos técnicos</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[10px] text-muted-foreground">
                     A leitura falhou, então esta lista pode estar incompleta ou desatualizada.
                   </p>
                   <Button variant="outline" size="sm" onClick={() => void refetchDocuments()}>
@@ -207,15 +207,15 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs font-bold truncate">{doc.title}</p>
-                          <p className="text-xs text-muted-foreground uppercase">{doc.file_type.split('/')[1] || 'PDF'} • {(doc.file_size / 1024 / 1024).toFixed(1)} MB</p>
+                          <p className="text-[10px] text-muted-foreground uppercase">{doc.file_type.split('/')[1] || 'PDF'} • {(doc.file_size / 1024 / 1024).toFixed(1)} MB</p>
                         </div>
                       </div>
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
                         asChild
-                       aria-label="Baixar">
+                      >
                         <StoredEvidenceLink stored={doc.file_url} bucket="technical-documents" download={doc.file_name}>
                           <Download className="h-4 w-4" aria-hidden="true" />
                           <span className="sr-only">{`Baixar ${doc.title}`}</span>
@@ -233,7 +233,7 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
               <Lightbulb className="h-4 w-4" />
               <h5 className="text-xs font-bold uppercase tracking-wider">Desafios e Dicas</h5>
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed italic">
+            <p className="text-[10px] text-muted-foreground leading-relaxed italic">
               {selectedSheet.challenges_notes || 'Siga as orientações acima para garantir a conformidade do produto.'}
             </p>
           </div>
