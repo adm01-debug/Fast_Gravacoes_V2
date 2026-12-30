@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "13.0.5"
   }
   public: {
     Tables: {
@@ -777,42 +777,6 @@ export type Database = {
         }
         Relationships: []
       }
-      gamification_rewards: {
-        Row: {
-          color_class: string | null
-          cost_points: number
-          created_at: string | null
-          description: string | null
-          icon: string | null
-          id: string
-          is_active: boolean | null
-          name: string
-          stock: number | null
-        }
-        Insert: {
-          color_class?: string | null
-          cost_points: number
-          created_at?: string | null
-          description?: string | null
-          icon?: string | null
-          id?: string
-          is_active?: boolean | null
-          name: string
-          stock?: number | null
-        }
-        Update: {
-          color_class?: string | null
-          cost_points?: number
-          created_at?: string | null
-          description?: string | null
-          icon?: string | null
-          id?: string
-          is_active?: boolean | null
-          name?: string
-          stock?: number | null
-        }
-        Relationships: []
-      }
       gamification_settings: {
         Row: {
           created_at: string
@@ -1092,7 +1056,6 @@ export type Database = {
           lost_pieces: number | null
           machine_id: string | null
           notes: string | null
-          operator_id: string | null
           order_number: string
           priority: string
           produced_quantity: number | null
@@ -1102,7 +1065,6 @@ export type Database = {
           quantity: number
           rework_reason: string | null
           scheduled_date: string | null
-          sort_order: number | null
           start_time: string | null
           status: string
           technique_id: string
@@ -1122,7 +1084,6 @@ export type Database = {
           lost_pieces?: number | null
           machine_id?: string | null
           notes?: string | null
-          operator_id?: string | null
           order_number: string
           priority?: string
           produced_quantity?: number | null
@@ -1132,7 +1093,6 @@ export type Database = {
           quantity: number
           rework_reason?: string | null
           scheduled_date?: string | null
-          sort_order?: number | null
           start_time?: string | null
           status?: string
           technique_id: string
@@ -1152,7 +1112,6 @@ export type Database = {
           lost_pieces?: number | null
           machine_id?: string | null
           notes?: string | null
-          operator_id?: string | null
           order_number?: string
           priority?: string
           produced_quantity?: number | null
@@ -1162,7 +1121,6 @@ export type Database = {
           quantity?: number
           rework_reason?: string | null
           scheduled_date?: string | null
-          sort_order?: number | null
           start_time?: string | null
           status?: string
           technique_id?: string
@@ -2235,39 +2193,6 @@ export type Database = {
         }
         Relationships: []
       }
-      operator_skills: {
-        Row: {
-          certified_at: string | null
-          created_at: string | null
-          expires_at: string | null
-          id: string
-          operator_id: string
-          skill_level: Database["public"]["Enums"]["skill_level"]
-          technique_id: string
-          updated_at: string | null
-        }
-        Insert: {
-          certified_at?: string | null
-          created_at?: string | null
-          expires_at?: string | null
-          id?: string
-          operator_id: string
-          skill_level?: Database["public"]["Enums"]["skill_level"]
-          technique_id: string
-          updated_at?: string | null
-        }
-        Update: {
-          certified_at?: string | null
-          created_at?: string | null
-          expires_at?: string | null
-          id?: string
-          operator_id?: string
-          skill_level?: Database["public"]["Enums"]["skill_level"]
-          technique_id?: string
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
       operator_status_audit: {
         Row: {
           action: string
@@ -2795,80 +2720,6 @@ export type Database = {
           window_seconds?: number
         }
         Relationships: []
-      }
-      report_templates: {
-        Row: {
-          columns: string[]
-          created_at: string
-          filters: Json | null
-          format_type: string | null
-          id: string
-          is_public: boolean | null
-          name: string
-          table_name: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          columns: string[]
-          created_at?: string
-          filters?: Json | null
-          format_type?: string | null
-          id?: string
-          is_public?: boolean | null
-          name: string
-          table_name: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          columns?: string[]
-          created_at?: string
-          filters?: Json | null
-          format_type?: string | null
-          id?: string
-          is_public?: boolean | null
-          name?: string
-          table_name?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      reward_redemptions: {
-        Row: {
-          created_at: string | null
-          id: string
-          points_spent: number
-          reward_id: string
-          status: string | null
-          user_id: string
-        }
-        Insert: {
-          created_at?: string | null
-          id?: string
-          points_spent: number
-          reward_id: string
-          status?: string | null
-          user_id: string
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          points_spent?: number
-          reward_id?: string
-          status?: string | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "reward_redemptions_reward_id_fkey"
-            columns: ["reward_id"]
-            isOneToOne: false
-            referencedRelation: "gamification_rewards"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       role_permissions: {
         Row: {
@@ -3839,41 +3690,6 @@ export type Database = {
           {
             foreignKeyName: "technical_sheet_tips_technical_sheet_id_fkey"
             columns: ["technical_sheet_id"]
-            isOneToOne: false
-            referencedRelation: "technical_sheets"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      technical_sheet_versions: {
-        Row: {
-          created_at: string
-          created_by: string | null
-          data: Json
-          id: string
-          sheet_id: string
-          version_number: number
-        }
-        Insert: {
-          created_at?: string
-          created_by?: string | null
-          data: Json
-          id?: string
-          sheet_id: string
-          version_number: number
-        }
-        Update: {
-          created_at?: string
-          created_by?: string | null
-          data?: Json
-          id?: string
-          sheet_id?: string
-          version_number?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "technical_sheet_versions_sheet_id_fkey"
-            columns: ["sheet_id"]
             isOneToOne: false
             referencedRelation: "technical_sheets"
             referencedColumns: ["id"]
@@ -4918,7 +4734,6 @@ export type Database = {
     Enums: {
       app_role: "coordinator" | "operator" | "manager"
       sheet_status: "draft" | "published" | "review_needed"
-      skill_level: "basic" | "advanced" | "expert"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -5048,7 +4863,6 @@ export const Constants = {
     Enums: {
       app_role: ["coordinator", "operator", "manager"],
       sheet_status: ["draft", "published", "review_needed"],
-      skill_level: ["basic", "advanced", "expert"],
     },
   },
 } as const
