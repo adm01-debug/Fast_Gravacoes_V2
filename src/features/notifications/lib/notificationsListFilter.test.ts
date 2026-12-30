@@ -21,6 +21,16 @@ function prefs(overrides: Partial<Record<string, Partial<NotificationPreferences
     groupSimilar: true,
     soundEnabled: true,
     vibrationEnabled: true,
+    realtimeAlerts: {
+      delayedJobs: true,
+      lowBuffer: true,
+      criticalBuffer: true,
+      bottleneck: true,
+      statusChanges: false,
+      productionComplete: false,
+      goalAlerts: true,
+      oeeAlerts: true,
+    },
   };
 }
 
