@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
-import { createClient } from "npm:@supabase/supabase-js@2.119.0"
+import { createClient } from "npm:@supabase/supabase-js"
 import { requireCronSecret } from "../_shared/cronAuth.ts"
 
 
@@ -148,10 +148,7 @@ serve(async (req) => {
           .select('id, priority, created_at, order_number')
           .eq('technique_id', technique.id)
           .eq('status', 'queue')
-          // A busca precisa trazer o que o negocio considera primeiro: sem ordenar
-          // por prioridade aqui, uma OS urgente criada depois das 20 primeiras da
-          // fila nunca chegava no primeiro lote e o sort em JS abaixo nao a via.
-          .order('priority', { ascending: true })
+          .order('created_at', { ascending: true }) // Default fallback
           .limit(20)
 
         if (queueError) {
@@ -186,29 +183,7 @@ serve(async (req) => {
               .eq('status', 'queue')
 
             if (updateError) {
-              // O gatilho de transicao do banco pode recusar o lote inteiro por
-              // causa de uma OS; nesse caso cada OS e tentada separadamente.
-              const promoted: string[] = []
-              for (const job of jobsToPromote) {
-                const { error: oneError } = await supabaseClient
-                  .from('jobs')
-                  .update({ status: 'ready', updated_at: new Date().toISOString() })
-                  .eq('id', job.id)
-                  .eq('status', 'queue')
-                if (oneError) {
-                  console.error(`Error promoting job ${job.order_number}:`, oneError)
-                } else {
-                  promoted.push(job.order_number)
-                }
-              }
-              if (promoted.length > 0) {
-                console.log(`Promoted ${promoted.length} jobs for ${technique.name} (one by one)`)
-                results.push({
-                  technique: technique.name,
-                  count: promoted.length,
-                  jobs: promoted,
-                })
-              }
+              console.error(`Error promoting jobs for ${technique.name}:`, updateError)
             } else {
               console.log(`Promoted ${jobIds.length} jobs for ${technique.name}`)
               results.push({
