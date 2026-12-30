@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { parseOrError } from "../_shared/validate.ts";
+import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { validateIPRequestSchema } from "../_shared/validation.ts";
 
 // IPv4-only general-prefix CIDR match (any /0-/32, not just /8, /16, /24).
@@ -62,14 +63,15 @@ serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const parsed = await parseOrError(validateIPRequestSchema, req, { corsHeaders: getCorsHeaders(req) });
+    const parsed = await parseOrError(validateIPRequestSchema, req, { corsHeaders: getCorsHeaders(req), requestId: getOrCreateRequestId(req) });
     if (parsed.response) return parsed.response;
     const { user_id, user_email, user_agent, action, failure_reason } = parsed.data;
     // Server-derived — never trust a client-supplied IP for an allowlist decision.
     const ip_address = getClientIp(req);
 
-    // Abuse mitigation: este endpoint é público (verify_jwt = false) e grava em
-    // login_audit. Limitamos por IP para impedir enumeração/flood de registros.
+    // Abuse mitigation: o gateway exige JWT válido (verify_jwt = true em
+    // config.toml) mas qualquer sessão pode gravar em login_audit.
+    // Limitamos por IP para impedir enumeração/flood de registros.
     const limited = await checkRateLimit(supabase, {
       endpoint: 'validate-login-ip',
       identity: { ip: ip_address },
