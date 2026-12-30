@@ -1,32 +1,25 @@
-import { useState, useMemo, useId } from 'react';
+import { useState, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { format } from 'date-fns';
-import { Activity, Plus, AlertTriangle, CheckCircle, TrendingUp, Target, Settings, BrainCircuit, Sparkles, ArrowRightLeft, FileSpreadsheet, History, Save, Pencil, Trash2 } from 'lucide-react';
+import { Activity, Plus, AlertTriangle, CheckCircle, TrendingUp, Target, Settings, BrainCircuit, Sparkles, ArrowRightLeft, FileSpreadsheet } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { EmptyState } from '@/components/ui/empty-state';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useSPCParameters, useSPCMeasurements, useSPCAlerts, useSPCCapability, useSPCMutations, amostrasValidas, calculateCapabilityIndices, detectRunRules, SPCParameter, SPCMeasurement } from '@/features/analytics/hooks/useSPC';
+import { useSPCParameters, useSPCMeasurements, useSPCAlerts, useSPCMutations, calculateCapabilityIndices, detectRunRules, SPCParameter } from '@/features/analytics/hooks/useSPC';
 import { SPCCreateParameterModal } from '@/features/analytics/components/spc/SPCCreateParameterModal';
-import { SPCParameterEditModal, type SPCParameterEditValues } from '@/features/analytics/components/spc/SPCParameterEditModal';
 import { SPCControlChart } from '@/features/analytics/components/spc/SPCControlChart';
 import { QualityHistogram } from '@/features/analytics/components/spc/QualityHistogram';
 import { exportSPCReport } from '@/lib/spcExport';
-import { formatDateOnly } from '@/lib/dateUtils';
 import { toast } from 'sonner';
-import { usePageTitle } from '@/hooks/usePageTitle';
-import { useVirtualRows } from '@/hooks/useVirtualRows';
-import { formatarNumero } from '@/lib/format';
 
 export default function SPCDashboard() {
-  usePageTitle("SPC — Controle Estatístico");
-  const campoUid = useId();
   const [selectedParameter, setSelectedParameter] = useState<SPCParameter | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showMeasurementModal, setShowMeasurementModal] = useState(false);
@@ -36,56 +29,42 @@ export default function SPCDashboard() {
     upper_spec_limit: 0, lower_spec_limit: 0, sample_size: 5, frequency_minutes: 60, product_name: ''
   });
 
-  const { data: parameters, isLoading: loadingParams, error: parametersError, refetch: refetchParameters } = useSPCParameters();
-  const { data: measurements, error: measurementsError } = useSPCMeasurements(selectedParameter?.id || null, 50);
-  // A.9.9: amostra anulada continua no historico (riscada na tabela) mas fica
-  // fora do grafico, dos indices de capacidade e das contagens.
-  const amostrasValidasCalc = useMemo(() => amostrasValidas(measurements ?? []), [measurements]);
-  const amostrasVirtual = useVirtualRows(measurements ?? [], 41);
-  const { scrollRef: amostrasScrollRef, bodyStyle: amostrasBodyStyle, rowStyle: amostrasRowStyle, rows: amostrasRows } = amostrasVirtual;
-
-  const { data: alerts, error: alertsError } = useSPCAlerts(true);
-  const {
-    data: lastCapability,
-    isLoading: loadingCapability,
-    isError: capabilityError,
-  } = useSPCCapability(selectedParameter?.id || null);
-  const { createParameter, updateParameter, deleteMeasurement, addMeasurement, acknowledgeAlert, calculateControlLimits, saveCapabilitySnapshot } = useSPCMutations();
-  const [paramEmEdicao, setParamEmEdicao] = useState<SPCParameter | null>(null);
-  const [amostraParaAnular, setAmostraParaAnular] = useState<SPCMeasurement | null>(null);
-  const [motivoAnulacao, setMotivoAnulacao] = useState('');
+  const { data: parameters, isLoading: loadingParams } = useSPCParameters();
+  const { data: measurements } = useSPCMeasurements(selectedParameter?.id || null, 50);
+  const { data: alerts } = useSPCAlerts(true);
+  const { createParameter, addMeasurement, acknowledgeAlert, calculateControlLimits } = useSPCMutations();
 
   const chartData = useMemo(() => {
-    if (!selectedParameter) return [];
-    return [...amostrasValidasCalc].reverse().map((m) => ({
+    if (!measurements || !selectedParameter) return [];
+    return [...measurements].reverse().map((m) => ({
       sample: m.sample_number, mean: m.mean_value, range: m.range_value,
       ucl: selectedParameter.upper_control_limit, lcl: selectedParameter.lower_control_limit,
       usl: selectedParameter.upper_spec_limit, lsl: selectedParameter.lower_spec_limit,
       target: selectedParameter.target_value, inControl: m.is_in_control
     }));
-  }, [amostrasValidasCalc, selectedParameter]);
+  }, [measurements, selectedParameter]);
 
   const capability = useMemo(() => {
-    if (!selectedParameter || amostrasValidasCalc.length === 0) return null;
-    return calculateCapabilityIndices(amostrasValidasCalc, selectedParameter.upper_spec_limit, selectedParameter.lower_spec_limit);
-  }, [amostrasValidasCalc, selectedParameter]);
+    if (!measurements || !selectedParameter) return null;
+    return calculateCapabilityIndices(measurements, selectedParameter.upper_spec_limit, selectedParameter.lower_spec_limit);
+  }, [measurements, selectedParameter]);
 
   const runRuleViolations = useMemo(() => {
-    if (!selectedParameter || !selectedParameter.upper_control_limit || !selectedParameter.lower_control_limit) return [];
+    if (!measurements || !selectedParameter || !selectedParameter.upper_control_limit || !selectedParameter.lower_control_limit) return [];
     return detectRunRules(
-      amostrasValidasCalc,
+      measurements,
       selectedParameter.upper_control_limit,
       selectedParameter.lower_control_limit,
       selectedParameter.target_value
     );
-  }, [amostrasValidasCalc, selectedParameter]);
+  }, [measurements, selectedParameter]);
 
   const stats = {
     total: parameters?.length || 0,
     active: parameters?.filter(p => p.is_active).length || 0,
     alertCount: alerts?.length || 0,
-    inControl: amostrasValidasCalc.filter(m => m.is_in_control).length,
-    outOfControl: amostrasValidasCalc.filter(m => !m.is_in_control).length
+    inControl: measurements?.filter(m => m.is_in_control).length || 0,
+    outOfControl: measurements?.filter(m => !m.is_in_control).length || 0
   };
 
   const handleCreateParameter = () => {
@@ -114,31 +93,10 @@ export default function SPCDashboard() {
     try {
       await exportSPCReport(selectedParameter, measurements, capability);
       toast.success('Relatório SPC gerado com sucesso!');
-    } catch {
+    } catch (err) {
 
       toast.error('Erro ao gerar relatório PDF.');
     }
-  };
-
-  const handleSaveCapability = () => {
-    if (!selectedParameter || !capability || !measurements || measurements.length === 0) {
-      toast.error('Selecione um parâmetro com medições suficientes (mínimo 5) para registrar a capacidade.');
-      return;
-    }
-    // Período analisado = janela das medições que alimentaram o Cp/Cpk.
-    // period_start/period_end são DATE: manda o dia LOCAL (fuso do usuário), não
-    // o timestamp ISO — medição das 23h em Brasília cai no dia seguinte em UTC.
-    const momentos = measurements.map(m => m.measured_at).sort();
-    saveCapabilitySnapshot.mutate({
-      parameter_id: selectedParameter.id,
-      period_start: formatDateOnly(new Date(momentos[0])),
-      period_end: formatDateOnly(new Date(momentos[momentos.length - 1])),
-      sample_count: measurements.length,
-      mean: capability.mean,
-      std_deviation: capability.stdDev,
-      cp: capability.cp,
-      cpk: capability.cpk,
-    });
   };
 
   const handleGenerateAIPlan = () => {
@@ -172,25 +130,9 @@ export default function SPCDashboard() {
     });
   };
 
-  // Etapa 168: sem isto, um erro de leitura aparecia como "nenhum parametro
-  // cadastrado", e o usuario podia recadastrar por cima do dado existente.
-  if (parametersError || alertsError || measurementsError) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6 lg:p-8">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar o controle estatístico"
-            description="A leitura dos parâmetros, das medições ou dos alertas falhou, então esta tela não mostra o estado real do processo. Nada foi alterado: tente novamente."
-            action={{ label: 'Tentar novamente', onClick: () => void refetchParameters() }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
-
   return (
     <MainLayout>
+      <Helmet><title>SPC - Controle Estatístico | Qualidade + Velocidade</title></Helmet>
       <div className="space-y-6">
         <Breadcrumbs />
         <div className="flex items-center justify-between">
@@ -238,7 +180,7 @@ export default function SPCDashboard() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-2">
                  <AlertTriangle className={cn("h-5 w-5", stats.outOfControl > 0 ? "text-red-500 animate-pulse" : "text-muted-foreground")} />
-                 {stats.outOfControl > 0 && <Badge variant="destructive" className="text-[11px] font-black uppercase animate-bounce">Ação Requerida</Badge>}
+                 {stats.outOfControl > 0 && <Badge variant="destructive" className="text-[9px] font-black uppercase animate-bounce">Ação Requerida</Badge>}
               </div>
               <p className={cn("text-3xl font-black", stats.outOfControl > 0 ? "text-red-500" : "text-foreground")}>{stats.outOfControl}</p>
               <p className="text-xs text-muted-foreground uppercase font-bold tracking-widest">Fora de Controle</p>
@@ -251,7 +193,7 @@ export default function SPCDashboard() {
                  <TrendingUp className="h-5 w-5 text-warning" />
                  <Badge variant="outline" className="text-[10px] font-black uppercase text-warning border-warning/30">Capacidade</Badge>
               </div>
-              <p className="text-3xl font-black text-warning">{formatarNumero(capability?.cpk, 2)}</p>
+              <p className="text-3xl font-black text-warning">{capability?.cpk?.toFixed(2) || '-'}</p>
               <p className="text-xs text-muted-foreground uppercase font-bold tracking-widest">Cpk (Índice Médio)</p>
             </CardContent>
           </Card>
@@ -265,14 +207,9 @@ export default function SPCDashboard() {
                 <div className="space-y-2">
                   {parameters.map(param => (
                     <div key={param.id} role="button" tabIndex={0} aria-label={`Selecionar parâmetro ${param.name}`} className={`p-3 rounded-lg border cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${selectedParameter?.id === param.id ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'}`} onClick={() => setSelectedParameter(param)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedParameter(param); } }}>
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center justify-between">
                         <div><p className="font-medium">{param.name}</p><p className="text-sm text-muted-foreground">{param.target_value} {param.unit} (±{((param.upper_spec_limit - param.lower_spec_limit) / 2).toFixed(3)})</p></div>
-                        <div className="flex items-center gap-1">
-                          <Badge variant={param.is_active ? 'default' : 'secondary'}>{param.is_active ? 'Ativo' : 'Inativo'}</Badge>
-                          <Button size="icon" variant="ghost" aria-label={`Editar parâmetro ${param.name}`} onClick={(e) => { e.stopPropagation(); setParamEmEdicao(param); }}>
-                            <Pencil className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
+                        <Badge variant={param.is_active ? 'default' : 'secondary'}>{param.is_active ? 'Ativo' : 'Inativo'}</Badge>
                       </div>
                     </div>
                   ))}
@@ -319,59 +256,6 @@ export default function SPCDashboard() {
               </Card>
             )}
             {selectedParameter && (
-              <Card className="glass-card border-border/60 overflow-hidden">
-                <CardHeader className="py-3 bg-muted/40 border-b border-border/60">
-                  <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
-                    <History className="h-4 w-4" />
-                    Histórico de Capacidade do Processo
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="pt-4 space-y-4">
-                  {loadingCapability ? (
-                    <p className="text-xs text-muted-foreground font-medium">Carregando último registro...</p>
-                  ) : capabilityError ? (
-                    <p className="text-xs text-destructive font-medium">
-                      Não foi possível carregar o histórico de capacidade deste parâmetro.
-                    </p>
-                  ) : lastCapability ? (
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                      <div>
-                        <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Cp registrado</p>
-                        <p className="text-xl font-black">{formatarNumero(lastCapability.cp, 2) ?? '-'}</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Cpk registrado</p>
-                        <p className="text-xl font-black">{formatarNumero(lastCapability.cpk, 2) ?? '-'}</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Amostras</p>
-                        <p className="text-xl font-black">{lastCapability.sample_count}</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Calculado em</p>
-                        <p className="text-sm font-bold">{format(new Date(lastCapability.calculated_at), 'dd/MM/yyyy HH:mm')}</p>
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="text-xs text-muted-foreground font-medium italic">
-                      Nenhuma capacidade registrada para este parâmetro. Registre a atual para começar o histórico.
-                    </p>
-                  )}
-
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-2 text-[10px] font-bold uppercase h-8"
-                    onClick={handleSaveCapability}
-                    disabled={!capability || saveCapabilitySnapshot.isPending}
-                  >
-                    <Save className="h-3.5 w-3.5" />
-                    {saveCapabilitySnapshot.isPending ? 'Registrando...' : 'Registrar capacidade atual'}
-                  </Button>
-                </CardContent>
-              </Card>
-            )}
-            {selectedParameter && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <QualityHistogram parameter={selectedParameter} measurements={measurements || []} />
 
@@ -392,8 +276,8 @@ export default function SPCDashboard() {
                           <p className="text-xs font-bold uppercase">Ajuste de Tolerância</p>
                           <p className="text-[11px] text-muted-foreground leading-tight">
                             {capability && capability.cp >= 1.33
-                              ? `Com Cp de ${formatarNumero(capability.cp, 2)}, a tolerância pode ser reduzida em até ${Math.min(50, Math.floor((1 - 1.33 / capability.cp) * 100))}% mantendo Cp ≥ 1,33.`
-                              : `Cp de ${formatarNumero(capability?.cp, 2)}: sem margem para reduzir tolerância — primeiro reduza a variabilidade.`}
+                              ? `Com Cp de ${capability.cp.toFixed(2)}, a tolerância pode ser reduzida em até ${Math.min(50, Math.floor((1 - 1.33 / capability.cp) * 100))}% mantendo Cp ≥ 1,33.`
+                              : `Cp de ${(capability?.cp || 0).toFixed(2)}: sem margem para reduzir tolerância — primeiro reduza a variabilidade.`}
                           </p>
                         </div>
                       </div>
@@ -425,67 +309,6 @@ export default function SPCDashboard() {
                 </Card>
               </div>
             )}
-
-            {selectedParameter && measurements && measurements.length > 0 && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <History className="h-5 w-5" />Últimas Amostras — {selectedParameter.name}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {/* Etapa 154 (A.19.41): 200+ amostras por parametro; so as visiveis viram DOM. */}
-                  <div ref={amostrasScrollRef} className="h-[420px] overflow-auto rounded-md">
-                  <Table caption="Amostras do controle estatistico">
-                    <TableHeader className="sticky top-0 z-10 bg-card">
-                      <TableRow>
-                        <TableHead>Amostra</TableHead>
-                        <TableHead>Média</TableHead>
-                        <TableHead>Amplitude</TableHead>
-                        <TableHead>Desvio</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Ações</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody style={amostrasBodyStyle}>
-                      {amostrasRows.map(({ item: m, key: _key, ...row }) => (
-                        <TableRow key={m.id} style={amostrasRowStyle(row)} className={cn('bg-card', m.voided_at && 'opacity-60')}>
-                          <TableCell className={cn(m.voided_at && 'line-through')}>#{m.sample_number}</TableCell>
-                          <TableCell className={cn(m.voided_at && 'line-through')}>{m.mean_value} {selectedParameter.unit}</TableCell>
-                          <TableCell>{m.range_value}</TableCell>
-                          <TableCell>{m.std_deviation}</TableCell>
-                          <TableCell>
-                            {m.voided_at ? (
-                              <Badge variant="outline" title={m.void_reason ?? undefined}>Anulada</Badge>
-                            ) : (
-                              <Badge variant={m.is_in_control ? 'secondary' : 'destructive'}>
-                                {m.is_in_control ? 'No controle' : (m.out_of_control_type || 'Fora de controle')}
-                              </Badge>
-                            )}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            {m.voided_at ? (
-                              <span className="text-xs text-muted-foreground">fora dos cálculos</span>
-                            ) : (
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="gap-1 text-destructive hover:text-destructive"
-                                aria-label={`Anular amostra ${m.sample_number}`}
-                                onClick={() => setAmostraParaAnular(m)}
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />Anular
-                              </Button>
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
           </div>
         </div>
 
@@ -493,7 +316,7 @@ export default function SPCDashboard() {
           <Card>
             <CardHeader><CardTitle className="flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-yellow-500" />Alertas SPC Ativos</CardTitle></CardHeader>
             <CardContent>
-              <Table caption="Alertas SPC ativos">
+              <Table>
                 <TableHeader><TableRow><TableHead>Parâmetro</TableHead><TableHead>Tipo</TableHead><TableHead>Descrição</TableHead><TableHead>Data</TableHead><TableHead className="text-right">Ações</TableHead></TableRow></TableHeader>
                 <TableBody>
                   {alerts.slice(0, 10).map(alert => (
@@ -512,50 +335,6 @@ export default function SPCDashboard() {
         )}
       </div>
 
-      <SPCParameterEditModal
-        key={paramEmEdicao?.id ?? 'nenhum'}
-        parameter={paramEmEdicao}
-        onOpenChange={(open) => { if (!open) setParamEmEdicao(null); }}
-        onSubmit={(id, values: SPCParameterEditValues) => updateParameter.mutate({ id, ...values }, { onSuccess: () => setParamEmEdicao(null) })}
-        isPending={updateParameter.isPending}
-      />
-
-      <Dialog open={amostraParaAnular !== null} onOpenChange={(open) => { if (!open) { setAmostraParaAnular(null); setMotivoAnulacao(''); } }}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Anular amostra #{amostraParaAnular?.sample_number}</DialogTitle>
-            <DialogDescription>
-              A amostra sai do gráfico e do cálculo de capacidade. A anulação fica registrada nos alertas do parâmetro.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-1`}>Motivo *</Label>
-              <Input id={`${campoUid}-1`}
-                value={motivoAnulacao}
-                onChange={(e) => setMotivoAnulacao(e.target.value)}
-                placeholder="Ex: leitura com instrumento descalibrado"
-              />
-            </div>
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => { setAmostraParaAnular(null); setMotivoAnulacao(''); }}>Cancelar</Button>
-              <Button
-                variant="destructive"
-                disabled={deleteMeasurement.isPending || motivoAnulacao.trim() === ''}
-                onClick={() => {
-                  if (!amostraParaAnular) return;
-                  deleteMeasurement.mutate({ measurement: amostraParaAnular, reason: motivoAnulacao.trim() }, {
-                    onSuccess: () => { setAmostraParaAnular(null); setMotivoAnulacao(''); },
-                  });
-                }}
-              >
-                Anular
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
       <SPCCreateParameterModal open={showCreateModal} onOpenChange={setShowCreateModal} newParam={newParam} onParamChange={setNewParam} onSubmit={handleCreateParameter} isPending={createParameter.isPending} />
 
       <Dialog open={showMeasurementModal} onOpenChange={setShowMeasurementModal}>
@@ -565,8 +344,8 @@ export default function SPCDashboard() {
             <div className="grid grid-cols-5 gap-2">
               {measurementValues.map((val, idx) => (
                 <div key={idx} className="space-y-1">
-                  <Label htmlFor={`${campoUid}-1`} className="text-xs">#{idx + 1}</Label>
-                  <Input id={`${campoUid}-1`} type="number" step="0.001" value={val} onChange={(e) => { const newVals = [...measurementValues]; newVals[idx] = e.target.value; setMeasurementValues(newVals); }} />
+                  <Label className="text-xs">#{idx + 1}</Label>
+                  <Input type="number" step="0.001" value={val} onChange={(e) => { const newVals = [...measurementValues]; newVals[idx] = e.target.value; setMeasurementValues(newVals); }} />
                 </div>
               ))}
             </div>
