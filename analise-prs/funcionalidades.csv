@@ -43,12 +43,12 @@ rota,pagina,roles_permitidos,tipo,status
 /gamification,GamificationPage,todos autenticados,protected,ativo
 /notifications,NotificationsPage,todos autenticados,protected,ativo
 /mfa-enrollment,MfaEnrollmentPage,todos autenticados,protected,ativo
-/integrations/bitrix24,Bitrix24ConfigPage,coordinator,protected,ativo — verify_jwt pendente (PENDENCIAS.md item 2)
+/integrations/bitrix24,Bitrix24ConfigPage,coordinator,protected,ativo — verify_jwt=false por desenho no config.toml (callback OAuth sem Bearer); a function autentica no handler
 /settings,SettingsPage,"coordinator,manager",protected,ativo
 /security,SecurityDashboard,"coordinator,manager",protected,ativo
 /audit,AuditTrailPage,"coordinator,manager",protected,ativo
 /master-api,MasterAPIPage,"coordinator,manager",protected,ativo — chave hardcoded removida (PR #118); arquivo existente com header redigido
-/code-quality,CodeQualityDashboard,"coordinator,manager",protected,ativo
+/code-quality,CodeQualityDashboard,"coordinator,manager",protected,removido — rota retirada na etapa 074 (nao existe em src/routes/AppRoutes.tsx)
 /admin/telemetria,AdminTelemetriaPage,"coordinator,manager",protected,ativo
 /admin/monitoring,SystemMonitoringPage,"coordinator,manager",protected,ativo
 /status,SystemStatusPage,todos autenticados,protected,ativo
