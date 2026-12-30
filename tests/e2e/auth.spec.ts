@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
-import { E2E_EMAIL, E2E_PASSWORD } from './helpers/credentials';
+import { login } from './helpers/e2e-setup';
+import { E2E_OPERATOR_EMAIL, E2E_OPERATOR_PASSWORD } from './helpers/credentials';
+import { expectDenied } from './helpers/e2e-setup';
 
 test.describe('Auth Flow - Login/Logout', () => {
   test.beforeEach(async ({ page }) => {
@@ -7,14 +9,11 @@ test.describe('Auth Flow - Login/Logout', () => {
   });
 
   test('should login successfully with valid credentials', async ({ page }) => {
-    // Fill login
-    await page.fill('#login-email', E2E_EMAIL);
-    await page.fill('#login-password', E2E_PASSWORD);
-    await page.click('button[type="submit"]');
+    await login(page);
 
     // Wait for navigation to dashboard
     await expect(page).toHaveURL('/', { timeout: 10000 });
-    
+
     // Check for dashboard content
     await expect(page.locator('h1').first()).toContainText('FAST GRAVAÇÕES');
     await expect(page.locator('aside')).toBeVisible();
@@ -33,9 +32,7 @@ test.describe('Auth Flow - Login/Logout', () => {
 
   test('should logout successfully', async ({ page }) => {
     // Login first
-    await page.fill('#login-email', E2E_EMAIL);
-    await page.fill('#login-password', E2E_PASSWORD);
-    await page.click('button[type="submit"]');
+    await login(page);
     await expect(page).toHaveURL('/');
 
     // Perform logout
@@ -54,46 +51,66 @@ test.describe('Protected Routes', () => {
     await expect(page).toHaveURL(/\/auth/);
   });
 
-  test('should redirect authenticated operator to restricted routes', async ({ page }) => {
-    // Login as operator
-    await page.goto('/auth');
-    // O proprio usuario E2E tem role operator — usa-lo (o email hardcoded
-    // 'operador@...' nao existe no auth do projeto canonico).
-    await page.fill('#login-email', E2E_EMAIL);
-    await page.fill('#login-password', E2E_PASSWORD);
-    await page.click('button[type="submit"]');
-    
-    // Wait for dashboard or redirection
-    // Based on ProtectedRoute.tsx, operator might be redirected to /operator
-    await page.waitForURL(url => url.pathname === '/' || url.pathname === '/operator');
-
-    // Aguardar a hidratacao de papeis (sidebar renderizada) antes de forcar
-    // rota restrita — ProtectedRoute decide apos carregar user_roles.
+  test('should allow authenticated coordinator into coordinator-only routes', async ({ page }) => {
+    // A conta E2E tem coordinator ativo (maior prioridade em
+    // AuthProvider.tsx — resolução determinística por role) e MFA
+    // verificado. Não existe rota nesta app restrita a manager/admin sem
+    // também permitir coordinator, então o teste de negação de acesso vira,
+    // na prática, um teste positivo: coordinator deve conseguir entrar em
+    // /settings (allowedRoles: ['coordinator', 'manager']).
+    await login(page);
     await expect(page.locator('aside')).toBeVisible({ timeout: 10000 });
 
-    // Try to access settings (manager/coordinator only)
+    await page.goto('/settings');
+    await expect(page).toHaveURL('/settings', { timeout: 10000 });
+  });
+
+  test('should deny an authenticated operator-only account from coordinator-only routes', async ({ page }) => {
+    // Conta dedicada só com operator ativo, sem MFA — a conta principal
+    // (E2E_EMAIL) tem coordinator ativo e não serve para testar negação de
+    // acesso por papel insuficiente. Ver helpers/credentials.ts.
+    test.skip(!E2E_OPERATOR_EMAIL || !E2E_OPERATOR_PASSWORD, 'E2E_OPERATOR_EMAIL/E2E_OPERATOR_PASSWORD não configurados');
+
+    await page.goto('/auth');
+    await page.fill('#login-email', E2E_OPERATOR_EMAIL!);
+    await page.fill('#login-password', E2E_OPERATOR_PASSWORD!);
+    await page.click('button[type="submit"]');
+    // O login do operador é um único round-trip (conta sem MFA), mas no gate E2E
+    // da main (run 49214738086, attempt 1) a navegação passou dos 15s de janela
+    // fixa do `waitForURL` e o teste ficou flaky. Poll reavalia o sinal e falha
+    // dizendo em que ponto travou.
+    await expect
+      .poll(async () => !page.url().includes('/auth'), {
+        timeout: 30_000,
+        message: 'login do operador não saiu de /auth',
+      })
+      .toBe(true);
+
     await page.goto('/settings');
 
-    // Should be redirected away from /settings (operator e barrado)
-    await expect.poll(() => page.url(), { timeout: 10000 }).not.toContain('/settings');
+    // ProtectedRoute renderiza a tela "Sem acesso a esta área" (etapa 161)
+    // quando o papel não está em allowedRoles (['coordinator', 'manager']).
+    // A negação é renderizada NA PRÓPRIA rota (AccessDeniedScreen) — desde a
+    // etapa 161 não há redirecionamento, então `not.toHaveURL` nunca poderia
+    // passar. A prova de negação é a tela de acesso negado aparecer.
+    await expectDenied(page);
+    // A tela de negação ocupa a área de conteúdo: nada de /settings vaza.
+    await expect(page.getByRole('heading', { name: /Configurações Avançadas/ })).toHaveCount(0);
   });
 });
 
 test.describe('Navigation', () => {
   test.beforeEach(async ({ page }) => {
-    // Login as admin for full access
-    await page.goto('/auth');
-    await page.fill('#login-email', E2E_EMAIL);
-    await page.fill('#login-password', E2E_PASSWORD);
-    await page.click('button[type="submit"]');
+    await login(page);
     await expect(page).toHaveURL('/');
   });
 
   test('should navigate between main sections', async ({ page }) => {
-    // O usuario E2E tem papel operator: /machines e /inventory exigem
-    // coordinator/manager e NAO aparecem na sidebar. O operator ve:
-    // Dashboard, Kanban, Manuseio/Embalagem e Design System.
-    await page.getByRole('link', { name: 'Kanban' }).click();
+    // A conta E2E tem coordinator ativo — Kanban é visível para
+    // coordinator/manager/operator.
+    // O mesmo rótulo aparece na barra de favoritos: escopar no menu lateral
+    // evita a violação de strict mode (dois links "Kanban" no DOM).
+    await page.locator('#main-navigation').getByRole('link', { name: 'Kanban' }).click();
     await expect(page).toHaveURL(/kanban/, { timeout: 10000 });
 
     // Navigate back to Dashboard using Brand Logo
@@ -119,3 +136,27 @@ test.describe('Navigation', () => {
   });
 });
 
+
+// Etapa 211 — a negação por papel tem caso dedicado (acima, com a conta
+// somente-operator) em vez de ser tolerada nos specs de conteúdo. Aqui a
+// asserção é estrita: rotas coordinator/manager NÃO podem exibir negativa
+// para a conta principal (que tem coordinator) nem podem ser servidas
+// parcialmente. Um regressão em ProtectedRoute/permissões quebra este caso.
+test.describe('Acesso por papel — estrito', () => {
+  const rotasCoordinator = ['/settings', '/admin/telemetria'];
+
+  test.beforeEach(async ({ page }) => {
+    await login(page);
+    await expect(page.locator('main')).toBeVisible({ timeout: 15_000 });
+  });
+
+  for (const rota of rotasCoordinator) {
+    test(`conta com coordinator acessa ${rota} sem negativa`, async ({ page }) => {
+      await page.goto(rota);
+      await expect(page).toHaveURL((url) => new URL(url).pathname === rota, { timeout: 15_000 });
+      await expect(
+        page.getByText(/acesso negado|sem permiss[ãa]o|forbidden|acesso restrito/i),
+      ).toHaveCount(0);
+    });
+  }
+});
