@@ -5,6 +5,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useHapticFeedback } from './use-haptic-feedback';
 import { SoundFeedback } from '@/lib/soundFeedback';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
+import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { useBackNavigation } from './use-back-navigation';
 
 export function useNavigationHotkeys() {
@@ -14,9 +15,12 @@ export function useNavigationHotkeys() {
   const { voltar } = useBackNavigation({ origin: 'hotkey' });
   const { confirmIfDirty } = useDirtyGuard();
   const queryClient = useQueryClient();
+  // A.18.109: atalhos desligados nas preferências não disparam nada.
+  const { preferences } = useUserPreferences();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (!preferences.shortcutsEnabled) return;
       // Don't trigger shortcuts if user is typing in an input or textarea
       const target = event.target as HTMLElement;
       if (
@@ -82,5 +86,5 @@ export function useNavigationHotkeys() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigate, location, trigger, voltar, confirmIfDirty, queryClient]);
+  }, [navigate, location, trigger, voltar, confirmIfDirty, queryClient, preferences.shortcutsEnabled]);
 }
