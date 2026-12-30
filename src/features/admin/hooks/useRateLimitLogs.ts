@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
@@ -134,6 +134,8 @@ export function useRateLimitSettings() {
 export function useSecurityEvents(limit = 100) {
   return useQuery({
     queryKey: ['security-events', limit],
+    // A.16.11: ao crescer o limite do "carregar mais", mantem a tabela na tela.
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('security_events')
