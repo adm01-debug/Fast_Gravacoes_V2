@@ -1,10 +1,9 @@
-import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
-import { Resend } from 'npm:resend@2.1.0';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { Resend } from 'https://esm.sh/resend@2.0.0';
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
 import { escapeHtml } from '../_shared/htmlEscape.ts';
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts';
 import { authenticate } from '../_shared/auth.ts';
-import { classifyResendSend, MOTIVO_SEM_CREDENCIAL } from '../_shared/emailDelivery.ts';
 
 interface DeviceInfo {
   user_id: string;
@@ -168,7 +167,7 @@ Deno.serve(async (req) => {
             timeStyle: 'medium'
           });
 
-          const { data: sentEmail, error: sendError } = await resend.emails.send({
+          const emailResponse = await resend.emails.send({
             from: 'Segurança <onboarding@resend.dev>',
             to: [auth.ctx.email],
             subject: '⚠️ Novo dispositivo detectado na sua conta',
@@ -248,28 +247,21 @@ Deno.serve(async (req) => {
             `,
           });
 
-          const entrega = classifyResendSend({ data: sentEmail, error: sendError });
+          console.log('Alert email sent:', emailResponse);
 
-          if (!entrega.ok) {
-            console.error('Alert email NOT sent:', entrega.reason);
-          } else {
-            console.log('Alert email sent:', sentEmail?.id);
-            // Atualizar alerta com status do email (so quando o provedor aceitou)
-            await supabase
-              .from('new_device_alerts')
-              .update({
-                email_sent: true,
-                email_sent_at: now
-              })
-              .eq('device_id', deviceId)
-              .eq('user_id', auth.ctx.userId);
-          }
+          // Atualizar alerta com status do email
+          await supabase
+            .from('new_device_alerts')
+            .update({
+              email_sent: true,
+              email_sent_at: now
+            })
+            .eq('device_id', deviceId)
+            .eq('user_id', auth.ctx.userId);
 
         } catch (emailError) {
           console.error('Error sending alert email:', emailError);
         }
-      } else if (!resendApiKey) {
-        console.error('Alert email NOT sent:', MOTIVO_SEM_CREDENCIAL);
       }
 
       // Enviar push notification
