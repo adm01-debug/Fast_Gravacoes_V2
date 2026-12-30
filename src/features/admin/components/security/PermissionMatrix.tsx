@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Check, X, Shield, ShieldCheck, RefreshCw } from 'lucide-react';
+import { Check, X, Shield, ShieldCheck, RefreshCw, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AVAILABLE_PERMISSIONS, RESOURCE_LABELS, ACTION_LABELS, ROLE_PERMISSIONS } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
@@ -55,6 +55,9 @@ export function PermissionMatrix() {
   const [dbPermissions, setDbPermissions] = useState<Record<AppRole, string[]> | null>(null);
   const [extras, setExtras] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  // true quando a matriz exibida NAO veio do banco (fallback estatico depois de
+  // falha na consulta): a tela precisa avisar em vez de passar por estado real.
+  const [loadFailed, setLoadFailed] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -81,10 +84,14 @@ export function PermissionMatrix() {
         const extra = Array.from(allRaw).filter(perm => !known.has(perm)).sort();
         setDbPermissions(grouped);
         setExtras(extra);
+        setLoadFailed(false);
       } catch (error: unknown) {
         logger.error('Error fetching permission matrix', error, 'PermissionMatrix');
         // Fallback para o mapa estático em caso de falha/erro de rede.
-        if (!cancelled) setDbPermissions(null);
+        if (!cancelled) {
+          setDbPermissions(null);
+          setLoadFailed(true);
+        }
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -144,6 +151,16 @@ export function PermissionMatrix() {
           </div>
         ) : (
           <div className="space-y-6">
+            {loadFailed && (
+              <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/20">
+                <p className="text-sm text-destructive">
+                  <AlertTriangle className="h-4 w-4 inline mr-2" />
+                  Dados não vindos do banco: a matriz abaixo é o mapa estático de
+                  permissões, exibido porque a consulta ao banco falhou. Use
+                  Atualizar para tentar novamente.
+                </p>
+              </div>
+            )}
             {categories.map(([category, permissions]) => (
               <div key={category}>
                 <h3 className="font-semibold mb-3">{category}</h3>
