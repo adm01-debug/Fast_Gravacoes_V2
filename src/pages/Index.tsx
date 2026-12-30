@@ -1,4 +1,4 @@
-import { Suspense, useMemo, ComponentType, useState, useCallback } from 'react';
+import { Suspense, useMemo, ComponentType, useState, useEffect, useCallback } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
@@ -40,9 +40,9 @@ const ShiftHandoverWidget = lazyWithRetry(() => import('@/components/dashboard/S
 const LeaderboardWidget = lazyWithRetry(() => import('@/components/dashboard/LeaderboardWidget').then(m => ({ default: m.LeaderboardWidget })));
 const OperatorGoalsWidget = lazyWithRetry(() => import('@/components/dashboard/OperatorGoalsWidget').then(m => ({ default: m.OperatorGoalsWidget })));
 const DailySummaryCard = lazyWithRetry(() => import('@/features/notifications/components/DailySummaryCard').then(m => ({ default: m.DailySummaryCard })));
-const DashboardExport = lazyWithRetry(() => import('@/components/dashboard/DashboardExport').then(m => ({ default: m.DashboardExport })));
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { DashboardExport } from '@/components/dashboard/DashboardExport';
 
 import {
   Calendar,
@@ -57,6 +57,7 @@ import {
   Clock,
   Cpu,
   MessageCircle,
+  FileText,
   Brain,
   Users,
   ShieldCheck,
@@ -189,7 +190,7 @@ const Index = () => {
   }, [reorderWidgets]);
 
   // Activity log for tracking
-  const { entries: activityEntries } = useActivityLog();
+  const { entries: activityEntries, addEntry: addActivityEntry } = useActivityLog();
   const navigate = useNavigate();
 
   // State for active tab
@@ -229,24 +230,7 @@ const Index = () => {
 
           <div className="flex items-center gap-2">
             <DateRangePicker date={dateRange} setDate={setDateRange} className="mr-1" />
-            {/* Reserva a caixa do botao real de exportacao em vez de uma largura
-                fixa: mesma borda, padding, icone, espacamento e rotulo (visivel
-                so a partir de `sm`), com o texto transparente. Assim o browser
-                calcula a largura e a Badge e o VoiceButton ao lado nao se
-                deslocam quando o chunk preguicoso resolve. */}
-            <Suspense
-              fallback={
-                <div
-                  aria-hidden
-                  className="inline-flex h-8 items-center gap-2 rounded-md border-2 border-transparent bg-muted/40 px-3 text-sm font-medium text-transparent animate-pulse no-export"
-                >
-                  <span className="h-4 w-4" />
-                  <span className="hidden sm:inline">Exportar</span>
-                </div>
-              }
-            >
-              <DashboardExport />
-            </Suspense>
+            <DashboardExport />
             {/* Added visual indicator for password reset requests to ensure visibility even if Realtime fails */}
             {isCoordinator && stats.delayed > 0 && (
               <Badge 
