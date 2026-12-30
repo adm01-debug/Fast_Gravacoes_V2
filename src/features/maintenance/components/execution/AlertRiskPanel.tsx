@@ -66,7 +66,7 @@ export function AlertRiskPanel({ alerts, onEvidenceUpload, isUploading }: AlertR
             )}
 
             {alert.is_critical_risk && alert.evidence_urls.length === 0 && (
-              <Badge variant="outline" className="text-[8px] bg-destructive/10 text-destructive border-destructive/20 uppercase">
+              <Badge variant="outline" className="text-[11px] bg-destructive/10 text-destructive border-destructive/20 uppercase">
                 Bloqueante
               </Badge>
             )}
