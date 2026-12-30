@@ -19,7 +19,6 @@ export interface LogEntry {
   severity?: number; // 0-4 scale for monitoring
 }
 
-
 const SEVERITY_MAP: Record<LogLevel, number> = {
   debug: 0,
   info: 1,
@@ -55,9 +54,13 @@ export function resetarLimiteDeAlertas(): void {
  */
 export function deveEnviarAlerta(chave: string, agora = Date.now()): boolean {
   const anterior = ultimosAlertas.get(chave);
-  if (anterior !== undefined && agora - anterior < ALERT_THROTTLE_MS) return false;
+  if (anterior !== undefined && agora - anterior < ALERT_THROTTLE_MS)
+    return false;
 
-  while (janelaDeAlertas.length > 0 && agora - janelaDeAlertas[0] >= ALERT_THROTTLE_MS) {
+  while (
+    janelaDeAlertas.length > 0 &&
+    agora - janelaDeAlertas[0] >= ALERT_THROTTLE_MS
+  ) {
     janelaDeAlertas.shift();
   }
 
@@ -95,12 +98,25 @@ let isFlushing = false;
 let currentUserId: string | null = null;
 let userIdLoaded = false;
 
-async function loadCurrentUserId(supabase: { auth: { getSession: () => Promise<{ data: { session: { user: { id: string } } | null } }> } }): Promise<string | null> {
+async function loadCurrentUserId(supabase: {
+  auth: {
+    getSession: () => Promise<{
+      data: { session: { user: { id: string } } | null };
+    }>;
+  };
+}): Promise<string | null> {
   if (userIdLoaded) return currentUserId;
   try {
     const { data } = await supabase.auth.getSession();
-    currentUserId = data.session?.user?.id ?? null;
-    userIdLoaded = true;
+    const userId = data.session?.user?.id ?? null;
+    // Só considera resolvido quando existe sessão. Antes marcava `userIdLoaded`
+    // mesmo sem usuário: um evento registrado no boot (fora da sessão) prendia o
+    // carimbo em null e toda linha seguinte ia sem `user_id`, ficando invisível
+    // no painel de erros, que filtra por dono.
+    if (userId) {
+      currentUserId = userId;
+      userIdLoaded = true;
+    }
   } catch {
     // Sem sessão legível: a linha é gravada sem dono, como antes.
   }
@@ -115,16 +131,27 @@ async function loadCurrentUserId(supabase: { auth: { getSession: () => Promise<{
 // em que aconteceu; o que importa para o diagnostico continua la, sem o volume.
 const DEDUP_WINDOW_MS = 60_000;
 const DEDUP_MAX_KEYS = 200;
-const dedupWindow = new Map<string, { row: ErrorLogRow; occurrences: number }>();
+const dedupWindow = new Map<
+  string,
+  { row: ErrorLogRow; occurrences: number }
+>();
 
 function normalizeMessage(message: string): string {
   return message
-    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<id>')
+    .replace(
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,
+      '<id>'
+    )
     .replace(/(^|\D)\d+/g, '$1<n>')
     .slice(0, 160);
 }
 
-function enqueue(row: ErrorLogRow, level: LogLevel, message: string, context: string | undefined): void {
+function enqueue(
+  row: ErrorLogRow,
+  level: LogLevel,
+  message: string,
+  context: string | undefined
+): void {
   // Chave curta e estavel: componente + nivel + mensagem sem ids nem numeros, para
   // que 'Job validation failed for ID <uuid>' de duas OS diferentes seja a mesma linha.
   const key = `${context || 'global'}|${level}|${normalizeMessage(message)}`;
@@ -132,10 +159,21 @@ function enqueue(row: ErrorLogRow, level: LogLevel, message: string, context: st
   const seen = dedupWindow.get(key);
   // A fila ainda contem a linha? Se a descarga ja a levou, a ocorrencia seguinte
   // precisa de uma linha nova para nao se perder a contagem.
-  if (seen && persistQueue.some((r) => r.message === seen.row.message && r.component_name === seen.row.component_name)) {
+  if (
+    seen &&
+    persistQueue.some(
+      (r) =>
+        r.message === seen.row.message &&
+        r.component_name === seen.row.component_name
+    )
+  ) {
     seen.occurrences += 1;
     const meta = (seen.row.metadata ?? {}) as Record<string, unknown>;
-    seen.row.metadata = { ...meta, occurrences: seen.occurrences, last_seen: now } as never;
+    seen.row.metadata = {
+      ...meta,
+      occurrences: seen.occurrences,
+      last_seen: now,
+    } as never;
     scheduleFlush();
     return;
   }
@@ -203,17 +241,33 @@ function scheduleFlush(): void {
 }
 
 // Best-effort flush when the tab is hidden/closed so buffered logs aren't lost.
-if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-  const finalFlush = () => { void flushLogs(); };
+if (
+  typeof window !== 'undefined' &&
+  typeof window.addEventListener === 'function'
+) {
+  const finalFlush = () => {
+    void flushLogs();
+  };
   window.addEventListener('pagehide', finalFlush);
   window.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') finalFlush();
   });
 }
 
-function enqueuePersist(level: LogLevel, message: string, context: string | undefined, data: unknown): void {
-  const rawStack = data instanceof Error ? data.stack ?? null : (data !== undefined ? safeStringify(data) : null);
-  const rawData = data instanceof Error ? { name: data.name, message: data.message } : data;
+function enqueuePersist(
+  level: LogLevel,
+  message: string,
+  context: string | undefined,
+  data: unknown
+): void {
+  const rawStack =
+    data instanceof Error
+      ? (data.stack ?? null)
+      : data !== undefined
+        ? safeStringify(data)
+        : null;
+  const rawData =
+    data instanceof Error ? { name: data.name, message: data.message } : data;
   enqueue(
     {
       message: redactString(message),
@@ -228,10 +282,9 @@ function enqueuePersist(level: LogLevel, message: string, context: string | unde
     },
     level,
     message,
-    context,
+    context
   );
 }
-
 
 function safeStringify(value: unknown): string {
   try {
@@ -269,12 +322,16 @@ const isAtomChar = (c: string): boolean => {
 
 const isDomainChar = (c: string): boolean => {
   const code = c.charCodeAt(0);
-  return (code >= 48 && code <= 57) || isAsciiLetter(c) || c === '.' || c === '-';
+  return (
+    (code >= 48 && code <= 57) || isAsciiLetter(c) || c === '.' || c === '-'
+  );
 };
 
 const isJwtChar = (c: string): boolean => {
   const code = c.charCodeAt(0);
-  return (code >= 48 && code <= 57) || isAsciiLetter(c) || c === '_' || c === '-';
+  return (
+    (code >= 48 && code <= 57) || isAsciiLetter(c) || c === '_' || c === '-'
+  );
 };
 
 const isAllLetters = (value: string, from: number, to: number): boolean => {
@@ -335,7 +392,12 @@ function redactString(value: string): string {
     // still detected below (e.g. `token_eyJ...`), instead of being swallowed.
     if (isAtomChar(c)) {
       let end = i;
-      while (end < n && isAtomChar(value[end]) && !(end > i && value.startsWith('eyJ', end))) end++;
+      while (
+        end < n &&
+        isAtomChar(value[end]) &&
+        !(end > i && value.startsWith('eyJ', end))
+      )
+        end++;
       if (end < n && value[end] === '@') {
         let dEnd = end + 1;
         while (dEnd < n && isDomainChar(value[dEnd])) dEnd++;
@@ -395,10 +457,17 @@ function redactDeep(value: unknown, depth = 0): unknown {
 
 function formatEntry(entry: LogEntry): string {
   const prefix = `[${entry.timestamp}] [${entry.level.toUpperCase()}]`;
-  return entry.context ? `${prefix} [${entry.context}] ${entry.message}` : `${prefix} ${entry.message}`;
+  return entry.context
+    ? `${prefix} [${entry.context}] ${entry.message}`
+    : `${prefix} ${entry.message}`;
 }
 
-function createEntry(level: LogLevel, message: string, context?: string, data?: unknown): LogEntry {
+function createEntry(
+  level: LogLevel,
+  message: string,
+  context?: string,
+  data?: unknown
+): LogEntry {
   const entry = {
     level,
     message,
@@ -453,21 +522,28 @@ export const logger = {
     const entry = createEntry('critical', message, context, error);
     console.error(`[CRITICAL] ${formatEntry(entry)}`, error ?? '');
 
-    
     const WEBHOOK_URL = import.meta.env.VITE_ALERT_WEBHOOK_URL;
-    if (!isDev && WEBHOOK_URL && deveEnviarAlerta(`${context ?? ''}:${message}`)) {
+    if (
+      !isDev &&
+      WEBHOOK_URL &&
+      deveEnviarAlerta(`${context ?? ''}:${message}`)
+    ) {
       fetch(WEBHOOK_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           type: 'CRITICAL_ERROR',
           message: redactString(message),
-          error: redactString(error instanceof Error ? error.message : String(error)),
+          error: redactString(
+            error instanceof Error ? error.message : String(error)
+          ),
           context,
           timestamp: entry.timestamp,
-          system: 'FAST_GRAVAÇÕES_PROD'
-        })
-      }).catch(err => console.error('Falha ao enviar webhook de alerta', err));
+          system: 'FAST_GRAVAÇÕES_PROD',
+        }),
+      }).catch((err) =>
+        console.error('Falha ao enviar webhook de alerta', err)
+      );
     }
   },
 
@@ -477,5 +553,5 @@ export const logger = {
 
   clearHistory() {
     errorHistory.length = 0;
-  }
+  },
 };

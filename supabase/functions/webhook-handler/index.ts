@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { WebhookPayloadSchema, WebhookResponseSchema, validateContract } from "../_shared/contracts.ts";
 import { validateWebhookData } from "../_shared/validation.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
@@ -45,7 +45,7 @@ export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Res
     let payload;
     try {
       payload = JSON.parse(bodyText);
-    } catch (_e) {
+    } catch {
       log.warn("payload.invalid_json", { bytes: bodyText.length });
       return new Response(JSON.stringify({ error: "Invalid JSON payload", requestId }), {
         status: 400,
