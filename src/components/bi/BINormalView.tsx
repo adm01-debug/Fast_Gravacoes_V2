@@ -1,12 +1,11 @@
-import { BIMetrics, BIJob } from '@/types/bi';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  TrendingUp, Activity, AlertTriangle, Gauge, Package, Target,
+import { 
+  TrendingUp, Activity, AlertTriangle, Gauge, Package, Target, 
   CheckCircle, Clock, BarChart3, PieChart, LineChart, Printer, Download, ArrowUp, ArrowDown, Minus
 } from 'lucide-react';
-import {
+import { 
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
   LineChart as RechartsLineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
@@ -48,10 +47,10 @@ function StatCard({ title, value, subtitle, icon: Icon, trend, trendValue, varia
   const trendColor = trend === 'up' ? 'text-success' : trend === 'down' ? 'text-primary' : 'text-muted-foreground';
 
   return (
-    <Card
+    <Card 
       onClick={onClick}
       className={cn(
-        variantStyles[variant],
+        variantStyles[variant], 
         "card-interactive group transition-all duration-300 hover:shadow-lg hover:-translate-y-1",
         onClick && "cursor-pointer"
       )}
@@ -80,18 +79,9 @@ function StatCard({ title, value, subtitle, icon: Icon, trend, trendValue, varia
 
 
 interface BINormalViewProps {
-  biMetrics: BIMetrics;
-  kpis: { inProgressJobs: number; delayedJobs: number };
-  oeeData: {
-    overallOEE: number;
-    overallAvailability: number;
-    overallPerformance: number;
-    overallQuality: number;
-    availabilityLosses: number;
-    performanceLosses: number;
-    qualityLosses: number;
-    trendData: Array<{ date: string; oee: number; quality: number }>;
-  };
+  biMetrics: any;
+  kpis: any;
+  oeeData: any;
   getPeriodLabel: () => string;
   onDrillDown: (title: string, segment: string) => void;
 }
@@ -111,10 +101,9 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
       {/* Primary KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard onClick={() => onDrillDown('VISÃO OEE', 'all')} title="OEE Geral" value={`${oeeData.overallOEE.toFixed(1)}%`} subtitle="Eficiência Global dos Equipamentos" icon={Gauge} variant={oeeData.overallOEE >= 85 ? 'success' : oeeData.overallOEE >= 65 ? 'warning' : 'danger'} />
-        <StatCard onClick={() => onDrillDown('TAXA DE PERDA', 'lost')} title="Taxa de Perda" value={`${biMetrics.periodLossRate.toFixed(2)}%`} subtitle={`${biMetrics.periodLostPieces.toLocaleString()} peças perdidas`} icon={Target} variant={biMetrics.periodLossRate <= 5 ? 'success' : biMetrics.periodLossRate <= 10 ? 'warning' : 'danger'} />
+        <StatCard onClick={() => onDrillDown('PEDIDOS COM PERDAS', 'lost')} title="Taxa de Qualidade" value={`${oeeData.overallQuality.toFixed(1)}%`} subtitle={`${biMetrics.periodLostPieces.toLocaleString()} peças perdidas`} icon={Target} variant={oeeData.overallQuality >= 95 ? 'success' : oeeData.overallQuality >= 85 ? 'warning' : 'danger'} />
         <StatCard onClick={() => onDrillDown('RECEITA ESTIMADA', 'revenue')} title="Receita Estimada" value={`R$ ${(biMetrics.periodCompletedPieces * 2.5).toLocaleString()}`} subtitle="Projeção baseada na produção" icon={TrendingUp} variant="success" />
-        <StatCard onClick={() => onDrillDown('PEDIDOS PRODUZIDOS', 'finished')} title="Peças Produzidas" value={biMetrics.periodCompletedPieces.toLocaleString()} subtitle="Volume total finalizado" icon={Package} variant="success" />
-
+        <StatCard onClick={() => onDrillDown('PEDIDOS PRODUZIDOS', 'finished')} title="Peças Produzidas" value={biMetrics.periodCompletedPieces.toLocaleString()} subtitle={`Taxa de perda: ${biMetrics.periodLossRate.toFixed(2)}%`} icon={Package} variant={biMetrics.periodLossRate > 5 ? 'warning' : 'success'} />
       </div>
 
       {/* Secondary KPIs */}
@@ -145,7 +134,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
             </div>
           </CardContent>
         </Card>
-        <Card
+        <Card 
           onClick={() => onDrillDown('PEDIDOS EM PRODUÇÃO', 'production')}
           className="card-interactive bg-gradient-to-br from-success/10 via-success/5 to-transparent border-success/20 group hover:shadow-glow-success cursor-pointer"
         >
@@ -161,7 +150,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
             </div>
           </CardContent>
         </Card>
-        <Card
+        <Card 
           onClick={() => onDrillDown('PEDIDOS ATRASADOS', 'delayed')}
           className="card-interactive bg-gradient-to-br from-warning/10 via-warning/5 to-transparent border-warning/20 group hover:shadow-[0_0_20px_hsl(var(--warning)/0.3)] cursor-pointer"
         >
@@ -193,9 +182,9 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={280}>
-              <AreaChart
+              <AreaChart 
                 data={biMetrics.dailyTrend}
-                onClick={(data) => {
+                onClick={(data: any) => {
                   if (data && data.activeLabel) {
                     onDrillDown(`PEDIDOS EM ${data.activeLabel}`, 'all');
                   }
@@ -228,21 +217,19 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
           <CardContent>
             <ResponsiveContainer width="100%" height={280}>
               <RechartsPieChart>
-                <Pie
-                  data={biMetrics.statusDistribution}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={60}
-                  outerRadius={100}
-                  paddingAngle={2}
-                  dataKey="value"
-                  label={({ name, percent }: { name: string; percent: number }) => `${name} (${(percent * 100).toFixed(0)}%)`}
+                <Pie 
+                  data={biMetrics.statusDistribution} 
+                  cx="50%" 
+                  cy="50%" 
+                  innerRadius={60} 
+                  outerRadius={100} 
+                  paddingAngle={2} 
+                  dataKey="value" 
+                  label={({ name, percent }: any) => `${name} (${(percent * 100).toFixed(0)}%)`} 
                   labelLine={false}
-                  onClick={(data) => {
-                    if (data && data.name) onDrillDown(`PEDIDOS: ${data.name}`, data.name);
-                  }}
+                  onClick={(data: any) => onDrillDown(`PEDIDOS: ${data.name}`, data.name)}
                 >
-                  {biMetrics.statusDistribution.map((entry, index: number) => (
+                  {biMetrics.statusDistribution.map((entry: any, index: number) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
@@ -271,23 +258,19 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 <XAxis type="number" tick={{ fill: 'hsl(var(--muted-foreground))' }} />
                 <YAxis dataKey="name" type="category" width={80} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
                 <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '12px' }} />
-                <Bar
-                  dataKey="produced"
-                  fill={CHART_COLORS.success}
-                  name="Produzidas"
-                  radius={[0, 6, 6, 0]}
-                  onClick={(data) => {
-                    if (data && data.name) onDrillDown(`TÉCNICA: ${data.name}`, data.id);
-                  }}
+                <Bar 
+                  dataKey="produced" 
+                  fill={CHART_COLORS.success} 
+                  name="Produzidas" 
+                  radius={[0, 6, 6, 0]} 
+                  onClick={(data: any) => onDrillDown(`TÉCNICA: ${data.name}`, data.id)}
                 />
-                <Bar
-                  dataKey="lost"
-                  fill={CHART_COLORS.danger}
-                  name="Perdidas"
-                  radius={[0, 6, 6, 0]}
-                  onClick={(data) => {
-                    if (data && data.name) onDrillDown(`PERDAS EM ${data.name}`, data.id);
-                  }}
+                <Bar 
+                  dataKey="lost" 
+                  fill={CHART_COLORS.danger} 
+                  name="Perdidas" 
+                  radius={[0, 6, 6, 0]} 
+                  onClick={(data: any) => onDrillDown(`PERDAS EM ${data.name}`, data.id)}
                 />
               </BarChart>
             </ResponsiveContainer>
@@ -341,7 +324,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 </tr>
               </thead>
               <tbody>
-                {biMetrics.machineUtilization.map((machine, index: number) => (
+                {biMetrics.machineUtilization.map((machine: any, index: number) => (
                   <tr key={machine.id} className="border-b border-border/50 hover:bg-primary/5 transition-all duration-200 group">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2">
@@ -355,7 +338,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                     <td className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <div className="w-24 h-2.5 bg-muted rounded-full overflow-hidden">
-                          <div className="h-full rounded-full transition-all duration-500" style={{
+                          <div className="h-full rounded-full transition-all duration-500" style={{ 
                             width: `${machine.utilization}%`,
                             background: machine.utilization >= 80 ? 'linear-gradient(90deg, hsl(var(--success)), hsl(var(--success) / 0.8))' : machine.utilization >= 50 ? 'linear-gradient(90deg, hsl(var(--warning)), hsl(var(--warning) / 0.8))' : 'linear-gradient(90deg, hsl(var(--destructive)), hsl(var(--destructive) / 0.8))'
                           }} />

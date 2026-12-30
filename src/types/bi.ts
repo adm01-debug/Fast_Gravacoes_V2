@@ -56,7 +56,7 @@ export interface BIMetrics {
   toDoJobs: number;
   activeMachines: number;
   activeTechniques: number;
-  productionTrend?: string;
+  productionTrend?: 'up' | 'down' | 'neutral';
   trendPercentage?: string;
 }
 
