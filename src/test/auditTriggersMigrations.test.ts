@@ -57,6 +57,20 @@ const DEFINICOES_HISTORICAS_QUEBRADAS = new Map<string, string>([
     '20260512174926_9fee57af-9530-4437-9d86-70fd070cc87e.sql:audit_profile_change',
     'fcff8a5dbfde5f951b5badc3d3e3e6e1eed2b8f52518d42243110d3ebffc5b19',
   ],
+  // Tentativa R3 (duplicada no resgate das PRs #593/#597): em vez de mandar a
+  // troca de nome para audit_log, estendia o CHECK de operator_status_audit com
+  // 'profile_updated' por DO dinamico e gravava ali. Ja esta em producao e foi
+  // superada por 20261206110000_fix_audit_profile_change.sql, que e a
+  // definicao vigente (ultimo timestamp) e grava em audit_log. Isencao do
+  // trecho, fixada por hash: o corpo das duas e byte a byte o mesmo.
+  [
+    '20261205100000_r3_audit_profile_change_colunas_reais.sql:audit_profile_change',
+    'b0be40c35a9f005f3a21f89d1fa5af8ca024d2d9c2796ef9f9945f26b459a8e2',
+  ],
+  [
+    '20261205140000_r3_audit_profile_change_colunas_reais.sql:audit_profile_change',
+    'b0be40c35a9f005f3a21f89d1fa5af8ca024d2d9c2796ef9f9945f26b459a8e2',
+  ],
 ]);
 
 function read(file: string): string {

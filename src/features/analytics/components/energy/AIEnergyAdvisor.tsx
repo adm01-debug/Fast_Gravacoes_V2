@@ -37,7 +37,7 @@ export function AIEnergyAdvisor() {
       list.push({
         type: 'tip',
         title: 'Potencial de Economia',
-        description: `Ajustar a demanda de pico para abaixo de ${(stats.peakDemand * 0.9).toFixed(1)} kW pode reduzir a fatura em aproximadamente 4%.`,
+        description: `Ajustar a demanda de pico para abaixo de ${(stats.peakDemand * 0.9).toFixed(1)} kW tira a operação da faixa de cobrança de ultrapassagem; o desconto exato depende do contrato com a distribuidora, então o valor só pode ser confirmado na fatura.`,
         icon: <Zap className="h-4 w-4 text-blue-500" />
       });
     }
@@ -47,7 +47,7 @@ export function AIEnergyAdvisor() {
       list.push({
         type: 'eco',
         title: 'Pegada de Carbono',
-        description: `Sua operação gerou ${stats.carbonFootprintKg.toFixed(1)} kg de CO2 este mês. Equivale ao plantio de ${Math.ceil(stats.carbonFootprintKg / 15)} árvores para compensação.`,
+        description: `Sua operação gerou ${stats.carbonFootprintKg.toFixed(1)} kg de CO2 este mês, com base em fator médio do SIN (0,088 kg CO2/kWh, useEnergy.ts). Compensação: ~22 kg CO2 por árvore no plantio (referência editorial aproximada, não certificado).`,
         icon: <Lightbulb className="h-4 w-4 text-purple-500" />
       });
     }
@@ -71,7 +71,7 @@ export function AIEnergyAdvisor() {
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg font-bold flex items-center gap-2">
               <BrainCircuit className="h-5 w-5 text-success animate-pulse" />
-              AI Sustainable Advisor
+              Assistente de Energia (IA)
             </CardTitle>
             <Badge variant="outline" className="text-[10px] uppercase font-bold border-success/30 text-success">Green Factor</Badge>
           </div>

@@ -115,14 +115,19 @@ export function useOperatorGoals() {
   // Update goal mutation
   const updateGoalMutation = useMutation({
     mutationFn: async ({ id, ...updates }: Partial<OperatorGoal> & { id: string }) => {
+      // UPDATE escondido pela policy de coordenador volta sem erro e sem linha:
+      // sem conferir a linha afetada, a tela confirmaria uma correcao que nao houve.
       const { data, error } = await supabase
         .from('operator_goals')
         .update(updates)
         .eq('id', id)
-        .select()
-        .single();
+        .select('id')
+        .maybeSingle();
 
       if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhuma meta foi alterada. Verifique sua permissão (coordenador).');
+      }
       return data;
     },
     onSuccess: () => {

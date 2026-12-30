@@ -12,6 +12,7 @@ interface QueryResult {
 
 interface QueryBuilder {
   select: (...args: unknown[]) => QueryBuilder;
+  range: (from: number, to: number) => QueryBuilder;
   eq: (...args: unknown[]) => QueryBuilder;
   gte: (...args: unknown[]) => QueryBuilder;
   lte: (...args: unknown[]) => QueryBuilder;
@@ -26,10 +27,19 @@ let lossRows: Record<string, unknown>[] = [];
 let profileRows: Record<string, unknown>[] = [];
 let insertedPayload: Record<string, unknown> | null = null;
 let profilesError: unknown = null;
+let lossRowsFetched: Record<string, unknown>[] | null = null;
+const rangeCalls: Array<{ offset: number; limit: number }> = [];
 
 function makeBuilder(result: QueryResult, onInsert?: (payload: Record<string, unknown>) => void): QueryBuilder {
   const builder: QueryBuilder = {
     select: () => builder,
+    range: (from, to) => {
+      rangeCalls.push({ offset: from, limit: to - from + 1 });
+      if (lossRowsFetched) {
+        return makeBuilder({ data: lossRowsFetched.slice(from, to + 1), error: null });
+      }
+      return builder;
+    },
     eq: () => builder,
     gte: () => builder,
     lte: () => builder,
@@ -120,6 +130,8 @@ describe('useProductionLosses - autoria da perda', () => {
     profileRows = [];
     insertedPayload = null;
     profilesError = null;
+    lossRowsFetched = null;
+    rangeCalls.length = 0;
   });
 
   it('grava a perda com o operador logado', async () => {
@@ -164,6 +176,22 @@ describe('useProductionLosses - autoria da perda', () => {
 
     await waitFor(() => expect(result.current.losses).toHaveLength(1));
     expect(result.current.losses?.[0].operator_name).toBeNull();
+  });
+
+  it('pagina a leitura das perdas em vez de aceitar o corte de 1000 linhas (A.2.47)', async () => {
+    lossRowsFetched = Array.from({ length: 1500 }, (_, i) => ({
+      ...baseLoss,
+      id: `loss-${i}`,
+      operator_id: null,
+    }));
+
+    const { result } = renderHook(() => useProductionLosses('job-1'), { wrapper: createWrapper() });
+
+    await waitFor(() => expect(result.current.losses).toHaveLength(1500));
+    expect(rangeCalls).toEqual([
+      { offset: 0, limit: 1000 },
+      { offset: 1000, limit: 1000 },
+    ]);
   });
 });
 
