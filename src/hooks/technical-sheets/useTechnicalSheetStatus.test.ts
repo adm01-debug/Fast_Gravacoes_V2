@@ -23,7 +23,16 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: mocks.toast }) }));
+vi.mock('sonner', () => {
+  const fn = Object.assign((...a: unknown[]) => mocks.toast(...a), {
+    error: (...a: unknown[]) => mocks.toast(...a),
+    success: (...a: unknown[]) => mocks.toast(...a),
+    warning: (...a: unknown[]) => mocks.toast(...a),
+    info: (...a: unknown[]) => mocks.toast(...a),
+    dismiss: vi.fn(),
+  });
+  return { toast: fn };
+});
 
 function renderStatusHook() {
   const queryClient = new QueryClient({
@@ -53,7 +62,7 @@ describe('useTechnicalSheetStatus', () => {
     expect(mocks.from).toHaveBeenCalledWith('technical_sheets');
     expect(mocks.update).toHaveBeenCalledWith({ status: 'published', updated_by: 'coord-1' });
     expect(mocks.eq).toHaveBeenCalledWith('id', 'sheet-1');
-    expect(mocks.toast).toHaveBeenCalledWith({ title: 'Ficha homologada!' });
+    expect(mocks.toast).toHaveBeenCalledWith('Ficha homologada!');
   });
 
   it('invalida as queries da ficha para a tela sair de rascunho', async () => {
@@ -73,7 +82,7 @@ describe('useTechnicalSheetStatus', () => {
 
     await waitFor(() => expect(result.current.setStatus.isSuccess).toBe(true));
     expect(mocks.update).toHaveBeenCalledWith({ status: 'review_needed', updated_by: 'coord-1' });
-    expect(mocks.toast).toHaveBeenCalledWith({ title: 'Ficha marcada para revisão!' });
+    expect(mocks.toast).toHaveBeenCalledWith('Ficha marcada para revisão!');
   });
 
   it('avisa o erro quando a policy recusa a gravação', async () => {
@@ -84,7 +93,8 @@ describe('useTechnicalSheetStatus', () => {
 
     await waitFor(() => expect(result.current.setStatus.isError).toBe(true));
     expect(mocks.toast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Erro ao alterar status', variant: 'destructive' }),
+      'Erro ao alterar status',
+      expect.objectContaining({ description: expect.any(String) }),
     );
   });
 
@@ -96,9 +106,10 @@ describe('useTechnicalSheetStatus', () => {
 
     await waitFor(() => expect(result.current.setStatus.isError).toBe(true));
     expect(mocks.toast).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Erro ao alterar status', variant: 'destructive' }),
+      'Erro ao alterar status',
+      expect.objectContaining({ description: expect.any(String) }),
     );
-    expect(mocks.toast).not.toHaveBeenCalledWith({ title: 'Ficha homologada!' });
+    expect(mocks.toast).not.toHaveBeenCalledWith('Ficha homologada!');
     expect(invalidate).not.toHaveBeenCalled();
   });
 });
