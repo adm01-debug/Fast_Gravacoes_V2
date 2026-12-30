@@ -1,4 +1,5 @@
 import { AlertTriangle, CheckSquare, Info, Zap, Camera } from 'lucide-react';
+import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -9,7 +10,7 @@ import { AdjustmentParameters } from '@/features/maintenance/components/executio
 import type { AdjustmentParams } from '@/features/maintenance/components/execution/AdjustmentParameters';
 import { SupplyList } from '@/features/maintenance/components/execution/SupplyList';
 import type { TechnicalSheet } from '@/hooks/useTechnicalSheets';
-import type { ExecutionAlert } from '@/features/maintenance/components/MaintenanceExecutionModal';
+import type { ExecutionAlert } from '@/features/maintenance/types/execution';
 
 interface QualityResponse {
   approved: boolean;
@@ -101,7 +102,7 @@ export function RegulagemSection({
                             {alert.evidence_urls.length > 0 && (
                               <div className="flex flex-wrap gap-2 mt-2">
                                 {alert.evidence_urls.map((url, i) => (
-                                  <img key={i} src={url} alt="Evidência" className="h-10 w-10 object-cover rounded border" />
+                                  <StoredEvidenceImage key={i} stored={url} bucket="execution-evidence" alt="Evidência" className="h-10 w-10 object-cover rounded border" />
                                 ))}
                               </div>
                             )}
@@ -127,7 +128,7 @@ export function RegulagemSection({
                               </Label>
                             </div>
                             {alert.is_critical_risk && alert.evidence_urls.length === 0 && (
-                              <Badge variant="outline" className="text-[8px] bg-destructive/10 text-destructive border-destructive/20 uppercase">
+                              <Badge variant="outline" className="text-[11px] bg-destructive/10 text-destructive border-destructive/20 uppercase">
                                 Bloqueante
                               </Badge>
                             )}

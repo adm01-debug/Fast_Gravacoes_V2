@@ -83,7 +83,7 @@ export function MaterialCalculator({
               {inventoryItem && (
                 <div className="mt-2 pt-2 border-t border-border/30 flex items-center justify-between">
                   <span className={cn(
-                    "text-[9px] font-black uppercase tracking-tighter",
+                    "text-[11px] font-black uppercase tracking-tighter",
                     isOutOfStock ? "text-red-500" : isLowStock ? "text-warning" : "text-success"
                   )}>
                     {isOutOfStock ? "SEM ESTOQUE" : isLowStock ? "ESTOQUE CRÍTICO" : "DISPONÍVEL"}

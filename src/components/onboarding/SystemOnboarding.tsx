@@ -200,10 +200,10 @@ export const SystemOnboarding = () => {
         },
       } as Partial<Styles>}
       locale={{
-        back: t('common.back', { defaultValue: '← Voltar' }),
+        back: t('common.back', { defaultValue: 'Voltar' }),
         close: t('common.close', { defaultValue: 'Fechar' }),
         last: t('common.finish', { defaultValue: '✨ Finalizar' }),
-        next: t('common.next', { defaultValue: 'Próximo →' }),
+        next: t('common.next', { defaultValue: 'Próximo' }),
         skip: t('common.skip', { defaultValue: 'Pular tour' }),
       }}
     />

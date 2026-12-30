@@ -1,8 +1,10 @@
 import { useState, useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import { parseDateOnly } from "@/lib/dateUtils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { MainLayout } from "@/components/layout/MainLayout";
+import { EmptyState } from '@/components/ui/empty-state';
+import { MainLayout } from '@/components/layout/MainLayout';
 import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertTriangle, Clock, AlertCircle, RotateCcw, Zap, Bell, RefreshCw } from "lucide-react";
@@ -34,8 +36,27 @@ export default function AlertsDashboard() {
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewAllModal, setViewAllModal] = useState<ViewAllModalData | null>(null);
+  // A.18.124: `?modal=job&id=` reabre o detalhe da OS depois de um recarregamento.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const modalParam = searchParams.get('modal');
+  const idParam = searchParams.get('id');
+  const clearModalParam = () => {
+    if (!searchParams.has('modal') && !searchParams.has('id')) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete('modal');
+    next.delete('id');
+    setSearchParams(next, { replace: true });
+  };
 
-  const { jobs, getTechniqueById } = useSchedulingData();
+  const { jobs, getTechniqueById, error: schedulingError, refetchAll } = useSchedulingData();
+
+  const deepLinkJob = useMemo(
+    () => (modalParam === 'job' && idParam ? jobs.find(j => j.id === idParam) ?? null : null),
+    [modalParam, idParam, jobs],
+  );
+  const activeJob = selectedJob ?? deepLinkJob;
+  const isJobModalOpen = isModalOpen || deepLinkJob !== null;
+
 
   const alertData = useMemo(() => {
     const now = new Date();
@@ -54,7 +75,14 @@ export default function AlertsDashboard() {
     return { delayed, rework, urgent, atRisk, overdue };
   }, [jobs]);
 
-  const handleJobClick = (dbJob: DbJob) => { setSelectedJob(dbJob); setIsModalOpen(true); };
+  const handleJobClick = (dbJob: DbJob) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('modal', 'job');
+    next.set('id', dbJob.id);
+    setSearchParams(next, { replace: true });
+    setSelectedJob(dbJob);
+    setIsModalOpen(true);
+  };
 
   const { alerts: bottleneckAlerts, criticalCount, warningCount } = useBottleneckPrediction();
   const { suggestions: loadBalancingSuggestions } = useLoadBalancing();
@@ -75,11 +103,33 @@ export default function AlertsDashboard() {
     { title: "Aguardando Retrabalho", icon: RotateCcw, iconColor: "text-purple-400", bgColor: "bg-purple-500/20", jobs: alertData.rework, emptyMessage: "Nenhum job aguardando retrabalho" },
   ];
 
+  // Etapa 265: falha de leitura deixava o painel dizendo "nenhum alerta", o que é falso.
+  if (schedulingError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os alertas"
+            description="A leitura das ordens de serviço falhou, então a lista não representa a produção real — pode haver alerta que não aparece. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
   return (
     <MainLayout>
     <div className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6">
       <Breadcrumbs />
-      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
+      <JobDetailsModal
+        job={activeJob}
+        open={isJobModalOpen}
+        onOpenChange={(open) => {
+          setIsModalOpen(open);
+          if (!open) clearModalParam();
+        }}
+      />
 
       <Dialog open={viewAllModal !== null} onOpenChange={(open) => !open && setViewAllModal(null)}>
         <DialogContent className="max-w-2xl">
