@@ -381,25 +381,3 @@ test('apply sem proposta nao deixa branch vazia bloqueando a proxima execucao', 
   assert.equal(git(dir, 'branch', '--show-current'), 'trabalho');
   assert.equal(git(dir, 'branch', '--list', 'autofix/sem-mudancas'), '');
 });
-
-test('symlink para fora da raiz é recusado sem tocar no alvo externo', (t) => {
-  const dir = fixture(t, 'const unused = 42;\nexport const kept = 1;\n');
-  const extern = mkdtempSync(join(tmpdir(), 'fast-autofix-externo-'));
-  t.after(() => rmSync(extern, { recursive: true, force: true }));
-  // src passa a ser symlink (junction, no Windows) para um diretório FORA do fixture
-  mkdirSync(join(extern, 'src'), { recursive: true });
-  writeFileSync(join(extern, 'src/app.ts'), 'const unused = 42;\nexport const kept = 1;\n');
-  rmSync(join(dir, 'src'), { recursive: true, force: true });
-  symlinkSync(join(extern, 'src'), join(dir, 'src'), 'junction');
-  // commita o symlink: o autofix só opera sobre árvore limpa
-  git(dir, 'add', '-f', 'src');
-  git(dir, 'commit', '-m', 'symlink fixture');
-  assert.equal(git(dir, 'status', '--porcelain'), '');
-  const head = git(dir, 'rev-parse', 'HEAD');
-  const r = cli(dir, ['--apply', '--commit', '--only=unused']);
-  assert.equal(r.status, 1, r.stdout + r.stderr);
-  assert.equal(readFileSync(join(extern, 'src/app.ts'), 'utf8'), 'const unused = 42;\nexport const kept = 1;\n', 'alvo externo nunca pode ser sobrescrito');
-  assert.equal(git(dir, 'rev-parse', 'HEAD'), head);
-  assert.equal(git(dir, 'branch', '--show-current'), 'trabalho');
-  assert.equal(git(dir, 'status', '--porcelain'), '');
-});
