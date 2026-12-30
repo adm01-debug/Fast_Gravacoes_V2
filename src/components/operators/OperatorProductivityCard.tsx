@@ -5,9 +5,9 @@ import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, Package, XCircle, Zap, Target } from 'lucide-react';
-import { OperatorProductivityMetrics } from '@/hooks/useOperatorProductivity';
+import { OperatorProductivityMetrics, useOperatorPersonalBest } from '@/features/production';
 import { OperatorGoalsCard } from '@/components/operators/OperatorGoalsCard';
-import { useOperatorGoals } from '@/hooks/useOperatorGoals';
+import { useOperatorGoals } from '@/features/production';
 
 interface OperatorProductivityCardProps {
   operator: OperatorProductivityMetrics;
@@ -17,10 +17,12 @@ interface OperatorProductivityCardProps {
 }
 
 export function OperatorProductivityCard({ operator, goals = [], onAddGoal, teamAverage }: OperatorProductivityCardProps) {
-  // Personal Best simulation (real PB would be tracked in a separate history table)
-  const personalBest = operator.efficiencyScore * (1.1); // Simulated 10% higher than current for visualization
+  // A.8.42: o recorde era `efficiencyScore * 1.1` — numero inventado que subia
+  // junto com a eficiencia, entao o operador nunca conseguia alcancar. Agora sai
+  // do historico real de `operator_rankings` (melhor eficiencia registrada).
+  const personalBest = useOperatorPersonalBest(operator.operatorId);
   const isAboveTeam = teamAverage ? operator.efficiencyScore > teamAverage : false;
-  const isAbovePB = operator.efficiencyScore > (personalBest / 1.1); // Current is PB
+  const isAbovePB = personalBest !== null && operator.efficiencyScore >= personalBest;
 
   const getEfficiencyColor = (score: number) => {
     if (score >= 80) return 'text-success';
@@ -80,10 +82,11 @@ export function OperatorProductivityCard({ operator, goals = [], onAddGoal, team
               <div className="relative h-2 w-full">
                 <Progress value={operator.efficiencyScore} className={`h-full ${getEfficiencyBg(operator.efficiencyScore)}`} />
                 {/* Ghost PB Indicator */}
+                {personalBest !== null && (
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <div
-                      className="absolute top-0 w-0.5 h-4 -top-1 bg-amber-500/40 border-l border-amber-500 transition-all duration-500"
+                      className="absolute top-0 w-0.5 h-4 -top-1 bg-warning/40 border-l border-warning transition-all duration-500"
                       style={{ left: `${Math.min(99, personalBest)}%` }}
                     />
                   </TooltipTrigger>
@@ -91,9 +94,10 @@ export function OperatorProductivityCard({ operator, goals = [], onAddGoal, team
                     <p className="text-[10px] font-bold">Personal Best (Recorde): {personalBest.toFixed(1)}%</p>
                   </TooltipContent>
                 </Tooltip>
+                )}
 
                 {/* Team Average Indicator */}
-                {teamAverage && (
+                {teamAverage !== undefined && (
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <div
@@ -108,14 +112,14 @@ export function OperatorProductivityCard({ operator, goals = [], onAddGoal, team
                 )}
               </div>
               <div className="flex justify-between mt-2">
-                <span className="text-[9px] text-muted-foreground uppercase flex items-center gap-1">
+                <span className="text-[11px] text-muted-foreground uppercase flex items-center gap-1">
                   <div className="w-1.5 h-1.5 rounded-full bg-blue-500" /> vs Time:
                   <span className={isAboveTeam ? "text-success font-bold" : "text-destructive font-bold"}>
                     {isAboveTeam ? '+' : ''}{(operator.efficiencyScore - (teamAverage || 0)).toFixed(1)}%
                   </span>
                 </span>
-                <span className="text-[9px] text-muted-foreground uppercase flex items-center gap-1">
-                   Recorde: {personalBest.toFixed(0)}%
+                <span className="text-[11px] text-muted-foreground uppercase flex items-center gap-1">
+                   {personalBest !== null ? `${isAbovePB ? '★ ' : ''}Recorde: ${personalBest.toFixed(0)}%` : 'Recorde: sem histórico'}
                 </span>
               </div>
             </div>
