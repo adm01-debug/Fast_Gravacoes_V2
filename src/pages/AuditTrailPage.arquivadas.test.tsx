@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import React from 'react';
 
 const papel = { isManager: false, isAdmin: false };
@@ -17,6 +18,7 @@ vi.mock('@/features/admin/components/audit/AuditChainStatus', () => ({ AuditChai
 vi.mock('@/features/admin/components/audit/AuditAIAdvisor', () => ({ AuditAIAdvisor: () => null }));
 vi.mock('@/features/admin/components/audit/AuditTrailDrawer', () => ({ AuditTrailDrawer: () => null }));
 vi.mock('@/features/admin/components/audit/AuditDataImportTab', () => ({ AuditDataImportTab: () => null }));
+vi.mock('@/features/admin/components/audit/AuditDataImportPanel', () => ({ AuditDataImportPanel: () => null }));
 vi.mock('@/components/jobs/ArchivedJobsTab', () => ({
   ArchivedJobsTab: () => <div data-testid="aba-arquivadas" />,
 }));
@@ -34,7 +36,7 @@ describe('AuditTrailPage - aba Arquivadas', () => {
 
   it('registra a aba de OS arquivadas para gerente e abre o histórico', () => {
     papel.isManager = true;
-    render(<AuditTrailPage />);
+    render(<MemoryRouter><AuditTrailPage /></MemoryRouter>);
     const aba = screen.getByRole('tab', { name: /Arquivadas/i });
     expect(aba).toBeInTheDocument();
     fireEvent.mouseDown(aba);
@@ -44,12 +46,12 @@ describe('AuditTrailPage - aba Arquivadas', () => {
 
   it('registra a aba de OS arquivadas para admin', () => {
     papel.isAdmin = true;
-    render(<AuditTrailPage />);
+    render(<MemoryRouter><AuditTrailPage /></MemoryRouter>);
     expect(screen.getByRole('tab', { name: /Arquivadas/i })).toBeInTheDocument();
   });
 
   it('esconde a aba para coordenador, que não passa pela policy de archived_jobs', () => {
-    render(<AuditTrailPage />);
+    render(<MemoryRouter><AuditTrailPage /></MemoryRouter>);
     expect(screen.queryByRole('tab', { name: /Arquivadas/i })).not.toBeInTheDocument();
     expect(screen.queryByTestId('aba-arquivadas')).not.toBeInTheDocument();
   });
