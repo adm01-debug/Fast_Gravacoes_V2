@@ -25,9 +25,14 @@ export function Stepper({ steps, current, onStepClick, maxReached, className }: 
     <ol className={cn('flex items-center gap-2', className)} aria-label="Etapas">
       {steps.map((step, index) => {
         const Icon = step.icon;
+        // O numero mostrado vem da posicao na lista: assim o chamador pode usar
+        // id 0-based (NewJobPage) ou 1-based (manutencao) sem trocar a bolinha.
+        const numero = index + 1;
         const done = step.id < current;
         const active = step.id === current;
-        const cliqueavel = Boolean(onStepClick) && step.id <= limite;
+        // A etapa atual nunca fica clicavel: nao ha o que navegar. O
+        // chamador recebe o id cru, entao o comparativo sai do `numero`.
+        const cliqueavel = Boolean(onStepClick) && numero <= limite && step.id !== current;
         return (
           <li key={step.id} className="flex flex-1 items-center gap-2">
             <button
@@ -35,7 +40,7 @@ export function Stepper({ steps, current, onStepClick, maxReached, className }: 
               disabled={!cliqueavel}
               onClick={() => onStepClick?.(step.id)}
               aria-current={active ? 'step' : undefined}
-              aria-label={`Etapa ${step.id}: ${step.title}`}
+              aria-label={`Etapa ${numero}: ${step.title}`}
               className={cn(
                 'flex min-w-0 flex-1 items-center gap-2 rounded-md border p-2 text-left transition-colors',
                 active && 'border-primary bg-primary/5',
@@ -50,7 +55,7 @@ export function Stepper({ steps, current, onStepClick, maxReached, className }: 
                   done && 'border-success bg-success text-success-foreground',
                 )}
               >
-                {done ? <Check className="h-3.5 w-3.5" /> : step.id}
+                {done ? <Check className="h-3.5 w-3.5" /> : numero}
               </span>
               <span className="min-w-0">
                 <span className="block truncate text-xs font-medium sm:text-sm">{step.title}</span>

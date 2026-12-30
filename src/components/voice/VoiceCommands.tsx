@@ -455,7 +455,7 @@ export function VoiceFeedbackButton({ text }: { text: string }) {
       variant="ghost"
       onClick={handleClick}
       className="h-8 w-8"
-      title={isSpeaking ? 'Parar' : 'Ouvir'}
+      title={isSpeaking ? 'Parar' : 'Ouvir'} aria-label={isSpeaking ? 'Parar' : 'Ouvir'}
     >
       <Volume2 className={cn('h-4 w-4', isSpeaking && 'text-primary motion-safe:animate-pulse')} />
     </Button>

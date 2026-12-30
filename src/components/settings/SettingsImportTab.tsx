@@ -164,7 +164,7 @@ function MappingAndPreview({
       </div>
 
       <div className="overflow-x-auto rounded-md border">
-        <Table>
+        <Table caption="Pre-visualizacao dos dados importados">
           <TableHeader>
             <TableRow>
               {preview.headers.map((h, i) => (
