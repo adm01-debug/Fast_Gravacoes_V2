@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, memo, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, memo, useMemo, useRef, forwardRef } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -118,6 +118,7 @@ const navGroups: NavGroup[] = [
     items: [
       { icon: Wrench, label: 'TPM', href: '/tpm' },
       { icon: Cpu, label: 'Máquinas', href: '/machines' },
+      { icon: ArrowRightLeft, label: 'Comparativo Máquinas', href: '/machines/compare' },
       { icon: BatteryCharging, label: 'Energia', href: '/energy' },
       { icon: Package, label: 'Rastreabilidade', href: '/traceability' },
     ],
@@ -129,6 +130,7 @@ const navGroups: NavGroup[] = [
     items: [
       { icon: Users, label: 'Operadores', href: '/operators' },
       { icon: TrendingUp, label: 'Produtividade', href: '/operators/productivity' },
+      { icon: Activity, label: 'Histórico de Ações', href: '/operator-history' },
       { icon: Trophy, label: 'Gamificação', href: '/gamification' },
       { icon: ArrowRightLeft, label: 'Passagem de Turno', href: '/shift-handover' },
       { icon: UserCircle, label: 'Visão Operador', href: '/operator' },
@@ -173,7 +175,7 @@ interface NavButtonProps {
   isActive: boolean;
 }
 
-const NavButton = memo(function NavButton({ item, collapsed, isMobile, isActive }: NavButtonProps) {
+const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(function NavButton({ item, collapsed, isMobile, isActive }, ref) {
   const Icon = item.icon;
   
   const handlePrefetch = useCallback(() => {
@@ -229,7 +231,7 @@ const NavButton = memo(function NavButton({ item, collapsed, isMobile, isActive 
   }
 
   return button;
-});
+}));
 NavButton.displayName = 'NavButton';
 
 // ============ COLLAPSIBLE NAV GROUP ============
@@ -402,7 +404,7 @@ export function AppSidebar() {
   // Filter nav groups based on role
   const filteredNavGroups = useMemo(() => {
     const operatorAllowedPaths = ['/operator', '/alerts', '/assistant', '/scanner', '/knowledge', '/shift-handover'];
-    const managerAllowedPaths = ['/', '/bi', '/calendar/daily', '/calendar/weekly', '/kpis', '/oee', '/abc', '/tpm', '/ml-predictions', '/alerts', '/notifications', '/efficiency', '/assistant', '/knowledge', '/shift-handover'];
+    const managerAllowedPaths = ['/', '/bi', '/executive', '/calendar/daily', '/calendar/weekly', '/kpis', '/oee', '/abc', '/spc', '/tpm', '/ml-predictions', '/alerts', '/notifications', '/efficiency', '/operators', '/operators/productivity', '/machines', '/energy', '/traceability', '/assistant', '/knowledge', '/documents', '/shift-handover', '/gamification', '/settings', '/security', '/kanban', '/new-job'];
 
     return navGroups.map(group => ({
       ...group,
@@ -449,7 +451,7 @@ export function AppSidebar() {
   });
 
   // Mobile hamburger button
-  const MobileMenuButton = () => (
+  const mobileMenuButton = (
     <Button
       variant="ghost"
       size="icon"
@@ -463,7 +465,7 @@ export function AppSidebar() {
   );
 
   // Mobile overlay
-  const MobileOverlay = () => (
+  const mobileOverlay = (
     <div
       className={cn(
         'fixed inset-0 bg-background/80 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300',
@@ -476,8 +478,8 @@ export function AppSidebar() {
 
   return (
     <>
-      <MobileMenuButton />
-      <MobileOverlay />
+      {mobileMenuButton}
+      {mobileOverlay}
       
       {/* Swipe detection zone for opening sidebar */}
       {isMobile && !mobileOpen && (
@@ -516,8 +518,8 @@ export function AppSidebar() {
                 <Printer className="w-5 h-5 text-primary-foreground" />
               </div>
               <div>
-                <h1 className="font-display font-bold text-sidebar-foreground text-base">Gravação</h1>
-                <p className="text-xs text-sidebar-foreground/50">Promo Brindes</p>
+                <h1 className="font-display font-bold text-sidebar-foreground text-base">Fast Gravações</h1>
+                <p className="text-xs text-sidebar-foreground/50">Sistema de Gestão</p>
               </div>
             </div>
           )}
@@ -535,25 +537,27 @@ export function AppSidebar() {
           )}
         </div>
 
-        {/* New Job Button */}
-        <div className={cn('p-3', collapsed && !isMobile && 'px-2')}>
-          <Link 
-            to="/new-job"
-            onMouseEnter={handleNewJobPrefetch}
-            onFocus={handleNewJobPrefetch}
-          >
-            <Button 
-              className={cn(
-                'w-full gap-2 gradient-primary hover:opacity-90 transition-opacity glow-primary',
-                'focus:ring-2 focus:ring-primary focus:ring-offset-2',
-                collapsed && !isMobile && 'px-0'
-              )}
+        {/* New Job Button - hidden from operators */}
+        {role !== 'operator' && (
+          <div className={cn('p-3', collapsed && !isMobile && 'px-2')}>
+            <Link 
+              to="/new-job"
+              onMouseEnter={handleNewJobPrefetch}
+              onFocus={handleNewJobPrefetch}
             >
-              <Plus className="h-4 w-4" />
-              {(!collapsed || isMobile) && <span>Novo Agendamento</span>}
-            </Button>
-          </Link>
-        </div>
+              <Button 
+                className={cn(
+                  'w-full gap-2 gradient-primary hover:opacity-90 transition-opacity glow-primary',
+                  'focus:ring-2 focus:ring-primary focus:ring-offset-2',
+                  collapsed && !isMobile && 'px-0'
+                )}
+              >
+                <Plus className="h-4 w-4" />
+                {(!collapsed || isMobile) && <span>Novo Agendamento</span>}
+              </Button>
+            </Link>
+          </div>
+        )}
 
         {/* Main Navigation with Collapsible Groups */}
         <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1" id="main-navigation">
