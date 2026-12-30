@@ -1,16 +1,26 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { excelExportSchema, parseOrError } from "../_shared/validation.ts";
 
 // Only allow export from these tables
+const ALLOWED_TABLES = [
+  'jobs',
+  'machines',
+  'techniques',
+  'maintenance_schedules',
+  'maintenance_records',
+  'production_lots',
+  'energy_consumption',
+  'spc_measurements',
+  'operator_rankings',
+  'shift_handovers',
+];
+
 serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: "excel-export", requestId });
@@ -42,34 +52,35 @@ serve(async (req) => {
 
     const adminClient = createClient(supabaseUrl, supabaseServiceKey);
 
-    // A.16.50/A.16.59: exportar planilha le a tabela inteira e nao tinha teto.
-    const rateLimited = await checkRateLimit(adminClient, {
-      endpoint: "excel-export",
-      identity: {
-        userId: auth.ctx.userId,
-        email: auth.ctx.email,
-        ip: req.headers.get("x-forwarded-for"),
-      },
-      max: 20,
-      windowSeconds: 300,
-      corsHeaders: cors,
-      requestId,
-    });
-    if (rateLimited) {
-      log.warn("rate_limited", { userId: auth.ctx.userId });
-      return rateLimited;
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return new Response(JSON.stringify({ error: "Corpo da requisição inválido" }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
+    const { table, filters, columns } = body as Record<string, unknown>;
+
+    // Validate table name against allowlist (narrow unknown -> string)
+    if (typeof table !== "string" || !ALLOWED_TABLES.includes(table)) {
+      return new Response(JSON.stringify({ error: "Tabela não permitida para exportação" }), {
+        status: 400,
+        headers: { ...cors, "Content-Type": "application/json" },
+      });
     }
 
-    // A allowlist de tabela e a regex de `columns` (que barra select de relação
-    // embutida, do tipo "*, user_roles(role)", capaz de exfiltrar dado de
-    // junção pelo cliente de service role) vivem em `excelExportSchema`.
-    const corpoExport = await parseOrError(excelExportSchema, req, {
-      corsHeaders: cors,
-      requestId,
-      mensagemLegada: "Tabela não permitida para exportação",
-    });
-    if (corpoExport.response) return corpoExport.response;
-    const { table, filters, columns } = corpoExport.data;
+    // Validate caller-supplied columns: only plain identifiers are allowed.
+    // This blocks embedded-relation selects (e.g. "*, user_roles(role)") that
+    // would exfiltrate joined data through the service-role client.
+    const COLUMN_RE = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
+    if (columns !== undefined && columns !== null) {
+      if (!Array.isArray(columns) || !columns.every((c: unknown) => typeof c === "string" && COLUMN_RE.test(c))) {
+        return new Response(JSON.stringify({ error: "Parâmetro 'columns' inválido" }), {
+          status: 400,
+          headers: { ...cors, "Content-Type": "application/json" },
+        });
+      }
+    }
 
     // Build query using service role for data access. Capped — an
     // unbounded select on a large table (e.g. jobs, spc_measurements) risks
@@ -81,8 +92,6 @@ serve(async (req) => {
     const tableName: string = table;
     let query = adminClient.from(tableName).select(columns?.join(",") || "*").limit(EXPORT_ROW_LIMIT);
 
-    // Chave de filtro: identificador simples, como em `columns`.
-    const COLUMN_RE = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
     if (filters) {
       const filterEntries = Object.entries(filters);
       const invalidKey = filterEntries.find(([key]) => !COLUMN_RE.test(key));
@@ -93,8 +102,7 @@ serve(async (req) => {
         });
       }
       filterEntries.forEach(([key, value]) => {
-        // Lista de valores (ex.: vários status) vira `in`; valor simples, igualdade.
-        query = Array.isArray(value) ? query.in(key, value.slice(0, 100)) : query.eq(key, value);
+        query = query.eq(key, value);
       });
     }
 
