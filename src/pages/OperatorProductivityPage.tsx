@@ -1,21 +1,19 @@
 import { useState, useMemo } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
-import { EmptyState } from '@/components/ui/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useOperatorProductivity, OperatorProductivityMetrics, ProductivityPeriod } from '@/features/production';
-import { useOperatorEvolution } from '@/features/production';
-import { useOperatorGoals } from '@/features/production';
+import { useOperatorProductivity, OperatorProductivityMetrics, ProductivityPeriod } from '@/hooks/useOperatorProductivity';
+import { useOperatorEvolution } from '@/hooks/useOperatorEvolution';
+import { useOperatorGoals } from '@/hooks/useOperatorGoals';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { CalendarDays, Download, Plus, Users, Gauge, CheckCircle2, AlertTriangle, Trophy, Search } from 'lucide-react';
+import { CalendarDays, Download, Plus, Users, Gauge, CheckCircle2, AlertTriangle, Trophy, Search, Target } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CreateGoalModal } from '@/components/operators/CreateGoalModal';
-import { GoalsSummary } from '@/components/operators/OperatorGoalsCard';
+import { OperatorGoalsCard, GoalsSummary } from '@/components/operators/OperatorGoalsCard';
 import { GoalsHistoryCard } from '@/components/operators/GoalsHistoryCard';
 import { GoalAlertsWidget } from '@/components/operators/GoalAlertsWidget';
 import { generateProductivityReport } from '@/lib/productivityReport';
@@ -30,8 +28,7 @@ import { AIWorkforceAdvisor } from '@/components/operators/AIWorkforceAdvisor';
 
 export default function OperatorProductivityPage() {
   const [period, setPeriod] = useState<ProductivityPeriod>(30);
-  const { operators, overallStats, isLoading, error } = useOperatorProductivity(period);
-  const queryClient = useQueryClient();
+  const { operators, overallStats, isLoading } = useOperatorProductivity(period);
   const { goals, activeGoals, getGoalsByOperator } = useOperatorGoals();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
@@ -43,7 +40,7 @@ export default function OperatorProductivityPage() {
   const [isExporting, setIsExporting] = useState(false);
 
   const evolutionDays = period === 'all' ? 30 : period;
-  const { evolutionData, overallDailyData, isLoading: isLoadingEvolution, error: evolutionError } = useOperatorEvolution(evolutionDays);
+  const { evolutionData, overallDailyData, isLoading: isLoadingEvolution } = useOperatorEvolution(evolutionDays);
 
   const periodLabels: Record<ProductivityPeriod, string> = { 7: 'Últimos 7 dias', 30: 'Últimos 30 dias', 90: 'Últimos 90 dias', 'all': 'Todo o período' };
 
@@ -84,24 +81,6 @@ export default function OperatorProductivityPage() {
     );
   }
 
-  // Etapa 168: falha de leitura deixava a tela com todos os indicadores em
-  // zero, indistinguivel de "ninguem produziu".
-  if (error || evolutionError) {
-    return (
-      <MainLayout>
-        <div className="space-y-6 p-4 sm:p-6 lg:p-8">
-          <Breadcrumbs />
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar a produtividade"
-            description="A leitura das ordens, dos operadores e das marcações falhou, então os indicadores desta tela não representam o período. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: 'Tentar novamente', onClick: () => void queryClient.invalidateQueries() }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
-
   return (
     <MainLayout>
       <div className="space-y-6 animate-fade-in">
@@ -109,8 +88,8 @@ export default function OperatorProductivityPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Produtividade</span>
+              <h1 className="text-3xl font-display font-black tracking-tighter">
+                <span className="gradient-text animate-pulse-glow">Workforce Performance 10/10</span>
               </h1>
             </div>
             <p className="text-muted-foreground mt-1">Métricas avançadas de capital humano e inteligência operacional</p>
@@ -155,7 +134,7 @@ export default function OperatorProductivityPage() {
             )}
           </div>
           <div className="lg:col-span-1">
-            <AIWorkforceAdvisor operators={operators} goals={activeGoals} />
+            <AIWorkforceAdvisor />
           </div>
         </div>
 
@@ -212,17 +191,17 @@ export default function OperatorProductivityPage() {
           <Card className="card-elevated">
             <CardContent className="py-12 text-center">
               <Users className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-              <h2 className="text-lg font-medium mb-2">Nenhum operador encontrado</h2>
+              <h3 className="text-lg font-medium mb-2">Nenhum operador encontrado</h3>
               <p className="text-muted-foreground">{searchQuery || statusFilter !== 'all' ? 'Tente ajustar os filtros de busca' : 'Cadastre operadores para visualizar métricas de produtividade'}</p>
             </CardContent>
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredOperators.map((operator, index) => (
-              <div key={operator.operatorId} role="button" tabIndex={0} aria-label={`Ver detalhes de ${operator.operatorName || operator.operatorId}`} className="animate-fade-in cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl" style={{ animationDelay: `${index * 50}ms` }} onClick={() => setSelectedOperator(operator)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedOperator(operator); } }}>
-                <OperatorProductivityCard
-                  operator={operator}
-                  goals={getGoalsByOperator(operator.operatorId)}
+              <div key={operator.operatorId} className="animate-fade-in cursor-pointer" style={{ animationDelay: `${index * 50}ms` }} onClick={() => setSelectedOperator(operator)}>
+                <OperatorProductivityCard 
+                  operator={operator} 
+                  goals={getGoalsByOperator(operator.operatorId)} 
                   onAddGoal={() => { setGoalOperatorId(operator.operatorId); setShowCreateGoalModal(true); }}
                   teamAverage={overallStats.averageEfficiency}
                 />
