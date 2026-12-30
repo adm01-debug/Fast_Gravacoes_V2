@@ -118,3 +118,31 @@ export function useOperatorRankings(rankingType: string = 'weekly') {
     periodEnd,
   };
 }
+
+/**
+ * A.8.42: recorde pessoal = melhor eficiencia semanal de todos os periodos ja
+ * gravados. `useOperatorRankings` so enxerga a janela corrente.
+ */
+export function useOperatorPersonalBest(operatorId: string): number | null {
+  const { user } = useAuth();
+
+  const { data } = useQuery({
+    queryKey: ['operator-rankings', 'personal-best', operatorId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('operator_rankings')
+        .select('efficiency_rate')
+        .eq('operator_id', operatorId)
+        .eq('ranking_type', 'weekly')
+        .order('efficiency_rate', { ascending: false, nullsFirst: false })
+        .limit(1);
+
+      if (error) throw error;
+      const melhor = data?.[0]?.efficiency_rate;
+      return melhor == null ? null : Number(melhor);
+    },
+    enabled: Boolean(user?.id),
+  });
+
+  return data ?? null;
+}
