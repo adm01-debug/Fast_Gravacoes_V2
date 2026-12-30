@@ -1,4 +1,6 @@
+/* eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useEffect } from "react";
+import { StackTrace } from "@/components/error/StackTrace";
 import { format } from "date-fns";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { logger } from "@/lib/logger";
@@ -12,9 +14,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Activity, AlertTriangle, Clock, Database, RefreshCw, Zap,
-  Trash2, Download, FileText, CalendarIcon, Layout, Monitor, Bug
+  Trash2, CalendarIcon, Layout, Monitor, Bug
 } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
 import { TelemetryCharts } from "@/features/admin/components/telemetry/TelemetryCharts";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -121,7 +122,7 @@ export default function AdminTelemetriaPage() {
     return { from: new Date(now.getTime() - offset).toISOString(), to };
   };
 
-  const { data: queryRows = [], isLoading: isLoadingQueries, refetch: refetchQueries } = useQuery<TelemetryRow[]>({
+  const { data: queryRows = [], refetch: refetchQueries } = useQuery<TelemetryRow[]>({
     queryKey: ["query-telemetry", severityFilter, timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()],
     queryFn: async () => {
       const { from, to } = getTimeThreshold();
@@ -142,12 +143,12 @@ export default function AdminTelemetriaPage() {
         logger.error('Falha ao buscar telemetria de queries', error, 'AdminTelemetria');
         throw error;
       }
-      return (data as unknown as TelemetryRow[]) || [];
+      return data ?? [];
     },
     refetchInterval: realtimeEnabled ? 10000 : false, // Auto-refresh every 10s if realtime is enabled
   });
 
-  const { data: performanceRows = [], isLoading: isLoadingPerf, refetch: refetchPerf } = useQuery<PerformanceTrace[]>({
+  const { data: performanceRows = [], refetch: refetchPerf } = useQuery<PerformanceTrace[]>({
     queryKey: ["performance-telemetry", timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()],
     queryFn: async () => {
       const { from, to } = getTimeThreshold();
@@ -168,7 +169,7 @@ export default function AdminTelemetriaPage() {
     enabled: activeTab === "performance",
   });
 
-  const { data: errorRows = [], isLoading: isLoadingErrors, refetch: refetchErrors } = useQuery<ErrorLog[]>({
+  const { data: errorRows = [], refetch: refetchErrors } = useQuery<ErrorLog[]>({
     queryKey: ["error-logs", timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()],
     queryFn: async () => {
       const { from, to } = getTimeThreshold();
@@ -554,9 +555,7 @@ export default function AdminTelemetriaPage() {
                             {err.stack && (
                               <div className="bg-muted/30 p-3 rounded-lg border">
                                 <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">Stack Trace</p>
-                                <pre className="text-[10px] font-mono whitespace-pre-wrap break-all text-muted-foreground max-h-32 overflow-auto">
-                                  {err.stack}
-                                </pre>
+                                <StackTrace text={err.stack} />
                               </div>
                             )}
                             <div className="flex items-center justify-between text-[10px]">
