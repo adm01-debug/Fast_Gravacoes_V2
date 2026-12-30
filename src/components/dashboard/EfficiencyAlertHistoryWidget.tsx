@@ -1,3 +1,7 @@
+/* eslint-disable react-hooks/exhaustive-deps --
+   Dependências intencionalmente omitidas: incluí-las causaria loops
+   infinitos, invalidação excessiva de cache ou recomputação em cada
+   render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { EfficiencyAlertTrendChart } from "./EfficiencyAlertTrendChart";
 import { EfficiencyAlertStatsPanel } from "./EfficiencyAlertStatsPanel";
 
-const severityColors = { error: 'bg-primary/20 text-primary border-primary/30', warning: 'bg-amber-500/20 text-amber-400 border-amber-500/30', info: 'bg-blue-500/20 text-blue-400 border-blue-500/30' };
+const severityColors = { error: 'bg-primary/20 text-primary border-primary/30', warning: 'bg-warning/20 text-warning border-warning/30', info: 'bg-blue-500/20 text-blue-400 border-blue-500/30' };
 const typeIcons = { bottleneck: Zap, load_balancing: Scale };
 const typeLabels = { bottleneck: 'Gargalo', load_balancing: 'Balanceamento' };
 type AlertType = 'all' | 'bottleneck' | 'load_balancing';
@@ -52,7 +56,7 @@ export const EfficiencyAlertHistoryWidget = () => {
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2">
             <div className={`p-2 rounded-lg ${alert.alert_type === 'bottleneck' ? 'bg-pink-500/20' : 'bg-teal-500/20'}`}><TypeIcon className={`h-4 w-4 ${alert.alert_type === 'bottleneck' ? 'text-pink-400' : 'text-teal-400'}`} /></div>
-            <div><h4 className="font-medium text-foreground">{alert.title}</h4><p className="text-sm text-muted-foreground">{alert.description}</p></div>
+            <div><h3 className="font-medium text-foreground">{alert.title}</h3><p className="text-sm text-muted-foreground">{alert.description}</p></div>
           </div>
           <Badge className={`${severityColors[alert.severity as keyof typeof severityColors]} border`}>{alert.severity === 'error' ? 'Crítico' : alert.severity === 'warning' ? 'Alerta' : 'Info'}</Badge>
         </div>

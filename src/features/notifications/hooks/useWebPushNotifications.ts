@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { logger } from '@/lib/logger';
 
 // Extend ServiceWorkerRegistration to include pushManager
 declare global {
@@ -9,9 +10,8 @@ declare global {
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
+import { VAPID_PUBLIC_KEY } from '@/features/notifications/lib/registrarAssinaturaPush';
 
-// Chave pública VAPID - substitua pela sua chave gerada
-const VAPID_PUBLIC_KEY = 'BNbxGYNMhEIi9zrneh7mqBs0ePmGEEFb4VDl7yZzfFzVV4OTjFQP6dZjgQxBBBDMhPpNkH6Y4A4VaOJlBzLqQxo';
 
 export function useWebPushNotifications() {
   const { user } = useAuth();
@@ -62,6 +62,7 @@ export function useWebPushNotifications() {
           setIsSubscribed(false);
         }
       } catch (error) {
+        logger.warn('Falha ao verificar inscrição de push', error, 'useWebPushNotifications');
       } finally {
         setIsLoading(false);
       }
@@ -141,7 +142,7 @@ export function useWebPushNotifications() {
       toast.success('Notificações push ativadas!');
       return true;
 
-    } catch (error) {
+    } catch {
       toast.error('Erro ao ativar notificações push');
       return false;
     } finally {
@@ -151,7 +152,12 @@ export function useWebPushNotifications() {
 
   // Cancelar inscrição
   const unsubscribe = useCallback(async () => {
-    if (!user) return false;
+    // Mesmo padrao de usePushNotifications: o desativar nao pode devolver
+    // false em silencio para quem nao esta logado (a tela dizia "desativado").
+    if (!user) {
+      toast.error('Entre na sua conta para desativar as notificações push');
+      return false;
+    }
 
     try {
       setIsLoading(true);
@@ -162,19 +168,25 @@ export function useWebPushNotifications() {
       if (subscription) {
         await subscription.unsubscribe();
 
-        // Remover do banco
-        await supabase
+        // Remover do banco — A.10.49: sem checar o erro, a linha ficava viva
+        // e o push continuava chegando depois de "desativar".
+        const { error: erroDelete } = await supabase
           .from('push_subscriptions')
           .delete()
           .eq('user_id', user.id)
           .eq('endpoint', subscription.endpoint);
+
+        if (erroDelete) {
+          toast.error('Não foi possível desativar no servidor — o push continua ativo');
+          return false;
+        }
       }
 
       setIsSubscribed(false);
       toast.success('Notificações push desativadas');
       return true;
 
-    } catch (error) {
+    } catch {
       toast.error('Erro ao desativar notificações');
       return false;
     } finally {
@@ -187,20 +199,36 @@ export function useWebPushNotifications() {
     if (!user) return false;
 
     try {
-      const { error } = await supabase.functions.invoke('send-push-notification', {
+      const { data, error } = await supabase.functions.invoke('send-push-notification', {
         body: {
           user_id: user.id,
           title: '🔔 Teste de Notificação',
           body: 'As notificações push estão funcionando corretamente!',
-          data: { url: '/seguranca' }
+          data: { url: '/security' }
         }
       });
 
       if (error) throw error;
+      // N42: a funcao responde 200 mesmo quando nao ha nada inscrito para
+      // entregar. Sem olhar o corpo, a tela dizia "enviada" para quem nunca
+      // ia receber o teste.
+      if (data && data.success === false) {
+        throw new Error(
+          typeof data.error === 'string' && data.error
+            ? data.error
+            : 'Nenhum aparelho inscrito para receber o teste.'
+        );
+      }
+
+      // Sem nenhuma inscricao a funcao responde 200 com `sent: 0`; o mesmo vale
+      // quando todas as entregas falharam. Nenhum aparelho recebeu o teste.
+      if (data && typeof data.sent === 'number' && data.sent === 0) {
+        throw new Error('Nenhum aparelho recebeu o teste: sem inscrição ativa ou todas as entregas falharam.');
+      }
 
       toast.success('Notificação de teste enviada!');
       return true;
-    } catch (error) {
+    } catch {
       toast.error('Erro ao enviar notificação de teste');
       return false;
     }
