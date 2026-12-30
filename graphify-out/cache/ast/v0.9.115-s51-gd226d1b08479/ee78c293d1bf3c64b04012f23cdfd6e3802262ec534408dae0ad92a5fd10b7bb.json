@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_supabase_migrations_20261129190000_realtime_seguranca_e_crons_por_url_derivada_sql", "label": "20261129190000_realtime_seguranca_e_crons_por_url_derivada.sql", "file_type": "code", "source_file": "supabase/migrations/20261129190000_realtime_seguranca_e_crons_por_url_derivada.sql", "source_location": null}], "edges": []}
