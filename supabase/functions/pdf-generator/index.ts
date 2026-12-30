@@ -3,7 +3,7 @@ import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/lo
 import { authenticate, requireRole } from "../_shared/auth.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { reportBodySchema } from "./schemas.ts";
+import { parseOrError, pdfGeneratorSchema, PDF_REPORT_TYPES } from "../_shared/validation.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
 // mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
@@ -81,34 +81,14 @@ Deno.serve(async (req) => {
       return rateLimited;
     }
 
-    const body = await req.json().catch(() => null);
-    if (!body) {
-      return new Response(JSON.stringify({ error: "Invalid request body" }), {
-        status: 400,
-        headers: { ...cors, "Content-Type": "application/json" },
-      });
-    }
-    // A.14.19: `data` era `unknown` e ia direto para o gerador — payload torto
-    // virava campo vazio no arquivo entregue, sem aviso. Agora o corpo é
-    // validado por tipo antes de montar qualquer texto.
-    const parsed = reportBodySchema.safeParse(body);
-    if (!parsed.success) {
-      const primeiro = parsed.error.issues[0];
-      // Mesma mensagem e status de antes para tipo desconhecido (contrato dos
-      // chamadores); o detalhe do campo errado vai junto quando o tipo é válido.
-      const tipoInvalido = primeiro?.code === "invalid_union";
-      log.warn("validation.rejected", { issue: primeiro?.code, path: primeiro?.path?.join(".") });
-      return new Response(
-        JSON.stringify(
-          tipoInvalido
-            ? { error: "Tipo de relatório inválido" }
-            : {
-                error: `Dados do relatório inválidos: ${primeiro?.path?.join(".") || "data"} — ${primeiro?.message}`,
-              },
-        ),
-        { status: 400, headers: { ...cors, "Content-Type": "application/json" } },
-      );
-    }
+    const corpoPdf = await parseOrError(pdfGeneratorSchema, req, {
+      corsHeaders: cors,
+      requestId,
+      mensagemLegada: "Tipo de relatório inválido",
+    });
+    if (corpoPdf.response) return corpoPdf.response;
+    const { type, data, options } = corpoPdf.data;
+    type AllowedType = typeof PDF_REPORT_TYPES[number];
 
     const { type, data, options } = parsed.data;
 
