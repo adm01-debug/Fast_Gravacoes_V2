@@ -4,7 +4,6 @@ import { useSchedulingData } from '@/features/jobs';
 import { useOperatorMachines } from './useOperatorMachines';
 import { DateRange } from 'react-day-picker';
 import { isWithinInterval, startOfDay, endOfDay, format } from 'date-fns';
-import { parseDateOnly } from '@/lib/dateUtils';
 
 /**
  * Hook that provides dashboard data filtered by user role.
@@ -47,9 +46,9 @@ export function useOperatorDashboardData(dateRange?: DateRange) {
       const to = dateRange.to ? endOfDay(dateRange.to) : endOfDay(dateRange.from);
 
       filtered = filtered.filter(j => {
-        const jobDate = parseDateOnly(j.scheduled_date);
-        if (!jobDate) return false;
+        if (!j.scheduled_date) return false;
         try {
+          const jobDate = new Date(j.scheduled_date);
           return isWithinInterval(jobDate, { start: from, end: to });
         } catch {
           return false;
@@ -149,11 +148,7 @@ export function useOperatorDashboardData(dateRange?: DateRange) {
 
     // Role info
     isOperator,
-    isCoordinator: !isOperator, // Or more specific logic if needed
     assignedMachineIds,
-
-    // Error state (etapa 261): a tela precisa distinguir falha de leitura de "nada para fazer".
-    error: schedulingData.error,
 
     // Refetch functions
     refetchAll: schedulingData.refetchAll,
