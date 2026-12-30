@@ -7,9 +7,6 @@ import {
   useSensor,
   useSensors,
   DragEndEvent,
-  DragStartEvent,
-  DragOverlay,
-  defaultDropAnimationSideEffects,
 } from '@dnd-kit/core';
 import {
   SortableContext,
@@ -36,16 +33,16 @@ export const SortableWidgetSection = memo(function SortableWidgetSection({
   children,
   className,
 }: SortableWidgetSectionProps) {
-  const pointerSensor = useSensor(PointerSensor, {
-    activationConstraint: {
-      distance: 8,
-    },
-  });
-  const keyboardSensor = useSensor(KeyboardSensor, {
-    coordinateGetter: sortableKeyboardCoordinates,
-  });
-  
-  const sensors = useSensors(pointerSensor, keyboardSensor);
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
 
   const handleDragEnd = useCallback((event: DragEndEvent) => {
     const { active, over } = event;
@@ -58,16 +55,6 @@ export const SortableWidgetSection = memo(function SortableWidgetSection({
   const strategy = direction === 'horizontal'
     ? horizontalListSortingStrategy
     : verticalListSortingStrategy;
-
-  const dropAnimationConfig = {
-    sideEffects: defaultDropAnimationSideEffects({
-      styles: {
-        active: {
-          opacity: '0.5',
-        },
-      },
-    }),
-  };
 
   return (
     <DndContext

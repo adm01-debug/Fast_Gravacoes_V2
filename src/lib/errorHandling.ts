@@ -195,18 +195,12 @@ export function showErrorToast(
       });
   }
 
-  // Log to console/monitor
-  import('./logger').then(({ logger }) => {
-    logger.error(`AppError [${appError.code}]: ${message}`, { 
-      originalError: appError.originalError, 
-      context,
-      severity: appError.severity,
-      timestamp: appError.timestamp
+  // Log to console in development
+  if (import.meta.env.DEV) {
+    import('./logger').then(({ logger }) => {
+      logger.error(`AppError [${appError.code}]: ${message}`, { originalError: appError.originalError, context });
     });
-  }).catch(() => {
-    // Fallback if logger fails
-    console.error(`AppError [${appError.code}]: ${message}`, error);
-  });
+  }
 }
 
 /**

@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Database, Json } from '@/integrations/supabase/types';
+import { Database } from '@/integrations/supabase/types';
 
 type PublicTables = keyof Database['public']['Tables'];
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -46,11 +46,6 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useMutation } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import * as XLSX from 'xlsx';
-
-interface ReportFilters {
-  status: string;
-  dateRange?: DateRange;
-}
 
 
 const REPORT_TABLES = [
@@ -260,7 +255,7 @@ export default function ReportBuilderPage() {
             const pageCount = doc.getNumberOfPages();
             doc.setFontSize(8);
             doc.setTextColor(150);
-            doc.text(`Página ${data.pageNumber} de ${pageCount} - FAST GRAVAÇÕES Industrial Intelligence`, 105, 285, { align: 'center' });
+            doc.text(`Página ${data.pageNumber} de ${pageCount} - Fast Gravações Industrial Intelligence`, 105, 285, { align: 'center' });
           }
         });
 
