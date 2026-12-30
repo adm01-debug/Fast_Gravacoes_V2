@@ -30,7 +30,6 @@ vi.mock('@/features/inventory', async (importOriginal) => {
 // Mock useRBAC
 vi.mock('@/features/auth', () => ({
   useRBAC: () => ({ hasPermission: () => true }),
-  useAuth: () => ({ user: { id: 'user-1' } }),
   PermissionGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
@@ -45,8 +44,7 @@ vi.mock('@/components/inventory/InventoryStats', () => ({
 }));
 
 // Mock useDebounce para retornar o valor imediatamente nos testes
-vi.mock('@/hooks/useDebounce', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/hooks/useDebounce')>()),
+vi.mock('@/hooks/useDebounce', () => ({
   useDebounce: (val: any) => val,
 }));
 
