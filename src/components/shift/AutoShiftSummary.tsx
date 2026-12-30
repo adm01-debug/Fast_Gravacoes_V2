@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useOperatorDashboardData } from '@/features/production';
 import { useSchedulingData } from '@/features/jobs';
-import { exportShiftReportPDF, type ShiftReportData } from '@/lib/shiftReportPdf';
+import { exportShiftReportPDF } from '@/lib/shiftReportPdf';
 import { toast } from 'sonner';
 import {
   FileText, CheckCircle2, AlertTriangle, Clock,
@@ -12,47 +12,45 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
-import { janelaDoTurno } from './autoShiftWindow';
 
-// A.8.71 — o resumo do turno usava 07/14/22 enquanto a passagem de turno
-// (fonte canonica, shiftHandoverTypes.ts:80-91) usa 06/14/22. Quem entrava
-// as 06:00 via o resumo ainda dizendo "Turno Manha" do dia anterior.
 export function AutoShiftSummary() {
   const { jobs, machines, isLoading } = useOperatorDashboardData();
   const { techniques } = useSchedulingData();
-  const { schedule } = useShiftSchedule();
 
   const handleExportPDF = useCallback(() => {
     if (!jobs || !machines) return;
-    const { label, start: shiftStart, end: shiftEnd } = janelaDoTurno(new Date(), schedule);
-    const shiftName = label.replace('Turno ', '');
+    const now = new Date();
+    const shiftStart = new Date(now);
+    shiftStart.setHours(now.getHours() >= 14 ? 14 : 7, 0, 0, 0);
+    const shiftEnd = new Date(now);
+    shiftEnd.setHours(now.getHours() >= 14 ? 22 : 14, 0, 0, 0);
+    const shiftName = now.getHours() >= 14 ? 'Tarde' : 'Manhã';
 
     try {
       exportShiftReportPDF({
         shiftName,
         shiftStart,
         shiftEnd,
-        jobs: jobs as unknown as ShiftReportData['jobs'],
-        machines: machines as unknown as ShiftReportData['machines'],
-        techniques: techniques as unknown as ShiftReportData['techniques'],
+        jobs: jobs as any,
+        machines: machines as any,
+        techniques: techniques as any,
       });
       toast.success('Relatório PDF gerado com sucesso!');
     } catch {
       toast.error('Erro ao gerar relatório PDF');
     }
-  }, [jobs, machines, techniques, schedule]);
+  }, [jobs, machines, techniques]);
 
   const summary = useMemo(() => {
     if (!jobs) return null;
 
-    const { start: shiftStart, end: shiftEnd } = janelaDoTurno(new Date(), schedule);
+    const now = new Date();
+    const shiftStart = new Date(now);
+    shiftStart.setHours(now.getHours() >= 14 ? 14 : 7, 0, 0, 0);
 
-    // Antes era so `updated >= shiftStart`: no turno da noite (22h as 6h) e em
-    // qualquer turno depois da meia-noite, isso contava tudo do dia anterior.
     const shiftJobs = jobs.filter(j => {
       const updated = new Date(j.updated_at);
-      return updated >= shiftStart && updated <= shiftEnd;
+      return updated >= shiftStart;
     });
 
     const completed = shiftJobs.filter(j => j.status === 'finished');
@@ -77,14 +75,12 @@ export function AutoShiftSummary() {
       activeMachines,
       totalMachines: machines?.length || 0,
       shiftStart,
-      shiftEnd,
-      shiftLabel: janelaDoTurno(new Date(), schedule).label,
     };
-  }, [jobs, machines, schedule]);
+  }, [jobs, machines]);
 
   if (isLoading || !summary) return null;
 
-  const currentShift = summary.shiftLabel;
+  const currentShift = new Date().getHours() >= 14 ? 'Turno Tarde' : 'Turno Manhã';
 
   return (
     <Card className="glass-card">
@@ -102,7 +98,7 @@ export function AutoShiftSummary() {
               PDF
             </Button>
             <Badge variant="secondary" className="text-xs">
-              {currentShift} • {format(summary.shiftStart, 'HH:mm', { locale: ptBR })}–{format(summary.shiftEnd, 'HH:mm', { locale: ptBR })}
+              {currentShift} • {format(summary.shiftStart, 'HH:mm', { locale: ptBR })}
             </Badge>
           </div>
         </div>
