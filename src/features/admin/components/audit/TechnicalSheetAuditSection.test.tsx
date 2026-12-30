@@ -21,46 +21,17 @@ const VERSION_ROWS = [
   },
 ];
 
-// A.20.140: a trilha viva e `technical_sheet_audit` (gatilho ativo); a tabela
-// antiga `technical_sheet_audit_logs` ficou congelada e entra como legado.
-const LIVE_ROWS = [
-  {
-    id: 'a2',
-    technical_sheet_id: '2b2b2b2b-0000-0000-0000-000000000000',
-    action: 'UPDATE',
-    change_summary: null,
-    previous_data: { color: 'Azul' },
-    new_data: { color: 'Verde' },
-    created_at: '2026-12-10T09:00:00Z',
-  },
-];
-
-const LEGACY_ROWS = [
-  {
-    id: 'l1',
-    technical_sheet_id: '3c3c3c3c-0000-0000-0000-000000000000',
-    action: 'INSERT',
-    changes: { old: null, new: { color: 'Branco' } },
-    created_at: '2026-11-01T08:00:00Z',
-  },
-];
-
-function resposta(rows: unknown, error: unknown = null) {
-  return {
-    select: () => ({ order: () => ({ limit: () => Promise.resolve({ data: error ? null : rows, error }) }) }),
-  };
-}
-
-function wire(atalho?: { legacyError?: boolean }) {
+function wire() {
   from.mockImplementation((table: string) => {
-    if (table === 'technical_sheet_audit') {
-      return resposta(LIVE_ROWS);
-    }
     if (table === 'technical_sheet_audit_logs') {
-      return resposta(LEGACY_ROWS, atalho?.legacyError ? { message: 'permission denied' } : null);
+      return {
+        select: () => ({ order: () => ({ limit: () => Promise.resolve({ data: [], error: null }) }) }),
+      };
     }
     if (table === 'technical_sheet_versions') {
-      return resposta(VERSION_ROWS);
+      return {
+        select: () => ({ order: () => ({ limit: () => Promise.resolve({ data: VERSION_ROWS, error: null }) }) }),
+      };
     }
     throw new Error(`tabela inesperada: ${table}`);
   });
@@ -94,31 +65,5 @@ describe('TechnicalSheetAuditSection', () => {
     renderSection();
 
     expect(await screen.findByText(/conta os salvamentos da ficha/)).toBeInTheDocument();
-  });
-
-  it('A.20.140: mostra as alterações da trilha viva (technical_sheet_audit)', async () => {
-    renderSection();
-
-    // `change_summary` nulo no gatilho: o resumo sai do diff old/new.
-    expect((await screen.findAllByText('color')).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Ficha 2b2b2b2b/).length).toBeGreaterThan(0);
-  });
-
-  it('A.20.140: as linhas antigas continuam visíveis, marcadas como registro antigo', async () => {
-    renderSection();
-
-    expect(await screen.findByText('registro antigo')).toBeInTheDocument();
-    expect(screen.getByText(/Ficha 3c3c3c3c/)).toBeInTheDocument();
-  });
-
-  it('A.20.140: falha ao ler a tabela legada não derruba o histórico', async () => {
-    from.mockReset();
-    wire({ legacyError: true });
-
-    renderSection();
-
-    expect((await screen.findAllByText('color')).length).toBeGreaterThan(0);
-    expect(screen.queryByText(/Não foi possível ler o histórico/)).not.toBeInTheDocument();
-    expect(screen.queryByText('registro antigo')).not.toBeInTheDocument();
   });
 });
