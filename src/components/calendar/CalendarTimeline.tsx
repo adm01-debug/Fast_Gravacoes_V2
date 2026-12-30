@@ -8,7 +8,6 @@ import { DbJob, DbMachine, DbTechnique, useUpdateJobStatus } from '@/features/jo
 import { JobBlock } from './JobBlock';
 import { CalendarGroupBy, CalendarOverlays, CalendarZoomLevel, getOccupancyColor } from './types';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
 import { DndContext, closestCenter, useDroppable, DragOverlay } from '@dnd-kit/core';
 import { useDailyDragDrop } from '@/features/jobs';
 import { JobQuickActions } from './JobQuickActions';
@@ -319,7 +318,7 @@ export function CalendarTimeline({
             <Button
               variant="ghost"
               size="icon"
-              className="h-6 w-6 mt-1 text-primary hover:bg-primary/10"
+              className="mt-1 text-primary hover:bg-primary/10"
               title="Otimizar Agenda (IA)"
               aria-label="Otimizar a sequencia de hoje com IA"
               disabled={optimizing}
