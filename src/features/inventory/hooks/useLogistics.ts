@@ -40,9 +40,8 @@ export interface DbShipment {
 export function useLogistics() {
   const queryClient = useQueryClient();
 
-  // Etapa 298: despacho/status e cadastro de transportadora feitos por outra
-  // pessoa aparecem sem recarregar a tela. As duas tabelas sao publicadas em
-  // `supabase_realtime` pela migration 20261208040000_a298.
+  // A.5.24: despacho ou mudanca de status feita por outra pessoa aparece sem
+  // recarregar a tela.
   useRealtimeChannel('shipments-changes', [{ table: 'shipments' }], () => {
     queryClient.invalidateQueries({ queryKey: ['shipments'] });
     queryClient.invalidateQueries({ queryKey: ['jobs'] });
