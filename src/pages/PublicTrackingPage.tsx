@@ -1,51 +1,35 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
-import { trackingLimiter } from '@/lib/rateLimiter';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
   Search,
-  KeyRound,
   Package,
   Truck,
   CheckCircle2,
   Clock,
   AlertTriangle,
+  ArrowRight,
   ShieldCheck,
+  Building,
   Calendar,
-  Hash,
-    XCircle
+  Hash
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
+import { ProductionPhotos } from '@/components/production/ProductionPhotos';
 import { Skeleton } from '@/components/ui/skeleton';
-
-interface TrackingJob {
-  id: string;
-  order_number: string;
-  status: string;
-  product: string | null;
-  scheduled_date: string | null;
-  shipment?: {
-    tracking_code?: string | null;
-    status?: string | null;
-    estimated_delivery?: string | null;
-    actual_delivery?: string | null;
-    provider?: { name?: string | null } | null;
-  } | null;
-}
 
 export default function PublicTrackingPage() {
   const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') || '');
-  const [code, setCode] = useState('');
-  const [job, setJob] = useState<TrackingJob | null>(null);
+  const [job, setJob] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,77 +39,50 @@ export default function PublicTrackingPage() {
     e?.preventDefault();
     if (!query) return;
 
-    // Etapa 025: o número do pedido sozinho é adivinhável (ORD-<epoch>), então
-    // o portal exige um segundo dado que o cliente já tem no papel: o código de
-    // verificação de 4 posições impresso na OS/etiqueta, ou o código de
-    // rastreio da transportadora. Link vindo de QR/link copiado traz o id
-    // completo em `j`; nele as mesmas 4 posições finais servem de conferência.
-    const safeQuery = query.trim();
-    if (!safeQuery) return;
-    const safeCode = code.trim();
-    if (!safeCode) {
-      setError(t('tracking.missingCode'));
-      return;
-    }
-
-    if (!trackingLimiter.tryAcquire()) {
-      setError(t('tracking.tooManyRequests'));
-      return;
-    }
-
     setLoading(true);
     setError(null);
     setJob(null);
 
     try {
-      const { data, error: supabaseError } = await supabase.rpc('get_public_tracking', {
-        p_job_id: null,
-        p_order_number: safeQuery,
-        p_confirmacao: safeCode,
-      });
+      const { data, error: supabaseError } = await supabase
+        .from('jobs')
+        .select(`
+          *,
+          shipment:shipments(
+            tracking_code,
+            status,
+            estimated_delivery,
+            actual_delivery,
+            provider:shipping_providers(name)
+          )
+        `)
+        .or(`order_number.eq.${query},id.eq.${query}`)
+        .maybeSingle();
+
       if (supabaseError) throw supabaseError;
 
-      const rows = (data ?? []) as unknown as TrackingJob[];
-      const bloqueio = (data ?? {}) as { motivo?: string };
-      if (!Array.isArray(rows) && bloqueio.motivo === 'limite_excedido') {
-        setError(t('tracking.tooManyRequests'));
-      } else if (!Array.isArray(rows) || rows.length === 0) {
+      if (!data) {
         setError(t('tracking.orderNotFound'));
       } else {
-        setJob(rows[0]);
+        setJob(data);
       }
-    } catch {
+    } catch (err: any) {
       setError(t('tracking.errorFetching'));
+
     } finally {
       setLoading(false);
     }
   };
 
-  // Auto-search quando o link do QR traz o pedido (`q`) e o id (`j`) juntos:
-  // as últimas 4 posições do id funcionam como conferência sem digitação.
-  const autoRanRef = useRef(false);
-  useEffect(() => {
-    const q = searchParams.get('q');
-    const j = searchParams.get('j');
-    if (autoRanRef.current || !q || !j) return;
-    autoRanRef.current = true;
-    const digits = j.replace(/-/g, '');
-    setCode(digits.slice(-4));
-    setQuery(q);
-  }, [searchParams]);
-
-  const autoSearchRef = useRef(false);
-  useEffect(() => {
-    if (autoSearchRef.current) return;
-    if (!query || code.length < 4) return;
-    autoSearchRef.current = true;
-    const timer = setTimeout(() => { void handleSearch(); }, 0);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, code]);
+  // Auto-search if query is in URL
+  useState(() => {
+    if (searchParams.get('q')) {
+      handleSearch();
+    }
+  });
 
   const getStatusInfo = (status: string) => {
-    const maps: Record<string, { label: string, color: string, icon: React.ComponentType<{ className?: string }> }> = {
+    const maps: Record<string, { label: string, color: string, icon: any }> = {
       queue: { label: t('jobs.statuses.queue'), color: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20', icon: Clock },
       ready: { label: t('jobs.statuses.ready'), color: 'bg-blue-500/10 text-blue-500 border-blue-500/20', icon: Package },
       scheduled: { label: t('jobs.statuses.scheduled'), color: 'bg-blue-500/10 text-blue-500 border-blue-500/20', icon: Calendar },
@@ -133,7 +90,6 @@ export default function PublicTrackingPage() {
       paused: { label: t('jobs.statuses.paused'), color: 'bg-gray-500/10 text-gray-500 border-gray-500/20', icon: AlertTriangle },
       finished: { label: t('jobs.statuses.finished'), color: 'bg-green-500/10 text-green-500 border-green-500/20', icon: CheckCircle2 },
       rework: { label: 'Rework', color: 'bg-purple-500/10 text-purple-500 border-purple-500/20', icon: AlertTriangle },
-            cancelled: { label: t('jobs.statuses.cancelled'), color: 'bg-red-500/10 text-red-500 border-red-500/20', icon: XCircle },
     };
     return maps[status] || maps.queue;
   };
@@ -182,23 +138,6 @@ export default function PublicTrackingPage() {
               </Button>
             </div>
           </div>
-          <div className="relative mt-3 flex p-1.5 bg-card border-2 border-border/50 rounded-2xl shadow-xl backdrop-blur-xl">
-            <div className="flex-1 relative">
-              <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input
-                placeholder={t('tracking.codePlaceholder')}
-                aria-label={t('tracking.codePlaceholder')}
-                className="w-full bg-transparent border-none shadow-none focus-visible:ring-0 pl-12 h-12 text-lg font-medium tracking-widest"
-                value={code}
-                onChange={(ev) => setCode(ev.target.value)}
-                maxLength={40}
-                autoComplete="off"
-              />
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground text-center mt-2">
-            {t('tracking.codeHint')}
-          </p>
         </form>
 
         {/* Results */}
@@ -278,6 +217,13 @@ export default function PublicTrackingPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div className="space-y-4">
                     <div className="space-y-1">
+                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('tracking.client')}</p>
+                      <div className="flex items-center gap-2 text-lg font-bold">
+                        <Building className="h-5 w-5 text-primary/70" />
+                        {job.client}
+                      </div>
+                    </div>
+                    <div className="space-y-1">
                       <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('tracking.product')}</p>
                       <div className="flex items-center gap-2 text-lg font-bold">
                         <Package className="h-5 w-5 text-primary/70" />
@@ -291,7 +237,7 @@ export default function PublicTrackingPage() {
                       <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('tracking.deliveryForecast')}</p>
                       <div className="flex items-center gap-2 text-lg font-bold">
                         <Calendar className="h-5 w-5 text-primary/70" />
-                        {job.scheduled_date ? format(parseDateOnly(job.scheduled_date) ?? new Date(), "dd 'de' MMMM", { locale: dateLocale }) : t('common.none')}
+                        {job.scheduled_date ? format(parseDateOnly(job.scheduled_date)!, "dd 'de' MMMM", { locale: dateLocale }) : t('common.none')}
                       </div>
                     </div>
                     {job.shipment && (
@@ -299,14 +245,23 @@ export default function PublicTrackingPage() {
                         <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('tracking.shippingStatus')} ({job.shipment.provider?.name})</p>
                         <div className="flex items-center gap-2 text-lg font-bold">
                           <Truck className="h-5 w-5 text-primary/70" />
-                          {(job.shipment.status && shippingStatusMap[job.shipment.status]) || t('logistics.status.pending')}
+                          {shippingStatusMap[job.shipment.status] || t('logistics.status.pending')}
                         </div>
                       </div>
                     )}
                   </div>
                 </div>
 
-
+                {/* Production Photos Evidence */}
+                {job.production_photos && job.production_photos.length > 0 && (
+                  <div className="pt-8 border-t border-border/50">
+                    <ProductionPhotos
+                      photos={job.production_photos}
+                      className="border-none bg-transparent p-0"
+                      emptyMessage={t('tracking.productionEvidence') + ' ' + t('common.none')}
+                    />
+                  </div>
+                )}
               </CardContent>
             </Card>
 
@@ -323,6 +278,6 @@ export default function PublicTrackingPage() {
   );
 }
 
-function cn(...inputs: Array<string | false | null | undefined>) {
+function cn(...inputs: any[]) {
   return inputs.filter(Boolean).join(' ');
 }
