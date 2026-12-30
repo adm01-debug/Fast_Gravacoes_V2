@@ -1,20 +1,20 @@
 import { MainLayout } from '@/components/layout/MainLayout';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { DocumentsList } from '@/components/documents/DocumentsList';
-import { FileText } from 'lucide-react';
+import { DocumentApprovalPanel } from '@/components/documents/DocumentApprovalPanel';
 
 export default function DocumentsPage() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-display font-bold gradient-text flex items-center gap-3">
-            <FileText className="h-7 w-7 text-primary" />
-            Documentos e Instruções
-          </h1>
-          <p className="text-muted-foreground">
-            Gerencie PDFs, instruções de trabalho e documentos técnicos com versionamento e aprovação
-          </p>
-        </div>
+        {/* A.18.37: titulo no PageHeader (o breadcrumb vem do MainLayout). */}
+        <PageHeader
+          showBreadcrumbs={false}
+          title="Documentos e Instruções"
+          description="Gerencie PDFs, instruções de trabalho e documentos técnicos com versionamento e aprovação"
+        />
+
+        <DocumentApprovalPanel />
 
         <DocumentsList />
       </div>
