@@ -1,5 +1,5 @@
 import { createContext, useContext, ReactNode } from 'react';
-import { useRolePermissions } from '@/features/auth';
+import { useRolePermissions } from '@/hooks/useRolePermissions';
 
 type PermissionsContextType = ReturnType<typeof useRolePermissions>;
 

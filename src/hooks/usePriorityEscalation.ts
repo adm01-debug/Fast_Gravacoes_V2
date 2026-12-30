@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { useSchedulingData } from './useSchedulingData';
 import { useNotificationsContext } from '@/contexts/NotificationsContext';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 
 /**
  * Automatically escalates job priority based on rules:
  * - Jobs scheduled for today that are still in 'queue' → escalate to 'high'
  * - Jobs past their scheduled date → escalate to 'urgent' and notify
- *
+ * 
  * Runs every 5 minutes.
  */
 export function usePriorityEscalation() {
