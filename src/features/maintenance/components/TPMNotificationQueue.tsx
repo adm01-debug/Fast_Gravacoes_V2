@@ -161,7 +161,7 @@ export function TPMNotificationQueue() {
       </div>
 
       <div className="rounded-md border bg-card">
-        <Table>
+        <Table caption="Fila de notificacoes TPM">
           <TableHeader>
             <TableRow>
               <TableHead>Criação</TableHead>
