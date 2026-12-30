@@ -3,8 +3,8 @@
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
+import { useTabDefault } from '@/hooks/use-tab-default';
 import { useSearchParams } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import { useRBAC } from '@/features/auth';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -43,14 +43,26 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner';
 import { useModalParam } from '@/hooks/use-modal-param';
 import { useSchedulingData } from '@/features/jobs';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { useAnuncioDeCarga } from '@/hooks/useLiveAnnounce';
 
 export default function InventoryPage() {
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
+  const { propriedadesAbas } = useTabDefault('inventory', ['inventory', 'wms', 'abc', 'history']);
+  usePageTitle("Estoque", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
   const {
     items, isLoading, error: inventoryError, refetch: refetchInventory, recordMovement, stats, canManageItems,
     createItem, isCreatingItem, updateItem, isUpdatingItem,
     setItemActive,
   } = useInventory();
-  const { data: movements } = useInventoryMovements();
+  useAnuncioDeCarga({
+    carregando: isLoading,
+    erro: Boolean(inventoryError),
+    rotulo: 'Estoque',
+    quantidade: items.length,
+  });
+  const { data: movements, error: movementsError, refetch: refetchMovements } = useInventoryMovements();
   // OS em producao: opcoes para vincular a saida de material ao lote que a
   // consumiu (inventory_movements.job_id).
   const { jobs } = useSchedulingData();
@@ -120,6 +132,15 @@ export default function InventoryPage() {
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   const abrirCadastro = () => { setEditingItem(null); setIsNewItemModalOpen(true); };
   const abrirEdicao = (item: InventoryItem) => { setEditingItem(item); setIsNewItemModalOpen(true); };
+  // A.18.144: `?focus=<id>` vindo da busca abre o formulario do material.
+  const focusItemId = searchParams.get('focus');
+  const itemFocado = focusItemId ? items.find(i => i.id === focusItemId) ?? null : null;
+  const [itemAbertoPorLink, setItemAbertoPorLink] = useState<string | null>(null);
+  if (itemFocado && itemFocado.id !== itemAbertoPorLink) {
+    setItemAbertoPorLink(itemFocado.id);
+    setEditingItem(itemFocado);
+    setIsNewItemModalOpen(true);
+  }
   const debouncedSearch = useDebounce(searchTerm, 300);
   const isSearching = searchTerm !== debouncedSearch;
 
@@ -213,19 +234,13 @@ export default function InventoryPage() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in">
-        <Helmet>
-          <title>Gestão de Materiais | Inventory Intelligence</title>
-          <meta name="description" content="Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." />
-        </Helmet>
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-3">
-              <Package className="h-8 w-8 text-primary" />
-              Gestão de Materiais
-            </h1>
-            <p className="text-muted-foreground mt-1">Inventory Intelligence & Controle de Insumos</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
+        {/* A.18.71: titulo e acao primaria sempre no mesmo lugar (PageHeader). */}
+        <PageHeader
+          showBreadcrumbs={false}
+          title="Gestão de Materiais"
+          description="Controle de insumos, tintas, telas e solventes"
+          actions={
+            <>
              <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5" onClick={() => setIsAIPredictionModalOpen(true)}>
                <BrainCircuit className="h-4 w-4 text-primary" />
                Acurácia IA
@@ -243,15 +258,14 @@ export default function InventoryPage() {
                  Novo Item
                </Button>
              )}
-          </div>
-        </div>
+            </>
+          }
+        />
 
 
         {/* Inventory Stats */}
         <SectionErrorBoundary section="Estatísticas de Inventário">
-          <SectionErrorBoundary section="Stats Inner">
-            <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
-          </SectionErrorBoundary>
+          <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
         </SectionErrorBoundary>
 
         {/* A.18.4: leitura falha virava "estoque vazio" e o chao de fabrica
@@ -265,8 +279,19 @@ export default function InventoryPage() {
           />
         )}
 
+        {/* QA.080: a leitura das movimentacoes alimenta a sugestao de compra e
+            a validacao das previsoes; falhar em silencio escondia a causa. */}
+        {movementsError && (
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar as movimentações"
+            description="As sugestões de compra e a validação das previsões usam o histórico de saídas e ficam incompletas até a leitura voltar. Nada foi alterado."
+            action={{ label: 'Tentar novamente', onClick: () => void refetchMovements() }}
+          />
+        )}
+
         <SectionErrorBoundary section="Abas de Inventário">
-          <Tabs defaultValue="inventory" className="space-y-6">
+          <Tabs {...propriedadesAbas} className="space-y-6">
             <TabsList className="bg-muted/50 p-1">
 
             <TabsTrigger value="inventory" className="gap-2">
@@ -299,7 +324,7 @@ export default function InventoryPage() {
                 />
               </div>
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-full sm:w-[200px]">
+                <SelectTrigger aria-label="Filtrar materiais por categoria" className="w-full sm:w-[200px]">
                   <Filter className="h-4 w-4 mr-2" />
                   <SelectValue placeholder="Categoria" />
                 </SelectTrigger>

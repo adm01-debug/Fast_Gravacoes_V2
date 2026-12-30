@@ -6,7 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useOperatorDashboardData } from '@/features/production';
 import { Cpu, Play, Clock, Zap, BrainCircuit, User } from 'lucide-react';
 import { useMLPredictions } from '@/features/analytics/hooks/useMLPredictions';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { differenceInMinutes } from 'date-fns';
 import { useOperatorPresence } from '@/features/production';
@@ -160,36 +160,34 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
 
                     {/* ML Risk Indicator */}
                     {predictions.find(p => p.machine_id === machine.machineId) && (
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <div className="flex items-center">
-                              {(() => {
-                                const pred = predictions.find(p => p.machine_id === machine.machineId);
-                                const score = pred?.risk_score ?? 0;
-                                return (
-                                  <BrainCircuit className={cn(
-                                    "h-3 w-3",
-                                    getRiskLevel(score).color === 'destructive' ? 'text-red-400 animate-pulse' : 'text-primary/70'
-                                  )} />
-                                );
-                              })()}
-                            </div>
-                          </TooltipTrigger>
-                          <TooltipContent className="glass-card">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div className="flex items-center">
                             {(() => {
                               const pred = predictions.find(p => p.machine_id === machine.machineId);
                               const score = pred?.risk_score ?? 0;
                               return (
-                                <>
-                                  <p className="text-xs font-bold">Saúde Preditiva (ML): {100 - score}%</p>
-                                  <p className="text-[10px] text-muted-foreground">{getRiskLevel(score).label} risco de falha</p>
-                                </>
+                                <BrainCircuit className={cn(
+                                  "h-3 w-3",
+                                  getRiskLevel(score).color === 'destructive' ? 'text-red-400 animate-pulse' : 'text-primary/70'
+                                )} />
                               );
                             })()}
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent className="glass-card">
+                          {(() => {
+                            const pred = predictions.find(p => p.machine_id === machine.machineId);
+                            const score = pred?.risk_score ?? 0;
+                            return (
+                              <>
+                                <p className="text-xs font-bold">Saúde Preditiva (ML): {100 - score}%</p>
+                                <p className="text-[10px] text-muted-foreground">{getRiskLevel(score).label} risco de falha</p>
+                              </>
+                            );
+                          })()}
+                        </TooltipContent>
+                      </Tooltip>
                     )}
                   </div>
 
