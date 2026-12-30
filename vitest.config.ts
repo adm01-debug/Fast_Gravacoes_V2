@@ -45,19 +45,54 @@ export default defineConfig({
     // Use the forks pool to isolate large simulation suites (500+ cases).
     // (Vitest 4 removed `poolOptions`; `singleFork` defaults to false.)
     pool: 'forks',
+    // O deploy.yml roda `npm run test` (sem coverage) e o worker era encerrado
+    // enquanto o ultimo `onUserConsoleLog` ainda estava a caminho do processo
+    // pai: Vitest registrava "EnvironmentTeardownError: Closing rpc while
+    // onUserConsoleLog was pending" e saia com codigo 1 mesmo com 3089/3089
+    // testes verdes (run 48654139019). Devolver `false` descarta o log dentro
+    // do worker e o RPC nao fica pendente. `error` e `warn` continuam sendo
+    // impressos, porque e ali que aparece o diagnostico de teste vermelho.
+    onConsoleLog(_log, type) {
+      return type === 'error' || type === 'warn';
+    },
+    // A #671 manteve o forward de error/warn para o diagnostico de teste
+    // vermelho, mas isso reabre o mesmo race: o RPC de "onUserConsoleLog"
+    // pode ficar pendente no fechamento do worker quando o log e um
+    // error/warn (ex.: SectionErrorBoundary chamando console.error),
+    // disparando "EnvironmentTeardownError: Closing rpc while
+    // onUserConsoleLog was pending" (run 48713686346, 1 erro com
+    // 3184/3184 testes verdes). So ignora essa classe especifica de erro
+    // de teardown; qualquer outro erro/rejeicao nao tratada continua
+    // reprovando a run normalmente.
+    onUnhandledError(error) {
+      if (error.name === 'EnvironmentTeardownError') {
+        return false;
+      }
+    },
     testTimeout: 30_000,
     hookTimeout: 10_000,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov', 'json-summary'],
+      // A.22.103/106: sem `include` o relatorio so conta os arquivos que algum
+      // teste importa; codigo sem teste ficava fora do denominador.
+      include: ['src/**/*.{ts,tsx}'],
       thresholds: {
-        // Ratchet travado ~1pt abaixo do medido em 01/10/2026
-        // (35.4 lines / 33.5 stmts / 28.7 funcs / 27.2 branches).
+        // Baseline com `include`, medido em 26/12/2026 (Node 24): 49,53 linhas /
+        // 46,76 statements / 39,68 funcoes / 39,67 branches. Ratchet ~1pt abaixo.
         // Só subir, nunca descer.
-        lines: 34,
-        functions: 27,
-        branches: 26,
-        statements: 32,
+        lines: 48,
+        functions: 38,
+        branches: 38,
+        statements: 45,
+        // Pisos por pasta/arquivo (A.22.91-93), da mesma medicao.
+        'src/features/jobs/**': { lines: 66, statements: 62, functions: 57, branches: 54 },
+        'src/lib/offlineStorage.ts': { lines: 98, statements: 95, functions: 88, branches: 79 },
+        'src/lib/excelExport.ts': { lines: 99, statements: 99, functions: 99 },
+        'src/lib/pdfExport.ts': { lines: 96, statements: 96, functions: 99, branches: 85 },
+        'src/lib/oeeExport.ts': { lines: 99, statements: 99, functions: 99, branches: 99 },
+        'src/lib/spcExport.ts': { lines: 92, statements: 92, functions: 65, branches: 67 },
+        'src/lib/calendarExports.ts': { lines: 96, statements: 96, functions: 99, branches: 93 },
       },
       exclude: [
         '**/node_modules/**',
