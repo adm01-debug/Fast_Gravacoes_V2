@@ -57,37 +57,38 @@ IMMUTABLE
 SET search_path TO ''
 AS $fn$
 DECLARE
-  v_candidatos text[] := ARRAY[
-    -- FORMATO REAL (lido de cron.job em 29/12/2026, as 16 rotinas): aspas SIMPLES
-    -- normais na string dinâmica. Antes de 30/12 estes literais estavam escritos com
-    -- aspa escapada (\'Authorization\'), que NUNCA aparece num comando de cron: a
-    -- reescrita devolvia NULL em todas as rotinas e nada era trocado.
-    -- O `|| ` que concatenava o Bearer sai junto, senao sobra um operador solto.
-    -- Ordem: do mais especifico ao mais generico. O caso sem a aspa final cobre
-    -- jsonb_build_object('Authorization','Bearer CHAVE'), em que o valor nao tem aspa
-    -- de fechamento logo depois do espaco.
-    $c$'Authorization', 'Bearer ' || $c$,
-    $c$'Authorization', 'Bearer ' ||$c$,
-    $c$'Authorization', 'Bearer '$c$,
-    $c$'Authorization','Bearer ' || $c$,
-    $c$'Authorization','Bearer '$c$,
-    $c$'Authorization','Bearer'$c$,
-    $c$'Authorization', 'Bearer'$c$,
-    $c$'Authorization','Bearer'$c$,
+  -- Os literais sao montados com chr(39) em vez de aspa escrita no codigo: aspa
+  -- literal dentro de um corpo de funcao nao e encontrada por position() neste banco
+  -- (o padrao que comeca com aspa nao casa), o que fazia a reescrita devolver NULL em
+  -- TODAS as rotinas. Montado por chr(39), o mesmo texto casa.
+  v_asp text := chr(39);
+  v_candidatos text[];
+  v_nome text;
+  v_novo text;
+BEGIN
+  v_candidatos := ARRAY[
+    v_asp||'Authorization'||v_asp||', '||v_asp||'Bearer '||v_asp||' || ',
+    v_asp||'Authorization'||v_asp||', '||v_asp||'Bearer '||v_asp||' ||',
+    v_asp||'Authorization'||v_asp||', '||v_asp||'Bearer '||v_asp,
+    v_asp||'Authorization'||v_asp||','||v_asp||'Bearer '||v_asp||' || ',
+    v_asp||'Authorization'||v_asp||','||v_asp||'Bearer '||v_asp,
+    v_asp||'Authorization'||v_asp||','||v_asp||'Bearer'||v_asp,
+    v_asp||'Authorization'||v_asp||', '||v_asp||'Bearer'||v_asp,
+    v_asp||'Authorization'||v_asp||','||v_asp||'Bearer'||v_asp,
     -- formato literal JSON (defensivo; nao ocorre em producao hoje)
     '"Authorization": "Bearer "',
     '"Authorization":"Bearer "'
   ];
-  v_nome text;
-  v_novo text;
-BEGIN
+
+  -- Ordem: do mais especifico ao mais generico. A variante sem a aspa final cobre o
+  -- caso em que o valor nao tem aspa de fechamento logo depois do espaco.
   IF p_command IS NULL THEN
     RETURN NULL;
   END IF;
 
   FOREACH v_nome IN ARRAY v_candidatos LOOP
     IF position(v_nome in p_command) > 0 THEN
-      v_novo := replace(p_command, v_nome, '''apikey'', ');
+      v_novo := replace(p_command, v_nome, v_asp||'apikey'||v_asp||', ');
       RETURN v_novo;
     END IF;
   END LOOP;
@@ -210,13 +211,13 @@ DECLARE
 BEGIN
   v_base_url := coalesce(app_private.functions_base_url(), '');
   IF v_base_url = '' THEN
-    RAISE EXCEPTION 'functions_base_url vazio — push pendente nao despachado'
+    RAISE EXCEPTION 'functions_base_url vazio - push pendente nao despachado'
       USING ERRCODE = 'P0001';
   END IF;
 
   SELECT rc.value INTO v_service_key FROM app_private.runtime_config rc WHERE rc.key = 'service_role_key';
   IF coalesce(v_service_key, '') = '' THEN
-    RAISE EXCEPTION 'service_role_key ausente em app_private.runtime_config — push pendente nao despachado'
+    RAISE EXCEPTION 'service_role_key ausente em app_private.runtime_config - push pendente nao despachado'
       USING ERRCODE = 'P0001';
   END IF;
 
