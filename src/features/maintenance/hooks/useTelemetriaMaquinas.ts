@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { AUTO_REFRESH_INTERVAL_MS, intervaloAuto } from '@/lib/queryConfig';
 import { logger } from '@/lib/logger';
 
 /** Origem explícita da leitura: `simulado` nunca pode ser exibido como medição de sensor. */
@@ -79,7 +78,6 @@ export function useTelemetriaMaquinas() {
       return ultimaLeituraPorMaquina((linhas ?? []) as LinhaLeituraTelemetria[]);
     },
     staleTime: 60_000,
-    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 
   return { leituras: data ?? {}, carregando: isLoading, falhou: isError };
