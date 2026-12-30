@@ -85,9 +85,7 @@ export function useOperatorPresence() {
       });
 
     return () => {
-      // removeChannel both unsubscribes and drops the channel from the client
-      // registry; bare unsubscribe() leaks the registration across remounts.
-      supabase.removeChannel(channel);
+      channel.unsubscribe();
       setIsTracking(false);
     };
   }, [user]);

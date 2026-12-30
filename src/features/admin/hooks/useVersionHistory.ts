@@ -8,8 +8,8 @@ export interface VersionEntry<T = Record<string, unknown>> {
   action: 'create' | 'update' | 'delete';
   changes: Array<{
     field: string;
-    oldValue: unknown;
-    newValue: unknown;
+    oldValue: any;
+    newValue: any;
   }>;
   snapshot: T;
 }
