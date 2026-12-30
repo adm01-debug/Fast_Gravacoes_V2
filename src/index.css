@@ -13,10 +13,26 @@
     --safe-area-left: env(safe-area-inset-left, 0px);
     --safe-area-right: env(safe-area-inset-right, 0px);
 
-    /* ===== FONTS ===== */
+    /* ===== FONTS - Enhanced Typography ===== */
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* ===== MOTION DESIGN SYSTEM ===== */
+    --duration-instant: 75ms;
+    --duration-fast: 150ms;
+    --duration-normal: 250ms;
+    --duration-slow: 400ms;
+    --duration-slower: 600ms;
+    --easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --easing-enter: cubic-bezier(0, 0, 0.2, 1);
+    --easing-exit: cubic-bezier(0.4, 0, 1, 1);
+    --easing-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+    /* ===== INTERACTION OVERLAYS ===== */
+    --hover-overlay: 0 0% 0% / 0.04;
+    --pressed-overlay: 0 0% 0% / 0.08;
+    --focus-ring-inset: inset 0 0 0 2px hsl(var(--ring));
 
     /* ===== LIGHT THEME - Clean & Professional ===== */
     --background: 220 20% 97%;
@@ -66,6 +82,13 @@
     --warning-foreground: 38 92% 15%;
     --info: 206 100% 50%;
     --info-foreground: 0 0% 100%;
+
+    /* ===== SEMANTIC SURFACES ===== */
+    --surface-success: 160 84% 95%;
+    --surface-warning: 38 92% 95%;
+    --surface-destructive: 0 72% 95%;
+    --surface-info: 206 100% 95%;
+    --surface-muted: 220 14% 97%;
 
     /* ===== GAMIFICAÇÃO ===== */
     --xp: 262 83% 58%;
@@ -201,6 +224,17 @@
     --info: 206 100% 60%;
     --info-foreground: 0 0% 100%;
 
+    /* ===== SEMANTIC SURFACES (Dark) ===== */
+    --surface-success: 160 84% 15%;
+    --surface-warning: 38 92% 15%;
+    --surface-destructive: 0 72% 15%;
+    --surface-info: 206 100% 15%;
+    --surface-muted: 224 30% 12%;
+
+    /* ===== INTERACTION OVERLAYS (Dark) ===== */
+    --hover-overlay: 0 0% 100% / 0.04;
+    --pressed-overlay: 0 0% 100% / 0.08;
+
     /* ===== GAMIFICAÇÃO ===== */
     --xp: 262 83% 65%;
     --xp-foreground: 0 0% 100%;
@@ -284,6 +318,51 @@
     --shadow: var(--shadow-md);
     --shadow-2xs: 0 1px 1px 0 hsl(0 0% 0% / 0.2);
   }
+
+  /* ===== HIGH CONTRAST MODE ===== */
+  @media (prefers-contrast: high) {
+    :root {
+      --background: 0 0% 100%;
+      --foreground: 0 0% 0%;
+      --card: 0 0% 100%;
+      --card-foreground: 0 0% 0%;
+      --primary: 234 100% 40%;
+      --primary-foreground: 0 0% 100%;
+      --secondary: 0 0% 95%;
+      --secondary-foreground: 0 0% 0%;
+      --muted: 0 0% 95%;
+      --muted-foreground: 0 0% 30%;
+      --accent: 262 100% 40%;
+      --accent-foreground: 0 0% 100%;
+      --border: 0 0% 0%;
+      --input: 0 0% 0%;
+      --ring: 234 100% 40%;
+      --success: 160 100% 25%;
+      --warning: 38 100% 35%;
+      --destructive: 0 100% 40%;
+    }
+
+    .dark {
+      --background: 0 0% 0%;
+      --foreground: 0 0% 100%;
+      --card: 0 0% 5%;
+      --card-foreground: 0 0% 100%;
+      --primary: 234 100% 70%;
+      --primary-foreground: 0 0% 0%;
+      --secondary: 0 0% 15%;
+      --secondary-foreground: 0 0% 100%;
+      --muted: 0 0% 15%;
+      --muted-foreground: 0 0% 70%;
+      --accent: 262 100% 70%;
+      --accent-foreground: 0 0% 0%;
+      --border: 0 0% 100%;
+      --input: 0 0% 100%;
+      --ring: 234 100% 70%;
+      --success: 160 100% 50%;
+      --warning: 38 100% 55%;
+      --destructive: 0 100% 60%;
+    }
+  }
 }
 
 @layer base {
@@ -313,8 +392,10 @@
     }
   }
 
-  html, body {
+  html, body, #root {
     @apply transition-colors duration-300;
+    height: 100%;
+    overflow: hidden;
   }
 
   body {
@@ -326,6 +407,11 @@
     padding-bottom: var(--safe-area-bottom);
     padding-left: var(--safe-area-left);
     padding-right: var(--safe-area-right);
+  }
+
+  #root {
+    display: flex;
+    flex-direction: column;
   }
 
   /* Typography */
@@ -545,6 +631,163 @@
     }
   }
 
+  /* Fade In Up Animation */
+  .animate-fade-in-up {
+    animation: fade-in-up 0.4s var(--easing-enter) forwards;
+  }
+
+  @keyframes fade-in-up {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Fade In Down Animation */
+  .animate-fade-in-down {
+    animation: fade-in-down 0.4s var(--easing-enter) forwards;
+  }
+
+  @keyframes fade-in-down {
+    from {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Scale In Animation */
+  .animate-scale-in {
+    animation: scale-in 0.3s var(--easing-spring) forwards;
+  }
+
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Slide In Left Animation */
+  .animate-slide-in-left {
+    animation: slide-in-left 0.4s var(--easing-enter) forwards;
+  }
+
+  @keyframes slide-in-left {
+    from {
+      opacity: 0;
+      transform: translateX(-24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Slide In Right Animation */
+  .animate-slide-in-right {
+    animation: slide-in-right 0.4s var(--easing-enter) forwards;
+  }
+
+  @keyframes slide-in-right {
+    from {
+      opacity: 0;
+      transform: translateX(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  /* Bounce In Animation */
+  .animate-bounce-in {
+    animation: bounce-in 0.5s var(--easing-spring) forwards;
+  }
+
+  @keyframes bounce-in {
+    0% {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    50% {
+      transform: scale(1.05);
+    }
+    70% {
+      transform: scale(0.9);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Pulse Glow Animation */
+  .animate-pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% {
+      box-shadow: 0 0 0 0 hsl(var(--primary) / 0.4);
+    }
+    50% {
+      box-shadow: 0 0 20px 10px hsl(var(--primary) / 0);
+    }
+  }
+
+  /* Shake Animation */
+  .animate-shake {
+    animation: shake 0.5s ease-in-out;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+    20%, 40%, 60%, 80% { transform: translateX(4px); }
+  }
+
+  /* Float Animation */
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  /* Rotate In Animation */
+  .animate-rotate-in {
+    animation: rotate-in 0.4s var(--easing-spring) forwards;
+  }
+
+  @keyframes rotate-in {
+    from {
+      opacity: 0;
+      transform: rotate(-10deg) scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(0) scale(1);
+    }
+  }
+
   /* Staggered children animation */
   .stagger-children > * {
     @apply opacity-0;
@@ -559,6 +802,10 @@
   .stagger-children > *:nth-child(6) { animation-delay: 0.3s; }
   .stagger-children > *:nth-child(7) { animation-delay: 0.35s; }
   .stagger-children > *:nth-child(8) { animation-delay: 0.4s; }
+  .stagger-children > *:nth-child(9) { animation-delay: 0.45s; }
+  .stagger-children > *:nth-child(10) { animation-delay: 0.5s; }
+  .stagger-children > *:nth-child(11) { animation-delay: 0.55s; }
+  .stagger-children > *:nth-child(12) { animation-delay: 0.6s; }
 
   @keyframes stagger-in {
     from {
@@ -585,6 +832,81 @@
       opacity: 1;
       transform: translateY(0);
     }
+  }
+
+  /* Skeleton Loading Animation */
+  .animate-skeleton {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 0%,
+      hsl(var(--muted-foreground) / 0.1) 50%,
+      hsl(var(--muted)) 100%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s ease-in-out infinite;
+  }
+
+  @keyframes skeleton-loading {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  /* Success Checkmark Animation */
+  .animate-success-check {
+    animation: success-check 0.4s var(--easing-spring) forwards;
+  }
+
+  @keyframes success-check {
+    0% {
+      opacity: 0;
+      transform: scale(0) rotate(-45deg);
+    }
+    50% {
+      transform: scale(1.2) rotate(0deg);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+  }
+
+  /* Progress Bar Animation */
+  .animate-progress {
+    animation: progress-fill 1s var(--easing-standard) forwards;
+  }
+
+  @keyframes progress-fill {
+    from {
+      width: 0%;
+    }
+  }
+
+  /* Ripple Effect */
+  .ripple {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ripple::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: hsl(var(--primary-foreground) / 0.2);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.4s ease-out, height 0.4s ease-out;
+  }
+
+  .ripple:active::after {
+    width: 300px;
+    height: 300px;
   }
 
   /* ===== BADGE STYLES ===== */
@@ -774,5 +1096,177 @@
 
   .divider-vertical {
     @apply w-px bg-border mx-4 self-stretch;
+  }
+}
+
+/* ===== RESPONSIVE UTILITIES ===== */
+@layer utilities {
+  /* Container queries for responsive components */
+  .container-responsive {
+    container-type: inline-size;
+  }
+
+  /* Responsive text sizes */
+  .text-responsive-xs {
+    @apply text-xs sm:text-sm;
+  }
+
+  .text-responsive-sm {
+    @apply text-sm sm:text-base;
+  }
+
+  .text-responsive-base {
+    @apply text-base sm:text-lg md:text-xl;
+  }
+
+  .text-responsive-lg {
+    @apply text-lg sm:text-xl md:text-2xl;
+  }
+
+  .text-responsive-xl {
+    @apply text-xl sm:text-2xl md:text-3xl;
+  }
+
+  .text-responsive-2xl {
+    @apply text-2xl sm:text-3xl md:text-4xl;
+  }
+
+  /* Responsive spacing */
+  .p-responsive {
+    @apply p-3 sm:p-4 md:p-6 lg:p-8;
+  }
+
+  .px-responsive {
+    @apply px-3 sm:px-4 md:px-6 lg:px-8;
+  }
+
+  .py-responsive {
+    @apply py-3 sm:py-4 md:py-6;
+  }
+
+  .gap-responsive {
+    @apply gap-3 sm:gap-4 md:gap-6;
+  }
+
+  /* Mobile-first grid patterns */
+  .grid-responsive-cards {
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4;
+  }
+
+  .grid-responsive-stats {
+    @apply grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4;
+  }
+
+  .grid-responsive-dashboard {
+    @apply grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6;
+  }
+
+  /* Flex responsive patterns */
+  .flex-responsive {
+    @apply flex flex-col sm:flex-row;
+  }
+
+  .flex-responsive-reverse {
+    @apply flex flex-col-reverse sm:flex-row;
+  }
+
+  /* Hide/show utilities for breakpoints */
+  .mobile-only {
+    @apply block sm:hidden;
+  }
+
+  .tablet-up {
+    @apply hidden sm:block;
+  }
+
+  .desktop-only {
+    @apply hidden lg:block;
+  }
+
+  .mobile-tablet {
+    @apply block lg:hidden;
+  }
+
+  /* Responsive card sizing */
+  .card-responsive {
+    @apply rounded-lg sm:rounded-xl;
+  }
+
+  /* Responsive icon sizing */
+  .icon-responsive-sm {
+    @apply h-4 w-4 sm:h-5 sm:w-5;
+  }
+
+  .icon-responsive {
+    @apply h-5 w-5 sm:h-6 sm:w-6;
+  }
+
+  .icon-responsive-lg {
+    @apply h-6 w-6 sm:h-8 sm:w-8;
+  }
+
+  /* Bottom navigation safe spacing */
+  .pb-bottom-nav {
+    @apply pb-20 md:pb-0;
+  }
+
+  /* Top header safe spacing for mobile */
+  .pt-mobile-header {
+    @apply pt-16 md:pt-0;
+  }
+
+  /* Combined mobile safe spacing */
+  .py-mobile-safe {
+    @apply pt-16 pb-24 md:pt-0 md:pb-0;
+  }
+
+  /* Responsive table wrapper */
+  .table-responsive {
+    @apply overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0;
+  }
+
+  /* Responsive modal/dialog sizes */
+  .dialog-responsive {
+    @apply w-[calc(100%-2rem)] max-w-lg sm:w-full;
+  }
+
+  /* Full bleed on mobile */
+  .full-bleed-mobile {
+    @apply -mx-4 px-4 sm:mx-0 sm:px-0;
+  }
+
+  /* Card padding responsive */
+  .card-padding-responsive {
+    @apply p-4 sm:p-6;
+  }
+
+  /* Header padding responsive */
+  .header-padding-responsive {
+    @apply px-4 py-3 sm:px-6 sm:py-4;
+  }
+
+  /* Stack to row on larger screens */
+  .stack-to-row {
+    @apply flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-4;
+  }
+
+  /* Aspect ratios for responsive images */
+  .aspect-card {
+    @apply aspect-[4/3] sm:aspect-[16/10];
+  }
+
+  .aspect-hero {
+    @apply aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9];
+  }
+
+  /* Min height for main content */
+  .min-h-main {
+    @apply min-h-[calc(100vh-4rem)] md:min-h-screen;
+  }
+
+  /* Scrollable area with proper mobile handling */
+  .scroll-area-mobile {
+    @apply overflow-auto overscroll-contain;
+    -webkit-overflow-scrolling: touch;
   }
 }
