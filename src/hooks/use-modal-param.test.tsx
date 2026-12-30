@@ -73,6 +73,17 @@ describe('useModalParam', () => {
     expect(currentSearch).toContain('items=a%2Cb');
   });
 
+  it('setOpen(true, extra) publica os params extras junto do modal', () => {
+    const { result } = renderHook(() => useModalParam('execucao'), {
+      wrapper: wrapper(['/tpm']),
+    });
+    act(() => result.current[1](true, { execucao: 'rec-1' }));
+    expect(currentSearch).toContain('modal=execucao');
+    expect(currentSearch).toContain('execucao=rec-1');
+    act(() => result.current[1](false));
+    expect(currentSearch).not.toContain('modal=');
+  });
+
   it('preserva outros params ao alternar', () => {
     const { result } = renderHook(() => useModalParam('batch-qr'), {
       wrapper: wrapper(['/inventory?q=tinta']),
