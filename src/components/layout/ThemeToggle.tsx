@@ -5,7 +5,7 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { Moon, Sun, Volume2, VolumeX, Monitor } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
+import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
@@ -80,6 +80,7 @@ export function ThemeToggle() {
       <Button
         variant="ghost"
         size="icon"
+        className="h-9 w-9"
         disabled
         aria-label="Carregando controle de tema"
       >
