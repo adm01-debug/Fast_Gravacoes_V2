@@ -3,74 +3,38 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
-import type { SwipeDirection } from '@/hooks/use-swipe-gesture';
+import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useLocation } from 'react-router-dom';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { routeLabel } from '@/lib/routeLabels';
 
-interface SwipeIndicatorProps {
-  /** Estado do gesto medido no `MainLayout` — o indicador só desenha. */
-  swiping?: boolean;
-  direction?: SwipeDirection | null;
-  distance?: number;
-  /** A.18.61: o dedo nasceu na borda esquerda (sem isso o gesto nao e "Voltar"). */
-  fromEdge?: boolean;
-  /** A.18.61: rota pai logica usada quando nao houve tela anterior no historico. */
-  destinoFallback?: string;
-}
-
-export function SwipeIndicator({
-  swiping = false,
-  direction = null,
-  distance = 0,
-  fromEdge = true,
-  destinoFallback,
-}: SwipeIndicatorProps) {
+export function SwipeIndicator() {
   const location = useLocation();
   const isRoot = location.pathname === '/' || location.pathname === '/operator' || location.pathname === '/auth';
+  const { direction, distance, swiping } = useSwipeGesture({
+    threshold: 80,
+    preventScroll: false
+  });
 
   const [isVisible, setIsVisible] = useState(false);
 
-  // A.18.61: pilha de rotas visitadas para nomear o destino do "Voltar".
-  const pilhaRef = useRef<string[]>([location.pathname]);
-  const [rotaAnterior, setRotaAnterior] = useState<string | null>(null);
-
   useEffect(() => {
-    const pilha = pilhaRef.current;
-    const topo = pilha[pilha.length - 1];
-    if (topo === location.pathname) return;
-    if (pilha.length >= 2 && pilha[pilha.length - 2] === location.pathname) {
-      pilha.pop();
-      setRotaAnterior(pilha[pilha.length - 2] ?? null);
-    } else {
-      pilha.push(location.pathname);
-      if (pilha.length > 30) pilha.shift();
-      setRotaAnterior(topo);
-    }
-  }, [location.pathname]);
-
-  const nomeDestino =
-    (rotaAnterior ? routeLabel(rotaAnterior) : undefined)
-    ?? (destinoFallback ? routeLabel(destinoFallback) : undefined);
-
-  useEffect(() => {
-    if (swiping && direction === 'right' && fromEdge && !isRoot) {
+    if (swiping && direction === 'right' && !isRoot) {
       setIsVisible(true);
-    } else if (!swiping || !fromEdge) {
+    } else if (!swiping) {
       setTimeout(() => setIsVisible(false), 200);
     }
-  }, [swiping, direction, fromEdge, isRoot]);
+  }, [swiping, direction, isRoot]);
 
   if (isRoot) return null;
 
   return (
-    <div data-testid="swipe-indicator" className="fixed inset-y-0 left-0 w-12 z-[100] pointer-events-none flex items-center justify-center">
+    <div className="fixed inset-y-0 left-0 w-12 z-[100] pointer-events-none flex items-center justify-center">
       <motion.div
         initial={{ opacity: 0, x: -20, scale: 0.8 }}
-        animate={{
+        animate={{ 
           opacity: isVisible ? Math.min(distance / 150, 0.8) : 0,
           x: isVisible ? Math.min(distance / 4, 20) - 20 : -20,
           scale: isVisible ? Math.min(0.8 + distance / 400, 1.2) : 0.8
@@ -85,14 +49,6 @@ export function SwipeIndicator({
           distance > 80 && "scale-110"
         )} />
       </motion.div>
-      {nomeDestino && (
-        <span
-          data-testid="swipe-indicator-destino"
-          className="absolute left-14 whitespace-nowrap rounded-full border border-primary/30 bg-primary/20 px-3 py-1 text-xs font-semibold text-primary backdrop-blur-md"
-        >
-          {nomeDestino}
-        </span>
-      )}
     </div>
   );
 }
