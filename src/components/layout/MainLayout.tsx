@@ -78,6 +78,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { isOnline } = useNetworkStatus();
   // A.18.26: mesma sequencia do BackButton (sentinela -> formulario sujo ->
   // historico/pai logico -> telemetria), agora numa implementacao so.
+  // A.18.61: o indicador do gesto mostra para onde o "Voltar" leva.
   const { voltar, destino: destinoVoltar } = useBackNavigation({ origin: 'swipe' });
 
 
@@ -137,7 +138,13 @@ export function MainLayout({ children }: MainLayoutProps) {
   const gestoVoltarAtivo = useGestoVoltarPreferencia();
 
   // Swipe to back on mobile
-  const { ref: swipeRef, direction: swipeDirection, distance: swipeDistance, swiping: swipingBack, fromEdge } = useSwipeGesture({
+  const {
+    ref: swipeRef,
+    direction: swipeDirection,
+    distance: swipeDistance,
+    swiping: swipingBack,
+    origemNaBorda: swipeSaiuDaBorda,
+  } = useSwipeGesture({
     onSwipeRight: () => {
       if (isMobile && location.pathname !== '/' && location.pathname !== '/auth') {
         // Sentinela ativa = dialog aberto — Back fecha o dialog, não
@@ -197,8 +204,8 @@ export function MainLayout({ children }: MainLayoutProps) {
               swiping={swipingBack}
               direction={swipeDirection}
               distance={swipeDistance}
-              fromEdge={fromEdge}
-              destinoFallback={destinoVoltar}
+              origemNaBorda={swipeSaiuDaBorda}
+              destino={destinoVoltar}
             />
           </Suspense>
 
