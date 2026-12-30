@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useRef, useState } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { usePushNotifications } from './usePushNotifications';
 import { useNotificationSounds } from './useNotificationSounds';
 import { supabase } from '@/integrations/supabase/client';
@@ -145,7 +145,7 @@ export const useTPMNotifications = () => {
     });
   }, [sendNotification]);
 
-  // Send upcoming reminder
+  // Send upcoming maintenance reminder
   const sendUpcomingReminder = useCallback((machineName: string, scheduleName: string, daysUntilDue: number) => {
     const prefs = getPreferences();
     if (!prefs.upcomingMaintenance) return null;
@@ -159,12 +159,8 @@ export const useTPMNotifications = () => {
   }, [sendNotification]);
 
   // Send test notification
-  const sendTestNotification = useCallback(async (machineId: string, channel: 'email' | 'whatsapp' | 'push', forceSend = false): Promise<any> => {
+  const sendTestNotification = useCallback(async (machineId: string, channel: 'email' | 'whatsapp' | 'push') => {
     try {
-      const { data: settings } = await supabase
-        .from('user_notification_settings')
-        .select('*');
-      
       const { data: machine } = await supabase
         .from('machines')
         .select('name, code')
@@ -173,27 +169,8 @@ export const useTPMNotifications = () => {
 
       if (!machine) throw new Error('Máquina não encontrada');
 
-      const recipients = settings?.filter(s => {
-        const isChannelEnabled = 
-          (channel === 'email' && s.email_enabled) ||
-          (channel === 'whatsapp' && s.whatsapp_enabled) ||
-          (channel === 'push' && s.push_enabled);
-        
-        const machineFilters = s.machine_filters || [];
-        const isMachineAllowed = machineFilters.length === 0 || machineFilters.includes(machineId);
-        
-        return isChannelEnabled && isMachineAllowed;
-      }) || [];
-
-      if (recipients.length === 0) {
-        toast.warning('Nenhum destinatário configurado para este canal e máquina.');
-        return { success: false, recipients: [] };
-      }
-
-      if (!forceSend) {
-        return { success: true, needsValidation: true, recipients, machine };
-      }
-
+      // In a real scenario, this would call an edge function
+      // For now, we simulate success and log it
       const { data: user } = await supabase.auth.getUser();
       
       const { error: logError } = await supabase
@@ -204,8 +181,8 @@ export const useTPMNotifications = () => {
           channel,
           severity: 'critical',
           status: 'success',
-          recipient: `${recipients.length} destinatários`,
-          payload: { test: true, machine_name: machine.name, recipients: recipients.map(r => r.user_id) }
+          recipient: 'Teste',
+          payload: { test: true, machine_name: machine.name }
         });
 
       if (logError) throw logError;
@@ -213,17 +190,17 @@ export const useTPMNotifications = () => {
       if (channel === 'push') {
         sendNotification({
           title: '🚨 Teste de Notificação TPM',
-          body: `Máquina: ${machine.name} - Este é um teste para ${recipients.length} destinatários.`,
+          body: `Máquina: ${machine.name} - Este é um teste de notificação push.`,
           tag: 'tpm-test',
         });
       }
 
-      toast.success(`Notificação de teste enviada via ${channel} para ${recipients.length} usuários.`);
-      return { success: true, recipients };
+      toast.success(`Notificação de teste enviada via ${channel}`);
+      return true;
     } catch (error: any) {
       console.error('Error sending test notification:', error);
-      toast.error('Erro ao processar notificação de teste');
-      return { success: false, recipients: [] };
+      toast.error('Erro ao enviar notificação de teste');
+      return false;
     }
   }, [sendNotification]);
 
@@ -243,6 +220,7 @@ export const useTPMNotifications = () => {
         async (payload) => {
           const newAlert = payload.new as MaintenanceAlert;
           
+          // Fetch machine info
           const { data: machine } = await supabase
             .from('machines')
             .select('id, name, code')
