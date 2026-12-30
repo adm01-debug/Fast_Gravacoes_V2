@@ -98,7 +98,7 @@ export default function MasterAPIPage() {
                     <Webhook className="h-6 w-6" />
                  </div>
                  <div>
-                    <h2 className="font-bold text-sm">Recebimento de webhooks</h2>
+                    <h4 className="font-bold text-sm">Recebimento de webhooks</h4>
                     <p className="text-xs text-muted-foreground mt-1">
                        URL: <code className="font-mono">{apiBase.replace('/erp-api', '/webhook-handler')}</code> — o histórico do que chegou de cada sistema externo fica na aba <strong>API Health &amp; Logs</strong>.
                     </p>
