@@ -5,21 +5,13 @@ import { Sparkles, Target, ArrowRight, BrainCircuit } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { BIMetrics } from '@/features/analytics/types';
 import { useABCCosts } from '@/hooks/useABCCosts';
-import { useDashboardSettings } from '@/features/admin/hooks/useDashboardSettings';
 
 interface BIPredictiveROIProps {
   biMetrics: BIMetrics;
-  oeeData?: {
-    hasOEEData?: boolean;
-    overallOEE?: number;
-  };
 }
 
-const OEE_META_PADRAO = 85;
-
-export function BIPredictiveROI({ biMetrics, oeeData }: BIPredictiveROIProps) {
+export function BIPredictiveROI({ biMetrics }: BIPredictiveROIProps) {
   const { averageUnitCost } = useABCCosts();
-  const { thresholds } = useDashboardSettings();
 
   const calculations = useMemo(() => {
     const totalLost = biMetrics.periodLostPieces || 0;
@@ -28,14 +20,9 @@ export function BIPredictiveROI({ biMetrics, oeeData }: BIPredictiveROIProps) {
     // Target reduction: 50% reduction in losses
     const potentialSaving = currentLossCost * 0.5;
 
-    // A.9.40: o OEE exibido vem da leitura real do periodo (useOEE via
-    // oeeData); a meta vem de business_config.kpi_thresholds.oee_target,
-    // com o benchmark de 85% apenas como fallback quando nao configurada.
-    const oeeReal = typeof oeeData?.overallOEE === 'number' && oeeData.overallOEE > 0;
-    const hasOEE = oeeData?.hasOEEData === true || oeeReal;
-    const currentOEE = hasOEE && typeof oeeData?.overallOEE === 'number' ? oeeData.overallOEE : null;
-    const metaConfigurada = Number(thresholds?.oee_target);
-    const targetOEE = metaConfigurada > 0 ? metaConfigurada : OEE_META_PADRAO;
+    // OEE improvement projection
+    const currentOEE = 100 - biMetrics.periodLossRate;
+    const targetOEE = Math.min(98, currentOEE + 2);
 
     return {
       currentLossCost,
@@ -44,7 +31,7 @@ export function BIPredictiveROI({ biMetrics, oeeData }: BIPredictiveROIProps) {
       targetOEE,
       gainPercentage: ((potentialSaving / (currentLossCost || 1)) * 100).toFixed(0)
     };
-  }, [biMetrics, averageUnitCost, oeeData, thresholds]);
+  }, [biMetrics, averageUnitCost]);
 
   return (
     <Card className="bg-black/40 border-primary/20 backdrop-blur-xl group hover:border-primary/40 transition-all duration-500 overflow-hidden relative h-full">
@@ -84,9 +71,9 @@ export function BIPredictiveROI({ biMetrics, oeeData }: BIPredictiveROIProps) {
         <div className="space-y-4">
           <div className="space-y-2">
             <div className="flex justify-between items-center text-xs">
-              <span className="text-muted-foreground uppercase font-bold tracking-tighter">OEE vs meta</span>
+              <span className="text-muted-foreground uppercase font-bold tracking-tighter">Otimização de OEE</span>
               <div className="flex items-center gap-2">
-                <span className="font-mono">{calculations.currentOEE !== null ? `${calculations.currentOEE.toFixed(1)}%` : 'Sem leitura'}</span>
+                <span className="font-mono">{calculations.currentOEE.toFixed(1)}%</span>
                 <ArrowRight className="h-3 w-3 text-primary" />
                 <span className="font-mono text-primary font-bold">{calculations.targetOEE.toFixed(1)}%</span>
               </div>
@@ -95,7 +82,7 @@ export function BIPredictiveROI({ biMetrics, oeeData }: BIPredictiveROIProps) {
               <motion.div
                 className="h-full bg-gradient-to-r from-primary to-emerald-500 shadow-[0_0_10px_rgba(14,165,233,0.5)]"
                 initial={{ width: 0 }}
-                animate={{ width: `${Math.min(100, calculations.currentOEE ?? 0)}%` }}
+                animate={{ width: `${calculations.targetOEE}%` }}
                 transition={{ duration: 2, ease: "easeOut" }}
               />
             </div>
