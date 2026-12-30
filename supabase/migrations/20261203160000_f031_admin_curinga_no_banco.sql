@@ -1,4 +1,4 @@
-﻿-- Etapa 031: o banco passa a reconhecer o papel `admin` como curinga, como o
+-- Etapa 031: o banco passa a reconhecer o papel `admin` como curinga, como o
 -- app já faz (ProtectedRoute.tsx:147-150, useRBAC.tsx:185, AuthProvider.tsx:477).
 --
 -- Hoje as 16 policies de jobs, audit_log, role_permissions, blocked_ips,
