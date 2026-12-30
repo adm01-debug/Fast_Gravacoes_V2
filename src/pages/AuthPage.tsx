@@ -5,9 +5,9 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '@/features/auth';
+import { useAuth, useAuthenticatorAssuranceLevel } from '@/features/auth';
+import { classificarErroLogin, type AuthErrorLike } from '@/features/auth/services/classificarErroLogin';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,19 +18,24 @@ import { toast } from 'sonner';
 import { Loader2, Moon, Sun, KeyRound } from 'lucide-react';
 import { lovable } from '@/integrations/lovable/index';
 import { z } from 'zod';
-import { useTheme } from 'next-themes';
+import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { AuthLoginForm } from '@/components/auth/AuthLoginForm';
 import { MFALoginVerification } from '@/components/auth/MFALoginVerification';
 import { AuthErrorBoundary } from '@/components/auth/AuthErrorBoundary';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { SkipLinks } from '@/components/accessibility';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 
 
 export default function AuthPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  usePageTitle(`${t('auth.login')} | FAST GRAVAÇÕES`, {
+    description: 'Acesse o sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO para gerenciar sua produção industrial.',
+  });
   const { signIn, signOut, user } = useAuth();
   const { theme, setTheme } = useTheme();
 
@@ -48,43 +53,52 @@ export default function AuthPage() {
   const [resetCooldownSec, setResetCooldownSec] = useState(0);
   const resetCooldownUntilRef = useRef(0);
   const [socialLoading, setSocialLoading] = useState<string | null>(null);
-  const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+  const [mfaSigningOut, setMfaSigningOut] = useState(false);
+  const [mfaSignOutError, setMfaSignOutError] = useState<string | null>(null);
 
   useEffect(() => { const saved = localStorage.getItem('rememberedEmail'); if (saved) { setLoginEmail(saved); setRememberMe(true); } }, []);
 
-  // A session existing (user truthy) only means AAL1 — signInWithPassword
-  // already succeeded. It does NOT mean MFA was satisfied. Before treating
-  // the user as fully signed in and navigating away, verify the session's
-  // authenticator assurance level; if the account has a verified TOTP
-  // factor and the session hasn't stepped up to aal2 yet, show the
-  // challenge screen instead of entering the app. Without this check the
-  // app previously navigated to "/" the instant `user` became truthy,
-  // regardless of MFA — the challenge screen shown by handleLogin's own
-  // (separate) check could lose this race and never render.
-  useEffect(() => {
-    if (!user || mfaFactorId) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-        if (aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') {
-          const { data: factors } = await supabase.auth.mfa.listFactors();
-          const totpFactor = factors?.totp.find(f => f.status === 'verified');
-          if (totpFactor) {
-            if (!cancelled) setMfaFactorId(totpFactor.id);
-            return;
-          }
-        }
-      } catch {
-        // If the AAL check itself fails, fall through to navigate — MFA
-        // enforcement is also backstopped at ProtectedRoute.
-      }
-      if (!cancelled) navigate('/', { replace: true });
-    })();
-    return () => { cancelled = true; };
-  }, [user, mfaFactorId, navigate]);
+  // Etapa 032 / AUT-04: a decisao de 2FA vem de um unico lugar — o mesmo hook
+  // que o guarda de rota (ProtectedRoute) usa. Antes, esta tela e o guarda
+  // consultavam o Supabase por conta propria e podiam discordar (aqui havia
+  // fator, la nao), o que jogava o usuario para "/" e de volta para "/auth"
+  // em laco. Agora aqui so reagimos a decisao compartilhada:
+  //   - session resolved              -> navega para "/"
+  //   - exige aal2 e ha TOTP          -> mostra o desafio
+  //   - exige aal2 e NAO ha TOTP      -> bloqueio explicito com saida
+  const {
+    checked: mfaChecked,
+    needsMfaChallenge,
+    challengeableFactorId,
+    factorsUnavailable,
+    refresh: refreshMfa,
+  } = useAuthenticatorAssuranceLevel();
 
-  if (user && !mfaFactorId) return null;
+  const mfaChallengeFactorId = needsMfaChallenge ? challengeableFactorId : null;
+  const mfaBlockedReason = mfaChecked && needsMfaChallenge && !challengeableFactorId
+    ? (factorsUnavailable
+      ? 'Não foi possível consultar os fatores de segurança da sua conta. Tente novamente em instantes.'
+      : 'Sua conta exige verificação em dois fatores, mas nenhum aplicativo autenticador está ativo. Fale com o administrador.')
+    : null;
+
+  useEffect(() => {
+    if (!user || !mfaChecked || needsMfaChallenge) return;
+    navigate('/', { replace: true });
+  }, [user, mfaChecked, needsMfaChallenge, navigate]);
+
+  // Sessao encerrada por fora (paleta de comandos, outra aba) precisa largar
+  // tambem o aviso de bloqueio: sem isto o formulario de login ficava escondido
+  // atras de um aviso da sessao anterior.
+  useEffect(() => {
+    if (!user) {
+      setMfaSignOutError(null);
+      setMfaSigningOut(false);
+    }
+  }, [user]);
+
+  // Enquanto a decisao compartilhada nao resolveu, nao renderizar nada evita
+  // piscar o formulario para quem precisa de 2FA.
+  if (user && !mfaChecked) return null;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault(); setErrors({});
@@ -92,16 +106,22 @@ export default function AuthPage() {
     // effect after the next render, so rapid double-submits in the same tick
     // could enqueue duplicate auth requests without this ref.
     if (loginSubmittingRef.current) return;
-    try { loginSchema.parse({ email: loginEmail, password: loginPassword }); } catch (err) { if (err instanceof z.ZodError) { const fe: Record<string, string> = {}; err.errors.forEach(e => { if (e.path[0]) fe[`login_${e.path[0]}`] = e.message; }); setErrors(fe); return; } }
+    try { loginSchema.parse({ email: loginEmail, password: loginPassword }); } catch (err) { if (err instanceof z.ZodError) { const fe: Record<string, string> = {}; err.issues.forEach(e => { if (e.path[0]) fe[`login_${String(e.path[0])}`] = e.message; }); setErrors(fe); return; } }
     if (rememberMe) localStorage.setItem('rememberedEmail', loginEmail); else localStorage.removeItem('rememberedEmail');
     loginSubmittingRef.current = true;
     setIsLoading(true);
     const { error } = await signIn(loginEmail, loginPassword);
     loginSubmittingRef.current = false;
     if (error) {
-      const le = error as Error & { isLockout?: boolean; remainingMinutes?: number; lockoutMinutes?: number };
-      if (le.isLockout) {
-        toast.error('Conta Bloqueada', { description: `Muitas tentativas falhas. Tente novamente em ${le.remainingMinutes || le.lockoutMinutes || 0} minuto(s).`, duration: 10000 });
+      // Etapa 255: a ordem (geo > IP > conta bloqueada) e o prazo ficam em
+      // classificarErroLogin, testado em classificarErroLogin.test.ts.
+      const decisao = classificarErroLogin(error as AuthErrorLike);
+      if (decisao.kind === 'geo-blocked') {
+        toast.error('Acesso Bloqueado', { description: 'Esta região/país está bloqueada para acesso ao sistema. Contate o administrador.', duration: 10000 });
+      } else if (decisao.kind === 'ip-blocked') {
+        toast.error('Acesso Bloqueado', { description: 'Esta rede/IP está bloqueada para acesso ao sistema. Contate o administrador.', duration: 10000 });
+      } else if (decisao.kind === 'lockout') {
+        toast.error('Conta Bloqueada', { description: `Muitas tentativas falhas. Tente novamente em ${decisao.minutes} minuto(s).`, duration: 10000 });
       } else {
         toast.error(t('auth.loginError'));
       }
@@ -109,11 +129,29 @@ export default function AuthPage() {
       return;
     }
 
-    // Whether this session still needs an MFA challenge (and whether to show
-    // it or navigate away) is decided by the AAL-aware effect above, which
-    // reacts to `user` becoming set — avoids racing two separate checks.
+    // Whether this session still needs an MFA challenge (and whether to show the
+    // challenge, block with an explicit exit, or navigate away) is decided by
+    // useAuthenticatorAssuranceLevel — the same hook ProtectedRoute reads — which
+    // reacts to `user` becoming set; avoids two diverging checks.
     setIsLoading(false);
     toast.success(t('auth.loginSuccess'));
+  };
+
+  // Etapa 032: o aviso de bloqueio so pode desaparecer quando a sessao
+  // realmente termina (`user` vira null). Limpar o aviso antes do logout deixava
+  // a tela em branco quando o proprio logout falhava — sessao viva, sem fator
+  // e sem aviso. A rejeicao agora mantem o aviso e explica a falha.
+  const handleBlockedSignOut = async () => {
+    if (mfaSigningOut) return;
+    setMfaSigningOut(true);
+    setMfaSignOutError(null);
+    try {
+      await signOut();
+    } catch {
+      setMfaSignOutError('Não foi possível encerrar a sessão. Verifique a conexão e tente novamente.');
+    } finally {
+      setMfaSigningOut(false);
+    }
   };
 
   const handleGoogleLogin = async () => { setSocialLoading('google'); try { const result = await lovable.auth.signInWithOAuth('google', { redirect_uri: window.location.origin }); if (result.error) toast.error('Erro ao conectar com Google'); } catch { toast.error('Erro ao iniciar login social'); } finally { setSocialLoading(null); } };
@@ -131,19 +169,22 @@ export default function AuthPage() {
     }
 
     setIsSendingReset(true);
-    const { error } = await supabase.from('password_reset_requests').insert({
-      user_email: forgotEmail.trim().toLowerCase(),
-      requested_by_name: null,
-      status: 'pending',
+    const { data: resultado, error } = await supabase.rpc('request_password_reset', {
+      p_email: forgotEmail.trim().toLowerCase(),
     });
 
     if (error) {
-      // Postgres unique-violation code 23505 means a pending request already exists
-      // (enforced by the partial unique index on user_email WHERE status='pending')
-      if ((error as { code?: string }).code === '23505') {
+      toast.error('Erro ao enviar solicitação. Tente novamente.');
+      setIsSendingReset(false);
+      return;
+    }
+
+    const resposta = (resultado ?? {}) as { ok?: boolean; motivo?: string };
+    if (resposta.ok !== true) {
+      if (resposta.motivo === 'pendente') {
         toast.info('Já existe uma solicitação pendente para este e-mail. Aguarde a aprovação do gestor.');
       } else {
-        toast.error('Erro ao enviar solicitação. Tente novamente.');
+        toast.error('Informe um e-mail válido.');
       }
       setIsSendingReset(false);
       return;
@@ -167,11 +208,9 @@ export default function AuthPage() {
 
   return (
     <AuthErrorBoundary>
-      <Helmet>
-        <title>{t('auth.login')} | FAST GRAVAÇÕES</title>
-        <meta name="description" content="Acesse o sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO para gerenciar sua produção industrial." />
-      </Helmet>
-
+      {/* A.18b.53: a tela de login nunca teve atalho de teclado para o
+          formulario — quem navega por teclado tabulava a pagina inteira. */}
+      <SkipLinks links={[{ id: "skip-main", label: "Ir para o formulário de acesso", target: "#main-content" }]} />
       <div className="min-h-screen w-full flex bg-[#050505] text-white text-title selection:bg-[#FF5A1F]/30">
         {/* LEFT — Industrial Showcase */}
         <div className="hidden lg:flex flex-1 relative overflow-hidden bg-[#0a0a0a] border-r border-white/5">
@@ -200,6 +239,13 @@ export default function AuthPage() {
               </motion.p>
             </div>
 
+            {/* Achado A0440: estes tres numeros sao metas de operacao, nao medicao
+                em tempo real desta instalacao — a tela de login nao tem sessao para
+                ler producao. O rotulo abaixo deixa a origem explicita. */}
+            <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.35 }} className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              Metas de operação
+            </motion.p>
+
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }} className="grid grid-cols-3 gap-4 xl:gap-6">
               {[
                 { label: 'OEE Médio', value: '87', suffix: '%', highlight: false },
@@ -216,7 +262,7 @@ export default function AuthPage() {
         </div>
 
         {/* RIGHT — Login form */}
-        <div className="w-full lg:w-[540px] flex flex-col p-6 sm:p-10 lg:p-16 justify-center relative bg-[#050505]">
+        <main id="main-content" tabIndex={-1} className="w-full lg:w-[540px] flex flex-col p-6 sm:p-10 lg:p-16 justify-center relative bg-[#050505] focus:outline-none">
           {/* Mobile brand */}
           <div className="lg:hidden flex items-center mb-10">
             <BrandLogo size="md" />
@@ -226,7 +272,13 @@ export default function AuthPage() {
           {/* Top utility */}
           <div className="absolute top-6 right-6 lg:top-8 lg:right-8 flex items-center gap-3">
             <LanguageSwitcher />
-            <Button variant="ghost" size="icon" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="h-9 w-9 rounded-full text-zinc-400 hover:text-white hover:bg-white/5">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={theme === 'dark' ? 'Alternar para tema claro' : 'Alternar para tema escuro'}
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              className="h-9 w-9 rounded-full text-zinc-400 hover:text-white hover:bg-white/5"
+            >
               <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
               <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
             </Button>
@@ -234,14 +286,37 @@ export default function AuthPage() {
 
           <div className="w-full max-w-sm mx-auto">
             <AnimatePresence mode="wait">
-              {mfaFactorId ? (
+              {mfaBlockedReason ? (
+                <motion.div key="mfa-blocked" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+                  <div className="mb-8">
+                    <h3 className="text-3xl font-bold mb-2 tracking-tight">Verificação em dois fatores</h3>
+                    <p className="text-muted-foreground text-sm" role="alert">{mfaBlockedReason}</p>
+                    {mfaSignOutError && (
+                      <p className="text-destructive text-sm mt-3" role="alert">{mfaSignOutError}</p>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-3">
+                    <Button onClick={refreshMfa}>Tentar novamente</Button>
+                    <Button variant="outline" onClick={() => { void handleBlockedSignOut(); }} disabled={mfaSigningOut}>
+                      {mfaSigningOut ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" />Saindo...</>) : 'Sair'}
+                    </Button>
+                  </div>
+                </motion.div>
+              ) : mfaChallengeFactorId ? (
                 <motion.div key="mfa" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-                  <MFALoginVerification factorId={mfaFactorId} onSuccess={() => navigate('/')} onCancel={() => { setMfaFactorId(null); void signOut(); }} />
+                  <MFALoginVerification factorId={mfaChallengeFactorId} onSuccess={() => navigate('/')} onCancel={() => { void handleBlockedSignOut(); }} />
+                  {/* "Voltar para o Login" tambem sai da sessao: se o logout falhar
+                      o motivo precisa aparecer aqui, nao ficar em silencio. */}
+                  {mfaSignOutError && (
+                    <p className="text-destructive text-sm mt-4" role="alert">{mfaSignOutError}</p>
+                  )}
                 </motion.div>
               ) : (
                 <motion.div key="form" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
                   <div className="mb-8">
-                    <h3 className="text-3xl font-bold mb-2 tracking-tight">Bem-vindo</h3>
+                    {/* A.18.38: a tela de login so tinha titulo de marca
+                        (BrandLogo); sem h1 o leitor de tela nao anunciava a pagina. */}
+                    <h1 className="text-3xl font-bold mb-2 tracking-tight">Bem-vindo</h1>
                     <p className="text-muted-foreground text-sm">Acesse sua conta para gerenciar as máquinas.</p>
                   </div>
 
@@ -256,7 +331,7 @@ export default function AuthPage() {
               )}
             </AnimatePresence>
           </div>
-        </div>
+        </main>
       </div>
 
       <Dialog open={showForgotPassword} onOpenChange={setShowForgotPassword}>
