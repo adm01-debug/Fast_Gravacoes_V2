@@ -1,10 +1,7 @@
 import { useMemo, useEffect, useRef } from 'react';
-import { useSchedulingData } from '@/features/jobs';
+import { useSchedulingData } from './useSchedulingData';
 import { useNotificationsContext } from '@/contexts/NotificationsContext';
-import { useAuth } from '@/features/auth';
-import { formatDateOnly } from '@/lib/dateUtils';
-import { useBusinessConfig } from '@/features/admin';
-import { operatingWindowMinutes } from '@/lib/businessHours';
+import { useAuth } from '@/contexts/AuthContext';
 
 export interface CapacityMetric {
   techniqueId: string;
@@ -25,20 +22,14 @@ export function useTechniqueCapacityAlerts() {
   const { jobs, techniques, machines } = useSchedulingData();
   const { add } = useNotificationsContext();
   const alertedRef = useRef<Set<string>>(new Set());
-  const { getConfig, isLoading: configLoading } = useBusinessConfig();
 
-  // Capacidade diaria = jornada real de `business_config.operating_hours`.
-  // Era 480 minutos cravados no codigo (8h), o que acusava ocupacao errada
-  // sempre que a empresa trabalhava fora desse horario.
-  const dailyCapacityMinutes = useMemo(() => {
-    const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
-    return operatingWindowMinutes(hours);
-  }, [getConfig]);
+  // Daily capacity in minutes (e.g., 8 hours = 480 minutes)
+  const DAILY_CAPACITY = 480;
 
   const capacities = useMemo(() => {
     if (!jobs.length || !techniques.length) return [] as CapacityMetric[];
 
-    const today = formatDateOnly(new Date());
+    const today = new Date().toISOString().split('T')[0];
     
     return techniques.map(technique => {
       const techniqueJobs = jobs.filter(j => j.technique_id === technique.id && j.scheduled_date === today);
@@ -52,7 +43,7 @@ export function useTechniqueCapacityAlerts() {
         .reduce((sum, j) => sum + (j.estimated_duration || 0), 0);
       
       // Capacity depends on number of machines
-      const capacity = dailyCapacityMinutes * (techniqueMachines.length || 1);
+      const capacity = DAILY_CAPACITY * (techniqueMachines.length || 1);
       const utilization = capacity > 0 ? (totalLoad / capacity) * 100 : 0;
 
       return {
@@ -65,12 +56,12 @@ export function useTechniqueCapacityAlerts() {
         status: utilization >= 105 ? 'critical' : utilization >= 90 ? 'warning' : 'normal'
       } as CapacityMetric;
     });
-  }, [jobs, techniques, machines, dailyCapacityMinutes]);
+  }, [jobs, techniques, machines]);
 
   useEffect(() => {
     if (!user || !capacities.length) return;
 
-    const today = formatDateOnly(new Date());
+    const today = new Date().toISOString().split('T')[0];
 
     capacities.forEach(cap => {
       if (cap.status === 'critical') {
@@ -103,5 +94,5 @@ export function useTechniqueCapacityAlerts() {
     }
   }, [user, capacities, add]);
 
-  return { capacities, isLoading: configLoading };
+  return { capacities };
 }
