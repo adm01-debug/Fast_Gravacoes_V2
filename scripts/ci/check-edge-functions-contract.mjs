@@ -14,7 +14,7 @@
  * parser de YAML completo so traria mais superficie para o mesmo resultado.
  */
 
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -73,7 +73,8 @@ export function functionsSemGuardaServe(raiz = RAIZ) {
 }
 
 /**
- * Functions sem nenhum `*.test.ts` na propria pasta. O baseline
+ * Functions sem nenhum `*.test.ts` na propria pasta nem em `_shared/<nome>.test.ts`
+ * (as do kit promo-tarefas ficam ali: a pasta delas e copia travada). O baseline
  * (`scripts/ci/edge-functions-sem-teste.json`) congela a divida que ja existia:
  * function nova fora dele sem teste reprova o CI, e function que ganhou teste
  * precisa sair do baseline (o arquivo so encolhe).
@@ -81,6 +82,7 @@ export function functionsSemGuardaServe(raiz = RAIZ) {
 export function functionsSemTeste(raiz = RAIZ) {
   const base = join(raiz, PASTA_FUNCTIONS);
   return funcoesDoRepo(raiz).filter((nome) => {
+    if (existsSync(join(base, '_shared', `${nome}.test.ts`))) return false;
     try {
       return !readdirSync(join(base, nome)).some((arquivo) => arquivo.endsWith('.test.ts'));
     } catch {
