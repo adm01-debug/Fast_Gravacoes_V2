@@ -1,14 +1,12 @@
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { useQueryClient } from '@tanstack/react-query';
-import { QUERY_KEYS } from '@/lib/queryConfig';
 import { Loader2, UserPlus } from 'lucide-react';
 import { PasswordStrengthIndicator } from '@/components/auth/PasswordStrengthIndicator';
 
@@ -69,7 +67,7 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
+    
     if (!validateForm()) {
       return;
     }
@@ -78,7 +76,7 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
 
     try {
       const { data: { session } } = await supabase.auth.getSession();
-
+      
       const response = await supabase.functions.invoke('create-operator', {
         body: formData,
       });
@@ -92,11 +90,13 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
       }
 
       toast.success('Operador criado com sucesso!');
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.OPERATORS });
+      queryClient.invalidateQueries({ queryKey: ['operators'] });
       onOpenChange(false);
       setFormData({ full_name: '', email: '', password: '', phone: '' });
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao criar operador');
+      if (import.meta.env.DEV) console.error('Error creating operator:', error);
+      const message = error instanceof Error ? error.message : 'Erro ao criar operador';
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }
@@ -110,9 +110,6 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
             <UserPlus className="h-5 w-5" />
             Criar Novo Operador
           </DialogTitle>
-          <DialogDescription>
-            Preencha os dados abaixo para cadastrar um novo operador no sistema.
-          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
