@@ -1,4 +1,4 @@
-import { Component, ErrorInfo, ReactNode } from 'react';
+import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { supabase } from "@/integrations/supabase/client";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,11 +26,6 @@ export class AuthErrorBoundary extends Component<Props, State> {
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
 
     this.logErrorToSupabase(error, errorInfo);
-
-    // Etapa 210 (OBS-01): a tela de login nao chegava a nenhum envio externo.
-    import('@/lib/errorMonitoring').then(({ captureException }) => {
-      captureException(error, { boundary: 'AuthErrorBoundary', componentStack: errorInfo.componentStack });
-    });
   }
 
   private async logErrorToSupabase(error: Error, errorInfo: ErrorInfo) {
