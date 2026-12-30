@@ -1,5 +1,4 @@
-import { useState, useMemo, Suspense } from 'react';
-import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { useState, useMemo, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   format,
@@ -15,8 +14,7 @@ import {
   isSameDay,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { CalendarRange, Info, Clock, User, RefreshCw } from 'lucide-react';
-import { EmptyState } from '@/components/ui/empty-state';
+import { CalendarRange, Info, Clock, User } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -24,14 +22,12 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
-const CalendarFilters = lazyWithRetry(() => import('@/components/calendar/CalendarFilters').then(m => ({ default: m.CalendarFilters })));
+const CalendarHeader = lazy(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
+const CalendarFilters = lazy(() => import('@/components/calendar/CalendarFilters').then(m => ({ default: m.CalendarFilters })));
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
 import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
-import { CalendarSkeleton } from '@/components/calendar/CalendarSkeleton';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
 import { useSchedulingData } from '@/features/jobs';
-import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
 import { cn } from '@/lib/utils';
@@ -44,7 +40,7 @@ const WEEKDAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 export default function MonthlyCalendar() {
   const navigate = useNavigate();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const { jobs, techniques, machines, error: schedulingError, refetchAll, isLoadingJobs } = useSchedulingData();
+  const { jobs, techniques, machines } = useSchedulingData();
   const {
     filters,
     updateFilter,
@@ -74,7 +70,7 @@ export default function MonthlyCalendar() {
   const filteredJobs = useMemo(() => applyFilters(jobs), [jobs, applyFilters]);
 
   const jobsByDay = useMemo(() => {
-    const acc: Record<string, typeof filteredJobs> = {};
+    const acc: Record<string, any[]> = {};
     filteredJobs.forEach((job) => {
       const d = parseDateOnly(job.scheduled_date);
       if (!d) return;
@@ -103,40 +99,12 @@ export default function MonthlyCalendar() {
     navigate(`/calendar/daily?date=${format(day, 'yyyy-MM-dd')}`);
   };
 
-  // Etapa 264: falha de leitura deixava a tela vazia, indistinguivel de "sem OS no periodo".
-  // Etapa 199/215: enquanto as ordens carregam, `jobs` vem vazio e a tela caia
-  // no estado vazio — dizia que o periodo nao tem nada quando so nao tinha
-  // carregado. O CalendarSkeleton existia no repo sem nenhum consumidor.
-  if (isLoadingJobs) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6">
-          <CalendarSkeleton />
-        </div>
-      </MainLayout>
-    );
-  }
-
-  if (schedulingError) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar o calendário mensal"
-            description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então o mapa de carga não representa a produção real. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up calendar-print-area">
         <Breadcrumbs />
 
-        <SectionErrorBoundary compact><Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
+        <Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
           <CalendarHeader
             title="Calendário Mensal"
             subtitle="Visão panorâmica do mês com mapa de carga"
@@ -162,12 +130,12 @@ export default function MonthlyCalendar() {
               />
             }
           />
-        </Suspense></SectionErrorBoundary>
+        </Suspense>
 
         <Card className="bg-card border border-border/40 rounded-xl overflow-hidden">
           <CardHeader className="border-b border-border/40 pb-3">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-sm sm:text-lg text-title gradient-text flex items-center gap-2">
+              <CardTitle className="text-sm sm:text-lg font-display gradient-text flex items-center gap-2">
                 <CalendarRange className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                 {format(selectedDate, "MMMM 'de' yyyy", { locale: ptBR })}
               </CardTitle>
@@ -234,7 +202,7 @@ export default function MonthlyCalendar() {
                             </div>
                             {dayJobs.length > 0 && (
                               <div className="flex items-baseline gap-1">
-                                <span className="text-lg sm:text-2xl text-title font-bold text-primary leading-none">
+                                <span className="text-lg sm:text-2xl font-display font-bold text-primary leading-none">
                                   {dayJobs.length}
                                 </span>
                                 <span className="text-[10px] text-muted-foreground hidden sm:inline">
@@ -265,11 +233,11 @@ export default function MonthlyCalendar() {
                                       </p>
                                       <p className="text-[10px] text-muted-foreground truncate">{job.client}</p>
                                     </div>
-                                    <Badge variant="outline" className={cn("text-[11px] h-4 px-1 shrink-0", statusColors[job.status as JobStatus])}>
+                                    <Badge variant="outline" className={cn("text-[9px] h-4 px-1 shrink-0", statusColors[job.status as JobStatus])}>
                                       {statusLabels[job.status as JobStatus]}
                                     </Badge>
                                   </div>
-                                  <div className="flex items-center gap-3 mt-1.5 text-[11px] text-muted-foreground">
+                                  <div className="flex items-center gap-3 mt-1.5 text-[9px] text-muted-foreground">
                                     <div className="flex items-center gap-1">
                                       <Clock className="w-2.5 h-2.5" />
                                       {job.start_time} - {job.end_time}
