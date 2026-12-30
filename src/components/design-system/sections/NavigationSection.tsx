@@ -1,6 +1,7 @@
 import { BreadcrumbExamples } from './navigation/BreadcrumbExamples';
 import { TabsExamples } from './navigation/TabsExamples';
 import { NavigationMenuExamples } from './navigation/NavigationMenuExamples';
+import { PadraoVoltarExamples } from './navigation/PadraoVoltarExamples';
 
 export function NavigationSection() {
   return (
@@ -8,6 +9,7 @@ export function NavigationSection() {
       <BreadcrumbExamples />
       <TabsExamples />
       <NavigationMenuExamples />
+      <PadraoVoltarExamples />
     </div>
   );
 }
