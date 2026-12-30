@@ -61,8 +61,8 @@ export function useMFA(): UseMFAReturn {
       if (error) throw error;
       
       setFactors(data.totp || []);
-    } catch (error) {
-      if (import.meta.env.DEV) console.error('Error fetching MFA factors:', error);
+    } catch (error: any) {
+      console.error('Error fetching MFA factors:', error);
       toast.error('Erro ao carregar configurações MFA');
     } finally {
       setIsLoading(false);
@@ -84,10 +84,9 @@ export function useMFA(): UseMFAReturn {
       if (error) throw error;
 
       setEnrollmentData(data);
-    } catch (error) {
-      if (import.meta.env.DEV) console.error('Error starting MFA enrollment:', error);
-      const message = error instanceof Error ? error.message : 'Erro ao iniciar configuração MFA';
-      toast.error(message);
+    } catch (error: any) {
+      console.error('Error starting MFA enrollment:', error);
+      toast.error(error.message || 'Erro ao iniciar configuração MFA');
       setIsEnrolling(false);
     }
   };
@@ -122,10 +121,9 @@ export function useMFA(): UseMFAReturn {
       setIsEnrolling(false);
       await refreshFactors();
       return true;
-    } catch (error) {
-      if (import.meta.env.DEV) console.error('Error verifying MFA enrollment:', error);
-      const message = error instanceof Error ? error.message : 'Código inválido';
-      toast.error(message);
+    } catch (error: any) {
+      console.error('Error verifying MFA enrollment:', error);
+      toast.error(error.message || 'Código inválido');
       return false;
     } finally {
       setIsVerifying(false);
@@ -148,10 +146,9 @@ export function useMFA(): UseMFAReturn {
       toast.success('Autenticação de dois fatores desativada');
       await refreshFactors();
       return true;
-    } catch (error) {
-      if (import.meta.env.DEV) console.error('Error unenrolling MFA:', error);
-      const message = error instanceof Error ? error.message : 'Erro ao desativar MFA';
-      toast.error(message);
+    } catch (error: any) {
+      console.error('Error unenrolling MFA:', error);
+      toast.error(error.message || 'Erro ao desativar MFA');
       return false;
     }
   };
@@ -165,10 +162,9 @@ export function useMFA(): UseMFAReturn {
       if (error) throw error;
 
       return data.id;
-    } catch (error) {
-      if (import.meta.env.DEV) console.error('Error creating MFA challenge:', error);
-      const message = error instanceof Error ? error.message : 'Erro ao criar desafio MFA';
-      toast.error(message);
+    } catch (error: any) {
+      console.error('Error creating MFA challenge:', error);
+      toast.error(error.message || 'Erro ao criar desafio MFA');
       return null;
     }
   };
@@ -189,10 +185,9 @@ export function useMFA(): UseMFAReturn {
       if (error) throw error;
 
       return true;
-    } catch (error) {
-      if (import.meta.env.DEV) console.error('Error verifying MFA challenge:', error);
-      const message = error instanceof Error ? error.message : 'Código inválido';
-      toast.error(message);
+    } catch (error: any) {
+      console.error('Error verifying MFA challenge:', error);
+      toast.error(error.message || 'Código inválido');
       return false;
     } finally {
       setIsVerifying(false);
