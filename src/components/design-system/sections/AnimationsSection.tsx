@@ -24,7 +24,7 @@ export function AnimationsSection() {
       <StaggerAnimations animationKey={animationKey} />
       <HoverEffects />
       <GlowEffects />
-      <GamificationAnimations />
+      <GamificationAnimations animationKey={animationKey} />
       <PulseGlowAnimation />
     </div>
   );
