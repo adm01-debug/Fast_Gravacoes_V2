@@ -5,7 +5,7 @@
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useCallback } from 'react';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { createAppError } from '@/lib/errorHandling';
 import { navigateTo } from '@/lib/navigation';
 import { supabase } from '@/integrations/supabase/client';
@@ -33,7 +33,6 @@ export const usePushNotifications = () => {
   const [isSupported, setIsSupported] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const { toast } = useToast();
   const { user } = useAuth();
 
   useEffect(() => {
@@ -82,11 +81,7 @@ export const usePushNotifications = () => {
 
   const requestPermission = useCallback(async (): Promise<boolean> => {
     if (!isSupported) {
-      toast({
-        title: "Notificações não suportadas",
-        description: "Seu navegador não suporta notificações push.",
-        variant: "destructive"
-      });
+      toast.error("Notificações não suportadas", { description: "Seu navegador não suporta notificações push." });
       return false;
     }
 
@@ -96,10 +91,7 @@ export const usePushNotifications = () => {
 
       if (result === 'granted') {
         if (!user) {
-          toast({
-            title: "Notificações ativadas",
-            description: "Você receberá alertas críticos em tempo real."
-          });
+          toast("Notificações ativadas", { description: "Você receberá alertas críticos em tempo real." });
           return true;
         }
 
@@ -115,25 +107,14 @@ export const usePushNotifications = () => {
 
         if (assinou) {
           setIsSubscribed(true);
-          toast({
-            title: "Notificações ativadas",
-            description: "Você receberá alertas críticos em tempo real."
-          });
+          toast("Notificações ativadas", { description: "Você receberá alertas críticos em tempo real." });
           return true;
         }
 
-        toast({
-          title: "Permissão liberada, mas o aparelho não foi registrado",
-          description: "Ative as notificações em Configurações › Notificações para este dispositivo.",
-          variant: "destructive"
-        });
+        toast.error("Permissão liberada, mas o aparelho não foi registrado", { description: "Ative as notificações em Configurações › Notificações para este dispositivo." });
         return true;
       } else if (result === 'denied') {
-        toast({
-          title: "Notificações bloqueadas",
-          description: "Por favor, habilite nas configurações do navegador.",
-          variant: "destructive"
-        });
+        toast.error("Notificações bloqueadas", { description: "Por favor, habilite nas configurações do navegador." });
         return false;
       }
       return false;
@@ -149,7 +130,8 @@ export const usePushNotifications = () => {
       return null;
     }
 
-    if (permission !== 'granted') {
+    // Lê o navegador, não o estado: a permissão pode ter sido concedida por outra instância do hook.
+    if (Notification.permission !== 'granted') {
       return null;
     }
 
@@ -179,7 +161,7 @@ export const usePushNotifications = () => {
       logger.warn('Falha ao disparar notificacao push', appError, 'usePushNotifications');
       return null;
     }
-  }, [isSupported, permission]);
+  }, [isSupported]);
 
   // Notification types for different alert scenarios
   const sendDelayedJobAlert = useCallback((jobInfo: { orderNumber: string; product: string; client: string }) => {
@@ -242,10 +224,7 @@ export const usePushNotifications = () => {
         .eq('user_id', user.id);
 
       setIsSubscribed(false);
-      toast({
-        title: "Notificações desativadas",
-        description: "Você não receberá mais alertas push."
-      });
+      toast("Notificações desativadas", { description: "Você não receberá mais alertas push." });
       return true;
     } catch (error) {
       const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);

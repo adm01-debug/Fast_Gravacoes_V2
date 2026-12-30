@@ -101,6 +101,7 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm("")}
+                aria-label="Limpar busca"
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white"
               >
                 <X className="h-4 w-4" />
@@ -111,7 +112,7 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
 
         <div className="mt-4">
           <ScrollArea className="h-[500px] pr-4">
-            <Table>
+            <Table caption="Detalhamento das ordens">
               <TableHeader className="sticky top-0 bg-black/95 z-10">
                 <TableRow className="border-white/20 hover:bg-transparent">
                   <TableHead className="text-primary text-xs uppercase font-bold w-[120px]">OS</TableHead>

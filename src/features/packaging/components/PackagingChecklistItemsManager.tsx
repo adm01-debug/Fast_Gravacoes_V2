@@ -201,7 +201,7 @@ export function PackagingChecklistItemsManager() {
             </p>
           )}
           <div className="overflow-x-auto">
-            <Table>
+            <Table caption="Itens do checklist de embalagem">
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-16 text-right">Ordem</TableHead>
