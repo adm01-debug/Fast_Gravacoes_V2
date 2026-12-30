@@ -41,7 +41,7 @@ regiões vivas: uma `role="status"` (polite) e uma `role="alert"` (assertive). F
 não muda o foco deve passar por elas, não só por `toast`.
 
 Botão que só tem ícone precisa de nome acessível (`aria-label`) — existem ~347 no `src`; o padrão
-reutilizável é `AccessibleIconButton`.
+reutilizável é `IconButton` (`src/components/ui/button.tsx:251-271`), que já aplica o `aria-label`.
 
 ## Foco e teclado
 
