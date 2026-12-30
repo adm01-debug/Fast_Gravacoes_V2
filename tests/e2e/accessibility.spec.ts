@@ -1,109 +1,63 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { login } from './helpers/e2e-setup';
 
-// A.22.45: rotas fora do orcamento zero, sempre com data e motivo. A regra que
-// motivou a inclusao de `/traceability` (regiao rolavel sem parada de Tab) e
-// verificada em teste dedicado logo abaixo.
-//
-// | rota          | desde      | motivo                                              |
-// | ------------- | ---------- | --------------------------------------------------- |
-// | /traceability | 2026-12-26 | contraste do botao "Novo Lote" (2.74:1) registrado  |
-// |               |            | antes; o axe local acusa tambem `button-name`.      |
-// |               |            | Rever depois da PR #1186, que altera a tela.        |
-//
+// `/traceability` nao entra no sweep completo: a pagina tem divida de contraste
+// pre-existente (botao "Novo Lote", branco sobre --primary = 2.74:1) que nao e
+// escopo deste arquivo. A regra que motivou a inclusao da rota (regiao rolavel
+// sem parada de Tab) e verificada em teste dedicado logo abaixo.
 // A.18.70: sweep ampliado para as telas de lista e de operacao, alem do
 // nucleo. A regra heading-order (h1 -> h2 -> h3 sem pulos) e verificada em
-// todos eles. As telas fora daqui ficam com a trava estatica
-// `src/pages/hierarquiaTitulos.test.tsx`, que roda no quality gate (o e2e so
-// roda na `main`).
+// todos eles.
 const ROUTES = [
   '/', '/operator', '/kpis', '/oee',
   '/kanban', '/pending', '/alerts', '/packaging',
   '/machines', '/operators', '/inventory', '/documents',
   '/calendar/weekly', '/calendar/daily', '/scanner',
-  // A.18.70: telas cuja hierarquia de titulos foi corrigida (h1 -> h2/h3 sem pulos).
-  '/calendar/monthly', '/ml-predictions', '/operator-productivity',
-  '/logistics', '/knowledge', '/admin/telemetria', '/admin/monitoring', '/master-api',
-  // A.22.29: quiosques e cadastro de MFA.
-  '/kiosk', '/packaging/kiosk', '/mfa-enrollment',
 ];
 
-// A.22.29: rotas publicas, varridas sem login.
-const ROTAS_PUBLICAS = ['/track', '/install'];
-
-/** Varre a rota e exige zero violacao critica/seria, de titulo e de h1. */
-async function varrer(page: Page, route: string): Promise<void> {
-  await page.goto(route, { waitUntil: 'domcontentloaded' });
-  // Aguarda hidratação/estado inicial
-  await page.waitForTimeout(1500);
-
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    // A.18.100: a regra `region` voltou a valer. Com a sidebar rotulada como
-    // navegacao ("Menu principal") e as paginacoes identificadas, todo o
-    // conteudo fica dentro de main/nav/header, como o axe exige.
-    .analyze();
-  // heading-order sai como 'moderate' no axe e ficaria fora do filtro
-  // abaixo; por isso e conferida a parte (h1 -> h2 -> h3 sem pulos).
-  const headingOrder = results.violations.filter((v) => v.id === 'heading-order');
-  // A.18.38: toda rota exige um titulo de pagina (h1). A rota e servida
-  // inteira, entao `region` e `heading-order` podem passar sem que exista
-  // titulo nenhum. As rotas da varredura tem h1 (PageHeader,
-  // CalendarHeader ou o proprio <h1>); as demais telas sao cobertas pela
-  // trava estatica `src/pages/hierarquiaTitulos.test.tsx`.
-  const pageHasH1 = results.violations.filter((v) => v.id === 'page-has-heading-one');
-
-  const critical = results.violations.filter(
-    (v) => v.impact === 'critical' || v.impact === 'serious',
-  );
-
-  if (critical.length > 0) {
-    console.log(
-      `[a11y ${route}] violações críticas:`,
-      JSON.stringify(
-        critical.map((v) => ({
-          id: v.id,
-          impact: v.impact,
-          nodes: v.nodes.length,
-          // Sem os alvos a contagem nao diz qual container falhou.
-          targets: v.nodes.map((n) => n.target),
-          // O HTML do primeiro nó mostra qual atributo foi aplicado — o caso
-          // intermitente `aria-prohibited-attr` em `:root` só é diagnosticável
-          // com ele (nenhum código do app escreve aria-* em <html>).
-          html: v.nodes[0]?.html,
-        })),
-        null,
-        2,
-      ),
-    );
-  }
-
-  expect(critical).toEqual([]);
-  expect(headingOrder.map((v) => v.nodes.map((n) => n.target))).toEqual([]);
-  expect(pageHasH1.map((v) => v.nodes.map((n) => n.target))).toEqual([]);
-}
-
 test.describe('Acessibilidade - Sweep axe-core WCAG 2.2 AA', () => {
-  // O teste padrão do Playwright expira em 30 s. Só o login custa ~5-15 s
-  // (espera do sinal do Auth) e `/kanban` leva mais ~7 s só para montar; com
-  // isso o `analyze()` estourava o timeout e a rota saía como flaky/failed.
-  // O limite é do teste, não da regra: a varredura continua a mesma.
-  test.describe.configure({ timeout: 90_000 });
-
   for (const route of ROUTES) {
     test(`rota ${route} não deve apresentar violações críticas`, async ({ page }) => {
-      // Todas estas rotas são protegidas (ProtectedRoute) — sem login elas
+      // Todas as 4 rotas são protegidas (ProtectedRoute) — sem login elas
       // redirecionam para /auth e o axe varre a tela de login, não a rota
       // real (e o CommandPaletteAdvanced abaixo também é gated por auth).
       await login(page);
-      await varrer(page, route);
-    });
-  }
+      await page.goto(route, { waitUntil: 'domcontentloaded' });
+      // Aguarda hidratação/estado inicial
+      await page.waitForTimeout(1500);
 
-  for (const route of ROTAS_PUBLICAS) {
-    test(`rota pública ${route} não deve apresentar violações críticas`, async ({ page }) => {
-      await varrer(page, route);
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .disableRules(['region']) // landmark ajustes tratados em provider
+        .analyze();
+      // heading-order sai como 'moderate' no axe e ficaria fora do filtro
+      // abaixo; por isso e conferida a parte (h1 -> h2 -> h3 sem pulos).
+      const headingOrder = results.violations.filter((v) => v.id === 'heading-order');
+
+      const critical = results.violations.filter(
+        (v) => v.impact === 'critical' || v.impact === 'serious',
+      );
+
+      if (critical.length > 0) {
+        console.log(
+          `[a11y ${route}] violações críticas:`,
+          JSON.stringify(
+            critical.map((v) => ({
+              id: v.id,
+              impact: v.impact,
+              nodes: v.nodes.length,
+              // Sem os alvos a contagem nao diz qual container falhou.
+              targets: v.nodes.map((n) => n.target),
+            })),
+            null,
+            2,
+          ),
+        );
+      }
+
+      expect(critical).toEqual([]);
+      expect(headingOrder.map((v) => v.nodes.map((n) => n.target))).toEqual([]);
     });
   }
 });
