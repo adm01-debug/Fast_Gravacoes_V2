@@ -5,9 +5,9 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Search, Plus, Clock, ChevronRight, FileText, Star, TrendingUp, Filter } from 'lucide-react';
+import { Search, Plus, Clock, ChevronRight, FileText, Star, TrendingUp } from 'lucide-react';
 import { TechnicalSheet } from '@/hooks/technical-sheets/technicalSheetsTypes';
-import { useTechnicalSheetFavorites, useTechnicalSheetMutations } from '@/hooks/useTechnicalSheets';
+import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { KnowledgeStatusBadge } from './KnowledgeStatusBadge';
 
 interface KnowledgeSheetListProps {
@@ -51,12 +51,13 @@ export const KnowledgeSheetList = ({
   isLoading,
   hasFilters,
 }: KnowledgeSheetListProps) => {
-  const { data: favorites = [] } = useTechnicalSheetFavorites();
-  const { toggleFavorite: toggleFavoriteMutation } = useTechnicalSheetMutations();
+  const [favorites, setFavorites] = useLocalStorage<string[]>('kb-favorites', []);
 
   const toggleFavorite = (e: React.MouseEvent, sheetId: string) => {
     e.stopPropagation();
-    toggleFavoriteMutation.mutate({ sheetId, isFavorite: favorites.includes(sheetId) });
+    setFavorites(prev =>
+      prev.includes(sheetId) ? prev.filter(id => id !== sheetId) : [...prev, sheetId]
+    );
   };
 
   return (
@@ -118,7 +119,7 @@ export const KnowledgeSheetList = ({
                 Favoritos
               </div>
               <div className="space-y-2">
-                {Object.values(sheets).flat().filter((s: any) => favorites.includes(s.id)).map((sheet: any) => (
+                {(Object.values(sheets).flat() as TechnicalSheet[]).filter((s: TechnicalSheet) => favorites.includes(s.id)).map((sheet: TechnicalSheet) => (
                   <button
                     key={`fav-${sheet.id}`}
                     onClick={() => onSheetClick(sheet.id)}
