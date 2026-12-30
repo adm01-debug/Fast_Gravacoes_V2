@@ -1,9 +1,10 @@
 import { useMTBFMTTR } from '@/features/production';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Clock, Wrench, Activity, AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react';
+import { Clock, Activity, AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import {
   BarChart,
   Bar,
@@ -171,7 +172,7 @@ export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps)
                   <span className="text-sm">Última Falha</span>
                 </div>
                 <span className="text-xs text-muted-foreground">
-                  {new Date(machineMetrics.lastFailure).toLocaleDateString()}
+                  {new Date(machineMetrics.lastFailure).toLocaleDateString('pt-BR')}
                 </span>
               </div>
             )}
@@ -196,6 +197,27 @@ export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps)
             </BarChart>
           </ResponsiveContainer>
         </div>
+        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            Ver dados em tabela
+          </summary>
+          <div className="overflow-x-auto px-3 pb-3">
+            <table className="w-full text-[10px]">
+              <thead>
+                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Indicador</th><th scope="col" className="py-1 text-right">Valor</th></tr>
+              </thead>
+              <tbody>
+          {(chartData || []).map((d, i) => (
+            <tr key={`tab-${i}`} className="border-t border-white/5">
+              <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
+            <td className="py-1 text-right">{d.value}</td>
+            </tr>
+          ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </div>
     </div>
   );
