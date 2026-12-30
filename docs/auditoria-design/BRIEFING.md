@@ -165,4 +165,4 @@ Resposta final: link da PR, estado e 5 linhas com os números principais.
 ## Nota de execução desta sessão
 
 * Esta sessão de nuvem está restrita, por configuração do harness, a desenvolver e dar push apenas na branch `claude_adm01/determined-dirac-65sq0g` (já criada a partir de `main` antes do início desta tarefa). A regra do dono de nomear a branch `claude/chore-auditoria-design-<AAMMDD-HHMM>` não pôde ser seguida porque o push para qualquer outra branch é recusado nesta sessão; a branch usada é informada no fechamento.
-* Captura de tela: sem credencial de teste no ambiente. Rotas protegidas por login (a maioria) foram auditadas pelo código, marcadas NÃO VERIFICADO VISUALMENTE. Rotas públicas (`/auth`, `/track`, `/install`, 404) foram capturadas quando uma URL de produção/preview Vercel esteve disponível.
+* Captura de tela: sem credencial de teste no ambiente. As rotas públicas foram capturadas em produção; as internas, localmente, com servidor simulado (rodada de 2026-12-24).

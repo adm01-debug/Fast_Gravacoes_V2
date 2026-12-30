@@ -7,6 +7,7 @@ import { SoundFeedback } from '@/lib/soundFeedback';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { useBackNavigation } from './use-back-navigation';
+import { matchGlobalShortcut } from '@/lib/globalShortcuts';
 
 export function useNavigationHotkeys() {
   const navigate = useNavigate();
@@ -31,56 +32,55 @@ export function useNavigationHotkeys() {
         return;
       }
 
-      // Alt + ArrowLeft or Backspace to go back
-      if ((event.altKey && event.key === 'ArrowLeft')) {
-        event.preventDefault();
-        trigger('light');
-        SoundFeedback.navBack();
-        voltar();
-      }
+      // A.18.92: teclas globais vem do mapa unico (src/lib/globalShortcuts.ts),
+      // o mesmo que alimenta a ajuda de atalhos.
+      const atalho = matchGlobalShortcut(event);
+      if (!atalho) return;
 
-      // Alt + H to go Home
-      if (event.altKey && (event.key === 'h' || event.key === 'H')) {
-        event.preventDefault();
-        trigger('medium');
-        SoundFeedback.navForward();
-        confirmIfDirty(() => navigate('/'));
-      }
+      switch (atalho.action) {
+        // Alt + ArrowLeft or Alt + B to go back
+        case 'voltar':
+          event.preventDefault();
+          trigger('light');
+          SoundFeedback.navBack();
+          voltar();
+          break;
 
-      // Alt + N to go Notifications
-      if (event.altKey && (event.key === 'n' || event.key === 'N')) {
-        event.preventDefault();
-        trigger('light');
-        confirmIfDirty(() => navigate('/notifications'));
-      }
+        // Alt + H to go Home
+        case 'inicio':
+          event.preventDefault();
+          trigger('medium');
+          SoundFeedback.navForward();
+          confirmIfDirty(() => navigate('/'));
+          break;
 
-      // Alt + S to open Global Search (simulates Cmd+K) — não navega,
-      // então não passa pelo confirmIfDirty (evitaria dialog de
-      // descarte numa ação que só abre a paleta).
-      if (event.altKey && (event.key === 's' || event.key === 'S')) {
-        event.preventDefault();
-        trigger('light');
-        SoundFeedback.click();
-        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }));
-      }
-      
-      // Alt + R for Refresh data
-      if (event.altKey && (event.key === 'r' || event.key === 'R')) {
-        event.preventDefault();
-        trigger('medium');
-        SoundFeedback.click();
-        // d07 #92: recarregava a pagina inteira e perdia filtro, aba e scroll.
-        // Refresh de dados e o que o atalho anuncia.
-        void queryClient.invalidateQueries();
-        toast.success('Dados atualizados');
-      }
+        // Alt + N to go Notifications
+        case 'notificacoes':
+          event.preventDefault();
+          trigger('light');
+          confirmIfDirty(() => navigate('/notifications'));
+          break;
 
-      // Alt + B for Back (additional shortcut)
-      if (event.altKey && (event.key === 'b' || event.key === 'B')) {
-        event.preventDefault();
-        trigger('light');
-        SoundFeedback.navBack();
-        voltar();
+        // Alt + S to open Global Search (simulates Cmd+K) — não navega,
+        // então não passa pelo confirmIfDirty (evitaria dialog de
+        // descarte numa ação que só abre a paleta).
+        case 'busca':
+          event.preventDefault();
+          trigger('light');
+          SoundFeedback.click();
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }));
+          break;
+
+        // Alt + R for Refresh data
+        case 'atualizar':
+          event.preventDefault();
+          trigger('medium');
+          SoundFeedback.click();
+          // d07 #92: recarregava a pagina inteira e perdia filtro, aba e scroll.
+          // Refresh de dados e o que o atalho anuncia.
+          void queryClient.invalidateQueries();
+          toast.success('Dados atualizados');
+          break;
       }
     };
 
