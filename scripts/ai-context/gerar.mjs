@@ -90,7 +90,7 @@ const ALL = [];
   for (const e of ents) {
     if (e.name.startsWith('.') && !KEEP_DOT.has(e.name)) continue;
     const full = path.join(dir, e.name);
-    if (e.isDirectory()) { if ((SKIP_DIRS.has(e.name) && !(PASTA_AMBIGUA.has(e.name) && /(^|\/)src(\/|$)/.test(rel(dir)))) || full === OUT || /^\.claude\/worktrees(\/|$)/.test(rel(full))) continue; walk(full); }
+    if (e.isDirectory()) { if ((SKIP_DIRS.has(e.name) && !(PASTA_AMBIGUA.has(e.name) && /(^|\/)src(\/|$)/.test(rel(dir)))) || full === OUT || (e.name === '.claude' && /worktrees/.test(full))) continue; walk(full); }
     else if (e.isFile()) ALL.push(rel(full));
   }
 })(ROOT);
@@ -237,13 +237,8 @@ for (const f of CODE_FILES) secao(`arquivo:${f}`, () => {
     todos, teste: isTest, story: isStory,
     componente: temJsx && !isTest && !isStory && (exportsNamed.some((e) => /^[A-Z]/.test(e)) || /\.(vue|svelte|astro)$/.test(f)),
     hook_arquivo: /^use[A-Z]/.test(base) && !isTest,
-    any_count: (src.match(/:\s*any\b|<any>|as any\b/g) || []).length, console_count: (src.match(/console\.(log|debug)\(/g) || []).length,
-    // Etapa 121: `@ts-ignore` e `eslint-disable` SAO comentarios. Contados sobre `src`
-    // (que e `stripComments(raw)`) davam zero sempre — a medicao nunca viu nenhum.
-    // Vao sobre `raw`. `any` e `console.log` seguem em `src`, para codigo comentado
-    // nao entrar na conta.
-    ts_ignore: (raw.match(/@ts-(ignore|expect-error|nocheck)/g) || []).length,
-    eslint_disable: (raw.match(/eslint-disable/g) || []).length,
+    any_count: (src.match(/:\s*any\b|<any>|as any\b/g) || []).length, console_count: (src.match(/console\.(log|debug)\(/g) || []).length, ts_ignore: (src.match(/@ts-(ignore|expect-error|nocheck)/g) || []).length,
+    eslint_disable: (src.match(/eslint-disable/g) || []).length,
     conteudo: src,
   });
 });
@@ -302,67 +297,11 @@ for (const [f, d] of [...FILE, ...PY]) for (const i of d.imports) { if (!USED_BY
 for (const [, v] of USED_BY) v.sort();
 const usedBy = (f) => (USED_BY.get(f) || []).filter((u) => !anyFile(u)?.teste);
 const closureCache = new Map();
-// barrel = index.ts/js só de re-exports: importar { A } de um barrel puxa o arquivo que exporta A, não a feature inteira.
-// Conservador: namespace (`import * as`), default, `export *` sem nomes conhecidos e qualquer dúvida voltam a puxar o barrel inteiro.
-const ehBarrel = (f) => /(^|\/)index\.[cm]?[jt]s$/.test(f) && /\bexport\s+(?:type\s+)?(?:\*(?:\s+as\s+\w+)?|\{[^}]*\})\s+from\s/.test(FILE.get(f)?.conteudo || '');
-const CLAUSULA_RE = /\b(import|export)\s+(?:type\s+)?([\w$*\s,{}]+?)\s+from\s+['"]([^'"]+)['"]/g;
-// nomes que `d` pede de cada arquivo que importa/re-exporta: Map(arquivo → Set de nomes | null = tudo)
-const nomesCache = new Map();
-function nomesPorArquivo(f) {
-  if (nomesCache.has(f)) return nomesCache.get(f);
-  const m = new Map(); const d = FILE.get(f);
-  for (const mm of (d?.conteudo || '').matchAll(CLAUSULA_RE)) {
-    const r = resolveImport(f, mm[3]); if (!r) continue; if (m.get(r) === null) continue;
-    const clausula = mm[2].trim(); const chaves = /\{([^}]*)\}/.exec(clausula);
-    const semChaves = clausula.replace(/\{[^}]*\}/, '').replace(/,/g, ' ').trim();
-    // `* ...` (namespace/export *) ou identificador fora das chaves (default) → pede o módulo inteiro
-    if (/^\*/.test(clausula) || (mm[1] === 'import' && semChaves) || (mm[1] === 'export' && !chaves)) { m.set(r, null); continue; }
-    const set = m.get(r) || new Set();
-    if (chaves) for (const n of chaves[1].split(',')) { const nome = n.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0].trim(); if (nome) set.add(nome); }
-    m.set(r, set);
-  }
-  nomesCache.set(f, m); return m;
-}
-// o que o barrel `b` expõe de cada arquivo-fonte: Map(arquivo → { star, nomes: Map(nome EXPOSTO (depois do `as`) → nome original) })
-const expoeCache = new Map();
-function expoePorFonte(b) {
-  if (expoeCache.has(b)) return expoeCache.get(b);
-  const m = new Map();
-  for (const mm of (FILE.get(b)?.conteudo || '').matchAll(/\bexport\s+(?:type\s+)?(\*(?:\s+as\s+\w+)?|\{[^}]*\})\s+from\s+['"]([^'"]+)['"]/g)) {
-    const r = resolveImport(b, mm[2]); if (!r) continue; const e = m.get(r) || { star: false, nomes: new Map() };
-    if (mm[1].startsWith('*')) { e.star = true; if (/\bas\s+(\w+)/.test(mm[1])) e.nomes.set(/\bas\s+(\w+)/.exec(mm[1])[1], '*'); }
-    else for (const n of mm[1].slice(1, -1).split(',')) { const partes = n.trim().replace(/^type\s+/, '').split(/\s+as\s+/); const exposto = (partes[1] || partes[0]).trim(); if (exposto) e.nomes.set(exposto, partes[0].trim()); }
-    m.set(r, e);
-  }
-  expoeCache.set(b, m); return m;
-}
-// `j`, re-exportado por um barrel, é necessário para os nomes pedidos? undefined = não; null = módulo inteiro; Set = nomes a pedir a `j` (desfaz o `as`)
-function barrelPuxa(b, j, nomes) {
-  const e = expoePorFonte(b).get(j); if (!e) return nomes; // import simples dentro do barrel (efeito colateral): mantém
-  const fwd = new Set(); let usa = false;
-  for (const n of nomes) if (e.nomes.has(n)) { usa = true; const o = e.nomes.get(n); if (o === '*') return null; fwd.add(o); }
-  if (e.star) { const dj = FILE.get(j); if (!dj || ehBarrel(j) || !dj.exports.length || dj.exports.some((x) => nomes.has(x))) { usa = true; for (const n of nomes) fwd.add(n); } }
-  return usa ? fwd : undefined;
-}
 function closure(f) {
   if (closureCache.has(f)) return closureCache.get(f);
-  const seen = new Set(); const nomesVistos = new Map(); const stack = [[f, null]];
+  const seen = new Set(); const stack = [f];
   // só import estático: seguir import() faz qualquer tela "alcançar" todas as outras via prefetch/lazy e o fecho vira ruído
-  while (stack.length) {
-    const [cur, pedidos] = stack.pop(); const d = FILE.get(cur); const barrel = !!d && ehBarrel(cur);
-    if (barrel) { // um barrel pode ser pedido várias vezes com nomes diferentes: só reprocessa se houver nome novo (null = tudo)
-      const v = nomesVistos.get(cur); if (v === null) continue;
-      if (pedidos === null) nomesVistos.set(cur, null);
-      else { const novos = [...pedidos].filter((n) => !v?.has(n)); if (seen.has(cur) && !novos.length) continue; nomesVistos.set(cur, new Set([...(v || []), ...pedidos])); }
-    } else if (seen.has(cur)) continue;
-    seen.add(cur); if (!d) continue;
-    const proprios = barrel ? null : nomesPorArquivo(cur);
-    for (const i of d.imports_estaticos) {
-      if (FILE.get(i)?.teste) continue;
-      if (barrel) { const alvo = pedidos === null ? null : barrelPuxa(cur, i, pedidos); if (alvo !== undefined) stack.push([i, ehBarrel(i) ? alvo : null]); }
-      else if (!seen.has(i) || ehBarrel(i)) stack.push([i, ehBarrel(i) ? (proprios.has(i) ? proprios.get(i) : null) : null]);
-    }
-  }
+  while (stack.length) { const cur = stack.pop(); if (seen.has(cur)) continue; seen.add(cur); const d = FILE.get(cur); if (d) for (const i of d.imports_estaticos) if (!seen.has(i) && !FILE.get(i)?.teste) stack.push(i); }
   seen.delete(f); const arr = [...seen].sort(); closureCache.set(f, arr); return arr;
 }
 const AGG_KEYS = ['hooks', 'tabelas', 'rpcs', 'edges', 'env', 'buckets', 'canais_realtime', 'flags', 'papeis'];
@@ -984,73 +923,12 @@ const byDir = {};
 for (const [f, d] of [...FILE, ...PY]) { const k = f.split('/').slice(0, 2).join('/'); byDir[k] = byDir[k] || { arquivos: 0, linhas: 0 }; byDir[k].arquivos++; byDir[k].linhas += d.linhas; }
 const allDocs = [...FILE.values(), ...PY.values()];
 const avisos = uniq([...AVISOS, ...[...GRANDES].map((a) => ({ tipo: 'arquivo_ignorado_por_tamanho', arquivo: a, detalhe: `maior que ${CFG.maxFileMB || 8} MB (maxFileMB) — conteúdo não foi lido` }))].map((a) => JSON.stringify(a))).map((a) => JSON.parse(a));
-// Etapa 121 — a medicao de divida enganava quem planeja: estes contadores somavam
-// TODO arquivo de codigo do repositorio (inclusive `scripts/`, `supabase/functions/`,
-// arquivo de teste e o `types.ts` gerado) e publicavam, por exemplo, any: 194 — enquanto
-// o portao real do CI (`scripts/check-any-baseline.mjs`, `.any-baseline.json`) conta 2.
-// Quem lia o contexto achava que havia 194 `any` para resolver.
-// Agora o escopo e o mesmo do portao: so arquivo de fonte, sem teste e sem o `types.ts`
-// gerado. O que fica de fora vai em `fora_de_src`, com o detalhe por pasta — nada
-// desaparece da conta, so para de ser somado como se fosse divida de produto.
-// O matcher continua sendo expressao regular, nao a arvore do TypeScript: este gerador
-// e de dependencia zero por projeto (ver o cabecalho do arquivo) e nao pode importar o
-// pacote `typescript`. Por isso `any_regex` e um teto, e `portao_de_any` diz onde esta o
-// numero que vale.
-const QUALIDADE = (() => {
-  const [anyDoPortao, anyDoPortaoFonte] = (() => {
-    const arq = '.any-baseline.json';
-    if (!exists(arq)) return [null, `sem ${arq} neste repositorio — este gerador nao conta \`any\` por conta propria`];
-    const j = readJson(arq);
-    const n = j && typeof j.baseline === 'number' ? j.baseline : null;
-    return n === null
-      ? [null, `${arq} sem o campo \`baseline\``]
-      : [n, `${arq} (portao scripts/check-any-baseline.mjs: conta \`any\` em posicao de tipo pela arvore do TypeScript e reprova o CI se divergir)`];
-  })();
-  const TYPES_GERADO = CFG.typesFile || ALL.find((f) => /(supabase|database)[/.-].*types\.ts$|types\/supabase\.ts$|database\.types\.ts$|supabase\.types\.ts$/.test(f) && !TEST_RE.test(f));
-  const contavel = (f, d) => isSrc(f) && !d.teste && !d.story && f !== TYPES_GERADO;
-  const soma = (pares, campo) => pares.reduce((acc, [, d]) => acc + d[campo], 0);
-  const pares = [...FILE.entries()];
-  const dentro = pares.filter(([f, d]) => contavel(f, d));
-  const fora = pares.filter(([f, d]) => !contavel(f, d));
-  const porPasta = {};
-  for (const [f, d] of fora) {
-    const k = f.split('/').slice(0, 2).join('/');
-    porPasta[k] = porPasta[k] || { any_regex: 0, console_log: 0, ts_ignore: 0, eslint_disable: 0 };
-    porPasta[k].any_regex += d.any_count;
-    porPasta[k].console_log += d.console_count;
-    porPasta[k].ts_ignore += d.ts_ignore;
-    porPasta[k].eslint_disable += d.eslint_disable;
-  }
-  return {
-    escopo: 'arquivo de fonte, sem teste/story e sem o types.ts gerado — o mesmo escopo do portao de any do CI',
-    // O numero que vale e o do portao do CI, que conta `any` em posicao de tipo pela
-    // arvore do TypeScript. Nao da para recalcular aqui (este gerador e de dependencia
-    // zero e nao importa o pacote `typescript`), entao lemos o arquivo do portao — que
-    // o CI exige igual a contagem real. A regex antiga nem era um teto: ela devolve 0
-    // para este repo enquanto o portao conta 2, porque `Record<string, any>` nao casa
-    // com `: any`. Publicar aquele numero era o engano da etapa 121.
-    any: anyDoPortao,
-    any_fonte: anyDoPortaoFonte,
-    console_log: soma(dentro, 'console_count'),
-    ts_ignore: soma(dentro, 'ts_ignore'),
-    eslint_disable: soma(dentro, 'eslint_disable'),
-    todos: allDocs.reduce((acc, d) => acc + d.todos.length, 0),
-    arquivos_acima_500_linhas: allDocs.filter((d) => !d.teste && d.linhas > 500).length,
-    fora_de_src: {
-      any_regex: soma(fora, 'any_count'),
-      console_log: soma(fora, 'console_count'),
-      ts_ignore: soma(fora, 'ts_ignore'),
-      eslint_disable: soma(fora, 'eslint_disable'),
-      por_pasta: sortObj(porPasta),
-    },
-  };
-})();
 const baseline = {
   git: gitInfo,
   contagens: { arquivos_total: ALL.length, arquivos_codigo: CODE_FILES.length + PY_FILES.length, linhas_codigo: allDocs.reduce((s, d) => s + d.linhas, 0), rotas: rotasEnriched.length, rotas_http_backend: apiHttp.length, vistas_por_id: vistasEnriched.length, itens_menu: menuUniq.length, modulos: modulos.length, componentes: componentes.length, hooks: hooksOut.length, edge_functions: edges.length, tabelas: Object.keys(bancoOut.tabelas).length, migrations: bancoOut.migrations, cron_jobs: bancoOut.cron_jobs.length, testes: testes.total, workflows: workflows.length, scripts: scriptsRepo.length, docs_md: ALL.filter((f) => f.endsWith('.md')).length },
   por_pasta: sortObj(byDir),
   maiores_arquivos: [...FILE.entries(), ...PY.entries()].filter(([, d]) => !d.teste).map(([f, d]) => ({ arquivo: f, linhas: d.linhas })).sort((a, b) => b.linhas - a.linhas || a.arquivo.localeCompare(b.arquivo)).slice(0, 25),
-  qualidade: QUALIDADE,
+  qualidade: { any: [...FILE.values()].reduce((s, d) => s + d.any_count, 0), console_log: [...FILE.values()].reduce((s, d) => s + d.console_count, 0), ts_ignore: [...FILE.values()].reduce((s, d) => s + d.ts_ignore, 0), eslint_disable: [...FILE.values()].reduce((s, d) => s + d.eslint_disable, 0), todos: allDocs.reduce((s, d) => s + d.todos.length, 0), arquivos_acima_500_linhas: allDocs.filter((d) => !d.teste && d.linhas > 500).length },
   todos: cap([...FILE.entries(), ...PY.entries()].flatMap(([f, d]) => d.todos.map((t) => ({ arquivo: f, ...t }))), 300),
   alertas: {
     rotas_sem_arquivo: rotasEnriched.filter((r) => !r.arquivo && r.tipo === 'tela').map((r) => r.caminho),
@@ -1080,7 +958,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const AVISO = 'GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.';
 const c = baseline.contagens;
 const files = {
-  'rotas.json': { aviso: AVISO, format_version: FORMAT_VERSION, descricao: 'Em cada url/vista, tabelas/rpcs/edges/hooks são TRANSITIVOS por import estático (import() não é seguido; um barrel index.ts puxa só os arquivos que exportam os nomes importados — namespace/default/dúvida puxam o barrel inteiro; o lazy da própria rota é a entrada). `diretos` tem só o arquivo da tela e os imports de 1º nível — comece por ele. `protegida` olha os wrappers do element e os layouts pais, nunca o nome da página.', resumo: { urls: rotasEnriched.length, rotas_http_backend: apiHttp.length, vistas_por_id: vistasEnriched.length, itens_menu: menuUniq.length, lazy: lazyMap.size }, urls: rotasEnriched, rotas_http_backend: apiHttp, vistas: vistasEnriched, menu: menuUniq.map((m) => ({ ...m, resolve_para: (resolveDestino(m.destino) || {}).arquivo || null })), lazy: sortObj(Object.fromEntries(lazyMap)) },
+  'rotas.json': { aviso: AVISO, format_version: FORMAT_VERSION, descricao: 'Em cada url/vista, tabelas/rpcs/edges/hooks são TRANSITIVOS por import estático (import() não é seguido; o lazy da própria rota é a entrada). `diretos` tem só o arquivo da tela e os imports de 1º nível — comece por ele. `protegida` olha os wrappers do element e os layouts pais, nunca o nome da página.', resumo: { urls: rotasEnriched.length, rotas_http_backend: apiHttp.length, vistas_por_id: vistasEnriched.length, itens_menu: menuUniq.length, lazy: lazyMap.size }, urls: rotasEnriched, rotas_http_backend: apiHttp, vistas: vistasEnriched, menu: menuUniq.map((m) => ({ ...m, resolve_para: (resolveDestino(m.destino) || {}).arquivo || null })), lazy: sortObj(Object.fromEntries(lazyMap)) },
   'modulos.json': { aviso: AVISO, format_version: FORMAT_VERSION, descricao: 'menu → módulo (pasta de domínio) → telas/rotas → hooks → edge functions → tabelas → dependências entre módulos. edges/tabelas/rpcs são TRANSITIVOS (tudo que os arquivos do módulo puxam); `diretos` tem só o que está escrito nos arquivos do próprio módulo.', modulos },
   'componentes.json': { aviso: AVISO, format_version: FORMAT_VERSION, total: componentes.length, orfaos: componentes.filter((co) => co.orfao).length, nomes_duplicados: componentesDuplicados, componentes },
   'hooks.json': { aviso: AVISO, format_version: FORMAT_VERSION, total: hooksOut.length, hooks: hooksOut },
