@@ -30,7 +30,7 @@ export const DraggableWidget = memo(function DraggableWidget({
   } = useSortable({ id, disabled: !isEditMode });
 
   const style = {
-    transform: CSS.Translate.toString(transform),
+    transform: transform ? CSS.Translate.toString(transform) : undefined,
     transition,
   };
 
@@ -58,6 +58,7 @@ export const DraggableWidget = memo(function DraggableWidget({
             <Button
               variant="ghost"
               size="icon"
+              aria-label="Ocultar widget"
               className="h-6 w-6"
               onClick={onToggleVisibility}
             >
