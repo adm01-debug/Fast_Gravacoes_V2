@@ -59,10 +59,7 @@ export function useInfiniteScroll<T = Record<string, unknown>>({
       return (data ?? []) as T[];
     },
     initialPageParam: 0,
-    // Bug corrigido (A.18b.8): paginas vazias ou incompletas encerram a lista.
-    // Antes uma pagina vazia (offset alem do fim) reabria a busca para sempre.
     getNextPageParam: (lastPage, allPages) => {
-      if (lastPage.length === 0) return undefined;
       if (lastPage.length < pageSize) return undefined;
       return allPages.length;
     },
@@ -73,9 +70,6 @@ export function useInfiniteScroll<T = Record<string, unknown>>({
 
   useEffect(() => {
     if (!sentinelRef) return;
-    // Ambientes sem IntersectionObserver (jsdom, navegador antigo) nao podem
-    // derrubar a tela: sem observador a lista fica na primeira pagina.
-    if (typeof IntersectionObserver === 'undefined') return;
 
     observerRef.current = new IntersectionObserver(
       (entries) => {

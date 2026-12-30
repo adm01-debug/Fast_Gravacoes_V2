@@ -1,9 +1,4 @@
-// __BUILD_ID__ e trocado pelo id do build em scripts/ci/inject-sw-version.mjs
-// (rodado no `npm run build`). Sem isso o nome do cache nunca mudava, a
-// limpeza do `activate` nunca apagava nada e arquivos sem hash no nome
-// (/manifest.json, icones, /offline.html) podiam ficar velhos para sempre.
-const BUILD_ID = '__BUILD_ID__';
-const CACHE_NAME = `fast-grava-${BUILD_ID}`;
+const CACHE_NAME = 'fast-grava-v2';
 const OFFLINE_URL = '/offline.html';
 
 const STATIC_ASSETS = [
@@ -17,6 +12,7 @@ const STATIC_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
+      console.log('[SW] Caching static assets');
       return cache.addAll(STATIC_ASSETS);
     })
   );
@@ -39,15 +35,6 @@ self.addEventListener('activate', (event) => {
 
 // Fetch
 self.addEventListener('fetch', (event) => {
-  // Requisições cross-origin (ex.: Google Fonts) não devem passar pelo cache do
-  // SW: o fetch do worker roda sob a CSP capturada na instalação, e fontes
-  // externas eram bloqueadas mesmo com o host no connect-src da página. Deixar
-  // o documento resolver direto elimina a violação e evita cache cross-origin.
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) {
-    return;
-  }
-
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request).catch(() => {
@@ -63,26 +50,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache enquanto revalida: devolve o que esta no cache na hora e busca a
-  // versao nova em segundo plano. Antes era "cache primeiro" puro, entao um
-  // arquivo com o mesmo nome nunca era atualizado no dispositivo que ja tinha
-  // aberto o app. O que o build gera com hash no nome (/assets/*) nao precisa
-  // revalidar: o nome muda a cada build.
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const network = fetch(event.request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const responseToCache = response.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
-          }
+    caches.match(event.request).then((response) => {
+      if (response) {
+        return response;
+      }
+      return fetch(event.request).then((response) => {
+        if (!response || response.status !== 200 || response.type !== 'basic') {
           return response;
-        })
-        .catch(() => cached);
-
-      return cached || network;
+        }
+        const responseToCache = response.clone();
+        caches.open(CACHE_NAME).then((cache) => {
+          cache.put(event.request, responseToCache);
+        });
+        return response;
+      });
     })
   );
 });
@@ -109,6 +91,8 @@ async function syncData() {
 
 // Push Notifications
 self.addEventListener('push', (event) => {
+  console.log('[SW] Push notification received');
+  
   let data = {
     title: 'Fast Grava',
     body: 'Nova notificação',
@@ -160,13 +144,15 @@ self.addEventListener('push', (event) => {
 
 // Notification click handler
 self.addEventListener('notificationclick', (event) => {
+  console.log('[SW] Notification clicked:', event.action);
+  
   event.notification.close();
 
   if (event.action === 'dismiss') {
     return;
   }
 
-  const urlToOpen = event.notification.data?.url || '/security';
+  const urlToOpen = event.notification.data?.url || '/seguranca';
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
@@ -183,4 +169,9 @@ self.addEventListener('notificationclick', (event) => {
       }
     })
   );
+});
+
+// Notification close handler
+self.addEventListener('notificationclose', (event) => {
+  console.log('[SW] Notification closed');
 });
