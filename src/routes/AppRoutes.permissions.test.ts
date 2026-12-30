@@ -49,3 +49,63 @@ describe('AppRoutes — permissao exigida por rota', () => {
     }
   });
 });
+// A.17.33 (Etapa 109): o menu lateral e o roteamento precisam concordar. Uma
+// rota com `allowedRoles` que nao inclui o perfil do item de menu aparecia
+// para o usuario e terminava em "Acesso negado" ao clicar — pior que esconder.
+const NAV = readFileSync(
+  resolve(__dirname, '../components/layout/sidebar/sidebarNavConfig.ts'),
+  'utf8',
+);
+const ROUTE_PATHS = readFileSync(resolve(__dirname, 'routePaths.ts'), 'utf8');
+
+const CAMINHOS: Record<string, string> = Object.fromEntries(
+  [...ROUTE_PATHS.matchAll(/(\w+):\s*'([^']+)'/g)].map((m) => [m[1], m[2]]),
+);
+
+const CONJUNTOS_ROLE: Record<string, string[]> = Object.fromEntries(
+  [...NAV.matchAll(/const (\w+): AppRole\[\] = \[([^\]]*)\]/g)].map((m) => [
+    m[1],
+    m[2].split(',').map((r) => r.trim().replace(/'/g, '')).filter(Boolean),
+  ]),
+);
+
+function rolesDaRota(rota: string): string[] | null {
+  const inicio = fonte.indexOf(`path="${rota}"`);
+  if (inicio < 0) return null;
+  const fim = fonte.indexOf('\n', inicio);
+  const linha = fonte.slice(inicio, fim);
+  if (/requiredPermission="/.test(linha)) return null; // RBAC do banco decide
+  const achado = /allowedRoles=\{\[([^\]]*)\]\}/.exec(linha);
+  return achado ? achado[1].split(',').map((r) => r.trim().replace(/'/g, '')).filter(Boolean) : null;
+}
+
+// Telas que se abrem a partir de outra tela, nao do menu lateral.
+const SUBROTAS_INTERNAS = [
+  '/operator-productivity', // botao "Ver produtividade" em /operators
+  '/packaging/kiosk', // botao do modo kiosk em /packaging
+];
+
+const ITENS_DE_MENU = [...NAV.matchAll(/href: (?:'([^']+)'|ROUTE_PATHS\.(\w+)), allowedRoles: (\w+)/g)]
+  .map((m) => ({
+    href: m[1] ?? CAMINHOS[m[2] ?? ''],
+    roles: CONJUNTOS_ROLE[m[3]] ?? [],
+  }))
+  .filter((item): item is { href: string; roles: string[] } => Boolean(item.href));
+
+describe('AppRoutes — menu lateral concorda com o gate da rota', () => {
+  it('o menu expõe a mesma regra de perfil da rota', () => {
+    const divergentes = ITENS_DE_MENU.filter((item) => {
+      const daRota = rolesDaRota(item.href);
+      return daRota !== null && daRota.some((papel) => !item.roles.includes(papel));
+    }).map((item) => item.href);
+    expect(divergentes).toEqual([]);
+  });
+
+  it('toda rota que exige perfil tem um jeito de chegar nela pelo menu', () => {
+    const noMenu = new Set(ITENS_DE_MENU.map((item) => item.href));
+    const semMenu = [...new Set(
+      [...fonte.matchAll(/path="([^"]+)" element=\{<ProtectedPage[^\n]*allowedRoles/g)].map((m) => m[1]),
+    )].filter((rota) => !noMenu.has(rota) && !SUBROTAS_INTERNAS.includes(rota));
+    expect(semMenu).toEqual([]);
+  });
+});
