@@ -134,6 +134,35 @@ export function TelemetryCharts({ rows, timeFilter }: TelemetryChartsProps) {
               <Area type="monotone" dataKey="erros" stackId="1" fill="hsl(0 84% 60%)" stroke="hsl(0 84% 60%)" fillOpacity={0.5} name="Erros" />
             </AreaChart>
           </ResponsiveContainer>
+          {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+          <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+            <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              Ver dados em tabela
+            </summary>
+            <div className="overflow-x-auto px-3 pb-3">
+              <table className="w-full text-[10px]">
+                <thead>
+                  <tr className="text-left text-muted-foreground uppercase">
+              <th scope="col" className="py-1">Período</th>
+              <th scope="col" className="py-1 text-right">Muito lentas</th>
+              <th scope="col" className="py-1 text-right">Lentas</th>
+              <th scope="col" className="py-1 text-right">Erros</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stackedData.map((d) => (
+                    <tr key={`tab-${d.time}`} className="border-t border-white/5">
+                      <th scope="row" className="py-1 text-left font-bold">{d.time}</th>
+                      <td className="py-1 text-right">{d.muitoLentas}</td>
+                      <td className="py-1 text-right">{d.lentas}</td>
+                      <td className="py-1 text-right">{d.erros}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+
         </CardContent>
       </Card>
 
@@ -157,6 +186,33 @@ export function TelemetryCharts({ rows, timeFilter }: TelemetryChartsProps) {
               <Area type="monotone" dataKey="mediaMs" fill="hsl(var(--primary))" stroke="hsl(var(--primary))" fillOpacity={0.4} name="Média (ms)" />
             </AreaChart>
           </ResponsiveContainer>
+          {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+          <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+            <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              Ver dados em tabela
+            </summary>
+            <div className="overflow-x-auto px-3 pb-3">
+              <table className="w-full text-[10px]">
+                <thead>
+                  <tr className="text-left text-muted-foreground uppercase">
+              <th scope="col" className="py-1">Período</th>
+              <th scope="col" className="py-1 text-right">Máxima (ms)</th>
+              <th scope="col" className="py-1 text-right">Média (ms)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {durationData.map((d) => (
+                    <tr key={`tab-${d.time}`} className="border-t border-white/5">
+                      <th scope="row" className="py-1 text-left font-bold">{d.time}</th>
+                      <td className="py-1 text-right">{Math.round(d.maxMs)}</td>
+                      <td className="py-1 text-right">{Math.round(d.mediaMs)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+
         </CardContent>
       </Card>
 
@@ -179,6 +235,31 @@ export function TelemetryCharts({ rows, timeFilter }: TelemetryChartsProps) {
                 <Bar dataKey="alertas" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} name="Alertas" />
               </BarChart>
             </ResponsiveContainer>
+          {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+          <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+            <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              Ver dados em tabela
+            </summary>
+            <div className="overflow-x-auto px-3 pb-3">
+              <table className="w-full text-[10px]">
+                <thead>
+                  <tr className="text-left text-muted-foreground uppercase">
+              <th scope="col" className="py-1">Tabela</th>
+              <th scope="col" className="py-1 text-right">Alertas</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tableData.map((d) => (
+                    <tr key={`tab-${d.name}`} className="border-t border-white/5">
+                      <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
+                      <td className="py-1 text-right">{d.alertas}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+
           </CardContent>
         </Card>
       )}
