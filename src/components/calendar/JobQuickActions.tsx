@@ -35,7 +35,7 @@ export const JobQuickActions = memo(function JobQuickActions({
             e.stopPropagation();
             onStatusChange(jobId, action.status);
           }}
-          title={action.label} aria-label={action.label}
+          title={action.label}
         >
           <action.icon className="h-3.5 w-3.5" />
         </Button>

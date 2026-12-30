@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -7,6 +7,7 @@ import { useOperatorSkills, type SkillLevel } from '@/features/production';
 import { useSchedulingData } from '@/features/jobs';
 import type { OperatorWithProfile } from '@/features/production';
 import { Loader2, ShieldCheck, Award, Star, X } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface OperatorSkillsModalProps {
@@ -16,9 +17,8 @@ interface OperatorSkillsModalProps {
 }
 
 export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSkillsModalProps) {
-  const campoUid = useId();
   const { techniques } = useSchedulingData();
-  const { skills = [], upsertSkill, isUpserting, deleteSkill, canManageSkills } = useOperatorSkills(operator?.user_id);
+  const { skills = [], upsertSkill, isUpserting, deleteSkill } = useOperatorSkills(operator?.user_id);
   const [selectedTechnique, setSelectedTechnique] = useState<string>('');
   const [selectedLevel, setSelectedLevel] = useState<SkillLevel>('basic');
 
@@ -59,9 +59,9 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
           {/* Add Skill Form */}
           <div className="grid grid-cols-1 sm:grid-cols-7 gap-3 items-end bg-accent/5 p-3 rounded-lg border border-border/50">
             <div className="sm:col-span-3 space-y-2">
-              <Label htmlFor={`${campoUid}-1`} className="text-[10px] uppercase font-bold text-muted-foreground">Técnica</Label>
+              <Label className="text-[10px] uppercase font-bold text-muted-foreground">Técnica</Label>
               <Select value={selectedTechnique} onValueChange={setSelectedTechnique}>
-                <SelectTrigger id={`${campoUid}-1`} className="h-9">
+                <SelectTrigger className="h-9">
                   <SelectValue placeholder="Selecione..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -72,9 +72,9 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
               </Select>
             </div>
             <div className="sm:col-span-3 space-y-2">
-              <Label htmlFor={`${campoUid}-2`} className="text-[10px] uppercase font-bold text-muted-foreground">Nível</Label>
+              <Label className="text-[10px] uppercase font-bold text-muted-foreground">Nível</Label>
               <Select value={selectedLevel} onValueChange={(v) => setSelectedLevel(v as SkillLevel)}>
-                <SelectTrigger id={`${campoUid}-2`} className="h-9">
+                <SelectTrigger className="h-9">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -87,7 +87,7 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
             <div className="sm:col-span-1">
               <Button
                 onClick={handleAddSkill}
-                disabled={!canManageSkills || !selectedTechnique || isUpserting}
+                disabled={!selectedTechnique || isUpserting}
                 size="sm"
                 className="w-full h-9"
               >
@@ -96,15 +96,9 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
             </div>
           </div>
 
-          {!canManageSkills && (
-            <p className="text-xs text-muted-foreground">
-              Somente coordenadores podem adicionar ou remover competências.
-            </p>
-          )}
-
           {/* Skills List */}
           <div className="space-y-3">
-            <span className="text-[10px] uppercase font-bold text-muted-foreground">Competências Atuais</span>
+            <Label className="text-[10px] uppercase font-bold text-muted-foreground">Competências Atuais</Label>
             <ScrollArea className="h-[200px] pr-4">
               {skills.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground text-sm italic">
@@ -134,17 +128,14 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
                             </div>
                           </div>
                         </div>
-                        {canManageSkills && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={`Remover competência ${tech?.name || skill.technique_id}`}
-                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                            onClick={() => deleteSkill(skill.id)}
-                          >
-                            <X className="h-4 w-4" />
-                          </Button>
-                        )}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          onClick={() => deleteSkill(skill.id)}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
                       </div>
                     );
                   })}
