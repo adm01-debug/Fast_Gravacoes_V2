@@ -1,43 +1,5 @@
 # Validação da integração Graphify
 
-## Revalidação 22/12/2026 (Graphify 0.9.115)
-
-Execução local sobre `main`, HEAD `ab46d953c0` (worktree limpo,
-`manifest.dirty=false`), com o venv do pin atual instalado via
-`node scripts/graphify.mjs install` (Python 3.11.16, Graphify 0.9.115).
-As seções seguintes preservam o histórico de 05/10/2026 (0.9.48) e da adoção
-da 0.9.115 em 23/11/2026 (`main` `c43c1b21`).
-
-| Comando | Resultado em 22/12/2026 |
-|---|---|
-| `graph:doctor` | Python 3.11.16, Graphify 0.9.115, perfis `all`, `security`, `frontend`, `backend`. |
-| `graph:test` | **31/31 passaram** (3,8 s). |
-| `graph:build` (perfil `all`, cache frio) | **2.395 fontes**, **11.817 nós**, **45.019 relações**, 572 comunidades, 24,29 s; 1 arquivo com erro de sintaxe (`supabase/functions/auto-promote-jobs/index.ts`, linha 38, 10 símbolos extraídos). |
-| `graph:check` | Snapshot atual e consistente; 11.817 nós, 45.019 relações, 0 nós não verificados, 0 arquivos não representados. |
-| `graph:audit` | Exit 0, sem achados (`{}`). |
-| `graph:benchmark` | **20/20** perguntas estruturais com termos esperados presentes. |
-| `graph:ratchet -- --mode report` | `would_fail=true` — ver abaixo. |
-
-Métricas de extração (`health.json` / `overview.json`): **46.810 relações
-brutas**, **41.542 válidas preservadas**, **5.268 endpoints não resolvidos**
-(`unresolved_relations`), **1.564 grupos paralelos** (`parallel_relation_groups`),
-874 arestas penduradas, 36 auto-laços, 8 duplicatas exatas.
-
-Ratchet contra `graphify-baseline.json` (revisada em 05/10/2026 sobre `2d424182`):
-`unresolved_relations` 5.268 vs baseline 3.415 (+1.853) e
-`parallel_relation_groups` 1.564 vs baseline 490 (+1.074), ambos bloqueantes em
-modo estrito. O modo `report` segue não bloqueante; revisar a baseline é decisão
-à parte — o crescimento acompanha o corpus, que passou de 1.277 para 2.395
-fontes.
-
-Mapas estáticos em 22/12/2026: **58 rotas**, 4 providers, **38 edge functions**,
-48 consumidores literais, 961 candidatos de acesso a dados, 2.103 de notificação,
-73 de simulação; 453 migrations com 1.363 objetos, 1.696 policies e 137
-agendamentos no histórico SQL; 659 arquivos de teste no mapa de contratos; 388
-menções a `service_role`.
-
-## Validação de 05/10/2026 (Graphify 0.9.48, histórica)
-
 Data: 05/10/2026. Execução local sobre `main`, HEAD `2d424182` (pós-merge dos
 PRs #78–#87 do pacote de auditoria), worktree limpo (`manifest.dirty=false`).
 Validação anterior: 11/09/2026 sobre `chore/plano-10-10-bloco-a` `866d24a0`.
