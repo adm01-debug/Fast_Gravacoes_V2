@@ -13,13 +13,38 @@ import { transformWithEsbuild } from 'vite';
 // tambem le o arquivo de producao como fonte de verdade.
 const root = path.resolve(__dirname, '../..');
 const SRC = readFileSync(path.join(root, 'supabase/functions/bitrix24-sync/index.ts'), 'utf8');
+// Paginacao vive em modulo proprio, importado por `index.ts` via URL Deno.
+const PAGINATION_SRC = readFileSync(path.join(root, 'supabase/functions/bitrix24-sync/pagination.ts'), 'utf8');
+// O harness roda num Function classico, que nao aceita ESM: so as funcoes de
+// topo usadas por `pullFromBitrix` sao recortadas (tipagens ficam de fora).
+const PAGINATION = ['toFiniteNumber', 'fetchAllBitrixPages', 'derivePullStatus', 'resumeStartFromDetails']
+  .map(name => {
+    const header = new RegExp(`^(?:export )?(?:async )?function ${name}[<(]`, 'm').exec(PAGINATION_SRC);
+    if (!header) throw new Error(`funcao ${name} nao encontrada em pagination.ts`);
+    const sigStart = PAGINATION_SRC.lastIndexOf('\n', header.index) + 1;
+    // O corpo comeca no ultimo `{` antes do fim da assinatura — valores padrao
+    // como `options = {}` tambem tem chave, por isso nao vale o primeiro.
+    const bodyStart = PAGINATION_SRC.indexOf(') {', header.index);
+    const braceStart = PAGINATION_SRC.lastIndexOf('{', bodyStart);
+    let depth = 0;
+    let i = braceStart;
+    for (; i < PAGINATION_SRC.length; i++) {
+      if (PAGINATION_SRC[i] === '{') depth++;
+      else if (PAGINATION_SRC[i] === '}' && --depth === 0) break;
+    }
+    return PAGINATION_SRC.slice(sigStart, i + 1)
+      .replace(/^export /, '')
+      .replace(/<T>/g, '')
+      .replace(/: Promise<T\[\]>/, '');
+  })
+  .join('\n\n');
 
 /** Recorta a declaracao completa de uma funcao de topo por contagem de chaves. */
 function fnSource(name: string): string {
-  const header = new RegExp(`^(?:async )?function ${name}\\(`, 'm').exec(SRC);
+  const header = new RegExp(`(?:export )?(?:async )?function ${name}\\(`, 'm').exec(SRC);
+  // `export` nao se aplica em `index.ts`: nao ha declaracao a pular.
   if (!header) throw new Error(`funcao ${name} nao encontrada em bitrix24-sync/index.ts`);
-  const start = header.index;
-  let i = SRC.indexOf('{', start);
+  const start = header.index;  let i = SRC.indexOf('{', start);
   let depth = 0;
   for (; i < SRC.length; i++) {
     if (SRC[i] === '{') depth++;
@@ -48,14 +73,19 @@ beforeAll(async () => {
     'toDateOnly',
     'normalizeTechniqueDynamic',
     'normalizePriorityDynamic',
+    'loadPullResumeStart',
     'pullFromBitrix',
     'handleBitrixWebhook',
   ]
     .map(fnSource)
     .join('\n\n');
 
-  // Os tipos declarados fora do recorte nao vem; o esbuild apaga as anotacoes.
-  const { code } = await transformWithEsbuild(ts, 'bitrix24-sync-harness.ts', { loader: 'ts' });
+  // Paginacao tambem vem do arquivo real; o esbuild apaga as anotacoes.
+  // Constantes de topo que as funcoes recortadas leem.
+  const paginationTs = `const BITRIX_MAX_PAGES = 40;\nconst BITRIX_PAGE_DELAY_MS = 250;\nconst defaultSleep = (ms) => new Promise(r => setTimeout(r, ms));\n${PAGINATION}`;
+  const { code } = await transformWithEsbuild(`${paginationTs}\n\n${ts}`, 'bitrix24-sync-harness.ts', {
+    loader: 'ts',
+  });
 
   build = new Function(
     'deps',
