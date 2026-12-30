@@ -62,7 +62,7 @@ export function FormsCompleteExample() {
               <p className="text-xs text-[hsl(var(--warning))] flex items-center gap-1"><AlertTriangle className="h-3 w-3" /> Senha fraca</p>
             </div>
           </div>
-          <div className="space-y-4 pt-4 border-t"><h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4><CodeBlock label="Estados de Validação" code={`{/* Sucesso */}\n<Input className="border-[hsl(var(--success))]" />\n\n{/* Erro */}\n<Input className="border-destructive" />\n\n{/* Aviso */}\n<Input className="border-[hsl(var(--warning))]" />`} /></div>
+          <div className="space-y-4 pt-4 border-t"><h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h3><CodeBlock label="Estados de Validação" code={`{/* Sucesso */}\n<Input className="border-[hsl(var(--success))]" />\n\n{/* Erro */}\n<Input className="border-destructive" />\n\n{/* Aviso */}\n<Input className="border-[hsl(var(--warning))]" />`} /></div>
         </CardContent>
       </Card>
     </>
