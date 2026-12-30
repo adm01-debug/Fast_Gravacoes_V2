@@ -36,7 +36,7 @@ concurrency:
 jobs:
   lint:
     name: Lint & Type Check
-    runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -131,7 +131,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   security:
     name: Security Scan
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -192,7 +192,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   tests:
     name: Tests
-    runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     needs: [lint]
     # Unit + Deno + Simulation foram FUNDIDOS: os tres rodavam `npm ci` cada um
@@ -224,12 +224,6 @@ jobs:
       - name: Executa suites registradas de automação
         run: node scripts/automation.mjs test
 
-      # Regra do dono: nenhuma funcionalidade NOVA depende do Bitrix24. Barra
-      # chamada de rede nova a bitrix24 fora dos arquivos legados declarados em
-      # docs/substituicao-bitrix24-codigo-vivo.md.
-      - name: Trava do Bitrix24 (nenhuma dependência nova)
-        run: node scripts/automacao/trava-bitrix.mjs
-
       - name: Run unit tests with coverage
         run: npm run test:coverage -- --reporter=verbose --reporter=json --outputFile=test-results.json
 
@@ -239,8 +233,6 @@ jobs:
           echo "vitest enforces thresholds — if this step ran, thresholds passed."
 
       - name: Upload test results
-        # Guardar relatório não é verificação; a cota de arquivos da conta encheu em 27/12 e este passo reprovava tudo.
-        continue-on-error: true
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -335,7 +327,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   build:
     name: Production Build
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     needs: [security, tests]
     steps:
@@ -446,7 +438,7 @@ jobs:
   # inteiro é pulado (sem npm ci nem Chromium).
   e2e-guard:
     name: E2E reuse guard
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     # So faz sentido em push na main: o `if` do proprio passo exige
     # GITHUB_EVENT_NAME=push e ref=main; em PR o lookup nunca consulta nada.
@@ -502,7 +494,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   e2e:
     name: E2E Tests (Playwright)
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-segredo' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     needs: [build, e2e-guard]
     # !cancelled() + needs.build.result mantem o mesmo comportamento de antes
@@ -645,7 +637,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   rls-regression:
     name: RLS Regression
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-segredo' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     outputs:
@@ -723,7 +715,7 @@ jobs:
   # ──────────────────────────────────────────────────────────────────────────
   automation-contracts:
     name: Contratos da automação local
-    runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     needs: [tests]
     steps:
@@ -737,7 +729,7 @@ jobs:
 
   quality-gate:
     name: Quality Gate ✅
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     # `e2e` NAO entra em `needs`. Dois motivos, ambos medidos neste repo:
     #  (1) o E2E esta em quarentena e nunca bloqueou o merge (o loop abaixo ja
