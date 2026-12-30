@@ -3,7 +3,6 @@ import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useTranslation } from 'react-i18next';
 import { Helmet } from 'react-helmet-async';
 import { cn } from '@/lib/utils';
-import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -52,13 +51,10 @@ import {
   LayoutDashboard,
   Bookmark,
   Save,
-  Trash2,
-  RefreshCw,
-  Pencil,
+  Trash2
 } from 'lucide-react';
 import { useOEE, WORLD_CLASS_OEE, getOEEColor, useOEEAlerts, useProductionLosses } from '@/features/production';
 import { useOEEDashboardFilters } from '@/features/analytics/hooks/useOEEDashboardFilters';
-import { useOverflowing } from '@/hooks/use-overflowing';
 import { exportOeeCsv, exportOeePdf } from '@/features/analytics/lib/oeeReportExport';
 import { STUDIOS, INDUSTRY_BENCHMARKS } from '@/features/analytics/constants/oee';
 import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
@@ -80,27 +76,8 @@ import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { useDashboardPresets, DashboardPreset } from '@/features/admin';
-import { useDashboardSettings } from '@/features/admin/hooks/useDashboardSettings';
-
-/**
- * A.9.20: traduz as metas salvas em `business_config.kpi_thresholds` para a
- * referência de ramo que o painel usa. Sem `industry_benchmark` salvo, a
- * referência é a meta da empresa (oee_target) ou, na falta dela, World Class.
- */
-function benchmarkFromThresholds(thresholds: Record<string, string | number> | undefined): string {
-  const salvo = thresholds?.industry_benchmark;
-  if (salvo && INDUSTRY_BENCHMARKS[String(salvo)]) return String(salvo);
-  const meta = Number(thresholds?.oee_target);
-  if (!Number.isFinite(meta) || meta <= 0) return 'world_class';
-  const maisProxima = Object.entries(INDUSTRY_BENCHMARKS)
-    .sort(([, a], [, b]) => Math.abs(a.target - meta) - Math.abs(b.target - meta))[0];
-  return maisProxima?.[0] ?? 'world_class';
-}
 
 import { KPIPageSkeleton, ChartSkeleton, TableSkeleton } from '@/components/loading';
-import { useTPM } from '@/features/maintenance/hooks/useTPM';
-import { CreateScheduleModal } from '@/features/maintenance/components/CreateScheduleModal';
-import { MachineDowntimeTab } from '@/components/machines/MachineDowntimeTab';
 
 // Lazy load heavy dashboard components
 const OEEMachineTable = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEMachineTable').then(m => ({ default: m.OEEMachineTable })));
@@ -128,73 +105,7 @@ interface OEEPreset {
     machineId?: string;
     techniqueId?: string;
     shift?: string;
-    simValues?: { availability: number; performance: number; quality: number };
   };
-}
-
-interface PresetsSalvosProps {
-  presets: DashboardPreset[] | undefined;
-  onApply: (preset: DashboardPreset) => void;
-  onDelete: (id: string) => void;
-  onRename: (id: string, name: string) => void;
-}
-
-/**
- * Lista de presets dentro do popover do Radix, que so monta o conteudo depois
- * de abrir. Como componente proprio, o `useOverflowing` mede no mount, quando a
- * referencia existe — no dashboard o popover nasce fechado e a medicao nao
- * aconteceria de novo.
- */
-function PresetsSalvos({ presets, onApply, onDelete, onRename }: PresetsSalvosProps) {
-  // Lista rola dentro do popover; sem descendente focavel (lista vazia) a
-  // regiao viola `scrollable-region-focusable`.
-  const { ref, overflowing } = useOverflowing<HTMLDivElement>();
-  // A.14.5: renomear dentro do proprio item, sem sair da tela.
-  const [editandoId, setEditandoId] = useState<string | null>(null);
-  const [nomeEditado, setNomeEditado] = useState('');
-
-  const confirmarNome = (preset: DashboardPreset) => {
-    const limpo = nomeEditado.trim();
-    if (limpo && limpo !== preset.name) onRename(preset.id, limpo);
-    setEditandoId(null);
-    setNomeEditado('');
-  };
-
-  return (
-    /* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- regiao rolavel precisa ser alcancavel por teclado (axe scrollable-region-focusable) */
-    <div role="region" aria-label="Presets salvos" ref={ref} tabIndex={overflowing ? 0 : undefined} className="space-y-2 max-h-40 overflow-auto">
-      {presets && presets.length === 0 ? (
-        <p className="text-[10px] text-muted-foreground text-center py-4 italic">Nenhum preset salvo</p>
-      ) : (
-        presets?.map((preset) => (
-          <div key={preset.id} className="flex items-center justify-between p-2 rounded-md bg-muted/50 hover:bg-muted transition-colors">
-            {editandoId === preset.id ? (
-              <Input
-                autoFocus // eslint-disable-line jsx-a11y/no-autofocus -- usuario acabou de clicar em "Renomear"
-                aria-label={`Novo nome para o preset ${preset.name}`}
-                value={nomeEditado}
-                onChange={(e) => setNomeEditado(e.target.value)}
-                onBlur={() => confirmarNome(preset)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') { e.preventDefault(); confirmarNome(preset); }
-                  if (e.key === 'Escape') { setEditandoId(null); setNomeEditado(''); }
-                }}
-                className="h-6 flex-1 text-xs"
-              />
-            ) : (
-              <span role="button" tabIndex={0} aria-label={`Aplicar preset ${preset.name}`} className="text-xs font-medium truncate flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => onApply(preset)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onApply(preset); } }}>{preset.name}</span>
-            )}
-            <Button variant="ghost" size="icon" aria-label={`Renomear preset ${preset.name}`} className="h-6 w-6" onClick={() => { setEditandoId(preset.id); setNomeEditado(preset.name); }}>
-              <Pencil className="h-3 w-3" />
-            </Button>
-            <Button variant="ghost" size="icon" aria-label={`Excluir preset ${preset.name}`} className="h-6 w-6 text-destructive" onClick={() => onDelete(preset.id)}>
-              <Trash2 className="h-3 w-3" />
-            </Button>
-          </div>
-        ))
-      )}
-    </div>
-  );
 }
 
 const OEEDashboard = memo(function OEEDashboard() {
@@ -214,40 +125,15 @@ const OEEDashboard = memo(function OEEDashboard() {
   const [showSimulator, setShowSimulator] = useState(false);
   const [simValues, setSimValues] = useState({ availability: 85, performance: 90, quality: 98 });
   const [presetName, setPresetName] = useState('');
-  const { presets, savePreset, deletePreset, updatePreset } = useDashboardPresets('oee');
+  const { presets, savePreset, deletePreset } = useDashboardPresets('oee');
   const [showConfig, setShowSimulatorLocal] = useState(false);
   const [showAudit, setShowAudit] = useState(false);
-  // A.9.11: o registro de parada da máquina só existia dentro do perfil da
-  // máquina; no painel de OEE não havia como apontar uma parada não planejada.
-  const [downtimeMachineId, setDowntimeMachineId] = useState<string>('');
-  // A.9.20: um hook exportado sem consumidor — `useDashboardSettings` lê as
-  // metas de OEE de `business_config` (chaves com "threshold"). A escolha de
-  // referência do ramo vivia só no estado da tela e voltava a "world_class" a
-  // cada visita, então a meta salva em `/executive` nunca valia aqui.
-  const { thresholds } = useDashboardSettings();
-  const [industryBenchmark, setIndustryBenchmark] = useState(benchmarkFromThresholds(thresholds));
-  // Etapa 082: os botões "Agendar Manutenção" e "Ignorar" dos alertas
-  // preditivos existiam habilitados e sem ação. Agora abrem o agendamento
-  // com a máquina pré-selecionada e dispensam o alerta em manutenção.
-  const [scheduleMachine, setScheduleMachine] = useState<{ id: string; name: string } | null>(null);
-  const {
-    machines: tpmMachines,
-    maintenanceTypes: tpmMaintenanceTypes,
-    alerts: tpmAlerts,
-    createSchedule: tpmCreateSchedule,
-    resolveAlert: tpmResolveAlert,
-  } = useTPM();
+  const [industryBenchmark, setIndustryBenchmark] = useState('world_class');
   const { trigger: haptic } = useHapticFeedback();
 
   const currentBenchmark = INDUSTRY_BENCHMARKS[industryBenchmark];
-  // Meta da empresa (business_config.kpi_thresholds.oee_target, gravada em
-  // /executive) tem precedência sobre a referência do ramo na comparação de gap.
-  const metaDaEmpresa = Number(thresholds?.oee_target);
-  const metaEfetiva = Number.isFinite(metaDaEmpresa) && metaDaEmpresa > 0
-    ? { ...currentBenchmark, target: metaDaEmpresa, label: 'Meta da empresa' }
-    : currentBenchmark;
 
-  const { data, isLoading, error: oeeError, downloadReport } = useOEE(parseInt(period, 10), 30, oeeFilters);
+  const { data, isLoading, downloadReport } = useOEE(parseInt(period, 10), 30, oeeFilters);
   const { losses, isLoading: lossesLoading } = useProductionLosses(undefined, lossFilters);
 
   const applyPreset = (preset: DashboardPreset) => {
@@ -256,39 +142,12 @@ const OEEDashboard = memo(function OEEDashboard() {
     if (p.filters.machineId) setMachineId(p.filters.machineId);
     if (p.filters.techniqueId) setTechniqueId(p.filters.techniqueId);
     if (p.filters.shift) setShift(p.filters.shift);
-    // A.9.98: o simulador era só estado da tela — fechava e o cenário sumia.
-    if (p.filters.simValues) {
-      setSimValues(p.filters.simValues);
-      setShowSimulator(true);
-    }
     toast.success(`Filtro "${p.name}" aplicado`);
-  };
-
-  // A.14.5: salvar/atualizar o preset pelo nome digitado.
-  const handleAtualizarPreset = () => {
-    const nome = presetName.trim();
-    if (!nome) return;
-    const existente = presets?.find(p => p.name === nome);
-    const filtros = showSimulator
-      ? { period, machineId, techniqueId, shift, simValues }
-      : { period, machineId, techniqueId, shift };
-    if (existente) {
-      updatePreset({ id: existente.id, name: nome, filters: filtros });
-    } else {
-      savePreset({ name: nome, filters: filtros });
-    }
-    setPresetName('');
   };
 
   const handleSavePreset = () => {
     if (!presetName) return;
-    savePreset({
-      name: presetName,
-      // O cenário do simulador só acompanha o preset se o simulador estiver aberto.
-      filters: showSimulator
-        ? { period, machineId, techniqueId, shift, simValues }
-        : { period, machineId, techniqueId, shift },
-    });
+    savePreset({ name: presetName, filters: { period, machineId, techniqueId, shift } });
     setPresetName('');
     toast.success('Preset salvo com sucesso');
   };
@@ -296,21 +155,14 @@ const OEEDashboard = memo(function OEEDashboard() {
   const handleDownloadReport = useCallback(async (reportFormat: 'excel' | 'pdf' | 'csv') => {
     if (!data) return;
 
-    try {
-      if (reportFormat === 'csv') {
-        exportOeeCsv(data);
-      } else if (reportFormat === 'pdf') {
-        await exportOeePdf(data, { period, machineId, techniqueId, shift });
-      } else {
-        await downloadReport(reportFormat);
-      }
-      toast.success(t('common.reportExported', 'Relatório exportado com sucesso!'));
-    } catch (err) {
-      // A.14.22: antes o sucesso era anunciado mesmo quando nada era gerado.
-      toast.error(t('common.reportExportFailed', 'Não foi possível gerar o relatório.'), {
-        description: err instanceof Error ? err.message : undefined,
-      });
+    if (reportFormat === 'csv') {
+      exportOeeCsv(data);
+    } else if (reportFormat === 'pdf') {
+      await exportOeePdf(data, { period, machineId, techniqueId, shift });
+    } else {
+      downloadReport(reportFormat);
     }
+    toast.success(t('common.reportExported', 'Relatório exportado com sucesso!'));
   }, [data, downloadReport, t, period, machineId, techniqueId, shift]);
 
   // Activate OEE alerts - and optimize rendering
@@ -325,21 +177,6 @@ const OEEDashboard = memo(function OEEDashboard() {
   const machinesBelowTarget = useMemo(() => data?.byMachine.filter(m => m.oee < 65 && m.totalJobs > 0).length ?? 0, [data?.byMachine]);
   const activeMachinesCount = useMemo(() => data?.byMachine.filter(m => m.totalJobs > 0).length ?? 0, [data?.byMachine]);
 
-  // Etapa 267: falha de leitura caía no bloco de "sem dado", escondendo o erro de rede.
-  if (oeeError) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar o OEE"
-            description="A leitura das ordens de serviço ou das máquinas falhou, então a eficiência exibida não representaria a produção real. Nada foi alterado: recarregue a página para tentar de novo."
-            action={{ label: "Recarregar", onClick: () => window.location.reload(), icon: <RefreshCw className="h-4 w-4" /> }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
   if (isLoading) {
     return (
       <MainLayout>
@@ -376,7 +213,7 @@ const OEEDashboard = memo(function OEEDashboard() {
           <div className="absolute -top-10 -left-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl -z-10" />
           <div className="flex flex-col">
             <div className="flex items-center gap-2 mb-1">
-               <Badge className="bg-primary/20 text-foreground border-primary/30 text-[11px] font-black uppercase tracking-tighter px-1.5 py-0 h-4">Industrial Intelligence</Badge>
+               <Badge className="bg-primary/20 text-foreground border-primary/30 text-[8px] font-black uppercase tracking-tighter px-1.5 py-0 h-4">Industrial Intelligence</Badge>
                <div className="h-px w-12 bg-primary/20" />
             </div>
             <h1 className="text-display-lg flex items-center gap-3 tracking-tighter">
@@ -422,12 +259,21 @@ const OEEDashboard = memo(function OEEDashboard() {
                     <Button size="sm" aria-label="Salvar preset" onClick={handleSavePreset} className="h-8 px-3">
                       <Save className="h-3 w-3" />
                     </Button>
-                    {/* A.14.5: sobrescreve o preset pelo nome informado com o recorte atual. */}
-                    <Button size="sm" variant="outline" aria-label="Atualizar preset com os filtros atuais" onClick={handleAtualizarPreset} className="h-8 px-3">
-                      <RefreshCw className="h-3 w-3" />
-                    </Button>
                   </div>
-                  <PresetsSalvos presets={presets} onApply={applyPreset} onDelete={deletePreset} onRename={(id, name) => updatePreset({ id, name })} />
+                  <div role="region" aria-label="Presets salvos" className="space-y-2 max-h-40 overflow-auto">
+                    {presets && presets.length === 0 ? (
+                      <p className="text-[10px] text-muted-foreground text-center py-4 italic">Nenhum preset salvo</p>
+                    ) : (
+                      presets?.map((preset) => (
+                        <div key={preset.id} className="flex items-center justify-between p-2 rounded-md bg-muted/50 hover:bg-muted transition-colors">
+                          <span role="button" tabIndex={0} aria-label={`Aplicar preset ${preset.name}`} className="text-xs font-medium truncate flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => applyPreset(preset)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); applyPreset(preset); } }}>{preset.name}</span>
+                          <Button variant="ghost" size="icon" aria-label={`Excluir preset ${preset.name}`} className="h-6 w-6 text-destructive" onClick={() => deletePreset(preset.id)}>
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </div>
               </PopoverContent>
             </Popover>
@@ -533,7 +379,7 @@ const OEEDashboard = memo(function OEEDashboard() {
           <CardContent className="py-6 flex flex-col md:flex-row items-center gap-6">
             <div className="flex-1 space-y-2">
               <div className="flex items-center gap-2">
-                 <Badge className="bg-primary/20 text-primary border-primary/30 animate-pulse uppercase text-[10px] font-black">Studio Intelligence</Badge>
+                 <Badge className="bg-primary/20 text-primary border-primary/30 animate-pulse uppercase text-[10px] font-black">Studio Intelligence 10/10</Badge>
                  <h2 className="text-xl font-bold tracking-tight">Análise Preditiva FAST - {data.overallOEE.toFixed(1)}%</h2>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
@@ -563,26 +409,7 @@ const OEEDashboard = memo(function OEEDashboard() {
         {/* Predictive Maintenance & Health Insights */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <SectionErrorBoundary compact><Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
-            <PredictiveAlerts
-              alerts={data.maintenanceAlerts}
-              onScheduleMaintenance={(machineId, machineName) => setScheduleMachine({ id: machineId, name: machineName })}
-              onDismiss={(machineId, message) => {
-                const pending = tpmAlerts.filter(
-                  (a) => a.machine_id === machineId && !a.is_resolved && a.message === message,
-                );
-                if (pending.length === 0) {
-                  toast.info('Este alerta preditivo ainda não foi registrado em Manutenção', {
-                    description: 'Abra a tela de Manutenção para dispensá-lo depois de gerar os alertas.',
-                  });
-                  return;
-                }
-                pending.forEach((alert) => tpmResolveAlert.mutate(alert.id));
-              }}
-              isDismissing={(machineId, message) =>
-                tpmResolveAlert.isPending &&
-                tpmAlerts.some((a) => a.machine_id === machineId && !a.is_resolved && a.message === message)
-              }
-            />
+            <PredictiveAlerts alerts={data.maintenanceAlerts} />
           </Suspense></SectionErrorBoundary>
           <SectionErrorBoundary compact><Suspense fallback={<div className="h-24 animate-pulse bg-muted rounded-xl" />}>
             <OEERecommendations data={data} />
@@ -593,7 +420,7 @@ const OEEDashboard = memo(function OEEDashboard() {
           <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
             <Card className="border-l-4 border-l-indicator-info bg-indicator-info/10">
               <CardHeader className="p-4 pb-0">
-                <Badge variant="outline" className="text-[11px] font-black uppercase border-indicator-info/30 text-indicator-info">Hyper</Badge>
+                <Badge variant="outline" className="text-[9px] font-black uppercase border-indicator-info/30 text-indicator-info">Hyper 10/10</Badge>
               </CardHeader>
               <CardContent className="p-4 pt-2 flex gap-4">
                 <div className="h-10 w-10 rounded-full bg-indicator-info/20 flex items-center justify-center shrink-0">
@@ -633,10 +460,10 @@ const OEEDashboard = memo(function OEEDashboard() {
                 <div className="flex-1 min-w-0">
                   <h3 className="font-bold text-sm truncate">Audit & Simulação</h3>
                   <div className="flex gap-2 mt-2">
-                    <Button variant="outline" size="sm" onClick={() => { setShowAudit(!showAudit); haptic('light'); }} className="h-7 text-[11px] font-black uppercase border-indicator-info/20 hover:bg-indicator-info/10 flex-1">
+                    <Button variant="outline" size="sm" onClick={() => { setShowAudit(!showAudit); haptic('light'); }} className="h-7 text-[9px] font-black uppercase border-indicator-info/20 hover:bg-indicator-info/10 flex-1">
                       {showAudit ? 'Fechar Audit' : 'Audit OEE'}
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => { setShowSimulator(!showSimulator); haptic('light'); }} className="h-7 text-[11px] font-black uppercase border-indicator-info/20 hover:bg-indicator-info/10 flex-1">
+                    <Button variant="outline" size="sm" onClick={() => { setShowSimulator(!showSimulator); haptic('light'); }} className="h-7 text-[9px] font-black uppercase border-indicator-info/20 hover:bg-indicator-info/10 flex-1">
                       {showSimulator ? 'Fechar Sim' : 'Simular'}
                     </Button>
                   </div>
@@ -657,7 +484,7 @@ const OEEDashboard = memo(function OEEDashboard() {
         )}
 
         <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
-          <HyperInsights data={data} />
+          <HyperInsights />
         </Suspense></SectionErrorBoundary>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
@@ -677,9 +504,6 @@ const OEEDashboard = memo(function OEEDashboard() {
             <TabsTrigger value="heatmap" className="gap-2 text-xs font-bold uppercase tracking-tight">
               <BarChart3 className="h-4 w-4" /> Produtividade
             </TabsTrigger>
-            <TabsTrigger value="downtime" className="gap-2 text-xs font-bold uppercase tracking-tight">
-              Paradas
-            </TabsTrigger>
             <TabsTrigger value="shifts" className="gap-2 text-xs font-bold uppercase tracking-tight">
               <Clock className="h-4 w-4" /> Comparativo de Turnos
             </TabsTrigger>
@@ -698,7 +522,7 @@ const OEEDashboard = memo(function OEEDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-6">
                 <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEELossDrilldown filters={lossFilters} /></Suspense></SectionErrorBoundary>
-                <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEELossesChart availabilityLosses={data.availabilityLosses} performanceLosses={data.performanceLosses} qualityLosses={data.qualityLosses} overallOEE={data.overallOEE} filters={lossFilters} /></Suspense></SectionErrorBoundary>
+                <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEELossesChart availabilityLosses={data.availabilityLosses} performanceLosses={data.performanceLosses} qualityLosses={data.qualityLosses} overallOEE={data.overallOEE} /></Suspense></SectionErrorBoundary>
               </div>
               <div className="space-y-6">
                 <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><ParetoLossesChart losses={losses || []} /></Suspense></SectionErrorBoundary>
@@ -708,7 +532,7 @@ const OEEDashboard = memo(function OEEDashboard() {
 
           <TabsContent value="machines" className="space-y-6">
             <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
-              <OEERankingGap machines={data.byMachine} techniques={data.byTechnique} targetOEE={metaEfetiva.target} />
+              <OEERankingGap machines={data.byMachine} techniques={data.byTechnique} targetOEE={currentBenchmark.target} />
             </Suspense></SectionErrorBoundary>
             <SectionErrorBoundary compact><Suspense fallback={<TableSkeleton />}><OEEMachineTable machines={data.byMachine} /></Suspense></SectionErrorBoundary>
             <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEETechniqueComparison techniques={data.byTechnique} worldClassBenchmark={data.worldClassBenchmark} /></Suspense></SectionErrorBoundary>
@@ -724,36 +548,6 @@ const OEEDashboard = memo(function OEEDashboard() {
             </div>
           </TabsContent>
           
-          <TabsContent value="downtime" className="space-y-6">
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-bold uppercase tracking-tight">Registro de parada de máquina</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
-                  <span className="text-xs text-muted-foreground">Máquina:</span>
-                  <Select value={downtimeMachineId} onValueChange={setDowntimeMachineId}>
-                    <SelectTrigger className="h-9 max-w-xs">
-                      <SelectValue placeholder="Escolha a máquina" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {data.byMachine.map((m) => (
-                        <SelectItem key={m.machineId} value={m.machineId}>{m.machineName}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                {downtimeMachineId ? (
-                  <MachineDowntimeTab machineId={downtimeMachineId} />
-                ) : (
-                  <p className="text-xs text-muted-foreground">
-                    Escolha a máquina para registrar uma parada (setup, quebra, manutenção) ou encerrar a que está aberta.
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          </TabsContent>
-
           <TabsContent value="shifts" className="space-y-6">
             <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
               <OEEShiftComparison shifts={data.byShift || []} />
@@ -779,17 +573,6 @@ const OEEDashboard = memo(function OEEDashboard() {
           </CardContent>
         </Card>
       </div>
-      {scheduleMachine && (
-        <CreateScheduleModal
-          machines={tpmMachines}
-          maintenanceTypes={tpmMaintenanceTypes}
-          onSubmit={(payload) => tpmCreateSchedule.mutate(payload)}
-          isSubmitting={tpmCreateSchedule.isPending}
-          initialMachineId={scheduleMachine.id}
-          isOpen
-          onOpenChange={(open) => { if (!open) setScheduleMachine(null); }}
-        />
-      )}
     </MainLayout>
   );
 });
