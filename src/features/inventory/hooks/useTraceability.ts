@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 
 export interface ProductionLot {
   id: string;
@@ -215,7 +214,7 @@ export function useTraceabilityMutations() {
       toast.success('Lote criado com sucesso');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao criar lote');
+      toast.error('Erro ao criar lote: ' + error.message);
     }
   });
 
@@ -234,7 +233,7 @@ export function useTraceabilityMutations() {
       toast.success('Lote atualizado');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao atualizar lote');
+      toast.error('Erro ao atualizar lote: ' + error.message);
     }
   });
 
@@ -261,7 +260,7 @@ export function useTraceabilityMutations() {
       toast.success('Componente adicionado');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao adicionar componente');
+      toast.error('Erro ao adicionar componente: ' + error.message);
     }
   });
 
@@ -286,7 +285,7 @@ export function useTraceabilityMutations() {
       toast.success('Movimentação registrada');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao registrar movimentação');
+      toast.error('Erro ao registrar movimentação: ' + error.message);
     }
   });
 
@@ -311,7 +310,7 @@ export function useTraceabilityMutations() {
       toast.success('Inspeção registrada');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao registrar inspeção');
+      toast.error('Erro ao registrar inspeção: ' + error.message);
     }
   });
 
@@ -325,25 +324,21 @@ export function useTraceabilityMutations() {
 }
 
 export function useSearchLots(searchTerm: string) {
-  const term = searchTerm.trim();
-  // Quote values with PostgREST structural chars (, ( ) ") to prevent filter injection
-  // while preserving legitimate characters (e.g. lot numbers like "LT-001/A").
-  const ilikePat = `%${term}%`;
-  const needsQuote = /[,"().:]/.test(term);
-  const quotedTerm = needsQuote ? `"${ilikePat.replace(/"/g, '""')}"` : ilikePat;
-
   return useQuery({
-    queryKey: ['search-lots', term],
+    queryKey: ['search-lots', searchTerm],
     queryFn: async () => {
-      if (!term || term.length < 2) return [];
+      if (!searchTerm || searchTerm.length < 2) return [];
+      // Strip PostgREST filter special characters to prevent filter injection
+      const safeTerm = searchTerm.replace(/[,()%.\\]/g, '');
+      if (!safeTerm) return [];
       const { data, error } = await supabase
         .from('production_lots')
         .select('id, lot_number, product_name, status')
-        .or(`lot_number.ilike.${quotedTerm},product_name.ilike.${quotedTerm}`)
+        .or(`lot_number.ilike.%${safeTerm}%,product_name.ilike.%${safeTerm}%`)
         .limit(10);
       if (error) throw error;
       return data;
     },
-    enabled: term.length >= 2
+    enabled: searchTerm.length >= 2
   });
 }
