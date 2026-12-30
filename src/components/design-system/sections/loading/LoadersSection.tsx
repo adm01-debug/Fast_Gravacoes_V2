@@ -6,6 +6,7 @@ import {
   AvatarSkeleton,
   ButtonLoader,
   DotsLoader,
+  FadeTransition,
   InlineLoader,
   LoadingOverlay,
   PageLoader,
@@ -45,7 +46,7 @@ export function LoadersSection() {
       </CardHeader>
       <CardContent className="space-y-8">
         <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Indicadores</h4>
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Indicadores</h3>
           <div className="flex flex-wrap items-center gap-8">
             <div className="space-y-2 text-center">
               <DotsLoader />
@@ -62,20 +63,20 @@ export function LoadersSection() {
         </div>
 
         <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Progresso</h4>
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Progresso</h3>
           <ProgressLoader indeterminate />
           <ProgressLoader progress={40} showPercentage />
         </div>
 
         <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Botao com estado de envio</h4>
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Botao com estado de envio</h3>
           <Button onClick={() => simularPorUmInstante(setCarregandoBotao)}>
             <ButtonLoader isLoading={carregandoBotao} loadingText="Enviando...">Enviar</ButtonLoader>
           </Button>
         </div>
 
         <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Esqueletos</h4>
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Esqueletos</h3>
           <div className="space-y-3">
             <ShimmerSkeleton className="h-4 w-2/3" />
             <TextSkeleton lines={2} />
@@ -84,7 +85,7 @@ export function LoadersSection() {
         </div>
 
         <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Sobreposicao e pagina inteira</h4>
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Sobreposicao e pagina inteira</h3>
           <div className="flex flex-wrap gap-3">
             <Button variant="outline" onClick={() => setComOverlay((v) => !v)}>
               {comOverlay ? 'Esconder' : 'Mostrar'} LoadingOverlay
@@ -101,16 +102,21 @@ export function LoadersSection() {
         </div>
 
         <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Transicoes</h4>
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Transicoes</h3>
           <Button variant="outline" onClick={() => setTransicaoVisivel((v) => !v)}>
             {transicaoVisivel ? 'Esconder' : 'Mostrar'} bloco
           </Button>
           <div className="min-h-[72px]">
             <SlideTransition show={transicaoVisivel} direction="up">
               <ScaleFade show={transicaoVisivel}>
-                <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
-                  Bloco animado por SlideTransition + ScaleFade
-                </div>
+                {/* A.18b/A0833: o FadeTransition era o unico da familia sem
+                    consumidor. Entra na vitrine junto dos outros dois, com o
+                    mesmo botao, mostrando o fade puro. */}
+                <FadeTransition show={transicaoVisivel} duration={0.35}>
+                  <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
+                    Bloco animado por SlideTransition + ScaleFade + FadeTransition
+                  </div>
+                </FadeTransition>
               </ScaleFade>
             </SlideTransition>
           </div>

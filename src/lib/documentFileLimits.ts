@@ -4,6 +4,17 @@
 export const DOCUMENT_MAX_BYTES = 20 * 1024 * 1024;
 export const DOCUMENT_EXTENSOES = ['.pdf', '.png', '.jpg', '.jpeg', '.webp', '.heic', '.heif'];
 
+// Tipos reais aceitos, para a checagem por magic bytes. PDF entra na lista
+// porque a regra do balde (technical-documents) ja aceita PDF.
+export const DOCUMENT_MIME_TIPOS = [
+  'application/pdf',
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+];
+
 export function formatFileSize(bytes: number) {
   if (bytes === 0) return '0 Bytes';
   const k = 1024;
