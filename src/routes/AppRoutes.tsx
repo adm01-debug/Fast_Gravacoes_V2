@@ -1,10 +1,9 @@
-import React, { Suspense, lazy, useState, useEffect, useRef, useMemo } from "react";
+import React, { Suspense, lazy, useState, useEffect } from "react";
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { type AppRole } from "@/features/auth";
 import { PageTransition } from "@/components/layout/PageTransition";
-import type { TransitionPreset } from "@/lib/transitions";
 import { useRoutePrefetch } from "@/hooks/useRoutePrefetch";
 import {
   DashboardPageSkeleton,
@@ -63,12 +62,10 @@ const KioskPage = lazy(() => import("@/pages/KioskPage"));
 const MachineComparisonPage = lazy(() => import("@/pages/MachineComparisonPage"));
 const OperatorHistoryPage = lazy(() => import("@/pages/OperatorHistoryPage"));
 const AdminTelemetriaPage = lazy(() => import("@/pages/AdminTelemetriaPage"));
-const SystemMonitoringPage = lazy(() => import("@/pages/SystemMonitoringPage"));
 const AuditTrailPage = lazy(() => import("@/pages/AuditTrailPage"));
 const DigitalTwin = lazy(() => import("@/pages/DigitalTwin"));
 const LogisticsPage = lazy(() => import("@/pages/LogisticsPage"));
 const PublicTrackingPage = lazy(() => import("@/pages/PublicTrackingPage"));
-const SimulationDashboard = lazy(() => import("@/pages/SimulationDashboard"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 // Helper to determine transition direction based on path depth
@@ -85,58 +82,38 @@ function getNavigationDirection(prevPath: string, currentPath: string): 'forward
   return currentPath.length >= prevPath.length ? 'forward' : 'backward';
 }
 
-// Route-specific transition overrides (path → preset)
-const ROUTE_TRANSITIONS: Record<string, TransitionPreset> = {
-  '/kiosk': 'fade',
-  '/track': 'fade',
-  '/auth': 'fade',
-  '/reset-password': 'fade',
-};
-
-function resolveRoutePreset(pathname: string): TransitionPreset | undefined {
-  return ROUTE_TRANSITIONS[pathname];
-}
-
 // Helper para rotas protegidas com Suspense
 function ProtectedPage({
   children,
   fallback,
   allowedRoles,
   direction = 'forward',
-  transitionPreset,
 }: {
   children: React.ReactNode;
   fallback: React.ReactNode;
   allowedRoles?: AppRole[];
   direction?: 'forward' | 'backward';
-  transitionPreset?: TransitionPreset;
 }) {
-  const { pathname } = useLocation();
-  const preset = transitionPreset ?? resolveRoutePreset(pathname);
   return (
     <ProtectedRoute allowedRoles={allowedRoles}>
-      <PageTransition direction={direction} preset={preset}>
+      <PageTransition direction={direction}>
         <Suspense fallback={fallback}>{children}</Suspense>
       </PageTransition>
     </ProtectedRoute>
   );
 }
 
-function PublicPage({
-  children,
-  fallback,
-  direction = 'forward',
-  transitionPreset,
-}: {
-  children: React.ReactNode;
+function PublicPage({ 
+  children, 
+  fallback, 
+  direction = 'forward' 
+}: { 
+  children: React.ReactNode; 
   fallback: React.ReactNode;
   direction?: 'forward' | 'backward';
-  transitionPreset?: TransitionPreset;
 }) {
-  const { pathname } = useLocation();
-  const preset = transitionPreset ?? resolveRoutePreset(pathname);
   return (
-    <PageTransition direction={direction} preset={preset}>
+    <PageTransition direction={direction}>
       <Suspense fallback={fallback}>{children}</Suspense>
     </PageTransition>
   );
@@ -146,18 +123,16 @@ export function AnimatedRoutes() {
   const location = useLocation();
   const [prevPath, setPrevPath] = useState(location.pathname);
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
-
+  
   useRoutePrefetch();
 
-  // Derived state pattern: compute during render when input changes (React docs recommended)
-  if (location.pathname !== prevPath) {
-    setDirection(getNavigationDirection(prevPath, location.pathname));
-    setPrevPath(location.pathname);
-  }
-
-
-
-
+  useEffect(() => {
+    if (location.pathname !== prevPath) {
+      const newDirection = getNavigationDirection(prevPath, location.pathname);
+      setDirection(newDirection);
+      setPrevPath(location.pathname);
+    }
+  }, [location.pathname, prevPath]);
 
 
   return (
@@ -238,8 +213,6 @@ export function AnimatedRoutes() {
         <Route path="/master-api" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MasterAPIPage /></ProtectedPage>} />
         <Route path="/code-quality" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><CodeQualityDashboard /></ProtectedPage>} />
         <Route path="/admin/telemetria" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><AdminTelemetriaPage /></ProtectedPage>} />
-        <Route path="/admin/monitoring" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SystemMonitoringPage /></ProtectedPage>} />
-        <Route path="/simulation" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SimulationDashboard /></ProtectedPage>} />
 
         {/* Kiosk */}
         <Route path="/kiosk" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><KioskPage /></ProtectedPage>} />

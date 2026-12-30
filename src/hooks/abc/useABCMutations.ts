@@ -2,7 +2,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast, categorizeError } from '@/lib/errorHandling';
-import { logger } from '@/lib/logger';
 import { ABCActivity, ABCActivityRate, ABCJobCost, ABC_ERROR_CONTEXT } from './types';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -42,7 +41,7 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
         : job.estimated_duration / 60;
 
       // Calculate costs for each activity
-      const newCosts: Omit<ABCJobCost, 'id' | 'created_at' | 'activity' | 'cost_pool'>[] = [];
+      const newCosts: Omit<ABCJobCost, 'id' | 'created_at'>[] = [];
 
       for (const activity of activities) {
         const activityRate = currentRates.find(r => r.activity_id === activity.id);
@@ -57,8 +56,7 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
             driverQuantity = 1;
             break;
           case 'quantity':
-            // Null produced_quantity means "not recorded" — not "fully produced".
-            driverQuantity = job.produced_quantity ?? 0;
+            driverQuantity = job.produced_quantity ?? job.quantity ?? 0;
             break;
           case 'labor_hours':
             driverQuantity = durationHours * 1.2;
@@ -113,7 +111,6 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
 
         results.forEach((result, idx) => {
           if (result.status === 'rejected') {
-            logger.warn(`Falha ao calcular custo ABC do job ${batch[idx]?.id}`, result.reason, 'useABCMutations');
           }
         });
       }

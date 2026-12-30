@@ -37,15 +37,11 @@ export const AuthService = {
     return data.user;
   },
 
-  // Security Helpers.
-  // The client IP is no longer sent to the edge function — the server derives
-  // it from the trusted x-forwarded-for/x-real-ip request headers instead of
-  // trusting a self-reported value, which an attacker could spoof/rotate to
-  // evade or weaponize IP-based lockout (see check-login-lockout/index.ts).
-  async checkLockout(email: string): Promise<LockoutStatus> {
+  // Security Helpers
+  async checkLockout(email: string, ipAddress?: string): Promise<LockoutStatus> {
     try {
       const { data, error } = await supabase.functions.invoke('check-login-lockout', {
-        body: { email, action: 'check' }
+        body: { email, ip_address: ipAddress, action: 'check' }
       });
       if (error) return { locked: false };
       return data;
@@ -54,11 +50,12 @@ export const AuthService = {
     }
   },
 
-  async recordLoginAttempt(email: string, success: boolean): Promise<LockoutStatus> {
+  async recordLoginAttempt(email: string, success: boolean, ipAddress?: string): Promise<LockoutStatus> {
     try {
       const { data, error } = await supabase.functions.invoke('check-login-lockout', {
         body: {
           email,
+          ip_address: ipAddress,
           action: success ? 'record_success' : 'record_failure'
         }
       });
@@ -66,6 +63,16 @@ export const AuthService = {
       return data;
     } catch (err) {
       return { locked: false };
+    }
+  },
+
+  async getClientIP(): Promise<string | undefined> {
+    try {
+      const response = await fetch('https://api.ipify.org?format=json');
+      const data = await response.json();
+      return data.ip;
+    } catch {
+      return undefined;
     }
   }
 };

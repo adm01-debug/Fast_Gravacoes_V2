@@ -1,8 +1,10 @@
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { requireCronSecret } from "../_shared/cronAuth.ts";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
 
 interface RankingResult {
   operator_id: string;
@@ -14,45 +16,13 @@ interface RankingResult {
 
 serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
+    return new Response(null, { headers: corsHeaders });
   }
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    const authHeader = req.headers.get("Authorization");
-    if (authHeader) {
-      const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
-        global: { headers: { Authorization: authHeader } },
-      });
-      const { data: { user } } = await userClient.auth.getUser();
-      if (!user) {
-        return new Response(JSON.stringify({ error: "Não autorizado" }), {
-          status: 401,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-      const { data: roleRows } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .eq("is_active", true);
-      const roles = (roleRows ?? []).map((r: { role: string }) => r.role);
-      if (!roles.some((role) => ["coordinator", "admin"].includes(role))) {
-        return new Response(JSON.stringify({ error: "Sem permissão" }), {
-          status: 403,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-    } else {
-      // A missing Authorization header no longer implies "trusted cron" —
-      // require the shared cron secret instead of blindly running the
-      // destructive delete+rewrite of operator_rankings/achievements below.
-      const unauthorized = requireCronSecret(req, { corsHeaders: getCorsHeaders(req) });
-      if (unauthorized) return unauthorized;
-    }
 
     const body = await req.json().catch(() => ({}));
     const rankingType = body.ranking_type || "weekly";
@@ -91,7 +61,7 @@ serve(async (req: Request): Promise<Response> => {
         machine_id,
         actual_end_time
       `)
-      .eq("status", "finished")
+      .eq("status", "completed")
       .gte("actual_end_time", periodStart.toISOString())
       .lt("actual_end_time", periodEnd.toISOString());
 
@@ -120,9 +90,7 @@ serve(async (req: Request): Promise<Response> => {
     const operatorStats: Record<string, RankingResult> = {};
 
     (jobs || []).forEach((job) => {
-      // Only attribute production to a real operator. Falling back to the
-      // machine id would fabricate phantom "operators" in the rankings.
-      const operatorId = machineToOperator[job.machine_id];
+      const operatorId = machineToOperator[job.machine_id] || job.machine_id;
       if (!operatorId) return;
 
       if (!operatorStats[operatorId]) {
@@ -213,7 +181,7 @@ serve(async (req: Request): Promise<Response> => {
         .eq("achievement_type", `top_${rankingType}`)
         .gte("period_start", periodStart.toISOString())
         .lt("period_end", periodEnd.toISOString())
-        .maybeSingle();
+        .single();
 
       if (!existing) {
         const achievementNames: Record<string, string> = {
@@ -244,7 +212,7 @@ serve(async (req: Request): Promise<Response> => {
             .eq("operator_id", ranking.operator_id)
             .eq("achievement_type", "quality_master")
             .gte("achieved_at", periodStart.toISOString())
-            .maybeSingle();
+            .single();
 
           if (!qualityExists) {
             achievements.push({
@@ -289,7 +257,7 @@ serve(async (req: Request): Promise<Response> => {
       }),
       {
         status: 200,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       }
     );
   } catch (error: unknown) {
@@ -299,7 +267,7 @@ serve(async (req: Request): Promise<Response> => {
       JSON.stringify({ error: errorMessage }),
       {
         status: 500,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       }
     );
   }
