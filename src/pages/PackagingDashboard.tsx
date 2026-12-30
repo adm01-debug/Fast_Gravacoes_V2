@@ -1,4 +1,3 @@
-import { sanitizeCsvCell } from '@/lib/csvSafety';
 import { useState, useMemo } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePackagingQueue } from '@/features/packaging/hooks/usePackagingQueue';
@@ -10,8 +9,7 @@ import { PackagingQualityDashboard } from '@/features/packaging/components/Packa
 import { PackagingThroughputTable } from '@/features/packaging/components/PackagingThroughputTable';
 import { PackagingSlaAlerts } from '@/features/packaging/components/PackagingSlaAlerts';
 import { PackagingSlaOverridesManager } from '@/features/packaging/components/PackagingSlaOverridesManager';
-import { PackagingLeaderboard } from '@/features/packaging/components/PackagingLeaderboard';
-import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon, FileText as FileTextIcon, Printer as PrinterIcon } from 'lucide-react';
+import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
@@ -22,15 +20,13 @@ import { toast } from 'sonner';
 import { BulkReassignDialog } from '@/features/packaging/components/BulkReassignDialog';
 import { useAuth } from '@/features/auth';
 import { useDebounce } from '@/hooks/useDebounce';
-import { useLocalStorage } from '@/hooks/useLocalStorage';
-import { MainLayout } from '@/components/layout/MainLayout';
 
 export default function PackagingDashboard() {
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
-  const [overdueOnly, setOverdueOnly] = useLocalStorage<boolean>('packaging.filter.overdueOnly', false);
-  const [mineOnly, setMineOnly] = useLocalStorage<boolean>('packaging.filter.mineOnly', false);
+  const [overdueOnly, setOverdueOnly] = useState(false);
+  const [mineOnly, setMineOnly] = useState(false);
   const [reassignOpen, setReassignOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useLocalStorage<string>('packaging.filter.search', '');
+  const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 250);
   const { user } = useAuth();
   const { data: allTasks, isLoading } = usePackagingQueue();
@@ -76,13 +72,8 @@ export default function PackagingDashboard() {
     };
   }, [filteredTasks]);
 
-  const completedTodayAll = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10);
-    return (allTasks ?? []).filter(t => t.status === 'ready_to_ship' && (t.completed_at ?? '').startsWith(today));
-  }, [allTasks]);
-
   return (
-    <MainLayout>
+    <>
       <Helmet>
         <title>Manuseio e Embalagem — Fast Gravações</title>
         <meta name="description" content="Fila do setor de manuseio e embalagem: triagem de defeitos, registro de embalagem e liberação para expedição." />
@@ -105,28 +96,7 @@ export default function PackagingDashboard() {
           </Button>
         </div>
 
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <div className="relative w-full sm:w-72">
-            <SearchIcon className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden />
-            <Input
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Buscar por pedido, cliente ou produto…"
-              aria-label="Buscar tarefas"
-              className="pl-8 pr-8 h-9"
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => setSearchTerm('')}
-                aria-label="Limpar busca"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              >
-                <XIcon className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-          <div className="flex items-center flex-wrap gap-2">
+        <div className="flex items-center justify-end flex-wrap gap-2">
           <Toggle
             pressed={mineOnly}
             onPressedChange={setMineOnly}
@@ -218,18 +188,6 @@ export default function PackagingDashboard() {
             <UsersIcon className="h-4 w-4 mr-2" />
             Reatribuir SLA vencido
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="ml-2"
-            onClick={() => {
-              toast.info('Nenhuma impressora térmica integrada. As etiquetas de lote podem ser impressas pelo navegador no card do item de inventário.');
-            }}
-          >
-            <PrinterIcon className="h-4 w-4 mr-2" />
-            Impressoras
-          </Button>
-          </div>
         </div>
 
         <PackagingStatsCards tasks={allTasks ?? []} />
@@ -276,68 +234,10 @@ export default function PackagingDashboard() {
               emptyLabel="Nenhuma tarefa concluída hoje."
               onOpen={setOpenTaskId}
             />
-            <div className="mt-4 flex justify-end">
-              <Button
-                onClick={() => {
-                  // Manifesto é documento operacional: usa TODAS as tarefas
-                  // concluídas hoje, não o subconjunto dos filtros de tela.
-                  const rows = completedTodayAll;
-                  if (rows.length === 0) return;
-                  const headers = [
-                    'task_id','pedido','cliente','produto','recebidas','aprovadas',
-                    'rejeitadas','tipo_embalagem','pacotes','peso_kg','atribuido_a','concluido_em'
-                  ];
-                  const escape = (v: unknown) => {
-                    // sanitizeCsvCell neutraliza injeção de fórmula (= + - @).
-                    const s = sanitizeCsvCell(v === null || v === undefined ? '' : String(v));
-                    return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-                  };
-                  const lines = [headers.join(';')];
-                  for (const t of rows) {
-                    lines.push([
-                      t.id,
-                      t.jobs?.order_number ?? '',
-                      t.jobs?.client ?? '',
-                      t.jobs?.product ?? '',
-                      t.received_quantity ?? 0,
-                      t.approved_quantity ?? 0,
-                      t.rejected_quantity ?? 0,
-                      t.package_type ?? '',
-                      t.packages_count ?? '',
-                      t.total_weight_kg ?? '',
-                      t.assigned_to ?? '',
-                      t.completed_at ?? '',
-                    ].map(escape).join(';'));
-                  }
-                  const csv = '\uFEFF' + lines.join('\n');
-                  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement('a');
-                  a.href = url;
-                  a.download = `manifesto-carga-${new Date().toISOString().slice(0, 10)}.csv`;
-                  document.body.appendChild(a);
-                  a.click();
-                  document.body.removeChild(a);
-                  URL.revokeObjectURL(url);
-                  toast.success(`Manifesto gerado com ${rows.length} tarefa(s) concluída(s).`);
-                }}
-                disabled={completedTodayAll.length === 0}
-              >
-                <FileTextIcon className="h-4 w-4 mr-2" />
-                Gerar Manifesto de Carga
-              </Button>
-            </div>
           </TabsContent>
           <TabsContent value="quality" className="mt-4 space-y-4">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2 space-y-4">
-                <PackagingQualityDashboard />
-                <PackagingThroughputTable days={30} />
-              </div>
-              <div className="lg:col-span-1">
-                <PackagingLeaderboard />
-              </div>
-            </div>
+            <PackagingQualityDashboard />
+            <PackagingThroughputTable days={30} />
           </TabsContent>
           <TabsContent value="settings" className="mt-4">
             <PackagingSlaOverridesManager />
@@ -356,6 +256,6 @@ export default function PackagingDashboard() {
           title="Reatribuir tarefas com SLA vencido"
         />
       </div>
-    </MainLayout>
+    </>
   );
 }
