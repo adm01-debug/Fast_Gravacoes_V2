@@ -111,7 +111,7 @@ export default function MonthlyCalendar() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6">
-          <CalendarSkeleton title="Calendário Mensal" />
+          <CalendarSkeleton />
         </div>
       </MainLayout>
     );
@@ -123,7 +123,6 @@ export default function MonthlyCalendar() {
         <div className="p-4 sm:p-6">
           <EmptyState
             variant="error"
-            titleAs="h1"
             title="Não foi possível carregar o calendário mensal"
             description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então o mapa de carga não representa a produção real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
@@ -248,7 +247,7 @@ export default function MonthlyCalendar() {
                         <PopoverContent className="w-80 p-0 overflow-hidden bg-card border-border/40 shadow-2xl">
                           <div className="bg-muted/30 p-3 border-b border-border/40 flex items-center justify-between">
                             <div>
-                              <h2 className="text-sm font-bold">{format(day, "dd 'de' MMMM", { locale: ptBR })}</h2>
+                              <h3 className="text-sm font-bold">{format(day, "dd 'de' MMMM", { locale: ptBR })}</h3>
                               <p className="text-[10px] text-muted-foreground uppercase tracking-wider">{dayJobs.length} agendamentos</p>
                             </div>
                             <Button size="sm" variant="ghost" onClick={() => handleDayClick(day)} className="h-8 text-xs gap-1.5">
@@ -266,11 +265,11 @@ export default function MonthlyCalendar() {
                                       </p>
                                       <p className="text-[10px] text-muted-foreground truncate">{job.client}</p>
                                     </div>
-                                    <Badge variant="outline" className={cn("text-[11px] h-4 px-1 shrink-0", statusColors[job.status as JobStatus])}>
+                                    <Badge variant="outline" className={cn("text-[9px] h-4 px-1 shrink-0", statusColors[job.status as JobStatus])}>
                                       {statusLabels[job.status as JobStatus]}
                                     </Badge>
                                   </div>
-                                  <div className="flex items-center gap-3 mt-1.5 text-[11px] text-muted-foreground">
+                                  <div className="flex items-center gap-3 mt-1.5 text-[9px] text-muted-foreground">
                                     <div className="flex items-center gap-1">
                                       <Clock className="w-2.5 h-2.5" />
                                       {job.start_time} - {job.end_time}
