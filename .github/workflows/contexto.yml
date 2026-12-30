@@ -1,5 +1,5 @@
 # docs:
-#   gatilho: push em main que toque código, banco, scripts das automações ou docs/contexto/regras/manual/; a cada 10 min (minuto 3); dispatch
+#   gatilho: push em main que toque código, banco, scripts das automações ou docs/contexto/regras/manual/; a cada hora (minuto 3); dispatch
 #   prova: branch contexto com docs/contexto/{codigo,supabase,regras}/ regerados das três fontes de verdade (código em main, banco oficial, código+migrations+manual/) e docs/contexto/00-INDEX.md montado a partir dos manifests
 #   falha: falha fatal de produtor reprova o workflow; fontes com artefato publicam e as demais mantêm a última versão; erro de download impede a publicação
 #   avisa: ninguém (a branch contexto é a prova; errors.md em supabase/ e erros_do_gerador em codigo/ listam seções com falha)
@@ -7,7 +7,7 @@
 #   - sem-commit: "nada mudou" no publicar significa que nenhuma das três fontes mudou desde a última publicação
 #   - metricas: métricas/manifests do banco aguardam 60 min desde a coleta publicada; commits de código não reiniciam o prazo; data ausente/inválida/futura e mudanças de saúde/estado do índice publicam sem espera
 #   - banco-pulado: sem credencial de banco utilizável o job do banco sai verde com aviso e a pasta supabase/ fica como estava
-name: Contexto para agentes de IA (10 min)
+name: Contexto para agentes de IA (1h)
 
 # UM workflow, TRÊS produtores independentes (um job cada), UM índice, UMA branch:
 # Falha fatal deixa o workflow vermelho; publicar ainda reúne as fontes disponíveis via !cancelled().
@@ -19,7 +19,7 @@ name: Contexto para agentes de IA (10 min)
 #
 # Cada fato tem um dono: schema real = supabase/; onde fica o código = codigo/; o que pode/não pode = regras/.
 # Onde fica: branch `contexto` (gerada, com histórico; nunca abra PR dela). A main tem branch protection
-# (push direto é recusado) e um PR a cada 10 min dispararia o CI inteiro. Push com GITHUB_TOKEN não dispara
+# (push direto é recusado) e um PR a cada hora dispararia o CI inteiro. Push com GITHUB_TOKEN não dispara
 # outros workflows (anti-loop). A Vercel não builda a branch (vercel.json próprio com ignoreCommand).
 # Como ler: git fetch origin contexto && git show origin/contexto:docs/contexto/00-INDEX.md, ou MCP
 # get_file(ref=contexto), ou raw.githubusercontent.com/adm01-debug/Fast_Gravacoes_V2/contexto/docs/contexto/00-INDEX.md.
@@ -43,7 +43,7 @@ on:
       - '.env.example'
       - '.github/workflows/**'
   schedule:
-    - cron: '3-59/10 * * * *' # minuto 3: fora do minuto 0 (fila do GitHub) e dos outros crons do repo
+    - cron: '3 * * * *' # minuto 3: fora do minuto 0 (fila do GitHub) e dos outros crons do repo
   workflow_dispatch:
     inputs:
       graphify:
@@ -195,6 +195,9 @@ jobs:
           python3 -m pip install --quiet --break-system-packages --only-binary :all: -r scripts/supabase_snapshot/requirements.txt
           command -v psql >/dev/null || sudo apt-get install -y -qq --no-install-recommends postgresql-client
 
+      - name: Testar o coletor (inclusive a redação de segredo do command do cron)
+        run: python3 -m unittest scripts.supabase_snapshot.test_snapshot -v
+
       - name: Resolver a connection string (mesma descoberta do db-admin.yml)
         id: conn
         env:
@@ -280,14 +283,18 @@ jobs:
           output = pathlib.Path(sys.argv[1])
           snapshot = output / "snapshot.json"
           data = json.loads(snapshot.read_text(encoding="utf-8"))
+          # So confere a FORMA (e' nosso, seguro de apagar), nao a versao exata -- mesmo motivo
+          # de valid_previous_snapshot() em snapshot.py: exigir a versao atual aqui recusaria um
+          # --force logo depois de um bump de FORMAT_VERSION, bem quando ele seria mais util.
           if not (
               isinstance(data, dict)
-              and data.get("format_version") == 2
+              and isinstance(data.get("format_version"), int)
               and isinstance(data.get("db"), dict)
               and isinstance(data.get("api"), dict)
           ):
               raise SystemExit("snapshot anterior inválido; regeneração forçada recusada")
-          (output / ".supabase-snapshot-output").write_text("supabase-snapshot-v2\n", encoding="utf-8")
+          # v3 = FORMAT_VERSION atual de snapshot.py; mantenha os dois em sincronia.
+          (output / ".supabase-snapshot-output").write_text("supabase-snapshot-v3\n", encoding="utf-8")
           snapshot.unlink()
           PY
           fi
@@ -334,6 +341,7 @@ jobs:
           name: contexto-supabase
           path: docs/contexto/supabase
           if-no-files-found: error
+          include-hidden-files: true
           retention-days: 1
 
   regras:
@@ -350,6 +358,16 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 60 # o último commit não-bot vira o `commit` do manifest
+
+      - name: Trazer docs/contexto/supabase (último publicado) para --schema-snapshot
+        run: |
+          mkdir -p "$CONTEXTO_DIR"
+          if git fetch --depth=1 origin "$CONTEXTO_BRANCH" 2>/dev/null \
+             && git archive "origin/$CONTEXTO_BRANCH" -- "$CONTEXTO_DIR/supabase" 2>/dev/null | tar -x; then
+            echo "schema-snapshot: $(find "$CONTEXTO_DIR/supabase" -type f 2>/dev/null | wc -l) arquivo(s) de origin/$CONTEXTO_BRANCH"
+          else
+            echo "::warning::origin/$CONTEXTO_BRANCH sem $CONTEXTO_DIR/supabase ainda — generate.py roda sem --schema-snapshot útil."
+          fi
 
       - name: Gerar regras/
         run: |
