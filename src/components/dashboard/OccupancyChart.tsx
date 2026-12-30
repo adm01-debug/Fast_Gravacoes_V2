@@ -1,21 +1,25 @@
-import { useMemo } from 'react';
+import { useMemo, memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { BarChart3 } from 'lucide-react';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { useOperatorDashboardData } from '@/features/production';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
-export function OccupancyChart() {
-  const { jobs, machines } = useSchedulingData();
+function OccupancyChartComponent() {
+  const { t } = useTranslation();
+  const { jobs, machines } = useOperatorDashboardData();
 
   const occupancyData = useMemo(() => {
-    if (!machines || !jobs) return [];
+    if (!machines || !jobs || machines.length === 0) return [];
 
-    return machines.map(machine => {
-      const machineJobs = jobs.filter(j => j.machine_id === machine.id && ['production', 'paused', 'scheduled', 'queue'].includes(j.status));
+    const activeStatuses = ['production', 'paused', 'scheduled', 'ready', 'queue'];
+    
+    return machines.map((machine: any) => {
+      const machineJobs = jobs.filter((j: any) => j.machine_id === machine.id && activeStatuses.includes(j.status));
       const totalCapacityHours = 8;
-      const usedHours = machineJobs.reduce((sum, j) => sum + (j.estimated_duration || 0) / 60, 0);
-      const occupancy = Math.min(100, (usedHours / totalCapacityHours) * 100);
+      const usedHours = machineJobs.reduce((sum: number, j: any) => sum + (Number(j.estimated_duration) || 0) / 60, 0);
+      const occupancy = totalCapacityHours > 0 ? Math.min(100, (usedHours / totalCapacityHours) * 100) : 0;
 
       return {
         id: machine.id,
@@ -24,11 +28,11 @@ export function OccupancyChart() {
         occupancy: Math.round(occupancy),
         jobs: machineJobs.length,
       };
-    }).sort((a, b) => b.occupancy - a.occupancy);
+    }).sort((a: any, b: any) => b.occupancy - a.occupancy);
   }, [machines, jobs]);
 
   const avgOccupancy = occupancyData.length > 0
-    ? Math.round(occupancyData.reduce((sum, m) => sum + m.occupancy, 0) / occupancyData.length)
+    ? Math.round(occupancyData.reduce((sum: number, m: any) => sum + m.occupancy, 0) / occupancyData.length)
     : 0;
 
   return (
@@ -36,26 +40,33 @@ export function OccupancyChart() {
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-medium flex items-center gap-2">
           <BarChart3 className="h-4 w-4 text-primary" />
-          Ocupação das Máquinas
-          <Badge variant="outline" className="ml-auto">{avgOccupancy}% média</Badge>
+          {t('dashboard.machineOccupancy', 'Ocupação das Máquinas')}
+          <Badge variant="outline" className="ml-auto">{avgOccupancy}% {t('common.average', 'média')}</Badge>
         </CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-3">
-          {occupancyData.slice(0, 6).map((machine) => (
+          {occupancyData.slice(0, 10).map((machine: any) => (
             <div key={machine.id} className="space-y-1">
               <div className="flex justify-between text-xs">
-                <span className="font-medium truncate max-w-[60%]">{machine.name}</span>
+                <span className="font-medium truncate max-w-[60%]">{machine.name} ({machine.code})</span>
                 <span className="text-muted-foreground">{machine.occupancy}%</span>
               </div>
-              <div className="h-2 rounded-full bg-muted overflow-hidden">
+              <div 
+                className="h-2 rounded-full bg-muted overflow-hidden"
+                role="progressbar"
+                aria-valuenow={machine.occupancy}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={`Ocupação da máquina ${machine.name}: ${machine.occupancy}%`}
+              >
                 <div
                   className={cn(
-                    "h-full rounded-full transition-all",
+                    "h-full rounded-full transition-all duration-500",
                     machine.occupancy >= 90 ? "bg-destructive" :
-                    machine.occupancy >= 70 ? "bg-yellow-500" :
+                    machine.occupancy >= 70 ? "bg-warning" :
                     machine.occupancy >= 40 ? "bg-primary" :
-                    "bg-muted-foreground/30"
+                    "bg-success"
                   )}
                   style={{ width: `${machine.occupancy}%` }}
                 />
@@ -64,7 +75,7 @@ export function OccupancyChart() {
           ))}
           {occupancyData.length === 0 && (
             <p className="text-xs text-muted-foreground text-center py-4">
-              Nenhuma máquina com dados de ocupação
+              {t('dashboard.noOccupancyData', 'Nenhuma máquina com dados de ocupação')}
             </p>
           )}
         </div>
@@ -72,3 +83,4 @@ export function OccupancyChart() {
     </Card>
   );
 }
+export const OccupancyChart = memo(OccupancyChartComponent);
