@@ -125,108 +125,8 @@ export const useDocuments = (technicalSheetId?: string) => {
     },
   });
 
-  // A.12.5 — a troca de versao existia so aqui dentro: nenhuma tela oferecia
-  // o botao, entao o documento aprovado ficava preso na versao enviada. O
-  // mutation passou para useCreateDocumentVersion, consumido pelo modal.
-  const createVersion = useCreateDocumentVersion();
-
-  // Approve document
-  const approveDocument = useMutation({
-    mutationFn: async (documentId: string) => {
-      const { data: userData } = await supabase.auth.getUser();
-
-      const { error } = await supabase
-        .from('technical_documents')
-        .update({
-          status: 'approved',
-          approved_by: userData.user?.id,
-          approved_at: new Date().toISOString(),
-        })
-        .eq('id', documentId);
-
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
-      toast({ title: 'Documento aprovado!' });
-    },
-    onError: (error: Error) => {
-      toast({ title: 'Erro ao aprovar documento', description: createAppError(error).message, variant: 'destructive' });
-    },
-  });
-
-  // Reject document
-  const rejectDocument = useMutation({
-    mutationFn: async ({
-      documentId,
-      reason,
-    }: {
-      documentId: string;
-      reason: string;
-    }) => {
-      const { error } = await supabase
-        .from('technical_documents')
-        .update({
-          status: 'rejected',
-          rejection_reason: reason,
-        })
-        .eq('id', documentId);
-
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
-      toast({ title: 'Documento rejeitado' });
-    },
-    onError: (error: Error) => {
-      toast({ title: 'Erro ao rejeitar documento', description: createAppError(error).message, variant: 'destructive' });
-    },
-  });
-
-  // Delete document
-  const deleteDocument = useMutation({
-    mutationFn: async (documentId: string) => {
-      const { error } = await supabase
-        .from('technical_documents')
-        .delete()
-        .eq('id', documentId);
-
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
-      toast({ title: 'Documento removido!' });
-    },
-    onError: (error: Error) => {
-      toast({ title: 'Erro ao remover documento', description: createAppError(error).message, variant: 'destructive' });
-    },
-  });
-
-  return {
-    documents: documentsQuery.data || [],
-    isLoading: documentsQuery.isLoading,
-    // Etapa 166: sem o erro aqui, a lista caia no ramo de "nenhum documento"
-    // quando a leitura falhava — o usuario concluia que a ficha nao tem anexo.
-    error: documentsQuery.error,
-    refetch: documentsQuery.refetch,
-    uploadDocument,
-    createVersion,
-    approveDocument,
-    rejectDocument,
-    deleteDocument,
-  };
-};
-
-/**
- * Envia uma nova versao de um documento tecnico: a versao vigente vai para o
- * historico (`document_versions`) e o documento passa a apontar para o arquivo
- * novo, voltando para "pendente" de aprovacao.
- */
-export const useCreateDocumentVersion = () => {
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-
-  return useMutation({
+  // Create new version
+  const createVersion = useMutation({
     mutationFn: async ({
       documentId,
       file,
@@ -304,6 +204,88 @@ export const useCreateDocumentVersion = () => {
       });
     },
   });
+
+  // Approve document
+  const approveDocument = useMutation({
+    mutationFn: async (documentId: string) => {
+      const { data: userData } = await supabase.auth.getUser();
+
+      const { error } = await supabase
+        .from('technical_documents')
+        .update({
+          status: 'approved',
+          approved_by: userData.user?.id,
+          approved_at: new Date().toISOString(),
+        })
+        .eq('id', documentId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
+      toast({ title: 'Documento aprovado!' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Erro ao aprovar documento', description: createAppError(error).message, variant: 'destructive' });
+    },
+  });
+
+  // Reject document
+  const rejectDocument = useMutation({
+    mutationFn: async ({
+      documentId,
+      reason,
+    }: {
+      documentId: string;
+      reason: string;
+    }) => {
+      const { error } = await supabase
+        .from('technical_documents')
+        .update({
+          status: 'rejected',
+          rejection_reason: reason,
+        })
+        .eq('id', documentId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
+      toast({ title: 'Documento rejeitado' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Erro ao rejeitar documento', description: createAppError(error).message, variant: 'destructive' });
+    },
+  });
+
+  // Delete document
+  const deleteDocument = useMutation({
+    mutationFn: async (documentId: string) => {
+      const { error } = await supabase
+        .from('technical_documents')
+        .delete()
+        .eq('id', documentId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
+      toast({ title: 'Documento removido!' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Erro ao remover documento', description: createAppError(error).message, variant: 'destructive' });
+    },
+  });
+
+  return {
+    documents: documentsQuery.data || [],
+    isLoading: documentsQuery.isLoading,
+    uploadDocument,
+    createVersion,
+    approveDocument,
+    rejectDocument,
+    deleteDocument,
+  };
 };
 
 export const useDocumentVersions = (documentId: string | null) => {

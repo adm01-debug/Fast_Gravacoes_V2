@@ -81,10 +81,6 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
       });
   }, [fuseSearchedMachines, techniqueFilter, sortField, sortDirection]);
 
-  // A.18.106: cabecalho ordenavel informa o estado por aria-sort.
-  const ariaSort = (field: SortField): 'ascending' | 'descending' | 'none' =>
-    sortField === field ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none';
-
   const toggleSort = (field: SortField) => {
     if (sortField === field) {
       setSortDirection(d => d === 'asc' ? 'desc' : 'asc');
@@ -181,53 +177,53 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
             transborda); manter overflow + tabIndex aqui criaria uma segunda parada
             de Tab para a mesma tabela. */}
         <div className="rounded-md border-x sm:border" role="region" aria-label="Tabela de OEE por máquina">
-          <Table className="min-w-[800px] sm:min-w-full" caption="OEE por máquina, ordenável por coluna">
+          <Table className="min-w-[800px] sm:min-w-full">
             <TableHeader>
               <TableRow>
-                <TableHead aria-sort={ariaSort('machineName')}>
+                <TableHead>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('machineName')}>
                     Máquina
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
                 <TableHead>Técnica</TableHead>
-                <TableHead aria-sort={ariaSort('availability')}>
+                <TableHead>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('availability')}>
                     Disponibilidade
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead aria-sort={ariaSort('performance')}>
+                <TableHead>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('performance')}>
                     Performance
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead aria-sort={ariaSort('quality')}>
+                <TableHead>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('quality')}>
                     Qualidade
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead aria-sort={ariaSort('oee')}>
+                <TableHead>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('oee')}>
                     OEE
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead aria-sort={ariaSort('gap')}>
+                <TableHead>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('gap')}>
                     Gap vs Meta
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead aria-sort={ariaSort('trend')}>
+                <TableHead>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('trend')}>
                     Tendência
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead aria-sort={ariaSort('totalPiecesProduced')}>
+                <TableHead>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('totalPiecesProduced')}>
                     Produção
                     <ArrowUpDown className="ml-2 h-4 w-4" />
