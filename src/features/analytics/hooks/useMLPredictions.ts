@@ -1,8 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
-import { logger } from '@/lib/logger';
+import { showErrorToast, categorizeError, ErrorCodes } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
 // Error context for debugging
@@ -132,7 +131,7 @@ export function useMLPredictions() {
             metadata: { machine_id: variables, severity: 'high' }
           });
         } catch (logErr: unknown) {
-          logger.error('Falha ao registrar erro em error_log', logErr, 'useMLPredictions');
+          console.error('Failed to write error_log', logErr);
         }
       })();
 
