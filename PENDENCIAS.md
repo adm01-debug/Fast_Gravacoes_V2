@@ -1,50 +1,68 @@
 # PENDENCIAS — itens que dependem de ação manual do Joaquim
 
-## 0. Merge do PR #106 (correção do Deploy) — decisão do Joaquim
+## 0. Conta E2E — RESOLVIDO ✅
 
-O PR #105 foi mergeado e destravou o CI da main (todos os gates verdes), mas o
-workflow Deploy continuou falhando: o `supabase db push` aborta em
-`20261019140000_validation_hardening.sql` com
-`ERROR: syntax error at or near "SELECT" (SQLSTATE 42601)` — o agendamento do
-cron usa `$$` dentro de um bloco `DO $$`, e o `$$` interno fecha o corpo do
-bloco antes da hora.
+Papéis `operator` + `coordinator` ativos (DB Admin `apply`, run
+40581585129), fator TOTP `verified` (run 40595010266) e baseline do
+snapshot da sidebar atualizado no PR #110 (mergeado). Na época, CI da main
+verde incluindo E2E (run 40669038502) e Deploy verde (run 40669038548).
+Hoje o E2E é advisory: não entra no `needs` do `Quality Gate ✅` (ver
+`.github/workflows/ci.yml`, comentário do job `quality-gate`, #473) e
+aparece como check próprio. Nenhuma ação pendente.
 
-O PR https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/106 troca as tags
-para `$do$`/`$cmd$` (6 linhas em 1 arquivo) e está com todos os checks
-obrigatórios verdes. Ele NÃO foi mergeado pela mesma regra do projeto: altera
-SQL de migration e o merge dispara o Deploy de produção.
+## 1. Secrets E2E (GitHub Actions) — RESOLVIDO ✅
 
-**O que fazer:** mergear o PR #106. Sem ele, o Deploy na main segue vermelho e
-nenhuma migration nova entra em produção. A migration continua segura para
-editar porque ela ainda NÃO foi aplicada (o deploy falhou antes).
+Os secrets obrigatórios já estão configurados: a suíte E2E autenticada roda
+verde na main (CI run 40669038502). O check de pré-requisitos do workflow
+aborta antes do Playwright se faltar `VITE_SUPABASE_URL`,
+`VITE_SUPABASE_PUBLISHABLE_KEY`, `E2E_EMAIL` ou `E2E_PASSWORD`;
+`E2E_TOTP_SECRET` falha no login (conta tem fator TOTP verified — prova no
+RELATORIO_CI). `E2E_OPERATOR_EMAIL`/`E2E_OPERATOR_PASSWORD` são opcionais
+para o Playwright, mas exigidos pelo job RLS Regression — como esse job está
+verde na main, já existem também. Nenhuma ação pendente.
 
-## 1. Secrets E2E (GitHub Actions)
+## 2. Bitrix OAuth callback vs. gateway JWT — RESOLVIDO ✅
 
-A suíte E2E autenticada não roda sem estes secrets no repositório
-(Settings → Secrets and variables → Actions):
+`supabase/config.toml` já tem `[functions.bitrix24-sync]` com
+`verify_jwt = false` (#114), e o projeto canônico confirma: `bitrix24-sync`
+ACTIVE com verify_jwt = não (`docs/contexto/supabase/edge-functions.md`, branch
+`contexto`). O handler se protege por action (webhook com
+`BITRIX24_WEBHOOK_SECRET`, oauth-* com credenciais próprias, push/sync com auth
+interna). A integração com o Bitrix24 foi descomissionada (#1177/#1217; etapa 017
+de `docs/qa/05-PROGRESSO.md`); resta apagar a função publicada.
 
-| Secret | Para que serve |
-|---|---|
-| `FAST_GRAVACOES_VITE_SUPABASE_PUBLISHABLE_KEY` | chave publishable do Supabase |
-| `FAST_GRAVACOES_E2E_EMAIL` | e-mail do usuário de teste |
-| `FAST_GRAVACOES_E2E_PASSWORD` | senha do usuário de teste |
-| `_2FA_FAST_GRAVACOES_2FA_SEED` | seed TOTP do 2FA do usuário de teste |
+## 3. Rate-limit do ghcr.io nos runners do GitHub
 
-Sem eles, fluxos autenticados (wizard etapa 2, dirty-guard com data, scroll
-restaurado, deep-link pós-login, `?focus=`, opt-out de som) ficam sem cobertura.
+Pulls do registry `ghcr.io` (edge-runtime no deploy, postgres no
+`migration-repair`) estouram `toomanyrequests` (~44k/min compartilhado entre
+todos os IPs de runner do GitHub). Mitigado no `deploy.yml` com retry de 5×
+60s (PR #107) — o deploy ficou verde. Se voltar a falhar com
+`toomanyrequests`, re-rodar o job; o `migration-repair` segue suscetível no
+dump via `supabase db dump` (usa imagem `supabase/postgres`).
 
-## 2. Bitrix OAuth callback vs. gateway JWT
+## 4. Balanço de planos × código (auditoria 28/10/2026)
 
-`supabase/config.toml` tem `verify_jwt = true` para `bitrix24-sync`. O
-redirect do OAuth (`action=oauth-callback`) chega do navegador do Bitrix sem
-Bearer JWT → o gateway responde 401 antes do handler. Para o fluxo OAuth
-funcionar de ponta a ponta é preciso `verify_jwt = false` nessa function — mas
-o config.toml exige validação contra o projeto canônico antes de mudar gateway.
-O handler já se protege (cada action exige a própria credencial), então a
-mudança é segura; falta a validação formal no projeto canônico.
+7 agentes auditaram cada doc de plano contra a main — 547 itens: 202
+implementados, 160 parciais, 171 pendentes, 14 N/A. Detalhe completo em
+`docs/estado/BALANCO-DOCS-2026-10-28.md`. **Reverificado em 10/12/2026**: 19 dos 20 itens da
+lista abaixo já estavam implementados na `main` — ver `docs/estado/REVERIFICACAO-2026-12-10.md`
+(`arquivo:linha` por item). Antes de abrir tarefa para algo desta lista, confira lá primeiro.
+Resumo original de 28/10:
 
-## 3. Reexecução dos workflows pós-merge
-
-Após o merge do PR, os workflows de push da main (CI + Deploy) precisam
-rodar verdes — monitorar na página de Actions. O Deploy aplicará a migration
-`20261019140000_validation_hardening.sql` (corrigida neste PR).
+- **Só o Joaquim resolve**: rotação de credenciais antigas
+  (service-role, DB password, Bitrix/Resend/Twilio), PITR/restore
+  testado, monitor externo, reviewers de Environments, alertas Sentry,
+  branch protection com required checks.
+- **Bugs reais para o próximo sprint**: Web Push sem criptografia real
+  (aes128gcm declarado, payload em texto), JobQRCode↔QRScanner
+  incompatíveis, NotificationsList não marca m-/p- como lidas (o
+  prefixo s-/daily_summaries exige decisão de produto — ver BALANCO),
+  aprovação TPM sem guarda atômica, useMFA.unenroll sem challenge,
+  botões inertes (Novo Item, Aplicar Sequenciamento, Mover OS, envio QR),
+  KanbanBoard bypass do jobsService.
+- **Dívida estrutural**: ~30 painéis com dados fabricados, ~50 itens de
+  código morto, autociclos de barrels, ciclo logger↔client, ~21
+  providers, state machine de jobs só no client, tabelas ausentes
+  (shifts, suppliers, archived_jobs), webhook-handler genérico sem
+  handler real (o mapping Bitrix→jobs já existe no endpoint dedicado),
+  stubs (pdf-generator, image-optimizer), E2E advisory, cobertura ~35%.
