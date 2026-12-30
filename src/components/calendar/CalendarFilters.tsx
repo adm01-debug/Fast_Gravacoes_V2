@@ -42,7 +42,7 @@ function FilterSection({ title, items, selected, onItemToggle }: FilterSectionPr
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <Label className="text-xs uppercase tracking-wide text-muted-foreground">{title}</Label>
+        <span className="text-xs uppercase tracking-wide text-muted-foreground">{title}</span>
         {selected.length > 0 && (
           <button
             onClick={() => selected.forEach(onItemToggle)}
