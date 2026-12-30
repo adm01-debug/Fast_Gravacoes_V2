@@ -9,22 +9,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button, LoadingButton } from "@/components/ui/button";
+import { safeParseInt } from "@/lib/utils";
 
 import {
-  Calendar,
-  Clock,
-  User,
   Package,
-  Palette,
-  Play,
-  Pause,
-  CheckCircle,
-  AlertTriangle,
-  RotateCcw,
   FileText,
   Hash,
   Building,
-  QrCode,
   Copy,
   History,
   DollarSign,
@@ -35,13 +26,13 @@ import {
   X,
   Camera
 } from "lucide-react";
-import { useSchedulingData } from "@/hooks/useSchedulingData";
-import { DbJob, useUpdateJob, useDeleteJob } from "@/hooks/useJobs";
+import { useSchedulingData } from "@/features/jobs";
+import { DbJob, useUpdateJob, useDeleteJob } from "@/features/jobs";
 import { JobQRCode } from "@/components/qrcode/JobQRCode";
-import { useDuplicateJob } from "@/hooks/useDuplicateJob";
-import { useEntityAuditTrail } from "@/hooks/useAuditTrail";
-import { AuditEntryCard } from "@/components/audit/AuditEntryCard";
-import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/components/audit/HistoryPeriodFilter";
+import { useDuplicateJob } from "@/features/jobs";
+import { useEntityAuditTrail } from "@/features/admin";
+import { AuditEntryCard } from "@/features/admin/components/audit/AuditEntryCard";
+import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/features/admin/components/audit/HistoryPeriodFilter";
 import { Skeleton } from "@/components/ui/skeleton";
 import { JobCostsTab } from "./JobCostsTab";
 import { JobTraceabilityTab } from "./JobTraceabilityTab";
@@ -51,7 +42,7 @@ import { JobInfoGrid } from "./JobInfoGrid";
 import { JobQuickActions } from "./JobQuickActions";
 import { useState, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useDataExport } from "@/hooks/useDataExport";
+import { useDataExport } from "@/features/admin";
 import { useConfirmation } from "@/contexts/ConfirmationContext";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -66,7 +57,7 @@ const jobEditSchema = z.object({
   quantity: z.number().min(1, 'Quantidade é obrigatória'),
   gravure_color: z.string().optional(),
   notes: z.string().optional(),
-  priority: z.string(),
+  priority: z.enum(['low', 'medium', 'high', 'urgent']),
 });
 
 type JobEditValues = z.infer<typeof jobEditSchema>;
@@ -78,14 +69,14 @@ interface JobDetailsModalProps {
   onStatusChange?: (jobId: string, newStatus: DbJob['status']) => void;
 }
 
-const priorityColors = {
+const priorityColors: Record<string, string> = {
   urgent: 'bg-priority-urgent/20 text-priority-urgent border-priority-urgent/30',
   high: 'bg-priority-high/20 text-priority-high border-priority-high/30',
   medium: 'bg-priority-medium/20 text-priority-medium border-priority-medium/30',
   low: 'bg-priority-low/20 text-priority-low border-priority-low/30'
 };
 
-const priorityLabels = {
+const priorityLabels: Record<string, string> = {
   urgent: 'Urgente',
   high: 'Alta',
   medium: 'Média',
@@ -124,10 +115,11 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
 
   const technique = getTechniqueById(job.technique_id);
   const machine = getMachineById(job.machine_id);
+  const canDelete = !job.produced_quantity && !job.lost_pieces && ['queue', 'scheduled', 'cancelled'].includes(job.status);
 
   const handleSave = async (data: JobEditValues) => {
     try {
-      await updateJobMutation.mutateAsync({ jobId: job.id, data: data as any });
+      await updateJobMutation.mutateAsync({ jobId: job.id, data });
       toast.success(t('jobs.jobUpdated'));
       setIsEditing(false);
     } catch (error) {
@@ -216,7 +208,9 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                     variant="outline"
                     size="sm"
                     onClick={handleDelete}
-                    className="border-destructive/30 text-destructive hover:bg-destructive/10"
+                    disabled={!canDelete}
+                    title={!canDelete ? 'Não é possível excluir: job possui peças produzidas ou está em andamento' : undefined}
+                    className="border-destructive/30 text-destructive hover:bg-destructive/10 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Trash2 className="h-4 w-4 mr-1" />
                     {t('common.delete')}
@@ -314,7 +308,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                           {...field}
                           type="number"
                           value={value}
-                          onChange={(e) => onChange(parseInt(e.target.value) || 0)}
+                          onChange={(e) => onChange(safeParseInt(e.target.value, 0))}
                           className={errors.quantity ? 'border-destructive' : ''}
                         />
                       )}
@@ -470,7 +464,7 @@ function JobHistoryTab({ jobId }: { jobId: string }) {
     fromDate: period.fromDate,
     toDate: period.toDate,
   });
-  const { exportAuditTrail } = useDataExport('jobs' as any);
+  const { exportAuditTrail } = useDataExport('jobs');
 
   const handleExport = useCallback((format: 'csv' | 'pdf') => {
     exportAuditTrail({
