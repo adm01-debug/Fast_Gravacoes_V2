@@ -33,10 +33,10 @@ export function ScanHistoryPagination({
       </div>
       {totalPages > 1 && (
         <div className="flex items-center gap-1">
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => onPageChange(1)} disabled={currentPage === 1}>
+          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => onPageChange(1)} disabled={currentPage === 1} aria-label="Primeira página">
             <ChevronsLeft className="h-4 w-4" />
           </Button>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => onPageChange(Math.max(1, currentPage - 1))} disabled={currentPage === 1}>
+          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => onPageChange(Math.max(1, currentPage - 1))} disabled={currentPage === 1} aria-label="Página anterior">
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <div className="flex items-center gap-1 px-2">
@@ -47,16 +47,16 @@ export function ScanHistoryPagination({
               else if (currentPage >= totalPages - 2) pageNum = totalPages - 4 + i;
               else pageNum = currentPage - 2 + i;
               return (
-                <Button key={pageNum} variant={currentPage === pageNum ? "default" : "ghost"} size="icon" className="h-8 w-8" onClick={() => onPageChange(pageNum)}>
+                <Button key={pageNum} variant={currentPage === pageNum ? "default" : "ghost"} size="icon" className="h-8 w-8" onClick={() => onPageChange(pageNum)} aria-label={`Página ${pageNum}`} aria-current={currentPage === pageNum ? "page" : undefined}>
                   {pageNum}
                 </Button>
               );
             })}
           </div>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))} disabled={currentPage === totalPages}>
+          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))} disabled={currentPage === totalPages} aria-label="Próxima página">
             <ChevronRight className="h-4 w-4" />
           </Button>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => onPageChange(totalPages)} disabled={currentPage === totalPages}>
+          <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => onPageChange(totalPages)} disabled={currentPage === totalPages} aria-label="Última página">
             <ChevronsRight className="h-4 w-4" />
           </Button>
         </div>
