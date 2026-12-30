@@ -1,5 +1,6 @@
 import { useABCCosts } from '@/hooks/useABCCosts';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DollarSign, PieChart, TrendingDown, Layers } from 'lucide-react';
 import {
@@ -7,7 +8,9 @@ import {
   Pie,
   Cell,
   ResponsiveContainer,
-  Tooltip as RechartsTooltip } from '@/lib/recharts';
+  Tooltip as RechartsTooltip,
+  Legend
+} from 'recharts';
 
 interface JobCostsTabProps {
   jobId: string;
