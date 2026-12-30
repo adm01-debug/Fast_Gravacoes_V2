@@ -41,8 +41,8 @@ export default function SimulationDashboard() {
       });
       setResults(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível concluir a simulação.');
-      setSimulationError(err instanceof Error ? err.message : 'Não foi possível concluir a simulação.');
+      setError(err instanceof Error ? err.message : 'N?o foi poss?vel concluir a simula??o.');
+      setSimulationError(err instanceof Error ? err.message : 'N?o foi poss?vel concluir a simula??o.');
 
     } finally {
       setIsLoading(false);
@@ -218,7 +218,6 @@ export default function SimulationDashboard() {
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
                   <table className="w-full text-[10px]">
-                    <caption className="sr-only">Sucesso e falha por categoria</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Categoria</th><th scope="col" className="py-1 text-right">Sucesso</th><th scope="col" className="py-1 text-right">Falha</th></tr>
                     </thead>
@@ -269,7 +268,6 @@ export default function SimulationDashboard() {
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
                   <table className="w-full text-[10px]">
-                    <caption className="sr-only">Quantidade por grupo</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Grupo</th><th scope="col" className="py-1 text-right">Qtd</th></tr>
                     </thead>

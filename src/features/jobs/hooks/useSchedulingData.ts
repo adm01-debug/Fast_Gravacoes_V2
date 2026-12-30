@@ -5,7 +5,7 @@ import { differenceInMinutes } from 'date-fns';
 import { type Job as DbJob } from '../services/jobsService';
 import { type Technique as DbTechnique } from '../services/techniquesService';
 import { type Machine as DbMachine } from '../../production/services/machinesService';
-import { AUTO_REFRESH_INTERVAL_MS, QUERY_KEYS, STALE_TIMES, calculateRetryDelay, intervaloAuto } from '@/lib/queryConfig';
+import { QUERY_KEYS, STALE_TIMES, calculateRetryDelay } from '@/lib/queryConfig';
 import { createAppError } from '@/lib/errorHandling';
 import { formatDateOnly } from '@/lib/dateUtils';
 import { jobsService } from '../services/jobsService';
@@ -87,10 +87,6 @@ export function useSchedulingData() {
         },
         enabled: isAuthenticated,
         staleTime: STALE_TIMES.DYNAMIC,
-        // Cadencia propria das telas de operacao (Kanban, operador, fila): o
-        // QueryClient nao poe mais toda consulta do app em poll. Vale so para a
-        // lista de OS — perfis, tecnicas e maquinas sao cadastro.
-        refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
         ...RETRY_CONFIG,
       },
     ],

@@ -1,4 +1,3 @@
-import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent } from '@/components/ui/card';
@@ -21,8 +20,6 @@ interface OEERecommendationsProps {
 
 export const OEERecommendations = memo(function OEERecommendations({ data }: OEERecommendationsProps) {
   const navigate = useNavigate();
-  // A.18.73: o toque que troca de tela responde antes da rota montar.
-  const { avancar: avancarImediato } = useNavFeedback();
   const getRecommendations = () => {
     const recommendations = [];
 
@@ -106,7 +103,7 @@ export const OEERecommendations = memo(function OEERecommendations({ data }: OEE
                 variant="ghost"
                 size="sm"
                 className="w-full justify-between text-[10px] font-black uppercase hover:bg-primary/10 hover:text-primary"
-                onPointerDown={avancarImediato} onClick={() => navigate('/tpm')}
+                onClick={() => navigate('/tpm')}
               >
                 Agendar Intervenção
                 <ArrowRight className="h-3 w-3" />
