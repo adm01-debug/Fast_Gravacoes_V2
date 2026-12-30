@@ -36,8 +36,28 @@ describe('useSwipeGesture — sinal fromEdge (A.18.61)', () => {
     render(<Alvo />);
     const el = screen.getByTestId('alvo');
     despertarTouch(el, 'touchstart', 120, 200);
+    // A.18.61: com borda configurada o gesto que nasce fora da borda e descartado
+    // no touchstart, entao nem o arrasto para a direita pode ligar o indicador.
     expect(el.textContent).toBe('false|');
     despertarTouch(el, 'touchmove', 260, 205);
-    expect(el.textContent).toBe('false|right');
+    expect(el.textContent).toBe('false|');
+  });
+
+  it('nao liga fromEdge com borda zero mesmo que o arrasto venha do meio', () => {
+    function AlvoSemBorda() {
+      const { ref, fromEdge, direction } = useSwipeGesture({ edgeWidth: 0 });
+      return (
+        <div data-testid="alvo-sem-borda" ref={ref as React.RefObject<HTMLDivElement>}>
+          {`${fromEdge}|${direction ?? ''}`}
+        </div>
+      );
+    }
+    render(<AlvoSemBorda />);
+    const el = screen.getByTestId('alvo-sem-borda');
+    despertarTouch(el, 'touchstart', 120, 200);
+    // sem borda configurada fromEdge e sempre true (comportamento antigo preservado)
+    expect(el.textContent).toBe('true|');
+    despertarTouch(el, 'touchmove', 220, 205);
+    expect(el.textContent).toMatch(/right$/);
   });
 });
