@@ -17,15 +17,12 @@ interface OEELossesChartProps {
   overallOEE: number;
 }
 
-import { memo } from 'react';
-
-export const OEELossesChart = memo(function OEELossesChart({ 
+export function OEELossesChart({ 
   availabilityLosses, 
   performanceLosses, 
   qualityLosses,
   overallOEE
 }: OEELossesChartProps) {
-
   const data = [
     {
       name: 'OEE Atual',
@@ -126,4 +123,4 @@ export const OEELossesChart = memo(function OEELossesChart({
       </CardContent>
     </Card>
   );
-});
+}

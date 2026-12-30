@@ -10,9 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { OperatorConfirmDialogs } from '@/components/operators/OperatorConfirmDialogs';
-import { OperatorsStats } from '@/components/operators/OperatorsStats';
-import { Users, UserCheck, Phone, Calendar, Settings2, Search, X, UserPlus, Pencil, Clock, Trash2, UserX, Power, Command, Eye, TrendingUp, Trophy, QrCode as QrCodeIcon, Printer } from 'lucide-react';
-import { QRCodeSVG } from 'qrcode.react';
+import { Users, UserCheck, Phone, Calendar, Settings2, Search, X, UserPlus, Pencil, Clock, Trash2, UserX, Power, Command, Eye, TrendingUp, Trophy } from 'lucide-react';
 import { useOperators, OperatorWithProfile } from '@/hooks/useOperators';
 import { useOperatorPresence } from '@/hooks/useOperatorPresence';
 import { useOperatorMachines } from '@/hooks/useOperatorMachines';
@@ -30,10 +28,7 @@ import { OperatorPerformanceTab } from '@/components/operators/OperatorPerforman
 import { OperatorGoalsTab } from '@/components/operators/OperatorGoalsTab';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { SkillsMatrix } from '@/components/operators/SkillsMatrix';
-import { OperatorSkillsModal } from '@/components/operators/OperatorSkillsModal';
-import { ShieldCheck, Trophy as TrophyIcon } from 'lucide-react';
-import { OperatorLeaderboard } from '@/components/operators/OperatorLeaderboard';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const formatLastSeen = (date: Date | undefined) => {
   if (!date) return null;
@@ -58,9 +53,6 @@ export default function OperatorsPage() {
   const [operatorToToggle, setOperatorToToggle] = useState<OperatorWithProfile | null>(null);
   const [operatorToShowDetails, setOperatorToShowDetails] = useState<OperatorWithProfile | null>(null);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
-  const [operatorForQR, setOperatorForQR] = useState<OperatorWithProfile | null>(null);
-  const [operatorForSkills, setOperatorForSkills] = useState<OperatorWithProfile | null>(null);
-  const [isSkillsModalOpen, setIsSkillsModalOpen] = useState(false);
 
   const activeOperators = operators.filter(op => op.is_active);
   const inactiveOperators = operators.filter(op => !op.is_active);
@@ -123,12 +115,10 @@ export default function OperatorsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-display font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Workforce Excellence 10/10</span>
-              </h1>
+              <h1 className="text-2xl font-display font-bold gradient-text">Operadores</h1>
               <FavoriteButton path="/operators" name="Operadores" />
             </div>
-            <p className="text-muted-foreground">Orquestração de capital humano e competências técnicas</p>
+            <p className="text-muted-foreground">Gerencie os operadores e suas permissões de máquinas</p>
           </div>
           
           <div className="flex items-center gap-3">
@@ -148,28 +138,69 @@ export default function OperatorsPage() {
           </div>
         </div>
 
-        <OperatorsStats 
-          total={operators.length} 
-          active={activeOperators.length} 
-          inactive={inactiveOperators.length} 
-          isLoading={isLoading} 
-        />
+        <div className="grid gap-4 md:grid-cols-3">
+          <Card className="glass-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center">
+                  <Users className="h-6 w-6 text-primary-foreground" />
+                </div>
+                <div>
+                  {isLoading ? (
+                    <Skeleton className="h-9 w-16" />
+                  ) : (
+                    <p className="text-3xl font-bold">{operators.length}</p>
+                  )}
+                  <p className="text-sm text-muted-foreground">Total de Operadores</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card className="glass-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-success/20 flex items-center justify-center">
+                  <UserCheck className="h-6 w-6 text-success" />
+                </div>
+                <div>
+                {isLoading ? (
+                    <Skeleton className="h-9 w-16" />
+                  ) : (
+                    <p className="text-3xl font-bold">{activeOperators.length}</p>
+                  )}
+                  <p className="text-sm text-muted-foreground">Ativos</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
-        <Tabs defaultValue="list" className="space-y-6">
-          <TabsList className="glass-card p-1">
-            <TabsTrigger value="list">Lista de Operadores</TabsTrigger>
-            <TabsTrigger value="matrix">Matrix de Polivalência</TabsTrigger>
-            <TabsTrigger value="ranking">Ranking Global</TabsTrigger>
-          </TabsList>
+          <Card className="glass-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-warning/20 flex items-center justify-center">
+                  <UserX className="h-6 w-6 text-warning" />
+                </div>
+                <div>
+                {isLoading ? (
+                    <Skeleton className="h-9 w-16" />
+                  ) : (
+                    <p className="text-3xl font-bold">{inactiveOperators.length}</p>
+                  )}
+                  <p className="text-sm text-muted-foreground">Inativos</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
-          <TabsContent value="list" className="space-y-6 outline-none">
-            <Card className="glass-card">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="h-5 w-5" />
-                  Orquestração de Equipe
-                </CardTitle>
-              </CardHeader>
+        <Card className="glass-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="h-5 w-5" />
+              Lista de Operadores
+            </CardTitle>
+          </CardHeader>
           <CardContent className="space-y-4">
             {/* Search and Filters */}
             <div className="flex flex-col sm:flex-row gap-3">
@@ -402,75 +433,25 @@ export default function OperatorsPage() {
                           <TooltipContent>Remover operador</TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              onClick={() => setOperatorForQR(operator)}
-                              className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10"
-                            >
-                              <QrCodeIcon className="h-4 w-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>Crachá Digital (QR)</TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              onClick={() => {
-                                setOperatorToShowDetails(operator);
-                                setDetailsModalOpen(true);
-                              }}
-                              className="h-8 w-8 text-primary"
-                            >
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>Visualizar Perfil</TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              onClick={() => {
-                                setOperatorForSkills(operator);
-                                setIsSkillsModalOpen(true);
-                              }}
-                              className="h-8 w-8 text-primary hover:bg-primary/10"
-                            >
-                              <ShieldCheck className="h-4 w-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>Competências Técnicas</TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              onClick={() => handleOpenEdit(operator)}
-                              className="h-8 w-8"
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent>Editar Operador</TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => {
+                          setOperatorToShowDetails(operator);
+                          setDetailsModalOpen(true);
+                        }}
+                        className="h-8 w-8 text-primary"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => handleOpenEdit(operator)}
+                        className="h-8 w-8"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
                       <Button
                         size="sm"
                         variant="outline"
@@ -486,59 +467,6 @@ export default function OperatorsPage() {
             )}
           </CardContent>
         </Card>
-      </TabsContent>
-
-      <TabsContent value="matrix" className="outline-none animate-fade-in">
-        <SkillsMatrix />
-      </TabsContent>
-
-      <TabsContent value="ranking" className="outline-none animate-fade-in">
-        <OperatorLeaderboard />
-      </TabsContent>
-    </Tabs>
-
-        {/* Operator QR Badge Dialog */}
-        <Dialog open={!!operatorForQR} onOpenChange={() => setOperatorForQR(null)}>
-          <DialogContent className="sm:max-w-xs text-center p-6">
-            <DialogHeader>
-              <DialogTitle className="text-center font-display font-black uppercase tracking-tighter">Crachá Digital</DialogTitle>
-              <DialogDescription className="text-center">FAST GRAVAÇÕES - Identificação Industrial</DialogDescription>
-            </DialogHeader>
-            <div className="flex flex-col items-center gap-6 py-6 bg-gradient-to-b from-primary/5 to-transparent rounded-2xl border border-primary/10">
-              <Avatar className="h-20 w-20 ring-4 ring-background shadow-lg">
-                <AvatarImage src={operatorForQR?.avatar_url || undefined} />
-                <AvatarFallback className="bg-primary text-primary-foreground text-xl font-bold">
-                  {operatorForQR?.full_name?.substring(0, 2).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              
-              <div className="p-4 bg-white rounded-2xl border-2 border-black shadow-xl">
-                <QRCodeSVG 
-                  value={JSON.stringify({ 
-                    id: operatorForQR?.user_id, 
-                    name: operatorForQR?.full_name, 
-                    type: 'operator_badge' 
-                  })} 
-                  size={160}
-                  level="H"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <p className="text-lg font-black uppercase leading-tight">{operatorForQR?.full_name}</p>
-                <p className="text-[10px] text-muted-foreground uppercase font-black tracking-[0.2em]">{operatorForQR?.role || 'OPERADOR INDUSTRIAL'}</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 gap-2 pt-2">
-              <Button className="gap-2 w-full font-bold" onClick={() => window.print()}>
-                <Printer className="h-4 w-4" /> Imprimir Crachá
-              </Button>
-              <Button variant="ghost" className="text-xs text-muted-foreground" onClick={() => setOperatorForQR(null)}>
-                Fechar
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
 
 
         {/* Operator Details Modal */}
@@ -686,12 +614,6 @@ export default function OperatorsPage() {
           onOpenChange={setIsEditModalOpen}
         />
 
-        <OperatorSkillsModal
-          operator={operatorForSkills}
-          open={isSkillsModalOpen}
-          onOpenChange={setIsSkillsModalOpen}
-        />
-
         <OperatorConfirmDialogs
           operatorToRemove={operatorToRemove}
           operatorToToggle={operatorToToggle}
@@ -699,24 +621,15 @@ export default function OperatorsPage() {
           isToggling={isToggling}
           onRemoveClose={() => setOperatorToRemove(null)}
           onToggleClose={() => setOperatorToToggle(null)}
-          onRemoveConfirm={(reason) => {
+          onRemoveConfirm={() => {
             if (operatorToRemove) {
-              removeOperator({ 
-                operatorId: operatorToRemove.user_id, 
-                operatorName: operatorToRemove.full_name,
-                reason 
-              });
+              removeOperator({ operatorId: operatorToRemove.user_id, operatorName: operatorToRemove.full_name });
               setOperatorToRemove(null);
             }
           }}
-          onToggleConfirm={(reason) => {
+          onToggleConfirm={() => {
             if (operatorToToggle) {
-              toggleActive({ 
-                operatorId: operatorToToggle.user_id, 
-                operatorName: operatorToToggle.full_name, 
-                isActive: !operatorToToggle.is_active,
-                reason
-              });
+              toggleActive({ operatorId: operatorToToggle.user_id, operatorName: operatorToToggle.full_name, isActive: !operatorToToggle.is_active });
               setOperatorToToggle(null);
             }
           }}
