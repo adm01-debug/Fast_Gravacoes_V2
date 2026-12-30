@@ -24,7 +24,7 @@ interface NavButtonProps {
   isActive: boolean;
 }
 
-export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(function NavButton({ item, collapsed, isMobile, isActive }, ref) {
+export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(function NavButton({ item, collapsed, isMobile, isActive }, _ref) {
   const Icon = item.icon;
   const { trigger } = useHapticFeedback();
 

@@ -179,7 +179,7 @@ export function MainLayout({ children }: MainLayoutProps) {
           </Suspense>
 
           {/* Desktop top bar */}
-          <div className="fixed top-4 right-4 z-40 hidden md:flex items-center gap-2" role="toolbar" aria-label="Ações rápidas">
+          <div className="print-hidden fixed top-4 right-4 z-40 hidden md:flex items-center gap-2" role="toolbar" aria-label="Ações rápidas">
             <SectionErrorBoundary section="Favoritos" compact>
               <Suspense fallback={EmptyFallback}>
                 <QuickFavoritesBar />

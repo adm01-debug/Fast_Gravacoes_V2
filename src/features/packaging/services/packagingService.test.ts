@@ -6,6 +6,8 @@ const createSignedUrl = vi.fn();
 const rpc = vi.fn();
 const update = vi.fn();
 const eq = vi.fn();
+const inFilter = vi.fn();
+const selectAfterIn = vi.fn();
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
@@ -14,7 +16,18 @@ vi.mock('@/integrations/supabase/client', () => ({
       from: () => ({ upload, createSignedUrl }),
     },
     rpc: (...args: unknown[]) => rpc(...args),
-    from: () => ({ update: (...args: unknown[]) => { update(...args); return { eq: (...e: unknown[]) => eq(...e) }; } }),
+    from: () => ({
+      update: (...args: unknown[]) => {
+        update(...args);
+        return {
+          eq: (...e: unknown[]) => eq(...e),
+          in: (...i: unknown[]) => {
+            inFilter(...i);
+            return { select: (...s: unknown[]) => selectAfterIn(...s) };
+          },
+        };
+      },
+    }),
   },
 }));
 
@@ -201,5 +214,41 @@ describe('packagingService.registerPackaging', () => {
         approved_quantity: 50,
       }),
     ).rejects.toThrow(/permission denied/);
+  });
+});
+
+describe('packagingService.bulkAssign (A.7.9/A.7.19)', () => {
+  beforeEach(() => {
+    update.mockReset();
+    inFilter.mockReset();
+    selectAfterIn.mockReset();
+  });
+
+  it('conta as linhas que o banco atualizou, nao o tamanho da lista enviada', async () => {
+    selectAfterIn.mockResolvedValue({ data: [{ id: 'a' }, { id: 'b' }], error: null });
+
+    const atualizadas = await packagingService.bulkAssign(['a', 'b', 'c'], 'user-2');
+
+    expect(atualizadas).toBe(2);
+    expect(update).toHaveBeenCalledWith({ assigned_to: 'user-2' });
+    expect(inFilter).toHaveBeenCalledWith('id', ['a', 'b', 'c']);
+    expect(selectAfterIn).toHaveBeenCalledWith('id');
+  });
+
+  it('devolve 0 quando a RLS deixa todas as tarefas de fora', async () => {
+    selectAfterIn.mockResolvedValue({ data: [], error: null });
+
+    await expect(packagingService.bulkAssign(['a', 'b'], 'user-2')).resolves.toBe(0);
+  });
+
+  it('propaga o erro do banco em vez de devolver a contagem pedida', async () => {
+    selectAfterIn.mockResolvedValue({ data: null, error: new Error('permission denied') });
+
+    await expect(packagingService.bulkAssign(['a'], 'user-2')).rejects.toThrow(/permission denied/);
+  });
+
+  it('nao chama o banco quando a lista vem vazia', async () => {
+    await expect(packagingService.bulkAssign([], 'user-2')).resolves.toBe(0);
+    expect(update).not.toHaveBeenCalled();
   });
 });

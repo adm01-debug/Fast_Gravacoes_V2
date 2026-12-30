@@ -279,8 +279,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {record.quality_responses.map((resp: ExecutionRow) => {
-                      const sheet = record.technical_sheet_id ? record.technical_sheet : null;
-                      const crit = record.adjustment_parameters?.quality_checklist?.find((c: ExecutionRow) => c.id === resp.id) ||
+                                            const crit = record.adjustment_parameters?.quality_checklist?.find((c: ExecutionRow) => c.id === resp.id) ||
                                    (record.technical_sheet?.quality_checklist?.find((c: ExecutionRow) => c.id === resp.id));
 
                       return (

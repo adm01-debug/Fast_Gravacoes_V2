@@ -85,12 +85,15 @@ export function FactoryHeatmap({ machines }: { machines: DbMachine[]; techniques
           tabIndex={mapOverflowing ? 0 : undefined}
           className="p-8 overflow-auto"
         >
-          <div className="min-w-[800px] relative aspect-[21/9] bg-muted/20 rounded-2xl border-4 border-dashed border-border/40 p-12 overflow-hidden">
+          {/* A.9.70: a frota ja passou de 48 maquinas e o corte aqui descartava o
+              excedente em silencio, sem aviso. O aspect-ratio fixo + overflow-hidden
+              virou min-h, deixando a grade crescer para baixo com a frota inteira. */}
+          <div className="min-w-[800px] relative min-h-[360px] bg-muted/20 rounded-2xl border-4 border-dashed border-border/40 p-12">
              {/* Grid background */}
-             <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
+             <div className="absolute inset-0 opacity-10 rounded-2xl overflow-hidden" style={{ backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
 
-             <div className="relative z-10 grid grid-cols-8 gap-4 h-full">
-               {machines.slice(0, 48).map((machine, i) => (
+             <div className="relative z-10 grid grid-cols-8 gap-4">
+               {machines.map((machine, i) => (
                  <Tooltip key={machine.id}>
                    <TooltipTrigger asChild>
                      <motion.div
