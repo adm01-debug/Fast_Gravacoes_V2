@@ -47,7 +47,7 @@ export function AppSidebar() {
   const { isMobile } = useDevice();
   const alertCount = useAlertCount();
   const { unreadCount: notificationCount } = useNotifications();
-  const { data: packagingOverdueCount = 0 } = usePackagingOverdueCount();
+  const { data: packagingOverdueCount = 0, isError: packagingOverdueFailed } = usePackagingOverdueCount();
   const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
   const { confirmIfDirty } = useDirtyGuard();
 
@@ -69,22 +69,33 @@ export function AppSidebar() {
     confirmIfDirty(() => { void signOut().then(() => navigate('/auth')); });
   }, [confirmIfDirty, signOut, navigate]);
 
+  // A.8.3: o operador de chao nao precisa do mapa de telas de gestao. Ele
+  // ve' o que executa no turno -- e' o mesmo recorte da Visao Operador, sem
+  // esconder nada que a RLS ja' libera para ele. Coordenador/gerente/admin
+  // seguem com o menu completo.
+  const isOperador = role === 'operator';
+  const OPERADOR_GRUPOS = ['home', 'planning', 'operations', 'team', 'intelligence'];
+  const OPERADOR_TELAS = ['/operator', '/packaging', '/kanban', '/alerts', '/notifications', '/assistant', '/knowledge'];
+
   const filteredNavGroups = useMemo(() => {
-    return navGroups
+    const grupos = isOperador ? navGroups.filter(g => OPERADOR_GRUPOS.includes(g.id)) : navGroups;
+    return grupos
       .map(group => ({
         ...group,
-        items: group.items.filter(item =>
-          !item.allowedRoles || (role && item.allowedRoles.includes(role))
-        )
+        items: group.items.filter(item => {
+          if (item.allowedRoles && !(role && item.allowedRoles.includes(role))) return false;
+          return !isOperador || OPERADOR_TELAS.includes(item.href);
+        })
       }))
       .filter(group => group.items.length > 0);
-  }, [role]);
+  }, [role, isOperador]);
 
   const filteredAdminNavItems = useMemo(() => {
-    return adminNavItems.filter(item =>
-      !item.allowedRoles || (role && item.allowedRoles.includes(role))
-    );
-  }, [role]);
+    return adminNavItems.filter(item => {
+      if (item.allowedRoles && !(role && item.allowedRoles.includes(role))) return false;
+      return !isOperador || OPERADOR_TELAS.includes(item.href);
+    });
+  }, [role, isOperador]);
   const isActive = useCallback((href: string) => {
     if (href === '/') return location.pathname === '/';
     return location.pathname === href || location.pathname.startsWith(href + '/');
@@ -187,7 +198,7 @@ export function AppSidebar() {
 
 
           {!isMobile && (
-            <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} className="h-8 w-8 text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-muted focus:ring-2 focus:ring-primary">
+            <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} className="h-8 w-8 text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-muted">
               {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
             </Button>
           )}
@@ -211,7 +222,7 @@ export function AppSidebar() {
                 </TooltipContent>
               </Tooltip>
             ) : (
-              <Button asChild className="w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg">
+              <Button asChild className="w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg">
                 <Link to="/new-job" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
                   <Plus className="h-5 w-5" />
                   {(!collapsed || isMobile) && <span className="font-black uppercase tracking-[0.2em] text-[10px] leading-none">Novo Agendamento</span>}
@@ -222,7 +233,7 @@ export function AppSidebar() {
         )}
 
         <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative focus:outline-none">
-          <StaggeredList staggerDelay={0.03}>
+          <StaggeredList staggerDelay={0.03} animateOnMount={false}>
             {filteredNavGroups.map((group) => {
               const isGroupActive = activeGroup?.id === group.id;
               return (
@@ -244,6 +255,7 @@ export function AppSidebar() {
                     alertCount={alertCount}
                     notificationCount={notificationCount}
                     packagingOverdueCount={packagingOverdueCount}
+                    packagingOverdueFailed={packagingOverdueFailed}
                     openGroups={openGroups}
                     toggleGroup={toggleGroup}
                   />
@@ -279,7 +291,7 @@ export function AppSidebar() {
                   </p>
                   <div className="flex items-center gap-1">
                     <Shield className="w-2.5 h-2.5 text-primary" />
-                    <p className="text-[9px] font-bold text-primary/80 uppercase tracking-[0.2em]">
+                    <p className="text-[11px] font-bold text-primary/80 uppercase tracking-[0.2em]">
                       {role === 'admin' ? 'Administrador' : role === 'coordinator' ? 'Coordenação' : role === 'manager' ? 'Gestão' : 'Operação'}
                     </p>
                   </div>
@@ -297,7 +309,7 @@ export function AppSidebar() {
                 </p>
                 <div className="flex items-center gap-1">
                   <Shield className="w-2.5 h-2.5 text-primary" />
-                  <p className="text-[9px] font-black text-primary/80 uppercase tracking-[0.2em] truncate">
+                  <p className="text-[11px] font-black text-primary/80 uppercase tracking-[0.2em] truncate">
                     {role === 'admin' ? 'Administrador' : role === 'coordinator' ? 'Coordenação' : role === 'manager' ? 'Gestão' : 'Operação'}
                   </p>
                 </div>

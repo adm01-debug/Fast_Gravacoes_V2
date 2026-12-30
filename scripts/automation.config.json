@@ -1281,6 +1281,54 @@
         "manual"
       ],
       "reason": "Suite node --test do injetor do service worker (etapa 143); mantida no fluxo do npm test."
+    },
+    {
+      "id": "auth-reset-config",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-auth-reset-config.mjs",
+        "scripts/ci/check-auth-reset-config.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-auth-reset-config.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Trava a configuracao [auth] do supabase/config.toml (etapa 297). Depende do config real do projeto; roda manualmente e no job de qualidade."
+    },
+    {
+      "id": "realtime-publication",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-realtime-publication.mjs",
+        "scripts/ci/check-realtime-publication.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-realtime-publication.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Trava a publicacao supabase_realtime contra as assinaturas do app (etapa 298). Com SUPABASE_DB_URL compara com o banco; sem ela roda em modo static."
+    },
+    {
+      "id": "npm-pins-das-edges",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-npm-pins.mjs",
+        "scripts/ci/check-npm-pins.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-npm-pins.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Trava os imports npm: das Edge Functions contra o package.json e o deno.lock (etapa 299). Em 05/12 a CI morreu no deno check --frozen porque o codigo pedia supabase-js 2.119.0 e o lockfile resolve 2.120.0; o verde local so existia por causa do cache do Deno."
     }
   ],
   "ci": [

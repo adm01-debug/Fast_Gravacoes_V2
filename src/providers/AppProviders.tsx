@@ -70,6 +70,14 @@ function ProductDesignFeatureProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// A ordem é significativa — não é alfabética nem estética:
+//   AuthProvider   fornece user; tudo que consulta papel depende dele.
+//   ReauthProvider vem logo depois porque reaproveita a sessão do Auth.
+//   OfflineSync precisa vir antes de Notification/WebSocket: as filas de
+//                  escrita offline são o que evita perda de produção no kiosk.
+//   NetworkStatus  é lido por OfflineSync e pelos indicadores de layout.
+//   WebSocket      expõe o status do socket de tempo real ao kiosk.
+//   Notifications  e os providers de UX ficam por último: consomem os demais.
 const APP_PROVIDERS: ComponentType<{ children: ReactNode }>[] = [
   ThemeContextProvider,
   TransitionConfigProvider,

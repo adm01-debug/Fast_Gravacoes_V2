@@ -152,7 +152,7 @@ export function InventoryHistoryTable() {
                 </td>
                 <td className="p-4">
                   <Badge variant="outline" className={cn(
-                    "text-[9px] font-black uppercase tracking-tighter",
+                    "text-[11px] font-black uppercase tracking-tighter",
                     m.type === 'IN' ? "text-success border-success/20 bg-success/5" :
                     m.type === 'OUT' ? "text-red-500 border-red-500/20 bg-red-500/5" :
                     m.type === 'TRANSFER' ? "text-blue-500 border-blue-500/20 bg-blue-500/5" :

@@ -7,6 +7,7 @@ import { DateRangePicker } from '@/components/ui/date-range-picker';
 import { DateRange } from 'react-day-picker';
 import { startOfDay, endOfDay } from 'date-fns';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { ResponsiveGrid } from '@/components/layout/ResponsiveContainer';
 import { StatsCard } from '@/components/dashboard/StatsCard';
 import { useOperatorDashboardData } from '@/features/production';
 import { useDashboardLayout, WidgetConfig } from '@/hooks/useDashboardLayout';
@@ -45,6 +46,7 @@ const DashboardExport = lazyWithRetry(() => import('@/components/dashboard/Dashb
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
+import { ResumeCard } from '@/components/dashboard/ResumeCard';
 import {
   Calendar,
   CheckCircle2,
@@ -281,6 +283,11 @@ const Index = () => {
             />
           </div>
         </div>
+
+        {/* A.18.130: retomada — ultima tela e ordens em andamento. */}
+        <SectionErrorBoundary compact>
+          <ResumeCard />
+        </SectionErrorBoundary>
 
         <GamificationBanner />
         {/* O cartao "Acoes Rapidas" e renderizado uma vez so, dentro do grid de
@@ -520,23 +527,23 @@ const Index = () => {
           {/* Intelligence & Insights Tab */}
           <TabsContent value="intelligence" className="flex-1 mt-4 min-h-0">
             <ScrollArea className="h-full">
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 pr-2">
+              <ResponsiveGrid variant="dashboard" gap="md" className="pr-2">
                 <PredictiveAnalyticsWidget />
                 <OEELoadTrendWidget />
                 <AlertsWidget />
-              </div>
+              </ResponsiveGrid>
             </ScrollArea>
           </TabsContent>
 
           {/* Team Tab */}
           <TabsContent value="team" className="flex-1 mt-4 min-h-0">
             <ScrollArea className="h-full">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pr-2">
+              <ResponsiveGrid variant="two-column" gap="md" className="pr-2">
                 <LeaderboardWidget />
                 <ShiftHandoverWidget />
                 <OperatorGoalsWidget />
                 <DailySummaryCard />
-              </div>
+              </ResponsiveGrid>
             </ScrollArea>
           </TabsContent>
 

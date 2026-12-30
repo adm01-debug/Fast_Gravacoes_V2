@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, useMemo, ReactNode } from 'react';
 import { settingsSchema } from '@/schemas/settingsSchema';
 
 interface UserPreferences {
@@ -58,6 +58,12 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
       return next;
     });
   }, []);
+
+  // A.18.84: densidade real — index.css reage a html[data-density="compact"].
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.dataset.density = preferences.compactMode ? 'compact' : 'comfortable';
+  }, [preferences.compactMode]);
 
   const resetPreferences = useCallback(() => {
     setPreferences(defaultPreferences);

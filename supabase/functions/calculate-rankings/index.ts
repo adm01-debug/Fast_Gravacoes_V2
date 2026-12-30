@@ -33,16 +33,13 @@ serve(async (req: Request): Promise<Response> => {
   // papel ativo. O criterio de papel e unico e vem do middleware comum
   // (_shared/auth.ts) — antes havia duas verificacoes com listas diferentes na
   // mesma funcao, e a primeira aceitava papel revogado (sem is_active).
-  const cronApiKey = Deno.env.get("CRON_API_KEY");
-  const authHeader = req.headers.get("authorization") || req.headers.get("Authorization");
-  const providedKey = req.headers.get("x-api-key") || authHeader?.match(/^Bearer\s+(.+)$/i)?.[1];
-  const isCronKey = !!cronApiKey && providedKey === cronApiKey;
+  //
   // Chamadas de cron no padrao dual-header (Bearer service_role +
   // x-cron-secret) nao resolvem usuario — o segredo precisa ser avaliado ANTES
   // do getUser, senao o Bearer service_role vira 401 e o x-cron-secret nunca e
-  // consultado.
-  const isCron = isCronKey ||
-    !requireCronSecret(req, { failClosed: true, corsHeaders });
+  // consultado. A porta antiga (CRON_API_KEY) saiu: a variavel nunca existiu,
+  // entao so adicionava um caminho que nao podia aceitar ninguem.
+  const isCron = !requireCronSecret(req, { failClosed: true, corsHeaders });
 
   if (!isCron) {
     const auth = await authenticate(req, {
@@ -260,7 +257,9 @@ serve(async (req: Request): Promise<Response> => {
           achievement_type: `top_${rankingType}`,
           achievement_name: achievementNames[rankingType] || "Top Performer",
           description: `Primeiro lugar no ranking ${rankingType} com ${topOperator.total_points} pontos`,
-          icon: "🏆",
+          // A.8.30 — a chave, nao o emoji: GamificationPage.tsx:24-32 mapeia
+          // 'trophy'|'medal'|'star'|... para o icone lucide.
+          icon: "trophy",
           points: rankingType === "monthly" ? 500 : rankingType === "weekly" ? 200 : 50,
           achieved_at: new Date().toISOString(),
           period_start: periodStart.toISOString(),
@@ -285,7 +284,7 @@ serve(async (req: Request): Promise<Response> => {
               achievement_type: "quality_master",
               achievement_name: "Mestre da Qualidade",
               description: `Taxa de qualidade de ${ranking.quality_rate}% com ${ranking.total_produced} peças produzidas`,
-              icon: "⭐",
+              icon: "star",
               points: 100,
               achieved_at: new Date().toISOString(),
               period_start: periodStart.toISOString(),

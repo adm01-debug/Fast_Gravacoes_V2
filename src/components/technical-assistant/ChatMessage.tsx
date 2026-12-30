@@ -3,10 +3,10 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson } from "lucide-react";
 import { SafetyAlert } from './SafetyAlert';
+import { VoiceFeedbackButton } from '@/components/voice/VoiceCommands';
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MermaidDiagram, ParameterTable } from './TechnicalArtifacts';
-import { VoiceFeedbackButton } from '@/components/voice/VoiceCommands';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { extrairParametros } from '@/components/technical-assistant/diagnosticParameters';
@@ -140,6 +140,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
       await navigator.clipboard.writeText(resumo);
       setShared(true);
       setTimeout(() => setShared(false), 2000);
+
       toast.success("Diagnóstico copiado para compartilhar");
     } catch (erro) {
       // Fechar a folha de compartilhamento do sistema cai aqui e nao e erro.
@@ -236,6 +237,9 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                 </button>
                 <VoiceFeedbackButton text={content} />
                 <button onClick={() => { void handleShare(); }} className={cn("p-1.5 rounded-md hover:bg-muted transition-colors", shared ? "text-success" : "text-muted-foreground")} title="Compartilhar diagnóstico" aria-label="Compartilhar diagnóstico">{shared ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Share2 className="h-3.5 w-3.5" />}</button>
+                {/* Operador com as maos ocupadas ouve a resposta. */}
+                <VoiceFeedbackButton text={content} />
+
                 <div className="w-px h-3 bg-border/50 mx-0.5" />
                 <button 
                   onClick={() => setFeedback('up')} 
@@ -253,7 +257,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
             </div>
             
             <div className="flex gap-2">
-              <Button onClick={handleExportJson} size="sm" variant="outline" className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 bg-primary/5 border-primary/20 text-primary hover:bg-primary/10 transition-all">
+              <Button onClick={handleExportJson} size="sm" variant="outline" className="h-7 text-[11px] font-black uppercase tracking-widest gap-1.5 bg-primary/5 border-primary/20 text-primary hover:bg-primary/10 transition-all">
                 <FileJson className="h-3 w-3" />
                 Gerar JSON
               </Button>
@@ -265,7 +269,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                     aria-label="Ordem de servico que recebe os parametros"
                     value={targetJobId}
                     onChange={(e) => setTargetJobId(e.target.value)}
-                    className="h-7 rounded-md border border-border/50 bg-background px-1.5 text-[9px] font-bold uppercase tracking-widest text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="h-7 rounded-md border border-border/50 bg-background px-1.5 text-[11px] font-bold uppercase tracking-widest text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     {(jobs ?? []).map((item) => (
                       <option key={item.id} value={item.id}>{item.order_number}</option>
@@ -275,7 +279,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                     onClick={() => { void handleApplyParameters(); }}
                     disabled={updateJob.isPending}
                     size="sm"
-                    className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 shadow-lg shadow-primary/10 transition-all hover:scale-105 active:scale-95"
+                    className="h-7 text-[11px] font-black uppercase tracking-widest gap-1.5 shadow-lg shadow-primary/10 transition-all hover:scale-105 active:scale-95"
                   >
                     <Zap className="h-3 w-3" />
                     {updateJob.isPending ? 'Anotando...' : 'Aplicar Parametros'}

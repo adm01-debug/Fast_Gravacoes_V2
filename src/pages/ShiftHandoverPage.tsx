@@ -23,6 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { useAuth } from '@/features/auth';
 import {
@@ -82,7 +83,7 @@ export default function ShiftHandoverPage() {
   });
 
   // Fetch current/recent handovers
-  const { data: handovers, isLoading: loadingHandovers, refetch } = useShiftHandovers({
+  const { data: handovers, isLoading: loadingHandovers, error: handoversError, refetch } = useShiftHandovers({
     date: activeTab === 'history' ? undefined : selectedDate,
     machineId: selectedMachine !== 'all' ? selectedMachine : undefined,
     status: statusFilter !== 'all' ? statusFilter : undefined,
@@ -294,7 +295,16 @@ export default function ShiftHandoverPage() {
 
           {/* Handovers List */}
           <div className="grid gap-4">
-            {loadingHandovers ? (
+            {handoversError && !loadingHandovers ? (
+              // Sem este ramo a falha caia em "nenhum handover", indistinguivel
+              // de plantao sem passagem registrada.
+              <EmptyState
+                variant="error"
+                title="Nao foi possivel carregar as passagens de plantao"
+                description="A leitura falhou, entao a lista vazia nao significa que nada foi registrado. Nada foi alterado: tente novamente."
+                action={{ label: "Tentar novamente", onClick: () => void refetch() }}
+              />
+            ) : loadingHandovers ? (
               Array(3).fill(0).map((_, i) => (
                 <Card key={i}>
                   <CardContent className="pt-4">

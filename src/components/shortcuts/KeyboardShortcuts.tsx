@@ -45,6 +45,33 @@ export function useKeyboardShortcuts() {
   return context;
 }
 
+const CAMADAS_ABERTAS = '[role="dialog"], [role="alertdialog"], [role="menu"], [data-radix-popper-content-wrapper]';
+
+/**
+ * Fecha a camada mais alta aberta (dialog, alertdialog, menu, popover),
+ * disparando o Esc no proprio elemento para o Radix executar o `onOpenChange`.
+ * Devolve `true` quando havia algo para fechar.
+ */
+function fecharCamadaAberta() {
+  if (typeof document === 'undefined') return false;
+  const camadas = Array.from(document.querySelectorAll<HTMLElement>(CAMADAS_ABERTAS)).filter(
+    (el) => !el.hasAttribute('data-state') || el.getAttribute('data-state') === 'open'
+  );
+  if (camadas.length === 0) return false;
+
+  const alvo = camadas[camadas.length - 1];
+  const evt = new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true });
+  // Imita o evento de uma tecla real. Importante: `stopPropagation` no proprio
+  // alvo impede o evento de voltar para o handler global deste provider
+  // (que escuta em `window`) e reagir em loop.
+  const parar = (e: Event) => e.stopPropagation();
+  alvo.addEventListener('keydown', parar);
+  (document.activeElement as HTMLElement | null)?.blur?.();
+  alvo.dispatchEvent(evt);
+  alvo.removeEventListener('keydown', parar);
+  return true;
+}
+
 export function KeyboardShortcutsProvider({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const { confirmIfDirty } = useDirtyGuard();
@@ -69,7 +96,11 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
 
       // View
       { keys: ["t"], description: "Alternar Tema", action: () => setTheme(theme === "dark" ? "light" : "dark"), category: "view" },
-      { keys: ["Escape"], description: "Fechar Modal/Dialog", action: () => {}, category: "view" },
+      // A.18.91/A.18b.1: era `action: () => {}` — a ajuda prometia fechar o
+      // modal e o Esc nao fazia nada. Fecha o dialogo/popover/menu aberto no
+      // topo da pilha (Radix escuta Esc so no proprio conteudo, entao quando o
+      // foco esta fora dele nada acontecia).
+      { keys: ["Escape"], description: "Fechar Modal/Dialog", action: fecharCamadaAberta, category: "view" },
 
       // Help
       { keys: ["?"], description: "Mostrar Atalhos", action: () => setIsHelpOpen(true), category: "help" },
@@ -105,6 +136,14 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       if (["Shift", "Control", "Alt", "Meta", "CapsLock"].includes(e.key)) return;
 
       const key = e.key.toLowerCase();
+
+      // Esc fecha a camada aberta e nao entra na sequencia de teclas
+      // (senao ficaria "escaping" o buffer do proximo atalho g+…).
+      if (key === 'escape' && fecharCamadaAberta()) {
+        e.preventDefault();
+        setKeySequence([]);
+        return;
+      }
 
       // Clear timeout and add key to sequence
       if (sequenceTimeout.current) {
