@@ -52,7 +52,6 @@ export function JobBlock({ job, position, hasConflict, ghost, onClick, draggable
           {...listeners}
           {...attributes}
           onClick={handleJobClick}
-          data-focus-id={job.id}
           // A.18.115: "1023" saia como "mil e vinte e tres" e "14:30" como "catorze
           // dois pontos trinta". A forma falada diz OS digito por digito e o horario
           // por extenso; o texto visual do bloco nao muda.
