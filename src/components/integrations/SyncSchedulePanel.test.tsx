@@ -93,7 +93,7 @@ describe('SyncSchedulePanel — sistemas que dao para agendar', () => {
     const sistema = await screen.findByLabelText('Sistema a sincronizar');
     expect(
       Array.from(sistema.querySelectorAll('option')).map((o) => o.getAttribute('value')),
-    ).toEqual(['bitrix24', 'cadastros']);
+    ).toEqual(['cadastros']);
   });
 
   it('nao oferece mais o nome legado "erp" para agendar', async () => {
@@ -147,7 +147,7 @@ describe('SyncSchedulePanel — falha ao rodar agora', () => {
     comAgenda([
       {
         id: 'ag-1',
-        integracao: 'bitrix24',
+        integracao: 'cadastros',
         descricao_horario: 'A cada 1 hora',
         ativo: true,
         ultima_execucao: null,
