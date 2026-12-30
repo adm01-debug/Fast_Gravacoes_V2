@@ -89,8 +89,44 @@ export function useHotkeys(
   }, [enabled, preventDefault]);
 }
 
-// Note: useFocusTrap is available from '@/hooks/use-focus-trap'
-// Use that for focus trap functionality
+// Focus trap
+export function useFocusTrap(isActive: boolean) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isActive || !containerRef.current) return;
+
+    const container = containerRef.current;
+    const focusableElements = container.querySelectorAll<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    const firstElement = focusableElements[0];
+    const lastElement = focusableElements[focusableElements.length - 1];
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+
+      if (event.shiftKey) {
+        if (document.activeElement === firstElement) {
+          event.preventDefault();
+          lastElement?.focus();
+        }
+      } else {
+        if (document.activeElement === lastElement) {
+          event.preventDefault();
+          firstElement?.focus();
+        }
+      }
+    };
+
+    container.addEventListener('keydown', handleKeyDown);
+    firstElement?.focus();
+
+    return () => container.removeEventListener('keydown', handleKeyDown);
+  }, [isActive]);
+
+  return containerRef;
+}
 
 // Arrow key navigation
 export function useArrowNavigation<T extends HTMLElement>(
@@ -151,7 +187,7 @@ export function useEnterKey(handler: () => void, enabled = true) {
 // Key sequence (e.g., Konami code)
 export function useKeySequence(sequence: string[], handler: () => void, timeout = 2000) {
   const inputSequence = useRef<string[]>([]);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout>();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -205,7 +241,7 @@ export function useTypeAhead<T>(
   const { timeout = 500 } = options;
   const [query, setQuery] = useState('');
   const [matchIndex, setMatchIndex] = useState(-1);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout>();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

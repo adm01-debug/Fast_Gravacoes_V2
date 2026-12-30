@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
 type SetValue<T> = T | ((prevValue: T) => T);
 
@@ -6,70 +6,55 @@ export function useLocalStorage<T>(
   key: string,
   initialValue: T
 ): [T, (value: SetValue<T>) => void, () => void] {
-  // Use ref to avoid re-creating readValue on each render
-  const initialValueRef = useRef(initialValue);
-  
   const readValue = useCallback((): T => {
     if (typeof window === 'undefined') {
-      return initialValueRef.current;
+      return initialValue;
     }
 
     try {
       const item = window.localStorage.getItem(key);
-      return item ? (JSON.parse(item) as T) : initialValueRef.current;
+      return item ? (JSON.parse(item) as T) : initialValue;
     } catch (error) {
-      if (import.meta.env.DEV) {
-        console.warn(`Error reading localStorage key "${key}":`, error);
-      }
-      return initialValueRef.current;
+      console.warn(`Error reading localStorage key "${key}":`, error);
+      return initialValue;
     }
-  }, [key]);
+  }, [initialValue, key]);
 
-  // Initialize state with the value from localStorage
-  const [storedValue, setStoredValue] = useState<T>(() => readValue());
-
-  // Store the latest value in a ref to avoid stale closures in setValue
-  const storedValueRef = useRef(storedValue);
-  storedValueRef.current = storedValue;
+  const [storedValue, setStoredValue] = useState<T>(readValue);
 
   const setValue = useCallback((value: SetValue<T>) => {
     try {
-      const valueToStore = value instanceof Function ? value(storedValueRef.current) : value;
+      const valueToStore = value instanceof Function ? value(storedValue) : value;
       setStoredValue(valueToStore);
-      storedValueRef.current = valueToStore;
       if (typeof window !== 'undefined') {
         window.localStorage.setItem(key, JSON.stringify(valueToStore));
         window.dispatchEvent(new StorageEvent('local-storage', { key }));
       }
     } catch (error) {
-      if (import.meta.env.DEV) {
-        console.warn(`Error setting localStorage key "${key}":`, error);
-      }
+      console.warn(`Error setting localStorage key "${key}":`, error);
     }
-  }, [key]);
+  }, [key, storedValue]);
 
   const removeValue = useCallback(() => {
     try {
       if (typeof window !== 'undefined') {
         window.localStorage.removeItem(key);
-        setStoredValue(initialValueRef.current);
-        storedValueRef.current = initialValueRef.current;
+        setStoredValue(initialValue);
         window.dispatchEvent(new StorageEvent('local-storage', { key }));
       }
     } catch (error) {
-      if (import.meta.env.DEV) {
-        console.warn(`Error removing localStorage key "${key}":`, error);
-      }
+      console.warn(`Error removing localStorage key "${key}":`, error);
     }
-  }, [key]);
+  }, [key, initialValue]);
 
-  // Listen for changes from other tabs/windows
+  useEffect(() => {
+    setStoredValue(readValue());
+  }, [readValue]);
+
   useEffect(() => {
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === key || event.type === 'local-storage') {
-        const newValue = readValue();
-        setStoredValue(newValue);
-        storedValueRef.current = newValue;
+        setStoredValue(readValue());
       }
     };
 

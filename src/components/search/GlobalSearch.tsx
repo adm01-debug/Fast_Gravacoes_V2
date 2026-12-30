@@ -98,100 +98,23 @@ const mockSearch = async (query: string, filters: SearchFilter): Promise<SearchR
   return results.sort((a, b) => b.relevance - a.relevance);
 };
 
-// ============================================================
-// Global Search State Management with Singleton Pattern
-// ============================================================
-// This prevents "Maximum update depth exceeded" by ensuring only
-// ONE keyboard listener is registered across all component instances
-
-// Singleton state - shared across all hook instances
-const globalSearchState = {
-  isOpen: false,
-  listeners: new Set<(isOpen: boolean) => void>(),
-  keyboardListenerRegistered: false,
-  notifyScheduled: false,
-};
-
-function notifyListeners(isOpen: boolean) {
-  // Idempotência: evita loops caso algum componente dispare onOpenChange repetidamente
-  if (globalSearchState.isOpen === isOpen) return;
-  
-  // Debounce: evita múltiplas notificações no mesmo tick
-  if (globalSearchState.notifyScheduled) return;
-  globalSearchState.notifyScheduled = true;
-
-  globalSearchState.isOpen = isOpen;
-  
-  // Usar microtask para agrupar updates e evitar loops
-  queueMicrotask(() => {
-    globalSearchState.notifyScheduled = false;
-    globalSearchState.listeners.forEach((listener) => listener(globalSearchState.isOpen));
-  });
-}
-
-function registerKeyboardShortcut() {
-  if (globalSearchState.keyboardListenerRegistered) return;
-  
-  const handleKeyDown = (e: KeyboardEvent) => {
-    // Cmd+/ or Ctrl+/ to open search
-    if ((e.metaKey || e.ctrlKey) && e.key === '/') {
-      e.preventDefault();
-      notifyListeners(true);
-    }
-    // Cmd+K or Ctrl+K as alternative
-    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-      e.preventDefault();
-      notifyListeners(true);
-    }
-  };
-
-  window.addEventListener('keydown', handleKeyDown);
-  globalSearchState.keyboardListenerRegistered = true;
-}
-
+// Custom hook for search
 export function useGlobalSearch() {
-  const [isOpen, setIsOpen] = useState(globalSearchState.isOpen);
-  
-  // Subscribe to global state changes
-  useEffect(() => {
-    const listener = (newIsOpen: boolean) => setIsOpen(newIsOpen);
-    globalSearchState.listeners.add(listener);
-    
-    // Register keyboard shortcut once
-    registerKeyboardShortcut();
-    
-    return () => {
-      globalSearchState.listeners.delete(listener);
-    };
-  }, []);
-
-  // Wrapper that updates both local and global state
-  const setIsOpenGlobal = useCallback((open: boolean) => {
-    notifyListeners(open);
-  }, []);
-
-  return {
-    isOpen,
-    setIsOpen: setIsOpenGlobal,
-  };
-}
-
-// Internal hook for search dialog state - not exposed externally
-function useSearchDialogState() {
+  const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [filterType, setFilterType] = useState<string | null>(null);
-  const [filterDateRange, setFilterDateRange] = useState<'all' | 'today' | 'week' | 'month'>('all');
-  const [filterStatus, setFilterStatus] = useState<string | null>(null);
+  const [filters, setFilters] = useState<SearchFilter>({
+    type: null,
+    dateRange: 'all',
+    status: null,
+  });
   const [recentSearches, setRecentSearches] = useLocalStorage<string[]>('recent-searches', []);
   
   const debouncedQuery = useDebounce(query, 300);
 
-  // Perform search - using primitive dependencies to avoid infinite loop
+  // Perform search
   useEffect(() => {
-    let cancelled = false;
-    
     const search = async () => {
       if (!debouncedQuery) {
         setResults([]);
@@ -200,33 +123,18 @@ function useSearchDialogState() {
 
       setIsLoading(true);
       try {
-        const currentFilters: SearchFilter = {
-          type: filterType,
-          dateRange: filterDateRange,
-          status: filterStatus,
-        };
-        const searchResults = await mockSearch(debouncedQuery, currentFilters);
-        if (!cancelled) {
-          setResults(searchResults);
-        }
+        const searchResults = await mockSearch(debouncedQuery, filters);
+        setResults(searchResults);
       } catch (error) {
-        if (import.meta.env.DEV) console.error('Search error:', error);
-        if (!cancelled) {
-          setResults([]);
-        }
+        console.error('Search error:', error);
+        setResults([]);
       } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
+        setIsLoading(false);
       }
     };
 
     search();
-    
-    return () => {
-      cancelled = true;
-    };
-  }, [debouncedQuery, filterType, filterDateRange, filterStatus]);
+  }, [debouncedQuery, filters]);
 
   // Add to recent searches
   const addToRecent = useCallback((searchQuery: string) => {
@@ -242,45 +150,22 @@ function useSearchDialogState() {
     setRecentSearches([]);
   }, [setRecentSearches]);
 
-  // Reset state
-  const reset = useCallback(() => {
-    setQuery('');
-    setFilterType(null);
-    setFilterDateRange('all');
-    setFilterStatus(null);
-  }, []);
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === '/') {
+        e.preventDefault();
+        setIsOpen(true);
+      }
+    };
 
-  // Stable filters object for external consumption
-  const filters = useMemo<SearchFilter>(() => ({
-    type: filterType,
-    dateRange: filterDateRange,
-    status: filterStatus,
-  }), [filterType, filterDateRange, filterStatus]);
-
-  // Use ref to access current filter values without recreating callback
-  const filtersRef = useRef({ filterType, filterDateRange, filterStatus });
-  filtersRef.current = { filterType, filterDateRange, filterStatus };
-
-  // Stable setter that updates individual filter states - NO dependencies to avoid infinite loop
-  const setFilters = useCallback((updater: SearchFilter | ((prev: SearchFilter) => SearchFilter)) => {
-    const current = filtersRef.current;
-    if (typeof updater === 'function') {
-      const newFilters = updater({ 
-        type: current.filterType, 
-        dateRange: current.filterDateRange, 
-        status: current.filterStatus 
-      });
-      setFilterType(newFilters.type);
-      setFilterDateRange(newFilters.dateRange);
-      setFilterStatus(newFilters.status);
-    } else {
-      setFilterType(updater.type);
-      setFilterDateRange(updater.dateRange);
-      setFilterStatus(updater.status);
-    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   return {
+    isOpen,
+    setIsOpen,
     query,
     setQuery,
     results,
@@ -290,7 +175,6 @@ function useSearchDialogState() {
     recentSearches,
     addToRecent,
     clearRecent,
-    reset,
   };
 }
 
@@ -300,14 +184,8 @@ interface GlobalSearchDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-// Memoize to prevent re-renders from parent state changes
-export const GlobalSearchDialog = React.memo(function GlobalSearchDialog({ 
-  isOpen, 
-  onOpenChange 
-}: GlobalSearchDialogProps) {
+export function GlobalSearchDialog({ isOpen, onOpenChange }: GlobalSearchDialogProps) {
   const navigate = useNavigate();
-  
-  // Use the internal search state hook - NOT the global one to avoid double event listeners
   const {
     query,
     setQuery,
@@ -318,33 +196,30 @@ export const GlobalSearchDialog = React.memo(function GlobalSearchDialog({
     recentSearches,
     addToRecent,
     clearRecent,
-    reset,
-  } = useSearchDialogState();
+  } = useGlobalSearch();
 
   const inputRef = useRef<HTMLInputElement>(null);
-  
-  // Track previous isOpen to detect close
-  const wasOpen = useRef(isOpen);
 
   // Handle result selection
   const handleSelect = useCallback((result: SearchResult) => {
     addToRecent(query);
     navigate(result.path);
     onOpenChange(false);
-  }, [query, addToRecent, navigate, onOpenChange]);
+    setQuery('');
+  }, [query, addToRecent, navigate, onOpenChange, setQuery]);
 
   // Handle recent search selection
   const handleRecentSelect = useCallback((searchQuery: string) => {
     setQuery(searchQuery);
   }, [setQuery]);
 
-  // Reset on close - using ref to avoid unnecessary effect triggers
+  // Reset on close
   useEffect(() => {
-    if (wasOpen.current && !isOpen) {
-      reset();
+    if (!isOpen) {
+      setQuery('');
+      setFilters({ type: null, dateRange: 'all', status: null });
     }
-    wasOpen.current = isOpen;
-  }, [isOpen, reset]);
+  }, [isOpen, setQuery, setFilters]);
 
   // Group results by type
   const groupedResults = useMemo(() => {
@@ -577,30 +452,32 @@ export const GlobalSearchDialog = React.memo(function GlobalSearchDialog({
       </div>
     </CommandDialog>
   );
-});
+}
 
 // Search trigger button
 interface GlobalSearchTriggerProps {
   className?: string;
 }
 
-export const GlobalSearchTrigger = React.memo(function GlobalSearchTrigger({ className }: GlobalSearchTriggerProps) {
-  // Use the global search hook which handles keyboard shortcut
-  const { isOpen, setIsOpen } = useGlobalSearch();
+export function GlobalSearchTrigger({ className }: GlobalSearchTriggerProps) {
+  const [isOpen, setIsOpen] = useState(false);
 
-  // Stable callback to prevent re-renders in Dialog
-  const handleOpenChange = useCallback((open: boolean) => {
-    setIsOpen(open);
-  }, [setIsOpen]);
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === '/') {
+        e.preventDefault();
+        setIsOpen(true);
+      }
+    };
 
-  const handleClick = useCallback(() => {
-    setIsOpen(true);
-  }, [setIsOpen]);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   return (
     <>
       <button
-        onClick={handleClick}
+        onClick={() => setIsOpen(true)}
         className={cn(
           "flex items-center gap-2 px-3 py-2 rounded-lg",
           "bg-muted/50 hover:bg-muted transition-colors",
@@ -614,7 +491,7 @@ export const GlobalSearchTrigger = React.memo(function GlobalSearchTrigger({ cla
           ⌘/
         </kbd>
       </button>
-      <GlobalSearchDialog isOpen={isOpen} onOpenChange={handleOpenChange} />
+      <GlobalSearchDialog isOpen={isOpen} onOpenChange={setIsOpen} />
     </>
   );
-});
+}

@@ -9,7 +9,7 @@ const ACTIVITY_TIMEOUT_MINUTES = 60;
 export function useSessionManager() {
   const { user, signOut } = useAuth();
   const lastActivityRef = useRef<Date>(new Date());
-  const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Update last activity on user interaction
   const updateActivity = useCallback(() => {
@@ -42,7 +42,7 @@ export function useSessionManager() {
       }
 
       if (data.session) {
-        if (import.meta.env.DEV) console.log('Session refreshed successfully');
+        console.log('Session refreshed successfully');
       }
     } catch (error) {
       console.error('Session refresh error:', error);
