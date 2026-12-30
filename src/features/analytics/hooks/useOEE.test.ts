@@ -4,30 +4,24 @@ import { useOEE } from '@/features/production';
 import * as useSchedulingDataHook from '@/features/jobs';
 import * as useBusinessConfigHook from '@/features/admin';
 
-vi.mock('@/features/jobs', async (importOriginal) => {
-  const actual = await importOriginal() as Record<string, unknown>;
-  return { ...actual, useSchedulingData: vi.fn() };
-});
+vi.mock('./useSchedulingData', () => ({
+  useSchedulingData: vi.fn(),
+}));
 
-vi.mock('@/features/admin', async (importOriginal) => {
-  const actual = await importOriginal() as Record<string, unknown>;
-  return { ...actual, useBusinessConfig: vi.fn() };
-});
+vi.mock('./useBusinessConfig', () => ({
+  useBusinessConfig: vi.fn(),
+}));
 
 describe('useOEE', () => {
   it('should calculate OEE components correctly', () => {
-    const now = new Date();
-    const start = new Date(now);
-    start.setHours(8, 0, 0, 0);
-    const end = new Date(now);
-    end.setHours(9, 0, 0, 0);
+    const today = new Date().toISOString();
     const mockJobs = [
       { 
         id: '1', 
         machine_id: 'm1', 
         status: 'finished', 
-        actual_start_time: start.toISOString(), 
-        actual_end_time: end.toISOString(), // 60 mins
+        actual_start_time: '2026-05-16T08:00:00Z', 
+        actual_end_time: '2026-05-16T09:00:00Z', // 60 mins
         estimated_duration: 50, 
         quantity: 100, 
         produced_quantity: 95, 
