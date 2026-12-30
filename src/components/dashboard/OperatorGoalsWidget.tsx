@@ -1,9 +1,21 @@
-import { useOperatorGoals, calculateGoalProgress, GOAL_TYPE_LABELS } from '@/hooks/useOperatorGoals';
-import { useAuth } from '@/contexts/AuthContext';
+import { useOperatorGoals, calculateGoalProgress, GOAL_TYPE_LABELS, GOAL_TYPE_ICONS } from '@/features/production';
+import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Target, TrendingUp, AlertCircle, CheckCircle2, ChevronRight } from 'lucide-react';
-import { useOperatorProductivity } from '@/hooks/useOperatorProductivity';
+import { Target, TrendingUp, AlertCircle, CheckCircle2, ChevronRight, Gauge, Package, TriangleAlert } from 'lucide-react';
+
+/**
+ * Etapa 199: GOAL_TYPE_ICONS guarda o nome lucide em kebab-case; o mapa
+ * resolve para o componente. Import nomeado (nao `import *`) mantem o
+ * tree-shaking do bundle.
+ */
+const ICONE_DA_META: Record<string, typeof Target> = {
+  gauge: Gauge,
+  'check-circle': CheckCircle2,
+  package: Package,
+  'alert-triangle': TriangleAlert,
+};
+import { useOperatorProductivity } from '@/features/production';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -50,7 +62,7 @@ export function OperatorGoalsWidget() {
   return (
     <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.3s]">
       <CardHeader className="pb-2 pt-3 px-3">
-        <CardTitle className="text-sm font-display flex items-center justify-between">
+        <CardTitle className="text-sm text-title flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-primary/20">
               <Target className="h-3.5 w-3.5 text-primary" />
@@ -80,6 +92,10 @@ export function OperatorGoalsWidget() {
                   <TrendingUp className="h-3 w-3 text-primary" />
                 )}
                 <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-tight">
+                  {(() => {
+                    const Icone = ICONE_DA_META[GOAL_TYPE_ICONS[goal.goal_type]];
+                    return Icone ? <Icone className="mr-1 inline h-3 w-3 align-[-1px]" aria-hidden="true" /> : null;
+                  })()}
                   {GOAL_TYPE_LABELS[goal.goal_type]}
                 </span>
               </div>
