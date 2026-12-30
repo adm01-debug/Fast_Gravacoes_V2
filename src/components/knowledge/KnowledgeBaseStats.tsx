@@ -37,11 +37,11 @@ export const KnowledgeBaseStats = ({ sheets, techniques }: KnowledgeBaseStatsPro
       bg: 'bg-muted/50',
     },
     {
-      label: 'Total de Acessos',
-      value: totalViews,
+      label: 'Com Descrição',
+      value: `${totalSheets > 0 ? Math.round((withSteps / totalSheets) * 100) : 0}%`,
       icon: CheckCircle2,
-      color: 'text-success',
-      bg: 'bg-success/10',
+      color: 'text-primary',
+      bg: 'bg-primary/10',
     },
   ];
 
