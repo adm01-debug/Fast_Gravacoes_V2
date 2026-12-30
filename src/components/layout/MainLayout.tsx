@@ -1,7 +1,6 @@
-import { ReactNode, Suspense } from 'react';
+import { ReactNode, Suspense, useEffect } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useLocation, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Bell } from 'lucide-react';
 import { AppSidebar } from './AppSidebar';
 import { ThemeToggle } from './ThemeToggle';
@@ -37,7 +36,11 @@ import { useDevice } from '@/hooks/use-device';
 import { cn } from '@/lib/utils';
 import { useNavigationHotkeys } from '@/hooks/use-navigation-hotkeys';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
-import { useNavigate } from 'react-router-dom';
+import { useSmartBack } from '@/hooks/use-smart-back';
+import { useDirtyGuard } from '@/contexts/DirtyFormContext';
+import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
+import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
+import { trackNavBack } from '@/lib/navTelemetry';
 
 
 
@@ -49,23 +52,70 @@ interface MainLayoutProps {
 const EmptyFallback = null;
 
 export function MainLayout({ children }: MainLayoutProps) {
-  const { isMobile, prefersReducedMotion } = useDevice();
+  const { isMobile } = useDevice();
   const location = useLocation();
-  const navigate = useNavigate();
   const { unreadCount } = useNotifications();
+  const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
+  const { confirmIfDirty } = useDirtyGuard();
 
 
   // Dynamic page title for SEO
   usePageTitle();
-  
+
   // Navigation global hotkeys
   useNavigationHotkeys();
+
+  // Deep-link com foco (?focus=<id> → scroll + destaque no item)
+  useDeepLinkFocus();
+
+  // Acessibilidade: ao trocar de rota, move o foco para o h1 da página
+  // para leitores de tela anunciarem o novo contexto. Retenta por ~2s:
+  // em navegação fria para página lazy o destino (e o h1) monta depois
+  // do primeiro timer — sem retry o foco ficaria fora da página nova.
+  useEffect(() => {
+    let timer = 0;
+    let attempts = 0;
+    const tryFocusHeading = () => {
+      // Não rouba o foco se o usuário já está interagindo (input, dialog…)
+      const active = document.activeElement as HTMLElement | null;
+      if (active && active !== document.body && active.tagName !== 'MAIN' && active.id !== 'main-content-scroll') {
+        // Foco em dialog aberto: nunca rouba.
+        if (active.closest('[role="dialog"], [role="alertdialog"]')) return;
+        // Foco dentro do <main> pode ser um controle da ROTA QUE SAI —
+        // transições duram até ~800ms, mais que o delay inicial de 400ms:
+        // ela vai desmontar e devolver o foco ao body, então retenta em
+        // vez de desistir. Se for interação real na página nova, o retry
+        // simplesmente não move o foco (sem roubo).
+        const container = document.querySelector<HTMLElement>('#main-content-scroll');
+        if (container?.contains(active)) {
+          attempts += 1;
+          if (attempts < 10) timer = window.setTimeout(tryFocusHeading, 200);
+          return;
+        }
+        // Foco no chrome persistente (sidebar/header): é o controle que
+        // disparou a navegação — segue para anunciar a página nova no h1.
+      }
+      const heading = document.querySelector<HTMLElement>('#main-content-scroll h1');
+      if (heading) {
+        heading.setAttribute('tabindex', '-1');
+        heading.focus({ preventScroll: true });
+        return;
+      }
+      attempts += 1;
+      if (attempts < 10) timer = window.setTimeout(tryFocusHeading, 200);
+    };
+    timer = window.setTimeout(tryFocusHeading, 400);
+    return () => window.clearTimeout(timer);
+  }, [location.pathname]);
 
   // Swipe to back on mobile
   const { ref: swipeRef } = useSwipeGesture({
     onSwipeRight: () => {
       if (isMobile && location.pathname !== '/' && location.pathname !== '/auth') {
-        navigate(-1);
+        trackNavBack('swipe', hasInternalEntry ? 'history' : 'fallback');
+        // Sentinela ativa = dialog aberto — Back fecha o dialog, não
+        // deve pedir confirmação de descarte do formulário atr��s dele.
+        if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
       }
     },
     threshold: 80,
@@ -74,7 +124,6 @@ export function MainLayout({ children }: MainLayoutProps) {
 
 
 
-  const shouldAnimate = !prefersReducedMotion;
 
   return (
     <SessionProvider>
@@ -122,16 +171,17 @@ export function MainLayout({ children }: MainLayoutProps) {
             </Suspense>
             <ThemeToggle />
 
-            <Link to="/notifications" aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}>
-              <Button variant="ghost" size="icon" className="relative h-11 w-11" aria-label="Abrir notificações">
+            {/* Etapa 274 (UI-24): asChild deixa um unico <a> e um unico aria-label. */}
+            <Button asChild variant="ghost" size="icon" className="relative h-11 w-11">
+              <Link to="/notifications" aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}>
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
                   <Badge variant="destructive" className="absolute -top-1 -right-1 h-5 min-w-[20px] px-1 rounded-full flex items-center justify-center text-[11px] font-bold border-2 border-background">
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </Badge>
                 )}
-              </Button>
-            </Link>
+              </Link>
+            </Button>
 
             <SectionErrorBoundary section="Realtime" compact>
               <Suspense fallback={EmptyFallback}>
@@ -150,16 +200,17 @@ export function MainLayout({ children }: MainLayoutProps) {
             </Suspense>
             <ThemeToggle />
 
-            <Link to="/notifications" aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}>
-              <Button variant="ghost" size="icon" className="relative min-h-11 min-w-11" aria-label="Abrir notificações">
+            {/* Etapa 274 (UI-24): asChild deixa um unico <a> e um unico aria-label. */}
+            <Button asChild variant="ghost" size="icon" className="relative min-h-11 min-w-11">
+              <Link to="/notifications" aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}>
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
                   <Badge variant="destructive" className="absolute -top-0.5 -right-0.5 h-5 min-w-[20px] px-1 rounded-full flex items-center justify-center text-[11px] font-bold border-2 border-background">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </Badge>
                 )}
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
 
           {/* Content with proper padding and safe-area insets */}
@@ -178,14 +229,14 @@ export function MainLayout({ children }: MainLayoutProps) {
                 <Suspense fallback={null}>
                   <BackButton className="shadow-sm" />
                 </Suspense>
-                
+
                 <div className="flex flex-col gap-1">
                   <Suspense fallback={<div className="h-6 bg-muted/40 animate-pulse rounded-md w-48" />}>
                     <Breadcrumbs />
                   </Suspense>
                 </div>
               </div>
-              
+
               <div className="hidden sm:flex items-center gap-4">
                 <div className="flex items-center gap-2 text-xs font-medium text-foreground/70 bg-muted/30 px-3 py-1.5 rounded-full border border-border/40 shadow-inner">
                   <span className="relative flex h-2 w-2" aria-hidden="true">
