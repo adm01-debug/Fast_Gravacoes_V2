@@ -1,20 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Json } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
-import { z } from 'zod';
-import { logger } from '@/lib/logger';
-
-const widgetConfigSchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  section: z.enum(['main', 'sidebar', 'efficiency', 'bottom']),
-  visible: z.boolean(),
-  order: z.number(),
-});
-
-const layoutSchema = z.array(widgetConfigSchema);
 
 export interface WidgetConfig {
   id: string;
@@ -47,60 +34,45 @@ export function useDashboardLayout() {
 
   // Load layout on mount or user change
   useEffect(() => {
-    let isMounted = true;
     const loadLayout = async () => {
       if (!user) return;
 
-      try {
-        // 1. Try Loading from Supabase
-        const { data, error } = await supabase
-          .from('dashboard_layouts')
-          .select('layout')
-          .eq('user_id', user.id)
-          .maybeSingle();
+      // 1. Try Loading from Supabase
+      const { data, error } = await supabase
+        .from('dashboard_layouts')
+        .select('layout')
+        .eq('user_id', user.id)
+        .maybeSingle();
 
-        if (!isMounted) return;
-        if (error) throw error;
+      if (data?.layout) {
+        const parsed = data.layout as WidgetConfig[];
+        // Merge with defaults to handle any new widgets added in code
+        const merged = DEFAULT_WIDGETS.map(defaultWidget => {
+          const savedWidget = parsed.find(w => w.id === defaultWidget.id);
+          return savedWidget ? { ...defaultWidget, ...savedWidget } : defaultWidget;
+        });
+        setWidgets(merged);
+        return;
+      }
 
-        if (data?.layout) {
-          const result = layoutSchema.safeParse(data.layout);
-          
-          if (result.success) {
-            const parsed = result.data;
-            // Merge with defaults to handle any new widgets added in code
-            const merged = DEFAULT_WIDGETS.map(defaultWidget => {
-              const savedWidget = parsed.find(w => w.id === defaultWidget.id);
-              return savedWidget ? { ...defaultWidget, ...savedWidget } : defaultWidget;
-            });
-            setWidgets(merged);
-            return;
-          } else {
-            logger.warn('Layout de dashboard inválido no banco', result.error, 'useDashboardLayout');
-          }
+      // 2. Fallback to localStorage
+      const storageKey = `${STORAGE_KEY}-${user.id}`;
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved) as WidgetConfig[];
+          const merged = DEFAULT_WIDGETS.map(defaultWidget => {
+            const savedWidget = parsed.find(w => w.id === defaultWidget.id);
+            return savedWidget ? { ...defaultWidget, ...savedWidget } : defaultWidget;
+          });
+          setWidgets(merged);
+        } catch (e) {
+          console.error("Error parsing local layout", e);
         }
-
-        // 2. Fallback to localStorage
-        const storageKey = `${STORAGE_KEY}-${user.id}`;
-        const saved = localStorage.getItem(storageKey);
-        if (saved) {
-          try {
-            const parsed = JSON.parse(saved) as WidgetConfig[];
-            const merged = DEFAULT_WIDGETS.map(defaultWidget => {
-              const savedWidget = parsed.find(w => w.id === defaultWidget.id);
-              return savedWidget ? { ...defaultWidget, ...savedWidget } : defaultWidget;
-            });
-            setWidgets(merged);
-          } catch (e) {
-            logger.warn('Layout local do dashboard ilegivel', e, 'useDashboardLayout');
-          }
-        }
-      } catch (err) {
-        logger.warn('Falha ao carregar layout do dashboard', err, 'useDashboardLayout');
       }
     };
 
     loadLayout();
-    return () => { isMounted = false; };
   }, [user]);
 
   // Save layout to both DB and LocalStorage
@@ -110,23 +82,23 @@ export function useDashboardLayout() {
 
     setIsSaving(true);
     const storageKey = `${STORAGE_KEY}-${user.id}`;
-    try { localStorage.setItem(storageKey, JSON.stringify(newWidgets)); } catch { /* quota exceeded */ }
+    localStorage.setItem(storageKey, JSON.stringify(newWidgets));
 
     try {
       const { error } = await supabase
         .from('dashboard_layouts')
-        .upsert({
-          user_id: user.id,
-          layout: newWidgets as unknown as Json,
+        .upsert({ 
+          user_id: user.id, 
+          layout: newWidgets,
           updated_at: new Date().toISOString()
         }, { onConflict: 'user_id' });
 
       if (error) throw error;
     } catch (error) {
-      toast.error("Erro ao salvar layout na nuvem. Mantido localmente.", {
-        description: error instanceof Error ? error.message : undefined
-      });
+      console.error("Error saving layout to DB:", error);
+      toast.error("Erro ao salvar layout na nuvem. Mantido localmente.");
     } finally {
+      setIsSaving(true); // Small delay before setting to false for UI feedback if needed
       setTimeout(() => setIsSaving(false), 500);
     }
   }, [user]);
@@ -155,7 +127,7 @@ export function useDashboardLayout() {
 
   // Toggle widget visibility
   const toggleWidgetVisibility = useCallback((widgetId: string) => {
-    const newWidgets = widgets.map(w =>
+    const newWidgets = widgets.map(w => 
       w.id === widgetId ? { ...w, visible: !w.visible } : w
     );
     saveLayout(newWidgets);
