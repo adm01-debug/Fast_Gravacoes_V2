@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { useRBAC } from '@/features/auth';
 import { usePackagingSettings, usePackagingSettingsMutation, type PackagingSettings } from '../hooks/usePackagingSettings';
 import { DEFECT_TYPE_LABELS } from '../types/packaging.schema';
+import { erroDeLimite, LIMITES_CONFIG, regraEmbalagemSchema, tipoEmbalagemSchema } from '@/lib/settingsLimits.schema';
 
 const TIPOS_DE_DEFEITO = Object.entries(DEFECT_TYPE_LABELS);
 
@@ -71,6 +72,11 @@ export function PackagingGeneralSettingsCard() {
   const adicionarTipo = () => {
     const tipo = novoTipo.trim().toLowerCase();
     if (!tipo || !form) return;
+    const erro = erroDeLimite(tipoEmbalagemSchema, tipo);
+    if (erro) {
+      toast.error(erro);
+      return;
+    }
     if (form.package_types.includes(tipo)) {
       toast.error('Esse tipo de embalagem já está na lista.');
       return;
@@ -97,20 +103,9 @@ export function PackagingGeneralSettingsCard() {
 
   const handleSave = () => {
     if (!form) return;
-    if (form.sla_triage_hours <= 0 || form.sla_packaging_hours <= 0 || form.sla_total_hours <= 0) {
-      toast.error('Os prazos devem ser maiores que zero.');
-      return;
-    }
-    if (form.warning_threshold_pct < 10 || form.warning_threshold_pct > 99) {
-      toast.error('O alerta amarelo deve ficar entre 10% e 99%.');
-      return;
-    }
-    if (form.package_types.length === 0) {
-      toast.error('Deixe pelo menos um tipo de embalagem na lista.');
-      return;
-    }
-    if (form.defect_reasons.length === 0) {
-      toast.error('Deixe pelo menos um motivo de defeito na lista.');
+    const erro = erroDeLimite(regraEmbalagemSchema, form);
+    if (erro) {
+      toast.error(erro);
       return;
     }
     salvar.mutate(
@@ -171,6 +166,7 @@ export function PackagingGeneralSettingsCard() {
                   id="cfg-triage"
                   type="number"
                   min={0.1}
+                  max={LIMITES_CONFIG.slaHorasMax}
                   step={0.5}
                   value={form.sla_triage_hours}
                   disabled={!canManage}
@@ -183,6 +179,7 @@ export function PackagingGeneralSettingsCard() {
                   id="cfg-pack"
                   type="number"
                   min={0.1}
+                  max={LIMITES_CONFIG.slaHorasMax}
                   step={0.5}
                   value={form.sla_packaging_hours}
                   disabled={!canManage}
@@ -195,6 +192,7 @@ export function PackagingGeneralSettingsCard() {
                   id="cfg-total"
                   type="number"
                   min={0.1}
+                  max={LIMITES_CONFIG.slaHorasMax}
                   step={1}
                   value={form.sla_total_hours}
                   disabled={!canManage}
@@ -206,8 +204,8 @@ export function PackagingGeneralSettingsCard() {
                 <Input
                   id="cfg-warn"
                   type="number"
-                  min={10}
-                  max={99}
+                  min={LIMITES_CONFIG.alertaMinPct}
+                  max={LIMITES_CONFIG.alertaMaxPct}
                   step={5}
                   value={form.warning_threshold_pct}
                   disabled={!canManage}
@@ -244,6 +242,7 @@ export function PackagingGeneralSettingsCard() {
               <div className="flex gap-2">
                 <Input
                   id="cfg-novo-tipo"
+                  maxLength={LIMITES_CONFIG.tipoEmbalagemMax}
                   value={novoTipo}
                   placeholder="Ex.: caixa reforçada"
                   disabled={!canManage}

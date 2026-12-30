@@ -35,7 +35,7 @@ const KPIMachinesTabComponent = ({
                   .map((anomaly) => (
                     <div key={anomaly.id} className="p-3 rounded-lg border border-primary/20 bg-primary/5">
                       <p className="text-xs font-bold">{anomaly.entityName}</p>
-                      <p className="text-[10px] text-muted-foreground mt-1">{anomaly.message}</p>
+                      <p className="text-xs text-muted-foreground mt-1">{anomaly.message}</p>
                     </div>
                   ))
               ) : (

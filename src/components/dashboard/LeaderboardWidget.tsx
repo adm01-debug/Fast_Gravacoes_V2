@@ -89,7 +89,7 @@ export function LeaderboardWidget() {
                     </p>
                     <div className="flex items-center gap-1 text-primary">
                       <TrendingUp className="h-2.5 w-2.5" />
-                      <p className="text-[10px] font-mono font-bold">{rank.total_points}</p>
+                      <p className="text-xs font-mono font-bold">{rank.total_points}</p>
                     </div>
                   </div>
 
@@ -110,7 +110,7 @@ export function LeaderboardWidget() {
         ) : (
           <div className="flex flex-col items-center justify-center py-4 text-center opacity-50">
             <Trophy className="h-8 w-8 text-muted-foreground mb-2" />
-            <p className="text-[10px] text-muted-foreground">Dados insuficientes para este período</p>
+            <p className="text-xs text-muted-foreground">Dados insuficientes para este período</p>
           </div>
         )}
       </CardContent>

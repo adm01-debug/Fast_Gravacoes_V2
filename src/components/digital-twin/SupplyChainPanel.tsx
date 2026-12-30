@@ -3,10 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { Database } from '@/integrations/supabase/types';
 import { useAuth } from '@/features/auth';
 import { Globe, Truck, Package, Clock, AlertTriangle, MapPin } from 'lucide-react';
-import { diasDeCobertura } from '@/features/inventory/utils/diasDeEstoque';
+import { diasDeCobertura } from '@/features/inventory';
 
 type InventoryItemRow = Database['public']['Tables']['inventory_items']['Row'];
 type ItemCritico = Pick<
@@ -41,15 +42,16 @@ export function SupplyChainPanel() {
   const { data: items = [], isLoading, isError } = useQuery({
     queryKey: ['supply-chain-critical-items'],
     queryFn: async (): Promise<ItemCritico[]> => {
-      const { data, error } = await supabase
+      const query = supabase
         .from('inventory_items')
-        .select('id, name, current_stock, min_stock_level, unit, location, days_of_supply, is_active');
-
-      if (error) throw error;
+        .select('id, name, current_stock, min_stock_level, unit, location, days_of_supply, is_active')
+        .order('name')
+        .order('id');
+      const data = await fetchAllRows((offset, limit) => query.range(offset, offset + limit - 1));
 
       // Item desativado não é reposição pendente (o filtro fica aqui, e não
       // em `.eq`, porque a ordenação por déficit também é feita no cliente).
-      return (data || []).filter(item => item.is_active !== false);
+      return data.filter(item => item.is_active !== false);
     },
     enabled: Boolean(user?.id),
   });
@@ -77,19 +79,19 @@ export function SupplyChainPanel() {
       <CardContent className="p-0">
         <div className="divide-y divide-primary/10">
           {isLoading ? (
-            <div className="p-4 text-center text-[10px] text-muted-foreground animate-pulse font-bold uppercase">
+            <div className="p-4 text-center text-xs text-muted-foreground animate-pulse font-bold uppercase">
               Carregando estoque...
             </div>
           ) : isError ? (
             <div
               role="alert"
-              className="p-4 flex items-center justify-center gap-2 text-[10px] font-bold uppercase text-destructive"
+              className="p-4 flex items-center justify-center gap-2 text-xs font-bold uppercase text-destructive"
             >
               <AlertTriangle className="h-3 w-3" />
               Falha ao carregar o estoque — números indisponíveis
             </div>
           ) : criticos.length === 0 ? (
-            <div className="p-4 text-center text-[10px] text-muted-foreground font-bold uppercase">
+            <div className="p-4 text-center text-xs text-muted-foreground font-bold uppercase">
               Nenhum item de estoque cadastrado
             </div>
           ) : criticos.map((item) => {
@@ -105,7 +107,7 @@ export function SupplyChainPanel() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-center mb-1">
-                    <span className="text-[10px] font-black uppercase truncate">{item.name}</span>
+                    <span className="text-xs font-black uppercase truncate">{item.name}</span>
                     <Badge variant={alerta ? "destructive" : semConsumo ? "secondary" : "outline"} className="text-[11px] h-4 py-0 border-primary/30">
                       {alerta ? 'REPOR' : semConsumo ? 'SEM CONSUMO' : 'ESTOQUE OK'}
                     </Badge>

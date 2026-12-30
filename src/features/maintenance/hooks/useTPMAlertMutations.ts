@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { differenceInCalendarDays } from 'date-fns';
 import { showErrorToast } from '@/lib/errorHandling';
+import { mlPredictionPayloadSchema } from '@/contracts/edgeFunctions';
 import { logger } from '@/lib/logger';
 import { TPM_ERROR_CONTEXT } from './types';
 import type {
@@ -129,9 +130,18 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
 
         for (let i = 0; i < maquinasParaAnalise.length && i / LOTE_ML < MAX_LOTES_ML; i += LOTE_ML) {
           const lote = maquinasParaAnalise.slice(i, i + LOTE_ML);
-          const { data: loteResult, error: loteError } = await supabase.functions.invoke('ml-predictions', {
-            body: { action: 'batch_analyze', machine_ids: lote }
-          });
+          const body = { action: 'batch_analyze', machine_ids: lote };
+          const contrato = mlPredictionPayloadSchema.safeParse(body);
+          if (!contrato.success) {
+            mlError = contrato.error;
+            logger.warn(
+              `ml-predictions nao chamada (TPM): ${contrato.error.issues[0].message}`,
+              contrato.error,
+              'useTPMAlertMutations',
+            );
+            break;
+          }
+          const { data: loteResult, error: loteError } = await supabase.functions.invoke('ml-predictions', { body });
           // `functions.invoke` DEVOLVE o erro em vez de lancar; resposta sem
           // `predictions` tambem nao significa "sem risco" — e lote nao avaliado.
           if (loteError) {

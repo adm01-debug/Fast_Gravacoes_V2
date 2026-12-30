@@ -15,7 +15,10 @@
 // ============================================================================
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { requireUserOrCronSecret } from '../_shared/cronAuth.ts';
+import { authenticate } from '../_shared/auth.ts';
+import { checkRateLimit } from '../_shared/rateLimit.ts';
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
+import { assertMethod } from '../_shared/http.ts';
 import { createLogger, getOrCreateRequestId } from '../_shared/logger.ts';
 
 const MAX_ENTREGAS_POR_RODADA = 25;
@@ -37,6 +40,9 @@ Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
+  const naoPermitido = assertMethod(req, ['POST'], getCorsHeaders(req));
+  if (naoPermitido) return naoPermitido;
+
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: 'webhook-dispatch', requestId });
 
@@ -51,6 +57,31 @@ Deno.serve(async (req) => {
     Deno.env.get('SUPABASE_URL')!,
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
   );
+
+  // Teto só para o disparo manual ("Testar" na tela): o Bearer do cron
+  // (service_role) não resolve sessão e segue sem limite.
+  if (req.headers.get('Authorization')) {
+    const auth = await authenticate(req, {
+      supabaseUrl: Deno.env.get('SUPABASE_URL')!,
+      supabaseAnonKey: Deno.env.get('SUPABASE_ANON_KEY')!,
+      requestId,
+      corsHeaders: getCorsHeaders(req),
+    });
+    if (auth.ok) {
+      const limitado = await checkRateLimit(supabase, {
+        endpoint: 'webhook-dispatch',
+        identity: { userId: auth.ctx.userId, email: auth.ctx.email },
+        max: 60,
+        windowSeconds: 3600,
+        corsHeaders: getCorsHeaders(req),
+        requestId,
+      });
+      if (limitado) {
+        log.warn('rate_limited', { userId: auth.ctx.userId });
+        return limitado;
+      }
+    }
+  }
 
   try {
     const { data: pendentes, error } = await supabase

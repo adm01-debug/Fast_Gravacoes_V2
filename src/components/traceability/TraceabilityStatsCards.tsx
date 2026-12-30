@@ -89,7 +89,7 @@ export function TraceabilityStatsCards({ lots }: TraceabilityStatsCardsProps) {
                   <div className="flex items-center gap-2">
                     <p className="text-2xl font-bold">{stats.expiringIn7Days}</p>
                     {stats.expired > 0 && (
-                      <Badge variant="destructive" className="text-[10px]">
+                      <Badge variant="destructive" className="text-xs">
                         +{stats.expired} expirados
                       </Badge>
                     )}
@@ -131,7 +131,7 @@ function StatCard({ icon: Icon, iconClass, bgClass, label, value, trend, trendLa
               {trend !== undefined && trend !== 0 && (
                 <Tooltip>
                   <TooltipTrigger>
-                    <Badge variant="outline" className={`text-[10px] gap-0.5 ${trend > 0 ? 'text-success' : 'text-destructive'}`}>
+                    <Badge variant="outline" className={`text-xs gap-0.5 ${trend > 0 ? 'text-success' : 'text-destructive'}`}>
                       {trend > 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
                       {Math.abs(trend).toFixed(0)}%
                     </Badge>
