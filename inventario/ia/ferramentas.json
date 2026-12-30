@@ -27,8 +27,7 @@
    "radix/shadcn"
   ],
   "estado": [
-   "react-query",
-   "zustand"
+   "react-query"
   ],
   "gerenciador_pacotes": "npm",
   "node": null,
@@ -131,8 +130,7 @@
    "react-router-dom": "^7.18.5",
    "recharts": "^2.15.4",
    "tailwindcss-animate": "^1.0.7",
-   "zod": "^4.6.7",
-   "zustand": "^5.1.0"
+   "zod": "^4.6.7"
   },
   "engines": null,
   "packageManager": "npm@11.17.0"
