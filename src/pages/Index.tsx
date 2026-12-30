@@ -1,7 +1,4 @@
 import { Suspense, useMemo, ComponentType, useState, useCallback, useEffect } from 'react';
-import { useTabParam } from '@/hooks/use-tab-param';
-
-const ABAS_INDEX = ['overview', 'jobs', 'machines', 'efficiency', 'intelligence', 'team', 'timeline', 'chat'] as const;
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -209,8 +206,7 @@ const Index = () => {
   const navigate = useNavigate();
 
   // State for active tab
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= — link compartilhado abre nela.
-  const [activeTab, setActiveTab] = useTabParam<string>('overview', ABAS_INDEX);
+  const [activeTab, setActiveTab] = useState<string>('overview');
 
   return (
     <MainLayout>
@@ -444,9 +440,9 @@ const Index = () => {
                 {/* Bottom Section: Efficiency Widgets (Manager/Coord Only) */}
                 {!isOperator && (
                   <div className="space-y-4">
-                    <h3 className="text-sm font-black uppercase tracking-[0.2em] text-muted-foreground/50 px-1">
+                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-muted-foreground/50 px-1">
                       {t('dashboard.smartLogistics', 'Logística Inteligente')}
-                    </h3>
+                    </h2>
                     <SortableWidgetSection
                       section="efficiency"
                       widgets={efficiencyWidgets}
@@ -491,7 +487,7 @@ const Index = () => {
                    <div className="h-full bg-card/50 rounded-xl border border-dashed border-border flex items-center justify-center p-12 text-center">
                       <div className="max-w-md space-y-4">
                         <TrendingUp className="h-12 w-12 text-primary mx-auto opacity-20" />
-                        <h3 className="text-lg font-bold">Módulo de Eficiência Avançada</h3>
+                        <h2 className="text-lg font-bold">Módulo de Eficiência Avançada</h2>
                         <p className="text-muted-foreground text-sm">Este módulo está sendo consolidado com o Dashboard principal para uma experiência integrada.</p>
                       </div>
                    </div>

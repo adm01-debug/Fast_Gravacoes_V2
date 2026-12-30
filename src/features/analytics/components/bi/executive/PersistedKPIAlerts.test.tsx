@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { PersistedKPIAlerts } from './PersistedKPIAlerts';
 import type { PersistedKPIAlert } from '@/features/analytics/hooks/useKPIAlerts';
@@ -9,7 +9,8 @@ import type { PersistedKPIAlert } from '@/features/analytics/hooks/useKPIAlerts'
 
 let alertas: PersistedKPIAlert[] = [];
 
-vi.mock('@/features/auth', () => ({ useAuth: () => ({ role: 'admin' }) }));
+let papel: string = 'admin';
+vi.mock('@/features/auth', () => ({ useAuth: () => ({ role: papel }) }));
 
 vi.mock('@/features/analytics/hooks/useKPIAlerts', () => ({
   useKPIAlerts: () => ({
@@ -35,6 +36,10 @@ const criarAlerta = (severity: string | null): PersistedKPIAlert => ({
 const cartaoDoAlerta = () => screen.getByText('taxa_perda', { exact: false, selector: 'p' }).closest('div.rounded-xl');
 
 describe('PersistedKPIAlerts', () => {
+  beforeEach(() => {
+    papel = 'admin';
+  });
+
   it('pinta de vermelho o alerta com severity CRITICAL do banco', () => {
     alertas = [criarAlerta('CRITICAL')];
     render(<PersistedKPIAlerts />);
@@ -61,5 +66,25 @@ describe('PersistedKPIAlerts', () => {
     const cartao = cartaoDoAlerta();
     expect(cartao?.className).toContain('bg-warning/10');
     expect(screen.getByText('aviso')).toBeTruthy();
+  });
+
+  // A.9.78: /kpis é liberado para coordinator; a policy de kpi_alerts passou a
+  // liberar o coordenador, então ele vê os alertas em vez do aviso de permissão.
+  it('coordenador vê os alertas e não o aviso de permissão', () => {
+    papel = 'coordinator';
+    alertas = [criarAlerta('CRITICAL')];
+    render(<PersistedKPIAlerts />);
+
+    expect(screen.getByText('taxa_perda', { exact: false, selector: 'p' })).toBeTruthy();
+    expect(screen.queryByText(/Peça a um/)).toBeNull();
+  });
+
+  it('operador segue avisado de que não lê os alertas', () => {
+    papel = 'operator';
+    alertas = [];
+    render(<PersistedKPIAlerts />);
+
+    expect(screen.getByText(/Peça a um/)).toBeTruthy();
+    expect(screen.getByText('Nenhum alerta aberto.')).toBeTruthy();
   });
 });

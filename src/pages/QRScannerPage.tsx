@@ -1,7 +1,4 @@
 import { useState } from "react";
-import { useTabParam } from "@/hooks/use-tab-param";
-
-const ABAS_SCANNER = ["scanner", "history", "stats"] as const;
 import { MainLayout } from "@/components/layout/MainLayout";
 import { QRScanner } from "@/components/qrcode/QRScanner";
 import { ScanHistory } from "@/components/qrcode/ScanHistory";
@@ -15,8 +12,7 @@ import { useBackNavigation } from "@/hooks/use-back-navigation";
 import { useRegisterShortcut } from "@/components/shortcuts/KeyboardShortcuts";
 
 const QRScannerPage = () => {
-  // A.18.46 (onda 2): aba em ?tab= (scanner | history | stats).
-  const [activeTab, setActiveTab] = useTabParam<string>('scanner', ABAS_SCANNER);
+  const [activeTab, setActiveTab] = useState("scanner");
   // A.6.7: abrir o scanner pelo atalho/QR nao deixava caminho de volta — a
   // unica saida era o menu. Volta para onde a pessoa estava; se nao existe
   // historico interno (link direto), abre o painel em vez de repetir o scanner.

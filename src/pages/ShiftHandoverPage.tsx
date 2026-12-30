@@ -1,9 +1,6 @@
 /* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { format } from 'date-fns';
 import { useState, useMemo } from 'react';
-import { useTabParam } from '@/hooks/use-tab-param';
-
-const ABAS_PASSAGEM = ['current', 'pending', 'occurrences', 'history', 'templates'] as const;
 import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
 import {
@@ -64,8 +61,7 @@ const SHIFT_LABELS: Record<string, string> = {
 export default function ShiftHandoverPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  // A.18.46 (onda 2): a aba da passagem de turno fica em ?tab=.
-  const [activeTab, setActiveTab] = useTabParam<string>('current', ABAS_PASSAGEM);
+  const [activeTab, setActiveTab] = useState('current');
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
   const [selectedMachine, setSelectedMachine] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -349,9 +345,9 @@ export default function ShiftHandoverPage() {
                         </div>
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="font-semibold">
+                            <h2 className="font-semibold">
                               Turno {SHIFT_LABELS[handover.shift_type]}
-                            </h3>
+                            </h2>
                             <Badge variant={STATUS_LABELS[handover.status]?.variant || 'default'}>
                               {STATUS_LABELS[handover.status]?.label}
                             </Badge>
@@ -410,7 +406,7 @@ export default function ShiftHandoverPage() {
               <Card>
                 <CardContent className="py-12 text-center">
                   <ArrowRightLeft className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="font-semibold text-lg">Nenhuma passagem encontrada</h3>
+                  <h2 className="font-semibold text-lg">Nenhuma passagem encontrada</h2>
                   <p className="text-muted-foreground">
                     Não há passagens de turno para os filtros selecionados
                   </p>

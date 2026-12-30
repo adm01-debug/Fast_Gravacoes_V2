@@ -1,5 +1,4 @@
 import { Brain, RefreshCw, AlertTriangle, Shield, TrendingUp, Zap, Settings, RotateCcw } from 'lucide-react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -19,9 +18,6 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function MLPredictionsDashboard() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('all', ['accuracy', 'all', 'high', 'low', 'medium']);
-
   usePageTitle("FAST GRAVAÇÕES | ML Preditivo");
   const {
     predictions,
@@ -197,7 +193,7 @@ export default function MLPredictionsDashboard() {
         </div>
 
         {/* Main Content */}
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="all" className="space-y-6">
           <TabsList className="bg-muted/50">
             <TabsTrigger value="all">
               Todas
@@ -313,10 +309,10 @@ export default function MLPredictionsDashboard() {
               {/* Model Info */}
               <Card className="card-glass">
                 <CardContent className="pt-6">
-                  <h3 className="font-medium mb-3 flex items-center gap-2">
+                  <h2 className="font-medium mb-3 flex items-center gap-2">
                     <Brain className="h-4 w-4 text-primary" />
                     Sobre o Modelo
-                  </h3>
+                  </h2>
                   <div className="space-y-2 text-sm text-muted-foreground">
                     <p>O modelo analisa:</p>
                     <ul className="list-disc list-inside space-y-1">
