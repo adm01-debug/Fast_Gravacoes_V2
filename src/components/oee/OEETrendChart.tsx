@@ -40,10 +40,7 @@ interface OEETrendChartProps {
   };
 }
 
-import { memo } from 'react';
-
-export const OEETrendChart = memo(function OEETrendChart({ data, worldClassBenchmark, comparison }: OEETrendChartProps) {
-
+export function OEETrendChart({ data, worldClassBenchmark, comparison }: OEETrendChartProps) {
   const chartData = useMemo(() => {
     // Show data points based on the comparison requirement
     // If we have comparison data, we show the full trend to visualize the periods
@@ -192,4 +189,4 @@ export const OEETrendChart = memo(function OEETrendChart({ data, worldClassBench
       </CardContent>
     </Card>
   );
-});
+}
