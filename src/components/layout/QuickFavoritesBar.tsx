@@ -6,6 +6,7 @@ import {
   Plus, Star, Settings2, X, RotateCcw, RefreshCw, GripVertical, Volume2, VolumeX
 } from 'lucide-react';
 import { arrayMove } from '@dnd-kit/sortable';
+import { getPrefetchHandler } from '@/lib/prefetch';
 import {
   DndContext,
   closestCenter,
@@ -124,7 +125,12 @@ const SortableFavorite = memo(function SortableFavorite({
             {...attributes}
             {...listeners}
           >
-            <Link to={fav.href} aria-label={fav.label}>
+            <Link
+              to={fav.href}
+              aria-label={fav.label}
+              onMouseEnter={getPrefetchHandler(fav.href)}
+              onFocus={getPrefetchHandler(fav.href)}
+            >
               <Icon className="h-4 w-4" />
               {showBadge && (
                 <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-[10px] flex items-center justify-center font-medium">
