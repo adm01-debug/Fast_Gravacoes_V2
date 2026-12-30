@@ -98,7 +98,7 @@ export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourPr
         className="fixed inset-0 z-[100] flex items-center justify-center"
       >
         {/* Backdrop */}
-        <div role="button" tabIndex={-1} aria-label="Fechar tour" className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={handleSkip} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); handleSkip(); } }} />
+        <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={handleSkip} />
 
         {/* Tour Card */}
         <motion.div
@@ -224,10 +224,6 @@ export function useOnboarding() {
   const [showTour, setShowTour] = React.useState(false);
 
   React.useEffect(() => {
-    // Navegador automatizado (Playwright/e2e): tour NUNCA abre — o overlay
-    // z-[100] intercepta cliques e quebra sistematicamente os testes de UI.
-    if (typeof navigator !== "undefined" && navigator.webdriver) return;
-
     const completed = localStorage.getItem("onboarding_completed");
     const skipped = localStorage.getItem("onboarding_skipped");
 
