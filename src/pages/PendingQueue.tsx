@@ -1,24 +1,20 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { bulkDeleteBlocker, pendingStatuses, priorityOrder, selectBulkDeleteTargets, selectHiddenDeleteTargets, type SortField, type SortDirection } from '@/features/jobs/lib/pending-queue';
-import { jobsService } from '@/features/jobs/services/jobsService';
+import { TablesUpdate } from '@/integrations/supabase/types';import { pendingStatuses, priorityOrder, type SortField, type SortDirection } from '@/features/jobs/lib/pending-queue';
 import { PendingJobsView } from '@/components/planning/pending-queue/PendingJobsView';
 import { SmartSuggestionsSection, type PendingQueueAISelection } from '@/components/planning/pending-queue/SmartSuggestionsSection';
 
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { parseDateOnly } from "@/lib/dateUtils";
 import { useFuseSearch } from "@/hooks/useFuseSearch";
-import { useIsDesktop } from "@/hooks/use-device";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { EmptyState } from "@/components/ui/empty-state";
 import {
   Search,
   Filter,
@@ -31,7 +27,7 @@ import {
   Zap,
   LayoutGrid,
   List} from "lucide-react";
-import { useSchedulingData, usePaginatedJobs } from "@/features/jobs";
+import { useSchedulingData } from "@/features/jobs";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -51,8 +47,7 @@ import { useAutoBufferPromotion } from "@/features/jobs";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { isAfter, subHours } from "date-fns";
 
-/** Quantas OS pendentes a fila carrega por vez (paginacao no servidor). */
-const PENDING_QUEUE_PAGE_SIZE = 200;
+
 
 export default function PendingQueue() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -65,18 +60,15 @@ export default function PendingQueue() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSmartSectionOpen, setIsSmartSectionOpen] = useState(false);
   const [isAISidePanelOpen, setIsAISidePanelOpen] = useState(false);
-  const isDesktop = useIsDesktop();
-  const [viewMode, setViewMode] = useState<'table' | 'grid'>('grid');
-  useEffect(() => {
-    setViewMode(isDesktop ? 'table' : 'grid');
-  }, [isDesktop]);
+  const [viewMode, setViewMode] = useState<'table' | 'grid'>(() => {
+    return window.innerWidth < 1024 ? 'grid' : 'table';
+  });
   const [selectedAISuggestion, setSelectedAISuggestion] = useState<
     | { type: 'setup'; data: SequencingSuggestion }
     | { type: 'balancing'; data: LoadBalancingSuggestion }
     | null
   >(null);
   const [selectedJobs, setSelectedJobs] = useState<Set<string>>(new Set());
-  const [isBulkDeleteOpen, setIsBulkDeleteOpen] = useState(false);
 
   const handleExplainSuggestion = (selection: PendingQueueAISelection) => {
     setSelectedAISuggestion(selection);
@@ -112,36 +104,12 @@ export default function PendingQueue() {
     jobs,
     techniques,
     isLoading: isLoadingJobs,
-    isLoadingTechniques,
-    error: schedulingError,
-    refetchAll  } = useSchedulingData();
-
-  // Etapa 283 — a tela carregava o histórico inteiro de OS (`useSchedulingData`
-  // traz tudo ate o teto de 1000) so para exibir os status pendentes.
-  // `usePaginatedJobs` existia pronto e sem consumidor: paginamos no servidor e
-  // avisamos na tela quando ainda houver mais fila do que a pagina carregada.
-  const paginado = usePaginatedJobs({
-    page: 1,
-    pageSize: PENDING_QUEUE_PAGE_SIZE,
-    sortBy: 'created_at',
-    sortOrder: 'asc',
-    filters: { status: pendingStatuses },
-  });
-
-  const jobsDaFila = (paginado.data ?? []) as unknown as DbJob[];
-
-  // Cai para o conjunto local enquanto a primeira pagina nao chegou, para a
-  // tela nao piscar vazia nem perder as estatisticas.
-  const jobsFonte = jobsDaFila.length > 0
-    ? jobsDaFila
-    : jobs.filter(job => pendingStatuses.includes(job.status as JobStatus));
-
-  const filaTruncada = (paginado.totalCount ?? 0) > jobsFonte.length;
+    isLoadingTechniques  } = useSchedulingData();
 
   // Pre-filter by status first
   const pendingJobs = useMemo(() => {
-    return jobsFonte;
-  }, [jobsFonte]);
+    return jobs.filter(job => pendingStatuses.includes(job.status as JobStatus));
+  }, [jobs]);
 
   // Apply Fuse.js fuzzy search
   const fuseSearchedJobs = useFuseSearch(pendingJobs, searchTerm, {
@@ -257,60 +225,15 @@ export default function PendingQueue() {
     }
   };
 
-  // Usa a lista carregada inteira, nao a filtrada: a selecao sobrevive a troca de busca.
-    const bulkDeleteTargets = useMemo(
-      () => selectBulkDeleteTargets(jobs, selectedJobs),
-      [jobs, selectedJobs]
-  );
-  const bulkDeleteBlocked = useMemo(
-    () => bulkDeleteTargets
-      .map(job => ({ job, reason: bulkDeleteBlocker(job) }))
-      .filter((item): item is { job: DbJob; reason: string } => item.reason !== null),
-    [bulkDeleteTargets]
-  );
-  const bulkDeleteAllowed = useMemo(
-    () => bulkDeleteTargets.filter(job => bulkDeleteBlocker(job) === null),
-    [bulkDeleteTargets]
-  );
-  // Alvos que a busca/filtro atual esconde: continuam selecionados e serão
-  // apagados, então precisam aparecer no aviso antes da confirmação.
-  const bulkDeleteHidden = useMemo(
-    () => selectHiddenDeleteTargets(bulkDeleteAllowed, filteredJobs),
-    [bulkDeleteAllowed, filteredJobs]
-  );
-
-  const handleBulkDelete = async (ids: string[]) => {
-      setIsBulkDeleteOpen(false);
-      if (ids.length === 0) return;
+  const handleBulkAction = async (action: 'production' | 'ready' | 'delete') => {
+    if (selectedJobs.size === 0) return;
 
     try {
-        const { deleted, refused } = await jobsService.deleteMany(ids);
-
-        if (deleted.length > 0) {
-          toast.success(`${deleted.length} OS excluídas`, {
-            description: refused.length > 0
-              ? `${refused.length} OS foram mantidas: ${refused.map(item => item.reason).join('; ')}.`
-              : undefined,
-          });
-          queryClient.invalidateQueries({ queryKey: ['jobs'] });
-        } else if (refused.length > 0) {
-          toast.error('Nenhuma OS foi excluída', {
-            description: refused.map(item => item.reason).join('; '),
-          });
-        }
-
-        // Só o que sobrou continua selecionado: o que saiu do banco não pode
-        // permanecer marcado na tela.
-        setSelectedJobs(new Set(refused.map(item => item.id)));
-      } catch (error) {
-        toast.error('Erro ao excluir as OS selecionadas');
-      }
-    };
-
-    const handleBulkAction = async (action: 'production' | 'ready') => {
-      if (selectedJobs.size === 0) return;
-
-      try {
+      if (action === 'delete') {
+        const { error } = await supabase.from('jobs').delete().in('id', Array.from(selectedJobs));
+        if (error) throw error;
+        toast.success(`${selectedJobs.size} jobs excluídos`);
+      } else {
         const targetStatus = action as JobStatus;
         const selectedJobsList = filteredJobs.filter(j => selectedJobs.has(j.id));
         const invalid = selectedJobsList.filter(j => !canTransition(j.status as JobStatus, targetStatus));
@@ -319,19 +242,19 @@ export default function PendingQueue() {
           return;
         }
 
-        // Etapa 048 (RN-01) + 051: sem escrita direta em jobs. O servico carimba
-        // updated_at, valida a transicao do status real e faz o carimbo de inicio
-        // da producao do mesmo jeito que o resto do sistema.
-        const results = await Promise.allSettled(
-          selectedJobsList.map(j =>
-            jobsService.updateStatus(j.id, targetStatus, undefined, { expectedUpdatedAt: j.updated_at }))
-        );
-        const failed = results.filter(r => r.status === 'rejected') as PromiseRejectedResult[];
-        if (failed.length > 0) {
-          throw failed[0].reason;
+        const updateData: TablesUpdate<'jobs'> = {
+          status: action,
+          updated_at: new Date().toISOString()
+        };
+        if (action === 'production') {
+          updateData.actual_start_time = new Date().toISOString();
         }
 
+        await Promise.all(
+          selectedJobsList.map(j => supabase.from('jobs').update(updateData).eq('id', j.id))
+        );
         toast.success(`${selectedJobs.size} jobs movidos para "${action === 'production' ? 'Em Produção' : 'No Jeito'}"`);
+      }
 
       setSelectedJobs(new Set());
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
@@ -356,21 +279,6 @@ export default function PendingQueue() {
     );
   }
 
-  if (schedulingError) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar a fila"
-            description="A leitura da fila, das técnicas ou das máquinas falhou, então a lista não representa a fila real. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
-
   return (
     <MainLayout>
       <motion.div
@@ -386,64 +294,6 @@ export default function PendingQueue() {
           open={isModalOpen}
           onOpenChange={setIsModalOpen}
         />
-
-                <AlertDialog open={isBulkDeleteOpen} onOpenChange={setIsBulkDeleteOpen}>
-                  {/* As listas de impedidas e de ocultas crescem: o limite de altura com
-                      rolagem mantem os botoes (inclusive Cancelar) ao alcance em telas baixas. */}
-                  <AlertDialogContent className="max-h-[85vh] overflow-y-auto">
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>
-                        {bulkDeleteAllowed.length === 0
-                          ? 'Nenhuma OS selecionada pode ser excluída'
-                          : `Excluir ${bulkDeleteAllowed.length} OS permanentemente?`}
-                      </AlertDialogTitle>
-                      <AlertDialogDescription asChild>
-                        <div className="space-y-2 text-sm">
-                          <p>
-                            Esta ação não pode ser desfeita. Junto com a OS são apagados os registros ligados a ela:
-                                                      perdas de produção, expedições, tarefas de embalagem, histórico de leitura de QR, checklist
-                                                      de pré-produção, custos ABC e a trilha de auditoria de status.
-                          </p>
-                          {bulkDeleteBlocked.length > 0 && (
-                            <div className="rounded-md border border-warning/30 bg-warning/10 p-2">
-                              <p className="font-medium text-warning">
-                                {bulkDeleteBlocked.length} OS selecionada(s) não serão excluídas:
-                              </p>
-                              <ul className="list-disc pl-4 max-h-40 overflow-y-auto">
-                                                              {bulkDeleteBlocked.map(({ job, reason }) => (
-                                  <li key={job.id}>
-                                    {job.order_number} — {reason}
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-                          {bulkDeleteHidden.length > 0 && (
-                            <div className="rounded-md border border-border bg-muted/50 p-2">
-                              <p className="font-medium">
-                                {bulkDeleteHidden.length} OS selecionada(s) estão fora do filtro atual e também serão excluídas:
-                              </p>
-                              <ul className="list-disc pl-4 max-h-40 overflow-y-auto">
-                                {bulkDeleteHidden.map(job => (
-                                  <li key={job.id}>{job.order_number}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-                        </div>
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={() => handleBulkDelete(bulkDeleteAllowed.map(job => job.id))}
-                        disabled={bulkDeleteAllowed.length === 0}
-                      >
-                        Excluir {bulkDeleteAllowed.length} OS
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
 
         <AISuggestionDetails
           isOpen={isAISidePanelOpen}
@@ -466,16 +316,6 @@ export default function PendingQueue() {
               <Badge className="bg-red-500/20 text-red-400 border-red-500/30">
                 <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" />
                 {stats.urgent} urgentes
-              </Badge>
-            )}
-            {filaTruncada && (
-              <Badge
-                variant="outline"
-                className="bg-warning/10 text-warning border-warning/30"
-                title={`A lista mostra as ${jobsFonte.length} mais antigas de ${paginado.totalCount}. Estatisticas contam apenas as carregadas.`}
-              >
-                <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" />
-                mostrando {jobsFonte.length} de {paginado.totalCount}
               </Badge>
             )}
 
@@ -637,7 +477,9 @@ export default function PendingQueue() {
             <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-warning/30 text-warning hover:bg-warning/10" onClick={() => handleBulkAction('ready')}>
               <Package className="h-3 w-3" /> Marcar No Jeito
             </Button>
-            <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-red-500/30 text-red-400 hover:bg-red-500/10" onClick={() => setIsBulkDeleteOpen(true)}>
+            <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-red-500/30 text-red-400 hover:bg-red-500/10" onClick={() => {
+              if (window.confirm('Excluir permanentemente estes jobs?')) handleBulkAction('delete');
+            }}>
               <Trash2 className="h-3 w-3" /> Excluir
             </Button>
             <Button size="sm" variant="ghost" className="h-7 text-[10px] uppercase font-bold tracking-wider ml-auto text-muted-foreground" onClick={() => setSelectedJobs(new Set())}>
