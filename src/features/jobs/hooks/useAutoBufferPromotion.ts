@@ -14,7 +14,7 @@ export interface BufferPromotionResult {
 export function useAutoBufferPromotion(options?: { showToasts?: boolean }) {
   const { showToasts = true } = options || {};
   const queryClient = useQueryClient();
-  const { getConfig, isLoading: isLoadingConfig } = useBusinessConfig();
+  const { getConfig, isLoading: isConfigLoading } = useBusinessConfig();
   
   const bufferTarget = useMemo(() => {
     const val = getConfig('buffer_size', 3);
@@ -33,7 +33,6 @@ export function useAutoBufferPromotion(options?: { showToasts?: boolean }) {
     onSuccess: (data) => {
       if (data?.promoted?.length > 0) {
         queryClient.invalidateQueries({ queryKey: ['jobs'] });
-        queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
         if (showToasts) {
           const totalPromoted = data.promoted.reduce((sum: number, r: { count: number }) => sum + r.count, 0);
           toast.success(`${totalPromoted} job(s) promovido(s) automaticamente`, {
@@ -72,6 +71,7 @@ export function useAutoBufferPromotion(options?: { showToasts?: boolean }) {
     promoteForTechnique,
     isPromoting: promotionMutation.isPending,
     bufferTarget,
-    isLoadingConfig,
+    // A.2.6: enquanto buffer_size nao chega, o alvo 3 do default e falso.
+    isConfigLoading,
   };
 }
