@@ -4,7 +4,7 @@ import { categorizeError } from '@/lib/errorHandling';
 import { logger } from '@/lib/logger';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 import { ABCActivity, ABCCostPool, ABCActivityRate, ABCJobCost } from './types';
-import { useTechniques } from '@/features/jobs';
+import { useTechniques } from '@/features/jobs/hooks/useTechniques';
 
 export function useABCData() {
   // Fetch activities
