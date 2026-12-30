@@ -17,13 +17,13 @@ async function checkLockout(email: string, ipAddress?: string): Promise<{
     });
     
     if (error) {
-      if (import.meta.env.DEV) console.error('Lockout check error:', error);
+      console.error('Lockout check error:', error);
       return { locked: false };
     }
     
     return data;
   } catch (err) {
-    if (import.meta.env.DEV) console.error('Lockout check failed:', err);
+    console.error('Lockout check failed:', err);
     return { locked: false };
   }
 }
@@ -44,13 +44,13 @@ async function recordLoginAttempt(email: string, success: boolean, ipAddress?: s
     });
     
     if (error) {
-      if (import.meta.env.DEV) console.error('Record attempt error:', error);
+      console.error('Record attempt error:', error);
       return {};
     }
     
     return data;
   } catch (err) {
-    if (import.meta.env.DEV) console.error('Record attempt failed:', err);
+    console.error('Record attempt failed:', err);
     return {};
   }
 }
@@ -120,7 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setRole(roleData as AppRole);
       }
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error fetching user data:', error);
+      console.error('Error fetching user data:', error);
     }
   };
 
@@ -171,8 +171,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLockout: boolean;
         remainingMinutes: number;
       };
-      lockoutError.isLockout = true;
-      lockoutError.remainingMinutes = lockoutStatus.remaining_minutes || 0;
+      (lockoutError as any).isLockout = true;
+      (lockoutError as any).remainingMinutes = lockoutStatus.remaining_minutes || 0;
       return { error: lockoutError };
     }
     
@@ -191,8 +191,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           isLockout: boolean;
           lockoutMinutes: number;
         };
-        lockoutError.isLockout = true;
-        lockoutError.lockoutMinutes = result.lockout_minutes || 0;
+        (lockoutError as any).isLockout = true;
+        (lockoutError as any).lockoutMinutes = result.lockout_minutes || 0;
         return { error: lockoutError };
       }
       
@@ -232,7 +232,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           });
         }
       } catch (deviceError) {
-        if (import.meta.env.DEV) console.error('Error checking device:', deviceError);
+        console.error('Error checking device:', deviceError);
       }
     }
     
