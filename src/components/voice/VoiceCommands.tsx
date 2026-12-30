@@ -14,8 +14,6 @@ import { useAuth } from '@/features/auth';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import {
-  acaoDeBusca,
-  acaoDeCriarOrdem,
   podeAcessarRota,
   respostaDeEficienciaDeMaquina,
   respostaDeJobsEmProducao,
@@ -164,7 +162,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
 }>(function VoiceButton({
   onCommand,
   className,
-}, _ref) {
+}, ref) {
   const [showFeedback, setShowFeedback] = useState(false);
   const [lastCommand, setLastCommand] = useState('');
   const { speak } = useVoiceFeedback();
@@ -210,15 +208,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       pattern: /(?:buscar|pesquisar|procurar) (.+)/i,
       action: (matches) => {
         const query = matches[1];
-        const acao = acaoDeBusca(query, role);
-        if (acao.aviso) {
-          setLastCommand(acao.aviso);
-        } else if (acao.path) {
-          navigate(acao.path);
-          setLastCommand(`Mostrando as ordens com "${query.trim()}".`);
-        } else {
-          setLastCommand(`Buscando: ${query}`);
-        }
+        setLastCommand(`Buscando: ${query}`);
         onCommand?.(`search:${query}`);
       },
       description: 'Buscar algo',
@@ -227,15 +217,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       pattern: /(?:criar|novo|adicionar) (.+)/i,
       action: (matches) => {
         const item = matches[1];
-        const acao = acaoDeCriarOrdem(role);
-        if (acao.aviso) {
-          setLastCommand(acao.aviso);
-        } else if (acao.path) {
-          navigate(acao.path);
-          setLastCommand('Abrindo o formulário de nova ordem.');
-        } else {
-          setLastCommand(`Criando: ${item}`);
-        }
+        setLastCommand(`Criando: ${item}`);
         onCommand?.(`create:${item}`);
       },
       description: 'Criar novo item',
