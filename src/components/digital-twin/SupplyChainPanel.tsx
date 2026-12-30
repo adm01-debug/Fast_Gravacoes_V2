@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 import { useAuth } from '@/features/auth';
 import { Globe, Truck, Package, Clock, AlertTriangle, MapPin } from 'lucide-react';
+import { diasDeCobertura } from '@/features/inventory/utils/diasDeEstoque';
 
 type InventoryItemRow = Database['public']['Tables']['inventory_items']['Row'];
 type ItemCritico = Pick<
@@ -29,8 +30,8 @@ function compararUrgencia(a: ItemCritico, b: ItemCritico): number {
   const deficitB = b.min_stock_level - b.current_stock;
   if (deficitA !== deficitB) return deficitB - deficitA;
 
-  const diasA = a.days_of_supply ?? Number.POSITIVE_INFINITY;
-  const diasB = b.days_of_supply ?? Number.POSITIVE_INFINITY;
+  const diasA = diasDeCobertura(a.days_of_supply) ?? Number.POSITIVE_INFINITY;
+  const diasB = diasDeCobertura(b.days_of_supply) ?? Number.POSITIVE_INFINITY;
   return diasA - diasB;
 }
 
@@ -93,8 +94,9 @@ export function SupplyChainPanel() {
             </div>
           ) : criticos.map((item) => {
             const abaixoMinimo = item.current_stock < item.min_stock_level;
-            const semConsumo = item.days_of_supply === null || item.days_of_supply === undefined;
-            const alerta = abaixoMinimo || (!semConsumo && (item.days_of_supply as number) <= LIMITE_DIAS_URGENTE);
+            const dias = diasDeCobertura(item.days_of_supply);
+            const semConsumo = dias === null;
+            const alerta = abaixoMinimo || (dias !== null && dias <= LIMITE_DIAS_URGENTE);
 
             return (
               <div key={item.id} className="p-3 flex items-start gap-3 hover:bg-primary/5 transition-colors">
@@ -104,8 +106,8 @@ export function SupplyChainPanel() {
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-center mb-1">
                     <span className="text-[10px] font-black uppercase truncate">{item.name}</span>
-                    <Badge variant={alerta ? "destructive" : "outline"} className="text-[11px] h-4 py-0 border-primary/30">
-                      {alerta ? 'REPOR' : 'ESTOQUE OK'}
+                    <Badge variant={alerta ? "destructive" : semConsumo ? "secondary" : "outline"} className="text-[11px] h-4 py-0 border-primary/30">
+                      {alerta ? 'REPOR' : semConsumo ? 'SEM CONSUMO' : 'ESTOQUE OK'}
                     </Badge>
                   </div>
                   <div className="flex items-center gap-2 text-[11px] text-muted-foreground flex-wrap">
@@ -113,13 +115,22 @@ export function SupplyChainPanel() {
                       <Package className="h-2.5 w-2.5" /> {item.current_stock} {item.unit}
                       <span className="font-normal">(mín. {item.min_stock_level})</span>
                     </span>
-                    {semConsumo ? (
+                    {dias === null ? (
                       <span className="flex items-center gap-1">
                         <Clock className="h-2.5 w-2.5" /> sem consumo medido
                       </span>
+                    ) : dias === 0 && item.current_stock > 0 ? (
+                      // FLOOR no gatilho + coluna integer transformam 0,5 dia em
+                      // 0: "0 dias de estoque" parece saldo zerado, quando é
+                      // cobertura de menos de um dia. Só vale com saldo em mãos:
+                      // com saldo zerado o 0 é literal e "menos de 1 dia" diria
+                      // que ainda há cobertura.
+                      <span className="flex items-center gap-1 font-bold text-warning">
+                        <Clock className="h-2.5 w-2.5" /> menos de 1 dia de estoque
+                      </span>
                     ) : (
                       <span className={`flex items-center gap-1 font-bold ${alerta ? 'text-warning' : ''}`}>
-                        <Clock className="h-2.5 w-2.5" /> {FORMATO_DIAS.format(item.days_of_supply as number)} dias de estoque
+                        <Clock className="h-2.5 w-2.5" /> {FORMATO_DIAS.format(dias)} dias de estoque
                       </span>
                     )}
                     {item.location && (
