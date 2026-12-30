@@ -164,7 +164,7 @@ export function DroppableColumn({
         <Button
           variant="ghost"
           size="icon"
-          className="h-5 w-5 p-0 hover:bg-primary/10"
+          className="p-0 hover:bg-primary/10"
           onClick={() => setIsCollapsed(!isCollapsed)}
           aria-label={isCollapsed ? `Expandir ${label}` : `Recolher ${label}`}
         >
