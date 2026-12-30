@@ -1,3 +1,8 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '../index';
@@ -91,9 +96,18 @@ export function useMFA() {
     }
   };
 
-  const cancelEnrollment = () => {
+  const cancelEnrollment = useCallback(async () => {
+    if (enrollmentData) {
+      // Remove the unverified factor from Supabase so orphaned TOTP entries
+      // don't accumulate when the user repeatedly starts and cancels enrollment.
+      try {
+        await supabase.auth.mfa.unenroll({ factorId: enrollmentData.id });
+      } catch (err) {
+        logger.warn('Falha ao remover fator MFA ao cancelar', { error: err }, 'useMFA');
+      }
+    }
     setEnrollmentData(null);
-  };
+  }, [enrollmentData]);
 
   const unenroll = async (factorId: string) => {
     try {

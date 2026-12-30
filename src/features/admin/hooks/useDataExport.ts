@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import type { Database } from '@/integrations/supabase/types';
+import { sanitizeCsvCell } from '@/lib/csvSafety';
 
 type TableName = keyof Database['public']['Tables'];
 export type ExportFormat = 'csv' | 'json';
@@ -43,7 +44,7 @@ function convertToCSV(data: Record<string, unknown>[], columns?: string[]): stri
     keys.map(key => {
       const value = row[key];
       if (value === null || value === undefined) return '';
-      const str = String(value);
+      const str = sanitizeCsvCell(String(value));
       if (str.includes(',') || str.includes('"') || str.includes('\n')) {
         return `"${str.replace(/"/g, '""')}"`;
       }
@@ -83,8 +84,17 @@ export function useDataExport(tableName: TableName) {
 
     try {
       const selectColumns = columns ? columns.join(',') : '*';
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- dynamic table name requires runtime cast
-      let query = (supabase.from(tableName) as any).select(selectColumns);
+      // Dynamic table name requires generic-erased cast; use a narrow builder shape.
+      type QueryBuilder = {
+        eq(col: string, val: unknown): QueryBuilder;
+        in(col: string, val: unknown[]): QueryBuilder;
+        gte(col: string, val: unknown): QueryBuilder;
+        lte(col: string, val: unknown): QueryBuilder;
+        order(col: string, opts?: { ascending?: boolean }): QueryBuilder;
+        limit(n: number): QueryBuilder;
+        then: PromiseLike<{ data: Record<string, unknown>[] | null; error: Error | null }>['then'];
+      };
+      let query = supabase.from(tableName).select(selectColumns) as unknown as QueryBuilder;
 
       if (filters) {
         Object.entries(filters).forEach(([key, value]) => {
@@ -98,7 +108,7 @@ export function useDataExport(tableName: TableName) {
         });
       }
 
-      query = query.order(sortBy, { ascending: sortOrder === 'asc' });
+      query = query.order(sortBy, { ascending: sortOrder === 'asc' }).limit(10000);
 
       const { data, error } = await query;
       if (error) throw error;
@@ -130,7 +140,7 @@ export function useDataExport(tableName: TableName) {
   const exportAuditTrail = useCallback(async (filters: AuditExportFilters, fileName?: string, formatType: 'csv' | 'pdf' = 'csv') => {
     setIsExporting(true);
     try {
-      let query = supabase.from('audit_log').select('*').order('created_at', { ascending: false });
+      let query = supabase.from('audit_log').select('*').order('created_at', { ascending: false }).limit(10000);
 
       if (filters.entityType) query = query.eq('entity_type', filters.entityType);
       if (filters.entityId) query = query.eq('entity_id', filters.entityId);
