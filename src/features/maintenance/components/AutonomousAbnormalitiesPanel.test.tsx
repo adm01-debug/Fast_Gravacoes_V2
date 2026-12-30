@@ -1,5 +1,6 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import React from 'react';
 import { AutonomousAbnormalitiesPanel } from './AutonomousAbnormalitiesPanel';
 
 /**
@@ -9,11 +10,33 @@ import { AutonomousAbnormalitiesPanel } from './AutonomousAbnormalitiesPanel';
  */
 const estado = vi.hoisted(() => ({
   valor: { data: [] as unknown[], isLoading: false, error: null as Error | null },
+  // Papel do usuário logado: a policy de UPDATE da tabela libera gestor e
+  // admin (o coordenador vê o painel mas não pode salvar).
+  papel: { isManager: false, isAdmin: false },
 }));
 
 vi.mock('@/hooks/useManutencaoAutonoma', () => ({
   useAbnormalidadesAutonomas: () => estado.valor,
 }));
+vi.mock('@/features/auth', () => ({ useRBAC: () => estado.papel }));
+vi.mock('./EncerrarAbnormalidadeDialog', () => ({
+  EncerrarAbnormalidadeDialog: ({ abnormalidade }: { abnormalidade: { machine_name: string } }) => (
+    <div>encerrando {abnormalidade.machine_name}</div>
+  ),
+}));
+
+const OCORRENCIA = {
+  check_id: 'c1',
+  machine_id: 'm1',
+  machine_name: 'Silk 01',
+  operator_id: 'u1',
+  completed_at: '2026-12-08T13:45:00.000Z',
+  notes: 'Vazamento de ar na mangueira',
+};
+
+beforeEach(() => {
+  estado.papel = { isManager: false, isAdmin: false };
+});
 
 describe('AutonomousAbnormalitiesPanel', () => {
   it('lista as ocorrências com máquina, data e observação do operador', () => {
@@ -67,5 +90,26 @@ describe('AutonomousAbnormalitiesPanel', () => {
 
     expect(screen.getByText('Não foi possível ler as abnormalidades')).toBeInTheDocument();
     expect(screen.getByText('permission denied for function')).toBeInTheDocument();
+  });
+
+  it('gestor encerra a abnormalidade pela própria tela onde ela aparece', () => {
+    estado.valor = { data: [OCORRENCIA], isLoading: false, error: null };
+    estado.papel = { isManager: true, isAdmin: false };
+
+    render(<AutonomousAbnormalitiesPanel />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Encerrar' }));
+
+    expect(screen.getByText('encerrando Silk 01')).toBeInTheDocument();
+  });
+
+  it('quem não é gestão não vê a ação de encerrar', () => {
+    estado.valor = { data: [OCORRENCIA], isLoading: false, error: null };
+    estado.papel = { isManager: false, isAdmin: false };
+
+    render(<AutonomousAbnormalitiesPanel />);
+
+    expect(screen.getByText('Silk 01')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Encerrar' })).not.toBeInTheDocument();
   });
 });

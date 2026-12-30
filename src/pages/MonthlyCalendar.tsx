@@ -111,7 +111,7 @@ export default function MonthlyCalendar() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6">
-          <CalendarSkeleton />
+          <CalendarSkeleton title="Calendário Mensal" />
         </div>
       </MainLayout>
     );
@@ -123,6 +123,7 @@ export default function MonthlyCalendar() {
         <div className="p-4 sm:p-6">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar o calendário mensal"
             description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então o mapa de carga não representa a produção real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}

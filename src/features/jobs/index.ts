@@ -14,6 +14,7 @@ export * from './hooks/useSmartSequencingWithActions';
 export * from './hooks/useDuplicateJob';
 export * from './hooks/useJobStatusHistory';
 export * from './hooks/useJobInventoryCheck';
+export * from './hooks/useJobNavigation';
 export * from './hooks/usePriorityEscalation';
 export * from './services/jobsService';
 export * from './services/techniquesService';

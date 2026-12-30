@@ -224,7 +224,7 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
         </Card>
       )}
       {components && components.length > 0 ? (
-        <Table>
+        <Table caption="Componentes do lote">
           <TableHeader><TableRow><TableHead>Componente</TableHead><TableHead>Lote</TableHead><TableHead>Quantidade</TableHead><TableHead>Fornecedor</TableHead><TableHead>Data</TableHead>{podeCorrigir && <TableHead className="text-right">Ações</TableHead>}</TableRow></TableHeader>
           <TableBody>
             {components.map((comp) => (

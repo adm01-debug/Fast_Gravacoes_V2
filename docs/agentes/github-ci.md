@@ -74,6 +74,12 @@ Duas armadilhas de leitura do gate:
 | `visual-baselines.yml` | **dispatch only** | Gera os snapshots de regressão visual no ambiente do CI; o artifact é commitado à mão. Sem `concurrency` |
 | `db-admin.yml` | **dispatch only** (`mode: inspect\|apply`) | GUCs `app.settings.*` e secrets de Edge Function; `apply` só na `main` |
 | `migration-repair.yml` | **dispatch only** (`inspect_only`) | Reconcilia o histórico de migrations para desbloquear `db push` |
+| `automation-local.yml` | `pull_request` para `main` + dispatch | Job **Contratos da automação local** (check obrigatório em PR) |
+| `dependency-review.yml` | `pull_request` para `main` | Bloqueia PR que introduz dependência com vulnerabilidade conhecida |
+| `db-backup.yml` | cron `17 5 * * *` + dispatch | Backup do banco fora do horário comercial |
+| `branch-hygiene-audit.yml` | cron `56 7 * * 1` (segunda) + dispatch | Audita branches velhas/paradas e reporta |
+| `settings-guard.yml` | cron `15 7 * * *` + dispatch | Confere branch protection e campos de merge do repositório (sai `::warning::` NÃO VERIFICÁVEL sem `SETTINGS_GUARD_TOKEN`) |
+| `inventario-estado-semanal.yml` | cron semanal + dispatch | Regenera os relatórios de estado/inventário |
 
 Secrets usados (só nomes): `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_ID`, `SUPABASE_DB_PASSWORD`,
 `SUPABASE_DB_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`,
