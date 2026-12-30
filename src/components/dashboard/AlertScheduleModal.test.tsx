@@ -7,12 +7,22 @@ const { updatePayload, toastError, dbError } = vi.hoisted(() => ({ updatePayload
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
+    auth: { getUser: () => Promise.resolve({ data: { user: { id: 'u1' } } }) },
     from: () => ({
       update: (payload: unknown) => ({
         eq: () => {
+          // Desde a etapa 048 o status vai por jobsService.updateStatus, entao o
+          // mock precisa do select encadeado que a guarda de transicao usa.
           updatePayload(payload);
-          return Promise.resolve({ error: dbError.current });
+          // jobsService.update termina em .select().single()
+          const resultado = Promise.resolve({ data: null, error: dbError.current ? { message: 'Horario sobreposto na maquina' } : null });
+          return Object.assign(resultado, { select: () => ({ single: () => resultado }) });
         },
+      }),
+      select: () => ({
+        eq: () => ({
+          single: () => Promise.resolve({ data: { status: 'ready' }, error: null }),
+        }),
       }),
     }),
   },
@@ -111,10 +121,11 @@ describe('AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053)'
     renderAndChooseTime([]);
     fireEvent.click(screen.getByRole('button', { name: 'Agendar' }));
 
-    await waitFor(() => expect(updatePayload).toHaveBeenCalledTimes(1));
-    expect(updatePayload).toHaveBeenCalledWith(
-      expect.objectContaining({ start_time: '09:30', end_time: '10:30', status: 'scheduled' })
-    );
+      await waitFor(() => expect(updatePayload).toHaveBeenCalled());
+      expect(updatePayload).toHaveBeenCalledWith(
+        expect.objectContaining({ start_time: '09:30', end_time: '10:30' })
+      );
+      // Etapa 048: o status nao vai na escrita direta, vai pelo jobsService.
   });
 
     it('recusa agendar quando o fim passaria da meia-noite', () => {
