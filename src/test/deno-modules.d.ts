@@ -4,9 +4,3 @@
 declare module 'npm:zod' {
   export * from 'zod';
 }
-
-// Variante com versão fixa (etapa 144): o specifier agora carrega a versão
-// exata, então a declaração acima não casa mais.
-declare module 'npm:zod@*' {
-  export * from 'zod';
-}
