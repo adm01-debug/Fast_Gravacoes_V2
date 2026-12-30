@@ -5,7 +5,7 @@ import { useJobs } from './useJobs';
 import { useTechniques } from './useTechniques';
 import type { Job as DbJob } from '../services/jobsService';
 import type { SequencingSuggestion, ColorGroup } from '../types/sequencing';
-import { useMachines } from '@/features/production';
+import { useMachines } from '@/features/production/hooks/useMachines';
 import { parseDateOnly, formatDateOnly } from '@/lib/dateUtils';
 import { toast } from 'sonner';
 import { showErrorToast, createAppError } from '@/lib/errorHandling';
