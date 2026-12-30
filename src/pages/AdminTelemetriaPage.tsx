@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { intervaloAuto } from '@/lib/queryConfig';
 import { StackTrace } from "@/components/error/StackTrace";
 import { format } from "date-fns";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -161,7 +162,7 @@ export default function AdminTelemetriaPage() {
       }
       return data ?? [];
     },
-    refetchInterval: realtimeEnabled ? 10000 : false, // Auto-refresh every 10s if realtime is enabled
+    refetchInterval: realtimeEnabled ? () => intervaloAuto(10_000) : false, // Auto-refresh every 10s if realtime is enabled
   });
 
   const { data: performanceRows = [], refetch: refetchPerf } = useQuery<PerformanceTrace[]>({
@@ -204,7 +205,7 @@ export default function AdminTelemetriaPage() {
       return (data as unknown as ErrorLog[]) || [];
     },
     enabled: activeTab === "errors",
-    refetchInterval: realtimeEnabled ? 15000 : false,
+    refetchInterval: realtimeEnabled ? () => intervaloAuto(15_000) : false,
   });
 
   const handleCleanup = async () => {
@@ -585,7 +586,7 @@ export default function AdminTelemetriaPage() {
                                 <AlertTriangle className="h-4 w-4" />
                               </div>
                               <div className="space-y-1">
-                                <h3 className="text-sm font-bold tracking-tight">{err.message}</h3>
+                                <h2 className="text-sm font-bold tracking-tight">{err.message}</h2>
                                 <p className="text-[10px] text-muted-foreground flex items-center gap-2">
                                   <Monitor className="h-3 w-3" />
                                   {err.component_name || 'Componente Global'} 
