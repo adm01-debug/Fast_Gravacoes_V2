@@ -138,9 +138,13 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
       // Verify password without touching the shared client's session (keeps AAL2).
             await verifyPassword(user.email, password, user.id);
 
-      // Log security event (etapa 218: a trilha so aceita escrita da edge function)
-      await supabase.functions.invoke('security-alert', {
-        body: { event_type: 'reauth_success', severity: 'info', details: { action: currentAction } },
+      // Log security event
+      await supabase.from('security_events').insert({
+        event_type: 'reauth_success',
+        severity: 'info',
+        user_id: user.id,
+        user_email: user.email,
+        details: { action: currentAction },
       });
 
       setLastReauthAt(new Date());
@@ -158,8 +162,12 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
 
       // Log failed attempt
       const { data: { user } } = await supabase.auth.getUser();
-      await supabase.functions.invoke('security-alert', {
-        body: { event_type: 'reauth_failed', severity: 'warning', details: { action: currentAction } },
+      await supabase.from('security_events').insert({
+        event_type: 'reauth_failed',
+        severity: 'warning',
+        user_id: user?.id,
+        user_email: user?.email,
+        details: { action: currentAction },
       });
     } finally {
       setIsLoading(false);
