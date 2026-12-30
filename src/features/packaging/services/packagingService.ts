@@ -10,11 +10,22 @@ import type {
 // Supabase generated types don't include the new packaging tables yet.
 // Access them through a locally-typed handle to preserve type-safety at the call sites
 // without polluting the codebase with `any` casts.
+type PgResult = { data: unknown; error: Error | null };
+type PgBuilder = {
+  select: (cols?: string) => PgBuilder;
+  order: (col: string, opts?: { ascending?: boolean }) => PgBuilder;
+  eq: (col: string, val: unknown) => PgBuilder;
+  in: (col: string, vals: unknown[]) => PgBuilder;
+  or: (filter: string) => PgBuilder;
+  maybeSingle: () => Promise<PgResult>;
+  single: () => Promise<PgResult>;
+  then: PromiseLike<PgResult>['then'];
+};
 type UntypedSupabase = {
   from: (table: string) => {
-    select: (cols?: string) => any;
-    insert: (values: Record<string, unknown> | Record<string, unknown>[]) => any;
-    update: (values: Record<string, unknown>) => any;
+    select: (cols?: string) => PgBuilder;
+    insert: (values: Record<string, unknown> | Record<string, unknown>[]) => PgBuilder;
+    update: (values: Record<string, unknown>) => PgBuilder;
   };
 };
 const db = supabase as unknown as UntypedSupabase;
@@ -110,9 +121,16 @@ export const packagingService = {
     return taskIds.length;
   },
 
-  async updateStatus(taskId: string, status: PackagingTaskStatus): Promise<void> {
+  async updateStatus(
+    taskId: string,
+    status: PackagingTaskStatus,
+    extra?: { delay_reason?: string; delay_category?: string; was_overdue?: boolean },
+  ): Promise<void> {
     const patch: Record<string, unknown> = { status };
     if (status === 'ready_to_ship') patch.completed_at = new Date().toISOString();
+    if (extra?.delay_reason) patch.delay_reason = extra.delay_reason;
+    if (extra?.delay_category) patch.delay_category = extra.delay_category;
+    if (typeof extra?.was_overdue === 'boolean') patch.was_overdue_on_complete = extra.was_overdue;
     const { error } = await db
       .from('packaging_tasks')
       .update(patch)
