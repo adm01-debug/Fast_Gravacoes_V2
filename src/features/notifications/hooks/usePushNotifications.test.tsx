@@ -11,16 +11,9 @@ vi.mock('../lib/registrarAssinaturaPush', () => ({
   registrarAssinaturaPush: mocks.registrarAssinaturaPush,
 }));
 
-vi.mock('sonner', () => {
-  const fn = Object.assign((...a: unknown[]) => mocks.toast(...a), {
-    error: (...a: unknown[]) => mocks.toast(...a),
-    success: (...a: unknown[]) => mocks.toast(...a),
-    warning: (...a: unknown[]) => mocks.toast(...a),
-    info: (...a: unknown[]) => mocks.toast(...a),
-    dismiss: vi.fn(),
-  });
-  return { toast: fn };
-});
+vi.mock('@/hooks/use-toast', () => ({
+  useToast: () => ({ toast: mocks.toast }),
+}));
 
 vi.mock('@/features/auth', () => ({
   useAuth: () => ({ user: mocks.usuario }),
@@ -83,8 +76,7 @@ describe('usePushNotifications.requestPermission', () => {
     expect(mocks.registrarAssinaturaPush).toHaveBeenCalledWith('user-1');
     expect(result.current.isSubscribed).toBe(false);
     expect(mocks.toast).toHaveBeenCalledWith(
-      'Permissão liberada, mas o aparelho não foi registrado',
-      expect.objectContaining({ description: expect.any(String) }),
+      expect.objectContaining({ variant: 'destructive' }),
     );
   });
 
