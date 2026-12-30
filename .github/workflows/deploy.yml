@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  packages: read
 
 concurrency:
   group: deploy-${{ github.ref }}
@@ -168,12 +167,12 @@ jobs:
           : "${SUPABASE_ACCESS_TOKEN:?SUPABASE_ACCESS_TOKEN não configurado}"
           : "${SUPABASE_PROJECT_ID:?SUPABASE_PROJECT_ID não configurado}"
           : "${SUPABASE_DB_PASSWORD:?SUPABASE_DB_PASSWORD não configurado}"
-          supabase db push --project-ref "$SUPABASE_PROJECT_ID" --yes
+          supabase db push --project-ref "$SUPABASE_PROJECT_ID"
 
   deploy-edge-functions:
     name: Deploy Edge Functions
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     needs: [security-scan, test, apply-migrations]
     if: github.ref == 'refs/heads/main'
     steps:
@@ -187,7 +186,7 @@ jobs:
       - name: "Remove legacy migrate-helper (backdoor: ACCESS_KEY commitada + verify_jwt=false)"
         # Função "temporária" de migração que expunha SUPABASE_SERVICE_ROLE_KEY e
         # SUPABASE_DB_URL a quem apresentasse a ACCESS_KEY hardcoded no git.
-        # Tolerante à ausênncia: o objetivo é garantir a remoção remota idempotente.
+        # Tolerante à ausência: o objetivo é garantir a remoção remota idempotente.
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
@@ -206,12 +205,6 @@ jobs:
             echo "migrate-helper não está implantada (estado já conforme)."
           fi
 
-      - name: Autenticar Docker no ghcr.io (evitar rate-limit anônimo)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-
       - name: Deploy all Edge Functions
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -225,7 +218,7 @@ jobs:
           # runner (toomanyrequests, ~44000/min). O retry interno do CLI cobre
           # só ~12s, então a retentativa com backoff fica aqui no step.
           attempt=1
-          until supabase functions deploy --project-ref "$SUPABASE_PROJECT_ID" --yes; do
+          until supabase functions deploy --project-ref "$SUPABASE_PROJECT_ID"; do
             if [ "$attempt" -ge 5 ]; then
               echo "functions deploy falhou após $attempt tentativas."
               exit 1
