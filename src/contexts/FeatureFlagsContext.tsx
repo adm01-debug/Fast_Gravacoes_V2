@@ -1,54 +1,51 @@
-import { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
 
-type FeatureFlags = Record<string, boolean>;
+interface FeatureFlags {
+  newDashboard: boolean;
+  aiPredictions: boolean;
+  darkMode: boolean;
+  pushNotifications: boolean;
+  offlineMode: boolean;
+  advancedReports: boolean;
+  bitrix24Integration: boolean;
+}
 
 interface FeatureFlagsContextType {
   flags: FeatureFlags;
-  isEnabled: (flag: string) => boolean;
-  setFlag: (flag: string, enabled: boolean) => void;
-  setFlags: (flags: FeatureFlags) => void;
+  isEnabled: (flag: keyof FeatureFlags) => boolean;
+  setFlag: (flag: keyof FeatureFlags, enabled: boolean) => void;
 }
 
 const defaultFlags: FeatureFlags = {
-  gamification: true,
-  mlPredictions: true,
-  energyDashboard: true,
-  spcDashboard: true,
-  offlineMode: true,
+  newDashboard: true,
+  aiPredictions: true,
+  darkMode: true,
   pushNotifications: true,
-  voiceCommands: true,
-  qrScanner: true,
+  offlineMode: true,
+  advancedReports: true,
+  bitrix24Integration: true,
 };
 
 const FeatureFlagsContext = createContext<FeatureFlagsContextType | undefined>(undefined);
 
-export function FeatureFlagsProvider({ children, initial }: { children: ReactNode; initial?: FeatureFlags }) {
-  const [flags, setFlagsState] = useState<FeatureFlags>({ ...defaultFlags, ...initial });
+export function FeatureFlagsProvider({ children }: { children: ReactNode }) {
+  const [flags, setFlags] = useState<FeatureFlags>(defaultFlags);
 
-  const isEnabled = useCallback((flag: string) => flags[flag] ?? false, [flags]);
+  const isEnabled = (flag: keyof FeatureFlags) => flags[flag];
 
-  const setFlag = useCallback((flag: string, enabled: boolean) => {
-    setFlagsState((prev) => ({ ...prev, [flag]: enabled }));
-  }, []);
-
-  const setFlags = useCallback((newFlags: FeatureFlags) => {
-    setFlagsState((prev) => ({ ...prev, ...newFlags }));
-  }, []);
-
-  const value = useMemo(
-    () => ({ flags, isEnabled, setFlag, setFlags }),
-    [flags, isEnabled, setFlag, setFlags],
-  );
+  const setFlag = (flag: keyof FeatureFlags, enabled: boolean) => {
+    setFlags(prev => ({ ...prev, [flag]: enabled }));
+  };
 
   return (
-    <FeatureFlagsContext.Provider value={value}>
+    <FeatureFlagsContext.Provider value={{ flags, isEnabled, setFlag }}>
       {children}
     </FeatureFlagsContext.Provider>
   );
 }
 
 export function useFeatureFlags() {
-  const ctx = useContext(FeatureFlagsContext);
-  if (!ctx) throw new Error('useFeatureFlags must be used within FeatureFlagsProvider');
-  return ctx;
+  const context = useContext(FeatureFlagsContext);
+  if (!context) throw new Error('useFeatureFlags must be used within FeatureFlagsProvider');
+  return context;
 }
