@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { renderHook, screen, act } from '@testing-library/react';
 import * as React from 'react';
 import { AccessibilityProvider, useLiveAnnounce } from '@/components/accessibility/AccessibilityProvider';
-import { rotuloDeAnuncio } from './useLiveAnnounce';
+import { rotuloDeAnuncio, useAnuncioDeCarga } from './useLiveAnnounce';
 
 /**
  * A.18.87 ? o `useLiveAnnounce` existia, mas so a troca de rota anunciava
@@ -50,5 +50,44 @@ describe('anuncio de resultado assincrono', () => {
     act(() => result.current('Salvando OS'));
     act(() => result.current('OS salva'));
     expect(screen.getByRole('status')).toHaveTextContent('OS salva');
+  });
+});
+
+describe('anuncio de carga de lista', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('fala a contagem quando a carga termina', () => {
+    renderHook(
+      () => useAnuncioDeCarga({ carregando: false, rotulo: 'OS arquivadas', quantidade: 7 }),
+      { wrapper: envolver },
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('OS arquivadas: 7 itens');
+  });
+
+  it('nao anuncia nada enquanto ainda esta carregando', () => {
+    renderHook(
+      () => useAnuncioDeCarga({ carregando: true, rotulo: 'Estoque', quantidade: 0 }),
+      { wrapper: envolver },
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(/^$/);
+  });
+
+  it('usa singular e avisa lista vazia', () => {
+    const { rerender } = renderHook(
+      (props: { quantidade: number }) =>
+        useAnuncioDeCarga({ carregando: false, rotulo: 'Estoque', quantidade: props.quantidade }),
+      { wrapper: envolver, initialProps: { quantidade: 1 } },
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('Estoque: 1 item');
+    rerender({ quantidade: 0 });
+    expect(screen.getByRole('status')).toHaveTextContent('Estoque vazia: 0 itens');
+  });
+
+  it('leva a falha para a regiao assertive', () => {
+    renderHook(
+      () => useAnuncioDeCarga({ carregando: false, erro: true, rotulo: 'Estoque' }),
+      { wrapper: envolver },
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Estoque nao carregou');
   });
 });
