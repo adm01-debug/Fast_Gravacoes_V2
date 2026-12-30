@@ -29,7 +29,7 @@ export function CTAEmptyStates() {
           </div>
         </div>
         <div className="space-y-3 pt-4 border-t border-border">
-          <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
+          <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
           <CodeBlock code={`<div className="border rounded-lg p-6 bg-background/50 flex flex-col items-center text-center space-y-4">
   <div className="h-14 w-14 rounded-full bg-primary/10 flex items-center justify-center">
     <Calendar className="h-7 w-7 text-primary" />
