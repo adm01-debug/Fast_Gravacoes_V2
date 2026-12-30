@@ -22,7 +22,7 @@ commit. `.claude/settings.json` liga o `PreToolUse` nos matchers `Bash|Grep` e `
 `graphify hook-guard search|read` do mesmo `.venv-graphify/bin/graphify` — ele nudgeia a usar
 `graphify query/explain/path` antes de grep/Read quando `graphify-out/graph.json` existe, e falha
 aberto (sem binário ou sem grafo, não bloqueia nada). Testado isolado (venv limpa com
-`graphifyy==0.9.115`, a mesma versão pinada em `graphify.config.json`): nudge aparece com
+`graphifyy==0.9.48`, a mesma versão pinada em `graphify.config.json`): nudge aparece com
 `graph.json` presente, silêncio sem ele.
 
 ## Mapa rápido
@@ -42,15 +42,15 @@ aberto (sem binário ou sem grafo, não bloqueia nada). Testado isolado (venv li
 | Guard de env no boot | `src/lib/envGuard.ts` |
 | i18n | `src/i18n/index.ts`, `src/i18n/locales/` (ADR 0004) |
 | Edge Functions (Deno) | `supabase/functions/<nome>/`, helpers em `_shared/`; inventário em `README.md` e gatilhos em `REGISTRY.md` da mesma pasta |
-| Migrations (histórico, não estado) | `supabase/migrations/` (453 `.sql`) |
+| Migrations (histórico, não estado) | `supabase/migrations/` (243 `.sql`) |
 | Matriz de ambientes / refs proibidos | `supabase/ENVIRONMENTS.md` |
-| Testes unitários | ao lado do código + `src/test/` (588 arquivos `*.test.ts*`); config em `vitest.config.ts` |
-| Testes E2E | `tests/e2e/*.spec.ts` (22) + `helpers/`; config em `playwright.config.ts` (porta 8090, `npm run preview`) |
+| Testes unitários | ao lado do código + `src/test/` (65 arquivos `*.test.ts*`); config em `vitest.config.ts` |
+| Testes E2E | `tests/e2e/*.spec.ts` (18) + `helpers/`; config em `playwright.config.ts` (porta 8090, `npm run preview`) |
 | Budgets de bundle | `bundle-budget.json` |
 | Baseline de `any` | `.any-baseline.json` (hoje 0) |
 
-Escala atual: 1740 arquivos em `src/`, 39 pastas em `supabase/functions/` (38 functions + `_shared`).
-Números contados em 2026-12-23; para o estado corrente use `docs/contexto/` (regenerado pelo `contexto.yml`).
+Escala atual: 977 arquivos em `src/`, 35 pastas em `supabase/functions/` (34 functions + `_shared`).
+
 Dois esquemas de organização convivem — `src/features/<domínio>/` (barrel `index.ts`, importar de fora
 por `@/features/<dom>`; de dentro, caminho profundo, senão cria ciclo) e `src/components/<área>/`.
 Respeite o esquema do módulo que você está tocando.
@@ -60,29 +60,14 @@ Respeite o esquema do módulo que você está tocando.
 | Item | O que faz |
 |---|---|
 | `audit-gate.mjs` | `npm audit` com allowlist por advisory; roda no CI e no deploy |
-| `automation.mjs` + `automation.config.json` | Kit de automação local (`npm run automation:*`): doctor, test, check, heal, nightly, graph, status, hooks. Suites em `testSuites` (`docs/AUTOMACAO_LOCAL.md`) |
-| `graphify-local.mjs` | Motor de grafo local disparado por `automation:graph`; saída em `graphify-local-out/` |
-| `inventario/` | `npm run inventario:*` — gera rotas, edges e banco (`gerar-*.mjs`, com `.unit.mjs`) |
-| `maintenance/` · `autofix/` · `audit/` · `rotina/` · `sync/` | Rotinas do kit de automação (cada pasta tem `README.md`); `npm run automation:test` roda as suites |
-| `ci/` | Checks do pipeline: `github-settings-guard.mjs`, `render-workflow-docs.mjs`, `branch-podaveis.mjs`, `actions-kpi.mjs`, `check-tracker.mjs`, `check-npm-pins.mjs`, `check-realtime-publication.mjs`, `check-auth-reset-config.mjs`, `check-claude-md-integrity.mjs`, `aguardar-backend.mjs`, `verificar-backend.mjs`, `inject-sw-version.mjs` (todos com `.unit.mjs`/`.test.mjs`) |
-| `check-navigation.mjs` · `check-contrast.mjs` · `check-trail-writes.mjs` · `check-unused-baseline.mjs` · `job-triggers.mjs` · `check-standards.mjs` · `check-sql-guards.mjs` · `check-edge-contracts.mjs` | Checks de qualidade dos `quality:*`. Runners: `test:scripts` (`scripts/*.test.mjs` + `scripts/ci/*.test.mjs`), `ci:test` (`scripts/ci/*.unit.mjs`), `inventario:test` (`scripts/inventario/*.unit.mjs`) e `automation:test` (suites do `automation.config.json`) |
 | `check-any-baseline.mjs` | Ratchet de `any` (`npm run quality:any`, hook `pre-commit`) |
-| `bundle-report.mjs` · `bundle-diff.mjs` · `bundle.test.mjs` | Relatório/diff de bundle e budgets (`npm run test:scripts`; não roda em CI) |
-| `rls-regression.mjs` | Teste negativo de RLS contra produção (job do CI); está listado também nos checks do `quality:*` |
+| `bundle-report.mjs` · `bundle-diff.mjs` · `bundle.test.mjs` | Relatório/diff de bundle e budgets (o `.test.mjs` não roda em CI) |
+| `rls-regression.mjs` | Teste negativo de RLS contra produção (job do CI) |
 | `graphify.mjs` + `graphify/` | Todos os `npm run graph:*` (frontend Node + pipeline Python) |
 | `ci/check-claude-md-integrity.mjs` | Garante que `AGENTS.md` + `docs/agentes/` não foram apagados ou esvaziados |
 | `ai-context/` | Produtor da fonte "código" do contexto (`gerar.mjs`, zero deps) |
 | `supabase_snapshot/` | Produtor da fonte "banco" (snapshot read-only do projeto oficial) |
 | `regras_negocio/` | Produtor da fonte "regras de negócio" + índice + `publish.sh` |
-| `inventario/` | Gera o inventário do estado real (`inventario/estado/`), entregue por PR semanal |
-| `audit/` | Auditoria estática de regras (`run.mjs`, `audit.unit.mjs`, `regras.json`, `excecoes.json`) |
-| `autofix.mjs` · `automation.mjs` · `automation.config.json` | Motor de automação local e contratos verificados por `automation-local.yml` |
-| `check-unused-baseline.mjs` | Ratchet de código morto (`noUnused*` está desligado no tsconfig) |
-| `check-trail-writes.mjs` · `check-navigation.mjs` · `check-contrast.mjs` | Guards de escrita de trilha, navegação e contraste |
-| `graphify-local.mjs` | Motor local do grafo (`automation graph`) — independente do `graphify.mjs` |
-| `job-triggers.mjs` | Inventário de gatilhos de jobs do banco |
-| `seed-users.test.mjs` · `rls-regression.test.mjs` · `*_test.mjs` | Testes dos scripts (`npm run test:scripts`) |
-| `sync/` · `maintenance/` · `rotina/` | Sincronização e rotinas operacionais |
 
 Automação nova vai em `scripts/<nome>/` com README — nunca dentro de `supabase/` nem de `src/`.
 
