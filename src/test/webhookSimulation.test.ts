@@ -35,7 +35,7 @@ function simulateWebhookHandler(rawBody: unknown, signature?: string | null, has
   // Espelha supabase/functions/webhook-handler/index.ts:
   // - secret da source ausente → 401 antes de checar assinatura
   //   (index.ts:69-76); secret presente + assinatura faltando → 401
-  // - stripe é stub → processed:false 'logged_only'
+  // - bitrix24/stripe são stubs → processed:false 'logged_only'
   //   (index.ts:183-204)
   if (!hasSecret) {
     return { status: 401, body: { error: 'Webhook source not configured' } };
@@ -45,7 +45,7 @@ function simulateWebhookHandler(rawBody: unknown, signature?: string | null, has
   }
 
   const { source, event } = validation.data;
-  if (source === 'stripe') {
+  if (source === 'bitrix24' || source === 'stripe') {
     return {
       status: 200,
       body: { processed: false, status: 'logged_only', source, event, timestamp: new Date().toISOString() },
@@ -60,15 +60,15 @@ function simulateWebhookHandler(rawBody: unknown, signature?: string | null, has
 // ── Generators ────────────────────────────────────────────────────────────
 function validPayload(overrides: Partial<WebhookPayload> = {}): WebhookPayload {
   return {
-    source: 'external_system',
-    event: 'JOB_CREATED',
+    source: 'bitrix24',
+    event: 'DEAL_ADD',
     data: { id: '123', title: 'Test deal' },
     timestamp: new Date().toISOString(),
     ...overrides,
   };
 }
 
-const SOURCES = ['stripe', 'external_system'] as const;
+const SOURCES = ['bitrix24', 'stripe', 'external_system'] as const;
 const EVENTS = [
   'DEAL_ADD', 'DEAL_UPDATE', 'DEAL_DELETE',
   'CONTACT_ADD', 'CONTACT_UPDATE',
@@ -91,7 +91,7 @@ describe('Webhook — valid combinations (happy path)', () => {
     const payload = validPayload({ source: source as WebhookPayload['source'], event });
     const result = simulateWebhookHandler(payload, 'valid-sig', true);
     expect(result.status).toBe(200);
-    // stripe é stub no handler real → processed:false 'logged_only'
+    // bitrix24/stripe são stubs no handler real → processed:false 'logged_only'
     expect(result.body.processed).toBe(source === 'external_system');
     expect(result.body.source).toBe(source);
     expect(result.body.event).toBe(event);
@@ -160,7 +160,7 @@ describe('Webhook — missing required fields', () => {
   });
 
   it('only source present → 400', () => {
-    expect(simulateWebhookHandler({ source: 'stripe' }).status).toBe(400);
+    expect(simulateWebhookHandler({ source: 'bitrix24' }).status).toBe(400);
   });
 });
 
@@ -169,12 +169,12 @@ describe('Webhook — invalid field types', () => {
   const typeCases: [string, Record<string, unknown>][] = [
     ['source is number', { source: 42, event: 'X', data: {} }],
     ['source is null', { source: null, event: 'X', data: {} }],
-    ['event is number', { source: 'stripe', event: 99, data: {} }],
-    ['event is null', { source: 'stripe', event: null, data: {} }],
-    ['data is string', { source: 'stripe', event: 'X', data: 'oops' }],
-    ['data is number', { source: 'stripe', event: 'X', data: 42 }],
-    ['data is array', { source: 'stripe', event: 'X', data: [] }],
-    ['data is boolean', { source: 'stripe', event: 'X', data: true }],
+    ['event is number', { source: 'bitrix24', event: 99, data: {} }],
+    ['event is null', { source: 'bitrix24', event: null, data: {} }],
+    ['data is string', { source: 'bitrix24', event: 'X', data: 'oops' }],
+    ['data is number', { source: 'bitrix24', event: 'X', data: 42 }],
+    ['data is array', { source: 'bitrix24', event: 'X', data: [] }],
+    ['data is boolean', { source: 'bitrix24', event: 'X', data: true }],
   ];
 
   it.each(typeCases)('%s → 400', (_, payload) => {
@@ -185,7 +185,7 @@ describe('Webhook — invalid field types', () => {
 // ── Unknown/invalid source values ─────────────────────────────────────────
 describe('Webhook — invalid source enum', () => {
   const invalidSources = [
-    'slack', 'github', 'STRIPE', 'Stripe', '', ' ', 'unknown',
+    'slack', 'github', 'BITRIX24', 'Stripe', '', ' ', 'unknown',
     'sql_injection\' OR 1=1', '<script>', '../../etc/passwd',
   ];
 
@@ -202,7 +202,7 @@ describe('Webhook — non-object bodies', () => {
   });
 
   it('string body → 400', () => {
-    expect(simulateWebhookHandler('{"source":"stripe"}' as unknown).status).toBe(400);
+    expect(simulateWebhookHandler('{"source":"bitrix24"}' as unknown).status).toBe(400);
   });
 
   it('number body → 400', () => {
@@ -227,14 +227,7 @@ describe('Webhook — HMAC signature enforcement', () => {
   it('valid signature, has secret → 200', () => {
     const result = simulateWebhookHandler(validPayload(), 'valid-sig', true);
     expect(result.status).toBe(200);
-    // 'external_system' (payload padrao) e processado de verdade; 'stripe' e o
-    // unico stub restante depois da saida do bitrix24.
-    expect(result.body.processed).toBe(true);
-  });
-
-  it('valid signature em stripe → 200 logged_only (stub)', () => {
-    const result = simulateWebhookHandler(validPayload({ source: 'stripe' }), 'valid-sig', true);
-    expect(result.status).toBe(200);
+    expect(result.body.processed).toBe(false);
     expect(result.body.status).toBe('logged_only');
   });
 
