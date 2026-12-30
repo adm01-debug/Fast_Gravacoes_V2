@@ -17,9 +17,8 @@ export interface ChecklistItemData {
 
 export interface ChecklistItemResponse {
   is_checked?: boolean;
-  measurement_value?: number;
-  notes?: string;
-  photo_url?: string;
+  measurement_value?: number | null;
+  photo_url?: string | null;
 }
 
 export type ChecklistItemUpdate = Partial<ChecklistItemResponse>;
