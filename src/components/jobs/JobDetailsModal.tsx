@@ -20,14 +20,16 @@ import {
   History,
   DollarSign,
   Activity,
+  TrendingDown,
   Pencil,
   Trash2,
   Save,
   X,
-  Camera
+  Camera,
+  Archive
 } from "lucide-react";
 import { useSchedulingData } from "@/features/jobs";
-import { DbJob, useUpdateJob, useDeleteJob, useUpdateJobStatus } from "@/features/jobs";
+import { DbJob, useUpdateJob, useDeleteJob, useUpdateJobStatus, useArchiveJob } from "@/features/jobs";
 import { JobQRCode } from "@/components/qrcode/JobQRCode";
 import { useDuplicateJob } from "@/features/jobs";
 import { useEntityAuditTrail } from "@/features/admin";
@@ -37,6 +39,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { JobCostsTab } from "./JobCostsTab";
 import { JobTraceabilityTab } from "./JobTraceabilityTab";
 import { JobQualityTab } from "./JobQualityTab";
+import { JobLossesTab } from "./JobLossesTab";
 import { JobInstructionsTab } from "./JobInstructionsTab";
 import { JobInfoGrid } from "./JobInfoGrid";
 import { JobQuickActions } from "./JobQuickActions";
@@ -44,6 +47,7 @@ import { useState, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useDataExport } from "@/features/admin";
 import { useConfirmation } from "@/contexts/ConfirmationContext";
+import { useAuth } from "@/features/auth";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -88,8 +92,10 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
   const { getTechniqueById, getMachineById } = useSchedulingData();
   const { duplicateJob } = useDuplicateJob();
   const { confirm } = useConfirmation();
+  const { isManager, isAdmin } = useAuth();
   const updateJobMutation = useUpdateJob();
   const deleteJobMutation = useDeleteJob();
+  const archiveJobMutation = useArchiveJob();
   const updateStatusMutation = useUpdateJobStatus();
   const [isEditing, setIsEditing] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
@@ -119,6 +125,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
   const technique = getTechniqueById(job.technique_id);
   const machine = getMachineById(job.machine_id);
   const canDelete = !job.produced_quantity && !job.lost_pieces && ['queue', 'scheduled', 'cancelled'].includes(job.status);
+  const canArchive = job.status === 'finished' && (isManager || isAdmin);
 
   const handleSave = async (data: JobEditValues) => {
     try {
@@ -142,6 +149,24 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
       try {
         await deleteJobMutation.mutateAsync(job.id);
         toast.success(t('jobs.jobDeleted'));
+        onOpenChange(false);
+      } catch (error) {
+        // Error handled by mutation
+      }
+    }
+  };
+
+  const handleArchive = async () => {
+    const confirmed = await confirm({
+      title: 'Arquivar OS',
+      description: `A OS ${job.order_number} sairá da listagem de operação e ficará no histórico de arquivadas, com toda a produção registrada. Deseja arquivar?`,
+      confirmLabel: 'Arquivar',
+    });
+
+    if (confirmed) {
+      try {
+        await archiveJobMutation.mutateAsync(job.id);
+        toast.success('OS arquivada.');
         onOpenChange(false);
       } catch (error) {
         // Error handled by mutation
@@ -236,6 +261,19 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                     <Pencil className="h-4 w-4 mr-1" />
                     {t('common.edit')}
                   </Button>
+                  {canArchive && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleArchive}
+                      disabled={archiveJobMutation.isPending}
+                      title="Arquivar OS finalizada: sai da operação e fica no histórico, com a produção registrada"
+                      className="border-border/50 text-muted-foreground hover:text-foreground"
+                    >
+                      <Archive className="h-4 w-4 mr-1" />
+                      Arquivar
+                    </Button>
+                  )}
                   <Button
                     variant="outline"
                     size="sm"
@@ -279,7 +317,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                 )}
 
         <Tabs defaultValue="details" className="mt-4">
-          <TabsList className="grid w-full grid-cols-4 sm:grid-cols-7 h-auto">
+          <TabsList className="grid w-full grid-cols-4 sm:grid-cols-8 h-auto">
             <TabsTrigger value="details" className="text-[10px] sm:text-xs">{t('common.details')}</TabsTrigger>
             <TabsTrigger value="instructions" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <FileText className="h-3 w-3" />
@@ -288,6 +326,10 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
             <TabsTrigger value="quality" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <Activity className="h-3 w-3" />
               {t('common.quality')}
+            </TabsTrigger>
+            <TabsTrigger value="losses" className="flex items-center gap-1 text-[10px] sm:text-xs">
+              <TrendingDown className="h-3 w-3" />
+              Perdas
             </TabsTrigger>
             <TabsTrigger value="photos" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <Camera className="h-3 w-3" />
@@ -469,6 +511,10 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
 
           <TabsContent value="quality">
             <JobQualityTab jobId={job.id} techniqueId={job.technique_id} machineId={job.machine_id} />
+          </TabsContent>
+
+          <TabsContent value="losses">
+            <JobLossesTab jobId={job.id} />
           </TabsContent>
 
           <TabsContent value="photos" className="mt-4">
