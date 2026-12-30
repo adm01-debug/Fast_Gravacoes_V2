@@ -19,10 +19,7 @@ interface OEETechniqueComparisonProps {
   worldClassBenchmark: number;
 }
 
-import { memo } from 'react';
-
-export const OEETechniqueComparison = memo(function OEETechniqueComparison({ techniques, worldClassBenchmark }: OEETechniqueComparisonProps) {
-
+export function OEETechniqueComparison({ techniques, worldClassBenchmark }: OEETechniqueComparisonProps) {
   const chartData = techniques.map(t => ({
     name: t.techniqueName.length > 12 ? t.techniqueName.substring(0, 12) + '...' : t.techniqueName,
     fullName: t.techniqueName,
@@ -61,7 +58,7 @@ export const OEETechniqueComparison = memo(function OEETechniqueComparison({ tec
                   border: '1px solid hsl(var(--border))',
                   borderRadius: '8px'
                 }}
-                formatter={(value: number) => {
+                formatter={(value: number, name: string, props: any) => {
                   return [`${value.toFixed(1)}%`, 'OEE'];
                 }}
                 labelFormatter={(label, payload) => {
@@ -141,4 +138,4 @@ export const OEETechniqueComparison = memo(function OEETechniqueComparison({ tec
       </CardContent>
     </Card>
   );
-});
+}
