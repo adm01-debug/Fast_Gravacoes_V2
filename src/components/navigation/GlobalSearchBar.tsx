@@ -4,7 +4,7 @@ import { AlertTriangle, Hash, Package, Printer, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { GlobalSearch, SearchResult } from "./GlobalSearch";
+import { GlobalSearch, CompactSearch, SearchResult } from "./GlobalSearch";
 import { useOperatorDashboardData } from "@/features/production";
 import { useInventory } from "@/features/inventory";
 import { useAuth } from "@/features/auth";
@@ -44,7 +44,7 @@ function readRecent(): string[] {
  * (OS, máquinas e estoque) e navega para a tela do item com `?focus=<id>`,
  * que o useDeepLinkFocus do MainLayout usa para rolar até o item e destacá-lo.
  */
-export function GlobalSearchBar({ className }: { className?: string }) {
+export function GlobalSearchBar({ className, compact = false }: { className?: string; compact?: boolean }) {
   const navigate = useNavigate();
   const { role, isLoading: isLoadingRole } = useAuth();
   const { jobs, machines, isLoading: isLoadingProduction, error: productionError, refetchAll } = useOperatorDashboardData();
@@ -209,9 +209,21 @@ export function GlobalSearchBar({ className }: { className?: string }) {
     );
   }
 
+  if (compact) {
+    return (
+      <div className={className}>
+        <CompactSearch onSearch={handleSearch} onSelect={handleSelect} />
+      </div>
+    );
+  }
+
   return (
     <div className={className}>
+      {/* A.19.13/A.18b.78: a barra do cabecalho e o unico consumidor de
+          GlobalSearch (via este import), entao o atalho "Ir para busca"
+          (#search-input) precisa estar ligado a esta instancia. */}
       <GlobalSearch
+        searchInputId="search-input"
         onSearch={handleSearch}
         onSelect={handleSelect}
         recentSearches={recentSearches}
