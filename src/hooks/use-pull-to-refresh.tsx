@@ -1,143 +1,132 @@
-import * as React from "react";
-import { useHapticFeedback } from "./use-haptic-feedback";
+import { useState, useRef, useCallback, useEffect } from 'react';
 
-export interface PullToRefreshOptions {
+interface UsePullToRefreshOptions {
   onRefresh: () => Promise<void> | void;
-  threshold?: number; // Pull distance to trigger refresh
-  maxPull?: number; // Maximum pull distance
+  threshold?: number;
   disabled?: boolean;
   hapticFeedback?: boolean;
 }
 
-export interface PullToRefreshState {
+interface UsePullToRefreshReturn<T extends HTMLElement> {
+  ref: React.RefObject<T>;
   pulling: boolean;
   refreshing: boolean;
   pullDistance: number;
-  progress: number; // 0-1 progress toward threshold
+  progress: number;
 }
 
-export function usePullToRefresh<T extends HTMLElement = HTMLElement>(
-  options: PullToRefreshOptions
-) {
-  const {
-    onRefresh,
-    threshold = 80,
-    maxPull = 150,
-    disabled = false,
-    hapticFeedback = true,
-  } = options;
+/**
+ * Devolve o elemento que de fato rola a partir de `element`.
+ *
+ * O div do puxe-para-atualizar tem `overflow-y-auto`, mas sem altura própria
+ * ele cresce com o conteúdo e nunca rola: o `scrollTop` dele fica sempre 0.
+ * Quem rola é um ancestral (nesta aplicação o `main#main-content-scroll` do
+ * MainLayout). Olhar o elemento errado liberava o gesto em qualquer posição de
+ * rolagem, e o arrasto para baixo no meio da lista disparava a atualização.
+ */
+function resolveScroller(element: HTMLElement | null): HTMLElement | null {
+  let node: HTMLElement | null = element;
+  while (node) {
+    const { overflowY } = window.getComputedStyle(node);
+    const rolavel = overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'overlay';
+    if (rolavel && node.scrollHeight > node.clientHeight) return node;
+    node = node.parentElement;
+  }
+  return (document.scrollingElement as HTMLElement | null) ?? null;
+}
 
-  const ref = React.useRef<T>(null);
-  const { trigger } = useHapticFeedback();
-  
-  const [state, setState] = React.useState<PullToRefreshState>({
-    pulling: false,
-    refreshing: false,
-    pullDistance: 0,
-    progress: 0,
-  });
+export function usePullToRefresh<T extends HTMLElement = HTMLDivElement>({
+  onRefresh,
+  threshold = 80,
+  disabled = false,
+  hapticFeedback = false,
+}: UsePullToRefreshOptions): UsePullToRefreshReturn<T> {
+  const ref = useRef<T>(null);
+  const [pulling, setPulling] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [pullDistance, setPullDistance] = useState(0);
 
-  const startY = React.useRef<number | null>(null);
-  const triggeredHaptic = React.useRef(false);
+  const startYRef = useRef(0);
+  const currentYRef = useRef(0);
 
-  React.useEffect(() => {
+  const progress = Math.min(pullDistance / threshold, 1);
+
+  // O gesto só vale no topo do conteúdo: o gate olha o scroller real, não o
+  // próprio div do puxe-para-atualizar, que não rola.
+  const noTopo = useCallback(() => {
     const element = ref.current;
-    if (!element || disabled) return;
+    if (!element) return false;
+    const scroller = resolveScroller(element);
+    return !scroller || scroller.scrollTop <= 0;
+  }, []);
 
-    const handleTouchStart = (e: TouchEvent) => {
-      // Only allow pull to refresh when at top of scrollable container
-      if (element.scrollTop > 0) return;
-      
-      startY.current = e.touches[0].clientY;
-      triggeredHaptic.current = false;
-      setState(prev => ({ ...prev, pulling: true }));
-    };
+  const handleTouchStart = useCallback((e: TouchEvent) => {
+    if (disabled || refreshing) return;
+    if (!noTopo()) return;
 
-    const handleTouchMove = (e: TouchEvent) => {
-      if (startY.current === null || state.refreshing) return;
+    startYRef.current = e.touches[0].clientY;
+    currentYRef.current = startYRef.current;
+  }, [disabled, refreshing, noTopo]);
 
-      const currentY = e.touches[0].clientY;
-      const diff = currentY - startY.current;
+  const handleTouchMove = useCallback((e: TouchEvent) => {
+    if (disabled || refreshing) return;
+    if (!noTopo()) return;
 
-      // Only track downward pulls
-      if (diff < 0) {
-        startY.current = null;
-        setState(prev => ({ ...prev, pulling: false, pullDistance: 0, progress: 0 }));
-        return;
-      }
+    currentYRef.current = e.touches[0].clientY;
+    const distance = Math.max(0, currentYRef.current - startYRef.current);
 
-      // Apply resistance to pull (logarithmic)
-      const resistedPull = Math.min(maxPull, diff * 0.5);
-      const progress = Math.min(1, resistedPull / threshold);
+    if (distance > 0) {
+      setPulling(true);
+      // Apply resistance
+      const resistedDistance = distance * 0.5;
+      setPullDistance(resistedDistance);
 
-      // Trigger haptic when reaching threshold
-      if (hapticFeedback && progress >= 1 && !triggeredHaptic.current) {
-        trigger('medium');
-        triggeredHaptic.current = true;
-      }
-
-      // Prevent default scroll behavior when pulling
-      if (element.scrollTop === 0 && diff > 0) {
-        e.preventDefault();
-      }
-
-      setState(prev => ({
-        ...prev,
-        pullDistance: resistedPull,
-        progress,
-      }));
-    };
-
-    const handleTouchEnd = async () => {
-      if (startY.current === null) return;
-      startY.current = null;
-
-      const { pullDistance } = state;
-
-      if (pullDistance >= threshold && !state.refreshing) {
-        setState(prev => ({ ...prev, refreshing: true, pulling: false }));
-        
-        if (hapticFeedback) {
-          trigger('success');
+      // Haptic feedback when reaching threshold
+      if (hapticFeedback && resistedDistance >= threshold && pullDistance < threshold) {
+        if ('vibrate' in navigator) {
+          navigator.vibrate(10);
         }
-
-        try {
-          await onRefresh();
-        } catch (error) {
-          console.error('Pull to refresh error:', error);
-          if (hapticFeedback) {
-            trigger('error');
-          }
-        }
-
-        setState({
-          pulling: false,
-          refreshing: false,
-          pullDistance: 0,
-          progress: 0,
-        });
-      } else {
-        setState({
-          pulling: false,
-          refreshing: false,
-          pullDistance: 0,
-          progress: 0,
-        });
       }
-    };
+    }
+  }, [disabled, refreshing, threshold, pullDistance, hapticFeedback, noTopo]);
+
+  const handleTouchEnd = useCallback(async () => {
+    if (disabled || refreshing) return;
+
+    setPulling(false);
+
+    if (pullDistance >= threshold) {
+      setRefreshing(true);
+      try {
+        await onRefresh();
+      } finally {
+        setRefreshing(false);
+      }
+    }
+
+    setPullDistance(0);
+  }, [disabled, refreshing, pullDistance, threshold, onRefresh]);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
 
     element.addEventListener('touchstart', handleTouchStart, { passive: true });
-    element.addEventListener('touchmove', handleTouchMove, { passive: false });
+    element.addEventListener('touchmove', handleTouchMove, { passive: true });
     element.addEventListener('touchend', handleTouchEnd);
-    element.addEventListener('touchcancel', handleTouchEnd);
 
     return () => {
       element.removeEventListener('touchstart', handleTouchStart);
       element.removeEventListener('touchmove', handleTouchMove);
       element.removeEventListener('touchend', handleTouchEnd);
-      element.removeEventListener('touchcancel', handleTouchEnd);
     };
-  }, [disabled, hapticFeedback, maxPull, onRefresh, state, threshold, trigger]);
+  }, [handleTouchStart, handleTouchMove, handleTouchEnd]);
 
-  return { ref, ...state };
+  return {
+    ref,
+    pulling,
+    refreshing,
+    pullDistance,
+    progress,
+  };
 }
