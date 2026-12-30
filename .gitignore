@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+*.tsbuildinfo
 dist-ssr
 *.local
 
@@ -69,3 +70,8 @@ docs/contexto/regras/*
 # Relatórios gerados pelos scripts autofix/audit
 .autofix/
 .audit/
+.impeccable/
+
+# Artefatos de execução local (scripts de sessão e PDFs gerados pelo app)
+/s.sh
+conversa-tecnica-*.pdf
