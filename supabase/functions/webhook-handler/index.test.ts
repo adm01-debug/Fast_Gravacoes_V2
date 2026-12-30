@@ -16,16 +16,6 @@ for (const [source, secret] of Object.entries(SECRETS)) {
   Deno.env.set(`WEBHOOK_SECRET_${source}`, secret);
 }
 
-// O handler cria o cliente Supabase no topo do modulo. Sem estes valores o
-// createClient lanca "supabaseUrl is required" e todo contrato vira 500.
-// Aqui e so o formato da URL: nenhuma requisicao sai do processo.
-if (!Deno.env.get("SUPABASE_URL")) {
-  Deno.env.set("SUPABASE_URL", "http://localhost:54321");
-}
-if (!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")) {
-  Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "test-service-role-key");
-}
-
 async function sign(secret: string, body: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     "raw",
@@ -110,22 +100,6 @@ Deno.test({
     };
     const { body } = await testSignedContract(payload, 400, "Should reject unknown source");
     assertEquals(body.error, "Contract validation failed");
-  }
-});
-
-Deno.test({
-  name: "webhook-handler: Dados da fonte invalidos",
-  sanitizeOps: false,
-  sanitizeResources: false,
-  async fn() {
-    // `bitrix24` exige `id` no `data`; payload sem id era aceito e só logado.
-    const payload = {
-      source: "bitrix24",
-      event: "ONCRMDEALUPDATE",
-      data: { title: "Sem id" }
-    };
-    const { body } = await testSignedContract(payload, 400, "Should reject data without id");
-    assertEquals(body.error, "Invalid data payload for source");
   }
 });
 

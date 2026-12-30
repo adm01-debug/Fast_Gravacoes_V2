@@ -5,22 +5,19 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
-import { DesktopOnly, MobileOnly } from '@/components/layout/ResponsiveContainer';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { KioskModeButton } from '@/components/kiosk/KioskMode';
 import { useOperatorDashboardData } from '@/features/production';
 import { useUpdateJobStatus, DbJob } from '@/features/jobs';
 import { notifyStatusChange } from '@/features/notifications';
 import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
 import { useAuth } from '@/features/auth';
-import { useBreadcrumbLabel } from '@/contexts/BreadcrumbContext';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
+import { KioskModeButton } from '@/components/kiosk/KioskMode';
 import { ProductionRegistrationModal } from '@/components/operator/ProductionRegistrationModal';
 import { PreProductionChecklistModal } from '@/components/operator/PreProductionChecklistModal';
 import { ShiftSummaryCard } from '@/components/operator/ShiftSummaryCard';
@@ -29,14 +26,14 @@ import { OperatorProductionCard } from '@/components/operator/OperatorProduction
 import { OperatorReadyJobCard } from '@/components/operator/OperatorReadyJobCard';
 import { OfflineSyncIndicator } from '@/components/offline/OfflineSyncIndicator';
 import { SwipeActions } from '@/components/mobile/SwipeActions';
+import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
 import { ResponsiveContainer } from '@/components/layout/ResponsiveContainer';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SoundFeedback } from '@/lib/soundFeedback';
-import { User, Play, Pause, Package, Eye, EyeOff, Timer, ArrowRightLeft, Gauge, RotateCcw } from 'lucide-react';
+import { User, Play, Pause, Package, Maximize, Eye, EyeOff, Timer, ArrowRightLeft, Gauge, RotateCcw } from 'lucide-react';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { Card, CardContent } from '@/components/ui/card';
 import { AnimatePresence, motion } from 'framer-motion';
-import { tecladoDeAcao } from '@/lib/tecladoDeAcao';
 
 export default function OperatorView() {
   const navigate = useNavigate();
@@ -50,16 +47,9 @@ export default function OperatorView() {
   const [isChecklistOpen, setIsChecklistOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
 
-  const { jobs, machines, isLoading, error: dashboardError, refetchAll, getTechniqueById, getMachineById, assignedMachineIds, jobsUpdatedAt, isFetchingJobs } = useOperatorDashboardData();
+  const { jobs, machines, isLoading, error: dashboardError, refetchAll, getTechniqueById, getMachineById, assignedMachineIds } = useOperatorDashboardData();
   const updateStatus = useUpdateJobStatus();
   const { isOnline, cacheData } = useOfflineSyncContext();
-  // A.18.34: o breadcrumb passa a mostrar de quem é o painel em vez de só
-  // "Visão Operador".
-  useBreadcrumbLabel(
-    user?.user_metadata?.full_name || user?.email
-      ? `Painel de ${user.user_metadata?.full_name || user.email}`
-      : null
-  );
 
   useEffect(() => {
     if (selectedMachine === '_default' && assignedMachineIds && assignedMachineIds.length > 0) {
@@ -146,19 +136,7 @@ export default function OperatorView() {
         <div className="flex flex-col gap-4">
           <div>
             <h1 className="text-display"><span className="gradient-text">Visão do Operador</span></h1>
-                        <p className="text-muted-foreground text-sm">Gerencie suas produções
-                          {/* A.18.82: operador no chao de fabrica precisa saber ha quanto tempo o dado nao atualiza */}
-                          {jobsUpdatedAt ? (
-                            <span className="ml-2 text-xs text-muted-foreground/80">
-                              • Atualizado às {new Date(jobsUpdatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
-                              {isFetchingJobs ? ' (atualizando...)' : ''}
-                            </span>
-                          ) : null}
-                        </p>
-            <DesktopOnly>
-              <p className="text-xs text-muted-foreground mt-1">Dica: puxe a tela para baixo para atualizar os dados.</p>
-            </DesktopOnly>
-            {!isOnline && <MobileOnly><p className="text-xs text-warning mt-1">Modo Offline</p></MobileOnly>}
+            <p className="text-muted-foreground text-sm">Gerencie suas produções {!isOnline && '(Modo Offline)'}</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <Select value={effectiveMachineFilter} onValueChange={setSelectedMachine}>
@@ -167,7 +145,6 @@ export default function OperatorView() {
             </Select>
             <Tooltip><TooltipTrigger asChild><Button variant={focusMode ? 'default' : 'outline'} size="icon" aria-label={focusMode ? 'Sair do modo foco' : 'Ativar modo foco'} onClick={() => setFocusMode(!focusMode)} className="shrink-0 transition-all active:scale-95">{focusMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button></TooltipTrigger><TooltipContent>{focusMode ? 'Sair do modo foco' : 'Modo foco'}</TooltipContent></Tooltip>
             <VoiceButton onCommand={(cmd) => { if (cmd.startsWith('navigate:') && cmd.includes('kiosk')) navigate('/kiosk'); }} />
-            {/* Etapa 067: a entrada do modo quiosque vive no KioskModeButton. */}
             <KioskModeButton />
             <Button variant="outline" size="sm" onClick={() => navigate('/shift-handover')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-warning/30"><ArrowRightLeft className="h-4 w-4 text-warning" /><span className="hidden sm:inline">Passagem de Turno</span></Button>
             <Button variant="outline" size="sm" onClick={() => navigate('/oee')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-success/30"><Gauge className="h-4 w-4 text-success" /><span className="hidden sm:inline">Meu OEE</span></Button>
@@ -195,10 +172,11 @@ export default function OperatorView() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <AnimatePresence>
                 {pausedJobs.map(job => {
-                                    return (
+                  const technique = getTechniqueById(job.technique_id);
+                  return (
                     <motion.div key={job.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
                       <SwipeActions rightActions={[{ id: 'resume', icon: <Play className="h-5 w-5" />, label: 'Retomar', color: 'hsl(0, 0%, 100%)', bgColor: 'hsl(var(--primary))', onAction: () => handleStartProduction(job) }]}>
-                        <Card className="glass-card border-warning/30 cursor-pointer hover:border-warning/50 transition-colors" onClick={() => handleJobClick(job)} {...tecladoDeAcao(() => handleJobClick(job))} aria-label={`Abrir detalhes do trabalho ${job.client} - ${job.product}`}>
+                        <Card className="glass-card border-warning/30 cursor-pointer hover:border-warning/50 transition-colors" onClick={() => handleJobClick(job)}>
                           <CardContent className="pt-4">
                             <div className="flex items-center justify-between mb-2"><p className="font-medium">{job.client}</p><Badge variant="outline" className="border-warning/50 text-warning">Pausado</Badge></div>
                             <p className="text-sm text-muted-foreground mb-1">{job.product}</p>
