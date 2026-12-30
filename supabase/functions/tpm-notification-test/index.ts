@@ -8,7 +8,7 @@
 //
 // Docs: https://supabase.com/docs/guides/functions
 
-import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
+import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 
 import { authenticate, jsonError, jsonOk, requireRole } from '../_shared/auth.ts';
@@ -98,27 +98,12 @@ serve(async (req) => {
     return jsonError('no_recipient', 'Nenhum destinatário com e-mail cadastrado.', { ...opts, status: 422 });
   }
 
-  // `tpm-notifications` e cron-only: requireCronSecret(failClosed) aceita o
-  // CRON_SECRET em `x-cron-secret` (ou no Bearer), NAO a service-role key. A
-  // versao original mandava `Bearer <service_role>` e levava 401 em todo teste.
-  // O `apikey` continua sendo a service-role porque e o que o gateway de
-  // Functions exige para rotear a chamada.
-  const cronSecret = Deno.env.get('CRON_SECRET');
-  if (!cronSecret) {
-    return jsonError(
-      'cron_secret_missing',
-      'CRON_SECRET nao esta configurado neste projeto: sem ele a ponte nao pode acionar tpm-notifications.',
-      { ...opts, status: 503 },
-    );
-  }
-
   const resposta = await fetch(`${supabaseUrl}/functions/v1/tpm-notifications`, {
     method: 'POST',
     signal: AbortSignal.timeout(20_000),
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${cronSecret}`,
-      'x-cron-secret': cronSecret,
+      Authorization: `Bearer ${serviceKey}`,
       apikey: serviceKey,
       'x-request-id': requestId,
     },
