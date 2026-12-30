@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDevice } from '@/hooks/use-device';
 import { useAlertCount } from '@/hooks/useAlertCount';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -26,6 +27,7 @@ export function AppSidebar() {
   const { profile, role, signOut, isCoordinator } = useAuth();
   const { isMobile } = useDevice();
   const alertCount = useAlertCount();
+  const { unreadCount: notificationCount } = useNotifications();
 
   const toggleGroup = useCallback((groupId: string) => {
     setOpenGroups(prev => prev.includes(groupId) ? prev.filter(id => id !== groupId) : [...prev, groupId]);
@@ -109,14 +111,14 @@ export function AppSidebar() {
           {filteredNavGroups.map(group => {
             const isGroupActive = activeGroup?.id === group.id;
             return (
-              <div key={group.id} className="relative">
+              <div key={group.id} className="relative py-0.5">
                 {isGroupActive && !collapsed && (
                   <motion.div
                     layoutId="active-group-indicator"
-                    className="absolute -left-2 top-0 bottom-0 w-1 gradient-primary rounded-r-full z-10"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.3 }}
+                    className="absolute -left-2 top-0.5 bottom-0.5 w-1.5 gradient-primary rounded-r-full z-10 shadow-[0_0_10px_hsl(var(--primary)/0.4)]"
+                    initial={{ opacity: 0, x: -5 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.3, type: "spring", stiffness: 300, damping: 20 }}
                   />
                 )}
                 <NavGroupComponent 
@@ -125,6 +127,7 @@ export function AppSidebar() {
                   isMobile={isMobile} 
                   isActive={isActive} 
                   alertCount={alertCount} 
+                  notificationCount={notificationCount}
                   openGroups={openGroups} 
                   toggleGroup={toggleGroup} 
                 />
