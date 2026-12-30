@@ -12,9 +12,6 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 vi.mock('@/lib/errorHandling', () => ({ showErrorToast: vi.fn() }));
-vi.mock('@/features/admin/hooks/useBusinessConfig', () => ({
-  useBusinessConfig: () => ({ getConfig: (_k: string, d?: unknown) => d, updateConfig: vi.fn(), isUpdating: false }),
-}));
 
 // Guarda o payload do update em energy_alerts e quantas linhas o PostgREST devolveu
 const captured: { payload: Record<string, unknown> | null } = { payload: null };

@@ -8,7 +8,6 @@ import { Badge } from '@/components/ui/badge';
 import { ABCActivity, ABCCostPool, ABCActivityRate } from '@/hooks/useABCCosts';
 import { toast } from 'sonner';
 import { formatDateOnly } from '@/lib/dateUtils';
-import { formatarMoeda } from "@/lib/format";
 
 interface ABCActivityRatesCardProps {
   activities: ABCActivity[];
@@ -108,7 +107,7 @@ export function ABCActivityRatesCard({
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="font-medium">{activity.name}</h3>
+                  <h4 className="font-medium">{activity.name}</h4>
                   <p className="text-sm text-muted-foreground">{activity.description}</p>
                 </div>
                 <Badge variant="secondary" className="text-xs">
@@ -167,7 +166,7 @@ export function ABCActivityRatesCard({
                       <>
                         <Badge variant="outline">{pool.name}</Badge>
                         <span className="font-mono font-semibold text-primary">
-                          {formatarMoeda(Number(currentRate?.rate_per_unit || 0), { casasDecimais: 4 })}
+                          R$ {Number(currentRate?.rate_per_unit || 0).toFixed(4)}
                         </span>
                         <span className="text-sm text-muted-foreground">
                           /{costDriverLabels[activity.cost_driver]?.toLowerCase() || 'unidade'}
