@@ -2,8 +2,7 @@ import {
   Calendar, CalendarDays, CalendarRange, LayoutGrid, List, AlertTriangle, Settings, Users, Home,
   BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode, RefreshCw,
   BookOpen, Palette, Download, Bell, ArrowRightLeft, Package, Activity, FileDown,
-  Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck,
-  Factory
+  Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck
 } from 'lucide-react';
 import { NavGroup } from './NavGroupComponent';
 import { NavItem } from './NavButton';
@@ -19,8 +18,7 @@ export const navGroups: NavGroup[] = [
   ]},
   { id: 'analytics', icon: BarChart3, label: 'Analytics', items: [
     { icon: BarChart3, label: 'BI Executivo', href: '/bi' },
-    { icon: Factory, label: 'Fábrica 13/10', href: '/executive' },
-    { icon: FileText, label: 'Construtor de Relatórios', href: '/report-builder' },
+    { icon: FileDown, label: 'Dashboard Executivo', href: '/executive' },
     { icon: TrendingUp, label: 'KPIs e Ocupação', href: '/kpis' },
     { icon: Gauge, label: 'OEE', href: '/oee' },
     { icon: Zap, label: 'Eficiência', href: '/efficiency' },
@@ -32,7 +30,6 @@ export const navGroups: NavGroup[] = [
     { icon: Cpu, label: 'Máquinas', href: '/machines' },
     { icon: ArrowRightLeft, label: 'Comparativo Máquinas', href: '/machines/compare' },
     { icon: BatteryCharging, label: 'Energia', href: '/energy' },
-    { icon: Package, label: 'Estoque', href: '/inventory' },
     { icon: Package, label: 'Rastreabilidade', href: '/traceability' },
   ]},
   { id: 'team', icon: Users, label: 'Equipe', items: [
@@ -45,7 +42,6 @@ export const navGroups: NavGroup[] = [
   ]},
   { id: 'intelligence', icon: Brain, label: 'Inteligência', items: [
     { icon: Brain, label: 'ML Preditivo', href: '/ml-predictions' },
-    { icon: Cpu, label: 'Digital Twin', href: '/digital-twin' },
     { icon: Bot, label: 'Assistente IA', href: '/assistant' },
     { icon: BookOpen, label: 'Base de Conhecimento', href: '/knowledge' },
     { icon: FileText, label: 'Documentos', href: '/documents' },
@@ -53,9 +49,9 @@ export const navGroups: NavGroup[] = [
   { id: 'system', icon: Cog, label: 'Sistema', items: [
     { icon: AlertTriangle, label: 'Alertas', href: '/alerts' },
     { icon: Bell, label: 'Notificações', href: '/notifications' },
-    { icon: ShieldCheck, label: 'Trilha de Auditoria', href: '/audit' },
+    { icon: ShieldCheck, label: 'Audit Trail', href: '/audit' },
+    { icon: Users, label: 'Governance', href: '/admin/users' },
     { icon: QrCode, label: 'Scanner QR', href: '/scanner' },
-    { icon: Code2, label: 'Master API Hub', href: '/master-api' },
     { icon: Settings, label: 'Configurações', href: '/settings' },
   ]},
 ];

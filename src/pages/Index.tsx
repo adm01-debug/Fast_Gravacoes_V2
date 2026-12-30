@@ -1,9 +1,6 @@
-import { Suspense, lazy, useMemo, ComponentType, useState, useEffect } from 'react';
+import { Suspense, lazy, useMemo, ComponentType, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { DateRangePicker } from '@/components/ui/date-range-picker';
-import { DateRange } from 'react-day-picker';
-import { startOfDay, endOfDay } from 'date-fns';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { StatsCard } from '@/components/dashboard/StatsCard';
 import { useOperatorDashboardData } from '@/hooks/useOperatorDashboardData';
@@ -19,26 +16,14 @@ import { Badge } from '@/components/ui/badge';
 import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/FavoritesManager';
 import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
 import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineMode';
-import { GamificationBanner } from '@/components/dashboard/GamificationBanner';
-import { useSmartDelayAlerts } from '@/hooks/useSmartDelayAlerts';
 
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { ActivityFeedWidget } from '@/components/dashboard/ActivityFeedWidget';
-import { InventoryAlertsWidget } from '@/components/dashboard/InventoryAlertsWidget';
-import { BufferPromotionStatus } from '@/components/dashboard/BufferPromotionStatus';
 import { LiveMachineStatusPanel } from '@/components/dashboard/LiveMachineStatusPanel';
 import { AutoShiftSummary } from '@/components/shift/AutoShiftSummary';
 import { QuickChat } from '@/components/chat/QuickChat';
-import { MaintenanceAlertsWidget } from '@/components/dashboard/MaintenanceAlertsWidget';
-import { EnergyWidget } from '@/components/dashboard/EnergyWidget';
-import { PredictiveAnalyticsWidget } from '@/components/dashboard/PredictiveAnalyticsWidget';
-import { ShiftHandoverWidget } from '@/components/dashboard/ShiftHandoverWidget';
-import { LeaderboardWidget } from '@/components/dashboard/LeaderboardWidget';
-import { OperatorGoalsWidget } from '@/components/dashboard/OperatorGoalsWidget';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { DashboardExport } from '@/components/dashboard/DashboardExport';
-
 import { 
   Calendar, 
   CheckCircle2, 
@@ -52,12 +37,8 @@ import {
   Clock,
   Cpu,
   MessageCircle,
-  FileText,
-  Brain,
-  Users,
-  ShieldCheck
+  FileText
 } from 'lucide-react';
-
 
 // Type definitions for widget components
 interface WidgetComponentConfig {
@@ -75,7 +56,6 @@ const ConflictAlertsWidget = lazy(() => import('@/components/dashboard/ConflictA
 const SmartSequencingWidget = lazy(() => import('@/components/dashboard/SmartSequencingWidget').then(m => ({ default: m.SmartSequencingWidget })));
 const LoadBalancingWidget = lazy(() => import('@/components/dashboard/LoadBalancingWidget').then(m => ({ default: m.LoadBalancingWidget })));
 const BottleneckWidget = lazy(() => import('@/components/dashboard/BottleneckWidget').then(m => ({ default: m.BottleneckWidget })));
-const OEELoadTrendWidget = lazy(() => import('@/components/dashboard/OEELoadTrendWidget').then(m => ({ default: m.OEELoadTrendWidget })));
 
 // Widget skeleton fallback with shimmer
 function WidgetSkeleton({ className = "h-64" }: { className?: string }) {
@@ -102,7 +82,6 @@ const WIDGET_COMPONENTS: Record<string, WidgetComponentConfig> = {
   sequencing: { component: SmartSequencingWidget, skeletonHeight: 'h-48' },
   loadbalancing: { component: LoadBalancingWidget, skeletonHeight: 'h-48' },
   bottleneck: { component: BottleneckWidget, skeletonHeight: 'h-48' },
-  trends: { component: OEELoadTrendWidget, skeletonHeight: 'h-64' },
   timeline: { component: CompactTimeline, skeletonHeight: 'h-40' },
   jobs: { component: RecentJobsTable, skeletonHeight: 'h-64' },
 };
@@ -112,13 +91,8 @@ const COORDINATOR_ONLY_WIDGETS = ['sequencing', 'loadbalancing', 'bottleneck', '
 
 const Index = () => {
   const { t } = useTranslation();
-  const [dateRange, setDateRange] = useState<DateRange | undefined>({
-    from: startOfDay(new Date()),
-    to: endOfDay(new Date()),
-  });
-  const { stats, machines, isLoading, isOperator } = useOperatorDashboardData(dateRange);
+  const { stats, machines, isLoading, isOperator } = useOperatorDashboardData();
   const { profile } = useAuth();
-  useSmartDelayAlerts(); // Run background delay monitoring
   const {
     widgets,
     isEditMode,
@@ -178,17 +152,17 @@ const Index = () => {
       {/* Offline Banner */}
       <OfflineBanner />
       
-      <div className="h-full flex flex-col py-3 lg:py-4">
+      <div className="h-full flex flex-col py-6 lg:py-8 space-y-8 animate-in fade-in duration-700 px-1">
         {/* Compact Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 px-1 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-1.5 h-8 rounded-full gradient-primary animate-pulse-glow" />
-            <h1 className="text-3xl font-display font-black tracking-tighter">
-              <span className="gradient-text">{t('dashboard.title')}</span>
-            </h1>
-            <Badge variant="outline" className="hidden sm:flex gap-1.5 px-2.5 border-primary/30 bg-primary/5 text-primary text-[10px] font-black uppercase">
-               <ShieldCheck className="h-3 w-3" /> Orquestrado 13/10 (Hyper)
-            </Badge>
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-2">
+          <div className="flex items-center gap-4">
+            <div className="w-1.5 h-10 rounded-full bg-gradient-to-b from-primary to-primary-glow shadow-glow-primary/20" />
+            <div className="space-y-0.5">
+              <h1 className="text-3xl font-display font-black tracking-tight leading-none">
+                <span className="gradient-text">{t('dashboard.title')}</span>
+              </h1>
+              <p className="text-sm font-bold text-muted-foreground/60 uppercase tracking-[0.2em]">{profile?.full_name || 'System Operator'}</p>
+            </div>
             <FavoriteButton path="/" name={t('dashboard.title')} />
             {isOperator && (
               <Badge variant="secondary" className="gap-1 text-xs glass">
@@ -199,16 +173,10 @@ const Index = () => {
           </div>
           
           <div className="flex items-center gap-2">
-            <DateRangePicker date={dateRange} setDate={setDateRange} className="mr-1" />
-            <DashboardExport />
             <ConnectionStatus />
-            <VoiceButton className="no-export" />
-            <FavoritesDropdown onNavigate={(path) => navigate(path)} className="no-export" />
-            <Badge 
-              variant="outline" 
-              className="hidden md:flex gap-1.5 cursor-pointer hover:bg-primary/8 hover:border-primary/30 transition-all duration-200 no-export"
-              onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }))}
-            >
+            <VoiceButton className="hidden md:flex" />
+            <FavoritesDropdown onNavigate={(path) => navigate(path)} />
+            <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-primary/8 hover:border-primary/30 transition-all duration-200">
               <Command className="h-3 w-3" />
               <span className="text-xs">⌘K</span>
             </Badge>
@@ -218,13 +186,9 @@ const Index = () => {
               onToggleEditMode={() => setIsEditMode(!isEditMode)}
               onResetLayout={resetLayout}
               onToggleWidget={toggleWidgetVisibility}
-              className="no-export"
             />
           </div>
         </div>
-
-        <GamificationBanner />
-        <BufferPromotionStatus />
 
         {/* Edit Mode Indicator */}
         {isEditMode && (
@@ -282,43 +246,34 @@ const Index = () => {
 
         {/* Tabbed Dashboard Content - Takes remaining space */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
-          <TabsList className="w-full justify-start glass p-1 h-auto shrink-0 rounded-xl gap-1">
-            <TabsTrigger value="overview" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
+          <TabsList className="inline-flex h-14 items-center justify-start rounded-2xl bg-muted/30 p-1.5 backdrop-blur-xl border border-border/40 shadow-inner gap-1">
+            <TabsTrigger value="overview" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
               <LayoutDashboard className="h-4 w-4" />
               <span className="hidden sm:inline">Visão Geral</span>
             </TabsTrigger>
             {!isOperator && (
-              <TabsTrigger value="efficiency" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
+              <TabsTrigger value="efficiency" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
                 <TrendingUp className="h-4 w-4" />
                 <span className="hidden sm:inline">Eficiência</span>
               </TabsTrigger>
             )}
-            <TabsTrigger value="timeline" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
+            <TabsTrigger value="timeline" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
               <Clock className="h-4 w-4" />
               <span className="hidden sm:inline">Timeline</span>
             </TabsTrigger>
-            <TabsTrigger value="machines" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
+            <TabsTrigger value="machines" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
               <Cpu className="h-4 w-4" />
               <span className="hidden sm:inline">Máquinas</span>
             </TabsTrigger>
-            <TabsTrigger value="intelligence" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
-              <Brain className="h-4 w-4" />
-              <span className="hidden sm:inline">Inteligência</span>
-            </TabsTrigger>
-            <TabsTrigger value="team" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
-              <Users className="h-4 w-4" />
-              <span className="hidden sm:inline">Equipe</span>
-            </TabsTrigger>
-            <TabsTrigger value="chat" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
+            <TabsTrigger value="chat" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
               <MessageCircle className="h-4 w-4" />
               <span className="hidden sm:inline">Chat</span>
             </TabsTrigger>
-            <TabsTrigger value="jobs" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
+            <TabsTrigger value="jobs" className="h-11 rounded-xl px-6 text-sm font-semibold transition-all data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-md">
               <Table2 className="h-4 w-4" />
               <span className="hidden sm:inline">Jobs</span>
             </TabsTrigger>
           </TabsList>
-
 
           {/* Overview Tab - Main Dashboard */}
           <TabsContent value="overview" className="flex-1 mt-4 min-h-0">
@@ -344,17 +299,8 @@ const Index = () => {
                 <ScrollArea className="flex-1">
                   <div className="space-y-4 pr-2">
                     <AutoShiftSummary />
-                    <InventoryAlertsWidget />
-                    <OperatorGoalsWidget />
-                    <ShiftHandoverWidget />
-                    <LeaderboardWidget />
                     <ActivityFeedWidget />
-
                     <DailySummaryCard />
-                    <MaintenanceAlertsWidget />
-                    <EnergyWidget />
-                    <PredictiveAnalyticsWidget />
-
                     <SortableWidgetSection
                       widgets={sidebarWidgets}
                       section="sidebar"
@@ -407,30 +353,6 @@ const Index = () => {
               </div>
             </ScrollArea>
           </TabsContent>
-
-          {/* Intelligence & Insights Tab */}
-          <TabsContent value="intelligence" className="flex-1 mt-4 min-h-0">
-            <ScrollArea className="h-full">
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 pr-2">
-                <PredictiveAnalyticsWidget />
-                <OEELoadTrendWidget />
-                <AlertsWidget />
-              </div>
-            </ScrollArea>
-          </TabsContent>
-
-          {/* Team Tab */}
-          <TabsContent value="team" className="flex-1 mt-4 min-h-0">
-            <ScrollArea className="h-full">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pr-2">
-                <LeaderboardWidget />
-                <ShiftHandoverWidget />
-                <ActivityFeedWidget />
-                <DailySummaryCard />
-              </div>
-            </ScrollArea>
-          </TabsContent>
-
 
           {/* Chat Tab */}
           <TabsContent value="chat" className="flex-1 mt-4 min-h-0">

@@ -21,27 +21,12 @@ import {
   ArrowUpDown,
   ChevronUp,
   ChevronDown,
-  RotateCcw,
-  Sparkles,
-  Download,
-  Play,
-  Trash2,
-  BrainCircuit,
-  Zap
+  RotateCcw
 } from "lucide-react";
 import { useSchedulingData } from "@/hooks/useSchedulingData";
-import { useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
 import { DbJob, DbTechnique, DbMachine } from "@/hooks/useJobs";
 import { JobStatus } from "@/types/scheduling";
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { SmartSequencingWidget } from "@/components/dashboard/SmartSequencingWidget";
-import { LoadBalancingWidget } from "@/components/dashboard/LoadBalancingWidget";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { useDataExport } from "@/hooks/useDataExport";
-import { useSmartSequencingWithActions } from "@/hooks/useSmartSequencingWithActions";
-import { useLoadBalancingWithActions } from "@/hooks/useLoadBalancingWithActions";
 
 type SortField = 'orderNumber' | 'client' | 'scheduledDate' | 'priority' | 'quantity';
 type SortDirection = 'asc' | 'desc';
@@ -70,30 +55,6 @@ export default function PendingQueue() {
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isSmartSectionOpen, setIsSmartSectionOpen] = useState(false);
-  const [selectedJobs, setSelectedJobs] = useState<Set<string>>(new Set());
-  const queryClient = useQueryClient();
-
-  const { exportData, isExporting } = useDataExport('jobs');
-  const { suggestions: seqSuggestions } = useSmartSequencingWithActions();
-  const { suggestions: balancingSuggestions } = useLoadBalancingWithActions();
-
-  // Create lookup maps for AI insights
-  const jobsInOptimizedSequence = useMemo(() => {
-    const set = new Set<string>();
-    seqSuggestions.forEach(s => {
-      s.optimizedSequence.forEach(j => set.add(j.id));
-    });
-    return set;
-  }, [seqSuggestions]);
-
-  const jobsWithBalancingSuggestion = useMemo(() => {
-    const map = new Map<string, string>();
-    balancingSuggestions.forEach(s => {
-      map.set(s.jobId, s.suggestedMachineName);
-    });
-    return map;
-  }, [balancingSuggestions]);
 
   // Fetch real data from Supabase
   const { 
@@ -202,53 +163,6 @@ export default function PendingQueue() {
     setIsModalOpen(true);
   };
 
-  const handleSelectJob = (id: string) => {
-    setSelectedJobs(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
-  const handleSelectAll = () => {
-    if (selectedJobs.size === filteredJobs.length) {
-      setSelectedJobs(new Set());
-    } else {
-      setSelectedJobs(new Set(filteredJobs.map(j => j.id)));
-    }
-  };
-
-  const handleBulkAction = async (action: 'production' | 'ready' | 'delete') => {
-    if (selectedJobs.size === 0) return;
-
-    try {
-      if (action === 'delete') {
-        const { error } = await supabase.from('jobs').delete().in('id', Array.from(selectedJobs));
-        if (error) throw error;
-        toast.success(`${selectedJobs.size} jobs excluídos`);
-      } else {
-        const updateData: Record<string, any> = { 
-          status: action,
-          updated_at: new Date().toISOString()
-        };
-        if (action === 'production') {
-          updateData.actual_start_time = new Date().toISOString();
-        }
-        
-        const { error } = await supabase.from('jobs').update(updateData).in('id', Array.from(selectedJobs));
-        if (error) throw error;
-        toast.success(`${selectedJobs.size} jobs movidos para "${action === 'production' ? 'Em Produção' : 'No Jeito'}"`);
-      }
-      
-      setSelectedJobs(new Set());
-      queryClient.invalidateQueries({ queryKey: ['jobs'] });
-    } catch (error) {
-      console.error('Error in bulk action:', error);
-      toast.error('Erro ao processar ação em massa');
-    }
-  };
-
   if (isLoadingJobs || isLoadingTechniques) {
     return (
       <MainLayout>
@@ -293,23 +207,6 @@ export default function PendingQueue() {
                 {stats.urgent} urgentes
               </Badge>
             )}
-            <Button 
-              variant="outline" 
-              size="sm" 
-              className="h-8 border-primary/20 hover:bg-primary/5"
-              onClick={() => exportData({ 
-                fileName: `pendencias_${new Date().toISOString().split('T')[0]}`,
-                filters: {
-                  status: pendingStatuses,
-                  ...(selectedTechnique !== 'all' && { technique_id: selectedTechnique }),
-                  ...(selectedPriority !== 'all' && { priority: selectedPriority })
-                }
-              })}
-              disabled={isExporting || filteredJobs.length === 0}
-            >
-              <Download className="h-4 w-4 mr-1" />
-              {isExporting ? 'Exportando...' : 'Exportar CSV'}
-            </Button>
           </div>
         </div>
 
@@ -434,71 +331,6 @@ export default function PendingQueue() {
           </CardContent>
         </Card>
 
-        {/* Smart Recommendations Section */}
-        <Collapsible
-          open={isSmartSectionOpen}
-          onOpenChange={setIsSmartSectionOpen}
-          className="w-full"
-        >
-          <div className="flex items-center justify-between mb-2">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-violet-400" />
-              Otimização de Planejamento
-            </h2>
-            <CollapsibleTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 gap-2">
-                {isSmartSectionOpen ? (
-                  <>Ocultar <ChevronUp className="h-4 w-4" /></>
-                ) : (
-                  <>Ver Sugestões <ChevronDown className="h-4 w-4" /></>
-                )}
-              </Button>
-            </CollapsibleTrigger>
-          </div>
-          <CollapsibleContent className="animate-accordion-down">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-              <SmartSequencingWidget />
-              <LoadBalancingWidget />
-              <Card className="glass-card">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-bold flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-primary" />
-                    Dicas de Planejamento
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="text-xs text-muted-foreground space-y-2">
-                  <p>• Agrupe jobs pela mesma cor de gravura para reduzir o tempo de setup.</p>
-                  <p>• Priorize jobs urgentes, mas tente encaixá-los em grupos de cores existentes.</p>
-                  <p>• Utilize o balanceamento de carga para não sobrecarregar uma única máquina.</p>
-                  <p>• O sequenciamento inteligente agrupa por cor e prioridade automaticamente.</p>
-                </CardContent>
-              </Card>
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
-
-        {/* Bulk Actions Bar */}
-        {selectedJobs.size > 0 && (
-          <div className="flex flex-wrap items-center gap-3 p-3 rounded-lg bg-primary/5 border border-primary/20 sticky top-2 z-30 backdrop-blur-md shadow-lg animate-in slide-in-from-top-4 duration-300">
-            <Badge variant="secondary" className="font-bold">{selectedJobs.size} selecionados</Badge>
-            <div className="h-4 w-px bg-border/50 mx-1 hidden sm:block" />
-            <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10" onClick={() => handleBulkAction('production')}>
-              <Play className="h-3 w-3" /> Iniciar Produção
-            </Button>
-            <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-amber-500/30 text-amber-400 hover:bg-amber-500/10" onClick={() => handleBulkAction('ready')}>
-              <Package className="h-3 w-3" /> Marcar No Jeito
-            </Button>
-            <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-red-500/30 text-red-400 hover:bg-red-500/10" onClick={() => {
-              if (window.confirm('Excluir permanentemente estes jobs?')) handleBulkAction('delete');
-            }}>
-              <Trash2 className="h-3 w-3" /> Excluir
-            </Button>
-            <Button size="sm" variant="ghost" className="h-7 text-[10px] uppercase font-bold tracking-wider ml-auto text-muted-foreground" onClick={() => setSelectedJobs(new Set())}>
-              Limpar seleção
-            </Button>
-          </div>
-        )}
-
         {/* Virtualized Table */}
         <Card className="bg-card/50 backdrop-blur-sm border-border/50">
           <CardContent className="p-0">
@@ -507,14 +339,6 @@ export default function PendingQueue() {
               <Table>
                 <TableHeader>
                   <TableRow className="border-border/50 hover:bg-transparent">
-                    <TableHead className="w-[40px]">
-                      <input 
-                        type="checkbox" 
-                        checked={selectedJobs.size === filteredJobs.length && filteredJobs.length > 0}
-                        onChange={handleSelectAll}
-                        className="rounded border-border accent-primary"
-                      />
-                    </TableHead>
                     <TableHead 
                       className="cursor-pointer hover:text-foreground transition-colors w-[100px]"
                       onClick={() => handleSort('orderNumber')}
@@ -561,7 +385,6 @@ export default function PendingQueue() {
                       </div>
                     </TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="hidden lg:table-cell">Insight IA</TableHead>
                   </TableRow>
                 </TableHeader>
               </Table>
@@ -606,14 +429,6 @@ export default function PendingQueue() {
                                 transform: `translateY(${virtualRow.start}px)`,
                               }}
                             >
-                              <TableCell className="w-[40px]" onClick={(e) => e.stopPropagation()}>
-                                <input 
-                                  type="checkbox" 
-                                  checked={selectedJobs.has(job.id)}
-                                  onChange={() => handleSelectJob(job.id)}
-                                  className="rounded border-border accent-primary"
-                                />
-                              </TableCell>
                               <TableCell className="font-medium text-foreground text-xs sm:text-sm w-[100px]">
                                 {job.order_number}
                               </TableCell>
