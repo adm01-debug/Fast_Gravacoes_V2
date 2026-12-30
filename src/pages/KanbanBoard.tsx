@@ -1,5 +1,4 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
-import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -155,7 +154,7 @@ export default function KanbanBoard() {
     const mapping = quickActionMap[action];
     if (!mapping) return;
 
-    const updateData: TablesUpdate<'jobs'> = {
+    const updateData: Record<string, string> = {
       status: mapping.status,
       updated_at: new Date().toISOString(),
     };
@@ -206,7 +205,7 @@ export default function KanbanBoard() {
     if (selectedJobs.size === 0) return;
 
     if (action === 'move' && targetStatus) {
-      const updateData: TablesUpdate<'jobs'> = {
+      const updateData: Record<string, any> = {
         status: targetStatus,
         updated_at: new Date().toISOString()
       };

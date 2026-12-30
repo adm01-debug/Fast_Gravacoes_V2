@@ -2,9 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BrandLogo } from '@/components/ui/BrandLogo';
 import { ChevronLeft, ChevronRight, Printer, Plus, LogOut, ArrowLeft, Settings, Shield, Menu } from 'lucide-react';
-
 import { SoundFeedback } from '@/lib/soundFeedback';
 import { cn } from '@/lib/utils';
 import { prefetchRoute } from '@/lib/prefetch';
@@ -90,10 +88,12 @@ export function AppSidebar() {
           >
             <Menu className="h-5 w-5" />
           </Button>
-          <div className="flex items-center">
-            <BrandLogo size="sm" showSubtitle={false} />
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center glow-primary">
+              <Printer className="w-5 h-5 text-primary-foreground" />
+            </div>
+            <span className="font-display font-black text-xs tracking-tighter uppercase">FAST</span>
           </div>
-
           <div className="w-10" /> {/* Spacer */}
         </div>
       )}
@@ -117,57 +117,68 @@ export function AppSidebar() {
 
       >
         {/* Header */}
-        <div className={cn('flex items-center h-16 px-4 border-b border-sidebar-border relative', collapsed && !isMobile ? 'justify-center px-0' : 'justify-between')}>
-          <div className={cn("flex items-center overflow-hidden flex-1", collapsed && !isMobile && "justify-center")}>
+        <div className={cn('flex items-center h-16 px-4 border-b border-sidebar-border relative', collapsed && !isMobile ? 'justify-center' : 'justify-between')}>
+          <div className="flex items-center gap-3 overflow-hidden">
             <AnimatePresence mode="wait">
               {(!collapsed || isMobile) && location.pathname !== '/' && location.pathname !== '/operator' && location.pathname !== '/auth' ? (
-                <motion.div
-                  key="back-icon"
-                  initial={{ x: -20, opacity: 0 }}
-                  animate={{ x: 0, opacity: 1 }}
-                  exit={{ x: -20, opacity: 0 }}
-                  className="flex-shrink-0"
-                >
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    onClick={() => {
-                      SoundFeedback.navBack();
-                      navigate(-1);
-                    }}
-                    className="h-9 w-9 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
+                  <motion.div
+                    key="back-icon"
+                    initial={{ x: -20, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    exit={{ x: -20, opacity: 0 }}
+                    className="flex-shrink-0"
                   >
-                    <ChevronLeft className="w-5 h-5" />
-                  </Button>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="logo-icon"
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  className="flex-shrink-0"
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => {
+                        SoundFeedback.navBack();
+                        navigate(-1);
+                      }}
+                      className="h-9 w-9 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </Button>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="logo-icon"
+                    initial={{ x: 20, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    exit={{ x: 20, opacity: 0 }}
+                    className={cn(
+                      "rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0",
+                      collapsed && !isMobile ? "w-10 h-10" : "w-14 h-14"
+                    )}
+                    style={collapsed && !isMobile ? { width: 40, height: 40 } : { width: 68, height: 68 }}
+                    role="img"
+                    aria-label="FAST GRAVAÇÕES - Qualidade + Velocidade"
+                  >
+                    <picture>
+                      <source srcSet="/logo.webp" type="image/webp" />
+                      <img 
+                        src="/logo.png" 
+                        alt="FAST" 
+                        className="w-full h-full object-contain"
+                        fetchPriority="high"
+                        loading="eager"
+                        decoding="async"
+                      />
+                    </picture>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              
+              {(!collapsed || isMobile) && (
+                <motion.div 
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="flex-1 min-w-0"
                 >
-                  <BrandLogo 
-                    collapsed={collapsed && !isMobile} 
-                    size={collapsed && !isMobile ? "sm" : "md"} 
-                    showSubtitle={false}
-                  />
+                  <p className="text-[11px] font-black text-primary/70 uppercase tracking-[0.2em] truncate opacity-90">QUALIDADE + VELOCIDADE</p>
                 </motion.div>
               )}
-            </AnimatePresence>
-            {(!collapsed || isMobile) && (
-              <motion.div 
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="flex-1 min-w-0 ml-3"
-              >
-                <p className="text-[10px] font-black text-primary/70 uppercase tracking-[0.18em] truncate opacity-90 leading-tight">QUALIDADE + VELOCIDADE</p>
-              </motion.div>
-            )}
-          </div>
-
-
+            </div>
           {!isMobile && (
             <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} className="h-8 w-8 text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-muted focus:ring-2 focus:ring-primary">
               {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
@@ -182,7 +193,7 @@ export function AppSidebar() {
                 'w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg',
                 collapsed && !isMobile && 'px-0'
               )}>
-                <Plus className="h-5 w-5" />{(!collapsed || isMobile) && <span className="font-bold uppercase tracking-[0.15em] text-[10px] leading-none">Novo Agendamento</span>}
+                <Plus className="h-5 w-5" />{(!collapsed || isMobile) && <span className="font-bold uppercase tracking-widest text-[10px]">Novo Agendamento</span>}
               </Button>
             </Link>
           </div>
@@ -217,18 +228,17 @@ export function AppSidebar() {
               );
             })}
           </StaggeredList>
-
           {filteredAdminNavItems.length > 0 && (
             <>
               <div className="my-4 border-t border-sidebar-border/50" />
-              {(!collapsed || isMobile) && <p className="text-[10px] font-black text-sidebar-foreground/30 uppercase tracking-[0.2em] px-3 py-2 leading-none">Administração</p>}
+              {(!collapsed || isMobile) && <p className="text-xs font-medium text-sidebar-foreground/30 uppercase tracking-wider px-3 py-2">Administração</p>}
               {filteredAdminNavItems.map(item => <NavButton key={item.href} item={item} collapsed={collapsed} isMobile={isMobile} isActive={isActive(item.href)} />)}
             </>
           )}
         </nav>
 
         <div className={cn('p-4 border-t border-sidebar-border/50 bg-sidebar-accent/5 mt-auto', collapsed && !isMobile && 'p-2')}>
-          {(!collapsed || isMobile) && <div className="mb-4 px-1"><LanguageSwitcher /></div>}
+          {(!collapsed || isMobile) && <div className="mb-2 px-1"><LanguageSwitcher /></div>}
           <div className={cn('flex items-center gap-3 rounded-xl p-2 relative group-user', collapsed && !isMobile && 'justify-center p-2')}>
             <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center text-primary-foreground font-bold text-base shadow-lg ring-2 ring-primary/20 ring-offset-2 ring-offset-sidebar">
               {profile?.full_name?.charAt(0)?.toUpperCase() || 'U'}
@@ -247,7 +257,7 @@ export function AppSidebar() {
               </div>
             )}
           </div>
-          <Button variant="ghost" size={(collapsed && !isMobile) ? "icon" : "sm"} onClick={handleSignOut} className={cn('w-full mt-4 font-black text-[9px] uppercase tracking-[0.2em] text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 focus:ring-2 focus:ring-destructive rounded-xl transition-all duration-500', collapsed && !isMobile && 'px-0')}>
+          <Button variant="ghost" size={(collapsed && !isMobile) ? "icon" : "sm"} onClick={handleSignOut} className={cn('w-full mt-4 font-black text-[10px] uppercase tracking-[0.2em] text-sidebar-foreground/50 hover:text-destructive hover:bg-destructive/10 focus:ring-2 focus:ring-destructive rounded-xl transition-all duration-500', collapsed && !isMobile && 'px-0')}>
             <LogOut className="h-3.5 w-3.5" />{(!collapsed || isMobile) && <span className="ml-2">{t('common.logout')}</span>}
           </Button>
         </div>

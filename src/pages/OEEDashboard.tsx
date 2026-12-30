@@ -151,7 +151,7 @@ const OEEDashboard = memo(function OEEDashboard() {
   const dateRange = useMemo(() => {
     const now = new Date();
     return {
-      start: startOfDay(subDays(now, parseInt(period, 10))),
+      start: startOfDay(subDays(now, parseInt(period))),
       end: endOfDay(now)
     };
   }, [period]);
@@ -170,7 +170,7 @@ const OEEDashboard = memo(function OEEDashboard() {
     endDate: dateRange.end.toISOString()
   }), [oeeFilters, dateRange]);
 
-  const { data, isLoading, downloadReport } = useOEE(parseInt(period, 10), 30, oeeFilters);
+  const { data, isLoading, downloadReport } = useOEE(parseInt(period), 30, oeeFilters);
   const { losses, isLoading: lossesLoading } = useProductionLosses(undefined, lossFilters);
 
   const applyPreset = (preset: DashboardPreset) => {
@@ -346,7 +346,7 @@ const OEEDashboard = memo(function OEEDashboard() {
         
         doc.setFontSize(9);
         doc.setTextColor(100);
-        const actionY = finalY + 10;
+        let actionY = finalY + 10;
         
         const recommendations = [];
         if (data.overallAvailability < 85) recommendations.push('• Implementar técnicas SMED para redução de setup nos Studios Serigrafia.');
@@ -374,10 +374,6 @@ const OEEDashboard = memo(function OEEDashboard() {
     window.scrollTo(0, 0);
   }, []);
 
-  const machinesAtWorldClass = useMemo(() => data?.byMachine.filter(m => m.oee >= WORLD_CLASS_OEE).length ?? 0, [data?.byMachine]);
-  const machinesBelowTarget = useMemo(() => data?.byMachine.filter(m => m.oee < 65 && m.totalJobs > 0).length ?? 0, [data?.byMachine]);
-  const activeMachinesCount = useMemo(() => data?.byMachine.filter(m => m.totalJobs > 0).length ?? 0, [data?.byMachine]);
-
   if (isLoading) {
     return <KPIPageSkeleton />;
   }
@@ -394,6 +390,9 @@ const OEEDashboard = memo(function OEEDashboard() {
       </div>
     );
   }
+
+  const machinesAtWorldClass = useMemo(() => data.byMachine.filter(m => m.oee >= WORLD_CLASS_OEE).length, [data.byMachine]);
+  const machinesBelowTarget = useMemo(() => data.byMachine.filter(m => m.oee < 65 && m.totalJobs > 0).length, [data.byMachine]);
 
   return (
       <div className="p-6 space-y-6">
@@ -1250,7 +1249,7 @@ const OEEDashboard = memo(function OEEDashboard() {
                          <Settings2 className="h-5 w-5 text-primary" />
                       </div>
                       <div>
-                        <p className="text-2xl font-black text-primary">{activeMachinesCount}</p>
+                        <p className="text-2xl font-black text-primary">{useMemo(() => data.byMachine.filter(m => m.totalJobs > 0).length, [data.byMachine])}</p>
                         <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">Máquinas Ativas</p>
                       </div>
                    </div>
