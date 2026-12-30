@@ -1,5 +1,6 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/testing/asserts.ts";
 import { handler } from "./index.ts";
+import { requestJson, runContractSuite } from "../_shared/test-utils.ts";
 
 // Etapa 300: o handler assina o corpo com HMAC-SHA256 usando
 // WEBHOOK_SECRET_<SOURCE> desde o hardening. Os testes de contrato antigos
@@ -202,3 +203,47 @@ Deno.test({
     assertEquals(resp.status, 401);
   },
 });
+
+// A.22b.74: contrato HTTP da function no harness generico.
+runContractSuite("webhook-handler", handler, [
+  {
+    nome: "POST com JSON invalido devolve 400",
+    montar: () =>
+      new Request("http://localhost:8000", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-webhook-signature": "00" },
+        body: "isto nao e json",
+      }),
+    esperado: 400,
+    verificar: (_resp, corpo) => {
+      assertEquals((corpo as { error?: string }).error, "Invalid JSON payload");
+    },
+  },
+  {
+    nome: "POST sem assinatura devolve 401, mesmo com fonte desconhecida ou corpo ilegivel",
+    montar: () =>
+      requestJson("POST", {
+        source: "fonte_que_nao_existe",
+        event: "x",
+        data: { id: "123" },
+      }),
+    esperado: 401,
+    verificar: (_resp, corpo) => {
+      assertEquals((corpo as { error?: string }).error, "Invalid signature");
+    },
+  },
+  {
+    nome: "assinatura errada devolve 401 sem dizer o que esta errado no aviso",
+    montar: () =>
+      new Request("http://localhost:8000", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-webhook-signature": "00" },
+        body: JSON.stringify({ source: "stripe", data: { title: "sem evento e sem id" } }),
+      }),
+    esperado: 401,
+    verificar: (_resp, corpo) => {
+      assertEquals((corpo as { error?: string }).error, "Invalid signature");
+      assertEquals("details" in (corpo as Record<string, unknown>), false);
+    },
+  },
+]);
