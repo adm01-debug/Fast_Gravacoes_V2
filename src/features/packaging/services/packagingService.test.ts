@@ -50,12 +50,16 @@ describe('packagingService.uploadDefectPhoto', () => {
     expect(upload).not.toHaveBeenCalled();
   });
 
-  it('aceita imagem com assinatura PNG e envia ao storage', async () => {
+  it('aceita imagem com assinatura PNG e devolve o caminho do objeto', async () => {
     const png = fileFromBytes('foto.png', PNG_HEADER, 'image/png');
 
-    await expect(packagingService.uploadDefectPhoto('task-1', png)).resolves.toBe(
-      'https://exemplo/foto.png',
-    );
+    // Grava o caminho, nao a URL assinada: a assinatura de 30 dias expirava e
+    // a evidencia deixava de abrir (etapa 021).
+    const stored = await packagingService.uploadDefectPhoto('task-1', png);
+
+    expect(stored).toMatch(/^user-1\/packaging\/task-1\/.+-foto\.png$/);
+    expect(stored).not.toContain('https://');
     expect(upload).toHaveBeenCalledTimes(1);
+    expect(createSignedUrl).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -11,7 +12,7 @@ import {
   Cpu,
   Settings2,
   Calendar,
-  Download} from 'lucide-react';
+  Download, RefreshCw} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -49,9 +50,9 @@ export default function KPIDashboard() {
   const [period, setPeriod] = useState<KPIPeriod>('all');
   const [customTargets, setCustomTargets] = useState<Partial<KPITargets>>({});
 
-  const { data: kpis, isLoading: isLoadingKPIs } = useKPIs(period, customTargets);
+  const { data: kpis, isLoading: isLoadingKPIs, error: kpisError } = useKPIs(period, customTargets);
   const { operators, isLoading: isLoadingOperators } = useOperatorProductivity('all');
-  const { jobs, isLoading: isLoadingJobs } = useSchedulingData();
+  const { jobs, isLoading: isLoadingJobs, error: schedulingError, refetchAll } = useSchedulingData();
 
   const { goalAlerts } = useGoalAlerts({ enableNotifications: false });
   const { handleExport } = useBIExport({ periodJobsList: [] });
@@ -100,6 +101,21 @@ export default function KPIDashboard() {
   };
 
 
+  // Etapa 266: falha de leitura caía no mesmo "Nenhum dado disponível" do periodo sem produção.
+  if (kpisError || schedulingError) {
+    return (
+      <MainLayout>
+        <div className="p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os indicadores"
+            description="A leitura das ordens de serviço ou dos indicadores falhou, então os números não representam a produção real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
   if (isLoading) {
     return (
       <MainLayout>
