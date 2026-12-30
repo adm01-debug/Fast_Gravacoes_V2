@@ -1,7 +1,7 @@
 /**
- * A.6.7 - o leitor de QR abria a OS no quadro pelo endere?o can?nico, mas todo
- * "Voltar" dentro do Kanban (bot?o, breadcrumb, tecla) subia para a rota pai
- * (`/dashboard`), n?o para o scanner. Quem estava conferindo 30 etiquetas
+ * A.6.7 - o leitor de QR abria a OS no quadro pelo endereço canônico, mas todo
+ * "Voltar" dentro do Kanban (botão, breadcrumb, tecla) subia para a rota pai
+ * (`/dashboard`), não para o scanner. Quem estava conferindo 30 etiquetas
  * precisava reabrir o leitor a cada OS. O link do scanner carrega `origem`;
  * o Voltar do quadro usa esse valor quando ele aponta para dentro do app.
  */
