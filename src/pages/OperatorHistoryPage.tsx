@@ -3,6 +3,7 @@
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
+import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +24,7 @@ import {
   Package,
   User,
   Filter,
+  RefreshCw,
 } from 'lucide-react';
 import { format, subDays, isAfter } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -41,7 +43,7 @@ interface ActionEntry {
 }
 
 export default function OperatorHistoryPage() {
-  const { jobs, machines, getOperatorById } = useSchedulingData();
+  const { jobs, machines, getOperatorById, error: schedulingError, refetchAll } = useSchedulingData();
   const [periodDays, setPeriodDays] = useState('7');
   const [selectedOperator, setSelectedOperator] = useState<string>('all');
 
@@ -148,6 +150,22 @@ export default function OperatorHistoryPage() {
     return { started, finished, delayed, reworked, total: actions.length };
   }, [actions]);
 
+  // Etapa 270: falha de leitura deixava o histórico sem ação, indistinguivel de "operador sem registro".
+  if (schedulingError) {
+    return (
+      <MainLayout>
+        <div className="space-y-6">
+          <Breadcrumbs />
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o histórico"
+            description="A leitura das ordens de serviço ou das máquinas falhou, então o histórico exibido não representa a operação real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
   return (
     <MainLayout>
       <div className="space-y-6">

@@ -31,6 +31,12 @@ vi.mock('@/hooks/useDeviceDetection', () => ({
   }),
 }));
 
+const offlineStorageMock = vi.hoisted(() => ({
+  clearAll: vi.fn(() => Promise.resolve()),
+}));
+
+vi.mock('@/lib/offlineStorage', () => ({ offlineStorage: offlineStorageMock }));
+
 let queryClient: QueryClient;
 
 describe('AuthContext', () => {
@@ -675,4 +681,134 @@ describe('AuthContext', () => {
     expect(result.current.user).toBeNull();
     expect(result.current.session).toBeNull();
   });
+
+
+      it('marca roleLoadFailed sem apagar o papel quando a rede falha (etapa 095)', async () => {
+        // Antes: timeout/erro em Promise.allSettled zerava o papel, o
+        // ProtectedRoute mandava a pessoa para a home e ela perdia o acesso.
+        const mockUser = { id: 'rede-user', email: 'rede@example.com' };
+        (supabase.auth.onAuthStateChange as any).mockImplementation((cb: any) => {
+          queueMicrotask(() => cb('INITIAL_SESSION', { user: mockUser, access_token: 'tok' }));
+          return { data: { subscription: { unsubscribe: vi.fn() } } };
+        });
+        (supabase.functions.invoke as any).mockResolvedValue({
+          data: { geo_blocked: false, blocked_by_ip: false },
+          error: null,
+        });
+
+        const falhas: string[] = [];
+        (supabase.from as any).mockImplementation((table: string) => {
+          const chainable: Record<string, any> = {};
+          ['select', 'eq', 'limit', 'order', 'range'].forEach((m) => {
+            chainable[m] = vi.fn(() => chainable);
+          });
+          chainable.maybeSingle = vi.fn(() =>
+            table === 'profiles'
+              ? Promise.resolve({ data: { id: 'rede-user', full_name: 'Rede' }, error: null })
+              : Promise.resolve({ data: null, error: null }),
+          );
+          chainable.then = (resolve: any, reject: any) => {
+            falhas.push(table);
+            return Promise.reject(new Error('timeout de rede')).then(resolve, reject);
+          };
+          return chainable;
+        });
+
+        const wrapper = ({ children }: { children: React.ReactNode }) => (
+          <QueryClientProvider client={queryClient}>
+            <AuthProvider>{children}</AuthProvider>
+          </QueryClientProvider>
+        );
+
+        const { result } = renderHook(() => useAuth(), { wrapper });
+
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+        expect(falhas).toContain('user_roles');
+        expect(result.current.roleLoadFailed).toBe(true);
+      });
+
+      it('refetchUserData limpa a falha e recupera o papel (etapa 095)', async () => {
+        const mockUser = { id: 'retry-user', email: 'retry@example.com' };
+        (supabase.auth.onAuthStateChange as any).mockImplementation((cb: any) => {
+          queueMicrotask(() => cb('INITIAL_SESSION', { user: mockUser, access_token: 'tok' }));
+          return { data: { subscription: { unsubscribe: vi.fn() } } };
+        });
+        (supabase.functions.invoke as any).mockResolvedValue({
+          data: { geo_blocked: false, blocked_by_ip: false },
+          error: null,
+        });
+
+        let redeFora = true;
+        (supabase.from as any).mockImplementation((table: string) => {
+          const chainable: Record<string, any> = {};
+          ['select', 'eq', 'limit', 'order', 'range'].forEach((m) => {
+            chainable[m] = vi.fn(() => chainable);
+          });
+          chainable.maybeSingle = vi.fn(() =>
+            Promise.resolve({ data: { id: 'retry-user', full_name: 'Retry' }, error: null }),
+          );
+          chainable.then = (resolve: any, reject: any) => {
+            if (redeFora) return Promise.reject(new Error('sem rede')).then(resolve, reject);
+            return Promise.resolve({
+              data: table === 'user_roles' ? [{ role: 'manager' }] : [],
+              error: null,
+            }).then(resolve, reject);
+          };
+          return chainable;
+        });
+
+        const wrapper = ({ children }: { children: React.ReactNode }) => (
+          <QueryClientProvider client={queryClient}>
+            <AuthProvider>{children}</AuthProvider>
+          </QueryClientProvider>
+        );
+
+        const { result } = renderHook(() => useAuth(), { wrapper });
+        await waitFor(() => expect(result.current.roleLoadFailed).toBe(true));
+
+        redeFora = false;
+        await act(async () => {
+          await result.current.refetchUserData();
+        });
+
+        await waitFor(() => expect(result.current.role).toBe('manager'));
+        expect(result.current.roleLoadFailed).toBe(false);
+      });
+
+      it('limpa cache, IndexedDB e rascunhos em toda saída de sessão (etapa 232)', async () => {
+        // Saídas que chamam supabase.auth.signOut() direto (inatividade, gate de
+        // geo/IP, expiração de token) não passam pelo signOut() do contexto.
+        const mockUser = { id: 'saida-user', email: 'saida@example.com' };
+        let authCb: any;
+        (supabase.auth.onAuthStateChange as any).mockImplementation((cb: any) => {
+          authCb = cb;
+          queueMicrotask(() => cb('INITIAL_SESSION', { user: mockUser, access_token: 'tok' }));
+          return { data: { subscription: { unsubscribe: vi.fn() } } };
+        });
+        (supabase.functions.invoke as any).mockResolvedValue({
+          data: { geo_blocked: false, blocked_by_ip: false },
+          error: null,
+        });
+
+        const wrapper = ({ children }: { children: React.ReactNode }) => (
+          <QueryClientProvider client={queryClient}>
+            <AuthProvider>{children}</AuthProvider>
+          </QueryClientProvider>
+        );
+
+        const { result } = renderHook(() => useAuth(), { wrapper });
+        await waitFor(() => expect(result.current.user?.id).toBe('saida-user'));
+
+        queryClient.setQueryData(['jobs'], [{ id: 'job-do-usuario-anterior' }]);
+        localStorage.setItem('fg-new-job-draft:saida-user', '{"cliente":"x"}');
+
+        await act(async () => {
+          authCb('SIGNED_OUT', null);
+        });
+
+        // Sem essa limpeza o próximo login no mesmo navegador vê dados do anterior.
+        expect(queryClient.getQueryData(['jobs'])).toBeUndefined();
+        expect(offlineStorageMock.clearAll).toHaveBeenCalled();
+        expect(localStorage.getItem('fg-new-job-draft:saida-user')).toBeNull();
+      });
 });
