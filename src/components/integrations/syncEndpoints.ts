@@ -8,5 +8,5 @@
  * entrada do lado do ERP e o espelho de cadastros (`/cadastros/snapshot`), o
  * mesmo que o CadastrosEspelhoPanel dispara no botao de atualizar.
  */
-export const endpointDeSync = (_integracao: string): string =>
-  "erp-api/cadastros/snapshot";
+export const endpointDeSync = (integracao: string): string =>
+  integracao === "bitrix24" ? "bitrix24-sync?action=pull" : "erp-api/cadastros/snapshot";
