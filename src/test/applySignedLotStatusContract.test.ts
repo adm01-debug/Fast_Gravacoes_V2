@@ -30,7 +30,7 @@ const DIALOG = readFileSync(
 );
 const PAGINA = readFileSync(path.join(raiz, 'src/pages/TraceabilityPage.tsx'), 'utf8');
 const MIGRATION = readFileSync(
-  path.join(raiz, 'supabase/migrations/20261219120000_at28_assinatura_eletronica_no_servidor.sql'),
+  path.join(raiz, 'supabase/migrations/20261231211000_at28_assinatura_eletronica_no_servidor.sql'),
   'utf8',
 );
 
