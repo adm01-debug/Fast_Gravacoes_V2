@@ -1,4 +1,4 @@
-import { AlertTriangle, ShieldAlert, Fingerprint } from 'lucide-react';
+import { AlertTriangle, UserCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 
@@ -22,9 +22,10 @@ export function SafetyAlert({ parameter, suggestedValue, limit, onConfirm, onCan
           <AlertTriangle className="h-5 w-5" />
         </div>
         <div>
-          <h4 className="text-sm font-black text-red-600 uppercase tracking-tight">Alerta de Segurança Crítico</h4>
+          <h4 className="text-sm font-black text-red-600 uppercase tracking-tight">Valor acima da referência</h4>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-            A sugestão de <span className="font-bold text-foreground">{suggestedValue}</span> para <span className="font-bold text-foreground">{parameter}</span> excede o limite de segurança da máquina (<span className="font-bold text-foreground">{limit}</span>).
+            A sugestão de <span className="font-bold text-foreground">{suggestedValue}</span> para <span className="font-bold text-foreground">{parameter}</span> supera a referência cadastrada (<span className="font-bold text-foreground">{limit}</span>).
+            A resposta veio de um modelo de linguagem, não de uma medição: confirme o limite no manual da máquina antes de aplicar.
           </p>
         </div>
       </div>
@@ -36,8 +37,8 @@ export function SafetyAlert({ parameter, suggestedValue, limit, onConfirm, onCan
           className="w-full h-10 gap-2 font-black uppercase text-[10px] tracking-widest shadow-lg shadow-red-500/20"
           onClick={onConfirm}
         >
-          <Fingerprint className="h-4 w-4" />
-          Confirmar Bypass Biométrico
+          <UserCheck className="h-4 w-4" />
+          Assumir a alteração
         </Button>
         <Button 
           variant="outline" 
@@ -48,11 +49,6 @@ export function SafetyAlert({ parameter, suggestedValue, limit, onConfirm, onCan
           Ignorar Sugestão
         </Button>
       </div>
-      
-      <div className="flex items-center justify-center gap-1.5 opacity-50">
-        <ShieldAlert className="h-3 w-3" />
-        <span className="text-[9px] font-medium uppercase tracking-tighter">Protocolo de Segurança Nível 4 Ativo</span>
-      </div>
-    </motion.div>
+          </motion.div>
   );
 }
