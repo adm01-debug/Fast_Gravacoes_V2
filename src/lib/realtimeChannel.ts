@@ -92,7 +92,7 @@ export function useRealtimeChannel(
       entry.listeners.delete(onChange);
       drop(resolvedName);
     };
-  }, [name]); // eslint-disable-line react-hooks/exhaustive-deps -- `onChange`/`specs` sao frequentemente inline no caller; re-subscribing recriaria o canal compartilhado. A inscricao e idempotente por nome.
+  }, [typeof name === 'function' ? name : name]);
 }
 
 export function __resetRealtimeRegistryForTests() {
