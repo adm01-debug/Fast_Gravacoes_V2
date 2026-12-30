@@ -19,18 +19,17 @@ import { useAutoBufferPromotion } from '@/features/jobs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useOverflowing } from '@/hooks/use-overflowing';
 
-
+const BUFFER_TARGET = 3;
 
 interface BufferRowProps {
   data: BufferTechniqueStatus;
-  bufferTarget: number;
   onPromote: () => void;
   isPromoting: boolean;
 }
 
-const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting, bufferTarget }: BufferRowProps) {
+const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting }: BufferRowProps) {
   const { technique, readyCount, queueCount, isHealthy, isCritical } = data;
-  const progress = Math.min((readyCount / bufferTarget) * 100, 100);
+  const progress = Math.min((readyCount / BUFFER_TARGET) * 100, 100);
   const canPromote = !isHealthy && queueCount > 0;
 
   return (
@@ -58,7 +57,7 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting, buffer
             !isCritical && !isHealthy && "text-warning",
             isHealthy && "text-green-400"
           )}>
-            Prontos: <span className="font-bold">{readyCount}/{bufferTarget}</span>
+            Prontos: <span className="font-bold">{readyCount}/{BUFFER_TARGET}</span>
           </span>
         </div>
       </div>
@@ -84,7 +83,7 @@ const BufferRow = memo(function BufferRow({ data, onPromote, isPromoting, buffer
           {!isCritical && !isHealthy && (
             <p className="text-[10px] text-warning flex items-center gap-1">
               <AlertTriangle className="h-2.5 w-2.5" />
-              +{bufferTarget - readyCount} job(s)
+              +{BUFFER_TARGET - readyCount} job(s)
             </p>
           )}
         </div>
@@ -119,8 +118,7 @@ function BufferStatusWidgetComponent() {
   // A lista de tecnicas rola na vertical (max-h-280px): sem tabIndex o teclado nao
   // alcanca a area rolavel quando ela transborda (axe scrollable-region-focusable).
   const { ref: listaRef, overflowing: listaOverflowing } = useOverflowing<HTMLDivElement>();
-  // Etapa 050: o painel passa a usar o mesmo alvo que o sistema le da configuracao.
-  const { triggerPromotion, promoteForTechnique, isPromoting, bufferTarget, isLoadingConfig } = useAutoBufferPromotion({
+  const { triggerPromotion, promoteForTechnique, isPromoting } = useAutoBufferPromotion({
     showToasts: true
   });
 
@@ -132,9 +130,7 @@ function BufferStatusWidgetComponent() {
     hasUnhealthyTechniques: bufferByTechnique.some((b: BufferTechniqueStatus) => !b.isHealthy && b.queueCount > 0),
   }), [bufferByTechnique]);
 
-  // A.2.6: enquanto a config nao chega, o alvo mostrado seria o 3 do padrao —
-  // exibe o carregando para nao sugerir um alvo que nao e o configurado.
-  if (isLoading || isLoadingConfig) {
+  if (isLoading) {
     return (
       <Card className="glass-card">
         <CardHeader className="pb-2 pt-3 px-3">
@@ -217,7 +213,6 @@ function BufferStatusWidgetComponent() {
               data={data}
               onPromote={() => promoteForTechnique(data.technique.id)}
               isPromoting={isPromoting}
-              bufferTarget={bufferTarget}
             />
           ))
         )}
