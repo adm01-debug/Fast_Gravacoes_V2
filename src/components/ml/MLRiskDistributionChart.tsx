@@ -1,13 +1,18 @@
 import { Brain, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from '@/lib/recharts';
-import { MachinePrediction } from '@/features/analytics/hooks/useMLPredictions';
+import type { MachinePrediction, PredictionHistory } from '@/features/analytics/hooks/useMLPredictions';
+import { calcularTendenciaRisco } from '@/components/ml/riskTrend';
 
 interface MLRiskDistributionChartProps {
   predictions: MachinePrediction[];
+  // A.4.84: a seta de tendência era decidida só pela foto do momento (o
+  // comentário no código dizia "simulated - would use historical data"). Com o
+  // histórico de previsões ela compara o agora com a última leitura registrada.
+  history?: PredictionHistory[];
 }
 
-export function MLRiskDistributionChart({ predictions }: MLRiskDistributionChartProps) {
+export function MLRiskDistributionChart({ predictions, history }: MLRiskDistributionChartProps) {
   // Create risk distribution data
   const riskRanges = [
     { range: '0-20', label: 'Mínimo', color: '#22c55e', count: 0 },
@@ -26,16 +31,27 @@ export function MLRiskDistributionChart({ predictions }: MLRiskDistributionChart
     else riskRanges[4].count++;
   });
 
-  // Calculate trend (simulated - would use historical data in production)
   const highRiskCount = predictions.filter(p => Number(p.risk_score) >= 60).length;
   const totalCount = predictions.length;
   const highRiskPercentage = totalCount > 0 ? (highRiskCount / totalCount) * 100 : 0;
 
+  // A.4.84: tendência vem de prediction_history; sem histórico a tela é honesta
+  // e mostra "sem histórico" em vez de inventar uma seta.
+  const tendencia = calcularTendenciaRisco(predictions, history);
+
   const getTrendIcon = () => {
-    if (highRiskPercentage > 30) return <TrendingUp className="h-4 w-4 text-primary" />;
-    if (highRiskPercentage > 15) return <Minus className="h-4 w-4 text-warning" />;
-    return <TrendingDown className="h-4 w-4 text-success" />;
+    if (tendencia.direcao === 'alta') return <TrendingUp className="h-4 w-4 text-destructive" aria-label="Tendência de alta" />;
+    if (tendencia.direcao === 'queda') return <TrendingDown className="h-4 w-4 text-success" aria-label="Tendência de queda" />;
+    if (tendencia.direcao === 'estavel') return <Minus className="h-4 w-4 text-warning" aria-label="Tendência estável" />;
+    return <Minus className="h-4 w-4 text-muted-foreground" aria-label="Sem histórico de previsão" />;
   };
+
+  const trendLabel =
+    tendencia.direcao === 'sem-historico'
+      ? 'sem histórico'
+      : tendencia.direcao === 'estavel'
+        ? 'estável vs. última análise'
+        : `${(tendencia.variacaoPontos ?? 0) > 0 ? '+' : ''}${tendencia.variacaoPontos ?? 0} p.p. vs. última análise`;
 
   return (
     <Card className="card-glass">
@@ -48,7 +64,7 @@ export function MLRiskDistributionChart({ predictions }: MLRiskDistributionChart
           <div className="flex items-center gap-2 text-sm font-normal">
             {getTrendIcon()}
             <span className="text-muted-foreground">
-              {highRiskPercentage.toFixed(0)}% alto risco
+              {highRiskPercentage.toFixed(0)}% alto risco · {trendLabel}
             </span>
           </div>
         </CardTitle>
@@ -81,6 +97,28 @@ export function MLRiskDistributionChart({ predictions }: MLRiskDistributionChart
             </Bar>
           </BarChart>
         </ResponsiveContainer>
+        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            Ver dados em tabela
+          </summary>
+          <div className="overflow-x-auto px-3 pb-3">
+            <table className="w-full text-[10px]">
+              <thead>
+                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Faixa</th><th scope="col" className="py-1 text-right">Nível</th><th scope="col" className="py-1 text-right">Máquinas</th></tr>
+              </thead>
+              <tbody>
+          {(riskRanges || []).map((d, i) => (
+            <tr key={`tab-${i}`} className="border-t border-white/5">
+              <th scope="row" className="py-1 text-left font-bold">{d.range}</th>
+            <td className="py-1 text-right">{d.label}</td>
+            <td className="py-1 text-right">{d.count}</td>
+            </tr>
+          ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
 
         {/* Legend */}
         <div className="flex flex-wrap justify-center gap-4 mt-4">
