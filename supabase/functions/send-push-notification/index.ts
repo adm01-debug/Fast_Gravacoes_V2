@@ -1,6 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
-import { encryptPushPayload } from "../_shared/webpushEncrypt.ts";
 
 interface PushNotificationRequest {
   user_id?: string;
@@ -125,7 +124,7 @@ async function sendWebPush(
         "TTL": "86400",
         "Authorization": `vapid t=${token}, k=${vapidPublicKey}`,
       },
-      body: await encryptPushPayload(subscription, payload),
+      body: new TextEncoder().encode(payload),
     });
 
     if (response.status === 201 || response.status === 200) {
