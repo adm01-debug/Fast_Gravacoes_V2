@@ -1,6 +1,7 @@
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Toggle } from '@/components/ui/toggle';
 import {
   Search, Filter, LayoutGrid, List, Layers,
@@ -134,8 +135,8 @@ export function KanbanFiltersBar({
         <div className="flex-1" />
 
         <div className="flex items-center gap-2">
-          <Button
-            className="gap-2 bg-primary/10 hover:bg-primary/20 text-primary border-primary/20 group relative overflow-hidden h-9"
+          <Button 
+            className="gap-2 bg-primary/10 hover:bg-primary/20 text-primary border-primary/20 group relative overflow-hidden h-9" 
             variant="outline"
             onClick={handleSmartOptimization}
           >
