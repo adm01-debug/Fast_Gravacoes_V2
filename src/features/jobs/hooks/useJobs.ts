@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { createAppError, createMutationErrorHandler } from '@/lib/errorHandling';
 import { QUERY_KEYS, STALE_TIMES } from '@/lib/queryConfig';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
@@ -53,9 +53,9 @@ export function useUpdateJobStatus() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ jobId, status, cancelReason }: { jobId: string; status: JobStatus; cancelReason?: string }) => {
+    mutationFn: async ({ jobId, status }: { jobId: string; status: JobStatus }) => {
       try {
-        return await jobsService.updateStatus(jobId, status, cancelReason);
+        return await jobsService.updateStatus(jobId, status);
       } catch (error) {
         throw createAppError(error, JOBS_ERROR_CONTEXT.hooks.updateStatus);
       }
