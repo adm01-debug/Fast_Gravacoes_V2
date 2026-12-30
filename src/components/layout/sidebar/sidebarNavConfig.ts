@@ -1,9 +1,9 @@
 import {
-  Calendar, CalendarDays, CalendarRange, LayoutGrid, List, AlertTriangle, Settings, Users, Home,
-  BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode, RefreshCw,
+  Calendar, CalendarDays, CalendarRange, LayoutGrid, List, AlertTriangle, Users, Home,
+  BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode,
   BookOpen, Palette, Download, Bell, ArrowRightLeft, Package, Activity,
   Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck, Archive,
-  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck
+  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck, Settings, Handshake
 } from 'lucide-react';
 import { NavGroup } from './NavGroupComponent';
 import { NavItem } from './NavButton';
@@ -37,6 +37,7 @@ export const navGroups: NavGroup[] = [
       { icon: LayoutGrid, label: ROUTE_LABELS['/kanban'], href: '/kanban', allowedRoles: ALL_ROLES },
       { icon: List, label: ROUTE_LABELS['/pending'], href: '/pending', allowedRoles: COORD_ONLY },
       { icon: Plus, label: ROUTE_LABELS[ROUTE_PATHS.newJob], href: ROUTE_PATHS.newJob, allowedRoles: STAFF_ONLY },
+      { icon: Handshake, label: ROUTE_LABELS['/crm'], href: '/crm', allowedRoles: STAFF_ONLY },
     ]
   },
   {
@@ -124,7 +125,6 @@ export const adminNavItems: NavItem[] = [
   // Dispara milhares de chamadas reais à edge function webhook-handler (que não
   // tem modo de simulação), por isso fica restrito ao coordenador.
   { icon: FlaskConical, label: ROUTE_LABELS['/simulation'], href: '/simulation', allowedRoles: STAFF_ONLY },
-  { icon: RefreshCw, label: ROUTE_LABELS['/integrations/bitrix24'], href: '/integrations/bitrix24', allowedRoles: COORD_ONLY },
   { icon: Palette, label: ROUTE_LABELS['/design-system'], href: '/design-system', allowedRoles: ALL_ROLES },
   { icon: Download, label: ROUTE_LABELS['/install'], href: '/install', allowedRoles: ALL_ROLES },
 ];
