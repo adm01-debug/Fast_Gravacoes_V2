@@ -1,6 +1,6 @@
+import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { createAppError } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 import {
@@ -36,16 +36,29 @@ export const useTechnicalSheets = () => {
         return data as unknown as TechnicalSheet[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.sheets);
-        throw appError;
+        throw error;
       }
     },
     staleTime: STALE_TIMES.STATIC,
     ...defaultQueryOptions,
   });
 
-  useRealtimeChannel('technical-sheets-changes', [{ table: 'technical_sheets' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
-  });
+  useEffect(() => {
+    const channel = supabase
+      .channel('technical-sheets-changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'technical_sheets' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
 
   const categoriesQuery = useQuery({
     queryKey: ['product-categories'],
@@ -60,7 +73,7 @@ export const useTechnicalSheets = () => {
         return data as ProductCategory[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.categories);
-        throw appError;
+        throw error;
       }
     },
     staleTime: STALE_TIMES.STATIC,
@@ -80,7 +93,7 @@ export const useTechnicalSheets = () => {
         return data as Material[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.materials);
-        throw appError;
+        throw error;
       }
     },
     staleTime: STALE_TIMES.STATIC,
@@ -119,7 +132,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
         return data as unknown as TechnicalSheet;
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.sheetDetails);
-        throw appError;
+        throw error;
       }
     },
     enabled: !!sheetId,
@@ -142,7 +155,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
         return data as TechnicalSheetStep[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.steps);
-        throw appError;
+        throw error;
       }
     },
     enabled: !!sheetId,
@@ -164,7 +177,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
         return data as TechnicalSheetMaterial[];
       } catch (error) {
         const appError = createAppError(error, { entity: 'technical_sheet_materials', operation: 'fetch' });
-        throw appError;
+        throw error;
       }
     },
     enabled: !!sheetId,
@@ -186,7 +199,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
         return data as TechnicalSheetTip[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.tips);
-        throw appError;
+        throw error;
       }
     },
     enabled: !!sheetId,

@@ -12,10 +12,20 @@ import { Button, LoadingButton } from "@/components/ui/button";
 import { safeParseInt } from "@/lib/utils";
 
 import {
+  Calendar,
+  Clock,
+  User,
   Package,
+  Palette,
+  Play,
+  Pause,
+  CheckCircle,
+  AlertTriangle,
+  RotateCcw,
   FileText,
   Hash,
   Building,
+  QrCode,
   Copy,
   History,
   DollarSign,
@@ -24,11 +34,11 @@ import {
   Trash2,
   Save,
   X,
-  Camera,
-  Archive
+  Camera
 } from "lucide-react";
 import { useSchedulingData } from "@/features/jobs";
-import { DbJob, useUpdateJob, useDeleteJob, useUpdateJobStatus, useArchiveJob } from "@/features/jobs";
+import { DbJob, useUpdateJob, useDeleteJob } from "@/features/jobs";
+import { JobPriority, JobStatus } from "@/features/jobs";
 import { JobQRCode } from "@/components/qrcode/JobQRCode";
 import { useDuplicateJob } from "@/features/jobs";
 import { useEntityAuditTrail } from "@/features/admin";
@@ -45,7 +55,6 @@ import { useState, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useDataExport } from "@/features/admin";
 import { useConfirmation } from "@/contexts/ConfirmationContext";
-import { useAuth } from "@/features/auth";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -59,7 +68,7 @@ const jobEditSchema = z.object({
   quantity: z.number().min(1, 'Quantidade é obrigatória'),
   gravure_color: z.string().optional(),
   notes: z.string().optional(),
-  priority: z.enum(['low', 'medium', 'high', 'urgent']),
+  priority: z.string(),
 });
 
 type JobEditValues = z.infer<typeof jobEditSchema>;
@@ -90,14 +99,9 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
   const { getTechniqueById, getMachineById } = useSchedulingData();
   const { duplicateJob } = useDuplicateJob();
   const { confirm } = useConfirmation();
-  const { isManager, isAdmin } = useAuth();
   const updateJobMutation = useUpdateJob();
   const deleteJobMutation = useDeleteJob();
-  const archiveJobMutation = useArchiveJob();
-  const updateStatusMutation = useUpdateJobStatus();
   const [isEditing, setIsEditing] = useState(false);
-  const [isCancelOpen, setIsCancelOpen] = useState(false);
-  const [cancelReason, setCancelReason] = useState("");
 
   const { control, handleSubmit, reset, formState: { isSubmitting, errors } } = useForm<JobEditValues>({
     resolver: zodResolver(jobEditSchema),
@@ -122,12 +126,10 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
 
   const technique = getTechniqueById(job.technique_id);
   const machine = getMachineById(job.machine_id);
-  const canDelete = !job.produced_quantity && !job.lost_pieces && ['queue', 'scheduled', 'cancelled'].includes(job.status);
-  const canArchive = job.status === 'finished' && (isManager || isAdmin);
 
   const handleSave = async (data: JobEditValues) => {
     try {
-      await updateJobMutation.mutateAsync({ jobId: job.id, data });
+      await updateJobMutation.mutateAsync({ jobId: job.id, data: data as any });
       toast.success(t('jobs.jobUpdated'));
       setIsEditing(false);
     } catch (error) {
@@ -154,55 +156,9 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
     }
   };
 
-  const handleArchive = async () => {
-    const confirmed = await confirm({
-      title: 'Arquivar OS',
-      description: `A OS ${job.order_number} sairá da listagem de operação e ficará no histórico de arquivadas, com toda a produção registrada. Deseja arquivar?`,
-      confirmLabel: 'Arquivar',
-    });
-
-    if (confirmed) {
-      try {
-        await archiveJobMutation.mutateAsync(job.id);
-        toast.success('OS arquivada.');
-        onOpenChange(false);
-      } catch (error) {
-        // Error handled by mutation
-      }
-    }
-  };
-
   // InfoRow was moved to JobInfoRow.tsx
 
-  const trimmedCancelReason = cancelReason.trim();
-  const isCancelReasonTooLong = trimmedCancelReason.length > 2000;
-
-  const handleCancelJob = async () => {
-    const reason = cancelReason.trim();
-    if (!reason) {
-      toast.error('Informe o motivo do cancelamento.');
-      return;
-    }
-    if (reason.length > 2000) {
-      toast.error('O motivo do cancelamento deve ter no máximo 2000 caracteres.');
-      return;
-    }
-    try {
-      await updateStatusMutation.mutateAsync({ jobId: job.id, status: 'cancelled', cancelReason: reason });
-      toast.success('OS cancelada.');
-      setIsCancelOpen(false);
-      setCancelReason("");
-      onOpenChange(false);
-    } catch {
-      // Erro exibido pelo handler da mutação
-    }
-  };
-
   const handleAction = (action: string) => {
-    if (action === 'cancel') {
-      setIsCancelOpen(true);
-      return;
-    }
     if (onStatusChange) {
       switch (action) {
         case 'start':
@@ -223,8 +179,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
   };
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={(val) => { onOpenChange(val); if (!val) { setIsEditing(false); setIsCancelOpen(false); setCancelReason(""); } }}>
+    <Dialog open={open} onOpenChange={(val) => { onOpenChange(val); if (!val) setIsEditing(false); }}>
       <DialogContent className="max-w-2xl bg-card border-border/50 backdrop-blur-sm" aria-describedby="job-details-description">
         <DialogHeader>
           <div className="flex items-center justify-between">
@@ -259,26 +214,11 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                     <Pencil className="h-4 w-4 mr-1" />
                     {t('common.edit')}
                   </Button>
-                  {canArchive && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleArchive}
-                      disabled={archiveJobMutation.isPending}
-                      title="Arquivar OS finalizada: sai da operação e fica no histórico, com a produção registrada"
-                      className="border-border/50 text-muted-foreground hover:text-foreground"
-                    >
-                      <Archive className="h-4 w-4 mr-1" />
-                      Arquivar
-                    </Button>
-                  )}
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={handleDelete}
-                    disabled={!canDelete}
-                    title={!canDelete ? 'Não é possível excluir: job possui peças produzidas ou está em andamento' : undefined}
-                    className="border-destructive/30 text-destructive hover:bg-destructive/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="border-destructive/30 text-destructive hover:bg-destructive/10"
                   >
                     <Trash2 className="h-4 w-4 mr-1" />
                     {t('common.delete')}
@@ -306,13 +246,6 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
             {t('jobs.detailsFor', { order: job.order_number })}
           </DialogDescription>
         </DialogHeader>
-
-                {job.status === 'cancelled' && job.cancel_reason && (
-                  <div className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-                    <p className="text-xs font-semibold uppercase text-destructive">Motivo do cancelamento</p>
-                    <p className="mt-1 text-sm text-foreground">{job.cancel_reason}</p>
-                  </div>
-                )}
 
         <Tabs defaultValue="details" className="mt-4">
           <TabsList className="grid w-full grid-cols-4 sm:grid-cols-7 h-auto">
@@ -530,51 +463,6 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
         </Tabs>
       </DialogContent>
     </Dialog>
-
-      <Dialog open={isCancelOpen} onOpenChange={(open) => {
-        setIsCancelOpen(open);
-        if (!open) setCancelReason("");
-      }}>
-        <DialogContent className="max-w-md bg-card border-border/50">
-          <DialogHeader>
-            <DialogTitle>Cancelar OS {job.order_number}</DialogTitle>
-            <DialogDescription>
-              O motivo é obrigatório e fica registrado na OS.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-2">
-            <Label htmlFor="cancel-reason">Motivo do cancelamento</Label>
-            <Textarea
-              id="cancel-reason"
-              value={cancelReason}
-              onChange={(e) => setCancelReason(e.target.value)}
-              placeholder="Ex.: cliente desistiu do pedido"
-              rows={3}
-              aria-describedby="cancel-reason-counter"
-              aria-invalid={isCancelReasonTooLong}
-            />
-            <p
-              id="cancel-reason-counter"
-              className={isCancelReasonTooLong ? "text-xs text-destructive" : "text-xs text-muted-foreground"}
-            >
-              {trimmedCancelReason.length}/2000 caracteres
-            </p>
-          </div>
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => { setIsCancelOpen(false); setCancelReason(""); }}>
-              Voltar
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleCancelJob}
-              disabled={!trimmedCancelReason || isCancelReasonTooLong || updateStatusMutation.isPending}
-            >
-              {updateStatusMutation.isPending ? 'Cancelando...' : 'Confirmar cancelamento'}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </>
   );
 }
 
@@ -584,7 +472,7 @@ function JobHistoryTab({ jobId }: { jobId: string }) {
     fromDate: period.fromDate,
     toDate: period.toDate,
   });
-  const { exportAuditTrail } = useDataExport('jobs');
+  const { exportAuditTrail } = useDataExport('jobs' as any);
 
   const handleExport = useCallback((format: 'csv' | 'pdf') => {
     exportAuditTrail({
