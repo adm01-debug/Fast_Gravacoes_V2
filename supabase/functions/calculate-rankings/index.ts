@@ -1,11 +1,10 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { authenticate, requireRole, type AppRole } from "../_shared/auth.ts";
-import { intervaloRankingBrasil, type TipoDePeriodo } from "../_shared/dateBrt.ts";
 
 // Papeis que podem disparar o recalculo. Fonte unica: a lista mais restritiva
 // das duas que a funcao tinha (a que exigia is_active e nao aceitava manager).
@@ -17,42 +16,6 @@ interface RankingResult {
   total_quantity: number;
   total_lost: number;
   jobs_count: number;
-  total_points?: number;
-  quality_rate?: number;
-}
-
-/** Aviso de fim de periodo: quem fechou em primeiro e quantos entraram. */
-interface AvisoRanking {
-  title: string;
-  body: string;
-  data: Record<string, unknown>;
-}
-
-/**
- * A.10.57 (A0573): o ranking era calculado em silencio. O operador so sabia do
- * resultado se abrisse a tela de gamificacao. Aqui sai o texto do aviso que vai
- * por push (send-push-notification, broadcast) e fica registrado em
- * `push_notifications`, que e a trilha que a tela de notificacoes le.
- */
-function montarAvisoRanking(
-  rankingType: string,
-  pontosDoPrimeiro: number,
-): AvisoRanking | null {
-  if (pontosDoPrimeiro <= 0) return null;
-  const periodo = rankingType === "daily"
-    ? "do dia"
-    : rankingType === "monthly"
-    ? "do mes"
-    : "da semana";
-  return {
-    title: `Ranking ${periodo} fechado`,
-    body: `O ranking ${periodo} foi calculado. Confira sua posicao e seus pontos na tela de gamificacao.`,
-    data: {
-      type: "ranking_fechado",
-      ranking_type: rankingType,
-      url: "/gamificacao",
-    },
-  };
 }
 
 serve(async (req: Request): Promise<Response> => {
@@ -70,13 +33,16 @@ serve(async (req: Request): Promise<Response> => {
   // papel ativo. O criterio de papel e unico e vem do middleware comum
   // (_shared/auth.ts) — antes havia duas verificacoes com listas diferentes na
   // mesma funcao, e a primeira aceitava papel revogado (sem is_active).
-  //
+  const cronApiKey = Deno.env.get("CRON_API_KEY");
+  const authHeader = req.headers.get("authorization") || req.headers.get("Authorization");
+  const providedKey = req.headers.get("x-api-key") || authHeader?.match(/^Bearer\s+(.+)$/i)?.[1];
+  const isCronKey = !!cronApiKey && providedKey === cronApiKey;
   // Chamadas de cron no padrao dual-header (Bearer service_role +
   // x-cron-secret) nao resolvem usuario — o segredo precisa ser avaliado ANTES
   // do getUser, senao o Bearer service_role vira 401 e o x-cron-secret nunca e
-  // consultado. A porta antiga (CRON_API_KEY) saiu: a variavel nunca existiu,
-  // entao so adicionava um caminho que nao podia aceitar ninguem.
-  const isCron = !requireCronSecret(req, { failClosed: true, corsHeaders });
+  // consultado.
+  const isCron = isCronKey ||
+    !requireCronSecret(req, { failClosed: true, corsHeaders });
 
   if (!isCron) {
     const auth = await authenticate(req, {
@@ -109,11 +75,26 @@ serve(async (req: Request): Promise<Response> => {
 
     console.log(`Calculating ${rankingType} rankings...`);
 
-    // Janela do período em dias de negócio de São Paulo: o runtime roda em
-    // UTC, então o cálculo com getDate() local fechava o dia às 21h daqui.
-    const { inicio: periodStart, fim: periodEnd } = intervaloRankingBrasil(
-      rankingType as TipoDePeriodo,
-    );
+    // Calculate date range
+    const now = new Date();
+    let periodStart: Date;
+    let periodEnd: Date;
+
+    if (rankingType === "daily") {
+      periodStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      periodEnd = new Date(periodStart);
+      periodEnd.setDate(periodEnd.getDate() + 1);
+    } else if (rankingType === "weekly") {
+      const dayOfWeek = now.getDay();
+      const diff = now.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
+      periodStart = new Date(now.setDate(diff));
+      periodStart.setHours(0, 0, 0, 0);
+      periodEnd = new Date(periodStart);
+      periodEnd.setDate(periodEnd.getDate() + 7);
+    } else {
+      periodStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      periodEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    }
 
     // Get completed jobs in period with operator assignments
     const { data: jobs, error: jobsError } = await supabase
@@ -279,9 +260,7 @@ serve(async (req: Request): Promise<Response> => {
           achievement_type: `top_${rankingType}`,
           achievement_name: achievementNames[rankingType] || "Top Performer",
           description: `Primeiro lugar no ranking ${rankingType} com ${topOperator.total_points} pontos`,
-          // A.8.30 — a chave, nao o emoji: GamificationPage.tsx:24-32 mapeia
-          // 'trophy'|'medal'|'star'|... para o icone lucide.
-          icon: "trophy",
+          icon: "🏆",
           points: rankingType === "monthly" ? 500 : rankingType === "weekly" ? 200 : 50,
           achieved_at: new Date().toISOString(),
           period_start: periodStart.toISOString(),
@@ -306,7 +285,7 @@ serve(async (req: Request): Promise<Response> => {
               achievement_type: "quality_master",
               achievement_name: "Mestre da Qualidade",
               description: `Taxa de qualidade de ${ranking.quality_rate}% com ${ranking.total_produced} peças produzidas`,
-              icon: "star",
+              icon: "⭐",
               points: 100,
               achieved_at: new Date().toISOString(),
               period_start: periodStart.toISOString(),
@@ -330,48 +309,11 @@ serve(async (req: Request): Promise<Response> => {
       }
     }
 
-    // A.10.57 (A0573): aviso de fim de periodo. O push vai pela porta
-    // send-push-notification com a service role (o cron nao tem sessao de
-    // usuario) e a falha do aviso nunca derruba o calculo ? o ranking ja esta
-    // gravado, o aviso e acessorio e o erro fica registrado em push_notifications.
-    let avisoEnviado = false;
-    const aviso = montarAvisoRanking(rankingType, rankings[0]?.total_points ?? 0);
-    if (aviso) {
-      // A chave e o proprio periodo: recalcular o mesmo dia/semana/mes nao
-      // repete o aviso para o time inteiro.
-      const { data: avisoExistente } = await supabase
-        .from("push_notifications")
-        .select("id")
-        .eq("status", "sent")
-        .filter("data->>ranking_type", "eq", rankingType)
-        .filter("data->>period_start", "eq", periodStart.toISOString())
-        .limit(1)
-        .maybeSingle();
-
-      if (!avisoExistente) {
-        const { error: avisoError } = await supabase.functions.invoke("send-push-notification", {
-          body: {
-            broadcast: true,
-            title: aviso.title,
-            body: aviso.body,
-            data: { ...aviso.data, period_start: periodStart.toISOString() },
-          },
-          headers: { Authorization: `Bearer ${supabaseServiceKey}` },
-        });
-        if (avisoError) {
-          console.error("Error sending ranking notice:", avisoError);
-        } else {
-          avisoEnviado = true;
-        }
-      }
-    }
-
     return new Response(
       JSON.stringify({
         success: true,
         rankings_count: rankings.length,
         achievements_awarded: achievements.length,
-        aviso_enviado: avisoEnviado,
         period: {
           type: rankingType,
           start: periodStart.toISOString(),
