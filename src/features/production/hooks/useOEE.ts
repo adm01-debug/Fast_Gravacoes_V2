@@ -177,7 +177,7 @@ export function getOEEColor(oee: number): string {
 
 export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, filters?: { machineId?: string; startDate?: Date; endDate?: Date; techniqueId?: string; shift?: string }) {
   const effectiveDaysBack = Math.max(daysBack + comparisonDaysBack, 60);
-  const { jobs, machines, techniques, isLoading: schedulingLoading } = useSchedulingData();
+  const { jobs, machines, techniques, isLoading: schedulingLoading, error } = useSchedulingData();
   const { getConfig, isLoading: configLoading } = useBusinessConfig();
   
   const isLoading = schedulingLoading || configLoading;
@@ -528,12 +528,12 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         previousQuality: prevQual,
       }
     };
-  }, [jobs, machines, techniques, effectiveDaysBack, daysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY]);
+  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY]);
 
   const downloadReport = async (format: 'excel' | 'pdf' | 'csv') => {
     // Basic implementation
     logger.debug(`Downloading ${format} report`, undefined, 'useOEE');
   };
 
-  return { data, isLoading, downloadReport };
+  return { data, isLoading, error, downloadReport };
 }
