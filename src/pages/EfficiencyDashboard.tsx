@@ -1,35 +1,34 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
+import { KPITooltip } from '@/components/ui/kpi-tooltip';
 import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users } from 'lucide-react';
-import { useSmartSequencing } from '@/hooks/useSmartSequencing';
-import { useLoadBalancing } from '@/hooks/useLoadBalancing';
-import { useBottleneckPrediction } from '@/hooks/useBottleneckPrediction';
-import { useEfficiencyAlertHistory } from '@/hooks/useEfficiencyAlertHistory';
-import { SequencingTab } from '@/components/efficiency/SequencingTab';
-import { BalancingTab } from '@/components/efficiency/BalancingTab';
-import { BottlenecksTab } from '@/components/efficiency/BottlenecksTab';
-import { HistoryTab } from '@/components/efficiency/HistoryTab';
+import { useSmartSequencingWithActions } from '@/features/jobs';
+import { useLoadBalancing } from '@/features/analytics/hooks/useLoadBalancing';
+import { useBottleneckPrediction } from '@/features/analytics/hooks/useBottleneckPrediction';
+import { useEfficiencyAlertHistory } from '@/features/analytics/hooks/useEfficiencyAlertHistory';
+import { SequencingTab } from '@/features/analytics/components/efficiency/SequencingTab';
+import { BalancingTab } from '@/features/analytics/components/efficiency/BalancingTab';
+import { BottlenecksTab } from '@/features/analytics/components/efficiency/BottlenecksTab';
+import { HistoryTab } from '@/features/analytics/components/efficiency/HistoryTab';
 import { EfficiencyAlertHistoryWidget } from '@/components/dashboard/EfficiencyAlertHistoryWidget';
 import { OEELoadTrendWidget } from '@/components/dashboard/OEELoadTrendWidget';
 import { LeaderboardWidget } from '@/components/dashboard/LeaderboardWidget';
 import { EfficiencyAlertTrendChart } from '@/components/dashboard/EfficiencyAlertTrendChart';
-import { useOEE } from '@/hooks/useOEE';
+import { useOEE } from '@/features/production';
 import { OperatorGoalsWidget } from '@/components/dashboard/OperatorGoalsWidget';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 
 export default function EfficiencyDashboard() {
   const navigate = useNavigate();
-  const { suggestions: sequencingSuggestions, totalSavings } = useSmartSequencing();
-  const { byTechnique, suggestions: balancingSuggestions, isLoading: loadBalancingLoading } = useLoadBalancing();
-  const { alerts, capacityByDate, isLoading: bottleneckLoading, criticalCount } = useBottleneckPrediction();
+  const { suggestions: sequencingSuggestions, totalSavings, applySequencing, isApplying: isApplyingSequencing } = useSmartSequencingWithActions();
+  const { byTechnique, suggestions: balancingSuggestions } = useLoadBalancing();
+  const { alerts, capacityByDate, criticalCount } = useBottleneckPrediction();
   const { alerts: allAlertHistory, resolvedAlerts, isLoading: historyLoading } = useEfficiencyAlertHistory();
   const { data: oeeData } = useOEE(30);
 
@@ -49,7 +48,7 @@ export default function EfficiencyDashboard() {
         <div className="flex flex-col sm:flex-row justify-between gap-3 sm:gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">Eficiência Operacional</h1>
+              <h1 className="text-xl sm:text-2xl text-title font-bold text-foreground">Eficiência Operacional</h1>
               <FavoriteButton path="/efficiency" name="Eficiência Operacional" />
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">Análises e otimizações para maximizar produtividade</p>
@@ -102,7 +101,7 @@ export default function EfficiencyDashboard() {
               <TabsTrigger value="history" className="gap-1.5 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"><History className="h-3.5 w-3.5 sm:h-4 sm:w-4" /><span className="hidden xs:inline">Histórico</span></TabsTrigger>
             </TabsList>
           </div>
-          <TabsContent value="sequencing" className="space-y-4"><SequencingTab suggestions={sequencingSuggestions} /></TabsContent>
+          <TabsContent value="sequencing" className="space-y-4"><SequencingTab suggestions={sequencingSuggestions} onApply={(s) => applySequencing(s).catch(() => undefined)} isApplying={isApplyingSequencing} /></TabsContent>
           <TabsContent value="balancing" className="space-y-4"><BalancingTab machineLoads={allMachineLoads} suggestions={balancingSuggestions} /></TabsContent>
           <TabsContent value="bottlenecks" className="space-y-4"><BottlenecksTab alerts={alerts} capacityByDate={capacityByDate} /></TabsContent>
           <TabsContent value="performance" className="space-y-4">
@@ -116,7 +115,7 @@ export default function EfficiencyDashboard() {
               <div className="lg:col-span-2">
                 <Card className="glass-card border-border/50">
                   <CardHeader>
-                    <CardTitle className="text-sm font-display flex items-center gap-2">
+                    <CardTitle className="text-sm text-title flex items-center gap-2">
                       <TrendingUp className="h-4 w-4 text-primary" />
                       Tendência de Alertas
                     </CardTitle>
