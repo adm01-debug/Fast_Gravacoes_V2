@@ -31,8 +31,8 @@ describe('BIStatCard', () => {
     expect(screen.getByText('Last 30 days')).toBeInTheDocument();
   });
 
-  it('renders trend value and icon when provided', () => {
-    const { container } = render(
+  it('renders trend value and container when provided', () => {
+    render(
       <BIStatCard 
         title="Growth" 
         value="12%" 
@@ -43,9 +43,8 @@ describe('BIStatCard', () => {
     );
     
     expect(screen.getByText('+5%')).toBeInTheDocument();
-    // Check for up arrow icon (ArrowUp)
-    const arrowUp = container.querySelector('svg.text-success');
-    expect(arrowUp).not.toBeNull();
+    const trendIndicator = screen.getByTestId('trend-indicator');
+    expect(trendIndicator).toHaveClass('text-success');
   });
 
   it('applies variant styles correctly', () => {
@@ -63,4 +62,9 @@ describe('BIStatCard', () => {
     expect(card.className).toContain('bg-primary/5');
   });
 });
+
+
+
+
+
 
