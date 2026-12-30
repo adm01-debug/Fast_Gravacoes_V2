@@ -65,12 +65,14 @@ There are two parallel organizational schemes — respect the existing one when 
 - `src/hooks/`, `src/contexts/`, `src/services/`, `src/lib/`, `src/schemas/`, `src/types/` — cross-cutting shared layers.
 
 ### Backend integration
-- `src/integrations/supabase/client.ts` exports the typed `supabase` client (`import { supabase } from "@/integrations/supabase/client"`). **This file is auto-generated — do not hand-edit.** Its custom `global.fetch` instruments PostgREST/RPC calls for latency + error telemetry via `@/lib/logger`. `src/integrations/supabase/types.ts` is the generated `Database` type.
+- `src/integrations/supabase/client.ts` exports the typed `supabase` client (`import { supabase } from "@/integrations/supabase/client"`). **This file is maintained by hand** (only `types.ts` is generated) — its `storage`/`fetch` options are edited directly. Its custom `global.fetch` instruments PostgREST/RPC calls for latency + error telemetry via `@/lib/logger`. `src/integrations/supabase/types.ts` is the generated `Database` type.
 - `supabase/functions/<name>/` are Deno Edge Functions (ERP API, Bitrix24 sync, ML predictions, PDF/Excel generation, push/email, security/login checks, cron jobs, etc.); shared helpers live in `supabase/functions/_shared`.
 - `supabase/migrations/` holds the SQL schema history.
 
 ### Cross-cutting infrastructure in `src/lib`
 Reusable resilience/IO utilities tested in `src/test/`: `circuitBreaker.ts`, `rateLimiter.ts`, `retryWithBackoff.ts`, `sanitize.ts`, `validation.ts`, `errorHandling.ts`, `offlineStorage.ts` (offline-first sync), plus export helpers (`pdfExport`, `excelExport`, `*Export.ts`) and `logger.ts`. The app is offline-capable (PWA with its own service worker, `public/sw.js`, versioned by `__BUILD_ID__` — the project does not use `vite-plugin-pwa`; offline data lives in `OfflineSyncProvider` / `OfflineSyncContext`).
+
+**Service worker upgrade:** `npm run build` runs `scripts/ci/inject-sw-version.mjs`, which replaces `__BUILD_ID__` in `public/sw.js`; the cache name `fast-grava-<BUILD_ID>` changes every build, and `activate` deletes the caches from older builds. `sw.js` calls `skipWaiting()` on install and `clients.claim()` on activate, so the new worker takes control immediately while the open tab keeps running the old bundle. `useServiceWorkerUpdate` (`src/hooks/useServiceWorkerUpdate.ts`) watches the registration: when a worker reaches `installed` (or is already `waiting`) and the tab is controlled, `UpdateAvailableBanner` shows "Nova versao disponivel" with a reload button; the operator chooses when to reload so nothing being typed is lost. The observation logic is exported as `observarAtualizacaoDoWorker` and covered by `useServiceWorkerUpdate.test.ts`.
 
 ## Conventions
 

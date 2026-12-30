@@ -132,7 +132,7 @@ const InstallAppPage = () => {
             </div>
           </div>
           <h1 className="text-3xl font-bold text-foreground">Instalar FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</h1>
-          <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
+          <p className="text-muted-foreground font-black uppercase tracking-widest text-xs">
             QUALIDADE + VELOCIDADE
           </p>
 
