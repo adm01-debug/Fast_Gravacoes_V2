@@ -115,3 +115,25 @@ describe('A.1.11 - fotos da inspecao comprimidas e em paralelo', () => {
     expect(String(vi.mocked(uploadOwnedFile).mock.calls[0][1])).toContain('inspections/lot-1/');
   });
 });
+
+describe('LotInspectionsTab — QA.295 estado de erro da leitura', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('com a leitura falhando, avisa e oferece tentar de novo em vez de dizer que nao ha inspecao', () => {
+    const tentar = vi.fn();
+    render(<LotInspectionsTab lot={lot} inspections={undefined} erroLeitura onTentarNovamente={tentar} />);
+
+    expect(screen.getByText('Não foi possível carregar as inspeções')).toBeTruthy();
+    expect(screen.queryByText(/nenhuma inspe/i)).toBeNull();
+    expect(screen.queryByText('Dashboard de Qualidade')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    expect(tentar).toHaveBeenCalledTimes(1);
+  });
+
+  it('com a leitura ok, mostra os cartoes de qualidade junto da lista', () => {
+    render(<LotInspectionsTab lot={lot} inspections={[inspecao]} />);
+    expect(screen.getByText('Dashboard de Qualidade')).toBeTruthy();
+    expect(screen.queryByText('Não foi possível carregar as inspeções')).toBeNull();
+  });
+});

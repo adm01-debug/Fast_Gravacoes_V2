@@ -1,8 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Activity as ActivityIcon } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { cn } from "@/lib/utils";
 import { useDocumentVisible } from "@/hooks/useDocumentVisible";
 import {
@@ -71,12 +71,12 @@ export default function SystemStatusPage() {
     <MainLayout>
     <div className="container mx-auto max-w-3xl space-y-4 p-4 md:p-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold flex items-center gap-2">
-          <ActivityIcon className="h-5 w-5" /> Status do Sistema
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Saúde consolidada das rotinas automáticas e das funções de servidor nas últimas 24 horas.
-        </p>
+        {/* A.18.37: titulo no PageHeader (o breadcrumb vem do MainLayout). */}
+        <PageHeader
+          showBreadcrumbs={false}
+          title="Status do Sistema"
+          description="Saúde consolidada das rotinas automáticas e das funções de servidor nas últimas 24 horas."
+        />
       </header>
 
       {isLoading && <Skeleton className="h-32 w-full" />}
