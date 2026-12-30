@@ -1,9 +1,14 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
-import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1'
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
 
 Deno.serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders })
+  }
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
@@ -21,7 +26,7 @@ Deno.serve(async (req) => {
     if (!authHeader) {
       return new Response(JSON.stringify({ error: 'Não autorizado' }), {
         status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
 
@@ -33,58 +38,41 @@ Deno.serve(async (req) => {
     if (!requestingUser) {
       return new Response(JSON.stringify({ error: 'Não autorizado' }), {
         status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
 
-    // Check if requesting user is coordinator/admin. Fetch all role rows: a
-    // user may have more than one, and .single() would error in that case.
-    const { data: roleRows, error: roleError } = await supabaseAdmin
+    // Check if requesting user is coordinator
+    const { data: roleData } = await supabaseAdmin
       .from('user_roles')
       .select('role')
       .eq('user_id', requestingUser.id)
-      .eq('is_active', true)
+      .single()
 
-    if (roleError) {
-      // Backend failure must not be reported as an authorization denial.
-      return new Response(JSON.stringify({ error: 'Falha ao verificar permissão' }), {
-        status: 500,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      })
-    }
-
-    const requesterRoles = (roleRows ?? []).map((r: { role: string }) => r.role)
-    if (!requesterRoles.some((role) => ['coordinator', 'admin'].includes(role))) {
-      return new Response(JSON.stringify({ error: 'Apenas coordenadores e administradores podem editar operadores' }), {
+    if (roleData?.role !== 'coordinator') {
+      return new Response(JSON.stringify({ error: 'Apenas coordenadores podem editar operadores' }), {
         status: 403,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
 
-    const rawBody = await req.json().catch(() => null)
-    if (!rawBody || typeof rawBody !== 'object') {
-      return new Response(JSON.stringify({ error: 'Corpo da requisição inválido' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      })
-    }
-    const { operator_id, full_name, phone } = rawBody
+    const { operator_id, full_name, phone } = await req.json()
 
     if (!operator_id) {
       return new Response(JSON.stringify({ error: 'ID do operador é obrigatório' }), {
         status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
 
     if (!full_name?.trim()) {
       return new Response(JSON.stringify({ error: 'Nome é obrigatório' }), {
         status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
 
-    console.log('Updating operator:', operator_id)
+    console.log('Updating operator:', operator_id, { full_name, phone })
 
     // Update profile
     const { error: updateError } = await supabaseAdmin
@@ -97,10 +85,10 @@ Deno.serve(async (req) => {
       .eq('id', operator_id)
 
     if (updateError) {
-      console.error('Error updating profile:', updateError.message)
-      return new Response(JSON.stringify({ error: 'Erro ao atualizar operador' }), {
+      console.error('Error updating profile:', updateError)
+      return new Response(JSON.stringify({ error: updateError.message }), {
         status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
 
@@ -108,13 +96,13 @@ Deno.serve(async (req) => {
 
     return new Response(JSON.stringify({ success: true }), {
       status: 200,
-      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   } catch (error) {
     console.error('Error:', error)
     return new Response(JSON.stringify({ error: 'Erro interno do servidor' }), {
       status: 500,
-      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   }
 })
