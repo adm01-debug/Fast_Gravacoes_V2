@@ -3,7 +3,6 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import InventoryPage from './InventoryPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
 import React from 'react';
 import { useInventory } from '@/features/inventory';
 
@@ -73,13 +72,11 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-      <HelmetProvider>
-        <MemoryRouter>
-          <QueryClientProvider client={queryClient}>
-            <InventoryPage />
-          </QueryClientProvider>
-        </MemoryRouter>
-      </HelmetProvider>
+      <MemoryRouter>
+        <QueryClientProvider client={queryClient}>
+          <InventoryPage />
+        </QueryClientProvider>
+      </MemoryRouter>
     );
 
     const skeletons = document.querySelectorAll('.animate-pulse');
@@ -118,13 +115,11 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-      <HelmetProvider>
-        <MemoryRouter>
-          <QueryClientProvider client={queryClient}>
-            <InventoryPage />
-          </QueryClientProvider>
-        </MemoryRouter>
-      </HelmetProvider>
+      <MemoryRouter>
+        <QueryClientProvider client={queryClient}>
+          <InventoryPage />
+        </QueryClientProvider>
+      </MemoryRouter>
     );
 
     await waitFor(() => {
@@ -148,13 +143,11 @@ describe('InventoryPage - Skeletons e Estabilidade', () => {
     } as any);
 
     render(
-      <HelmetProvider>
-        <MemoryRouter>
-          <QueryClientProvider client={queryClient}>
-            <InventoryPage />
-          </QueryClientProvider>
-        </MemoryRouter>
-      </HelmetProvider>
+      <MemoryRouter>
+        <QueryClientProvider client={queryClient}>
+          <InventoryPage />
+        </QueryClientProvider>
+      </MemoryRouter>
     );
 
     const searchInput = screen.getByPlaceholderText(/Buscar material/i);
