@@ -7,7 +7,7 @@ interface KnowledgeBaseStatsProps {
   techniques: Array<{ id: string; name: string; color: string }>;
 }
 
-export const KnowledgeBaseStats = ({ sheets, techniques }: KnowledgeBaseStatsProps) => {
+export const KnowledgeBaseStats = ({ sheets }: KnowledgeBaseStatsProps) => {
   const totalSheets = sheets.length;
   const avgTime = sheets.reduce((sum, s) => sum + (s.estimated_time_minutes || 0), 0) / (totalSheets || 1);
   const techniquesUsed = new Set(sheets.map(s => s.technique_id)).size;
@@ -40,8 +40,8 @@ export const KnowledgeBaseStats = ({ sheets, techniques }: KnowledgeBaseStatsPro
       label: 'Total de Acessos',
       value: totalViews,
       icon: CheckCircle2,
-      color: 'text-emerald-500',
-      bg: 'bg-emerald-500/10',
+      color: 'text-success',
+      bg: 'bg-success/10',
     },
   ];
 
