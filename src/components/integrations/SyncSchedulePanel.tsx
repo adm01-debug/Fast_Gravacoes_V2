@@ -22,7 +22,7 @@ import { CalendarClock, Play, Trash2 } from "lucide-react";
  * (migration INT-02), que chama a função de sync no horário escolhido.
  */
 
-type Integracao = "cadastros" | "erp";
+type Integracao = "bitrix24" | "cadastros" | "erp";
 type Horario = "15min" | "1hora" | "6horas" | "diario";
 
 /**
@@ -30,6 +30,7 @@ type Horario = "15min" | "1hora" | "6horas" | "diario";
  * (para o dono rodar ou remover), mas nao se oferece mais para agendar de novo.
  */
 const INTEGRACOES: { id: Integracao; nome: string; agendavel: boolean }[] = [
+  { id: "bitrix24", nome: "Bitrix24", agendavel: true },
   {
     id: "cadastros",
     nome: "Cadastros (Singu, Promo Gifts, DP)",
@@ -63,7 +64,7 @@ const quando = (iso: string | null) =>
 
 export function SyncSchedulePanel() {
   const queryClient = useQueryClient();
-  const [integracao, setIntegracao] = React.useState<Integracao>("cadastros");
+  const [integracao, setIntegracao] = React.useState<Integracao>("bitrix24");
   const [horario, setHorario] = React.useState<Horario>("1hora");
 
   const agendaQuery = useQuery({
@@ -122,13 +123,8 @@ export function SyncSchedulePanel() {
       recarregar();
     },
     onError: (e: unknown) => {
-      // `supabase.functions.invoke` devolve "Edge Function returned a non-2xx
-      // status code" em qualquer 5xx: texto técnico, em inglês e sem causa. O
-      // título fica em PT-BR e a mensagem crua vira detalhe, para diagnóstico.
       const msg = e instanceof Error ? e.message : "";
-      toast.error("Não foi possível disparar a sincronização.", {
-        description: msg || undefined,
-      });
+      toast.error(msg || "Falha ao disparar a sincronização.");
     },
   });
 

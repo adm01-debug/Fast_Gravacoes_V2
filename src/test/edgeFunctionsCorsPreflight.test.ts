@@ -20,13 +20,7 @@ const funcoes = readdirSync(RAIZ, { withFileTypes: true })
 const fonte = (nome: string) => readFileSync(join(RAIZ, nome, 'index.ts'), 'utf8');
 
 /** Disparada por cron/segredo do servidor: nao vem do navegador, nao tem preflight. */
-const SEM_PREFLIGHT_POR_DESENHO = new Set([
-  'backup-scheduler',
-  'metrics-collector',
-  // Barramento do kit promo-tarefas: cron (x-cron-secret) e webhook assinado entre sistemas.
-  'eventos-despachante',
-  'eventos-inbox',
-]);
+const SEM_PREFLIGHT_POR_DESENHO = new Set(['backup-scheduler', 'metrics-collector']);
 
 const comServidor = funcoes.filter(
   (nome) => !SEM_CORS_POR_DESENHO.has(nome) && /serve\(/.test(fonte(nome)),
