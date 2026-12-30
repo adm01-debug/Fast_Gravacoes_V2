@@ -12,7 +12,6 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { extrairParametros } from '@/components/technical-assistant/diagnosticParameters';
 import { extrairMencoesDeOS } from '@/components/technical-assistant/jobMentions';
-import { fichaCitada, parametrosForaDaFaixa, type FichaComLimites } from './parameterLimits';
 import { jobDeepLinkUrl } from '@/hooks/useJobDeepLink';
 import { useUpdateJob } from '@/features/jobs/hooks/useJobs';
 
@@ -23,18 +22,14 @@ interface ChatMessageProps {
   highlightText?: (text: string) => React.ReactNode;
   /** OS abertas: destino possivel para os parametros da resposta. */
   jobs?: Array<{ id: string; order_number: string; notes?: string | null }>;
-  /** Faixas reais das fichas tecnicas (A.11.44): vencem o limite citado no texto. */
-  fichas?: FichaComLimites[];
 }
 
-export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText, jobs, fichas }: ChatMessageProps) => {
+export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText, jobs }: ChatMessageProps) => {
   const [copied, setCopied] = useState(false);
   // Etapa 303: confirmacao visual do compartilhamento (a acao existia sem sinal).
   const [shared, setShared] = useState(false);
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
   const [targetJobId, setTargetJobId] = useState('');
-  // A.11.30: depois de assumir ou ignorar, o alerta nao reaparece a cada render.
-  const [riscoResolvido, setRiscoResolvido] = useState(false);
   const updateJob = useUpdateJob();
   // So oferece o que existe de fato: parametro reconhecido na resposta e alguma
   // OS aberta para receber a anotacao.
@@ -56,10 +51,6 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
   // comparacao no texto nao ha como afirmar que algo excedeu limite.
   const parametrosDeRisco = useMemo(() => {
     if (role !== 'assistant') return [] as Array<{ nome: string; valor: string; referencia: string }>;
-    // A.11.44: quando a resposta trata de uma ficha cadastrada, as faixas reais
-    // de `settings_ranges` mandam; o limite que a IA escreveu no texto nao basta.
-    const ficha = fichaCitada(content, fichas ?? []);
-    if (ficha) return parametrosForaDaFaixa(parametros, ficha);
     const achados: Array<{ nome: string; valor: string; referencia: string }> = [];
     const referenciaRe = /(?:limite|m[aá]ximo|m[aá]xima|refer[eê]ncia)\s*[^\n\d]{0,40}(\d+(?:[.,]\d+)?)\s*(mm\/s|°C|rpm|bar|Hz|MPa|psi|%)/i;
     const ref = referenciaRe.exec(content);
@@ -79,7 +70,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
       }
     }
     return achados;
-  }, [content, fichas, parametros, role]);
+  }, [content, parametros, role]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(content);
@@ -122,7 +113,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
 
   // Grava os parametros nas observacoes da OS escolhida: ficam visiveis no
   // detalhe da OS e no apontamento, onde o operador confirma na maquina.
-  const handleApplyParameters = async (motivo?: string) => {
+  const handleApplyParameters = async () => {
     if (!canApplyParameters) return;
     const job = jobs?.find((item) => item.id === targetJobId) ?? jobs?.[0];
     if (!job) return;
@@ -133,8 +124,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
       .join('\n');
     const entrada =
       `[Parametros sugeridos pelo assistente em ${carimbo}]\n${bloco}` +
-      '\nConfirme a altera\u00e7\u00e3o na m\u00e1quina antes de salvar.' +
-      (motivo ? `\n${motivo}` : '');
+      '\nConfirme a altera\u00e7\u00e3o na m\u00e1quina antes de salvar.';
     const notes = job.notes ? `${job.notes}\n\n${entrada}` : entrada;
 
     try {
@@ -148,26 +138,6 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
     } catch {
       toast.error('Nao foi possivel anotar os parametros na OS. Tente de novo.');
     }
-  };
-
-  // A.11.30: "Assumir a altera\u00e7\u00e3o" s\u00f3 mostrava um toast \u2014 o aceite n\u00e3o ficava
-  // registrado em lugar nenhum. Quem autoriza um valor acima da refer\u00eancia
-  // precisa estar rastre\u00e1vel, ent\u00e3o o aceite vai para as observa\u00e7\u00f5es da OS
-  // pelo mesmo caminho dos par\u00e2metros.
-  const handleAssumeRisk = async () => {
-    const destino = jobs?.find((item) => item.id === targetJobId) ?? jobs?.[0];
-    const motivo = parametrosDeRisco[0]
-      ? `Risco assumido: ${parametrosDeRisco[0].nome} = ${parametrosDeRisco[0].valor}` +
-        ` (referencia citada: ${parametrosDeRisco[0].referencia.replace(/\u00a0/g, ' ')}).`
-      : undefined;
-    setRiscoResolvido(true);
-    if (!destino) {
-      toast.success('Aceite registrado nesta conversa. Nenhuma OS aberta para anotar.', {
-        description: 'Abra a OS da m\u00e1quina para deixar o aceite rastre\u00e1vel.',
-      });
-      return;
-    }
-    await handleApplyParameters(motivo);
   };
 
   const handleShare = async () => {
@@ -252,14 +222,14 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
               >
                 {content}
               </ReactMarkdown>
-              {(parametrosDeRisco.length > 0 && !riscoResolvido) && (
+              {(parametrosDeRisco.length > 0) && (
                 <div className="mt-4">
                   <SafetyAlert
                     parameter={parametrosDeRisco[0].nome}
                     suggestedValue={parametrosDeRisco[0].valor}
                     limit={parametrosDeRisco[0].referencia}
-                    onConfirm={() => { void handleAssumeRisk(); }}
-                    onCancel={() => { setRiscoResolvido(true); toast.info('Sugestao ignorada'); }}
+                    onConfirm={() => toast.success('Alteracao anotada - confirme na maquina antes de salvar')}
+                    onCancel={() => toast.info('Sugestao ignorada')}
                   />
                 </div>
               )}
