@@ -119,7 +119,7 @@ export function RateLimitSettings() {
             <Loader2 className="h-6 w-6 animate-spin" />
           </div>
         ) : (
-          <Table>
+          <Table caption="Limites de requisicoes por endpoint">
             <TableHeader>
               <TableRow>
                 <TableHead>Endpoint</TableHead>
