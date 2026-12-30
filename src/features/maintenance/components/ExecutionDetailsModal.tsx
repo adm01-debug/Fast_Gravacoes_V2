@@ -1,5 +1,4 @@
 /* eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { resolveStoredFileUrl } from '@/lib/storage';
 import { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -122,7 +121,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
       for (let i = 0; i < photoResponses.length; i++) {
         const resp = photoResponses[i];
         try {
-          const response = await fetch(await resolveStoredFileUrl(resp.photo_url, 'tpm-evidences'));
+          const response = await fetch(resp.photo_url);
           const blob = await response.blob();
           photosFolder?.file(`item_${i+1}_${resp.item?.description.substring(0, 20)}.jpg`, blob);
         } catch (e) {
