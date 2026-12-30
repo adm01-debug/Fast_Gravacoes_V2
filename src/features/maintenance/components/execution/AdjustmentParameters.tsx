@@ -49,10 +49,11 @@ export function AdjustmentParameters({
 
         return (
           <div key={param} className="space-y-2">
-            <Label className="flex items-center gap-1 text-xs">
+            <Label htmlFor={`ajuste-${param}`} className="flex items-center gap-1 text-xs">
               {Icon && <Icon className="h-3 w-3" />} {labels[param]}
             </Label>
             <Input
+              id={`ajuste-${param}`}
               placeholder={recommended || "Valor"}
               value={adjustmentParams[param]}
               onChange={(e) => setAdjustmentParams((prev) => ({ ...prev, [param]: e.target.value }))}
