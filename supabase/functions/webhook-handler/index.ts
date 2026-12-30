@@ -1,10 +1,17 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { WebhookPayloadSchema, WebhookResponseSchema, validateContract } from "../_shared/contracts.ts";
+import { validateWebhookData } from "../_shared/validation.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 
-export const handler = async (req: Request): Promise<Response> => {
+import { checkRateLimit } from "../_shared/rateLimit.ts";
+
+// Tipos de dependência injetável — permite testar o handler sem rede/segredos.
+// deno-lint-ignore no-explicit-any
+export type WebhookDeps = { createClient?: (url: string, key: string) => any };
+
+export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Response> => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
@@ -14,17 +21,31 @@ export const handler = async (req: Request): Promise<Response> => {
   const jsonHeaders = withRequestId({ ...getCorsHeaders(req), "Content-Type": "application/json" }, requestId);
 
   try {
-    const supabase = createClient(
+    const supabase = (deps.createClient ?? createClient)(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
+
+    // Rate limit: 120 webhooks/min per source IP.
+    const rateLimited = await checkRateLimit(supabase, {
+      endpoint: "webhook-handler",
+      identity: { ip: req.headers.get("x-forwarded-for") ?? req.headers.get("x-real-ip") },
+      max: 120,
+      windowSeconds: 60,
+      corsHeaders: withRequestId(getCorsHeaders(req), requestId),
+      requestId,
+    });
+    if (rateLimited) {
+      log.warn("rate_limited");
+      return rateLimited;
+    }
 
     const signature = req.headers.get("x-webhook-signature");
     const bodyText = await req.text();
     let payload;
     try {
       payload = JSON.parse(bodyText);
-    } catch (_e) {
+    } catch {
       log.warn("payload.invalid_json", { bytes: bodyText.length });
       return new Response(JSON.stringify({ error: "Invalid JSON payload", requestId }), {
         status: 400,
@@ -49,6 +70,19 @@ export const handler = async (req: Request): Promise<Response> => {
     const { source, event, data } = validation.data;
     const sanitizedData = data;
     const scoped = log.child({ source, event });
+
+    const dataCheck = validateWebhookData(source, sanitizedData);
+    if (!dataCheck.success) {
+      scoped.warn("payload.data_invalid", { details: dataCheck.details });
+      return new Response(JSON.stringify({
+        error: dataCheck.error,
+        details: dataCheck.details,
+        requestId,
+      }), {
+        status: 400,
+        headers: jsonHeaders,
+      });
+    }
 
     const secret = Deno.env.get(`WEBHOOK_SECRET_${source.toUpperCase()}`);
     if (!secret) {
@@ -136,7 +170,7 @@ export const handler = async (req: Request): Promise<Response> => {
 };
 
 if (import.meta.main) {
-  serve(handler);
+  serve((req) => handler(req));
 }
 
 // deno-lint-ignore no-explicit-any
@@ -156,7 +190,7 @@ async function processBitrix24Webhook(supabase: Supa, event: string, data: Event
     sync_type: 'webhook',
     status: 'partial',
     triggered_by: 'webhook',
-    error_message: 'logged_only: Bitrix24 → jobs mapping not yet implemented',
+    error_message: 'logged_only: endpoint legado — o mapeamento Bitrix24 → jobs roda em bitrix24-sync?action=webhook',
     details: { event, data },
     completed_at: new Date().toISOString(),
   });
@@ -169,7 +203,7 @@ async function processBitrix24Webhook(supabase: Supa, event: string, data: Event
     event,
     processed: false,
     status: 'logged_only',
-    detail: 'Bitrix24 → jobs mapping not yet implemented',
+    detail: 'endpoint legado — use bitrix24-sync?action=webhook (mapeia deals em jobs)',
     timestamp: new Date().toISOString(),
   };
 }
