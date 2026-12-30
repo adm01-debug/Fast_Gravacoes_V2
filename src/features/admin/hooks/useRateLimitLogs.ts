@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 
 export interface RateLimitLog {
   id: string;
@@ -50,7 +49,7 @@ export interface SecurityEvent {
   user_email: string | null;
   ip_address: string | null;
   user_agent: string | null;
-  details: Record<string, unknown>;
+  details: Record<string, any>;
   created_at: string;
 }
 
@@ -167,7 +166,7 @@ export function useBlockIP() {
       toast.success('IP bloqueado com sucesso');
     },
     onError: (error: Error) => {
-      showErrorToast(error, 'Erro ao bloquear IP');
+      toast.error(error.message || 'Erro ao bloquear IP');
     },
   });
 }
@@ -194,7 +193,7 @@ export function useUnblockIP() {
       toast.success('IP desbloqueado com sucesso');
     },
     onError: (error: Error) => {
-      showErrorToast(error, 'Erro ao desbloquear IP');
+      toast.error(error.message || 'Erro ao desbloquear IP');
     },
   });
 }
@@ -222,7 +221,7 @@ export function useUpdateRateLimitSetting() {
       toast.success('Configuração atualizada');
     },
     onError: (error: Error) => {
-      showErrorToast(error, 'Erro ao atualizar configuração');
+      toast.error(error.message || 'Erro ao atualizar configuração');
     },
   });
 }
@@ -251,7 +250,7 @@ export function useCreateRateLimitSetting() {
       toast.success('Configuração criada');
     },
     onError: (error: Error) => {
-      showErrorToast(error, 'Erro ao criar configuração');
+      toast.error(error.message || 'Erro ao criar configuração');
     },
   });
 }
@@ -273,7 +272,7 @@ export function useDeleteRateLimitSetting() {
       toast.success('Configuração removida');
     },
     onError: (error: Error) => {
-      showErrorToast(error, 'Erro ao remover configuração');
+      toast.error(error.message || 'Erro ao remover configuração');
     },
   });
 }
