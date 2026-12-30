@@ -58,11 +58,11 @@ export function CapacityHealthPanel() {
                       )}>
                         {cap.occupancyPercent}
                       </span>
-                      <span className="text-xs text-muted-foreground font-bold">%</span>
+                      <span className="text-[10px] text-muted-foreground font-bold">%</span>
                    </div>
                    <div className="text-right">
                       <p className="text-[11px] text-muted-foreground font-medium leading-none">Ocupação</p>
-                      <p className="text-xs font-mono text-foreground">{cap.activeJobs} jobs ativos</p>
+                      <p className="text-[10px] font-mono text-foreground">{cap.activeJobs} jobs ativos</p>
                    </div>
                 </div>
                 <Progress
@@ -74,7 +74,7 @@ export function CapacityHealthPanel() {
                 />
               </div>
 
-              <div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
+              <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-1">
                  <div className="flex items-center gap-1">
                     <TrendingUp className="h-3 w-3" />
                     <span>{cap.scheduledJobs} agendados</span>

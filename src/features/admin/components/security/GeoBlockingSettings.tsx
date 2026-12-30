@@ -26,7 +26,6 @@ import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { erroDeLimite, LIMITES_CONFIG, motivoSchema } from '@/lib/settingsLimits.schema';
 
 const ROTULO_MODO: Record<GeoBlockingMode, string> = {
   blocklist: 'Lista negra (bloqueia só os países marcados)',
@@ -89,11 +88,6 @@ export function GeoBlockingSettings() {
   const handleAddCountry = async () => {
     const country = COMMON_COUNTRIES.find(c => c.code === selectedCountry);
     if (!country) return;
-    const erro = erroDeLimite(motivoSchema, reason);
-    if (erro) {
-      toast.error(erro);
-      return;
-    }
 
     await addCountry.mutateAsync({
       countryCode: country.code,
@@ -320,7 +314,6 @@ export function GeoBlockingSettings() {
                     <Label htmlFor={`${campoUid}-2`}>Motivo (opcional)</Label>
                     <Input id={`${campoUid}-2`}
                       value={reason}
-                      maxLength={LIMITES_CONFIG.motivoMax}
                       onChange={(e) => setReason(e.target.value)}
                       placeholder="Ex: Sede da empresa"
                     />
@@ -410,7 +403,7 @@ export function GeoBlockingSettings() {
                           size="icon"
                           className="text-destructive hover:text-destructive"
                           onClick={() => handleRemoveCountry(rule.id)}
-                         aria-label="Excluir">
+                        >
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </TableCell>

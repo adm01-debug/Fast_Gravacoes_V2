@@ -8,11 +8,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { ProductionLot, useTraceabilityMutations, useProductionLots, type LotComponent } from '@/features/inventory';
 import { supabase } from '@/integrations/supabase/client';
 import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
 import { useAuth } from '@/features/auth';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 const FORM_VAZIO = {
   component_name: '', quantity_used: 0, unit: 'un',
@@ -29,20 +29,10 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
   const campoUid = useId();
   const [showAdd, setShowAdd] = useState(false);
   const [editing, setEditing] = useState<LotComponent | null>(null);
-  const { confirm } = useConfirmation();
+  const [excluindo, setExcluindo] = useState<LotComponent | null>(null);
   const [newComponent, setNewComponent] = useState(FORM_VAZIO);
   const { data: allLots } = useProductionLots();
   const { addComponent, updateComponent, deleteComponent } = useTraceabilityMutations();
-
-  const pedirExclusao = async (component: LotComponent) => {
-    const confirmado = await confirm({
-      title: 'Excluir componente',
-      description: `Excluir "${component.component_name}" da composição do lote ${lot.lot_number}? Esta ação não pode ser desfeita.`,
-      confirmLabel: 'Excluir',
-      variant: 'destructive',
-    });
-    if (confirmado) deleteComponent.mutate({ id: component.id, lot_id: lot.id });
-  };
   const { role } = useAuth();
   // Policy ALL de lot_components: coordinator ou manager. Sem o papel, corrigir
   // ou excluir volta 204 sem linha - esconde a acao em vez de dar erro no clique.
@@ -238,10 +228,10 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
           <TableHeader><TableRow><TableHead>Componente</TableHead><TableHead>Lote</TableHead><TableHead>Quantidade</TableHead><TableHead>Fornecedor</TableHead><TableHead>Data</TableHead>{podeCorrigir && <TableHead className="text-right">Ações</TableHead>}</TableRow></TableHeader>
           <TableBody>
             {components.map((comp) => (
-              <TableRow key={comp.id}><TableCell>{comp.component_name}{comp.material_id ? <span className="ml-1 text-xs text-muted-foreground">#{comp.material_id.slice(0, 8)}</span> : null}</TableCell><TableCell className="font-mono text-sm">{comp.batch_number || '-'}</TableCell><TableCell>{comp.quantity_used} {comp.unit}</TableCell><TableCell>{comp.supplier || '-'}</TableCell><TableCell>{format(new Date(comp.created_at), 'dd/MM HH:mm')}</TableCell>{podeCorrigir && (
+              <TableRow key={comp.id}><TableCell>{comp.component_name}{comp.material_id ? <span className="ml-1 text-[10px] text-muted-foreground">#{comp.material_id.slice(0, 8)}</span> : null}</TableCell><TableCell className="font-mono text-sm">{comp.batch_number || '-'}</TableCell><TableCell>{comp.quantity_used} {comp.unit}</TableCell><TableCell>{comp.supplier || '-'}</TableCell><TableCell>{format(new Date(comp.created_at), 'dd/MM HH:mm')}</TableCell>{podeCorrigir && (
                 <TableCell className="text-right whitespace-nowrap">
                   <Button variant="ghost" size="icon" aria-label={`Editar ${comp.component_name}`} onClick={() => abrirEdicao(comp)}><Pencil className="h-4 w-4" /></Button>
-                  <Button variant="ghost" size="icon" aria-label={`Excluir ${comp.component_name}`} onClick={() => void pedirExclusao(comp)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                  <Button variant="ghost" size="icon" aria-label={`Excluir ${comp.component_name}`} onClick={() => setExcluindo(comp)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                 </TableCell>
               )}</TableRow>
             ))}
@@ -250,6 +240,29 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
       ) : !showAdd && !editing && (
         <div className="text-center py-8 text-muted-foreground"><Layers className="h-8 w-8 mx-auto mb-2 opacity-50" /><p>Nenhum componente registrado</p></div>
       )}
+      <AlertDialog open={!!excluindo} onOpenChange={(aberto) => { if (!aberto) setExcluindo(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir componente</AlertDialogTitle>
+            <AlertDialogDescription>
+              Excluir &quot;{excluindo?.component_name}&quot; da composição do lote {lot.lot_number}? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                if (!excluindo) return;
+                deleteComponent.mutate({ id: excluindo.id, lot_id: lot.id });
+                setExcluindo(null);
+              }}
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

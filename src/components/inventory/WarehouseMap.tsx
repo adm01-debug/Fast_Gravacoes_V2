@@ -137,7 +137,7 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
                           locationItems.length > 0 ? "bg-primary/5 border-primary/20" : "bg-muted/10 border-border/30 opacity-50",
                           isLow && "bg-destructive/10 border-destructive/30"
                         )}>
-                          <span className="text-xs font-black opacity-20 group-hover:opacity-100 transition-opacity">
+                          <span className="text-[10px] font-black opacity-20 group-hover:opacity-100 transition-opacity">
                             {area}{level}
                           </span>
                           {locationItems.length > 0 && (
@@ -155,13 +155,13 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
                       </TooltipTrigger>
                       <TooltipContent side="right">
                         <div className="space-y-1">
-                          <p className="font-bold text-xs uppercase">Posição {area}{level}</p>
+                          <p className="font-bold text-[10px] uppercase">Posição {area}{level}</p>
                           {!podeTransferir && (
-                            <p className="text-xs italic text-muted-foreground">Transferência restrita a admin, gestor ou coordenador.</p>
+                            <p className="text-[10px] italic text-muted-foreground">Transferência restrita a admin, gestor ou coordenador.</p>
                           )}
                           {locationItems.length > 0 ? (
                             locationItems.map(item => (
-                              <div key={item.id} className="flex items-center justify-between gap-4 text-xs">
+                              <div key={item.id} className="flex items-center justify-between gap-4 text-[10px]">
                                 <span>{item.name}</span>
                                 <span className={cn("font-bold", item.current_stock <= item.min_stock_level ? "text-destructive" : "text-success")}>
                                   {item.current_stock} {item.unit}
@@ -169,7 +169,7 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
                               </div>
                             ))
                           ) : (
-                            <p className="text-xs italic text-muted-foreground">Vazio</p>
+                            <p className="text-[10px] italic text-muted-foreground">Vazio</p>
                           )}
                         </div>
                       </TooltipContent>
@@ -182,7 +182,7 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
         </div>
         {locaisForaDaGrade.length > 0 && (
           <div className="mt-6 space-y-2">
-            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
               Fora da grade A-D/1-4 ({locaisForaDaGrade.length})
             </p>
             <div className="flex flex-wrap gap-2">
@@ -201,7 +201,7 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
                       baixo ? "bg-destructive/10 border-destructive/30" : "bg-primary/5 border-primary/20",
                     )}
                   >
-                    <span className="block font-mono text-xs uppercase opacity-60">{location}</span>
+                    <span className="block font-mono text-[10px] uppercase opacity-60">{location}</span>
                     <span className="text-[11px] font-bold">{itens.length} item(ns)</span>
                   </button>
                 );
@@ -209,7 +209,7 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
             </div>
           </div>
         )}
-        <div className="mt-6 flex justify-center gap-6 text-xs font-medium uppercase text-muted-foreground">
+        <div className="mt-6 flex justify-center gap-6 text-[10px] font-medium uppercase text-muted-foreground">
           <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded bg-primary/10 border border-primary/20" /> Ocupado</div>
           <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded bg-destructive/10 border border-destructive/30" /> Estoque Baixo</div>
           <div className="flex items-center gap-1.5"><div className="h-3 w-3 rounded bg-muted/10 border border-border/30" /> Vazio</div>
@@ -229,7 +229,7 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="p-3 bg-muted/30 rounded-lg border border-border/50">
-              <p className="text-xs font-black uppercase text-muted-foreground mb-2 tracking-widest">Conteúdo da Posição:</p>
+              <p className="text-[10px] font-black uppercase text-muted-foreground mb-2 tracking-widest">Conteúdo da Posição:</p>
               <div className="space-y-1 max-h-[120px] overflow-y-auto pr-1">
                 {items.filter(i => i.location === selectedLocation).map(i => (
                   <div key={i.id} className="text-[11px] flex justify-between py-1 border-b border-border/10 last:border-0">

@@ -5,11 +5,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Coins } from 'lucide-react';
 import { useBusinessConfig } from '@/features/admin';
-import { toast } from 'sonner';
+import { toast } from '@/hooks/use-toast';
 import { showErrorToast } from '@/lib/errorHandling';
 import { formatarMoeda } from "@/lib/format";
 import { formatarNumero } from '@/lib/format';
-import { erroDeLimite, precoPorPecaSchema } from '@/lib/settingsLimits.schema';
 
 const PADRAO = 2.5;
 
@@ -30,19 +29,18 @@ export function PricePerPieceCard() {
 
   const salvar = async () => {
     const numero = Number(valor.replace(',', '.'));
-    const erro = erroDeLimite(precoPorPecaSchema, numero);
-    if (erro) {
-      toast.error('Valor inválido', { description: erro });
+    if (!Number.isFinite(numero) || numero <= 0) {
+      toast({ title: 'Valor inválido', description: 'Informe um preço maior que zero.', variant: 'destructive' });
       return;
     }
     if (Math.abs(numero - salvo) < 0.0001) {
-      toast('Nada mudou', { description: 'O preço já é esse.' });
+      toast({ title: 'Nada mudou', description: 'O preço já é esse.' });
       return;
     }
     try {
       await updateConfig({ key: 'price_per_piece', value: numero });
       setEditado(null);
-      toast('Preço por peça atualizado', { description: 'Receita estimada dos KPIs recalculada.' });
+      toast({ title: 'Preço por peça atualizado', description: 'Receita estimada dos KPIs recalculada.' });
     } catch (erro) {
       showErrorToast(erro, 'Não foi possível salvar o preço por peça');
     }
@@ -66,7 +64,6 @@ export function PricePerPieceCard() {
             <Input
               id="price-per-piece"
               inputMode="decimal"
-              maxLength={12}
               value={valor}
               onChange={(e) => setEditado(e.target.value)}
               className="max-w-[160px] font-mono"

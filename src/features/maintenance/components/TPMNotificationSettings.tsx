@@ -24,7 +24,6 @@ import { TPMNotificationQueue } from './TPMNotificationQueue';
 import { ROTULOS_SEVERIDADE_TPM } from '../lib/severidadeTpm';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { erroDeLimite, LIMITES_CONFIG, whatsappSchema } from '@/lib/settingsLimits.schema';
 
 interface ValidationRecipient {
   user_id: string;
@@ -52,15 +51,6 @@ export function TPMNotificationSettings() {
       setWhatsappNumber(settings.whatsapp_number);
     }
   }, [settings]);
-
-  const salvarWhatsapp = () => {
-    const erro = erroDeLimite(whatsappSchema, whatsappNumber);
-    if (erro) {
-      toast.error(erro);
-      return;
-    }
-    updateSettings.mutate({ whatsapp_number: whatsappNumber });
-  };
 
   const handleToggleType = (type: string) => {
     if (!settings) return;
@@ -189,11 +179,10 @@ export function TPMNotificationSettings() {
                     <div className="flex gap-2 animate-in fade-in slide-in-from-top-2">
                       <Input
                         placeholder="+55 11 99999-9999"
-                        maxLength={LIMITES_CONFIG.whatsappMax}
                         value={whatsappNumber}
                         onChange={(e) => setWhatsappNumber(e.target.value)}
                       />
-                      <Button size="sm" onClick={salvarWhatsapp}>Salvar</Button>
+                      <Button size="sm" onClick={() => updateSettings.mutate({ whatsapp_number: whatsappNumber })}>Salvar</Button>
                     </div>
                   )}
                 </div>

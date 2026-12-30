@@ -60,7 +60,7 @@ export function FuturisticStatCard({
                 "text-3xl font-bold text-title tracking-tight",
                 variant === 'danger' ? 'text-rose-500' : 'text-white'
               )}>{value}</h3>
-              <p className="text-xs text-muted-foreground mt-1 uppercase tracking-tighter">{subtitle}</p>
+              <p className="text-[10px] text-muted-foreground mt-1 uppercase tracking-tighter">{subtitle}</p>
             </div>
             <div className="flex flex-col items-end gap-2">
               <div className={cn(
@@ -79,9 +79,9 @@ export function FuturisticStatCard({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-white"
+                      className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-white"
                       onClick={(e) => e.stopPropagation()}
-                     aria-label="Baixar">
+                    >
                       <Download className="h-3 w-3" />
                     </Button>
                   </PopoverTrigger>
@@ -112,7 +112,7 @@ export function FuturisticStatCard({
           <div className="flex items-center justify-between mt-4">
             {trend ? (
               <div className={cn(
-                "flex items-center gap-1 text-xs font-bold uppercase tracking-widest",
+                "flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest",
                 trend === 'up' ? 'text-success' : 'text-rose-400'
               )}>
                 {trend === 'up' ? <TrendingUp className="h-3 w-3" /> : <TrendingUp className="h-3 w-3 rotate-180" />}
