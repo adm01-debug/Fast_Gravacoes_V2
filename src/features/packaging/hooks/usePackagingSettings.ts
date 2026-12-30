@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { resolveEffectiveSlaSettings } from './resolveEffectiveSlaSettings';
 
@@ -24,15 +24,58 @@ const DEFAULTS: PackagingSettings = {
   warning_threshold_pct: 75,
 };
 
+const QUERY_KEY = ['packaging-settings'] as const;
+
 export function usePackagingSettings() {
   return useQuery<PackagingSettings>({
-    queryKey: ['packaging-settings'],
+    queryKey: QUERY_KEY,
     queryFn: async () => {
       const { data, error } = await supabase.from('packaging_settings').select('*').limit(1).maybeSingle();
       if (error) throw error;
       return { ...DEFAULTS, ...(data as Partial<PackagingSettings> | null ?? {}) } as PackagingSettings;
     },
     staleTime: 5 * 60_000,
+  });
+}
+
+export interface PackagingSettingsInput {
+  id?: string;
+  package_types: string[];
+  defect_reasons: string[];
+  sla_triage_hours: number;
+  sla_packaging_hours: number;
+  sla_total_hours: number;
+  warning_threshold_pct: number;
+}
+
+/**
+ * Grava a regra geral de embalagem (policy `Staff manage settings`: coordenador,
+ * gerente e admin). A tabela guarda uma linha so; sem `id` o banco ainda nao tem
+ * linha nenhuma e o primeiro salvamento insere. `weight_unit` fica de fora de
+ * proposito: nenhuma tela consome essa coluna.
+ */
+export function usePackagingSettingsMutation() {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (input: PackagingSettingsInput) => {
+      const payload = {
+        package_types: input.package_types,
+        defect_reasons: input.defect_reasons,
+        sla_triage_hours: input.sla_triage_hours,
+        sla_packaging_hours: input.sla_packaging_hours,
+        sla_total_hours: input.sla_total_hours,
+        warning_threshold_pct: input.warning_threshold_pct,
+      };
+      if (input.id) {
+        const { error } = await supabase.from('packaging_settings').update(payload).eq('id', input.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from('packaging_settings').insert(payload);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEY }),
   });
 }
 
