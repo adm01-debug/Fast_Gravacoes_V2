@@ -31,7 +31,7 @@ const BIAIInsights = lazy(() => import('./BIAIInsights').then(m => ({ default: m
 import { BIPredictiveROI } from './BIPredictiveROI';
 import { CHART_COLORS, GRADIENTS } from '@/constants/biConstants';
 
-import { BIJob, BIMetrics, BIProps } from './types';
+import { BIJob, BIMetrics, BIProps } from '@/features/analytics/types';
 import { Job } from '@/types/job';
 
 export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
@@ -339,7 +339,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
             <ResponsiveContainer width="100%" height={300}>
               <RechartsPieChart>
                 <Pie data={biMetrics.statusDistribution} innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
-                  {biMetrics.statusDistribution.map((entry: any, index: number) => <Cell key={`cell-${index}`} fill={entry.color} />)}
+                  {biMetrics.statusDistribution.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
                 </Pie>
                 <RechartsTooltip content={<BITooltip />} />
                 <Legend layout="vertical" align="right" verticalAlign="middle" />
@@ -352,7 +352,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
           <LossesTable
-            jobs={jobsWithLosses as any}
+            jobs={jobsWithLosses}
             onExport={handleExport}
             onShowDetails={(job) => handleDrillDown(`PERDAS DETALHADAS: ${job.order_number || job.id}`, 'lost')}
           />

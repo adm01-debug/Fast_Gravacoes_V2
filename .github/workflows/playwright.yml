@@ -11,29 +11,24 @@ jobs:
     timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v6
-    - uses: actions/setup-node@v6
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
       with:
-        node-version: 20
+        node-version: lts/*
     - name: Install dependencies
-      run: npm install --legacy-peer-deps --no-fund
+      run: npm install
     - name: Lint check
-      run: npm run lint -- --max-warnings 9999
+      run: npm run lint
     - name: Run unit and integration tests
       run: npm run test
     - name: Install Playwright Browsers
       run: npx playwright install --with-deps
     - name: Build project
-      env:
-        VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-        VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
       run: npm run build
     - name: Run E2E tests
       run: npm run test:e2e
-      continue-on-error: true
     - name: Coverage check
       run: npm run test:coverage
-      continue-on-error: true
     - uses: actions/upload-artifact@v4
       if: always()
       with:

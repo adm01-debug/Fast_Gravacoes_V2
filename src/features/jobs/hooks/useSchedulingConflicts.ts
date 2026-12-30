@@ -116,8 +116,7 @@ export const useSchedulingConflicts = () => {
                 });
               }
             }
-          } catch {
-            // Datas inválidas em um job: ignora o par e continua a detecção.
+          } catch (e) {
           }
         }
       }
