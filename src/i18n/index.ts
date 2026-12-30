@@ -64,21 +64,11 @@ i18n
       useSuspense: false,
     },
 
-    // Debug em dev — silenciado para não poluir o console
-    debug: false,
+    // Debug em dev
+    debug: import.meta.env.DEV,
   });
 
 export default i18n;
 
-/**
- * A.18.89: o atributo lang do <html> precisa acompanhar o idioma escolhido.
- * Sem isso leitores de tela pronunciam o texto em portugues mesmo com a
- * interface em outro idioma (e o navegador deixa de sugerir traducao).
- */
-export function aplicarIdiomaNoHtml(idioma: string) {
-  if (typeof document === 'undefined') return;
-  document.documentElement.lang = idioma || 'pt-BR';
-}
-
-i18n.on('languageChanged', aplicarIdiomaNoHtml);
-aplicarIdiomaNoHtml(i18n.language || 'pt-BR');
+// Type-safe translation keys
+export type TranslationKey = keyof typeof ptBR.common | keyof typeof ptBR.dashboard | keyof typeof ptBR.jobs;
