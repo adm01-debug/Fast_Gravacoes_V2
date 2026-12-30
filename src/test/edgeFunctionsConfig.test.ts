@@ -1,0 +1,122 @@
+/**
+ * A.16.64 — toda function tem entrada em supabase/config.toml, e health-check
+ * nao entrega mais o corpo detalhado para quem nao e chamador interno.
+ *
+ * Medicao que originou o arquivo (npm run audit, regra `edge-sem-config`):
+ * excel-export, image-optimizer e validate-login-ip existiam em
+ * supabase/functions/ e NAO tinham secao `[functions.x]` no config.toml. Sem a
+ * secao, o `verify_jwt` fica no default do CLI, nao no que o repo decidiu, e um
+ * `supabase functions deploy` muda a camada 1 sem ninguem revisar.
+ *
+ * A guarda do health-check veio da regra `edge-sem-autenticacao` do mesmo
+ * audit: o endpoint devolvia latencia do banco, tamanho de fila, NOME de
+ * segredo faltando e a mensagem crua de erro do Postgres a qualquer portador
+ * de JWT — e a anon key, que e publica no bundle, e um JWT valido.
+ *
+ * Por que teste de texto e nao do handler: todas estas functions chamam
+ * `Deno.serve` no topo do modulo e importam `npm:@supabase/supabase-js`, que o
+ * vitest nao resolve (ha alias so para `npm:zod`, vite.config.ts). O
+ * comportamento de `requireCronSecret` em si ja tem teste no job Deno da CI
+ * (supabase/functions/_shared/cronAuth.test.ts). O que este arquivo trava e a
+ * configuracao voltar a ficar fora do repo e o corpo detalhado voltar a sair
+ * sem o segredo.
+ */
+import { describe, it, expect } from 'vitest';
+import { readFileSync, readdirSync } from 'fs';
+import path from 'path';
+
+const raiz = path.resolve(__dirname, '../..');
+const CONFIG = readFileSync(path.join(raiz, 'supabase/config.toml'), 'utf8');
+const HEALTH_CHECK = readFileSync(
+  path.join(raiz, 'supabase/functions/health-check/index.ts'),
+  'utf8',
+);
+const HEALTH_MONITOR = readFileSync(
+  path.join(raiz, 'supabase/functions/health-monitor/index.ts'),
+  'utf8',
+);
+
+/** Nome de cada pasta de function (exclui _shared e os arquivos soltos). */
+function pastasDeFunction(): string[] {
+  return readdirSync(path.join(raiz, 'supabase/functions'), { withFileTypes: true })
+    .filter((e) => e.isDirectory() && e.name !== '_shared')
+    .map((e) => e.name)
+    .sort();
+}
+
+/** Valor de verify_jwt declarado na secao `[functions.<nome>]`, se houver. */
+function verifyJwtDe(nome: string): string | null {
+  const cabecalho = `[functions.${nome}]`;
+  const inicio = CONFIG.indexOf(cabecalho);
+  if (inicio === -1) return null;
+  // Da secao ate o proximo cabecalho `[...]` em comeco de linha, ou o fim do
+  // arquivo (a ultima secao do config.toml nao tem cabecalho depois dela).
+  const resto = CONFIG.slice(inicio + cabecalho.length);
+  const proximo = resto.search(/^\[/m);
+  const bloco = proximo === -1 ? resto : resto.slice(0, proximo);
+  const valor = bloco.match(/^\s*verify_jwt\s*=\s*(true|false)\s*$/m);
+  return valor ? valor[1] : null;
+}
+
+describe('supabase/config.toml — nenhuma function sem entrada', () => {
+  it('as 3 functions que o audit apontou agora tem secao com verify_jwt = true', () => {
+    expect(verifyJwtDe('excel-export')).toBe('true');
+    expect(verifyJwtDe('image-optimizer')).toBe('true');
+    expect(verifyJwtDe('validate-login-ip')).toBe('true');
+  });
+
+  it('toda pasta de function tem secao [functions.x] com verify_jwt explicito', () => {
+    const semEntrada = pastasDeFunction().filter((nome) => verifyJwtDe(nome) === null);
+    expect(semEntrada).toEqual([]);
+  });
+
+  it('cada uma das 3 secoes novas vem com comentario explicando a escolha', () => {
+    for (const nome of ['excel-export', 'image-optimizer', 'validate-login-ip']) {
+      const antes = CONFIG.slice(0, CONFIG.indexOf(`[functions.${nome}]`));
+      const ultimasLinhas = antes.trimEnd().split('\n').slice(-6).join('\n');
+      expect(ultimasLinhas, `secao ${nome} sem comentario`).toMatch(/^\s*#/m);
+    }
+  });
+});
+
+describe('health-check/index.ts — corpo detalhado so para chamador interno', () => {
+  it('usa requireCronSecret como predicado (Response descartada, nada e rejeitado)', () => {
+    expect(HEALTH_CHECK).toContain('from "../_shared/cronAuth.ts"');
+    expect(HEALTH_CHECK).toMatch(
+      /const chamadaInterna = requireCronSecret\(req, \{ failClosed: true \}\) === null;/,
+    );
+  });
+
+  it('monta um resumo sem observedValue e sem output', () => {
+    const resumo = HEALTH_CHECK.match(/const checksResumidos =[\s\S]*?\);/);
+    expect(resumo).not.toBeNull();
+    expect(resumo![0]).toContain('status: c.status');
+    expect(resumo![0]).not.toContain('observedValue');
+    expect(resumo![0]).not.toContain('output');
+  });
+
+  it('o corpo da resposta escolhe entre detalhado e resumido pelo segredo', () => {
+    expect(HEALTH_CHECK).toMatch(/const body = chamadaInterna\s*\n?\s*\?/);
+    // Ramo publico: sem releaseId, sem responseTime, com checks resumidos.
+    const publico = HEALTH_CHECK.slice(HEALTH_CHECK.indexOf('const body = chamadaInterna'));
+    const ramoPublico = publico.slice(publico.indexOf('    : {'));
+    expect(ramoPublico).toContain('checks: checksResumidos');
+    expect(ramoPublico).not.toContain('releaseId');
+    expect(ramoPublico).not.toContain('responseTime');
+  });
+});
+
+describe('health-monitor/index.ts — continua recebendo o corpo detalhado', () => {
+  it('encaminha o x-cron-secret na chamada ao health-check', () => {
+    const chamada = HEALTH_MONITOR.match(
+      /fetch\(`\$\{supabaseUrl\}\/functions\/v1\/health-check`[\s\S]*?\}\);/,
+    );
+    expect(chamada).not.toBeNull();
+    expect(chamada![0]).toContain('"x-cron-secret": Deno.env.get("CRON_SECRET")');
+    expect(chamada![0]).toContain('Authorization: `Bearer ${serviceRoleKey}`');
+  });
+
+  it('o proprio monitor exige o segredo antes de chamar (fail closed)', () => {
+    expect(HEALTH_MONITOR).toMatch(/requireCronSecret\(req, \{ failClosed: true/);
+  });
+});
