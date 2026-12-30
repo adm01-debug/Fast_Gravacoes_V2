@@ -24,7 +24,7 @@ export function PulseGlowAnimation() {
           </div>
         </div>
         <div className="space-y-3 pt-4 border-t border-border">
-          <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
+          <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
           <CodeBlock code={'<div className="pulse-glow">\n  <Zap /> Ação importante\n</div>'} label="Pulse Glow" />
         </div>
       </CardContent>

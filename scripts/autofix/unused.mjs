@@ -6,32 +6,11 @@
  * Imports de valor, desestruturações e expressões com coerção/avaliação desconhecida
  * ficam na fila manual: getters, iteradores, módulos e operadores podem ter efeitos.
  */
-import { createRequire } from 'module';
-const ts = createRequire(import.meta.url)('typescript');
-import { lstatSync, writeFileSync } from 'node:fs';
+import ts from 'typescript';
+import { writeFileSync } from 'node:fs';
 import { resolve, relative } from 'node:path';
 
 const UNUSED_CODES = new Set([6133, 6192, 6196, 6198]);
-
-/**
- * Recusa gravar em caminho cujo componente (ou o próprio alvo) seja symlink: o autofix
- * nunca deve seguir link que aponta para fora da raiz nem sobrescrever destino alheio.
- */
-function rejeitarSymlink(root, file) {
-  const abs = resolve(root, file);
-  let cursor = root;
-  for (const part of relative(root, abs).split(/[\\/]/).filter(Boolean)) {
-    cursor = resolve(cursor, part);
-    try {
-      if (lstatSync(cursor).isSymbolicLink())
-        throw new Error(`autofix recusa symlink: ${relative(root, cursor)}`);
-    } catch (e) {
-      if (e.code === 'ENOENT') continue;
-      throw e;
-    }
-  }
-  return abs;
-}
 // Correções individuais vêm com fixId indefinido; só queremos as de REMOVER (não prefixar com _ nem inferir tipo).
 const isRemoveFix = (f) =>
   f.fixName === 'unusedIdentifier' &&
@@ -95,10 +74,6 @@ function decide(sf, d) {
       const list = p.parent;
       const stmt = list?.parent;
       if (!stmt || !ts.isVariableStatement(stmt)) return { ok: false, kind: 'var', why: 'declaração em for/catch' };
-      // `using`/`await using` registram Symbol.dispose/asyncDispose ao sair do escopo: não são const comum
-      if (list.flags & ts.NodeFlags.Using) return { ok: false, kind: 'var', why: 'declaração using/await using registra dispose' };
-      // let/var aceitam atribuições posteriores (`x = efeito()`), e o code-fix do TS as remove junto: só const é seguro
-      if (!(list.flags & ts.NodeFlags.Const)) return { ok: false, kind: 'var', why: 'let/var: atribuições posteriores podem ter efeito colateral' };
       if (!ts.isIdentifier(p.name)) return { ok: false, kind: 'var', why: 'padrão de desestruturação' };
       if (!isPure(p.initializer)) return { ok: false, kind: 'var', why: 'inicializador pode ter efeito colateral (chamada/hook/new)' };
       return { ok: true, kind: 'var' };
@@ -226,7 +201,7 @@ export function runUnused({ root, tsconfig = 'tsconfig.app.json', skipFiles = ne
   ls.dispose();
   const changedFiles = [...text.keys()].filter((f) => text.get(f) !== original.get(f));
   if (apply) {
-    for (const f of changedFiles) writeFileSync(rejeitarSymlink(root, f), text.get(f));
+    for (const f of changedFiles) writeFileSync(f, text.get(f));
   }
   return {
     changedFiles: changedFiles.map((f) => relative(root, f)),
