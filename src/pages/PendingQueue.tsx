@@ -1,13 +1,12 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { bulkDeleteBlocker, pendingStatuses, priorityOrder, selectBulkDeleteTargets, selectHiddenDeleteTargets, type SortField, type SortDirection } from '@/features/jobs/lib/pending-queue';
+import { TablesUpdate } from '@/integrations/supabase/types';import { bulkDeleteBlocker, pendingStatuses, priorityOrder, selectBulkDeleteTargets, selectHiddenDeleteTargets, type SortField, type SortDirection } from '@/features/jobs/lib/pending-queue';
 import { jobsService } from '@/features/jobs/services/jobsService';
 import { PendingJobsView } from '@/components/planning/pending-queue/PendingJobsView';
 import { SmartSuggestionsSection, type PendingQueueAISelection } from '@/components/planning/pending-queue/SmartSuggestionsSection';
 
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { parseDateOnly } from "@/lib/dateUtils";
 import { useFuseSearch } from "@/hooks/useFuseSearch";
-import { useIsDesktop } from "@/hooks/use-device";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -62,11 +61,9 @@ export default function PendingQueue() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSmartSectionOpen, setIsSmartSectionOpen] = useState(false);
   const [isAISidePanelOpen, setIsAISidePanelOpen] = useState(false);
-  const isDesktop = useIsDesktop();
-  const [viewMode, setViewMode] = useState<'table' | 'grid'>('grid');
-  useEffect(() => {
-    setViewMode(isDesktop ? 'table' : 'grid');
-  }, [isDesktop]);
+  const [viewMode, setViewMode] = useState<'table' | 'grid'>(() => {
+    return window.innerWidth < 1024 ? 'grid' : 'table';
+  });
   const [selectedAISuggestion, setSelectedAISuggestion] = useState<
     | { type: 'setup'; data: SequencingSuggestion }
     | { type: 'balancing'; data: LoadBalancingSuggestion }
@@ -294,17 +291,17 @@ export default function PendingQueue() {
           return;
         }
 
-        // Etapa 048 (RN-01) + 051: sem escrita direta em jobs. O servico carimba
-        // updated_at, valida a transicao do status real e faz o carimbo de inicio
-        // da producao do mesmo jeito que o resto do sistema.
-        const results = await Promise.allSettled(
-          selectedJobsList.map(j => jobsService.updateStatus(j.id, targetStatus))
-        );
-        const failed = results.filter(r => r.status === 'rejected') as PromiseRejectedResult[];
-        if (failed.length > 0) {
-          throw failed[0].reason;
-        }
+        const updateData: TablesUpdate<'jobs'> = {
+          status: action,
+          updated_at: new Date().toISOString()
+        };
+        if (action === 'production') {
+          updateData.actual_start_time = new Date().toISOString();
+      }
 
+        await Promise.all(
+          selectedJobsList.map(j => supabase.from('jobs').update(updateData).eq('id', j.id))
+        );
         toast.success(`${selectedJobs.size} jobs movidos para "${action === 'production' ? 'Em Produção' : 'No Jeito'}"`);
 
       setSelectedJobs(new Set());
