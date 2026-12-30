@@ -207,7 +207,7 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
           // NOTE: `quality_checklist_results` and `failure_risk_detected` are columns
           // on `tpm_executions`, not `maintenance_records`. Writing them here made the
           // whole update fail at runtime ("column does not exist"), so they are omitted.
-        } as never)
+        } as any)
         .eq('id', data.record_id));
 
       if (recordError) throw recordError;
@@ -340,17 +340,15 @@ export function useTPMMutations({ schedules, alerts }: UseTPMMutationsProps) {
       if (!record.signature_url) throw new Error('Assinatura obrigatória ausente');
 
       // Requisito: pelo menos uma foto se algum item de checklist exigir foto
-      type ResponseRow = { requires_photo?: boolean | null; photo_url?: string | null };
-      const responses = (record.responses || []) as ResponseRow[];
-      const hasPhotoRequired = responses.some((r) => r.requires_photo);
-      const hasPhoto = responses.some((r) => r.photo_url);
+      const hasPhotoRequired = (record.responses || []).some((r: any) => r.requires_photo);
+      const hasPhoto = (record.responses || []).some((r: any) => r.photo_url);
       if (hasPhotoRequired && !hasPhoto) {
         throw new Error('Pelo menos uma foto de evidência é obrigatória para itens que exigem foto.');
       }
 
       const { data: recordData, error: recordFetchError } = await (supabase
         .from('maintenance_records')
-        .select('*, schedule:maintenance_schedules(*)') as unknown as ReturnType<typeof supabase.from<'maintenance_records'>>)
+        .select('*, schedule:maintenance_schedules(*)') as any)
         .eq('id', data.record_id)
         .maybeSingle();
 
