@@ -127,10 +127,7 @@ Para manter a consistência e segurança, todos os novos desenvolvimentos devem 
 - Sempre defina um `limit` em operações de `select` para evitar payloads massivos.
 
 ### 2. Tratamento de Erros Padronizado
-Erros de **validação/autorização** e o erro interno devolvem **só** `{ error: string }` (400/401/403/500).
-Só a falha de operação no banco (`index.ts`, status 500) devolve `{ error: "Operation failed", telemetry: { severity, duration_ms } }`.
-O sucesso devolve `{ data, meta: { duration_ms, record_count, severity } }`. Nunca exponha stack traces
-brutos para o frontend; a Bridge higieniza as mensagens de erro do PostgreSQL.
+A Bridge retorna erros no formato `{ error: string, telemetry: object }`. Nunca exponha stack traces brutos para o frontend; a Bridge já higieniza as mensagens de erro do PostgreSQL.
 
 ### 3. Tabelas Permitidas
 A allowlist vive em `supabase/functions/external-db-bridge/policy.ts`
@@ -155,9 +152,9 @@ Ficam **fora** de propósito (o bridge roda com service-role, sem RLS):
 `user_roles`, `audit_log` e `security_events` — por ali um manager podia se
 promover a admin ou adulterar a trilha.
 
-RPCs liberadas (`ALLOWED_RPCS`, `external-db-bridge/policy.ts`): `get_user_role`, `has_role`,
+RPCs liberadas (`ALLOWED_RPCS`): `get_user_role`, `has_role`,
 `has_any_active_role`, `verify_audit_chain`, `increment_sheet_view_count`,
-`check_and_notify_kpi_alert`.
+`check_and_notify_kpi_alert`, `refresh_operator_rankings`.
 
 ### 4. Exemplo de Implementação de Referência (TypeScript)
 
@@ -205,8 +202,10 @@ const { data, error } = await supabase.functions.invoke('external-db-bridge', {
 const { data, error } = await supabase.functions.invoke('external-db-bridge', {
   body: {
     action: 'rpc',
-    rpc: 'verify_audit_chain',
-    params: {}
+    rpc: 'calculate_efficiency_metrics',
+    params: {
+      machine_id: 'machine-123'
+    }
   }
 });
 ```
@@ -214,12 +213,7 @@ const { data, error } = await supabase.functions.invoke('external-db-bridge', {
 ## 6. Modelo de Autorização (RLS)
 
 Etapa 14 do plano de 24/09 (`docs/plano-50-etapas-260924.md`) — padrão já em uso em praticamente todas as
-<<<<<<< HEAD
-419 policies em 145 tabelas do banco canônico (snapshot `contexto`, 2026-12-22). Os números vivem no
-snapshot e mudam: confira em `docs/contexto/supabase/README.md` (branch `contexto`) antes de citar.
-=======
-309 policies do banco canônico (medido via `pg_policies` no snapshot `inventario/estado/banco.json`, `medido_em` 2026-11-14T13:13:45Z: 309 policies, 130 tabelas em `public`), só não estava documentado.
->>>>>>> origin/main
+326 policies do banco canônico (auditado via `pg_policies` em 2026-09-24), só não estava documentado.
 
 ### Helpers `SECURITY DEFINER` canônicos
 

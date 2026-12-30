@@ -1,14 +1,6 @@
 # ESTADO ATUAL — FAST GRAVAÇÕES ES v2
 
-> **HISTÓRICO — não use como estado atual.** Documento de 16/08/2026, mantido como registro da
-> auditoria daquela data. O estado real de hoje (código, banco e regras de negócio) está na branch
-> gerada `contexto`: `git show origin/contexto:docs/contexto/00-INDEX.md`. Para pendências ativas,
-> use `docs/auditorias/atualizacao-2026-12-14/itens.csv`.
-
 **Data:** 2026-08-16
-
-> ⚠️ **Documento histórico de 2026** — os números e a lista de pendências não refletem o
-> estado atual. Para o estado real use `inventario/estado/*.json` e `docs/agentes/`.
 **Escopo:** levantamento de estado de **todas** as funcionalidades, ferramentas e integrações
 do sistema — implementadas, parcialmente implementadas, apenas planejadas ou apenas sugeridas.
 **Método:** 14 lotes de auditoria (12 verticais por domínio + 2 varreduras de fechamento de

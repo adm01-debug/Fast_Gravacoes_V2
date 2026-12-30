@@ -1,13 +1,6 @@
 # Relatório de Análise Técnica — FAST GRAVAÇÕES ES v2
 
-> **HISTÓRICO — não use como estado atual.** Relatório de 20/05/2026. O estado real (código, banco,
-> regras) está na branch `contexto`: `git show origin/contexto:docs/contexto/00-INDEX.md`. Pendências
-> ativas: `docs/auditorias/atualizacao-2026-12-14/itens.csv`.
-
 **Data:** 2026-05-20  
-
-> ⚠️ **Documento histórico de 2026** — os números e a lista de pendências não refletem o
-> estado atual. Para o estado real use `inventario/estado/*.json` e `docs/agentes/`.
 **Analista:** Desenvolvedor Back-End Sênior (Claude Code)  
 **Escopo:** Análise completa do sistema — arquitetura, segurança, banco de dados, performance, manutenibilidade e operacionalidade  
 **Stack identificada:** React 18 + TypeScript + Vite + Supabase (PostgreSQL + Edge Functions Deno) + TailwindCSS + shadcn/ui
