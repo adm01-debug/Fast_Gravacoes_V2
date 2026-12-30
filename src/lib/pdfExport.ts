@@ -1,8 +1,6 @@
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import type { ExecutiveKPIs, DateRange } from '@/hooks/useExecutiveDashboard';
+import type { ExecutiveKPIs, DateRange } from '@/features/analytics/hooks/useExecutiveDashboard';
 
 export interface PDFExportOptions {
   title: string;
@@ -15,8 +13,10 @@ export interface PDFExportOptions {
 }
 
 export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Promise<void> {
-  const { title, subtitle, dateRange, kpis, companyName = 'Fast Gravações' } = options;
-  
+  const { default: jsPDF } = await import('jspdf');
+  const { default: autoTable } = await import('jspdf-autotable');
+  const { title, subtitle, dateRange, kpis, companyName = 'FAST GRAVAÇÕES' } = options;
+
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -31,16 +31,16 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
   // Header
   doc.setFillColor(15, 23, 42); // Dark blue
   doc.rect(0, 0, pageWidth, 40, 'F');
-  
+
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(24);
   doc.setFont('helvetica', 'bold');
   doc.text(companyName, margin, 20);
-  
+
   doc.setFontSize(14);
   doc.setFont('helvetica', 'normal');
   doc.text(title, margin, 30);
-  
+
   // Date range
   doc.setFontSize(10);
   const dateText = `Período: ${format(dateRange.start, 'dd/MM/yyyy', { locale: ptBR })} - ${format(dateRange.end, 'dd/MM/yyyy', { locale: ptBR })}`;
@@ -53,7 +53,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
 
   // Section: Production KPIs
   yPosition = addSection(doc, 'Indicadores de Produção', yPosition, margin);
-  
+
   const productionData = [
     ['Jobs Concluídos', kpis.totalJobsCompleted.toString()],
     ['Jobs em Andamento', kpis.totalJobsInProgress.toString()],
@@ -77,7 +77,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
 
   // Section: Machine KPIs
   yPosition = addSection(doc, 'Indicadores de Máquinas', yPosition, margin);
-  
+
   const machineData = [
     ['Total de Máquinas', kpis.totalMachines.toString()],
     ['Máquinas Ativas', kpis.activeMachines.toString()],
@@ -98,7 +98,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
 
   // Section: Quality KPIs
   yPosition = addSection(doc, 'Indicadores de Qualidade', yPosition, margin);
-  
+
   const qualityData = [
     ['Taxa de Qualidade', `${kpis.qualityRate.toFixed(1)}%`],
     ['Taxa de Defeitos', `${kpis.defectRate.toFixed(2)}%`],
@@ -124,7 +124,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
 
   // Section: Maintenance KPIs
   yPosition = addSection(doc, 'Indicadores de Manutenção', yPosition, margin);
-  
+
   const maintenanceData = [
     ['Manutenções Concluídas', kpis.maintenanceCompleted.toString()],
     ['Manutenções Pendentes', kpis.maintenancePending.toString()],
@@ -151,7 +151,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
     }
 
     yPosition = addSection(doc, 'Top Operadores', yPosition, margin);
-    
+
     const operatorData = kpis.topOperators.map((op, i) => [
       `${i + 1}º`,
       op.name,
@@ -180,7 +180,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
     }
 
     yPosition = addSection(doc, 'Distribuição por Técnica', yPosition, margin);
-    
+
     const techniqueData = kpis.techniqueDistribution.map(t => [
       t.technique,
       t.count.toString(),
@@ -207,7 +207,7 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
     }
 
     yPosition = addSection(doc, 'Performance das Máquinas', yPosition, margin);
-    
+
     const performanceData = kpis.machinePerformance.map(m => [
       m.machine,
       `${m.utilization.toFixed(1)}%`,
@@ -244,15 +244,15 @@ export async function exportExecutiveDashboardPDF(options: PDFExportOptions): Pr
   doc.save(filename);
 }
 
-function addSection(doc: jsPDF, title: string, yPosition: number, margin: number): number {
+function addSection(doc: InstanceType<typeof import('jspdf').default>, title: string, yPosition: number, margin: number): number {
   doc.setFontSize(14);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(30, 41, 59);
   doc.text(title, margin, yPosition);
-  
+
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(0, 0, 0);
-  
+
   return yPosition + 8;
 }
 
@@ -262,6 +262,8 @@ export async function exportProductionReport(
   dateRange: DateRange,
   title = 'Relatório de Produção'
 ): Promise<void> {
+  const { default: jsPDF } = await import('jspdf');
+  const { default: autoTable } = await import('jspdf-autotable');
   const doc = new jsPDF({
     orientation: 'landscape',
     unit: 'mm',
@@ -274,7 +276,7 @@ export async function exportProductionReport(
   // Header
   doc.setFillColor(15, 23, 42);
   doc.rect(0, 0, pageWidth, 30, 'F');
-  
+
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(18);
   doc.setFont('helvetica', 'bold');
@@ -286,7 +288,7 @@ export async function exportProductionReport(
 
   // Jobs table
   doc.setTextColor(0, 0, 0);
-  
+
   const jobsData = jobs.map(job => [
     job.order_number,
     job.client,
@@ -319,5 +321,115 @@ export async function exportProductionReport(
   });
 
   const filename = `relatorio-producao-${format(new Date(), 'yyyy-MM-dd-HHmm')}.pdf`;
+  doc.save(filename);
+}
+
+export async function exportLossesReport(
+  jobs: any[],
+  dateRange: { start: Date; end: Date },
+  title = 'Relatório de Perdas e Qualidade'
+): Promise<void> {
+  const { default: jsPDF } = await import('jspdf');
+  const { default: autoTable } = await import('jspdf-autotable');
+
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4',
+  });
+
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const margin = 15;
+
+  // Header
+  doc.setFillColor(239, 68, 68); // Red for losses
+  doc.rect(0, 0, pageWidth, 30, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(18);
+  doc.setFont('helvetica', 'bold');
+  doc.text(title, margin, 18);
+
+  const dateText = `${format(dateRange.start, 'dd/MM/yyyy')} - ${format(dateRange.end, 'dd/MM/yyyy')}`;
+  doc.setFontSize(10);
+  doc.text(dateText, pageWidth - margin - doc.getTextWidth(dateText), 18);
+
+  // Losses table
+  doc.setTextColor(0, 0, 0);
+
+  const lossesData = jobs.map(job => [
+    job.order_number || job.id.slice(0, 8),
+    job.product_name || 'Produto',
+    job.lost_pieces.toString(),
+    job.loss_reason || 'Não informado',
+    `R$ ${(job.lost_pieces * 15.5).toFixed(2)}`,
+  ]);
+
+  autoTable(doc, {
+    startY: 40,
+    head: [['OS', 'Produto', 'Qtd Perdas', 'Motivo', 'Custo Est.']],
+    body: lossesData,
+    theme: 'striped',
+    headStyles: { fillColor: [239, 68, 68] },
+    margin: { left: margin, right: margin },
+    styles: { fontSize: 10 },
+  });
+
+  const filename = `relatorio-perdas-${format(new Date(), 'yyyy-MM-dd-HHmm')}.pdf`;
+  doc.save(filename);
+}
+
+export async function exportDelaysReport(
+  jobs: any[],
+  dateRange: { start: Date; end: Date },
+  title = 'Relatório de Atrasos e Produtividade'
+): Promise<void> {
+  const { default: jsPDF } = await import('jspdf');
+  const { default: autoTable } = await import('jspdf-autotable');
+
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4',
+  });
+
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const margin = 15;
+
+  // Header
+  doc.setFillColor(245, 158, 11); // Amber for delays
+  doc.rect(0, 0, pageWidth, 30, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(18);
+  doc.setFont('helvetica', 'bold');
+  doc.text(title, margin, 18);
+
+  const dateText = `${format(dateRange.start, 'dd/MM/yyyy')} - ${format(dateRange.end, 'dd/MM/yyyy')}`;
+  doc.setFontSize(10);
+  doc.text(dateText, pageWidth - margin - doc.getTextWidth(dateText), 18);
+
+  // Delays table
+  doc.setTextColor(0, 0, 0);
+
+  const delaysData = jobs.map(job => [
+    job.order_number || job.id.slice(0, 8),
+    job.product_name || 'Produto',
+    job.delay_time || 'Atrasado',
+    job.responsible_name || 'Não atribuído',
+    job.status === 'delayed' ? 'Crítico' : 'Alerta',
+  ]);
+
+  autoTable(doc, {
+    startY: 40,
+    head: [['OS', 'Produto', 'Atraso', 'Responsável', 'Severidade']],
+    body: delaysData,
+    theme: 'striped',
+    headStyles: { fillColor: [245, 158, 11] },
+    margin: { left: margin, right: margin },
+    styles: { fontSize: 10 },
+  });
+
+  const filename = `relatorio-atrasos-${format(new Date(), 'yyyy-MM-dd-HHmm')}.pdf`;
   doc.save(filename);
 }
