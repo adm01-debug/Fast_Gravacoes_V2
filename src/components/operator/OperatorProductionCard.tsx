@@ -7,7 +7,6 @@ import { DbJob } from '@/features/jobs';
 import { Pause, CheckCircle2, AlertTriangle, ClipboardCheck, Timer } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
-import { tecladoDeAcao } from '@/lib/tecladoDeAcao';
 
 interface OperatorProductionCardProps {
   job: DbJob;
@@ -25,7 +24,7 @@ export function OperatorProductionCard({ job, technique, machine, onPause, onFin
         leftActions={[{ id: 'pause', icon: <Pause className="h-5 w-5" />, label: 'Pausar', color: 'hsl(0, 0%, 100%)', bgColor: 'hsl(var(--warning))', onAction: () => onPause(job) }]}
         rightActions={[{ id: 'finish', icon: <CheckCircle2 className="h-5 w-5" />, label: 'Finalizar', color: 'hsl(0, 0%, 100%)', bgColor: 'hsl(var(--success))', onAction: () => onFinish(job) }]}
       >
-        <Card className={cn("glass-card cursor-pointer transition-colors", "border-status-production/40 hover:border-status-production/60", "animate-pulse-border")} onClick={() => onClick(job)} {...tecladoDeAcao(() => onClick(job))} aria-label={`Abrir detalhes da producao ${job.client} - ${job.product}`}>
+        <Card className={cn("glass-card cursor-pointer transition-colors", "border-status-production/40 hover:border-status-production/60", "animate-pulse-border")} onClick={() => onClick(job)}>
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <CardTitle className="text-lg">{job.client}</CardTitle>

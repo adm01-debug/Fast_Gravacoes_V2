@@ -98,7 +98,6 @@ export default function NewJobPage() {
   const { techniques, getMachinesByTechnique, refetchJobs } = useSchedulingData();
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const enviandoRef = useRef(false);
   const [date, setDate] = useState<Date>();
   const [step, setStep] = useState(0);
   const { goBack } = useSmartBack();
@@ -107,7 +106,7 @@ export default function NewJobPage() {
   const draftKey = draftKeyFor(user?.id);
   const draft = useMemo(() => readDraft(draftKey), [draftKey]);
 
-  const { control, handleSubmit, watch, setValue, trigger, getValues, reset, formState: { errors, isDirty } } =   useForm<JobFormInput, unknown, JobFormValues>({
+  const { control, handleSubmit, watch, setValue, trigger, getValues, formState: { errors, isDirty } } =   useForm<JobFormInput, unknown, JobFormValues>({
     resolver: zodResolver(jobSchema),
     defaultValues: draft?.values ?? defaultValues,
   });
@@ -115,33 +114,14 @@ export default function NewJobPage() {
   // Guarda de formulário sujo: Voltar/swipe/atalhos pedem confirmação.
   // Inclui mudanças na data agendada (fora do react-hook-form) e um
   // rascunho restaurado ainda não enviado.
-  const draftDate = draft?.scheduled_date ?? '';
-  const [restoredDate, setRestoredDate] = useState(draftDate);
+  const restoredDate = draft?.scheduled_date ?? '';
   const currentDate = date ? format(date, 'yyyy-MM-dd') : '';
-  // A.2.17: "Criar outro igual" reabre o formulário com o mesmo conteúdo e
-  // sugere um nº de OS livre — sem isso o operador redigita tudo.
-  const [repeatValues, setRepeatValues] = useState<JobFormInput | null>(null);
-  useEffect(() => {
-    if (!repeatValues) return;
-    const previous = String(repeatValues.order_number ?? '');
-    const suggestion = /-COPIA(\d*)$/.test(previous)
-      ? previous.replace(/-COPIA(\d*)$/, (_m, d: string) => `-COPIA${d ? Number(d) + 1 : 2}`)
-      : `${previous}-COPIA`;
-    reset({ ...repeatValues, order_number: suggestion });
-    setStep(0);
-    setRepeatValues(null);
-    toast.info('Ajuste o nº da OS antes de salvar.', { description: `Sugerido: ${suggestion}` });
-  }, [repeatValues, reset]);
   const [draftPending, setDraftPending] = useState(() => Boolean(draft));
   const clearDraft = useCallback(() => {
     setDraftPending(false);
     try { localStorage.removeItem(draftKey); } catch { /* opcional */ }
   }, [draftKey]);
-  // A.18.129: o diálogo de saída passa a oferecer "Salvar e sair" — a OS é
-  // criada antes de a pessoa sair, em vez de só perder o formulário.
-  const salvarESairRef = useRef<() => Promise<boolean>>(async () => false);
-  const salvarESair = useCallback(() => salvarESairRef.current(), []);
-  useDirtyForm(isDirty || currentDate !== restoredDate || draftPending, clearDraft, salvarESair);
+  useDirtyForm(isDirty || currentDate !== restoredDate || draftPending, clearDraft);
 
   // Restaura rascunho salvo (data fica fora do react-hook-form).
   useEffect(() => {
@@ -206,15 +186,7 @@ export default function NewJobPage() {
     confirmIfDirty(goBack);
   };
 
-  const criarJob = async (
-    data: JobFormValues,
-    { redirecionar }: { redirecionar: boolean },
-  ): Promise<boolean> => {
-    // setIsSubmitting so desabilita o botao no proximo render. Dois Enter (ou
-    // duplo clique) no mesmo tick criavam duas OS com o mesmo pedido; a trava
-    // sincrona barra o segundo envio antes que ele chegue ao banco.
-    if (enviandoRef.current) return false;
-    enviandoRef.current = true;
+  const onSubmit = async (data: JobFormValues) => {
     setIsSubmitting(true);
 
     try {
@@ -224,10 +196,7 @@ export default function NewJobPage() {
         techniqueSetupTime: selectedTechnique?.setup_time ?? 10,
       });
 
-      // A.18.128: sem `.select()` o banco não devolve a OS criada, e a pessoa
-      // não tinha como chegar nela — o destino era a home. Agora volta o id e
-      // o sucesso leva direto ao registro criado.
-      const { data: criado, error } = await supabase.from('jobs').insert({
+      const { error } = await supabase.from('jobs').insert({
         order_number: data.order_number,
         client: data.client,
         product: data.product,
@@ -242,55 +211,19 @@ export default function NewJobPage() {
         gravure_color: data.gravure_color || null,
         status: 'queue',
         estimated_duration: estimatedDuration,
-      }).select('id').single();
+      });
 
       if (error) throw error;
 
       try { localStorage.removeItem(draftKey); } catch { /* rascunho opcional */ }
+      toast.success('Job criado com sucesso!');
       refetchJobs();
-      // A.2.17: "Criar outro igual" reabre o formulário pré-preenchido em vez de
-      // jogar o operador na home — lote repetido sem redigitar tudo.
-      const repeatValuesInput = getValues();
-      toast.success('Job criado com sucesso!', {
-        action: {
-          label: 'Criar outro igual',
-          onClick: () => {
-            setRestoredDate(currentDate);
-            setRepeatValues(repeatValuesInput);
-          },
-        },
-      });
-      if (redirecionar) navigate(criado?.id ? `/kanban?os=${encodeURIComponent(data.order_number)}` : '/', { replace: true });
-      return true;
-    } catch {
+      navigate('/');
+    } catch (error) {
       toast.error('Erro ao criar job');
-      return false;
     } finally {
-      enviandoRef.current = false;
       setIsSubmitting(false);
     }
-  };
-
-  const onSubmit = async (data: JobFormValues) => {
-    await criarJob(data, { redirecionar: true });
-  };
-
-  // O diálogo de saída reaproveita o mesmo envio do botão "Criar Job": valida
-  // todos os campos e devolve se a OS foi criada. Depois de salvar a navegação
-  // pendente acontece, então o redirecionamento normal da criação é pulado.
-  salvarESairRef.current = async () => {
-    let salvo = false;
-    const valid = await trigger();
-    if (!valid) {
-      toast.error('Revise os campos obrigatórios', {
-        description: 'Há campos com erro — corrija para salvar e sair.',
-      });
-      return false;
-    }
-    await handleSubmit(async (values) => {
-      salvo = await criarJob(values, { redirecionar: false });
-    })();
-    return salvo;
   };
 
   return (
@@ -303,12 +236,6 @@ export default function NewJobPage() {
         />
 
         {/* Stepper de progresso */}
-        {/* A.18.121: leitor de tela não tinha noção de progresso — o stepper
-            mostra bolinhas numeradas, mas nada anunciava "está na 1 de 2". */}
-        <p className="text-xs uppercase tracking-wider text-muted-foreground" aria-live="polite">
-          Etapa {step + 1} de {STEPS.length} — {STEPS[step].title}
-        </p>
-
         <nav aria-label="Etapas do cadastro" className="flex items-center gap-2">
           {STEPS.map((s, i) => (
             <div key={s.id} className="flex items-center gap-2 flex-1">

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ArrowUpRight, ArrowDownRight, Map, QrCode, Timer, Pencil, Power } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, Map, QrCode, Timer } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -22,38 +22,12 @@ export function InventoryCard({
   isSelected,
   onSelect,
   canAdjustStock,
-  onEdit,
-  onToggleActive,
-  canRecordMovement = true,
-  activeJobs = [],
 }: {
   item: InventoryItem,
   onMovement: (data: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => Promise<unknown>,
   isSelected: boolean,
   onSelect: (id: string, checked: boolean) => void,
   canAdjustStock: boolean,
-  /** Ausente quando o usuario nao pode gerenciar itens: o lapis nao aparece. */
-  onEdit?: (item: InventoryItem) => void,
-  /**
-   * O botao de entrada so existe quando o usuario pode gravar em
-   * inventory_movements (policy "Active roles can insert inventory movements"):
-   * oferecer para leitor gerava erro de RLS no envio.
-   */
-  canRecordMovement?: boolean,
-  /**
-   * Etapa 281: desativa/reativa sem excluir. Ausente quando o usuario nao
-   * gerencia o cadastro. Excluir apagaria a referencia do historico de
-   * movimentacoes, entao o caminho certo e desativar.
-   */
-  onToggleActive?: (item: InventoryItem, active: boolean) => void,
-
-  /**
-   * OS em producao, para vincular a saida de material ao lote que a consumiu
-   * (`inventory_movements.job_id`). Sem isso o movimento nasce orfao e o custo
-   * por OS nao fecha.
-   */
-  activeJobs?: { id: string; order_number: string; client: string | null }[],
-
 }) {
   const isLowStock = item.current_stock <= item.min_stock_level;
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -61,7 +35,6 @@ export function InventoryCard({
   const [movementType, setMovementType] = useState<'IN' | 'OUT'>('IN');
 
   const [quantity, setQuantity] = useState('1');
-  const [jobId, setJobId] = useState<string>('sem-vinculo');
 
   const handleRecord = async () => {
       if (movementType === 'OUT' && !canAdjustStock) {
@@ -81,13 +54,10 @@ export function InventoryCard({
       reason: movementType === 'IN' ? 'Reposição' : 'Saída para produção',
       from_location: null,
       to_location: null,
-      job_id: jobId === 'sem-vinculo' ? null : jobId,
-
+      job_id: null,
     });
     setIsModalOpen(false);
-    setJobId('sem-vinculo');
   };
-
 
   const depletionDate = useMemo(() => {
     if (!item.days_of_supply) return null;
@@ -97,11 +67,8 @@ export function InventoryCard({
   return (
     <Card className={cn(
       "glass-card hover:border-primary/30 transition-all overflow-hidden hover:shadow-glow-primary group",
-      isLowStock && "border-red-500/30",
-      // Desativado continua visivel (historico), mas visivelmente fora de linha.
-      item.is_active === false && "opacity-60 saturate-50"
-    )} data-focus-id={item.id}>
-
+      isLowStock && "border-red-500/30"
+    )}>
       <CardHeader className="pb-3 border-b border-border/50 bg-muted/20 relative">
         <div className="absolute top-3 left-3 z-10" role="presentation" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
           <Checkbox
@@ -112,52 +79,25 @@ export function InventoryCard({
         </div>
         <div className="flex justify-between items-start pl-7">
 
-          <Badge variant="outline" className="text-[11px] uppercase font-black border-primary/20">
+          <Badge variant="outline" className="text-[9px] uppercase font-black border-primary/20">
             {item.category}
           </Badge>
           <div className="flex gap-1">
             {item.location && (
-              <Badge variant="secondary" className="text-[11px] font-black h-5 flex items-center gap-1">
+              <Badge variant="secondary" className="text-[9px] font-black h-5 flex items-center gap-1">
                 <Map className="h-2 w-2" /> {item.location}
               </Badge>
             )}
             {isLowStock && (
-              <Badge variant="destructive" className="text-[11px] font-black h-5 animate-pulse">ESTOQUE BAIXO</Badge>
+              <Badge variant="destructive" className="text-[9px] font-black h-5 animate-pulse">ESTOQUE BAIXO</Badge>
             )}
           </div>
         </div>
         <div className="flex justify-between items-center mt-2">
           <CardTitle className="text-lg font-bold group-hover:text-primary transition-colors">{item.name}</CardTitle>
-          <div className="flex items-center gap-1">
-            {onEdit && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
-                aria-label={`Editar ${item.name}`}
-                onClick={() => onEdit(item)}
-              >
-                <Pencil className="h-4 w-4" />
-              </Button>
-            )}
-            {onToggleActive && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className={`h-8 w-8 ${item.is_active ? 'text-muted-foreground hover:text-destructive' : 'text-muted-foreground hover:text-success'}`}
-                aria-label={item.is_active ? `Desativar ${item.name}` : `Reativar ${item.name}`}
-                title={item.is_active
-                  ? 'Desativar: some das listas de reposi\u00e7\u00e3o e mant\u00e9m o hist\u00f3rico de movimenta\u00e7\u00f5es'
-                  : 'Reativar: volta a aparecer nas listas de reposi\u00e7\u00e3o'}
-                onClick={() => onToggleActive(item, !item.is_active)}
-              >
-                <Power className="h-4 w-4" />
-              </Button>
-            )}
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary" aria-label={`Etiqueta de ${item.name}`} onClick={() => setIsQRModalOpen(true)}>
-              <QrCode className="h-4 w-4" />
-            </Button>
-          </div>
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary" onClick={() => setIsQRModalOpen(true)}>
+            <QrCode className="h-4 w-4" />
+          </Button>
         </div>
         <p className="text-xs text-muted-foreground line-clamp-1">{item.specification || 'Sem especificação'}</p>
       </CardHeader>
@@ -207,13 +147,11 @@ export function InventoryCard({
 
         <div className="flex gap-2">
           <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-            {canRecordMovement && (
             <DialogTrigger asChild>
               <Button variant="outline" size="sm" className="flex-1 text-xs gap-1.5 hover:bg-success/10 hover:text-success hover:border-success/50" onClick={() => setMovementType('IN')}>
                 <ArrowUpRight className="h-3 w-3" /> Entrada
               </Button>
             </DialogTrigger>
-            )}
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
                 <DialogTitle>Registrar Movimentação: {item.name}</DialogTitle>
@@ -238,39 +176,10 @@ export function InventoryCard({
                   <Input type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
                 </div>
               </div>
-              {movementType === 'OUT' && (
-                <div className="space-y-2">
-                  <Label htmlFor={`job-${item.id}`}>Lote em produção (opcional)</Label>
-                  <Select value={jobId} onValueChange={setJobId}>
-                    <SelectTrigger id={`job-${item.id}`}>
-                      <SelectValue placeholder="Sem vínculo com OS" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="sem-vinculo">Sem vínculo com OS</SelectItem>
-                      {activeJobs.map((job) => (
-                        <SelectItem key={job.id} value={job.id}>
-                          {job.order_number}{job.client ? ` · ${job.client}` : ''}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-muted-foreground">
-                    Vincule o material à OS que o consumiu para o custo por lote fechar.
-                  </p>
-                </div>
-              )}
               <Button onClick={handleRecord} className="w-full">Confirmar Movimentação</Button>
             </DialogContent>
           </Dialog>
 
-          {/* Ajuste de estoque exige inventory:adjust (decidido pela pagina).
-              A leitura do cartao continua livre: quem nao pode ajustar ainda
-              precisa ver o saldo. */}
-          {canRecordMovement && (
-            <Button variant="outline" size="sm" className="flex-1 text-xs gap-1.5 hover:bg-emerald-500/10 hover:text-emerald-500 hover:border-emerald-500/50" onClick={() => { setMovementType('IN'); setIsModalOpen(true); }}>
-              <ArrowUpRight className="h-3 w-3" /> Entrada
-            </Button>
-          )}
           {canAdjustStock && (
             <Button variant="outline" size="sm" className="flex-1 text-xs gap-1.5 hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/50" onClick={() => { setMovementType('OUT'); setIsModalOpen(true); }}>
               <ArrowDownRight className="h-3 w-3" /> Saída
