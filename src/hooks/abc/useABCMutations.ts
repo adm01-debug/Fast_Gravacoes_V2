@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast, categorizeError } from '@/lib/errorHandling';
+import { showErrorToast } from '@/lib/errorHandling';
+import { logger } from '@/lib/logger';
 import { ABCActivity, ABCActivityRate, ABCJobCost, ABC_ERROR_CONTEXT } from './types';
+import { formatDateOnly } from '@/lib/dateUtils';
 import type { Database } from '@/integrations/supabase/types';
 
 type Job = Database['public']['Tables']['jobs']['Row'];
@@ -25,15 +27,22 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
       if (!job) throw new Error('Job não encontrado');
 
       const technique = techniques.find(t => t.id === job.technique_id);
-      const now = new Date().toISOString().split('T')[0];
+      const now = formatDateOnly(new Date());
 
       // Get current rates
       const currentRates = activityRates.filter(
         r => r.period_start <= now && r.period_end >= now
       );
 
-      // Delete existing costs for this job
-      await supabase.from('abc_job_costs').delete().eq('job_id', jobId);
+      // Delete existing costs for this job. Erro aqui nao pode passar em
+      // silencio: as linhas antigas ficariam e o insert abaixo as duplicaria.
+      const { error: deleteError } = await supabase
+        .from('abc_job_costs')
+        .delete()
+        .eq('job_id', jobId);
+      if (deleteError) {
+        throw new Error(`Nao foi possivel limpar os custos anteriores: ${deleteError.message}`);
+      }
 
       // Calculate production duration in hours
       const durationHours = job.actual_start_time && job.actual_end_time
@@ -41,13 +50,13 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
         : job.estimated_duration / 60;
 
       // Calculate costs for each activity
-      const newCosts: Omit<ABCJobCost, 'id' | 'created_at'>[] = [];
+      const newCosts: Omit<ABCJobCost, 'id' | 'created_at' | 'activity' | 'cost_pool'>[] = [];
 
       for (const activity of activities) {
         const activityRate = currentRates.find(r => r.activity_id === activity.id);
         if (!activityRate) continue;
 
-        let driverQuantity = 0;
+        let driverQuantity: number;
         switch (activity.cost_driver) {
           case 'machine_hours':
             driverQuantity = durationHours;
@@ -56,7 +65,8 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
             driverQuantity = 1;
             break;
           case 'quantity':
-            driverQuantity = job.produced_quantity ?? job.quantity ?? 0;
+            // Null produced_quantity means "not recorded" — not "fully produced".
+            driverQuantity = job.produced_quantity ?? 0;
             break;
           case 'labor_hours':
             driverQuantity = durationHours * 1.2;
@@ -90,7 +100,6 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
       toast.success('Custo do job calculado com sucesso');
     },
     onError: (error) => {
-      if (import.meta.env.DEV) console.error('[useABCCosts] calculateJobCost failed:', categorizeError(error), error);
       showErrorToast(error, 'Erro ao calcular custo do job', ABC_ERROR_CONTEXT.calculation);
     },
   });
@@ -100,30 +109,30 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
     mutationFn: async () => {
       const BATCH_SIZE = 5;
       let calculated = 0;
-      
+
       for (let i = 0; i < jobs.length; i += BATCH_SIZE) {
         const batch = jobs.slice(i, i + BATCH_SIZE);
-        
+
         const results = await Promise.allSettled(
           batch.map(job => calculateJobCost.mutateAsync(job.id))
         );
-        
+
         calculated += results.filter(r => r.status === 'fulfilled').length;
-        
+
         results.forEach((result, idx) => {
           if (result.status === 'rejected') {
-            if (import.meta.env.DEV) console.warn(`Failed to calculate cost for job ${batch[idx].id}:`, result.reason);
+            logger.warn(`Falha ao calcular custo ABC do job ${batch[idx]?.id}`, result.reason, 'useABCMutations');
           }
         });
       }
-      
+
       return calculated;
     },
     onSuccess: (count) => {
       toast.success(`Custos calculados para ${count} jobs`);
     },
     onError: (error) => {
-      toast.error('Erro ao calcular custos em lote: ' + (error as Error).message);
+      showErrorToast(error, 'Erro ao calcular custos em lote');
     },
   });
 
@@ -149,7 +158,7 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
       toast.success('Taxa atualizada com sucesso');
     },
     onError: (error) => {
-      toast.error('Erro ao atualizar taxa: ' + error.message);
+      showErrorToast(error, 'Erro ao atualizar taxa');
     },
   });
 
@@ -165,6 +174,9 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['abc-cost-pools'] });
       toast.success('Orçamento atualizado');
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao atualizar orçamento');
     },
   });
 
