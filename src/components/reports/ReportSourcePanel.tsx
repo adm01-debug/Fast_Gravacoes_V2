@@ -359,7 +359,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                             <>
                               <Button
                                 variant="ghost"
-                                size="icon"
+                                size="icon-sm"
                                 aria-pressed={template.is_public === true}
                                 aria-label={template.is_public
                                   ? `Deixar de compartilhar o template ${template.name}`
@@ -371,7 +371,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                               </Button>
                               <Button
                                 variant="ghost"
-                                size="icon"
+                                size="icon-sm"
                                 aria-label={`Renomear template ${template.name}`}
                                 className="shrink-0"
                                 onClick={() => { setEditandoTemplate(template.id); setNomeTemplateEditado(template.name); }}
@@ -380,7 +380,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                               </Button>
                               <Button
                                 variant="ghost"
-                                size="icon"
+                                size="icon-sm"
                                 aria-label={`Excluir template ${template.name}`}
                                 className="shrink-0 text-destructive hover:bg-destructive/10"
                                 onClick={() => onDeleteTemplate(template.id)}
