@@ -1,8 +1,8 @@
 import { useMTBFMTTR } from '@/features/production';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Clock, Activity, AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react';
+import { Clock, Wrench, Activity, AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import {
   BarChart,
@@ -13,7 +13,7 @@ import {
   Tooltip as RechartsTooltip,
   ResponsiveContainer,
   Cell
-} from '@/lib/recharts';
+} from 'recharts';
 
 interface MachineReliabilityTabProps {
   machineId: string;
