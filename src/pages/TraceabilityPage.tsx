@@ -95,10 +95,11 @@ export default function TraceabilityPage() {
   // e fixar `tabIndex` sempre criaria parada de Tab quando tudo cabe na tela.
   const { overflowing: listaRolavel } = useOverflowing<HTMLDivElement>(parentRef);
 
-  const [newLot, setNewLot] = useState<NewLotState>({
+  const novoLoteEmBranco = (): NewLotState => ({
     lot_number: '', product_name: '', quantity: 0, job_id: '',
     production_date: format(new Date(), 'yyyy-MM-dd'), expiration_date: '', notes: ''
   });
+  const [newLot, setNewLot] = useState<NewLotState>(novoLoteEmBranco);
 
 
   const { data: lots, isError: lotsError, refetch: refetchLots } = useProductionLots();
@@ -505,6 +506,7 @@ export default function TraceabilityPage() {
         jobs={jobs}
         onCreateLot={handleCreateLot}
         isPending={createLot.isPending}
+        valorInicial={novoLoteEmBranco()}
       />
     </MainLayout>
   );
