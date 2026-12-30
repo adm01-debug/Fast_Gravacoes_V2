@@ -1,15 +1,18 @@
+import { useNavigate } from 'react-router-dom';
 import { BarChart3, TrendingUp } from 'lucide-react';
-import { toast } from 'sonner';
 import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from '@/lib/recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { ExecutiveKPIs } from '@/features/analytics/hooks/useExecutiveDashboard';
 
 export function ExecutiveChartsRow1({ kpis, showComparison }: { kpis: ExecutiveKPIs; showComparison: boolean }) {
+  const navigate = useNavigate();
+  // A.9.65/A.9.28: o clique no cartão abria um toast "Drill-down: ..." sem
+  // drill-down nenhum. Agora leva à tela que detalha o indicador.
   return (
     <>
 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Production Trend */}
-          <Card className="glass-card cursor-pointer hover:border-primary/20 transition-all" onClick={() => toast.info('Drill-down: Tendência de Produção')}>
+          <Card className="glass-card cursor-pointer hover:border-primary/20 transition-all" onClick={() => navigate('/report-builder?from=/executive')}>
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <div>
@@ -64,11 +67,33 @@ export function ExecutiveChartsRow1({ kpis, showComparison }: { kpis: ExecutiveK
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
+{/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+              <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+                <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  Ver dados em tabela
+                </summary>
+                <div className="overflow-x-auto px-3 pb-3">
+                  <table className="w-full text-[10px]">
+                    <thead>
+                      <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Meta</th><th scope="col" className="py-1 text-right">Produzido</th></tr>
+                    </thead>
+                    <tbody>
+                {(kpis.productionTrend || []).map((d) => (
+                  <tr key={`tab-${d.date}`} className="border-t border-white/5">
+                    <th scope="row" className="py-1 text-left font-bold">{d.date}</th>
+                    <td className="py-1 text-right">{d.target}</td>
+                    <td className="py-1 text-right">{d.produced}</td>
+                  </tr>
+                ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
             </CardContent>
           </Card>
 
           {/* Efficiency Trend */}
-          <Card className="glass-card cursor-pointer hover:border-primary/20 transition-all" onClick={() => toast.info('Drill-down: Eficiência Temporal')}>
+          <Card className="glass-card cursor-pointer hover:border-primary/20 transition-all" onClick={() => navigate('/oee')}>
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <div>
@@ -119,6 +144,27 @@ export function ExecutiveChartsRow1({ kpis, showComparison }: { kpis: ExecutiveK
                   </LineChart>
                 </ResponsiveContainer>
               </div>
+{/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+              <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+                <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  Ver dados em tabela
+                </summary>
+                <div className="overflow-x-auto px-3 pb-3">
+                  <table className="w-full text-[10px]">
+                    <thead>
+                      <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Eficiência (%)</th></tr>
+                    </thead>
+                    <tbody>
+                {(kpis.efficiencyTrend || []).map((d) => (
+                  <tr key={`tab-${d.date}`} className="border-t border-white/5">
+                    <th scope="row" className="py-1 text-left font-bold">{d.date}</th>
+                    <td className="py-1 text-right">{Number(d.efficiency).toFixed(1)}</td>
+                  </tr>
+                ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
             </CardContent>
           </Card>
         </div>
