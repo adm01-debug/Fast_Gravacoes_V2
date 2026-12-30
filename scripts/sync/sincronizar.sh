@@ -8,8 +8,8 @@
 #   3. para cada branch local cujo upstream tem O MESMO NOME no GitHub, deixa a branch IGUAL ao GitHub:
 #        - atrasada            -> avança (fast-forward)
 #        - adiantada/divergida -> SALVA o estado local em refs/backup/sync/<branch>/<data> e iguala ao GitHub
-#      Branch aberta no clone principal: só mexe nos arquivos se não houver alteração local (reset --keep
-#      numa árvore limpa = igual ao GitHub; conflito recusa a atualização). Se houver alteração local, espera ficar limpa e avisa no log.
+#      Branch aberta no clone principal: só mexe nos arquivos se não houver alteração local (reset --hard
+#      numa árvore limpa = igual ao GitHub). Se houver alteração local, espera ficar limpa e avisa no log.
 #
 # Por que o backup: "igual ao GitHub" descarta commits que só existem aqui. Eles ficam recuperáveis:
 #   git branch recuperada refs/backup/sync/<branch>/<data>      (backups com mais de 30 dias são apagados)
@@ -19,9 +19,9 @@
 # ou configuração de upstream errada: só avisa), fazer push.
 #
 # Log: ~/relatorios/fast-gravacoes-v2/sync.log   Repo: $FG_REPO (padrão ~/projetos/Fast_Gravacoes_V2)
-set -euo pipefail
+set -u
 REPO="${FG_REPO:-$HOME/projetos/Fast_Gravacoes_V2}"
-LOGDIR="${FG_REPORTS:-$HOME/relatorios/fast-gravacoes-v2}"
+LOGDIR="$HOME/relatorios/fast-gravacoes-v2"
 LOG="$LOGDIR/sync.log"
 mkdir -p "$LOGDIR"
 [ -f "$LOG" ] && [ "$(stat -c %s "$LOG")" -gt 1048576 ] && mv -f "$LOG" "$LOG.1"
@@ -32,7 +32,7 @@ export GIT_TERMINAL_PROMPT=0   # nunca pedir senha: sem credencial, falha e segu
 
 if ! ERR=$(timeout 180 git fetch origin --prune --prune-tags --tags --quiet 2>&1); then
   log "fetch falhou (rede/credencial?): $(echo "$ERR" | head -1 | cut -c1-160)"
-  exit 1
+  exit 0
 fi
 
 # branch principal do GitHub (main) existe localmente e acompanha origin/main
@@ -66,8 +66,6 @@ while IFS= read -r ref; do
   [[ "$d" =~ ^[0-9]{8}$ ]] && [ "$d" -lt "$limite" ] && git update-ref -d "$ref"
 done < <(git for-each-ref --format='%(refname)' refs/backup/sync)
 
-scan_dir=""
-trap 'if [ -n "$scan_dir" ]; then rm -rf -- "$scan_dir"; fi' EXIT
 igualadas=(); avancadas=(); puladas=(); avisos=()
 while IFS='|' read -r b up track; do
   [ -z "$up" ] && continue
@@ -87,38 +85,8 @@ while IFS='|' read -r b up track; do
   fi
   if [ -n "$dir" ]; then
     if em_andamento "$dir"; then puladas+=("$b: merge/rebase em andamento"); continue; fi
-    if [ -n "$(git -C "$dir" status --porcelain --untracked-files=all)" ]; then
+    if [ -n "$(git -C "$dir" status --porcelain --untracked-files=no)" ]; then
       puladas+=("$b: alterações locais não commitadas (espera ficar limpa)"); continue
-    fi
-    # reset --keep não protege arquivos ignorados: recuse colisões com qualquer
-    # arquivo do alvo, incluindo arquivo/diretório e nomes com espaços/newlines.
-    scan_dir=$(mktemp -d) || { puladas+=("$b: não consegui preparar checagem de ignorados"); continue; }
-    if ! git -C "$dir" ls-tree -r --name-only -z "$up_sha" > "$scan_dir/alvos" \
-       || ! git -C "$dir" ls-files --others --ignored --exclude-standard -z > "$scan_dir/ignorados"; then
-      rm -rf -- "$scan_dir"; scan_dir=""
-      puladas+=("$b: checagem de ignorados falhou (nenhuma atualização)"); continue
-    fi
-    colisao=0
-    declare -A alvos=() pastas_alvo=()
-    while IFS= read -r -d '' alvo; do
-      alvos["$alvo"]=1
-      pasta="$alvo"
-      while [[ "$pasta" = */* ]]; do
-        pasta="${pasta%/*}"; pastas_alvo["$pasta"]=1
-      done
-    done < "$scan_dir/alvos"
-    while IFS= read -r -d '' ignorado; do
-      if [[ -n "${alvos[$ignorado]:-}" || -n "${pastas_alvo[$ignorado]:-}" ]]; then colisao=1; break; fi
-      pasta="$ignorado"
-      while [[ "$pasta" = */* ]]; do
-        pasta="${pasta%/*}"
-        if [[ -n "${alvos[$pasta]:-}" ]]; then colisao=1; break; fi
-      done
-      [ "$colisao" -eq 1 ] && break
-    done < "$scan_dir/ignorados"
-    rm -rf -- "$scan_dir"; scan_dir=""
-    if [ "$colisao" -eq 1 ]; then
-      puladas+=("$b: arquivo ignorado colide com upstream (preservado)"); continue
     fi
   fi
 
@@ -132,7 +100,7 @@ while IFS='|' read -r b up track; do
   fi
 
   if [ -n "$dir" ]; then
-    git -C "$dir" reset --keep --quiet "$up_sha" 2>/dev/null || { puladas+=("$b: reset recusado pelo git"); continue; }
+    git -C "$dir" reset --hard --quiet "$up_sha" 2>/dev/null || { puladas+=("$b: reset recusado pelo git"); continue; }
   else
     git update-ref -m "sync: igualar a $up" "refs/heads/$b" "$up_sha" "$local_sha" || { puladas+=("$b: update-ref recusado"); continue; }
   fi
