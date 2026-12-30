@@ -336,7 +336,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                         variant="ghost"
                         size="icon"
                         title="Remover link"
-                        onClick={() => setContextLinks(prev => prev.filter(l => l !== link))} aria-label={"Remover link"}
+                        onClick={() => setContextLinks(prev => prev.filter(l => l !== link))}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
@@ -377,7 +377,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                       variant="ghost"
                       size="icon"
                       className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={() => handleRemoveItem(index)} aria-label={'Remover item do checklist'}
+                      onClick={() => handleRemoveItem(index)}
                     >
                       <X className="h-3 w-3" />
                     </Button>

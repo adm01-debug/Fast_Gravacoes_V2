@@ -202,13 +202,13 @@ export function QuickJobDrawer({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="technique_id">Técnica *</Label>
+              <Label>Técnica *</Label>
               <Controller
                 name="technique_id"
                 control={control}
                 render={({ field }) => (
                   <Select onValueChange={(v) => { field.onChange(v); setValue('machine_id', ''); }} value={field.value}>
-                    <SelectTrigger id="technique_id" className={errors.technique_id ? 'border-destructive' : ''}>
+                    <SelectTrigger className={errors.technique_id ? 'border-destructive' : ''}>
                       <SelectValue placeholder="Técnica" />
                     </SelectTrigger>
                     <SelectContent>
@@ -223,13 +223,13 @@ export function QuickJobDrawer({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="machine_id">Máquina *</Label>
+            <Label>Máquina *</Label>
             <Controller
               name="machine_id"
               control={control}
               render={({ field }) => (
                 <Select onValueChange={field.onChange} value={field.value} disabled={!techniqueId}>
-                  <SelectTrigger id="machine_id" className={errors.machine_id ? 'border-destructive' : ''}>
+                  <SelectTrigger className={errors.machine_id ? 'border-destructive' : ''}>
                     <SelectValue placeholder="Selecione a máquina" />
                   </SelectTrigger>
                   <SelectContent>

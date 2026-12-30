@@ -150,7 +150,6 @@ Escrita em repos `adm01-debug`: MCP **`GITHUB - MCP - FOREVER`** (o padrão dá 
 `graph:path`, `graph:explain`; `--profile security|frontend|backend` para escopo menor. Mudou código →
 `graph:build`. Artefatos e venv locais/ignorados; sem hooks nativos sobre o Husky. O snapshot do
 árvore Python (`graph:build`) vive em `graphify-out/`, e o do motor local (`graphify-local.mjs`,
-disparado por `automation graph`) em `graphify-local-out/` — são independentes e ambos ignorados, exceto
-`graphify-out/GRAPH_REPORT.md` e `graphify-out/manifest.json`, versionados (padrão do ecossistema).
+disparado por `automation graph`) em `graphify-local-out/` — são independentes e ambos ignorados.
 Limites:
 `docs/agentes/graphify.md`.
