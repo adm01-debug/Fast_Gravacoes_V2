@@ -1,85 +1,42 @@
 import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { defectTriageResolver } from '../types/defectPhotoRef';
 import {
+  defectTriageFormSchema,
   DEFECT_TYPE_LABELS,
   SEVERITY_LABELS,
   DECISION_LABELS,
   type DefectTriageForm,
-  type DefectTriageFormInput,
   type PackagingDefectType,
   type PackagingDefectSeverity,
   type PackagingDefectDecision,
 } from '../types/packaging.schema';
-import { useEffect, useMemo, useState, useId, useRef } from 'react';
+import { useState } from 'react';
 import { packagingService } from '../services/packagingService';
-import { useAuth } from '@/features/auth';
-import { useFormDraft } from '@/hooks/useFormDraft';
 import { toast } from 'sonner';
-
-export interface DefectTriagePayload extends DefectTriageForm {
-  requestId: string;
-}
 
 interface Props {
   taskId: string;
-  defectReasons?: string[];
-  onSubmit: (values: DefectTriagePayload) => Promise<void> | void;
+  onSubmit: (values: DefectTriageForm) => Promise<void> | void;
   submitting?: boolean;
 }
 
-const TODOS_OS_MOTIVOS = Object.entries(DEFECT_TYPE_LABELS);
-
-export function DefectTriageForm({ taskId, defectReasons, onSubmit, submitting }: Props) {
-  const campoUid = useId();
-  // Motivos oferecidos vêm de packaging_settings.defect_reasons; sem a linha de
-  // configuracao (ou com lista vazia) oferece todos os tipos conhecidos.
-  const motivos = useMemo(() => {
-    if (!defectReasons?.length) return TODOS_OS_MOTIVOS;
-    const filtrados = TODOS_OS_MOTIVOS.filter(([chave]) => defectReasons.includes(chave));
-    return filtrados.length > 0 ? filtrados : TODOS_OS_MOTIVOS;
-  }, [defectReasons]);
+export function DefectTriageForm({ taskId, onSubmit, submitting }: Props) {
   const [uploading, setUploading] = useState(false);
-  // A.18.122: a triagem de defeito tem quantidade, motivo, severidade,
-  // decisao e observacao — a foto e tirada na bancada e a aba fechada no meio
-  // perdia tudo. Rascunho por tarefa: cada OS tem o seu.
-  const { user } = useAuth();
-  const { draft: rascunho, saveDraft: salvarRascunho, clearDraft: limparRascunho } =
-    useFormDraft<DefectTriageForm>({ formId: `defect-triage-${taskId}`, userId: user?.id });
-  const rascunhoAvisado = useRef(false);
-  const enviando = useRef(false);
-  const form = useForm<DefectTriageFormInput, unknown, DefectTriageForm>({
-    // Resolver local: o esquema compartilhado reprova o caminho do storage
-    // devolvido pelo upload (packaging.schema.ts:66) com "Invalid URL".
-    resolver: defectTriageResolver,
-    defaultValues: rascunho?.values ?? {
+  const form = useForm<DefectTriageForm>({
+    resolver: zodResolver(defectTriageFormSchema),
+    defaultValues: {
       quantity: 1,
       defect_type: 'other',
       severity: 'minor',
       photo_url: '',
       notes: '',
-      loss_reason: '',
     },
   });
-
-  useEffect(() => {
-    if (!rascunho || rascunhoAvisado.current) return;
-    rascunhoAvisado.current = true;
-    toast.info('Rascunho da triagem restaurado: continue de onde parou.');
-  }, [rascunho]);
-
-  // A lista do banco pode chegar depois do primeiro render: se o motivo escolhido
-  // nao estiver mais nela, volta para o primeiro da lista.
-  useEffect(() => {
-    const atual = form.getValues('defect_type');
-    if (!motivos.some(([chave]) => chave === atual)) {
-      form.setValue('defect_type', motivos[0][0] as PackagingDefectType);
-    }
-  }, [motivos, form]);
 
   const handleFile = async (file: File | null) => {
     if (!file) return;
@@ -96,29 +53,17 @@ export function DefectTriageForm({ taskId, defectReasons, onSubmit, submitting }
   };
 
   const handleFormSubmit = async (values: DefectTriageForm) => {
-    enviando.current = true;
-    // request_id: chave de idempotência única por submissão. O React Query reusa as
-    // mesmas variables no retry automático; a RPC (F-010) retorna sem efeito se a
-    // mesma chave já foi processada, evitando defeito/quantidade duplicados.
-    await onSubmit({ ...values, requestId: crypto.randomUUID() });
-    // A triagem e formulario de envio unico: o rascunho morre ao registrar.
-    limparRascunho();
-    enviando.current = false;
+    if (values.severity === 'critical') {
+      try {
+        await packagingService.updateStatus(taskId, 'on_hold');
+        toast.info('Tarefa colocada em espera — notifique o coordenador');
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : 'Erro ao colocar tarefa em espera');
+        return;
+      }
+    }
+    await onSubmit(values);
   };
-
-  // Grava a cada alteracao (inclusive a foto, que entra por setValue) e apaga
-  // quando o formulario volta aos valores de fabrica.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/incompatible-library -- RHF watch() nao memoizavel por design
-    const subscription = form.watch((values) => {
-      if (enviando.current) return;
-      const util = Boolean(values.photo_url) || String(values.notes ?? '').trim() !== ''
-        || String(values.loss_reason ?? '').trim() !== '' || Number(values.quantity) !== 1;
-      if (util) salvarRascunho(values as DefectTriageForm);
-      else limparRascunho();
-    });
-    return () => subscription.unsubscribe();
-  }, [form, salvarRascunho, limparRascunho]);
 
   return (
     <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4">
@@ -131,26 +76,26 @@ export function DefectTriageForm({ taskId, defectReasons, onSubmit, submitting }
           )}
         </div>
         <div>
-          <Label htmlFor={`${campoUid}-1`}>Tipo de defeito</Label>
+          <Label>Tipo de defeito</Label>
           <Select
             value={form.watch('defect_type')}
             onValueChange={(v) => form.setValue('defect_type', v as PackagingDefectType)}
           >
-            <SelectTrigger id={`${campoUid}-1`}><SelectValue /></SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
-              {motivos.map(([k, label]) => (
+              {Object.entries(DEFECT_TYPE_LABELS).map(([k, label]) => (
                 <SelectItem key={k} value={k}>{label}</SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
         <div>
-          <Label htmlFor={`${campoUid}-2`}>Severidade</Label>
+          <Label>Severidade</Label>
           <Select
             value={form.watch('severity')}
             onValueChange={(v) => form.setValue('severity', v as PackagingDefectSeverity)}
           >
-            <SelectTrigger id={`${campoUid}-2`}><SelectValue /></SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               {Object.entries(SEVERITY_LABELS).map(([k, label]) => (
                 <SelectItem key={k} value={k}>{label}</SelectItem>
@@ -159,12 +104,12 @@ export function DefectTriageForm({ taskId, defectReasons, onSubmit, submitting }
           </Select>
         </div>
         <div>
-          <Label htmlFor={`${campoUid}-3`}>Decisão</Label>
+          <Label>Decisão</Label>
           <Select
             value={form.watch('decision') ?? ''}
             onValueChange={(v) => form.setValue('decision', v as PackagingDefectDecision)}
           >
-            <SelectTrigger id={`${campoUid}-3`}><SelectValue placeholder="Selecione uma decisão" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder="Selecione uma decisão" /></SelectTrigger>
             <SelectContent>
               {Object.entries(DECISION_LABELS).map(([k, label]) => (
                 <SelectItem key={k} value={k}>{label}</SelectItem>
@@ -217,18 +162,6 @@ export function DefectTriageForm({ taskId, defectReasons, onSubmit, submitting }
         <Textarea id="notes" rows={3} {...form.register('notes')} />
         {form.formState.errors.notes && (
           <p className="text-xs text-destructive mt-1">{form.formState.errors.notes.message}</p>
-        )}
-      </div>
-      <div>
-        <Label htmlFor="loss_reason">Motivo da perda</Label>
-        <Textarea
-          id="loss_reason"
-          rows={2}
-          placeholder="Obrigatório quando a rejeição superar 5% da quantidade recebida"
-          {...form.register('loss_reason')}
-        />
-        {form.formState.errors.loss_reason && (
-          <p className="text-xs text-destructive mt-1">{form.formState.errors.loss_reason.message}</p>
         )}
       </div>
       {form.watch('severity') === 'critical' && (
