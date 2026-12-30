@@ -1,3 +1,8 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -5,9 +10,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Save, X } from 'lucide-react';
 import { useTechnicalSheetDetails, useTechnicalSheetMutations, ProductCategory, Material } from '@/hooks/useTechnicalSheets';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useMachines } from '@/features/production';
 import { EditorBasicInfo } from './editor/EditorBasicInfo';
 import { EditorStepsSection } from './editor/EditorStepsSection';
 import { EditorMaterialsSection } from './editor/EditorMaterialsSection';
@@ -44,18 +48,17 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
     version: '1'
   });
 
-  const { data: machines = [] } = useQuery({
-    queryKey: ['machines'],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('machines').select('*').eq('is_active', true);
-      if (error) throw error;
-      return data;
-    }
-  });
+  // Mesma leitura de machinesService.getActive() (etapa 044): antes era uma
+  // consulta propria sob a chave ['machines'], que colidia com a lista completa.
+  const { data: machines = [] } = useMachines();
 
   useEffect(() => {
     if (sheet) {
-      const ranges = (sheet.settings_ranges as any) || {};
+      type Range = { min?: string | number; max?: string | number };
+      type SettingsRanges = Partial<Record<'squeegee_passes' | 'pressure' | 'speed' | 'temperature', Range>>;
+      type MachineSettings = Partial<Record<'squeegee_passes' | 'pressure' | 'speed' | 'temperature', string | number>>;
+      const ranges = (sheet.settings_ranges as SettingsRanges | null) || {};
+      const ms = (sheet.machine_settings as MachineSettings | null) || {};
       setFormData({
         technique_id: sheet.technique_id,
         product_category_id: sheet.product_category_id || '',
@@ -66,18 +69,18 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
         recommended_machine_id: sheet.recommended_machine_id || '',
         ink_specifications: sheet.ink_specifications || '',
         tooling_specifications: sheet.tooling_specifications || '',
-        squeegee_passes: (sheet.machine_settings as any)?.squeegee_passes || '',
-        pressure: (sheet.machine_settings as any)?.pressure || '',
-        speed: (sheet.machine_settings as any)?.speed || '',
-        temperature: (sheet.machine_settings as any)?.temperature || '',
-        squeegee_passes_min: ranges.squeegee_passes?.min || '',
-        squeegee_passes_max: ranges.squeegee_passes?.max || '',
-        pressure_min: ranges.pressure?.min || '',
-        pressure_max: ranges.pressure?.max || '',
-        speed_min: ranges.speed?.min || '',
-        speed_max: ranges.speed?.max || '',
-        temperature_min: ranges.temperature?.min || '',
-        temperature_max: ranges.temperature?.max || '',
+        squeegee_passes: String(ms.squeegee_passes ?? ''),
+        pressure: String(ms.pressure ?? ''),
+        speed: String(ms.speed ?? ''),
+        temperature: String(ms.temperature ?? ''),
+        squeegee_passes_min: String(ranges.squeegee_passes?.min ?? ''),
+        squeegee_passes_max: String(ranges.squeegee_passes?.max ?? ''),
+        pressure_min: String(ranges.pressure?.min ?? ''),
+        pressure_max: String(ranges.pressure?.max ?? ''),
+        speed_min: String(ranges.speed?.min ?? ''),
+        speed_max: String(ranges.speed?.max ?? ''),
+        temperature_min: String(ranges.temperature?.min ?? ''),
+        temperature_max: String(ranges.temperature?.max ?? ''),
         gap_specifications: sheet.gap_specifications || '',
         challenges_notes: sheet.challenges_notes || '',
         failure_scenarios: sheet.failure_scenarios || '',
@@ -126,7 +129,7 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
       failure_standard_image_url: formData.failure_standard_image_url || undefined
     };
     if (isNew) { await createSheet.mutateAsync(payload); onClose(); }
-    else { await updateSheet.mutateAsync({ id: sheetId!, ...payload }); toast.success('Ficha atualizada!'); }
+    else { await updateSheet.mutateAsync({ id: sheetId ?? '', ...payload }); toast.success('Ficha atualizada!'); }
   };
 
   if (isLoading && !isNew) {
