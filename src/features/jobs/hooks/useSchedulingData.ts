@@ -1,6 +1,6 @@
-import { useQuery, useQueryClient, useQueries } from '@tanstack/react-query';
+import { useQueryClient, useQueries } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useEffect, useMemo, useCallback } from 'react';
+import { useMemo, useCallback } from 'react';
 import { differenceInMinutes } from 'date-fns';
 import { type Job as DbJob } from '../services/jobsService';
 import { type Technique as DbTechnique } from '../services/techniquesService';
@@ -76,7 +76,7 @@ export function useSchedulingData() {
         ...RETRY_CONFIG,
       },
       {
-        queryKey: QUERY_KEYS.JOBS,
+        queryKey: QUERY_KEYS.JOBS_RECENT,
         queryFn: async () => {
           try {
             const data = await jobsService.getAll({ recentOnly: true });
@@ -94,33 +94,11 @@ export function useSchedulingData() {
 
   const [profilesQuery, techniquesQuery, machinesQuery, jobsQuery] = results;
 
-  // Centralized realtime subscription for core tables
-  useEffect(() => {
-    if (!queryClient || !isAuthenticated) return;
-
-    const channel = supabase
-      .channel('app-core-sync')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'jobs' },
-        () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS })
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'techniques' },
-        () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES })
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'machines' },
-        () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MACHINES })
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient, isAuthenticated]);
+  // Note: the original "app-core-sync" channel was removed because it collided
+  // with `useJobs`/`useMachines`/`useTechniques`, which already invalidate the
+  // same query keys via their own realtime subscriptions (see
+  // src/lib/realtimeChannel.ts). Keeping both produced Supabase's
+  // "cannot add `postgres_changes` callbacks after `subscribe()`" error.
 
   // Pre-build Maps for O(1) lookups instead of O(n) .find()
   const techniquesMap = useMemo(() => {
