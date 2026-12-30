@@ -127,7 +127,12 @@ export default defineConfig(({ mode }) => ({
           // pelo pai que o referencia, mesmo via import() dinamico. Sem chunk
           // manual o rollup gera um chunk dinamico natural e o mermaid (1.3MB
           // gzip) so desce quando o diagrama aparece.
-          if (id.includes('/exceljs/') || id.includes('/jszip/') || id.includes('/file-saver/')) return 'lib-excel';
+          // exceljs/jszip ficam no chunk dinamico do export; file-saver NAO pode
+          // entrar nele: e' importado estaticamente por src/lib/excel.ts e pelos
+          // relatorios de TPM, e arrastava o exceljs (294KB gzip) para o
+          // carregamento inicial de TODA rota (budget de / /auth /kiosk /track /operator).
+          if (id.includes('/exceljs/') || id.includes('/jszip/')) return 'lib-excel';
+          if (id.includes('/file-saver/')) return 'lib-file-saver';
           if (id.includes('/jspdf')) return 'lib-pdf';
           if (id.includes('/html2canvas/')) return 'lib-html2canvas';
           if (id.includes('/html5-qrcode/') || id.includes('/qrcode.react/')) return 'lib-qrcode';
