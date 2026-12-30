@@ -9,9 +9,11 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { toast } from 'sonner';
-import { Edit2, Plus, Trash2, Hammer, Clock, Zap, Printer, Activity } from 'lucide-react';
+import { showErrorToast } from '@/lib/errorHandling';
+import { Edit2, Plus, Trash2, Hammer, Clock, Printer, Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useSchedulingData } from '@/features/jobs';
+import { useAuth } from '@/features/auth';
 
 interface TechniqueRow {
   id: string;
@@ -29,6 +31,12 @@ export function TechniqueManagement() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTechnique, setEditingTechnique] = useState<TechniqueRow | null>(null);
   const { getMachinesByTechnique, getJobsByTechnique, isLoading: isLoadingData } = useSchedulingData();
+  // A policy de escrita de `techniques` e `app_private.has_role(uid,'coordinator')`,
+  // estrita: admin e manager (que tambem alcancam /settings) nao passam. Usa o
+  // papel cru em vez de `isCoordinator`, que no app agrega admin.
+  const { role } = useAuth();
+  const canManage = role === 'coordinator';
+  const semPermissao = 'Apenas coordenadores podem gerenciar técnicas';
 
   const { data: techniques, isLoading: isLoadingTech } = useQuery({
     queryKey: QUERY_KEYS.TECHNIQUES_ADMIN,
@@ -51,6 +59,11 @@ export function TechniqueManagement() {
         .upsert(technique)
         .select();
       if (error) throw error;
+      // Escrita escondida pela policy volta sem erro e sem linha; sem conferir,
+      // a tela confirmaria uma alteracao que nao houve.
+      if (!data || data.length === 0) {
+        throw new Error(`Nenhuma técnica foi salva. ${semPermissao}.`);
+      }
       return data;
     },
     onSuccess: () => {
@@ -60,23 +73,36 @@ export function TechniqueManagement() {
       toast.success('Técnica salva com sucesso');
     },
     onError: (error: unknown) => {
-      const msg = error instanceof Error ? error.message : String(error);
-      toast.error(`Erro ao salvar técnica: ${msg}`);
+      showErrorToast(error, error instanceof Error ? error.message : 'Erro ao salvar técnica');
     }
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('techniques').delete().eq('id', id);
-      if (error) throw error;
+      // DELETE barrado pela RLS volta 204 com 0 linhas e sem erro: sem conferir a
+      // linha afetada a tela dizia "Técnica excluída" e a linha voltava no refetch.
+      const { data, error } = await supabase
+        .from('techniques')
+        .delete()
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
+      if (error) {
+        if ((error as { code?: string }).code === '23503') {
+          throw new Error('Técnica em uso por máquinas, jobs, fichas técnicas ou checklists. Remova os vínculos antes de excluir.');
+        }
+        throw error;
+      }
+      if (!data) {
+        throw new Error(`Nenhuma técnica foi excluída. ${semPermissao}.`);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES_ADMIN });
       toast.success('Técnica excluída');
     },
     onError: (error: unknown) => {
-      const msg = error instanceof Error ? error.message : String(error);
-      toast.error(`Erro ao excluir técnica: ${msg}`);
+      showErrorToast(error, error instanceof Error ? error.message : 'Erro ao excluir técnica');
     }
   });
 
@@ -108,10 +134,13 @@ export function TechniqueManagement() {
             Técnicas de Gravação
           </CardTitle>
           <CardDescription>Gerencie as técnicas de produção e seus parâmetros de setup</CardDescription>
+          {/* `title` em botao desabilitado nao aparece (`disabled:pointer-events-none`
+              no Button), por isso o motivo fica visivel aqui. */}
+          {!canManage && <p className="mt-1 text-xs font-medium text-warning">{semPermissao}.</p>}
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="gap-2" onClick={() => setEditingTechnique(null)}>
+            <Button className="gap-2" disabled={!canManage} title={!canManage ? semPermissao : undefined} onClick={() => setEditingTechnique(null)}>
               <Plus className="h-4 w-4" /> Nova Técnica
             </Button>
           </DialogTrigger>
@@ -229,18 +258,18 @@ export function TechniqueManagement() {
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-2">
-                    <Button variant="ghost" size="icon" onClick={() => {
+                    <Button variant="ghost" size="icon" disabled={!canManage} title={!canManage ? semPermissao : undefined} onClick={() => {
                       setEditingTechnique(tech);
                       setIsDialogOpen(true);
                     }}>
                       <Edit2 className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" className="text-destructive" onClick={() => {
+                    <Button variant="ghost" size="icon" className="text-destructive" disabled={!canManage || deleteMutation.isPending} title={!canManage ? semPermissao : undefined} onClick={() => {
                       const machineCount = getMachinesByTechnique(tech.id).length;
                       const jobCount = getJobsByTechnique(tech.id).length;
                       let msg = 'Tem certeza que deseja excluir esta técnica?';
                       if (machineCount > 0 || jobCount > 0) {
-                        msg = `Atenção: Esta técnica possui ${machineCount} máquinas e ${jobCount} jobs vinculados. A exclusão pode causar inconsistências. Continuar?`;
+                        msg = `Atenção: Esta técnica possui ${machineCount} máquinas e ${jobCount} jobs vinculados. O banco impede a exclusão enquanto houver vínculos. Continuar?`;
                       }
                       if (confirm(msg)) {
                         deleteMutation.mutate(tech.id);
