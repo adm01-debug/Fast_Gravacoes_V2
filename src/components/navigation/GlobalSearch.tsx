@@ -25,8 +25,6 @@ export interface SearchResult {
 }
 
 interface GlobalSearchProps {
-  /** Id do <input>; o atalho de teclado "Ir para busca" procura #search-input. */
-  searchInputId?: string;
   onSearch: (query: string) => Promise<SearchResult[]>;
   onSelect?: (result: SearchResult) => void;
   placeholder?: string;
