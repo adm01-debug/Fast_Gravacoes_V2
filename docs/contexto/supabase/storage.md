@@ -2,12 +2,7 @@
 
 Policies de `storage.objects`/`storage.buckets` em `policies.md`. Contagens em `stats.md`.
 
-| bucket | público | limite por arquivo | mime permitidos | criado em |
-|---|---|---|---|---|
-| execution-evidence | não | 10.0 MB | image/jpeg, image/png, image/webp, image/heic | 2026-11-21 17:38:11.086452+00:00 |
-| production-photos | não | 10.0 MB | image/jpeg, image/png, image/webp, image/heic | 2026-11-21 17:38:10.093416+00:00 |
-| technical-documents | não | 20.0 MB | image/jpeg, image/png, image/webp, image/heic, application/pdf, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document | 2026-11-21 17:38:10.474777+00:00 |
-| tpm-evidences | não | 10.0 MB | image/jpeg, image/png, image/webp, image/heic | 2026-11-21 17:38:10.777930+00:00 |
+_nenhum_
 
 ## Configuração (Management API)
 
@@ -16,7 +11,7 @@ Policies de `storage.objects`/`storage.buckets` em `policies.md`. Contagens em `
   "capabilities": {
     "iceberg_catalog": true,
     "list_v2": true,
-    "object_versioning": true
+    "object_versioning": false
   },
   "external": {
     "upstreamTarget": "canary"
@@ -44,6 +39,6 @@ Policies de `storage.objects`/`storage.buckets` em `policies.md`. Contagens em `
     }
   },
   "fileSizeLimit": 52428800,
-  "migrationVersion": "s3-multipart-uploads-parts-index"
+  "migrationVersion": "revoke-extra-lifecycle-postgres-grants"
 }
 ```

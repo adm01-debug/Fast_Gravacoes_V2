@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 42,
+ "total": 41,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -41,7 +41,7 @@
   {
    "arquivo": "scripts/audit-gate.mjs",
    "descricao": "* Audit gate — falha em vulnerabilidades high/critical, com allowlist EXPLÍCITA",
-   "linhas": 241,
+   "linhas": 235,
    "env": [],
    "npm_scripts": [],
    "workflows": [
@@ -53,7 +53,7 @@
   {
    "arquivo": "scripts/audit/run.mjs",
    "descricao": "* Audit — detecta falhas e gaps por regra MECÂNICA, sem IA e sem custo de token.",
-   "linhas": 456,
+   "linhas": 446,
    "env": [
     "AUDIT_BASELINE"
    ],
@@ -83,7 +83,7 @@
   {
    "arquivo": "scripts/autofix/unused.mjs",
    "descricao": "* Fixer \"unused\" — remove código não usado SEM mudar comportamento, usando o",
-   "linhas": 245,
+   "linhas": 240,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
@@ -92,7 +92,7 @@
   {
    "arquivo": "scripts/automation.mjs",
    "descricao": null,
-   "linhas": 1205,
+   "linhas": 1191,
    "env": [
     "REPO_AUTOMATION_CHAINING"
    ],
@@ -215,17 +215,6 @@
    "orfao": false
   },
   {
-   "arquivo": "scripts/ci/inject-sw-version.mjs",
-   "descricao": "* Troca o marcador __BUILD_ID__ em `dist/sw.js` pelo identificador do build.",
-   "linhas": 52,
-   "env": [],
-   "npm_scripts": [
-    "build"
-   ],
-   "workflows": [],
-   "orfao": false
-  },
-  {
    "arquivo": "scripts/ci/render-workflow-docs.mjs",
    "descricao": "* Gera `docs/ci/README.md` a partir dos blocos `# docs:` e `# nao-e-bug:` de cada workflow.",
    "linhas": 231,
@@ -249,7 +238,7 @@
   {
    "arquivo": "scripts/graphify-local.mjs",
    "descricao": null,
-   "linhas": 1297,
+   "linhas": 1271,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
@@ -474,10 +463,9 @@
   {
    "arquivo": "scripts/rls-regression.mjs",
    "descricao": "* RLS regression gate — verifica, contra o Supabase de produção, que a",
-   "linhas": 202,
+   "linhas": 193,
    "env": [
     "RLS_FOREIGN_USER_ID",
-    "RLS_LOGIN_MAX_RETRY_DELAY_MS",
     "RLS_LOGIN_RETRY_DELAY_MS"
    ],
    "npm_scripts": [],

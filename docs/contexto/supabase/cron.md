@@ -5,12 +5,9 @@ Horários em UTC. Execuções recentes em `cron-runs.md`. O `command` de cada jo
 | id | nome | schedule | ativo | database | usuário | chama |
 |---|---|---|---|---|---|---|
 | 3 | snapshot-cron-health-15min | `*/15 * * * *` | sim | postgres | postgres | `chama: public.snapshot_cron_health` |
+| 5 | cron-alert-email-every-30min | `*/30 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 6 | health-monitor-every-5min | `*/5 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
 | 7 | purge-old-logs-daily | `15 3 * * *` | sim | postgres | postgres | `chama: public.purge_old_logs` |
 | 9 | rollup-cron-p95-daily | `20 3 * * *` | sim | postgres | postgres | `chama: public.rollup_cron_p95_daily` |
 | 12 | auto-reassign-packaging-30min | `*/5 * * * *` | sim | postgres | postgres | `chama: public.auto_reassign_stale_packaging_tasks` |
 | 13 | auto-promote-jobs-fallback | `*/5 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
-| 22 | archive-finished-jobs-daily | `7 4 * * *` | sim | postgres | postgres | `chama: public.archive_finished_jobs` |
-| 35 | refresh-machine-health-metrics | `10 4 * * *` | sim | postgres | postgres | `chama: public.refresh_machine_health_metrics` |
-| 39 | cron-alert-email-every-30min | `*/30 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
-| 40 | health-monitor-every-5min | `*/5 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
-| 41 | metrics-collector-every-5min | `*/5 * * * *` | sim | postgres | postgres | `chama: net.http_post` |

@@ -6,40 +6,40 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (394)",
-   "src/features (149)",
+   "src/components (402)",
+   "src/features (144)",
    "src/pages (56)"
   ],
   "hooks": [
-   "src/features (118)",
-   "src/hooks (55)",
-   "src/contexts (14)"
+   "src/features (113)",
+   "src/hooks (53)",
+   "src/components (15)"
   ],
   "servicos_logica": [
-   "src/lib (45)",
+   "src/lib (41)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (141)",
-   "outro (19)",
-   "tests/ (19)"
+   "co-localizado (*.test) (83)",
+   "outro (18)",
+   "tests/ (18)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (7)",
+   "scripts/ci (6)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
   "docs": [
-   "docs (11)",
    "(raiz) (10)",
+   "docs (8)",
    ".github (1)"
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (91%)",
+  "componentes": "PascalCase (90%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
@@ -47,7 +47,7 @@
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (618)"
+  ".tsx (621)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "test(e2e): regenera a baseline visual da dashboard no runner do CI (#423)",
-   "fix: alinhar e2e do wizard a mensagem de OS da etapa 055 (#409)",
-   "docs(qa): registra a B-01 concluida e o acoplamento package.json/deno.lock (#427)",
-   "docs(qa): corrige os numeros da matriz de cenarios e a generalizacao do risco 1 (#421)",
-   "fix(storage): foto e documento antigos com link público voltam a abrir (#422)"
+   "test: vitest no fuso America/Sao_Paulo (spcExport falhava por fuso) (#179)",
+   "fix(rotina): data local, hooks desligados, carga por núcleos e pendência real (#177)",
+   "fix(automation): realpath nativo (nome curto 8.3) no Windows e CRLF no doctor (#178)",
+   "fix(automacao): reconcilia PR 155 — hooks em worktree, autofix sem symlink externo, grafo (trava órfã, output próprio, UTF-8) (#157)",
+   "fix(ci): supabase secrets set/unset precisa de --yes em modo não interativo (#163)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

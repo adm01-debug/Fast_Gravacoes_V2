@@ -6,7 +6,7 @@
   "urls": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
-  "itens_menu": 70,
+  "itens_menu": 69,
   "lazy": 117
  },
  "urls": [
@@ -168,9 +168,7 @@
     "techniques",
     "telemetry_traces"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "calculate-rankings"
@@ -183,7 +181,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 113,
+   "arquivos_puxados": 108,
    "diretos": {
     "tabelas": [
      "dashboard_layouts",
@@ -439,9 +437,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -453,7 +449,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 102,
+   "arquivos_puxados": 96,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -486,7 +482,6 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
-    "useEdgeHealthHistory",
     "useEffect",
     "useHapticButton",
     "useHapticFeedback",
@@ -532,7 +527,6 @@
     "useState",
     "useSwipeGesture",
     "useSyncExternalStore",
-    "useSystemMetrics",
     "useTechniquesData",
     "useTheme",
     "useThemeSound",
@@ -548,7 +542,6 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
-    "useEdgeHealthHistory",
     "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
@@ -579,14 +572,12 @@
     "useSessionTimeout",
     "useSmartBack",
     "useSwipeGesture",
-    "useSystemMetrics",
     "useTechniquesData",
     "useThemeSound"
    ],
    "tabelas": [
     "cron_health_history",
     "cron_p95_daily",
-    "edge_health_history",
     "error_logs",
     "jobs",
     "login_audit",
@@ -602,13 +593,10 @@
     "qr_scan_history",
     "query_telemetry",
     "security_events",
-    "system_metrics",
     "techniques",
     "user_notification_settings"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -620,7 +608,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 101,
+   "arquivos_puxados": 91,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -758,13 +746,13 @@
     "techniques",
     "telemetry_traces"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
-   "canais_realtime": [],
+   "canais_realtime": [
+    "admin-telemetry-realtime"
+   ],
    "flags": [],
    "papeis": [
     "admin",
@@ -772,7 +760,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 88,
+   "arquivos_puxados": 81,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -803,7 +791,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -864,7 +851,6 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
     "useProductionLot",
     "useProductionLots",
     "useQueries",
@@ -905,7 +891,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -957,7 +942,6 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
     "useProductionLot",
     "useProductionLots",
     "useRealtimeChannel",
@@ -1006,7 +990,6 @@
     "packaging_sla_overrides",
     "packaging_tasks",
     "product_categories",
-    "production_losses",
     "production_lots",
     "profiles",
     "push_notifications",
@@ -1025,7 +1008,6 @@
     "techniques"
    ],
    "rpcs": [
-    "archive_jobs",
     "verify_audit_chain"
    ],
    "edges": [
@@ -1039,7 +1021,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 157,
+   "arquivos_puxados": 148,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -1179,9 +1161,7 @@
     "technical_messages",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "technical-assistant"
@@ -1196,7 +1176,7 @@
     "operator",
     "user"
    ],
-   "arquivos_puxados": 95,
+   "arquivos_puxados": 89,
    "diretos": {
     "tabelas": [
      "technical_conversations",
@@ -1344,7 +1324,6 @@
     "techniques"
    ],
    "rpcs": [
-    "archive_jobs",
     "verify_audit_chain"
    ],
    "edges": [
@@ -1358,7 +1337,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 93,
+   "arquivos_puxados": 88,
    "diretos": {
     "tabelas": [
      "audit_log"
@@ -1385,7 +1364,6 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
-    "useAuthenticatorAssuranceLevel",
     "useCallback",
     "useContext",
     "useEffect",
@@ -1399,7 +1377,6 @@
    ],
    "hooks_locais": [
     "useAuth",
-    "useAuthenticatorAssuranceLevel",
     "useRipple"
    ],
    "tabelas": [
@@ -1411,7 +1388,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 29,
+   "arquivos_puxados": 27,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -1612,7 +1589,6 @@
    ],
    "rpcs": [
     "approve_maintenance_record",
-    "archive_jobs",
     "complete_maintenance_record"
    ],
    "edges": [
@@ -1627,7 +1603,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 138,
+   "arquivos_puxados": 134,
    "diretos": {
     "tabelas": [
      "operator_machines",
@@ -1660,7 +1636,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -1723,7 +1698,6 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
     "useProductionLot",
     "useProductionLots",
     "useQueries",
@@ -1765,7 +1739,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -1819,7 +1792,6 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
     "useProductionLot",
     "useProductionLots",
     "useRealtimeChannel",
@@ -1869,7 +1841,6 @@
     "packaging_sla_overrides",
     "packaging_tasks",
     "product_categories",
-    "production_losses",
     "production_lots",
     "profiles",
     "push_notifications",
@@ -1888,8 +1859,6 @@
     "techniques"
    ],
    "rpcs": [
-    "apply_job_sequence",
-    "archive_jobs",
     "verify_audit_chain"
    ],
    "edges": [
@@ -1903,7 +1872,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 175,
+   "arquivos_puxados": 165,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -2046,9 +2015,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -2060,7 +2027,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 92,
+   "arquivos_puxados": 87,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -2090,7 +2057,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -2150,7 +2116,6 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
     "useProductionLot",
     "useProductionLots",
     "useQueries",
@@ -2192,7 +2157,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -2241,7 +2205,6 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
     "useProductionLot",
     "useProductionLots",
     "useRealtimeChannel",
@@ -2289,7 +2252,6 @@
     "packaging_sla_overrides",
     "packaging_tasks",
     "product_categories",
-    "production_losses",
     "production_lots",
     "profiles",
     "push_notifications",
@@ -2308,7 +2270,6 @@
     "techniques"
    ],
    "rpcs": [
-    "archive_jobs",
     "verify_audit_chain"
    ],
    "edges": [
@@ -2322,7 +2283,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 155,
+   "arquivos_puxados": 146,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -2463,9 +2424,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -2477,7 +2436,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 87,
+   "arquivos_puxados": 82,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -2485,9 +2444,9 @@
    }
   },
   {
-   "protegida": true,
+   "protegida": false,
    "wrappers": [
-    "ProtectedPage"
+    "PublicPage"
    ],
    "pai": null,
    "indice": false,
@@ -2627,9 +2586,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -2641,7 +2598,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 173,
+   "arquivos_puxados": 168,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -2712,7 +2669,6 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
-    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
@@ -2775,7 +2731,6 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
@@ -2820,7 +2775,6 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
-    "role_permissions",
     "technical_sheets",
     "techniques",
     "tpm_execution_alerts",
@@ -2829,7 +2783,6 @@
    ],
    "rpcs": [
     "approve_maintenance_record",
-    "archive_jobs",
     "complete_maintenance_record"
    ],
    "edges": [
@@ -2844,15 +2797,14 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 108,
+   "arquivos_puxados": 102,
    "diretos": {
     "tabelas": [
      "energy_alerts",
      "energy_consumption",
      "energy_targets",
      "inventory_items",
-     "jobs",
-     "role_permissions"
+     "jobs"
     ],
     "rpcs": [],
     "edges": []
@@ -2925,7 +2877,6 @@
     "useSessionTimeout",
     "useSmartBack",
     "useState",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTechnicalSheets",
@@ -2972,7 +2923,6 @@
     "useSchedulingData",
     "useSessionTimeout",
     "useSmartBack",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useTechnicalSheets",
     "useTechniquesData",
@@ -3004,9 +2954,7 @@
     "technical_sheets",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -3018,7 +2966,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 103,
+   "arquivos_puxados": 92,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -3041,7 +2989,6 @@
    "redireciona": null,
    "hooks": [
     "useAlertCount",
-    "useArchiveJob",
     "useAuth",
     "useBottleneckPrediction",
     "useBreadcrumbContext",
@@ -3107,7 +3054,6 @@
     "useSessionTimeout",
     "useSmartBack",
     "useSmartSequencing",
-    "useSmartSequencingWithActions",
     "useState",
     "useSwipeGesture",
     "useSyncExternalStore",
@@ -3124,7 +3070,6 @@
    ],
    "hooks_locais": [
     "useAlertCount",
-    "useArchiveJob",
     "useAuth",
     "useBottleneckPrediction",
     "useBreadcrumbContext",
@@ -3173,7 +3118,6 @@
     "useSessionTimeout",
     "useSmartBack",
     "useSmartSequencing",
-    "useSmartSequencingWithActions",
     "useSwipeGesture",
     "useTechniques",
     "useTechniquesData",
@@ -3208,10 +3152,7 @@
     "techniques",
     "user_roles"
    ],
-   "rpcs": [
-    "apply_job_sequence",
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "calculate-rankings"
@@ -3224,14 +3165,12 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 124,
+   "arquivos_puxados": 117,
    "diretos": {
     "tabelas": [
      "efficiency_alert_history"
     ],
-    "rpcs": [
-     "apply_job_sequence"
-    ],
+    "rpcs": [],
     "edges": []
    }
   },
@@ -3372,9 +3311,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -3386,7 +3323,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 92,
+   "arquivos_puxados": 87,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -3537,9 +3474,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -3551,7 +3486,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 106,
+   "arquivos_puxados": 101,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -3708,9 +3643,7 @@
     "reward_redemptions",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "calculate-rankings"
@@ -3723,7 +3656,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 90,
+   "arquivos_puxados": 85,
    "diretos": {
     "tabelas": [
      "gamification_rewards",
@@ -3950,9 +3883,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -3964,7 +3895,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 99,
+   "arquivos_puxados": 93,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -4109,12 +4040,9 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
-    "role_permissions",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "calculate-inventory-intelligence"
@@ -4127,12 +4055,11 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 104,
+   "arquivos_puxados": 97,
    "diretos": {
     "tabelas": [
      "inventory_items",
-     "inventory_movements",
-     "role_permissions"
+     "inventory_movements"
     ],
     "rpcs": [],
     "edges": [
@@ -4160,7 +4087,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -4227,7 +4153,6 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
     "useProductionLot",
     "useProductionLots",
     "useQueries",
@@ -4274,7 +4199,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -4331,7 +4255,6 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
     "useProductionLot",
     "useProductionLots",
     "useRealtimeChannel",
@@ -4385,7 +4308,6 @@
     "packaging_sla_overrides",
     "packaging_tasks",
     "product_categories",
-    "production_losses",
     "production_lots",
     "profiles",
     "push_notifications",
@@ -4404,9 +4326,6 @@
     "techniques"
    ],
    "rpcs": [
-    "apply_job_sequence",
-    "apply_job_sort_order",
-    "archive_jobs",
     "verify_audit_chain"
    ],
    "edges": [
@@ -4421,20 +4340,15 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 174,
+   "arquivos_puxados": 166,
    "diretos": {
     "tabelas": [
      "jobs",
      "profiles",
      "techniques"
     ],
-    "rpcs": [
-     "apply_job_sort_order",
-     "archive_jobs"
-    ],
-    "edges": [
-     "bitrix24-sync"
-    ]
+    "rpcs": [],
+    "edges": []
    }
   },
   {
@@ -4474,7 +4388,6 @@
     "useRipple",
     "useSchedulingData",
     "useState",
-    "useStoredFileUrl",
     "useTechniquesData"
    ],
    "hooks_locais": [
@@ -4488,7 +4401,6 @@
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
-    "useStoredFileUrl",
     "useTechniquesData"
    ],
    "tabelas": [
@@ -4503,19 +4415,18 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 50,
+   "arquivos_puxados": 42,
    "diretos": {
     "tabelas": [
      "error_logs",
+     "jobs",
      "machine_predictions",
      "maintenance_alerts",
      "profiles",
@@ -4564,7 +4475,6 @@
     "useJobsData",
     "useLayoutEffect",
     "useLocation",
-    "useMachines",
     "useMachinesData",
     "useMemo",
     "useModalParam",
@@ -4590,7 +4500,6 @@
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
-    "useRegisterSheetView",
     "useRipple",
     "useSchedulingData",
     "useSearchParams",
@@ -4630,7 +4539,6 @@
     "useIsTablet",
     "useIsTouch",
     "useJobsData",
-    "useMachines",
     "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
@@ -4647,7 +4555,6 @@
     "usePrefersReducedMotion",
     "usePresenceChannel",
     "useRealtimeChannel",
-    "useRegisterSheetView",
     "useRipple",
     "useSchedulingData",
     "useSessionTimeout",
@@ -4688,10 +4595,7 @@
     "technical_sheets",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs",
-    "increment_sheet_view_count"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "calculate-inventory-intelligence"
@@ -4704,14 +4608,12 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 122,
+   "arquivos_puxados": 113,
    "diretos": {
     "tabelas": [
      "machines"
     ],
-    "rpcs": [
-     "increment_sheet_view_count"
-    ],
+    "rpcs": [],
     "edges": []
    }
   },
@@ -4755,7 +4657,6 @@
     "useIsTablet",
     "useIsTouch",
     "useJobsData",
-    "useKPIAlerts",
     "useKPIs",
     "useLayoutEffect",
     "useLocation",
@@ -4826,7 +4727,6 @@
     "useIsTablet",
     "useIsTouch",
     "useJobsData",
-    "useKPIAlerts",
     "useKPIs",
     "useMachinesData",
     "useModalParam",
@@ -4867,7 +4767,6 @@
     "error_logs",
     "job_status_audit",
     "jobs",
-    "kpi_alerts",
     "machine_event_audit",
     "machine_health_metrics",
     "machine_predictions",
@@ -4885,9 +4784,7 @@
     "techniques",
     "user_roles"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -4899,7 +4796,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 122,
+   "arquivos_puxados": 115,
    "diretos": {
     "tabelas": [
      "operator_machines",
@@ -4928,7 +4825,6 @@
    "redireciona": null,
    "hooks": [
     "useAlertCount",
-    "useArchiveJob",
     "useAuth",
     "useBreadcrumbContext",
     "useBreadcrumbLabel",
@@ -4995,7 +4891,6 @@
    ],
    "hooks_locais": [
     "useAlertCount",
-    "useArchiveJob",
     "useAuth",
     "useBreadcrumbContext",
     "useBreadcrumbLabel",
@@ -5058,10 +4953,7 @@
     "shipping_providers",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs",
-    "update_shipment_status"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -5073,16 +4965,14 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 95,
+   "arquivos_puxados": 89,
    "diretos": {
     "tabelas": [
      "jobs",
      "shipments",
      "shipping_providers"
     ],
-    "rpcs": [
-     "update_shipment_status"
-    ],
+    "rpcs": [],
     "edges": []
    }
   },
@@ -5157,7 +5047,6 @@
     "useSessionTimeout",
     "useSmartBack",
     "useState",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTPM",
@@ -5217,7 +5106,6 @@
     "useSchedulingData",
     "useSessionTimeout",
     "useSmartBack",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useTPM",
     "useTPMAlertMutations",
@@ -5269,7 +5157,6 @@
    ],
    "rpcs": [
     "approve_maintenance_record",
-    "archive_jobs",
     "complete_maintenance_record",
     "verify_audit_chain"
    ],
@@ -5286,7 +5173,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 154,
+   "arquivos_puxados": 142,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -5432,9 +5319,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -5446,7 +5331,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 88,
+   "arquivos_puxados": 82,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -5584,9 +5469,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -5598,7 +5481,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 86,
+   "arquivos_puxados": 80,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -5730,9 +5613,7 @@
     "techniques",
     "user_mfa_settings"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -5744,7 +5625,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 84,
+   "arquivos_puxados": 79,
    "diretos": {
     "tabelas": [
      "user_mfa_settings"
@@ -5893,9 +5774,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "ml-predictions"
@@ -5908,7 +5787,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 96,
+   "arquivos_puxados": 91,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -6073,9 +5952,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -6087,7 +5964,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 103,
+   "arquivos_puxados": 99,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -6236,15 +6113,13 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "daily-maintenance-summary"
    ],
    "canais_realtime": [
-    "notifications-page-realtime-${userId}"
+    "notifications-page-realtime"
    ],
    "flags": [],
    "papeis": [
@@ -6253,7 +6128,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 95,
+   "arquivos_puxados": 89,
    "diretos": {
     "tabelas": [
      "daily_summaries",
@@ -6342,13 +6217,6 @@
     "useState",
     "useSwipeGesture",
     "useSyncExternalStore",
-    "useTPM",
-    "useTPMAlertMutations",
-    "useTPMApprovalMutations",
-    "useTPMData",
-    "useTPMLifecycleMutations",
-    "useTPMMutations",
-    "useTPMStats",
     "useTechniquesData",
     "useTheme",
     "useThemeSound",
@@ -6400,13 +6268,6 @@
     "useSessionTimeout",
     "useSmartBack",
     "useSwipeGesture",
-    "useTPM",
-    "useTPMAlertMutations",
-    "useTPMApprovalMutations",
-    "useTPMData",
-    "useTPMLifecycleMutations",
-    "useTPMMutations",
-    "useTPMStats",
     "useTechniquesData",
     "useThemeSound",
     "useToast",
@@ -6422,11 +6283,6 @@
     "machine_predictions",
     "machines",
     "maintenance_alerts",
-    "maintenance_checklists",
-    "maintenance_item_responses",
-    "maintenance_records",
-    "maintenance_schedules",
-    "maintenance_types",
     "packaging_settings",
     "packaging_sla_overrides",
     "packaging_tasks",
@@ -6435,21 +6291,14 @@
     "push_notifications",
     "push_subscriptions",
     "qr_scan_history",
-    "technical_sheets",
-    "techniques",
-    "tpm_execution_alerts",
-    "tpm_execution_parts",
-    "tpm_execution_supplies"
+    "techniques"
    ],
    "rpcs": [
-    "approve_maintenance_record",
-    "archive_jobs",
     "check_and_notify_kpi_alert",
-    "complete_maintenance_record"
+    "increment_job_lost_pieces"
    ],
    "edges": [
-    "bitrix24-sync",
-    "ml-predictions"
+    "bitrix24-sync"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -6459,7 +6308,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 126,
+   "arquivos_puxados": 108,
    "diretos": {
     "tabelas": [
      "dashboard_presets",
@@ -6467,7 +6316,8 @@
      "production_losses"
     ],
     "rpcs": [
-     "check_and_notify_kpi_alert"
+     "check_and_notify_kpi_alert",
+     "increment_job_lost_pieces"
     ],
     "edges": []
    }
@@ -6492,7 +6342,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -6547,7 +6396,6 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
     "useProductionLot",
     "useProductionLots",
     "useQueries",
@@ -6568,7 +6416,6 @@
     "useSessionTimeout",
     "useSmartBack",
     "useState",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTechnicalSheets",
@@ -6591,7 +6438,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -6636,7 +6482,6 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
     "useProductionLot",
     "useProductionLots",
     "useRealtimeChannel",
@@ -6650,7 +6495,6 @@
     "useSearchLots",
     "useSessionTimeout",
     "useSmartBack",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useTechnicalSheets",
     "useTechniques",
@@ -6687,7 +6531,6 @@
     "packaging_tasks",
     "pre_production_checklists",
     "product_categories",
-    "production_losses",
     "production_lots",
     "profiles",
     "push_notifications",
@@ -6706,7 +6549,6 @@
     "techniques"
    ],
    "rpcs": [
-    "archive_jobs",
     "verify_audit_chain"
    ],
    "edges": [
@@ -6720,9 +6562,10 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 156,
+   "arquivos_puxados": 147,
    "diretos": {
     "tabelas": [
+     "jobs",
      "machine_predictions",
      "maintenance_alerts",
      "push_notifications"
@@ -6859,9 +6702,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -6873,7 +6714,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 85,
+   "arquivos_puxados": 78,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -7027,10 +6868,7 @@
     "techniques",
     "user_roles"
    ],
-   "rpcs": [
-    "archive_jobs",
-    "get_finished_jobs_for_evolution"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -7042,18 +6880,17 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 110,
+   "arquivos_puxados": 104,
    "diretos": {
     "tabelas": [
+     "jobs",
      "operator_goals",
      "operator_machines",
      "profiles",
      "qr_scan_history",
      "user_roles"
     ],
-    "rpcs": [
-     "get_finished_jobs_for_evolution"
-    ],
+    "rpcs": [],
     "edges": []
    }
   },
@@ -7221,10 +7058,7 @@
     "techniques",
     "user_roles"
    ],
-   "rpcs": [
-    "archive_jobs",
-    "get_finished_jobs_for_evolution"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "create-operator",
@@ -7238,7 +7072,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 126,
+   "arquivos_puxados": 120,
    "diretos": {
     "tabelas": [
      "operator_machines",
@@ -7361,7 +7195,6 @@
     "useSmartBack",
     "useSoundFeedback",
     "useState",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTechniquesData",
@@ -7417,7 +7250,6 @@
     "useSessionTimeout",
     "useSmartBack",
     "useSoundFeedback",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useTechniquesData",
     "useThemeSound"
@@ -7439,15 +7271,11 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
-    "role_permissions",
     "techniques",
     "user_roles"
    ],
    "rpcs": [
-    "archive_jobs",
-    "assign_packaging_task",
-    "get_packaging_leaderboard",
-    "record_packaging_defect"
+    "get_packaging_leaderboard"
    ],
    "edges": [
     "bitrix24-sync"
@@ -7460,11 +7288,10 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 134,
+   "arquivos_puxados": 122,
    "diretos": {
     "tabelas": [
-     "packaging_settings",
-     "packaging_sla_overrides"
+     "packaging_settings"
     ],
     "rpcs": [
      "get_packaging_leaderboard"
@@ -7490,14 +7317,10 @@
     "useCallback",
     "useEffect",
     "useMemo",
-    "useMutation",
     "usePackagingQueue",
     "usePackagingSettings",
-    "usePackagingSlaOverrideMutations",
-    "usePackagingSlaOverrides",
     "usePresenceChannel",
     "useQuery",
-    "useQueryClient",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRipple",
@@ -7506,8 +7329,6 @@
    "hooks_locais": [
     "usePackagingQueue",
     "usePackagingSettings",
-    "usePackagingSlaOverrideMutations",
-    "usePackagingSlaOverrides",
     "usePresenceChannel",
     "useRealtimeChannel",
     "useRipple"
@@ -7516,29 +7337,21 @@
     "error_logs",
     "packaging_defects",
     "packaging_settings",
-    "packaging_sla_overrides",
     "packaging_tasks"
    ],
-   "rpcs": [
-    "assign_packaging_task",
-    "record_packaging_defect"
-   ],
+   "rpcs": [],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 15,
+   "arquivos_puxados": 13,
    "diretos": {
     "tabelas": [
      "packaging_defects",
      "packaging_settings",
-     "packaging_sla_overrides",
      "packaging_tasks"
     ],
-    "rpcs": [
-     "assign_packaging_task",
-     "record_packaging_defect"
-    ],
+    "rpcs": [],
     "edges": []
    }
   },
@@ -7562,7 +7375,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -7622,7 +7434,6 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
     "useProductionLot",
     "useProductionLots",
     "useQueries",
@@ -7665,7 +7476,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -7716,7 +7526,6 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
     "useProductionLot",
     "useProductionLots",
     "useRealtimeChannel",
@@ -7765,7 +7574,6 @@
     "packaging_sla_overrides",
     "packaging_tasks",
     "product_categories",
-    "production_losses",
     "production_lots",
     "profiles",
     "push_notifications",
@@ -7784,8 +7592,6 @@
     "techniques"
    ],
    "rpcs": [
-    "apply_job_sequence",
-    "archive_jobs",
     "verify_audit_chain"
    ],
    "edges": [
@@ -7800,7 +7606,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 161,
+   "arquivos_puxados": 154,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -7808,13 +7614,9 @@
      "profiles",
      "techniques"
     ],
-    "rpcs": [
-     "apply_job_sequence",
-     "archive_jobs"
-    ],
+    "rpcs": [],
     "edges": [
-     "auto-promote-jobs",
-     "bitrix24-sync"
+     "auto-promote-jobs"
     ]
    }
   },
@@ -7947,9 +7749,7 @@
     "report_templates",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -7961,7 +7761,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 93,
+   "arquivos_puxados": 88,
    "diretos": {
     "tabelas": [
      "report_templates"
@@ -8139,9 +7939,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -8153,7 +7951,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 99,
+   "arquivos_puxados": 93,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -8190,7 +7988,6 @@
     "useCallback",
     "useContext",
     "useCreateRateLimitSetting",
-    "useCspViolationReports",
     "useDeepLinkFocus",
     "useDeleteRateLimitSetting",
     "useDevice",
@@ -8210,7 +8007,6 @@
     "useJobsData",
     "useLayoutEffect",
     "useLocation",
-    "useLoginLockouts",
     "useMFA",
     "useMachinesData",
     "useMemo",
@@ -8234,12 +8030,12 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
+    "useRBAC",
     "useRateLimitLogs",
     "useRateLimitSettings",
     "useRealtimeBlockedIPs",
     "useRealtimeChannel",
     "useRealtimeSecurityEvents",
-    "useReauth",
     "useReducedMotion",
     "useRef",
     "useRemoveCountryRule",
@@ -8277,7 +8073,6 @@
     "useBreadcrumbContext",
     "useBreadcrumbLabel",
     "useCreateRateLimitSetting",
-    "useCspViolationReports",
     "useDeepLinkFocus",
     "useDeleteRateLimitSetting",
     "useDevice",
@@ -8294,7 +8089,6 @@
     "useIsTablet",
     "useIsTouch",
     "useJobsData",
-    "useLoginLockouts",
     "useMFA",
     "useMachinesData",
     "useModalParam",
@@ -8311,12 +8105,12 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
+    "useRBAC",
     "useRateLimitLogs",
     "useRateLimitSettings",
     "useRealtimeBlockedIPs",
     "useRealtimeChannel",
     "useRealtimeSecurityEvents",
-    "useReauth",
     "useRemoveCountryRule",
     "useRipple",
     "useRolePermissions",
@@ -8339,7 +8133,6 @@
    ],
    "tabelas": [
     "blocked_ips",
-    "csp_violation_reports",
     "error_logs",
     "geo_blocking_logs",
     "geo_blocking_rules",
@@ -8366,9 +8159,7 @@
     "techniques",
     "user_devices"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "send-push-notification"
@@ -8381,7 +8172,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 127,
+   "arquivos_puxados": 115,
    "diretos": {
     "tabelas": [
      "blocked_ips",
@@ -8394,7 +8185,6 @@
      "profiles",
      "rate_limit_logs",
      "rate_limit_settings",
-     "role_permissions",
      "security_events",
      "user_devices"
     ],
@@ -8419,7 +8209,6 @@
    "hooks": [
     "useAlertCount",
     "useAlertThresholds",
-    "useArchiveJob",
     "useAuth",
     "useAutoTheme",
     "useBitrix24Sync",
@@ -8471,7 +8260,6 @@
     "useQuery",
     "useQueryClient",
     "useRealtimeChannel",
-    "useReauth",
     "useReducedMotion",
     "useRef",
     "useRipple",
@@ -8494,7 +8282,6 @@
    ],
    "hooks_locais": [
     "useAlertCount",
-    "useArchiveJob",
     "useAuth",
     "useAutoTheme",
     "useBitrix24Sync",
@@ -8533,7 +8320,6 @@
     "usePresenceChannel",
     "usePushSubscription",
     "useRealtimeChannel",
-    "useReauth",
     "useRipple",
     "useSchedulingData",
     "useSessionTimeout",
@@ -8564,14 +8350,11 @@
     "push_notifications",
     "push_subscriptions",
     "qr_scan_history",
-    "security_events",
     "techniques",
     "user_mfa_settings",
     "user_roles"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "approve-password-reset",
     "bitrix24-sync",
@@ -8585,7 +8368,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 128,
+   "arquivos_puxados": 120,
    "diretos": {
     "tabelas": [
      "ip_allowlist",
@@ -8757,9 +8540,7 @@
     "shift_pending_tasks",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -8773,7 +8554,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 107,
+   "arquivos_puxados": 102,
    "diretos": {
     "tabelas": [
      "machines",
@@ -8908,9 +8689,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "webhook-handler"
@@ -8923,7 +8702,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 81,
+   "arquivos_puxados": 76,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -9074,9 +8853,7 @@
     "spc_measurements",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -9088,7 +8865,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 93,
+   "arquivos_puxados": 87,
    "diretos": {
     "tabelas": [
      "spc_alerts",
@@ -9226,9 +9003,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -9240,7 +9015,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 81,
+   "arquivos_puxados": 76,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -9318,7 +9093,6 @@
     "useSessionTimeout",
     "useSmartBack",
     "useState",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTPM",
@@ -9379,7 +9153,6 @@
     "useSchedulingData",
     "useSessionTimeout",
     "useSmartBack",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useTPM",
     "useTPMAlertMutations",
@@ -9438,7 +9211,6 @@
    ],
    "rpcs": [
     "approve_maintenance_record",
-    "archive_jobs",
     "complete_maintenance_record"
    ],
    "edges": [
@@ -9454,7 +9226,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 157,
+   "arquivos_puxados": 145,
    "diretos": {
     "tabelas": [
      "machine_predictions",
@@ -9485,7 +9257,6 @@
    "redireciona": null,
    "hooks": [
     "useAlertCount",
-    "useArchiveJob",
     "useAuth",
     "useBreadcrumbContext",
     "useBreadcrumbLabel",
@@ -9551,7 +9322,6 @@
     "useSessionTimeout",
     "useSmartBack",
     "useState",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTechniques",
@@ -9569,7 +9339,6 @@
    ],
    "hooks_locais": [
     "useAlertCount",
-    "useArchiveJob",
     "useAuth",
     "useBreadcrumbContext",
     "useBreadcrumbLabel",
@@ -9619,7 +9388,6 @@
     "useSearchLots",
     "useSessionTimeout",
     "useSmartBack",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useTechniques",
     "useTechniquesData",
@@ -9648,12 +9416,9 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
-    "security_events",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -9665,14 +9430,13 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 122,
+   "arquivos_puxados": 111,
    "diretos": {
     "tabelas": [
      "lot_components",
      "lot_movements",
      "lot_quality_inspections",
-     "production_lots",
-     "security_events"
+     "production_lots"
     ],
     "rpcs": [],
     "edges": []
@@ -9704,20 +9468,20 @@
    "hooks_locais": [
     "useRipple"
    ],
-   "tabelas": [],
-   "rpcs": [
-    "get_public_tracking"
+   "tabelas": [
+    "jobs"
    ],
+   "rpcs": [],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 13,
+   "arquivos_puxados": 12,
    "diretos": {
-    "tabelas": [],
-    "rpcs": [
-     "get_public_tracking"
+    "tabelas": [
+     "jobs"
     ],
+    "rpcs": [],
     "edges": []
    }
   }
@@ -9756,11 +9520,7 @@
    "rotulo": "Business Intelligence",
    "destino": "/bi",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/BIDashboard.tsx"
@@ -9769,11 +9529,7 @@
    "rotulo": "Calendário Diário",
    "destino": "/calendar/daily",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/DailyCalendar.tsx"
@@ -9782,11 +9538,7 @@
    "rotulo": "Calendário Semanal",
    "destino": "/calendar/weekly",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/WeeklyCalendar.tsx"
@@ -9804,12 +9556,7 @@
    "rotulo": "Central de Notificações",
    "destino": "/notifications",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager",
-    "operator"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/NotificationsPage.tsx"
@@ -9845,11 +9592,7 @@
    "rotulo": "Documentos Técnicos",
    "destino": "/documents",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/DocumentsPage.tsx"
@@ -9858,11 +9601,7 @@
    "rotulo": "Eficiência Operacional",
    "destino": "/efficiency",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/EfficiencyDashboard.tsx"
@@ -9871,10 +9610,7 @@
    "rotulo": "Fila de Espera",
    "destino": "/pending",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/PendingQueue.tsx"
@@ -9883,12 +9619,7 @@
    "rotulo": "Gamificação",
    "destino": "/gamification",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager",
-    "operator"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/GamificationPage.tsx"
@@ -9897,11 +9628,7 @@
    "rotulo": "Gestão de Máquinas",
    "destino": "/machines",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/MachinesPage.tsx"
@@ -9910,11 +9637,7 @@
    "rotulo": "Gestão de Operadores",
    "destino": "/operators",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/OperatorsPage.tsx"
@@ -9959,12 +9682,7 @@
    "rotulo": "Kanban Board",
    "destino": "/kanban",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager",
-    "operator"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/KanbanBoard.tsx"
@@ -9973,11 +9691,7 @@
    "rotulo": "KPIs Dashboard",
    "destino": "/kpis",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/KPIDashboard.tsx"
@@ -10013,11 +9727,7 @@
    "rotulo": "OEE Dashboard",
    "destino": "/oee",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/OEEDashboard.tsx"
@@ -10026,12 +9736,7 @@
    "rotulo": "Passagem de Turno",
    "destino": "/shift-handover",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager",
-    "operator"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/ShiftHandoverPage.tsx"
@@ -10058,11 +9763,7 @@
    "rotulo": "Rastreabilidade",
    "destino": "/traceability",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/TraceabilityPage.tsx"
@@ -10089,12 +9790,7 @@
    "rotulo": "Scanner QR Code",
    "destino": "/scanner",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager",
-    "operator"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/QRScannerPage.tsx"
@@ -10103,11 +9799,7 @@
    "rotulo": "Segurança",
    "destino": "/security",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/SecurityDashboard.tsx"
@@ -10116,11 +9808,7 @@
    "rotulo": "SPC Dashboard",
    "destino": "/spc",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/SPCDashboard.tsx"
@@ -10138,11 +9826,7 @@
    "rotulo": "TPM Dashboard",
    "destino": "/tpm",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/TPMDashboard.tsx"
@@ -10158,12 +9842,12 @@
   },
   {
    "rotulo": "Voltar",
-   "destino": "/",
+   "destino": "#",
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/MobileNavigation.tsx",
-   "resolve_para": "src/pages/Index.tsx"
+   "resolve_para": null
   },
   {
    "rotulo": "BI Executivo",
@@ -10504,19 +10188,6 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
    "resolve_para": "src/pages/MasterAPIPage.tsx"
-  },
-  {
-   "rotulo": "Monitoramento",
-   "destino": "/admin/monitoring",
-   "grupo": "Sistema",
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
-   "resolve_para": "src/pages/SystemMonitoringPage.tsx"
   },
   {
    "rotulo": "Qualidade de Código",
