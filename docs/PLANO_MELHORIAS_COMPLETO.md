@@ -428,27 +428,24 @@ Buscar e substituir textos hardcoded por chaves i18n:
 ### Sprint 3 (Semana 3) — Limpeza
 | ID | Tarefa | Esforço | Status |
 |----|--------|---------|--------|
-| 5 | Remover testes .test.ts duplicados | 2h | ✅ DONE |
-| 6 | Consolidar stories duplicadas | 1h | ✅ DONE |
+| 5 | Remover testes .test.ts duplicados | 2h | ⬜ TODO |
+| 6 | Consolidar stories duplicadas | 1h | ⬜ TODO |
 
 ### Sprint 4 (Semana 4) — UX
 | ID | Tarefa | Esforço | Status |
 |----|--------|---------|--------|
-| 7.1 | Card glassmorphism variant | 1h | ✅ DONE |
-| 7.2 | Sidebar hover effects | 2h | ✅ DONE |
-| 7.3 | Table zebra striping | 30min | ✅ DONE |
-| 7.4 | Button feedback | 1h | ✅ DONE |
+| 7.1 | Card glassmorphism variant | 1h | ⬜ TODO |
+| 7.2 | Sidebar hover effects | 2h | ⬜ TODO |
+| 7.3 | Table zebra striping | 30min | ⬜ TODO |
+| 7.4 | Button feedback | 1h | ⬜ TODO |
 
 ### Sprint 5+ (Contínuo) — Performance & A11y
 | ID | Tarefa | Esforço | Status |
 |----|--------|---------|--------|
-| 8.1 | Skip links | 30min | ✅ DONE |
-| 8.2 | Focus visible | 30min | ✅ DONE |
-| 9.1 | Code splitting | 4h | ✅ DONE |
-| 9.2 | Virtualização (Traceability) | 8h | ✅ DONE |
-| 8.3 | ARIA Labels & A11y Audit | 2h | ✅ DONE |
-| 9.3 | Memoização de Componentes | 4h | ✅ DONE |
-| 15 | SEO & Meta Tags | 1h | ✅ DONE |
+| 8.1 | Skip links | 30min | ⬜ TODO |
+| 8.2 | Focus visible | 30min | ⬜ TODO |
+| 9.1 | Code splitting | 4h | ⬜ TODO |
+| 9.2 | Virtualização | 8h | ⬜ TODO |
 
 ---
 
