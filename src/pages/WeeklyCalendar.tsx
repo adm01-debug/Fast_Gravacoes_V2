@@ -13,11 +13,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { cn } from '@/lib/utils';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { DbJob } from '@/hooks/useJobs';
-import { JobStatus } from '@/types/scheduling';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { mockJobs, machines, techniques, getTechniqueById } from '@/data/mockData';
+import { Job, JobStatus } from '@/types/scheduling';
 
 const statusColors: Record<JobStatus, string> = {
   queue: 'bg-status-queue/80 border-status-queue',
@@ -46,10 +43,8 @@ const statusLabels: Record<JobStatus, string> = {
 export default function WeeklyCalendar() {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [selectedTechnique, setSelectedTechnique] = useState<string>('all');
-  const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
+  const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const { jobs, techniques, machines, isLoading, getTechniqueById } = useSchedulingData();
 
   const weekStart = startOfWeek(selectedDate, { weekStartsOn: 1 }); // Monday
   const weekEnd = endOfWeek(selectedDate, { weekStartsOn: 1 });
@@ -61,38 +56,36 @@ export default function WeeklyCalendar() {
 
   // Filter jobs for the week
   const weekJobs = useMemo(() => {
-    return jobs.filter(job => {
-      if (!job.scheduled_date) return false;
-      const jobDate = new Date(job.scheduled_date);
+    return mockJobs.filter(job => {
+      const jobDate = new Date(job.scheduledDate);
       const isInWeek = jobDate >= weekStart && jobDate <= weekEnd;
       
       if (selectedTechnique !== 'all') {
-        return isInWeek && job.technique_id === selectedTechnique;
+        return isInWeek && job.techniqueId === selectedTechnique;
       }
       return isInWeek;
     });
-  }, [jobs, weekStart, weekEnd, selectedTechnique]);
+  }, [weekStart, weekEnd, selectedTechnique]);
 
   // Filter machines by technique
   const filteredMachines = useMemo(() => {
     if (selectedTechnique === 'all') return machines.slice(0, 20); // Limit for performance
-    return machines.filter(m => m.technique_id === selectedTechnique);
-  }, [machines, selectedTechnique]);
+    return machines.filter(m => m.techniqueId === selectedTechnique);
+  }, [selectedTechnique]);
 
   // Group jobs by machine and day
   const jobsByMachineAndDay = useMemo(() => {
-    const grouped: Record<string, Record<string, DbJob[]>> = {};
+    const grouped: Record<string, Record<string, Job[]>> = {};
     
     weekJobs.forEach(job => {
-      if (!job.machine_id || !job.scheduled_date) return;
-      if (!grouped[job.machine_id]) {
-        grouped[job.machine_id] = {};
+      if (!grouped[job.machineId]) {
+        grouped[job.machineId] = {};
       }
-      const dayKey = format(new Date(job.scheduled_date), 'yyyy-MM-dd');
-      if (!grouped[job.machine_id][dayKey]) {
-        grouped[job.machine_id][dayKey] = [];
+      const dayKey = format(new Date(job.scheduledDate), 'yyyy-MM-dd');
+      if (!grouped[job.machineId][dayKey]) {
+        grouped[job.machineId][dayKey] = [];
       }
-      grouped[job.machine_id][dayKey].push(job);
+      grouped[job.machineId][dayKey].push(job);
     });
     
     return grouped;
@@ -107,7 +100,7 @@ export default function WeeklyCalendar() {
     return jobsByMachineAndDay[machineId]?.[dayKey] || [];
   };
 
-  const handleJobClick = (job: DbJob) => {
+  const handleJobClick = (job: Job) => {
     setSelectedJob(job);
     setIsModalOpen(true);
   };
@@ -119,22 +112,20 @@ export default function WeeklyCalendar() {
         open={isModalOpen} 
         onOpenChange={setIsModalOpen} 
       />
-      <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up">
-        <Breadcrumbs />
-        
+      <div className="space-y-6 animate-fade-in-up">
         {/* Header */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-display font-bold gradient-text">Calendário Semanal</h1>
+            <h1 className="text-2xl font-display font-bold gradient-text">Calendário Semanal</h1>
             <p className="text-muted-foreground text-sm mt-1">
               Visualização panorâmica da semana por máquina
             </p>
           </div>
           
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="flex items-center gap-3">
             {/* Technique Filter */}
             <Select value={selectedTechnique} onValueChange={setSelectedTechnique}>
-              <SelectTrigger className="w-full sm:w-[180px] bg-card border-border/40">
+              <SelectTrigger className="w-[180px] bg-card border-border/40">
                 <Filter className="w-4 h-4 mr-2 text-muted-foreground" />
                 <SelectValue placeholder="Filtrar técnica" />
               </SelectTrigger>
@@ -147,21 +138,21 @@ export default function WeeklyCalendar() {
             </Select>
 
             {/* Week Navigation */}
-            <div className="flex items-center justify-between sm:justify-start gap-1 bg-card border border-border/40 rounded-lg p-1 w-full sm:w-auto">
+            <div className="flex items-center gap-1 bg-card border border-border/40 rounded-lg p-1">
               <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handlePrevWeek}>
                 <ChevronLeft className="h-4 w-4" />
               </Button>
               
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="ghost" className="h-8 px-2 sm:px-3 gap-1 sm:gap-2 flex-1 sm:flex-initial">
+                  <Button variant="ghost" className="h-8 px-3 gap-2">
                     <CalendarIcon className="h-4 w-4" />
-                    <span className="font-medium text-xs sm:text-sm">
+                    <span className="font-medium text-sm">
                       {format(weekStart, "dd MMM", { locale: ptBR })} - {format(weekEnd, "dd MMM", { locale: ptBR })}
                     </span>
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="center">
+                <PopoverContent className="w-auto p-0" align="end">
                   <Calendar
                     mode="single"
                     selected={selectedDate}
@@ -175,29 +166,28 @@ export default function WeeklyCalendar() {
               <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleNextWeek}>
                 <ChevronRight className="h-4 w-4" />
               </Button>
-              
-              <Button 
-                variant="outline" 
-                size="sm" 
-                onClick={handleToday}
-                className="border-border/40 ml-1 text-xs sm:text-sm"
-              >
-                <span className="hidden xs:inline">Esta </span>Semana
-              </Button>
             </div>
+            
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={handleToday}
+              className="border-border/40"
+            >
+              Esta Semana
+            </Button>
           </div>
         </div>
 
         {/* Weekly Grid */}
         <Card className="bg-card border border-border/40 rounded-xl overflow-hidden">
-          <CardHeader className="border-b border-border/40 pb-3 px-3 sm:px-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <CardTitle className="text-sm sm:text-lg font-display gradient-text flex items-center gap-2">
-                <CalendarDays className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
-                <span className="hidden sm:inline">Semana {format(weekStart, "ww", { locale: ptBR })} de {format(weekStart, "yyyy")}</span>
-                <span className="sm:hidden">Sem. {format(weekStart, "ww", { locale: ptBR })}/{format(weekStart, "yyyy")}</span>
+          <CardHeader className="border-b border-border/40 pb-3">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-lg font-display gradient-text flex items-center gap-2">
+                <CalendarDays className="w-5 h-5" />
+                Semana {format(weekStart, "ww", { locale: ptBR })} de {format(weekStart, "yyyy")}
               </CardTitle>
-              <Badge variant="outline" className="border-primary/30 text-primary w-fit">
+              <Badge variant="outline" className="border-primary/30 text-primary">
                 {weekJobs.length} agendamento{weekJobs.length !== 1 ? 's' : ''}
               </Badge>
             </div>
@@ -234,7 +224,7 @@ export default function WeeklyCalendar() {
 
                 {/* Machine Rows */}
                 {filteredMachines.map((machine, index) => {
-                  const technique = getTechniqueById(machine.technique_id);
+                  const technique = getTechniqueById(machine.techniqueId);
                   
                   return (
                     <div 
@@ -253,7 +243,7 @@ export default function WeeklyCalendar() {
                         <div className="min-w-0">
                           <div className="text-sm font-semibold text-foreground">{machine.code}</div>
                           <div className="text-xs text-muted-foreground truncate">
-                            {technique?.short_name}
+                            {technique?.shortName}
                           </div>
                         </div>
                       </div>
@@ -279,11 +269,11 @@ export default function WeeklyCalendar() {
                                       className={cn(
                                         "px-1.5 py-1 rounded text-xs font-medium truncate cursor-pointer",
                                         "border transition-all duration-200 hover:scale-[1.02]",
-                                        statusColors[job.status as JobStatus]
+                                        statusColors[job.status]
                                       )}
                                     >
                                       <span className="text-white/90">
-                                        {job.order_number.replace('OS-2024-', '')}
+                                        {job.orderNumber.replace('OS-2024-', '')}
                                       </span>
                                     </div>
                                   </TooltipTrigger>
@@ -292,15 +282,15 @@ export default function WeeklyCalendar() {
                                     className="bg-card border-border/40 shadow-xl max-w-xs"
                                   >
                                     <div className="space-y-1.5">
-                                      <div className="font-semibold text-foreground">{job.order_number}</div>
+                                      <div className="font-semibold text-foreground">{job.orderNumber}</div>
                                       <div className="text-sm text-muted-foreground">{job.client}</div>
                                       <div className="text-sm">{job.product}</div>
                                       <div className="flex items-center gap-2 text-xs">
                                         <span className="text-muted-foreground">
-                                          {job.start_time || '00:00'} - {job.end_time || '00:00'}
+                                          {job.startTime} - {job.endTime}
                                         </span>
                                         <Badge variant="outline" className="text-xs">
-                                          {statusLabels[job.status as JobStatus]}
+                                          {statusLabels[job.status]}
                                         </Badge>
                                       </div>
                                       <div className="text-xs text-muted-foreground">
@@ -336,16 +326,16 @@ export default function WeeklyCalendar() {
 
         {/* Legend */}
         <Card className="bg-card border border-border/40 rounded-xl">
-          <CardContent className="py-3 sm:py-4 px-3 sm:px-6">
-            <div className="flex flex-wrap items-center gap-2 sm:gap-4">
-              <span className="text-xs font-medium text-muted-foreground uppercase w-full sm:w-auto">Legenda:</span>
+          <CardContent className="py-4">
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="text-xs font-medium text-muted-foreground uppercase">Legenda:</span>
               {Object.entries(statusLabels).slice(0, 6).map(([status, label]) => (
-                <div key={status} className="flex items-center gap-1.5 sm:gap-2">
+                <div key={status} className="flex items-center gap-2">
                   <div className={cn(
-                    "w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-sm border",
+                    "w-3 h-3 rounded-sm border",
                     statusColors[status as JobStatus]
                   )} />
-                  <span className="text-[10px] sm:text-xs text-muted-foreground">{label}</span>
+                  <span className="text-xs text-muted-foreground">{label}</span>
                 </div>
               ))}
             </div>
