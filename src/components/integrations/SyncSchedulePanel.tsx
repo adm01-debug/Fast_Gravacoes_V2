@@ -22,25 +22,13 @@ import { CalendarClock, Play, Trash2 } from "lucide-react";
  * (migration INT-02), que chama a função de sync no horário escolhido.
  */
 
-type Integracao = "cadastros" | "erp";
+type Integracao = "bitrix24" | "erp";
 type Horario = "15min" | "1hora" | "6horas" | "diario";
 
-/**
- * `agendavel: false` = continua aparecendo na lista de agendamentos ja gravados
- * (para o dono rodar ou remover), mas nao se oferece mais para agendar de novo.
- */
-const INTEGRACOES: { id: Integracao; nome: string; agendavel: boolean }[] = [
-  {
-    id: "cadastros",
-    nome: "Cadastros (Singu, Promo Gifts, DP)",
-    agendavel: true,
-  },
-  // Nome legado do mesmo sync: antes de 20261217021000 a agenda "ERP API"
-  // chamava `/erp-api?action=jobs`, que so devolvia a documentacao da API.
-  { id: "erp", nome: "ERP API (espelho de cadastros)", agendavel: false },
+const INTEGRACOES: { id: Integracao; nome: string }[] = [
+  { id: "bitrix24", nome: "Bitrix24" },
+  { id: "erp", nome: "ERP API" },
 ];
-
-const AGENDAVEIS = INTEGRACOES.filter((i) => i.agendavel);
 
 const HORARIOS: { id: Horario; nome: string }[] = [
   { id: "15min", nome: "A cada 15 minutos" },
@@ -63,7 +51,7 @@ const quando = (iso: string | null) =>
 
 export function SyncSchedulePanel() {
   const queryClient = useQueryClient();
-  const [integracao, setIntegracao] = React.useState<Integracao>("cadastros");
+  const [integracao, setIntegracao] = React.useState<Integracao>("bitrix24");
   const [horario, setHorario] = React.useState<Horario>("1hora");
 
   const agendaQuery = useQuery({
@@ -122,13 +110,8 @@ export function SyncSchedulePanel() {
       recarregar();
     },
     onError: (e: unknown) => {
-      // `supabase.functions.invoke` devolve "Edge Function returned a non-2xx
-      // status code" em qualquer 5xx: texto técnico, em inglês e sem causa. O
-      // título fica em PT-BR e a mensagem crua vira detalhe, para diagnóstico.
       const msg = e instanceof Error ? e.message : "";
-      toast.error("Não foi possível disparar a sincronização.", {
-        description: msg || undefined,
-      });
+      toast.error(msg || "Falha ao disparar a sincronização.");
     },
   });
 
@@ -153,7 +136,7 @@ export function SyncSchedulePanel() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {AGENDAVEIS.map((i) => (
+                {INTEGRACOES.map((i) => (
                   <SelectItem key={i.id} value={i.id}>{i.nome}</SelectItem>
                 ))}
               </SelectContent>
