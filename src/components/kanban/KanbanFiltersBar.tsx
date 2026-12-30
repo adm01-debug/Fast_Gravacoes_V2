@@ -1,15 +1,14 @@
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Toggle } from '@/components/ui/toggle';
 import {
   Search, Filter, LayoutGrid, List, Layers,
   AlertCircle, ArrowUp, ArrowDown, Minus, X, Plus, Wand2
 } from 'lucide-react';
-import { DbMachine } from '@/hooks/useJobs';
+import { DbMachine } from '@/features/jobs';
 import { useNavigate } from 'react-router-dom';
-import { useSmartSequencing } from '@/hooks/useSmartSequencing';
+import { useSmartSequencing } from '@/features/jobs';
 import { toast } from 'sonner';
 
 export type ViewMode = 'expanded' | 'compact';
@@ -143,7 +142,7 @@ export function KanbanFiltersBar({
             <Wand2 className="h-4 w-4 group-hover:rotate-12 transition-transform" />
             <span className="hidden sm:inline">IA Otimizar</span>
             {hasSuggestions && (
-              <span className="absolute inset-0 bg-primary/10 animate-pulse-glow pointer-events-none" />
+              <span className="absolute inset-0 bg-primary/10 motion-safe:animate-pulse-glow pointer-events-none" />
             )}
           </Button>
 
