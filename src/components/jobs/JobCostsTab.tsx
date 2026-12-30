@@ -7,7 +7,7 @@ import {
   Pie,
   Cell,
   ResponsiveContainer,
-  Tooltip as RechartsTooltip } from '@/lib/recharts';
+  Tooltip as RechartsTooltip, type ValueType } from '@/lib/recharts';
 
 interface JobCostsTabProps {
   jobId: string;
@@ -46,7 +46,7 @@ export function JobCostsTab({ jobId }: JobCostsTabProps) {
     );
   }
 
-  const chartData = summary.cost_breakdown.map((item, index) => ({
+  const chartData = summary.cost_breakdown.map((item, _index) => ({
     name: item.pool_name,
     value: item.amount,
     percentage: item.percentage
@@ -108,11 +108,34 @@ export function JobCostsTab({ jobId }: JobCostsTabProps) {
                   ))}
                 </Pie>
                 <RechartsTooltip
-                  formatter={(value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)}
+                  formatter={(value: ValueType) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)}
                   contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px', fontSize: '12px' }}
                 />
               </RechartsPieChart>
             </ResponsiveContainer>
+        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            Ver dados em tabela
+          </summary>
+          <div className="overflow-x-auto px-3 pb-3">
+            <table className="w-full text-[10px]">
+              <caption className="sr-only">Custos da OS por item</caption>
+              <thead>
+                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Item</th><th scope="col" className="py-1 text-right">Valor</th><th scope="col" className="py-1 text-right">%</th></tr>
+              </thead>
+              <tbody>
+              {(chartData || []).map((d, i) => (
+                <tr key={`tab-${i}`} className="border-t border-white/5">
+                  <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
+                <td className="py-1 text-right">{new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(d.value)}</td>
+                <td className="py-1 text-right">{d.percentage.toFixed(1)}</td>
+                </tr>
+              ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
           </div>
 
           <div className="space-y-2">
