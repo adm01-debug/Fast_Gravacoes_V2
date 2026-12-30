@@ -1,4 +1,11 @@
 import { useCallback, useRef } from 'react';
+import { isSoundEnabled } from '@/lib/soundFeedback';
+
+type BrowserAudioWindow = Window & {
+  AudioContext?: typeof AudioContext;
+  webkitAudioContext?: typeof AudioContext;
+};
+
 
 type SoundType = 'delayed' | 'buffer' | 'bottleneck' | 'statusChange' | 'complete' | 'scan' | 'alert';
 
@@ -66,14 +73,29 @@ export const useNotificationSounds = () => {
   const isEnabledRef = useRef<boolean>(true);
 
   const getAudioContext = useCallback(() => {
-    if (!audioContextRef.current) {
-      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+    if (audioContextRef.current) return audioContextRef.current;
+
+    const audioWindow = window as BrowserAudioWindow;
+    const AudioContextConstructor = audioWindow.AudioContext ?? audioWindow.webkitAudioContext;
+    if (!AudioContextConstructor) return null;
+
+    try {
+      const ctx = new AudioContextConstructor();
+      // Chrome suspends AudioContexts created without a user gesture.
+      // Try to resume it (silently no-ops if it can't).
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      audioContextRef.current = ctx;
+      return ctx;
+    } catch {
+      return null;
     }
-    return audioContextRef.current;
   }, []);
 
   const playTone = useCallback((frequency: number, duration: number, type: OscillatorType, volume: number = 0.2) => {
     const ctx = getAudioContext();
+    if (!ctx) return;
     const oscillator = ctx.createOscillator();
     const gainNode = ctx.createGain();
 
@@ -91,7 +113,9 @@ export const useNotificationSounds = () => {
   }, [getAudioContext]);
 
   const playSound = useCallback((soundType: SoundType) => {
-    if (!isEnabledRef.current) return;
+    // Opt-out unificado (user-preferences + app-settings-<uid>) em cima da
+    // chave própria 'notification_sounds_enabled' — qualquer um silencia.
+    if (!isEnabledRef.current || !isSoundEnabled()) return;
 
     const config = soundConfigs[soundType];
     if (!config) return;
@@ -113,10 +137,8 @@ export const useNotificationSounds = () => {
       } else {
         playTone(config.frequency, config.duration, config.type, config.volume || 0.2);
       }
-    } catch (error) {
-      if (import.meta.env.DEV) {
-
-      }
+    } catch {
+      // Som de notificação é opcional; ignora se a Web Audio API falhar.
     }
   }, [playTone]);
 

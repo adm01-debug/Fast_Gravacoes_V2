@@ -11,7 +11,8 @@ import {
   Cpu,
   CheckCircle2
 } from "lucide-react";
-import { useBottleneckPrediction, BottleneckAlert } from "@/features/analytics/hooks/useBottleneckPrediction";
+import { useBottleneckPrediction, BottleneckAlert } from "@/features/analytics";
+
 
 interface AlertCardProps {
   alert: BottleneckAlert;
@@ -127,7 +128,7 @@ const AlertCard = memo(function AlertCard({ alert }: AlertCardProps) {
 AlertCard.displayName = 'AlertCard';
 
 function BottleneckWidgetComponent() {
-  const { alerts, criticalCount, warningCount, infoCount, isLoading } = useBottleneckPrediction();
+  const { alerts, criticalCount, warningCount, isLoading } = useBottleneckPrediction();
 
   const totalAlerts = useMemo(() => alerts.length, [alerts]);
 
