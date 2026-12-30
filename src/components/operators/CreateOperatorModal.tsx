@@ -1,14 +1,20 @@
-import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useCallback, useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
+import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 import { useQueryClient } from '@tanstack/react-query';
+import { QUERY_KEYS } from '@/lib/queryConfig';
 import { Loader2, UserPlus } from 'lucide-react';
 import { PasswordStrengthIndicator } from '@/components/auth/PasswordStrengthIndicator';
+import { newPasswordSchema } from '@/lib/passwordPolicy';
+
+const FORMULARIO_OPERADOR_VAZIO = { full_name: '', email: '', password: '', phone: '' };
 
 interface CreateOperatorModalProps {
   open: boolean;
@@ -36,6 +42,16 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
   });
   const [errors, setErrors] = useState<FormErrors>({});
 
+  // A.18.43: cadastro de operador digitado pela metade sumia ao sair da tela.
+  const sujo = Object.entries(formData).some(
+    ([chave, valor]) => valor !== FORMULARIO_OPERADOR_VAZIO[chave as keyof typeof FORMULARIO_OPERADOR_VAZIO]
+  );
+  const descartar = useCallback(() => {
+    setFormData(FORMULARIO_OPERADOR_VAZIO);
+    setErrors({});
+  }, []);
+  useDirtyForm(open && sujo, descartar);
+
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
 
@@ -53,8 +69,11 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
 
     if (!formData.password) {
       newErrors.password = 'Senha é obrigatória';
-    } else if (formData.password.length < 6) {
-      newErrors.password = 'Senha deve ter pelo menos 6 caracteres';
+    } else {
+      const parsed = newPasswordSchema().safeParse(formData.password);
+      if (!parsed.success) {
+        newErrors.password = parsed.error.issues[0].message;
+      }
     }
 
     if (formData.phone && !PHONE_REGEX.test(formData.phone.replace(/\s/g, ''))) {
@@ -67,7 +86,7 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
@@ -76,7 +95,7 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
 
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      
+
       const response = await supabase.functions.invoke('create-operator', {
         body: formData,
       });
@@ -85,17 +104,18 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
         throw new Error(response.error.message);
       }
 
-      if (response.data?.error) {
-        throw new Error(response.data.error);
+      const apiError = response.data?.error;
+      if (apiError) {
+        // Erros novos (middleware comum) trazem {code,message}; antigos, string.
+        throw new Error(typeof apiError === 'string' ? apiError : apiError.message);
       }
 
       toast.success('Operador criado com sucesso!');
-      queryClient.invalidateQueries({ queryKey: ['operators'] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.OPERATORS });
       onOpenChange(false);
       setFormData({ full_name: '', email: '', password: '', phone: '' });
-    } catch (error: any) {
-      console.error('Error creating operator:', error);
-      toast.error(error.message || 'Erro ao criar operador');
+    } catch (error) {
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao criar operador');
     } finally {
       setIsLoading(false);
     }
@@ -109,6 +129,9 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
             <UserPlus className="h-5 w-5" />
             Criar Novo Operador
           </DialogTitle>
+          <DialogDescription>
+            Preencha os dados abaixo para cadastrar um novo operador no sistema.
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -158,7 +181,7 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
                 setFormData({ ...formData, password: e.target.value });
                 if (errors.password) setErrors({ ...errors, password: undefined });
               }}
-              placeholder="Mínimo 6 caracteres"
+              placeholder="Mínimo 8 caracteres"
               disabled={isLoading}
               className={errors.password ? 'border-destructive' : ''}
             />
