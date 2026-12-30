@@ -5,7 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
 
   FileDown,
-
+  Layers,
   History } from 'lucide-react';
 import {
   useTechnicalSheetDetails,
@@ -19,6 +19,7 @@ import { toast } from 'sonner';
 import { TechnicalSheetHeader } from '@/components/knowledge/TechnicalSheetHeader';
 import { TechnicalSheetTab } from '@/components/knowledge/TechnicalSheetTab';
 import { TechnicalSheetHistoryTab } from '@/components/knowledge/TechnicalSheetHistoryTab';
+import { TechnicalSheetVersionsTab } from '@/components/knowledge/TechnicalSheetVersionsTab';
 
 interface TechnicalSheetViewerProps {
   sheetId: string;
@@ -28,7 +29,7 @@ interface TechnicalSheetViewerProps {
 
 export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: TechnicalSheetViewerProps) => {
   const { sheet, steps, sheetMaterials, tips, isLoading } = useTechnicalSheetDetails(sheetId);
-  const { data: auditLogs = [], isLoading: isLoadingAudit } = useTechnicalSheetAudit(sheetId);
+  const { data: auditLogs = [], isLoading: isLoadingAudit, isError: isAuditError } = useTechnicalSheetAudit(sheetId);
   const { data: favorites = [] } = useTechnicalSheetFavorites();
   const { items: inventoryItems } = useInventory();
   const { toggleFavorite } = useTechnicalSheetMutations();
@@ -193,7 +194,7 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
         <CardContent className="flex-1 overflow-hidden p-0">
           <Tabs defaultValue="sheet" className="h-full flex flex-col">
             <div className="px-6 pt-2">
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="sheet" className="gap-2">
                   <FileDown className="h-4 w-4" />
                   Ficha Técnica
@@ -201,6 +202,10 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
                 <TabsTrigger value="history" className="gap-2">
                   <History className="h-4 w-4" />
                   Histórico de Auditoria
+                </TabsTrigger>
+                <TabsTrigger value="versions" className="gap-2">
+                  <Layers className="h-4 w-4" />
+                  Versões
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -225,6 +230,14 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
               <TechnicalSheetHistoryTab
                 auditLogs={auditLogs}
                 isLoading={isLoadingAudit}
+                isError={isAuditError}
+              />
+            </TabsContent>
+
+            <TabsContent value="versions" className="flex-1 overflow-hidden m-0 border-none p-0">
+              <TechnicalSheetVersionsTab
+                sheetId={sheetId}
+                currentSheet={sheet as unknown as Record<string, unknown>}
               />
             </TabsContent>
           </Tabs>
