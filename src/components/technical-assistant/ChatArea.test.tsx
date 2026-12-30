@@ -8,6 +8,9 @@ import type { TechnicalMessage } from '@/hooks/useTechnicalConversations';
 vi.mock('@/features/jobs/hooks/useJobs', () => ({
   useJobs: () => ({ data: [], isLoading: false, error: null }),
 }));
+vi.mock('@/hooks/useTechnicalMessageFeedback', () => ({
+  useTechnicalMessageFeedback: () => ({ votos: new Map(), votar: { mutate: vi.fn() } }),
+}));
 // As faixas das fichas tecnicas vem de useTechnicalSheets (A.11.44); aqui o
 // foco e a barra de acoes, entao a lista entra vazia.
 vi.mock('@/hooks/useTechnicalSheets', () => ({
