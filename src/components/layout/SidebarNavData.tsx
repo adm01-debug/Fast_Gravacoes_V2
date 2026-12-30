@@ -1,10 +1,10 @@
 import React from 'react';
 import {
-  Calendar, CalendarDays, LayoutGrid, List, AlertTriangle, Settings, Users,
+  Calendar, CalendarDays, CalendarRange, LayoutGrid, List, AlertTriangle, Settings, Users,
   Home, Plus, BarChart3, Gauge, Coins, Wrench, Brain, Code2, UserCircle,
   Zap, Bot, QrCode, RefreshCw, BookOpen, Palette, Download, Bell,
   ArrowRightLeft, Package, Activity, FileDown, Trophy, BatteryCharging,
-  FileText, Cog, TrendingUp, Cpu
+  FileText, Cog, TrendingUp, Cpu, ShieldCheck, Truck
 } from 'lucide-react';
 
 export interface NavItem {
@@ -27,6 +27,7 @@ export const navGroups: NavGroup[] = [
   { id: 'planning', icon: Calendar, label: 'Planejamento', items: [
     { icon: Calendar, label: 'Calendário Diário', href: '/calendar/daily' },
     { icon: CalendarDays, label: 'Calendário Semanal', href: '/calendar/weekly' },
+    { icon: CalendarRange, label: 'Calendário Mensal', href: '/calendar/monthly' },
     { icon: LayoutGrid, label: 'Kanban', href: '/kanban' },
     { icon: List, label: 'Pendências', href: '/pending' },
   ]},
@@ -45,6 +46,7 @@ export const navGroups: NavGroup[] = [
     { icon: ArrowRightLeft, label: 'Comparativo Máquinas', href: '/machines/compare' },
     { icon: BatteryCharging, label: 'Energia', href: '/energy' },
     { icon: Package, label: 'Rastreabilidade', href: '/traceability' },
+    { icon: Truck, label: 'Logística', href: '/logistics' },
   ]},
   { id: 'team', icon: Users, label: 'Equipe', items: [
     { icon: Users, label: 'Operadores', href: '/operators' },
@@ -63,6 +65,7 @@ export const navGroups: NavGroup[] = [
   { id: 'system', icon: Cog, label: 'Sistema', items: [
     { icon: AlertTriangle, label: 'Alertas', href: '/alerts' },
     { icon: Bell, label: 'Notificações', href: '/notifications' },
+    { icon: ShieldCheck, label: 'Trilha de Auditoria', href: '/audit' },
     { icon: QrCode, label: 'Scanner QR', href: '/scanner' },
     { icon: Settings, label: 'Configurações', href: '/settings' },
   ]},
