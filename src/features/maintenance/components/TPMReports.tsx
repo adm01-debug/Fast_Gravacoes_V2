@@ -1,19 +1,25 @@
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FileDown, FileText, Table as TableIcon, Calendar, Filter, Archive } from 'lucide-react';
+import { FileDown, FileText, Table as TableIcon, Calendar, Filter, Activity, Archive } from 'lucide-react';
 import JSZip from 'jszip';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useMTBFMTTR } from '@/features/production';
 import { format, subDays } from 'date-fns';
+import { jsPDF } from 'jspdf';
+import 'jspdf-autotable';
+import { UserOptions } from 'jspdf-autotable';
+
+interface jsPDFWithAutoTable extends jsPDF {
+  autoTable: (options: UserOptions) => jsPDF;
+}
 import { downloadWorkbook, objectsToRows } from '@/lib/excel';
 import { saveAs } from 'file-saver';
 import { toast } from 'sonner';
 
 export function TPMReports() {
-  const campoUid = useId();
   const { machines, records, maintenanceTypes } = useTPM();
   const [selectedMachineId, setSelectedMachineId] = useState<string>('all');
   const [period, setPeriod] = useState<string>('30');
@@ -35,14 +41,10 @@ export function TPMReports() {
     return filtered;
   };
 
-  const generatePDF = async () => {
+  const generatePDF = () => {
     setIsGenerating(true);
     try {
       const filteredRecords = getFilteredRecords();
-      const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
-        import('jspdf'),
-        import('jspdf-autotable'),
-      ]);
       const doc = new jsPDF();
       const machineName = selectedMachineId === 'all' ? 'Todas as Máquinas' : machines.find(m => m.id === selectedMachineId)?.name;
 
@@ -91,7 +93,7 @@ export function TPMReports() {
         r.adjustment_parameters ? `Passadas: ${r.adjustment_parameters.squeegee_passes || '-'}\nPressão: ${r.adjustment_parameters.pressure || '-'}\nVelocidade: ${r.adjustment_parameters.speed || '-'}\nTemp: ${r.adjustment_parameters.temperature || '-'}` : '-'
       ]);
 
-      autoTable(doc, {
+      (doc as jsPDFWithAutoTable).autoTable({
         startY: 70,
         head: [['Data', 'Máquina', 'Tipo', 'Status', 'Executado por', 'Downtime', 'Regulagem']],
         body: tableData,
@@ -235,11 +237,11 @@ export function TPMReports() {
       <CardContent className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-1`} className="flex items-center gap-2">
+            <Label className="flex items-center gap-2">
               <Filter className="h-4 w-4" /> Máquina
             </Label>
             <Select value={selectedMachineId} onValueChange={setSelectedMachineId}>
-              <SelectTrigger id={`${campoUid}-1`}>
+              <SelectTrigger>
                 <SelectValue placeholder="Todas as máquinas" />
               </SelectTrigger>
               <SelectContent>
@@ -252,11 +254,11 @@ export function TPMReports() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-2`} className="flex items-center gap-2">
+            <Label className="flex items-center gap-2">
               <Calendar className="h-4 w-4" /> Período
             </Label>
             <Select value={period} onValueChange={setPeriod}>
-              <SelectTrigger id={`${campoUid}-2`}>
+              <SelectTrigger>
                 <SelectValue placeholder="Selecione o período" />
               </SelectTrigger>
               <SelectContent>
