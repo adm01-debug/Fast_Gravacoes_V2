@@ -1,4 +1,4 @@
-import { z } from "npm:zod";
+import { z } from "npm:zod@4.6.7";
 
 export const webhookPayloadSchema = z.object({
   source: z.string().min(1, "Source is required"),
