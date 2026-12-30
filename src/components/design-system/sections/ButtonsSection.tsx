@@ -1,7 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CodeBlock } from '@/components/ui/code-block';
-import { Trophy, Check, X, Target, Star, Plus, Trash2, Sparkles, Zap } from 'lucide-react';
+import { Trophy, Check, X, Target, Star, Plus, Trash2, Zap } from 'lucide-react';
 
 export function ButtonsSection() {
   return (
@@ -17,7 +17,7 @@ export function ButtonsSection() {
               <CardContent className="space-y-6">
                 {/* Standard Variants */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Padrão</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Padrão</h3>
                   <div className="flex flex-wrap gap-3">
                     <Button variant="default">Default</Button>
                     <Button variant="secondary">Secondary</Button>
@@ -48,7 +48,7 @@ export function ButtonsSection() {
 
                 {/* Gaming/Gradient Variants */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Gaming/Gradiente</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Gaming/Gradiente</h3>
                   <div className="flex flex-wrap gap-3">
                     <Button variant="gradient">Gradient</Button>
                     <Button variant="gradient-subtle">Gradient Subtle</Button>
@@ -77,7 +77,7 @@ export function ButtonsSection() {
 
                 {/* Gradient States */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Estados de Gradiente</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Estados de Gradiente</h3>
                   <p className="text-sm text-muted-foreground">Os botões gradient agora possuem transições de cor para estados hover, active e disabled.</p>
                   <div className="flex flex-wrap gap-3 items-center">
                     <Button variant="gradient">Normal</Button>
@@ -109,7 +109,7 @@ className="gradient-primary-subtle"`}
 
                 {/* With Shimmer */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Com Efeito Shimmer</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Com Efeito Shimmer</h3>
                   <div className="flex flex-wrap gap-3">
                     <Button variant="gradient" shimmer>Gradient + Shimmer</Button>
                     <Button variant="default" shimmer>Default + Shimmer</Button>
@@ -124,7 +124,7 @@ className="gradient-primary-subtle"`}
 
                 {/* Sizes */}
                 <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tamanhos</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tamanhos</h3>
                   <div className="flex flex-wrap items-center gap-3">
                     <Button size="sm">Small</Button>
                     <Button size="default">Default</Button>
@@ -135,27 +135,27 @@ className="gradient-primary-subtle"`}
 
                 {/* Icon Sizes */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tamanhos de Ícone</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tamanhos de Ícone</h3>
 
                   {/* Visual Examples */}
                   <div className="flex flex-wrap items-end gap-4">
                     <div className="flex flex-col items-center gap-2">
-                      <Button size="icon-xs" variant="outline"><Star className="h-3 w-3" /></Button>
+                      <Button size="icon-xs" variant="outline" aria-label="Favorito"><Star className="h-3 w-3" /></Button>
                       <span className="text-xs text-muted-foreground">icon-xs</span>
                       <span className="text-[10px] text-muted-foreground/60">24×24px</span>
                     </div>
                     <div className="flex flex-col items-center gap-2">
-                      <Button size="icon-sm" variant="outline"><Star /></Button>
+                      <Button size="icon-sm" variant="outline" aria-label="Favorito"><Star /></Button>
                       <span className="text-xs text-muted-foreground">icon-sm</span>
                       <span className="text-[10px] text-muted-foreground/60">32×32px</span>
                     </div>
                     <div className="flex flex-col items-center gap-2">
-                      <Button size="icon" variant="outline"><Star /></Button>
+                      <Button size="icon" variant="outline" aria-label="Ação"><Star /></Button>
                       <span className="text-xs text-muted-foreground">icon</span>
                       <span className="text-[10px] text-muted-foreground/60">40×40px</span>
                     </div>
                     <div className="flex flex-col items-center gap-2">
-                      <Button size="icon-lg" variant="outline"><Star /></Button>
+                      <Button size="icon-lg" variant="outline" aria-label="Favorito"><Star /></Button>
                       <span className="text-xs text-muted-foreground">icon-lg</span>
                       <span className="text-[10px] text-muted-foreground/60">48×48px</span>
                     </div>
@@ -163,17 +163,17 @@ className="gradient-primary-subtle"`}
 
                   {/* Examples with variants */}
                   <div className="flex flex-wrap items-center gap-3">
-                    <Button size="icon-sm" variant="gradient"><Plus /></Button>
-                    <Button size="icon" variant="gradient"><Plus /></Button>
-                    <Button size="icon-lg" variant="gradient"><Plus /></Button>
-                    <Button size="icon-sm" variant="destructive"><Trash2 /></Button>
-                    <Button size="icon" variant="destructive"><Trash2 /></Button>
-                    <Button size="icon-lg" variant="destructive"><Trash2 /></Button>
+                    <Button size="icon-sm" variant="gradient" aria-label="Adicionar"><Plus /></Button>
+                    <Button size="icon" variant="gradient" aria-label="Adicionar"><Plus /></Button>
+                    <Button size="icon-lg" variant="gradient" aria-label="Adicionar"><Plus /></Button>
+                    <Button size="icon-sm" variant="destructive" aria-label="Excluir"><Trash2 /></Button>
+                    <Button size="icon" variant="destructive" aria-label="Excluir"><Trash2 /></Button>
+                    <Button size="icon-lg" variant="destructive" aria-label="Excluir"><Trash2 /></Button>
                   </div>
 
                   {/* Code Examples */}
                   <div className="space-y-3 mt-4">
-                    <h5 className="text-xs font-medium text-muted-foreground">Código de Uso</h5>
+                    <h4 className="text-xs font-medium text-muted-foreground">Código de Uso</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
                       <CodeBlock
                         code={'<Button size="icon-xs">\n  <Star className="h-3 w-3" />\n</Button>'}
@@ -184,7 +184,7 @@ className="gradient-primary-subtle"`}
                         label="Icon Small (32px)"
                       />
                       <CodeBlock
-                        code={'<Button size="icon">\n  <Plus />\n</Button>'}
+                        code={'<Button size="icon" aria-label="Adicionar">\n  <Plus />\n</Button>'}
                         label="Icon Default (40px)"
                       />
                       <CodeBlock
@@ -197,7 +197,7 @@ className="gradient-primary-subtle"`}
 
                 {/* With Icons */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Com Ícones</h4>
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Com Ícones</h3>
                   <div className="flex flex-wrap gap-3">
                     <Button variant="gradient"><Trophy className="h-4 w-4" /> Conquista</Button>
                     <Button variant="gradient-success"><Check className="h-4 w-4" /> Confirmar</Button>
