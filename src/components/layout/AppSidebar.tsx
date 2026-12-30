@@ -7,10 +7,10 @@ import { SoundFeedback } from '@/lib/soundFeedback';
 import { cn } from '@/lib/utils';
 import { prefetchRoute } from '@/lib/prefetch';
 import { Button } from '@/components/ui/button';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { useDevice } from '@/hooks/use-device';
 import { useAlertCount } from '@/hooks/useAlertCount';
-import { useNotifications } from '@/features/notifications';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -46,21 +46,12 @@ export function AppSidebar() {
   const handleSignOut = useCallback(async () => { await signOut(); navigate('/auth'); }, [signOut, navigate]);
 
   const filteredNavGroups = useMemo(() => {
-    return navGroups
-      .map(group => ({
-        ...group,
-        items: group.items.filter(item => 
-          !item.allowedRoles || (role && item.allowedRoles.includes(role))
-        )
-      }))
-      .filter(group => group.items.length > 0);
+    const opPaths = ['/operator', '/alerts', '/assistant', '/scanner', '/knowledge', '/shift-handover'];
+    const mgrPaths = ['/', '/bi', '/executive', '/calendar/daily', '/calendar/weekly', '/calendar/monthly', '/kpis', '/oee', '/abc', '/spc', '/tpm', '/ml-predictions', '/alerts', '/notifications', '/efficiency', '/operators', '/operators/productivity', '/machines', '/energy', '/traceability', '/assistant', '/knowledge', '/documents', '/shift-handover', '/gamification', '/settings', '/security', '/kanban', '/new-job'];
+    return navGroups.map(g => ({ ...g, items: g.items.filter(i => { if (role === 'operator') return opPaths.includes(i.href); if (role === 'manager') return mgrPaths.includes(i.href); return true; }) })).filter(g => g.items.length > 0);
   }, [role]);
 
-  const filteredAdminNavItems = useMemo(() => {
-    return adminNavItems.filter(item => 
-      !item.allowedRoles || (role && item.allowedRoles.includes(role))
-    );
-  }, [role]);
+  const filteredAdminNavItems = isCoordinator ? adminNavItems : [];
   const isActive = useCallback((href: string) => {
     if (href === '/') return location.pathname === '/';
     return location.pathname.startsWith(href);
@@ -118,9 +109,10 @@ export function AppSidebar() {
       >
         {/* Header */}
         <div className={cn('flex items-center h-16 px-4 border-b border-sidebar-border relative', collapsed && !isMobile ? 'justify-center' : 'justify-between')}>
-          <div className="flex items-center gap-3 overflow-hidden">
-            <AnimatePresence mode="wait">
-              {(!collapsed || isMobile) && location.pathname !== '/' && location.pathname !== '/operator' && location.pathname !== '/auth' ? (
+          {(!collapsed || isMobile) && (
+            <div className="flex items-center gap-3 overflow-hidden">
+              <AnimatePresence mode="wait">
+                {location.pathname !== '/' && location.pathname !== '/operator' && location.pathname !== '/auth' ? (
                   <motion.div
                     key="back-icon"
                     initial={{ x: -20, opacity: 0 }}
@@ -146,39 +138,20 @@ export function AppSidebar() {
                     initial={{ x: 20, opacity: 0 }}
                     animate={{ x: 0, opacity: 1 }}
                     exit={{ x: 20, opacity: 0 }}
-                    className={cn(
-                      "rounded-xl overflow-hidden flex items-center justify-center flex-shrink-0",
-                      collapsed && !isMobile ? "w-10 h-10" : "w-14 h-14"
-                    )}
-                    style={collapsed && !isMobile ? { width: 40, height: 40 } : { width: 68, height: 68 }}
-                    role="img"
-                    aria-label="FAST GRAVAÇÕES - Qualidade + Velocidade"
+                    className="w-13 h-13 rounded-xl gradient-primary flex items-center justify-center glow-primary shadow-lg flex-shrink-0"
+                    style={{ width: 52 * 1.3, height: 52 * 1.3 }}
                   >
-                    <picture>
-                      <source srcSet="/logo.webp" type="image/webp" />
-                      <img 
-                        src="/logo.png" 
-                        alt="FAST" 
-                        className="w-full h-full object-contain"
-                        fetchPriority="high"
-                        loading="eager"
-                        decoding="async"
-                      />
-                    </picture>
+                    <Printer className="w-8 h-8 text-primary-foreground" />
                   </motion.div>
                 )}
               </AnimatePresence>
               
-              {(!collapsed || isMobile) && (
-                <motion.div 
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  className="flex-1 min-w-0"
-                >
-                  <p className="text-[11px] font-black text-primary/70 uppercase tracking-[0.2em] truncate opacity-90">QUALIDADE + VELOCIDADE</p>
-                </motion.div>
-              )}
+              <motion.div layout className="flex-1 min-w-0">
+                <h1 className="font-display font-black text-sidebar-foreground tracking-tight truncate uppercase leading-none mb-1" style={{ fontSize: '1.625rem' }}>FAST GRAVAÇÕES</h1>
+                <p className="text-[11px] font-black text-primary/70 uppercase tracking-[0.2em] truncate opacity-90">QUALIDADE + VELOCIDADE</p>
+              </motion.div>
             </div>
+          )}
           {!isMobile && (
             <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} className="h-8 w-8 text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-muted focus:ring-2 focus:ring-primary">
               {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}

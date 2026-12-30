@@ -10,7 +10,7 @@ vi.mock('@/components/layout/MainLayout', () => ({
   MainLayout: ({ children }: { children: React.ReactNode }) => <div data-testid="mock-main-layout">{children}</div>,
 }));
 
-vi.mock('@/features/admin/components/telemetry/TelemetryCharts', () => ({
+vi.mock('@/components/admin/telemetry/TelemetryCharts', () => ({
   TelemetryCharts: () => <div data-testid="mock-charts">Charts</div>,
 }));
 
@@ -81,7 +81,7 @@ describe('Painel de Telemetria (Lite)', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Infraestrutura & Qualidade')).toBeDefined();
+      expect(screen.getByText('Telemetria de Queries')).toBeDefined();
     });
 
     // Verificar se os dados mockados aparecem na tabela

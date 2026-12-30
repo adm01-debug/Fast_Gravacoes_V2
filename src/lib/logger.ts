@@ -1,8 +1,5 @@
-import { supabase } from '@/integrations/supabase/client';
-
 /**
  * Structured logger — handles logging levels and production error capture.
- * Persists errors to Supabase and sends critical alerts.
  * Never logs PII (emails, tokens, passwords).
  */
 
@@ -51,27 +48,6 @@ function createEntry(level: LogLevel, message: string, context?: string, data?: 
     if (errorHistory.length > MAX_HISTORY) {
       errorHistory.pop();
     }
-
-    // Persist to Supabase in production or for errors
-    const persistError = async () => {
-      try {
-        await supabase.from('error_logs').insert({
-          message: message,
-          stack: data instanceof Error ? data.stack : JSON.stringify(data),
-          component_name: context || 'global',
-          url: window.location.href,
-          metadata: {
-            level,
-            severity: SEVERITY_MAP[level],
-            data: data instanceof Error ? { name: data.name, message: data.message } : data
-          }
-        });
-      } catch (err) {
-        console.error('Failed to persist error log:', err);
-      }
-    };
-
-    persistError();
   }
 
   return entry;
