@@ -33,24 +33,21 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
 
         // Transform push_notifications to Notification format
         return data.map(n => {
-          const metadata = (n.data as Record<string, unknown> | null) || {};
-          const severity = metadata.severity as string | undefined;
-          const notificationType: Notification['type'] =
-            severity === 'critical' ? 'urgent' :
-            severity === 'warning' ? 'warning' :
-            severity === 'success' ? 'success' : 'info';
+          const metadata = (n.data as any) || {};
           return {
             id: `push-${n.id}`,
             title: n.title,
             message: n.body,
-            type: notificationType,
-            category: (metadata.type as string) || null,
-            source_system: (metadata.source as string) || 'push',
+            type: (metadata.severity === 'critical' ? 'urgent' :
+                   metadata.severity === 'warning' ? 'warning' :
+                   metadata.severity === 'success' ? 'success' : 'info') as any,
+            category: metadata.type || null,
+            source_system: metadata.source || 'push',
             is_read: n.status === 'read',
             read_at: n.status === 'read' ? n.created_at : null,
-            action_url: (metadata.route as string) || null,
-            action_label: (metadata.action_label as string) || null,
-            priority: (metadata.priority as number) || 1,
+            action_url: metadata.route || null,
+            action_label: metadata.action_label || null,
+            priority: metadata.priority || 1,
             group_count: 1,
             is_grouped: false,
             created_at: n.created_at,
@@ -84,13 +81,10 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
 
   const markAsRead = useMutation({
     mutationFn: async (id: string) => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
       const { error } = await supabase
         .from('push_notifications')
         .update({ status: 'read' })
-        .eq('id', id)
-        .eq('user_id', user.id);
+        .eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
@@ -115,13 +109,10 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
 
   const deleteNotification = useMutation({
     mutationFn: async (id: string) => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
       const { error } = await supabase
         .from('push_notifications')
         .delete()
-        .eq('id', id)
-        .eq('user_id', user.id);
+        .eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
@@ -129,11 +120,10 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
 
   useEffect(() => {
     let channel: ReturnType<typeof supabase.channel> | null = null;
-    let mounted = true;
 
     const setupRealtime = async () => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user || !mounted) return;
+      if (!user) return;
 
       // Ensure we don't have multiple channels
       if (channel) return;
@@ -146,11 +136,10 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
         toast.info(notif.title, { description: notif.body });
       }).subscribe();
     };
-
+    
     setupRealtime();
 
     return () => {
-      mounted = false;
       if (channel) {
         supabase.removeChannel(channel);
         channel = null;
