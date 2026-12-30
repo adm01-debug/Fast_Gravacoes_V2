@@ -154,9 +154,9 @@ Ficam **fora** de propósito (o bridge roda com service-role, sem RLS):
 `user_roles`, `audit_log` e `security_events` — por ali um manager podia se
 promover a admin ou adulterar a trilha.
 
-RPCs liberadas (`ALLOWED_RPCS`, `external-db-bridge/policy.ts`): `get_user_role`, `has_role`,
+RPCs liberadas (`ALLOWED_RPCS`): `get_user_role`, `has_role`,
 `has_any_active_role`, `verify_audit_chain`, `increment_sheet_view_count`,
-`check_and_notify_kpi_alert`.
+`check_and_notify_kpi_alert`, `refresh_operator_rankings`.
 
 ### 4. Exemplo de Implementação de Referência (TypeScript)
 
