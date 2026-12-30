@@ -1,10 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { Resend } from 'https://esm.sh/resend@2.0.0';
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
 
 interface DeviceInfo {
   user_id: string;
@@ -19,9 +15,8 @@ interface DeviceInfo {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -30,8 +25,38 @@ Deno.serve(async (req) => {
     
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    // Require an authenticated caller and derive the identity from the JWT so a
+    // caller cannot forge device records or trigger alert emails for arbitrary
+    // users/addresses.
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+    const authClient = createClient(supabaseUrl, Deno.env.get('SUPABASE_ANON_KEY')!, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user: authUser } } = await authClient.auth.getUser();
+    if (!authUser) {
+      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+
     const deviceInfo: DeviceInfo = await req.json();
-    
+    // Trust the token, not the body, for identity fields. Do NOT fall back to
+    // the body email when the token has none — that would re-open forged
+    // alert recipients.
+    deviceInfo.user_id = authUser.id;
+    deviceInfo.user_email = authUser.email ?? '';
+    // Derive IP from the request, not the caller-supplied body, to prevent
+    // a malicious caller from injecting a forged IP into DB rows and alert emails.
+    const forwardedFor = req.headers.get('x-forwarded-for');
+    deviceInfo.ip_address = forwardedFor ? forwardedFor.split(',')[0].trim() : 'unknown';
+
     console.log('Checking device for user:', deviceInfo.user_id);
     console.log('Device fingerprint:', deviceInfo.device_fingerprint);
 
@@ -245,7 +270,8 @@ Deno.serve(async (req) => {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${supabaseKey}`
           },
-          body: JSON.stringify(pushPayload)
+          body: JSON.stringify(pushPayload),
+          signal: AbortSignal.timeout(10_000),
         });
 
         if (pushResponse.ok) {
@@ -265,19 +291,18 @@ Deno.serve(async (req) => {
         device_id: deviceId
       }),
       { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, 
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, 
         status: 200 
       }
     );
 
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Unknown error';
-    console.error('Error in new-device-alert:', message);
+    console.error('Error in new-device-alert:', err instanceof Error ? err.message : String(err));
     return new Response(
-      JSON.stringify({ error: message }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, 
-        status: 500 
+      JSON.stringify({ error: 'Internal server error' }),
+      {
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        status: 500
       }
     );
   }
