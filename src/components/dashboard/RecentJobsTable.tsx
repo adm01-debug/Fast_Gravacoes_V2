@@ -85,7 +85,7 @@ function RecentJobsTableComponent() {
   };
 
   // Etapa 283 — a troca de status da tabela gravava direto em `jobs`, sem passar
-  // por `assertTransition` nem carimbar operador/Bitrix24. Agora usa o mesmo
+  // por `assertTransition` nem carimbar operador. Agora usa o mesmo
   // caminho do Kanban e das acoes rapidas.
   const handleStatusChange = async (jobId: string, newStatus: DbJob['status']) => {
     try {
@@ -135,7 +135,7 @@ function RecentJobsTableComponent() {
           className="overflow-x-auto"
         >
           <div className="min-w-[700px]">
-            <Table>
+            <Table caption="Ordens de servico recentes">
               <TableHeader>
                 <TableRow className="border-border/30 hover:bg-transparent">
                   <TableHead className="w-[100px] text-muted-foreground">{t('jobs.orderNumber', 'OS')}</TableHead>
