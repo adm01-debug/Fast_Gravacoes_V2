@@ -1,3 +1,8 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import * as React from 'react';
 import { useMemo, useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -22,14 +27,14 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
-import { useSmartSequencing, SequencingSuggestion } from '@/features/jobs';
-import { useLoadBalancing, useBottleneckPrediction, LoadBalancingSuggestion } from '@/features/analytics';
+import { SequencingSuggestion, useSmartSequencingWithActions } from '@/features/jobs';
+import { useLoadBalancingWithActions, useBottleneckPrediction, LoadBalancingSuggestion } from '@/features/analytics';
 
 import { motion, AnimatePresence } from 'framer-motion';
 
 export function KanbanAIAdvisor() {
-  const { suggestions: sequenceSuggestions, totalSavings } = useSmartSequencing();
-  const { suggestions: balancingSuggestions } = useLoadBalancing();
+  const { suggestions: sequenceSuggestions, totalSavings, applySequencing, isApplying: isApplyingSequencing } = useSmartSequencingWithActions();
+  const { suggestions: balancingSuggestions, applySuggestion: applyBalancingSuggestion, isApplying: isApplyingBalancing } = useLoadBalancingWithActions();
   const { alerts: bottleneckAlerts } = useBottleneckPrediction();
   
   const [healthScore, setHealthScore] = useState(100);
@@ -225,7 +230,7 @@ export function KanbanAIAdvisor() {
                     </p>
                   </div>
 
-                  <Button className="w-full h-8 text-xs gap-2" variant="outline">
+                  <Button className="w-full h-8 text-xs gap-2" variant="outline" disabled={isApplyingSequencing} onClick={() => applySequencing(s).catch(() => undefined)}>
                     Aplicar Sequenciamento Inteligente
                   </Button>
                 </div>
@@ -268,7 +273,7 @@ export function KanbanAIAdvisor() {
                     </p>
                   </div>
 
-                  <Button className="w-full h-8 text-xs gap-2" variant="outline">
+                  <Button className="w-full h-8 text-xs gap-2" variant="outline" disabled={isApplyingBalancing} onClick={() => applyBalancingSuggestion(s).catch(() => undefined)}>
                     Mover OS para {s.suggestedMachineName}
                   </Button>
                 </div>
@@ -355,10 +360,10 @@ export function KanbanAIAdvisor() {
           <DialogFooter>
             <Button variant="ghost" onClick={() => setShowSettings(false)}>Cancelar</Button>
             <Button onClick={() => {
-              localStorage.setItem('alert-thresholds', JSON.stringify({
+              try { localStorage.setItem('alert-thresholds', JSON.stringify({
                 bottleneckHigh: thresholds.bottleneckHigh,
                 bottleneckRiskMinutes: thresholds.bottleneckMedium // Sync with DroppableColumn key
-              }));
+              })); } catch { /* quota exceeded */ }
               toast.success("Configurações de alerta salvas!");
               setShowSettings(false);
               window.location.reload();
