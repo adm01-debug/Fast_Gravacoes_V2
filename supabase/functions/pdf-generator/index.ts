@@ -3,6 +3,7 @@ import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/lo
 import { authenticate, requireRole } from "../_shared/auth.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { parseOrError, pdfGeneratorSchema, PDF_REPORT_TYPES } from "../_shared/validation.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
 // mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
@@ -80,23 +81,14 @@ Deno.serve(async (req) => {
       return rateLimited;
     }
 
-    const body = await req.json().catch(() => null);
-    if (!body) {
-      return new Response(JSON.stringify({ error: "Invalid request body" }), {
-        status: 400,
-        headers: { ...cors, "Content-Type": "application/json" },
-      });
-    }
-    const { type, data, options } = body;
-
-    const ALLOWED_TYPES = ["job-report", "quality-report", "maintenance-report"] as const;
-    type AllowedType = typeof ALLOWED_TYPES[number];
-    if (!ALLOWED_TYPES.includes(type)) {
-      return new Response(JSON.stringify({ error: "Tipo de relatório inválido" }), {
-        status: 400,
-        headers: { ...cors, "Content-Type": "application/json" },
-      });
-    }
+    const corpoPdf = await parseOrError(pdfGeneratorSchema, req, {
+      corsHeaders: cors,
+      requestId,
+      mensagemLegada: "Tipo de relatório inválido",
+    });
+    if (corpoPdf.response) return corpoPdf.response;
+    const { type, data, options } = corpoPdf.data;
+    type AllowedType = typeof PDF_REPORT_TYPES[number];
 
     let textContent: Uint8Array;
 
