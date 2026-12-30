@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface PredictiveHealthCardProps {
   machineId: string;
@@ -164,24 +164,22 @@ export function PredictiveHealthCard({ machineId }: PredictiveHealthCardProps) {
         </div>
 
         <div className="pt-2 border-t border-border/50">
-          <TooltipProvider>
-            <div className="flex items-center gap-2 flex-wrap">
-              {displayData.factors && typeof displayData.factors === 'object' && Object.entries(displayData.factors as Record<string, unknown>).map(([key, value]) => (
-                <Tooltip key={key}>
-                  <TooltipTrigger asChild>
-                    <Badge variant="secondary" className="text-[10px] bg-secondary/50 capitalize">
-                      {key}: {String(value)}
-                    </Badge>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p className="text-xs flex items-center gap-1">
-                      <Info className="h-3 w-3" /> Fator de impacto na análise preditiva
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-              ))}
-            </div>
-          </TooltipProvider>
+          <div className="flex items-center gap-2 flex-wrap">
+            {displayData.factors && typeof displayData.factors === 'object' && Object.entries(displayData.factors as Record<string, unknown>).map(([key, value]) => (
+              <Tooltip key={key}>
+                <TooltipTrigger asChild>
+                  <Badge variant="secondary" className="text-[10px] bg-secondary/50 capitalize">
+                    {key}: {String(value)}
+                  </Badge>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-xs flex items-center gap-1">
+                    <Info className="h-3 w-3" /> Fator de impacto na análise preditiva
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            ))}
+          </div>
         </div>
       </CardContent>
     </Card>

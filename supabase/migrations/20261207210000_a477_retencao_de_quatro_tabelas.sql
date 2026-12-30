@@ -1,10 +1,10 @@
 -- =============================================================================
--- A.4.77 — retenção das 4 tabelas que cresciam para sempre
+-- A.4.77 — retenção das tabelas que cresciam para sempre
 --
 -- O dono já tinha decidido os prazos em docs/operacoes/RETENCAO-DE-LOGS.md
 -- (seção "Sem retenção hoje"):
 --   audit_log              -> 12 meses (LGPD/forense)
---   job_status_audit       -> segue audit_log (12 meses)
+--   job_status_audit       -> FORA da purga (ver nota abaixo)
 --   machine_health_metrics -> 12 meses (rollup mensal é passo separado)
 --   webhook_deliveries     -> 90 dias
 --
@@ -23,6 +23,13 @@
 --   * `machine_health_metrics` usa `calculated_at` como referência (é quando
 --     o período foi consolidado; `period_start` seria mais velho e apagaria
 --     o mês corrente cedo demais).
+--   * `job_status_audit` NAO entra na purga. Desde a etapa 108
+--     (20261204091000_f108_f205_f207_uma_trilha_de_os.sql:46-50) a tabela e
+--     DESCONTINUADA: o trigger tr_audit_job_changes saiu, ninguem mais
+--     escreve, e as linhas antigas foram preservadas de proposito como
+--     historico congelado. Apagar por idade destruiria justamente o que a
+--     etapa 108 quis guardar. O historico vivo e `job_status_history`, e esse
+--     nao tem data de corte definida pelo dono.
 --   * `audit_log` tem o trigger `audit_log_no_delete`
 --     (20260421004919:64-66) que levanta 42501 em QUALQUER delete. A retenção
 --     desliga só esse trigger dentro da transação da função e religa antes de
@@ -101,12 +108,6 @@ begin
     table_name := 'audit_log'; deleted_count := v_deleted; return next;
   end if;
 
-  if to_regclass('public.job_status_audit') is not null then
-    delete from public.job_status_audit where changed_at < now() - interval '12 months';
-    get diagnostics v_deleted = row_count;
-    table_name := 'job_status_audit'; deleted_count := v_deleted; return next;
-  end if;
-
   if to_regclass('public.machine_health_metrics') is not null then
     delete from public.machine_health_metrics where calculated_at < now() - interval '12 months';
     get diagnostics v_deleted = row_count;
@@ -126,7 +127,7 @@ end;
 $function$;
 
 comment on function public.purge_old_logs() is
-  'Retenção de logs (docs/operacoes/RETENCAO-DE-LOGS.md). A.4.77: inclui audit_log, job_status_audit, machine_health_metrics (12 meses) e webhook_deliveries (90 dias, só entregas resolvidas).';
+  'Retenção de logs (docs/operacoes/RETENCAO-DE-LOGS.md). A.4.77: inclui audit_log e machine_health_metrics (12 meses) e webhook_deliveries (90 dias, só entregas resolvidas). job_status_audit fica fora: descontinuada e congelada pela etapa 108.';
 
 revoke all on function public.purge_old_logs() from public;
 grant execute on function public.purge_old_logs() to service_role;

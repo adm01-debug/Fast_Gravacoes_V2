@@ -21,6 +21,7 @@ vi.mock('@/integrations/supabase/client', () => ({
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
+
 import { FeatureFlagsPanel } from './FeatureFlagsPanel';
 
 function montar() {
@@ -68,5 +69,28 @@ describe('FeatureFlagsPanel', () => {
     select.mockResolvedValue({ data: [], error: null });
     montar();
     expect(await screen.findByText(/Nenhuma flag cadastrada/)).toBeInTheDocument();
+  });
+
+  it('cadastra uma flag nova', async () => {
+    select.mockResolvedValue({ data: [], error: null });
+    const insert = vi.fn(() => Promise.resolve({ error: null }));
+    const { supabase } = await import('@/integrations/supabase/client');
+    (supabase.from as unknown as () => Record<string, unknown>) = () => ({
+      select: () => select(),
+      update: (payload: unknown) => update(payload),
+      insert,
+    });
+
+    montar();
+    fireEvent.change(screen.getByLabelText('Nome (ex.: gamification)'), {
+      target: { value: 'gamification' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Cadastrar' }));
+
+    await waitFor(() => expect(insert).toHaveBeenCalledWith({
+      name: 'gamification',
+      description: null,
+      is_enabled: true,
+    }));
   });
 });

@@ -5,19 +5,9 @@ import { useLoadBalancing } from '@/features/analytics/hooks/useLoadBalancing';
 import { useEfficiencyAlertHistory } from '@/features/analytics/hooks/useEfficiencyAlertHistory';
 import { navigateTo } from '@/lib/navigation';
 import { useBusinessConfig } from '@/features/admin';
+import { useAlertLimits } from '@/hooks/useAlertLimits';
+import { BUFFER_PERCENT_KEY, resolverBufferCriticoPercent } from '@/lib/bufferCritico';
 
-/** Lê `alert-thresholds` da tela de Configurações (A.3.29). */
-function readThreshold(key: string, fallback: number): number {
-  try {
-    const stored = localStorage.getItem('alert-thresholds');
-    if (!stored) return fallback;
-    const parsed = JSON.parse(stored) as Record<string, unknown>;
-    const value = Number(parsed?.[key]);
-    return Number.isFinite(value) ? value : fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 interface EfficiencyNotificationConfig {
   enableBottleneckAlerts: boolean;
@@ -39,10 +29,25 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
   const { activeAlerts, recordAlert, resolveAlert } = useEfficiencyAlertHistory();
   // A.3.29: o limite de carga por máquina configurado era gravado e nunca lido.
   const { getConfig } = useBusinessConfig();
+  // A.10.30: `alert_thresholds` do business_config entra como fonte compartilhada;
+  // o localStorage antigo continua como semente dos valores ja configurados.
+  const { limites } = useAlertLimits();
   const loadLimitPercentage = Number(getConfig(
     'estimated_load_limit_percentage',
-    readThreshold('estimatedLoadLimitPercentage', 90),
+    limites.estimatedLoadLimitPercentage,
   ));
+  // A.9.107: os limites de Buffer da tela de Configurações eram gravados e nunca lidos.
+  // "Buffer baixo" = ocupação passando do Limite de Carga Máquina; "crítico" = passando do Risco de Gargalo.
+  // A.9.108: buffer critico e percentual de ocupacao; antes lia
+  // bottleneckRiskMinutes (480 minutos) e o alerta nunca virava critico.
+  const bufferCriticoPercent = Number(getConfig(
+    BUFFER_PERCENT_KEY,
+    resolverBufferCriticoPercent(limites[BUFFER_PERCENT_KEY]),
+  ));
+
+  // A.9.107: buffer = folga restante (100% - ocupacao). Acima de
+  // estimatedLoadLimitPercentage o buffer e baixo; acima de criticalBufferPercentage
+  // e critico. lowBuffer/criticalBuffer sao a sobra desse calculo, nao limiares avulsos.
 
   // Track previous state to detect changes
   const prevBottleneckCount = useRef<number>(0);
@@ -178,7 +183,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
           // Record new suggestion to history
           recordAlert.mutate({
             alert_type: 'load_balancing',
-            severity: 'info',
+            severity: currentOccupancy >= bufferCriticoPercent ? 'error' : 'warning',
             title: `Balanceamento de Carga`,
             description: `Sugestão: mover job ${suggestion.orderNumber} de ${suggestion.currentMachineName} para ${suggestion.suggestedMachineName}`,
             machine_id: suggestion.currentMachineId,
@@ -189,7 +194,9 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
               currentMachineId: suggestion.currentMachineId,
               suggestedMachineId: suggestion.suggestedMachineId,
               loadDifference: suggestion.loadDifference,
-              occupancy: Number.isFinite(currentOccupancy) ? currentOccupancy : null
+              occupancy: Number.isFinite(currentOccupancy) ? currentOccupancy : null,
+              bufferLimitPercentage: loadLimitPercentage,
+              criticalBufferPercentage: bufferCriticoPercent
             }
           });
         }
@@ -215,7 +222,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
 
     prevLoadBalancingCount.current = currentCount;
     prevSuggestionIds.current = currentIds;
-  }, [loadBalancingSuggestions, settings.enableLoadBalancingAlerts, recordAlert, loadLimitPercentage]);
+  }, [loadBalancingSuggestions, settings.enableLoadBalancingAlerts, recordAlert, loadLimitPercentage, bufferCriticoPercent]);
 
   // Keep the latest dataset in a ref so the baseline can be seeded from the
   // data present when initialization completes (not the empty data at mount).
