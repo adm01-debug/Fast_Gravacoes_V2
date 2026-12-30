@@ -17,7 +17,7 @@ serve(async (req) => {
     const supabaseClient = createClient(supabaseUrl, serviceRoleKey)
 
     // Allow either a verified cron invocation (x-cron-secret) OR an
-    // authenticated coordinator/admin call. A missing Authorization header no
+    // authenticated coordinator/manager/admin call. A missing Authorization header no
     // longer implies "trusted cron" — that was bypassable by simply omitting
     // the header, running job-state mutations unauthenticated.
     const authHeader = req.headers.get('Authorization')
@@ -38,7 +38,7 @@ serve(async (req) => {
         .eq('user_id', user.id)
         .eq('is_active', true)
       const roles = (roleRows ?? []).map((r: { role: string }) => r.role)
-      if (!roles.some((role) => ['coordinator', 'admin'].includes(role))) {
+      if (!roles.some((role) => ['coordinator', 'manager', 'admin'].includes(role))) {
         return new Response(JSON.stringify({ error: 'Sem permissão' }), {
           status: 403,
           headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
@@ -111,11 +111,15 @@ serve(async (req) => {
           if (jobIds.length > 0) {
             const { error: updateError } = await supabaseClient
               .from('jobs')
-              .update({ 
+              .update({
                 status: 'ready',
                 updated_at: new Date().toISOString()
               })
               .in('id', jobIds)
+              // Guard: only promote jobs still in 'queue' — without this, a job
+              // that moved to 'production' between the fetch and this update would
+              // be silently regressed back to 'ready'.
+              .eq('status', 'queue')
 
             if (updateError) {
               console.error(`Error promoting jobs for ${technique.name}:`, updateError)
