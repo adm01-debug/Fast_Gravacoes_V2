@@ -7,60 +7,87 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-10 12:45:00 | succeeded | 2.47 | 1 row |
-| 2026-11-10 12:30:00 | succeeded | 0.44 | 1 row |
-| 2026-11-10 12:15:00 | succeeded | 2.47 | 1 row |
-
-
-## 5 · cron-alert-email-every-30min
-
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-10 12:30:00 | succeeded | 0.05 | 1 row |
-| 2026-11-10 12:00:00 | succeeded | 0.04 | 1 row |
-| 2026-11-10 11:30:00 | succeeded | 0.03 | 1 row |
-
-
-## 6 · health-monitor-every-5min
-
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-10 12:50:00 | succeeded | 0.02 | 1 row |
-| 2026-11-10 12:45:00 | succeeded | 0.04 | 1 row |
-| 2026-11-10 12:40:00 | succeeded | 0.03 | 1 row |
+| 2026-11-30 20:30:00 | succeeded | 3.13 | 1 row |
+| 2026-11-30 20:15:00 | succeeded | 0.62 | 1 row |
+| 2026-11-30 20:00:00 | succeeded | 3.06 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-10 03:15:00 | succeeded | 0.19 | 11 rows |
-| 2026-11-09 03:15:00 | succeeded | 0.34 | 11 rows |
-| 2026-11-08 03:15:00 | succeeded | 1.04 | 11 rows |
+| 2026-11-30 03:15:00 | succeeded | 0.44 | 11 rows |
+| 2026-11-29 03:15:00 | succeeded | 6.20 | 11 rows |
+| 2026-11-28 03:15:00 | succeeded | 11.51 | 11 rows |
 
 
 ## 9 · rollup-cron-p95-daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-10 03:20:00 | succeeded | 0.29 | 1 row |
-| 2026-11-09 03:20:00 | succeeded | 0.30 | 1 row |
-| 2026-11-08 03:20:00 | succeeded | 0.45 | 1 row |
-
-
-## 11 · auto-promote-jobs-fallback
-
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-10 12:50:00 | succeeded | 0.03 | 1 row |
-| 2026-11-10 12:45:00 | succeeded | 0.04 | 1 row |
-| 2026-11-10 12:40:00 | succeeded | 0.03 | 1 row |
+| 2026-11-30 03:20:00 | succeeded | 0.20 | 1 row |
+| 2026-11-29 03:20:00 | succeeded | 1.37 | 1 row |
+| 2026-11-28 03:20:00 | succeeded | 0.38 | 1 row |
 
 
 ## 12 · auto-reassign-packaging-30min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-10 12:50:00 | succeeded | 0.02 | 1 row |
-| 2026-11-10 12:45:00 | succeeded | 0.04 | 1 row |
-| 2026-11-10 12:40:00 | succeeded | 0.01 | 1 row |
+| 2026-11-30 20:35:00 | succeeded | 0.06 | 1 row |
+| 2026-11-30 20:30:00 | succeeded | 0.01 | 1 row |
+| 2026-11-30 20:25:00 | succeeded | 0.04 | 1 row |
+
+
+## 13 · auto-promote-jobs-fallback
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-11-30 20:35:00 | succeeded | 0.07 | 1 row |
+| 2026-11-30 20:30:00 | succeeded | 0.01 | 1 row |
+| 2026-11-30 20:25:00 | succeeded | 0.05 | 1 row |
+
+
+## 22 · archive-finished-jobs-daily
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-11-30 04:07:00 | succeeded | 0.04 | 1 row |
+| 2026-11-29 04:07:00 | succeeded | 0.11 | 1 row |
+| 2026-11-28 04:07:00 | succeeded | 0.03 | 1 row |
+
+
+## 35 · refresh-machine-health-metrics
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-11-30 04:10:00 | succeeded | 0.14 | 1 row |
+| 2026-11-29 04:10:00 | failed | 15.53 | job startup timeout |
+| 2026-11-28 04:10:00 | succeeded | 0.14 | 1 row |
+
+
+## 39 · cron-alert-email-every-30min
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-11-30 20:30:00 | succeeded | 0.03 | 1 row |
+| 2026-11-30 20:00:00 | succeeded | 0.05 | 1 row |
+| 2026-11-30 19:30:00 | succeeded | 0.06 | 1 row |
+
+
+## 40 · health-monitor-every-5min
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-11-30 20:35:00 | succeeded | 0.07 | 1 row |
+| 2026-11-30 20:30:00 | succeeded | 0.02 | 1 row |
+| 2026-11-30 20:25:00 | succeeded | 0.07 | 1 row |
+
+
+## 41 · metrics-collector-every-5min
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-11-30 20:35:00 | succeeded | 0.07 | 1 row |
+| 2026-11-30 20:30:00 | succeeded | 0.03 | 1 row |
+| 2026-11-30 20:25:00 | succeeded | 0.05 | 1 row |

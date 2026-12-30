@@ -13,61 +13,62 @@
       "external_apple_client_id": null,
       "external_apple_email_optional": false,
       "external_apple_enabled": false,
-      "external_apple_secret": "[REDACTED]",
+      "external_apple_secret": null,
       "external_azure_client_id": null,
       "external_azure_email_optional": false,
       "external_azure_enabled": false,
-      "external_azure_secret": "[REDACTED]",
+      "external_azure_secret": null,
       "external_azure_url": null,
       "external_bitbucket_client_id": null,
       "external_bitbucket_email_optional": false,
       "external_bitbucket_enabled": false,
-      "external_bitbucket_secret": "[REDACTED]",
+      "external_bitbucket_secret": null,
       "external_discord_client_id": null,
       "external_discord_email_optional": false,
       "external_discord_enabled": false,
-      "external_discord_secret": "[REDACTED]",
+      "external_discord_secret": null,
       "external_email_enabled": true,
+      "external_email_magic_link_disabled": false,
       "external_facebook_client_id": null,
       "external_facebook_email_optional": false,
       "external_facebook_enabled": false,
-      "external_facebook_secret": "[REDACTED]",
+      "external_facebook_secret": null,
       "external_figma_client_id": null,
       "external_figma_email_optional": false,
       "external_figma_enabled": false,
-      "external_figma_secret": "[REDACTED]",
+      "external_figma_secret": null,
       "external_github_client_id": null,
       "external_github_email_optional": false,
       "external_github_enabled": false,
-      "external_github_secret": "[REDACTED]",
+      "external_github_secret": null,
       "external_gitlab_client_id": null,
       "external_gitlab_email_optional": false,
       "external_gitlab_enabled": false,
-      "external_gitlab_secret": "[REDACTED]",
+      "external_gitlab_secret": null,
       "external_gitlab_url": null,
       "external_google_additional_client_ids": null,
       "external_google_client_id": null,
       "external_google_email_optional": false,
       "external_google_enabled": false,
-      "external_google_secret": "[REDACTED]",
+      "external_google_secret": null,
       "external_google_skip_nonce_check": null,
       "external_kakao_client_id": null,
       "external_kakao_email_optional": false,
       "external_kakao_enabled": false,
-      "external_kakao_secret": "[REDACTED]",
+      "external_kakao_secret": null,
       "external_keycloak_client_id": null,
       "external_keycloak_email_optional": false,
       "external_keycloak_enabled": false,
-      "external_keycloak_secret": "[REDACTED]",
+      "external_keycloak_secret": null,
       "external_keycloak_url": null,
       "external_linkedin_oidc_client_id": null,
       "external_linkedin_oidc_email_optional": false,
       "external_linkedin_oidc_enabled": false,
-      "external_linkedin_oidc_secret": "[REDACTED]",
+      "external_linkedin_oidc_secret": null,
       "external_notion_client_id": null,
       "external_notion_email_optional": false,
       "external_notion_enabled": false,
-      "external_notion_secret": "[REDACTED]",
+      "external_notion_secret": null,
       "external_phone_enabled": false,
       "external_slack_client_id": null,
       "external_slack_email_optional": false,
@@ -75,57 +76,57 @@
       "external_slack_oidc_client_id": null,
       "external_slack_oidc_email_optional": false,
       "external_slack_oidc_enabled": false,
-      "external_slack_oidc_secret": "[REDACTED]",
-      "external_slack_secret": "[REDACTED]",
+      "external_slack_oidc_secret": null,
+      "external_slack_secret": null,
       "external_spotify_client_id": null,
       "external_spotify_email_optional": false,
       "external_spotify_enabled": false,
-      "external_spotify_secret": "[REDACTED]",
+      "external_spotify_secret": null,
       "external_twitch_client_id": null,
       "external_twitch_email_optional": false,
       "external_twitch_enabled": false,
-      "external_twitch_secret": "[REDACTED]",
+      "external_twitch_secret": null,
       "external_twitter_client_id": null,
       "external_twitter_email_optional": false,
       "external_twitter_enabled": false,
-      "external_twitter_secret": "[REDACTED]",
+      "external_twitter_secret": null,
       "external_web3_ethereum_enabled": false,
       "external_web3_solana_enabled": false,
       "external_workos_client_id": null,
       "external_workos_enabled": false,
-      "external_workos_secret": "[REDACTED]",
+      "external_workos_secret": null,
       "external_workos_url": null,
       "external_x_client_id": null,
       "external_x_email_optional": false,
       "external_x_enabled": false,
-      "external_x_secret": "[REDACTED]",
+      "external_x_secret": null,
       "external_zoom_client_id": null,
       "external_zoom_email_optional": false,
       "external_zoom_enabled": false,
-      "external_zoom_secret": "[REDACTED]",
+      "external_zoom_secret": null,
       "hook_after_user_created_enabled": false,
-      "hook_after_user_created_secrets": "[REDACTED]",
+      "hook_after_user_created_secrets": null,
       "hook_after_user_created_uri": null,
       "hook_before_user_created_enabled": false,
-      "hook_before_user_created_secrets": "[REDACTED]",
+      "hook_before_user_created_secrets": null,
       "hook_before_user_created_uri": null,
-      "hook_custom_access_token_enabled": "[REDACTED]",
-      "hook_custom_access_token_secrets": "[REDACTED]",
-      "hook_custom_access_token_uri": "[REDACTED]",
+      "hook_custom_access_token_enabled": false,
+      "hook_custom_access_token_secrets": null,
+      "hook_custom_access_token_uri": null,
       "hook_mfa_verification_attempt_enabled": false,
-      "hook_mfa_verification_attempt_secrets": "[REDACTED]",
+      "hook_mfa_verification_attempt_secrets": null,
       "hook_mfa_verification_attempt_uri": null,
-      "hook_password_verification_attempt_enabled": "[REDACTED]",
-      "hook_password_verification_attempt_secrets": "[REDACTED]",
-      "hook_password_verification_attempt_uri": "[REDACTED]",
+      "hook_password_verification_attempt_enabled": false,
+      "hook_password_verification_attempt_secrets": null,
+      "hook_password_verification_attempt_uri": null,
       "hook_send_email_enabled": false,
-      "hook_send_email_secrets": "[REDACTED]",
+      "hook_send_email_secrets": null,
       "hook_send_email_uri": null,
       "hook_send_sms_enabled": false,
-      "hook_send_sms_secrets": "[REDACTED]",
+      "hook_send_sms_secrets": null,
       "hook_send_sms_uri": null,
       "index_worker_ensure_user_search_indexes_exist": true,
-      "jwt_exp": "[REDACTED]",
+      "jwt_exp": 3600,
       "mailer_allow_unverified_email_sign_ins": false,
       "mailer_autoconfirm": false,
       "mailer_notifications_email_changed_enabled": false,
@@ -133,7 +134,7 @@
       "mailer_notifications_identity_unlinked_enabled": false,
       "mailer_notifications_mfa_factor_enrolled_enabled": false,
       "mailer_notifications_mfa_factor_unenrolled_enabled": false,
-      "mailer_notifications_password_changed_enabled": "[REDACTED]",
+      "mailer_notifications_password_changed_enabled": false,
       "mailer_notifications_phone_changed_enabled": false,
       "mailer_otp_exp": 3600,
       "mailer_otp_length": 8,
@@ -149,7 +150,7 @@
         "MAILER_SUBJECTS_MAGIC_LINK": false,
         "MAILER_SUBJECTS_MFA_FACTOR_ENROLLED_NOTIFICATION": false,
         "MAILER_SUBJECTS_MFA_FACTOR_UNENROLLED_NOTIFICATION": false,
-        "MAILER_SUBJECTS_PASSWORD_CHANGED_NOTIFICATION": "[REDACTED]",
+        "MAILER_SUBJECTS_PASSWORD_CHANGED_NOTIFICATION": false,
         "MAILER_SUBJECTS_PHONE_CHANGED_NOTIFICATION": false,
         "MAILER_SUBJECTS_REAUTHENTICATION": false,
         "MAILER_SUBJECTS_RECOVERY": false
@@ -177,7 +178,7 @@
         "MAILER_TEMPLATES_MAGIC_LINK_CONTENT": false,
         "MAILER_TEMPLATES_MFA_FACTOR_ENROLLED_NOTIFICATION_CONTENT": false,
         "MAILER_TEMPLATES_MFA_FACTOR_UNENROLLED_NOTIFICATION_CONTENT": false,
-        "MAILER_TEMPLATES_PASSWORD_CHANGED_NOTIFICATION_CONTENT": "[REDACTED]",
+        "MAILER_TEMPLATES_PASSWORD_CHANGED_NOTIFICATION_CONTENT": false,
         "MAILER_TEMPLATES_PHONE_CHANGED_NOTIFICATION_CONTENT": false,
         "MAILER_TEMPLATES_REAUTHENTICATION_CONTENT": false,
         "MAILER_TEMPLATES_RECOVERY_CONTENT": false
@@ -206,34 +207,34 @@
       "mfa_web_authn_enroll_enabled": false,
       "mfa_web_authn_verify_enabled": false,
       "nimbus_oauth_client_id": null,
-      "nimbus_oauth_client_secret": "[REDACTED]",
+      "nimbus_oauth_client_secret": null,
       "nimbus_oauth_email_optional": null,
       "oauth_server_allow_dynamic_registration": false,
       "oauth_server_authorization_path": null,
       "oauth_server_enabled": false,
       "passkey_enabled": false,
-      "password_hibp_enabled": "[REDACTED]",
-      "password_min_length": "[REDACTED]",
-      "password_required_characters": "[REDACTED]",
+      "password_hibp_enabled": false,
+      "password_min_length": 6,
+      "password_required_characters": null,
       "rate_limit_anonymous_users": 30,
       "rate_limit_email_sent": 2,
       "rate_limit_otp": 30,
       "rate_limit_sms_sent": 30,
-      "rate_limit_token_refresh": "[REDACTED]",
+      "rate_limit_token_refresh": 150,
       "rate_limit_verify": 30,
       "rate_limit_web3": 30,
-      "refresh_token_rotation_enabled": "[REDACTED]",
+      "refresh_token_rotation_enabled": true,
       "saml_allow_encrypted_assertions": false,
       "saml_enabled": false,
       "saml_external_url": null,
       "security_captcha_enabled": false,
       "security_captcha_provider": "hcaptcha",
-      "security_captcha_secret": "[REDACTED]",
+      "security_captcha_secret": null,
       "security_manual_linking_enabled": false,
-      "security_refresh_token_reuse_interval": "[REDACTED]",
+      "security_refresh_token_reuse_interval": 10,
       "security_sb_forwarded_for_enabled": false,
-      "security_update_password_require_current_password": "[REDACTED]",
-      "security_update_password_require_reauthentication": "[REDACTED]",
+      "security_update_password_require_current_password": false,
+      "security_update_password_require_reauthentication": false,
       "sessions_inactivity_timeout": 0,
       "sessions_single_per_user": false,
       "sessions_tags": null,
@@ -249,26 +250,26 @@
       "sms_template": "Your code is {{ .Code }}",
       "sms_test_otp": null,
       "sms_test_otp_valid_until": null,
-      "sms_textlocal_api_key": "[REDACTED]",
+      "sms_textlocal_api_key": null,
       "sms_textlocal_sender": null,
       "sms_twilio_account_sid": null,
-      "sms_twilio_auth_token": "[REDACTED]",
+      "sms_twilio_auth_token": null,
       "sms_twilio_content_sid": null,
       "sms_twilio_message_service_sid": null,
       "sms_twilio_verify_account_sid": null,
-      "sms_twilio_verify_auth_token": "[REDACTED]",
+      "sms_twilio_verify_auth_token": null,
       "sms_twilio_verify_message_service_sid": null,
-      "sms_vonage_api_key": "[REDACTED]",
-      "sms_vonage_api_secret": "[REDACTED]",
+      "sms_vonage_api_key": null,
+      "sms_vonage_api_secret": null,
       "sms_vonage_from": null,
       "smtp_admin_email": null,
       "smtp_host": null,
       "smtp_max_frequency": 60,
-      "smtp_pass": "[REDACTED]",
+      "smtp_pass": null,
       "smtp_port": null,
       "smtp_sender_name": null,
       "smtp_user": null,
-      "uri_allow_list": "https://fast-gravacoes-v2-juca1.vercel.app/,https://fast-gravacoes-v2-juca1.vercel.app/**,https://fast-*-gravacoes-v2-juca1.vercel.app,https://fast-*-gravacoes-v2-juca1.vercel.app/**",
+      "uri_allow_list": "https://fast-gravacoes-v2.vercel.app,https://fast-gravacoes-v2.vercel.app/**,https://fast-*-gravacoes-v2.vercel.app,https://fast-*-gravacoes-v2.vercel.app/**,https://fast-gravacoes-v2-juca1.vercel.app/,https://fast-gravacoes-v2-juca1.vercel.app/**,https://fast-*-gravacoes-v2-juca1.vercel.app,https://fast-*-gravacoes-v2-juca1.vercel.app/**",
       "webauthn_rp_display_name": null,
       "webauthn_rp_id": null,
       "webauthn_rp_origins": null
@@ -298,9 +299,9 @@
         "name": "approve-password-reset",
         "slug": "approve-password-reset",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 333
       },
       {
         "created_at": 1791379406199,
@@ -310,9 +311,9 @@
         "name": "auto-promote-jobs",
         "slug": "auto-promote-jobs",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 333
       },
       {
         "created_at": 1791379407600,
@@ -322,9 +323,9 @@
         "name": "backup-scheduler",
         "slug": "backup-scheduler",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 329
       },
       {
         "created_at": 1791379395547,
@@ -334,9 +335,9 @@
         "name": "bitrix24-sync",
         "slug": "bitrix24-sync",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": false,
-        "version": 24
+        "version": 331
       },
       {
         "created_at": 1791379404067,
@@ -346,9 +347,9 @@
         "name": "calculate-inventory-intelligence",
         "slug": "calculate-inventory-intelligence",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 334
       },
       {
         "created_at": 1791379379734,
@@ -358,9 +359,9 @@
         "name": "calculate-rankings",
         "slug": "calculate-rankings",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 24
+        "version": 331
       },
       {
         "created_at": 1791379387034,
@@ -370,9 +371,9 @@
         "name": "check-login-lockout",
         "slug": "check-login-lockout",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 331
       },
       {
         "created_at": 1791379382183,
@@ -382,9 +383,9 @@
         "name": "cleanup-security-logs",
         "slug": "cleanup-security-logs",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 333
       },
       {
         "created_at": 1791379380426,
@@ -394,9 +395,9 @@
         "name": "create-operator",
         "slug": "create-operator",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 333
       },
       {
         "created_at": 1791379403284,
@@ -406,9 +407,9 @@
         "name": "cron-alert-email",
         "slug": "cron-alert-email",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 333
       },
       {
         "created_at": 1791379391021,
@@ -418,9 +419,9 @@
         "name": "cron-cleanup",
         "slug": "cron-cleanup",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 24
+        "version": 330
       },
       {
         "created_at": 1791379394898,
@@ -430,9 +431,9 @@
         "name": "csp-report",
         "slug": "csp-report",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": false,
-        "version": 24
+        "version": 333
       },
       {
         "created_at": 1791379382723,
@@ -442,9 +443,9 @@
         "name": "daily-maintenance-summary",
         "slug": "daily-maintenance-summary",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 331
       },
       {
         "created_at": 1791379398594,
@@ -454,9 +455,9 @@
         "name": "erp-api",
         "slug": "erp-api",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 328
       },
       {
         "created_at": 1791379391931,
@@ -466,9 +467,9 @@
         "name": "excel-export",
         "slug": "excel-export",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 24
+        "version": 331
       },
       {
         "created_at": 1791379385545,
@@ -478,9 +479,9 @@
         "name": "external-db-bridge",
         "slug": "external-db-bridge",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 22
+        "version": 331
       },
       {
         "created_at": 1791379381627,
@@ -490,9 +491,9 @@
         "name": "health-check",
         "slug": "health-check",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 335
       },
       {
         "created_at": 1791379381034,
@@ -502,9 +503,9 @@
         "name": "health-monitor",
         "slug": "health-monitor",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 333
       },
       {
         "created_at": 1791379408255,
@@ -514,21 +515,21 @@
         "name": "image-optimizer",
         "slug": "image-optimizer",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 21
+        "version": 316
       },
       {
         "created_at": 1791379393018,
         "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/metrics-collector/index.ts",
-        "import_map": null,
+        "import_map": true,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "metrics-collector",
         "slug": "metrics-collector",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 332
       },
       {
         "created_at": 1791379400193,
@@ -538,9 +539,9 @@
         "name": "ml-predictions",
         "slug": "ml-predictions",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 24
+        "version": 333
       },
       {
         "created_at": 1791379401186,
@@ -550,9 +551,9 @@
         "name": "new-device-alert",
         "slug": "new-device-alert",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 29
+        "version": 340
       },
       {
         "created_at": 1791379393997,
@@ -562,21 +563,9 @@
         "name": "pdf-generator",
         "slug": "pdf-generator",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 22
-      },
-      {
-        "created_at": 1791379396096,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/rate-limit-check/index.ts",
-        "import_map": null,
-        "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
-        "name": "rate-limit-check",
-        "slug": "rate-limit-check",
-        "status": "ACTIVE",
-        "updated_at": 1793993799701,
-        "verify_jwt": true,
-        "version": 23
+        "version": 332
       },
       {
         "created_at": 1791379399176,
@@ -586,9 +575,9 @@
         "name": "security-alert",
         "slug": "security-alert",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 327
       },
       {
         "created_at": 1791379406866,
@@ -598,9 +587,9 @@
         "name": "send-email-report",
         "slug": "send-email-report",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 25
+        "version": 332
       },
       {
         "created_at": 1791379396879,
@@ -610,9 +599,9 @@
         "name": "send-loss-risk-alert",
         "slug": "send-loss-risk-alert",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 331
       },
       {
         "created_at": 1791379405390,
@@ -622,9 +611,9 @@
         "name": "send-push-notification",
         "slug": "send-push-notification",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 24
+        "version": 331
       },
       {
         "created_at": 1791379388973,
@@ -634,9 +623,9 @@
         "name": "send-tpm-email",
         "slug": "send-tpm-email",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 329
       },
       {
         "created_at": 1791379397843,
@@ -646,9 +635,9 @@
         "name": "technical-assistant",
         "slug": "technical-assistant",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 24
+        "version": 336
       },
       {
         "created_at": 1791379384889,
@@ -658,9 +647,9 @@
         "name": "tpm-notifications",
         "slug": "tpm-notifications",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 23
+        "version": 330
       },
       {
         "created_at": 1791379384221,
@@ -670,9 +659,9 @@
         "name": "update-operator",
         "slug": "update-operator",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 22
+        "version": 330
       },
       {
         "created_at": 1791379383546,
@@ -682,9 +671,9 @@
         "name": "validate-login-ip",
         "slug": "validate-login-ip",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 24
+        "version": 333
       },
       {
         "created_at": 1791379386183,
@@ -694,9 +683,9 @@
         "name": "webhook-handler",
         "slug": "webhook-handler",
         "status": "ACTIVE",
-        "updated_at": 1793993799701,
+        "updated_at": 1796067009328,
         "verify_jwt": true,
-        "version": 24
+        "version": 334
       }
     ],
     "enabled": true,
@@ -757,7 +746,10 @@
       "SUPABASE_PUBLISHABLE_KEYS",
       "SUPABASE_SECRET_KEYS",
       "SUPABASE_SERVICE_ROLE_KEY",
-      "SUPABASE_URL"
+      "SUPABASE_URL",
+      "VAPID_PRIVATE_KEY",
+      "VAPID_PUBLIC_KEY",
+      "VAPID_SUBJECT"
     ],
     "ssl_enforcement": {
       "appliedSuccessfully": true,
@@ -797,7 +789,7 @@
         }
       },
       "fileSizeLimit": 52428800,
-      "migrationVersion": "lifecycle-writer-coordination"
+      "migrationVersion": "s3-multipart-uploads-parts-index"
     },
     "url": "https://uoujzvpecohinketylud.supabase.co"
   },
@@ -1687,6 +1679,32 @@
         "schema": "public",
         "table": "archived_jobs",
         "type": "jsonb"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "cancel_reason",
+        "nullable": true,
+        "position": 34,
+        "schema": "public",
+        "table": "archived_jobs",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "external_ref",
+        "nullable": true,
+        "position": 35,
+        "schema": "public",
+        "table": "archived_jobs",
+        "type": "text"
       },
       {
         "comment": null,
@@ -4142,6 +4160,97 @@
         "nullable": false,
         "position": 1,
         "schema": "public",
+        "table": "erp_api_keys",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "name",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "erp_api_keys",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "key_hash",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "erp_api_keys",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "is_active",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "erp_api_keys",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_by",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "erp_api_keys",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_at",
+        "nullable": false,
+        "position": 6,
+        "schema": "public",
+        "table": "erp_api_keys",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "last_used_at",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "erp_api_keys",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
         "table": "error_logs",
         "type": "uuid"
       },
@@ -5805,6 +5914,19 @@
         "name": "cancel_reason",
         "nullable": true,
         "position": 32,
+        "schema": "public",
+        "table": "jobs",
+        "type": "text"
+      },
+      {
+        "comment": "Chave de idempotencia do sistema de origem (ex.: service_orders.id do Promo Design).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "external_ref",
+        "nullable": true,
+        "position": 33,
         "schema": "public",
         "table": "jobs",
         "type": "text"
@@ -9487,6 +9609,19 @@
         "schema": "public",
         "table": "packaging_defects",
         "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "request_id",
+        "nullable": true,
+        "position": 12,
+        "schema": "public",
+        "table": "packaging_defects",
+        "type": "uuid"
       },
       {
         "comment": null,
@@ -18899,6 +19034,59 @@
       },
       {
         "columns": [
+          "created_by"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)",
+        "name": "erp_api_keys_created_by_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "erp_api_keys",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "key_hash"
+        ],
+        "deferrable": false,
+        "definition": "UNIQUE (key_hash)",
+        "name": "erp_api_keys_key_hash_key",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "erp_api_keys",
+        "type": "UNIQUE",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "erp_api_keys_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "erp_api_keys",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
           "id"
         ],
         "deferrable": false,
@@ -19395,15 +19583,15 @@
           "changed_by"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (changed_by) REFERENCES auth.users(id)",
+        "definition": "FOREIGN KEY (changed_by) REFERENCES profiles(id) ON DELETE SET NULL",
         "name": "job_status_history_changed_by_fkey",
-        "on_delete": "NO ACTION",
+        "on_delete": "SET NULL",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
         ],
-        "ref_schema": "auth",
-        "ref_table": "users",
+        "ref_schema": "public",
+        "ref_table": "profiles",
         "schema": "public",
         "table": "job_status_history",
         "type": "FOREIGN KEY",
@@ -21767,9 +21955,9 @@
           "job_id"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE",
+        "definition": "FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE RESTRICT",
         "name": "production_losses_job_id_fkey",
-        "on_delete": "CASCADE",
+        "on_delete": "RESTRICT",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -22735,9 +22923,9 @@
           "job_id"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE",
+        "definition": "FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE RESTRICT",
         "name": "shipments_job_id_fkey",
-        "on_delete": "CASCADE",
+        "on_delete": "RESTRICT",
         "on_update": "NO ACTION",
         "ref_columns": [
           "id"
@@ -23970,7 +24158,7 @@
           "status"
         ],
         "deferrable": false,
-        "definition": "CHECK (status = ANY (ARRAY['success'::text, 'failure'::text]))",
+        "definition": "CHECK (status = ANY (ARRAY['success'::text, 'failure'::text, 'provider_not_configured'::text]))",
         "name": "tpm_notification_logs_status_check",
         "on_delete": null,
         "on_update": null,
@@ -24520,7 +24708,7 @@
       "jobs": [
         {
           "active": true,
-          "command": "select public.snapshot_cron_health();",
+          "command": "chama: public.snapshot_cron_health",
           "database": "postgres",
           "jobid": 3,
           "jobname": "snapshot-cron-health-15min",
@@ -24529,25 +24717,7 @@
         },
         {
           "active": true,
-          "command": "select net.http_post(url := 'https://supabase.atomicabr.com.br/functions/v1/cron-alert-email', headers := jsonb_build_object('Content-Type','application/json','x-cron-secret','[REDACTED]'), body := jsonb_build_object('scheduled_at', now())) as request_id;",
-          "database": "postgres",
-          "jobid": 5,
-          "jobname": "cron-alert-email-every-30min",
-          "schedule": "*/30 * * * *",
-          "username": "postgres"
-        },
-        {
-          "active": true,
-          "command": "select net.http_post(url := 'https://supabase.atomicabr.com.br/functions/v1/health-monitor', headers := jsonb_build_object('Content-Type','application/json','x-cron-secret','[REDACTED]'), body := jsonb_build_object('scheduled_at', now())) as request_id;",
-          "database": "postgres",
-          "jobid": 6,
-          "jobname": "health-monitor-every-5min",
-          "schedule": "*/5 * * * *",
-          "username": "postgres"
-        },
-        {
-          "active": true,
-          "command": "SELECT public.purge_old_logs()",
+          "command": "chama: public.purge_old_logs",
           "database": "postgres",
           "jobid": 7,
           "jobname": "purge-old-logs-daily",
@@ -24556,7 +24726,7 @@
         },
         {
           "active": true,
-          "command": "SELECT public.rollup_cron_p95_daily(2);",
+          "command": "chama: public.rollup_cron_p95_daily",
           "database": "postgres",
           "jobid": 9,
           "jobname": "rollup-cron-p95-daily",
@@ -24565,19 +24735,64 @@
         },
         {
           "active": true,
-          "command": "SELECT net.http_post(\n           url := (SELECT value FROM app_private.runtime_config WHERE key = 'functions_base_url') || '/auto-promote-jobs',\n           headers := jsonb_build_object(\n             'Content-Type', 'application/json',\n             'Authorization', 'Bearer ' || coalesce((SELECT value FROM app_private.runtime_config WHERE key = 'service_role_key'), ''),\n             'x-cron-secret', coalesce((SELECT value FROM app_private.runtime_config WHERE key = 'cron_secret'), '')),\n           body := '{}'::jsonb)",
+          "command": "chama: public.auto_reassign_stale_packaging_tasks",
           "database": "postgres",
-          "jobid": 11,
+          "jobid": 12,
+          "jobname": "auto-reassign-packaging-30min",
+          "schedule": "*/5 * * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "chama: net.http_post",
+          "database": "postgres",
+          "jobid": 13,
           "jobname": "auto-promote-jobs-fallback",
           "schedule": "*/5 * * * *",
           "username": "postgres"
         },
         {
           "active": true,
-          "command": "SELECT public.auto_reassign_stale_packaging_tasks()",
+          "command": "chama: public.archive_finished_jobs",
           "database": "postgres",
-          "jobid": 12,
-          "jobname": "auto-reassign-packaging-30min",
+          "jobid": 22,
+          "jobname": "archive-finished-jobs-daily",
+          "schedule": "7 4 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "chama: public.refresh_machine_health_metrics",
+          "database": "postgres",
+          "jobid": 35,
+          "jobname": "refresh-machine-health-metrics",
+          "schedule": "10 4 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "chama: net.http_post",
+          "database": "postgres",
+          "jobid": 39,
+          "jobname": "cron-alert-email-every-30min",
+          "schedule": "*/30 * * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "chama: net.http_post",
+          "database": "postgres",
+          "jobid": 40,
+          "jobname": "health-monitor-every-5min",
+          "schedule": "*/5 * * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "chama: net.http_post",
+          "database": "postgres",
+          "jobid": 41,
+          "jobname": "metrics-collector-every-5min",
           "schedule": "*/5 * * * *",
           "username": "postgres"
         }
@@ -24629,6 +24844,53 @@
     ],
     "foreign_servers": [],
     "functions": [
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261126120000_restore_internal_cron_calls.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261126130000_normalize_functions_base_url.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261129190000_realtime_seguranca_e_crons_por_url_derivada.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 3,
+          "cron": [
+            "39:cron-alert-email-every-30min",
+            "40:health-monitor-every-5min",
+            "41:metrics-collector-every-5min"
+          ],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=app_private, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "051054a0572ed1f9",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "functions_base_url",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "app_private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
       {
         "args": "_user_id uuid, _role app_role",
         "callers": {
@@ -24754,10 +25016,19 @@
               "hits": 1
             }
           ],
-          "code_total_files": 72,
+          "code_total_files": 82,
           "cron": [],
           "db": [
+            "public.archive_jobs",
+            "public.assign_packaging_task",
             "public.get_cron_health",
+            "public.get_finished_jobs_for_evolution",
+            "public.has_permission",
+            "public.list_login_lockouts",
+            "public.record_packaging_defect",
+            "public.release_login_lockout",
+            "public.resolve_kpi_alert",
+            "public.update_shipment_status",
             "public.verify_audit_chain"
           ],
           "triggers": [],
@@ -24769,7 +25040,7 @@
         ],
         "definition": null,
         "definition_sha": "5a66a69fe269ab1f",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -24784,6 +25055,85 @@
         "volatility": "stable"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261126130000_normalize_functions_base_url.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "app_private.runtime_config.trg_normalize_functions_base_url"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=app_private, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "10ad2b45798aab0d",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "normalize_functions_base_url",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "app_private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_key text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261126120000_restore_internal_cron_calls.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261126130000_normalize_functions_base_url.sql",
+              "hits": 5
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [
+            "app_private.functions_base_url",
+            "app_private.normalize_functions_base_url"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Deriva o project ref do Supabase a partir da chave JWT (service_role). Usado para montar a URL interna das edge functions sem hardcode.",
+        "config": [
+          "search_path=pg_catalog, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "1aa511289ca93bf7",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "project_ref_from_key",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "app_private",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
         "args": "p_key text",
         "callers": {
           "code": [
@@ -24794,11 +25144,16 @@
             {
               "file": "supabase/migrations/20261019140000_validation_hardening.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261126120000_restore_internal_cron_calls.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
+            "app_private.functions_base_url",
             "public.notify_loss_risk",
             "public.trigger_auto_promotion",
             "public.trigger_send_tpm_email"
@@ -24823,6 +25178,76 @@
         "security_definer": true,
         "strict": false,
         "volatility": "stable"
+      },
+      {
+        "args": "p_slots jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "src/features/jobs/hooks/useSmartSequencingWithActions.ts",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Aplica horarios de jobs existentes de forma atomica, preservando RLS, e valida sobreposicao por maquina/data ao final.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "17de38e77b4dbac5",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "apply_job_sequence",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_order jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "src/features/jobs/hooks/useKanbanDragDrop.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Etapa 100: atualiza sort_order das OS do Kanban por identificador, sem upsert.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "de16a336e396c703",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "apply_job_sort_order",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
       },
       {
         "args": "p_record_id uuid, p_approver_id uuid, p_next_due timestamp with time zone, p_schedule_id uuid",
@@ -24870,6 +25295,88 @@
             {
               "file": "supabase/functions/cron-cleanup/index.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261128130000_f038_arquivar_os_concluida.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [
+            "22:archive-finished-jobs-daily"
+          ],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "a2b85f6e700798dc",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "archive_finished_jobs",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_older_than timestamp with time zone, p_job_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "src/features/jobs/services/jobsService.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261128130000_f038_arquivar_os_concluida.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [
+            "public.archive_finished_jobs"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "b0fc6f94a104f570",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "archive_jobs",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_task_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "src/features/packaging/services/packagingService.ts",
+              "hits": 1
             }
           ],
           "code_total_files": 1,
@@ -24883,16 +25390,16 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "c0bb711754ba4090",
-        "execute_api_roles": "service_role",
+        "definition_sha": "13d8dbd9abec246b",
+        "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
         "leakproof": false,
-        "name": "archive_finished_jobs",
+        "name": "assign_packaging_task",
         "owner": "postgres",
-        "returns": "jsonb",
+        "returns": "void",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -24954,9 +25461,13 @@
             {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [
@@ -24969,9 +25480,9 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "a78754d8715f72e1",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "definition_sha": "904e5032398c45e4",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -25331,8 +25842,8 @@
         "config": null,
         "definition": null,
         "definition_sha": "65e68f7fb7ca16f4",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -25356,9 +25867,13 @@
             {
               "file": "supabase/migrations/20260521000001_fix_security_remediation.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.process_audit_log_hashing",
@@ -25370,7 +25885,7 @@
         "comment": null,
         "config": null,
         "definition": null,
-        "definition_sha": "6695f9b5f3e268fc",
+        "definition_sha": "6a4afd2ab8e710de",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": true,
         "is_trigger_fn": false,
@@ -25480,9 +25995,13 @@
             {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261118100000_fix_check_job_overlap_update_sem_mudanca.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [
@@ -25495,9 +26014,9 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "4eb812133322c35a",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "definition_sha": "a7dcc94935fd2751",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -25594,13 +26113,16 @@
             {
               "file": "supabase/migrations/20260619160053_f360994f-c4a8-4301-b10f-b32c6cc8edd4.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
-            "public.audit_trigger_func",
-            "public.verify_audit_chain"
+            "public.audit_trigger_func"
           ],
           "triggers": [],
           "views": []
@@ -25622,6 +26144,76 @@
         "security_definer": false,
         "strict": false,
         "volatility": "immutable"
+      },
+      {
+        "args": "p_since timestamp with time zone",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/functions/metrics-collector/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "7760e400d3fccdd0",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "count_active_operators_since",
+        "owner": "postgres",
+        "returns": "bigint",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/functions/metrics-collector/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "4523e0e91fd7b605",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "count_running_machines",
+        "owner": "postgres",
+        "returns": "bigint",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
       },
       {
         "args": "_email text, _password text, _full_name text, _phone text, _role text",
@@ -25834,8 +26426,8 @@
         ],
         "definition": null,
         "definition_sha": "9be15d2d15b8e8e4",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -25843,6 +26435,41 @@
         "name": "get_cron_health",
         "owner": "postgres",
         "returns": "TABLE(jobid bigint, jobname text, schedule text, active boolean, last_status text, last_run timestamp with time zone, last_duration_ms integer, consecutive_failures integer, last_error text)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_since timestamp with time zone, p_limit integer, p_offset integer",
+        "callers": {
+          "code": [
+            {
+              "file": "src/features/production/hooks/useOperatorEvolution.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Jobs finalizadas (jobs + archived_jobs) do periodo, so com as colunas do calculo de produtividade. Coordenador le sem acesso direto a archived_jobs.children.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "17bfa39eb2726fae",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "get_finished_jobs_for_evolution",
+        "owner": "postgres",
+        "returns": "TABLE(id uuid, machine_id uuid, operator_id uuid, quantity integer, produced_quantity integer, lost_pieces integer, estimated_duration integer, actual_start_time timestamp with time zone, actual_end_time timestamp with time zone)",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -25869,8 +26496,8 @@
         ],
         "definition": null,
         "definition_sha": "3dfb2e79c77ebe9a",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -25899,8 +26526,8 @@
         ],
         "definition": null,
         "definition_sha": "4ffe42b2650d8bef",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -25912,6 +26539,41 @@
         "security_definer": true,
         "strict": false,
         "volatility": "volatile"
+      },
+      {
+        "args": "p_job_id uuid, p_order_number text",
+        "callers": {
+          "code": [
+            {
+              "file": "src/pages/PublicTrackingPage.tsx",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Tracking publico minimo: id/status/produto/prazo/fotos/entrega. Nunca expoe client, custo, notas, operador, tecnica ou lotes. Inclui OS arquivadas (archived_jobs) para nao invalidar link ja entregue.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "47cafe3c6967ee35",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "get_public_tracking",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
       },
       {
         "args": "",
@@ -25929,8 +26591,8 @@
         ],
         "definition": null,
         "definition_sha": "f1bce77463d79e96",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -26207,12 +26869,26 @@
             {
               "file": "supabase/migrations/20260924174928_fix_packaging_waste_insert_check.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261120160000_fix_inventory_movements_write_policies.sql",
+              "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261122120000_f010_rpc_record_defect_atomic.sql",
+              "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 15,
+          "code_total_files": 18,
           "cron": [],
           "db": [
-            "public.get_system_status_summary"
+            "public.assign_packaging_task",
+            "public.get_system_status_summary",
+            "public.record_packaging_defect"
           ],
           "triggers": [],
           "views": []
@@ -26230,6 +26906,41 @@
         "language": "sql",
         "leakproof": false,
         "name": "has_any_active_role",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "_permission text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261123000000_enforce_energy_read_permission_rls.sql",
+              "hits": 4
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "16a5a3a5c359c724",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "has_permission",
         "owner": "postgres",
         "returns": "boolean",
         "schema": "public",
@@ -26362,10 +27073,19 @@
               "hits": 1
             }
           ],
-          "code_total_files": 72,
+          "code_total_files": 82,
           "cron": [],
           "db": [
+            "public.archive_jobs",
+            "public.assign_packaging_task",
             "public.get_cron_health",
+            "public.get_finished_jobs_for_evolution",
+            "public.has_permission",
+            "public.list_login_lockouts",
+            "public.record_packaging_defect",
+            "public.release_login_lockout",
+            "public.resolve_kpi_alert",
+            "public.update_shipment_status",
             "public.verify_audit_chain"
           ],
           "triggers": [],
@@ -26377,8 +27097,8 @@
         ],
         "definition": null,
         "definition_sha": "dd3df6870b8fe2fa",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "sql",
@@ -26392,9 +27112,50 @@
         "volatility": "stable"
       },
       {
+        "args": "p_job_id uuid, p_amount integer",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261129210000_production_losses_contador_atomico.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.production_losses_aplicar_contador"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "02602aa0b73346e4",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "increment_job_lost_pieces",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "sheet_id uuid",
         "callers": {
           "code": [
+            {
+              "file": "src/hooks/technical-sheets/useRegisterSheetView.ts",
+              "hits": 1
+            },
             {
               "file": "supabase/migrations/20260512213123_cde65308-0c68-43ec-ab86-334d186a3b6d.sql",
               "hits": 1
@@ -26402,9 +27163,13 @@
             {
               "file": "supabase/migrations/20260512213154_c63162d3-4250-46dc-8e13-665679808192.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261129230000_restore_increment_sheet_view_count_execute.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -26531,6 +27296,36 @@
         "volatility": "stable"
       },
       {
+        "args": "p_limit integer",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "fd71d974252d8a90",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "list_login_lockouts",
+        "owner": "postgres",
+        "returns": "TABLE(id uuid, identifier text, identifier_type text, failed_attempts integer, last_failed_at timestamp with time zone, locked_until timestamp with time zone, lockout_count integer)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "",
         "callers": {
           "code": [
@@ -26541,9 +27336,13 @@
             {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [
@@ -26556,9 +27355,9 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "0544191d5b62a5bc",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "definition_sha": "62a5378d9e564a16",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -27053,6 +27852,43 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.shipments.trg_prevent_hold_shipment_update"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "21de0cb69e415295",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "preventdefault_hold_shipment_update",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20260512180411_f99a244d-b109-4109-9787-0f907e4a9c14.sql",
               "hits": 1
             },
@@ -27114,6 +27950,43 @@
         "name": "process_tpm_notifications_cron",
         "owner": "postgres",
         "returns": "void",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261129210000_production_losses_contador_atomico.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.production_losses.trg_production_losses_contador"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "8d85c4690847d18e",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "production_losses_aplicar_contador",
+        "owner": "postgres",
+        "returns": "trigger",
         "schema": "public",
         "security_definer": false,
         "strict": false,
@@ -27231,6 +28104,78 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_task_id uuid, p_quantity integer, p_defect_type text, p_severity text, p_decision text, p_photo_url text, p_notes text, p_loss_reason text, p_request_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "src/features/packaging/services/packagingService.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Registra defeito de embalagem e incrementa rejected_quantity de forma atômica, idempotente e autorizada.",
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "353e3e31e3212e54",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "record_packaging_defect",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_days integer",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261129110000_refresh_machine_health_metrics.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [
+            "35:refresh-machine-health-metrics"
+          ],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "7c0b42f964d2316c",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "refresh_machine_health_metrics",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_type text",
         "callers": {
           "code": [],
@@ -27261,6 +28206,66 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_identifier text, p_identifier_type text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "b250eef35bd2239a",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "release_login_lockout",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_alert_id uuid",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "cee346a9809a018f",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "resolve_kpi_alert",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "",
         "callers": {
           "code": [
@@ -27282,7 +28287,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "aabf2a5848e1ce65",
+        "definition_sha": "8c6ff9c9ac936f64",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": true,
         "is_trigger_fn": true,
@@ -27293,7 +28298,7 @@
         "owner": "postgres",
         "returns": "trigger",
         "schema": "public",
-        "security_definer": false,
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -27372,6 +28377,43 @@
         "returns": "trigger",
         "schema": "public",
         "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261129200000_security_events_severidade_cliente.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.security_events.security_events_limita_severidade_do_cliente"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=pg_catalog, public"
+        ],
+        "definition": null,
+        "definition_sha": "94dfb898d59d8c16",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "security_events_limita_severidade_do_cliente",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -27549,9 +28591,13 @@
             {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261120160000_fix_inventory_movements_write_policies.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [
@@ -27574,6 +28620,41 @@
         "name": "update_inventory_stock",
         "owner": "postgres",
         "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_shipment_id uuid, p_status text",
+        "callers": {
+          "code": [
+            {
+              "file": "src/features/inventory/hooks/useLogistics.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "a5e724a68fb3411c",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "update_shipment_status",
+        "owner": "postgres",
+        "returns": "text",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -27853,6 +28934,41 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261128100000_block_delete_job_with_production.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.jobs.trg_validate_job_delete_allowed"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": null,
+        "definition": null,
+        "definition_sha": "5e538adeb557a79d",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "validate_job_delete_allowed",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20261108000001_business_rules_ddl.sql",
               "hits": 1
             }
@@ -27970,9 +29086,13 @@
             {
               "file": "supabase/migrations/20260512213154_c63162d3-4250-46dc-8e13-665679808192.sql",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -28009,9 +29129,13 @@
             {
               "file": "supabase/migrations/20260512213154_c63162d3-4250-46dc-8e13-665679808192.sql",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -28022,9 +29146,9 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "99f6516443b71834",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "definition_sha": "d384de3b0156ffea",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -28778,6 +29902,24 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "energy_targets"
+        },
+        {
+          "grantee": "anon",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "erp_api_keys"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "erp_api_keys"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "erp_api_keys"
         },
         {
           "grantee": "anon",
@@ -31936,6 +33078,34 @@
       },
       {
         "columns": [
+          "key_hash"
+        ],
+        "definition": "CREATE UNIQUE INDEX erp_api_keys_key_hash_key ON public.erp_api_keys USING btree (key_hash)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "erp_api_keys_key_hash_key",
+        "predicate": null,
+        "schema": "public",
+        "table": "erp_api_keys"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX erp_api_keys_pkey ON public.erp_api_keys USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "erp_api_keys_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "erp_api_keys"
+      },
+      {
+        "columns": [
           "id"
         ],
         "definition": "CREATE UNIQUE INDEX error_logs_pkey ON public.error_logs USING btree (id)",
@@ -32335,6 +33505,20 @@
         "method": "btree",
         "name": "idx_jobs_created_at_desc",
         "predicate": null,
+        "schema": "public",
+        "table": "jobs"
+      },
+      {
+        "columns": [
+          "external_ref"
+        ],
+        "definition": "CREATE UNIQUE INDEX idx_jobs_external_ref ON public.jobs USING btree (external_ref) WHERE (external_ref IS NOT NULL)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_jobs_external_ref",
+        "predicate": "(external_ref IS NOT NULL)",
         "schema": "public",
         "table": "jobs"
       },
@@ -33599,6 +34783,20 @@
         "method": "btree",
         "name": "packaging_defects_pkey",
         "predicate": null,
+        "schema": "public",
+        "table": "packaging_defects"
+      },
+      {
+        "columns": [
+          "request_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX packaging_defects_request_id_key ON public.packaging_defects USING btree (request_id) WHERE (request_id IS NOT NULL)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "packaging_defects_request_id_key",
+        "predicate": "(request_id IS NOT NULL)",
         "schema": "public",
         "table": "packaging_defects"
       },
@@ -36171,6 +37369,12 @@
       },
       {
         "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['created_by']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.erp_api_keys.erp_api_keys_created_by_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
         "detail": "FK sem índice nas colunas ['reported_by']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
         "object": "public.packaging_defects.packaging_defects_reported_by_fkey",
         "severity": "BAIXA"
@@ -36251,6 +37455,60 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.efficiency_alert_history.Elevated can update efficiency alerts",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.energy_alerts.Active roles can create energy alerts",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.energy_alerts.Active roles can delete energy alerts",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.energy_alerts.Active roles can update energy alerts",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.energy_consumption.Coordinators can create energy consumption",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.energy_consumption.Coordinators can delete energy consumption",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.energy_consumption.Coordinators can update energy consumption",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.energy_targets.Coordinators can create energy targets",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.energy_targets.Coordinators can delete energy targets",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.energy_targets.Coordinators can update energy targets",
         "severity": "BAIXA"
       },
       {
@@ -36578,6 +37836,114 @@
         "severity": "BAIXA"
       },
       {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "storage.objects.Owners and staff can delete execution-evidence",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "storage.objects.Owners and staff can delete tpm-evidences",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "storage.objects.Owners and staff can delete tpm_signatures",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "storage.objects.Owners and staff can update execution-evidence",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "storage.objects.Owners and staff can update tpm-evidences",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "storage.objects.Owners and staff can update tpm_signatures",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.blocked_ips",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.chat_messages",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.daily_summaries",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.efficiency_alert_history",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.jobs",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.machine_predictions",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.machines",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.maintenance_alerts",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.maintenance_records",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.maintenance_schedules",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.operator_goals",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.operator_machines",
+        "severity": "INFO"
+      },
+      {
         "code": "realtime_replica_identity",
         "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
         "object": "public.packaging_defects",
@@ -36590,9 +37956,69 @@
         "severity": "INFO"
       },
       {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.profiles",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.qr_scan_history",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.security_events",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.shift_handovers",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.shift_pending_tasks",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.technical_conversations",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.technical_sheets",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.techniques",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.tpm_parameter_alerts",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.user_favorites",
+        "severity": "INFO"
+      },
+      {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.auto_reassign_stale_packaging_tasks()",
+        "object": "public.assign_packaging_task(p_task_id uuid)",
         "severity": "INFO"
       },
       {
@@ -36604,25 +38030,7 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.get_cron_health()",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.get_packaging_leaderboard()",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.get_packaging_manifest(p_task_ids uuid[])",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.get_system_status_summary()",
+        "object": "public.get_public_tracking(p_job_id uuid, p_order_number text)",
         "severity": "INFO"
       },
       {
@@ -36640,7 +38048,7 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.has_role(_user_id uuid, _role app_role)",
+        "object": "public.has_permission(_permission text)",
         "severity": "INFO"
       },
       {
@@ -36658,6 +38066,12 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
+        "object": "public.record_packaging_defect(p_task_id uuid, p_quantity integer, p_defect_type text, p_severity text, p_decision text, p_photo_url text, p_notes text, p_loss_reason text, p_request_id uuid)",
+        "severity": "INFO"
+      },
+      {
+        "code": "rpc_anon_executable",
+        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.rollup_cron_p95_daily(_days integer)",
         "severity": "INFO"
       },
@@ -36670,13 +38084,13 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.verify_audit_chain()",
+        "object": "public.update_shipment_status(p_shipment_id uuid, p_status text)",
         "severity": "INFO"
       },
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.verify_audit_chain(_limit integer)",
+        "object": "public.verify_audit_chain()",
         "severity": "INFO"
       }
     ],
@@ -38143,6 +39557,227 @@
         "statements": 25,
         "statements_sha": "d41311cc2c449211",
         "version": "20261108000001"
+      },
+      {
+        "name": "fix_r3_3_revoke_public",
+        "statements": 3,
+        "statements_sha": "ae5e27e8e64d91ab",
+        "version": "20261109000001"
+      },
+      {
+        "name": "fix_check_job_overlap_update_sem_mudanca",
+        "statements": 3,
+        "statements_sha": "9b242d9c4b311e6e",
+        "version": "20261118100000"
+      },
+      {
+        "name": "fix_inventory_movements_write_policies",
+        "statements": 5,
+        "statements_sha": "85380a7b2c772e45",
+        "version": "20261120160000"
+      },
+      {
+        "name": "public_tracking_rpc",
+        "statements": 4,
+        "statements_sha": "225672672cc55ba2",
+        "version": "20261120173500"
+      },
+      {
+        "name": "public_tracking_remove_client",
+        "statements": 4,
+        "statements_sha": "78dad7904deebe47",
+        "version": "20261120203000"
+      },
+      {
+        "name": "fix_audit_triggers_old_values",
+        "statements": 13,
+        "statements_sha": "f63930384bc05f18",
+        "version": "20261121110000"
+      },
+      {
+        "name": "seed_role_permissions",
+        "statements": [],
+        "version": "20261122010000"
+      },
+      {
+        "name": "f010_rpc_record_defect_atomic",
+        "statements": 11,
+        "statements_sha": "487f20ebb4948581",
+        "version": "20261122120000"
+      },
+      {
+        "name": "f010_v3_shipment_hold_e_qtde",
+        "statements": 7,
+        "statements_sha": "918e04bdb2d52f8d",
+        "version": "20261122150000"
+      },
+      {
+        "name": "enforce_energy_read_permission_rls",
+        "statements": 22,
+        "statements_sha": "8eec5475af026b34",
+        "version": "20261123000000"
+      },
+      {
+        "name": "add_techniques_personalizacao",
+        "statements": 2,
+        "statements_sha": "2b3abed273eddc0e",
+        "version": "20261124111000"
+      },
+      {
+        "name": "jobs_external_ref",
+        "statements": 3,
+        "statements_sha": "70a82fb646387c9a",
+        "version": "20261125130000"
+      },
+      {
+        "name": "restore_erp_api_keys",
+        "statements": 5,
+        "statements_sha": "2bdd4b6f270b9242",
+        "version": "20261125170000"
+      },
+      {
+        "name": "f011_rpc_apply_job_sequence",
+        "statements": 3,
+        "statements_sha": "97ca9c5617aed25f",
+        "version": "20261126100000"
+      },
+      {
+        "name": "restore_public_has_role_execute",
+        "statements": 1,
+        "statements_sha": "03a2487aef807243",
+        "version": "20261126110000"
+      },
+      {
+        "name": "restore_internal_cron_calls",
+        "statements": 11,
+        "statements_sha": "f26e1345fdf5b974",
+        "version": "20261126120000"
+      },
+      {
+        "name": "normalize_functions_base_url",
+        "statements": 4,
+        "statements_sha": "46669913f837b91c",
+        "version": "20261126130000"
+      },
+      {
+        "name": "isolate_public_has_role",
+        "statements": 5,
+        "statements_sha": "a375f4be8f994f95",
+        "version": "20261127120000"
+      },
+      {
+        "name": "block_delete_job_with_production",
+        "statements": null,
+        "version": "20261128100000"
+      },
+      {
+        "name": "fk_production_losses_restrict",
+        "statements": null,
+        "version": "20261128110000"
+      },
+      {
+        "name": "fk_shipments_restrict",
+        "statements": null,
+        "version": "20261128120000"
+      },
+      {
+        "name": "f038_arquivar_os_concluida",
+        "statements": null,
+        "version": "20261128130000"
+      },
+      {
+        "name": "realtime_push_notifications",
+        "statements": null,
+        "version": "20261128140000"
+      },
+      {
+        "name": "f053_os_concluida_nao_ocupa_maquina",
+        "statements": null,
+        "version": "20261128150000"
+      },
+      {
+        "name": "restore_increment_job_lost_pieces",
+        "statements": 5,
+        "statements_sha": "a941bd9e349c139a",
+        "version": "20261129100000"
+      },
+      {
+        "name": "refresh_machine_health_metrics",
+        "statements": 7,
+        "statements_sha": "90220f01331d2c90",
+        "version": "20261129110000"
+      },
+      {
+        "name": "maquina_sem_os_e_arquivadas",
+        "statements": 5,
+        "statements_sha": "77027d99c4adf3ad",
+        "version": "20261129160000"
+      },
+      {
+        "name": "realtime_seguranca_e_crons_por_url_derivada",
+        "statements": 2,
+        "statements_sha": "636bdbfb1a95c4f9",
+        "version": "20261129190000"
+      },
+      {
+        "name": "security_events_severidade_cliente",
+        "statements": 6,
+        "statements_sha": "340b4b13b7da2e9c",
+        "version": "20261129200000"
+      },
+      {
+        "name": "production_losses_contador_atomico",
+        "statements": 6,
+        "statements_sha": "4dd2e1e548ff2afc",
+        "version": "20261129210000"
+      },
+      {
+        "name": "restore_increment_sheet_view_count_execute",
+        "statements": 1,
+        "statements_sha": "8b4ce3e3d5da3b94",
+        "version": "20261129230000"
+      },
+      {
+        "name": "kpi_alerts_resolve",
+        "statements": 3,
+        "statements_sha": "cf7077cd6670ca30",
+        "version": "20261129231500"
+      },
+      {
+        "name": "login_lockouts_admin",
+        "statements": 6,
+        "statements_sha": "4bb2cdbd49ec2871",
+        "version": "20261129233000"
+      },
+      {
+        "name": "tpm_log_status_provider_not_configured",
+        "statements": 2,
+        "statements_sha": "088baaf16185fdef",
+        "version": "20261129234500"
+      },
+      {
+        "name": "apply_job_sort_order",
+        "statements": 4,
+        "statements_sha": "badbb1c3851d29f8",
+        "version": "20261129240000"
+      },
+      {
+        "name": "etapa022_normalizar_evidencias",
+        "statements": 10,
+        "statements_sha": "c68947998b7ba602",
+        "version": "20261129250000"
+      },
+      {
+        "name": "etapa023_limites_dos_buckets",
+        "statements": 2,
+        "statements_sha": "8e42f7a8c9a6949d",
+        "version": "20261129260000"
+      },
+      {
+        "name": "realtime_republish_tabelas",
+        "statements": 2,
+        "statements_sha": "66f3389302970092",
+        "version": "20261130092000"
       }
     ],
     "policies": [
@@ -38699,16 +40334,40 @@
         "with_check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
       },
       {
-        "cmd": "ALL",
-        "name": "Active roles can manage energy alerts",
+        "cmd": "INSERT",
+        "name": "Active roles can create energy alerts",
         "permissive": "PERMISSIVE",
         "roles": [
           "authenticated"
         ],
         "schema": "public",
         "table": "energy_alerts",
-        "using": "has_any_active_role()",
-        "with_check": "has_any_active_role()"
+        "using": null,
+        "with_check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+      },
+      {
+        "cmd": "DELETE",
+        "name": "Active roles can delete energy alerts",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "energy_alerts",
+        "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "Active roles can update energy alerts",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "energy_alerts",
+        "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+        "with_check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
       },
       {
         "cmd": "SELECT",
@@ -38724,6 +40383,18 @@
       },
       {
         "cmd": "SELECT",
+        "name": "Energy readers can view energy alerts",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "energy_alerts",
+        "using": "has_permission('energy:read'::text)",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
         "name": "Authenticated users can view energy consumption",
         "permissive": "PERMISSIVE",
         "roles": [
@@ -38735,16 +40406,52 @@
         "with_check": null
       },
       {
-        "cmd": "ALL",
-        "name": "Coordinators can manage energy consumption",
+        "cmd": "INSERT",
+        "name": "Coordinators can create energy consumption",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "energy_consumption",
-        "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-        "with_check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+        "using": null,
+        "with_check": "app_private.has_role(auth.uid(), 'coordinator'::app_role)"
+      },
+      {
+        "cmd": "DELETE",
+        "name": "Coordinators can delete energy consumption",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "energy_consumption",
+        "using": "app_private.has_role(auth.uid(), 'coordinator'::app_role)",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "Coordinators can update energy consumption",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "energy_consumption",
+        "using": "app_private.has_role(auth.uid(), 'coordinator'::app_role)",
+        "with_check": "app_private.has_role(auth.uid(), 'coordinator'::app_role)"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Energy readers can view energy consumption",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "energy_consumption",
+        "using": "has_permission('energy:read'::text)",
+        "with_check": null
       },
       {
         "cmd": "SELECT",
@@ -38759,16 +40466,64 @@
         "with_check": null
       },
       {
+        "cmd": "INSERT",
+        "name": "Coordinators can create energy targets",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "energy_targets",
+        "using": null,
+        "with_check": "app_private.has_role(auth.uid(), 'coordinator'::app_role)"
+      },
+      {
+        "cmd": "DELETE",
+        "name": "Coordinators can delete energy targets",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "energy_targets",
+        "using": "app_private.has_role(auth.uid(), 'coordinator'::app_role)",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "Coordinators can update energy targets",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "energy_targets",
+        "using": "app_private.has_role(auth.uid(), 'coordinator'::app_role)",
+        "with_check": "app_private.has_role(auth.uid(), 'coordinator'::app_role)"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Energy readers can view energy targets",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "energy_targets",
+        "using": "has_permission('energy:read'::text)",
+        "with_check": null
+      },
+      {
         "cmd": "ALL",
-        "name": "Coordinators can manage energy targets",
+        "name": "Managers can manage API keys",
         "permissive": "PERMISSIVE",
         "roles": [
           "public"
         ],
         "schema": "public",
-        "table": "energy_targets",
-        "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-        "with_check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+        "table": "erp_api_keys",
+        "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
+        "with_check": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)"
       },
       {
         "cmd": "INSERT",
@@ -38949,6 +40704,30 @@
         "table": "inventory_items",
         "using": "(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))",
         "with_check": "(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))"
+      },
+      {
+        "cmd": "DELETE",
+        "name": "Active roles can delete own inventory movements",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "inventory_movements",
+        "using": "(has_any_active_role() AND (user_id = ( SELECT auth.uid() AS uid)))",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "Active roles can insert inventory movements",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "inventory_movements",
+        "using": null,
+        "with_check": "(has_any_active_role() AND (user_id = ( SELECT auth.uid() AS uid)))"
       },
       {
         "cmd": "SELECT",
@@ -41855,6 +43634,198 @@
         "table": "webhook_logs",
         "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
         "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "Active roles can upload own execution evidence",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": null,
+        "with_check": "((bucket_id = 'execution-evidence'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
+      },
+      {
+        "cmd": "INSERT",
+        "name": "Active roles can upload own production photos",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": null,
+        "with_check": "((bucket_id = 'production-photos'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
+      },
+      {
+        "cmd": "INSERT",
+        "name": "Active roles can upload own technical documents",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": null,
+        "with_check": "((bucket_id = 'technical-documents'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
+      },
+      {
+        "cmd": "INSERT",
+        "name": "Active roles can upload own tpm evidences",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": null,
+        "with_check": "((bucket_id = 'tpm-evidences'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
+      },
+      {
+        "cmd": "INSERT",
+        "name": "Active roles can upload own tpm signatures",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": null,
+        "with_check": "((bucket_id = 'tpm_signatures'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Owner or staff can view production photos",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": "((bucket_id = 'production-photos'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Owner or staff view execution evidence",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": "((bucket_id = 'execution-evidence'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Owner or staff view tpm evidences",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": "((bucket_id = 'tpm-evidences'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Owner or staff view tpm signatures",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": "((bucket_id = 'tpm_signatures'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
+        "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "name": "Owners and staff can delete execution-evidence",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": "((bucket_id = 'execution-evidence'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+        "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "name": "Owners and staff can delete tpm-evidences",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": "((bucket_id = 'tpm-evidences'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+        "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "name": "Owners and staff can delete tpm_signatures",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": "((bucket_id = 'tpm_signatures'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "Owners and staff can update execution-evidence",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": "((bucket_id = 'execution-evidence'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "Owners and staff can update tpm-evidences",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": "((bucket_id = 'tpm-evidences'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "Owners and staff can update tpm_signatures",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": "((bucket_id = 'tpm_signatures'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Staff or approved-only view technical documents",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": "((bucket_id = 'technical-documents'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))",
+        "with_check": null
       }
     ],
     "queues": {
@@ -41884,6 +43855,66 @@
         {
           "publication": "supabase_realtime",
           "schema": "public",
+          "table": "blocked_ips"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "chat_messages"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "daily_summaries"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "efficiency_alert_history"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "jobs"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "machine_predictions"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "machines"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "maintenance_alerts"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "maintenance_records"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "maintenance_schedules"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "operator_goals"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "operator_machines"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
           "table": "packaging_defects"
         },
         {
@@ -41892,39 +43923,59 @@
           "table": "packaging_tasks"
         },
         {
-          "publication": "supabase_realtime_messages_publication",
-          "schema": "realtime",
-          "table": "messages_2026_11_07"
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "profiles"
         },
         {
-          "publication": "supabase_realtime_messages_publication",
-          "schema": "realtime",
-          "table": "messages_2026_11_08"
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "push_notifications"
         },
         {
-          "publication": "supabase_realtime_messages_publication",
-          "schema": "realtime",
-          "table": "messages_2026_11_09"
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "qr_scan_history"
         },
         {
-          "publication": "supabase_realtime_messages_publication",
-          "schema": "realtime",
-          "table": "messages_2026_11_10"
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "security_events"
         },
         {
-          "publication": "supabase_realtime_messages_publication",
-          "schema": "realtime",
-          "table": "messages_2026_11_11"
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "shift_handovers"
         },
         {
-          "publication": "supabase_realtime_messages_publication",
-          "schema": "realtime",
-          "table": "messages_2026_11_12"
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "shift_pending_tasks"
         },
         {
-          "publication": "supabase_realtime_messages_publication",
-          "schema": "realtime",
-          "table": "messages_2026_11_13"
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "technical_conversations"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "technical_sheets"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "techniques"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "tpm_parameter_alerts"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "user_favorites"
         }
       ]
     },
@@ -42193,7 +44244,7 @@
         "comment": null,
         "name": "app_private",
         "owner": "postgres",
-        "usage_api_roles": "authenticated, service_role"
+        "usage_api_roles": "anon, authenticated, service_role"
       },
       {
         "comment": "standard public schema",
@@ -42216,11 +44267,68 @@
       "max_worker_processes": "6",
       "server_version": "17.6",
       "shared_buffers": "28672",
-      "statement_timeout": "90000",
+      "statement_timeout": "120000",
+      "timezone": "UTC",
       "wal_level": "logical",
       "work_mem": "2184"
     },
-    "storage": [],
+    "storage": [
+      {
+        "allowed_mime_types": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/heic"
+        ],
+        "created_at": "2026-11-21T17:38:11.086452+00:00",
+        "file_size_limit": 10485760,
+        "id": "execution-evidence",
+        "name": "execution-evidence",
+        "public": false
+      },
+      {
+        "allowed_mime_types": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/heic"
+        ],
+        "created_at": "2026-11-21T17:38:10.093416+00:00",
+        "file_size_limit": 10485760,
+        "id": "production-photos",
+        "name": "production-photos",
+        "public": false
+      },
+      {
+        "allowed_mime_types": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/heic",
+          "application/pdf",
+          "application/msword",
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        ],
+        "created_at": "2026-11-21T17:38:10.474777+00:00",
+        "file_size_limit": 20971520,
+        "id": "technical-documents",
+        "name": "technical-documents",
+        "public": false
+      },
+      {
+        "allowed_mime_types": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "image/heic"
+        ],
+        "created_at": "2026-11-21T17:38:10.777930+00:00",
+        "file_size_limit": 10485760,
+        "id": "tpm-evidences",
+        "name": "tpm-evidences",
+        "public": false
+      }
+    ],
     "tables": [
       {
         "comment": null,
@@ -42618,6 +44726,21 @@
         "is_partition": false,
         "kind": "table",
         "name": "energy_targets",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "Stores SHA-256 hashed API keys for ERP integration authentication.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "erp_api_keys",
         "owner": "postgres",
         "parent": null,
         "partition_bound": null,
@@ -43402,7 +45525,7 @@
         "parent": null,
         "partition_bound": null,
         "partition_key": null,
-        "replica_identity": "default",
+        "replica_identity": "full",
         "rls_enabled": true,
         "rls_forced": false,
         "schema": "public"
@@ -43903,7 +46026,7 @@
         "schema": "public"
       },
       {
-        "comment": null,
+        "comment": "Dicionario de tecnicas de personalizacao. Ids em minusculas sem acento; o Promo Design mapeia o texto livre da OS para estes ids via integration_technique_map.",
         "from_extension": false,
         "is_partition": false,
         "kind": "table",
@@ -44190,6 +46313,17 @@
     ],
     "triggers": [
       {
+        "definition": "CREATE TRIGGER trg_normalize_functions_base_url BEFORE INSERT OR UPDATE ON app_private.runtime_config FOR EACH ROW EXECUTE FUNCTION app_private.normalize_functions_base_url()",
+        "events": "INSERT OR UPDATE",
+        "function": "app_private.normalize_functions_base_url",
+        "level": "ROW",
+        "name": "trg_normalize_functions_base_url",
+        "schema": "app_private",
+        "status": "enabled",
+        "table": "runtime_config",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER update_abc_activities_updated_at BEFORE UPDATE ON abc_activities FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -44470,6 +46604,17 @@
         "function": "public.validate_job_cancel_reason",
         "level": "ROW",
         "name": "trg_validate_job_cancel_reason",
+        "schema": "public",
+        "status": "enabled",
+        "table": "jobs",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_validate_job_delete_allowed BEFORE DELETE ON jobs FOR EACH ROW EXECUTE FUNCTION validate_job_delete_allowed()",
+        "events": "DELETE",
+        "function": "public.validate_job_delete_allowed",
+        "level": "ROW",
+        "name": "trg_validate_job_delete_allowed",
         "schema": "public",
         "status": "enabled",
         "table": "jobs",
@@ -44839,6 +46984,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_production_losses_contador AFTER INSERT ON production_losses FOR EACH ROW EXECUTE FUNCTION production_losses_aplicar_contador()",
+        "events": "INSERT",
+        "function": "public.production_losses_aplicar_contador",
+        "level": "ROW",
+        "name": "trg_production_losses_contador",
+        "schema": "public",
+        "status": "enabled",
+        "table": "production_losses",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER update_production_lots_updated_at BEFORE UPDATE ON production_lots FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -44905,6 +47061,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER security_events_limita_severidade_do_cliente BEFORE INSERT ON security_events FOR EACH ROW EXECUTE FUNCTION security_events_limita_severidade_do_cliente()",
+        "events": "INSERT",
+        "function": "public.security_events_limita_severidade_do_cliente",
+        "level": "ROW",
+        "name": "security_events_limita_severidade_do_cliente",
+        "schema": "public",
+        "status": "enabled",
+        "table": "security_events",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER update_shift_checklist_templates_updated_at BEFORE UPDATE ON shift_checklist_templates FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -44947,6 +47114,17 @@
         "status": "enabled",
         "table": "shipments",
         "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_prevent_hold_shipment_update BEFORE UPDATE ON shipments FOR EACH ROW EXECUTE FUNCTION preventdefault_hold_shipment_update()",
+        "events": "UPDATE",
+        "function": "public.preventdefault_hold_shipment_update",
+        "level": "ROW",
+        "name": "trg_prevent_hold_shipment_update",
+        "schema": "public",
+        "status": "enabled",
+        "table": "shipments",
+        "timing": "BEFORE"
       },
       {
         "definition": "CREATE TRIGGER update_shipments_updated_at BEFORE UPDATE ON shipments FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
@@ -45297,11 +47475,6 @@
     "views": [],
     "webhooks": []
   },
-  "errors": [
-    {
-      "error": "HTTP 400 em /projects/uoujzvpecohinketylud/custom-hostname",
-      "section": "api.custom_hostname"
-    }
-  ],
-  "format_version": 2
+  "errors": [],
+  "format_version": 3
 }

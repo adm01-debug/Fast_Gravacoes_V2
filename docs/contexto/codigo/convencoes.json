@@ -6,48 +6,48 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (402)",
-   "src/features (144)",
+   "src/components (394)",
+   "src/features (149)",
    "src/pages (56)"
   ],
   "hooks": [
-   "src/features (113)",
-   "src/hooks (53)",
-   "src/components (15)"
+   "src/features (118)",
+   "src/hooks (55)",
+   "src/contexts (14)"
   ],
   "servicos_logica": [
-   "src/lib (41)",
+   "src/lib (45)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (81)",
-   "tests/ (21)",
-   "outro (7)"
+   "co-localizado (*.test) (141)",
+   "outro (19)",
+   "tests/ (19)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
+   "scripts/ci (7)",
    "scripts/graphify (5)",
-   "scripts/regras_negocio (3)",
-   "scripts/ai-context (2)"
+   "scripts/inventario (5)"
   ],
   "docs": [
+   "docs (11)",
    "(raiz) (10)",
-   "docs (7)",
    ".github (1)"
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (90%)",
+  "componentes": "PascalCase (91%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
-  "tabelas": "snake_case (94%)"
+  "tabelas": "snake_case (95%)"
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (621)"
+  ".tsx (618)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(snapshot): redige segredo em par 'nome','valor' e no snapshot anterior (#151)",
-   "fix(scripts): fecha falhas silenciosas nos gates de audit, any, bundle, guard e seed (#150)",
-   "fix(graphify): lock por flock, dead-code sem falso positivo e gates que reprovam (#152)",
-   "chore(src): remove imports e declarações não usados (#149)",
-   "ci: adiciona AGENTS.md integrity guard no job lint do ci.yml (#147)"
+   "fix: evidência exibe pelo caminho gravado (etapa 021) — substitui #393 (#419)",
+   "fix: recupera para a main as PRs 399–402 (SLA por cliente/técnica, BI, QR Lote, Central) — substitui #410 (#418)",
+   "feat: fix prioridade da fila automática + backup diário com restore drill (#416)",
+   "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#417)",
+   "docs(auditoria): auditoria técnica 10/10 de 2026-11-28 (nota 4,3/10) (#388)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

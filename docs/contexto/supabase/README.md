@@ -19,23 +19,23 @@ Gerado automaticamente a cada 10 min pelo workflow `contexto` (job `banco`). **N
 
 | categoria | quantidade |
 |---|---|
-| tabelas | 131 |
-| colunas | 1313 |
+| tabelas | 132 |
+| colunas | 1324 |
 | views | 0 |
-| functions | 75 |
-| triggers | 97 |
-| policies (RLS) | 309 |
-| índices | 378 |
+| functions | 98 |
+| triggers | 102 |
+| policies (RLS) | 337 |
+| índices | 382 |
 | tipos/enums | 3 |
 | extensões | 7 |
-| cron jobs | 7 |
+| cron jobs | 10 |
 | filas pgmq | 0 |
-| migrations | 244 |
-| buckets | 0 |
-| edge functions | 34 |
+| migrations | 282 |
+| buckets | 4 |
+| edge functions | 33 |
 | webhooks | 0 |
 | lints ALTA | 5 |
-| lints total | 91 |
+| lints total | 127 |
 
 ## Estado das fontes do mapa de referências
 
@@ -57,9 +57,9 @@ Cada fonte é atualizada independentemente; referências anteriores não comprov
 |---|---|
 | Postgres | 17.6 |
 | database | postgres |
-| timezone |  |
+| timezone | UTC |
 | max_connections | 60 |
-| statement_timeout (global) | 90000 |
+| statement_timeout (global) | 120000 |
 | projeto | Fast_Gravacoes_V2 |
 | região | ca-central-1 |
 | URL | https://uoujzvpecohinketylud.supabase.co |
@@ -88,9 +88,3 @@ Cada fonte é atualizada independentemente; referências anteriores não comprov
 | `manifest.json` | data UTC da coleta concluída, erros e seções reaproveitadas; usado pelo índice de contexto |
 | `CHANGELOG.md` | diff semântico a cada mudança |
 | `errors.md` | seções que falharam na última coleta |
-
-## ⚠️ Problemas na última coleta
-
-| seção | erro |
-|---|---|
-| api.custom_hostname | HTTP 400 em /projects/uoujzvpecohinketylud/custom-hostname |

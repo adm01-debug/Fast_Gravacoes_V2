@@ -1,13 +1,16 @@
 # Cron (pg_cron)
 
-Horários em UTC. Execuções recentes em `cron-runs.md`.
+Horários em UTC. Execuções recentes em `cron-runs.md`. O `command` de cada job nunca sai daqui (pode ter URL e cabeçalho com segredo, ex.: `x-cron-secret`) — só o nome das funções chamadas; ver `redigir_comando_cron()` em `scripts/supabase_snapshot/snapshot.py`.
 
-| id | nome | schedule | ativo | database | usuário | comando |
+| id | nome | schedule | ativo | database | usuário | chama |
 |---|---|---|---|---|---|---|
-| 3 | snapshot-cron-health-15min | `*/15 * * * *` | sim | postgres | postgres | `select public.snapshot_cron_health();` |
-| 5 | cron-alert-email-every-30min | `*/30 * * * *` | sim | postgres | postgres | `select net.http_post(url := 'https://supabase.atomicabr.com.br/functions/v1/cron-alert-email', headers := jsonb_build_object('Content-Type','application/json','x-cron-secret','[REDACTED]'), body := jsonb_build_object('scheduled_at', now())) as request_id;` |
-| 6 | health-monitor-every-5min | `*/5 * * * *` | sim | postgres | postgres | `select net.http_post(url := 'https://supabase.atomicabr.com.br/functions/v1/health-monitor', headers := jsonb_build_object('Content-Type','application/json','x-cron-secret','[REDACTED]'), body := jsonb_build_object('scheduled_at', now())) as request_id;` |
-| 7 | purge-old-logs-daily | `15 3 * * *` | sim | postgres | postgres | `SELECT public.purge_old_logs()` |
-| 9 | rollup-cron-p95-daily | `20 3 * * *` | sim | postgres | postgres | `SELECT public.rollup_cron_p95_daily(2);` |
-| 11 | auto-promote-jobs-fallback | `*/5 * * * *` | sim | postgres | postgres | `SELECT net.http_post(            url := (SELECT value FROM app_private.runtime_config WHERE key = 'functions_base_url') \|\| '/auto-promote-jobs',            headers := jsonb_build_object(              'Content-Type', 'application/json',              'Authorization', 'Bearer ' \|\| coalesce((SELECT value FROM app_private.runtime_config WHERE key = 'service_role_key'), ''),              'x-cron-secret', coalesce((SELECT value FROM app_private.runtime_config WHERE key = 'cron_secret'), '')),            body := '{}'::jsonb)` |
-| 12 | auto-reassign-packaging-30min | `*/5 * * * *` | sim | postgres | postgres | `SELECT public.auto_reassign_stale_packaging_tasks()` |
+| 3 | snapshot-cron-health-15min | `*/15 * * * *` | sim | postgres | postgres | `chama: public.snapshot_cron_health` |
+| 7 | purge-old-logs-daily | `15 3 * * *` | sim | postgres | postgres | `chama: public.purge_old_logs` |
+| 9 | rollup-cron-p95-daily | `20 3 * * *` | sim | postgres | postgres | `chama: public.rollup_cron_p95_daily` |
+| 12 | auto-reassign-packaging-30min | `*/5 * * * *` | sim | postgres | postgres | `chama: public.auto_reassign_stale_packaging_tasks` |
+| 13 | auto-promote-jobs-fallback | `*/5 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 22 | archive-finished-jobs-daily | `7 4 * * *` | sim | postgres | postgres | `chama: public.archive_finished_jobs` |
+| 35 | refresh-machine-health-metrics | `10 4 * * *` | sim | postgres | postgres | `chama: public.refresh_machine_health_metrics` |
+| 39 | cron-alert-email-every-30min | `*/30 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 40 | health-monitor-every-5min | `*/5 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 41 | metrics-collector-every-5min | `*/5 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
