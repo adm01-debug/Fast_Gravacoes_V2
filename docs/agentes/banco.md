@@ -49,7 +49,7 @@ git show origin/contexto:docs/contexto/supabase/lints.md   # antes de mexer em R
 ```
 
 Produtor: `scripts/supabase_snapshot/snapshot.py`, sessão `default_transaction_read_only = on`, no job
-`banco` do `.github/workflows/contexto.yml` (push em `main` + a cada 10 min). Frescor e coleta parcial:
+`banco` do `.github/workflows/contexto.yml` (push em `main` + a cada 30 min, cron `3,33 * * * *`). Frescor e coleta parcial:
 `manifest.json` e `errors.md` da própria pasta. Detalhes: `scripts/supabase_snapshot/README.md`,
 `docs/agentes/contexto.md`. Neste repo o snapshot **não** gera `schema.sql` nem `types.ts`.
 
