@@ -1,11 +1,10 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { parseOrError } from "../_shared/validation.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
-import { authenticate } from "../_shared/auth.ts";
 import { lockoutRequestSchema } from "../_shared/validation.ts";
 
 const MAX_FAILED_ATTEMPTS = 5;
@@ -189,8 +188,9 @@ async function resolveCountry(ip: string): Promise<{ country_code: string; count
 // `serve` do topo abria a porta 8000 e o teste morria em NotCapable.
 if (import.meta.main) {
   serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: getCorsHeaders(req) });
+  }
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -395,33 +395,26 @@ if (import.meta.main) {
             // recebe a mesma informação (país, ação, caminho e IP) por
             // security-alert, que grava com chave de serviço. Aqui o fetch é direto
             // porque o cliente Supabase desta função não tem a url do projeto.
-            // A.21.44: sem timeout, um security-alert pendurado segurava o
-            // bloqueio geográfico e o erro caía no catch externo (fail open).
-            try {
-              const geoEventRes = await fetch(`${supabaseUrl}/functions/v1/security-alert`, {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  Authorization: `Bearer ${supabaseServiceKey}`,
-                  'x-cron-secret': Deno.env.get('CRON_SECRET') ?? '',
-                },
-                body: JSON.stringify({
-                  event_type: 'geo_blocked',
-                  severity: 'medium',
-                  ip_address: ip_address ?? '0.0.0.0',
-                  country_code: geo?.country_code ?? 'UN',
-                  country_name: geo?.country_name ?? null,
-                  action: 'blocked',
-                  user_agent: req.headers.get('user-agent'),
-                  request_path: '/auth/v1/check-login-lockout',
-                }),
-                signal: AbortSignal.timeout(5_000),
-              });
-              if (!geoEventRes.ok) {
-                console.error('[check-login-lockout] falha ao registrar geo_bloqueado:', geoEventRes.status, await geoEventRes.text());
-              }
-            } catch (err) {
-              console.error('[check-login-lockout] falha ao registrar geo_bloqueado:', String(err));
+            const geoEventRes = await fetch(`${supabaseUrl}/functions/v1/security-alert`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${supabaseServiceKey}`,
+                'x-cron-secret': Deno.env.get('CRON_SECRET') ?? '',
+              },
+              body: JSON.stringify({
+                event_type: 'geo_blocked',
+                severity: 'medium',
+                ip_address: ip_address ?? '0.0.0.0',
+                country_code: geo?.country_code ?? 'UN',
+                country_name: geo?.country_name ?? null,
+                action: 'blocked',
+                user_agent: req.headers.get('user-agent'),
+                request_path: '/auth/v1/check-login-lockout',
+              }),
+            });
+            if (!geoEventRes.ok) {
+              console.error('[check-login-lockout] falha ao registrar geo_bloqueado:', geoEventRes.status, await geoEventRes.text());
             }
           }
           return new Response(
@@ -450,15 +443,13 @@ if (import.meta.main) {
     // email to reset their own (or a stranger's) failed-attempt counter and
     // brute-force indefinitely without ever having valid credentials.
     if (action === 'record_success') {
-      // A0164: identidade lida pelo authenticate() comum (envelope padrao).
-      const auth = await authenticate(req, {
-        supabaseUrl,
-        supabaseAnonKey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-        requestId: getOrCreateRequestId(req),
-        corsHeaders: getCorsHeaders(req),
-      });
-      const emailDaSessao = auth.ok ? (auth.ctx.email ?? '').toLowerCase().trim() : '';
-      if (!auth.ok || emailDaSessao !== normalizedEmail) {
+      const authHeader = req.headers.get('Authorization');
+      const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
+      const userClient = authHeader
+        ? createClient(supabaseUrl, supabaseAnonKey, { global: { headers: { Authorization: authHeader } } })
+        : null;
+      const { data: { user } } = userClient ? await userClient.auth.getUser() : { data: { user: null } };
+      if (!user || user.email?.toLowerCase().trim() !== normalizedEmail) {
         return new Response(
           JSON.stringify({ error: 'Não autorizado' }),
           { status: 401, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
