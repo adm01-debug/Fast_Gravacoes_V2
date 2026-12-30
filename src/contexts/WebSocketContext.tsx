@@ -1,11 +1,13 @@
 import { createContext, useContext, useEffect, useState, useCallback, useMemo, ReactNode } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { usePresenceChannel, useRealtimeChannel } from '@/lib/realtimeChannel';
+import { usePresenceChannel, useRealtimeChannel, type TabelaPublica } from '@/lib/realtimeChannel';
 
 type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'error';
 
 interface SubscribeOptions {
-  table: string;
+  // AT.98: mesma união de realtimeChannel — nome errado de tabela falha no
+  // typecheck em vez de virar canal mudo em runtime.
+  table: TabelaPublica;
   event?: 'INSERT' | 'UPDATE' | 'DELETE' | '*';
   filter?: string;
 }

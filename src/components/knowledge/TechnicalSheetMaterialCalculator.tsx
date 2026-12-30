@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Package } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { formatarNumero } from '@/lib/format';
 
 interface Material {
   name: string;
@@ -41,7 +42,7 @@ export function MaterialCalculator({
             type="number"
             value={productionQuantity}
             onChange={(e) => setProductionQuantity(Number(e.target.value))}
-            className="w-16 bg-transparent border-none text-[10px] font-bold text-primary focus:ring-0 p-0 text-center"
+            className="w-16 bg-transparent border-none text-[10px] font-bold text-primary focus:ring-2 focus:ring-ring p-0 text-center"
           />
           <span className="text-[10px] font-bold text-primary">UNIDADES</span>
         </div>
@@ -55,7 +56,7 @@ export function MaterialCalculator({
           if (baseQuantityMatch) {
             const num = parseFloat(baseQuantityMatch[1]);
             const unit = baseQuantityMatch[2];
-            scaledQuantity = `${((num * productionQuantity) / 100).toFixed(2)}${unit}`;
+            scaledQuantity = `${formatarNumero((num * productionQuantity) / 100, 2)}${unit}`;
           }
 
           const inventoryItem = inventoryItems.find(i => i.name.toLowerCase().includes(mat.name.toLowerCase()));
