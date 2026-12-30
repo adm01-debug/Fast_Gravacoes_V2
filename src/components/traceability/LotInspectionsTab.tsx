@@ -16,7 +16,6 @@ import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { toast } from 'sonner';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { EmptyState } from '@/components/ui/empty-state';
-import { QualityDashboardCards } from './QualityDashboardCards';
 import { compressImage, mapComLimite } from '@/lib/imageCompression';
 
 const INSPECTION_RESULTS: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' }> = {
@@ -44,7 +43,6 @@ interface LotInspectionsTabProps {
 }
 
 export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTentarNovamente }: LotInspectionsTabProps) {
-  const mostrarDashboard = !erroLeitura && !!inspections && inspections.length > 0;
   const campoUid = useId();
   const [showAdd, setShowAdd] = useState(false);
   const [editing, setEditing] = useState<LotQualityInspection | null>(null);
@@ -166,11 +164,8 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
 
   return (
     <div className="space-y-4">
-      {/* QA.295: cartoes de qualidade tambem vem da mesma leitura; quando ela
-          falha, o aviso do EmptyState abaixo cobre a aba inteira. */}
-      {mostrarDashboard && inspections && <QualityDashboardCards inspections={inspections} />}
       <div className="flex justify-between items-center">
-        <h2 className="font-medium">Inspeções de Qualidade</h2>
+        <h4 className="font-medium">Inspeções de Qualidade</h4>
         <Button size="sm" onClick={() => { setEditing(null); setNewInspection(FORM_VAZIO); setShowAdd(true); }}><Plus className="h-4 w-4 mr-1" />Nova Inspeção</Button>
       </div>
       {(showAdd || editing) && (
@@ -231,9 +226,9 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
                         type="button"
                         variant="destructive"
                         size="icon"
-                        className="absolute -top-1 -right-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute -top-1 -right-1 h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity"
                         onClick={() => handleRemovePhoto(index)}
-                       aria-label="Excluir">
+                      >
                         <Trash2 className="h-3 w-3" />
                       </Button>
                     </div>
@@ -254,8 +249,8 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
         <EmptyState
           variant="error"
           size="sm"
-          title="Não foi possível carregar as inspeções"
-          description="A leitura falhou, então esta aba vazia não significa que o lote está sem inspeção. Nada foi alterado: tente novamente."
+          title="N?o foi poss?vel carregar as inspe??es"
+          description="A leitura falhou, ent?o esta aba vazia n?o significa que o lote est? sem inspe??o. Nada foi alterado: tente novamente."
           action={onTentarNovamente ? { label: 'Tentar novamente', onClick: onTentarNovamente } : undefined}
         />
       ) : inspections && inspections.length > 0 ? (
@@ -271,8 +266,8 @@ export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTen
                     <span className="font-medium text-sm">{insp.inspection_type}</span>
                     <Badge variant={resultConfig?.variant || 'default'}>{resultConfig?.label}</Badge>
                     <div className="ml-auto flex items-center gap-1">
-                      <Button variant="ghost" size="icon" aria-label={`Editar inspeção ${insp.inspection_type}`} onClick={() => abrirEdicao(insp)}><Pencil className="h-3.5 w-3.5" /></Button>
-                      <Button variant="ghost" size="icon" aria-label={`Excluir inspeção ${insp.inspection_type}`} onClick={() => setExcluindo(insp)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Editar inspeção ${insp.inspection_type}`} onClick={() => abrirEdicao(insp)}><Pencil className="h-3.5 w-3.5" /></Button>
+                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Excluir inspeção ${insp.inspection_type}`} onClick={() => setExcluindo(insp)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-[10px] text-muted-foreground">
