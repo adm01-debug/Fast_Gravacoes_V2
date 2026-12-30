@@ -6,11 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Package, FileSpreadsheet, FileText, AlertTriangle, TrendingDown } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useTranslation } from "react-i18next";
 import { Job } from "@/types/job";
 import { useABCCosts } from "@/hooks/useABCCosts";
-import { formatarMoeda } from "@/lib/format";
 
 interface LossesTableProps {
   jobs: Job[];
@@ -35,38 +34,42 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
           </div>
         </CardTitle>
         <div className="flex items-center gap-2">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-muted-foreground hover:text-primary"
-                onClick={() => onExport('csv', 'Perdas_Por_Pedido')}
-               aria-label="Ação">
-                <FileSpreadsheet className="h-4 w-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Exportar CSV</TooltipContent>
-          </Tooltip>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-muted-foreground hover:text-primary"
+                  onClick={() => onExport('csv', 'Perdas_Por_Pedido')}
+                >
+                  <FileSpreadsheet className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Exportar CSV</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-muted-foreground hover:text-primary"
-                onClick={() => onExport('pdf', 'Perdas_Por_Pedido')}
-               aria-label="Ver documento">
-                <FileText className="h-4 w-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Exportar PDF</TooltipContent>
-          </Tooltip>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-muted-foreground hover:text-primary"
+                  onClick={() => onExport('pdf', 'Perdas_Por_Pedido')}
+                >
+                  <FileText className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Exportar PDF</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
       </CardHeader>
       <CardContent>
         <ScrollArea className="h-[350px] pr-4">
-          <Table caption="Perdas por ordem">
+          <Table>
             <TableHeader>
               <TableRow className="border-white/10 hover:bg-transparent">
                 <TableHead className="text-muted-foreground text-[10px] uppercase font-bold tracking-widest">{t('jobs.orderNumber', 'OS')} / {t('common.product', 'Produto')}</TableHead>
@@ -186,7 +189,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                                 unitário do ABC, igual ao cartão da linha. */}
                             <div className="flex justify-between text-[10px] gap-3">
                               <span>{t('bi.unitCost', 'Custo unitário (ABC)')}:</span>
-                              <span className="text-white font-mono">{formatarMoeda(averageUnitCost)}</span>
+                              <span className="text-white font-mono">R$ {averageUnitCost.toFixed(2)}</span>
                             </div>
                             <div className="flex justify-between text-[10px] gap-3">
                               <span>{t('bi.lostPieces', 'Peças perdidas')}:</span>

@@ -1,11 +1,10 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
 import { requireCronSecret } from '../_shared/cronAuth.ts'
-import { parseOrError, tpmNotificationsSchema } from '../_shared/validation.ts'
 import { processarItemDaFila } from './queueProcessor.ts'
 import { planejarItemTpm, type TemplatePublicado } from './agendamento.ts'
 
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 
 // Teto de tentativas da fila: parametro de negocio, nao numero fixo no meio da
 // consulta (etapa 133). Precedencia: business_config.tpm_notification_max_retries
@@ -110,8 +109,9 @@ export const JANELA_DEDUPE_MS = 24 * 60 * 60 * 1000
 // do módulo não pode abrir socket (etapa 208), por isso o guarda.
 if (import.meta.main) {
   serve(async (req) => {
-    const preflight = handleCorsPreflight(req)
-    if (preflight) return preflight
+    if (req.method === 'OPTIONS') {
+      return new Response('ok', { headers: getCorsHeaders(req) })
+    }
 
     // Internal/cron-only — no frontend caller. Fail closed.
     const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
@@ -123,19 +123,10 @@ if (import.meta.main) {
         Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
       )
 
-      // Antes: `req.json().catch(() => ({}))`. Corpo ilegivel virava `{}` em
-      // silencio e a chamada rodava a fila inteira como se fosse o cron — um
-      // teste com JSON torto disparava processamento de producao. Agora o
-      // corpo torto e recusado com 400; sem corpo (GET/cron) segue o default.
-      const validado = req.method === 'POST'
-        ? await parseOrError(tpmNotificationsSchema, req, {
-          corsHeaders: getCorsHeaders(req),
-          mensagemLegada: 'Corpo JSON invalido.',
-          mensagemJsonInvalida: 'Corpo JSON invalido.',
-        })
-        : { data: tpmNotificationsSchema.parse({}), response: null }
-      if (validado.response) return validado.response
-      const { action, recipient: testRecipient, machine_id: testMachineId } = validado.data
+      const corpo = req.method === 'POST' ? await req.json().catch(() => ({})) : {}
+      const action = typeof corpo?.action === 'string' ? corpo.action : 'run'
+      const testRecipient = typeof corpo?.recipient === 'string' ? corpo.recipient : null
+      const testMachineId = typeof corpo?.machine_id === 'string' ? corpo.machine_id : null
 
       console.log('Iniciando processamento de notificações TPM...')
 

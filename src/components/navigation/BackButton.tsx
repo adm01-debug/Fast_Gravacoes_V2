@@ -1,11 +1,11 @@
-import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useCallback } from "react";
+import { useHapticFeedback } from "@/hooks/use-haptic-feedback";
+import { SoundFeedback } from "@/lib/soundFeedback";
 import { useBackNavigation } from "@/hooks/use-back-navigation";
-import { useNavFeedback } from "@/hooks/useNavFeedback";
 import {
   Tooltip,
   TooltipContent,
@@ -38,15 +38,10 @@ export function BackButton({
   fallbackTo,
   variant = "default",
   sempreVisivel = false,
-  label,
+  label = "Voltar",
 }: BackButtonProps) {
-  // A.18.114: o rotulo e o aria-label saiam em portugues fixo, mesmo com a
-  // interface em ingles ou espanhol.
-  const { t } = useTranslation();
-  const rotulo = label ?? t('common.back', 'Voltar');
-  const ariaRotulo = t('common.backToPreviousPage', 'Voltar para a pagina anterior');
   const location = useLocation();
-  const { voltar: retornoImediato } = useNavFeedback();
+  const { trigger } = useHapticFeedback();
   // A.18.23/A.18.26/A.18.27/A.18.28: seta `ArrowLeft` (padrao de "voltar"),
   // destino pelo pai logico da rota e uma unica sequencia de volta
   // (sentinela -> formulario sujo -> historico/pai -> telemetria).
@@ -54,11 +49,11 @@ export function BackButton({
   const visivel = sempreVisivel || !ROTAS_SEM_VOLTAR.includes(location.pathname);
   const ehKiosk = variant === "kiosk";
 
-  // A.18.73: o retorno (habito + som) sai no toque, nao no clique.
   const handleBack = useCallback(() => {
-    retornoImediato();
+    trigger('light');
+    SoundFeedback.navBack();
     voltar();
-  }, [retornoImediato, voltar]);
+  }, [trigger, voltar]);
 
   if (!visivel) return null;
 
@@ -69,7 +64,6 @@ export function BackButton({
           <Button
             variant="ghost"
             size="sm"
-            onPointerDown={retornoImediato}
             onClick={handleBack}
             className={cn(
               "gap-2 px-3 h-11 text-muted-foreground hover:text-primary transition-all duration-300",
@@ -78,17 +72,17 @@ export function BackButton({
               ehKiosk && "h-12 min-w-12 text-base bg-background/80 backdrop-blur",
               className
             )}
-            aria-label={ariaRotulo}
+            aria-label="Voltar para a página anterior"
             aria-keyshortcuts="Alt+ArrowLeft"
           >
             <div className="flex items-center justify-center w-6 h-6 rounded-full bg-muted/30 group-hover/back:bg-primary/20 transition-colors">
               <ArrowLeft className="h-4 w-4 transition-transform group-hover/back:-translate-x-0.5" />
             </div>
-            <span className="text-sm font-bold tracking-tight">{rotulo}</span>
+            <span className="text-sm font-bold tracking-tight">{label}</span>
           </Button>
         </TooltipTrigger>
         <TooltipContent side="right" className="flex items-center gap-2">
-          <span>{rotulo}</span>
+          <span>{label}</span>
           <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
             <span className="text-xs">⌥</span>←
           </kbd>
