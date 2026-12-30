@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Target, Trophy, AlertCircle, CheckCircle2, Gauge, Package } from 'lucide-react';
 import { useMemo } from 'react';
 import { cn } from '@/lib/utils';
@@ -13,8 +14,8 @@ interface OperatorGoalsTabProps {
 }
 
 export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
-  const { getGoalsByOperator, isLoading: isLoadingGoals } = useOperatorGoals();
-  const { evolutionData, isLoading: isLoadingEvolution } = useOperatorEvolution(30);
+  const { getGoalsByOperator, isLoading: isLoadingGoals, error: goalsError } = useOperatorGoals();
+  const { evolutionData, isLoading: isLoadingEvolution, error: evolutionError } = useOperatorEvolution(30);
 
   const goals = getGoalsByOperator(operatorId);
   const operatorStats = evolutionData.find(d => d.operatorId === operatorId);
@@ -51,6 +52,20 @@ export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
       return calculateGoalProgress(goal, currentValue);
     });
   }, [goals, operatorStats]);
+
+  // Com erro de leitura, isLoading vira false e goals/evolutionData ficam vazios:
+  // o fluxo caía no estado vazio abaixo e afirmava "não possui metas" sem saber disso.
+  if (goalsError || evolutionError) {
+    return (
+      <EmptyState
+        variant="error"
+        size="sm"
+        title="Não foi possível carregar as metas"
+        description="A leitura falhou, então não é possível saber quais metas este operador já tem no período. Não cadastre uma nova meta antes de recarregar."
+        action={{ label: 'Tentar novamente', onClick: () => window.location.reload() }}
+      />
+    );
+  }
 
   if (isLoadingGoals || isLoadingEvolution) {
     return (

@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Bell, Volume2 } from 'lucide-react';
 import { usePushSubscription } from '@/features/notifications';
+import { SettingsNotificationPreferences } from './SettingsNotificationPreferences';
 
 interface SettingsNotificationsTabProps {
   settings: { notifications: boolean; sounds: boolean };
@@ -54,6 +55,8 @@ export function SettingsNotificationsTab({ settings, onSettingChange }: Settings
           </div>
         </CardContent>
       </Card>
+
+      <SettingsNotificationPreferences />
     </div>
   );
 }
