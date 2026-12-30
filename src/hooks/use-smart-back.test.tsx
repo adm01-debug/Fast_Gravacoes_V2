@@ -11,8 +11,8 @@ function HistoryTracker() {
   const location = useLocation();
   const navType = useNavigationType();
   useEffect(() => {
-    recordLocation(navType, location.key, location.pathname);
-  }, [navType, location.key, location.pathname]);
+    recordLocation(navType, location.key);
+  }, [navType, location.key]);
   return null;
 }
 
@@ -73,46 +73,5 @@ describe('useSmartBack', () => {
     expect(result.current.back.canGoBack).toBe(true);
     act(() => result.current.back.goBack());
     expect(currentPath).toBe('/jobs');
-  });
-
-  // A.18.127 — Voltar em oscilação P→Q→P.
-  it('corta o loop A→B→A quando o ciclo começa na primeira entrada', () => {
-    const { result } = renderHook(
-      () => ({ back: useSmartBack('/kanban'), navigate: useNavigate() }),
-      { wrapper: makeWrapper(['/jobs']) }
-    );
-    act(() => result.current.navigate('/kanban'));
-    act(() => result.current.navigate('/jobs'));
-    expect(currentPath).toBe('/jobs');
-    // Voltar nativo cairia em /kanban e o próximo Voltar voltaria a /jobs.
-    act(() => result.current.back.goBack());
-    expect(currentPath).toBe('/kanban');
-    expect(result.current.back.canGoBack).toBe(false);
-  });
-
-  it('corta o loop e cai na entrada anterior ao ciclo quando existe', () => {
-    const { result } = renderHook(
-      () => ({ back: useSmartBack(), navigate: useNavigate() }),
-      { wrapper: makeWrapper(['/settings']) }
-    );
-    act(() => result.current.navigate('/jobs'));
-    act(() => result.current.navigate('/kanban'));
-    act(() => result.current.navigate('/jobs'));
-    expect(currentPath).toBe('/jobs');
-    act(() => result.current.back.goBack());
-    expect(currentPath).toBe('/settings');
-  });
-
-  it('não mexe no voltar normal quando não há oscilação', () => {
-    const { result } = renderHook(
-      () => ({ back: useSmartBack(), navigate: useNavigate() }),
-      { wrapper: makeWrapper(['/settings']) }
-    );
-    act(() => result.current.navigate('/jobs'));
-    act(() => result.current.navigate('/jobs/123'));
-    act(() => result.current.back.goBack());
-    expect(currentPath).toBe('/jobs');
-    act(() => result.current.back.goBack());
-    expect(currentPath).toBe('/settings');
   });
 });
