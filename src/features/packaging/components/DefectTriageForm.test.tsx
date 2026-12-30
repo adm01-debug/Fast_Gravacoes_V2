@@ -37,12 +37,6 @@ vi.mock('@/components/ui/select', async () => {
   };
 });
 
-// A.18.122: o formulario passou a guardar rascunho por usuario; nos testes
-// sem AuthProvider o hook devolve um usuario fixo.
-vi.mock('@/features/auth', () => ({
-  useAuth: () => ({ user: { id: 'inspetor-de-teste' } }),
-}));
-
 import { DefectTriageForm } from './DefectTriageForm';
 
 const seletor = () => screen.getByLabelText('Tipo de defeito') as HTMLSelectElement;
