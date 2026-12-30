@@ -3,7 +3,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Zap, TrendingUp, TrendingDown } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatarNumero } from '@/lib/format';
 import {
   AreaChart,
   Area,
@@ -61,7 +60,7 @@ export function EnergyWidget() {
             <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Custo Estimado</p>
             <div className="flex items-baseline gap-1 text-primary">
               <span className="text-xs font-bold">R$</span>
-              <span className="text-xl font-bold">{formatarNumero(stats.totalCost, 0)}</span>
+              <span className="text-xl font-bold">{Math.round(stats.totalCost)}</span>
             </div>
           </div>
         </div>
@@ -103,7 +102,6 @@ export function EnergyWidget() {
           </summary>
           <div className="overflow-x-auto px-3 pb-3">
             <table className="w-full text-[10px]">
-              <caption className="sr-only">Consumo de energia por data</caption>
               <thead>
                 <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Consumo (kWh)</th></tr>
               </thead>
