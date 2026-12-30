@@ -327,8 +327,6 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
     operators: sortedMetrics,
     overallStats,
     isLoading: isLoadingOperators || isLoadingScheduling || isLoadingScans || isLoadingAssignments,
-    // Etapa 168: sem expor a falha, produtividade zerada se confundia com
-    // "ninguem produziu no periodo".
     error: operatorsError || schedulingError || scansError || assignmentsError,
   };
 }

@@ -18,27 +18,17 @@ export default function SimulationDashboard() {
   const [totalScenarios, setTotalScenarios] = useState(1000);
   const [results, setResults] = useState<SimulationResult[]>([]);
 
-  // Etapa 080 (UI-19): antes, uma falha da simulacao deixava a tela travada em
-  // "executando" para sempre, porque o `isLoading` so era desligado no caminho
-  // feliz. Agora o erro aparece e o botao volta a funcionar.
-  const [error, setError] = useState<string | null>(null);
-
   const handleStart = async () => {
     setIsLoading(true);
     setProgress(0);
     setResults([]);
-    setError(null);
-
-    try {
-      const res = await runSimulation(totalScenarios, 10, (current) => {
-        setProgress(Math.round((current / totalScenarios) * 100));
-      });
-      setResults(res);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível concluir a simulação.');
-    } finally {
-      setIsLoading(false);
-    }
+    
+    const res = await runSimulation(totalScenarios, 10, (current) => {
+      setProgress(Math.round((current / totalScenarios) * 100));
+    });
+    
+    setResults(res);
+    setIsLoading(false);
   };
 
   const stats = {
@@ -61,15 +51,6 @@ export default function SimulationDashboard() {
   return (
     <MainLayout>
       <div className="p-8 space-y-6 animate-fade-in">
-        {error && (
-          <div className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" />
-            <div>
-              <p className="font-medium text-destructive">A simula??o n?o p?de ser conclu?da</p>
-              <p className="text-muted-foreground">{error}</p>
-            </div>
-          </div>
-        )}
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl text-title font-bold">Simulador de Stress e Webhooks</h1>

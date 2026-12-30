@@ -98,7 +98,6 @@ export default function NewJobPage() {
   const { techniques, getMachinesByTechnique, refetchJobs } = useSchedulingData();
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const enviandoRef = useRef(false);
   const [date, setDate] = useState<Date>();
   const [step, setStep] = useState(0);
   const { goBack } = useSmartBack();
@@ -188,11 +187,6 @@ export default function NewJobPage() {
   };
 
   const onSubmit = async (data: JobFormValues) => {
-    // setIsSubmitting so desabilita o botao no proximo render. Dois Enter (ou
-    // duplo clique) no mesmo tick criavam duas OS com o mesmo pedido; a trava
-    // sincrona barra o segundo envio antes que ele chegue ao banco.
-    if (enviandoRef.current) return;
-    enviandoRef.current = true;
     setIsSubmitting(true);
 
     try {
@@ -228,7 +222,6 @@ export default function NewJobPage() {
     } catch (error) {
       toast.error('Erro ao criar job');
     } finally {
-      enviandoRef.current = false;
       setIsSubmitting(false);
     }
   };

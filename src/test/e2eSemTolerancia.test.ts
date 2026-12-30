@@ -76,16 +76,18 @@ describe('suíte de ponta a ponta não aceita negação como sucesso (etapa 211)
     expect(helper).not.toMatch(/export async function expectContentOrDenied/);
   });
 
-  // O título do simulador aparece no spec e no cabeçalho da tela; se
+  // O título do simulador aparece no spec e em quatro pontos da interface; se
   // divergirem, o teste procura um texto que a tela não mostra e falha por
   // motivo errado. Foi o que aconteceu ao renomear "&" para "e" na etapa 099.
-  // (Menu lateral, breadcrumb e título da aba não repetem esse texto.)
   it('o spec do simulador procura o mesmo título que a tela mostra', () => {
     const raiz = path.resolve(__dirname, '../..');
     const titulo = 'Simulador de Stress e Webhooks';
     for (const arq of [
       'tests/e2e/simulation.spec.ts',
       'src/pages/SimulationDashboard.tsx',
+      'src/components/layout/sidebar/sidebarNavConfig.ts',
+      'src/hooks/usePageTitle.ts',
+      'src/components/navigation/Breadcrumbs.tsx',
     ]) {
       expect(readFileSync(path.join(raiz, arq), 'utf8'), `${arq} não cita "${titulo}"`)
         .toContain(titulo);
