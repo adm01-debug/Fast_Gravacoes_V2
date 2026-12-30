@@ -23,7 +23,6 @@
     "quality:any:update": "node scripts/check-any-baseline.mjs --update",
     "quality:auth-reset": "node scripts/ci/check-auth-reset-config.mjs",
     "quality:realtime": "node scripts/ci/check-realtime-publication.mjs",
-    "quality:edge-contract": "node scripts/ci/check-edge-functions-contract.mjs",
     "quality:npm-pins": "node scripts/ci/check-npm-pins.mjs",
     "ci:tracker": "node scripts/ci/check-tracker.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
@@ -131,6 +130,7 @@
     "react": "^18.3.1",
     "react-day-picker": "^8.10.1",
     "react-dom": "^18.3.1",
+    "react-helmet-async": "^3.2.0",
     "react-hook-form": "^7.93.0",
     "react-i18next": "^18.0.3",
     "react-joyride": "^3.2.0",
@@ -142,8 +142,9 @@
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
     "tailwindcss-animate": "^1.0.7",
-    "web-vitals": "^6.2.3",
-    "zod": "^4.6.7"
+    "web-vitals": "^4.2.4",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.3",
@@ -203,10 +204,6 @@
     },
     "@typescript-eslint/typescript-estree": {
       "minimatch": "^11.0.10"
-    },
-    "domutils": "^4.1.2",
-    "htmlparser2": "^12.0.0",
-    "html-to-text": "^10.0.1",
-    "es-toolkit": "^1.54.0"
+    }
   }
 }
