@@ -16,7 +16,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, copyFileSync, syml
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chunkNameFromFile, collectViolations, collectStaleBudgets, validateBudget, DEFAULT_BUDGET } from './bundle-report.mjs';
+import { chunkNameFromFile, collectViolations, collectStaleBudgets, validateBudget, DEFAULT_BUDGET, fechamentoEstatico } from './bundle-report.mjs';
 import { validateReport, buildDiffMarkdown } from './bundle-diff.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -235,6 +235,18 @@ test('chunk com nome de propriedade do protótipo usa o default, não o protóti
   }
 });
 
+test('budget casa pelo nome estavel mesmo quando a biblioteca embute hash no proprio arquivo', () => {
+  // O mermaid gera elk-XV6XMXQE.mjs e o sufixo muda a cada release; um budget
+  // preso ao hash parava de proteger sem ninguém perceber.
+  const budget = { defaults: { maxChunkKb: 350 }, chunks: { elk: 470 }, entrypoints: {} };
+  const dentro = [{ file: 'assets/elk-XV6XMXQE-xbXeWkw3.js', chunk: 'elk-XV6XMXQE', gzipKb: 452 }];
+  assert.deepEqual(collectViolations(dentro, budget), []);
+  assert.deepEqual(collectStaleBudgets(dentro, budget), []);
+
+  const estourado = [{ file: 'assets/elk-O5DQBFGD-BwKfmYV-.js', chunk: 'elk-O5DQBFGD', gzipKb: 480 }];
+  assert.equal(collectViolations(estourado, budget).length, 1);
+});
+
 test('budget de chunk sem chunk no build é listado como morto (aviso, não violação)', () => {
   const budget = { defaults: {}, chunks: { 'vendor-react': 180, 'lib-sumiu': 30, 'a-sumiu': 10 }, entrypoints: {} };
   const files = [{ file: 'assets/vendor-react-ABCDEFGH.js', chunk: 'vendor-react', gzipKb: 50 }];
@@ -287,6 +299,13 @@ function cliFixture() {
   for (const f of ['bundle-report.mjs', 'bundle-diff.mjs']) copyFileSync(join(HERE, f), join(root, 'scripts', f));
   mkdirSync(join(root, 'dist', 'assets'), { recursive: true });
   writeFileSync(join(root, 'dist', 'assets', 'index-ABCDEFGH.js'), 'console.log(1);\n');
+  // O build agora publica o manifesto; sem ele o relatório recusa rodar (um
+  // orçamento por rota sem grafo de importação é falso-verde).
+  mkdirSync(join(root, 'dist', '.vite'), { recursive: true });
+  writeFileSync(
+    join(root, 'dist', '.vite', 'manifest.json'),
+    JSON.stringify({ 'index.html': { file: 'assets/index-ABCDEFGH.js', imports: [], isEntry: true } }),
+  );
   const run = (script, args = []) => {
     const r = spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, GITHUB_STEP_SUMMARY: '' } });
     return { code: r.status, out: `${r.stdout}${r.stderr}` };
@@ -315,6 +334,49 @@ test('CLI bundle-report: mede, grava relatório e reprova budget estourado (incl
     }
     rmSync(join(f.root, 'dist'), { recursive: true });
     assert.equal(f.run(join(f.root, 'scripts', 'bundle-report.mjs')).code, 1);
+  } finally { f.done(); }
+});
+
+test('collectViolations: orçamento por rota soma o que a rota arrasta por importação estática', () => {
+  const arquivos = [
+    { file: 'assets/Index-AAAAAAAA.js', chunk: 'Index', gzipKb: 100 },
+    { file: 'assets/lib-pdf-BBBBBBBB.js', chunk: 'lib-pdf', gzipKb: 300 },
+    { file: 'assets/lib-excel-CCCCCCCC.js', chunk: 'lib-excel', gzipKb: 500 },
+  ];
+  const budget = { entrypoints: { '/': 250 }, entrypointChunks: { '/': ['Index'] } };
+
+  // Sem grafo só o chunk casado entra: 100KB < 250KB → passa (o defeito).
+  assert.deepEqual(collectViolations(arquivos, budget), []);
+
+  // Com o grafo, a dependência estática da rota entra na conta: 400KB > 250KB.
+  const manifesto = {
+    porArquivo: new Map([
+      ['assets/Index-AAAAAAAA.js', ['assets/lib-pdf-BBBBBBBB.js']],
+      ['assets/lib-pdf-BBBBBBBB.js', []],
+      ['assets/lib-excel-CCCCCCCC.js', []],
+    ]),
+  };
+  const v = collectViolations(arquivos, budget, manifesto);
+  assert.equal(v.length, 1, JSON.stringify(v));
+  assert.match(v[0], /Rota "\/" soma 400KB gzip > limite 250KB/);
+
+  // Importação dinâmica não é carregada junto com a rota: lib-excel fica fora.
+  assert.equal(fechamentoEstatico(['assets/Index-AAAAAAAA.js'], (a) => manifesto.porArquivo.get(a)).has('assets/lib-excel-CCCCCCCC.js'), false);
+
+  // Chunk casado que não está no manifesto não pode virar 0KB silencioso.
+  const semNoManifesto = collectViolations(arquivos, budget, {
+    porArquivo: new Map([['assets/lib-pdf-BBBBBBBB.js', []]]),
+  });
+  assert.match(semNoManifesto.join('\n'), /não aparecem no manifesto/);
+});
+
+test('CLI bundle-report: dist sem manifesto recusa rodar em vez de medir errado', () => {
+  const f = cliFixture();
+  try {
+    rmSync(join(f.root, 'dist', '.vite'), { recursive: true });
+    const r = f.run(join(f.root, 'scripts', 'bundle-report.mjs'));
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /manifest\.json não encontrado/);
   } finally { f.done(); }
 });
 
