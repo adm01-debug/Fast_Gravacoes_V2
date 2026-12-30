@@ -48,7 +48,6 @@ import {
   Tooltip as RechartsTooltip,
   ResponsiveContainer,
   Legend,
-  asNumber,
 } from '@/lib/recharts';
 
 interface GoalsHistoryCardProps {
@@ -218,14 +217,21 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
               {progress.progress_percentage}%
             </Badge>
           )}
-          <Button type="button" variant="ghost" size="icon" aria-label={`Editar meta de ${GOAL_TYPE_LABELS[goal.goal_type as GoalType]} de ${getOperatorName(goal.operator_id)}`} onClick={() => setGoalEmEdicao(goal)}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            aria-label={`Editar meta de ${GOAL_TYPE_LABELS[goal.goal_type as GoalType]} de ${getOperatorName(goal.operator_id)}`}
+            onClick={() => setGoalEmEdicao(goal)}
+          >
             <Pencil className="h-3.5 w-3.5" />
           </Button>
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="text-destructive hover:text-destructive"
+            className="h-7 w-7 text-destructive hover:text-destructive"
             aria-label={`Excluir meta de ${GOAL_TYPE_LABELS[goal.goal_type as GoalType]} de ${getOperatorName(goal.operator_id)}`}
             disabled={isDeleting}
             onClick={() => setGoalParaExcluir(goal)}
@@ -320,7 +326,7 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
             {/* Past Periods */}
             {pastPeriods.length > 0 && (
               <div className="space-y-2">
-                <h3 className="text-sm font-medium text-muted-foreground">Períodos Anteriores</h3>
+                <h4 className="text-sm font-medium text-muted-foreground">Períodos Anteriores</h4>
                 {pastPeriods.map(period => (
                   <div
                     key={period.periodKey}
@@ -389,8 +395,8 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
                           border: '1px solid hsl(var(--border))',
                           borderRadius: '8px',
                         }}
-                        formatter={(value, name) => [
-                          asNumber(value),
+                        formatter={(value: number, name: string) => [
+                          value,
                           name === 'achieved' ? 'Atingidas' : 'Não atingidas'
                         ]}
                       />

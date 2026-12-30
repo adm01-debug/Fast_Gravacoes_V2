@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { BarChart3 } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Cell, asNumber } from '@/lib/recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Cell } from '@/lib/recharts';
 import { OperatorProductivityMetrics } from '@/features/production';
 
 export const EfficiencyChart = memo(({ operators }: { operators: OperatorProductivityMetrics[] }) => {
@@ -48,8 +48,8 @@ export const EfficiencyChart = memo(({ operators }: { operators: OperatorProduct
             <YAxis dataKey="name" type="category" width={80} className="text-xs" />
             <RechartsTooltip
               contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }}
-              formatter={(value, name) => [
-                `${asNumber(value)}${name === 'efficiency' ? '%' : ''}`,
+              formatter={(value: number, name: string) => [
+                `${value}${name === 'efficiency' ? '%' : ''}`,
                 name === 'efficiency' ? 'Eficiência' : name === 'jobs' ? 'Jobs' : 'Peças'
               ]}
             />
