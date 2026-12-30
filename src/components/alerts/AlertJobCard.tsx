@@ -1,12 +1,9 @@
-import { clickableProps } from '@/lib/a11y';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Calendar, Clock, ChevronRight } from "lucide-react";
-import { DbJob } from "@/features/jobs";
-import { parseDateOnly } from "@/lib/dateUtils";
-import { useLocation } from "react-router-dom";
+import { DbJob } from "@/hooks/useJobs";
 
 const priorityColors: Record<string, string> = {
   urgent: 'bg-primary/20 text-primary border-primary/30',
@@ -39,17 +36,6 @@ export function AlertJobCard({
   title, icon: Icon, iconColor, bgColor, jobs: cardJobs,
   emptyMessage, isCritical = false, onJobClick, onViewAll, getTechniqueById
 }: AlertJobCardProps) {
-  const { search } = useLocation();
-  // Deep-link `?focus=<jobId>` precisa do elemento `data-focus-id` no DOM.
-  // A lista corta em 5 — se o job focado está além do corte, ele entra no
-  // topo da prévia para o highlight/scroll do use-deeplink-focus achar.
-  const focusId = new URLSearchParams(search).get('focus');
-  const visibleJobs = (() => {
-    if (!focusId) return cardJobs.slice(0, 5);
-    const focused = cardJobs.find((j) => j.id === focusId);
-    if (!focused) return cardJobs.slice(0, 5);
-    return [focused, ...cardJobs.filter((j) => j.id !== focusId)].slice(0, 5);
-  })();
   return (
     <Card className="bg-card/50 backdrop-blur-sm border-border/50">
       <CardHeader className="pb-3">
@@ -69,14 +55,13 @@ export function AlertJobCard({
         {cardJobs.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-4">{emptyMessage}</p>
         ) : (
-          visibleJobs.map((job) => {
+          cardJobs.slice(0, 5).map((job) => {
             const technique = getTechniqueById(job.technique_id);
             return (
               <div
                 key={job.id}
-                data-focus-id={job.id}
-                {...clickableProps(() => onJobClick(job), { label: `Abrir job ${job.order_number}` })}
-                className="p-3 rounded-lg bg-muted/30 border border-border/30 hover:bg-muted/50 transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                onClick={() => onJobClick(job)}
+                className="p-3 rounded-lg bg-muted/30 border border-border/30 hover:bg-muted/50 transition-colors cursor-pointer group"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">
@@ -90,21 +75,19 @@ export function AlertJobCard({
                     <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        {job.scheduled_date ? (parseDateOnly(job.scheduled_date)?.toLocaleDateString('pt-BR') ?? '-') : '-'}
+                        {job.scheduled_date ? new Date(job.scheduled_date).toLocaleDateString('pt-BR') : '-'}
                       </span>
                       <span className="flex items-center gap-1">
                         <Clock className="h-3 w-3" />
                         {job.start_time || '-'}
                       </span>
-                      {/* A cor da tecnica define o fundo e a borda; o texto fica
-                          em text-foreground porque a cor crua da tecnica nao
-                          garante contraste AA (color-contrast do axe). */}
                       <Badge
                         variant="outline"
-                        className="text-xs text-foreground"
+                        className="text-xs"
                         style={{
                           backgroundColor: `${technique?.color}20`,
-                          borderColor: `${technique?.color}50`
+                          borderColor: `${technique?.color}50`,
+                          color: technique?.color
                         }}
                       >
                         {technique?.short_name}
