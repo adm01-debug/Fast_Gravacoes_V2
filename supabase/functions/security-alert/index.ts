@@ -1,18 +1,33 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { requireCronSecret } from '../_shared/cronAuth.ts';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
+import { requireUserOrCronSecret } from '../_shared/cronAuth.ts';
+import {
+  mensagemLegadaSecurityAlert,
+  parseOrError,
+  securityAlertSchema,
+} from '../_shared/validation.ts';
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   // Writes to the security_events audit table with the service-role key, so
   // gate it behind CRON_SECRET when configured (prevents forged audit records).
   // Writes to security_events (the audit trail) — fail closed so forged
   // records can't be planted just because CRON_SECRET isn't configured yet.
-  const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) });
+  // Escreve na trilha `security_events` com service_role. Dois chamadores
+  // legítimos: crons do servidor (CRON_SECRET) e o próprio app em nome do
+  // usuário logado (assinatura eletrônica, reautenticação, eventos de
+  // segurança, teste de notificação TPM — enviados com o JWT da sessão).
+  // Exigir só CRON_SECRET dava 401 em todos esses cinco caminhos e os
+  // registros sumiam sem erro visível. `requireUserOrCronSecret` aceita
+  // sessão válida OU o segredo, nunca um request sem credencial.
+  const unauthorized = await requireUserOrCronSecret(req, {
+    supabaseUrl: Deno.env.get('SUPABASE_URL')!,
+    supabaseAnonKey: Deno.env.get('SUPABASE_ANON_KEY')!,
+    corsHeaders: getCorsHeaders(req),
+  });
   if (unauthorized) return unauthorized;
 
   try {
@@ -33,42 +48,23 @@ Deno.serve(async (req) => {
       const { data: { user }, error: authError } = await userClient.auth.getUser(
         authHeader.replace('Bearer ', '')
       );
-      if (authError || !user) {
-        return new Response(JSON.stringify({ error: 'Token inválido' }), {
-          status: 401,
-          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-        });
+      // Bearer que não resolve usuário (ex.: service_role do padrão
+      // dual-header dos crons) não é rejeitado — a chamada já passou no
+      // CRON_SECRET acima; registra sem identidade vinculada.
+      if (!authError && user) {
+        jwtIdentity = { id: user.id, email: user.email ?? null };
       }
-      jwtIdentity = { id: user.id, email: user.email ?? null };
     }
 
-    const payload = await req.json().catch(() => null);
-    if (!payload || typeof payload !== 'object') {
-      return new Response(JSON.stringify({ error: 'Invalid request body' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-
-    const ALLOWED_EVENT_TYPES = new Set([
-      'login_success', 'login_failed', 'logout', 'password_change',
-      'mfa_enabled', 'mfa_disabled', 'new_device', 'suspicious_activity',
-      'rate_limit_exceeded', 'permission_denied', 'token_refresh',
-    ]);
-    const ALLOWED_SEVERITIES = new Set(['low', 'medium', 'high', 'critical']);
-
-    if (!payload.event_type || !ALLOWED_EVENT_TYPES.has(payload.event_type)) {
-      return new Response(JSON.stringify({ error: 'Invalid event_type' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-    if (!payload.severity || !ALLOWED_SEVERITIES.has(payload.severity)) {
-      return new Response(JSON.stringify({ error: 'Invalid severity' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
+    // Enums, campos extras das trilhas de notificacao/geo e as mensagens que a
+    // v1 devolvia por campo vivem em `_shared/validation.ts`.
+    const validado = await parseOrError(securityAlertSchema, req, {
+      corsHeaders: getCorsHeaders(req),
+      mensagemLegada: mensagemLegadaSecurityAlert,
+      mensagemJsonInvalida: 'Invalid request body',
+    });
+    if (validado.response) return validado.response;
+    const payload = validado.data;
 
     // Reject if the caller-supplied user_id doesn't match the authenticated
     // JWT principal (when one was provided) — prevents forging audit records
@@ -80,6 +76,27 @@ Deno.serve(async (req) => {
       });
     }
 
+    const details: Record<string, unknown> =
+      typeof payload.details === 'object' && payload.details !== null ? { ...payload.details } : {};
+
+    if (payload.event_type === 'notification_test') {
+      details.channel = payload.channel;
+      details.status = payload.status;
+      details.machine_id = payload.machine_id ?? null;
+      details.recipient = payload.recipient ?? null;
+      if (payload.error_message) details.error_message = String(payload.error_message).slice(0, 500);
+      if (typeof payload.payload === 'object' && payload.payload !== null) {
+        details.payload = payload.payload;
+      }
+    }
+
+    if (payload.event_type === 'geo_blocked') {
+      details.country_code = String(payload.country_code).slice(0, 2).toUpperCase();
+      details.country_name = payload.country_name ?? null;
+      details.action = String(payload.action).slice(0, 40);
+      details.request_path = payload.request_path ?? null;
+    }
+
     const { data: event, error } = await supabase
       .from('security_events')
       .insert({
@@ -89,7 +106,7 @@ Deno.serve(async (req) => {
         user_email: jwtIdentity?.email ?? payload.user_email ?? null,
         ip_address: payload.ip_address ?? null,
         user_agent: payload.user_agent ?? null,
-        details: typeof payload.details === 'object' && payload.details !== null ? payload.details : {},
+        details,
       })
       .select()
       .single();

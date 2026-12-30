@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
@@ -14,8 +14,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { Globe, Plus, Trash2, Loader2, Shield, User, AlertTriangle } from 'lucide-react';
-import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 
 interface IPEntry {
   id: string;
@@ -29,6 +27,7 @@ interface IPEntry {
 }
 
 export function IPAllowlist() {
+  const campoUid = useId();
   const { user, isCoordinator } = useAuth();
   const queryClient = useQueryClient();
   const [showAddDialog, setShowAddDialog] = useState(false);
@@ -37,7 +36,7 @@ export function IPAllowlist() {
   const [isGlobal, setIsGlobal] = useState(true);
   const [selectedUserId, setSelectedUserId] = useState<string>('');
 
-  const { data: ipList = [], isLoading } = useQuery({
+  const { data: ipList = [] } = useQuery({
     queryKey: ['ip-allowlist'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -69,12 +68,14 @@ export function IPAllowlist() {
         throw new Error('Formato de IP inválido. Use: xxx.xxx.xxx.xxx ou xxx.xxx.xxx.xxx/xx');
       }
 
+      if (!user?.id) throw new Error('Sessão expirada. Entre novamente para adicionar o IP.');
+
       const { error } = await supabase.from('ip_allowlist').insert({
         ip_address: newIP,
         description: description || null,
         is_global: isGlobal,
         user_id: isGlobal ? null : (selectedUserId || null),
-        created_by: user?.id,
+        created_by: user.id,
       });
 
       if (error) throw error;
@@ -203,9 +204,9 @@ export function IPAllowlist() {
 
                 {!isGlobal && (
                   <div className="space-y-2">
-                    <Label>Usuário específico</Label>
+                    <Label htmlFor={`${campoUid}-1`}>Usuário específico</Label>
                     <Select value={selectedUserId} onValueChange={setSelectedUserId}>
-                      <SelectTrigger>
+                      <SelectTrigger id={`${campoUid}-1`}>
                         <SelectValue placeholder="Selecione um usuário" />
                       </SelectTrigger>
                       <SelectContent>
@@ -259,7 +260,7 @@ export function IPAllowlist() {
               </div>
             </div>
 
-            <Table>
+            <Table caption="IPs da lista de permissao">
               <TableHeader>
                 <TableRow>
                   <TableHead>IP</TableHead>
@@ -301,7 +302,7 @@ export function IPAllowlist() {
                         size="icon"
                         className="text-destructive hover:text-destructive"
                         onClick={() => deleteIPMutation.mutate(entry.id)}
-                      >
+                       aria-label="Excluir">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </TableCell>
