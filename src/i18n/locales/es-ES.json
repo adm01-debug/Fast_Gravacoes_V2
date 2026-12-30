@@ -74,9 +74,7 @@
     "close": "Cerrar",
     "finish": "Finalizar",
     "skip": "Omitir",
-    "average": "media",
-    "languageCoverageNote": "El portugués de Brasil es el idioma oficial. El inglés y el español tienen cobertura parcial: algunas pantallas siguen en portugués.",
-    "backToPreviousPage": "Volver a la página anterior"
+    "average": "media"
   },
   "intelligence": {
     "title": "Inteligencia"
@@ -158,7 +156,6 @@
       "high": "Alta",
       "urgent": "Urgente"
     },
-    "statusUpdated": "Estado actualizado a {{status}}",
     "statuses": {
       "queue": "En Cola",
       "ready": "Listo",
@@ -166,13 +163,7 @@
       "production": "En Producción",
       "paused": "Pausado",
       "finished": "Finalizado",
-      "cancelled": "Cancelado",
-      "delayed": "Atrasado",
-      "rework": "Retrabajo",
-      "buffer": "Buffer",
-      "packaging": "Embalaje",
-      "waiting_art": "Esperando arte",
-      "waiting_material": "Esperando material"
+      "cancelled": "Cancelado"
     },
     "lostPieces": "Piezas Perdidas",
     "producedQuantity": "Cantidad Producida",
@@ -190,8 +181,7 @@
     "deleteConfirmation": "¿Está seguro de que desea eliminar el trabajo {{order}}? Esta acción no se puede deshacer.",
     "detailsFor": "Detalles del trabajo {{order}}",
     "instructions": "Instrucciones",
-    "noJobsFound": "Ningún trabajo encontrado",
-    "viewDetailsAndManage": "Ver detalles y gestionar"
+    "noJobsFound": "Ningún trabajo encontrado"
   },
   "operators": {
     "title": "Operadores",
@@ -350,6 +340,7 @@
       "system": "Sistema"
     },
     "integrations": "Integraciones",
+    "bitrix24": "Bitrix24",
     "connected": "Conectado",
     "disconnected": "Desconectado",
     "sync": "Sincronizar",
@@ -362,19 +353,7 @@
     "forbidden": "No tienes permiso para esta acción.",
     "notFound": "Recurso no encontrado.",
     "validation": "Datos inválidos. Verifica los campos.",
-    "serverError": "Error del servidor. Intenta nuevamente más tarde.",
-    "boundary": {
-      "titleGeneric": "No fue posible abrir esta pantalla",
-      "titleInfra": "Falla de Infraestructura",
-      "titleSync": "Falla de Sincronización",
-      "descGeneric": "Intenta nuevamente. Si el problema continúa, envía el código de soporte al equipo técnico.",
-      "descInfra": "Detectamos inestabilidad en los servicios de telemetría. El sistema principal sigue operando; intenta nuevamente y, si persiste, envía el código de soporte al equipo técnico.",
-      "descSync": "La conexión en tiempo real se interrumpió. Intenta nuevamente para restablecer el flujo de datos. Si persiste, envía el código de soporte al equipo técnico.",
-      "authTitle": "No fue posible cargar la autenticación",
-      "authDesc": "Intenta nuevamente. Si el problema continúa, envía el código de soporte al equipo técnico.",
-      "authHint": "Si el problema persiste, envía el código de soporte al equipo técnico.",
-      "supportCode": "Código de soporte: {{code}}"
-    }
+    "serverError": "Error del servidor. Intenta nuevamente más tarde."
   },
   "validation": {
     "required": "Campo obligatorio",
@@ -412,81 +391,5 @@
       "title": "Agendamientos",
       "content": "Crea nuevos trabajos y agenda producciones directamente aquí."
     }
-  },
-  "tracking": {
-    "description": "Ingrese el número de pedido y el código de verificación impreso en él para seguir el estado en tiempo real.",
-    "placeholder": "Ej: ORD-1791726972006",
-    "codePlaceholder": "Código de verificación (4 caracteres)",
-    "codeHint": "El código de 4 caracteres está impreso en el pedido/etiqueta junto al número. Si tiene el código de seguimiento de la transportadora, también sirve.",
-    "missingCode": "Ingrese también el código de verificación impreso en el pedido.",
-    "title": "Rastrea tu Pedido",
-    "portalName": "Portal Oficial de Seguimiento",
-    "trackButton": "Rastrear",
-    "trackingButton": "Buscando...",
-    "orderNotFound": "No se encontró ningún pedido con este código.",
-    "errorFetching": "Error al buscar el pedido. Inténtalo de nuevo.",
-    "tooManyRequests": "Demasiadas búsquedas seguidas. Espera unos segundos e inténtalo de nuevo.",
-    "orderNumber": "Pedido OS",
-    "client": "Cliente",
-    "product": "Producto",
-    "deliveryForecast": "Entrega Prevista",
-    "shippingStatus": "Estado del Envío",
-    "supportMessage": "¿Alguna duda sobre tu pedido? Contacta a tu consultor comercial mencionando la OS {{order}}.",
-    "steps": {
-      "received": "Recibido",
-      "production": "Producción",
-      "finished": "Finalizado"
-    }
-  },
-  "logistics": {
-    "title": "Gestión de Logística",
-    "description": "Sigue y gestiona todos los envíos y fletes.",
-    "newShipment": "Nuevo Envío",
-    "editShipment": "Editar Envío",
-    "shipmentDetails": "Detalles del Envío",
-    "trackingCode": "Código de Seguimiento",
-    "provider": "Transportista",
-    "destination": "Destino",
-    "estimatedDelivery": "Entrega Prevista",
-    "actualDelivery": "Fecha de Entrega",
-    "freightCost": "Costo del Flete",
-    "insuranceCost": "Costo del Seguro",
-    "taxCost": "Costo de Impuestos",
-    "status": {
-      "pending": "Pendiente",
-      "in_transit": "En Tránsito",
-      "delivered": "Entregado",
-      "returned": "Devuelto",
-      "cancelled": "Cancelado"
-    },
-    "copyLink": "Copiar Enlace de Seguimiento",
-    "markAsDelivered": "Marcar como Entregado",
-    "cancelShipment": "Cancelar Envío",
-    "noShipments": "No se encontró ningún envío",
-    "viewPublicPortal": "Ver Portal Público",
-    "shipmentCreated": "Envío creado con éxito",
-    "shipmentUpdated": "Envío actualizado con éxito"
-  },
-  "gamification": {
-    "ranking": "Ranking de Operadores",
-    "shop": "Tienda de Recompensas",
-    "history": "Historial de Canjes",
-    "balance": "Tu Saldo",
-    "level": "NIVEL {{level}}",
-    "xpProgress": "PROGRESO XP",
-    "redeem": "Canjear Ahora",
-    "redeeming": "Procesando...",
-    "insufficientBalance": "Saldo de puntos insuficiente",
-    "pointsNeeded": "Faltan {{points}} pts",
-    "sufficientBalance": "Saldo Suficiente",
-    "recalculate": "Recalcular",
-    "recalculateHint": "Recalcula el ranking del período con las órdenes de servicio actuales",
-    "stock": "Stock: {{stock}}",
-    "infiniteStock": "Stock: ∞",
-    "noRanking": "No hay datos de ranking para este período",
-    "noAchievements": "Aún no hay logros",
-    "noRedemptions": "Aún no se ha realizado ningún canje",
-    "redemptionSuccess": "¡Canje solicitado con éxito! Esperando aprobación.",
-    "recentAchievements": "Logros Recientes"
   }
 }
