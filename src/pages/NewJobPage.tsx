@@ -25,6 +25,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useSmartBack } from '@/hooks/use-smart-back';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 import { useDirtyForm, useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useAuth } from '@/features/auth';
 import { priorityLabels } from '@/features/jobs/lib/pending-queue';
@@ -396,7 +397,7 @@ export default function NewJobPage() {
             // setRepeatValues aqui não teria para onde aplicar.
             setRestoredDate(currentDate);
             setRepeatValues(repeatValuesInput);
-            navigate('/jobs/new', { state: { repetir: repeatValuesInput } });
+            navigate(ROUTE_PATHS.newJob, { state: { repetir: repeatValuesInput } });
           },
         },
       });

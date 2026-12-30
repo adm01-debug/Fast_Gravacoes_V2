@@ -219,8 +219,8 @@ async function despacharPendentes(
   // aponta um grupo próprio em `data.zapp_group`.
   const zappGruposPadrao = zappLigado
     ? gruposConfigurados((nome) => Deno.env.get(nome))
-      .map((jid) => destinoPorGrupo(jid))
-      .filter((destino): destino is { kind: "grupo"; jid: string } => destino !== null)
+      .map((chave) => destinoPorGrupo(chave))
+      .filter((destino): destino is { kind: "grupo"; chave: string } => destino !== null)
     : [];
 
   // Recupera o que ficou preso em 'sending' por uma execucao interrompida.
@@ -307,7 +307,9 @@ async function despacharPendentes(
     const textoAviso = textoDoAviso(n.title, n.body);
     const numero = telefonePorUsuario.get(n.user_id);
     if (numero) {
-      const envio = await enviarPorZapp({ kind: "telefone", numero }, textoAviso);
+      const envio = await enviarPorZapp({ kind: "telefone", numero }, textoAviso, {
+        requestId: `fast-push-${n.id}`,
+      });
       if (envio.ok) zappEnviados++;
       else {
         zappFalhas++;
@@ -325,13 +327,15 @@ async function despacharPendentes(
     const grupoDoAviso = destinoPorGrupo(dados.zapp_group);
     const gruposDoAviso = grupoDoAviso ? [grupoDoAviso] : zappGruposPadrao;
     for (const grupo of gruposDoAviso) {
-      if (zappGrupos.has(grupo.jid)) continue;
-      zappGrupos.add(grupo.jid);
-      const envio = await enviarPorZapp(grupo, textoAviso);
+      if (zappGrupos.has(grupo.chave)) continue;
+      zappGrupos.add(grupo.chave);
+      const envio = await enviarPorZapp(grupo, textoAviso, {
+        requestId: `fast-push-grupo-${n.id}`,
+      });
       if (envio.ok) zappEnviados++;
       else {
         zappFalhas++;
-        console.error(`Zapp falhou para o grupo ${grupo.jid}: ${envio.motivo}`);
+        console.error(`Zapp falhou para o grupo ${grupo.chave}: ${envio.motivo}`);
       }
     }
 

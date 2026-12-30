@@ -17,7 +17,7 @@ function safeImageUrl(url: unknown): string | null {
   }
 }
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { enviarAvisoAColaboradores, type ConsultaDePerfis } from "../_shared/zapp-send.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
@@ -29,9 +29,8 @@ function formatSaoPaulo(value: string | null | undefined): string {
 }
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   // Triggered only by the Supabase DB webhook on loss-risk-alert INSERT —
   // requires the shared secret configured on that webhook's headers.
@@ -124,6 +123,8 @@ serve(async (req) => {
       supabase as unknown as ConsultaDePerfis,
       {
         userIds: subscribers.map((s) => s.user_id),
+        // Idempotência da porta: mesmo alerta (execução + parâmetro) não duplica.
+        requestId: `risco-perda-${alert.execution_id ?? 'sem-execucao'}-${alert.parameter_name ?? 'parametro'}`,
         titulo: `🚨 RISCO DE PERDA: ${machine?.code ?? 'Máquina'} - ${alert.parameter_name || 'Parâmetro'} fora do range`,
         corpo: [
           `Máquina: ${machine?.name ?? 'N/A'} (${machine?.code ?? 'N/A'})`,
