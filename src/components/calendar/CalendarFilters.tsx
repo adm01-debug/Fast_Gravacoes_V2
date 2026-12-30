@@ -31,14 +31,17 @@ interface CalendarFiltersProps {
   onClear: () => void;
 }
 
-interface FilterSectionProps {
+function Section({
+  title,
+  items,
+  selected,
+  onItemToggle,
+}: {
   title: string;
   items: { value: string; label: string; color?: string }[];
   selected: string[];
   onItemToggle: (v: string) => void;
-}
-
-function FilterSection({ title, items, selected, onItemToggle }: FilterSectionProps) {
+}) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
@@ -46,7 +49,7 @@ function FilterSection({ title, items, selected, onItemToggle }: FilterSectionPr
         {selected.length > 0 && (
           <button
             onClick={() => selected.forEach(onItemToggle)}
-            className="text-xs text-muted-foreground hover:text-foreground"
+            className="text-[10px] text-muted-foreground hover:text-foreground"
           >
             limpar
           </button>
@@ -85,6 +88,7 @@ export function CalendarFilters({
   filters,
   jobs,
   techniques,
+  machines,
   activeCount,
   onToggle,
   onUpdate,
@@ -124,7 +128,7 @@ export function CalendarFilters({
             <Filter className="h-3.5 w-3.5" />
             Filtros
             {activeCount > 0 && (
-              <Badge className="h-5 min-w-5 px-1 bg-primary text-primary-foreground text-xs">
+              <Badge className="h-4 min-w-4 px-1 bg-primary text-primary-foreground text-[10px]">
                 {activeCount}
               </Badge>
             )}
@@ -139,21 +143,21 @@ export function CalendarFilters({
           </div>
           <ScrollArea className="max-h-[60vh]">
             <div className="p-3 space-y-4">
-              <FilterSection
+              <Section
                 title="Técnicas"
                 items={techniques.map((t) => ({ value: t.id, label: t.short_name || t.name, color: t.color }))}
                 selected={filters.techniques}
                 onItemToggle={(v) => onToggle('techniques', v)}
               />
               <Separator />
-              <FilterSection
+              <Section
                 title="Status"
                 items={statusEntries.map(([value, label]) => ({ value, label }))}
                 selected={filters.statuses}
                 onItemToggle={(v) => onToggle('statuses', v)}
               />
               <Separator />
-              <FilterSection
+              <Section
                 title="Prioridade"
                 items={priorityEntries.map(([value, label]) => ({ value, label }))}
                 selected={filters.priorities}
@@ -162,7 +166,7 @@ export function CalendarFilters({
               {uniqueClients.length > 0 && uniqueClients.length <= 30 && (
                 <>
                   <Separator />
-                  <FilterSection
+                  <Section
                     title="Clientes"
                     items={uniqueClients.map((c) => ({ value: c, label: c }))}
                     selected={filters.clients}
