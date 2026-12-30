@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { computeSla, type PackagingSettings } from './usePackagingSettings';
+import type { PackagingSlaOverride } from './usePackagingSlaOverrides';
 
 export interface HeatmapCell {
   weekday: number; // 0..6 (0 = Domingo)
@@ -29,7 +30,11 @@ type UntypedSupabase = {
 
 const WEEKDAY_LABELS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
-export function usePackagingSlaHeatmap(settings: PackagingSettings | undefined, days = 30) {
+export function usePackagingSlaHeatmap(
+  settings: PackagingSettings | undefined,
+  days = 30,
+  overrides?: PackagingSlaOverride[] | null,
+) {
   return useQuery<SlaHeatmapData>({
     enabled: !!settings,
     queryKey: ['packaging-sla-heatmap', days, settings?.id ?? 'defaults'],
@@ -38,7 +43,7 @@ export function usePackagingSlaHeatmap(settings: PackagingSettings | undefined, 
       const db = supabase as unknown as UntypedSupabase;
       const { data, error } = await db
         .from('packaging_tasks')
-        .select('id,status,created_at,started_at,completed_at')
+        .select('id,status,created_at,started_at,completed_at,jobs(technique_id,client)')
         .gte('created_at', since);
       if (error) throw error;
 
@@ -48,6 +53,7 @@ export function usePackagingSlaHeatmap(settings: PackagingSettings | undefined, 
         created_at: string;
         started_at: string | null;
         completed_at: string | null;
+        jobs?: { technique_id?: string | null; client?: string | null } | null;
       }>;
 
       const grid = new Map<string, HeatmapCell>();
@@ -67,7 +73,7 @@ export function usePackagingSlaHeatmap(settings: PackagingSettings | undefined, 
         const cell = grid.get(key);
         if (!cell) continue;
         cell.total += 1;
-        const sla = computeSla(t, settings as PackagingSettings);
+        const sla = computeSla(t, settings as PackagingSettings, overrides);
         if (sla.level === 'overdue') {
           cell.overdue += 1;
           totalOverdue += 1;
