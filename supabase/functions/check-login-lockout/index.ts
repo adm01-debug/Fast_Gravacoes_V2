@@ -114,7 +114,7 @@ serve(async (req) => {
 
     const parsed = await parseOrError(lockoutRequestSchema, req, { corsHeaders: getCorsHeaders(req), requestId: getOrCreateRequestId(req) });
     if (parsed.response) return parsed.response;
-    const { email, action } = parsed.data;
+    const { email, action, password } = parsed.data;
     // Server-derived — a client-supplied IP would let an attacker spoof/rotate
     // to evade IP-based lockout, or frame another IP as the failing source.
     const ip_address = getClientIp(req);
@@ -289,14 +289,31 @@ serve(async (req) => {
             // geo_blocking_logs.ip_address é inet NOT NULL — sem IP (proxy sem
             // x-forwarded-for/x-real-ip) usamos o endereço de loopback como
             // placeholder, preservando o registro de auditoria (thread do review).
-            await supabase.from('geo_blocking_logs').insert({
-              ip_address: ip_address ?? '0.0.0.0',
-              country_code: geo?.country_code ?? null,
-              country_name: geo?.country_name ?? null,
-              action: 'blocked',
-              user_agent: req.headers.get('user-agent'),
-              request_path: '/auth/v1/check-login-lockout',
+            // Etapa 220: geo_blocking_logs só aceita escrita do servidor. A trilha
+            // recebe a mesma informação (país, ação, caminho e IP) por
+            // security-alert, que grava com chave de serviço. Aqui o fetch é direto
+            // porque o cliente Supabase desta função não tem a url do projeto.
+            const geoEventRes = await fetch(`${supabaseUrl}/functions/v1/security-alert`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${supabaseServiceKey}`,
+                'x-cron-secret': Deno.env.get('CRON_SECRET') ?? '',
+              },
+              body: JSON.stringify({
+                event_type: 'geo_blocked',
+                severity: 'medium',
+                ip_address: ip_address ?? '0.0.0.0',
+                country_code: geo?.country_code ?? 'UN',
+                country_name: geo?.country_name ?? null,
+                action: 'blocked',
+                user_agent: req.headers.get('user-agent'),
+                request_path: '/auth/v1/check-login-lockout',
+              }),
             });
+            if (!geoEventRes.ok) {
+              console.error('[check-login-lockout] falha ao registrar geo_bloqueado:', geoEventRes.status, await geoEventRes.text());
+            }
           }
           return new Response(
             JSON.stringify({
@@ -427,119 +444,121 @@ serve(async (req) => {
       );
     }
 
-    // RECORD_FAILURE action - increment failed attempts.
-    // Anti-flood: a linha do IP é UNIQUE(identifier, identifier_type) —
-    // o contador failed_attempts dela acumula as falhas do IP na janela
-    // de lockout. >20 já indica abuso antes do lock duro (que dispara em
-    // MAX_FAILED_ATTEMPTS*2); o guard anterior contava LINHAS e era
-    // código morto (a UNIQUE impede >1 linha por IP).
-    if (action === 'record_failure' && ip_address && (ipLockout?.failed_attempts ?? 0) > 20) {
-      return new Response(
-        JSON.stringify({ error: 'Too many requests from this IP' }),
-        { status: 429, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
-      );
-    }
-    if (action === 'record_failure') {
-      const currentAttempts = (emailLockout?.failed_attempts || 0) + 1;
-      const currentLockoutCount = emailLockout?.lockout_count || 0;
+    // REGISTRO DE FALHA (etapa 058) — o contador nao pode ser movido por quem
+    // so digita um e-mail. Antes, `record_failure` aceitava o e-mail sem prova
+    // nenhuma: medido em producao (03/12/2026), tres chamadas HTTP sem sessao
+    // com o e-mail de outra pessoa gravaram failed_attempts=3; em cinco a
+    // conta ficava travada.
+    //
+    // O gancho "password verification attempt" do Supabase seria o lugar
+    // natural, mas a API respondeu 402 `entitlement_required` (auth.hooks) no
+    // plano desta organizacao. A mitigacao prevista no plano e exigir algo que
+    // so quem tentou de verdade possui: aqui, a propria tentativa. A funcao
+    // repete o `signInWithPassword` no servidor e so conta a falha quando o
+    // Supabase Auth confirma que aquela senha e invalida. Quem nao sabe a
+    // senha nao consegue incrementar nada — e quem sabe a senha ja entrou,
+    // nao precisa travar a conta.
+    if (action === 'record_server_failure') {
+      if (!password) {
+        return new Response(
+          JSON.stringify({ error: 'Senha obrigatória para registrar a falha' }),
+          { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+        );
+      }
 
-      const updateData: Record<string, string | number> = {
-        failed_attempts: currentAttempts,
-        last_failed_at: now.toISOString(),
-      };
+      const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
+      const verificador = createClient(supabaseUrl, supabaseAnonKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const tentativa = await verificador.auth.signInWithPassword({
+        email: normalizedEmail,
+        password,
+      });
 
-      // Check if we should lock the account
-      if (currentAttempts >= MAX_FAILED_ATTEMPTS) {
-        const lockoutMinutes = calculateLockoutMinutes(currentLockoutCount);
-        const lockedUntil = new Date(now.getTime() + lockoutMinutes * 60 * 1000);
-        
-        updateData.locked_until = lockedUntil.toISOString();
-        updateData.lockout_count = currentLockoutCount + 1;
-        updateData.failed_attempts = 0; // Reset attempts after lockout
+      const senhaInvalida =
+        tentativa.error?.message === 'Invalid login credentials' ||
+        tentativa.error?.status === 400;
 
-        console.log(`Locking account for ${lockoutMinutes} minutes (lockout #${currentLockoutCount + 1})`);
+      if (tentativa.error && !senhaInvalida) {
+        // Limite de e-mail do Supabase ou indisponibilidade: nao e prova de
+        // senha errada, entao nao incrementa (senao vira trava forcada).
+        console.warn('Verificacao de senha indisponivel para o registro de falha:', tentativa.error.message);
+        return new Response(
+          JSON.stringify({ error: 'Verificação de senha indisponível' }),
+          { status: 503, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+        );
+      }
 
-        // Log security event
+      if (tentativa.data?.session) {
+        // A senha estava certa: nao e falha. Encerra a sessao criada pela
+        // sonda para nao deixar rastro de login.
+        await verificador.auth.signOut({ scope: 'local' }).catch(() => {});
+        return new Response(
+          JSON.stringify({ error: 'Senha correta — não conta como falha' }),
+          { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+        );
+      }
+
+      // O Supabase devolve o mesmo erro para "senha errada" e "e-mail sem
+      // conta", entao a tentativa sozinha nao distingue os dois. Para nao
+      // pre-travar um e-mail que ainda vai virar conta — nao existe nenhuma
+      // rotina que limpe login_lockouts quando o usuario e criado — a falha
+      // so e contada quando o e-mail tem conta de verdade. E-mail sem conta
+      // nao tem o que travar.
+      const { data: emailTemConta, error: alvoError } = await supabase
+        .rpc('email_has_account', { p_email: normalizedEmail });
+
+      if (alvoError) {
+        console.error('Nao foi possivel confirmar a conta do e-mail:', alvoError);
+        throw alvoError;
+      }
+
+      if (!emailTemConta) {
+        return new Response(
+          JSON.stringify({ recorded: false, locked: false, attempts_remaining: MAX_FAILED_ATTEMPTS }),
+          { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const { data: falha, error: falhaError } = await supabase.rpc('record_server_failure', {
+        p_email: normalizedEmail,
+        p_ip: ip_address,
+      });
+
+      if (falhaError) {
+        console.error('Erro ao registrar falha:', falhaError);
+        throw falhaError;
+      }
+
+      const travada = Boolean(falha?.locked);
+      const minutos = Number(falha?.lockout_minutes ?? 0);
+      const restantes = Number(falha?.attempts_remaining ?? 0);
+
+      if (travada) {
         await supabase.from('security_events').insert({
           event_type: 'account_locked',
           user_email: normalizedEmail,
           ip_address: ip_address || '0.0.0.0',
           severity: 'high',
-          details: {
-            lockout_minutes: lockoutMinutes,
-            lockout_count: currentLockoutCount + 1,
-            locked_until: lockedUntil.toISOString()
-          }
+          details: { lockout_minutes: minutos, origin: 'password_verification' },
         });
       }
-
-      // Upsert the lockout record
-      const { error: upsertError } = await supabase
-        .from('login_lockouts')
-        .upsert({
-          identifier: normalizedEmail,
-          identifier_type: 'email',
-          ...updateData,
-        }, {
-          onConflict: 'identifier,identifier_type'
-        });
-
-      if (upsertError) {
-        console.error('Error upserting lockout:', upsertError);
-        throw upsertError;
-      }
-
-      // Also track IP failures
-      if (ip_address) {
-        const ipAttempts = (ipLockout?.failed_attempts || 0) + 1;
-        const ipLockoutCount = ipLockout?.lockout_count || 0;
-
-        const ipUpdateData: Record<string, string | number> = {
-          failed_attempts: ipAttempts,
-          last_failed_at: now.toISOString(),
-        };
-
-        if (ipAttempts >= MAX_FAILED_ATTEMPTS * 2) { // More lenient for IP
-          const lockoutMinutes = calculateLockoutMinutes(ipLockoutCount);
-          const lockedUntil = new Date(now.getTime() + lockoutMinutes * 60 * 1000);
-          
-          ipUpdateData.locked_until = lockedUntil.toISOString();
-          ipUpdateData.lockout_count = ipLockoutCount + 1;
-          ipUpdateData.failed_attempts = 0;
-
-          console.log(`Locking IP ${ip_address} for ${lockoutMinutes} minutes`);
-        }
-
-        await supabase
-          .from('login_lockouts')
-          .upsert({
-            identifier: ip_address,
-            identifier_type: 'ip',
-            ...ipUpdateData,
-          }, {
-            onConflict: 'identifier,identifier_type'
-          });
-      }
-
-      const isNowLocked = currentAttempts >= MAX_FAILED_ATTEMPTS;
-      const lockoutMinutes = isNowLocked ? calculateLockoutMinutes(currentLockoutCount) : 0;
 
       return new Response(
         JSON.stringify({
           recorded: true,
-          failed_attempts: isNowLocked ? 0 : currentAttempts,
-          locked: isNowLocked,
-          lockout_minutes: lockoutMinutes,
-          attempts_remaining: isNowLocked ? 0 : MAX_FAILED_ATTEMPTS - currentAttempts,
-          message: isNowLocked 
-            ? `Conta bloqueada por ${lockoutMinutes} minuto(s) devido a ${MAX_FAILED_ATTEMPTS} tentativas falhas.`
-            : `Tentativa falha. ${MAX_FAILED_ATTEMPTS - currentAttempts} tentativa(s) restante(s).`
+          failed_attempts: Number(falha?.failed_attempts ?? 0),
+          locked: travada,
+          lockout_minutes: minutos,
+          attempts_remaining: restantes,
+          message: travada
+            ? `Conta bloqueada por ${minutos} minuto(s) devido a ${MAX_FAILED_ATTEMPTS} tentativas falhas.`
+            : `Tentativa falha. ${restantes} tentativa(s) restante(s).`,
         }),
         { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
       );
     }
 
-    // RECORD_SUCCESS action - reset failed attempts
     if (action === 'record_success') {
       if (emailLockout) {
         const { error: updateError } = await supabase
