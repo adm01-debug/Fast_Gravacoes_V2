@@ -1,9 +1,7 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
+import { requireUserOrCronSecret } from '../_shared/cronAuth.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { getCorsHeaders } from "../_shared/cors.ts";
 
 interface ScheduleItem {
   id: string;
@@ -24,22 +22,51 @@ interface PredictionItem {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: getCorsHeaders(req) });
   }
 
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+  const unauthorized = await requireUserOrCronSecret(req, {
+    supabaseUrl,
+    supabaseAnonKey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+    corsHeaders: getCorsHeaders(req),
+  });
+  if (unauthorized) return unauthorized;
+
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    
+
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const nextWeek = new Date(today);
-    nextWeek.setDate(nextWeek.getDate() + 7);
+    // Limites do dia no fuso operacional (America/Sao_Paulo), convertidos para
+    // UTC. next_due_at e gravado como fim do dia local (23h59 BRT = 02h59Z do
+    // dia seguinte); usar meia-noite UTC aqui deslocaria prazos de fim de dia
+    // para a faixa "upcoming" no proprio dia em que vencem.
+    const SP_TIMEZONE = 'America/Sao_Paulo';
+    const zonedDtf = new Intl.DateTimeFormat('en-US', {
+      timeZone: SP_TIMEZONE,
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hourCycle: 'h23',
+    });
+    const zonedParts = (date: Date) => {
+      const parts = zonedDtf.formatToParts(date);
+      const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+      return { year: get('year'), month: get('month'), day: get('day'), hour: get('hour'), minute: get('minute'), second: get('second') };
+    };
+    // Meia-noite local do dia (year, month, day) expressa como instante UTC.
+    const localMidnightToUtc = (year: number, month: number, day: number): Date => {
+      const probe = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+      const p = zonedParts(probe);
+      const localAsUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+      return new Date(Date.UTC(year, month - 1, day, 0, 0, 0) + (probe.getTime() - localAsUtc));
+    };
 
+    const nowInst = new Date();
+    const sp = zonedParts(nowInst);
+    const today = localMidnightToUtc(sp.year, sp.month, sp.day);
+    const tomorrow = localMidnightToUtc(sp.year, sp.month, sp.day + 1);
+    const nextWeek = localMidnightToUtc(sp.year, sp.month, sp.day + 8);
     console.log('Generating daily maintenance summary for:', today.toISOString());
 
     // Fetch overdue maintenance schedules
@@ -73,7 +100,7 @@ Deno.serve(async (req) => {
       .select('id, name, next_due_at, machine_id, machines(name, code)')
       .eq('is_active', true)
       .gte('next_due_at', tomorrow.toISOString())
-      .lte('next_due_at', nextWeek.toISOString())
+      .lt('next_due_at', nextWeek.toISOString())
       .order('next_due_at', { ascending: true });
 
     if (upcomingError) {
@@ -208,18 +235,17 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify(summary),
       { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
         status: 200 
       }
     );
   } catch (error) {
     console.error('Error generating daily summary:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     return new Response(
-      JSON.stringify({ error: errorMessage }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500 
+      JSON.stringify({ error: 'Internal server error' }),
+      {
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        status: 500
       }
     );
   }
