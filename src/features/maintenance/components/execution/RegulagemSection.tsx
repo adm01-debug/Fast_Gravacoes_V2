@@ -9,7 +9,7 @@ import { AdjustmentParameters } from '@/features/maintenance/components/executio
 import type { AdjustmentParams } from '@/features/maintenance/components/execution/AdjustmentParameters';
 import { SupplyList } from '@/features/maintenance/components/execution/SupplyList';
 import type { TechnicalSheet } from '@/hooks/useTechnicalSheets';
-import type { ExecutionAlert } from '@/features/maintenance/components/MaintenanceExecutionModal';
+import type { ExecutionAlert } from '@/features/maintenance/types/execution';
 
 interface QualityResponse {
   approved: boolean;
