@@ -11,11 +11,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { ProductionLot, useTraceabilityMutations, type LotQualityInspection } from '@/features/inventory';
-import { supabase } from '@/integrations/supabase/client';
 import { uploadOwnedFile } from '@/lib/storage';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { toast } from 'sonner';
 import { validateFileMagicBytes } from '@/lib/file-validation';
+import { EmptyState } from '@/components/ui/empty-state';
+import { QualityDashboardCards } from './QualityDashboardCards';
+import { compressImage, mapComLimite } from '@/lib/imageCompression';
 
 const INSPECTION_RESULTS: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' }> = {
   approved: { label: 'Aprovado', variant: 'default' },
@@ -36,9 +38,13 @@ const FORM_VAZIO = {
 interface LotInspectionsTabProps {
   lot: ProductionLot;
   inspections: LotQualityInspection[] | undefined;
+  /** QA.295: quando a leitura das inspecoes falha, nao da para dizer que o lote nao tem inspecao. */
+  erroLeitura?: boolean;
+  onTentarNovamente?: () => void;
 }
 
-export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) {
+export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTentarNovamente }: LotInspectionsTabProps) {
+  const mostrarDashboard = !erroLeitura && !!inspections && inspections.length > 0;
   const campoUid = useId();
   const [showAdd, setShowAdd] = useState(false);
   const [editing, setEditing] = useState<LotQualityInspection | null>(null);
@@ -75,36 +81,42 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
     setIsUploading(true);
 
     try {
-      const uploadedUrls: string[] = [];
-
-      for (const file of Array.from(files)) {
-        // Validação Magic Bytes (Segurança 10/10)
+      // A.1.11: as fotos subiam inteiras e em serie (um await por arquivo). Agora
+      // cada foto e validada pelos magic bytes, recomprimida (etapa 183) e enviada
+      // com teto de 3 envios simultaneos, preservando a ordem escolhida.
+      type ResultadoFoto = { nome: string; path?: string; erro?: string };
+      const resultados = await mapComLimite(Array.from(files), 3, async (file): Promise<ResultadoFoto> => {
         const validation = await validateFileMagicBytes(file);
         if (!validation.isValid) {
-          toast.error(`Arquivo inválido: ${file.name}. ${validation.error}`);
-          continue;
+          return { nome: file.name, erro: `Arquivo recusado: ${validation.error}` };
         }
-
-        const fileExt = file.name.split('.').pop();
-        const fileName = `inspections/${lot.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-
+        const paraEnviar = await compressImage(file);
+        const fileExt = paraEnviar.name.split('.').pop();
+        const fileName = `inspections/${lot.id}/${Date.now()}-${crypto.randomUUID()}.${fileExt}`;
         try {
           // Grava o caminho do objeto: a URL assinada expirava em 30 dias (etapa 021).
-          const upload = await uploadOwnedFile('production-photos', fileName, file);
-          uploadedUrls.push(upload.path);
+          const upload = await uploadOwnedFile('production-photos', fileName, paraEnviar);
+          return { nome: file.name, path: upload.path };
         } catch (uploadError) {
-          toast.error(`Erro ao enviar foto: ${file.name}`);
-          continue;
+          return { nome: file.name, erro: uploadError instanceof Error ? uploadError.message : 'Falha no envio' };
         }
-      }
+      });
 
-      setNewInspection(prev => ({
-        ...prev,
-        photos: [...prev.photos, ...uploadedUrls]
-      }));
-      toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
+      const uploadedUrls = resultados.flatMap((r) => (r.path ? [r.path] : []));
+      for (const r of resultados) {
+        if (!r.path) toast.error(`Erro ao enviar foto: ${r.nome}`, { description: r.erro });
+      }
+      if (uploadedUrls.length > 0) {
+        setNewInspection(prev => ({
+          ...prev,
+          photos: [...prev.photos, ...uploadedUrls]
+        }));
+        toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
+      }
     } catch (error) {
-      toast.error('Erro ao enviar fotos');
+      toast.error('Erro ao enviar fotos', {
+        description: error instanceof Error ? error.message : undefined
+      });
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {
@@ -154,8 +166,11 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
 
   return (
     <div className="space-y-4">
+      {/* QA.295: cartoes de qualidade tambem vem da mesma leitura; quando ela
+          falha, o aviso do EmptyState abaixo cobre a aba inteira. */}
+      {mostrarDashboard && inspections && <QualityDashboardCards inspections={inspections} />}
       <div className="flex justify-between items-center">
-        <h4 className="font-medium">Inspeções de Qualidade</h4>
+        <h2 className="font-medium">Inspeções de Qualidade</h2>
         <Button size="sm" onClick={() => { setEditing(null); setNewInspection(FORM_VAZIO); setShowAdd(true); }}><Plus className="h-4 w-4 mr-1" />Nova Inspeção</Button>
       </div>
       {(showAdd || editing) && (
@@ -216,9 +231,9 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                         type="button"
                         variant="destructive"
                         size="icon"
-                        className="absolute -top-1 -right-1 h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute -top-1 -right-1 opacity-0 group-hover:opacity-100 transition-opacity"
                         onClick={() => handleRemovePhoto(index)}
-                      >
+                       aria-label="Excluir">
                         <Trash2 className="h-3 w-3" />
                       </Button>
                     </div>
@@ -235,7 +250,15 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
           </CardContent>
         </Card>
       )}
-      {inspections && inspections.length > 0 ? (
+      {erroLeitura ? (
+        <EmptyState
+          variant="error"
+          size="sm"
+          title="Não foi possível carregar as inspeções"
+          description="A leitura falhou, então esta aba vazia não significa que o lote está sem inspeção. Nada foi alterado: tente novamente."
+          action={onTentarNovamente ? { label: 'Tentar novamente', onClick: onTentarNovamente } : undefined}
+        />
+      ) : inspections && inspections.length > 0 ? (
         <div className="space-y-3">
           {inspections.map((insp) => {
             const resultConfig = INSPECTION_RESULTS[insp.result];
@@ -248,8 +271,8 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                     <span className="font-medium text-sm">{insp.inspection_type}</span>
                     <Badge variant={resultConfig?.variant || 'default'}>{resultConfig?.label}</Badge>
                     <div className="ml-auto flex items-center gap-1">
-                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Editar inspeção ${insp.inspection_type}`} onClick={() => abrirEdicao(insp)}><Pencil className="h-3.5 w-3.5" /></Button>
-                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Excluir inspeção ${insp.inspection_type}`} onClick={() => setExcluindo(insp)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                      <Button variant="ghost" size="icon" aria-label={`Editar inspeção ${insp.inspection_type}`} onClick={() => abrirEdicao(insp)}><Pencil className="h-3.5 w-3.5" /></Button>
+                      <Button variant="ghost" size="icon" aria-label={`Excluir inspeção ${insp.inspection_type}`} onClick={() => setExcluindo(insp)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-[10px] text-muted-foreground">
