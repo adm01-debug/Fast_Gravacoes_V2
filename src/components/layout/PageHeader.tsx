@@ -26,16 +26,16 @@ export function PageHeader({
   return (
     <div className={cn('space-y-6', className)}>
       {showBreadcrumbs && <Breadcrumbs />}
-      <div className="flex items-center gap-4 justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl text-title font-bold gradient-text truncate">
+          <h1 className="text-2xl text-title font-bold gradient-text break-words">
             {title}
           </h1>
           {description && (
             <p className="text-muted-foreground">{description}</p>
           )}
         </div>
-        {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2 min-w-0">{actions}</div>}
       </div>
     </div>
   );
