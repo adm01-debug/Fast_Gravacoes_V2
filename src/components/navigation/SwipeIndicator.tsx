@@ -73,11 +73,10 @@ export function SwipeIndicator({
       setIsVisible(true);
       return;
     }
-    if (swiping && fromEdge) return;
-    // O timer precisa ser cancelado no cleanup: sem isso ele dispara depois do
-    // unmount e o React tenta renderizar em um ambiente sem `window`.
-    const timer = setTimeout(() => setIsVisible(false), 200);
-    return () => clearTimeout(timer);
+    if (!swiping || !fromEdge) {
+      const timer = setTimeout(() => setIsVisible(false), 200);
+      return () => clearTimeout(timer);
+    }
   }, [swiping, direction, fromEdge, isRoot]);
 
   if (isRoot) return null;
