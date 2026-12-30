@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { X, ChevronLeft, ChevronRight, Sparkles, Lightbulb, Target, Zap } from "lucide-react";
-import { useTranslation } from "react-i18next";
 
 
 interface TourStep {
@@ -54,7 +53,6 @@ const DEFAULT_STEPS: TourStep[] = [
 ];
 
 export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourProps) {
-  const { t } = useTranslation();
   const [currentStep, setCurrentStep] = React.useState(0);
   const [steps] = React.useState<TourStep[]>(DEFAULT_STEPS);
 
@@ -119,7 +117,7 @@ export function OnboardingTour({ isOpen, onClose, onComplete }: OnboardingTourPr
                 variant="ghost"
                 size="icon"
                 className="absolute right-2 top-2 h-8 w-8"
-                onClick={handleSkip}
+                onClick={handleSkip} aria-label={'Encerrar tour'}
               >
                 <X className="h-4 w-4" />
               </Button>

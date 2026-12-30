@@ -9,6 +9,7 @@ import { AlertCircle, Clock, Calendar, AlertTriangle, Plus, Trash2, Zap } from '
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SEVERIDADES_TPM, rotuloSeveridade } from '../lib/severidadeTpm';
 
 interface SeverityConfig {
   id: string;
@@ -90,7 +91,7 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6">
-        {configs?.map((config, index) => (
+        {configs?.map((config, _index) => (
           <div key={config.id} className="space-y-4 p-4 border rounded-lg bg-secondary/5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -98,9 +99,9 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
                 {config.severity === 'due' && <Clock className="h-4 w-4 text-warning" />}
                 {config.severity === 'overdue' && <AlertTriangle className="h-4 w-4 text-orange-400" />}
                 {config.severity === 'critical' && <AlertCircle className="h-4 w-4 text-destructive" />}
-                <span className="font-semibold capitalize">{config.severity}</span>
+                <span className="font-semibold">{rotuloSeveridade(config.severity)}</span>
               </div>
-              <Button variant="ghost" size="icon" className="text-destructive h-8 w-8" onClick={() => deleteConfig.mutate(config.id)}>
+              <Button variant="ghost" size="icon" className="text-destructive h-8 w-8" onClick={() => deleteConfig.mutate(config.id)} aria-label={'Excluir configuração'}>
                 <Trash2 className="h-4 w-4" />
               </Button>
             </div>
@@ -151,10 +152,9 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="upcoming">Próxima</SelectItem>
-              <SelectItem value="due">Vencendo</SelectItem>
-              <SelectItem value="overdue">Atrasada</SelectItem>
-              <SelectItem value="critical">Crítica</SelectItem>
+              {SEVERIDADES_TPM.map((severidade) => (
+                <SelectItem key={severidade} value={severidade}>{rotuloSeveridade(severidade)}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <Button variant="outline" className="h-9 whitespace-nowrap" onClick={() => upsertConfig.mutate({ severity: newSeverity, days_threshold: 0 })}>

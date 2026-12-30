@@ -8,11 +8,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { Search, X, Clock, TrendingUp, Loader2 } from "lucide-react";
 import { useSearchDebounce } from "@/hooks/useDebounce";
 import { highlightMatches } from "@/hooks/useFuseSearch";
 import { apiLimiter } from "@/lib/rateLimiter";
+import { logger } from "@/lib/logger";
 
 export interface SearchResult {
   id: string;
@@ -107,6 +108,7 @@ export function GlobalSearch({
         setResults(searchResults);
         setSelectedIndex(-1);
       } catch (error) {
+        logger.warn('Busca global falhou', error, 'GlobalSearch');
         if (!mounted) return;
         setResults([]);
       } finally {
@@ -152,7 +154,7 @@ export function GlobalSearch({
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger asChild>
+      <PopoverAnchor asChild>
         <div className="relative w-full max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <Input
@@ -186,10 +188,10 @@ export function GlobalSearch({
             <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
           )}
         </div>
-      </PopoverTrigger>
+      </PopoverAnchor>
 
       <PopoverContent
-        className="w-[var(--radix-popover-trigger-width)] p-0"
+        className="w-[var(--radix-popover-anchor-width)] p-0"
         align="start"
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
@@ -353,7 +355,7 @@ export function CompactSearch({
           variant="ghost"
           size="icon"
           onClick={() => setIsExpanded(false)}
-          className="md:hidden"
+          className="md:hidden" aria-label={'Fechar busca'}
         >
           <X className="h-5 w-5" />
         </Button>

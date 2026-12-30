@@ -119,7 +119,7 @@ export function RateLimitSettings() {
             <Loader2 className="h-6 w-6 animate-spin" />
           </div>
         ) : (
-          <Table>
+          <Table caption="Limites de requisicoes por endpoint">
             <TableHeader>
               <TableRow>
                 <TableHead>Endpoint</TableHead>
@@ -158,7 +158,7 @@ export function RateLimitSettings() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => handleEdit(setting)}
+                        onClick={() => handleEdit(setting)} aria-label={'Editar limite'}
                       >
                         <Pencil className="h-4 w-4" />
                       </Button>
@@ -166,7 +166,7 @@ export function RateLimitSettings() {
                         variant="ghost"
                         size="icon"
                         className="text-destructive"
-                        onClick={() => setDeleteId(setting.id)}
+                        onClick={() => setDeleteId(setting.id)} aria-label={'Excluir limite'}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>

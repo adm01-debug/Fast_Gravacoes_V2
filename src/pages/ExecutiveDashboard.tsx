@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
@@ -10,6 +9,7 @@ import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import { Switch } from '@/components/ui/switch';
 import { useExecutiveDashboard, getDateRangePresets, DateRange } from '@/features/analytics/hooks/useExecutiveDashboard';
 import { exportExecutiveDashboardPDF } from '@/lib/pdfExport';
+import { logger } from '@/lib/logger';
 import { exportExecutiveDashboardExcel } from '@/lib/excelExport';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -21,7 +21,6 @@ import {
   Factory,
   Package,
   Target,
-  AlertTriangle,
   CheckCircle2,
   ShieldCheck,
   FileSpreadsheet,
@@ -95,6 +94,7 @@ export default function ExecutiveDashboard() {
       toast.success('Relatório PDF exportado com sucesso!');
     } catch (error) {
       toast.error('Erro ao exportar PDF');
+    logger.warn('Falha na exportacao do dashboard executivo', error, 'ExecutiveDashboard');
     }
   };
 
@@ -109,6 +109,7 @@ export default function ExecutiveDashboard() {
       toast.success('Relatório Excel exportado com sucesso!');
     } catch (error) {
       toast.error('Erro ao exportar Excel');
+    logger.warn('Falha na exportacao do dashboard executivo', error, 'ExecutiveDashboard');
     }
   };
 
@@ -315,14 +316,14 @@ export default function ExecutiveDashboard() {
               </div>
 
               <div className="flex gap-1">
-                <Button onClick={handleExportPDF} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Exportar PDF">
+                <Button onClick={handleExportPDF} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Exportar PDF" aria-label={"Exportar PDF"}>
                   <FileDown className="h-4 w-4" />
                 </Button>
-                <Button onClick={handleExportExcel} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Exportar Excel">
+                <Button onClick={handleExportExcel} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Exportar Excel" aria-label={"Exportar Excel"}>
                   <FileSpreadsheet className="h-4 w-4" />
                 </Button>
                 {isManager && (
-                  <Button onClick={() => { setTempGoal(String(globalGoal)); setIsGoalDialogOpen(true); }} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Configurar Metas">
+                  <Button onClick={() => { setTempGoal(String(globalGoal)); setIsGoalDialogOpen(true); }} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Configurar Metas" aria-label={"Configurar Metas"}>
                     <Settings2 className="h-4 w-4" />
                   </Button>
                 )}

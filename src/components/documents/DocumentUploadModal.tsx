@@ -9,7 +9,7 @@ import { Upload, File, X } from 'lucide-react';
 import { useDocuments } from '@/hooks/useDocuments';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
-import { DOCUMENT_EXTENSOES, formatFileSize, recusaDeArquivoTecnico } from '@/lib/documentFileLimits';
+import { formatFileSize, recusaDeArquivoTecnico } from '@/lib/documentFileLimits';
 
 
 interface DocumentUploadModalProps {
@@ -95,7 +95,7 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
         <DialogHeader>
           <DialogTitle>Enviar Documento</DialogTitle>
           <DialogDescription>
-            Faça upload de PDFs, imagens ou documentos Word
+            Faça upload de PDFs ou imagens (PNG, JPG, WEBP, HEIC)
           </DialogDescription>
         </DialogHeader>
 
@@ -115,10 +115,10 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
             onClick={() => fileInputRef.current?.click()}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInputRef.current?.click(); } }}
           >
-            {/* N1: o balde technical-documents aceita imagem + PDF
-                (20261130091000_limites_dos_baldes_de_arquivo.sql:16-18).
-                A lista antiga oferecia .doc/.docx, que o storage recusa
-                depois do upload, e escondia webp/heic/heif, que ele aceita. */}
+            {/* N1: a tela oferece imagem + PDF (DOCUMENT_EXTENSOES). O balde
+                technical-documents tambem aceita Word desde a etapa 023
+                (20261205144000_etapa023_word_no_balde_de_documentos.sql), mas
+                a tela nao o oferece: abrir .doc/.docx na tela e decisao de produto. */}
             <input
               ref={fileInputRef}
               type="file"
@@ -143,7 +143,7 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
                   onClick={(e) => {
                     e.stopPropagation();
                     setFile(null);
-                  }}
+                  }} aria-label={'Remover arquivo selecionado'}
                 >
                   <X className="h-4 w-4" />
                 </Button>
