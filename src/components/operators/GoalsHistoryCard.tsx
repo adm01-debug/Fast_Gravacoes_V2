@@ -326,7 +326,7 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
             {/* Past Periods */}
             {pastPeriods.length > 0 && (
               <div className="space-y-2">
-                <h3 className="text-sm font-medium text-muted-foreground">Períodos Anteriores</h3>
+                <h4 className="text-sm font-medium text-muted-foreground">Períodos Anteriores</h4>
                 {pastPeriods.map(period => (
                   <div
                     key={period.periodKey}
@@ -415,7 +415,6 @@ export function GoalsHistoryCard({ goals, operators }: GoalsHistoryCardProps) {
           </summary>
           <div className="overflow-x-auto px-3 pb-3">
             <table className="w-full text-[10px]">
-              <caption className="sr-only">Metas por periodo</caption>
               <thead>
                 <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Período</th><th scope="col" className="py-1 text-right">Atingidas</th><th scope="col" className="py-1 text-right">Não atingidas</th><th scope="col" className="py-1 text-right">Taxa (%)</th></tr>
               </thead>
