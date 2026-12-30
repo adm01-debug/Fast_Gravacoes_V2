@@ -7,11 +7,15 @@ import { parseOrError } from "../_shared/validation.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { authenticate } from "../_shared/auth.ts";
 import { lockoutRequestSchema } from "../_shared/validation.ts";
-// Casa IP com entrada de allowlist/blocklist (IP solto ou CIDR), IPv4 e IPv6.
-import { ipMatchesCidr } from "../_shared/ipCidr.ts";
-import { getClientIp } from "../_shared/publicRateGuard.ts";
 
 const MAX_FAILED_ATTEMPTS = 5;
+
+function getClientIp(req: Request): string | null {
+  const forwardedFor = req.headers.get('x-forwarded-for');
+  if (forwardedFor) return forwardedFor.split(',')[0].trim();
+  const realIp = req.headers.get('x-real-ip');
+  return realIp ? realIp.trim() : null;
+}
 
 interface LockoutRecord {
   id: string;
@@ -53,6 +57,24 @@ async function registrarAuditoriaLogin(
   if (error) {
     console.error('[check-login-lockout] falha ao gravar login_audit:', error);
   }
+}
+
+function ipv4ToInt(ip: string): number | null {
+  const parts = ip.split('.').map(Number);
+  if (parts.length !== 4 || parts.some(p => Number.isNaN(p) || p < 0 || p > 255)) return null;
+  return ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0;
+}
+
+function ipMatchesCidr(ip: string, cidr: string): boolean {
+  if (!cidr.includes('/')) return ip === cidr;
+  const [network, bitsStr] = cidr.split('/');
+  const bits = parseInt(bitsStr, 10);
+  const ipInt = ipv4ToInt(ip);
+  const networkInt = ipv4ToInt(network);
+  if (ipInt === null || networkInt === null || Number.isNaN(bits) || bits < 0 || bits > 32) return false;
+  if (bits === 0) return true;
+  const mask = (0xffffffff << (32 - bits)) >>> 0;
+  return (ipInt & mask) === (networkInt & mask);
 }
 
 /** Resposta dos provedores de geo (ipwho.is e ipapi.co). Ausente = null. */
@@ -398,8 +420,8 @@ if (import.meta.main) {
               if (!geoEventRes.ok) {
                 console.error('[check-login-lockout] falha ao registrar geo_bloqueado:', geoEventRes.status, await geoEventRes.text());
               }
-            } catch (erroAlerta) {
-              console.error('[check-login-lockout] security-alert nao respondeu a tempo:', String(erroAlerta));
+            } catch (err) {
+              console.error('[check-login-lockout] falha ao registrar geo_bloqueado:', String(err));
             }
           }
           return new Response(
@@ -415,14 +437,8 @@ if (import.meta.main) {
       }
     }
 
-    // A.15.41: action=check sem e-mail e o gate pre-OAuth (Google) — IP,
-    // allowlist global e geo ja foram avaliados acima; a trava por e-mail/IP
-    // de login_lockouts segue abaixo sem identidade de e-mail. As demais acoes
-    // continuam exigindo um e-mail valido.
-    const gatePreOAuth = action === 'check' && normalizedEmail === '';
-
     // Reject malformed email addresses to prevent abuse
-    if (!gatePreOAuth && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 254)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 254) {
       return new Response(JSON.stringify({ error: 'Invalid email' }), {
         status: 400,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
