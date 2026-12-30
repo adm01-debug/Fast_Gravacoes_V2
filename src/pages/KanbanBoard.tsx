@@ -1,5 +1,4 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
-import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -23,7 +22,7 @@ import { LoadBalancingPanel } from '@/components/planning/LoadBalancingPanel';
 import { PlanningEfficiencyDashboard } from '@/components/planning/PlanningEfficiencyDashboard';
 import { StuckJobsPanel } from '@/components/scheduling/StuckJobsPanel';
 import { CapacityHealthPanel } from '@/components/scheduling/CapacityHealthPanel';
-import { useKanbanDragDrop } from '@/features/jobs';
+import { useKanbanDragDrop } from '@/hooks/useKanbanDragDrop';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 // Breadcrumbs removed - handled by MainLayout
 import {
@@ -31,9 +30,9 @@ import {
   AlertTriangle, RotateCcw, Pause, Command, Trash2, ArrowRight,
   Sparkles
 } from 'lucide-react';
-import { useSchedulingData } from '@/features/jobs';
-import { DbJob } from '@/features/jobs';
-import { JobStatus, assertTransition } from '@/features/jobs';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { DbJob } from '@/hooks/useJobs';
+import { JobStatus, assertTransition } from '@/lib/jobStateMachine';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -155,7 +154,7 @@ export default function KanbanBoard() {
     const mapping = quickActionMap[action];
     if (!mapping) return;
 
-    const updateData: TablesUpdate<'jobs'> = {
+    const updateData: Record<string, string> = {
       status: mapping.status,
       updated_at: new Date().toISOString(),
     };
@@ -206,7 +205,7 @@ export default function KanbanBoard() {
     if (selectedJobs.size === 0) return;
 
     if (action === 'move' && targetStatus) {
-      const updateData: TablesUpdate<'jobs'> = {
+      const updateData: Record<string, any> = {
         status: targetStatus,
         updated_at: new Date().toISOString()
       };
