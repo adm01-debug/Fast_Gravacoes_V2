@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FileSpreadsheet, FileText, Search, Filter, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Job } from "@/types/job";
 
@@ -33,6 +34,7 @@ interface DrillDownDialogProps {
 }
 
 export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: DrillDownDialogProps) {
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -111,7 +113,7 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
 
         <div className="mt-4">
           <ScrollArea className="h-[500px] pr-4">
-            <Table caption="Detalhamento das ordens">
+            <Table>
               <TableHeader className="sticky top-0 bg-black/95 z-10">
                 <TableRow className="border-white/20 hover:bg-transparent">
                   <TableHead className="text-primary text-xs uppercase font-bold w-[120px]">OS</TableHead>
@@ -130,7 +132,7 @@ export function DrillDownDialog({ open, onOpenChange, title, jobs, onExport }: D
                       <TableCell className="text-xs max-w-[200px] truncate">{job.product}</TableCell>
                       <TableCell className="text-center">
                         <Badge variant="outline" className={cn(
-                          "text-[11px] uppercase tracking-tighter",
+                          "text-[9px] uppercase tracking-tighter",
                           job.status === 'finished' ? "text-success border-success/30 bg-success/10" :
                           job.status === 'production' ? "text-blue-400 border-blue-400/30 bg-blue-400/10" :
                           job.status === 'delayed' ? "text-primary border-primary/30 bg-primary/10" :
