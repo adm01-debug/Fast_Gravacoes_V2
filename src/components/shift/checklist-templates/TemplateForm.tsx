@@ -1,6 +1,6 @@
 import { useState, useId } from 'react';
 import { Plus, X, GripVertical, Save } from 'lucide-react';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button, LoadingButton } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -102,7 +102,12 @@ export function TemplateForm({ formData, setFormData, techniques, isEditing, isP
       </div>
       <div className="flex justify-end gap-2 pt-4">
         <Button variant="outline" onClick={onCancel}>Cancelar</Button>
-        <LoadingButton onClick={onSubmit} isLoading={isPending}>
+        <LoadingButton
+          onClick={onSubmit}
+          isLoading={isPending}
+          loadingText={isEditing ? 'Atualizando template' : 'Criando template'}
+          disabled={isPending}
+        >
           <Save className="h-4 w-4 mr-2" />{isEditing ? 'Atualizar' : 'Criar'} Template
         </LoadingButton>
       </div>
