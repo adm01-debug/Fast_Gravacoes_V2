@@ -1,41 +1,34 @@
-import { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 interface SidebarContextType {
+  isOpen: boolean;
   isCollapsed: boolean;
-  isMobileOpen: boolean;
   toggle: () => void;
-  collapse: () => void;
-  expand: () => void;
-  openMobile: () => void;
-  closeMobile: () => void;
+  open: () => void;
+  close: () => void;
+  toggleCollapse: () => void;
 }
 
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
 export function SidebarProvider({ children }: { children: ReactNode }) {
+  const [isOpen, setIsOpen] = useState(true);
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const toggle = useCallback(() => setIsCollapsed((prev) => !prev), []);
-  const collapse = useCallback(() => setIsCollapsed(true), []);
-  const expand = useCallback(() => setIsCollapsed(false), []);
-  const openMobile = useCallback(() => setIsMobileOpen(true), []);
-  const closeMobile = useCallback(() => setIsMobileOpen(false), []);
-
-  const value = useMemo(
-    () => ({ isCollapsed, isMobileOpen, toggle, collapse, expand, openMobile, closeMobile }),
-    [isCollapsed, isMobileOpen, toggle, collapse, expand, openMobile, closeMobile],
-  );
+  const toggle = () => setIsOpen(prev => !prev);
+  const open = () => setIsOpen(true);
+  const close = () => setIsOpen(false);
+  const toggleCollapse = () => setIsCollapsed(prev => !prev);
 
   return (
-    <SidebarContext.Provider value={value}>
+    <SidebarContext.Provider value={{ isOpen, isCollapsed, toggle, open, close, toggleCollapse }}>
       {children}
     </SidebarContext.Provider>
   );
 }
 
-export function useSidebarContext() {
-  const ctx = useContext(SidebarContext);
-  if (!ctx) throw new Error('useSidebarContext must be used within SidebarProvider');
-  return ctx;
+export function useSidebar() {
+  const context = useContext(SidebarContext);
+  if (!context) throw new Error('useSidebar must be used within SidebarProvider');
+  return context;
 }
