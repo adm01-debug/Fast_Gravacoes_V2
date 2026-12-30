@@ -40,8 +40,8 @@ export function TemplateCard({ template, onEdit, onDuplicate, onDelete, isDuplic
               variant="ghost" size="icon"
               onClick={() => onDuplicate(template)}
               disabled={isDuplicating}
-              title={`Duplicar template: ${template.name}`}
-              aria-label={`Duplicar template: ${template.name}`}
+              title="Duplicar template"
+              aria-label="Duplicar template"
             >
               <Copy className="h-4 w-4" />
             </Button>
@@ -50,16 +50,16 @@ export function TemplateCard({ template, onEdit, onDuplicate, onDelete, isDuplic
                 <Button
                   variant="ghost" size="icon"
                   onClick={() => onEdit(template)}
-                  title={`Editar template: ${template.name}`}
-                  aria-label={`Editar template: ${template.name}`}
+                  title="Editar template"
+                  aria-label="Editar template"
                 >
                   <Edit2 className="h-4 w-4" />
                 </Button>
                 <Button
                   variant="ghost" size="icon" className="text-destructive"
                   onClick={() => onDelete(template.id)}
-                  title={`Excluir template: ${template.name}`}
-                  aria-label={`Excluir template: ${template.name}`}
+                  title="Excluir template"
+                  aria-label="Excluir template"
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
