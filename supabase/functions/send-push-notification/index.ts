@@ -33,19 +33,14 @@ interface PushSubscription {
   user_id: string;
 }
 
-type PushResult = "sent" | "expired" | "failed";
-
-// Web Push implementation using fetch API.
-// Returns "expired" ONLY for 404/410 (the push service says the subscription is
-// gone). Any other failure (transient 5xx/429, VAPID/key errors, network) is
-// "failed" and must NOT cause the subscription to be deleted.
+// Web Push implementation using fetch API
 async function sendWebPush(
   subscription: PushSubscription,
   payload: string,
   vapidPublicKey: string,
   vapidPrivateKey: string,
   vapidSubject: string
-): Promise<PushResult> {
+): Promise<boolean> {
   try {
     // Create JWT for VAPID
     const header = { alg: "ES256", typ: "JWT" };
@@ -103,17 +98,17 @@ async function sendWebPush(
 
     if (response.status === 201 || response.status === 200) {
       console.log(`Push sent successfully to ${subscription.endpoint.substring(0, 50)}...`);
-      return "sent";
+      return true;
     } else if (response.status === 410 || response.status === 404) {
       console.log(`Subscription expired: ${subscription.endpoint.substring(0, 50)}...`);
-      return "expired";
+      return false;
     } else {
       console.error(`Push failed with status ${response.status}: ${await response.text()}`);
-      return "failed";
+      return false;
     }
   } catch (error) {
     console.error("Web Push error:", error);
-    return "failed";
+    return false;
   }
 }
 
@@ -125,48 +120,34 @@ serve(async (req: Request): Promise<Response> => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+    // Accept service-role key (internal Edge Function calls) or valid user JWT
+    const authHeader = req.headers.get("Authorization") || req.headers.get("authorization");
+    const providedKey = authHeader?.replace("Bearer ", "");
+    if (!providedKey) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+    if (providedKey !== supabaseServiceKey) {
+      const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+      const userClient = createClient(supabaseUrl, anonKey);
+      const { data: { user }, error: authError } = await userClient.auth.getUser(providedKey);
+      if (authError || !user) {
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+        });
+      }
+    }
+
     const vapidPublicKey = Deno.env.get("VAPID_PUBLIC_KEY");
     const vapidPrivateKey = Deno.env.get("VAPID_PRIVATE_KEY");
     const vapidSubject = Deno.env.get("VAPID_SUBJECT") || "mailto:admin@fastgrava.com";
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    // Require authenticated caller
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
-      return new Response(
-        JSON.stringify({ error: "Não autorizado" }),
-        { status: 401, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-      );
-    }
-
-    const supabaseAuth = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const { data: { user: callerUser } } = await supabaseAuth.auth.getUser();
-    if (!callerUser) {
-      return new Response(
-        JSON.stringify({ error: "Não autorizado" }),
-        { status: 401, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-      );
-    }
-
     const { user_id, title, body, icon, data, broadcast }: PushNotificationRequest = await req.json();
-
-    // Only coordinators/admins can broadcast; operators can only notify themselves
-    if (broadcast || (user_id && user_id !== callerUser.id)) {
-      const { data: roleData } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", callerUser.id)
-        .single();
-      if (!["coordinator", "admin"].includes(roleData?.role ?? "")) {
-        return new Response(
-          JSON.stringify({ error: "Sem permissão para enviar notificações a outros usuários" }),
-          { status: 403, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-        );
-      }
-    }
 
     console.log("Sending push notification:", { user_id, title, broadcast });
 
@@ -227,14 +208,12 @@ serve(async (req: Request): Promise<Response> => {
     for (const sub of subscriptions as PushSubscription[]) {
       try {
         if (vapidPublicKey && vapidPrivateKey) {
-          const result = await sendWebPush(sub, payload, vapidPublicKey, vapidPrivateKey, vapidSubject);
-          if (result === "sent") {
+          const success = await sendWebPush(sub, payload, vapidPublicKey, vapidPrivateKey, vapidSubject);
+          if (success) {
             successCount++;
-          } else if (result === "expired") {
-            // Only 404/410 means the subscription is truly gone — safe to delete.
+          } else {
             expiredEndpoints.push(sub.endpoint);
           }
-          // result === "failed": transient/config error — keep the subscription.
         } else {
           // Fallback: log that push would be sent (VAPID not configured)
           console.log(`[VAPID not configured] Would send to: ${sub.endpoint.substring(0, 50)}...`);

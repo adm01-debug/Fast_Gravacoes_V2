@@ -8,6 +8,8 @@ const ALLOWED_ORIGINS = [
 
 function getCorsHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get('origin') || '';
+  // Only reflect the origin back if it is explicitly allowed; fall back to the
+  // primary app URL to avoid echoing arbitrary origins (CORS bypass risk).
   const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
   return {
     'Access-Control-Allow-Origin': allowedOrigin,

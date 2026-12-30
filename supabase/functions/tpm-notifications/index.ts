@@ -23,6 +23,17 @@ serve(async (req) => {
   }
 
   try {
+    const apiKey = Deno.env.get('CRON_API_KEY');
+    if (apiKey) {
+      const provided = req.headers.get('x-api-key') || req.headers.get('authorization')?.replace('Bearer ', '');
+      if (provided !== apiKey) {
+        return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+          status: 401,
+          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -43,7 +54,7 @@ serve(async (req) => {
     if (scheduleError) throw scheduleError
 
     // 2. Processar cada agendamento e verificar regras de severidade
-    for (const schedule of schedules || []) {
+    for (const schedule of schedules) {
       // Verificar se existe execução em andamento ou aguardando aprovação
       const { data: ongoingRecords } = await supabase
         .from('maintenance_records')
@@ -53,12 +64,12 @@ serve(async (req) => {
         .limit(1)
 
       if (ongoingRecords && ongoingRecords.length > 0) {
-        console.log(`Pulando notificações para ${schedule.machine?.code ?? schedule.machine_id}: Manutenção em execução ou aguardando revisão.`)
+        console.log(`Pulando notificações para ${schedule.machine.code}: Manutenção em execução ou aguardando revisão.`)
         continue
       }
 
       // Lógica de severidade e throttling aqui...
-      console.log(`Verificando máquina: ${schedule.machine?.code ?? schedule.machine_id}`)
+      console.log(`Verificando máquina: ${schedule.machine.code}`)
     }
 
     // 3. Processar Fila (Retentativas)
@@ -72,7 +83,7 @@ serve(async (req) => {
 
     if (queueError) throw queueError
 
-    for (const item of queueItems || []) {
+    for (const item of queueItems) {
       console.log(`Processando item da fila: ${item.id} (${item.channel})`)
       
       // Simular envio
@@ -95,17 +106,17 @@ serve(async (req) => {
           status: 'success',
           sent_at: new Date().toISOString()
         })
-      } catch (e) {
+      } catch (e: unknown) {
         const nextRetry = new Date()
-        nextRetry.setMinutes(nextRetry.getMinutes() + Math.pow(2, item.retry_count + 1)) // Exponential backoff
+        nextRetry.setMinutes(nextRetry.getMinutes() + Math.pow(2, item.retry_count + 1))
 
         await supabase
           .from('tpm_notification_queue')
-          .update({ 
+          .update({
             status: 'failed',
             retry_count: item.retry_count + 1,
             next_retry_at: nextRetry.toISOString(),
-            error_log: e.message
+            error_log: e instanceof Error ? e.message : 'Unknown error'
           })
           .eq('id', item.id)
       }

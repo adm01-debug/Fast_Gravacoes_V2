@@ -25,8 +25,20 @@ serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const webhookApiKey = Deno.env.get('WEBHOOK_API_KEY');
+    const authHeader = req.headers.get('authorization');
+    const providedKey = authHeader?.replace('Bearer ', '') || req.headers.get('x-api-key');
+    const isServiceRole = providedKey === supabaseKey;
+    const isWebhookKey = webhookApiKey && providedKey === webhookApiKey;
+    if (!isServiceRole && !isWebhookKey) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
-    
+
     const supabase = createClient(supabaseUrl, supabaseKey);
     const payload = await req.json();
     
@@ -58,11 +70,8 @@ serve(async (req) => {
     }
 
     const filteredSubscribers = subscribers.filter(s => {
-      // notification_types / machine_filters can be NULL in the DB — guard against it.
-      const types = s.notification_types ?? [];
-      const machineFilters = s.machine_filters ?? [];
-      const typeMatch = types.includes(alert.alert_type);
-      const machineMatch = machineFilters.length === 0 || machineFilters.includes(alert.machine_id);
+      const typeMatch = s.notification_types.includes(alert.alert_type);
+      const machineMatch = s.machine_filters.length === 0 || s.machine_filters.includes(alert.machine_id);
       return typeMatch && machineMatch;
     });
 

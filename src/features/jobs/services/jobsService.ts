@@ -2,7 +2,6 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { logger } from '@/lib/logger';
 import { jobSchema, JobStatus, JobPriority } from '../types/job.schema';
-import { assertTransition } from './jobStateMachine';
 
 export type { JobStatus, JobPriority };
 
@@ -68,17 +67,10 @@ export const jobsService = {
   },
 
   async updateStatus(id: string, status: JobStatus): Promise<Job> {
-    const [{ data: { user } }, { data: current, error: fetchErr }] = await Promise.all([
-      supabase.auth.getUser(),
-      supabase.from('jobs').select('status').eq('id', id).single(),
-    ]);
-    if (fetchErr) throw fetchErr;
-
-    assertTransition(current.status as JobStatus, status);
-
-    const updateData: JobUpdate = {
-      status,
-      updated_at: new Date().toISOString()
+    const { data: { user } } = await supabase.auth.getUser();
+    const updateData: JobUpdate = { 
+      status, 
+      updated_at: new Date().toISOString() 
     };
 
     if (status === 'production') {
@@ -98,9 +90,9 @@ export const jobsService = {
 
   async syncToBitrix24(jobId: string, status: JobStatus) {
     try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      if (supabaseUrl) {
-        fetch(`${supabaseUrl}/functions/v1/bitrix24-sync?action=push`, {
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+      if (projectId) {
+        fetch(`https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=push`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
