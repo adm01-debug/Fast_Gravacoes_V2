@@ -4,18 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { History, CheckCircle2, AlertCircle, ArrowDownToLine, ArrowUpFromLine, Webhook, Filter, BarChart3, Clock, TrendingUp, Activity } from 'lucide-react';
-import { formatDistanceToNow, format, subDays, parseISO, startOfDay, differenceInSeconds } from 'date-fns';
+import { History, CheckCircle2, AlertCircle, AlertTriangle, ArrowDownToLine, ArrowUpFromLine, Webhook, Filter, BarChart3 } from 'lucide-react';
+import { formatDistanceToNow, format, subDays, parseISO, startOfDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from '@/lib/recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
-
-interface SyncDetails {
-  synced_ids?: string[];
-  failed_ids?: string[];
-  [key: string]: unknown;
-}
 
 interface SyncHistoryItem {
   id: string;
@@ -24,7 +17,7 @@ interface SyncHistoryItem {
   jobs_synced: number;
   jobs_failed: number;
   error_message: string | null;
-  details: SyncDetails | null;
+  details: any;
   started_at: string;
   completed_at: string | null;
   triggered_by: string;
@@ -40,7 +33,16 @@ export const Bitrix24SyncHistory = () => {
   const { data: history, isLoading } = useQuery({
     queryKey: ['bitrix24-sync-history'],
     queryFn: async () => {
-      const response = await edgeFunctionFetch('bitrix24-sync?action=history&limit=50');
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+      const response = await fetch(
+        `https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=history&limit=50`,
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          }
+        }
+      );
       const data = await response.json();
       return data.history as SyncHistoryItem[];
     },
@@ -89,47 +91,18 @@ export const Bitrix24SyncHistory = () => {
     error: { label: 'Erro', color: 'hsl(0, 84%, 60%)' }
   };
 
-  const stats = useMemo(() => {
-    if (!history || history.length === 0) return null;
-
-    const total = history.length;
-    const successCount = history.filter(h => h.status === 'success').length;
-    const partialCount = history.filter(h => h.status === 'partial').length;
-    const errorCount = history.filter(h => h.status === 'error').length;
-    const successRate = total > 0 ? Math.round((successCount / total) * 100) : 0;
-
-    const completedSyncs = history.filter(h => h.completed_at && h.started_at);
-    let avgTimeSeconds = 0;
-    if (completedSyncs.length > 0) {
-      const totalSeconds = completedSyncs.reduce((acc, item) => {
-        const diff = differenceInSeconds(parseISO(item.completed_at ?? item.started_at), parseISO(item.started_at));
-        return acc + Math.max(0, diff);
-      }, 0);
-      avgTimeSeconds = Math.round(totalSeconds / completedSyncs.length);
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'success':
+        return <CheckCircle2 className="h-4 w-4 text-green-400" />;
+      case 'partial':
+        return <AlertTriangle className="h-4 w-4 text-yellow-400" />;
+      case 'error':
+        return <AlertCircle className="h-4 w-4 text-red-400" />;
+      default:
+        return null;
     }
-
-    const totalJobsSynced = history.reduce((acc, h) => acc + (h.jobs_synced || 0), 0);
-    const totalJobsFailed = history.reduce((acc, h) => acc + (h.jobs_failed || 0), 0);
-
-    return {
-      total,
-      successCount,
-      partialCount,
-      errorCount,
-      successRate,
-      avgTimeSeconds,
-      totalJobsSynced,
-      totalJobsFailed
-    };
-  }, [history]);
-
-  const formatDuration = (seconds: number) => {
-    if (seconds < 60) return `${seconds}s`;
-    const minutes = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return secs > 0 ? `${minutes}m ${secs}s` : `${minutes}m`;
   };
-
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -199,40 +172,6 @@ export const Bitrix24SyncHistory = () => {
             </Badge>
           )}
         </div>
-
-        {/* Stats Summary */}
-        {stats && (
-          <div className="grid grid-cols-4 gap-2 mb-4">
-            <div className="p-2 rounded-lg bg-muted/20 border border-border/30 text-center">
-              <div className="flex items-center justify-center gap-1 mb-1">
-                <Activity className="h-3 w-3 text-primary" />
-              </div>
-              <div className="text-lg font-bold">{stats.total}</div>
-              <div className="text-[10px] text-muted-foreground">Total</div>
-            </div>
-            <div className="p-2 rounded-lg bg-green-500/10 border border-green-500/20 text-center">
-              <div className="flex items-center justify-center gap-1 mb-1">
-                <TrendingUp className="h-3 w-3 text-green-400" />
-              </div>
-              <div className="text-lg font-bold text-green-400">{stats.successRate}%</div>
-              <div className="text-[10px] text-muted-foreground">Taxa Sucesso</div>
-            </div>
-            <div className="p-2 rounded-lg bg-muted/20 border border-border/30 text-center">
-              <div className="flex items-center justify-center gap-1 mb-1">
-                <Clock className="h-3 w-3 text-cyan-400" />
-              </div>
-              <div className="text-lg font-bold text-cyan-400">{formatDuration(stats.avgTimeSeconds)}</div>
-              <div className="text-[10px] text-muted-foreground">Tempo Médio</div>
-            </div>
-            <div className="p-2 rounded-lg bg-muted/20 border border-border/30 text-center">
-              <div className="flex items-center justify-center gap-1 mb-1">
-                <CheckCircle2 className="h-3 w-3 text-blue-400" />
-              </div>
-              <div className="text-lg font-bold text-blue-400">{stats.totalJobsSynced}</div>
-              <div className="text-[10px] text-muted-foreground">Jobs Sync</div>
-            </div>
-          </div>
-        )}
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Filters */}
@@ -276,20 +215,20 @@ export const Bitrix24SyncHistory = () => {
             <ChartContainer config={chartConfig} className="h-[160px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={dailyChartData} barSize={16}>
-                  <XAxis
-                    dataKey="label"
+                  <XAxis 
+                    dataKey="label" 
                     tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
                     axisLine={false}
                     tickLine={false}
                   />
-                  <YAxis
+                  <YAxis 
                     tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
                     axisLine={false}
                     tickLine={false}
                     allowDecimals={false}
                   />
                   <Tooltip content={<ChartTooltipContent />} />
-                  <Legend
+                  <Legend 
                     wrapperStyle={{ fontSize: '11px' }}
                     formatter={(value) => chartConfig[value as keyof typeof chartConfig]?.label || value}
                   />
@@ -299,29 +238,6 @@ export const Bitrix24SyncHistory = () => {
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>
-        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-            Ver dados em tabela
-          </summary>
-          <div className="overflow-x-auto px-3 pb-3">
-            <table className="w-full text-[10px]">
-              <thead>
-                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Sucesso</th><th scope="col" className="py-1 text-right">Parcial</th><th scope="col" className="py-1 text-right">Erro</th></tr>
-              </thead>
-              <tbody>
-              {(dailyChartData || []).map((d, i) => (
-                <tr key={`tab-${i}`} className="border-t border-white/5">
-                  <th scope="row" className="py-1 text-left font-bold">{d.label}</th>
-                <td className="py-1 text-right">{d.success}</td>
-                <td className="py-1 text-right">{d.partial}</td>
-                <td className="py-1 text-right">{d.error}</td>
-                </tr>
-              ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
           </div>
         )}
 
@@ -329,7 +245,7 @@ export const Bitrix24SyncHistory = () => {
           <div className="text-center py-4 text-muted-foreground">Carregando...</div>
         ) : !filteredHistory || filteredHistory.length === 0 ? (
           <div className="text-center py-4 text-muted-foreground">
-            {history && history.length > 0
+            {history && history.length > 0 
               ? 'Nenhum registro encontrado com os filtros selecionados.'
               : 'Nenhuma sincronização registrada ainda.'
             }
@@ -352,7 +268,7 @@ export const Bitrix24SyncHistory = () => {
                       {formatDistanceToNow(new Date(item.started_at), { addSuffix: true, locale: ptBR })}
                     </span>
                   </div>
-
+                  
                   <div className="flex items-center gap-4 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <CheckCircle2 className="h-3 w-3 text-green-400" />
