@@ -73,7 +73,8 @@ test.describe('Main Application Navigation', () => {
     await expect(sidebar).toBeVisible();
 
     // Navigate to Kanban (visível para operator)
-    await page.getByRole('link', { name: 'Kanban' }).click();
+    // Rótulo também existe na barra de favoritos — escopa no menu lateral.
+    await page.locator('#main-navigation').getByRole('link', { name: 'Kanban' }).click();
     await expect(page).toHaveURL(/kanban/, { timeout: 10000 });
 
     // Back to dashboard via logo
