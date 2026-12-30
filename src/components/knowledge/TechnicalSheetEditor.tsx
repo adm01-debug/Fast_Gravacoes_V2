@@ -29,19 +29,6 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
   const [formData, setFormData] = useState({
     technique_id: '', product_category_id: '', material_id: '',
     title: '', description: '', estimated_time_minutes: '', recommended_machine_id: '',
-    ink_specifications: '', tooling_specifications: '',
-    squeegee_passes: '', pressure: '', speed: '', temperature: '',
-    squeegee_passes_min: '', squeegee_passes_max: '',
-    pressure_min: '', pressure_max: '',
-    speed_min: '', speed_max: '',
-    temperature_min: '', temperature_max: '',
-    gap_specifications: '', challenges_notes: '', failure_scenarios: '', quality_requirements: '',
-    setup_instructions: '',
-    quality_checklist: [] as Array<{ id: string; description: string; required: boolean }>,
-    consumables: [] as Array<{ id: string; name: string; quantity: string; alternative?: string }>,
-    gold_standard_image_url: '',
-    failure_standard_image_url: '',
-    version: '1'
   });
 
   const { data: machines = [] } = useQuery({
@@ -55,7 +42,6 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
 
   useEffect(() => {
     if (sheet) {
-      const ranges = (sheet.settings_ranges as any) || {};
       setFormData({
         technique_id: sheet.technique_id,
         product_category_id: sheet.product_category_id || '',
@@ -64,30 +50,6 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
         description: sheet.description || '',
         estimated_time_minutes: sheet.estimated_time_minutes?.toString() || '',
         recommended_machine_id: sheet.recommended_machine_id || '',
-        ink_specifications: sheet.ink_specifications || '',
-        tooling_specifications: sheet.tooling_specifications || '',
-        squeegee_passes: (sheet.machine_settings as any)?.squeegee_passes || '',
-        pressure: (sheet.machine_settings as any)?.pressure || '',
-        speed: (sheet.machine_settings as any)?.speed || '',
-        temperature: (sheet.machine_settings as any)?.temperature || '',
-        squeegee_passes_min: ranges.squeegee_passes?.min || '',
-        squeegee_passes_max: ranges.squeegee_passes?.max || '',
-        pressure_min: ranges.pressure?.min || '',
-        pressure_max: ranges.pressure?.max || '',
-        speed_min: ranges.speed?.min || '',
-        speed_max: ranges.speed?.max || '',
-        temperature_min: ranges.temperature?.min || '',
-        temperature_max: ranges.temperature?.max || '',
-        gap_specifications: sheet.gap_specifications || '',
-        challenges_notes: sheet.challenges_notes || '',
-        failure_scenarios: sheet.failure_scenarios || '',
-        quality_requirements: sheet.quality_requirements || '',
-        setup_instructions: sheet.setup_instructions || '',
-        quality_checklist: sheet.quality_checklist || [],
-        consumables: sheet.consumables || [],
-        gold_standard_image_url: sheet.gold_standard_image_url || '',
-        failure_standard_image_url: sheet.failure_standard_image_url || '',
-        version: sheet.version?.toString() || '1'
       });
     }
   }, [sheet]);
@@ -101,29 +63,6 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
       material_id: formData.material_id || undefined,
       estimated_time_minutes: formData.estimated_time_minutes ? parseInt(formData.estimated_time_minutes) : undefined,
       recommended_machine_id: formData.recommended_machine_id || undefined,
-      ink_specifications: formData.ink_specifications || undefined,
-      tooling_specifications: formData.tooling_specifications || undefined,
-      machine_settings: {
-        squeegee_passes: formData.squeegee_passes,
-        pressure: formData.pressure,
-        speed: formData.speed,
-        temperature: formData.temperature,
-      },
-      settings_ranges: {
-        squeegee_passes: { min: formData.squeegee_passes_min, max: formData.squeegee_passes_max },
-        pressure: { min: formData.pressure_min, max: formData.pressure_max },
-        speed: { min: formData.speed_min, max: formData.speed_max },
-        temperature: { min: formData.temperature_min, max: formData.temperature_max },
-      },
-      gap_specifications: formData.gap_specifications || undefined,
-      challenges_notes: formData.challenges_notes || undefined,
-      failure_scenarios: formData.failure_scenarios || undefined,
-      quality_requirements: formData.quality_requirements || undefined,
-      setup_instructions: formData.setup_instructions || undefined,
-      quality_checklist: formData.quality_checklist || [],
-      consumables: formData.consumables || [],
-      gold_standard_image_url: formData.gold_standard_image_url || undefined,
-      failure_standard_image_url: formData.failure_standard_image_url || undefined
     };
     if (isNew) { await createSheet.mutateAsync(payload); onClose(); }
     else { await updateSheet.mutateAsync({ id: sheetId!, ...payload }); toast.success('Ficha atualizada!'); }

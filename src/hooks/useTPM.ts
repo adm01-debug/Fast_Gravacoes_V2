@@ -25,7 +25,6 @@ export function useTPM() {
     startMaintenance,
     completeMaintenance,
     approveMaintenance,
-    approveBatch,
     requestCorrection,
     checkAndGenerateAlerts,
     resolveAlert,
@@ -43,20 +42,19 @@ export function useTPM() {
     alerts,
     machines,
     stats,
-
+    
     // Loading
     isLoading,
     fetchRecordDetails,
-
+    
     // Helpers
     getSchedulesByStatus,
-
+    
     // Mutations
     createSchedule,
     startMaintenance,
     completeMaintenance,
     approveMaintenance,
-    approveBatch,
     requestCorrection,
     checkAndGenerateAlerts,
     resolveAlert,
