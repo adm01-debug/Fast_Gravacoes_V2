@@ -2,7 +2,6 @@ import { useState, useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import type { Database } from '@/integrations/supabase/types';
 
 type TableName = keyof Database['public']['Tables'];
@@ -103,7 +102,7 @@ export function useDataImport(tableName: TableName) {
           return record;
         });
 
-        const { error } = await supabase.from(tableName).insert(records as never);
+        const { error } = await (supabase.from(tableName) as any).insert(records);
         if (error) {
           failed += batchRows.length;
           errors.push({ row: i, error: error.message });
@@ -124,7 +123,7 @@ export function useDataImport(tableName: TableName) {
       }
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro na importação');
+      toast.error(`Erro na importação: ${error.message}`);
     },
   });
 

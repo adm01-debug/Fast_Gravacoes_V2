@@ -15,12 +15,6 @@ export const STALE_TIMES = {
 // Shared Query Keys to avoid duplication
 export const QUERY_KEYS = {
   JOBS: ['jobs'],
-  // Distinct from JOBS: jobsService.getAll({ recentOnly: true }) returns a
-  // different result set (unfinished + last 30 days only) than the plain
-  // JOBS key's full history. They must never share a cache entry — whichever
-  // hook resolved/invalidated last would silently overwrite the other's data
-  // for every consumer of that key (see useJobs vs useSchedulingData).
-  JOBS_RECENT: ['jobs', 'recent'],
   MACHINES: ['machines'],
   TECHNIQUES: ['techniques'],
   PROFILES: ['profiles'],
@@ -58,43 +52,14 @@ export function calculateRetryDelay(attemptIndex: number): number {
   return Math.round(delay + jitter);
 }
 
-// PostgREST error codes that must not be retried (auth/permission/client errors).
-// PGRST301 = JWT expired, PGRST302 = JWT invalid claim, PGRST303 = role claim missing,
-// PGRST304 = JWT secret empty, 42501 = RLS/privilege denied, 28000 = invalid auth spec.
-const NO_RETRY_POSTGREST_CODES = new Set([
-  'PGRST301', 'PGRST302', 'PGRST303', 'PGRST304',
-  '42501', '28000', '28P01',
-]);
-
 /**
  * Determines if an error should trigger a retry
  * @param error - The error to check
  * @returns true if the error is retryable
  */
-function isAppErrorLike(error: unknown): error is { retryable: boolean } {
-  return (
-    typeof error === 'object' && error !== null &&
-    typeof (error as { retryable?: unknown }).retryable === 'boolean'
-  );
-}
-
 export function shouldRetry(error: unknown): boolean {
-  // AppError already classified the failure once (retryable true only for network,
-  // timeout, rate limit, 5xx). Trust it instead of re-deriving from the message.
-  if (isAppErrorLike(error) && !error.retryable) {
-    return false;
-  }
-
   // Don't retry on 4xx errors (client errors) except 408 (timeout) and 429 (rate limit)
   if (error instanceof Error) {
-    // PostgrestError (extends Error) carries a `code` property with a PostgreSQL/PostgREST
-    // error code. Check it before falling through to message-based detection so that
-    // RLS violations and JWT errors are never retried (they would always fail identically).
-    const code = (error as Error & { code?: string }).code;
-    if (code && NO_RETRY_POSTGREST_CODES.has(code)) {
-      return false;
-    }
-
     const message = error.message.toLowerCase();
 
     // Network errors - always retry
@@ -117,12 +82,8 @@ export function shouldRetry(error: unknown): boolean {
       return true;
     }
 
-    // Auth/permission errors - don't retry
-    if (
-      message.includes('401') || message.includes('403') ||
-      message.includes('unauthorized') || message.includes('forbidden') ||
-      message.includes('permission denied') || message.includes('jwt')
-    ) {
+    // Auth errors - don't retry
+    if (message.includes('401') || message.includes('403') || message.includes('unauthorized') || message.includes('forbidden')) {
       return false;
     }
 
