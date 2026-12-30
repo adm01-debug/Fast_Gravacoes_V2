@@ -3,12 +3,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 import { Printer } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import type { InventoryItem } from '@/features/inventory/hooks/useInventory';
 
 interface QRLabelModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Só o que a etiqueta imprime; importar o tipo do estoque fecharia ciclo com o InventoryCard. */
-  item: { id: string; name: string; location: string | null };
+  item: InventoryItem;
 }
 
 export function QRLabelModal({ open, onOpenChange, item }: QRLabelModalProps) {
