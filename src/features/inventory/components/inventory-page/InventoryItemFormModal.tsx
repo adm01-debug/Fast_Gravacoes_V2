@@ -88,6 +88,13 @@ export function InventoryItemFormModal({
       ? VALORES_INICIAIS
       : { ...VALORES_INICIAIS, ...(draft?.values ?? {}) },
   });
+  const rascunhoAvisado = useRef(false);
+
+  useEffect(() => {
+    if (!open || emEdicao || !draft || rascunhoAvisado.current) return;
+    rascunhoAvisado.current = true;
+    toast.info('Rascunho restaurado ? continue de onde parou.');
+  }, [open, emEdicao, draft]);
 
   // Depois de enviar, o reset do formulario nao pode recriar o rascunho vazio.
   const enviado = useRef(false);
@@ -159,17 +166,6 @@ export function InventoryItemFormModal({
     clearDraft();
   }, [form, item, clearDraft]);
   useDirtyForm(open && sujo, descartar);
-
-  // A.18.123: o aviso de rascunho restaurado oferece "Descartar" (limpa o
-  // rascunho e volta os campos ao inicio) — antes a saida era limpar campo a campo.
-  const rascunhoAvisado = useRef(false);
-  useEffect(() => {
-    if (!open || emEdicao || !draft || rascunhoAvisado.current) return;
-    rascunhoAvisado.current = true;
-    toast.info('Rascunho restaurado — continue de onde parou.', {
-      action: { label: 'Descartar', onClick: descartar },
-    });
-  }, [open, emEdicao, draft, descartar]);
 
   const enviar = async (data: InventoryItemFormData) => {
     enviado.current = true;
