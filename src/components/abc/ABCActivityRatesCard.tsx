@@ -6,8 +6,6 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { ABCActivity, ABCCostPool, ABCActivityRate } from '@/hooks/useABCCosts';
-import { toast } from 'sonner';
-import { formatDateOnly } from '@/lib/dateUtils';
 
 interface ABCActivityRatesCardProps {
   activities: ABCActivity[];
@@ -41,9 +39,9 @@ export function ABCActivityRatesCard({
     rate_per_unit: '',
   });
 
-  const currentMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`
+  const currentMonth = new Date().toISOString().slice(0, 7);
   const periodStart = `${currentMonth}-01`;
-  const periodEnd = formatDateOnly(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0));
+  const periodEnd = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split('T')[0];
 
   const handleEdit = (activity: ABCActivity) => {
     const currentRate = activityRates.find(
@@ -52,31 +50,20 @@ export function ABCActivityRatesCard({
     setEditingId(activity.id);
     setEditData({
       cost_pool_id: currentRate?.cost_pool_id || '',
-      rate_per_unit: currentRate?.rate_per_unit != null ? String(currentRate.rate_per_unit) : '',
+      rate_per_unit: currentRate?.rate_per_unit?.toString() || '',
     });
   };
 
   const handleSave = (activityId: string) => {
-    // Sem pool de custo a gravação falha no banco (cost_pool_id é obrigatório):
-    // avisa e mantém o editor aberto em vez de fechar como se tivesse gravado.
-    if (!editData.cost_pool_id) {
-      toast.error('Selecione o pool de custo antes de salvar a taxa.');
-      return;
+    if (editData.cost_pool_id && editData.rate_per_unit) {
+      onUpdateRate({
+        activity_id: activityId,
+        cost_pool_id: editData.cost_pool_id,
+        rate_per_unit: parseFloat(editData.rate_per_unit),
+        period_start: periodStart,
+        period_end: periodEnd,
+      });
     }
-
-    const rate = Number(editData.rate_per_unit);
-    if (editData.rate_per_unit.trim() === '' || !Number.isFinite(rate) || rate < 0) {
-      toast.error('Informe uma taxa por unidade válida (zero ou maior).');
-      return;
-    }
-
-    onUpdateRate({
-      activity_id: activityId,
-      cost_pool_id: editData.cost_pool_id,
-      rate_per_unit: rate,
-      period_start: periodStart,
-      period_end: periodEnd,
-    });
     setEditingId(null);
   };
 
@@ -88,7 +75,7 @@ export function ABCActivityRatesCard({
   return (
     <Card className="card-glass">
       <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-2 text-title">
+        <CardTitle className="flex items-center gap-2 text-lg font-display">
           <Activity className="h-5 w-5 text-primary" />
           Taxas por Atividade
         </CardTitle>
@@ -144,18 +131,10 @@ export function ABCActivityRatesCard({
                     />
                     <span className="text-sm text-muted-foreground">/unidade</span>
                   </div>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-9 w-9"
-                    aria-label="Salvar taxa"
-                    title={!editData.cost_pool_id ? 'Selecione o pool de custo para salvar' : undefined}
-                    disabled={!editData.cost_pool_id}
-                    onClick={() => handleSave(activity.id)}
-                  >
+                  <Button size="icon" variant="ghost" className="h-9 w-9" onClick={() => handleSave(activity.id)}>
                     <Save className="h-4 w-4 text-green-500" />
                   </Button>
-                  <Button size="icon" variant="ghost" className="h-9 w-9" aria-label="Cancelar edição" onClick={handleCancel}>
+                  <Button size="icon" variant="ghost" className="h-9 w-9" onClick={handleCancel}>
                     <X className="h-4 w-4 text-red-500" />
                   </Button>
                 </div>
