@@ -1,6 +1,6 @@
+import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 import {
   MaintenanceType,
@@ -14,17 +14,46 @@ export function useTPMData() {
   const queryClient = useQueryClient();
 
   // Realtime subscriptions for TPM data
-  useRealtimeChannel('tpm-schedules-changes', [{ table: 'maintenance_schedules' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
-  });
+  useEffect(() => {
+    const schedulesChannel = supabase
+      .channel('tpm-schedules-changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'maintenance_schedules' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['maintenance-schedules'] });
+        }
+      )
+      .subscribe();
 
-  useRealtimeChannel('tpm-records-changes', [{ table: 'maintenance_records' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
-  });
+    const recordsChannel = supabase
+      .channel('tpm-records-changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'maintenance_records' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
+        }
+      )
+      .subscribe();
 
-  useRealtimeChannel('tpm-alerts-changes', [{ table: 'maintenance_alerts' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
-  });
+    const alertsChannel = supabase
+      .channel('tpm-alerts-changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'maintenance_alerts' },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(schedulesChannel);
+      supabase.removeChannel(recordsChannel);
+      supabase.removeChannel(alertsChannel);
+    };
+  }, [queryClient]);
 
   // Fetch maintenance types
   const { data: maintenanceTypes = [], isLoading: loadingTypes } = useQuery({
@@ -146,7 +175,7 @@ export function useTPMData() {
 
       if (alertsError) throw alertsError;
 
-      const { data: technicalSheet } = record.technical_sheet_id
+      const { data: technicalSheet, error: sheetError } = record.technical_sheet_id
         ? await supabase.from('technical_sheets').select('*, techniques(*), product_categories(*), machines(*)').eq('id', record.technical_sheet_id).single()
         : { data: null, error: null };
 
