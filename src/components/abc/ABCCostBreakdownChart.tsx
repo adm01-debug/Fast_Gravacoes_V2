@@ -60,7 +60,7 @@ export const ABCCostBreakdownChart = memo(function ABCCostBreakdownChart({ costP
   return (
     <Card className="card-glass">
       <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-2 text-lg font-display">
+        <CardTitle className="flex items-center gap-2 text-title">
           <PieChartIcon className="h-5 w-5 text-primary" />
           Distribuição de Custos
         </CardTitle>
@@ -70,7 +70,7 @@ export const ABCCostBreakdownChart = memo(function ABCCostBreakdownChart({ costP
           <>
             <div className="text-center mb-4">
               <p className="text-sm text-muted-foreground">Custo Total Alocado</p>
-              <p className="text-2xl font-bold font-display text-primary">
+              <p className="text-display text-primary">
                 {totalCost.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
               </p>
             </div>
@@ -109,6 +109,27 @@ export const ABCCostBreakdownChart = memo(function ABCCostBreakdownChart({ costP
                 />
               </PieChart>
             </ResponsiveContainer>
+        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            Ver dados em tabela
+          </summary>
+          <div className="overflow-x-auto px-3 pb-3">
+            <table className="w-full text-[10px]">
+              <thead>
+                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Categoria</th><th scope="col" className="py-1 text-right">Custo</th></tr>
+              </thead>
+              <tbody>
+              {(data || []).map((d, i) => (
+                <tr key={`tab-${i}`} className="border-t border-white/5">
+                  <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
+                <td className="py-1 text-right">{d.value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                </tr>
+              ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
           </>
         ) : (
           <div className="h-[300px] flex items-center justify-center text-muted-foreground">
