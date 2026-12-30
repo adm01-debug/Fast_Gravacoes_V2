@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,9 +12,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 import { Globe, Plus, Trash2, Loader2, Shield, User, AlertTriangle } from 'lucide-react';
-import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 
 interface IPEntry {
   id: string;
@@ -36,7 +35,7 @@ export function IPAllowlist() {
   const [isGlobal, setIsGlobal] = useState(true);
   const [selectedUserId, setSelectedUserId] = useState<string>('');
 
-  const { data: ipList = [], isLoading } = useQuery({
+  const { data: ipList = [] } = useQuery({
     queryKey: ['ip-allowlist'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -88,7 +87,7 @@ export function IPAllowlist() {
       setSelectedUserId('');
     },
     onError: (error: Error) => {
-      toast.error(error.message);
+      showErrorToast(error, 'Erro ao adicionar IP');
     },
   });
 
@@ -289,7 +288,7 @@ export function IPAllowlist() {
                     <TableCell>
                       <Switch
                         checked={entry.is_active}
-                        onCheckedChange={(checked) => 
+                        onCheckedChange={(checked) =>
                           toggleIPMutation.mutate({ id: entry.id, isActive: checked })
                         }
                       />
