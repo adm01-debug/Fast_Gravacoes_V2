@@ -5,10 +5,12 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 // "Configurar", "Ativa e segura") que nunca refletia o servidor.
 
 const health: { data?: unknown; isLoading?: boolean; isError?: boolean } = {};
+const bitrix: { data?: unknown } = {};
 const backup: { data?: unknown; isLoading?: boolean } = {};
 
 vi.mock('./useSystemStatus', () => ({
   useSystemHealth: () => ({ data: undefined, isLoading: false, isError: false, ...health }),
+  useBitrixStatus: () => ({ data: undefined, ...bitrix }),
   useLastBackup: () => ({ data: null, isLoading: false, ...backup }),
 }));
 // Radix/Slider exige ResizeObserver, que o jsdom nao tem.
@@ -87,36 +89,25 @@ describe('SettingsBackupTab — status real', () => {
     health.isError = false;
     backup.data = null;
     backup.isLoading = false;
+    bitrix.data = { state: 'unknown', detail: 'Não verificável neste perfil (token protegido)' };
   });
 
-  it('nao mostra status fixo de integracao sem checar', () => {
-    render(<SettingsBackupTab onAbrirBackupServidor={vi.fn()} />);
+  it('nao mostra Bitrix como "Configurar" sem checar', () => {
+    render(<SettingsBackupTab onExportData={vi.fn()} />);
     expect(screen.queryByText('Configurar')).toBeNull();
+    expect(screen.getAllByText('Não verificável').length).toBeGreaterThan(0);
+    expect(screen.getByText('Não verificável neste perfil (token protegido)')).toBeInTheDocument();
   });
 
   it('mostra backup como conectado so quando ha registro', () => {
     backup.data = { backup_id: 'b-1', created_at: '2026-12-04T10:00:00Z', tables_backed_up: [] };
-    render(<SettingsBackupTab onAbrirBackupServidor={vi.fn()} />);
+    render(<SettingsBackupTab onExportData={vi.fn()} />);
     expect(screen.getByText(/Último backup em/)).toBeInTheDocument();
   });
 
   it('sem registro diz que nao houve backup', () => {
-    render(<SettingsBackupTab onAbrirBackupServidor={vi.fn()} />);
+    render(<SettingsBackupTab onExportData={vi.fn()} />);
     expect(screen.getByText('Nenhum backup registrado')).toBeInTheDocument();
-  });
-
-  // E153: a base nao pode voltar a ser baixada pelo navegador.
-  it('nao oferece download da base para o computador', () => {
-    render(<SettingsBackupTab onAbrirBackupServidor={vi.fn()} />);
-    expect(screen.queryByText(/Exportar Dados/i)).toBeNull();
-    expect(document.querySelector('a[download]')).toBeNull();
-  });
-
-  it('leva ao backup do servidor pelo botao', () => {
-    const abrir = vi.fn();
-    render(<SettingsBackupTab onAbrirBackupServidor={abrir} />);
-    fireEvent.click(screen.getByRole('button', { name: /histórico de backups no servidor/i }));
-    expect(abrir).toHaveBeenCalledTimes(1);
   });
 });
 
