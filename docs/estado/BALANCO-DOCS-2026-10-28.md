@@ -5,6 +5,11 @@ Auditoria executada por 7 agentes independentes sobre a main
 documentos foi conferido **no código**, não no status escrito no doc —
 vários marcadores 🟨/✅ estavam desatualizados nos dois sentidos.
 
+> **Histórico, não lista atual.** Em 10/12/2026 estes itens foram reverificados um a um contra a
+> `main` (`921cdd4c1`): **19 de 20 já estavam implementados** no código. Antes de tratar qualquer
+> linha abaixo como trabalho aberto, leia `docs/estado/REVERIFICACAO-2026-12-10.md`, que traz o
+> veredito com `arquivo:linha`, os gates medidos e o que realmente continua aberto.
+
 ## Veredito por documento
 
 | Documento | Itens | Implementados | Parciais | Pendentes | N/A |
