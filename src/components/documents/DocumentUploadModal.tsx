@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useId } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,6 +8,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Upload, File, X } from 'lucide-react';
 import { useDocuments } from '@/hooks/useDocuments';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
+import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
+import { DOCUMENT_EXTENSOES, formatFileSize, recusaDeArquivoTecnico } from '@/lib/documentFileLimits';
+
 
 interface DocumentUploadModalProps {
   open: boolean;
@@ -16,11 +19,13 @@ interface DocumentUploadModalProps {
 }
 
 export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: DocumentUploadModalProps) {
+  const campoUid = useId();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [selectedSheetId, setSelectedSheetId] = useState(technicalSheetId || '');
   const [file, setFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
+  const [erroDeArquivo, setErroDeArquivo] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { uploadDocument } = useDocuments();
@@ -36,24 +41,34 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
     }
   };
 
+  // Regra unica para clique e arrasto: mesma regra do balde
+  // (technical-documents) - 20 MB, imagem + PDF.
+  const aceitarArquivo = (arquivo: File): boolean => {
+    const recusa = recusaDeArquivoTecnico(arquivo);
+    if (recusa) {
+      setErroDeArquivo(recusa);
+      return false;
+    }
+    setErroDeArquivo(null);
+    setFile(arquivo);
+    if (!title) setTitle(arquivo.name.replace(/\.[^/.]+$/, ''));
+    return true;
+  };
+
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      setFile(e.dataTransfer.files[0]);
-      if (!title) {
-        setTitle(e.dataTransfer.files[0].name.replace(/\.[^/.]+$/, ''));
-      }
+      aceitarArquivo(e.dataTransfer.files[0]);
     }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setFile(e.target.files[0]);
-      if (!title) {
-        setTitle(e.target.files[0].name.replace(/\.[^/.]+$/, ''));
-      }
+      // Recusar aqui evita o usuario esperar o envio para ser barrado pelo
+      // storage, que responde um erro generico de upload.
+      if (!aceitarArquivo(e.target.files[0])) e.target.value = '';
     }
   };
 
@@ -74,14 +89,6 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
     setSelectedSheetId('');
   };
 
-  const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  };
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
@@ -95,7 +102,10 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
         <div className="space-y-4 py-4">
           {/* Drag and Drop Area */}
           <div
-            className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+            role="button"
+            tabIndex={0}
+            aria-label="Selecionar arquivo para upload"
+            className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               dragActive ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
             }`}
             onDragEnter={handleDrag}
@@ -103,14 +113,22 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
             onDragOver={handleDrag}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInputRef.current?.click(); } }}
           >
+            {/* N1: o balde technical-documents aceita imagem + PDF
+                (20261130091000_limites_dos_baldes_de_arquivo.sql:16-18).
+                A lista antiga oferecia .doc/.docx, que o storage recusa
+                depois do upload, e escondia webp/heic/heif, que ele aceita. */}
             <input
               ref={fileInputRef}
               type="file"
-              accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+              accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.heif"
               onChange={handleFileChange}
               className="hidden"
             />
+            {erroDeArquivo && (
+              <p role="alert" className="mt-2 text-sm text-destructive">{erroDeArquivo}</p>
+            )}
             {file ? (
               <div className="flex items-center justify-center gap-3">
                 <File className="h-8 w-8 text-primary" />
@@ -169,13 +187,16 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
           {/* Technical Sheet Association */}
           {!technicalSheetId && (
             <div className="space-y-2">
-              <Label>Vincular a Ficha Técnica</Label>
-              <Select value={selectedSheetId} onValueChange={setSelectedSheetId}>
-                <SelectTrigger>
+              <Label htmlFor={`${campoUid}-1`}>Vincular a Ficha Técnica</Label>
+              <Select
+                value={selectedSheetId || SELECT_SEM_OPCAO}
+                onValueChange={(v) => setSelectedSheetId(v === SELECT_SEM_OPCAO ? '' : v)}
+              >
+                <SelectTrigger id={`${campoUid}-1`}>
                   <SelectValue placeholder="Selecione uma ficha (opcional)" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Nenhuma</SelectItem>
+                  <SelectItem value={SELECT_SEM_OPCAO}>Nenhuma</SelectItem>
                   {sheets.map((sheet) => (
                     <SelectItem key={sheet.id} value={sheet.id}>
                       {sheet.title}
