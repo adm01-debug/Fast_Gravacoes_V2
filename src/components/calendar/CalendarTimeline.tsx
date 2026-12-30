@@ -1,15 +1,17 @@
+/* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useMemo, useState, Fragment, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
 import { ChevronDown, ChevronRight as ChevronRightIcon, Sparkles } from 'lucide-react';
-import { DbJob, DbMachine, DbTechnique, useUpdateJobStatus } from '@/hooks/useJobs';
+import { DbJob, DbMachine, DbTechnique, useUpdateJobStatus } from '@/features/jobs';
 import { JobBlock } from './JobBlock';
 import { CalendarGroupBy, CalendarOverlays, CalendarZoomLevel, getOccupancyColor } from './types';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { DndContext, closestCenter, useDroppable, DragOverlay } from '@dnd-kit/core';
-import { useDailyDragDrop } from '@/hooks/useDailyDragDrop';
+import { useDailyDragDrop } from '@/features/jobs';
 import { JobQuickActions } from './JobQuickActions';
+import { clickableProps } from '@/lib/a11y';
 
 interface CalendarTimelineProps {
   machines: DbMachine[];
@@ -30,14 +32,28 @@ interface CalendarTimelineProps {
   allJobs?: DbJob[];
 }
 
-function DroppableRow({ children, id, className, onClick, style }: any) {
+interface DroppableRowProps {
+  children: React.ReactNode;
+  id: string;
+  className?: string;
+  onClick?: React.MouseEventHandler<HTMLDivElement>;
+  style?: React.CSSProperties;
+}
+
+function DroppableRow({ children, id, className, onClick, style }: DroppableRowProps) {
   const { setNodeRef, isOver } = useDroppable({ id });
+  const interactive = onClick
+    ? clickableProps<HTMLDivElement>((e: React.MouseEvent<HTMLDivElement> | React.KeyboardEvent<HTMLDivElement>) => {
+        if ('button' in e) onClick(e as React.MouseEvent<HTMLDivElement>);
+        else onClick(e as unknown as React.MouseEvent<HTMLDivElement>);
+      }, { label: 'Selecionar linha do calendário' })
+    : {};
   return (
     <div
       ref={setNodeRef}
-      className={cn(className, isOver && 'bg-primary/10 ring-1 ring-inset ring-primary/30')}
-      onClick={onClick}
+      className={cn(className, isOver && 'bg-primary/10 ring-1 ring-inset ring-primary/30', onClick && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary')}
       style={style}
+      {...interactive}
     >
       {children}
     </div>
@@ -123,7 +139,7 @@ export function CalendarTimeline({
       const tech = techniques.find((t) => t.id === m.technique_id);
       if (!tech) return;
       if (!map.has(tech.id)) map.set(tech.id, { technique: tech, machines: [] });
-      map.get(tech.id)!.machines.push(m);
+      map.get(tech.id)?.machines.push(m);
     });
     return Array.from(map.values()).sort((a, b) => a.technique.name.localeCompare(b.technique.name));
   }, [machines, techniques, groupBy]);
@@ -239,18 +255,18 @@ export function CalendarTimeline({
     if (groupBy !== 'technique') {
       return machines.map(m => ({ type: 'machine' as const, data: m }));
     }
-    
+
     const rows: ({ type: 'technique', data: DbTechnique, totalJobs: number, machineCount: number } | { type: 'machine', data: DbMachine })[] = [];
     groupedMachines?.forEach(group => {
       const totalJobs = group.machines.reduce(
         (sum, m) => sum + (jobsByMachine[m.id]?.length || 0),
         0
       );
-      rows.push({ 
-        type: 'technique', 
-        data: group.technique, 
-        totalJobs, 
-        machineCount: group.machines.length 
+      rows.push({
+        type: 'technique',
+        data: group.technique,
+        totalJobs,
+        machineCount: group.machines.length
       });
       if (!collapsed.has(group.technique.id)) {
         group.machines.forEach(m => {
@@ -282,9 +298,9 @@ export function CalendarTimeline({
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
             {groupBy === 'technique' ? 'Técnica' : 'Máquina'}
           </span>
-          <Button 
-            variant="ghost" 
-            size="icon" 
+          <Button
+            variant="ghost"
+            size="icon"
             className="h-6 w-6 mt-1 text-primary hover:bg-primary/10"
             title="Otimizar Agenda (IA)"
             onClick={() => {
@@ -310,17 +326,17 @@ export function CalendarTimeline({
       </div>
 
       {/* Virtualized Rows Container */}
-      <div 
+      <div
         ref={parentRef}
         className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-border"
       >
-        <div 
+        <div
           className="min-w-[1200px] relative"
           style={{ height: `${rowVirtualizer.getTotalSize()}px` }}
         >
           {rowVirtualizer.getVirtualItems().map((virtualRow) => {
             const row = flattenedRows[virtualRow.index];
-            
+
             return (
               <div
                 key={virtualRow.key}
@@ -375,7 +391,7 @@ export function CalendarTimeline({
     </div>
       <DragOverlay>
         {activeJob ? (
-          <div 
+          <div
             className={cn(
               "px-3 py-2 rounded-md border shadow-2xl bg-card min-w-[120px]",
               "border-primary/50 ring-2 ring-primary/20 animate-pulse"
@@ -388,7 +404,7 @@ export function CalendarTimeline({
               {activeJob.client}
             </div>
             <div className="mt-2 flex justify-end">
-              <JobQuickActions 
+              <JobQuickActions
                 jobId={activeJob.id}
                 currentStatus={activeJob.status}
                 onStatusChange={(id, status) => updateStatus({ jobId: id, status })}
