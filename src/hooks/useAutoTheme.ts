@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
+import { useTheme } from 'next-themes';
 
 interface AutoThemeConfig {
   enabled: boolean;
@@ -52,7 +52,7 @@ export function useAutoTheme() {
   const setConfig = (newConfig: Partial<AutoThemeConfig>) => {
     const updated = { ...config, ...newConfig };
     setConfigState(updated);
-    try { localStorage.setItem(AUTO_THEME_KEY, JSON.stringify(updated)); } catch { /* quota exceeded or private browsing */ }
+    localStorage.setItem(AUTO_THEME_KEY, JSON.stringify(updated));
   };
 
   const toggleAutoTheme = () => {
