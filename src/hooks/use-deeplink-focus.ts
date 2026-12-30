@@ -13,14 +13,34 @@ export function useDeepLinkFocus() {
     const focus = new URLSearchParams(location.search).get('focus');
     if (!focus) return;
 
-    const timer = window.setTimeout(() => {
+    // A lista pode demorar para carregar (lazy + fetch) — retenta por ~3s.
+    let attempts = 0;
+    let timer = 0;
+    let highlightTimer = 0;
+    let highlighted: HTMLElement | null = null;
+    const tryFocus = () => {
       const el = document.querySelector<HTMLElement>(`[data-focus-id="${CSS.escape(focus)}"]`);
-      if (!el) return;
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (!el) {
+        attempts += 1;
+        if (attempts < 15) timer = window.setTimeout(tryFocus, 200);
+        return;
+      }
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
       el.classList.add('deeplink-focus-highlight');
-      window.setTimeout(() => el.classList.remove('deeplink-focus-highlight'), 2400);
-    }, 350); // espera a transição de página/loading
+      highlighted = el;
+      highlightTimer = window.setTimeout(() => {
+        el.classList.remove('deeplink-focus-highlight');
+        if (highlighted === el) highlighted = null;
+      }, 2400);
+    };
 
-    return () => window.clearTimeout(timer);
+    timer = window.setTimeout(tryFocus, 350); // espera a transição de página/loading
+
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(highlightTimer);
+      highlighted?.classList.remove('deeplink-focus-highlight');
+    };
   }, [location.search]);
 }
