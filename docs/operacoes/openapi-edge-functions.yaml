@@ -16,6 +16,33 @@ servers:
   - url: https://uoujzvpecohinketylud.supabase.co
 security:
   - bearerAuth: []
+  /functions/v1/apply-signed-lot-status:
+    post:
+      summary: >-
+        A.17/AT28 — mudança de status de lote em massa **assinada** pelo usuário.
+        O servidor reconfere a senha no Auth (nunca confia no cliente) e aplica a
+        transição na RPC `apply_signed_lot_status_bulk`, que valida papel ativo,
+        transição permitida e grava a auditoria na mesma transação.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password, reason, new_status, lot_ids]
+              properties:
+                password: { type: string, minLength: 1, description: 'senha do próprio usuário (reconferida no Auth)' }
+                reason: { type: string, minLength: 5, maxLength: 2000, description: 'motivo da alteração, exigido para auditoria' }
+                new_status: { type: string, enum: [consumed, quarantine, blocked, active, expired] }
+                lot_ids: { type: array, minItems: 1, maxItems: 500, items: { type: string, format: uuid } }
+      responses:
+        '200': { description: '{ applied_ids, aborted_ids, security_event_id }' }
+        '400': { description: 'Schema inválido, ou conta sem e-mail (SEM_EMAIL)' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '405': { description: 'Método diferente de POST (METODO_INVALIDO)' }
+        '500': { description: 'Config ausente (CONFIG_AUSENTE) ou RPC falhou (OPERACAO_FALHOU)' }
+
   /functions/v1/eventos-inbox:
     post:
       summary: >-
@@ -344,26 +371,6 @@ paths:
         '400': { description: Corpo inválido (Zod) ou update/delete sem match não vazio }
         '401': { description: Bearer ausente/inválido }
         '403': { description: Papel fora de admin/manager, ou escrita pedida por manager }
-
-  /functions/v1/delete-user-account:
-    post:
-      summary: Eliminação de dados pessoais de um usuário (LGPD) — anonimiza e bane a conta (admin, aal2)
-      security: [{ bearerAuth: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [userId]
-              properties:
-                userId: { type: string, format: uuid, description: 'id do usuário alvo' }
-      responses:
-        '200': { description: '{ ok, emailAnonimizado, banidoAte }' }
-        '400': { $ref: '#/components/responses/BadRequest' }
-        '401': { $ref: '#/components/responses/Unauthorized' }
-        '403': { description: Papel fora de admin, ou aal abaixo de 2, ou alvo é o próprio chamador }
-        '429': { $ref: '#/components/responses/RateLimited' }
 
   # ============ Manutenção / TPM ============
   /functions/v1/daily-maintenance-summary:

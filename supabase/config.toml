@@ -51,6 +51,13 @@ additional_redirect_urls = [
 [functions.admin-reset-mfa]
 verify_jwt = true
 
+# AT.28: assinatura eletronica validada no servidor. A senha vai para o Auth
+# (signInWithPassword) e a operacao roda na RPC apply_signed_lot_status_bulk,
+# as duas no servidor; antes o navegador conferia a senha por fetch cru e
+# aplicava o UPDATE no client, sem transacao com a auditoria.
+[functions.apply-signed-lot-status]
+verify_jwt = true
+
 [functions.approve-password-reset]
 verify_jwt = true
 
@@ -98,14 +105,6 @@ verify_jwt = true
 
 [functions.external-db-bridge]
 verify_jwt = true
-
-[functions.delete-user-account]
-verify_jwt = true
-
-# verify_jwt = true: a anonimizacao (A.17.42) exige chamador autenticado — a
-# function mesma checa admin, aal2 (MFA) e "nao ser o proprio alvo" antes de
-# tocar em auth.users. Sem o JWT no gateway, a checagem interna ainda barraria,
-# mas o gateway fica como camada 1 e evita gastar a function a toa.
 
 [functions.health-check]
 verify_jwt = true
