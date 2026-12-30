@@ -12,6 +12,23 @@ interface NotificationPreferences {
   productionComplete: boolean;
 }
 
+interface JobPayload {
+  id: string;
+  order_number: string;
+  product: string;
+  client: string;
+  status: string;
+}
+
+interface EfficiencyAlertPayload {
+  id: string;
+  alert_type: string;
+  title: string;
+  description: string;
+  severity: string;
+  metadata?: Record<string, unknown>;
+}
+
 const getPreferences = (): NotificationPreferences => {
   const saved = localStorage.getItem('notification-preferences');
   return saved ? JSON.parse(saved) : {
@@ -25,15 +42,15 @@ const getPreferences = (): NotificationPreferences => {
 
 export const NotificationIntegrator = () => {
   const { user } = useAuth();
-  const { 
-    permission, 
-    sendDelayedJobAlert, 
-    sendLowBufferAlert, 
+  const {
+    permission,
+    sendDelayedJobAlert,
+    sendLowBufferAlert,
     sendBottleneckAlert,
     sendStatusChangeAlert,
-    sendProductionCompleteAlert 
+    sendProductionCompleteAlert
   } = usePushNotifications();
-  
+
   const {
     playDelayedAlert,
     playBufferAlert,
@@ -41,7 +58,7 @@ export const NotificationIntegrator = () => {
     playStatusChangeAlert,
     playCompleteAlert
   } = useNotificationSounds();
-  
+
   const previousJobsRef = useRef<Map<string, string>>(new Map());
   const notifiedAlertsRef = useRef<Set<string>>(new Set());
 
@@ -60,9 +77,9 @@ export const NotificationIntegrator = () => {
         },
         async (payload) => {
           const prefs = getPreferences();
-          const newJob = payload.new as any;
-          const oldJob = payload.old as any;
-          
+          const newJob = payload.new as JobPayload;
+          const oldJob = payload.old as JobPayload;
+
           // Status change notification
           if (prefs.statusChanges && oldJob.status !== newJob.status) {
             playStatusChangeAlert();
@@ -126,18 +143,18 @@ export const NotificationIntegrator = () => {
         },
         (payload) => {
           const prefs = getPreferences();
-          const alert = payload.new as any;
-          
+          const alert = payload.new as EfficiencyAlertPayload;
+
           const alertKey = `${alert.alert_type}-${alert.id}`;
           if (notifiedAlertsRef.current.has(alertKey)) return;
           notifiedAlertsRef.current.add(alertKey);
 
           if (prefs.bottleneck && alert.alert_type === 'bottleneck') {
             playBottleneckAlert();
-            const metadata = alert.metadata || {};
+            const metadata = alert.metadata as { occupancy?: number } || {};
             sendBottleneckAlert(
               alert.title.replace('Gargalo: ', ''),
-              metadata.occupancy || 90
+              metadata.occupancy ?? 90
             );
           }
 

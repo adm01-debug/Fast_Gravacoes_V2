@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react';
 
-type SoundType = 'delayed' | 'buffer' | 'bottleneck' | 'statusChange' | 'complete' | 'scan';
+type SoundType = 'delayed' | 'buffer' | 'bottleneck' | 'statusChange' | 'complete' | 'scan' | 'alert';
 
 interface SoundConfig {
   frequency: number;
@@ -51,6 +51,13 @@ const soundConfigs: Record<SoundType, SoundConfig> = {
     duration: 0.1,
     type: 'sine',
     volume: 0.15
+  },
+  alert: {
+    frequency: 660,
+    duration: 0.3,
+    type: 'square',
+    pattern: [0.12, 0.08, 0.12, 0.08, 0.2],
+    volume: 0.35
   }
 };
 
@@ -75,7 +82,7 @@ export const useNotificationSounds = () => {
 
     oscillator.type = type;
     oscillator.frequency.setValueAtTime(frequency, ctx.currentTime);
-    
+
     gainNode.gain.setValueAtTime(volume, ctx.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
 
@@ -93,10 +100,10 @@ export const useNotificationSounds = () => {
       if (config.pattern) {
         let delay = 0;
         const frequencyStep = soundType === 'complete' ? 100 : 50;
-        
+
         config.pattern.forEach((duration, index) => {
           setTimeout(() => {
-            const freq = soundType === 'delayed' 
+            const freq = soundType === 'delayed'
               ? config.frequency - (index * 30)
               : config.frequency + (index * frequencyStep);
             playTone(freq, duration, config.type, config.volume || 0.2);
@@ -107,7 +114,9 @@ export const useNotificationSounds = () => {
         playTone(config.frequency, config.duration, config.type, config.volume || 0.2);
       }
     } catch (error) {
-      console.error('Error playing notification sound:', error);
+      if (import.meta.env.DEV) {
+
+      }
     }
   }, [playTone]);
 
@@ -117,6 +126,7 @@ export const useNotificationSounds = () => {
   const playStatusChangeAlert = useCallback(() => playSound('statusChange'), [playSound]);
   const playCompleteAlert = useCallback(() => playSound('complete'), [playSound]);
   const playScanSound = useCallback(() => playSound('scan'), [playSound]);
+  const playAlertSound = useCallback(() => playSound('alert'), [playSound]);
 
   const setEnabled = useCallback((enabled: boolean) => {
     isEnabledRef.current = enabled;
@@ -139,6 +149,7 @@ export const useNotificationSounds = () => {
     playStatusChangeAlert,
     playCompleteAlert,
     playScanSound,
+    playAlertSound,
     setEnabled,
     isEnabled
   };
