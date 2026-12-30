@@ -5,11 +5,13 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
 import { MessageCircle, Send, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { logger } from '@/lib/logger';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { toast } from 'sonner';
 
 interface ChatMessage {
   id: string;
@@ -82,7 +84,8 @@ export function QuickChat({ channel = 'general', compact = false }: QuickChatPro
       });
       setNewMessage('');
     } catch (err) {
-      if (import.meta.env.DEV) console.error('Error sending message:', err);
+      logger.error('Falha ao enviar mensagem do chat', err, 'QuickChat');
+      toast.error('Não foi possível enviar a mensagem');
     } finally {
       setIsSending(false);
     }
@@ -124,8 +127,8 @@ export function QuickChat({ channel = 'general', compact = false }: QuickChatPro
                 <div key={msg.id} className={cn('flex flex-col', isMe ? 'items-end' : 'items-start')}>
                   <div className={cn(
                     'max-w-[80%] px-3 py-2 rounded-lg text-sm',
-                    isMe 
-                      ? 'bg-primary text-primary-foreground rounded-br-none' 
+                    isMe
+                      ? 'bg-primary text-primary-foreground rounded-br-none'
                       : 'bg-muted rounded-bl-none'
                   )}>
                     {!isMe && (
@@ -152,9 +155,9 @@ export function QuickChat({ channel = 'general', compact = false }: QuickChatPro
             className="text-sm"
             disabled={!user}
           />
-          <Button 
-            size="icon" 
-            onClick={handleSend} 
+          <Button
+            size="icon"
+            onClick={handleSend}
             disabled={!newMessage.trim() || isSending}
             className="shrink-0"
           >
