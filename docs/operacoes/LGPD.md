@@ -11,7 +11,7 @@ interesse (segurança e auditoria).
 |---|---|---|---|
 | `profiles` | nome, cargo/role, avatar, telefone (`profiles.phone`, coletado no cadastro de operador) | identificação e contato operacional | vínculo empregatício + arquivamento |
 | `auth.users` | e-mail, hash de senha, fatores MFA | autenticação | vínculo + segurança |
-| `login_audit` / `security_events` | IP, user-agent, horários, **e-mail** (`user_email`) | segurança, detecção de acesso indevido | 30 dias (cleanup-security-logs — quando agendado, ver RETENCAO-DE-LOGS.md) |
+| `login_audit` / `security_events` | IP, user-agent, horários, **e-mail** (`user_email`) | segurança, detecção de acesso indevido | **`login_audit`: 90 dias · `security_events`: 180 dias** — apagados pela rotina `purge-old-logs-daily`, que roda todo dia às 03:15 UTC (conferido em produção em 02/12/2026). A função `cleanup-security-logs`, que este documento citava com 30 dias, **não tem agendamento nenhum**: dos 10 agendamentos do banco, nenhum a chama. Ver RETENCAO-DE-LOGS.md |
 | `blocked_ips` | IP bloqueado | proteção anti-brute-force | até expirar/unblock |
 | `audit_log` | quem fez o quê e quando | trilha de auditoria | 12 meses sugerido (ver RETENCAO-DE-LOGS.md) |
 | `production_lots`, `jobs`, `tpm_*` | operador responsável (id/nome) | rastreabilidade de produção | permanente (dado de negócio) |

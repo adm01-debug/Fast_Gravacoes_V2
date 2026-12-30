@@ -1,13 +1,18 @@
 import { Brain, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from '@/lib/recharts';
-import { MachinePrediction } from '@/features/analytics/hooks/useMLPredictions';
+import type { MachinePrediction, PredictionHistory } from '@/features/analytics/hooks/useMLPredictions';
+import { calcularTendenciaRisco } from '@/components/ml/riskTrend';
 
 interface MLRiskDistributionChartProps {
   predictions: MachinePrediction[];
+  // A.4.84: a seta de tendência era decidida só pela foto do momento (o
+  // comentário no código dizia "simulated - would use historical data"). Com o
+  // histórico de previsões ela compara o agora com a última leitura registrada.
+  history?: PredictionHistory[];
 }
 
-export function MLRiskDistributionChart({ predictions }: MLRiskDistributionChartProps) {
+export function MLRiskDistributionChart({ predictions, history }: MLRiskDistributionChartProps) {
   // Create risk distribution data
   const riskRanges = [
     { range: '0-20', label: 'Mínimo', color: '#22c55e', count: 0 },
@@ -26,16 +31,27 @@ export function MLRiskDistributionChart({ predictions }: MLRiskDistributionChart
     else riskRanges[4].count++;
   });
 
-  // Calculate trend (simulated - would use historical data in production)
   const highRiskCount = predictions.filter(p => Number(p.risk_score) >= 60).length;
   const totalCount = predictions.length;
   const highRiskPercentage = totalCount > 0 ? (highRiskCount / totalCount) * 100 : 0;
 
+  // A.4.84: tendência vem de prediction_history; sem histórico a tela é honesta
+  // e mostra "sem histórico" em vez de inventar uma seta.
+  const tendencia = calcularTendenciaRisco(predictions, history);
+
   const getTrendIcon = () => {
-    if (highRiskPercentage > 30) return <TrendingUp className="h-4 w-4 text-primary" />;
-    if (highRiskPercentage > 15) return <Minus className="h-4 w-4 text-warning" />;
-    return <TrendingDown className="h-4 w-4 text-success" />;
+    if (tendencia.direcao === 'alta') return <TrendingUp className="h-4 w-4 text-destructive" aria-label="Tendência de alta" />;
+    if (tendencia.direcao === 'queda') return <TrendingDown className="h-4 w-4 text-success" aria-label="Tendência de queda" />;
+    if (tendencia.direcao === 'estavel') return <Minus className="h-4 w-4 text-warning" aria-label="Tendência estável" />;
+    return <Minus className="h-4 w-4 text-muted-foreground" aria-label="Sem histórico de previsão" />;
   };
+
+  const trendLabel =
+    tendencia.direcao === 'sem-historico'
+      ? 'sem histórico'
+      : tendencia.direcao === 'estavel'
+        ? 'estável vs. última análise'
+        : `${(tendencia.variacaoPontos ?? 0) > 0 ? '+' : ''}${tendencia.variacaoPontos ?? 0} p.p. vs. última análise`;
 
   return (
     <Card className="card-glass">
@@ -48,7 +64,7 @@ export function MLRiskDistributionChart({ predictions }: MLRiskDistributionChart
           <div className="flex items-center gap-2 text-sm font-normal">
             {getTrendIcon()}
             <span className="text-muted-foreground">
-              {highRiskPercentage.toFixed(0)}% alto risco
+              {highRiskPercentage.toFixed(0)}% alto risco · {trendLabel}
             </span>
           </div>
         </CardTitle>
