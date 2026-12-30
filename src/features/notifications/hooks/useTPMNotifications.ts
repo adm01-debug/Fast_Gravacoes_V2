@@ -35,7 +35,7 @@ const getPreferences = (): TPMNotificationPreferences => {
 export const saveTPMNotificationPreferences = (prefs: Partial<TPMNotificationPreferences>) => {
   const current = getPreferences();
   const updated = { ...current, ...prefs };
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)); } catch { /* quota exceeded or private browsing */ }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
   return updated;
 };
 
@@ -162,7 +162,7 @@ export const useTPMNotifications = () => {
   }, [sendNotification]);
 
   // Send test notification
-  const sendTestNotification = useCallback(async (machineId: string, channel: 'email' | 'whatsapp' | 'push', forceSend = false): Promise<{ success: boolean; needsValidation?: boolean; recipients: unknown[]; machine?: { name: string; code: string } }> => {
+  const sendTestNotification = useCallback(async (machineId: string, channel: 'email' | 'whatsapp' | 'push', forceSend = false): Promise<any> => {
     try {
       const { data: settings } = await supabase
         .from('user_notification_settings')
@@ -223,7 +223,7 @@ export const useTPMNotifications = () => {
 
       toast.success(`Notificação de teste enviada via ${channel} para ${recipients.length} usuários.`);
       return { success: true, recipients };
-    } catch {
+    } catch (error: any) {
 
       toast.error('Erro ao processar notificação de teste');
       return { success: false, recipients: [] };
