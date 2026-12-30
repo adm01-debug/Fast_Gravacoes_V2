@@ -12,7 +12,6 @@ import { CalendarIcon, Plus, ArrowRight, ArrowLeft, Check } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSchedulingData } from '@/features/jobs';
-import { jobFormFieldsSchema } from '@/features/jobs/types/job.schema';
 import { supabase } from '@/integrations/supabase/client';
 import { calculateEstimatedTime } from '@/features/analytics/hooks/useKPIs';
 import { toast } from 'sonner';
@@ -27,19 +26,24 @@ import * as z from 'zod';
 import { useSmartBack } from '@/hooks/use-smart-back';
 import { useDirtyForm, useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useAuth } from '@/features/auth';
-// Etapa 055: a lista de campos e as regras vem do schema canonico da OS
-// (jobFormFieldsSchema); antes esta tela mantinha um recorte proprio, sem os
-// limites de tamanho que a leitura ja cobrava.
-const jobSchema = jobFormFieldsSchema.extend({
-  // A criacao preenche inicio/fim como texto digitado; vazio continua vazio.
-  start_time: z.string().max(5).default(''),
-  end_time: z.string().max(5).default(''),
+
+const jobSchema = z.object({
+  order_number: z.string().min(1, 'Número da OS é obrigatório').trim(),
+  client: z.string().min(1, 'Cliente é obrigatório').trim(),
+  product: z.string().min(1, 'Produto é obrigatório').trim(),
+  quantity: z.string().refine(v => !isNaN(parseInt(v, 10)) && parseInt(v, 10) > 0, {
+    message: 'Quantidade deve ser um número maior que zero'
+  }),
+  technique_id: z.string().min(1, 'Técnica é obrigatória'),
+  machine_id: z.string().optional(),
+  start_time: z.string().optional(),
+  end_time: z.string().optional(),
+  notes: z.string().optional(),
+  priority: z.string().default('medium'),
+  gravure_color: z.string().optional(),
 });
 
-// zod v4 separa input (antes de `.refine`/`.transform`) de output; o
-// react-hook-form precisa dos dois para tipar resolver e handleSubmit.
-type JobFormInput = z.input<typeof jobSchema>;
-type JobFormValues = z.output<typeof jobSchema>;
+type JobFormValues = z.infer<typeof jobSchema>;
 
 const DRAFT_KEY_BASE = 'fg-new-job-draft';
 
@@ -50,7 +54,7 @@ function draftKeyFor(userId: string | undefined): string {
 }
 
 interface JobDraft {
-  values: JobFormInput;
+  values: JobFormValues;
   scheduled_date?: string;
   saved_at: string;
 }
@@ -79,7 +83,7 @@ const STEPS: Array<{ id: string; title: string; fields: Array<keyof JobFormValue
   },
 ];
 
-const defaultValues: JobFormInput = {
+const defaultValues: JobFormValues = {
   order_number: '',
   client: '',
   product: '',
@@ -106,7 +110,7 @@ export default function NewJobPage() {
   const draftKey = draftKeyFor(user?.id);
   const draft = useMemo(() => readDraft(draftKey), [draftKey]);
 
-  const { control, handleSubmit, watch, setValue, trigger, getValues, formState: { errors, isDirty } } =   useForm<JobFormInput, unknown, JobFormValues>({
+  const { control, handleSubmit, watch, setValue, trigger, getValues, formState: { errors, isDirty } } = useForm<JobFormValues>({
     resolver: zodResolver(jobSchema),
     defaultValues: draft?.values ?? defaultValues,
   });
@@ -134,7 +138,7 @@ export default function NewJobPage() {
   }, []);
 
   // Persiste rascunho a cada alteração — permite retomar depois.
-  const persistDraft = useCallback((values: JobFormInput) => {
+  const persistDraft = useCallback((values: JobFormValues) => {
     // A data mora fora do form — um rascunho "só com data" também vale
     // guardar, senão ela some num reload.
     const hasContent = Boolean(date) || Object.values(values).some(v => typeof v === 'string' && v.trim() !== '' && v !== 'medium');
@@ -155,7 +159,7 @@ export default function NewJobPage() {
   }, [date, draftKey, clearDraft]);
 
   useEffect(() => {
-    const subscription = watch((values) => persistDraft(values as JobFormInput));
+    const subscription = watch((values) => persistDraft(values as JobFormValues));
     return () => subscription.unsubscribe();
   }, [watch, persistDraft]);
 
@@ -316,7 +320,7 @@ export default function NewJobPage() {
                         name="quantity"
                         control={control}
                         render={({ field }) => (
-                          <Input {...field} id="quantity" type="number" placeholder="0" min="1" max="1000000" className={errors.quantity ? 'border-destructive' : ''} />
+                          <Input {...field} id="quantity" type="number" placeholder="0" min="1" className={errors.quantity ? 'border-destructive' : ''} />
                         )}
                       />
                       {errors.quantity && <p className="text-xs text-destructive">{errors.quantity.message}</p>}
@@ -351,7 +355,7 @@ export default function NewJobPage() {
                           name="machine_id"
                           control={control}
                           render={({ field }) => (
-                            <Select onValueChange={field.onChange} value={field.value ?? undefined} disabled={!techniqueId}>
+                            <Select onValueChange={field.onChange} value={field.value} disabled={!techniqueId}>
                               <SelectTrigger>
                                 <SelectValue placeholder={techniqueId ? "Selecione a máquina" : "Selecione uma técnica primeiro"} />
                               </SelectTrigger>
