@@ -170,9 +170,7 @@
       "delayed": "Atrasado",
       "rework": "Retrabajo",
       "buffer": "Buffer",
-      "packaging": "Embalaje",
-      "waiting_art": "Esperando arte",
-      "waiting_material": "Esperando material"
+      "packaging": "Embalaje"
     },
     "lostPieces": "Piezas Perdidas",
     "producedQuantity": "Cantidad Producida",
@@ -350,6 +348,7 @@
       "system": "Sistema"
     },
     "integrations": "Integraciones",
+    "crm": "CRM / Negócios",
     "connected": "Conectado",
     "disconnected": "Desconectado",
     "sync": "Sincronizar",
@@ -362,19 +361,7 @@
     "forbidden": "No tienes permiso para esta acción.",
     "notFound": "Recurso no encontrado.",
     "validation": "Datos inválidos. Verifica los campos.",
-    "serverError": "Error del servidor. Intenta nuevamente más tarde.",
-    "boundary": {
-      "titleGeneric": "No fue posible abrir esta pantalla",
-      "titleInfra": "Falla de Infraestructura",
-      "titleSync": "Falla de Sincronización",
-      "descGeneric": "Intenta nuevamente. Si el problema continúa, envía el código de soporte al equipo técnico.",
-      "descInfra": "Detectamos inestabilidad en los servicios de telemetría. El sistema principal sigue operando; intenta nuevamente y, si persiste, envía el código de soporte al equipo técnico.",
-      "descSync": "La conexión en tiempo real se interrumpió. Intenta nuevamente para restablecer el flujo de datos. Si persiste, envía el código de soporte al equipo técnico.",
-      "authTitle": "No fue posible cargar la autenticación",
-      "authDesc": "Intenta nuevamente. Si el problema continúa, envía el código de soporte al equipo técnico.",
-      "authHint": "Si el problema persiste, envía el código de soporte al equipo técnico.",
-      "supportCode": "Código de soporte: {{code}}"
-    }
+    "serverError": "Error del servidor. Intenta nuevamente más tarde."
   },
   "validation": {
     "required": "Campo obligatorio",

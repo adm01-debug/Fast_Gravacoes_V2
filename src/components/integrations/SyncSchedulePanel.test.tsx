@@ -102,6 +102,12 @@ describe('SyncSchedulePanel — sistemas que dao para agendar', () => {
     expect(sistema.querySelector('option[value="erp"]')).toBeNull();
   });
 
+  it('nao oferece mais o Bitrix24 para agendar (substituido pelo CRM nativo)', async () => {
+    montar();
+    const sistema = await screen.findByLabelText('Sistema a sincronizar');
+    expect(sistema.querySelector('option[value="bitrix24"]')).toBeNull();
+  });
+
   it('agenda o espelho com a integracao que a funcao do banco aceita', async () => {
     const user = userEvent.setup();
     montar();
@@ -147,7 +153,7 @@ describe('SyncSchedulePanel — falha ao rodar agora', () => {
     comAgenda([
       {
         id: 'ag-1',
-        integracao: 'cadastros',
+        integracao: 'erp',
         descricao_horario: 'A cada 1 hora',
         ativo: true,
         ultima_execucao: null,
