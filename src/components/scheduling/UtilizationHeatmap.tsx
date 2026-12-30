@@ -1,7 +1,5 @@
 import { useMachineUtilization } from '@/features/production';
 import { useSchedulingData } from '@/features/jobs';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -58,7 +56,7 @@ export function UtilizationHeatmap({ jobs, machines }: UtilizationHeatmapProps) 
                     getHeatColor(value)
                   )}
                 >
-                  <span className="text-[8px] font-mono font-bold text-foreground/80">{machine.code.slice(-2)}</span>
+                  <span className="text-[11px] font-mono font-bold text-foreground/80">{machine.code.slice(-2)}</span>
                 </div>
               </TooltipTrigger>
               <TooltipContent side="top" className="p-2 text-xs">
