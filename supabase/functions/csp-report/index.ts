@@ -5,7 +5,6 @@
 // (tabela sem policy de INSERT para anon/auth).
 
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import { z } from "npm:zod@4.6.7";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 // (schema mantido local e não em _shared/validation.ts para evitar conflito
 // de merge com o PR que adiciona schemas novos no mesmo arquivo)
@@ -21,22 +20,8 @@ import { getOrCreateRequestId } from "../_shared/logger.ts";
 // { ok:false, error:{code,message}, meta:{requestId} } (ver _shared/auth.ts:61).
 import { jsonError } from "../_shared/auth.ts";
 
-const cspReportSchema = z.object({
-  "csp-report": z.object({
-    "document-uri": z.string().max(2048).optional(),
-    referrer: z.string().max(2048).optional(),
-    "violated-directive": z.string().max(512).optional(),
-    "effective-directive": z.string().max(512).optional(),
-    "original-policy": z.string().max(4096).optional(),
-    "blocked-uri": z.union([z.string().max(2048), z.number()]).optional(),
-    "source-file": z.string().max(2048).optional(),
-    "line-number": z.number().optional(),
-    "column-number": z.number().optional(),
-    "status-code": z.number().optional(),
-    disposition: z.enum(["enforce", "report", "reporting"]).optional(),
-    "script-sample": z.string().max(1024).optional(),
-  }),
-});
+
+import { cspReportSchema } from "../_shared/validation.ts";
 
 // Último IP do XFF é o que o ingress anexou — o primeiro pode ser forjado
 // pelo cliente e driblaria o rate limit por IP.
@@ -220,7 +205,11 @@ Deno.serve(async (req) => {
 
   const parsed = cspReportSchema.safeParse(body);
   if (!parsed.success) {
-    return jsonError("INVALID_CSP_REPORT", "Relatorio de CSP fora do schema esperado.", {
+    // Formato unico de falha de validacao: o navegador nao le o corpo, entao o
+    // que importa e o codigo proprio no log/envelope (A.16.63) e o requestId
+    // para cruzar com ele. A lista de campos vai no message, que a v2 tambem
+    // exibe; trocar por 422 aqui quebraria o contrato que a tela ja testa.
+    return jsonError("INVALID_CSP_REPORT", "Corpo fora do schema csp-report.", {
       requestId,
       corsHeaders,
       status: 400,
