@@ -30,11 +30,10 @@ let sdkRequested = false;
 function toError(error: unknown): Error {
   if (error instanceof Error) return error;
   if (typeof error === "string") return new Error(error);
-  try {
-    return new Error(JSON.stringify(error));
-  } catch {
-    return new Error("Erro desconhecido (nao serializavel)");
-  }
+  // Objeto qualquer pode carregar o registro inteiro: so codigo e mensagem saem.
+  const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown };
+  const texto = [code, message].filter((v) => typeof v === "string" && v).join(" ");
+  return new Error(texto || "Erro desconhecido (sem codigo nem mensagem)");
 }
 
 function normalizePath(path: string): string {
