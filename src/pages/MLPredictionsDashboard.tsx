@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useMLPredictions } from '@/features/analytics/hooks/useMLPredictions';
@@ -12,15 +13,11 @@ import { MLPredictionCard } from '@/components/ml/MLPredictionCard';
 import { MLRiskDistributionChart } from '@/components/ml/MLRiskDistributionChart';
 import { MLNotificationSettings } from '@/components/ml/MLNotificationSettings';
 import { MLPredictionAccuracyPanel } from '@/components/ml/MLPredictionAccuracyPanel';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { useTabDefault } from '@/hooks/use-tab-default';
 
 export default function MLPredictionsDashboard() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('all', ['all', 'high', 'medium', 'low', 'accuracy']);
   usePageTitle("FAST GRAVAÇÕES | ML Preditivo");
   const {
     predictions,
@@ -87,40 +84,34 @@ export default function MLPredictionsDashboard() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <Breadcrumbs />
-
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3 uppercase">
-              <Brain className="h-8 w-8 text-primary" />
-              FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
-            </h1>
-            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
-              QUALIDADE + VELOCIDADE
-            </p>
-          </div>
-          <div className="flex gap-3">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="outline" size="icon" aria-label="Configurações">
-                  <Settings className="h-4 w-4" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
-                <MLNotificationSettings />
-              </SheetContent>
-            </Sheet>
-            <Button
-              onClick={() => generatePredictions.mutate(undefined)}
-              disabled={generatePredictions.isPending}
-              className="gap-2"
-            >
-              <RefreshCw className={`h-4 w-4 ${generatePredictions.isPending ? 'animate-spin' : ''}`} />
-              {generatePredictions.isPending ? 'Analisando...' : 'Gerar Previsões'}
-            </Button>
-          </div>
-        </div>
+        {/* A.18.35: titulo e acoes no PageHeader (o breadcrumb vem do MainLayout). */}
+        <PageHeader
+          showBreadcrumbs={false}
+          title="ML Preditivo"
+          description="Previsões de manutenção preditiva e análise de risco das máquinas"
+          actions={
+            <>
+              <Sheet>
+                <SheetTrigger asChild>
+                  <Button variant="outline" size="icon" aria-label="Configurações de notificações de previsão">
+                    <Settings className="h-4 w-4" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent className="w-full sm:max-w-lg overflow-y-auto">
+                  <MLNotificationSettings />
+                </SheetContent>
+              </Sheet>
+              <Button
+                onClick={() => generatePredictions.mutate(undefined)}
+                disabled={generatePredictions.isPending}
+                className="gap-2"
+              >
+                <RefreshCw className={`h-4 w-4 ${generatePredictions.isPending ? 'animate-spin' : ''}`} />
+                {generatePredictions.isPending ? 'Analisando...' : 'Gerar Previsões'}
+              </Button>
+            </>
+          }
+        />
 
         {/* KPI Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -196,7 +187,7 @@ export default function MLPredictionsDashboard() {
         </div>
 
         {/* Main Content */}
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="all" className="space-y-6">
           <TabsList className="bg-muted/50">
             <TabsTrigger value="all">
               Todas
