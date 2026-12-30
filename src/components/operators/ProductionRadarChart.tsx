@@ -1,8 +1,8 @@
 import { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Target } from 'lucide-react';
-import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer } from '@/lib/recharts';
-import { OperatorProductivityMetrics } from '@/features/production';
+import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer } from 'recharts';
+import { OperatorProductivityMetrics } from '@/hooks/useOperatorProductivity';
 
 export const ProductionRadarChart = memo(({ operator }: { operator: OperatorProductivityMetrics }) => {
   const radarData = [
