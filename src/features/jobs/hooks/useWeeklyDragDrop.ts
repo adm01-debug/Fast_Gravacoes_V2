@@ -4,6 +4,7 @@ import { type Job as DbJob, type JobUpdate } from '@/features/jobs/services/jobs
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { findNextAvailableSlot } from '@/features/jobs/services/scheduling';
+import { MACHINE_BLOCKING_STATUSES } from '@/constants';
 
 interface UseWeeklyDragDropProps {
   onUpdate: () => void;
@@ -45,7 +46,7 @@ export function useWeeklyDragDrop({ onUpdate, allJobs }: UseWeeklyDragDropProps)
         j.machine_id === machineId &&
         j.scheduled_date === date &&
         j.id !== jobId &&
-        j.status !== 'cancelled'
+        MACHINE_BLOCKING_STATUSES.includes(j.status)
       );
 
       const duration = job.estimated_duration || 60;
@@ -65,7 +66,14 @@ export function useWeeklyDragDrop({ onUpdate, allJobs }: UseWeeklyDragDropProps)
           duration: 4000
         });
       } else {
-        toast.warning('Atenção: Nenhum slot livre encontrado. Conflito detectado.');
+        // A.3.13: dia da maquina sem espaco para a duracao. Gravar aqui mandava a
+        // OS para um horario que nao existe e so o trigger do banco barrava depois
+        // do update — a tela mostrava "movido" e o registro ficava inconsistente.
+        toast.error('Sem horário livre nesta máquina nesta data. O agendamento não foi movido.', {
+          description: `Máquina: ${machineId.substring(0, 8)}... | Data: ${date}`,
+          duration: 5000,
+        });
+        return;
       }
 
       const { error } = await supabase
@@ -84,7 +92,7 @@ export function useWeeklyDragDrop({ onUpdate, allJobs }: UseWeeklyDragDropProps)
 
       toast.success('Agendamento movido com sucesso');
       onUpdate();
-    } catch (err) {
+    } catch {
 
       toast.error('Erro ao mover agendamento');
     }
