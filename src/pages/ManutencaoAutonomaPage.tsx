@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 import { AutonomousChecklistForm } from '@/features/maintenance/components/AutonomousChecklistForm';
 import { AutonomousAbnormalitiesPanel } from '@/features/maintenance/components/AutonomousAbnormalitiesPanel';
+import { AutonomousChecklistTemplatesManager } from '@/features/maintenance/components/AutonomousChecklistTemplatesManager';
 import { useRegistrosAutonomos } from '@/hooks/useManutencaoAutonoma';
 import { resumoRespostas } from '@/lib/manutencaoAutonoma';
 import { useRBAC } from '@/features/auth';
@@ -51,6 +52,9 @@ export default function ManutencaoAutonomaPage() {
         />
 
         <AutonomousChecklistForm />
+
+        {/* O próprio componente se esconde de quem não é coordenação, como a policy. */}
+        <AutonomousChecklistTemplatesManager />
 
         {gestao && <AutonomousAbnormalitiesPanel />}
 

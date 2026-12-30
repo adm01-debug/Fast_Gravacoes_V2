@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { validateFileMagicBytes } from '@/lib/file-validation';
+import { compressImage } from '@/lib/imageCompression';
 import type {
   PackagingTask,
   PackagingTaskStatus,
@@ -216,9 +217,12 @@ export const packagingService = {
       'image/png': 'png',
       'image/webp': 'webp',
     };
-    const extensao = EXTENSAO_POR_TIPO[file.type] ?? 'jpg';
+    // A.1.11: a foto de celular subia inteira (ate 10 MB) pela rede da fabrica,
+    // como ja acontecia nas evidencias de manutencao (etapa 183).
+    const paraEnviar = await compressImage(file);
+    const extensao = EXTENSAO_POR_TIPO[paraEnviar.type] ?? 'jpg';
     const path = `${user.id}/packaging/${taskId}/${crypto.randomUUID()}.${extensao}`;
-    const { error } = await supabase.storage.from('production-photos').upload(path, file, {
+    const { error } = await supabase.storage.from('production-photos').upload(path, paraEnviar, {
       cacheControl: '3600',
       upsert: false,
     });
