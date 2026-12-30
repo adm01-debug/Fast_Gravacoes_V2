@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 
 import { useOEEAlerts } from '@/features/production';
-import { useABCCosts } from '@/hooks/useABCCosts';
 
 interface BIAIInsightsProps {
   biMetrics: {
@@ -33,7 +32,6 @@ interface BIAIInsightsProps {
 
 export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
   useOEEAlerts(); // Activate real-time OEE threshold monitoring while viewing BI
-  const { averageUnitCost } = useABCCosts();
   const [expandedInsight, setExpandedInsight] = useState<number | null>(null);
   const [isSimulating, setIsSimulating] = useState(false);
   const [simulationResult, setSimulationResult] = useState<{ oee: number; revenue: number; risk: string } | null>(null);
@@ -84,7 +82,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
     }
 
     if (biMetrics.periodLossRate > 4) {
-      const financialImpact = biMetrics.periodLostPieces * averageUnitCost;
+      const financialImpact = biMetrics.periodLostPieces * 18.5;
       list.push({
         title: "Vulnerabilidade de Qualidade",
         description: `Impacto direto de R$ ${financialImpact.toLocaleString()} em perdas de material este mês.`,
@@ -111,7 +109,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
     }
 
     return list;
-  }, [biMetrics, oeeData, averageUnitCost]);
+  }, [biMetrics, oeeData]);
 
   return (
     <Card className="bg-black/60 border-primary/20 backdrop-blur-2xl overflow-hidden relative group h-full shadow-2xl">
@@ -125,7 +123,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
               <Sparkles className="h-5 w-5 text-primary animate-pulse" />
             </div>
             <div>
-              <span className="text-title tracking-[0.2em] uppercase text-sm block">Core Inteligência</span>
+              <span className="font-display tracking-[0.2em] uppercase text-sm block">Core Inteligência</span>
               <span className="text-[10px] text-primary/60 font-mono tracking-widest uppercase">Neural Analytics 4.0</span>
             </div>
           </div>

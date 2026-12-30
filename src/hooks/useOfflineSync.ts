@@ -2,95 +2,75 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { TablesUpdate } from '@/integrations/supabase/types';
 import { logger } from '@/lib/logger';
-import { registerBackgroundSync } from '@/lib/offlineStorage';
 import { toast } from 'sonner';
-import { processPendingAction } from '@/lib/offline/replayPendingAction';
-import {
-  MAX_RETRIES,
-  RETRY_BACKOFF_BASE_MS,
-  STORAGE_KEYS,
-  mergeJobIntoCache,
-  readQueueFromStorage,
-  safeLocalStorageSet,
-} from '@/lib/offline/offlineQueue';
-import type {
-  CachedData,
-  FailedAction,
-  PendingAction,
-  ReplayResult,
-} from '@/lib/offline/offlineQueue';
+
+interface PendingAction {
+  id: string;
+  type: 'update_job' | 'register_production' | 'qr_scan';
+  payload: Record<string, unknown>;
+  createdAt: string;
+  retryCount: number;
+}
+
+interface CachedData {
+  jobs: any[];
+  machines: any[];
+  techniques: any[];
+  lastSyncedAt: string | null;
+}
+
+const STORAGE_KEYS = {
+  PENDING_ACTIONS: 'fastgravacoes_pending_actions',
+  CACHED_DATA: 'fastgravacoes_cached_data',
+};
+
+const MAX_RETRIES = 3;
 
 export function useOfflineSync() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [pendingActions, setPendingActions] = useState<PendingAction[]>(() => {
+  const [pendingActions, setPendingActions] = useState<PendingAction[]>([]);
+  const [cachedData, setCachedData] = useState<CachedData | null>(null);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
+
+  // Load pending actions from localStorage
+  useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEYS.PENDING_ACTIONS);
-      return stored ? (JSON.parse(stored) as PendingAction[]) : [];
+      if (stored) {
+        setPendingActions(JSON.parse(stored));
+      }
     } catch (error) {
       logger.warn('Falha ao carregar ações offline do localStorage', error, 'useOfflineSync');
       localStorage.removeItem(STORAGE_KEYS.PENDING_ACTIONS);
-      return [];
     }
-  });
-  const [cachedData, setCachedData] = useState<CachedData | null>(() => {
+  }, []);
+
+  // Load cached data from localStorage
+  useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEYS.CACHED_DATA);
-      return stored ? (JSON.parse(stored) as CachedData) : null;
+      if (stored) {
+        const data = JSON.parse(stored) as CachedData;
+        setCachedData(data);
+        if (data.lastSyncedAt) {
+          setLastSyncedAt(new Date(data.lastSyncedAt));
+        }
+      }
     } catch (error) {
       logger.warn('Falha ao carregar dados em cache do localStorage', error, 'useOfflineSync');
       localStorage.removeItem(STORAGE_KEYS.CACHED_DATA);
-      return null;
     }
-  });
-  const [failedActions, setFailedActions] = useState<FailedAction[]>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEYS.FAILED_ACTIONS);
-      return stored ? (JSON.parse(stored) as FailedAction[]) : [];
-    } catch (error) {
-      logger.warn('Falha ao carregar ações não sincronizadas do localStorage', error, 'useOfflineSync');
-      localStorage.removeItem(STORAGE_KEYS.FAILED_ACTIONS);
-      return [];
-    }
-  });
-  const [isSyncing, setIsSyncing] = useState(false);
-  // isSyncing (state) is not safe as a concurrency guard on its own: two
-  // effect firings before the first setIsSyncing(true) commit can both pass
-  // the `isSyncing` check and start syncing the same queue concurrently,
-  // duplicating replays. This ref is set synchronously the instant a sync
-  // pass starts, closing that window.
-  const syncInFlightRef = useRef(false);
-  // Live mirror of the pending queue for the sync pass — the pass can run
-  // from a stale closure (the trigger effect calls the syncRef captured in
-  // a previous commit), and actions whose localStorage persist failed in
-  // addPendingAction exist only in memory; a ref read at pass time covers
-  // both cases without depending on closure freshness.
-  const pendingActionsRef = useRef<PendingAction[]>([]);
-  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEYS.CACHED_DATA);
-      if (!stored) return null;
-      const data = JSON.parse(stored) as CachedData;
-      return data.lastSyncedAt ? new Date(data.lastSyncedAt) : null;
-    } catch {
-      return null;
-    }
-  });
+  }, []);
 
   // Save pending actions to localStorage whenever they change
   useEffect(() => {
-    safeLocalStorageSet(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify(pendingActions));
+    try {
+      localStorage.setItem(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify(pendingActions));
+    } catch (error) {
+      logger.error('Falha ao salvar ações offline (quota excedida?)', error, 'useOfflineSync');
+    }
   }, [pendingActions]);
-
-  useEffect(() => {
-    pendingActionsRef.current = pendingActions;
-  }, [pendingActions]);
-
-  // Save failed (conflicted or retry-exhausted) actions — a dead-letter
-  // store so writes that couldn't be applied are never silently discarded;
-  // they stay visible for manual review/re-entry instead.
-  useEffect(() => {
-    safeLocalStorageSet(STORAGE_KEYS.FAILED_ACTIONS, JSON.stringify(failedActions));
-  }, [failedActions]);
 
   // Listen for online/offline events
   useEffect(() => {
@@ -126,21 +106,6 @@ export function useOfflineSync() {
     }
   }, [isOnline, pendingActions.length]);
 
-  // The service worker's background 'sync' event fires when the browser
-  // regains connectivity (even if the 'online' event was missed, e.g. the tab
-  // was throttled). The SW can't replay the localStorage queue itself, so it
-  // posts SYNC_PENDING_ACTIONS and the app runs a sync pass here.
-  useEffect(() => {
-    if (!('serviceWorker' in navigator)) return;
-    const onMessage = (event: MessageEvent) => {
-      if ((event.data as { type?: string } | null)?.type === 'SYNC_PENDING_ACTIONS') {
-        syncRef.current?.();
-      }
-    };
-    navigator.serviceWorker.addEventListener('message', onMessage);
-    return () => navigator.serviceWorker.removeEventListener('message', onMessage);
-  }, []);
-
   // Cache essential data for offline use
   const cacheData = useCallback(async () => {
     if (!isOnline) return;
@@ -161,7 +126,7 @@ export function useOfflineSync() {
 
       setCachedData(newCachedData);
       setLastSyncedAt(new Date());
-      safeLocalStorageSet(STORAGE_KEYS.CACHED_DATA, JSON.stringify(newCachedData));
+      localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(newCachedData));
 
     } catch (error) {
       logger.error('Falha ao armazenar dados em cache offline', error, 'useOfflineSync');
@@ -181,18 +146,7 @@ export function useOfflineSync() {
       retryCount: 0,
     };
 
-    // Read-modify-write against localStorage (not this instance's possibly
-    // stale state) so an already-processed queue can't be resurrected by an
-    // instance that missed another instance's sync pass.
-    const next = [...readQueueFromStorage(), action];
-    safeLocalStorageSet(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify(next));
-    setPendingActions(next);
-
-    // Ask the browser to fire the SW 'sync' event when connectivity returns,
-    // even if this tab is throttled/closed-reopened and misses the 'online'
-    // event. Best-effort — the online-event path above still covers browsers
-    // without Background Sync.
-    registerBackgroundSync().catch(() => { /* unsupported — online event path covers it */ });
+    setPendingActions(prev => [...prev, action]);
 
     toast.info('Ação salva offline', {
       description: 'Será sincronizada quando a conexão voltar.',
@@ -201,131 +155,113 @@ export function useOfflineSync() {
     return action.id;
   }, []);
 
-  // Process a single pending action. When the payload carries a
-  // `baseUpdatedAt` (the job's updated_at at the moment the action was
-  // queued), the write is conditioned on `.eq('updated_at', baseUpdatedAt)`
-  // — an optimistic-concurrency guard. Without it, a stale offline payload
-  // silently overwrites whatever changed on the server while the device was
-  // offline (status, machine, quantity — even a cancelled job resurrected to
-  // 'finished' by register_production's unconditional status write).
-
-  // Sync all pending actions. The tab-local ref guard stops concurrent
-  // passes within this tab; the Web Locks request below extends that
-  // exclusion across tabs — the localStorage queue is shared, so two open
-  // windows woken by the same 'online'/SW-sync signal would otherwise both
-  // replay it. Replays are individually idempotent (updated_at guards,
-  // upsert-by-id), so the lock is belt-and-suspenders; when Web Locks is
-  // unavailable the behavior degrades to today's per-tab guard.
-  // The guards read live state (navigator.onLine + the storage queue, which
-  // is already the source of truth for runSyncPass) rather than the captured
-  // render state: the trigger effect can invoke a stale closure from the
-  // previous commit (its ref is only refreshed by a later effect), and a
-  // stale `isOnline`/`pendingActions` would skip the pass and strand the
-  // queue forever after reconnecting.
-  const syncPendingActions = useCallback(async () => {
-    if (!navigator.onLine || (readQueueFromStorage().length === 0 && pendingActionsRef.current.length === 0) || syncInFlightRef.current) return;
-
-    if (typeof navigator !== 'undefined' && 'locks' in navigator) {
-      const ran = await navigator.locks.request(
-        'fastgravacoes-offline-sync',
-        { ifAvailable: true },
-        async (lock) => {
-          if (!lock) return false; // another tab/instance is already syncing
-          await runSyncPass();
-          return true;
-        },
-      );
-      if (!ran) {
-        logger.info('Sync pass skipped — another instance holds the sync lock', undefined, 'useOfflineSync');
-        // Reconcile this instance's view with the queue the lock holder is
-        // draining, so it doesn't keep exposing already-processed actions.
-        setPendingActions(readQueueFromStorage());
-      }
-      return;
-    }
-
-    await runSyncPass();
-
-    async function runSyncPass() {
-    if (syncInFlightRef.current) return;
-    syncInFlightRef.current = true;
-    setIsSyncing(true);
-
+  // Process a single pending action
+  const processPendingAction = async (action: PendingAction): Promise<boolean> => {
     try {
-      let successCount = 0;
-      const remainingActions: PendingAction[] = [];
-      const newlyFailed: FailedAction[] = [];
-      let hadRetryableFailure = false;
+      switch (action.type) {
+        case 'update_job': {
+          const { jobId, updates } = action.payload as { jobId: string; updates: TablesUpdate<'jobs'> };
+          const { error } = await supabase
+            .from('jobs')
+            .update(updates)
+            .eq('id', jobId);
+          if (error) throw error;
+          break;
+        }
 
-      // Replay storage + in-memory-only actions (a failed persist in
-      // addPendingAction leaves the action in React state only — without
-      // the union it would never be replayed and would die on reload).
-      const storedQueue = readQueueFromStorage();
-      const storedIds = new Set(storedQueue.map(a => a.id));
-      const queue = [
-        ...storedQueue,
-        ...pendingActionsRef.current.filter(a => !storedIds.has(a.id)),
-      ];
+        case 'register_production': {
+          const { jobId, producedQuantity, lostPieces, notes, photos } = action.payload as {
+            jobId: string;
+            producedQuantity: number;
+            lostPieces: number;
+            notes?: string;
+            photos?: string[];
+          };
+          const { error } = await supabase
+            .from('jobs')
+            .update({
+              produced_quantity: producedQuantity,
+              lost_pieces: lostPieces,
+              notes,
+              production_photos: photos,
+              status: 'finished',
+              actual_end_time: new Date().toISOString(),
+            })
+            .eq('id', jobId);
+          if (error) throw error;
+          break;
+        }
 
-      for (const action of queue) {
-        const result = await processPendingAction(action);
+        case 'qr_scan': {
+          const { jobId, operatorId, action: scanAction, deviceInfo, notes } = action.payload as {
+            jobId: string;
+            operatorId: string;
+            action: string;
+            deviceInfo?: string;
+            notes?: string;
+          };
+          const { error } = await supabase
+            .from('qr_scan_history')
+            .insert({
+              job_id: jobId,
+              operator_id: operatorId,
+              action: scanAction,
+              device_info: deviceInfo,
+              notes,
+            });
+          if (error) throw error;
+          break;
+        }
 
-        if (result === 'success') {
-          successCount++;
-        } else if (result === 'conflict') {
-          // Not retryable — replaying the same stale payload would conflict
-          // again forever. Surface it instead of silently dropping the write.
-          newlyFailed.push({ ...action, failedAt: new Date().toISOString(), reason: 'conflict' });
-        } else if (action.retryCount < MAX_RETRIES) {
-          hadRetryableFailure = true;
-          remainingActions.push({ ...action, retryCount: action.retryCount + 1 });
+        default:
+          return false;
+      }
+
+      return true;
+    } catch (error) {
+      logger.warn(`Pending action ${action.type} failed (retry ${action.retryCount})`, error, 'useOfflineSync');
+      return false;
+    }
+  };
+
+  // Sync all pending actions
+  const syncPendingActions = useCallback(async () => {
+    if (!isOnline || pendingActions.length === 0 || isSyncing) return;
+
+    setIsSyncing(true);
+    let successCount = 0;
+    let failCount = 0;
+    const remainingActions: PendingAction[] = [];
+
+    for (const action of pendingActions) {
+      const success = await processPendingAction(action);
+
+      if (success) {
+        successCount++;
+      } else {
+        if (action.retryCount < MAX_RETRIES) {
+          remainingActions.push({
+            ...action,
+            retryCount: action.retryCount + 1,
+          });
         } else {
-          // Retries exhausted — move to the dead-letter store instead of
-          // discarding; the write is never applied and never surfaced again
-          // otherwise.
-          newlyFailed.push({ ...action, failedAt: new Date().toISOString(), reason: 'exhausted' });
+          failCount++;
         }
       }
-
-      // Persist immediately so other instances reading storage see the
-      // drained queue even before this instance's persist effect runs.
-      safeLocalStorageSet(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify(remainingActions));
-      setPendingActions(remainingActions);
-      if (newlyFailed.length > 0) {
-        setFailedActions(prev => [...prev, ...newlyFailed]);
-      }
-
-      if (successCount > 0) {
-        toast.success(`${successCount} ação(ões) sincronizada(s)`, {
-          description: newlyFailed.length > 0 ? `${newlyFailed.length} não puderam ser aplicadas` : undefined,
-        });
-      }
-      if (newlyFailed.length > 0) {
-        toast.error(`${newlyFailed.length} ação(ões) não puderam ser sincronizadas`, {
-          description: 'Revise em Ações Pendentes — os dados não foram perdidos, mas não foram aplicados.',
-        });
-      }
-
-      // Refresh cache after sync
-      await cacheData();
-
-      // If some actions are still retryable, schedule the next pass with
-      // exponential backoff instead of letting the pendingActions.length
-      // effect re-trigger instantly (which hammers a flaky/down backend in
-      // a tight loop with zero delay between passes).
-      if (hadRetryableFailure && remainingActions.length > 0) {
-        const nextRetryCount = Math.min(...remainingActions.map(a => a.retryCount));
-        const delay = RETRY_BACKOFF_BASE_MS * Math.pow(2, nextRetryCount - 1);
-        window.setTimeout(() => {
-          syncRef.current?.();
-        }, delay);
-      }
-    } finally {
-      syncInFlightRef.current = false;
-      setIsSyncing(false);
     }
+
+    setPendingActions(remainingActions);
+    setIsSyncing(false);
+
+    if (successCount > 0) {
+      toast.success(`${successCount} ação(ões) sincronizada(s)`, {
+        description: failCount > 0 ? `${failCount} falhou após tentativas` : undefined,
+      });
     }
-  }, [cacheData]);
+
+    // Refresh cache after sync
+    await cacheData();
+  }, [isOnline, pendingActions, isSyncing, cacheData]);
 
   useEffect(() => {
     syncRef.current = syncPendingActions;
@@ -340,16 +276,22 @@ export function useOfflineSync() {
       // If online, update directly
       return supabase.from('jobs').update(updates).eq('id', jobId);
     } else {
-      // Capture the job's updated_at as it was last cached, so replay can be
-      // conditioned on it (see processPendingAction) instead of blindly
-      // overwriting whatever changed on the server while offline.
-      const baseUpdatedAt = (cachedData?.jobs.find((j) => j.id === jobId) as { updated_at?: string } | undefined)?.updated_at;
-      addPendingAction('update_job', { jobId, updates, baseUpdatedAt });
+      // If offline, queue the action
+      addPendingAction('update_job', { jobId, updates });
 
-      const newCachedData = mergeJobIntoCache(cachedData, jobId, updates);
-      if (newCachedData) {
+      // Update local cache
+      if (cachedData) {
+        const updatedJobs = cachedData.jobs.map((job: any) => {
+          const jobObj = job as { id: string };
+          if (jobObj.id === jobId) {
+            return { ...jobObj, ...updates };
+          }
+          return job;
+        });
+
+        const newCachedData = { ...cachedData, jobs: updatedJobs };
         setCachedData(newCachedData);
-        safeLocalStorageSet(STORAGE_KEYS.CACHED_DATA, JSON.stringify(newCachedData));
+        localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(newCachedData));
       }
 
       return { error: null, data: null };
@@ -377,26 +319,34 @@ export function useOfflineSync() {
         })
         .eq('id', jobId);
     } else {
-      const baseUpdatedAt = (cachedData?.jobs.find((j) => j.id === jobId) as { updated_at?: string } | undefined)?.updated_at;
       addPendingAction('register_production', {
         jobId,
         producedQuantity,
         lostPieces,
         notes,
         photos,
-        baseUpdatedAt,
       });
 
-      const newCachedData = mergeJobIntoCache(cachedData, jobId, {
-        produced_quantity: producedQuantity,
-        lost_pieces: lostPieces,
-        notes,
-        production_photos: photos,
-        status: 'finished',
-      });
-      if (newCachedData) {
+      // Update local cache
+      if (cachedData) {
+        const updatedJobs = cachedData.jobs.map((job: any) => {
+          const jobObj = job as { id: string };
+          if (jobObj.id === jobId) {
+            return {
+              ...jobObj,
+              produced_quantity: producedQuantity,
+              lost_pieces: lostPieces,
+              notes,
+              production_photos: photos,
+              status: 'finished',
+            };
+          }
+          return job;
+        });
+
+        const newCachedData = { ...cachedData, jobs: updatedJobs };
         setCachedData(newCachedData);
-        safeLocalStorageSet(STORAGE_KEYS.CACHED_DATA, JSON.stringify(newCachedData));
+        localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(newCachedData));
       }
 
       return { error: null, data: null };
@@ -455,14 +405,6 @@ export function useOfflineSync() {
     localStorage.removeItem(STORAGE_KEYS.PENDING_ACTIONS);
   }, []);
 
-  // Clear the dead-letter store (actions that conflicted or exhausted
-  // retries) — use only after the underlying data has been reviewed/manually
-  // reconciled; this does not retry or apply them.
-  const clearFailedActions = useCallback(() => {
-    setFailedActions([]);
-    localStorage.removeItem(STORAGE_KEYS.FAILED_ACTIONS);
-  }, []);
-
   // Force sync
   const forceSync = useCallback(async () => {
     if (!isOnline) {
@@ -482,21 +424,15 @@ export function useOfflineSync() {
     isSyncing,
     pendingActions,
     pendingActionsCount: pendingActions.length,
-    // Actions that conflicted with a server-side change or exhausted
-    // retries — never applied, kept visible instead of silently dropped.
-    failedActions,
-    failedActionsCount: failedActions.length,
     cachedData,
     lastSyncedAt,
     hasCachedData: !!cachedData,
 
     // Actions
     cacheData,
-    addPendingAction,
     syncPendingActions,
     forceSync,
     clearPendingActions,
-    clearFailedActions,
 
     // Offline operations
     updateJobOffline,

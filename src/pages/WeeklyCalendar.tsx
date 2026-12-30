@@ -1,5 +1,4 @@
-import { useState, useMemo, Suspense } from 'react';
-import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { useState, useMemo, lazy, Suspense } from 'react';
 import { format, startOfWeek, endOfWeek, addWeeks, subWeeks, addDays, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
@@ -10,10 +9,10 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
-const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
-const UtilizationHeatmap = lazyWithRetry(() => import('@/components/scheduling/UtilizationHeatmap').then(m => ({ default: m.UtilizationHeatmap })));
-const CalendarFilters = lazyWithRetry(() => import('@/components/calendar/CalendarFilters').then(m => ({ default: m.CalendarFilters })));
-const CalendarToolbar = lazyWithRetry(() => import('@/components/calendar/CalendarToolbar').then(m => ({ default: m.CalendarToolbar })));
+const CalendarHeader = lazy(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
+const UtilizationHeatmap = lazy(() => import('@/components/scheduling/UtilizationHeatmap').then(m => ({ default: m.UtilizationHeatmap })));
+const CalendarFilters = lazy(() => import('@/components/calendar/CalendarFilters').then(m => ({ default: m.CalendarFilters })));
+const CalendarToolbar = lazy(() => import('@/components/calendar/CalendarToolbar').then(m => ({ default: m.CalendarToolbar })));
 import { JobQuickActions } from '@/components/calendar/JobQuickActions';
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
 import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
@@ -29,22 +28,13 @@ import { useSchedulingConflicts } from '@/features/jobs';
 import { DbJob, DbMachine, DbTechnique } from '@/features/jobs';
 import { JobStatus } from '@/types/scheduling';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import { DndContext, useDraggable, useDroppable, DragOverlay, closestCenter } from '@dnd-kit/core';
 import { useWeeklyDragDrop } from '@/features/jobs';
 import { Fragment } from 'react';
 import '@/components/calendar/calendar-print.css';
 
 // Helper components for DnD
-interface DraggableJobProps {
-  job: DbJob;
-  isConflict: boolean;
-  onClick: () => void;
-  statusColorsSolid: Record<JobStatus, string>;
-  statusLabels: Record<JobStatus, string>;
-  updateStatus: (args: { jobId: string; status: JobStatus }) => void;
-}
-function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabels, updateStatus }: DraggableJobProps) {
+function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabels, updateStatus }: any) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: job.id,
   });
@@ -115,12 +105,7 @@ function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabel
   );
 }
 
-interface DroppableCellProps {
-  children: React.ReactNode;
-  id: string;
-  isToday: boolean;
-}
-function DroppableCell({ children, id, isToday }: DroppableCellProps) {
+function DroppableCell({ children, id, isToday }: any) {
   const { isOver, setNodeRef } = useDroppable({
     id,
   });
@@ -194,7 +179,7 @@ export default function WeeklyCalendar() {
       const tech = techniques.find((t) => t.id === m.technique_id);
       if (!tech) return;
       if (!map.has(tech.id)) map.set(tech.id, { technique: tech, machines: [] });
-      map.get(tech.id)?.machines.push(m);
+      map.get(tech.id)!.machines.push(m);
     });
     return Array.from(map.values()).sort((a, b) => a.technique.name.localeCompare(b.technique.name));
   }, [filteredMachines, techniques, prefs.groupBy]);
@@ -309,7 +294,7 @@ export default function WeeklyCalendar() {
         <Breadcrumbs />
 
         <div className="space-y-4">
-          <SectionErrorBoundary compact><Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
+          <Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
             <CalendarHeader
               title="Calendário Semanal"
               subtitle="Visualização panorâmica da semana por máquina"
@@ -335,9 +320,9 @@ export default function WeeklyCalendar() {
                 />
               }
             />
-          </Suspense></SectionErrorBoundary>
+          </Suspense>
 
-          <SectionErrorBoundary compact><Suspense fallback={<div className="h-10 bg-muted animate-pulse rounded-lg" />}>
+          <Suspense fallback={<div className="h-10 bg-muted animate-pulse rounded-lg" />}>
             <CalendarToolbar
               zoom={prefs.zoom}
               onZoomChange={setZoom}
@@ -349,13 +334,13 @@ export default function WeeklyCalendar() {
               onExportICal={() => {}}
               onShowOnboarding={() => {}}
             />
-          </Suspense></SectionErrorBoundary>
+          </Suspense>
 
-          <SectionErrorBoundary compact><Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
+          <Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
             <Card className="p-3 bg-card/50 border-border/40">
                <UtilizationHeatmap jobs={weekJobs} machines={filteredMachines} />
             </Card>
-          </Suspense></SectionErrorBoundary>
+          </Suspense>
         </div>
 
         <DndContext
@@ -366,7 +351,7 @@ export default function WeeklyCalendar() {
           <Card className="bg-card border border-border/40 rounded-xl overflow-hidden">
           <CardHeader className="border-b border-border/40 pb-3 px-3 sm:px-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <CardTitle className="text-sm sm:text-lg text-title gradient-text flex items-center gap-2">
+              <CardTitle className="text-sm sm:text-lg font-display gradient-text flex items-center gap-2">
                 <CalendarDays className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                 <span className="hidden sm:inline">
                   Semana {format(weekStart, 'ww', { locale: ptBR })} de {format(weekStart, 'yyyy')}
