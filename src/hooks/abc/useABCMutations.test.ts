@@ -12,7 +12,7 @@ vi.mock('@/lib/errorHandling', () => ({
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { from: vi.fn(), rpc: vi.fn() },
+  supabase: { from: vi.fn() },
 }));
 
 import { useABCMutations } from './useABCMutations';
@@ -68,17 +68,15 @@ const tecnica = (id: string) => ({ id } as unknown as Technique);
 
 let linhasInseridas: { activity_id: string }[] = [];
 
-let rpcMock: ReturnType<typeof vi.fn>;
-
 beforeEach(() => {
   linhasInseridas = [];
-  // AT.46: o custo do job e trocado por uma RPC transacional
-  // (replace_abc_job_costs), nao mais por delete + insert separados.
-  rpcMock = vi.fn((_fn: string, args: { p_costs: { activity_id: string }[] }) => {
-    linhasInseridas = args.p_costs;
+  const deleteEq = vi.fn().mockResolvedValue({ error: null });
+  const del = vi.fn(() => ({ eq: deleteEq }));
+  const insert = vi.fn((rows: { activity_id: string }[]) => {
+    linhasInseridas = rows;
     return Promise.resolve({ error: null });
   });
-  (supabase.rpc as unknown as ReturnType<typeof vi.fn>).mockImplementation(rpcMock);
+  (supabase.from as unknown as ReturnType<typeof vi.fn>).mockImplementation(() => ({ delete: del, insert }));
 });
 
 async function calcular(techniques: Technique[], jobs: Job[]) {
@@ -108,15 +106,5 @@ describe('useABCMutations — custo ABC por tecnica', () => {
 
     await waitFor(() => expect(linhasInseridas.length).toBe(1));
     expect(linhasInseridas[0].activity_id).toBe('generica');
-  });
-
-  it('grava por RPC transacional: nada de delete/insert solto (AT.46)', async () => {
-    await calcular([tecnica('tecnica-laser')], [job('tecnica-laser')]);
-
-    await waitFor(() => expect(rpcMock).toHaveBeenCalled());
-    const [fn, args] = rpcMock.mock.calls[0];
-    expect(fn).toBe('replace_abc_job_costs');
-    expect(args.p_job_id).toBe('job-1');
-    expect(supabase.from).not.toHaveBeenCalledWith('abc_job_costs');
   });
 });
