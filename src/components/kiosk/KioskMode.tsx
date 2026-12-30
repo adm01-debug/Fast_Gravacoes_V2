@@ -2,7 +2,6 @@ import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
@@ -13,17 +12,11 @@ import {
   RefreshCw,
   Clock,
   Package,
+  AlertTriangle,
   Wifi,
   WifiOff,
   Maximize,
   Minimize,
-  History,
-  Activity,
-  Zap,
-  DollarSign,
-  Target,
-  Eye,
-  EyeOff
 } from "lucide-react";
 
 interface KioskJob {
@@ -37,8 +30,6 @@ interface KioskJob {
   technique?: string;
   techniqueColor?: string;
   machine?: string;
-  orderNumber?: string;
-  actualStartTime?: string;
 }
 
 interface KioskModeProps {
@@ -63,32 +54,7 @@ export function KioskMode({
   isOnline = true,
 }: KioskModeProps) {
   const [isFullscreen, setIsFullscreen] = React.useState(false);
-  const [isFocusMode, setIsFocusMode] = React.useState(false);
   const [currentTime, setCurrentTime] = React.useState(new Date());
-
-  const activeJob = React.useMemo(() =>
-    jobs.find(j => j.status === "production"),
-    [jobs]
-  );
-
-    // Métricas reais derivadas do job em produção (nada de valores fixos)
-    const productionMetrics = React.useMemo(() => {
-      if (!activeJob) return null;
-      const produced = activeJob.produced || 0;
-      const progress = activeJob.quantity > 0 ? Math.min(100, (produced / activeJob.quantity) * 100) : 0;
-      const startedAt = activeJob.actualStartTime ? new Date(activeJob.actualStartTime).getTime() : null;
-      const elapsedMinutes = startedAt ? Math.max(0, Math.floor((currentTime.getTime() - startedAt) / 60000)) : 0;
-      const avgSecondsPerPiece = produced > 0 && elapsedMinutes > 0 ? (elapsedMinutes * 60) / produced : null;
-      const avgFormatted = avgSecondsPerPiece !== null ? `${avgSecondsPerPiece.toFixed(1)}s` : "—";
-      // Previsão de término: tempo decorrido por peça × quantidade total, a partir do início
-      const eta = avgSecondsPerPiece !== null && startedAt
-        ? new Date(startedAt + activeJob.quantity * avgSecondsPerPiece * 1000)
-        : null;
-      const etaLabel = eta
-        ? eta.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
-        : "—";
-      return { progress: progress.toFixed(1), avgFormatted, etaLabel };
-    }, [activeJob, currentTime]);
 
   // Update time every minute
   React.useEffect(() => {
@@ -154,14 +120,6 @@ export function KioskMode({
             ) : (
               <WifiOff className="h-5 w-5 text-destructive" />
             )}
-            <Button
-              variant={isFocusMode ? "default" : "outline"}
-              size="icon"
-              onClick={() => setIsFocusMode(!isFocusMode)}
-              title={isFocusMode ? "Desativar Foco" : "Ativar Modo Foco"}
-            >
-              {isFocusMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </Button>
             <Button variant="outline" size="icon" onClick={onRefresh}>
               <RefreshCw className="h-4 w-4" />
             </Button>
@@ -172,106 +130,14 @@ export function KioskMode({
         </div>
       </div>
 
-      {/* Jobs Content */}
-      {isFocusMode ? (
-        <div className="flex flex-col items-center justify-center flex-1 h-[70vh]">
-          {activeJob ? (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="w-full max-w-4xl"
-            >
-              <Card className="bg-primary/5 border-primary/20 shadow-2xl">
-                <CardContent className="p-8 md:p-12 space-y-8">
-                  <div className="flex justify-between items-start border-b border-primary/10 pb-6">
-                    <div>
-                      <Badge variant="outline" className="mb-2 text-primary border-primary/30 uppercase tracking-widest font-black">Em Produção Agora</Badge>
-                      <h2 className="text-4xl md:text-6xl font-black tracking-tighter">{activeJob.client}</h2>
-                      <p className="text-xl text-muted-foreground mt-2">{activeJob.product}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-mono text-muted-foreground">{activeJob.orderNumber}</p>
-                      <Badge className="bg-destructive mt-2">{priorityConfig[activeJob.priority || 'normal'].label}</Badge>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    <div className="flex justify-between items-end">
-                      <span className="text-4xl font-bold">{activeJob.produced || 0} <span className="text-xl text-muted-foreground font-medium">/ {activeJob.quantity} peças</span></span>
-                      <span className="text-4xl font-black text-primary">{Math.round(((activeJob.produced || 0) / activeJob.quantity) * 100)}%</span>
-                    </div>
-                    <Progress value={((activeJob.produced || 0) / activeJob.quantity) * 100} className="h-6 rounded-full" />
-                  </div>
-
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-6">
-                     <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
-                        <Activity className="h-5 w-5 mx-auto mb-2 text-primary" />
-                                          <p className="text-[10px] font-bold text-muted-foreground uppercase">Progresso</p>
-                                          <p className="text-xl font-black">{productionMetrics?.progress ?? "—"}%</p>
-                     </div>
-                     <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
-                                          <Clock className="h-5 w-5 mx-auto mb-2 text-blue-500" />
-                                          <p className="text-[10px] font-bold text-muted-foreground uppercase">Tempo Decorrido</p>
-                                          <p className="text-xl font-black">
-                                            {(() => {
-                                              const start = activeJob?.actualStartTime;
-                                              if (!start) return "—";
-                                              const min = Math.max(0, Math.floor((currentTime.getTime() - new Date(start).getTime()) / 60000));
-                                              return min >= 60 ? `${Math.floor(min / 60)}h${String(min % 60).padStart(2, "0")}` : `${min}min`;
-                                            })()}
-                                          </p>
-                     </div>
-                     <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
-                        <Target className="h-5 w-5 mx-auto mb-2 text-success" />
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase">Tempo Médio</p>
-                                          <p className="text-xl font-black">{productionMetrics?.avgFormatted ?? "—"}</p>
-                     </div>
-                     <div className="bg-background/50 p-4 rounded-xl border border-border/50 text-center">
-                        <Clock className="h-5 w-5 mx-auto mb-2 text-blue-500" />
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase">Previsão Fim</p>
-                                          <p className="text-xl font-black">{productionMetrics?.etaLabel ?? "—"}</p>
-                     </div>
-                  </div>
-
-                  <div className="flex gap-4 pt-4">
-                    <Button
-                      variant="outline"
-                      className="flex-1 h-20 text-2xl font-bold rounded-2xl"
-                      onClick={() => onPauseProduction(activeJob.id)}
-                    >
-                      <Pause className="h-8 w-8 mr-3" /> Pausar
-                    </Button>
-                    <Button
-                      className="flex-1 h-20 text-2xl font-bold rounded-2xl bg-primary hover:bg-primary/90"
-                      onClick={() => onCompleteProduction(activeJob.id)}
-                    >
-                      <CheckCircle2 className="h-8 w-8 mr-3" /> Finalizar
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ) : (
-            <div className="text-center space-y-6">
-              <div className="h-32 w-32 rounded-full bg-muted flex items-center justify-center mx-auto animate-pulse">
-                <Play className="h-12 w-12 text-muted-foreground" />
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-3xl font-bold">Nenhum Job em Produção</h3>
-                <p className="text-muted-foreground">Desative o Modo Foco para selecionar uma tarefa da fila.</p>
-              </div>
-              <Button size="lg" onClick={() => setIsFocusMode(false)}>Ver Lista de Tarefas</Button>
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      {/* Jobs Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         <AnimatePresence mode="popLayout">
           {jobs.map((job) => {
             const status = statusConfig[job.status];
             const priority = priorityConfig[job.priority || "normal"];
-            const progress = job.produced && job.quantity
-              ? Math.round((job.produced / job.quantity) * 100)
+            const progress = job.produced && job.quantity 
+              ? Math.round((job.produced / job.quantity) * 100) 
               : 0;
 
             return (
@@ -289,13 +155,10 @@ export function KioskMode({
                 )}>
                   <CardContent className="p-4">
                     {/* Header */}
-                    <div className="flex items-start justify-between mb-2">
+                    <div className="flex items-start justify-between mb-3">
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5">
-                           <span className="text-[10px] font-mono text-muted-foreground">{job.orderNumber}</span>
-                           <h3 className="font-bold truncate text-lg leading-tight">{job.client}</h3>
-                        </div>
-                        <p className="text-xs text-muted-foreground truncate">{job.product}</p>
+                        <h3 className="font-semibold truncate">{job.client}</h3>
+                        <p className="text-sm text-muted-foreground truncate">{job.product}</p>
                       </div>
                       <Badge className={priority.color}>{priority.label}</Badge>
                     </div>
@@ -303,8 +166,8 @@ export function KioskMode({
                     {/* Technique */}
                     {job.technique && (
                       <div className="mb-3">
-                        <Badge
-                          variant="outline"
+                        <Badge 
+                          variant="outline" 
                           style={{ borderColor: job.techniqueColor, color: job.techniqueColor }}
                         >
                           {job.technique}
@@ -330,27 +193,11 @@ export function KioskMode({
                       <span>{status.label}</span>
                     </div>
 
-                    {/* Extra Info Pills */}
-                    <div className="flex flex-wrap gap-1.5 mb-4">
-                       <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1">
-                          <Activity className="h-2.5 w-2.5" /> OEE
-                       </Badge>
-                       <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1">
-                          <History className="h-2.5 w-2.5" /> Hist.
-                       </Badge>
-                       <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1">
-                          <Zap className="h-2.5 w-2.5" /> Ener.
-                       </Badge>
-                       <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1">
-                          <DollarSign className="h-2.5 w-2.5" /> ABC
-                       </Badge>
-                    </div>
-
                     {/* Actions */}
                     <div className="flex gap-2">
                       {job.status === "ready" && (
-                        <Button
-                          className="flex-1"
+                        <Button 
+                          className="flex-1" 
                           onClick={() => onStartProduction(job.id)}
                         >
                           <Play className="h-4 w-4 mr-2" />
@@ -359,15 +206,15 @@ export function KioskMode({
                       )}
                       {job.status === "production" && (
                         <>
-                          <Button
-                            variant="outline"
+                          <Button 
+                            variant="outline" 
                             className="flex-1"
                             onClick={() => onPauseProduction(job.id)}
                           >
                             <Pause className="h-4 w-4 mr-2" />
                             Pausar
                           </Button>
-                          <Button
+                          <Button 
                             className="flex-1"
                             onClick={() => onCompleteProduction(job.id)}
                           >
@@ -377,7 +224,7 @@ export function KioskMode({
                         </>
                       )}
                       {job.status === "paused" && (
-                        <Button
+                        <Button 
                           className="flex-1"
                           onClick={() => onStartProduction(job.id)}
                         >
@@ -393,7 +240,6 @@ export function KioskMode({
           })}
         </AnimatePresence>
       </div>
-      )}
 
       {/* Empty state */}
       {jobs.length === 0 && (
@@ -407,13 +253,11 @@ export function KioskMode({
   );
 }
 
-export function KioskModeButton({ to = '/kiosk' }: { to?: string }) {
+export function KioskModeButton() {
   return (
-    <Button variant="outline" size="sm" asChild>
-      <Link to={to}>
-        <Maximize className="h-4 w-4 mr-2" />
-        Modo Kiosk
-      </Link>
+    <Button variant="outline" size="sm">
+      <Maximize className="h-4 w-4 mr-2" />
+      Modo Kiosk
     </Button>
   );
 }
