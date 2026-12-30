@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useCallback, useEffect } from 'react';
 
 export interface SavedFilter {
@@ -34,6 +29,15 @@ export function useSavedFilters(context: string) {
     }
   }, [storageKey]);
 
+  // Persist to localStorage on change
+  const persist = useCallback(
+    (filters: SavedFilter[]) => {
+      localStorage.setItem(storageKey, JSON.stringify(filters));
+      setSavedFilters(filters);
+    },
+    [storageKey]
+  );
+
   const saveFilter = useCallback(
     (name: string, filters: Record<string, string | string[]>, options?: { sortBy?: string; sortOrder?: 'asc' | 'desc' }) => {
       const newFilter: SavedFilter = {
@@ -45,43 +49,29 @@ export function useSavedFilters(context: string) {
         createdAt: new Date().toISOString(),
         isDefault: false,
       };
-      setSavedFilters((atuais) => {
-        const updated = [...atuais, newFilter];
-        try { localStorage.setItem(storageKey, JSON.stringify(updated)); } catch { /* quota */ }
-        return updated;
-      });
+      persist([...savedFilters, newFilter]);
       return newFilter;
     },
-    [storageKey]
+    [savedFilters, persist]
   );
 
   const deleteFilter = useCallback(
     (id: string) => {
-      setSavedFilters((atuais) => {
-        const updated = atuais.filter(f => f.id !== id);
-        try { localStorage.setItem(storageKey, JSON.stringify(updated)); } catch { /* quota */ }
-        return updated;
-      });
-      setActiveFilterId((atual) => (atual === id ? null : atual));
+      persist(savedFilters.filter(f => f.id !== id));
+      if (activeFilterId === id) setActiveFilterId(null);
     },
-    [storageKey]
+    [savedFilters, activeFilterId, persist]
   );
 
   const setAsDefault = useCallback(
     (id: string) => {
-      // Aplica sobre o estado mais recente: duas chamadas seguidas no mesmo
-      // evento (renomear e depois definir padrao) partiam do mesmo array
-      // antigo e a segunda apagava a primeira.
-      setSavedFilters((atuais) => {
-        const updated = atuais.map(f => ({
-          ...f,
-          isDefault: f.id === id,
-        }));
-        try { localStorage.setItem(storageKey, JSON.stringify(updated)); } catch { /* quota */ }
-        return updated;
-      });
+      const updated = savedFilters.map(f => ({
+        ...f,
+        isDefault: f.id === id,
+      }));
+      persist(updated);
     },
-    [storageKey]
+    [savedFilters, persist]
   );
 
   const applyFilter = useCallback(
@@ -106,15 +96,12 @@ export function useSavedFilters(context: string) {
 
   const renameFilter = useCallback(
     (id: string, newName: string) => {
-      setSavedFilters((atuais) => {
-        const updated = atuais.map(f =>
-          f.id === id ? { ...f, name: newName } : f
-        );
-        try { localStorage.setItem(storageKey, JSON.stringify(updated)); } catch { /* quota */ }
-        return updated;
-      });
+      const updated = savedFilters.map(f =>
+        f.id === id ? { ...f, name: newName } : f
+      );
+      persist(updated);
     },
-    [storageKey]
+    [savedFilters, persist]
   );
 
   return {
