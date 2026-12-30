@@ -212,7 +212,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
               >
                 <Plus className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="icon" onClick={onClose} aria-label={'Fechar assistente'}>
+              <Button variant="ghost" size="icon" onClick={onClose}>
                 <X className="h-4 w-4" />
               </Button>
             </div>

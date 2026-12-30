@@ -610,13 +610,13 @@ export function JobDetailsModal({
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="job-priority">{t('jobs.priority')}</Label>
+                    <Label>{t('jobs.priority')}</Label>
                     <Controller
                       name="priority"
                       control={control}
                       render={({ field }) => (
                         <Select onValueChange={field.onChange} value={field.value}>
-                          <SelectTrigger id="job-priority"><SelectValue /></SelectTrigger>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="low">{t('jobs.priorities.low')}</SelectItem>
                             <SelectItem value="medium">{t('jobs.priorities.medium')}</SelectItem>

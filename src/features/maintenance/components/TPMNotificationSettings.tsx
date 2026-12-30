@@ -255,7 +255,6 @@ export function TPMNotificationSettings() {
                   <div className="flex items-center gap-6">
                     <div className="flex items-center gap-2">
                       <Switch
-                        id={`tpm-email-${event.id}`}
                         checked={settings?.event_configs?.[event.id]?.email}
                         onCheckedChange={(checked) => {
                           const currentConfigs = settings?.event_configs || {};
@@ -267,11 +266,10 @@ export function TPMNotificationSettings() {
                           });
                         }}
                       />
-                      <Label htmlFor={`tpm-email-${event.id}`} className="text-xs">E-mail</Label>
+                      <Label className="text-xs">E-mail</Label>
                     </div>
                     <div className="flex items-center gap-2">
                       <Switch
-                        id={`tpm-inapp-${event.id}`}
                         checked={settings?.event_configs?.[event.id]?.in_app}
                         onCheckedChange={(checked) => {
                           const currentConfigs = settings?.event_configs || {};
@@ -283,7 +281,7 @@ export function TPMNotificationSettings() {
                           });
                         }}
                       />
-                      <Label htmlFor={`tpm-inapp-${event.id}`} className="text-xs">In-App</Label>
+                      <Label className="text-xs">In-App</Label>
                     </div>
                   </div>
                 </div>

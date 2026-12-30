@@ -46,7 +46,7 @@ export function SettingsNotificationsTab({ settings, onSettingChange }: Settings
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <span className="text-sm font-medium leading-none">Notificações Push</span>
+              <Label>Notificações Push</Label>
               <p className="text-sm text-muted-foreground">Receber notificações mesmo com o navegador fechado</p>
             </div>
             <div className="flex items-center gap-2">
@@ -68,13 +68,13 @@ export function SettingsNotificationsTab({ settings, onSettingChange }: Settings
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
-            <div className="space-y-0.5"><Label htmlFor="notification-sounds">Sons de Alerta</Label><p className="text-sm text-muted-foreground">Tocar sons ao receber notificações</p></div>
-            <Switch id="notification-sounds" checked={settings.sounds} onCheckedChange={(checked) => onSettingChange('sounds', checked)} />
+            <div className="space-y-0.5"><Label>Sons de Alerta</Label><p className="text-sm text-muted-foreground">Tocar sons ao receber notificações</p></div>
+            <Switch checked={settings.sounds} onCheckedChange={(checked) => onSettingChange('sounds', checked)} />
           </div>
           <Separator />
           <div className="flex items-center justify-between">
-            <div className="space-y-0.5"><Label htmlFor="notification-visuals">Notificações Visuais</Label><p className="text-sm text-muted-foreground">Mostrar toasts na tela</p></div>
-            <Switch id="notification-visuals" checked={settings.notifications} onCheckedChange={(checked) => onSettingChange('notifications', checked)} />
+            <div className="space-y-0.5"><Label>Notificações Visuais</Label><p className="text-sm text-muted-foreground">Mostrar toasts na tela</p></div>
+            <Switch checked={settings.notifications} onCheckedChange={(checked) => onSettingChange('notifications', checked)} />
           </div>
         </CardContent>
       </Card>

@@ -132,7 +132,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
               </CardHeader>
               <CardContent className="pt-4 space-y-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="date" className="text-[10px] font-bold uppercase text-muted-foreground">Período de Dados</Label>
+                  <Label className="text-[10px] font-bold uppercase text-muted-foreground">Período de Dados</Label>
                   <DateRangePicker date={dateRange} setDate={onDateRangeChange} />
                 </div>
 

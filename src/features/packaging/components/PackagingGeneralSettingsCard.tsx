@@ -263,7 +263,7 @@ export function PackagingGeneralSettingsCard() {
             </div>
 
             <div className="space-y-2">
-              <span className="text-sm font-medium leading-none">Motivos de defeito oferecidos na triagem</span>
+              <Label>Motivos de defeito oferecidos na triagem</Label>
               <div className="grid gap-2 sm:grid-cols-2">
                 {TIPOS_DE_DEFEITO.map(([chave, rotulo]) => (
                   <div key={chave} className="flex items-center gap-2">
