@@ -1,47 +1,39 @@
-import { useAuth } from '@/features/auth';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
+import { Navigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import {
-  ShieldAlert,
-  Activity,
-  Users,
+import { 
+  Shield, 
+  ShieldCheck, 
+  ShieldAlert, 
+  Activity, 
+  Users, 
   Lock,
   Settings,
   AlertTriangle,
   Smartphone,
   Key,
   Bell,
-  LayoutDashboard,
-  Globe,
-  Command
+  LayoutDashboard
 } from 'lucide-react';
-import { useBlockedIPs, useRateLimitLogs, useSecurityEvents } from '@/features/admin';
-import { BlockedIPsPanel } from '@/features/admin/components/security/BlockedIPsPanel';
-import { RateLimitSettings } from '@/features/admin/components/security/RateLimitSettings';
-import { SecurityEventsLog } from '@/features/admin/components/security/SecurityEventsLog';
-import { PermissionMatrix } from '@/features/admin/components/security/PermissionMatrix';
-import { PermissionManager } from '@/features/admin/components/security/PermissionManager';
-import { MFASettings } from '@/features/admin/components/security/MFASettings';
-import { GeoBlockingSettings } from '@/features/admin/components/security/GeoBlockingSettings';
+import { useBlockedIPs, useRateLimitLogs, useSecurityEvents } from '@/hooks/useRateLimitLogs';
+import { BlockedIPsPanel } from '@/components/security/BlockedIPsPanel';
+import { RateLimitSettings } from '@/components/security/RateLimitSettings';
+import { SecurityEventsLog } from '@/components/security/SecurityEventsLog';
+import { PermissionMatrix } from '@/components/security/PermissionMatrix';
+import { MFASettings } from '@/components/security/MFASettings';
 import { IPAllowlist } from '@/components/settings/IPAllowlist';
 import { LoginAuditLog } from '@/components/settings/LoginAuditLog';
-import { SecurityOverviewCard } from '@/features/admin/components/security/SecurityOverviewCard';
-import { ActiveDevicesPanel } from '@/features/admin/components/security/ActiveDevicesPanel';
-import { SecurityAlertsPanel } from '@/features/admin/components/security/SecurityAlertsPanel';
-import { PushNotificationSettings } from '@/features/admin/components/security/PushNotificationSettings';
-
-import { useMFA } from '@/features/auth';
+import { SecurityOverviewCard } from '@/components/security/SecurityOverviewCard';
+import { ActiveDevicesPanel } from '@/components/security/ActiveDevicesPanel';
+import { SecurityAlertsPanel } from '@/components/security/SecurityAlertsPanel';
+import { PushNotificationSettings } from '@/components/security/PushNotificationSettings';
+import { PasskeySettings } from '@/components/security/PasskeySettings';
+import { useMFA } from '@/hooks/useMFA';
 import { useUserDevices } from '@/hooks/useUserDevices';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { MainLayout } from '@/components/layout/MainLayout';
-
 
 export default function SecurityDashboard() {
-  const navigate = useNavigate();
   const { isCoordinator, isManager } = useAuth();
   const { data: blockedIPs } = useBlockedIPs();
   const { data: rateLimitLogs } = useRateLimitLogs(100);
@@ -56,39 +48,22 @@ export default function SecurityDashboard() {
   // Calculate stats
   const activeBlocks = blockedIPs?.length || 0;
   const recentRateLimits = rateLimitLogs?.filter(l => l.is_blocked).length || 0;
-  const criticalEvents = securityEvents?.filter(e =>
+  const criticalEvents = securityEvents?.filter(e => 
     e.severity === 'critical' || e.severity === 'error'
   ).length || 0;
   const trustedDevices = devices?.filter(d => d.is_trusted).length || 0;
 
   return (
-    <MainLayout>
-      <div className="container mx-auto py-6 space-y-6">
-        <Breadcrumbs />
-
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Cyber Resilience 10/10</span>
-              </h1>
-              <FavoriteButton
-                path="/security"
-                name="Segurança"
-              />
-            </div>
-            <p className="text-muted-foreground mt-1">
-              Zero Trust Architecture e Orquestração de Defesa Ativa IA
-            </p>
-          </div>
-        <div className="flex items-center gap-2">
-          <VoiceButton />
-          <FavoritesDropdown onNavigate={(url) => navigate(url)} />
-          <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
-            <Command className="h-3 w-3" />K para buscar
-          </Badge>
-        </div>
+    <div className="container mx-auto py-6 space-y-6">
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+          <Shield className="h-8 w-8" />
+          Painel de Segurança Unificado
+        </h1>
+        <p className="text-muted-foreground">
+          Visão completa de todas as configurações de segurança do sistema
+        </p>
       </div>
 
       {/* Stats */}
@@ -107,7 +82,7 @@ export default function SecurityDashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Rate Limits</CardTitle>
-            <Activity className="h-4 w-4 text-warning" />
+            <Activity className="h-4 w-4 text-amber-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{recentRateLimits}</div>
@@ -155,7 +130,7 @@ export default function SecurityDashboard() {
 
       {/* Main Content */}
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="grid grid-cols-10 w-full">
+        <TabsList className="grid grid-cols-9 w-full">
           <TabsTrigger value="overview" className="gap-2">
             <LayoutDashboard className="h-4 w-4" />
             <span className="hidden md:inline">Visão Geral</span>
@@ -180,10 +155,6 @@ export default function SecurityDashboard() {
             <ShieldAlert className="h-4 w-4" />
             <span className="hidden md:inline">IPs</span>
           </TabsTrigger>
-          <TabsTrigger value="geo" className="gap-2">
-            <Globe className="h-4 w-4" />
-            <span className="hidden md:inline">Geo</span>
-          </TabsTrigger>
           <TabsTrigger value="ratelimit" className="gap-2">
             <Settings className="h-4 w-4" />
             <span className="hidden md:inline">Rate Limit</span>
@@ -201,9 +172,7 @@ export default function SecurityDashboard() {
         <TabsContent value="overview">
           <div className="grid gap-6 md:grid-cols-2">
             <SecurityOverviewCard />
-            <div className="md:col-span-2">
-              <SecurityAlertsPanel />
-            </div>
+            <SecurityAlertsPanel />
           </div>
         </TabsContent>
 
@@ -217,7 +186,7 @@ export default function SecurityDashboard() {
               <MFASettings />
               <PushNotificationSettings />
             </div>
-            
+            <PasskeySettings />
           </div>
         </TabsContent>
 
@@ -236,26 +205,18 @@ export default function SecurityDashboard() {
           </div>
         </TabsContent>
 
-        <TabsContent value="geo">
-          <GeoBlockingSettings />
-        </TabsContent>
-
         <TabsContent value="ratelimit">
           <RateLimitSettings />
         </TabsContent>
 
         <TabsContent value="permissions">
-          <div className="space-y-6">
-            <PermissionManager />
-            <PermissionMatrix />
-          </div>
+          <PermissionMatrix />
         </TabsContent>
 
         <TabsContent value="audit">
           <LoginAuditLog />
         </TabsContent>
       </Tabs>
-      </div>
-    </MainLayout>
+    </div>
   );
 }
