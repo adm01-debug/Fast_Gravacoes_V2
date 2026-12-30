@@ -16,6 +16,7 @@ import {
   UserCheck,
   UserX,
   UserMinus,
+  UserCog,
   Calendar,
   User
 } from 'lucide-react';
@@ -23,7 +24,10 @@ import { useOperatorAudit } from '@/features/production';
 import { format, subDays, isAfter } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-const actionConfig: Record<string, { label: string; icon: React.ComponentType<{ className?: string }>; color: string }> = {
+type AuditActionConfig = { label: string; icon: React.ComponentType<{ className?: string }>; color: string };
+
+// As quatro acoes aceitas pelo CHECK operator_status_audit_action_check.
+const actionConfig: Record<string, AuditActionConfig> = {
   activated: {
     label: 'Ativado',
     icon: UserCheck,
@@ -39,7 +43,22 @@ const actionConfig: Record<string, { label: string; icon: React.ComponentType<{ 
     icon: UserMinus,
     color: 'bg-destructive/10 text-destructive border-destructive/30',
   },
+  profile_updated: {
+    label: 'Perfil atualizado',
+    icon: UserCog,
+    color: 'bg-primary/10 text-primary border-primary/30',
+  },
 };
+
+// Acao gravada que a tela nao conhece nao pode derrubar o historico inteiro:
+// mostra o valor cru com visual neutro em vez de quebrar em undefined.icon.
+function obterConfigAcao(action: string): AuditActionConfig {
+  return actionConfig[action] ?? {
+    label: action,
+    icon: History,
+    color: 'bg-muted text-muted-foreground border-border',
+  };
+}
 
 export function OperatorAuditHistory() {
   const { data: auditEntries = [], isLoading } = useOperatorAudit();
@@ -82,7 +101,7 @@ export function OperatorAuditHistory() {
     const headers = ['Data/Hora', 'Ação', 'Operador', 'Executado Por', 'Motivo'];
     const rows = filteredEntries.map(entry => [
       format(new Date(entry.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR }),
-      actionConfig[entry.action].label,
+      obterConfigAcao(entry.action).label,
       entry.operator_name || 'N/A',
       entry.performed_by_name || 'N/A',
       entry.reason || '',
@@ -155,6 +174,12 @@ export function OperatorAuditHistory() {
                   Removidos
                 </span>
               </SelectItem>
+              <SelectItem value="profile_updated">
+                <span className="flex items-center gap-2">
+                  <UserCog className="h-3 w-3 text-primary" />
+                  Perfis atualizados
+                </span>
+              </SelectItem>
             </SelectContent>
           </Select>
           <Select value={periodFilter} onValueChange={setPeriodFilter}>
@@ -214,7 +239,7 @@ export function OperatorAuditHistory() {
           <ScrollArea className="h-[400px] pr-4">
             <div className="space-y-3">
               {filteredEntries.map((entry, index) => {
-                const config = actionConfig[entry.action];
+                const config = obterConfigAcao(entry.action);
                 const Icon = config.icon;
 
                 return (

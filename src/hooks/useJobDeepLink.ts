@@ -11,7 +11,10 @@ export function useJobDeepLink<T extends { id: string }>(jobs: T[]) {
   const modalParam = searchParams.get('modal');
   const idParam = searchParams.get('id');
 
-  const jobId = modalParam === 'job' ? idParam : null;
+  // A.18.124: `?modal=checklist&id=` abre o checklist pre-producao da OS no
+  // quiosque e no painel do operador (os dois nunca tem o detalhe da OS aberto).
+  const jobId = modalParam === 'job' || modalParam === 'checklist' ? idParam : null;
+  const modalKind = jobId ? (modalParam === 'checklist' ? 'checklist' : 'job') : null;
 
   const deepLinkJob = useMemo(
     () => (jobId ? jobs.find(j => j.id === jobId) ?? null : null),
@@ -23,6 +26,7 @@ export function useJobDeepLink<T extends { id: string }>(jobs: T[]) {
     const next = new URLSearchParams(searchParams);
     next.delete('modal');
     next.delete('id');
+    next.delete('jobTab');
     setSearchParams(next, { replace: true });
   }, [searchParams, setSearchParams]);
 
@@ -36,7 +40,7 @@ export function useJobDeepLink<T extends { id: string }>(jobs: T[]) {
     [searchParams, setSearchParams],
   );
 
-  return { jobId, deepLinkJob, openJob, clearDeepLink };
+  return { jobId, modalKind, deepLinkJob, openJob, clearDeepLink };
 }
 
 /** Monta o endereco do detalhe de uma OS para reuso em links e notificacoes. */
