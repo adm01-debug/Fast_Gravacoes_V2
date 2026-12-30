@@ -1276,6 +1276,7 @@ export type Database = {
           notes: string | null
           operator_id: string | null
           order_number: string
+          parent_job_id: string | null
           priority: string
           produced_quantity: number | null
           product: string
@@ -1308,6 +1309,7 @@ export type Database = {
           notes?: string | null
           operator_id?: string | null
           order_number: string
+          parent_job_id?: string | null
           priority?: string
           produced_quantity?: number | null
           product: string
@@ -1340,6 +1342,7 @@ export type Database = {
           notes?: string | null
           operator_id?: string | null
           order_number?: string
+          parent_job_id?: string | null
           priority?: string
           produced_quantity?: number | null
           product?: string
@@ -1362,6 +1365,13 @@ export type Database = {
             columns: ["machine_id"]
             isOneToOne: false
             referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobs_parent_job_id_fkey"
+            columns: ["parent_job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
           {
@@ -2626,6 +2636,39 @@ export type Database = {
         }
         Relationships: []
       }
+      packaging_checklist_items: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          is_required: boolean
+          item_order: number
+          label: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          is_required?: boolean
+          item_order?: number
+          label: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          is_required?: boolean
+          item_order?: number
+          label?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       packaging_defects: {
         Row: {
           created_at: string
@@ -2682,7 +2725,11 @@ export type Database = {
           defect_reasons: string[]
           id: string
           package_types: string[]
+          sla_packaging_hours: number
+          sla_total_hours: number
+          sla_triage_hours: number
           updated_at: string
+          warning_threshold_pct: number
           weight_unit: string
         }
         Insert: {
@@ -2690,7 +2737,11 @@ export type Database = {
           defect_reasons?: string[]
           id?: string
           package_types?: string[]
+          sla_packaging_hours?: number
+          sla_total_hours?: number
+          sla_triage_hours?: number
           updated_at?: string
+          warning_threshold_pct?: number
           weight_unit?: string
         }
         Update: {
@@ -2698,10 +2749,118 @@ export type Database = {
           defect_reasons?: string[]
           id?: string
           package_types?: string[]
+          sla_packaging_hours?: number
+          sla_total_hours?: number
+          sla_triage_hours?: number
           updated_at?: string
+          warning_threshold_pct?: number
           weight_unit?: string
         }
         Relationships: []
+      }
+      packaging_sla_overrides: {
+        Row: {
+          client: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          notes: string | null
+          sla_packaging_hours: number
+          sla_total_hours: number
+          sla_triage_hours: number
+          technique_id: string | null
+          updated_at: string
+          warning_threshold_pct: number
+        }
+        Insert: {
+          client?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          sla_packaging_hours?: number
+          sla_total_hours?: number
+          sla_triage_hours?: number
+          technique_id?: string | null
+          updated_at?: string
+          warning_threshold_pct?: number
+        }
+        Update: {
+          client?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          sla_packaging_hours?: number
+          sla_total_hours?: number
+          sla_triage_hours?: number
+          technique_id?: string | null
+          updated_at?: string
+          warning_threshold_pct?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packaging_sla_overrides_technique_id_fkey"
+            columns: ["technique_id"]
+            isOneToOne: false
+            referencedRelation: "techniques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      packaging_task_checklist: {
+        Row: {
+          checked_at: string | null
+          checked_by: string | null
+          created_at: string
+          id: string
+          is_checked: boolean
+          item_id: string
+          notes: string | null
+          packaging_task_id: string
+          updated_at: string
+        }
+        Insert: {
+          checked_at?: string | null
+          checked_by?: string | null
+          created_at?: string
+          id?: string
+          is_checked?: boolean
+          item_id: string
+          notes?: string | null
+          packaging_task_id: string
+          updated_at?: string
+        }
+        Update: {
+          checked_at?: string | null
+          checked_by?: string | null
+          created_at?: string
+          id?: string
+          is_checked?: boolean
+          item_id?: string
+          notes?: string | null
+          packaging_task_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "packaging_task_checklist_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "packaging_checklist_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "packaging_task_checklist_packaging_task_id_fkey"
+            columns: ["packaging_task_id"]
+            isOneToOne: false
+            referencedRelation: "packaging_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       packaging_tasks: {
         Row: {
@@ -2709,6 +2868,8 @@ export type Database = {
           assigned_to: string | null
           completed_at: string | null
           created_at: string
+          delay_category: string | null
+          delay_reason: string | null
           id: string
           job_id: string
           notes: string | null
@@ -2720,12 +2881,15 @@ export type Database = {
           status: string
           total_weight_kg: number | null
           updated_at: string
+          was_overdue_on_complete: boolean
         }
         Insert: {
           approved_quantity?: number
           assigned_to?: string | null
           completed_at?: string | null
           created_at?: string
+          delay_category?: string | null
+          delay_reason?: string | null
           id?: string
           job_id: string
           notes?: string | null
@@ -2737,12 +2901,15 @@ export type Database = {
           status?: string
           total_weight_kg?: number | null
           updated_at?: string
+          was_overdue_on_complete?: boolean
         }
         Update: {
           approved_quantity?: number
           assigned_to?: string | null
           completed_at?: string | null
           created_at?: string
+          delay_category?: string | null
+          delay_reason?: string | null
           id?: string
           job_id?: string
           notes?: string | null
@@ -2754,6 +2921,7 @@ export type Database = {
           status?: string
           total_weight_kg?: number | null
           updated_at?: string
+          was_overdue_on_complete?: boolean
         }
         Relationships: [
           {
@@ -5650,6 +5818,20 @@ export type Database = {
         }
         Returns: string
       }
+      get_cron_health: {
+        Args: never
+        Returns: {
+          active: boolean
+          consecutive_failures: number
+          jobid: number
+          jobname: string
+          last_duration_ms: number
+          last_error: string
+          last_run: string
+          last_status: string
+          schedule: string
+        }[]
+      }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
@@ -5665,6 +5847,23 @@ export type Database = {
       increment_sheet_view_count: {
         Args: { sheet_id: string }
         Returns: undefined
+      }
+      packaging_task_sla_status: {
+        Args: {
+          _created_at: string
+          _sla_packaging: number
+          _sla_total: number
+          _sla_triage: number
+          _started_at: string
+          _status: string
+          _warn_pct: number
+        }
+        Returns: {
+          elapsed_hours: number
+          level: string
+          progress_pct: number
+          sla_hours: number
+        }[]
       }
       process_tpm_notifications_cron: { Args: never; Returns: undefined }
       purge_old_logs: {

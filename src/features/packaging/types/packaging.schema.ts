@@ -54,14 +54,28 @@ export const packagingRegisterFormSchema = z.object({
 });
 export type PackagingRegisterForm = z.infer<typeof packagingRegisterFormSchema>;
 
-export const defectTriageFormSchema = z.object({
-  quantity: z.coerce.number().int().positive('Quantidade deve ser positiva'),
-  defect_type: packagingDefectTypeSchema,
-  severity: packagingDefectSeveritySchema,
-  decision: packagingDefectDecisionSchema,
-  photo_url: z.string().url().optional().or(z.literal('')),
-  notes: z.string().max(1000).optional(),
-});
+export const defectTriageFormSchema = z
+  .object({
+    quantity: z.coerce.number().int().positive('Quantidade deve ser positiva'),
+    defect_type: packagingDefectTypeSchema,
+    severity: packagingDefectSeveritySchema,
+    decision: packagingDefectDecisionSchema,
+    photo_url: z.string().url().optional().or(z.literal('')),
+    notes: z.string().max(1000).optional(),
+  })
+  .superRefine((data, ctx) => {
+    const photoRequired = data.severity === 'critical' || data.decision === 'rework';
+    if (photoRequired && (!data.photo_url || data.photo_url.trim() === '')) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['photo_url'],
+        message:
+          data.severity === 'critical'
+            ? 'Foto obrigatória para defeitos críticos'
+            : 'Foto obrigatória quando a decisão é retrabalho',
+      });
+    }
+  });
 export type DefectTriageForm = z.infer<typeof defectTriageFormSchema>;
 
 export const DEFECT_TYPE_LABELS: Record<PackagingDefectType, string> = {
@@ -93,3 +107,21 @@ export const TASK_STATUS_LABELS: Record<PackagingTaskStatus, string> = {
   ready_to_ship: 'Pronto para envio',
   on_hold: 'Em espera',
 };
+
+export const DELAY_CATEGORIES = [
+  { value: 'atraso_producao', label: 'Atraso vindo da produção' },
+  { value: 'fila_manuseio', label: 'Fila no setor de manuseio' },
+  { value: 'retrabalho', label: 'Retrabalho / defeito' },
+  { value: 'falta_material', label: 'Falta de material de embalagem' },
+  { value: 'falta_operador', label: 'Falta de operador' },
+  { value: 'sistema', label: 'Problema de sistema / integração' },
+  { value: 'outro', label: 'Outro motivo' },
+] as const;
+
+export type DelayCategory = (typeof DELAY_CATEGORIES)[number]['value'];
+
+export const delayReasonSchema = z.object({
+  delay_category: z.enum(DELAY_CATEGORIES.map(c => c.value) as [DelayCategory, ...DelayCategory[]]),
+  delay_reason: z.string().min(3, 'Descreva o motivo com pelo menos 3 caracteres').max(500),
+});
+export type DelayReasonForm = z.infer<typeof delayReasonSchema>;
