@@ -65,7 +65,7 @@ export default function MasterAPIPage() {
           <div>
             <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-3">
               <Code2 className="h-8 w-8 text-primary" />
-              Master API Master Hub
+              Master API Hub
             </h1>
             <p className="text-muted-foreground mt-1">Conecte sua fábrica a qualquer ERP, CRM ou BI Externo</p>
           </div>
