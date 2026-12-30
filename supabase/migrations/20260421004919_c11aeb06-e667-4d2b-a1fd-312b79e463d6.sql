@@ -82,6 +82,9 @@ CREATE OR REPLACE FUNCTION public.compute_audit_hash(
 RETURNS TEXT
 LANGUAGE sql
 IMMUTABLE
+-- digest() vive em extensions em banco limpo; sem isso o CREATE FUNCTION
+-- valida o corpo e aborta o replay com 42883 (function digest(text, unknown)).
+SET search_path = public, extensions
 AS $$
   SELECT encode(
     digest(
