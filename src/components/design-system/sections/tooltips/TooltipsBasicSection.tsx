@@ -30,9 +30,9 @@ export function TooltipsBasicSection() {
               <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Em Ícones</h4>
               <div className="flex flex-wrap gap-4">
                 {[{ icon: Settings, label: 'Configurações' }, { icon: Bell, label: 'Notificações' }, { icon: User, label: 'Meu Perfil' }].map(({ icon: Icon, label }) => (
-                  <Tooltip key={label}><TooltipTrigger asChild><Button variant="ghost" size="icon"><Icon className="h-5 w-5" /></Button></TooltipTrigger><TooltipContent><p>{label}</p></TooltipContent></Tooltip>
+                  <Tooltip key={label}><TooltipTrigger asChild><Button variant="ghost" size="icon" aria-label={'Ação'}><Icon className="h-5 w-5" /></Button></TooltipTrigger><TooltipContent><p>{label}</p></TooltipContent></Tooltip>
                 ))}
-                <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" className="text-destructive"><Trash2 className="h-5 w-5" /></Button></TooltipTrigger><TooltipContent><p>Excluir item</p></TooltipContent></Tooltip>
+                <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" className="text-destructive" aria-label={'Excluir item'}><Trash2 className="h-5 w-5" /></Button></TooltipTrigger><TooltipContent><p>Excluir item</p></TooltipContent></Tooltip>
               </div>
             </div>
             <div className="space-y-3">
