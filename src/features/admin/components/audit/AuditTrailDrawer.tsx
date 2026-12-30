@@ -2,16 +2,15 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ShieldCheckIcon } from 'lucide-react';
-import { useEntityAuditTrail } from '@/features/admin/hooks/useAuditTrail';
+import { useEntityAuditTrail } from '@/features/admin';
 import { AuditEntryCard } from './AuditEntryCard';
 import { HistoryPeriodFilter, type HistoryPeriodValue } from './HistoryPeriodFilter';
 import { useState, useCallback } from 'react';
-import { useDataExport } from '@/features/admin/hooks/useDataExport';
+import { useDataExport } from '@/features/admin';
 
 interface AuditTrailDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Valor de `audit_log.entity_type` (texto livre, nem sempre um nome de tabela). */
   entityType: string;
   entityId: string | undefined;
   entityLabel?: string;
@@ -30,17 +29,15 @@ export function AuditTrailDrawer({
     toDate: period.toDate,
   });
 
-  // A exportacao le `audit_log`, nao a tabela da entidade: o filtro por
-  // entidade vai nos argumentos de `exportAuditTrail`.
-  const { exportAuditTrail } = useDataExport('audit_log');
+  const { exportAuditTrail } = useDataExport(entityType as any);
 
-  const handleExport = useCallback((format: 'csv' | 'pdf') => {
+  const handleExport = useCallback(() => {
     exportAuditTrail({
       entityType,
       entityId,
       fromDate: period.fromDate,
       toDate: period.toDate,
-    }, `auditoria_${entityType}_${entityId?.slice(0, 8)}`, format);
+    }, `auditoria_${entityType}_${entityId?.slice(0, 8)}`);
   }, [entityType, entityId, period, exportAuditTrail]);
 
   return (
