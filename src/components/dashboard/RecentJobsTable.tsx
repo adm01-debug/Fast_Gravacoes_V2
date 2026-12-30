@@ -135,7 +135,7 @@ function RecentJobsTableComponent() {
           className="overflow-x-auto"
         >
           <div className="min-w-[700px]">
-            <Table>
+            <Table caption="Ordens de servico recentes">
               <TableHeader>
                 <TableRow className="border-border/30 hover:bg-transparent">
                   <TableHead className="w-[100px] text-muted-foreground">{t('jobs.orderNumber', 'OS')}</TableHead>
