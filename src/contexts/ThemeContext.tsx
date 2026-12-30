@@ -29,8 +29,18 @@ export function ThemeContextProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useThemeContext() {
+export function useThemeContext(): ThemeContextType {
   const ctx = useContext(ThemeContext);
-  if (!ctx) throw new Error('useThemeContext must be used within ThemeContextProvider');
-  return ctx;
+  // Fallback para `next-themes` quando o componente e renderizado fora do
+  // ThemeContextProvider (ex.: testes de componente isolado). Mantem o mesmo
+  // contrato sem exigir o provider em toda arvore parcial.
+  const nextTheme = useNextTheme();
+
+  return ctx ?? {
+    theme: nextTheme.theme,
+    setTheme: nextTheme.setTheme,
+    resolvedTheme: nextTheme.resolvedTheme,
+    systemTheme: nextTheme.systemTheme,
+    themes: nextTheme.themes,
+  };
 }
