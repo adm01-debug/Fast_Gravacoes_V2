@@ -183,18 +183,30 @@ describe('oeeExport — simulação de cenários', () => {
 // ================================================================
 // GAP DETECTION — falhas conhecidas / recomendações
 // ================================================================
-describe('exportSimulation — gaps detectados', () => {
-  it('GAP: CSV injection não é escapado (=, +, -, @) — recomendar prefix apóstrofo', () => {
-    // Este teste documenta a lacuna: a implementação atual não previne CSV injection.
-    // Excel/Sheets interpretariam =cmd como fórmula. Mitigação: prefixar com "'".
-    const row: InventoryMovementExportRow = {
-      id: 'x',
-      created_at: '2026-01-01T00:00:00Z',
-      type: 'IN',
-      quantity: 1,
-      reason: '=cmd|"/c calc"!A1',
-    };
-    expect(() => exportInventoryMovementsToCSV([row])).not.toThrow();
-    // TODO: quando escapamento for adicionado, validar prefixo "'".
-  });
+describe('exportSimulation — CSV injection neutralizada', () => {
+  it.each(['=cmd|"/c calc"!A1', '+1+1', '-2+3', '@SUM(A1:A9)'])(
+    'prefixa com apóstrofo a célula maliciosa %s',
+    async (payload) => {
+      const blobs: Blob[] = [];
+      URL.createObjectURL = vi.fn((blob: Blob) => {
+        blobs.push(blob);
+        return 'blob:mock';
+      });
+
+      const row: InventoryMovementExportRow = {
+        id: 'x',
+        created_at: '2026-01-01T00:00:00Z',
+        type: 'IN',
+        quantity: 1,
+        reason: payload,
+      };
+
+      exportInventoryMovementsToCSV([row]);
+
+      expect(blobs).toHaveLength(1);
+      const csv = await blobs[0].text();
+      const escaped = `"'${payload.replace(/"/g, '""')}"`;
+      expect(csv).toContain(escaped);
+    },
+  );
 });
