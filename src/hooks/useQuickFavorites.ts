@@ -125,8 +125,7 @@ export function useQuickFavorites() {
                 }
               });
           }
-        } catch {
-          // Favoritos legados corrompidos no localStorage: ignora a migração.
+        } catch (e) {
         }
       }
     }
