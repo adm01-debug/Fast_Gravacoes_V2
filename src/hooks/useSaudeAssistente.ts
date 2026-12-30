@@ -22,7 +22,7 @@ export function useSaudeAssistente(intervaloMs = 60_000) {
     const semConsulta = document.visibilityState === 'hidden' || !navigator.onLine;
     if (semHealth.current || semConsulta) return;
     try {
-      const resp = await edgeFunctionFetch('technical-assistant?action=health');
+      const resp = await edgeFunctionFetch('technical-assistant?action=health', {}, { respostaCrua: true });
       const corpo = (await resp.json().catch(() => ({}))) as RespostaHealth;
       // 503 + provedor_configurado=false e o "sem IA" explicito da edge; ok=false
       // com 200 significa que ela respondeu porem nao esta saudavel.
