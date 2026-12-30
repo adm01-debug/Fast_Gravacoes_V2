@@ -12,14 +12,10 @@ interface PendingAction {
   retryCount: number;
 }
 
-type CachedJob = Record<string, unknown> & { id: string };
-type CachedMachine = Record<string, unknown> & { id: string };
-type CachedTechnique = Record<string, unknown> & { id: string };
-
 interface CachedData {
-  jobs: CachedJob[];
-  machines: CachedMachine[];
-  techniques: CachedTechnique[];
+  jobs: any[];
+  machines: any[];
+  techniques: any[];
   lastSyncedAt: string | null;
 }
 
@@ -285,7 +281,7 @@ export function useOfflineSync() {
 
       // Update local cache
       if (cachedData) {
-        const updatedJobs = cachedData.jobs.map((job) => {
+        const updatedJobs = cachedData.jobs.map((job: any) => {
           const jobObj = job as { id: string };
           if (jobObj.id === jobId) {
             return { ...jobObj, ...updates };
@@ -333,7 +329,7 @@ export function useOfflineSync() {
 
       // Update local cache
       if (cachedData) {
-        const updatedJobs = cachedData.jobs.map((job) => {
+        const updatedJobs = cachedData.jobs.map((job: any) => {
           const jobObj = job as { id: string };
           if (jobObj.id === jobId) {
             return {
