@@ -1,19 +1,16 @@
-import { JobStatus } from '@/types/job';
+import { JobStatus } from '@/types/scheduling';
 import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
-import {
-  Clock,
-  ThumbsUp,
-  Calendar,
-  Play,
-  CircleCheckBig,
-  Pause,
-  XCircle,
+import { 
+  Clock, 
+  Target, 
+  Calendar, 
+  Play, 
+  CheckCircle2, 
+  Pause, 
+  XCircle, 
   AlertTriangle,
-  RotateCcw,
-  Archive,
-  Palette,
-  PackageSearch
+  RotateCcw
 } from 'lucide-react';
 
 interface StatusBadgeProps {
@@ -24,102 +21,76 @@ interface StatusBadgeProps {
   className?: string;
 }
 
-const statusConfig: Record<JobStatus, {
-  label: string;
+const statusConfig: Record<JobStatus, { 
+  label: string; 
   icon: React.ElementType;
   bgClass: string;
   textClass: string;
   glowClass?: string;
   animationClass?: string;
 }> = {
-  queue: {
-    label: 'Na Fila',
+  queue: { 
+    label: 'Na Fila', 
     icon: Clock,
     bgClass: 'bg-muted dark:bg-muted/50',
     textClass: 'text-muted-foreground',
   },
-  ready: {
-    label: 'No Jeito',
-    icon: ThumbsUp,
+  ready: { 
+    label: 'No Jeito', 
+    icon: Target,
     bgClass: 'bg-status-ready',
     textClass: 'text-status-ready-foreground',
     glowClass: 'dark:shadow-[0_0_12px_hsl(45_100%_55%/0.4)]',
     animationClass: 'animate-pulse-soft',
   },
-  scheduled: {
-    label: 'Agendado',
+  scheduled: { 
+    label: 'Agendado', 
     icon: Calendar,
     bgClass: 'bg-status-scheduled',
     textClass: 'text-status-scheduled-foreground',
     glowClass: 'dark:shadow-[0_0_12px_hsl(210_100%_60%/0.4)]',
   },
-  production: {
-    label: 'Em Produção',
+  production: { 
+    label: 'Em Produção', 
     icon: Play,
     bgClass: 'bg-status-production',
     textClass: 'text-status-production-foreground',
     glowClass: 'dark:shadow-[0_0_16px_hsl(280_80%_60%/0.5)]',
     animationClass: 'streak-fire',
   },
-  finished: {
-    label: 'Finalizado',
-    icon: CircleCheckBig,
+  finished: { 
+    label: 'Finalizado', 
+    icon: CheckCircle2,
     bgClass: 'bg-status-finished',
     textClass: 'text-status-finished-foreground',
     glowClass: 'dark:shadow-[0_0_12px_hsl(142_70%_50%/0.4)]',
   },
-  paused: {
-    label: 'Pausado',
+  paused: { 
+    label: 'Pausado', 
     icon: Pause,
     bgClass: 'bg-status-paused',
     textClass: 'text-status-paused-foreground',
   },
-  cancelled: {
-    label: 'Cancelado',
+  cancelled: { 
+    label: 'Cancelado', 
     icon: XCircle,
     bgClass: 'bg-status-cancelled',
     textClass: 'text-status-cancelled-foreground',
   },
-  delayed: {
-    label: 'Atrasado',
+  delayed: { 
+    label: 'Atrasado', 
     icon: AlertTriangle,
     bgClass: 'bg-status-delayed',
     textClass: 'text-status-delayed-foreground',
     glowClass: 'dark:shadow-[0_0_16px_hsl(24_95%_55%/0.5)]',
     animationClass: 'streak-fire',
   },
-  rework: {
-    label: 'Retrabalho',
+  rework: { 
+    label: 'Retrabalho', 
     icon: RotateCcw,
     bgClass: 'bg-status-rework',
     textClass: 'text-status-rework-foreground',
     glowClass: 'dark:shadow-[0_0_12px_hsl(280_80%_60%/0.4)]',
-  },
-  buffer: {
-    label: 'Buffer',
-    icon: Archive,
-    bgClass: 'bg-indigo-500/20 dark:bg-indigo-500/10',
-    textClass: 'text-indigo-600 dark:text-indigo-400',
-    glowClass: 'dark:shadow-[0_0_12px_hsl(240_80%_60%/0.3)]',
-  },
-  packaging: {
-    label: 'Embalagem',
-    icon: Archive,
-    bgClass: 'bg-cyan-500/20 dark:bg-cyan-500/10',
-    textClass: 'text-cyan-600 dark:text-cyan-400',
-    glowClass: 'dark:shadow-[0_0_12px_hsl(190_80%_60%/0.35)]',
-  },
-  waiting_art: {
-    label: 'Aguardando arte',
-    icon: Palette,
-    bgClass: 'bg-amber-500/20 dark:bg-amber-500/10',
-    textClass: 'text-amber-700 dark:text-amber-400',
-  },
-  waiting_material: {
-    label: 'Aguardando material',
-    icon: PackageSearch,
-    bgClass: 'bg-amber-500/20 dark:bg-amber-500/10',
-    textClass: 'text-amber-700 dark:text-amber-400',
   },
 };
 
