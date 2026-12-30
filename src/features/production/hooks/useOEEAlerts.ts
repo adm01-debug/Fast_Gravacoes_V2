@@ -1,6 +1,5 @@
 import { useOEE, MachineOEE } from './useOEE';
 import { useBusinessConfig } from '@/features/admin';
-import { useAlertLimits } from '@/hooks/useAlertLimits';
 import { supabase } from '@/integrations/supabase/client';
 import { useEffect, useRef, useCallback } from 'react';
 import { startOfDay, endOfDay } from 'date-fns';
@@ -12,13 +11,9 @@ import { createAppError } from '@/lib/errorHandling';
 
 const CONTEXT = 'useOEEAlerts';
 
-
 export function useOEEAlerts() {
   const { data: oeeData } = useOEE(1, 0, { startDate: startOfDay(new Date()), endDate: endOfDay(new Date()) }); // Check current day OEE strictly
   const { getConfig } = useBusinessConfig();
-  // A.10.30: limites vem de business_config (chave alert_thresholds), nao mais
-  // de uma copia por navegador no localStorage.
-  const { limites } = useAlertLimits();
   const lastAlertsRef = useRef<Record<string, number>>({});
   const lastOEEValueRef = useRef<Record<string, number>>({}); // Track last seen values to detect drops
   const { sendNotification } = usePushNotifications();
@@ -108,10 +103,8 @@ export function useOEEAlerts() {
 
     const thresholds = {
       oee: {
-        // A.3.29: os limites salvos em Configurações (oeeWarning/oeeCritical)
-        // prevalecem sobre o padrão do business_config.
-        warning: Number(getConfig('oee_threshold_warning', limites.oeeWarning)),
-        critical: Number(getConfig('oee_threshold_critical', limites.oeeCritical)),
+        warning: Number(getConfig('oee_threshold_warning', 65)),
+        critical: Number(getConfig('oee_threshold_critical', 50)),
       },
       availability: {
         warning: Number(getConfig('availability_threshold_warning', 70)),
@@ -150,7 +143,7 @@ export function useOEEAlerts() {
       }
       lastOEEValueRef.current[machine.machineId] = machine.oee;
     });
-  }, [oeeData, getConfig, checkMetric, limites.oeeWarning, limites.oeeCritical]);
+  }, [oeeData, getConfig, checkMetric]);
 
   return null;
 }
