@@ -11,7 +11,6 @@ vi.mock('@/contexts/DirtyFormContext', () => ({
   },
 }));
 
-vi.mock('@/features/auth', () => ({ useAuth: () => ({ user: { id: 'usuario-de-teste' } }) }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string, d?: string) => d ?? k, i18n: { language: 'pt-BR' } }),
 }));
@@ -45,7 +44,6 @@ import { QuickJobDrawer } from './QuickJobDrawer';
 describe('QuickJobDrawer - guarda de saida (A.18.43)', () => {
   beforeEach(() => {
     dirtySpy.mockClear();
-    localStorage.clear(); // o rascunho de um teste nao pode voltar no outro
   });
 
   it('avisa o guarda de saida ao digitar a OS e o descarte limpa o formulario', async () => {
