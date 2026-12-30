@@ -3,7 +3,6 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { EmptyState } from '@/components/ui/empty-state';
 import { TABLE_COLUMNS, type PublicTables } from '@/lib/reportBuilder';
 
 interface ReportConfigPanelProps {
@@ -12,19 +11,9 @@ interface ReportConfigPanelProps {
   onToggleColumn: (col: string) => void;
   reportData: Record<string, unknown>[] | undefined;
   isLoading: boolean;
-  isError?: boolean;
-  onRetry?: () => void;
 }
 
-export function ReportConfigPanel({
-  selectedTable,
-  selectedColumns,
-  onToggleColumn,
-  reportData,
-  isLoading,
-  isError = false,
-  onRetry,
-}: ReportConfigPanelProps) {
+export function ReportConfigPanel({ selectedTable, selectedColumns, onToggleColumn, reportData, isLoading }: ReportConfigPanelProps) {
   return (
     <>
           {/* Step 2: Configuration */}
@@ -34,7 +23,7 @@ export function ReportConfigPanel({
                 <div className="flex items-center justify-between">
                   <div>
                     <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs">2</span>
+                      <span className="w-5 h-5 rounded-full bg-primary/20 text-primary flex items-center justify-center text-[10px]">2</span>
                       Configuração de Colunas
                     </CardTitle>
                     <CardDescription>Selecione as dimensões e métricas para o relatório</CardDescription>
@@ -85,21 +74,8 @@ export function ReportConfigPanel({
                  </div>
                </CardHeader>
                <CardContent className="p-0">
-                  {isError ? (
-                    // Uma consulta que falhou nao pode ser anunciada como "Nenhum
-                    // dado para exibir": isso afirma ausencia de dado quando o que
-                    // houve foi erro de leitura (A.18.4).
-                    <EmptyState
-                      variant="error"
-                      size="sm"
-                      title="Não foi possível carregar a pré-visualização"
-                      description="A leitura dos registros falhou, então a tabela vazia não significa que não há dados. Nada foi alterado: tente novamente."
-                      action={onRetry ? { label: 'Tentar de novo', onClick: onRetry } : undefined}
-                    />
-                  ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
-                      <caption className="sr-only">Configuracao do relatorio</caption>
                       <thead>
                         <tr className="bg-muted/30">
                           {selectedColumns.map(col => (
@@ -125,7 +101,6 @@ export function ReportConfigPanel({
                       </tbody>
                     </table>
                   </div>
-                  )}
                </CardContent>
             </Card>
           </div>

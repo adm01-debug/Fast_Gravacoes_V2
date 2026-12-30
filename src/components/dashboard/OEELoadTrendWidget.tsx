@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { useOEE } from '@/features/production';
+import { useSchedulingData } from '@/features/jobs';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid } from '@/lib/recharts';
 import { format, subDays, eachDayOfInterval } from 'date-fns';
@@ -16,6 +17,7 @@ const chartConfig = {
 
 export function OEELoadTrendWidget() {
   const { data: oeeData } = useOEE(30);
+  const { jobs } = useSchedulingData();
 
   const trendData = useMemo(() => {
     if (!oeeData) return [];
@@ -59,7 +61,7 @@ export function OEELoadTrendWidget() {
           </div>
           {comparisonData && (
             <Badge variant="outline" className={cn(
-              "text-xs py-0 px-2 h-5 flex items-center gap-1",
+              "text-[10px] py-0 px-2 h-5 flex items-center gap-1",
               comparisonData.isPositive ? "text-success border-success/30" :
               comparisonData.isNegative ? "text-red-500 border-red-500/30" :
               "text-muted-foreground"

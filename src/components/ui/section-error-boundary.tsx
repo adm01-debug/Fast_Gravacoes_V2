@@ -1,8 +1,7 @@
-import { ErrorInfo, ReactNode } from 'react';
+import { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { Button } from './button';
-import { ErrorBoundaryBase } from '@/components/error/boundaryBase';
-import { reportarErroDeBoundary } from '@/components/error/boundaryTelemetry';
+import { logger } from '@/lib/logger';
 
 interface Props {
   children: ReactNode;
@@ -14,25 +13,38 @@ interface Props {
   fallback?: ReactNode;
 }
 
+interface State {
+  hasError: boolean;
+  error: Error | null;
+}
+
 /**
  * Granular ErrorBoundary for individual sections/widgets.
  * Unlike the global ErrorBoundary, this renders an inline error card
  * so the rest of the page remains functional.
  */
-export class SectionErrorBoundary extends ErrorBoundaryBase<Props> {
-  public static readonly displayName = 'SectionErrorBoundary';
-  protected readonly defaultNome = 'SectionErrorBoundary';
-
-  componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    reportarErroDeBoundary(
-      'section-error-boundary',
-      error,
-      errorInfo,
-      this.props.section ? `seção ${this.props.section}` : undefined,
-    );
+export class SectionErrorBoundary extends Component<Props, State> {
+  constructor(props: Props) {
+    super(props);
+    this.state = { hasError: false, error: null };
   }
 
-  protected renderErro(error: Error | null): ReactNode {
+  static getDerivedStateFromError(error: Error): Partial<State> {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
+    logger.error('Erro capturado pelo SectionErrorBoundary', error, this.props.section || 'section');
+    void errorInfo;
+  }
+
+  handleRetry = (): void => {
+    this.setState({ hasError: false, error: null });
+  };
+
+  render(): ReactNode {
+    if (!this.state.hasError) return this.props.children;
+
     if (this.props.fallback) return this.props.fallback;
 
     const { compact, section } = this.props;
@@ -47,8 +59,7 @@ export class SectionErrorBoundary extends ErrorBoundaryBase<Props> {
           <Button
             size="sm"
             variant="ghost"
-            onClick={this.resetar}
-            aria-label={section ? `Tentar carregar ${section} novamente` : 'Tentar carregar novamente'}
+            onClick={this.handleRetry}
             className="ml-auto shrink-0 h-7 px-2"
           >
             <RefreshCw className="h-3 w-3" />
@@ -70,12 +81,12 @@ export class SectionErrorBoundary extends ErrorBoundaryBase<Props> {
             Esta seção encontrou um problema. Tente recarregar.
           </p>
         </div>
-        {import.meta.env.DEV && error && (
+        {import.meta.env.DEV && this.state.error && (
           <p className="text-xs font-mono text-destructive/80 max-w-xs truncate">
-            {error.message}
+            {this.state.error.message}
           </p>
         )}
-        <Button size="sm" variant="outline" onClick={this.resetar}>
+        <Button size="sm" variant="outline" onClick={this.handleRetry}>
           <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
           Tentar novamente
         </Button>
