@@ -44,7 +44,6 @@ import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { motion } from 'framer-motion';
 import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
-import { FirstPieceQueue } from '@/components/jobs/FirstPieceQueue';
 
 const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
   { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info' },
@@ -169,8 +168,6 @@ export default function KanbanBoard() {
   } = useSchedulingData();
   // A.18.125: `?modal=job&id=` abre o detalhe da OS direto, vindo de qualquer link.
   const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink<DbJob>(jobs);
-  // A URL manda: outra OS no link (fila, setas, aviso) substitui a que ficou guardada do ultimo clique.
-  if (deepLinkJob && deepLinkJob.id !== selectedJob?.id) setSelectedJob(deepLinkJob);
   const activeJobDeepLinked = selectedJob ?? deepLinkJob;
   const isJobModalOpen = isModalOpen || deepLinkJob !== null;
   // A.18.138: ao fechar o detalhe, o cartao de origem volta a receber foco e destaque.
@@ -534,8 +531,6 @@ export default function KanbanBoard() {
               {isFetchingJobs ? ' (atualizando...)' : ''}
             </p>
           ) : null}
-
-          <FirstPieceQueue />
 
           <JobsTruncationAlert filters={{ recentOnly: true }} />
 
