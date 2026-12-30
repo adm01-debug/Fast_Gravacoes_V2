@@ -111,14 +111,13 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
           {/* Etapa 081: o antigo "Sincronizar Tudo" so disparava um toast de sucesso;
               nao existe envio de parametros para a maquina. O "Copiar" ao lado e o
               que entrega o valor de verdade ao operador. */}
-          <button onClick={handleCopy} className="hover:text-primary transition-colors p-1 rounded hover:bg-muted" aria-label="Copiar dados">
+          <button onClick={handleCopy} className="hover:text-primary transition-colors p-1 rounded hover:bg-muted">
             {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
           </button>
         </div>
       </div>
       <div className="overflow-x-auto custom-scrollbar">
         <table className="w-full text-[11px] text-left border-collapse">
-          <caption className="sr-only">Artefatos tecnicos</caption>
           <thead>
             <tr className="bg-muted/30 border-b border-border/50">
               {rows[0].map((cell, i) => (
