@@ -5,8 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import {
-  Shield,
-  ShieldCheck,
   ShieldAlert,
   Activity,
   Users,
@@ -22,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useBlockedIPs, useRateLimitLogs, useSecurityEvents } from '@/features/admin';
 import { BlockedIPsPanel } from '@/features/admin/components/security/BlockedIPsPanel';
+import { LoginLockoutsPanel } from '@/features/admin/components/security/LoginLockoutsPanel';
 import { RateLimitSettings } from '@/features/admin/components/security/RateLimitSettings';
 import { SecurityEventsLog } from '@/features/admin/components/security/SecurityEventsLog';
 import { PermissionMatrix } from '@/features/admin/components/security/PermissionMatrix';
@@ -39,8 +38,6 @@ import { useMFA } from '@/features/auth';
 import { useUserDevices } from '@/hooks/useUserDevices';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { CyberResilienceScore } from '@/features/admin/components/security/CyberResilienceScore';
-import { AICyberAdvisor } from '@/features/admin/components/security/AICyberAdvisor';
 import { MainLayout } from '@/components/layout/MainLayout';
 
 
@@ -74,7 +71,7 @@ export default function SecurityDashboard() {
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-display font-black tracking-tighter">
+              <h1 className="text-3xl text-title font-black tracking-tighter">
                 <span className="gradient-text animate-pulse-glow">Cyber Resilience 10/10</span>
               </h1>
               <FavoriteButton
@@ -111,7 +108,7 @@ export default function SecurityDashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Rate Limits</CardTitle>
-            <Activity className="h-4 w-4 text-amber-500" />
+            <Activity className="h-4 w-4 text-warning" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{recentRateLimits}</div>
@@ -203,18 +200,10 @@ export default function SecurityDashboard() {
         </TabsList>
 
         <TabsContent value="overview">
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-            <div className="lg:col-span-3">
-              <div className="grid gap-6 md:grid-cols-2">
-                <CyberResilienceScore />
-                <SecurityOverviewCard />
-                <div className="md:col-span-2">
-                  <SecurityAlertsPanel />
-                </div>
-              </div>
-            </div>
-            <div className="lg:col-span-1">
-              <AICyberAdvisor />
+          <div className="grid gap-6 md:grid-cols-2">
+            <SecurityOverviewCard />
+            <div className="md:col-span-2">
+              <SecurityAlertsPanel />
             </div>
           </div>
         </TabsContent>
@@ -245,6 +234,9 @@ export default function SecurityDashboard() {
           <div className="grid gap-6 lg:grid-cols-2">
             <BlockedIPsPanel />
             <IPAllowlist />
+          </div>
+          <div className="mt-6">
+            <LoginLockoutsPanel />
           </div>
         </TabsContent>
 
