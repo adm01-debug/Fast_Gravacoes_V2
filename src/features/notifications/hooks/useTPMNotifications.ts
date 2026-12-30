@@ -40,16 +40,6 @@ export const saveTPMNotificationPreferences = (prefs: Partial<TPMNotificationPre
   return updated;
 };
 
-// `NotificationIntegrator` e cada tela que use alertas de manutencao (dashboard
-// de TPM, configuracoes) montam este hook. Com o dedup por `useRef`, o mesmo
-// alerta virava uma notificacao por tela montada - tres abas abertas, tres
-// avisos iguais. O conjunto e compartilhado pelo modulo para que o alerta seja
-// avisado uma unica vez, na primeira tela que o receber.
-const alertasJaAvisados = new Set<string>();
-
-/** Zera o dedup global (isolamento entre testes). */
-export const __resetAlertasJaAvisados = () => alertasJaAvisados.clear();
-
 export const useTPMNotifications = () => {
   const {
     permission,
@@ -75,9 +65,8 @@ export const useTPMNotifications = () => {
     if (!shouldNotify) return null;
 
     // Don't notify for already notified alerts
-    if (notifiedAlertsRef.current.has(alert.id) || alertasJaAvisados.has(alert.id)) return null;
+    if (notifiedAlertsRef.current.has(alert.id)) return null;
     notifiedAlertsRef.current.add(alert.id);
-    alertasJaAvisados.add(alert.id);
 
     // Play sound for critical and overdue alerts
     if (prefs.soundEnabled && (alert.alert_type === 'critical' || alert.alert_type === 'overdue')) {
@@ -277,15 +266,7 @@ export const useTPMNotifications = () => {
 
   // Listen to realtime maintenance alerts
   useRealtimeChannel('tpm-alerts-notifications', [{ table: 'maintenance_alerts' }], async (payload) => {
-    // UPDATE e DELETE chegam aqui quando o alerta e' resolvido, marcado como
-    // lido ou apagado. Avisar de novo nesses casos transformava o "marcar como
-    // lido" em um novo aviso na tela do operador; so' INSERT e' alerta novo.
-    if (payload.eventType !== 'INSERT') return;
-    // O estado do hook só lê Notification.permission na montagem: quem clica em
-    // "Permitir" no pop-up do navegador continuava sem aviso até recarregar a
-    // página. A permissão é lida de novo a cada alerta.
-    const permitidoAgora = typeof Notification !== 'undefined' ? Notification.permission : permission;
-    if (permitidoAgora !== 'granted') return;
+    if (permission !== 'granted') return;
     const newAlert = payload.new as MaintenanceAlert;
 
     const { data: machine } = await supabase
@@ -308,11 +289,6 @@ export const useTPMNotifications = () => {
       if (notifiedAlertsRef.current.size > 100) {
         const arr = Array.from(notifiedAlertsRef.current);
         notifiedAlertsRef.current = new Set(arr.slice(-50));
-      }
-      if (alertasJaAvisados.size > 200) {
-        const arr = Array.from(alertasJaAvisados);
-        alertasJaAvisados.clear();
-        arr.slice(-100).forEach((id) => alertasJaAvisados.add(id));
       }
     }, 5 * 60 * 1000);
 

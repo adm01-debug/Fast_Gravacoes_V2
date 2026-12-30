@@ -1,6 +1,5 @@
 import { sanitizeCsvCell } from '@/lib/csvSafety';
 import { formatDateOnly } from '@/lib/dateUtils';
-import { formatarNumero } from '@/lib/format';
 import { useState, useMemo } from 'react';
 import { useTabDefault } from '@/hooks/use-tab-default';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -37,7 +36,8 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function PackagingDashboard() {
   // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('pending', ['pending', 'in-progress', 'triage', 'done', 'quality', 'settings']);
+  const { propriedadesAbas } = useTabDefault('pending', ['done', 'in-progress', 'pending', 'quality', 'settings', 'triage']);
+
   usePageTitle("Manuseio e Embalagem — Fast Gravações", { "description": "Fila do setor de manuseio e embalagem: triagem de defeitos, registro de embalagem e liberação para expedição." });
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [overdueOnly, setOverdueOnly] = useLocalStorage<boolean>('packaging.filter.overdueOnly', false);
@@ -233,9 +233,9 @@ export default function PackagingDashboard() {
                   t.assigned_to ?? '',
                   t.created_at,
                   t.started_at ?? '',
-                  formatarNumero(sla.elapsedHours, 2),
-                  formatarNumero(sla.slaHours, 2),
-                  formatarNumero(Math.max(0, sla.elapsedHours - sla.slaHours), 2),
+                  sla.elapsedHours.toFixed(2),
+                  sla.slaHours.toFixed(2),
+                  Math.max(0, sla.elapsedHours - sla.slaHours).toFixed(2),
                 ].map(escape).join(';'));
               }
               const csv = '\uFEFF' + lines.join('\n');

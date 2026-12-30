@@ -65,7 +65,8 @@ const getStatusConfig = (t: (key: string) => string) => ({
 
 export default function LogisticsPage() {
   // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('list', ['list', 'costs', 'audit', 'providers']);
+  const { propriedadesAbas } = useTabDefault('list', ['audit', 'costs', 'list', 'providers']);
+
   const { t, i18n } = useTranslation();
   const statusMap = getStatusConfig(t);
   const dateLocale = i18n.language === 'en-US' ? enUS : i18n.language === 'es-ES' ? es : ptBR;
@@ -87,8 +88,6 @@ export default function LogisticsPage() {
   const setShowArchived = (v: boolean) => setShowArchivedUrl(v ? 'true' : '');
   // F-169: gestao de transportadoras (antes a tabela so era lida).
   const [providerModalOpen, setProviderModalOpen] = useState(false);
-  // A.18.45: a aba vai para ?tab= (useTabParam), para o link abrir direto na
-  // aba certa e o Voltar devolver a aba anterior.
   const [editingProvider, setEditingProvider] = useState<DbShippingProvider | null>(null);
 
   const isLoading = shipments.isLoading;
@@ -368,7 +367,7 @@ export default function LogisticsPage() {
                             <Badge className="bg-primary/20 text-primary border-primary/30 font-black">
                               OS {shipment.job?.order_number}
                             </Badge>
-                            <h2 className="font-bold truncate">{shipment.job?.client}</h2>
+                            <h3 className="font-bold truncate">{shipment.job?.client}</h3>
                           </div>
                           <p className="text-sm text-muted-foreground mt-1 truncate">
                             {shipment.job?.product}
@@ -395,12 +394,12 @@ export default function LogisticsPage() {
                               size="icon"
                               className="group-hover:text-primary"
                               onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank', 'noopener,noreferrer')}
-                             aria-label="Abrir em nova aba">
+                            >
                               <ExternalLink className="h-4 w-4" />
                             </Button>
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" aria-label="Mais opções">
+                                <Button variant="ghost" size="icon">
                                   <MoreVertical className="h-4 w-4" />
                                 </Button>
                               </DropdownMenuTrigger>

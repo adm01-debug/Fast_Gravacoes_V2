@@ -34,7 +34,8 @@ interface EntidadeSelecionada {
 
 export default function AuditTrailPage() {
   // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('log', ['log', '360', 'import', 'arquivadas']);
+  const { propriedadesAbas } = useTabDefault('log', ['360', 'arquivadas', 'import', 'log']);
+
   usePageTitle('Auditoria');
   // A.18.49: filtros da auditoria na URL (?entidade=&acao=&de=&ate=).
   const [entityTypeUrl, setEntityTypeUrl] = useUrlState('entidade');

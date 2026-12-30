@@ -46,6 +46,7 @@ const FILTROS_OPERADORES = { q: '', maquina: 'all', status: 'all' } as const;
 export default function OperatorsPage() {
   // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
   const { propriedadesAbas } = useTabDefault('list', ['list', 'matrix', 'ranking']);
+
   usePageTitle("FAST GRAVAÇÕES | Gestão de Operadores", { "description": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Gestão de operadores e presença em tempo real" });
   const navigate = useNavigate();
   const { requireReauth } = useReauth();
@@ -79,8 +80,6 @@ export default function OperatorsPage() {
   const [operatorToToggle, setOperatorToToggle] = useState<OperatorWithProfile | null>(null);
   const [operatorToShowDetails, setOperatorToShowDetails] = useState<OperatorWithProfile | null>(null);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
-  // A.18.45: a aba vai para ?tab= (useTabParam), para o link abrir direto na
-  // aba certa e o Voltar devolver a aba anterior.
   const [operatorForQR, setOperatorForQR] = useState<OperatorWithProfile | null>(null);
   const [operatorForSkills, setOperatorForSkills] = useState<OperatorWithProfile | null>(null);
   const [isSkillsModalOpen, setIsSkillsModalOpen] = useState(false);

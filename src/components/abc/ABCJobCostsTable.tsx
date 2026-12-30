@@ -83,7 +83,12 @@ export function ABCJobCostsTable({
                       })}
                     </TableCell>
                     <TableCell className="text-center">
-                      <Button variant="ghost" size="icon-sm" onClick={() => onRecalculate(summary.job_id)} aria-label="Atualizar">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => onRecalculate(summary.job_id)}
+                      >
                         <RefreshCw className="h-4 w-4" />
                       </Button>
                     </TableCell>
