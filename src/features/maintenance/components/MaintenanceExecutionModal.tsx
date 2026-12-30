@@ -13,7 +13,7 @@ import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
-import { uploadOwnedFile, getStorageUrl } from '@/lib/storage';
+import { uploadOwnedFile } from '@/lib/storage';
 import { AlertRiskPanel } from './execution/AlertRiskPanel';
 import { ChecklistSection } from '@/features/maintenance/components/execution/ChecklistSection';
 import { RegulagemSection } from '@/features/maintenance/components/execution/RegulagemSection';
@@ -238,20 +238,6 @@ export function MaintenanceExecutionModal({
     }
   }, [checklist]);
 
-  // Etapa 021: photo_url guarda o caminho do objeto; a URL curta é gerada aqui.
-  const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
-  useEffect(() => {
-    let ativo = true;
-    Object.entries(responses).forEach(([itemId, response]) => {
-      const caminho = response?.photo_url;
-      if (!caminho || photoUrls[itemId]) return;
-      getStorageUrl('tpm-evidences', caminho).then((url) => {
-        if (ativo) setPhotoUrls((prev) => ({ ...prev, [itemId]: url }));
-      });
-    });
-    return () => { ativo = false; };
-  }, [responses, photoUrls]);
-
   const handleResponseUpdate = (itemId: string, updates: Partial<{
     is_checked: boolean;
     measurement_value: number;
@@ -285,9 +271,9 @@ export function MaintenanceExecutionModal({
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `execution-evidences/${fileName}`;
 
-      const { path: ownedPath } = await uploadOwnedFile('tpm-evidences', filePath, file);
+      const signedUrl = await uploadOwnedFile('tpm-evidences', filePath, file);
 
-      handleResponseUpdate(itemId, { photo_url: ownedPath });
+      handleResponseUpdate(itemId, { photo_url: signedUrl });
       toast.success('Foto enviada com sucesso');
     } catch (error) {
       toast.error('Erro ao enviar foto');
@@ -303,10 +289,10 @@ export function MaintenanceExecutionModal({
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `execution-alerts/${fileName}`;
 
-      const { path: ownedPath } = await uploadOwnedFile('execution-evidence', filePath, file);
+      const signedUrl = await uploadOwnedFile('execution-evidence', filePath, file);
 
       const newAlerts = [...activeAlerts];
-      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, ownedPath];
+      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, signedUrl];
       setActiveAlerts(newAlerts);
 
       toast.success('Evidência anexada com sucesso');
