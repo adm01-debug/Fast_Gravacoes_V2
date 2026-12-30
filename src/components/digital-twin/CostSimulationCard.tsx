@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { DollarSign, TrendingUp, TrendingDown, Calculator, RefreshCw } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
+import { formatarMoeda } from "@/lib/format";
 
 export function CostSimulationCard() {
   const { data, isLoading } = useKPIs('day');
@@ -87,7 +88,7 @@ export function CostSimulationCard() {
            <div className="p-3 rounded-lg bg-success/10 border border-success/20 text-center">
               {scenario === 'current' ? <TrendingDown className="h-4 w-4 mx-auto mb-1 text-success" /> : <RefreshCw className="h-4 w-4 mx-auto mb-1 text-success animate-spin-slow" />}
               <p className="text-[10px] font-black uppercase text-success">
-                {scenario === 'current' ? `-R$ ${(currentCost - optimizedCost).toFixed(0)}` : 'OTIMIZADO'}
+                {scenario === 'current' ? `-${formatarMoeda(currentCost - optimizedCost, { casasDecimais: 0 })}` : 'OTIMIZADO'}
               </p>
               <p className="text-[11px] font-bold text-muted-foreground uppercase">Redução estimada</p>
            </div>

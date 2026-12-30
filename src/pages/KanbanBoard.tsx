@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
+import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   DndContext, DragOverlay, closestCorners,
@@ -80,6 +81,14 @@ export default function KanbanBoard() {
   // QR. Sem isso o operador que escaneia a etiqueta tinha que redigitar o
   // numero no campo de busca para achar a mesma OS.
   const [searchParams] = useSearchParams();
+  // A.18b.16: "Recolher Todas as Colunas" na paleta so fechava o menu. O
+  // endereco /kanban?editar=1 liga o modo de edicao, que recolhe tudo de uma
+  // vez (e expande quando o usuario desliga).
+  const modoEdicaoKanban = useDeepLinkFlag('editar');
+  const [colunasRecolhidas, setColunasRecolhidas] = useState<Record<string, boolean>>({});
+  const colunaRecolhida = (status: string) => colunasRecolhidas[status] ?? modoEdicaoKanban;
+  const alternarColuna = (status: string, collapsed: boolean) =>
+    setColunasRecolhidas((prev) => ({ ...prev, [status]: collapsed }));
   const orderFromUrl = searchParams.get('os') ?? '';
   // N63: a paleta de comandos ("Abrir Filtros") aplica filtros pela URL, para
   // valer tambem quando o Kanban ja esta montado em outra aba.
@@ -643,6 +652,8 @@ export default function KanbanBoard() {
                             selectedJobs={selectedJobs}
                             onSelectJob={handleSelectJob}
                             onQuickAction={handleQuickAction}
+                            isCollapsed={colunaRecolhida(column.status)}
+                            onCollapsedChange={(c) => alternarColuna(column.status, c)}
                           />
                         );
                       })}
@@ -699,6 +710,8 @@ export default function KanbanBoard() {
                       selectedJobs={selectedJobs}
                       onSelectJob={handleSelectJob}
                       onQuickAction={handleQuickAction}
+                      isCollapsed={colunaRecolhida(column.status)}
+                      onCollapsedChange={(c) => alternarColuna(column.status, c)}
                     />
                   ))}
                 </div>

@@ -1,7 +1,6 @@
 import { useState, Suspense, useMemo, memo, useCallback, useEffect } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useTranslation } from 'react-i18next';
-import { Helmet } from 'react-helmet-async';
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -101,6 +100,7 @@ import { KPIPageSkeleton, ChartSkeleton, TableSkeleton } from '@/components/load
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { CreateScheduleModal } from '@/features/maintenance/components/CreateScheduleModal';
 import { MachineDowntimeTab } from '@/components/machines/MachineDowntimeTab';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 // Lazy load heavy dashboard components
 const OEEMachineTable = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEMachineTable').then(m => ({ default: m.OEEMachineTable })));
@@ -198,6 +198,7 @@ function PresetsSalvos({ presets, onApply, onDelete, onRename }: PresetsSalvosPr
 }
 
 const OEEDashboard = memo(function OEEDashboard() {
+  usePageTitle("OEE Dashboard | FAST GRAVAÇÕES", { "description": "Análise de Eficiência Global dos Equipamentos (OEE) e indicadores de performance industrial." });
   const { t } = useTranslation();
   const {
     period, setPeriod,
@@ -366,11 +367,6 @@ const OEEDashboard = memo(function OEEDashboard() {
   return (
     <MainLayout>
       <div className="p-6 space-y-6">
-        <Helmet>
-          <title>OEE Dashboard | FAST GRAVAÇÕES</title>
-          <meta name="description" content="Análise de Eficiência Global dos Equipamentos (OEE) e indicadores de performance industrial." />
-        </Helmet>
-
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative">
           <div className="absolute -top-10 -left-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl -z-10" />
@@ -593,7 +589,7 @@ const OEEDashboard = memo(function OEEDashboard() {
           <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
             <Card className="border-l-4 border-l-indicator-info bg-indicator-info/10">
               <CardHeader className="p-4 pb-0">
-                <Badge variant="outline" className="text-[11px] font-black uppercase border-indicator-info/30 text-indicator-info">Hyper</Badge>
+                <Badge variant="outline" className="text-[11px] font-black uppercase border-indicator-info/30 text-indicator-info">Insights</Badge>
               </CardHeader>
               <CardContent className="p-4 pt-2 flex gap-4">
                 <div className="h-10 w-10 rounded-full bg-indicator-info/20 flex items-center justify-center shrink-0">

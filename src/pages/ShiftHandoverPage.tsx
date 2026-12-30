@@ -316,8 +316,18 @@ export default function ShiftHandoverPage() {
               handovers.map((handover) => (
                 <Card
                   key={handover.id}
-                  className="cursor-pointer hover:bg-accent/50 transition-colors"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Abrir passagem de plantão do turno ${SHIFT_LABELS[handover.shift_type]}`}
+                  className="cursor-pointer hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => setSelectedHandover(handover)}
+                  onKeyDown={(e) => {
+                    // A.18b.49: o cartao abria no clique e nao no teclado.
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedHandover(handover);
+                    }
+                  }}
                 >
                   <CardContent className="pt-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

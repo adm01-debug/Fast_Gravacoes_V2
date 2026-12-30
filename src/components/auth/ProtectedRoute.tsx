@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { useAuth, AppRole, useAuthenticatorAssuranceLevel, useRBAC } from '@/features/auth';
 import { logger } from '@/lib/logger';
 import { AlertTriangle, ArrowLeft, Loader2, RefreshCw, ShieldOff } from 'lucide-react';
+import { Spinner } from '@/components/loading';
 import { Button } from '@/components/ui/button';
 import { useFeatureFlags } from '@/features/admin/hooks/useFeatureFlags';
 
@@ -187,7 +188,7 @@ export function ProtectedRoute({ children, allowedRoles, requiredPermission }: P
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center space-y-4">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+          <Spinner size="lg" variant="primary" className="mx-auto" />
           <p className="text-muted-foreground">Carregando...</p>
         </div>
       </div>

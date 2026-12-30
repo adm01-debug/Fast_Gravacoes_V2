@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { Box, MapPin, Move, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -114,55 +114,53 @@ export function WarehouseMap({ items }: WarehouseMapProps) {
                   const isLow = locationItems.some(item => item.current_stock <= item.min_stock_level);
 
                   return (
-                    <TooltipProvider key={`${area}${level}`}>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <div
-                            role="button"
-                            tabIndex={0}
-                            aria-label={`Localização ${area}${level}`}
-                            onClick={() => handleTransferInit(`${area}${level}`)}
-                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleTransferInit(`${area}${level}`); } }}
-                            className={cn(
-                            "h-12 border rounded-md flex items-center justify-center transition-all cursor-pointer relative group active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                            locationItems.length > 0 ? "bg-primary/5 border-primary/20" : "bg-muted/10 border-border/30 opacity-50",
-                            isLow && "bg-destructive/10 border-destructive/30"
-                          )}>
-                            <span className="text-[10px] font-black opacity-20 group-hover:opacity-100 transition-opacity">
-                              {area}{level}
-                            </span>
-                            {locationItems.length > 0 && (
-                              <div className="absolute inset-0 flex items-center justify-center">
-                                <Box className={cn(
-                                  "h-4 w-4",
-                                  isLow ? "text-destructive animate-pulse" : "text-primary/60"
-                                )} />
-                                <Badge className="absolute -top-2 -right-2 h-4 w-4 p-0 flex items-center justify-center text-[11px]">
-                                  {locationItems.length}
-                                </Badge>
+                    <Tooltip key={`${area}${level}`}>
+                      <TooltipTrigger asChild>
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`Localização ${area}${level}`}
+                          onClick={() => handleTransferInit(`${area}${level}`)}
+                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleTransferInit(`${area}${level}`); } }}
+                          className={cn(
+                          "h-12 border rounded-md flex items-center justify-center transition-all cursor-pointer relative group active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          locationItems.length > 0 ? "bg-primary/5 border-primary/20" : "bg-muted/10 border-border/30 opacity-50",
+                          isLow && "bg-destructive/10 border-destructive/30"
+                        )}>
+                          <span className="text-[10px] font-black opacity-20 group-hover:opacity-100 transition-opacity">
+                            {area}{level}
+                          </span>
+                          {locationItems.length > 0 && (
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <Box className={cn(
+                                "h-4 w-4",
+                                isLow ? "text-destructive animate-pulse" : "text-primary/60"
+                              )} />
+                              <Badge className="absolute -top-2 -right-2 h-4 w-4 p-0 flex items-center justify-center text-[11px]">
+                                {locationItems.length}
+                              </Badge>
+                            </div>
+                          )}
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent side="right">
+                        <div className="space-y-1">
+                          <p className="font-bold text-[10px] uppercase">Posição {area}{level}</p>
+                          {locationItems.length > 0 ? (
+                            locationItems.map(item => (
+                              <div key={item.id} className="flex items-center justify-between gap-4 text-[10px]">
+                                <span>{item.name}</span>
+                                <span className={cn("font-bold", item.current_stock <= item.min_stock_level ? "text-destructive" : "text-success")}>
+                                  {item.current_stock} {item.unit}
+                                </span>
                               </div>
-                            )}
-                          </div>
-                        </TooltipTrigger>
-                        <TooltipContent side="right">
-                          <div className="space-y-1">
-                            <p className="font-bold text-[10px] uppercase">Posição {area}{level}</p>
-                            {locationItems.length > 0 ? (
-                              locationItems.map(item => (
-                                <div key={item.id} className="flex items-center justify-between gap-4 text-[10px]">
-                                  <span>{item.name}</span>
-                                  <span className={cn("font-bold", item.current_stock <= item.min_stock_level ? "text-destructive" : "text-success")}>
-                                    {item.current_stock} {item.unit}
-                                  </span>
-                                </div>
-                              ))
-                            ) : (
-                              <p className="text-[10px] italic text-muted-foreground">Vazio</p>
-                            )}
-                          </div>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
+                            ))
+                          ) : (
+                            <p className="text-[10px] italic text-muted-foreground">Vazio</p>
+                          )}
+                        </div>
+                      </TooltipContent>
+                    </Tooltip>
                   );
                 })}
               </div>

@@ -40,12 +40,14 @@ import { useDuplicateJob } from "@/features/jobs";
 import { useEntityAuditTrail } from "@/features/admin";
 import { AuditEntryCard } from "@/features/admin/components/audit/AuditEntryCard";
 import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/features/admin/components/audit/HistoryPeriodFilter";
+import { JobStatusAuditLegacy } from "./JobStatusAuditLegacy";
 import { Skeleton } from "@/components/ui/skeleton";
 import { JobCostsTab } from "./JobCostsTab";
 import { JobTraceabilityTab } from "./JobTraceabilityTab";
 import { JobQualityTab } from "./JobQualityTab";
 import { JobLossesTab } from "./JobLossesTab";
 import { JobInstructionsTab } from "./JobInstructionsTab";
+import { JobTechnicalSheetLink } from "./JobTechnicalSheetLink";
 import { JobInfoGrid } from "./JobInfoGrid";
 import { JobQuickActions } from "./JobQuickActions";
 import { useState, useCallback, useEffect } from "react";
@@ -56,7 +58,7 @@ import { useAuth } from "@/features/auth";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { jobEditFieldsSchema } from "@/features/jobs/types/job.schema";
+import { jobEditFieldsSchema } from "@/schemas";
 import { toast } from "sonner";
 import { ProductionPhotos, PhotosCountBadge } from "@/components/production/ProductionPhotos";
 
@@ -596,6 +598,7 @@ export function JobDetailsModal({
           </TabsContent>
 
           <TabsContent value="instructions">
+            <JobTechnicalSheetLink jobId={jobView.id} techniqueId={jobView.technique_id} />
             <JobInstructionsTab techniqueId={jobView.technique_id} productCategoryId={jobView.product_category_id} />
           </TabsContent>
 
@@ -726,6 +729,7 @@ function JobHistoryTab({ jobId }: { jobId: string }) {
           </div>
         </ScrollArea>
       )}
+      <JobStatusAuditLegacy jobId={jobId} />
     </div>
   );
 }

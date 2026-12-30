@@ -19,6 +19,7 @@ import {
   UserCheck
 } from "lucide-react";
 import { useScanFeedback } from "@/hooks/use-scan-feedback";
+import { useOperationGuard } from '@/hooks/use-operation-guard';
 import { format } from 'date-fns';
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/features/auth";
@@ -75,6 +76,8 @@ export const QRScanner = () => {
   const [scannedOperator, setScannedOperator] = useState<ScannedOperator | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  // A.18.136: sem isso, sair no meio da leitura deixava o registro pela metade.
+  useOperationGuard(isLoading || actionLoading);
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 

@@ -51,7 +51,12 @@ vi.mock('./QuickFavoritesBar', () => ({ QuickFavoritesBar: () => null }));
 vi.mock('../offline/OfflineReadyIndicator', () => ({ OfflineReadyIndicator: () => null }));
 vi.mock('../onboarding/SystemOnboarding', () => ({ SystemOnboarding: () => null }));
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MainLayout } from './MainLayout';
+
+// A.10.13: o layout assina o canal entre abas via React Query, entao o teste
+// precisa do provider como a aplicacao fornece.
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
 describe('MainLayout — busca global no cabeçalho', () => {
   beforeAll(() => {
@@ -71,9 +76,11 @@ describe('MainLayout — busca global no cabeçalho', () => {
 
   it('monta a barra de busca dentro do cabeçalho de navegação', async () => {
     render(
-      <MainLayout>
-        <div>conteudo</div>
-      </MainLayout>
+      <QueryClientProvider client={queryClient}>
+        <MainLayout>
+          <div>conteudo</div>
+        </MainLayout>
+      </QueryClientProvider>
     );
 
     const bar = await screen.findByTestId('global-search-bar');

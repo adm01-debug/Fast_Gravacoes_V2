@@ -136,6 +136,8 @@ Escrita em repos `adm01-debug`: MCP **`GITHUB - MCP - FOREVER`** (o padrão dá 
   `quality:any` · `quality:gate`; typecheck é
   `npx tsc --noEmit -p tsconfig.app.json && npx tsc --noEmit -p tsconfig.node.json` (sem `-p` não
   verifica nada).
+- Rota, menu, "voltar" e busca: `docs/agentes/navegacao.md`. Skip link, contraste, foco e movimento:
+  `docs/agentes/acessibilidade.md` (contraste reprovado quebra `npm test`).
 - Husky: `pre-commit` = lint-staged + `scripts/check-any-baseline.mjs`; `commit-msg` = commitlint.
 - Ler quando precisar: `docs/operacoes/RUNBOOK.md` (deploy, rollback, restore), `docs/adr/` e
   `ANALISE_TECNICA_SISTEMA.md` (RLS permissiva, CORS wildcard e outras dívidas conhecidas — leia antes de

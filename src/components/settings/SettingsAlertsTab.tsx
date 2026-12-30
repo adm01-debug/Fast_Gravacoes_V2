@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { AlertTriangle, Save, RotateCcw, Settings2 } from 'lucide-react';
 import { useTechniques } from '@/features/jobs';
 import { useMachines } from '@/features/production';
-import { useState } from 'react';
+import { useState, useId } from 'react';
 
 interface AlertThresholds {
   lowBuffer: number; criticalBuffer: number; delayedJobMinutes: number;
@@ -26,6 +26,7 @@ interface SettingsAlertsTabProps {
 }
 
 export function SettingsAlertsTab({ thresholds, onThresholdChange, onEntityThresholdChange, onSave, onReset, entityThresholds = {} }: SettingsAlertsTabProps) {
+  const campoUid = useId();
   const { data: machines } = useMachines();
   const { data: techniques } = useTechniques();
   const [selectedEntity, setSelectedEntity] = useState<string>('');
@@ -51,8 +52,8 @@ export function SettingsAlertsTab({ thresholds, onThresholdChange, onEntityThres
         <div className="grid gap-4 md:grid-cols-2">
           {fields.map(f => (
             <div key={f.key} className="space-y-2">
-              <Label>{f.label}</Label>
-              <Input type="number" value={thresholds[f.key]} onChange={(e) => onThresholdChange(f.key, parseInt(e.target.value, 10))} />
+              <Label htmlFor={`${campoUid}-1`}>{f.label}</Label>
+              <Input id={`${campoUid}-1`} type="number" value={thresholds[f.key]} onChange={(e) => onThresholdChange(f.key, parseInt(e.target.value, 10))} />
               <p className="text-xs text-muted-foreground">{f.desc}</p>
             </div>
           ))}
@@ -69,12 +70,12 @@ export function SettingsAlertsTab({ thresholds, onThresholdChange, onEntityThres
 
           <div className="flex flex-wrap gap-4 items-end">
             <div className="space-y-2 flex-1 min-w-[200px]">
-              <Label>Entidade</Label>
+              <Label htmlFor={`${campoUid}-1`}>Entidade</Label>
               <Select value={selectedEntity} onValueChange={(val) => {
                 setSelectedEntity(val);
                 setEntityValue(entityThresholds[val] || thresholds.bottleneckRiskMinutes);
               }}>
-                <SelectTrigger>
+                <SelectTrigger id={`${campoUid}-1`}>
                   <SelectValue placeholder="Selecione uma máquina ou técnica" />
                 </SelectTrigger>
                 <SelectContent>
@@ -91,8 +92,8 @@ export function SettingsAlertsTab({ thresholds, onThresholdChange, onEntityThres
             </div>
 
             <div className="space-y-2 w-[150px]">
-              <Label>Limite (min)</Label>
-              <Input
+              <Label htmlFor={`${campoUid}-2`}>Limite (min)</Label>
+              <Input id={`${campoUid}-2`}
                 type="number"
                 value={entityValue}
                 onChange={(e) => setEntityValue(parseInt(e.target.value, 10))}

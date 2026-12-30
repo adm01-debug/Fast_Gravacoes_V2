@@ -4,6 +4,7 @@ import { Database, Json } from '@/integrations/supabase/types';
 
 import { ReportSourcePanel } from '@/components/reports/ReportSourcePanel';
 import { ReportConfigPanel } from '@/components/reports/ReportConfigPanel';
+import { ReadyReportsPanel } from '@/components/reports/ReadyReportsPanel';
 import { REPORT_TABLES, TABLE_FILTER_FIELDS, STATUS_OPTIONS, TABLE_COLUMNS, type PublicTables } from '@/lib/reportBuilder';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -379,6 +380,10 @@ export default function ReportBuilderPage() {
             isLoading={isLoading}
           />
         </div>
+
+        {/* A.14.33: as três consultas de `ReportsService` (OEE por máquina,
+            custos ABC e resumos diários) não tinham tela. */}
+        <ReadyReportsPanel />
       </div>
     </MainLayout>
   );
