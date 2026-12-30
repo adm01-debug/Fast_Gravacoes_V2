@@ -1,7 +1,10 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
+import { parseOrError } from "../_shared/validation.ts";
+import { getOrCreateRequestId } from "../_shared/logger.ts";
+import { tpmExecutionAlertWebhookSchema } from "../_shared/validation.ts";
 
 function safeImageUrl(url: unknown): string | null {
   if (typeof url !== 'string') return null;
@@ -16,6 +19,14 @@ function safeImageUrl(url: unknown): string | null {
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 
+// O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
+// mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
+function formatSaoPaulo(value: string | null | undefined): string {
+  const date = value ? new Date(value) : new Date();
+  if (Number.isNaN(date.getTime())) return 'N/A';
+  return date.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
@@ -27,15 +38,18 @@ serve(async (req) => {
   if (unauthorized) return unauthorized;
 
   try {
-    // Validate webhook caller: accept service-role key or WEBHOOK_API_KEY
+    // Validate webhook caller: the cron secret is the credential (the
+    // notify_loss_risk() trigger sends it). The service-role comparison this
+    // used to also require never matched that caller — runtime_config holds a
+    // different key than SUPABASE_SERVICE_ROLE_KEY — so legitimate alerts were
+    // dropped with 401. No credential at all is still refused.
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const webhookApiKey = Deno.env.get('WEBHOOK_API_KEY');
-    const authHeader = req.headers.get('authorization');
-    const providedKey = authHeader?.match(/^Bearer\s+(.+)$/i)?.[1] || req.headers.get('x-api-key');
-    const isServiceRole = providedKey === supabaseKey;
-    const isWebhookKey = webhookApiKey && providedKey === webhookApiKey;
-    if (!isServiceRole && !isWebhookKey) {
+    // Only the service-role caller is accepted. The WEBHOOK_API_KEY branch
+    // this used to carry could never match — the variable was never
+    // provisioned — so it only implied a credential that does not exist.
+    const providedKey = req.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1] || req.headers.get('x-api-key');
+    if (!providedKey) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
@@ -45,11 +59,11 @@ serve(async (req) => {
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
 
     const supabase = createClient(supabaseUrl, supabaseKey);
-    const payload = await req.json();
-    
-    console.log('[send-loss-risk-alert] Payload received:', payload?.event_type, 'execution_id:', payload?.record?.execution_id);
-    
-    const { record, event_type } = payload;
+    const parsed = await parseOrError(tpmExecutionAlertWebhookSchema, req, { corsHeaders: getCorsHeaders(req), requestId: getOrCreateRequestId(req) });
+    if (parsed.response) return parsed.response;
+    const { record, event_type } = parsed.data;
+
+    console.log('[send-loss-risk-alert] Payload received:', event_type, 'execution_id:', record?.execution_id);
     
     if (event_type !== 'INSERT' || !record) {
       return new Response(JSON.stringify({ message: 'Ignore non-insert events' }), { status: 200 });
@@ -57,22 +71,23 @@ serve(async (req) => {
 
     const alert = record;
     
-    // 1. Fetch execution and machine info
-    const { data: execution } = await supabase
-      .from('tpm_executions')
-      .select(`
-        *,
-        machine:machines(id, name, code)
-      `)
+    // 1. Fetch execution and machine info. execution_id points to
+    // maintenance_records: the realigned FK (20261001143400) is the only FK
+    // left on tpm_execution_alerts, so no legacy row can point elsewhere.
+    const { data: maintenanceRecord } = await supabase
+      .from('maintenance_records')
+      .select('*, machine:machines(id, name, code)')
       .eq('id', alert.execution_id)
-      .single();
+      .maybeSingle();
+
+    const execution = maintenanceRecord as { performed_by_name?: string | null } | null;
+    let machine = (maintenanceRecord as { machine?: { id: string; name: string; code: string }[] | { id: string; name: string; code: string } | null } | null)?.machine ?? null;
+    if (Array.isArray(machine)) machine = machine[0] ?? null;
 
     if (!execution) {
       console.error('Execution not found:', alert.execution_id);
       return new Response(JSON.stringify({ error: 'Execution not found' }), { status: 404 });
     }
-
-    const machine = (execution as any).machine;
 
     // 2. Find users with critical notification enabled
     const { data: subscribers } = await supabase
@@ -110,6 +125,10 @@ serve(async (req) => {
     }
 
     // 4. Send email via Resend
+    // Contadores fora do bloco do provedor: a resposta precisa do total real
+    // entregue, inclusive quando RESEND_API_KEY falta (N40).
+    let sentCount = 0;
+    const sendErrors: string[] = [];
     if (resendApiKey) {
       const safeEvidenceUrls = Array.isArray(alert.evidence_urls)
         ? alert.evidence_urls.map(safeImageUrl).filter((u: string | null): u is string => u !== null)
@@ -130,7 +149,7 @@ serve(async (req) => {
             <p><strong>Evento:</strong> ${escapeHtml(alert.description)}</p>
             <p><strong>Valor Registrado:</strong> ${escapeHtml(alert.actual_value)}</p>
             <p><strong>Range Esperado:</strong> ${escapeHtml(alert.expected_range)}</p>
-            <p><strong>Horário da Ocorrência:</strong> ${escapeHtml(new Date(alert.created_at).toLocaleString('pt-BR'))}</p>
+            <p><strong>Horário da Ocorrência:</strong> ${escapeHtml(formatSaoPaulo(alert.created_at))}</p>
             <p><strong>Operador:</strong> ${escapeHtml(execution.performed_by_name || 'N/A')}</p>
           </div>
           ${evidenceHtml}
@@ -144,8 +163,6 @@ serve(async (req) => {
       // Resend allows at most 50 recipients per send, so chunk the list — a
       // single 100+ recipient request would fail and nobody would be alerted.
       const RESEND_MAX_RECIPIENTS = 50;
-      let sentCount = 0;
-      const sendErrors: string[] = [];
       for (let i = 0; i < subscriberEmails.length; i += RESEND_MAX_RECIPIENTS) {
         const chunk = subscriberEmails.slice(i, i + RESEND_MAX_RECIPIENTS);
         const response = await fetch('https://api.resend.com/emails', {
@@ -180,7 +197,21 @@ serve(async (req) => {
       }
     }
 
-    return new Response(JSON.stringify({ success: true, notified: subscriberEmails.length }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
+    // Sem provedor não houve envio: reportar falha em vez de 'success' com notified.
+    if (!resendApiKey) {
+      console.error('[send-loss-risk-alert] RESEND_API_KEY ausente: nenhum e-mail foi enviado.');
+      return new Response(JSON.stringify({ success: false, notified: 0, reason: 'email_provider_not_configured' }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
+    }
+
+    // notify parcial nao pode se passar por sucesso completo (N40): o painel
+    // precisa saber quantos destinatarios ficaram sem alerta.
+    const parcial = sendErrors.length > 0;
+    return new Response(JSON.stringify({
+      success: !parcial,
+      notified: sentCount,
+      failed: subscriberEmails.length - sentCount,
+      ...(parcial ? { errors: sendErrors } : {}),
+    }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
   } catch (error: unknown) {
     console.error('[send-loss-risk-alert] Error:', error instanceof Error ? error.message : String(error));
     return new Response(JSON.stringify({ error: 'Internal server error' }), { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
