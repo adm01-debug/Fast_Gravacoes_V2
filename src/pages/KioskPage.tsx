@@ -8,7 +8,7 @@ import { useAuth } from "@/features/auth";
 import { ProductionRegistrationModal } from "@/components/operator/ProductionRegistrationModal";
 import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, RefreshCw, CloudOff } from "lucide-react";
+import { ArrowLeft, RefreshCw, CloudOff, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 export default function KioskPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
-  const { jobs, refetchAll, isLoading, getTechniqueById, getMachineById } = useSchedulingData();
+  const { jobs, refetchAll, isLoading, getTechniqueById, getMachineById, error: erroLeitura } = useSchedulingData();
   const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSyncContext();
 
   const [selectedMachineId] = useState<string | null>(null);
@@ -91,11 +91,12 @@ export default function KioskPage() {
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
-      await updateJobOffline(jobId, { status: "production", actual_start_time: new Date().toISOString(), operator_id: profile?.id });
+      const { error: updateError } = await updateJobOffline(jobId, { status: "production", actual_start_time: new Date().toISOString(), operator_id: profile?.id });
+      if (updateError) throw updateError; // Etapa 283: nao avisa "iniciada" se o banco recusou
       notifyStatusChange(job.client, job.status, "production");
     } catch (error) {
       logger.error('Falha ao iniciar produção no quiosque', error, 'KioskPage');
-      toast.error('Não foi possível iniciar a produção');
+      toast.error(error instanceof Error ? error.message : 'Não foi possível iniciar a produção');
     }
   };
 
@@ -103,11 +104,12 @@ export default function KioskPage() {
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
-      await updateJobOffline(jobId, { status: "paused", operator_id: profile?.id });
+      const { error: updateError } = await updateJobOffline(jobId, { status: "paused", operator_id: profile?.id });
+      if (updateError) throw updateError;
       notifyStatusChange(job.client, job.status, "paused");
     } catch (error) {
       logger.error('Falha ao pausar produção no quiosque', error, 'KioskPage');
-      toast.error('Não foi possível pausar a produção');
+      toast.error(error instanceof Error ? error.message : 'Não foi possível pausar a produção');
     }
   };
 
@@ -122,6 +124,26 @@ export default function KioskPage() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  // Etapa 112: quiosque sem tela de erro mostrava "sem OS" quando a leitura
+  // falhava, e o operador nao sabia se nao havia trabalho ou se o sistema caiu.
+  if (erroLeitura) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4 p-6 text-center">
+        <AlertTriangle className="h-12 w-12 text-destructive" />
+        <div>
+          <h1 className="text-xl font-bold">Não foi possível carregar as ordens de serviço</h1>
+          <p className="text-muted-foreground mt-1">
+            O quiosque perdeu a leitura do quadro. Nenhuma produção foi registrada: tente novamente.
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Button onClick={() => { void refetchAll(); }}>Tentar novamente</Button>
+          <Button variant="outline" onClick={() => navigate('/operator')}>Sair do Kiosk</Button>
+        </div>
       </div>
     );
   }

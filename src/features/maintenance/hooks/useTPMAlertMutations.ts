@@ -113,6 +113,13 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
           body: { action: 'batch_analyze' }
         });
 
+        // N24: functions.invoke devolve o erro em vez de lancar, entao o
+        // `if (!mlError ...)` descartava a falha sem log e o gestor lia
+        // "Nenhum novo risco detectado" como se a IA tivesse rodado.
+        if (mlError) {
+          logger.warn('Analise preditiva de IA indisponivel (TPM): alertas por previsao nao gerados', mlError, 'useTPMMutations');
+        }
+
         if (!mlError && mlResult?.predictions) {
           mlResult.predictions.forEach((p: { machine: { id: string }, prediction: { risk_score: number, recommendations?: string[] } }) => {
             if (p.prediction?.risk_score > 75) {

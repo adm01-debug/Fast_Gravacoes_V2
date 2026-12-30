@@ -82,8 +82,12 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
               {jobs.length > 0 ? (
                 jobs.map((job: Job) => {
                   const lostPieces = job.lost_pieces || 0;
-                  const total = (job.produced_quantity || job.quantity || 1) + lostPieces;
-                  const lossRate = (lostPieces / total) * 100;
+                  // Etapa 283 — denominador `produced || quantity || 1` inventava
+                  // taxa de perda para OS sem producao registrada. Sem peca
+                  // produzida nao ha taxa: fica 0 e a linha mostra as perdas puras.
+                  const produzidas = job.produced_quantity ?? 0;
+                  const total = produzidas + lostPieces;
+                  const lossRate = total > 0 ? (lostPieces / total) * 100 : 0;
                   const isCritical = lossRate > 5;
                   const isExtreme = lossRate > 15;
 
