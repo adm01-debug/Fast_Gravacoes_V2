@@ -1,13 +1,10 @@
-/* eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useEffect, useState, ReactNode, useCallback, useRef, useMemo } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
-import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useDeviceDetection } from '@/hooks/useDeviceDetection';
 import { toast } from 'sonner';
 import { AuthService } from '../services/authService';
 import { logger } from '@/lib/logger';
-import { offlineStorage } from '@/lib/offlineStorage';
 import {
   AuthContext,
   type AuthContextType,
@@ -53,7 +50,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [role, setRole] = useState<AppRole | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const queryClient = useQueryClient();
   const { checkDevice } = useDeviceDetection();
   
   const lastActivityRef = useRef<Date>(new Date());
@@ -212,8 +208,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    const lockoutStatus = await AuthService.checkLockout(email);
-
+    const ipAddress = await AuthService.getClientIP();
+    const lockoutStatus = await AuthService.checkLockout(email, ipAddress);
+    
     if (lockoutStatus.locked) {
       const lockoutError = new LockoutError(
         lockoutStatus.message || 'Conta temporariamente bloqueada',
@@ -224,7 +221,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     try {
       const data = await AuthService.signIn(email, password);
-      await AuthService.recordLoginAttempt(email, true);
+      await AuthService.recordLoginAttempt(email, true, ipAddress);
 
       if (data.user) {
         // NÃO chamamos setSession/setUser/fetchUserData aqui — onAuthStateChange
@@ -260,7 +257,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       return { error: null };
     } catch (error: unknown) {
-      const result = await AuthService.recordLoginAttempt(email, false);
+      const result = await AuthService.recordLoginAttempt(email, false, ipAddress);
 
       if (result.locked) {
         const lockoutError = new LockoutError(
@@ -292,12 +289,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
     setProfile(null);
     setRole(null);
-    // Wipe React Query cache so a subsequent login never sees another user's data.
-    queryClient.clear();
-    // Best-effort: clear offline IndexedDB data (user-specific jobs, pending actions, etc.)
-    offlineStorage.clearAll().catch((err) => {
-      logger.warn('Failed to clear offline storage on sign out', err, 'AuthProvider');
-    });
   };
 
   // Memoizado: evita re-render em cascata de todos os consumidores quando
