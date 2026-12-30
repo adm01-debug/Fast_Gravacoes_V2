@@ -369,12 +369,7 @@ DIRETRIZES:
 FORMATO DE RESPOSTA:
 - Use tópicos e listas quando apropriado
 - Destaque valores numéricos importantes
-- Organize em seções se a resposta for longa
-- A.11.33/A.11.51: quando a explicação for um fluxo (sintoma -> causa ->
-  verificação -> correção) ou uma sequência de passos com decisão, desenhe o
-  fluxo em um bloco \`\`\`mermaid (graph TD ou flowchart LR), com no máximo 8 nós
-  e rótulos curtos. O aplicativo renderiza esse bloco como diagrama; não use
-  mermaid para respostas curtas nem para listas simples.`;
+- Organize em seções se a resposta for longa`;
 
 // Detecta a técnica mencionada na mensagem
 // A.11.31: o chat tem um toggle "Diagnostic Mode" que no front so trocava
