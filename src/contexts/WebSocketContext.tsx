@@ -1,88 +1,73 @@
-import { createContext, useContext, useEffect, useState, useCallback, useMemo, ReactNode, useRef } from 'react';
-import { supabase } from '@/integrations/supabase/client';
-import type { RealtimeChannel } from '@supabase/supabase-js';
+import React, { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
 
 type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'error';
 
-interface SubscribeOptions {
-  table: string;
-  event?: 'INSERT' | 'UPDATE' | 'DELETE' | '*';
-  filter?: string;
-}
-
 interface WebSocketContextType {
   status: ConnectionStatus;
-  subscribe: (
-    channelName: string,
-    options: SubscribeOptions,
-    callback: (payload: Record<string, unknown>) => void,
-  ) => () => void;
+  send: (message: any) => void;
+  subscribe: (channel: string, callback: (data: any) => void) => () => void;
+  lastMessage: any;
 }
 
 const WebSocketContext = createContext<WebSocketContextType | undefined>(undefined);
 
-export function WebSocketProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<ConnectionStatus>('connecting');
-  const channelsRef = useRef<Map<string, RealtimeChannel>>(new Map());
+export function WebSocketProvider({ children, url }: { children: ReactNode; url?: string }) {
+  const [status, setStatus] = useState<ConnectionStatus>('disconnected');
+  const [socket, setSocket] = useState<WebSocket | null>(null);
+  const [lastMessage, setLastMessage] = useState<any>(null);
+  const [subscribers, setSubscribers] = useState<Map<string, Set<(data: any) => void>>>(new Map());
 
   useEffect(() => {
-    // Monitor overall connection status via a heartbeat channel
-    const heartbeat = supabase.channel('heartbeat')
-      .on('presence', { event: 'sync' }, () => setStatus('connected'))
-      .subscribe((s) => {
-        if (s === 'SUBSCRIBED') setStatus('connected');
-        else if (s === 'CLOSED') setStatus('disconnected');
-        else if (s === 'CHANNEL_ERROR') setStatus('error');
+    if (!url) return;
+    
+    const ws = new WebSocket(url);
+    
+    ws.onopen = () => setStatus('connected');
+    ws.onclose = () => setStatus('disconnected');
+    ws.onerror = () => setStatus('error');
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      setLastMessage(data);
+      const channelSubs = subscribers.get(data.channel);
+      channelSubs?.forEach(cb => cb(data));
+    };
+
+    setSocket(ws);
+    return () => ws.close();
+  }, [url]);
+
+  const send = useCallback((message: any) => {
+    if (socket?.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify(message));
+    }
+  }, [socket]);
+
+  const subscribe = useCallback((channel: string, callback: (data: any) => void) => {
+    setSubscribers(prev => {
+      const newMap = new Map(prev);
+      if (!newMap.has(channel)) newMap.set(channel, new Set());
+      newMap.get(channel)!.add(callback);
+      return newMap;
+    });
+
+    return () => {
+      setSubscribers(prev => {
+        const newMap = new Map(prev);
+        newMap.get(channel)?.delete(callback);
+        return newMap;
       });
-
-    return () => {
-      supabase.removeChannel(heartbeat);
     };
   }, []);
-
-  // Requires an explicit table to avoid wildcard subscriptions that flood the
-  // client with unrelated changes (and would otherwise leak data from any
-  // public table the RLS allows the user to read).
-  const subscribe = useCallback((
-    channelName: string,
-    options: SubscribeOptions,
-    callback: (payload: Record<string, unknown>) => void,
-  ) => {
-    const channel = supabase
-      .channel(channelName)
-      .on(
-        'postgres_changes' as any,
-        {
-          event: options.event ?? '*',
-          schema: 'public',
-          table: options.table,
-          ...(options.filter ? { filter: options.filter } : {}),
-        },
-        (payload: Record<string, unknown>) => {
-          callback(payload);
-        },
-      )
-      .subscribe();
-
-    channelsRef.current.set(channelName, channel);
-
-    return () => {
-      supabase.removeChannel(channel);
-      channelsRef.current.delete(channelName);
-    };
-  }, []);
-
-  const value = useMemo(() => ({ status, subscribe }), [status, subscribe]);
 
   return (
-    <WebSocketContext.Provider value={value}>
+    <WebSocketContext.Provider value={{ status, send, subscribe, lastMessage }}>
       {children}
     </WebSocketContext.Provider>
   );
 }
 
-export function useWebSocketContext() {
-  const ctx = useContext(WebSocketContext);
-  if (!ctx) throw new Error('useWebSocketContext must be used within WebSocketProvider');
-  return ctx;
+export function useWebSocket() {
+  const context = useContext(WebSocketContext);
+  if (!context) throw new Error('useWebSocket must be used within WebSocketProvider');
+  return context;
 }
