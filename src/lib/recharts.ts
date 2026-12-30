@@ -7,7 +7,7 @@
 // initialization order seen in production previews.
 import * as Recharts from 'recharts/lib';
 import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
-import type { LegendPayload, LegendProps, TooltipContentProps, TooltipPayload, TooltipPayloadEntry as RechartsTooltipPayloadEntry } from 'recharts';
+import type { LegendProps } from 'recharts';
 
 export const Area = Recharts.Area;
 export const AreaChart = Recharts.AreaChart;
@@ -32,7 +32,6 @@ export const Tooltip = Recharts.Tooltip;
 export const XAxis = Recharts.XAxis;
 export const YAxis = Recharts.YAxis;
 
-export type { LegendPayload, LegendProps, NameType, ValueType, TooltipContentProps, TooltipPayload };
-export type TooltipPayloadEntry = RechartsTooltipPayloadEntry;
+export type { LegendProps, NameType, ValueType };
 export type TooltipProps<TValue extends ValueType, TName extends NameType> =
   Recharts.TooltipProps<TValue, TName>;
