@@ -1,45 +1,33 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, ChevronLeft, PlayCircle, CheckCircle2, AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
+import { Package, ChevronLeft, PlayCircle, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { usePackagingQueue } from '@/features/packaging/hooks/usePackagingQueue';
 import { packagingService } from '@/features/packaging/services/packagingService';
 import { SlaBadge } from '@/features/packaging/components/SlaBadge';
-import { DelayReasonDialog } from '@/features/packaging/components/DelayReasonDialog';
 import { usePackagingSettings, computeSla } from '@/features/packaging/hooks/usePackagingSettings';
-import { usePackagingSlaOverrides } from '@/features/packaging/hooks/usePackagingSlaOverrides';
-import { TASK_STATUS_LABELS, type DelayReasonForm, type PackagingTaskStatus } from '@/features/packaging/types/packaging.schema';
+import { TASK_STATUS_LABELS, type PackagingTaskStatus } from '@/features/packaging/types/packaging.schema';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 const ACTIVE_STATUSES: PackagingTaskStatus[] = ['pending', 'in_triage', 'packaging'];
 
 export default function PackagingKioskPage() {
-  const { data: tasks = [], isLoading, error, refetch } = usePackagingQueue(ACTIVE_STATUSES);
+  const { data: tasks = [], isLoading, refetch } = usePackagingQueue(ACTIVE_STATUSES);
   const { data: settings } = usePackagingSettings();
-  const { data: slaOverrides } = usePackagingSlaOverrides();
   const [busyId, setBusyId] = useState<string | null>(null);
-  // R2.2 (RN): liberar para envio com o SLA vencido exige motivo, igual a tela
-  // de detalhe. Sem isso o quiosque era uma porta dos fundos: o operador
-  // despachava atrasado e o relatorio de atraso nunca sabia por que.
-  const [delayTask, setDelayTask] = useState<{ id: string; slaLabel: string } | null>(null);
 
   const sorted = useMemo(
     () => [...tasks].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()),
     [tasks],
   );
 
-  async function advance(
-    id: string,
-    next: PackagingTaskStatus,
-    label: string,
-    extra?: { delay_reason?: string; delay_category?: string; was_overdue?: boolean },
-  ) {
+  async function advance(id: string, next: PackagingTaskStatus, label: string) {
     setBusyId(id);
     try {
-      await packagingService.updateStatus(id, next, extra);
+      await packagingService.updateStatus(id, next);
       toast.success(`Tarefa marcada como ${label}`);
       await refetch();
     } catch (e) {
@@ -79,21 +67,6 @@ export default function PackagingKioskPage() {
           <div className="flex items-center justify-center py-24 text-muted-foreground">
             <Loader2 className="h-6 w-6 animate-spin mr-2" /> Carregando fila…
           </div>
-        ) : error ? (
-          /* Etapa 294: sem este ramo, a falha de leitura caia no "Fila zerada"
-             com o visto verde — no chao de fabrica o operador lia "nao tem nada
-             para fazer" quando na verdade a consulta falhou. */
-          <div className="flex flex-col items-center justify-center py-24 text-center">
-            <AlertTriangle className="h-16 w-16 text-destructive mb-4" />
-            <h2 className="text-2xl font-semibold text-destructive">Não foi possível carregar a fila</h2>
-            <p className="text-muted-foreground mt-2 text-lg">
-              Esta tela não está mostrando a fila real. Não é fila zerada: a leitura falhou.
-            </p>
-            <Button size="lg" variant="outline" className="mt-6" onClick={() => refetch()}>
-              <RefreshCw className="h-5 w-5 mr-2" />
-              Tentar novamente
-            </Button>
-          </div>
         ) : sorted.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <CheckCircle2 className="h-16 w-16 text-emerald-500 mb-4" />
@@ -107,9 +80,8 @@ export default function PackagingKioskPage() {
               const isBusy = busyId === task.id;
               const sla = settings
                 ? computeSla(
-                    { status: task.status, created_at: task.created_at, started_at: task.started_at, completed_at: task.completed_at ?? null, jobs: task.jobs },
+                    { status: task.status, created_at: task.created_at, started_at: task.started_at, completed_at: task.completed_at ?? null },
                     settings,
-                    slaOverrides,
                   )
                 : null;
               const nextAction: { status: PackagingTaskStatus; label: string; Icon: typeof PlayCircle } =
@@ -145,16 +117,7 @@ export default function PackagingKioskPage() {
                       size="lg"
                       className="h-16 text-lg"
                       disabled={isBusy}
-                      onClick={() => {
-                        if (nextAction.status === 'ready_to_ship' && sla?.level === 'overdue') {
-                          setDelayTask({
-                            id: task.id,
-                            slaLabel: `Elapsed ${sla.elapsedHours}h / SLA ${sla.slaHours}h.`,
-                          });
-                          return;
-                        }
-                        advance(task.id, nextAction.status, nextAction.label);
-                      }}
+                      onClick={() => advance(task.id, nextAction.status, nextAction.label)}
                     >
                       {isBusy ? (
                         <Loader2 className="h-6 w-6 animate-spin" />
@@ -183,22 +146,6 @@ export default function PackagingKioskPage() {
           </ul>
         )}
       </main>
-
-      <DelayReasonDialog
-        open={!!delayTask}
-        onOpenChange={(open) => { if (!open) setDelayTask(null); }}
-        slaLabel={delayTask?.slaLabel ?? ''}
-        submitting={!!delayTask && busyId === delayTask.id}
-        onConfirm={async (values: DelayReasonForm) => {
-          if (!delayTask) return;
-          await advance(delayTask.id, 'ready_to_ship', 'Pronto para envio', {
-            delay_reason: values.delay_reason,
-            delay_category: values.delay_category,
-            was_overdue: true,
-          });
-          setDelayTask(null);
-        }}
-      />
     </div>
   );
 }

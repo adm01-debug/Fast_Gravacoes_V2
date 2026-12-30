@@ -4,7 +4,6 @@
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useCallback, useEffect } from 'react';
-import { publishPreferences } from '../lib/notificationPreferencesStore';
 
 export interface NotificationChannel {
   email: boolean;
@@ -42,21 +41,6 @@ export interface NotificationPreferences {
   groupSimilar: boolean;
   soundEnabled: boolean;
   vibrationEnabled: boolean;
-  /**
-   * Etapa 198 — avisos disparados por tempo real (sino/push fora do React).
-   * Viviam num formato paralelo de `localStorage` que o app nunca lia; agora
-   * fazem parte da mesma preferência e são lidos por
-   * `lib/notificationPreferencesStore`.
-   */
-  realtimeAlerts: {
-    delayedJobs: boolean;
-    lowBuffer: boolean;
-    bottleneck: boolean;
-    statusChanges: boolean;
-    productionComplete: boolean;
-    goalAlerts: boolean;
-    oeeAlerts: boolean;
-  };
 }
 
 const DEFAULT_CATEGORIES: NotificationCategory[] = [
@@ -90,15 +74,6 @@ const DEFAULT_PREFERENCES: NotificationPreferences = {
   groupSimilar: true,
   soundEnabled: true,
   vibrationEnabled: true,
-  realtimeAlerts: {
-    delayedJobs: true,
-    lowBuffer: true,
-    bottleneck: true,
-    statusChanges: false,
-    productionComplete: false,
-    goalAlerts: true,
-    oeeAlerts: true,
-  },
 };
 
 const STORAGE_KEY = 'notification-preferences';
@@ -111,14 +86,7 @@ export function useNotificationPreferences() {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
-        const merged = {
-          ...DEFAULT_PREFERENCES,
-          ...parsed,
-          // Chave gravada por versão anterior pode não ter este bloco.
-          realtimeAlerts: { ...DEFAULT_PREFERENCES.realtimeAlerts, ...(parsed.realtimeAlerts ?? {}) },
-        };
-        setPreferences(merged);
-        publishPreferences(merged);
+        setPreferences({ ...DEFAULT_PREFERENCES, ...parsed });
       }
     } catch {
       // Use defaults
@@ -127,20 +95,8 @@ export function useNotificationPreferences() {
 
   const persist = useCallback((prefs: NotificationPreferences) => {
     setPreferences(prefs);
-    // Publica para os ouvintes de tempo real, que decidem fora do render.
-    publishPreferences(prefs);
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs)); } catch { /* quota exceeded or private browsing */ }
   }, []);
-
-  const toggleRealtimeAlert = useCallback(
-    (key: keyof NotificationPreferences['realtimeAlerts']) => {
-      persist({
-        ...preferences,
-        realtimeAlerts: { ...preferences.realtimeAlerts, [key]: !preferences.realtimeAlerts[key] },
-      });
-    },
-    [preferences, persist]
-  );
 
   const updateCategory = useCallback(
     (categoryId: string, updates: Partial<NotificationCategory>) => {
@@ -234,7 +190,6 @@ export function useNotificationPreferences() {
     toggleGroupSimilar,
     toggleSound,
     toggleVibration,
-    toggleRealtimeAlert,
     isDNDActive,
     shouldNotify,
     resetToDefaults,
