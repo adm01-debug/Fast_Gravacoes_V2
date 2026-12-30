@@ -51,28 +51,22 @@ function getDeviceInfo(): DeviceInfo {
     navigator.maxTouchPoints > 0 ||
     (nav.msMaxTouchPoints ?? 0) > 0;
 
-  // matchMedia nao existe em ambientes sem DOM real (SSR, jsdom de teste):
-  // sem a guarda o hook derrubava a arvore inteira da pagina.
-  const consultaMidia = (query: string): boolean =>
-    typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false;
-
   const isStandalone =
-    consultaMidia('(display-mode: standalone)') || nav.standalone === true;
+    window.matchMedia('(display-mode: standalone)').matches ||
+    nav.standalone === true;
 
-  const prefersReducedMotion = consultaMidia('(prefers-reduced-motion: reduce)');
+  const prefersReducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
 
   // Read safe-area insets via CSS custom properties that resolve env()
-  // Check if getComputedStyle and document.documentElement are available (SSR safety)
-  let safeAreaInsets = { top: 0, bottom: 0, left: 0, right: 0 };
-  if (typeof window !== 'undefined' && document.documentElement) {
-    const cs = getComputedStyle(document.documentElement);
-    safeAreaInsets = {
-      top: parseSafeAreaValue(cs.getPropertyValue('--safe-area-top')),
-      bottom: parseSafeAreaValue(cs.getPropertyValue('--safe-area-bottom')),
-      left: parseSafeAreaValue(cs.getPropertyValue('--safe-area-left')),
-      right: parseSafeAreaValue(cs.getPropertyValue('--safe-area-right')),
-    };
-  }
+  const cs = getComputedStyle(document.documentElement);
+  const safeAreaInsets = {
+    top: parseSafeAreaValue(cs.getPropertyValue('--safe-area-top')),
+    bottom: parseSafeAreaValue(cs.getPropertyValue('--safe-area-bottom')),
+    left: parseSafeAreaValue(cs.getPropertyValue('--safe-area-left')),
+    right: parseSafeAreaValue(cs.getPropertyValue('--safe-area-right')),
+  };
 
   return {
     isMobile: width < MOBILE_BREAKPOINT,
@@ -86,7 +80,7 @@ function getDeviceInfo(): DeviceInfo {
     pixelRatio: window.devicePixelRatio,
     isStandalone,
     prefersReducedMotion,
-    isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
+    isOnline: navigator.onLine,
   };
 }
 
@@ -130,14 +124,9 @@ export function useDevice(): DeviceInfo {
     };
 
     window.addEventListener('resize', throttledUpdate);
-    // Named handler so it can actually be removed on cleanup. The previous
-    // inline arrow could never be unregistered, leaking a listener on every
-    // mount of this widely-used hook.
-    let orientationTimer: ReturnType<typeof setTimeout> | null = null;
-    const handleOrientationChange = () => {
-      orientationTimer = setTimeout(throttledUpdate, 100);
-    };
-    window.addEventListener('orientationchange', handleOrientationChange);
+    window.addEventListener('orientationchange', () =>
+      setTimeout(throttledUpdate, 100)
+    );
 
     const handleOnline = () =>
       setDevice((prev) => (prev.isOnline ? prev : { ...prev, isOnline: true }));
@@ -146,10 +135,7 @@ export function useDevice(): DeviceInfo {
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
-    const motionQuery =
-      typeof window.matchMedia === 'function'
-        ? window.matchMedia('(prefers-reduced-motion: reduce)')
-        : null;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const handleMotionChange = (e: MediaQueryListEvent) => {
       setDevice((prev) =>
         prev.prefersReducedMotion === e.matches
@@ -157,16 +143,14 @@ export function useDevice(): DeviceInfo {
           : { ...prev, prefersReducedMotion: e.matches }
       );
     };
-    motionQuery?.addEventListener('change', handleMotionChange);
+    motionQuery.addEventListener('change', handleMotionChange);
 
     return () => {
       window.removeEventListener('resize', throttledUpdate);
-      window.removeEventListener('orientationchange', handleOrientationChange);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
-      motionQuery?.removeEventListener('change', handleMotionChange);
+      motionQuery.removeEventListener('change', handleMotionChange);
       if (throttleTimer) clearTimeout(throttleTimer);
-      if (orientationTimer) clearTimeout(orientationTimer);
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
@@ -174,14 +158,33 @@ export function useDevice(): DeviceInfo {
   return device;
 }
 
-// A.18b.131: restaram apenas as conveniencias com consumidor real
-// (AgendaView usa useIsMobile, PendingQueue usa useIsDesktop).
+// Convenience hooks
 export function useIsMobile(): boolean {
   const { isMobile } = useDevice();
   return isMobile;
 }
 
+export function useIsTablet(): boolean {
+  const { isTablet } = useDevice();
+  return isTablet;
+}
+
 export function useIsDesktop(): boolean {
   const { isDesktop } = useDevice();
   return isDesktop;
+}
+
+export function useIsTouch(): boolean {
+  const { isTouch } = useDevice();
+  return isTouch;
+}
+
+export function useOrientation(): 'portrait' | 'landscape' {
+  const { orientation } = useDevice();
+  return orientation;
+}
+
+export function usePrefersReducedMotion(): boolean {
+  const { prefersReducedMotion } = useDevice();
+  return prefersReducedMotion;
 }
