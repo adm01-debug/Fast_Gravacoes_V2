@@ -88,7 +88,7 @@ export function MachineTPMPanel({ machineId, onStartMaintenance, onOpenCreateSch
                 Próximas Manutenções
               </div>
               {onOpenCreateSchedule && (
-                <Button variant="ghost" size="icon-xs" onClick={onOpenCreateSchedule}>
+                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={onOpenCreateSchedule}>
                   <Plus className="h-4 w-4" />
                 </Button>
               )}
