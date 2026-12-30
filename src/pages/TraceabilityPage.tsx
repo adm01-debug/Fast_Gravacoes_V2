@@ -38,10 +38,7 @@ import LotGenealogyView from '@/components/traceability/LotGenealogyView';
 import { TraceabilityStatsCards } from '@/components/traceability/TraceabilityStatsCards';
 import { LotQRCode } from '@/components/traceability/LotQRCode';
 import { LotLabelPrint } from '@/components/traceability/LotLabelPrint';
-<<<<<<< HEAD
 import { CreateLotModal, type NewLotState } from '@/components/traceability/CreateLotModal';
-=======
->>>>>>> 5ff098a61 (fix: botao QR Lote volta a abrir a etiqueta (etapa 195))
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { BlockchainIntegrityCard } from '@/components/traceability/BlockchainIntegrityCard';
 import { ElectronicSignatureDialog } from '@/components/traceability/ElectronicSignatureDialog';
@@ -450,7 +447,6 @@ export default function TraceabilityPage() {
       {selectedLot && showGenealogyView && <LotGenealogyView lot={selectedLot} open={showGenealogyView} onClose={() => { setShowGenealogyView(false); setSelectedLot(null); }} />}
       {qrLot && <LotQRCode lot={qrLot} open={!!qrLot} onClose={() => setQrLot(null)} />}
       <LotLabelPrint lots={labelLots} open={labelLots.length > 0} onClose={() => setLabelLots([])} />
-<<<<<<< HEAD
       <CreateLotModal
         open={showCreateModal}
         onOpenChange={setShowCreateModal}
@@ -460,8 +456,6 @@ export default function TraceabilityPage() {
         onCreateLot={handleCreateLot}
         isPending={createLot.isPending}
       />
-=======
->>>>>>> 5ff098a61 (fix: botao QR Lote volta a abrir a etiqueta (etapa 195))
     </MainLayout>
   );
 }
