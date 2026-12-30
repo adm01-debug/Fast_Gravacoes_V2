@@ -1,8 +1,22 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireUserOrCronSecret } from "../_shared/cronAuth.ts";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+const ALLOWED_ORIGINS = [
+  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
+  'https://xxroejpvloldkmqdydar.lovableproject.com',
+].filter(Boolean);
+
+function getCorsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get('origin') || '';
+  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key, x-webhook-signature, x-forwarded-for, x-real-ip',
+    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
+    'Vary': 'Origin',
+  };
+}
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -20,34 +34,6 @@ serve(async (req) => {
   try {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
-
-    // requireUserOrCronSecret above accepts either an authenticated user or the
-    // cron secret. When a user session is presented, also enforce that the user
-    // holds the admin role — this endpoint recalculates data for the entire
-    // inventory and must not be callable by any signed-in user.
-    const authHeader = req.headers.get('authorization');
-    if (authHeader) {
-      const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-      const userClient = createClient(supabaseUrl, anonKey, {
-        global: { headers: { Authorization: authHeader } },
-      });
-      const { data: { user } } = await userClient.auth.getUser();
-      if (user) {
-        const { data: roleRows, error: roleError } = await supabase.from('user_roles')
-          .select('role').eq('user_id', user.id).in('role', ['admin']).limit(1);
-        if (roleError) {
-          console.error('[calculate-inventory-intelligence] Role query error:', roleError.message);
-          return new Response(JSON.stringify({ error: 'Internal server error' }), {
-            status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }
-          });
-        }
-        if (!roleRows || roleRows.length === 0) {
-          return new Response(JSON.stringify({ error: 'Insufficient permissions' }), {
-            status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }
-          });
-        }
-      }
-    }
 
     console.log('Starting inventory intelligence calculation...');
 
@@ -100,9 +86,9 @@ serve(async (req) => {
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });
 
-  } catch (error: unknown) {
+  } catch (error) {
     console.error('Error in inventory intelligence:', error);
-    return new Response(JSON.stringify({ error: 'Internal server error' }), {
+    return new Response(JSON.stringify({ error: error.message }), {
       status: 500,
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });
