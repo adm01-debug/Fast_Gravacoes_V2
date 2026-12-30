@@ -170,7 +170,7 @@ function MachineRealOEESection({ machineId }: { machineId: string }) {
 
   return (
     <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
-      <h4 className="text-xs font-bold mb-3 flex items-center justify-between">
+      <h3 className="text-xs font-bold mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Activity className="h-3.5 w-3.5" />
           Saúde em Tempo Real (OEE Real)
@@ -178,7 +178,7 @@ function MachineRealOEESection({ machineId }: { machineId: string }) {
         <Badge variant="outline" className="text-[10px] font-bold">
           {value(metrics?.oee)}
         </Badge>
-      </h4>
+      </h3>
       <div className="grid grid-cols-3 gap-4">
         <div className="text-center">
           <p className="text-[11px] text-muted-foreground uppercase mb-1">Disponibilidade</p>
