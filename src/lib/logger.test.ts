@@ -3,19 +3,30 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 // Mock the Supabase client so we can observe (and control) error_logs inserts.
 const insertMock = vi.fn();
 const getSessionMock = vi.fn();
+const onAuthStateChangeMock = vi.fn();
+// O logger assina o listener uma vez por modulo; guardamos o callback fora do
+// mock para sobreviver ao mockReset dos testes.
+let authCallback: ((event: string, session: unknown) => void) | null = null;
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: vi.fn(() => ({
       insert: insertMock,
     })),
     // Arrow de proposito: a fabrica do mock roda antes dos `const` acima.
-    auth: { getSession: (...args: unknown[]) => getSessionMock(...args) },
+    auth: {
+      getSession: (...args: unknown[]) => getSessionMock(...args),
+      onAuthStateChange: (callback: (event: string, session: unknown) => void) => {
+        authCallback = callback;
+        return onAuthStateChangeMock(callback);
+      },
+    },
   },
 }));
 
 import {
   logger,
   redactUrl,
+  resetarUsuarioEmCache,
   deveEnviarAlerta,
   resetarLimiteDeAlertas,
   ALERT_THROTTLE_MS,
@@ -39,7 +50,7 @@ describe('logger persistence', () => {
     // Mensagens de texto diferente: eventos iguais passam a ser agrupados pela
     // etapa 028, entao variar so o numero final nao daria tres linhas.
     logger.error('falha de conexao');
-    logger.warn('resposta lenta');
+    logger.error('resposta lenta');
     logger.error('fila cheia');
 
     // Nothing flushed synchronously (writes are deferred off the hot path).
@@ -58,7 +69,7 @@ describe('logger persistence', () => {
   // um teste deixou aberta continua valendo para o seguinte dentro da janela.
   it('collapses repeated identical events into one row with an occurrence counter', async () => {
     for (let i = 0; i < 10; i++) {
-      logger.warn(
+      logger.error(
         'Acesso negado (403): https://x.supabase.co/rest/v1/jobs',
         { status: 403 },
         'jobsService'
@@ -73,17 +84,18 @@ describe('logger persistence', () => {
   });
 
   it('keeps one row per component and level, and normalizes ids and numbers in the key', async () => {
-    logger.warn(
+    const consoleErr = vi.spyOn(console, 'error').mockImplementation(() => {});
+    logger.critical(
       'Job validation failed for ID 11111111-1111-1111-1111-111111111111',
       {},
       'jobsService'
     );
-    logger.warn(
+    logger.critical(
       'Job validation failed for ID 22222222-2222-2222-2222-222222222222',
       {},
       'jobsService'
     );
-    logger.warn(
+    logger.critical(
       'Job validation failed for ID 11111111-1111-1111-1111-111111111111',
       {},
       'authService'
@@ -99,21 +111,53 @@ describe('logger persistence', () => {
     expect(rows).toHaveLength(3);
     const sameComponent = rows.filter(
       (r: { component_name: string; metadata?: Record<string, unknown> }) =>
-        r.component_name === 'jobsService' && r.metadata?.level === 'warn'
+        r.component_name === 'jobsService' && r.metadata?.level === 'critical'
     );
     expect(sameComponent).toHaveLength(1);
     expect(sameComponent[0].metadata?.occurrences).toBe(2);
+    consoleErr.mockRestore();
   });
 
   it('opens a new row once the deduplication window has passed', async () => {
-    logger.warn('Lockout check returned error', {}, 'authService');
+    logger.error('Lockout check returned error', {}, 'authService');
     await vi.advanceTimersByTimeAsync(2100);
     await vi.advanceTimersByTimeAsync(61_000);
-    logger.warn('Lockout check returned error', {}, 'authService');
+    logger.error('Lockout check returned error', {}, 'authService');
     await vi.advanceTimersByTimeAsync(2100);
 
     expect(insertMock).toHaveBeenCalledTimes(2);
     expect(insertMock.mock.calls[1][0]).toHaveLength(1);
+  });
+
+  it('A.23.4: continuacao na mesma janela apos o flush vira uma linha-resumo, nao uma linha por evento', async () => {
+    logger.error('Falha persistente de conexao');
+    await vi.advanceTimersByTimeAsync(2100);
+    expect(insertMock).toHaveBeenCalledTimes(1);
+    expect(insertMock.mock.calls[0][0][0].message).toBe('Falha persistente de conexao');
+
+    insertMock.mockClear();
+    for (let i = 0; i < 3; i++) logger.error('Falha persistente de conexao');
+    // Nada sai durante a janela: a linha-resumo so fecha no fim dela.
+    await vi.advanceTimersByTimeAsync(61_000);
+
+    expect(insertMock).toHaveBeenCalledTimes(1);
+    const resumo = insertMock.mock.calls[0][0];
+    expect(resumo).toHaveLength(1);
+    // 1 da primeira descarga + 3 depois dela: o resumo fecha a janela inteira.
+    expect(resumo[0].metadata?.occurrences).toBe(4);
+    expect(resumo[0].metadata?.resumo).toBe(true);
+  });
+
+  it('nao persiste warn: fica no console e no historico em memoria', async () => {
+    // `warn` era 1,3 GB de `error_logs` num banco de 1,4 GB.
+    logger.clearHistory();
+    logger.warn('aviso que nao vai para o banco', {}, 'volumeDeLogs');
+    await vi.advanceTimersByTimeAsync(2100);
+
+    expect(insertMock).not.toHaveBeenCalled();
+    expect(logger.getErrorHistory()[0]?.message).toBe(
+      'aviso que nao vai para o banco'
+    );
   });
 
   it('does not recurse when the error_logs insert itself fails', async () => {
@@ -298,6 +342,9 @@ describe('logger carimbo de user_id', () => {
     vi.useFakeTimers();
     insertMock.mockReset();
     insertMock.mockResolvedValue({ error: null });
+    resetarUsuarioEmCache();
+    onAuthStateChangeMock.mockReset();
+    onAuthStateChangeMock.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
     getSessionMock.mockReset();
   });
 
@@ -322,5 +369,32 @@ describe('logger carimbo de user_id', () => {
 
     expect(insertMock).toHaveBeenCalledTimes(1);
     expect(insertMock.mock.calls[0][0][0].user_id).toBe('user-123');
+  });
+
+  it('A.20.61: troca o dono carimbado quando a sessao muda sem recarregar a aba', async () => {
+    getSessionMock.mockResolvedValue({
+      data: { session: { user: { id: 'user-123' } } },
+    });
+    logger.error('evento do primeiro usuario');
+    await vi.advanceTimersByTimeAsync(2100);
+    expect(insertMock.mock.calls[0][0][0].user_id).toBe('user-123');
+
+    // Painel aberto: o outro usuario sai sem recarregar a pagina.
+    const callback = authCallback;
+    expect(callback).toBeTypeOf('function');
+    getSessionMock.mockResolvedValue({ data: { session: null } });
+    callback?.('SIGNED_OUT', null);
+
+    insertMock.mockClear();
+    logger.error('evento depois do logout');
+    await vi.advanceTimersByTimeAsync(2100);
+    expect(insertMock.mock.calls[0][0][0].user_id ?? null).toBeNull();
+
+    callback?.('SIGNED_IN', { user: { id: 'user-456' } });
+
+    insertMock.mockClear();
+    logger.error('evento do segundo usuario');
+    await vi.advanceTimersByTimeAsync(2100);
+    expect(insertMock.mock.calls[0][0][0].user_id).toBe('user-456');
   });
 });

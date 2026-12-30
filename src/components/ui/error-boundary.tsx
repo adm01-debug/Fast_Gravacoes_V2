@@ -1,7 +1,8 @@
-import { Component, ErrorInfo, ReactNode } from 'react';
+import { ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Home, Activity } from 'lucide-react';
 import { Button } from './button';
 import { registrarErroNoBanco, reportarErroDeBoundary } from '@/components/error/boundaryTelemetry';
+import { ErrorBoundaryBase } from '@/components/error/boundaryBase';
 
 interface Props {
   children: ReactNode;
@@ -9,25 +10,12 @@ interface Props {
   componentName?: string;
 }
 
-interface State {
-  hasError: boolean;
-  error: Error | null;
-  errorInfo: ErrorInfo | null;
-}
-
-export class ErrorBoundary extends Component<Props, State> {
+export class ErrorBoundary extends ErrorBoundaryBase<Props> {
   public static readonly displayName = 'ErrorBoundary';
-  constructor(props: Props) {
-    super(props);
-    this.state = { hasError: false, error: null, errorInfo: null };
-  }
-
-  static getDerivedStateFromError(error: Error): Partial<State> {
-    return { hasError: true, error };
-  }
+  protected readonly defaultNome = 'Unknown Component';
 
   async componentDidCatch(error: Error, errorInfo: ErrorInfo): Promise<void> {
-    this.setState({ errorInfo });
+    this.guardarInfo(errorInfo);
 
     // Log síncrono primeiro: o insert em error_logs abaixo é best-effort e
     // falha silenciosamente offline, então sem isso o erro real nunca chega
@@ -67,7 +55,7 @@ export class ErrorBoundary extends Component<Props, State> {
     );
 
     // Automatically log error to database
-    await registrarErroNoBanco(this.props.componentName || 'Unknown Component', error, errorInfo);
+    await registrarErroNoBanco(this.nome, error, errorInfo);
   }
 
   handleReload = (): void => {
@@ -79,11 +67,10 @@ export class ErrorBoundary extends Component<Props, State> {
   };
 
   handleRetry = (): void => {
-    this.setState({ hasError: false, error: null, errorInfo: null });
+    this.resetar();
   };
 
-  render(): ReactNode {
-    if (this.state.hasError) {
+  protected renderErro(error: Error | null): ReactNode {
       if (this.props.fallback) {
         return this.props.fallback;
       }
@@ -104,7 +91,7 @@ export class ErrorBoundary extends Component<Props, State> {
               </p>
             </div>
 
-            {this.state.error && (
+            {error && (
               <div className="bg-destructive/5 border border-destructive/20 rounded-lg p-4 text-left space-y-2">
                 <p className="text-sm text-destructive font-semibold">
                   Ocorreu um erro interno. Os detalhes foram registrados para análise.
@@ -140,8 +127,5 @@ export class ErrorBoundary extends Component<Props, State> {
           </div>
         </div>
       );
-    }
-
-    return this.props.children;
   }
 }
