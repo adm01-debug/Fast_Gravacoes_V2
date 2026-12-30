@@ -1,7 +1,6 @@
 import { useState, useMemo, useCallback } from 'react';
-import { DbMachine, DbTechnique } from '@/features/jobs';
-import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
-
+import { DbMachine, Technique } from '@/features/jobs';
+import type { MaintenanceSchedule, MaintenanceRecord } from '@/features/maintenance/hooks/types';
 
 import { MainLayout } from '@/components/layout/MainLayout';
 import { cn } from '@/lib/utils';
@@ -513,7 +512,7 @@ function MachineHistoryTab({ machineId }: { machineId: string }) {
     fromDate: period.fromDate,
     toDate: period.toDate,
   });
-  const { exportAuditTrail } = useDataExport('machines');
+  const { exportAuditTrail } = useDataExport('machines' as any);
 
   const handleExport = useCallback((format: 'csv' | 'pdf') => {
     exportAuditTrail({
@@ -559,10 +558,10 @@ function MachineHistoryTab({ machineId }: { machineId: string }) {
   );
 }
 
-function FactoryHeatmap({ machines, techniques }: { machines: DbMachine[]; techniques: DbTechnique[] }) {
+function FactoryHeatmap({ machines, techniques }: { machines: any[]; techniques: any[] }) {
   const { jobs } = useSchedulingData();
 
-  const getHeatColor = (machine: DbMachine) => {
+  const getHeatColor = (machine: any) => {
     if (!machine.is_active) return 'bg-slate-200 dark:bg-slate-800 opacity-40';
 
     // Count jobs in production for this machine
@@ -579,8 +578,7 @@ function FactoryHeatmap({ machines, techniques }: { machines: DbMachine[]; techn
     return 'bg-success shadow-[0_0_10px_rgba(16,185,129,0.2)]';
   };
 
-  const getMachineStats = (machine: DbMachine) => {
-
+  const getMachineStats = (machine: any) => {
     const machineJobs = jobs.filter(j => j.machine_id === machine.id);
     const productionCount = machineJobs.filter(j => j.status === 'production').length;
     const today = new Date().toISOString().split('T')[0];
