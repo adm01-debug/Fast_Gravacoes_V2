@@ -11,6 +11,7 @@ import { useMLPredictionNotifications } from '@/hooks/useMLPredictionNotificatio
 import { MLPredictionCard } from '@/components/ml/MLPredictionCard';
 import { MLRiskDistributionChart } from '@/components/ml/MLRiskDistributionChart';
 import { MLNotificationSettings } from '@/components/ml/MLNotificationSettings';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
 export default function MLPredictionsDashboard() {
   const {
@@ -49,10 +50,12 @@ export default function MLPredictionsDashboard() {
       </Helmet>
 
       <div className="space-y-6">
+        <Breadcrumbs />
+        
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-display font-bold flex items-center gap-3">
+            <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3">
               <Brain className="h-8 w-8 text-primary" />
               Machine Learning Preditivo
             </h1>
