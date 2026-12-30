@@ -1,4 +1,4 @@
-import { JobStatus } from '@/types/job';
+import { JobStatus } from '@/types/scheduling';
 import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -99,13 +99,6 @@ const statusConfig: Record<JobStatus, {
     bgClass: 'bg-indigo-500/20 dark:bg-indigo-500/10',
     textClass: 'text-indigo-600 dark:text-indigo-400',
     glowClass: 'dark:shadow-[0_0_12px_hsl(240_80%_60%/0.3)]',
-  },
-  packaging: {
-    label: 'Embalagem',
-    icon: Archive,
-    bgClass: 'bg-cyan-500/20 dark:bg-cyan-500/10',
-    textClass: 'text-cyan-600 dark:text-cyan-400',
-    glowClass: 'dark:shadow-[0_0_12px_hsl(190_80%_60%/0.35)]',
   },
 };
 
