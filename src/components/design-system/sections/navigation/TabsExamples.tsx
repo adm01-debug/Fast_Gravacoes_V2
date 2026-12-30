@@ -12,7 +12,7 @@ export function TabsExamples() {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tabs Padrão</h4>
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tabs Padrão</h3>
           <Tabs defaultValue="tab1" className="w-full">
             <TabsList><TabsTrigger value="tab1">Conta</TabsTrigger><TabsTrigger value="tab2">Senha</TabsTrigger><TabsTrigger value="tab3">Notificações</TabsTrigger></TabsList>
             <TabsContent value="tab1" className="p-4 border rounded-lg mt-2"><p className="text-sm text-muted-foreground">Conteúdo da aba Conta</p></TabsContent>
@@ -21,7 +21,7 @@ export function TabsExamples() {
           </Tabs>
         </div>
         <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tabs com Ícones</h4>
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tabs com Ícones</h3>
           <Tabs defaultValue="overview" className="w-full">
             <TabsList>
               <TabsTrigger value="overview" className="flex items-center gap-2"><LayoutGrid className="h-4 w-4" />Visão Geral</TabsTrigger>
@@ -34,7 +34,7 @@ export function TabsExamples() {
           </Tabs>
         </div>
         <div className="space-y-3">
-          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tabs com Gradiente</h4>
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tabs com Gradiente</h3>
           <Tabs defaultValue="home" className="w-full">
             <TabsList className="flex flex-wrap gap-2 h-auto p-1">
               {['Home', 'Produtos', 'Pedidos', 'Clientes'].map(t => (
@@ -47,7 +47,7 @@ export function TabsExamples() {
           </Tabs>
         </div>
         <div className="space-y-4 pt-4 border-t">
-          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
+          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h3>
           <CodeBlock label="Tabs" code={`<Tabs defaultValue="tab1">
   <TabsList>
     <TabsTrigger value="tab1">Aba 1</TabsTrigger>
