@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
+import { parseDateOnly, formatDateOnly } from '@/lib/dateUtils';
 import { useSchedulingData } from '@/features/jobs';
 import { DbJob, DbMachine, DbTechnique } from '@/features/jobs';
+import { useABCCosts } from '@/hooks/useABCCosts';
+import { useBusinessConfig } from '@/features/admin';
 
 // Data validation helpers
 function isValidJob(job: DbJob): boolean {
@@ -159,6 +162,14 @@ const DEFAULT_TARGETS: KPITargets = {
 
 export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITargets>): { data: KPIData | null; isLoading: boolean } {
   const { jobs, techniques, machines, isLoading } = useSchedulingData();
+  const { averageUnitCost } = useABCCosts();
+  const { getConfig } = useBusinessConfig();
+  // business_config aceita qualquer valor — coage e valida para não
+  // propagar NaN/negativo nos painéis de receita.
+  const pricePerPiece = (() => {
+    const n = Number(getConfig('price_per_piece', 2.5));
+    return Number.isFinite(n) && n > 0 ? n : 2.5;
+  })();
 
   const data = useMemo(() => {
     if (!jobs || !techniques || !machines) return null;
@@ -181,7 +192,7 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
     // Current Period Filter
     const currentPeriodFilter = (job: DbJob) => {
       if (period === 'all') return true;
-      const jobDate = new Date(job.scheduled_date || job.created_at);
+      const jobDate = parseDateOnly(job.scheduled_date || job.created_at) ?? now;
       const diffDays = (now.getTime() - jobDate.getTime()) / (1000 * 60 * 60 * 24);
       return diffDays >= 0 && diffDays <= daysCount;
     };
@@ -189,7 +200,7 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
     // Previous Period Filter
     const previousPeriodFilter = (job: DbJob) => {
       if (period === 'all') return false;
-      const jobDate = new Date(job.scheduled_date || job.created_at);
+      const jobDate = parseDateOnly(job.scheduled_date || job.created_at) ?? now;
       const diffDays = (now.getTime() - jobDate.getTime()) / (1000 * 60 * 60 * 24);
       return diffDays > daysCount && diffDays <= (daysCount * 2);
     };
@@ -200,7 +211,8 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
       const rate = total > 0 ? (completed / total) * 100 : 0;
       const totalPcs = jobList.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.quantity), 0);
       const lostPcs = jobList.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.lost_pieces), 0);
-      const prodPcs = jobList.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.produced_quantity ?? j.quantity), 0);
+      // Null produced_quantity means "not recorded" — not "fully produced".
+      const prodPcs = jobList.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.produced_quantity ?? 0), 0);
       const lRate = (prodPcs + lostPcs) > 0 ? (lostPcs / (prodPcs + lostPcs)) * 100 : 0;
 
       // Real occupancy calculation for comparison
@@ -228,7 +240,7 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
       volumeDiff: prevStats.totalPcs > 0 ? ((currentStats.totalPcs - prevStats.totalPcs) / prevStats.totalPcs) * 100 : 0
     };
 
-    const today = now.toISOString().split('T')[0];
+    const today = formatDateOnly(now);
     const totalJobs = validJobs.length;
     const completedJobs = currentStats.completed;
     const inProgressJobs = validJobs.filter(j => j.status === 'production').length;
@@ -236,7 +248,7 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
     const totalPieces = currentStats.totalPcs;
     const completedPieces = validJobs
       .filter(j => ['finished', 'production'].includes(j.status))
-      .reduce((sum, j) => sum + sanitizeNumber(j.produced_quantity ?? j.quantity), 0);
+      .reduce((sum, j) => sum + sanitizeNumber(j.produced_quantity ?? 0), 0);
     const lostPieces = currentStats.lostPcs;
     const lossRate = currentStats.lossRate;
 
@@ -253,7 +265,10 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
       const completed = machineJobs.filter(j => j.status === 'finished');
       const totalPcs = machineJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.quantity), 0);
       const lostPcs = machineJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.lost_pieces), 0);
-      const machineTotalAttempted = totalPcs + lostPcs;
+      // Use produced_quantity (not planned quantity) as the base for loss-rate so
+      // the denominator reflects pieces actually processed, not planned pieces.
+      const producedPcs = machineJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.produced_quantity ?? 0), 0);
+      const machineAttempted = producedPcs + lostPcs;
       return {
         machineId: machine.id,
         machineName: machine.name,
@@ -262,12 +277,12 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
         completedJobs: completed.length,
         totalPieces: totalPcs,
         lostPieces: lostPcs,
-        lossRate: machineTotalAttempted > 0 ? (lostPcs / machineTotalAttempted) * 100 : 0,
+        lossRate: machineAttempted > 0 ? (lostPcs / machineAttempted) * 100 : 0,
         avgDuration: machineJobs.length > 0
           ? machineJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.estimated_duration), 0) / machineJobs.length
           : 0,
       };
-    }).filter((m: any) => m.jobCount > 0);
+    }).filter(m => m.jobCount > 0);
 
     const productivityByTechnique = validTechniques.map((technique: DbTechnique) => {
       const techJobs = validJobs.filter(j => j.technique_id === technique.id);
@@ -287,43 +302,45 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
         avgDuration: techJobs.length > 0 ? techJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.estimated_duration), 0) / techJobs.length : 0,
         occupancyRate: techMachines.length > 0 ? (busyMachines / techMachines.length) * 100 : 0,
       };
-    }).filter((t: any) => t.jobCount > 0);
+    }).filter(t => t.jobCount > 0);
 
     const averageOccupancy = productivityByTechnique.length > 0
-      ? productivityByTechnique.reduce((sum: number, t: any) => sum + t.occupancyRate, 0) / productivityByTechnique.length
+      ? productivityByTechnique.reduce((sum: number, t) => sum + t.occupancyRate, 0) / productivityByTechnique.length
       : 0;
 
     // Removido random para manter integridade
 
     const products = Array.from(new Set(validJobs.map((j: DbJob) => j.product).filter(Boolean)));
-    const productivityByProduct = products.map((productName: string | null) => {
+    const productivityByProduct = (products as string[]).map((productName: string) => {
       const productJobs = validJobs.filter(j => j.product === productName);
       const totalPcs = productJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.quantity), 0);
       const lostPcs = productJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.lost_pieces), 0);
+      const producedPcs = productJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.produced_quantity ?? 0), 0);
       return {
-        productName: productName!,
+        productName: productName,
         jobCount: productJobs.length,
         totalPieces: totalPcs,
-        lossRate: (totalPcs + lostPcs) > 0 ? (lostPcs / (totalPcs + lostPcs)) * 100 : 0,
+        lossRate: (producedPcs + lostPcs) > 0 ? (lostPcs / (producedPcs + lostPcs)) * 100 : 0,
         avgDuration: productJobs.length > 0 ? productJobs.reduce((sum: number, j: DbJob) => sum + sanitizeNumber(j.estimated_duration), 0) / productJobs.length : 0,
       };
-    }).sort((a: any, b: any) => b.totalPieces - a.totalPieces);
+    }).sort((a, b) => b.totalPieces - a.totalPieces);
 
+    // Flat rolling-average forecast — no sinusoidal noise that would fabricate
+    // a meaningful pattern from a fixed mathematical function.
+    const dailyAvgPieces = totalPieces / (daysCount || 1);
     const predictions: KPIPrediction[] = Array.from({ length: 7 }, (_, i) => {
       const date = new Date();
       date.setDate(date.getDate() + i + 1);
-      // Use logic-based variance instead of pure random for reliability
-      const dayFactor = 1 + (Math.sin(i) * 0.1); 
       return {
         date: date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
-        estimatedVolume: Math.round((totalPieces / (daysCount || 1)) * dayFactor),
-        estimatedLossRate: Math.max(0.5, lossRate * dayFactor),
+        estimatedVolume: Math.round(dailyAvgPieces),
+        estimatedLossRate: Math.max(0.5, lossRate),
         confidence: 0.9 - (i * 0.05)
       };
     });
 
     const anomalies: KPIAnomaly[] = [];
-    productivityByMachine.forEach((m: any) => {
+    productivityByMachine.forEach((m) => {
       if (m.lossRate > targets.lossRate * 2.5) {
         anomalies.push({
           id: `loss-m-${m.machineId}`,
@@ -364,25 +381,30 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
     const performanceHistory = Array.from({ length: historyDays }, (_, i) => {
       const date = new Date();
       date.setDate(date.getDate() - (historyDays - 1 - i));
-      const variance = 1.0; // Mantendo estável se não houver dados históricos suficientes
+      const dayKey = formatDateOnly(date);
+      // Um job conta em um único dia: scheduled_date (DATE local) quando existe;
+      // senão a data local do created_at (timestamptz — o prefixo ISO seria UTC
+      // e misturaria dois calendários no mesmo OR).
+      const dayJobs = validJobsAll.filter(j =>
+        (j.scheduled_date || (j.created_at ? formatDateOnly(new Date(j.created_at)) : '')) === dayKey
+      );
+      const dayStats = calculateStats(dayJobs);
       return {
         date: date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
-        efficiency: Math.min(100, averageOccupancy * variance),
-        productivity: Math.round((totalPieces / (daysCount || 1)) * variance),
-        lossRate: Math.max(0, lossRate * (0.6 + Math.random() * 0.8)),
+        efficiency: dayJobs.length > 0 ? dayStats.occupancyRate : averageOccupancy,
+        productivity: dayJobs.reduce((s, j) => s + sanitizeNumber(j.produced_quantity ?? 0), 0),
+        lossRate: dayStats.lossRate,
       };
     });
 
-    const totalAttemptedPieces = totalPieces + lostPieces;
-    const globalLossRate = totalAttemptedPieces > 0 ? (lostPieces / totalAttemptedPieces) * 100 : 0;
-
     return {
       totalJobs, completedJobs, inProgressJobs, delayedJobs, totalPieces, completedPieces, lostPieces,
-      lossRate: globalLossRate, averageOccupancy,
+      // currentStats.lossRate already uses produced_quantity + lost_pieces as the denominator
+      lossRate, averageOccupancy,
       productivityByMachine, productivityByTechnique, productivityByProduct, todayStats, performanceHistory, comparison, predictions, anomalies, targets,
-      estimatedRevenue: completedPieces * 2.5, costOfLosses: lostPieces * 1.8,
+      estimatedRevenue: completedPieces * pricePerPiece, costOfLosses: lostPieces * averageUnitCost,
     };
-  }, [jobs, techniques, machines, period, customTargets]);
+  }, [jobs, techniques, machines, period, customTargets, averageUnitCost, pricePerPiece]);
 
   return { data, isLoading };
 }
