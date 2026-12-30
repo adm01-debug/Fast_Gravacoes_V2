@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 278,
+ "migrations": 275,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -84,7 +84,6 @@
   "increment_sheet_view_count",
   "increment_technical_sheet_version",
   "insert_csp_report_dedup",
-  "list_login_lockouts",
   "log_job_status_change",
   "log_security_violation",
   "log_technical_sheet_change",
@@ -107,8 +106,6 @@
   "record_packaging_defect",
   "refresh_machine_health_metrics",
   "refresh_operator_rankings",
-  "release_login_lockout",
-  "resolve_kpi_alert",
   "rollback_inventory_stock",
   "rollup_cron_p95_daily",
   "save_tpm_checklist_snapshot",
@@ -2763,11 +2760,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "daily_summaries": {
    "colunas": {
@@ -3255,7 +3252,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [
     "health-monitor"
    ],
@@ -5714,11 +5711,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": false
+   "nao_usada": true
   },
   "login_audit": {
    "colunas": {

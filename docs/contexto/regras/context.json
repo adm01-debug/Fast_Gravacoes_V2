@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8335b0288f888f49ec99339e70a26e1bc34df358",
+  "sha": "267f1a5b0ebc9f3ace4f7763decd532ac25a32cf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-27 00:23 UTC",
-  "files_total": 1670,
-  "code_files": 1474,
-  "code_lines": 218132
+  "generated_at": "2026-11-26 20:33 UTC",
+  "files_total": 1652,
+  "code_files": 1456,
+  "code_lines": 216252
  },
  "version": "1.3.2",
- "facts_hash": "2faabee454804fbc",
+ "facts_hash": "87fb06a46888f8d9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,9 +279,9 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".tsx": 694,
-   ".ts": 427,
-   ".sql": 286,
+   ".tsx": 687,
+   ".ts": 419,
+   ".sql": 283,
    ".mjs": 50,
    ".py": 13,
    ".js": 4
@@ -9935,7 +9935,7 @@
      }
     ],
     "constraints": [
-     "constraint tpm_notification_logs_status_check CHECK (status = ANY (ARRAY['success'::text, 'failure'::text, 'provider_not_configured'::text]))"
+     "constraint tpm_notification_logs_status_check CHECK (status = ANY (ARRAY['success'::text, 'failure'::text]))"
     ],
     "src": "docs/contexto/supabase/snapshot.json",
     "comment": "",
@@ -19860,9 +19860,6 @@
    "supabase/migrations/20261129200000_security_events_severidade_cliente.sql",
    "supabase/migrations/20261129210000_production_losses_contador_atomico.sql",
    "supabase/migrations/20261129230000_restore_increment_sheet_view_count_execute.sql",
-   "supabase/migrations/20261129231500_kpi_alerts_resolve.sql",
-   "supabase/migrations/20261129233000_login_lockouts_admin.sql",
-   "supabase/migrations/20261129234500_tpm_log_status_provider_not_configured.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -21920,54 +21917,6 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261129230000_restore_increment_sheet_view_count_execute.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "resolve_kpi_alert",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261129231500_kpi_alerts_resolve.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "resolve_kpi_alert",
-    "objkind": "function",
-    "roles": "anon, PUBLIC",
-    "src": "supabase/migrations/20261129231500_kpi_alerts_resolve.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "list_login_lockouts",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261129233000_login_lockouts_admin.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "release_login_lockout",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261129233000_login_lockouts_admin.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "list_login_lockouts",
-    "objkind": "function",
-    "roles": "anon, PUBLIC",
-    "src": "supabase/migrations/20261129233000_login_lockouts_admin.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "release_login_lockout",
-    "objkind": "function",
-    "roles": "anon, PUBLIC",
-    "src": "supabase/migrations/20261129233000_login_lockouts_admin.sql"
    }
   ],
   "raises": [
@@ -23519,7 +23468,6 @@
      "job_status_audit",
      "job_status_history",
      "jobs",
-     "kpi_alerts",
      "lot_components",
      "lot_movements",
      "lot_quality_inspections",
@@ -23578,7 +23526,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 220
+    "deps_count": 218
    },
    {
     "path": "",
@@ -25326,7 +25274,6 @@
      "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
-     "csp_violation_reports",
      "daily_summaries",
      "dashboard_presets",
      "efficiency_alert_history",
@@ -25392,7 +25339,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 218
+    "deps_count": 214
    },
    {
     "path": "",
@@ -25560,7 +25507,6 @@
     "tables_transitive": [
      "cron_health_history",
      "cron_p95_daily",
-     "edge_health_history",
      "efficiency_alert_history",
      "error_logs",
      "jobs",
@@ -25593,7 +25539,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 123
+    "deps_count": 121
    },
    {
     "path": "",
@@ -27473,7 +27419,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 595,
+  "components_count": 588,
   "hooks": [
    {
     "name": "useContacts",
@@ -27656,10 +27602,6 @@
     "file": "src/features/admin/hooks/useCronP95Daily.ts"
    },
    {
-    "name": "useCspViolationReports",
-    "file": "src/features/admin/hooks/useCspViolationReports.ts"
-   },
-   {
     "name": "useDashboardPresets",
     "file": "src/features/admin/hooks/useDashboardPresets.ts"
    },
@@ -27678,10 +27620,6 @@
    {
     "name": "useDetailedAuditTrail",
     "file": "src/features/admin/hooks/useDetailedAuditTrail.ts"
-   },
-   {
-    "name": "useEdgeHealthHistory",
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.ts"
    },
    {
     "name": "useFeatureFlags",
@@ -27714,10 +27652,6 @@
    {
     "name": "useToggleCountryRule",
     "file": "src/features/admin/hooks/useGeoBlocking.ts"
-   },
-   {
-    "name": "useLoginLockouts",
-    "file": "src/features/admin/hooks/useLoginLockouts.ts"
    },
    {
     "name": "useMonitoringData",
@@ -27806,10 +27740,6 @@
    {
     "name": "useExecutiveDashboard",
     "file": "src/features/analytics/hooks/useExecutiveDashboard.ts"
-   },
-   {
-    "name": "useKPIAlerts",
-    "file": "src/features/analytics/hooks/useKPIAlerts.ts"
    },
    {
     "name": "useKPIs",
@@ -29140,8 +29070,8 @@
   },
   {
    "module": "src/features/admin",
-   "files": 74,
-   "lines": 9324,
+   "files": 62,
+   "lines": 7909,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -29151,10 +29081,8 @@
     "business_config",
     "cron_health_history",
     "cron_p95_daily",
-    "csp_violation_reports",
     "daily_summaries",
     "dashboard_presets",
-    "edge_health_history",
     "error_logs",
     "feature_flags",
     "geo_blocking_logs",
@@ -29183,13 +29111,10 @@
     "CronHealthCard.tsx: CronHealthCard",
     "CronHealthHistoryCard.tsx: CronHealthHistoryCard",
     "CronP95TrendCard.tsx: CronP95TrendCard",
-    "EdgeHealthCard.tsx: EdgeHealthCard",
     "SystemMetricsCard.tsx: SystemMetricsCard",
     "ActiveDevicesPanel.tsx: ActiveDevicesPanel",
     "BlockedIPsPanel.tsx: BlockedIPsPanel",
-    "CspViolationsPanel.tsx: CspViolationsPanel",
     "GeoBlockingSettings.tsx: GeoBlockingSettings",
-    "LoginLockoutsPanel.tsx: LoginLockoutsPanel",
     "MFAEnroll.tsx: MFAEnroll",
     "MFASettings.tsx: MFASettings",
     "PermissionManager.tsx: PermissionManager",
@@ -29209,10 +29134,13 @@
     "useCronHealth.ts: cronHealthRowSchema, CronHealthRow, CRON_FAILURE_ALERT_THRESHOLD, useCronHealth, isCronCritical",
     "useCronHealthHistory.ts: cronHealthHistoryRowSchema, CronHealthHistoryRow, CronHealthTrend, percentile, useCronHealthHistory",
     "useCronP95Daily.ts: cronP95DailyRowSchema, CronP95DailyRow, CronP95DailySeries, median, computeDrift, useCronP95Daily",
-    "useCspViolationReports.ts: cspReportSchema, CspReport, CSP_SELECT, CSP_DIRECTIVE_LABELS, CSP_INLINE_SOURCES, cspDirective",
     "useDashboardPresets.ts: DashboardPreset, useDashboardPresets",
     "useDashboardSettings.ts: useDashboardSettings",
-    "useDataExport.ts: ExportFormat, ExportOptions, AuditExportFilters, useDataExport"
+    "useDataExport.ts: ExportFormat, ExportOptions, AuditExportFilters, useDataExport",
+    "useDataImport.ts: ImportColumn, ImportPreview, ImportResult, useDataImport",
+    "useDetailedAuditTrail.ts: JobStatusAudit, MachineEventAudit, useDetailedAuditTrail",
+    "useFeatureFlags.ts: FeatureFlag, useFeatureFlags",
+    "useGeoBlocking.ts: GeoBlockingSettings, GeoBlockingRule, GeoBlockingLog, COMMON_COUNTRIES, useGeoBlockingSettings, useGeoBlockingRules"
    ],
    "docs": [
     "ActiveDevicesPanel.tsx: eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
@@ -29257,17 +29185,11 @@
     "src/features/admin/components/monitoring/CronHealthCard.tsx",
     "src/features/admin/components/monitoring/CronHealthHistoryCard.tsx",
     "src/features/admin/components/monitoring/CronP95TrendCard.tsx",
-    "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
-    "src/features/admin/components/monitoring/EdgeHealthCard.tsx",
     "src/features/admin/components/monitoring/SystemMetricsCard.test.tsx",
     "src/features/admin/components/monitoring/SystemMetricsCard.tsx",
     "src/features/admin/components/security/ActiveDevicesPanel.tsx",
     "src/features/admin/components/security/BlockedIPsPanel.tsx",
-    "src/features/admin/components/security/CspViolationsPanel.test.tsx",
-    "src/features/admin/components/security/CspViolationsPanel.tsx",
     "src/features/admin/components/security/GeoBlockingSettings.tsx",
-    "src/features/admin/components/security/LoginLockoutsPanel.test.tsx",
-    "src/features/admin/components/security/LoginLockoutsPanel.tsx",
     "src/features/admin/components/security/MFAEnroll.tsx",
     "src/features/admin/components/security/MFASettings.test.tsx",
     "src/features/admin/components/security/MFASettings.tsx",
@@ -29291,19 +29213,13 @@
     "src/features/admin/hooks/useCronHealthHistory.ts",
     "src/features/admin/hooks/useCronP95Daily.test.ts",
     "src/features/admin/hooks/useCronP95Daily.ts",
-    "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "src/features/admin/hooks/useCspViolationReports.ts",
     "src/features/admin/hooks/useDashboardPresets.ts",
     "src/features/admin/hooks/useDashboardSettings.ts",
     "src/features/admin/hooks/useDataExport.ts",
     "src/features/admin/hooks/useDataImport.ts",
     "src/features/admin/hooks/useDetailedAuditTrail.ts",
-    "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-    "src/features/admin/hooks/useEdgeHealthHistory.ts",
     "src/features/admin/hooks/useFeatureFlags.ts",
     "src/features/admin/hooks/useGeoBlocking.ts",
-    "src/features/admin/hooks/useLoginLockouts.test.ts",
-    "src/features/admin/hooks/useLoginLockouts.ts",
     "src/features/admin/hooks/useMonitoringData.ts",
     "src/features/admin/hooks/useOrphanedDataDetection.ts",
     "src/features/admin/hooks/useRateLimitLogs.ts",
@@ -29323,8 +29239,8 @@
   },
   {
    "module": "src/features/analytics",
-   "files": 84,
-   "lines": 12573,
+   "files": 81,
+   "lines": 12265,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -29332,7 +29248,6 @@
     "energy_targets",
     "error_logs",
     "jobs",
-    "kpi_alerts",
     "machine_health_metrics",
     "machine_predictions",
     "machines",
@@ -29368,7 +29283,6 @@
     "KPIMachinesTab.tsx: KPIMachinesTab",
     "KPIOperatorsTab.tsx: KPIOperatorsTab",
     "KPIOverviewTab.tsx: KPIOverviewTab",
-    "PersistedKPIAlerts.tsx: PersistedKPIAlerts",
     "LossesTable.tsx: LossesTable",
     "Bitrix24MappingDialog.tsx: Bitrix24MappingDialog",
     "BalancingTab.tsx: BalancingTab",
@@ -29385,7 +29299,8 @@
     "MaterialEfficiencyChart.tsx: MaterialEfficiencyChart",
     "OEEAuditPanel.tsx: OEEAuditPanel",
     "OEEBenchmarkTooltip.tsx: OEEBenchmarkTooltip",
-    "OEECalculationAudit.tsx: OEECalculationAudit"
+    "OEECalculationAudit.tsx: OEECalculationAudit",
+    "OEEGaugeCard.tsx: OEEGaugeCard"
    ],
    "docs": [
     "useRealtimeConnection.ts: eslint-disable react-hooks/immutability, react-hooks/set-state-in-effect -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime)."
@@ -29441,7 +29356,6 @@
     "src/features/analytics/components/bi/executive/KPIMachinesTab.tsx",
     "src/features/analytics/components/bi/executive/KPIOperatorsTab.tsx",
     "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
-    "src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx",
     "src/features/analytics/components/bi/losses/LossesTable.tsx",
     "src/features/analytics/components/bitrix24/Bitrix24MappingDialog.tsx",
     "src/features/analytics/components/efficiency/BalancingTab.tsx",
@@ -29487,8 +29401,6 @@
     "src/features/analytics/hooks/useEnergy.ts",
     "src/features/analytics/hooks/useExecutiveDashboard.test.ts",
     "src/features/analytics/hooks/useExecutiveDashboard.ts",
-    "src/features/analytics/hooks/useKPIAlerts.test.ts",
-    "src/features/analytics/hooks/useKPIAlerts.ts",
     "src/features/analytics/hooks/useKPIs.test.ts",
     "src/features/analytics/hooks/useKPIs.ts",
     "src/features/analytics/hooks/useLoadBalancing.ts",
@@ -29496,7 +29408,10 @@
     "src/features/analytics/hooks/useMLPredictions.ts",
     "src/features/analytics/hooks/useOEE.test.ts",
     "src/features/analytics/hooks/useOEEDashboardFilters.ts",
-    "src/features/analytics/hooks/useRealtimeConnection.test.ts"
+    "src/features/analytics/hooks/useRealtimeConnection.test.ts",
+    "src/features/analytics/hooks/useRealtimeConnection.ts",
+    "src/features/analytics/hooks/useSPC.ts",
+    "src/features/analytics/lib/oeeReportExport.ts"
    ]
   },
   {
@@ -29878,7 +29793,7 @@
   {
    "module": "src/features/notifications",
    "files": 28,
-   "lines": 4819,
+   "lines": 4816,
    "tables": [
     "machine_predictions",
     "machines",
@@ -30565,7 +30480,7 @@
   {
    "module": "src/pages",
    "files": 63,
-   "lines": 18086,
+   "lines": 18070,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -30938,7 +30853,7 @@
   {
    "module": "supabase/functions",
    "files": 58,
-   "lines": 11882,
+   "lines": 11879,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -31084,8 +30999,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 278,
-   "lines": 17783,
+   "files": 275,
+   "lines": 17648,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -31397,11 +31312,6 @@
      "src/features/admin/hooks/useCronP95Daily.ts"
     ]
    },
-   "csp_violation_reports": {
-    "select": [
-     "src/features/admin/hooks/useCspViolationReports.ts"
-    ]
-   },
    "daily_summaries": {
     "select": [
      "src/features/admin/services/reportsService.ts",
@@ -31447,9 +31357,6 @@
     ]
    },
    "edge_health_history": {
-    "select": [
-     "src/features/admin/hooks/useEdgeHealthHistory.ts"
-    ],
     "insert": [
      "supabase/functions/health-monitor/index.ts"
     ]
@@ -31712,11 +31619,6 @@
     ],
     "delete": [
      "src/features/jobs/services/jobsService.ts"
-    ]
-   },
-   "kpi_alerts": {
-    "select": [
-     "src/features/analytics/hooks/useKPIAlerts.ts"
     ]
    },
    "login_audit": {
@@ -32895,14 +32797,6 @@
    "document_versions": [
     "document_id"
    ],
-   "edge_health_history": [
-    "captured_at",
-    "checks",
-    "id",
-    "latency_ms",
-    "source",
-    "status"
-   ],
    "efficiency_alert_history": [
     "id"
    ],
@@ -32993,9 +32887,6 @@
     "status",
     "technique_id",
     "updated_at"
-   ],
-   "kpi_alerts": [
-    "is_resolved"
    ],
    "login_audit": [
     "created_at",
@@ -34302,6 +34193,8 @@
    "backups"
   ],
   "tables_only_in_schema": [
+   "csp_violation_reports",
+   "kpi_alerts",
    "rls_test_results",
    "runtime_config",
    "technical_sheet_audit_logs",
@@ -34381,54 +34274,6 @@
     "name": "parsed",
     "kind": "array",
     "body": "cronP95DailyRowSchema",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.ts",
-    "name": "cspReportSchema",
-    "kind": "object",
-    "body": "{ id: z.string(), document_uri: z.string().nullish(), violated_directive: z.string().nullish(), effective_directive: z.string().nullish(), blocked_uri: z.string().nullish(), source_file: z.string().nullish(), line_number: z.number().nullish(), disposition: z.string().nullish(), created_at: z.string(), }",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.ts",
-    "name": "parsed",
-    "kind": "array",
-    "body": "cspReportSchema",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.ts",
-    "name": "edgeCheckStatusSchema",
-    "kind": "enum",
-    "body": "[\"pass\", \"warn\", \"fail\"]",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.ts",
-    "name": "edgeCheckSchema",
-    "kind": "object",
-    "body": "{ status: z.unknown().optional(), time: z.string().optional(), observedUnit: z.string().nullish(), observedValue: z.number().nullish(), }",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.ts",
-    "name": "edgeHealthRowSchema",
-    "kind": "object",
-    "body": "{ id: z.string(), status: z.unknown(), checks: z.record(z.string(), edgeCheckSchema).nullish(), latency_ms: z.number().nullish(), source: z.string(), captured_at: z.string(), }",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.ts",
-    "name": "parsed",
-    "kind": "array",
-    "body": "edgeHealthRowSchema",
     "refines": [],
     "chain": []
    },
@@ -36265,14 +36110,6 @@
     "msg": "País já está na lista"
    },
    {
-    "file": "src/features/admin/hooks/useLoginLockouts.ts",
-    "msg": "Não foi possível liberar o bloqueio: "
-   },
-   {
-    "file": "src/features/admin/hooks/useLoginLockouts.ts",
-    "msg": "registro de bloqueio nao encontrado"
-   },
-   {
     "file": "src/features/admin/hooks/useSecurityEvents.ts",
     "msg": "Alerta de Segurança: ${event.event_type}"
    },
@@ -36285,16 +36122,8 @@
     "msg": "IP Bloqueado: ${block.ip_address}"
    },
    {
-    "file": "src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx",
-    "msg": ".\n * Sem esta superficie a tabela "
-   },
-   {
     "file": "src/features/analytics/components/oee/PredictiveAlerts.tsx",
     "msg": ";\nimport { AlertTriangle, ShieldCheck, ArrowDownRight, Wrench } from "
-   },
-   {
-    "file": "src/features/analytics/hooks/useKPIAlerts.ts",
-    "msg": "Não foi possível resolver o alerta: "
    },
    {
     "file": "src/features/analytics/hooks/useMLPredictions.ts",
@@ -43657,7 +43486,7 @@
    {
     "table": "tpm_notification_logs",
     "column": "(tabela)",
-    "rule": "constraint tpm_notification_logs_status_check CHECK (status = ANY (ARRAY['success'::text, 'failure'::text, 'provider_not_configured'::text]))"
+    "rule": "constraint tpm_notification_logs_status_check CHECK (status = ANY (ARRAY['success'::text, 'failure'::text]))"
    },
    {
     "table": "tpm_notification_queue",
@@ -44175,11 +44004,6 @@
     "file": "src/features/admin/components/monitoring/CronEmailPreferenceCard.tsx",
     "name": "OPT_OUT_FLAG",
     "value": "\"cron_alerts_off\""
-   },
-   {
-    "file": "src/features/admin/components/security/CspViolationsPanel.tsx",
-    "name": "VISIBLE_ROWS",
-    "value": "12"
    },
    {
     "file": "src/features/admin/hooks/useAuditTrail.ts",
@@ -47369,12 +47193,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.ts",
-    "field": "status",
-    "value": "fail",
-    "kind": "compara"
-   },
-   {
     "file": "src/features/admin/hooks/useMonitoringData.ts",
     "field": "login_status",
     "value": "failed",
@@ -48937,7 +48755,7 @@
    {
     "file": "src/features/notifications/hooks/useTPMNotifications.ts",
     "field": "status",
-    "value": "provider_not_configured",
+    "value": "failure",
     "kind": "escreve"
    },
    {
@@ -53157,22 +52975,6 @@
     "name": "nao mostra transicao em INSERT"
    },
    {
-    "file": "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
-    "name": "EdgeHealthCard"
-   },
-   {
-    "file": "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
-    "name": "explica a restricao de acesso quando a leitura falha"
-   },
-   {
-    "file": "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
-    "name": "nao mostra status quando nunca houve coleta"
-   },
-   {
-    "file": "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
-    "name": "mostra cada checagem com valor observado, estado e resumo da janela"
-   },
-   {
     "file": "src/features/admin/components/monitoring/SystemMetricsCard.test.tsx",
     "name": "SystemMetricsCard"
    },
@@ -53207,42 +53009,6 @@
    {
     "file": "src/features/admin/components/monitoring/SystemMetricsCard.test.tsx",
     "name": "mostra o vazio de coleta quando o administrador ainda não tem snapshot"
-   },
-   {
-    "file": "src/features/admin/components/security/CspViolationsPanel.test.tsx",
-    "name": "CspViolationsPanel"
-   },
-   {
-    "file": "src/features/admin/components/security/CspViolationsPanel.test.tsx",
-    "name": "explica o modo Report-Only quando nao ha relato"
-   },
-   {
-    "file": "src/features/admin/components/security/CspViolationsPanel.test.tsx",
-    "name": "mostra o erro com o motivo do acesso restrito"
-   },
-   {
-    "file": "src/features/admin/components/security/CspViolationsPanel.test.tsx",
-    "name": "resume os relatos e lista as linhas"
-   },
-   {
-    "file": "src/features/admin/components/security/CspViolationsPanel.test.tsx",
-    "name": "avisa enquanto carrega"
-   },
-   {
-    "file": "src/features/admin/components/security/LoginLockoutsPanel.test.tsx",
-    "name": "LoginLockoutsPanel"
-   },
-   {
-    "file": "src/features/admin/components/security/LoginLockoutsPanel.test.tsx",
-    "name": "mostra o estado vazio quando nao ha bloqueio"
-   },
-   {
-    "file": "src/features/admin/components/security/LoginLockoutsPanel.test.tsx",
-    "name": "lista as linhas e libera a conta escolhida"
-   },
-   {
-    "file": "src/features/admin/components/security/LoginLockoutsPanel.test.tsx",
-    "name": "exibe o erro da consulta"
    },
    {
     "file": "src/features/admin/components/security/MFASettings.test.tsx",
@@ -53339,146 +53105,6 @@
    {
     "file": "src/features/admin/hooks/useCronP95Daily.test.ts",
     "name": "retorna null quando a linha de base é zero"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "cspDirective"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "prefere a diretiva efetiva e cai na violada"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "usa "
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "cspDirectiveLabel"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "traduz as diretivas conhecidas e mantém as desconhecidas"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "cspResource"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "mostra o host de uma URL"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "mantém as marcas de código inline"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "encurta origem que não é URL e trata ausência"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "cspPage"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "mostra caminho e âncora, sem domínio"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "devolve travessão quando a página não foi informada"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "formatCspTime"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "formata em horário de Brasília"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "não inventa data inválida"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "summarizeCspReports"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "conta relatos, separa report-only de bloqueio efetivo e ordena reincidências"
-   },
-   {
-    "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
-    "name": "resume lista vazia sem inventar valores"
-   },
-   {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-    "name": "toEdgeStatus"
-   },
-   {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-    "name": "aceita os dois vocabularios (banco e health-check)"
-   },
-   {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-    "name": "trata valor desconhecido como falha em vez de otimismo"
-   },
-   {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-    "name": "formatObserved"
-   },
-   {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-    "name": "mostra unidade apenas quando ela existe"
-   },
-   {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-    "name": "traduz a contagem de segredos ausentes"
-   },
-   {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-    "name": "summarizeEdgeChecks"
-   },
-   {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-    "name": "usa o estado da coleta mais recente e conta as falhas da janela"
-   },
-   {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-    "name": "preserva checagem desconhecida com o nome cru e ordena as conhecidas primeiro"
-   },
-   {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-    "name": "summarizeEdgeHealth"
-   },
-   {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-    "name": "nao depende da ordem recebida e resume a janela"
-   },
-   {
-    "file": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-    "name": "devolve janela vazia sem inventar estado"
-   },
-   {
-    "file": "src/features/admin/hooks/useLoginLockouts.test.ts",
-    "name": "useLoginLockouts"
-   },
-   {
-    "file": "src/features/admin/hooks/useLoginLockouts.test.ts",
-    "name": "lista os bloqueios e conta apenas os que estao valendo"
-   },
-   {
-    "file": "src/features/admin/hooks/useLoginLockouts.test.ts",
-    "name": "libera o bloqueio pela RPC e recarrega a lista"
-   },
-   {
-    "file": "src/features/admin/hooks/useLoginLockouts.test.ts",
-    "name": "avisa quando a liberacao falha"
-   },
-   {
-    "file": "src/features/admin/hooks/useLoginLockouts.test.ts",
-    "name": "expoe o erro da listagem"
    },
    {
     "file": "src/features/admin/hooks/useSystemMetrics.test.ts",
@@ -53635,26 +53261,6 @@
    {
     "file": "src/features/analytics/hooks/useExecutiveDashboard.test.ts",
     "name": "mantém uma entrada por máquina"
-   },
-   {
-    "file": "src/features/analytics/hooks/useKPIAlerts.test.ts",
-    "name": "useKPIAlerts"
-   },
-   {
-    "file": "src/features/analytics/hooks/useKPIAlerts.test.ts",
-    "name": "lista os alertas abertos com o total exato"
-   },
-   {
-    "file": "src/features/analytics/hooks/useKPIAlerts.test.ts",
-    "name": "resolve um alerta pela RPC e recarrega a lista"
-   },
-   {
-    "file": "src/features/analytics/hooks/useKPIAlerts.test.ts",
-    "name": "expoe o erro da consulta"
-   },
-   {
-    "file": "src/features/analytics/hooks/useKPIAlerts.test.ts",
-    "name": "avisa quando a resolucao falha"
    },
    {
     "file": "src/features/analytics/hooks/useKPIs.test.ts",
@@ -54594,11 +54200,11 @@
    },
    {
     "file": "src/features/notifications/hooks/useTPMNotifications.test.ts",
-    "name": "registra canal sem provedor quando o email não tem provedor"
+    "name": "registra falha em vez de sucesso quando o canal email não tem provedor"
    },
    {
     "file": "src/features/notifications/hooks/useTPMNotifications.test.ts",
-    "name": "registra canal sem provedor quando o whatsapp não tem provedor"
+    "name": "registra falha quando o canal whatsapp não tem provedor"
    },
    {
     "file": "src/features/notifications/hooks/useTPMNotifications.test.ts",
@@ -65193,10 +64799,6 @@
     "limit": "50"
    },
    {
-    "file": "src/features/analytics/hooks/useKPIAlerts.ts",
-    "limit": "20"
-   },
-   {
     "file": "src/features/analytics/hooks/useMLPredictions.ts",
     "limit": "200"
    },
@@ -65621,7 +65223,6 @@
      "enum": "",
      "allowed": [
       "failure",
-      "provider_not_configured",
       "success"
      ],
      "default": "",
@@ -66659,7 +66260,6 @@
      ],
      "fail": [
       "compara:src/features/admin/components/security/SecurityOverviewCard.tsx",
-      "compara:src/features/admin/hooks/useEdgeHealthHistory.ts",
       "compara:src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
       "compara:src/pages/SimulationDashboard.tsx",
       "compara:supabase/functions/health-monitor/index.ts",
@@ -66706,8 +66306,7 @@
       "filtra:supabase/functions/tpm-notifications/index.ts"
      ],
      "provider_not_configured": [
-      "compara:src/features/maintenance/components/TPMNotificationLogs.tsx",
-      "escreve:src/features/notifications/hooks/useTPMNotifications.ts"
+      "compara:src/features/maintenance/components/TPMNotificationLogs.tsx"
      ],
      "processing": [
       "compara:src/features/maintenance/components/TPMNotificationQueue.tsx"
@@ -66731,6 +66330,9 @@
       "compara:src/features/notifications/hooks/useNotifications.ts",
       "escreve:src/features/notifications/hooks/useNotifications.ts",
       "filtra:src/features/notifications/hooks/useNotifications.ts"
+     ],
+     "failure": [
+      "escreve:src/features/notifications/hooks/useTPMNotifications.ts"
      ],
      "in_triage": [
       "compara:src/features/packaging/components/PackagingStatsCards.tsx",
@@ -68822,7 +68424,6 @@
    "scripts/inventario/gerar-banco.mjs",
    "scripts/regras_negocio/generate.py",
    "scripts/supabase_snapshot/snapshot.py",
-   "src/features/admin/hooks/useLoginLockouts.ts",
    "supabase/create_operator_fn.sql",
    "supabase/functions/_shared/cronAuth.test.ts",
    "supabase/functions/_shared/cronAuth.ts",
@@ -68919,8 +68520,7 @@
    "supabase/migrations/20261129160000_maquina_sem_os_e_arquivadas.sql",
    "supabase/migrations/20261129190000_realtime_seguranca_e_crons_por_url_derivada.sql",
    "supabase/migrations/20261129200000_security_events_severidade_cliente.sql",
-   "supabase/migrations/20261129230000_restore_increment_sheet_view_count_execute.sql",
-   "supabase/migrations/20261129233000_login_lockouts_admin.sql"
+   "supabase/migrations/20261129230000_restore_increment_sheet_view_count_execute.sql"
   ],
   "security_definer_fns": [
    "app_private.functions_base_url",
@@ -70916,54 +70516,6 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261129230000_restore_increment_sheet_view_count_execute.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "resolve_kpi_alert",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261129231500_kpi_alerts_resolve.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "resolve_kpi_alert",
-    "objkind": "function",
-    "roles": "anon, PUBLIC",
-    "src": "supabase/migrations/20261129231500_kpi_alerts_resolve.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "list_login_lockouts",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261129233000_login_lockouts_admin.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "release_login_lockout",
-    "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261129233000_login_lockouts_admin.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "list_login_lockouts",
-    "objkind": "function",
-    "roles": "anon, PUBLIC",
-    "src": "supabase/migrations/20261129233000_login_lockouts_admin.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "release_login_lockout",
-    "objkind": "function",
-    "roles": "anon, PUBLIC",
-    "src": "supabase/migrations/20261129233000_login_lockouts_admin.sql"
    }
   ],
   "guards": [
@@ -71835,6 +71387,13 @@
      "compara:src/features/maintenance/components/ExecutionDetailsModal.tsx",
      "compara:src/features/maintenance/components/ExecutionRecordView.tsx",
      "escreve:src/features/maintenance/hooks/useTPMApprovalMutations.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `provider_not_configured` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/features/maintenance/components/TPMNotificationLogs.tsx"
     ]
    },
    {
@@ -82074,24 +81633,6 @@
     "v === null ? \"bg-muted\" : v >= max * 0.8 ? \"bg-warning\" : \"bg-primary/60\","
    ]
   },
-  "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx": {
-   "path": "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
-   "lines": 81,
-   "is_test": true,
-   "tests": [
-    "EdgeHealthCard",
-    "explica a restricao de acesso quando a leitura falha",
-    "nao mostra status quando nunca houve coleta",
-    "mostra cada checagem com valor observado, estado e resumo da janela"
-   ]
-  },
-  "src/features/admin/components/monitoring/EdgeHealthCard.tsx": {
-   "path": "src/features/admin/components/monitoring/EdgeHealthCard.tsx",
-   "lines": 136,
-   "exports": [
-    "function EdgeHealthCard"
-   ]
-  },
   "src/features/admin/components/monitoring/SystemMetricsCard.test.tsx": {
    "path": "src/features/admin/components/monitoring/SystemMetricsCard.test.tsx",
    "lines": 147,
@@ -82148,31 +81689,6 @@
     ": new Date(Date.now() + parseInt(expiresHours, 10) * 60 * 60 * 1000).toISOString();"
    ]
   },
-  "src/features/admin/components/security/CspViolationsPanel.test.tsx": {
-   "path": "src/features/admin/components/security/CspViolationsPanel.test.tsx",
-   "lines": 99,
-   "is_test": true,
-   "tests": [
-    "CspViolationsPanel",
-    "explica o modo Report-Only quando nao ha relato",
-    "mostra o erro com o motivo do acesso restrito",
-    "resume os relatos e lista as linhas",
-    "avisa enquanto carrega"
-   ]
-  },
-  "src/features/admin/components/security/CspViolationsPanel.tsx": {
-   "path": "src/features/admin/components/security/CspViolationsPanel.tsx",
-   "lines": 160,
-   "exports": [
-    "const CspViolationsPanel"
-   ],
-   "params": [
-    {
-     "name": "VISIBLE_ROWS",
-     "value": "12"
-    }
-   ]
-  },
   "src/features/admin/components/security/GeoBlockingSettings.tsx": {
    "path": "src/features/admin/components/security/GeoBlockingSettings.tsx",
    "lines": 368,
@@ -82181,24 +81697,6 @@
    ],
    "errors": [
     ";\nimport {\n  Globe,\n  Plus,\n  Trash2,\n  ShieldCheck,\n  AlertTriangle,\n  History,\n  MapPin\n} from "
-   ]
-  },
-  "src/features/admin/components/security/LoginLockoutsPanel.test.tsx": {
-   "path": "src/features/admin/components/security/LoginLockoutsPanel.test.tsx",
-   "lines": 72,
-   "is_test": true,
-   "tests": [
-    "LoginLockoutsPanel",
-    "mostra o estado vazio quando nao ha bloqueio",
-    "lista as linhas e libera a conta escolhida",
-    "exibe o erro da consulta"
-   ]
-  },
-  "src/features/admin/components/security/LoginLockoutsPanel.tsx": {
-   "path": "src/features/admin/components/security/LoginLockoutsPanel.tsx",
-   "lines": 117,
-   "exports": [
-    "const LoginLockoutsPanel"
    ]
   },
   "src/features/admin/components/security/MFAEnroll.tsx": {
@@ -82785,77 +82283,6 @@
     "5000"
    ]
   },
-  "src/features/admin/hooks/useCspViolationReports.test.ts": {
-   "path": "src/features/admin/hooks/useCspViolationReports.test.ts",
-   "lines": 114,
-   "is_test": true,
-   "tests": [
-    "cspDirective",
-    "prefere a diretiva efetiva e cai na violada",
-    "usa ",
-    "cspDirectiveLabel",
-    "traduz as diretivas conhecidas e mantém as desconhecidas",
-    "cspResource",
-    "mostra o host de uma URL",
-    "mantém as marcas de código inline",
-    "encurta origem que não é URL e trata ausência",
-    "cspPage",
-    "mostra caminho e âncora, sem domínio",
-    "devolve travessão quando a página não foi informada",
-    "formatCspTime",
-    "formata em horário de Brasília",
-    "não inventa data inválida",
-    "summarizeCspReports",
-    "conta relatos, separa report-only de bloqueio efetivo e ordena reincidências",
-    "resume lista vazia sem inventar valores"
-   ]
-  },
-  "src/features/admin/hooks/useCspViolationReports.ts": {
-   "path": "src/features/admin/hooks/useCspViolationReports.ts",
-   "lines": 173,
-   "exports": [
-    "const cspReportSchema",
-    "type CspReport",
-    "const CSP_SELECT",
-    "const CSP_DIRECTIVE_LABELS",
-    "const CSP_INLINE_SOURCES",
-    "function cspDirective",
-    "function cspDirectiveLabel",
-    "function cspResource",
-    "function cspPage",
-    "function cspSource",
-    "function formatCspTime",
-    "interface CspCounter",
-    "interface CspSummary",
-    "function summarizeCspReports",
-    "function useCspViolationReports"
-   ],
-   "tables": [
-    {
-     "table": "csp_violation_reports",
-     "op": "select"
-    }
-   ],
-   "zod": [
-    {
-     "name": "cspReportSchema",
-     "kind": "object",
-     "body": "{ id: z.string(), document_uri: z.string().nullish(), violated_directive: z.string().nullish(), effective_directive: z.string().nullish(), blocked_uri: z.string().nullish(), source_file: z.string().nullish(), line_number: z.number().nullish(), disposition: z.string().nullish(), created_at: z.string(), }",
-     "refines": [],
-     "chain": []
-    },
-    {
-     "name": "parsed",
-     "kind": "array",
-     "body": "cspReportSchema",
-     "refines": [],
-     "chain": []
-    }
-   ],
-   "hooks": [
-    "useCspViolationReports"
-   ]
-  },
   "src/features/admin/hooks/useDashboardPresets.ts": {
    "path": "src/features/admin/hooks/useDashboardPresets.ts",
    "lines": 89,
@@ -83007,100 +82434,6 @@
     "20"
    ]
   },
-  "src/features/admin/hooks/useEdgeHealthHistory.test.ts": {
-   "path": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-   "lines": 105,
-   "is_test": true,
-   "tests": [
-    "toEdgeStatus",
-    "aceita os dois vocabularios (banco e health-check)",
-    "trata valor desconhecido como falha em vez de otimismo",
-    "formatObserved",
-    "mostra unidade apenas quando ela existe",
-    "traduz a contagem de segredos ausentes",
-    "summarizeEdgeChecks",
-    "usa o estado da coleta mais recente e conta as falhas da janela",
-    "preserva checagem desconhecida com o nome cru e ordena as conhecidas primeiro",
-    "summarizeEdgeHealth",
-    "nao depende da ordem recebida e resume a janela",
-    "devolve janela vazia sem inventar estado"
-   ]
-  },
-  "src/features/admin/hooks/useEdgeHealthHistory.ts": {
-   "path": "src/features/admin/hooks/useEdgeHealthHistory.ts",
-   "lines": 168,
-   "exports": [
-    "const edgeCheckStatusSchema",
-    "type EdgeCheckStatus",
-    "function toEdgeStatus",
-    "const edgeHealthRowSchema",
-    "type EdgeHealthRow",
-    "const EDGE_CHECK_LABELS",
-    "function edgeCheckLabel",
-    "function formatObserved",
-    "interface EdgeCheckSummary",
-    "interface EdgeHealthSummary",
-    "function summarizeEdgeChecks",
-    "function summarizeEdgeHealth",
-    "function useEdgeHealthHistory"
-   ],
-   "tables": [
-    {
-     "table": "edge_health_history",
-     "op": "select"
-    }
-   ],
-   "table_cols": {
-    "edge_health_history": [
-     "captured_at",
-     "checks",
-     "id",
-     "latency_ms",
-     "source",
-     "status"
-    ]
-   },
-   "zod": [
-    {
-     "name": "edgeCheckStatusSchema",
-     "kind": "enum",
-     "body": "[\"pass\", \"warn\", \"fail\"]",
-     "refines": [],
-     "chain": []
-    },
-    {
-     "name": "edgeCheckSchema",
-     "kind": "object",
-     "body": "{ status: z.unknown().optional(), time: z.string().optional(), observedUnit: z.string().nullish(), observedValue: z.number().nullish(), }",
-     "refines": [],
-     "chain": []
-    },
-    {
-     "name": "edgeHealthRowSchema",
-     "kind": "object",
-     "body": "{ id: z.string(), status: z.unknown(), checks: z.record(z.string(), edgeCheckSchema).nullish(), latency_ms: z.number().nullish(), source: z.string(), captured_at: z.string(), }",
-     "refines": [],
-     "chain": []
-    },
-    {
-     "name": "parsed",
-     "kind": "array",
-     "body": "edgeHealthRowSchema",
-     "refines": [],
-     "chain": []
-    }
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "fail",
-     "kind": "compara"
-    }
-   ],
-   "hooks": [
-    "useEdgeHealthHistory"
-   ]
-  },
   "src/features/admin/hooks/useFeatureFlags.ts": {
    "path": "src/features/admin/hooks/useFeatureFlags.ts",
    "lines": 45,
@@ -83207,35 +82540,6 @@
    "pagination": [
     "1"
    ]
-  },
-  "src/features/admin/hooks/useLoginLockouts.test.ts": {
-   "path": "src/features/admin/hooks/useLoginLockouts.test.ts",
-   "lines": 106,
-   "is_test": true,
-   "tests": [
-    "useLoginLockouts",
-    "lista os bloqueios e conta apenas os que estao valendo",
-    "libera o bloqueio pela RPC e recarrega a lista",
-    "avisa quando a liberacao falha",
-    "expoe o erro da listagem"
-   ]
-  },
-  "src/features/admin/hooks/useLoginLockouts.ts": {
-   "path": "src/features/admin/hooks/useLoginLockouts.ts",
-   "lines": 84,
-   "exports": [
-    "interface LoginLockout",
-    "interface LoginLockoutRow",
-    "const useLoginLockouts"
-   ],
-   "errors": [
-    "Não foi possível liberar o bloqueio: ",
-    "registro de bloqueio nao encontrado"
-   ],
-   "hooks": [
-    "useLoginLockouts"
-   ],
-   "uses_service_role": true
   },
   "src/features/admin/hooks/useMonitoringData.ts": {
    "path": "src/features/admin/hooks/useMonitoringData.ts",
@@ -84041,7 +83345,7 @@
   },
   "src/features/analytics/components/bi/executive/KPIAlertsTab.tsx": {
    "path": "src/features/analytics/components/bi/executive/KPIAlertsTab.tsx",
-   "lines": 205,
+   "lines": 202,
    "exports": [
     "const KPIAlertsTab"
    ],
@@ -84077,16 +83381,6 @@
    "lines": 371,
    "exports": [
     "const KPIOverviewTab"
-   ]
-  },
-  "src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx": {
-   "path": "src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx",
-   "lines": 103,
-   "exports": [
-    "const PersistedKPIAlerts"
-   ],
-   "errors": [
-    ".\n * Sem esta superficie a tabela "
    ]
   },
   "src/features/analytics/components/bi/losses/LossesTable.tsx": {
@@ -84803,49 +84097,6 @@
    ],
    "percents": [
     "// grava NULL justamente para nao confundir ausencia de dado com 0% real."
-   ]
-  },
-  "src/features/analytics/hooks/useKPIAlerts.test.ts": {
-   "path": "src/features/analytics/hooks/useKPIAlerts.test.ts",
-   "lines": 116,
-   "is_test": true,
-   "errors": [
-    ", { p_alert_id: "
-   ],
-   "tests": [
-    "useKPIAlerts",
-    "lista os alertas abertos com o total exato",
-    "resolve um alerta pela RPC e recarrega a lista",
-    "expoe o erro da consulta",
-    "avisa quando a resolucao falha"
-   ]
-  },
-  "src/features/analytics/hooks/useKPIAlerts.ts": {
-   "path": "src/features/analytics/hooks/useKPIAlerts.ts",
-   "lines": 86,
-   "exports": [
-    "interface PersistedKPIAlert",
-    "const useKPIAlerts"
-   ],
-   "tables": [
-    {
-     "table": "kpi_alerts",
-     "op": "select"
-    }
-   ],
-   "table_cols": {
-    "kpi_alerts": [
-     "is_resolved"
-    ]
-   },
-   "errors": [
-    "Não foi possível resolver o alerta: "
-   ],
-   "hooks": [
-    "useKPIAlerts"
-   ],
-   "pagination": [
-    "20"
    ]
   },
   "src/features/analytics/hooks/useKPIs.test.ts": {
@@ -89233,8 +88484,8 @@
    "is_test": true,
    "tests": [
     "useTPMNotifications.sendTestNotification",
-    "registra canal sem provedor quando o email não tem provedor",
-    "registra canal sem provedor quando o whatsapp não tem provedor",
+    "registra falha em vez de sucesso quando o canal email não tem provedor",
+    "registra falha quando o canal whatsapp não tem provedor",
     "registra sucesso quando o push é entregue ao navegador",
     "registra falha quando o push não é entregue",
     "sem confirmação apenas lista destinatários, sem enviar nem registrar log"
@@ -89245,7 +88496,7 @@
   },
   "src/features/notifications/hooks/useTPMNotifications.ts": {
    "path": "src/features/notifications/hooks/useTPMNotifications.ts",
-   "lines": 307,
+   "lines": 304,
    "exports": [
     "interface TPMNotificationPreferences",
     "const saveTPMNotificationPreferences",
@@ -89315,7 +88566,7 @@
     },
     {
      "field": "status",
-     "value": "provider_not_configured",
+     "value": "failure",
      "kind": "escreve"
     }
    ],
@@ -96099,7 +95350,7 @@
   },
   "src/pages/SecurityDashboard.tsx": {
    "path": "src/pages/SecurityDashboard.tsx",
-   "lines": 275,
+   "lines": 262,
    "exports": [
     "function SecurityDashboard"
    ]
@@ -96242,7 +95493,7 @@
   },
   "src/pages/SystemMonitoringPage.tsx": {
    "path": "src/pages/SystemMonitoringPage.tsx",
-   "lines": 438,
+   "lines": 435,
    "exports": [
     "function SystemMonitoringPage"
    ],
@@ -100115,7 +99366,7 @@
   },
   "supabase/functions/tpm-notifications/index.ts": {
    "path": "supabase/functions/tpm-notifications/index.ts",
-   "lines": 164,
+   "lines": 161,
    "tables": [
     {
      "table": "maintenance_schedules",
@@ -101591,19 +100842,6 @@
    "lines": 6,
    "uses_service_role": true
   },
-  "supabase/migrations/20261129231500_kpi_alerts_resolve.sql": {
-   "path": "supabase/migrations/20261129231500_kpi_alerts_resolve.sql",
-   "lines": 36
-  },
-  "supabase/migrations/20261129233000_login_lockouts_admin.sql": {
-   "path": "supabase/migrations/20261129233000_login_lockouts_admin.sql",
-   "lines": 81,
-   "uses_service_role": true
-  },
-  "supabase/migrations/20261129234500_tpm_log_status_provider_not_configured.sql": {
-   "path": "supabase/migrations/20261129234500_tpm_log_status_provider_not_configured.sql",
-   "lines": 18
-  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
    "lines": 208,
@@ -102060,85 +101298,10 @@
   }
  },
  "git": {
-  "sha": "8335b0288f888f49ec99339e70a26e1bc34df358",
+  "sha": "267f1a5b0ebc9f3ace4f7763decd532ac25a32cf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
-   {
-    "sha": "8335b02",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: tela de violacoes de CSP no painel de seguranca (#342)",
-    "files": [
-     "src/features/admin/components/security/CspViolationsPanel.test.tsx",
-     "src/features/admin/components/security/CspViolationsPanel.tsx",
-     "src/features/admin/hooks/useCspViolationReports.test.ts",
-     "src/features/admin/hooks/useCspViolationReports.ts",
-     "src/pages/SecurityDashboard.tsx"
-    ]
-   },
-   {
-    "sha": "39ac1a4",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: mostra a saude real das funcoes de servidor no monitoramento (#341)",
-    "files": [
-     "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
-     "src/features/admin/components/monitoring/EdgeHealthCard.tsx",
-     "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-     "src/features/admin/hooks/useEdgeHealthHistory.ts",
-     "src/pages/SystemMonitoringPage.tsx"
-    ]
-   },
-   {
-    "sha": "3aab3c4",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: tela para ver e liberar contas bloqueadas por tentativas de login (#329)",
-    "files": [
-     "src/features/admin/components/security/LoginLockoutsPanel.test.tsx",
-     "src/features/admin/components/security/LoginLockoutsPanel.tsx",
-     "src/features/admin/hooks/useLoginLockouts.test.ts",
-     "src/features/admin/hooks/useLoginLockouts.ts",
-     "src/pages/SecurityDashboard.tsx",
-     "supabase/migrations/20261129233000_login_lockouts_admin.sql"
-    ]
-   },
-   {
-    "sha": "5f6a6c5",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: cria tela e acao para os alertas de kpi persistidos (#328)",
-    "files": [
-     "src/features/analytics/components/bi/executive/KPIAlertsTab.tsx",
-     "src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx",
-     "src/features/analytics/hooks/useKPIAlerts.test.ts",
-     "src/features/analytics/hooks/useKPIAlerts.ts",
-     "supabase/migrations/20261129231500_kpi_alerts_resolve.sql"
-    ]
-   },
-   {
-    "sha": "12d2399",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: o teste manual de notificacao TPM grava canal sem provedor, nao falha generica (#339)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/features/notifications/hooks/useTPMNotifications.test.ts",
-     "src/features/notifications/hooks/useTPMNotifications.ts"
-    ]
-   },
-   {
-    "sha": "d8b5a72",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: o log de TPM aceita o status de canal sem provedor e nao falha em silencio (#338)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/tpm-notifications/index.ts",
-     "supabase/migrations/20261129234500_tpm_log_status_provider_not_configured.sql"
-    ]
-   },
    {
     "sha": "267f1a5",
     "date": "2026-11-26",
@@ -102431,31 +101594,111 @@
      "src/features/admin/components/security/MFASettings.test.tsx",
      "src/features/admin/components/security/MFASettings.tsx"
     ]
+   },
+   {
+    "sha": "14b0499",
+    "date": "2026-11-25",
+    "author": "adm01-debug",
+    "subject": "fix: alerta de rotina registra se o e-mail saiu e conta as recusas (#311)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/cron-alert-email/index.ts"
+    ]
+   },
+   {
+    "sha": "1824019",
+    "date": "2026-11-25",
+    "author": "adm01-debug",
+    "subject": "fix: alerta de novo dispositivo nao registra e-mail que nao saiu (#300)",
+    "files": [
+     "src/features/notifications/components/NotificationsList.tsx",
+     "src/features/notifications/hooks/useNotifications.test.ts",
+     "src/features/notifications/hooks/useNotifications.ts",
+     "src/pages/NotificationsPage.tsx",
+     "supabase/functions/_shared/emailDelivery.test.ts",
+     "supabase/functions/_shared/emailDelivery.ts",
+     "supabase/functions/cron-alert-email/index.ts",
+     "supabase/functions/new-device-alert/index.ts"
+    ]
+   },
+   {
+    "sha": "108f0a7",
+    "date": "2026-11-25",
+    "author": "adm01-debug",
+    "subject": "feat: concluir OS libera a maquina para novo agendamento (etapa 053) (#307)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/components/calendar/CalendarTimeline.test.tsx",
+     "src/components/calendar/CalendarTimeline.tsx",
+     "src/components/calendar/JobBlock.tsx",
+     "src/components/dashboard/AlertScheduleModal.test.tsx",
+     "src/components/dashboard/AlertScheduleModal.tsx",
+     "src/constants/index.ts",
+     "src/features/jobs/hooks/useDailyDragDrop.ts",
+     "src/features/jobs/hooks/useDragDrop.test.ts",
+     "src/features/jobs/hooks/useWeeklyDragDrop.ts",
+     "supabase/migrations/20261128150000_f053_os_concluida_nao_ocupa_maquina.sql"
+    ]
+   },
+   {
+    "sha": "3aaa14f",
+    "date": "2026-11-25",
+    "author": "adm01-debug",
+    "subject": "fix: tira perdas de producao e expedicao da cascata de exclusao da OS (etapa 039) (#304)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/migrations/20261128110000_fk_production_losses_restrict.sql",
+     "supabase/migrations/20261128120000_fk_shipments_restrict.sql"
+    ]
+   },
+   {
+    "sha": "6e755f1",
+    "date": "2026-11-25",
+    "author": "adm01-debug",
+    "subject": "feat: arquivar OS concluida em vez de apagar (etapa 038) (#305)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/components/jobs/JobDetailsModal.cancel.test.tsx",
+     "src/components/jobs/JobDetailsModal.tsx",
+     "src/features/jobs/hooks/useJobs.ts",
+     "src/features/jobs/services/jobsService.test.ts",
+     "src/features/jobs/services/jobsService.ts",
+     "src/features/production/hooks/useOperatorEvolution.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/functions/erp-api/index.ts",
+     "supabase/migrations/20261128130000_f038_arquivar_os_concluida.sql"
+    ]
+   },
+   {
+    "sha": "e5435a5",
+    "date": "2026-11-25",
+    "author": "adm01-debug",
+    "subject": "feat: bloqueia no banco a exclusao de OS que ja teve producao (etapa 036) (#303)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/migrations/20261128100000_block_delete_job_with_production.sql"
+    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    10
+    13
+   ],
+   [
+    "supabase/functions/erp-api/index.ts",
+    3
    ],
    [
     "tests/e2e/accessibility.spec.ts",
     3
    ],
    [
-    "src/pages/SecurityDashboard.tsx",
+    "src/components/jobs/JobDetailsModal.cancel.test.tsx",
     2
    ],
    [
-    "src/pages/SystemMonitoringPage.tsx",
-    2
-   ],
-   [
-    "supabase/functions/tpm-notifications/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/erp-api/index.ts",
+    "src/components/jobs/JobDetailsModal.tsx",
     2
    ],
    [
@@ -102467,51 +101710,55 @@
     2
    ],
    [
-    "src/features/admin/components/security/CspViolationsPanel.test.tsx",
+    "src/components/calendar/CalendarTimeline.tsx",
+    2
+   ],
+   [
+    "src/features/jobs/services/jobsService.test.ts",
+    2
+   ],
+   [
+    "src/features/notifications/components/NotificationsList.tsx",
+    2
+   ],
+   [
+    "src/features/notifications/hooks/useNotifications.test.ts",
+    2
+   ],
+   [
+    "src/features/notifications/hooks/useNotifications.ts",
+    2
+   ],
+   [
+    "src/pages/NotificationsPage.tsx",
+    2
+   ],
+   [
+    "supabase/functions/cron-alert-email/index.ts",
+    2
+   ],
+   [
+    "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
     1
    ],
    [
-    "src/features/admin/components/security/CspViolationsPanel.tsx",
+    "src/features/maintenance/components/TPMNotificationLogs.tsx",
     1
    ],
    [
-    "src/features/admin/hooks/useCspViolationReports.test.ts",
+    "supabase/functions/tpm-notifications/index.ts",
     1
    ],
    [
-    "src/features/admin/hooks/useCspViolationReports.ts",
+    "supabase/functions/send-email-report/index.ts",
     1
    ],
    [
-    "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
+    "src/i18n/locales/en-US.json",
     1
    ],
    [
-    "src/features/admin/components/monitoring/EdgeHealthCard.tsx",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useEdgeHealthHistory.ts",
-    1
-   ],
-   [
-    "src/features/admin/components/security/LoginLockoutsPanel.test.tsx",
-    1
-   ],
-   [
-    "src/features/admin/components/security/LoginLockoutsPanel.tsx",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useLoginLockouts.test.ts",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useLoginLockouts.ts",
+    "src/i18n/locales/pt-BR.json",
     1
    ]
   ]

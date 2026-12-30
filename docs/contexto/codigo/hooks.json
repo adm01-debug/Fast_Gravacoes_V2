@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 203,
+ "total": 199,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -919,26 +919,6 @@
    "coberto_por_testes": 1
   },
   {
-   "arquivo": "src/features/admin/hooks/useCspViolationReports.ts",
-   "hooks_exportados": [
-    "useCspViolationReports"
-   ],
-   "linhas": 173,
-   "dominio": "features/admin",
-   "tabelas": [
-    "csp_violation_reports"
-   ],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/features/admin/components/security/CspViolationsPanel.tsx"
-   ],
-   "coberto_por_testes": 2
-  },
-  {
    "arquivo": "src/features/admin/hooks/useDashboardPresets.ts",
    "hooks_exportados": [
     "useDashboardPresets"
@@ -1054,26 +1034,6 @@
    "coberto_por_testes": 0
   },
   {
-   "arquivo": "src/features/admin/hooks/useEdgeHealthHistory.ts",
-   "hooks_exportados": [
-    "useEdgeHealthHistory"
-   ],
-   "linhas": 168,
-   "dominio": "features/admin",
-   "tabelas": [
-    "edge_health_history"
-   ],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/features/admin/components/monitoring/EdgeHealthCard.tsx"
-   ],
-   "coberto_por_testes": 2
-  },
-  {
    "arquivo": "src/features/admin/hooks/useFeatureFlags.ts",
    "hooks_exportados": [
     "useFeatureFlags"
@@ -1128,28 +1088,6 @@
     "src/features/admin/index.ts"
    ],
    "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/features/admin/hooks/useLoginLockouts.ts",
-   "hooks_exportados": [
-    "useLoginLockouts"
-   ],
-   "linhas": 84,
-   "dominio": "features/admin",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useMutation",
-    "useQuery",
-    "useQueryClient"
-   ],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/features/admin/components/security/LoginLockoutsPanel.tsx"
-   ],
-   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/features/admin/hooks/useMonitoringData.ts",
@@ -1464,30 +1402,6 @@
     "src/pages/ExecutiveDashboard.tsx"
    ],
    "coberto_por_testes": 3
-  },
-  {
-   "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts",
-   "hooks_exportados": [
-    "useKPIAlerts"
-   ],
-   "linhas": 86,
-   "dominio": "features/analytics",
-   "tabelas": [
-    "kpi_alerts"
-   ],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useMutation",
-    "useQuery",
-    "useQueryClient"
-   ],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx"
-   ],
-   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/features/analytics/hooks/useKPIs.ts",
@@ -2835,7 +2749,7 @@
    "hooks_exportados": [
     "useTPMNotifications"
    ],
-   "linhas": 307,
+   "linhas": 304,
    "dominio": "features/notifications",
    "tabelas": [
     "machines",

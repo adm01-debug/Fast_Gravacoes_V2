@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8335b0288f` · branch `main` · 2026-11-27 00:23 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `267f1a5b0e` · branch `main` · 2026-11-26 20:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-11-26T22:39:33Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-11-26T20:20:23Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Status: **aguardando dono (DDL)**.
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-11-26T22:39:33Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-11-26T20:20:23Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -453,7 +453,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `user_roles` | AAL2 required for user_roles deletes | DELETE | authenticated | **RESTRICTIVE (E obrigatório)** | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-11-26T22:39:33Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-11-26T20:20:23Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1413,7 +1413,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `tpm_notification_logs` | `status` | obrigatório |
 | `tpm_notification_logs` | `sent_at` | default now() |
 | `tpm_notification_logs` | `retry_attempts` | default 0 |
-| `tpm_notification_logs` | `(tabela)` | constraint tpm_notification_logs_status_check CHECK (status = ANY (ARRAY['success'::text, 'failure'::text, 'provider_not_configured'::text])) |
+| `tpm_notification_logs` | `(tabela)` | constraint tpm_notification_logs_status_check CHECK (status = ANY (ARRAY['success'::text, 'failure'::text])) |
 | `tpm_notification_queue` | `id` | PK; default gen_random_uuid() |
 | `tpm_notification_queue` | `machine_id` | FK → machines.id on delete cascade |
 | `tpm_notification_queue` | `template_id` | FK → tpm_notification_templates_published.id |
@@ -1502,7 +1502,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-11-26T22:39:33Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-11-26T20:20:23Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1655,7 +1655,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-11-26T22:39:33Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-11-26T20:20:23Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -1686,7 +1686,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `technical_sheets` | `status` | `draft`, `published`, `review_needed` | `draft` |
 | `telemetry_traces` | `status` | **livre (sem enum/CHECK)** |  |
 | `tpm_executions` | `status` | **livre (sem enum/CHECK)** | `in_progress` |
-| `tpm_notification_logs` | `status` | `failure`, `provider_not_configured`, `success` |  |
+| `tpm_notification_logs` | `status` | `failure`, `success` |  |
 | `tpm_notification_queue` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `tpm_notification_templates` | `status` | `draft`, `published` | `published` |
 
@@ -1869,8 +1869,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `disconnected` | escreve | `src/components/integrations/IntegrationHub.tsx` |
 | `status` | `draft` | compara, escreve | `src/features/maintenance/components/TPMNotificationTemplates.tsx`<br>`src/hooks/technical-sheets/technicalSheetsTypes.ts` |
 | `status` | `error` | compara | `src/components/integrations/Bitrix24SyncHistory.tsx` |
-| `status` | `fail` | compara, escreve | `src/features/admin/components/security/SecurityOverviewCard.tsx`<br>`src/features/admin/hooks/useEdgeHealthHistory.ts`<br>`src/features/maintenance/hooks/useTPMLifecycleMutations.ts`<br>`src/lib/simulation.ts`<br>`src/pages/SimulationDashboard.tsx`<br>… +1 |
+| `status` | `fail` | compara, escreve | `src/features/admin/components/security/SecurityOverviewCard.tsx`<br>`src/features/maintenance/hooks/useTPMLifecycleMutations.ts`<br>`src/lib/simulation.ts`<br>`src/pages/SimulationDashboard.tsx`<br>`supabase/functions/health-monitor/index.ts` |
 | `status` | `failed` | compara, escreve | `src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`supabase/functions/tpm-notifications/index.ts` |
+| `status` | `failure` | escreve | `src/features/notifications/hooks/useTPMNotifications.ts` |
 | `status` | `finished` | compara, escreve, filtra | `src/components/calendar/JobQuickActions.tsx`<br>`src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`src/components/jobs/JobDetailsModal.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/jobs/JobTraceabilityTab.tsx`<br>… +41 |
 | `status` | `fulfilled` | compara | `src/features/auth/components/AuthProvider.tsx`<br>`src/hooks/abc/useABCMutations.ts`<br>`supabase/functions/send-email-report/index.ts` |
 | `status` | `good` | escreve | `src/components/operator/ProductionTimer.tsx` |
@@ -1893,7 +1894,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `processing` | compara | `src/features/maintenance/components/TPMNotificationQueue.tsx` |
 | `status` | `producing` | compara | `src/components/dashboard/LiveMachineStatusPanel.tsx` |
 | `status` | `production` | compara, escreve, filtra | `src/components/calendar/AgendaView.tsx`<br>`src/components/calendar/JobQuickActions.tsx`<br>`src/components/dashboard/LiveMachineStatusPanel.tsx`<br>`src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`src/components/digital-twin/FactoryFloorMap.tsx`<br>… +37 |
-| `status` | `provider_not_configured` | compara, escreve | `src/features/maintenance/components/TPMNotificationLogs.tsx`<br>`src/features/notifications/hooks/useTPMNotifications.ts` |
+| `status` | `provider_not_configured` | compara | `src/features/maintenance/components/TPMNotificationLogs.tsx` |
 | `status` | `published` | compara, escreve, filtra | `src/components/knowledge/KnowledgeStatusBadge.tsx`<br>`src/features/jobs/hooks/useJobInventoryCheck.ts`<br>`src/features/maintenance/components/TPMNotificationTemplates.tsx` |
 | `status` | `quarantine` | compara | `src/components/traceability/TraceabilityStatsCards.tsx` |
 | `status` | `queue` | compara, escreve, filtra | `src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/features/admin/hooks/useBIExport.ts`<br>`src/features/analytics/components/bi/FuturisticBI.tsx`<br>`src/features/jobs/hooks/useDuplicateJob.ts`<br>… +10 |
@@ -2016,30 +2017,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **parsed** (`src/features/admin/hooks/useCronP95Daily.ts`, z.array):
   ```ts
   cronP95DailyRowSchema
-  ```
-- **cspReportSchema** (`src/features/admin/hooks/useCspViolationReports.ts`, z.object):
-  ```ts
-  { id: z.string(), document_uri: z.string().nullish(), violated_directive: z.string().nullish(), effective_directive: z.string().nullish(), blocked_uri: z.string().nullish(), source_file: z.string().nullish(), line_number: z.number().nullish(), disposition: z.string().nullish(), created_at: z.string(), }
-  ```
-- **parsed** (`src/features/admin/hooks/useCspViolationReports.ts`, z.array):
-  ```ts
-  cspReportSchema
-  ```
-- **edgeCheckStatusSchema** (`src/features/admin/hooks/useEdgeHealthHistory.ts`, z.enum):
-  ```ts
-  ["pass", "warn", "fail"]
-  ```
-- **edgeCheckSchema** (`src/features/admin/hooks/useEdgeHealthHistory.ts`, z.object):
-  ```ts
-  { status: z.unknown().optional(), time: z.string().optional(), observedUnit: z.string().nullish(), observedValue: z.number().nullish(), }
-  ```
-- **edgeHealthRowSchema** (`src/features/admin/hooks/useEdgeHealthHistory.ts`, z.object):
-  ```ts
-  { id: z.string(), status: z.unknown(), checks: z.record(z.string(), edgeCheckSchema).nullish(), latency_ms: z.number().nullish(), source: z.string(), captured_at: z.string(), }
-  ```
-- **parsed** (`src/features/admin/hooks/useEdgeHealthHistory.ts`, z.array):
-  ```ts
-  edgeHealthRowSchema
   ```
 - **systemMetricsSnapshotSchema** (`src/features/admin/hooks/useSystemMetrics.ts`, z.object):
   ```ts
@@ -2738,7 +2715,6 @@ _nenhum item encontrado_
 | `SIDEBAR_WIDTH_MOBILE` | `"18rem"` | `src/components/ui/sidebar.tsx` |
 | `REAUTH_VALIDITY_MINUTES` | `5` | `src/contexts/ReauthContext.tsx` |
 | `OPT_OUT_FLAG` | `"cron_alerts_off"` | `src/features/admin/components/monitoring/CronEmailPreferenceCard.tsx` |
-| `VISIBLE_ROWS` | `12` | `src/features/admin/components/security/CspViolationsPanel.tsx` |
 | `CONTEXT` | `'useAuditTrail'` | `src/features/admin/hooks/useAuditTrail.ts` |
 | `MAX_RETRIES` | `3` | `src/features/admin/hooks/useBitrix24Sync.ts` |
 | `RETRY_DELAY_MS` | `1000` | `src/features/admin/hooks/useBitrix24Sync.ts` |
@@ -2993,7 +2969,6 @@ _nenhum item encontrado_
 | 200 | `src/features/admin/hooks/useMonitoringData.ts` |
 | 50 | `src/features/admin/services/integrationsService.ts` |
 | 50 | `src/features/analytics/hooks/useEnergy.ts` |
-| 20 | `src/features/analytics/hooks/useKPIAlerts.ts` |
 | 200 | `src/features/analytics/hooks/useMLPredictions.ts` |
 | 1 | `src/features/analytics/hooks/useSPC.ts` |
 | 100 | `src/features/analytics/hooks/useSPC.ts` |
@@ -3249,14 +3224,10 @@ _nenhum item encontrado_
 | Nenhum arquivo selecionado | `src/features/admin/hooks/useDataImport.ts` |
 | Nenhuma coluna mapeada | `src/features/admin/hooks/useDataImport.ts` |
 | País já está na lista | `src/features/admin/hooks/useGeoBlocking.ts` |
-| Não foi possível liberar o bloqueio:  | `src/features/admin/hooks/useLoginLockouts.ts` |
-| registro de bloqueio nao encontrado | `src/features/admin/hooks/useLoginLockouts.ts` |
 | Alerta de Segurança: ${event.event_type} | `src/features/admin/hooks/useSecurityEvents.ts` |
 | Aviso de Segurança: ${event.event_type} | `src/features/admin/hooks/useSecurityEvents.ts` |
 | IP Bloqueado: ${block.ip_address} | `src/features/admin/hooks/useSecurityEvents.ts` |
-| .  * Sem esta superficie a tabela  | `src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx` |
 | ; import { AlertTriangle, ShieldCheck, ArrowDownRight, Wrench } from  | `src/features/analytics/components/oee/PredictiveAlerts.tsx` |
-| Não foi possível resolver o alerta:  | `src/features/analytics/hooks/useKPIAlerts.ts` |
 | Créditos insuficientes. Adicione créditos ao workspace. | `src/features/analytics/hooks/useMLPredictions.ts` |
 | Erro ao gerar previsões. Tente novamente. | `src/features/analytics/hooks/useMLPredictions.ts` |
 | Limite de requisições excedido. Tente novamente em alguns minutos. | `src/features/analytics/hooks/useMLPredictions.ts` |
@@ -3334,7 +3305,11 @@ _nenhum item encontrado_
 | Meta em alerta | `src/features/notifications/hooks/useGoalAlerts.ts` |
 | Meta em risco crítico! | `src/features/notifications/hooks/useGoalAlerts.ts` |
 | Erro ao atualizar configurações | `src/features/notifications/hooks/useNotificationSettings.ts` |
-| … +269 linhas — lista completa em `context.json` | |
+| User not authenticated | `src/features/notifications/hooks/useNotificationSettings.ts` |
+| ), [playSound]);    const setEnabled = useCallback((enabled: boolean) => {     isEnabledRef.current = enabled;     localStorage.setItem( | `src/features/notifications/hooks/useNotificationSounds.ts` |
+| Erro ao dispensar notificação | `src/features/notifications/hooks/useNotifications.ts` |
+| Erro ao excluir notificação | `src/features/notifications/hooks/useNotifications.ts` |
+| … +265 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3402,7 +3377,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (1629 testes em 151 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1576 testes em 144 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3426,7 +3401,6 @@ _nenhum item encontrado_
 | `src/test/loadStress.test.ts` | 21 | Load — RateLimiter (10 000 requests) · correctly tracks allowed vs throttled across 10k requests · multiple limiters in parallel do not interfere · completes 10k tryAcquire calls in < 50ms … |
 | `src/features/auth/components/AuthProvider.test.tsx` | 19 | AuthContext · should initialize with loading state · should sign in successfully · should re-gate a Google session after a failed password sign-in (YTJ_) … |
 | `supabase/functions/_shared/auth.test.ts` | 19 | jsonOk: envelope {ok:true,data,meta.requestId} · jsonError: envelope {ok:false,error{code,message},meta} · requireRole: sucesso quando papel está na allowlist · requireRole: 403 FORBIDDEN com papéis exigidos em details … |
-| `src/features/admin/hooks/useCspViolationReports.test.ts` | 18 | cspDirective · prefere a diretiva efetiva e cai na violada · usa  · cspDirectiveLabel … |
 | `src/features/inventory/hooks/useInventory.test.ts` | 18 | useInventoryMovements · não consulta quando não há usuário autenticado · busca todas as movimentações ordenadas por data quando nenhum item é informado · filtra movimentações por item_id quando um itemId é informado … |
 | `src/hooks/useOfflineSync.test.ts` | 18 | useOfflineSync · should queue actions when offline · should sync actions when coming back online · drains a queue hydrated from localStorage on cold mount while online … |
 | `src/lib/pdfExport.test.ts` | 18 | pdfExport · exportExecutiveDashboardPDF · renders one autoTable section per KPI group present in the data · skips the Top Operadores/Técnica/Performance sections when those arrays are empty … |
@@ -3450,7 +3424,6 @@ _nenhum item encontrado_
 | `src/test/circuitBreakerAdvanced.test.ts` | 13 | CircuitBreaker — advanced scenarios · stays CLOSED on success · opens after failureThreshold consecutive failures · throws CircuitOpenError when circuit is OPEN … |
 | `scripts/check-any-baseline.test.mjs` | 12 | conta todo any em posição de tipo · não conta a palavra fora de posição de tipo · linhas reportadas são 1-based e na ordem do arquivo · seleção de arquivos … |
 | `src/components/jobs/JobDetailsModal.cancel.test.tsx` | 12 | JobDetailsModal - cancelamento de OS · shows the cancel reason of a cancelled job · keeps the confirmation disabled while the reason is empty · sends the trimmed reason and closes the dialog on confirmation … |
-| `src/features/admin/hooks/useEdgeHealthHistory.test.ts` | 12 | toEdgeStatus · aceita os dois vocabularios (banco e health-check) · trata valor desconhecido como falha em vez de otimismo · formatObserved … |
 | `src/components/dashboard/AlertScheduleModal.test.tsx` | 11 | AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053) · nao avisa conflito para OS concluida, que o banco libera desde a etapa 053 · nao avisa conflito para OS cancelada, que o banco libera · avisa do conflito com OS em producao, comportamento que ja existia … |
 | `src/lib/utils.test.ts` | 11 | merges tailwind classes and dedupes conflicts · safeParseInt · parses common integer strings · returns fallback for invalid/empty input … |
 | `src/pages/AuthPage.mfaBlocked.test.tsx` | 11 | AuthPage: 2FA sem desafio possivel (etapa 032) · mostra saida explicita em vez de navegar quando nao ha fator TOTP verificado · mostra saida explicita quando a consulta de fatores falha · tentar novamente reconsulta pelo hook compartilhado … |
@@ -3490,7 +3463,7 @@ _nenhum item encontrado_
 | `src/features/admin/components/security/SecurityOverviewCard.test.tsx` | 6 | SecurityOverviewCard (etapa 066) · não dá pontos nem aprova itens sem verificação na conta nova · aprova e pontua só o que foi verificado de verdade · marca a verificação de senha como não verificada em qualquer conta … |
 | `src/features/admin/hooks/useCronHealthHistory.test.ts` | 6 | percentile (R-7) · retorna null para amostra vazia · retorna o único valor quando há uma amostra · interpola linearmente entre posições … |
 | `src/features/jobs/types/job.schema.test.ts` | 6 | jobSchema · valida a OS com a técnica textual usada no banco · recusa OS sem técnica · preserva as relações e os timestamps que a consulta traz … |
-| `src/features/notifications/hooks/useTPMNotifications.test.ts` | 6 | useTPMNotifications.sendTestNotification · registra canal sem provedor quando o email não tem provedor · registra canal sem provedor quando o whatsapp não tem provedor · registra sucesso quando o push é entregue ao navegador … |
+| `src/features/notifications/hooks/useTPMNotifications.test.ts` | 6 | useTPMNotifications.sendTestNotification · registra falha em vez de sucesso quando o canal email não tem provedor · registra falha quando o canal whatsapp não tem provedor · registra sucesso quando o push é entregue ao navegador … |
 | `src/hooks/technical-sheets/useRegisterSheetView.test.ts` | 6 | useRegisterSheetView · incrementa o contador da ficha aberta · conta uma vez por ficha, mesmo com re-render · conta de novo ao abrir outra ficha … |
 | `src/lib/csvSafety.test.ts` | 6 | sanitizeCsvCell · prefixes a leading = with a quote (formula injection) · prefixes a leading + - @ with a quote · prefixes a leading tab or carriage return (used to smuggle a formula past naive checks) … |
 | `src/lib/dateUtils.test.ts` | 6 | parseDateOnly · interpreta data pura como meia-noite local · devolve null para entrada vazia ou invalida · formatDateOnly … |
@@ -3499,10 +3472,7 @@ _nenhum item encontrado_
 | `scripts/graphify.test.mjs` | 5 | fixa PYTHONHASHSEED=0 para o build ser determinístico; respeita valor explícito · repassa argumentos intactos, sem shell · propaga o código de saída do Python · interpretador apontado com versão errada ou inexistente falha com mensagem clara … |
 | `src/components/ui/resizable.test.tsx` | 5 | resizable (react-resizable-panels v4) · renderiza paineis e divisor sem quebrar · grupo vertical marca o divisor como aria-orientation=horizontal · grupo horizontal marca o divisor como aria-orientation=vertical … |
 | `src/components/ui/scroll-area.test.tsx` | 5 | ScrollArea (axe scrollable-region-focusable) · nao cria parada de Tab quando o conteudo cabe no viewport · torna a regiao focavel quando o conteudo transborda · torna a regiao focavel mesmo sem ResizeObserver … |
-| `src/features/admin/components/security/CspViolationsPanel.test.tsx` | 5 | CspViolationsPanel · explica o modo Report-Only quando nao ha relato · mostra o erro com o motivo do acesso restrito · resume os relatos e lista as linhas … |
-| `src/features/admin/hooks/useLoginLockouts.test.ts` | 5 | useLoginLockouts · lista os bloqueios e conta apenas os que estao valendo · libera o bloqueio pela RPC e recarrega a lista · avisa quando a liberacao falha … |
 | `src/features/analytics/hooks/useExecutiveDashboard.test.ts` | 5 | escolherRetratoDoPeriodo · escolhe o retrato do período pedido, não o mais recente · prefere a janela que contém o fim do período mesmo com fim mais distante · desempata pela apuração mais recente … |
-| `src/features/analytics/hooks/useKPIAlerts.test.ts` | 5 | useKPIAlerts · lista os alertas abertos com o total exato · resolve um alerta pela RPC e recarrega a lista · expoe o erro da consulta … |
 | `src/features/jobs/hooks/useDragDrop.test.ts` | 5 | horarios livres ao arrastar uma OS (etapa 053) · ignora OS concluida na maquina de destino, no calendario do dia · ignora OS concluida na maquina de destino, no calendario da semana · continua empurrando a OS para depois de uma OS que ainda produz, no calendario do dia … |
 | `src/features/jobs/hooks/useSmartSequencingWithActions.test.tsx` | 5 | useSmartSequencingWithActions · agrupa por maquina e dia usando a data local do calendario · aplica a sequencia via RPC transacional com os horarios calculados · usa o tamanho do lote quando o banco nao retorna a contagem … |
 | `src/features/production/services/oeeCalculations.test.ts` | 5 | calculateRealOEE · treats a finished job with unrecorded production (produced_quantity=null) as zero produced, not as the full ordered quantity · counts a recorded produced_quantity normally, including recorded losses · ignores non-finished jobs entirely … |
@@ -3514,8 +3484,6 @@ _nenhum item encontrado_
 | `tests/e2e/admin.spec.ts` | 5 | Admin and Settings Flow · should verify settings page structure · should navigate to Admin Telemetry · should navigate to Audit Trail … |
 | `tests/e2e/production.spec.ts` | 5 | Production and Jobs Flow · should navigate to Kanban and verify jobs · should create a new job · should verify OEE Dashboard … |
 | `src/features/admin/components/audit/AuditEntryCard.test.tsx` | 4 | AuditEntryCard · mostra o novo status em UPDATE que trocou de status · nao mostra transicao quando o status nao mudou · nao mostra transicao em INSERT |
-| `src/features/admin/components/monitoring/EdgeHealthCard.test.tsx` | 4 | EdgeHealthCard · explica a restricao de acesso quando a leitura falha · nao mostra status quando nunca houve coleta · mostra cada checagem com valor observado, estado e resumo da janela |
-| `src/features/admin/components/security/LoginLockoutsPanel.test.tsx` | 4 | LoginLockoutsPanel · mostra o estado vazio quando nao ha bloqueio · lista as linhas e libera a conta escolhida · exibe o erro da consulta |
 | `src/features/analytics/components/bi/BIStatCard.test.tsx` | 4 | BIStatCard · renders correctly with basic props · shows trend indicator when trend prop is provided · calls onClick when clicked |
 | `src/features/analytics/components/efficiency/SequencingTab.test.tsx` | 4 | SequencingTab · identifica o dia da sugestao no cartao · omite o dia quando a sugestao nao tem data · envia a sugestao do cartao ao aplicar |
 | `src/features/analytics/hooks/useEnergy.test.ts` | 4 | useEnergy (F-007 contrato) · enabled=false oculta dados ja carregados do cache e nao refaz fetch · falha em alerts/targets nao acende hasError nem esconde o consumo real · falha na consulta principal de consumo acende hasError |

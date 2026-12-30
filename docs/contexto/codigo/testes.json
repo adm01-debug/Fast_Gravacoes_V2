@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 170,
+ "total": 163,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 145
+  "unit": 138
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 133
+   "arquivos": 126
   },
   {
    "padrao": "tests/",
@@ -411,17 +411,6 @@
    "suporte": false
   },
   {
-   "arquivo": "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
-   "tipo": "unit",
-   "linhas": 81,
-   "testa": [
-    "src/features/admin/components/monitoring/EdgeHealthCard.tsx",
-    "src/features/admin/hooks/useEdgeHealthHistory.ts"
-   ],
-   "casos": 3,
-   "suporte": false
-  },
-  {
    "arquivo": "src/features/admin/components/monitoring/SystemMetricsCard.test.tsx",
    "tipo": "unit",
    "linhas": 147,
@@ -430,28 +419,6 @@
     "src/features/admin/hooks/useSystemMetrics.ts"
    ],
    "casos": 8,
-   "suporte": false
-  },
-  {
-   "arquivo": "src/features/admin/components/security/CspViolationsPanel.test.tsx",
-   "tipo": "unit",
-   "linhas": 99,
-   "testa": [
-    "src/features/admin/components/security/CspViolationsPanel.tsx",
-    "src/features/admin/hooks/useCspViolationReports.ts"
-   ],
-   "casos": 4,
-   "suporte": false
-  },
-  {
-   "arquivo": "src/features/admin/components/security/LoginLockoutsPanel.test.tsx",
-   "tipo": "unit",
-   "linhas": 72,
-   "testa": [
-    "src/features/admin/components/security/LoginLockoutsPanel.tsx",
-    "src/features/admin/hooks/useLoginLockouts.ts"
-   ],
-   "casos": 3,
    "suporte": false
   },
   {
@@ -492,36 +459,6 @@
     "src/features/admin/hooks/useCronP95Daily.ts"
    ],
    "casos": 7,
-   "suporte": false
-  },
-  {
-   "arquivo": "src/features/admin/hooks/useCspViolationReports.test.ts",
-   "tipo": "unit",
-   "linhas": 114,
-   "testa": [
-    "src/features/admin/hooks/useCspViolationReports.ts"
-   ],
-   "casos": 12,
-   "suporte": false
-  },
-  {
-   "arquivo": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-   "tipo": "unit",
-   "linhas": 105,
-   "testa": [
-    "src/features/admin/hooks/useEdgeHealthHistory.ts"
-   ],
-   "casos": 8,
-   "suporte": false
-  },
-  {
-   "arquivo": "src/features/admin/hooks/useLoginLockouts.test.ts",
-   "tipo": "unit",
-   "linhas": 106,
-   "testa": [
-    "src/features/admin/hooks/useLoginLockouts.ts"
-   ],
-   "casos": 4,
    "suporte": false
   },
   {
@@ -582,16 +519,6 @@
    "linhas": 70,
    "testa": [
     "src/features/analytics/hooks/useExecutiveDashboard.ts"
-   ],
-   "casos": 4,
-   "suporte": false
-  },
-  {
-   "arquivo": "src/features/analytics/hooks/useKPIAlerts.test.ts",
-   "tipo": "unit",
-   "linhas": 116,
-   "testa": [
-    "src/features/analytics/hooks/useKPIAlerts.ts"
    ],
    "casos": 4,
    "suporte": false
@@ -1814,17 +1741,11 @@
   "src/components/ui/tooltip.tsx": 1,
   "src/contexts/ReauthContext.tsx": 1,
   "src/features/admin/components/audit/AuditEntryCard.tsx": 1,
-  "src/features/admin/components/monitoring/EdgeHealthCard.tsx": 1,
   "src/features/admin/components/monitoring/SystemMetricsCard.tsx": 1,
-  "src/features/admin/components/security/CspViolationsPanel.tsx": 1,
-  "src/features/admin/components/security/LoginLockoutsPanel.tsx": 1,
   "src/features/admin/components/security/MFASettings.tsx": 1,
   "src/features/admin/components/security/SecurityOverviewCard.tsx": 1,
   "src/features/admin/hooks/useCronHealthHistory.ts": 1,
   "src/features/admin/hooks/useCronP95Daily.ts": 1,
-  "src/features/admin/hooks/useCspViolationReports.ts": 2,
-  "src/features/admin/hooks/useEdgeHealthHistory.ts": 2,
-  "src/features/admin/hooks/useLoginLockouts.ts": 2,
   "src/features/admin/hooks/useSystemMetrics.ts": 2,
   "src/features/admin/hooks/useSystemStatusSummary.ts": 1,
   "src/features/admin/index.ts": 1,
@@ -1832,7 +1753,6 @@
   "src/features/analytics/components/efficiency/SequencingTab.tsx": 1,
   "src/features/analytics/hooks/useEnergy.ts": 1,
   "src/features/analytics/hooks/useExecutiveDashboard.ts": 3,
-  "src/features/analytics/hooks/useKPIAlerts.ts": 1,
   "src/features/analytics/hooks/useKPIs.ts": 1,
   "src/features/analytics/hooks/useRealtimeConnection.ts": 1,
   "src/features/analytics/hooks/useSPC.ts": 1,

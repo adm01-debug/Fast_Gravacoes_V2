@@ -1,28 +1,28 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1009,
- "arestas": 4651,
+ "nos": 1001,
+ "arestas": 4621,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 347
+   "importado_por": 343
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 311
+   "importado_por": 309
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 284
+   "importado_por": 280
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 222
+   "importado_por": 220
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 196
+   "importado_por": 192
   },
   {
    "arquivo": "src/features/jobs/index.ts",
@@ -42,7 +42,7 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 86
+   "importado_por": 84
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -57,16 +57,16 @@
    "importado_por": 71
   },
   {
-   "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 62
-  },
-  {
    "arquivo": "src/lib/errorHandling.ts",
    "importado_por": 62
   },
   {
    "arquivo": "src/lib/logger.ts",
    "importado_por": 62
+  },
+  {
+   "arquivo": "src/components/ui/scroll-area.tsx",
+   "importado_por": 60
   },
   {
    "arquivo": "src/components/ui/progress.tsx",
@@ -106,7 +106,7 @@
   },
   {
    "arquivo": "src/components/ui/table.tsx",
-   "importado_por": 33
+   "importado_por": 31
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",

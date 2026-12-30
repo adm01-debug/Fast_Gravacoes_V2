@@ -486,7 +486,6 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
-    "useEdgeHealthHistory",
     "useEffect",
     "useHapticButton",
     "useHapticFeedback",
@@ -548,7 +547,6 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
-    "useEdgeHealthHistory",
     "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
@@ -586,7 +584,6 @@
    "tabelas": [
     "cron_health_history",
     "cron_p95_daily",
-    "edge_health_history",
     "error_logs",
     "jobs",
     "login_audit",
@@ -620,7 +617,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 99,
+   "arquivos_puxados": 97,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -4750,7 +4747,6 @@
     "useIsTablet",
     "useIsTouch",
     "useJobsData",
-    "useKPIAlerts",
     "useKPIs",
     "useLayoutEffect",
     "useLocation",
@@ -4821,7 +4817,6 @@
     "useIsTablet",
     "useIsTouch",
     "useJobsData",
-    "useKPIAlerts",
     "useKPIs",
     "useMachinesData",
     "useModalParam",
@@ -4862,7 +4857,6 @@
     "error_logs",
     "job_status_audit",
     "jobs",
-    "kpi_alerts",
     "machine_event_audit",
     "machine_health_metrics",
     "machine_predictions",
@@ -4894,7 +4888,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 120,
+   "arquivos_puxados": 118,
    "diretos": {
     "tabelas": [
      "operator_machines",
@@ -8145,7 +8139,6 @@
     "useCallback",
     "useContext",
     "useCreateRateLimitSetting",
-    "useCspViolationReports",
     "useDeepLinkFocus",
     "useDeleteRateLimitSetting",
     "useDevice",
@@ -8165,7 +8158,6 @@
     "useJobsData",
     "useLayoutEffect",
     "useLocation",
-    "useLoginLockouts",
     "useMFA",
     "useMachinesData",
     "useMemo",
@@ -8232,7 +8224,6 @@
     "useBreadcrumbContext",
     "useBreadcrumbLabel",
     "useCreateRateLimitSetting",
-    "useCspViolationReports",
     "useDeepLinkFocus",
     "useDeleteRateLimitSetting",
     "useDevice",
@@ -8249,7 +8240,6 @@
     "useIsTablet",
     "useIsTouch",
     "useJobsData",
-    "useLoginLockouts",
     "useMFA",
     "useMachinesData",
     "useModalParam",
@@ -8294,7 +8284,6 @@
    ],
    "tabelas": [
     "blocked_ips",
-    "csp_violation_reports",
     "error_logs",
     "geo_blocking_logs",
     "geo_blocking_rules",
@@ -8336,7 +8325,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 125,
+   "arquivos_puxados": 121,
    "diretos": {
     "tabelas": [
      "blocked_ips",
