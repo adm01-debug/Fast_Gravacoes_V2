@@ -100,11 +100,6 @@ function chavesInvalidas(objeto: Record<string, unknown>, teto: number): string 
 export function validateBridgeRequest(body: any): {
   valid: boolean;
   error?: string;
-  /**
-   * Campo que causou a recusa, para o handler montar `error.fields` do formato
-   * unico. `body` quando a recusa e do corpo inteiro.
-   */
-  campo?: string;
   data?: {
     action: string;
     table?: string;
@@ -113,53 +108,53 @@ export function validateBridgeRequest(body: any): {
   };
 } {
   if (!body || typeof body !== "object") {
-    return { valid: false, error: "Request body must be a JSON object", campo: "body" };
+    return { valid: false, error: "Request body must be a JSON object" };
   }
   if (!body.action || typeof body.action !== "string") {
-    return { valid: false, error: "Missing or invalid 'action' field", campo: "action" };
+    return { valid: false, error: "Missing or invalid 'action' field" };
   }
   const validActions = ["select", "insert", "update", "delete", "rpc", "upsert"];
   if (!validActions.includes(body.action)) {
-    return { valid: false, error: `Ação inválida. Permitidas: ${validActions.join(", ")}`, campo: "action" };
+    return { valid: false, error: `Ação inválida. Permitidas: ${validActions.join(", ")}` };
   }
   if (body.action === "rpc") {
     if (!body.rpc || typeof body.rpc !== "string") {
-      return { valid: false, error: "RPC action requires a 'rpc' field", campo: "rpc" };
+      return { valid: false, error: "RPC action requires a 'rpc' field" };
     }
     if (!ALLOWED_RPCS.has(body.rpc)) {
-      return { valid: false, error: "RPC não permitida", campo: "rpc" };
+      return { valid: false, error: "RPC não permitida" };
     }
   } else {
     if (!body.table || typeof body.table !== "string") {
-      return { valid: false, error: "Non-RPC actions require a 'table' field", campo: "table" };
+      return { valid: false, error: "Non-RPC actions require a 'table' field" };
     }
     if (!ALLOWED_TABLES.has(body.table)) {
-      return { valid: false, error: "Tabela não permitida", campo: "table" };
+      return { valid: false, error: "Tabela não permitida" };
     }
   }
   const params: Record<string, unknown> = body.params && typeof body.params === "object" ? body.params : {};
 
   if (Array.isArray(params.data) && params.data.length > BRIDGE_MAX_ROWS) {
-    return { valid: false, error: `'data' excede o teto de ${BRIDGE_MAX_ROWS} linhas por chamada`, campo: "params.data" };
+    return { valid: false, error: `'data' excede o teto de ${BRIDGE_MAX_ROWS} linhas por chamada` };
   }
 
   if (body.action !== "rpc") {
     if (params.match !== undefined) {
       if (!params.match || typeof params.match !== "object" || Array.isArray(params.match)) {
-        return { valid: false, error: "'match' precisa ser um objeto de coluna -> valor", campo: "params.match" };
+        return { valid: false, error: "'match' precisa ser um objeto de coluna -> valor" };
       }
       const problema = chavesInvalidas(params.match as Record<string, unknown>, BRIDGE_MAX_MATCH_KEYS);
-      if (problema) return { valid: false, error: `'match' ${problema}`, campo: "params.match" };
+      if (problema) return { valid: false, error: `'match' ${problema}` };
     }
 
     if (params.data !== undefined) {
       const linhas = Array.isArray(params.data) ? params.data : [params.data];
       for (const linha of linhas) {
         if (!linha || typeof linha !== "object" || Array.isArray(linha)) {
-          return { valid: false, error: "'data' precisa ser um objeto ou uma lista de objetos", campo: "params.data" };
+          return { valid: false, error: "'data' precisa ser um objeto ou uma lista de objetos" };
         }
         const problema = chavesInvalidas(linha as Record<string, unknown>, BRIDGE_MAX_DATA_KEYS);
-        if (problema) return { valid: false, error: `'data' ${problema}`, campo: "params.data" };
+        if (problema) return { valid: false, error: `'data' ${problema}` };
       }
     }
   }
