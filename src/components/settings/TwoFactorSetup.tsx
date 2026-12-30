@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/immutability -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
@@ -12,22 +11,17 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
-import { showErrorToast } from '@/lib/errorHandling';
 import { Shield, ShieldCheck, ShieldOff, Loader2, Copy, QrCode, Key, AlertTriangle } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
-import { gravarEspelhoMfa } from '@/features/auth/services/mfaMirror';
 
 export function TwoFactorSetup() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [isLoading, setIsLoading] = useState(true);
-  const [mfaFactors, setMfaFactors] = useState<Array<{ id: string; status: string; factor_type: string; friendly_name?: string }>>([]);
+  const [mfaFactors, setMfaFactors] = useState<any[]>([]);
   const [showEnrollDialog, setShowEnrollDialog] = useState(false);
   const [showDisableDialog, setShowDisableDialog] = useState(false);
-  // `uri` guarda o otpauth:// do fator. Nunca use `totp.qr_code` aqui: ele é um
-  // SVG pronto (vários KB) e o QRCodeSVG tenta codificá-lo como payload,
-  // estourando `RangeError: Data too long` e derrubando a tela no ErrorBoundary.
-  const [enrollData, setEnrollData] = useState<{ uri: string; secret: string; id: string } | null>(null);
+  const [enrollData, setEnrollData] = useState<{ qr: string; secret: string; id: string } | null>(null);
   const [verifyCode, setVerifyCode] = useState('');
   const [disableCode, setDisableCode] = useState('');
   const [isEnrolling, setIsEnrolling] = useState(false);
@@ -50,25 +44,9 @@ export function TwoFactorSetup() {
     }
   };
 
-  // Toda tentativa de enroll que nao chega ao verify deixa um fator TOTP
-  // `unverified` na conta. Ele nao aparece em `listFactors().data.totp`
-  // (que so retorna `verified`), mas o GoTrue ainda recusa um novo enroll com
-  // 422 "a factor with the friendly name ... already exists". Sem limpar esses
-  // orfaos o 2FA fica permanentemente impossivel de ativar.
-  const removeStaleTotpFactors = async () => {
-    const { data, error } = await supabase.auth.mfa.listFactors();
-    if (error) return;
-    const stale = (data?.all ?? []).filter(f => f.factor_type === 'totp' && f.status !== 'verified');
-    for (const factor of stale) {
-      await supabase.auth.mfa.unenroll({ factorId: factor.id });
-    }
-  };
-
   const handleStartEnroll = async () => {
     setIsEnrolling(true);
     try {
-      await removeStaleTotpFactors();
-
       const { data, error } = await supabase.auth.mfa.enroll({
         factorType: 'totp',
         friendlyName: 'FastGrava TOTP',
@@ -78,14 +56,15 @@ export function TwoFactorSetup() {
 
       if (data?.totp) {
         setEnrollData({
-          uri: data.totp.uri,
+          qr: data.totp.qr_code,
           secret: data.totp.secret,
           id: data.id,
         });
         setShowEnrollDialog(true);
       }
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao configurar 2FA');
+      const message = error instanceof Error ? error.message : 'Erro ao configurar 2FA';
+      toast.error(message);
     } finally {
       setIsEnrolling(false);
     }
@@ -114,22 +93,20 @@ export function TwoFactorSetup() {
       if (verifyError) throw verifyError;
 
       // Save to user_mfa_settings
-      const espelho = await gravarEspelhoMfa(user?.id ?? '', true);
+      await supabase.from('user_mfa_settings').upsert({
+        user_id: user!.id,
+        totp_enabled: true,
+        totp_verified_at: new Date().toISOString(),
+      });
 
-      if (espelho.ok) {
-        toast.success('2FA ativado com sucesso!');
-      } else {
-        logger.error('Falha ao gravar espelho de 2FA', espelho.error, 'TwoFactorSetup');
-        toast.warning('2FA ativado, mas o registro não foi salvo', {
-          description: 'Seu login já exige o código do aplicativo. Avise o coordenador: o painel de operadores pode continuar mostrando seu 2FA como não ativado.',
-        });
-      }
+      toast.success('2FA ativado com sucesso!');
       setShowEnrollDialog(false);
       setEnrollData(null);
       setVerifyCode('');
       fetchMfaFactors();
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao verificar código 2FA');
+      const message = error instanceof Error ? error.message : 'Código inválido';
+      toast.error(message);
     } finally {
       setIsEnrolling(false);
     }
@@ -167,21 +144,19 @@ export function TwoFactorSetup() {
       if (unenrollError) throw unenrollError;
 
       // Update user_mfa_settings
-      const espelho = await gravarEspelhoMfa(user?.id ?? '', false);
+      await supabase.from('user_mfa_settings').upsert({
+        user_id: user!.id,
+        totp_enabled: false,
+        totp_verified_at: null,
+      });
 
-      if (espelho.ok) {
-        toast.success('2FA desativado com sucesso');
-      } else {
-        logger.error('Falha ao gravar espelho de 2FA', espelho.error, 'TwoFactorSetup');
-        toast.warning('2FA desativado, mas o registro não foi salvo', {
-          description: 'Seu login não exige mais o código do aplicativo. Avise o coordenador: o painel de operadores pode continuar mostrando seu 2FA como ativado.',
-        });
-      }
+      toast.success('2FA desativado com sucesso');
       setShowDisableDialog(false);
       setDisableCode('');
       fetchMfaFactors();
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao desativar 2FA');
+      const message = error instanceof Error ? error.message : 'Código inválido';
+      toast.error(message);
     } finally {
       setIsDisabling(false);
     }
@@ -290,7 +265,7 @@ export function TwoFactorSetup() {
           {enrollData && (
             <div className="space-y-4">
               <div className="flex justify-center p-4 bg-white rounded-lg">
-                <QRCodeSVG value={enrollData.uri} size={200} />
+                <QRCodeSVG value={enrollData.qr} size={200} />
               </div>
 
               <div className="space-y-2">
