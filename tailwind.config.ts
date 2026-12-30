@@ -7,32 +7,15 @@ export default {
   theme: {
     container: {
       center: true,
-      padding: {
-        DEFAULT: "1rem",
-        sm: "1.5rem",
-        lg: "2rem",
-      },
+      padding: "2rem",
       screens: {
-        sm: "640px",
-        md: "768px",
-        lg: "1024px",
-        xl: "1280px",
         "2xl": "1400px",
       },
     },
-    // Custom breakpoints matching useDevice hook
-    screens: {
-      xs: "375px",    // Small phones
-      sm: "640px",    // Large phones / small tablets
-      md: "768px",    // Tablets - MOBILE_BREAKPOINT
-      lg: "1024px",   // Small laptops - TABLET_BREAKPOINT  
-      xl: "1280px",   // Desktops
-      "2xl": "1536px", // Large desktops
-    },
     extend: {
       fontFamily: {
-        sans: ["Outfit", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
-        display: ["Plus Jakarta Sans", "Outfit", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
+        display: ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       colors: {
@@ -121,14 +104,6 @@ export default {
           DEFAULT: "hsl(var(--info))",
           foreground: "hsl(var(--info-foreground))",
         },
-        // Semantic surfaces
-        surface: {
-          success: "hsl(var(--surface-success))",
-          warning: "hsl(var(--surface-warning))",
-          destructive: "hsl(var(--surface-destructive))",
-          info: "hsl(var(--surface-info))",
-          muted: "hsl(var(--surface-muted))",
-        },
         xp: {
           DEFAULT: "hsl(var(--xp))",
           foreground: "hsl(var(--xp-foreground))",
@@ -153,22 +128,6 @@ export default {
           DEFAULT: "hsl(var(--rank-bronze))",
           foreground: "hsl(var(--rank-bronze-foreground))",
         },
-      },
-      // Extended Z-Index Scale
-      zIndex: {
-        "hide": "-1",
-        "base": "0",
-        "docked": "10",
-        "dropdown": "1000",
-        "sticky": "1100",
-        "banner": "1200",
-        "overlay": "1300",
-        "modal": "1400",
-        "popover": "1500",
-        "toast": "1600",
-        "tooltip": "1700",
-        "spotlight": "1800",
-        "max": "9999",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -197,29 +156,14 @@ export default {
         "section-lg": "3rem",
       },
       transitionDuration: {
-        "75": "75ms",
-        "100": "100ms",
         "150": "150ms",
         "200": "200ms",
         "250": "250ms",
         "300": "300ms",
-        "400": "400ms",
-        "600": "600ms",
-        // Motion design system tokens
-        instant: "var(--duration-instant)",
-        fast: "var(--duration-fast)",
-        normal: "var(--duration-normal)",
-        slow: "var(--duration-slow)",
-        slower: "var(--duration-slower)",
       },
       transitionTimingFunction: {
         smooth: "cubic-bezier(0.4, 0, 0.2, 1)",
         spring: "cubic-bezier(0.175, 0.885, 0.32, 1.275)",
-        // Motion design system tokens
-        standard: "var(--easing-standard)",
-        enter: "var(--easing-enter)",
-        exit: "var(--easing-exit)",
-        bounce: "var(--easing-spring)",
       },
       keyframes: {
         "accordion-down": {

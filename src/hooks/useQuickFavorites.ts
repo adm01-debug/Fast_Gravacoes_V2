@@ -100,7 +100,7 @@ export function useQuickFavorites() {
         try {
           const parsed = JSON.parse(localStorageFavorites) as QuickFavorite[];
           if (Array.isArray(parsed) && parsed.length > 0) {
-            if (import.meta.env.DEV) console.log('Migrating favorites from localStorage to database:', parsed);
+            console.log('Migrating favorites from localStorage to database:', parsed);
             
             // Save to database
             supabase
@@ -111,14 +111,14 @@ export function useQuickFavorites() {
               }], { onConflict: 'user_id' })
               .then(({ error }) => {
                 if (error) {
-                  if (import.meta.env.DEV) console.error('Error migrating favorites:', error);
+                  console.error('Error migrating favorites:', error);
                   toast({
                     title: 'Erro na migração',
                     description: 'Não foi possível migrar seus favoritos para a nuvem.',
                     variant: 'destructive',
                   });
                 } else {
-                  if (import.meta.env.DEV) console.log('Successfully migrated favorites to database');
+                  console.log('Successfully migrated favorites to database');
                   // Update query cache
                   queryClient.setQueryData(['user-favorites', user.id], parsed);
                   // Clean up localStorage
@@ -131,7 +131,7 @@ export function useQuickFavorites() {
               });
           }
         } catch (e) {
-          if (import.meta.env.DEV) console.error('Error parsing localStorage favorites:', e);
+          console.error('Error parsing localStorage favorites:', e);
         }
       }
     }
@@ -154,7 +154,7 @@ export function useQuickFavorites() {
           filter: `user_id=eq.${user.id}`,
         },
         (payload) => {
-          if (import.meta.env.DEV) console.log('Favorites updated from another device/tab:', payload);
+          console.log('Favorites updated from another device/tab:', payload);
           if (payload.new && 'favorites' in payload.new) {
             queryClient.setQueryData(
               ['user-favorites', user.id],
