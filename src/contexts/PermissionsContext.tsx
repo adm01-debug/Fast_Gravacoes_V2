@@ -1,13 +1,12 @@
 import { createContext, useContext, ReactNode } from 'react';
-import { useRolePermissions, useAuth } from '@/features/auth';
+import { useRolePermissions } from '@/features/auth';
 
 type PermissionsContextType = ReturnType<typeof useRolePermissions>;
 
 const PermissionsContext = createContext<PermissionsContextType | undefined>(undefined);
 
 export function PermissionsProvider({ children }: { children: ReactNode }) {
-  const { role } = useAuth();
-  const permissions = useRolePermissions(role);
+  const permissions = useRolePermissions();
 
   return (
     <PermissionsContext.Provider value={permissions}>
@@ -21,4 +20,3 @@ export function usePermissionsContext() {
   if (!ctx) throw new Error('usePermissionsContext must be used within PermissionsProvider');
   return ctx;
 }
-

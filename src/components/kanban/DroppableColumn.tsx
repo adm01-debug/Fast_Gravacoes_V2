@@ -4,14 +4,13 @@ import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { parseDateOnly } from '@/lib/dateUtils';
-import { DbJob, DbTechnique, DbMachine } from '@/features/jobs';
+import { DbJob, DbTechnique, DbMachine } from '@/hooks/useJobs';
 import { JobStatus } from '@/types/scheduling';
 import { DraggableJobCard } from './DraggableJobCard';
 import { useMemo } from 'react';
 import { ChevronDown, ChevronRight, AlertTriangle, Clock, Activity } from 'lucide-react';
 import { ViewMode } from './KanbanFiltersBar';
-import { useMTBFMTTR } from '@/features/production';
+import { useMTBFMTTR } from '@/hooks/useMTBFMTTR';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface DroppableColumnProps {
@@ -80,8 +79,8 @@ export function DroppableColumn({
         if (parsed.bottleneckRiskMinutes) {
           setThresholds({ bottleneckRiskMinutes: parsed.bottleneckRiskMinutes });
         }
-      } catch {
-        // Configuração corrompida no localStorage: mantém os limites padrão.
+      } catch (e) {
+
       }
         }
         const entityStored = localStorage.getItem('entity-thresholds');
@@ -129,7 +128,7 @@ export function DroppableColumn({
 
       // 4. Date (Ascending - closer first)
       if (a.scheduled_date && b.scheduled_date) {
-        const dateDiff = (parseDateOnly(a.scheduled_date)?.getTime() ?? 0) - (parseDateOnly(b.scheduled_date)?.getTime() ?? 0);
+        const dateDiff = new Date(a.scheduled_date).getTime() - new Date(b.scheduled_date).getTime();
         if (dateDiff !== 0) return dateDiff;
       }
       if (a.scheduled_date) return -1;
@@ -233,11 +232,11 @@ export function DroppableColumn({
                   <Activity className={cn(
                     "h-3 w-3",
                     totalEstimatedTime > columnLimit ? "text-red-500 animate-pulse" :
-                    totalEstimatedTime > columnLimit * 0.7 ? "text-orange-500" : "text-success"
+                    totalEstimatedTime > columnLimit * 0.7 ? "text-orange-500" : "text-emerald-500"
                   )} />
                   <span className={cn(
                     totalEstimatedTime > columnLimit ? "text-red-500" :
-                    totalEstimatedTime > columnLimit * 0.7 ? "text-orange-500" : "text-success"
+                    totalEstimatedTime > columnLimit * 0.7 ? "text-orange-500" : "text-emerald-500"
                   )}>
                     Risco de Gargalo: {totalEstimatedTime > columnLimit ? "Crítico" : totalEstimatedTime > columnLimit * 0.7 ? "Moderado" : "Baixo"}
                   </span>
@@ -247,7 +246,7 @@ export function DroppableColumn({
                       "ml-auto text-[8px] h-4 px-1.5 leading-none font-bold border-2",
                       totalEstimatedTime > columnLimit ? "border-red-500 text-red-500 bg-red-500/10 animate-pulse" :
                       totalEstimatedTime > columnLimit * 0.7 ? "border-orange-500 text-orange-500 bg-orange-500/10" :
-                      "border-success text-success bg-success/10"
+                      "border-emerald-500 text-emerald-500 bg-emerald-500/10"
                     )}
                   >
                     {totalEstimatedTime > columnLimit ? "GARGALO" : totalEstimatedTime > columnLimit * 0.7 ? "ATENÇÃO" : "ESTÁVEL"}
@@ -283,7 +282,7 @@ export function DroppableColumn({
                       className={cn(
                         "h-full rounded-full transition-all duration-500",
                         totalEstimatedTime > columnLimit ? "bg-red-500" :
-                        totalEstimatedTime > columnLimit * 0.7 ? "bg-orange-500" : "bg-success"
+                        totalEstimatedTime > columnLimit * 0.7 ? "bg-orange-500" : "bg-emerald-500"
                       )}
                       style={{ width: `${Math.min(100, (totalEstimatedTime / columnLimit) * 100)}%` }}
                     />

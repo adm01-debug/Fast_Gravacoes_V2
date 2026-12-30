@@ -75,7 +75,7 @@ export function ABCActivityRatesCard({
   return (
     <Card className="card-glass">
       <CardHeader className="pb-4">
-        <CardTitle className="flex items-center gap-2 text-title">
+        <CardTitle className="flex items-center gap-2 text-lg font-display">
           <Activity className="h-5 w-5 text-primary" />
           Taxas por Atividade
         </CardTitle>
