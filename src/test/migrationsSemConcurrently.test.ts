@@ -23,4 +23,14 @@ describe('migrations reaplicaveis do zero', () => {
       );
     expect(ofensivas).toEqual([]);
   });
+
+  it('nenhuma migration comeca com BOM (quebra o replay em SQLSTATE 42601)', () => {
+    const comBom = readdirSync(dir)
+      .filter((f) => f.endsWith('.sql'))
+      .filter((f) => {
+        const conteudo = readFileSync(join(dir, f), 'utf8');
+        return conteudo.charCodeAt(0) === 0xfeff;
+      });
+    expect(comBom).toEqual([]);
+  });
 });

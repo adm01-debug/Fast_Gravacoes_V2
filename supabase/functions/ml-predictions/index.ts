@@ -4,6 +4,7 @@ import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { parseOrError } from "../_shared/validation.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { zonedParts } from "../_shared/operationalDay.ts";
 
 Deno.serve(async (req) => {
@@ -50,6 +51,25 @@ Deno.serve(async (req) => {
     // Client service-role para as consultas de dados abaixo (era criado entre
     // os dois blocos de auth duplicados; restaurado apos os guards).
     const supabase = createClient(SUPABASE_URL!, SUPABASE_SERVICE_ROLE_KEY!);
+
+    // A.16.50/A.16.59: predicao roda consulta pesada por maquina e nao tinha
+    // teto; o 429 do provedor de IA nao protegia este endpoint.
+    const rateLimited = await checkRateLimit(supabase, {
+      endpoint: "ml-predictions",
+      identity: {
+        userId: auth.ctx.userId,
+        email: auth.ctx.email,
+        ip: req.headers.get("x-forwarded-for"),
+      },
+      max: 60,
+      windowSeconds: 60,
+      corsHeaders: cors,
+      requestId,
+    });
+    if (rateLimited) {
+      log.warn("rate_limited", { userId: auth.ctx.userId });
+      return rateLimited;
+    }
 
     const parsed = await parseOrError(mlPredictionPayloadSchema, req, { corsHeaders: cors, requestId });
     if (parsed.response) return parsed.response;
