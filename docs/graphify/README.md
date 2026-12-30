@@ -89,14 +89,14 @@ foi removido na limpeza de arquivos mortos — hoje existe só este snapshot.)
 | `GRAPH_REPORT.md` | Comunidades, coesão numérica, hubs, perguntas e limites. |
 | `health.json` | Relações não resolvidas, colapsos e arquivos sem representação. |
 | `relation-catalog.json` | Relações brutas resolvidas, endpoints não resolvidos e grupos paralelos; não colapsa a evidência. |
-| `architecture.json` | Rotas, providers, Edge Functions (CORS, logger, cron nas migrations), consumidores, `.from()`/`.rpc()` ligados ao snapshot, notificações e `Math.random()` classificado por uso. |
-| `security-map.json` | Guards e referências a service role no código, policies no histórico SQL e policies do snapshot de produção (`origin/contexto`). |
+| `architecture.json` | Rotas, providers, Edge Functions, consumidores e candidatos estáticos de dados/notificações/simulação. |
+| `security-map.json` | Guards e referências a service role no código, além de policies no histórico SQL. |
 | `sql-history.json` | Objetos, policies e agendamentos encontrados nas migrations — nunca o schema vivo. |
-| `cycle-report.json` | Componentes fortemente conexos, classificados (importação, chamada ou misto) e amostras de ciclos. |
-| `dead-code-candidates.json` | Arquivos sem importação AST resolvida, com motivo e ação sugerida; é fila de revisão, não ordem de remoção. |
-| `test-contract-map.json` | Imports de testes (com o arquivo resolvido) e menções explícitas a contratos; não é cobertura. |
+| `cycle-report.json` | Componentes fortemente conexos e amostras de ciclos estruturais. |
+| `dead-code-candidates.json` | Arquivos sem importação AST resolvida; é fila de revisão, não ordem de remoção. |
+| `test-contract-map.json` | Imports de testes e menções explícitas a contratos; não é cobertura. |
 | `requirements-traceability.json` | Checkpoints do plano de 50 etapas extraídos do documento versionado. |
-| `journey-views.json`, `journey-<nome>.html` | Filtros estáticos iniciais para auth, produção, TPM, offline e comunicação, em JSON e HTML; não são fluxos executados. |
+| `journey-views.json` | Filtros estáticos iniciais para auth, produção, TPM, offline e comunicação; não são fluxos executados. |
 | `benchmark.json` | Resultado do conjunto de perguntas controladas em `graphify-benchmark.json`. |
 | `overview.json` | Métricas agregadas dos artefatos estáticos. |
 | `manifest.json` | Perfil, hashes, commit, worktree sujo, versão, duração e custo AST. |
@@ -107,11 +107,6 @@ O HTML nativo carrega `vis-network@9.1.6` do CDN unpkg com hash de integridade
 fixado pelo Graphify. Portanto, a extração e as consultas são locais, mas a primeira
 abertura do HTML requer acesso a esse recurso externo. Uma distribuição totalmente
 offline do visualizador precisa de empacotamento adicional.
-
-As ligações com o banco vêm de `git show origin/contexto:docs/contexto/supabase/snapshot.json`; sem
-esse ref (checkout raso, CI) os campos saem com `snapshot_available: false`. O snapshot não entra na
-assinatura do build: depois de `git fetch origin contexto`, use `graph:build -- --rebuild`. A regra que
-barra ciclo de import novo é o teste `src/test/ciclosDeImport.test.ts`, não este relatório.
 
 O manifest é publicado por último; seus hashes permitem rejeitar uma publicação
 interrompida. Um lock global impede builds simultâneos de perfis que compartilham
@@ -165,14 +160,9 @@ Exigi-lo nas proteções de branch é configuração externa pendente.
 
 `CLAUDE.md` e o corpo espelhado de `AGENTS.md` orientam consulta e atualização.
 Husky permanece com seu comportamento existente. Nas sessões na nuvem, `.claude/settings.json`
-liga o `SessionStart` (`.claude/hooks/session-start.sh` instala o venv e gera o grafo em segundo
-plano) e dois hooks `PreToolUse`: `graphify hook-guard search` (em `Bash` e `Grep`) e
-`graphify hook-guard read` (em `Read` e `Glob`). Quando há grafo, eles acrescentam uma sugestão de
-consultá-lo antes de buscar ou ler código; sem o executável do Graphify não fazem nada, e a
-configuração do repo não usa o modo `--strict` (nada é bloqueado).
-
-O servidor MCP do Graphify foi **descartado** (etapa 46 do plano): os comandos `graph:*` e os hooks
-acima já atendem, sem processo nem conexão a mais. O watcher também não será feito (etapa 44).
+liga dois hooks: `SessionStart` (`.claude/hooks/session-start.sh` instala o venv e gera o grafo
+em segundo plano) e `PreToolUse` (lembrete de consultar o grafo). Watcher e MCP seguem planejados
+separadamente para não introduzir processos ou conexões implícitos.
 
 ## Falhas e recuperação
 
@@ -191,15 +181,5 @@ acima já atendem, sem processo nem conexão a mais. O watcher também não ser�
 - **Retirar a integração:** remova os scripts `graph:*`, o workflow dedicado e os
   blocos documentais. Não há migration de banco, pacote frontend ou serviço remoto a desfazer.
 
-## Os três pipelines que mexem no grafo
-
-| Pipeline | Comando / gatilho | Onde deixa a saída |
-|---|---|---|
-| Árvore Python (`graphifyy`) | `npm run graph:build` (e `.github/workflows/graphify.yml` em PR) | `graphify-out/` |
-| Motor local (`scripts/graphify-local.mjs`) | `npm run automation:graph`; estado por `npm run automation:status` | `graphify-local-out/` |
-| Contexto para agentes (`.github/workflows/contexto.yml`, 30 min) | publica a branch `contexto`, não o grafo do desenvolvedor | `docs/contexto/` na branch `contexto` |
-
-Os dois primeiros são independentes e ambos ignorados pelo git (`.gitignore:49-50`). O terceiro não
-reaproveita o grafo do Python: o produtor `scripts/ai-context/gerar.mjs` monta a seção de grafo a partir
-do próprio código. Para o motor local, os limites e o kit de automação estão em
-[`docs/AUTOMACAO_LOCAL.md`](../AUTOMACAO_LOCAL.md).
+Veja [o plano de 50 etapas](../plano-graphify-50-etapas.md) e
+[as evidências desta entrega](VALIDACAO.md).
