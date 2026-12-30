@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -16,19 +16,12 @@ import { DroppableColumn } from '@/components/kanban/DroppableColumn';
 import { DragOverlayCard } from '@/components/kanban/DragOverlayCard';
 import { KanbanMetricsBar } from '@/components/kanban/KanbanMetricsBar';
 import { KanbanFiltersBar, ViewMode, SwimlanesMode } from '@/components/kanban/KanbanFiltersBar';
-import { KanbanAIAdvisor } from '@/components/kanban/KanbanAIAdvisor';
-import { SmartSequencingPanel } from '@/components/planning/SmartSequencingPanel';
-import { LoadBalancingPanel } from '@/components/planning/LoadBalancingPanel';
-import { PlanningEfficiencyDashboard } from '@/components/planning/PlanningEfficiencyDashboard';
-import { StuckJobsPanel } from '@/components/scheduling/StuckJobsPanel';
-import { CapacityHealthPanel } from '@/components/scheduling/CapacityHealthPanel';
 import { useKanbanDragDrop } from '@/hooks/useKanbanDragDrop';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { 
   Clock, Package, Calendar, Play, CheckCircle2,
-  AlertTriangle, RotateCcw, Pause, Command, Trash2, ArrowRight,
-  Sparkles
+  AlertTriangle, RotateCcw, Pause, Command, Trash2, ArrowRight
 } from 'lucide-react';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { DbJob } from '@/hooks/useJobs';
@@ -36,7 +29,6 @@ import { JobStatus } from '@/types/scheduling';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { motion } from 'framer-motion';
 
 const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
   { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-blue-400' },
@@ -63,22 +55,13 @@ export default function KanbanBoard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   
-  // Filters (initialized from localStorage)
+  // Filters
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedTechnique, setSelectedTechnique] = useState(() => localStorage.getItem('kanban-filter-technique') || 'all');
-  const [selectedPriority, setSelectedPriority] = useState(() => localStorage.getItem('kanban-filter-priority') || 'all');
-  const [selectedMachine, setSelectedMachine] = useState(() => localStorage.getItem('kanban-filter-machine') || 'all');
-  const [viewMode, setViewMode] = useState<ViewMode>(() => (localStorage.getItem('kanban-view-mode') as ViewMode) || 'expanded');
-  const [swimlanesMode, setSwimlanesMode] = useState<SwimlanesMode>(() => (localStorage.getItem('kanban-swimlanes-mode') as SwimlanesMode) || 'none');
-
-  // Persist filters on change
-  useEffect(() => {
-    localStorage.setItem('kanban-filter-technique', selectedTechnique);
-    localStorage.setItem('kanban-filter-priority', selectedPriority);
-    localStorage.setItem('kanban-filter-machine', selectedMachine);
-    localStorage.setItem('kanban-view-mode', viewMode);
-    localStorage.setItem('kanban-swimlanes-mode', swimlanesMode);
-  }, [selectedTechnique, selectedPriority, selectedMachine, viewMode, swimlanesMode]);
+  const [selectedTechnique, setSelectedTechnique] = useState('all');
+  const [selectedPriority, setSelectedPriority] = useState('all');
+  const [selectedMachine, setSelectedMachine] = useState('all');
+  const [viewMode, setViewMode] = useState<ViewMode>('expanded');
+  const [swimlanesMode, setSwimlanesMode] = useState<SwimlanesMode>('none');
   
   // Selection
   const [selectedJobs, setSelectedJobs] = useState<Set<string>>(new Set());
@@ -312,27 +295,6 @@ export default function KanbanBoard() {
               </Badge>
             </div>
           </div>
-          
-          {/* Planning Efficiency Dashboard */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <PlanningEfficiencyDashboard />
-          </motion.div>
-          
-          <CapacityHealthPanel />
-
-          {/* Smart Panels */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <SmartSequencingPanel />
-            <LoadBalancingPanel />
-            <StuckJobsPanel />
-          </div>
-
-          {/* AI Advisor */}
-          <KanbanAIAdvisor />
 
           {/* Metrics Bar */}
           <KanbanMetricsBar jobs={jobs} />
@@ -458,7 +420,7 @@ export default function KanbanBoard() {
             <DragOverlayCard
               job={activeJob}
               technique={getTechniqueById(activeJob.technique_id)}
-              machine={activeJob.machine_id ? getMachineById(activeJob.machine_id) ?? null : null}
+              machine={activeJob.machine_id ? getMachineById(activeJob.machine_id) : null}
             />
           ) : null}
         </DragOverlay>

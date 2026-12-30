@@ -36,19 +36,12 @@ import {
   Clock,
   BarChart3,
   PieChart as PieChartIcon,
-  Activity,
-  Zap,
-  Lightbulb,
-  BrainCircuit,
-  ShieldCheck,
-  Sparkles,
-  ShieldAlert
+  Activity
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { AutonomousEventLog } from '@/components/autonomous/AutonomousEventLog';
 
 export default function ExecutiveDashboard() {
   const datePresets = getDateRangePresets();
@@ -143,211 +136,129 @@ export default function ExecutiveDashboard() {
       color: 'text-amber-500',
       bgColor: 'bg-amber-500/10',
     },
-    {
-      title: 'Ciber-Resiliência',
-      value: '98.5',
-      subtitle: 'Status: 11/10 Ativo',
-      icon: ShieldCheck,
-      trend: 'up',
-      color: 'text-purple-600',
-      bgColor: 'bg-purple-600/10',
-    },
   ];
 
   return (
     <MainLayout>
-      <div className="p-4 sm:p-6 lg:p-8 space-y-10 animate-fade-in-up">
-        <Breadcrumbs className="mb-0" />
+      <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in-up">
+        <Breadcrumbs />
         
-        {/* Header Section */}
-        <div className="flex flex-col xl:flex-row justify-between items-start xl:items-end gap-6 pb-2 border-b border-border/40">
-          <div className="space-y-1.5 flex-1">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="p-2.5 rounded-2xl bg-primary shadow-glow-primary animate-float">
-                <ShieldCheck className="h-6 w-6 text-white" />
-              </div>
-              <div>
-                <h1 className="text-3xl sm:text-4xl font-display font-black tracking-tighter">
-                  <span className="gradient-text animate-pulse-glow">Fábrica Autônoma 360</span>
-                </h1>
-                <div className="flex flex-wrap items-center gap-2 mt-1">
-                  <Badge variant="outline" className="gap-1.5 px-2.5 py-0.5 border-primary/30 bg-primary/5 text-primary text-[10px] font-black uppercase tracking-widest">
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                    Status: Hyper-Quantum 13/10
-                  </Badge>
-                  <Badge variant="secondary" className="text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-500 border-emerald-500/20">
-                    Governança Total Ativa
-                  </Badge>
-                </div>
-              </div>
-            </div>
-            <p className="text-muted-foreground text-sm font-medium italic pl-1">
-              Orquestração Inteligente & Governança de Dados Industrial de Alta Performance
-            </p>
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-display font-bold">
+              <span className="gradient-text">Dashboard Executivo</span>
+            </h1>
+            <p className="text-muted-foreground">Visão consolidada de KPIs e performance</p>
           </div>
           
-          <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto">
-            <div className="flex-1 xl:flex-none">
-              <VoiceButton onCommand={(cmd) => {
-                if (cmd.startsWith('search:')) {
-                  toast.info(`Busca: ${cmd.replace('search:', '')}`);
-                }
-              }} />
-            </div>
+          <div className="flex items-center gap-3">
+            <VoiceButton onCommand={(cmd) => {
+              if (cmd.startsWith('search:')) {
+                toast.info(`Busca: ${cmd.replace('search:', '')}`);
+              }
+            }} />
             
-            <div className="flex gap-2 flex-1 xl:flex-none">
-              <Select 
-                value={selectedRange.label} 
-                onValueChange={(value) => {
-                  const preset = datePresets.find(p => p.label === value);
-                  if (preset) setSelectedRange(preset);
-                }}
-              >
-                <SelectTrigger className="w-full xl:w-[200px] h-11 rounded-xl glass-card font-bold text-xs uppercase tracking-wider">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="rounded-xl border-primary/20">
-                  {datePresets.map(preset => (
-                    <SelectItem key={preset.label} value={preset.label} className="font-bold text-xs">
-                      {preset.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <Select 
+              value={selectedRange.label} 
+              onValueChange={(value) => {
+                const preset = datePresets.find(p => p.label === value);
+                if (preset) setSelectedRange(preset);
+              }}
+            >
+              <SelectTrigger className="w-[180px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {datePresets.map(preset => (
+                  <SelectItem key={preset.label} value={preset.label}>
+                    {preset.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
-              <Button onClick={handleExportPDF} className="gap-2 h-11 rounded-xl gradient-primary font-black uppercase tracking-widest text-xs px-6 shadow-glow-primary hover:scale-105 active:scale-95 transition-all">
-                <FileDown className="h-4 w-4" />
-                Exportar
-              </Button>
-            </div>
+            <Button onClick={handleExportPDF} className="gap-2">
+              <FileDown className="h-4 w-4" />
+              Exportar PDF
+            </Button>
           </div>
         </div>
 
-        {/* Autonomous Control & North Star Metric Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-[420px]">
-          <div className="lg:col-span-1 h-full overflow-hidden">
-             <AutonomousEventLog />
-          </div>
-          <Card className="glass-card lg:col-span-1 border-primary/20 bg-gradient-to-br from-primary/5 to-transparent h-full flex flex-col">
-            <CardHeader className="pb-0">
-              <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                <Target className="h-4 w-4 text-primary" />
-                North Star Metric
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center justify-center pt-6 pb-8">
-              <div className="relative w-48 h-48">
-                <svg className="w-full h-full" viewBox="0 0 100 100">
-                  <circle
-                    className="text-muted/20 stroke-current"
-                    strokeWidth="8"
-                    fill="transparent"
-                    r="42"
-                    cx="50"
-                    cy="50"
-                  />
-                  <circle
-                    className="text-primary stroke-current transition-all duration-1000 ease-out"
-                    strokeWidth="8"
-                    strokeDasharray={`${kpis.productionEfficiency * 2.64}, 264`}
-                    strokeLinecap="round"
-                    fill="transparent"
-                    r="42"
-                    cx="50"
-                    cy="50"
-                    transform="rotate(-90 50 50)"
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-4xl font-black">{kpis.productionEfficiency.toFixed(1)}%</span>
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase">OEE Global</span>
-                </div>
-              </div>
-              <div className="mt-6 flex items-center gap-4 w-full">
-                <div className="flex-1 text-center border-r border-border/50">
-                  <p className="text-lg font-bold text-primary">{kpis.qualityRate.toFixed(1)}%</p>
-                  <p className="text-[10px] text-muted-foreground uppercase">Qualidade</p>
-                </div>
-                <div className="flex-1 text-center">
-                  <p className="text-lg font-bold text-primary">{kpis.machineUtilization.toFixed(1)}%</p>
-                  <p className="text-[10px] text-muted-foreground uppercase">Utilização</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="glass-card lg:col-span-2 border-amber-500/20 bg-gradient-to-br from-amber-500/5 to-transparent relative overflow-hidden group h-full flex flex-col">
-            <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
-              <Zap className="h-32 w-32 text-amber-500" />
-            </div>
-            <CardHeader>
-              <CardTitle className="text-sm font-semibold uppercase tracking-wider text-amber-600 flex items-center gap-2">
-                <Lightbulb className="h-4 w-4" />
-                AI Operational Insights
-              </CardTitle>
-              <CardDescription>Análise inteligente de performance do período</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4 flex-1 overflow-y-auto pr-2 custom-scrollbar">
-              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-start gap-4 hover:bg-amber-500/15 transition-all duration-300">
-                <div className="h-10 w-10 rounded-full bg-amber-500/20 flex items-center justify-center flex-shrink-0">
-                  <TrendingUp className="h-5 w-5 text-amber-600" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-sm">Oportunidade de Ganho de Eficiência</h4>
-                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    Identificamos que a técnica <span className="text-foreground font-semibold">{kpis.techniqueDistribution[0]?.technique}</span> está operando com 15% acima da média. Replicar o setup da máquina <span className="text-foreground font-semibold">{kpis.machinePerformance[0]?.machine}</span> pode elevar o OEE global em até 4.2%.
-                  </p>
-                </div>
-              </div>
-              
-              <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-start gap-4 hover:bg-blue-500/15 transition-all duration-300">
-                <div className="h-10 w-10 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
-                  <Clock className="h-5 w-5 text-blue-600" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-sm">Previsão de Gargalo</h4>
-                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    Com base no volume de <span className="text-foreground font-semibold">{kpis.totalJobsInProgress} jobs</span> em produção, prevemos um pico de demanda nas próximas 48h. Recomendamos antecipar a manutenção das máquinas auxiliares.
-                  </p>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-start gap-4 hover:bg-purple-500/15 transition-all duration-300">
-                <div className="h-10 w-10 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-                  <BrainCircuit className="h-5 w-5 text-purple-600" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-sm">Resiliência Cibernética Ativa</h4>
-                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    Integridade de dados auditada em <span className="text-foreground font-semibold">100% dos processos</span>. Sincronização em tempo real com Bitrix24 garantindo orquestração 11/10.
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* KPI Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        {/* KPI Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {kpiCards.map((kpi, index) => (
-            <Card key={index} className="glass-card hover:border-primary/30 transition-all cursor-default">
+            <Card key={index} className="glass-card overflow-hidden">
               <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-start justify-between">
                   <div className={cn('p-2 rounded-lg', kpi.bgColor)}>
-                    <kpi.icon className={cn('h-4 w-4', kpi.color)} />
+                    <kpi.icon className={cn('h-5 w-5', kpi.color)} />
                   </div>
-                  <Badge variant="outline" className={cn(
-                    "text-[10px]",
-                    kpi.trend === 'up' ? "text-green-500 border-green-500/20" : "text-red-500 border-red-500/20"
-                  )}>
-                    {kpi.trend === 'up' ? '+ ' : '- '}{(Math.random() * 5).toFixed(1)}%
-                  </Badge>
+                  {kpi.trend === 'up' ? (
+                    <TrendingUp className="h-4 w-4 text-green-500" />
+                  ) : (
+                    <TrendingDown className="h-4 w-4 text-red-500" />
+                  )}
                 </div>
-                <p className="text-xl font-bold">{kpi.value}</p>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase">{kpi.title}</p>
+                <div className="mt-3">
+                  <p className="text-2xl font-bold">{kpi.value}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{kpi.title}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{kpi.subtitle}</p>
+                </div>
               </CardContent>
             </Card>
           ))}
+        </div>
+
+        {/* Secondary KPIs */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <Card className="glass-card p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-cyan-500/10">
+                <Clock className="h-4 w-4 text-cyan-500" />
+              </div>
+              <div>
+                <p className="text-lg font-bold">{kpis.averageCycleTime.toFixed(0)} min</p>
+                <p className="text-xs text-muted-foreground">Tempo Médio Ciclo</p>
+              </div>
+            </div>
+          </Card>
+          
+          <Card className="glass-card p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-orange-500/10">
+                <Wrench className="h-4 w-4 text-orange-500" />
+              </div>
+              <div>
+                <p className="text-lg font-bold">{kpis.maintenanceCompleted}</p>
+                <p className="text-xs text-muted-foreground">Manutenções</p>
+              </div>
+            </div>
+          </Card>
+          
+          <Card className="glass-card p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-red-500/10">
+                <AlertTriangle className="h-4 w-4 text-red-500" />
+              </div>
+              <div>
+                <p className="text-lg font-bold">{kpis.maintenancePending}</p>
+                <p className="text-xs text-muted-foreground">Pendentes</p>
+              </div>
+            </div>
+          </Card>
+          
+          <Card className="glass-card p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-pink-500/10">
+                <Activity className="h-4 w-4 text-pink-500" />
+              </div>
+              <div>
+                <p className="text-lg font-bold">{kpis.totalJobsInProgress}</p>
+                <p className="text-xs text-muted-foreground">Em Produção</p>
+              </div>
+            </div>
+          </Card>
         </div>
 
         {/* Charts Row 1 */}
