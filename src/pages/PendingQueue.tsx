@@ -19,6 +19,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
   Search,
@@ -54,6 +55,7 @@ import { useAutoBufferPromotion } from "@/features/jobs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isAfter, subHours } from "date-fns";
 import { useJobDeepLink } from '@/hooks/useJobDeepLink';
+import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
 
 // Campo de ordenacao da tela -> coluna real de `jobs` (`priority` vira
 // `priority_rank` dentro do usePaginatedJobs).
@@ -141,6 +143,8 @@ export default function PendingQueue() {
   const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink<DbJob>(jobs);
   const activeJobDeepLinked = selectedJob ?? deepLinkJob;
   const isJobModalOpen = isModalOpen || deepLinkJob !== null;
+  // A.18.138: ao fechar o detalhe, o cartao de origem volta a receber foco e destaque.
+  useHighlightAfterClose(isJobModalOpen, activeJobDeepLinked?.id);
 
   // Pre-filter by status first
   const pendingJobs = useMemo(() => {
@@ -530,24 +534,22 @@ export default function PendingQueue() {
         />
 
         {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">Fila de Produção</h1>
-            <p className="text-muted-foreground mt-1 text-sm sm:text-base">Gestão de backlog e buffer automático (Target: {bufferTarget} jobs/técnica)</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline" className="bg-muted/50 text-foreground border-border">
-              <Package className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" />
-              {stats.total} jobs na fila
-            </Badge>
-            {stats.urgent > 0 && (
-              <Badge className="bg-red-500/20 text-red-400 border-red-500/30">
-                <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" />
-                {stats.urgent} urgentes
+        <PageHeader
+          showBreadcrumbs={false}
+          title="Fila de Produção"
+          description={`Gestão de backlog e buffer automático (Target: ${bufferTarget} jobs/técnica)`}
+          actions={
+            <>
+              <Badge variant="outline" className="bg-muted/50 text-foreground border-border">
+                <Package className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" />
+                {stats.total} jobs na fila
               </Badge>
-            )}
-
-            <div className="flex items-center gap-2 ml-auto sm:ml-0">
+              {stats.urgent > 0 && (
+                <Badge className="bg-red-500/20 text-red-400 border-red-500/30">
+                  <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" />
+                  {stats.urgent} urgentes
+                </Badge>
+              )}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -583,9 +585,9 @@ export default function PendingQueue() {
                 <Download className="h-4 w-4 mr-1" />
                 {isExporting ? 'Exportando...' : 'Exportar CSV'}
               </Button>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        />
 
         {/* Stats Cards */}
         <PendingQueueStats stats={stats} />

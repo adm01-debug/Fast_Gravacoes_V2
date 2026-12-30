@@ -142,7 +142,7 @@ export function BlockedIPsPanel() {
               </div>
             ) : (
               <ScrollArea className="h-[400px]">
-                <Table>
+                <Table caption="IPs bloqueados">
                   <TableHeader>
                     <TableRow>
                       <TableHead>IP</TableHead>
@@ -204,7 +204,7 @@ export function BlockedIPsPanel() {
               </div>
             ) : (
               <ScrollArea className="h-[400px]">
-                <Table>
+                <Table caption="IPs com bloqueio expirado">
                   <TableHeader>
                     <TableRow>
                       <TableHead>IP</TableHead>
@@ -253,7 +253,7 @@ export function BlockedIPsPanel() {
 
           <TabsContent value="history">
             <ScrollArea className="h-[400px]">
-              <Table>
+              <Table caption="Historico de IPs bloqueados">
                 <TableHeader>
                   <TableRow>
                     <TableHead>IP</TableHead>
@@ -329,12 +329,13 @@ export function BlockedIPsPanel() {
 
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label>Bloqueio Permanente</Label>
+                <Label htmlFor="blocked-ip-permanent">Bloqueio Permanente</Label>
                 <p className="text-sm text-muted-foreground">
                   O IP ficará bloqueado indefinidamente
                 </p>
               </div>
               <Switch
+                id="blocked-ip-permanent"
                 checked={isPermanent}
                 onCheckedChange={setIsPermanent}
               />
