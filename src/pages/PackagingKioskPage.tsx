@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, ChevronLeft, PlayCircle, CheckCircle2, AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
+import { Package, ArrowLeft, PlayCircle, CheckCircle2, AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
@@ -13,6 +13,8 @@ import { usePackagingSlaOverrides } from '@/features/packaging/hooks/usePackagin
 import { TASK_STATUS_LABELS, type DelayReasonForm, type PackagingTaskStatus } from '@/features/packaging/types/packaging.schema';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { useKioskClaim } from '@/hooks/useKioskClaim';
+import { useOperationGuard } from '@/hooks/use-operation-guard';
 
 const ACTIVE_STATUSES: PackagingTaskStatus[] = ['pending', 'in_triage', 'packaging'];
 
@@ -25,6 +27,19 @@ export default function PackagingKioskPage() {
   // de detalhe. Sem isso o quiosque era uma porta dos fundos: o operador
   // despachava atrasado e o relatorio de atraso nunca sabia por que.
   const [delayTask, setDelayTask] = useState<{ id: string; slaLabel: string } | null>(null);
+  const claim = useKioskClaim('packaging');
+  // A.18.136: marcar a tarefa grava no banco; sair no meio deixava a fila
+  // desatualizada e o operador sem saber se a acao valeu.
+  useOperationGuard(busyId !== null, 'Aguarde a gravação da tarefa terminar para sair.');
+
+  // A.18b.60: o rodape do quiosque mostrava `new Date()` no render. A tela
+  // quase nao re-renderiza, entao o relogio congelava no horario em que a
+  // bancada abriu. Um tique de 30s mantem data e hora corretas.
+  const [agora, setAgora] = useState(() => new Date());
+  useEffect(() => {
+    const tique = setInterval(() => setAgora(new Date()), 30_000);
+    return () => clearInterval(tique);
+  }, []);
 
   const sorted = useMemo(
     () => [...tasks].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()),
@@ -37,12 +52,16 @@ export default function PackagingKioskPage() {
     label: string,
     extra?: { delay_reason?: string; delay_category?: string; was_overdue?: boolean },
   ) {
+    if (claim.isClaimedByOthers) {
+      toast.error('Esta bancada já está aberta em outra aba. Clique em Assumir aqui.');
+      return;
+    }
     setBusyId(id);
     try {
       await packagingService.updateStatus(id, next, extra);
       toast.success(`Tarefa marcada como ${label}`);
       await refetch();
-    } catch (e) {
+    } catch {
       toast.error('Não foi possível atualizar. Tente novamente.');
     } finally {
       setBusyId(null);
@@ -51,13 +70,25 @@ export default function PackagingKioskPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {claim.isClaimedByOthers && (
+        <div className="sticky top-0 z-30 bg-amber-500 text-amber-950 px-4 py-2 flex flex-wrap items-center justify-center gap-3 text-sm font-bold shadow-lg">
+          <AlertTriangle className="h-4 w-4" />
+          <span>
+            Esta bancada já está aberta em outra aba{claim.owner?.userName ? ` (por ${claim.owner.userName})` : ''}.
+            Registrar a mesma tarefa em duas abas duplica o despacho.
+          </span>
+          <Button size="sm" variant="secondary" className="h-8" onClick={claim.assume}>
+            Assumir aqui
+          </Button>
+        </div>
+      )}
       <header className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b">
         <div className="flex items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
             <Package className="h-8 w-8 text-primary" />
             <div>
               <h1 className="text-2xl font-bold leading-tight">Manuseio e Embalagem</h1>
-              <p className="text-sm text-muted-foreground">Modo Kiosk · {format(new Date(), "EEEE, dd 'de' MMMM 'às' HH:mm", { locale: ptBR })}</p>
+              <p className="text-sm text-muted-foreground">Modo Kiosk · {format(agora, "EEEE, dd 'de' MMMM 'às' HH:mm", { locale: ptBR })}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -66,7 +97,7 @@ export default function PackagingKioskPage() {
             </Badge>
             <Button asChild variant="outline" size="lg" className="h-14 text-base">
               <Link to="/packaging">
-                <ChevronLeft className="h-5 w-5 mr-2" />
+                <ArrowLeft className="h-5 w-5 mr-2" />
                 Sair do Kiosk
               </Link>
             </Button>
@@ -99,6 +130,12 @@ export default function PackagingKioskPage() {
             <CheckCircle2 className="h-16 w-16 text-emerald-500 mb-4" />
             <h2 className="text-2xl font-semibold">Fila zerada</h2>
             <p className="text-muted-foreground mt-2 text-lg">Nenhuma tarefa aguardando triagem ou embalagem.</p>
+            {/* A.18.81: vazio diz o que fazer agora, nao so que nao ha nada */}
+            <p className="text-sm text-muted-foreground mt-1">Esta tela se atualiza sozinha assim que uma OS concluir a produção.</p>
+            <Button size="lg" variant="outline" className="mt-6" onClick={() => refetch()}>
+              <RefreshCw className="h-5 w-5 mr-2" />
+              Verificar agora
+            </Button>
           </div>
         ) : (
           <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
