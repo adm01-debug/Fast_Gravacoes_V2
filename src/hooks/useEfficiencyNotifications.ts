@@ -3,7 +3,6 @@ import { toast } from 'sonner';
 import { useBottleneckPrediction } from './useBottleneckPrediction';
 import { useLoadBalancing } from './useLoadBalancing';
 import { useEfficiencyAlertHistory } from './useEfficiencyAlertHistory';
-import { navigateTo } from '@/lib/navigation';
 
 interface EfficiencyNotificationConfig {
   enableBottleneckAlerts: boolean;
@@ -80,7 +79,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
   const checkBottleneckAlerts = useCallback(() => {
     if (!settings.enableBottleneckAlerts) return;
     
-    const currentCount = (criticalCount ?? 0) + (warningCount ?? 0);
+    const currentCount = criticalCount + warningCount;
     const currentIds = new Set(bottleneckAlerts.map(a => 
       `${a.techniqueId}-${a.date.toISOString().split('T')[0]}`
     ));
@@ -119,7 +118,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
             description: criticalAlerts[0]?.message || 'Técnica próxima da saturação',
             action: {
               label: 'Ver Alertas',
-              onClick: () => navigateTo('/alerts'),
+              onClick: () => window.location.href = '/alerts',
             },
             duration: 8000,
           });
@@ -128,7 +127,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
             description: bottleneckAlerts[0]?.message || 'Atenção à capacidade',
             action: {
               label: 'Ver Alertas',
-              onClick: () => navigateTo('/alerts'),
+              onClick: () => window.location.href = '/alerts',
             },
             duration: 6000,
           });
@@ -181,7 +180,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
             : 'Carga desbalanceada detectada',
           action: {
             label: 'Ver Sugestões',
-            onClick: () => navigateTo('/alerts'),
+            onClick: () => window.location.href = '/alerts',
           },
           duration: 6000,
         });
@@ -195,7 +194,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
   // Initialize and run first check after a delay
   useEffect(() => {
     // Set initial values without triggering notifications
-    prevBottleneckCount.current = (criticalCount ?? 0) + (warningCount ?? 0);
+    prevBottleneckCount.current = criticalCount + warningCount;
     prevLoadBalancingCount.current = loadBalancingSuggestions.length;
     prevBottleneckIds.current = new Set(bottleneckAlerts.map(a => `${a.techniqueId}-${a.date.toISOString().split('T')[0]}`));
     prevSuggestionIds.current = new Set(loadBalancingSuggestions.map(s => `${s.jobId}-${s.currentMachineId}-${s.suggestedMachineId}`));
@@ -218,20 +217,20 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
 
   // Manual check functions
   const forceCheckBottlenecks = useCallback(() => {
-    if ((criticalCount ?? 0) > 0) {
+    if (criticalCount > 0) {
       toast.error(`${criticalCount} gargalo(s) crítico(s) detectado(s)`, {
         description: bottleneckAlerts.find(a => a.severity === 'critical')?.message,
         action: {
           label: 'Ver Alertas',
-          onClick: () => navigateTo('/alerts'),
+          onClick: () => window.location.href = '/alerts',
         },
       });
-    } else if ((warningCount ?? 0) > 0) {
+    } else if (warningCount > 0) {
       toast.warning(`${warningCount} alerta(s) de capacidade`, {
         description: bottleneckAlerts[0]?.message,
         action: {
           label: 'Ver Alertas',
-          onClick: () => navigateTo('/alerts'),
+          onClick: () => window.location.href = '/alerts',
         },
       });
     } else {
@@ -247,7 +246,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
         description: 'Redistribuição pode otimizar a produção',
         action: {
           label: 'Ver Sugestões',
-          onClick: () => navigateTo('/alerts'),
+          onClick: () => window.location.href = '/alerts',
         },
       });
     } else {
@@ -260,7 +259,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
   return {
     checkBottleneckAlerts: forceCheckBottlenecks,
     checkLoadBalancingAlerts: forceCheckLoadBalancing,
-    bottleneckCount: (criticalCount ?? 0) + (warningCount ?? 0),
+    bottleneckCount: criticalCount + warningCount,
     loadBalancingCount: loadBalancingSuggestions.length,
   };
 }

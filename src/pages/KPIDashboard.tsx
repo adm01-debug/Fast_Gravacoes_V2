@@ -29,10 +29,6 @@ import {
   Target
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { useNavigate } from 'react-router-dom';
 
 export default function KPIDashboard() {
   const { data: kpis, isLoading } = useKPIs();
@@ -70,110 +66,89 @@ export default function KPIDashboard() {
   const statusData = [
     { name: 'Finalizados', value: kpis.completedJobs, color: '#10B981' },
     { name: 'Em Produção', value: kpis.inProgressJobs, color: '#06B6D4' },
-    { name: 'Atrasados', value: kpis.delayedJobs, color: 'hsl(25, 95%, 53%)' }, // Orange instead of red
+    { name: 'Atrasados', value: kpis.delayedJobs, color: '#EF4444' },
     { name: 'Outros', value: kpis.totalJobs - kpis.completedJobs - kpis.inProgressJobs - kpis.delayedJobs, color: '#6B7280' },
   ].filter(d => d.value > 0);
 
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 animate-fade-in-up">
-        <Breadcrumbs />
-        
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-bold">
-              <span className="gradient-text">Dashboard de KPIs</span>
-            </h1>
-            <p className="text-muted-foreground text-sm sm:text-base">
-              Métricas de produtividade e performance
-            </p>
-          </div>
-          <VoiceButton />
+        <div>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-bold">
+            <span className="gradient-text">Dashboard de KPIs</span>
+          </h1>
+          <p className="text-muted-foreground text-sm sm:text-base">
+            Métricas de produtividade e performance
+          </p>
         </div>
 
         {/* Main Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-          <KPITooltip 
-            title="Taxa de Conclusão" 
-            description="Percentual de jobs finalizados em relação ao total."
-            formula="Jobs Concluídos / Total de Jobs"
-            target="≥ 95%"
-          >
-            <Card className="glass-card">
-              <CardContent className="pt-4 sm:pt-6">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs sm:text-sm text-muted-foreground">Taxa de Conclusão</p>
-                    <p className="text-2xl sm:text-3xl font-bold">{completionRate.toFixed(1)}%</p>
-                    <p className="text-xs text-muted-foreground mt-1 truncate">
-                      {kpis.completedJobs} de {kpis.totalJobs} jobs
-                    </p>
-                  </div>
-                  <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-green-500/20 flex items-center justify-center flex-shrink-0">
-                    <CheckCircle2 className="h-5 w-5 sm:h-6 sm:w-6 text-green-400" />
-                  </div>
+          <Card className="glass-card">
+            <CardContent className="pt-4 sm:pt-6">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs sm:text-sm text-muted-foreground">Taxa de Conclusão</p>
+                  <p className="text-2xl sm:text-3xl font-bold">{completionRate.toFixed(1)}%</p>
+                  <p className="text-xs text-muted-foreground mt-1 truncate">
+                    {kpis.completedJobs} de {kpis.totalJobs} jobs
+                  </p>
                 </div>
-                <Progress value={completionRate} className="mt-3 h-2 [&>div]:bg-green-500" />
-              </CardContent>
-            </Card>
-          </KPITooltip>
-
-          <KPITooltip 
-            title="Ocupação Média" 
-            description="Percentual médio de utilização das máquinas."
-            formula="Tempo em Uso / Tempo Disponível"
-            target="≥ 80%"
-          >
-            <Card className="glass-card">
-              <CardContent className="pt-4 sm:pt-6">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs sm:text-sm text-muted-foreground">Ocupação Média</p>
-                    <p className="text-2xl sm:text-3xl font-bold">{kpis.averageOccupancy.toFixed(1)}%</p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      das máquinas em uso
-                    </p>
-                  </div>
-                  <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-cyan-500/20 flex items-center justify-center flex-shrink-0">
-                    <Factory className="h-5 w-5 sm:h-6 sm:w-6 text-cyan-400" />
-                  </div>
+                <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                  <CheckCircle2 className="h-5 w-5 sm:h-6 sm:w-6 text-green-400" />
                 </div>
-                <Progress value={kpis.averageOccupancy} className="mt-3 h-2 [&>div]:bg-cyan-500" />
-              </CardContent>
-            </Card>
-          </KPITooltip>
+              </div>
+              <Progress value={completionRate} className="mt-3 h-2 [&>div]:bg-green-500" />
+            </CardContent>
+          </Card>
 
-          <KPITooltip {...KPI_DEFINITIONS.lossRate}>
-            <Card className="glass-card">
-              <CardContent className="pt-4 sm:pt-6">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs sm:text-sm text-muted-foreground">Índice de Perdas</p>
-                    <p className={cn(
-                      "text-2xl sm:text-3xl font-bold",
-                      kpis.lossRate > 5 ? "text-primary" : kpis.lossRate > 2 ? "text-amber-400" : "text-green-400"
-                    )}>
-                      {kpis.lossRate.toFixed(2)}%
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1 truncate">
-                      {kpis.lostPieces.toLocaleString()} peças perdidas
-                    </p>
-                  </div>
-                  <div className={cn(
-                    "h-10 w-10 sm:h-12 sm:w-12 rounded-xl flex items-center justify-center flex-shrink-0",
-                    kpis.lossRate > 5 ? "bg-primary/20" : kpis.lossRate > 2 ? "bg-amber-500/20" : "bg-green-500/20"
+          <Card className="glass-card">
+            <CardContent className="pt-4 sm:pt-6">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs sm:text-sm text-muted-foreground">Ocupação Média</p>
+                  <p className="text-2xl sm:text-3xl font-bold">{kpis.averageOccupancy.toFixed(1)}%</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    das máquinas em uso
+                  </p>
+                </div>
+                <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-cyan-500/20 flex items-center justify-center flex-shrink-0">
+                  <Factory className="h-5 w-5 sm:h-6 sm:w-6 text-cyan-400" />
+                </div>
+              </div>
+              <Progress value={kpis.averageOccupancy} className="mt-3 h-2 [&>div]:bg-cyan-500" />
+            </CardContent>
+          </Card>
+
+          <Card className="glass-card">
+            <CardContent className="pt-4 sm:pt-6">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs sm:text-sm text-muted-foreground">Índice de Perdas</p>
+                  <p className={cn(
+                    "text-2xl sm:text-3xl font-bold",
+                    kpis.lossRate > 5 ? "text-red-400" : kpis.lossRate > 2 ? "text-amber-400" : "text-green-400"
                   )}>
-                    {kpis.lossRate > 2 ? (
-                      <TrendingDown className={cn("h-5 w-5 sm:h-6 sm:w-6", kpis.lossRate > 5 ? "text-primary" : "text-amber-400")} />
-                    ) : (
-                      <TrendingUp className="h-5 w-5 sm:h-6 sm:w-6 text-green-400" />
-                    )}
-                  </div>
+                    {kpis.lossRate.toFixed(2)}%
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1 truncate">
+                    {kpis.lostPieces.toLocaleString()} peças perdidas
+                  </p>
                 </div>
-              </CardContent>
-            </Card>
-          </KPITooltip>
+                <div className={cn(
+                  "h-10 w-10 sm:h-12 sm:w-12 rounded-xl flex items-center justify-center flex-shrink-0",
+                  kpis.lossRate > 5 ? "bg-red-500/20" : kpis.lossRate > 2 ? "bg-amber-500/20" : "bg-green-500/20"
+                )}>
+                  {kpis.lossRate > 2 ? (
+                    <TrendingDown className={cn("h-5 w-5 sm:h-6 sm:w-6", kpis.lossRate > 5 ? "text-red-400" : "text-amber-400")} />
+                  ) : (
+                    <TrendingUp className="h-5 w-5 sm:h-6 sm:w-6 text-green-400" />
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
           <Card className="glass-card">
             <CardContent className="pt-4 sm:pt-6">
@@ -182,7 +157,7 @@ export default function KPIDashboard() {
                   <p className="text-xs sm:text-sm text-muted-foreground">Jobs Atrasados</p>
                   <p className={cn(
                     "text-2xl sm:text-3xl font-bold",
-                    kpis.delayedJobs > 0 ? "text-primary" : "text-green-400"
+                    kpis.delayedJobs > 0 ? "text-red-400" : "text-green-400"
                   )}>
                     {kpis.delayedJobs}
                   </p>
@@ -192,9 +167,9 @@ export default function KPIDashboard() {
                 </div>
                 <div className={cn(
                   "h-10 w-10 sm:h-12 sm:w-12 rounded-xl flex items-center justify-center flex-shrink-0",
-                  kpis.delayedJobs > 0 ? "bg-primary/20" : "bg-green-500/20"
+                  kpis.delayedJobs > 0 ? "bg-red-500/20" : "bg-green-500/20"
                 )}>
-                  <AlertTriangle className={cn("h-5 w-5 sm:h-6 sm:w-6", kpis.delayedJobs > 0 ? "text-primary" : "text-green-400")} />
+                  <AlertTriangle className={cn("h-5 w-5 sm:h-6 sm:w-6", kpis.delayedJobs > 0 ? "text-red-400" : "text-green-400")} />
                 </div>
               </div>
             </CardContent>
@@ -321,7 +296,7 @@ export default function KPIDashboard() {
                       </td>
                       <td className="text-center py-2 sm:py-3 px-2 sm:px-4 text-xs sm:text-sm">{tech.totalPieces.toLocaleString()}</td>
                       <td className="text-center py-2 sm:py-3 px-2 sm:px-4">
-                        <span className={`text-xs sm:text-sm ${tech.lostPieces > 0 ? "text-primary" : "text-muted-foreground"}`}>
+                        <span className={`text-xs sm:text-sm ${tech.lostPieces > 0 ? "text-red-400" : "text-muted-foreground"}`}>
                           {tech.lostPieces}
                         </span>
                       </td>
@@ -370,8 +345,8 @@ export default function KPIDashboard() {
                 <p className="text-xl sm:text-2xl font-bold text-green-400">{kpis.todayStats.completed}</p>
                 <p className="text-xs sm:text-sm text-muted-foreground">Concluídos</p>
               </div>
-              <div className="text-center p-3 sm:p-4 rounded-lg bg-primary/10">
-                <p className="text-xl sm:text-2xl font-bold text-primary">{kpis.todayStats.delayed}</p>
+              <div className="text-center p-3 sm:p-4 rounded-lg bg-red-500/10">
+                <p className="text-xl sm:text-2xl font-bold text-red-400">{kpis.todayStats.delayed}</p>
                 <p className="text-xs sm:text-sm text-muted-foreground">Atrasados</p>
               </div>
             </div>
