@@ -37,7 +37,7 @@ export function LotMovementsTab({ lot, movements }: LotMovementsTabProps) {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h4 className="font-medium">Histórico de Movimentações</h4>
+        <h2 className="font-medium">Histórico de Movimentações</h2>
         <Button size="sm" onClick={() => setShowAdd(true)}><Plus className="h-4 w-4 mr-1" />Registrar</Button>
       </div>
       {showAdd && (
