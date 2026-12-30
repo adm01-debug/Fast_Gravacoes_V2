@@ -7,7 +7,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId } from "../_shared/logger.ts";
-import { requireCronSecret } from "../_shared/cronAuth.ts";
 
 interface HealthResponse {
   status: "pass" | "warn" | "fail";
@@ -56,12 +55,11 @@ Deno.serve(async (req) => {
   const log = createLogger({ fn: "health-monitor", requestId });
   const corsHeaders = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
-  // Cron auth — fail closed: sem CRON_SECRET configurado ninguém passa
-  // (as irmãs usam o mesmo requireCronSecret; a versão inline era fail-open).
-  const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders });
-  if (unauthorized) {
+  // Cron auth
+  const cronSecret = Deno.env.get("CRON_SECRET");
+  if (cronSecret && req.headers.get("x-cron-secret") !== cronSecret) {
     log.warn("unauthorized_cron_call");
-    return unauthorized;
+    return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: corsHeaders });
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
@@ -70,33 +68,18 @@ Deno.serve(async (req) => {
 
   // Poll internal health-check
   let health: HealthResponse | null = null;
-  const startedAt = Date.now();
-  let latencyMs = 0;
   try {
     const res = await fetch(`${supabaseUrl}/functions/v1/health-check`, {
       headers: { Authorization: `Bearer ${serviceRoleKey}` },
     });
     health = (await res.json()) as HealthResponse;
-    latencyMs = Date.now() - startedAt;
   } catch (e) {
     log.error("health_fetch_failed", { error: e instanceof Error ? e.message : String(e) });
     return new Response(JSON.stringify({ ok: false, error: "health fetch failed" }), { status: 502, headers: corsHeaders });
   }
 
   const status = health?.status ?? "fail";
-  log.info("health_polled", { status, latencyMs });
-
-  // Persistir a coleta para alimentar o resumo consolidado de /status.
-  // Falha na persistência nunca deve derrubar o monitor.
-  const { error: persistError } = await supabase.from("edge_health_history").insert({
-    status,
-    checks: health?.checks ?? {},
-    latency_ms: latencyMs,
-    source: "health-monitor",
-  });
-  if (persistError) {
-    log.warn("edge_health_persist_failed", { error: persistError.message });
-  }
+  log.info("health_polled", { status });
 
   if (status !== "pass") {
     // Audit in security_events
