@@ -54,7 +54,7 @@ Colunas que existem em produção (e portanto nos tipos gerados) mas nunca foram
 
 | Tabela | Colunas | Consumidor no app |
 |---|---|---|
-| `jobs` | `delay_reason`, `rework_reason`, `loss_category`, `product_category_id` | `PackagingKioskPage`, `useJobReworkChain`, `JobInfoGrid`, `TraceabilityPage` |
+| `jobs` | `delay_reason`, `rework_reason`, `loss_category`, `product_category_id` | `rework_reason` e `loss_category` em `JobInfoGrid` (via `useJobReworkChain`); `product_category_id` em `JobInstructionsTab`; `delay_reason` sem consumidor no app (o da embalagem é `packaging_tasks.delay_reason`, outra tabela) |
 | `archived_jobs` | as mesmas quatro | RPC de arquivamento copia o job via `jsonb_populate_record` |
 | `pre_production_checklists` | `temperature`, `pressure`, `speed`, `squeegee_passes`, `consumables_confirmed`, `technical_sheet_version` | checklist de pré-produção |
 | `technical_sheets` | `consumables` | `useOEE` (`SELECT consumables`) |

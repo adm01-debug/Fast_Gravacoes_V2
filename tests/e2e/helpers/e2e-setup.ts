@@ -24,13 +24,30 @@ export async function login(page: Page): Promise<void> {
 
   // AuthPage.tsx só decide entre navegar direto ou mostrar a tela de MFA
   // depois de um efeito assíncrono (getAuthenticatorAssuranceLevel +
-  // listFactors) que roda após o signInWithPassword resolver — um
-  // isVisible({timeout}) de janela fixa corre risco de checar antes desse
-  // efeito terminar em CI mais lento. expect.poll refaz a checagem dos dois
-  // sinais (MFA apareceu OU já navegou) até um dos dois acontecer.
+  // listFactors) que roda após o signInWithPassword resolver — e só sai da
+  // tela de login quando o AuthProvider termina de carregar perfil e papel
+  // (USER_DATA_TIMEOUT_MS, 6 s). Durante toda essa espera o formulário segue
+  // na tela com o botão de submit DESABILITADO (isLoading de
+  // AuthLoginForm.tsx). Por isso o sinal de "login em andamento" é o botão
+  // desabilitado: esperar pela URL ou pela tela de MFA era esperar por algo
+  // que só aparece no fim, e abortava no meio do carregamento
+  // (run 49223367365, navigation.spec.ts "Botão Voltar") reportando
+  // "MFA não apareceu e a URL continuou em /auth" com a tela de login normal
+  // na frente.
   const mfaInput = page.locator('#mfa-code');
   let isMfaChallenge = false;
   let navigated = false;
+
+  const submit = page.locator('form button[type="submit"]');
+  const loginEmAndamento = async (timeout: number): Promise<boolean> => {
+    try {
+      // Habilitar o botão = a tentativa terminou (sucesso, MFA ou erro).
+      await expect(submit).toBeEnabled({ timeout });
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
   const waitForAuthSignal = async (timeout: number): Promise<boolean> => {
     try {
@@ -45,7 +62,7 @@ export async function login(page: Page): Promise<void> {
     }
   };
 
-  if (!(await waitForAuthSignal(15_000))) {
+  if (!(await loginEmAndamento(30_000)) || !(await waitForAuthSignal(10_000))) {
     // Latência do Auth (ou limite de tentativas do endpoint de token) pode
     // engolir o primeiro envio: nenhum dos dois sinais aparece. Reenviar as
     // credenciais com o formulário ainda na tela resolve a lentidão transitória;
@@ -56,7 +73,7 @@ export async function login(page: Page): Promise<void> {
       await page.fill('#login-password', E2E_PASSWORD).catch(() => undefined);
       await page.click('button[type="submit"]').catch(() => undefined);
     }
-    if (!(await waitForAuthSignal(20_000))) {
+    if (!(await loginEmAndamento(30_000)) || !(await waitForAuthSignal(10_000))) {
       const uiError = await page
         .locator('[role="alert"], .text-destructive')
         .first()

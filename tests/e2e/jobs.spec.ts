@@ -116,7 +116,9 @@ test.describe('Jobs — error states', () => {
       // quando `dayJobs.length === 0`, então não existe faixa clicável. A entrada
       // real de criação nesse estado é o link "Novo agendamento" do próprio card
       // — é isso que este ramo valida, em vez de falhar por ausência de slot.
-      await page.getByRole('link', { name: /Novo agendamento/i }).click();
+      // `exact` porque o cabeçalho da página tem outro atalho com a mesma ideia
+      // ("Novo Agendamento", com A maiúsculo) e ambos levam a /new-job.
+      await page.getByRole('link', { name: 'Novo agendamento', exact: true }).click();
       await expect(page).toHaveURL(/\/new-job/, { timeout: 10_000 });
       return;
     }

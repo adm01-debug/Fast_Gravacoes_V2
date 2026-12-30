@@ -17,6 +17,7 @@ import { BIEmptyState } from './BIEmptyState';
 import { BIStatCard } from './BIStatCard';
 import { useABCCosts } from '@/hooks/useABCCosts';
 import { useVirtualRows } from '@/hooks/useVirtualRows';
+import { formatarNumero } from '@/lib/format';
 
 
 const CHART_COLORS = {
@@ -70,7 +71,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
       {/* Primary KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <BIStatCard onClick={() => onDrillDown('VISÃO OEE', biMetrics.periodJobsList)} title="OEE Geral" value={`${oeeData.overallOEE.toFixed(1)}%`} subtitle="Eficiência Global dos Equipamentos" icon={Gauge} variant={oeeData.overallOEE >= 85 ? 'success' : oeeData.overallOEE >= 65 ? 'warning' : 'danger'} />
-        <BIStatCard onClick={() => onDrillDown('TAXA DE PERDA', biMetrics.periodJobsList.filter(j => (j.lost_pieces || 0) > 0))} title="Taxa de Perda" value={`${biMetrics.periodLossRate.toFixed(2)}%`} subtitle={`${biMetrics.periodLostPieces.toLocaleString()} peças perdidas`} icon={Target} variant={biMetrics.periodLossRate <= 5 ? 'success' : biMetrics.periodLossRate <= 10 ? 'warning' : 'danger'} />
+        <BIStatCard onClick={() => onDrillDown('TAXA DE PERDA', biMetrics.periodJobsList.filter(j => (j.lost_pieces || 0) > 0))} title="Taxa de Perda" value={`${formatarNumero(biMetrics.periodLossRate, 2)}%`} subtitle={`${biMetrics.periodLostPieces.toLocaleString()} peças perdidas`} icon={Target} variant={biMetrics.periodLossRate <= 5 ? 'success' : biMetrics.periodLossRate <= 10 ? 'warning' : 'danger'} />
         <BIStatCard onClick={() => onDrillDown('RECEITA ESTIMADA', biMetrics.periodJobsList.filter(j => j.status === 'finished'))} title="Receita Estimada" value={receitaEstimada} subtitle={averageUnitCost > 0 ? 'Peças concluídas × custo unitário ABC' : 'Calcule o custo ABC para estimar a receita'} icon={TrendingUp} variant="success" />
         <BIStatCard onClick={() => onDrillDown('PEDIDOS PRODUZIDOS', biMetrics.periodJobsList.filter(j => j.status === 'finished'))} title="Peças Produzidas" value={biMetrics.periodCompletedPieces.toLocaleString()} subtitle="Volume total finalizado" icon={Package} variant="success" />
 
@@ -180,6 +181,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
+                  <caption className="sr-only">Producao por dia</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase">
                       <th scope="col" className="py-1">Dia</th>
@@ -242,6 +244,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
+                  <caption className="sr-only">OS por status</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase">
                       <th scope="col" className="py-1">Status</th>
@@ -308,6 +311,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
+                  <caption className="sr-only">Produzidas e perdidas por tecnica</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase">
                       <th scope="col" className="py-1">Técnica</th>
@@ -357,6 +361,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
+                  <caption className="sr-only">OEE e qualidade por dia</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase">
                       <th scope="col" className="py-1">Dia</th>
@@ -394,6 +399,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
         <CardContent>
           <div ref={utilizacaoScrollRef} className="overflow-x-auto max-h-[420px] overflow-y-auto">
             <table className="w-full">
+              <caption className="sr-only">Utilizacao por maquina e tecnica</caption>
               <thead className="sticky top-0 z-10 bg-card">
                 <tr className="border-b border-primary/20 bg-primary/5">
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Máquina</th>

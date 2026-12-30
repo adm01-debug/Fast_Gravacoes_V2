@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  acaoDeBusca,
+  acaoDeCriarOrdem,
   normalizarFala,
   podeAcessarRota,
   respostaDeEficienciaDeMaquina,
@@ -55,5 +57,24 @@ describe('comandosDeVoz', () => {
 
   it('nao inventa eficiencia de maquina', () => {
     expect(respostaDeEficienciaDeMaquina('Serigrafia 1')).not.toContain('%');
+  });
+
+  it('leva a busca falada para o Kanban filtrado', () => {
+    const acao = acaoDeBusca('OS-123', 'operator');
+    expect(acao.aviso).toBeNull();
+    expect(acao.path).toBe(`${ROUTE_PATHS.kanban}?os=OS-123`);
+    expect(acaoDeBusca('etiqueta azul', 'coordinator').path).toBe(
+      `${ROUTE_PATHS.kanban}?os=etiqueta%20azul`,
+    );
+    expect(acaoDeBusca('   ', 'operator').path).toBe(ROUTE_PATHS.kanban);
+  });
+
+  it('nao cria ordem para quem nao pode abrir o formulario', () => {
+    expect(acaoDeCriarOrdem('operator')).toEqual({
+      path: null,
+      aviso: 'Criar ordem é restrito à coordenação e gerência.',
+    });
+    expect(acaoDeCriarOrdem('coordinator').path).toBe(ROUTE_PATHS.newJob);
+    expect(acaoDeCriarOrdem(null).path).toBeNull();
   });
 });

@@ -6,6 +6,7 @@ import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
 import { trackNavBack, trackDeepLinkExit } from '@/lib/navTelemetry';
 import type { NavBackVia } from '@/lib/navTelemetry';
+import { scannerReturnPath } from '@/hooks/scannerReturnPath';
 
 interface UseBackNavigationOptions {
   /** Sobrescreve o pai lógico da rota (src/lib/navHierarchy.ts). */
@@ -27,7 +28,11 @@ export function useBackNavigation({
   origin = 'button',
 }: UseBackNavigationOptions = {}) {
   const location = useLocation();
-  const destino = fallbackTo ?? paiDaRota(location.pathname);
+  // A.6.7: quem chegou pelo QR do scanner carrega `origem=/scanner`; o Voltar
+  // devolve o operador ao leitor (e a OS seguinte) em vez da rota pai.
+  const destino = fallbackTo
+    ?? scannerReturnPath(new URLSearchParams(location.search))
+    ?? paiDaRota(location.pathname);
   const { canGoBack, goBack } = useSmartBack(destino);
   const { confirmIfDirty } = useDirtyGuard();
 
