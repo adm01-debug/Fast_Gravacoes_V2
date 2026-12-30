@@ -88,6 +88,27 @@ export function ScanHistoryCharts({ actionDistribution, dailyEvolution }: ScanHi
               </BarChart>
             </ResponsiveContainer>
           </div>
+        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            Ver dados em tabela
+          </summary>
+          <div className="overflow-x-auto px-3 pb-3">
+            <table className="w-full text-[10px]">
+              <thead>
+                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Scans</th></tr>
+              </thead>
+              <tbody>
+            {(dailyEvolution || []).map((d, i) => (
+              <tr key={`tab-${i}`} className="border-t border-white/5">
+                <th scope="row" className="py-1 text-left font-bold">{d.date}</th>
+              <td className="py-1 text-right">{d.scans}</td>
+              </tr>
+            ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
         </div>
       )}
     </>
