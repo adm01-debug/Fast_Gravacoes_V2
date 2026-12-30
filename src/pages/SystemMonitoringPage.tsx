@@ -44,6 +44,9 @@ import {
   type MonitoringWindow,
 } from "@/features/admin/hooks/useMonitoringData";
 import { CronHealthCard } from "@/features/admin/components/monitoring/CronHealthCard";
+import { CronHealthHistoryCard } from "@/features/admin/components/monitoring/CronHealthHistoryCard";
+import { CronEmailPreferenceCard } from "@/features/admin/components/monitoring/CronEmailPreferenceCard";
+import { CronP95TrendCard } from "@/features/admin/components/monitoring/CronP95TrendCard";
 
 function StatCard({
   title,
@@ -213,6 +216,11 @@ export default function SystemMonitoringPage() {
         </div>
 
         <CronHealthCard />
+
+        <CronHealthHistoryCard />
+        <CronP95TrendCard />
+        <CronEmailPreferenceCard />
+
 
         <Card>
           <CardHeader>
