@@ -272,7 +272,7 @@ export default function OccurrencesPanel() {
                         {newOccurrence.photos.map((photo, index) => (
                           <div key={photo} className="relative group aspect-square">
                             <StoredEvidenceImage stored={photo} bucket="production-photos" alt={`Foto ${index + 1}`} className="w-full h-full object-cover rounded-md border" />
-                            <Button type="button" variant="destructive" size="icon" className="absolute -top-1 -right-1" aria-label={`Remover foto ${index + 1}`} onClick={() => handleRemovePhoto(index)}>
+                            <Button type="button" variant="destructive" size="icon" className="absolute -top-1 -right-1 h-5 w-5" aria-label={`Remover foto ${index + 1}`} onClick={() => handleRemovePhoto(index)}>
                               <Trash2 className="h-3 w-3" />
                             </Button>
                           </div>
