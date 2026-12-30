@@ -17,14 +17,19 @@ const defaultConfig: AutoThemeConfig = {
 
 export function useAutoTheme() {
   const { setTheme, theme } = useTheme();
-  const [config, setConfigState] = useState<AutoThemeConfig>(() => {
+  const [config, setConfigState] = useState<AutoThemeConfig>(defaultConfig);
+
+  // Load config from localStorage
+  useEffect(() => {
     try {
       const stored = localStorage.getItem(AUTO_THEME_KEY);
-      return stored ? { ...defaultConfig, ...JSON.parse(stored) } : defaultConfig;
+      if (stored) {
+        setConfigState(JSON.parse(stored));
+      }
     } catch {
-      return defaultConfig;
+      // Use default
     }
-  });
+  }, []);
 
   // Apply auto theme based on time
   useEffect(() => {
@@ -52,7 +57,7 @@ export function useAutoTheme() {
   const setConfig = (newConfig: Partial<AutoThemeConfig>) => {
     const updated = { ...config, ...newConfig };
     setConfigState(updated);
-    try { localStorage.setItem(AUTO_THEME_KEY, JSON.stringify(updated)); } catch { /* quota exceeded or private browsing */ }
+    localStorage.setItem(AUTO_THEME_KEY, JSON.stringify(updated));
   };
 
   const toggleAutoTheme = () => {
