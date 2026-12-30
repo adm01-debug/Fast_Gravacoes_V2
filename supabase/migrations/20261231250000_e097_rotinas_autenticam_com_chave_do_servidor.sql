@@ -60,10 +60,12 @@ DECLARE
   v_candidatos text[] := ARRAY[
     -- formato real de producao: jsonb_build_object com aspas simples. O `|| ` que
     -- concatenava o Bearer sai junto, senao sobra um operador solto.
-    '''Authorization'', ''Bearer '' || ',
-    '''Authorization'', ''Bearer ''',
-    '''Authorization'', ''Bearer'' || ',
-    '''Authorization'', ''Bearer''',
+    -- FORMATO REAL (lido de cron.job em 29/12/2026, as 16 rotinas): aspa simples
+    -- NORMAL, nao dobrada. Este e o unico formato que ocorre hoje.
+    E'\'Authorization\', \'Bearer \' || ',
+    E'\'Authorization\', \'Bearer \'',
+    E'\'Authorization\', \'Bearer\' || ',
+    E'\'Authorization\', \'Bearer\'',
     -- formato literal JSON (defensivo; nao ocorre em producao hoje)
     '"Authorization": "Bearer "',
     '"Authorization":"Bearer "'
@@ -104,6 +106,7 @@ DECLARE
   v_segredo text;
   v_novo    text;
   v_total   integer := 0;
+  v_falhas  text[] := ARRAY[]::text[];
 BEGIN
   IF to_regclass('cron.job') IS NULL THEN
     RAISE NOTICE 'E097: sem pg_cron neste banco, nada a fazer';
@@ -142,7 +145,11 @@ BEGIN
   FOR r IN
     SELECT c.jobid, c.jobname, c.command
       FROM cron.job c
-     WHERE position('enfileirar_cron(' in c.command) > 0
+     -- As 16 rotinas reais de producao chamam `net.http_post(` direto; nenhuma
+     -- chama `enfileirar_cron(`, e essa funcao mora em app_private, nao em public.
+     -- Aceita os dois formatos para nao perder rotina que use o atalho.
+     WHERE (position('net.http_post(' in c.command) > 0
+            OR position('enfileirar_cron(' in c.command) > 0)
        AND position('Authorization' in c.command) > 0
        AND position('service_role_key' in c.command) > 0
        AND c.jobname IS NOT NULL
@@ -155,9 +162,14 @@ BEGIN
     END IF;
 
     BEGIN
-      EXECUTE 'EXPLAIN ' || v_novo;
+      -- `cron.job.command` pode vir com ';' ou quebra de linha no fim; sem o rtrim o
+      -- EXPLAIN saia como `...;;` e estourava `syntax error at or near ";"`.
+      EXECUTE 'EXPLAIN ' || rtrim(v_novo, ';' || chr(10) || chr(13) || ' ');
     EXCEPTION WHEN OTHERS THEN
-      RAISE EXCEPTION 'E097: a rotina % ficaria invalida, nada foi alterado: %', r.jobname, SQLERRM;
+      -- (3) Uma rotina ruim NAO derruba as boas: avisa, pula e segue com as outras 15.
+      v_falhas := v_falhas || r.jobname;
+      RAISE NOTICE 'E097: rotina % ficou intacta (nao compila): %', r.jobname, SQLERRM;
+      CONTINUE;
     END;
 
     PERFORM cron.alter_job(job_id := r.jobid, command := v_novo);
@@ -165,6 +177,10 @@ BEGIN
   END LOOP;
 
   RAISE NOTICE 'E097: % rotina(s) passaram a autenticar com a chave do servidor', v_total;
+  IF array_length(v_falhas, 1) IS NOT NULL THEN
+    RAISE WARNING 'E097: % rotina(s) ficaram intactas e seguem recusadas: %',
+      array_length(v_falhas, 1), array_to_string(v_falhas, ', ');
+  END IF;
 END
 $e097$;
 
