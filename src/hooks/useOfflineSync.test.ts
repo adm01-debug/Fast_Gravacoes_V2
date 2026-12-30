@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act, waitFor } from '@testing-library/react';
+import { renderHook, act } from '@testing-library/react';
 import { useOfflineSync } from './useOfflineSync';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -56,7 +56,7 @@ describe('useOfflineSync', () => {
     const { result } = renderHook(() => useOfflineSync());
 
     await act(async () => {
-      result.current.updateJobOffline('job-1', { status: 'production' });
+      result.current.updateJobOffline('job-1', { status: 'in_progress' });
     });
 
     expect(result.current.pendingActionsCount).toBe(1);
@@ -67,7 +67,7 @@ describe('useOfflineSync', () => {
     const { result } = renderHook(() => useOfflineSync());
 
     await act(async () => {
-      result.current.updateJobOffline('job-1', { status: 'production' });
+      result.current.updateJobOffline('job-1', { status: 'in_progress' });
     });
 
     type MockTable = { then: { mockImplementationOnce: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void } };
@@ -93,7 +93,7 @@ describe('useOfflineSync', () => {
     const { result } = renderHook(() => useOfflineSync());
 
     await act(async () => {
-      result.current.updateJobOffline('job-1', { status: 'production' });
+      result.current.updateJobOffline('job-1', { status: 'in_progress' });
     });
 
     type MockTable = { then: { mockImplementationOnce: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void } };
@@ -102,18 +102,17 @@ describe('useOfflineSync', () => {
       return Promise.resolve({ data: null, error: new Error('Network error') }).then(onFulfilled);
     });
 
-    // Reconnecting triggers a sync pass automatically (the 'online' event
-    // effect); wait for that pass to settle instead of calling
-    // syncPendingActions manually — a second pass would consume another
-    // mocked response and inflate the retry count non-deterministically.
+    // Flip online in its own act() so result.current points at the fresh
+    // (isOnline=true) closure before invoking the sync.
     await act(async () => {
       setOnline(true);
     });
-    await waitFor(() => {
-      expect(result.current.pendingActions[0]?.retryCount).toBe(1);
+    await act(async () => {
+      await result.current.syncPendingActions();
     });
 
     expect(result.current.pendingActionsCount).toBe(1);
+    expect(result.current.pendingActions[0].retryCount).toBe(1);
   });
 
   it('detects a conflict instead of blindly overwriting a job that changed on the server while queued', async () => {
