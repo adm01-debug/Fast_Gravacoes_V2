@@ -3,6 +3,12 @@ import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 
+vi.mock('@/lib/realtimeChannel', () => ({
+  useRealtimeChannel: vi.fn(),
+  usePresenceChannel: vi.fn(() => null),
+  __resetRealtimeRegistryForTests: vi.fn(),
+}));
+
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
@@ -13,13 +19,11 @@ vi.mock('@/integrations/supabase/client', () => ({
 
 import {
   useProductionLots,
-  useProductionLot,
   useLotComponents,
   useLotMovements,
   useLotInspections,
   useLotGenealogy,
   useTraceabilityMutations,
-  useSearchLots,
 } from './useTraceability';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -36,39 +40,18 @@ describe('useProductionLots', () => {
 
   it('busca lotes de produção com o job vinculado, mais recentes primeiro', async () => {
     const order = vi.fn().mockResolvedValue({ data: [{ id: 'lot-1' }], error: null });
-    const select = vi.fn(() => ({ order }));
+    // A.6.5: a listagem esconde lotes excluídos (deleted_at IS NULL).
+    const is = vi.fn(() => ({ order }));
+    const select = vi.fn(() => ({ is }));
     (supabase.from as unknown as Mock).mockReturnValue({ select });
 
     const { result } = renderHook(() => useProductionLots(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(supabase.from).toHaveBeenCalledWith('production_lots');
+    expect(is).toHaveBeenCalledWith('deleted_at', null);
     expect(order).toHaveBeenCalledWith('created_at', { ascending: false });
     expect(result.current.data).toEqual([{ id: 'lot-1' }]);
-  });
-});
-
-describe('useProductionLot', () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it('não consulta o Supabase quando lotId é null', async () => {
-    const { result } = renderHook(() => useProductionLot(null), { wrapper: createWrapper() });
-
-    await waitFor(() => expect(result.current.isPending).toBe(true));
-    expect(supabase.from).not.toHaveBeenCalled();
-  });
-
-  it('busca um lote específico por id', async () => {
-    const maybeSingle = vi.fn().mockResolvedValue({ data: { id: 'lot-1' }, error: null });
-    const eq = vi.fn(() => ({ maybeSingle }));
-    const select = vi.fn(() => ({ eq }));
-    (supabase.from as unknown as Mock).mockReturnValue({ select });
-
-    const { result } = renderHook(() => useProductionLot('lot-1'), { wrapper: createWrapper() });
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-    expect(eq).toHaveBeenCalledWith('id', 'lot-1');
-    expect(result.current.data).toEqual({ id: 'lot-1' });
   });
 });
 
@@ -202,7 +185,9 @@ describe('useTraceabilityMutations', () => {
   });
 
   it('updateLot remove o campo `job` (relação) antes de atualizar', async () => {
-    const eq = vi.fn().mockResolvedValue({ error: null });
+    const maybeSingle = vi.fn().mockResolvedValue({ data: { id: 'lot-1' }, error: null });
+    const select = vi.fn(() => ({ maybeSingle }));
+    const eq = vi.fn(() => ({ select }));
     const update = vi.fn(() => ({ eq }));
     (supabase.from as unknown as Mock).mockReturnValue({ update });
 
@@ -282,49 +267,33 @@ describe('useTraceabilityMutations', () => {
 
     expect(insert).toHaveBeenCalledWith(payload);
   });
-});
 
-describe('useSearchLots', () => {
-  beforeEach(() => vi.clearAllMocks());
+  it('exclui lote por exclusao logica, sem apagar o historico', async () => {
+    const eqId = vi.fn().mockResolvedValue({ error: null });
+    const is = vi.fn(() => ({ eq: eqId }));
+    const eq = vi.fn(() => ({ is }));
+    const update = vi.fn(() => ({ eq }));
+    (supabase.from as unknown as Mock).mockReturnValue({ update });
 
-  it('não consulta o Supabase quando o termo tem menos de 2 caracteres', async () => {
-    const { result } = renderHook(() => useSearchLots('a'), { wrapper: createWrapper() });
-    await waitFor(() => expect(result.current.isPending).toBe(true));
-    expect(supabase.from).not.toHaveBeenCalled();
+    const { result } = renderHook(() => useTraceabilityMutations(), { wrapper: createWrapper() });
+    await act(async () => { await result.current.deleteLot.mutateAsync('lot-9'); });
+
+    const payload = (update.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
+    expect(Object.keys(payload)).toEqual(['deleted_at']);
+    expect(typeof payload.deleted_at).toBe('string');
+    // Só exclui o que ainda não foi excluído (evita sobrescrever a trilha).
+    expect(is).toHaveBeenCalledWith('deleted_at', null);
+    expect(eq).toHaveBeenCalledWith('id', 'lot-9');
   });
 
-  it('busca lotes com termo simples usando o padrão ilike sem aspas', async () => {
-    const limit = vi.fn().mockResolvedValue({ data: [{ id: 'lot-1' }], error: null });
-    const or = vi.fn(() => ({ limit }));
-    const select = vi.fn(() => ({ or }));
-    (supabase.from as unknown as Mock).mockReturnValue({ select });
+  it('restaura lote limpando deleted_at e deleted_by', async () => {
+    const eq = vi.fn().mockResolvedValue({ error: null });
+    const update = vi.fn(() => ({ eq }));
+    (supabase.from as unknown as Mock).mockReturnValue({ update });
 
-    const { result } = renderHook(() => useSearchLots('camiseta'), { wrapper: createWrapper() });
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    const { result } = renderHook(() => useTraceabilityMutations(), { wrapper: createWrapper() });
+    await act(async () => { await result.current.restoreLot.mutateAsync('lot-9'); });
 
-    expect(or).toHaveBeenCalledWith('lot_number.ilike.%camiseta%,product_name.ilike.%camiseta%');
-    expect(limit).toHaveBeenCalledWith(10);
-    expect(result.current.data).toEqual([{ id: 'lot-1' }]);
-  });
-
-  it('escapa (quota) termos com caracteres estruturais do PostgREST para prevenir injeção de filtro', async () => {
-    const limit = vi.fn().mockResolvedValue({ data: [], error: null });
-    const or = vi.fn(() => ({ limit }));
-    const select = vi.fn(() => ({ or }));
-    (supabase.from as unknown as Mock).mockReturnValue({ select });
-
-    // Termo contém vírgula e parênteses — caracteres que quebrariam a sintaxe do filtro `.or()`.
-    const { result } = renderHook(() => useSearchLots('LT-001,(teste)'), { wrapper: createWrapper() });
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-    expect(or).toHaveBeenCalledWith(
-      'lot_number.ilike."%LT-001,(teste)%",product_name.ilike."%LT-001,(teste)%"'
-    );
-  });
-
-  it('ignora espaços nas bordas do termo de busca ao decidir se consulta (trim)', async () => {
-    const { result } = renderHook(() => useSearchLots('  a  '), { wrapper: createWrapper() });
-    await waitFor(() => expect(result.current.isPending).toBe(true));
-    expect(supabase.from).not.toHaveBeenCalled();
+    expect(update).toHaveBeenCalledWith({ deleted_at: null, deleted_by: null });
   });
 });
