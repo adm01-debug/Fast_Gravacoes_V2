@@ -234,8 +234,8 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
 
       oscillator.start(ctx.currentTime);
       oscillator.stop(ctx.currentTime + 0.08);
-    } catch (error) {
-      // Silently fail if audio is not available
+    } catch {
+      // Audio indisponivel neste navegador: o atalho segue navegando.
     }
   }, [soundEnabled]);
 
