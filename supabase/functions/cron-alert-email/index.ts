@@ -39,7 +39,7 @@ import {
 } from "../_shared/emailDelivery.ts";
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
 // A.22.11: regras de decisao separadas para terem teste Deno proprio.
@@ -331,8 +331,7 @@ export async function runCronAlertEmail(
 // `import.meta.main` evita abrir o listener quando o módulo é importado por teste.
 if (import.meta.main) serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   // Autenticação antes de qualquer trabalho: é um endpoint de rotina.
   const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders });

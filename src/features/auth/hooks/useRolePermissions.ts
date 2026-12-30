@@ -27,8 +27,7 @@ export function useRolePermissions(role: AppRole | null) {
       const { data, error } = await supabase
         .from('role_permissions')
         .select('permission')
-        .eq('role', selectedRole)
-        .eq('is_granted', true);
+        .eq('role', selectedRole);
 
       if (error) throw error;
       setPermissions((data || []).map(p => p.permission));
@@ -68,12 +67,9 @@ export function useRolePermissions(role: AppRole | null) {
         // DELETE barrado pela policy (apenas 'coordinator' em
         // role_permissions) volta 204 com 0 linhas e sem erro: sem o
         // .select() a tela confirmava uma revogação que não aconteceu.
-        // A.17.3: revogar nao apaga a linha - marca is_granted=false, que e o
-        // que o runtime filtra. Assim a concessao pode ser refeita sem violar
-        // o UNIQUE(role, permission) e o historico do papel nao se perde.
         const { data, error } = await supabase
           .from('role_permissions')
-          .update({ is_granted: false })
+          .delete()
           .match({ role: targetRole, permission: permissionStr })
           .select('permission');
         if (error) throw error;
@@ -83,21 +79,15 @@ export function useRolePermissions(role: AppRole | null) {
         setPermissions(prev => prev.filter(p => p !== permissionStr));
       } else {
         const [resource, action = 'read'] = permissionStr.split(':');
-        // Upsert: a linha revogada continua existindo com is_granted=false.
-        const { data, error } = await supabase
+        const { error } = await supabase
           .from('role_permissions')
-          .upsert({
+          .insert({
             role: targetRole,
             permission: permissionStr,
             resource,
             action,
-            is_granted: true,
-          }, { onConflict: 'role,permission' })
-          .select('permission');
+          });
         if (error) throw error;
-        if (!data || data.length === 0) {
-          throw new Error('Nenhuma permissao foi concedida. Apenas coordenadores podem alterar permissoes.');
-        }
         setPermissions(prev => [...prev, permissionStr]);
       }
       toast.success('Permissão atualizada');
