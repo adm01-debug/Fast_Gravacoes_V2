@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -16,11 +17,13 @@ import { useDailySummaryNotifications } from '@/features/notifications';
 import { usePushNotifications } from '@/features/notifications';
 import { useNotificationSounds } from '@/features/notifications';
 import { useNotifications } from '@/features/notifications';
+import { tpmAlertHasSound } from '@/features/notifications';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { NotificationStatsCards } from '@/features/notifications/components/NotificationStatsCards';
 import { NotificationsList } from '@/features/notifications/components/NotificationsList';
+import { useUrlState } from '@/hooks/useUrlState';
 
 interface MaintenanceAlert {
   id: string; alert_type: string; message: string; is_resolved: boolean; is_read: boolean;
@@ -44,6 +47,8 @@ type NotificationItem = {
   id: string; type: 'maintenance' | 'prediction' | 'summary' | 'personal' | 'alert'; title: string; message: string;
   severity: 'critical' | 'warning' | 'info' | 'success'; timestamp: string;
   isRead?: boolean; isResolved?: boolean; metadata?: Record<string, unknown>;
+  // A.10.9: destino do clique no aviso (job, alerta, maquina).
+  actionUrl?: string | null; actionLabel?: string | null;
 };
 
 // `cron_email_sent` e marcador de dedupe do servidor (impede reenvio do e-mail),
@@ -55,10 +60,12 @@ const MARCADOR_INTERNO = 'cron_email_sent';
 const ALERTA_DE_ROTINA = /^cron_/;
 
 const NotificationsPage = () => {
-  const [activeTab, setActiveTab] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [severityFilter, setSeverityFilter] = useState('all');
-  const [dateRange, setDateRange] = useState('7');
+  // A.18.149: aba, busca, severidade e periodo ficam na URL — recarregar ou
+  // mandar o link para outra pessoa abre a mesma visao.
+  const [activeTab, setActiveTab] = useUrlState('aba', 'all');
+  const [searchQuery, setSearchQuery] = useUrlState('q');
+  const [severityFilter, setSeverityFilter] = useUrlState('severidade', 'all');
+  const [dateRange, setDateRange] = useUrlState('periodo', '7');
   const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
   const [newNotificationsCount, setNewNotificationsCount] = useState(0);
   const [userId, setUserId] = useState<string | null>(null);
@@ -70,6 +77,8 @@ const NotificationsPage = () => {
   const {
     notifications: personalNotifications,
     isLoading: isLoadingPersonal,
+    isError: isPersonalError,
+    error: personalError,
     markAllAsRead,
   } = useNotifications({ limit: 100 });
 
@@ -82,27 +91,43 @@ const NotificationsPage = () => {
     return () => { mounted = false; subscription.unsubscribe(); };
   }, []);
 
-  const handleNewNotification = useCallback((type: 'maintenance' | 'prediction' | 'summary' | 'personal') => {
+  const handleNewNotification = useCallback((type: 'maintenance' | 'prediction' | 'summary' | 'personal', jaTemSom = false) => {
     setNewNotificationsCount(prev => prev + 1);
-    if (isSoundEnabled()) playSound('alert');
+    if (!jaTemSom && isSoundEnabled()) playSound('alert');
     const label = type === 'maintenance' ? 'manutenção' : type === 'prediction' ? 'predição' : type === 'summary' ? 'resumo' : 'aviso';
     toast.info('Nova notificação', { description: `Uma nova ${label} foi adicionada.` });
     const key = type === 'maintenance' ? 'maintenance-alerts-history' : type === 'prediction' ? 'ml-predictions-history' : type === 'summary' ? 'daily-summaries-history' : 'notifications';
     queryClient.invalidateQueries({ queryKey: [key] });
   }, [queryClient, playSound, isSoundEnabled]);
 
-  useEffect(() => {
-    if (!userId) return;
-    const channel = supabase.channel(`notifications-page-realtime-${userId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'maintenance_alerts' }, () => handleNewNotification('maintenance'))
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'machine_predictions' }, () => handleNewNotification('prediction'))
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'daily_summaries' }, () => handleNewNotification('summary'))
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'push_notifications', filter: `user_id=eq.${userId}` }, () => handleNewNotification('personal'))
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'maintenance_alerts' }, () => queryClient.invalidateQueries({ queryKey: ['maintenance-alerts-history'] }))
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'machine_predictions' }, () => queryClient.invalidateQueries({ queryKey: ['ml-predictions-history'] }))
-      .subscribe((status) => setIsRealtimeConnected(status === 'SUBSCRIBED'));
-    return () => { supabase.removeChannel(channel); };
-  }, [handleNewNotification, queryClient, userId]);
+  // Canal compartilhado (registry). O nome carrega o usuario porque o filtro
+  // de push_notifications e por user_id; sem usuario nada e inscrito.
+  useRealtimeChannel(
+    userId ? `notifications-page-realtime-${userId}` : 'notifications-page-realtime-anonimo',
+    userId
+      ? [
+          { event: 'INSERT', table: 'maintenance_alerts' },
+          { event: 'INSERT', table: 'machine_predictions' },
+          { event: 'INSERT', table: 'daily_summaries' },
+          { event: 'INSERT', table: 'push_notifications', filter: `user_id=eq.${userId}` },
+          { event: 'UPDATE', table: 'maintenance_alerts' },
+          { event: 'UPDATE', table: 'machine_predictions' },
+        ]
+      : [],
+    (payload) => {
+      const tabela = payload.table;
+      if (payload.eventType === 'UPDATE') {
+        if (tabela === 'maintenance_alerts') queryClient.invalidateQueries({ queryKey: ['maintenance-alerts-history'] });
+        else if (tabela === 'machine_predictions') queryClient.invalidateQueries({ queryKey: ['ml-predictions-history'] });
+        return;
+      }
+      if (tabela === 'maintenance_alerts') handleNewNotification('maintenance', tpmAlertHasSound((payload.new as { alert_type: string }).alert_type));
+      else if (tabela === 'machine_predictions') handleNewNotification('prediction');
+      else if (tabela === 'daily_summaries') handleNewNotification('summary');
+      else if (tabela === 'push_notifications') handleNewNotification('personal');
+    },
+    (status) => setIsRealtimeConnected(status === 'SUBSCRIBED'),
+  );
 
   const { data: maintenanceAlerts, isLoading: isLoadingAlerts, refetch: refetchAlerts } = useQuery({
     queryKey: ['maintenance-alerts-history', dateRange],
@@ -146,6 +171,8 @@ const NotificationsPage = () => {
             timestamp: n.created_at,
             isRead: n.is_read,
             metadata: { ...meta, action_url: n.action_url, action_label: n.action_label, source_system: n.source_system },
+            actionUrl: n.action_url ?? null,
+            actionLabel: n.action_label ?? null,
           });
         });
     return items
@@ -169,28 +196,26 @@ const NotificationsPage = () => {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6">
-        <Breadcrumbs />
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-3xl text-title font-bold"><span className="gradient-text">Central de Notificações</span></h1>
-            <div className="flex items-center gap-2">
-              <p className="text-muted-foreground">Histórico unificado de alertas, predições e resumos</p>
+        <PageHeader
+          showBreadcrumbs={false}
+          title="Central de Notificações"
+          description="Histórico unificado de alertas, predições e resumos"
+          actions={
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <Badge variant={isRealtimeConnected ? "secondary" : "outline"} className={cn("gap-1 text-xs", isRealtimeConnected ? "bg-green-500/20 text-green-600 border-green-500/30" : "text-muted-foreground")}>
                 {isRealtimeConnected ? <><Wifi className="h-3 w-3" />Ao vivo</> : <><WifiOff className="h-3 w-3" />Offline</>}
               </Badge>
               {newNotificationsCount > 0 && <Badge variant="destructive" className="animate-pulse">{newNotificationsCount} nova{newNotificationsCount > 1 ? 's' : ''}</Badge>}
+              <Button variant="outline" size="sm" onClick={() => markAllAsRead()} className="gap-2">
+                <CheckCircle2 className="h-4 w-4" /> Marcar lidas
+              </Button>
+              {permission !== 'granted' && <Button variant="outline" size="sm" onClick={requestPermission} className="gap-2"><Bell className="h-4 w-4" />Ativar Push</Button>}
+              <Button variant="outline" size="sm" onClick={() => { setNewNotificationsCount(0); handleRefreshAll(); }} disabled={isLoading || isSummaryLoading} className="gap-2">
+                <RefreshCw className={cn("h-4 w-4", (isLoading || isSummaryLoading) && "animate-spin")} />Atualizar
+              </Button>
             </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={() => markAllAsRead()} className="gap-2">
-              <CheckCircle2 className="h-4 w-4" /> Marcar lidas
-            </Button>
-            {permission !== 'granted' && <Button variant="outline" size="sm" onClick={requestPermission} className="gap-2"><Bell className="h-4 w-4" />Ativar Push</Button>}
-            <Button variant="outline" size="sm" onClick={() => { setNewNotificationsCount(0); handleRefreshAll(); }} disabled={isLoading || isSummaryLoading} className="gap-2">
-              <RefreshCw className={cn("h-4 w-4", (isLoading || isSummaryLoading) && "animate-spin")} />Atualizar
-            </Button>
-          </div>
-        </div>
+          }
+        />
 
         <NotificationStatsCards stats={stats} />
 
@@ -218,7 +243,13 @@ const NotificationsPage = () => {
             </Tabs>
           </CardHeader>
           <CardContent>
-            <NotificationsList notifications={filteredNotifications} isLoading={isLoading} />
+            <NotificationsList
+              notifications={filteredNotifications}
+              isLoading={isLoading}
+              isError={isPersonalError}
+              errorMessage={personalError}
+              onRetry={() => { handleRefreshAll(); }}
+            />
           </CardContent>
         </Card>
       </div>
