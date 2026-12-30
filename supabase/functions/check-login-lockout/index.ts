@@ -7,15 +7,12 @@ import { parseOrError } from "../_shared/validation.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { authenticate } from "../_shared/auth.ts";
 import { lockoutRequestSchema } from "../_shared/validation.ts";
+// Endereco do visitante, nao do intermediario (tarefa 173): ultimo IP do
+// X-Forwarded-For, que e o que o ingress anexou. A copia local pegava o
+// primeiro, escrito pelo proprio cliente.
+import { getClientIp } from "../_shared/publicRateGuard.ts";
 
 const MAX_FAILED_ATTEMPTS = 5;
-
-function getClientIp(req: Request): string | null {
-  const forwardedFor = req.headers.get('x-forwarded-for');
-  if (forwardedFor) return forwardedFor.split(',')[0].trim();
-  const realIp = req.headers.get('x-real-ip');
-  return realIp ? realIp.trim() : null;
-}
 
 interface LockoutRecord {
   id: string;
