@@ -23,7 +23,6 @@ test.describe('Jobs — CRUD and state transitions', () => {
     test.skip(testInfo.project.name === 'mobile-chrome', 'timeline não existe no layout mobile');
     await page.goto('/calendar/daily');
 
-<<<<<<< HEAD
     // A agenda só tem faixas depois de ler OS, técnicas e máquinas; o dia sem
     // agendamento troca a timeline pelo card de vazio.
     const carregou = await expect
@@ -64,27 +63,6 @@ test.describe('Jobs — CRUD and state transitions', () => {
     await expect(fab).toBeVisible({ timeout: 20_000 });
     await fab.click();
     await expect(page).toHaveURL(/\/new-job/, { timeout: 10_000 });
-=======
-    // Look for FAB or new job button
-    // A.22b.15: o `if (await addBtn.isVisible())` pulava o teste inteiro em
-    // silencio quando o botao nao aparecia. A conta E2E e coordinator e ve o
-    // botao; ausencia dele agora e falha.
-    const addBtn = page.locator('button').filter({ hasText: /novo job|add job|\+/i }).first();
-    await expect(addBtn).toBeVisible({ timeout: 10_000 });
-    await addBtn.click();
-    // Drawer or dialog should open
-    await expect(page.locator('[role="dialog"], [data-testid="quick-job-drawer"]').first()).toBeVisible({ timeout: 5_000 });
-
-    // Fechar: o botao dedicado quando existir; Esc e o caminho de teclado
-    // garantido pelo Dialog. A escolha entre os dois nao e' assert do alvo.
-    const closeBtn = page.locator('button').filter({ hasText: /cancelar|fechar|close/i }).first();
-    if (await closeBtn.isVisible()) {
-      await closeBtn.click();
-    } else {
-      await page.keyboard.press('Escape');
-    }
-    await expect(page.locator('[role="dialog"], [data-testid="quick-job-drawer"]')).toHaveCount(0, { timeout: 5_000 });
->>>>>>> origin/main
   });
 
   test('job priority filter changes visible jobs', async ({ page }) => {
