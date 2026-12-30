@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 
 export interface ProductionLot {
   id: string;
@@ -80,26 +81,6 @@ export function useProductionLots() {
       if (error) throw error;
       return data as ProductionLot[];
     }
-  });
-}
-
-export function useProductionLot(lotId: string | null) {
-  return useQuery({
-    queryKey: ['production-lot', lotId],
-    queryFn: async () => {
-      if (!lotId) return null;
-      const { data, error } = await supabase
-        .from('production_lots')
-        .select(`
-          *,
-          job:jobs(order_number, client, product)
-        `)
-        .eq('id', lotId)
-        .maybeSingle();
-      if (error) throw error;
-      return data as ProductionLot | null;
-    },
-    enabled: !!lotId
   });
 }
 
@@ -214,24 +195,33 @@ export function useTraceabilityMutations() {
       toast.success('Lote criado com sucesso');
     },
     onError: (error) => {
-      toast.error('Erro ao criar lote: ' + error.message);
+      showErrorToast(error, 'Erro ao criar lote');
     }
   });
 
   const updateLot = useMutation({
-    mutationFn: async ({ id, ...data }: Partial<ProductionLot> & { id: string }) => {
-      const { error } = await supabase
+    mutationFn: async ({ id, job, ...data }: Partial<ProductionLot> & { id: string }) => {
+      // `job` is a joined relation, not a column on `production_lots`.
+      void job;
+      // UPDATE barrado pela policy volta sem erro e sem linha: sem conferir a
+      // linha afetada, a tela confirmaria um bloqueio/quarentena que nao houve.
+      const { data: updated, error } = await supabase
         .from('production_lots')
         .update(data)
-        .eq('id', id);
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
       if (error) throw error;
+      if (!updated) {
+        throw new Error('Nenhum lote foi alterado. Verifique sua permissão (coordenador ou gestor).');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['production-lots'] });
       toast.success('Lote atualizado');
     },
     onError: (error) => {
-      toast.error('Erro ao atualizar lote: ' + error.message);
+      showErrorToast(error, 'Erro ao atualizar lote');
     }
   });
 
@@ -258,7 +248,7 @@ export function useTraceabilityMutations() {
       toast.success('Componente adicionado');
     },
     onError: (error) => {
-      toast.error('Erro ao adicionar componente: ' + error.message);
+      showErrorToast(error, 'Erro ao adicionar componente');
     }
   });
 
@@ -283,7 +273,7 @@ export function useTraceabilityMutations() {
       toast.success('Movimentação registrada');
     },
     onError: (error) => {
-      toast.error('Erro ao registrar movimentação: ' + error.message);
+      showErrorToast(error, 'Erro ao registrar movimentação');
     }
   });
 
@@ -308,7 +298,7 @@ export function useTraceabilityMutations() {
       toast.success('Inspeção registrada');
     },
     onError: (error) => {
-      toast.error('Erro ao registrar inspeção: ' + error.message);
+      showErrorToast(error, 'Erro ao registrar inspeção');
     }
   });
 
@@ -319,21 +309,4 @@ export function useTraceabilityMutations() {
     addMovement,
     addInspection
   };
-}
-
-export function useSearchLots(searchTerm: string) {
-  return useQuery({
-    queryKey: ['search-lots', searchTerm],
-    queryFn: async () => {
-      if (!searchTerm || searchTerm.length < 2) return [];
-      const { data, error } = await supabase
-        .from('production_lots')
-        .select('id, lot_number, product_name, status')
-        .or(`lot_number.ilike.%${searchTerm}%,product_name.ilike.%${searchTerm}%`)
-        .limit(10);
-      if (error) throw error;
-      return data;
-    },
-    enabled: searchTerm.length >= 2
-  });
 }
