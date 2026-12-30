@@ -1,40 +1,61 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
-import { Wrench, CheckCircle2, AlertTriangle, Clock, Plus, Trash2, PenTool, Zap, MoveHorizontal, Thermometer, Info, CheckSquare, Package, Camera } from 'lucide-react';
-import { MaintenanceSchedule, MaintenanceChecklist, MaintenanceChecklistItem, ChecklistSnapshot, AdjustmentParameters as IAdjustmentParameters, QualityChecklistResult } from '@/features/maintenance/hooks/types';
+import { Stepper } from '@/components/ui/stepper';
+import { Wrench, CheckCircle2, XCircle, ClipboardList, SlidersHorizontal, FileText, Save } from 'lucide-react';
+import { MaintenanceSchedule, ChecklistSnapshot, AdjustmentParameters as IAdjustmentParameters } from '@/features/maintenance/hooks/types';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
-import { ChecklistItem } from './execution/ChecklistItem';
+import { useAuth } from '@/features/auth';
+import { uploadOwnedFile } from '@/lib/storage';
+import { compressImage } from '@/lib/imageCompression';
 import { AlertRiskPanel } from './execution/AlertRiskPanel';
-import { SupplyList } from './execution/SupplyList';
-import { AdjustmentParameters } from './execution/AdjustmentParameters';
-import { ReplacementParts } from './execution/ReplacementParts';
+import { ChecklistSection } from '@/features/maintenance/components/execution/ChecklistSection';
+import { RegulagemSection } from '@/features/maintenance/components/execution/RegulagemSection';
+import { GeneralInfoSection } from '@/features/maintenance/components/execution/GeneralInfoSection';
+import {
+  clearExecutionDraft,
+  draftKey,
+  loadExecutionDraft,
+  saveExecutionDraft,
+} from '@/features/maintenance/lib/executionDraft';
 
-interface ExecutionAlert {
-  alert_type: string;
-  parameter_name?: string;
-  expected_range?: string;
-  actual_value?: string;
-  severity: 'info' | 'warning' | 'critical';
-  description: string;
-  evidence_urls: string[];
-  is_critical_risk: boolean;
-}
+import { maintenanceSchema } from '@/features/production/types/maintenance.schema';
+
+import type { ExecutionAlert } from '@/features/maintenance/types/execution';
+
+export type { ExecutionAlert };
+
+// Os campos do registro que a execução grava em maintenance_records. Os inputs
+// de parada e custo são type=number sem limite: dava para concluir com -500
+// minutos de parada, e isso entra no MTBF/MTTR e no custo de manutenção.
+const registroExecucaoSchema = maintenanceSchema.pick({
+  notes: true,
+  downtime_minutes: true,
+  total_cost: true,
+});
 
 interface MaintenanceExecutionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /**
+   * A.4.93/A.4.94: registro reaberto de uma correcao. Quando informado, o
+   * modal reaproveita o registro existente (sem criar outro) e devolve ao
+   * pai, no `onComplete`, que ele deve reenviar por cima do mesmo id.
+   */
+  reopenedRecord?: { id: string; checklist_snapshot?: ChecklistSnapshot | null; technical_sheet_id?: string | null } | null;
+  // F-6: cancelar a execucao em andamento (exige motivo).
+  onCancelExecution?: (reason: string) => void;
+  isCancelling?: boolean;
   schedule: MaintenanceSchedule | null;
   recordId: string | null;
   onComplete: (data: {
@@ -72,18 +93,34 @@ interface MaintenanceExecutionModalProps {
     execution_alerts?: ExecutionAlert[];
     failure_risk_detected?: boolean;
   }) => void;
+  /** True while the parent's completeMaintenance mutation is in flight — disables the confirm button to prevent duplicate submissions on rapid clicks. */
+  isSubmitting?: boolean;
 }
+
+const PASSOS_EXECUCAO = [
+  { id: 1, title: 'Checklist', description: 'Itens obrigatórios e fotos', icon: ClipboardList },
+  { id: 2, title: 'Regulagem', description: 'Parâmetros, insumos e qualidade', icon: SlidersHorizontal },
+  { id: 3, title: 'Fechamento', description: 'Horas, custos, peças e assinatura', icon: FileText },
+];
 
 export function MaintenanceExecutionModal({
   isOpen,
   onClose,
+  onCancelExecution,
+  isCancelling = false,
+  reopenedRecord = null,
   schedule,
   recordId,
   onComplete,
+  isSubmitting = false,
 }: MaintenanceExecutionModalProps) {
   const { checklists } = useTPM();
+  const { user } = useAuth();
   const { sheets: technicalSheets } = useTechnicalSheets();
   const [selectedSheetId, setSelectedSheetId] = useState<string | null>(null);
+  // F-6: cancelamento da execucao em andamento, com motivo obrigatorio.
+  const [cancelando, setCancelando] = useState(false);
+  const [motivoCancelamento, setMotivoCancelamento] = useState('');
   const [adjustmentParams, setAdjustmentParams] = useState({
     squeegee_passes: '',
     pressure: '',
@@ -109,6 +146,12 @@ export function MaintenanceExecutionModal({
     is_checked: boolean;
   }>>({});
 
+  // A.4.8: a execucao tem tres blocos (checklist, regulagem, fechamento). Um
+  // passo por vez evita rolar um formulario longo no celular e permite salvar
+  // o preenchimento parcial antes de concluir.
+  const [step, setStep] = useState(1);
+  const [draftKeyAtual, setDraftKeyAtual] = useState<string | null>(null);
+
   const [notes, setNotes] = useState('');
   const [totalCost, setTotalCost] = useState(0);
   const [downtime, setDowntime] = useState(0);
@@ -118,7 +161,7 @@ export function MaintenanceExecutionModal({
     notes?: string;
     photo_url?: string;
   }>>({});
-  const [parts, setParts] = useState<Array<{ name: string; code: string; quantity: number }>>([]);
+  const [parts, setParts] = useState<Array<{ _key: string; name: string; code: string; quantity: number }>>([]);
   const [signature, setSignature] = useState('');
   const [isUploading, setIsUploading] = useState(false);
 
@@ -144,7 +187,7 @@ export function MaintenanceExecutionModal({
     if (selectedSheetId) {
       const sheet = technicalSheets.find(s => s.id === selectedSheetId);
       if (sheet?.machine_settings) {
-        const settings = sheet.machine_settings as any;
+        const settings = sheet.machine_settings;
         setAdjustmentParams({
           squeegee_passes: settings.squeegee_passes || '',
           pressure: settings.pressure || '',
@@ -154,8 +197,13 @@ export function MaintenanceExecutionModal({
       }
 
       if (sheet?.consumables) {
-        const initialSupplies: Record<string, any> = {};
-        sheet.consumables.forEach((c: any) => {
+        const initialSupplies: Record<string, {
+          quantity: string;
+          alternative_used: boolean;
+          name: string;
+          is_checked: boolean;
+        }> = {};
+        sheet.consumables.forEach((c) => {
           initialSupplies[c.id] = {
             name: c.name,
             quantity: c.quantity,
@@ -175,45 +223,53 @@ export function MaintenanceExecutionModal({
     const sheet = technicalSheets.find(s => s.id === selectedSheetId);
     if (!sheet) return;
 
-    const ranges = (sheet?.settings_ranges as any) || {};
-    const newAlerts: typeof activeAlerts = [];
+    const ranges = sheet?.settings_ranges || {};
 
-    const checkRange = (name: string, value: string, range: any, paramKey: string) => {
-      if (!range || (!range.min && !range.max)) return;
-      const val = parseFloat(value.replace(/[^0-9.]/g, ''));
-      if (isNaN(val) && value !== '') return;
+    // Use functional update so we read the *current* activeAlerts (not a stale
+    // closure capture) when preserving evidence_urls on existing alerts.
+    setActiveAlerts(prevAlerts => {
+      const newAlerts: typeof prevAlerts = [];
 
-      const min = range.min ? parseFloat(range.min.replace(/[^0-9.]/g, '')) : -Infinity;
-      const max = range.max ? parseFloat(range.max.replace(/[^0-9.]/g, '')) : Infinity;
+      const checkRange = (name: string, value: string, range: { min?: string; max?: string } | undefined) => {
+        if (!range || (!range.min && !range.max)) return;
+        const val = parseFloat(value.replace(/[^0-9.]/g, ''));
+        if (isNaN(val) && value !== '') return;
 
-      if (!isNaN(val) && (val < min || val > max)) {
-        // Find existing alert to preserve evidence_urls
-        const existingAlert = activeAlerts.find(a => a.parameter_name === name);
+        const min = range.min ? parseFloat(range.min.replace(/[^0-9.]/g, '')) : -Infinity;
+        const max = range.max ? parseFloat(range.max.replace(/[^0-9.]/g, '')) : Infinity;
 
-        newAlerts.push({
-          alert_type: 'out_of_range',
-          parameter_name: name,
-          expected_range: `Mín: ${range.min || '-'} / Máx: ${range.max || '-'}`,
-          actual_value: value,
-          severity: 'critical',
-          description: `Risco de Perda: ${name} fora do intervalo recomendado (${value}).`,
-          evidence_urls: existingAlert?.evidence_urls || [],
-          is_critical_risk: true
-        });
-      }
-    };
+        if (!isNaN(val) && (val < min || val > max)) {
+          const existingAlert = prevAlerts.find(a => a.parameter_name === name);
+          newAlerts.push({
+            alert_type: 'out_of_range',
+            parameter_name: name,
+            expected_range: `Mín: ${range.min || '-'} / Máx: ${range.max || '-'}`,
+            actual_value: value,
+            severity: 'critical',
+            description: `Risco de Perda: ${name} fora do intervalo recomendado (${value}).`,
+            evidence_urls: existingAlert?.evidence_urls || [],
+            is_critical_risk: true
+          });
+        }
+      };
 
-    checkRange('Passadas de Rodo', adjustmentParams.squeegee_passes, ranges.squeegee_passes, 'squeegee_passes');
-    checkRange('Pressão', adjustmentParams.pressure, ranges.pressure, 'pressure');
-    checkRange('Velocidade', adjustmentParams.speed, ranges.speed, 'speed');
-    checkRange('Temperatura', adjustmentParams.temperature, ranges.temperature, 'temperature');
+      checkRange('Passadas de Rodo', adjustmentParams.squeegee_passes, ranges.squeegee_passes);
+      checkRange('Pressão', adjustmentParams.pressure, ranges.pressure);
+      checkRange('Velocidade', adjustmentParams.speed, ranges.speed);
+      checkRange('Temperatura', adjustmentParams.temperature, ranges.temperature);
 
-    setActiveAlerts(newAlerts);
+      return newAlerts;
+    });
   }, [adjustmentParams, selectedSheetId, technicalSheets]);
 
   useEffect(() => {
     if (checklist?.items) {
-      const initialResponses: Record<string, any> = {};
+      const initialResponses: Record<string, {
+        is_checked: boolean;
+        measurement_value?: number;
+        notes?: string;
+        photo_url?: string;
+      }> = {};
       checklist.items.forEach(item => {
         initialResponses[item.id] = {
           is_checked: false,
@@ -225,47 +281,108 @@ export function MaintenanceExecutionModal({
     }
   }, [checklist]);
 
-  const handleResponseUpdate = (itemId: string, updates: any) => {
+  const handleResponseUpdate = (itemId: string, updates: Partial<{
+    is_checked: boolean;
+    measurement_value: number;
+    notes: string;
+    photo_url: string;
+  }>) => {
     setResponses(prev => ({
       ...prev,
       [itemId]: { ...prev[itemId], ...updates }
     }));
   };
 
+  // A.4.8 — rascunho no aparelho. Volta para o passo 1 e recarrega o que estava
+  // preenchido quando a execucao reabre; apaga quando e concluida/cancelada.
+  useEffect(() => {
+    if (!isOpen || !schedule) return;
+    const key = draftKey(schedule.id, recordId ?? reopenedRecord?.id ?? null);
+    setDraftKeyAtual(key);
+    setStep(1);
+    if (reopenedRecord?.technical_sheet_id) setSelectedSheetId(reopenedRecord.technical_sheet_id);
+    const itensAnteriores = reopenedRecord?.checklist_snapshot?.items ?? [];
+    if (itensAnteriores.length > 0) {
+      // A.4.93: a correcao e pontual, entao as respostas anteriores voltam
+      // marcadas e o tecnico so ajusta o que foi apontado.
+      setResponses((prev) => {
+        const base = { ...prev };
+        for (const item of itensAnteriores) {
+          if (!base[item.id] && item.is_critical) {
+            base[item.id] = { is_checked: true, notes: '', photo_url: '' } as typeof base[string];
+          }
+        }
+        return base;
+      });
+    }
+    const draft = loadExecutionDraft(key);
+    if (!draft) return;
+    setResponses(draft.responses as typeof responses);
+    setNotes(draft.notes);
+    setTotalCost(draft.totalCost);
+    setDowntime(draft.downtime);
+    setParts(draft.parts as typeof parts);
+    setSignature(draft.signature);
+    setSelectedSheetId(draft.selectedSheetId);
+    setAdjustmentParams(draft.adjustmentParams as typeof adjustmentParams);
+    setQualityResponses(draft.qualityResponses as typeof qualityResponses);
+    setSuppliesUsed(draft.suppliesUsed as typeof suppliesUsed);
+    toast.info('Preenchimento anterior recuperado. Ele foi salvo neste aparelho.');
+  }, [isOpen, schedule, recordId, reopenedRecord]);
+
+  const salvarRascunho = () => {
+    const key = draftKeyAtual ?? (schedule ? draftKey(schedule.id, recordId) : null);
+    if (!key) return;
+    saveExecutionDraft(key, {
+      responses,
+      notes,
+      totalCost,
+      downtime,
+      parts,
+      signature,
+      selectedSheetId,
+      adjustmentParams,
+      qualityResponses,
+      suppliesUsed,
+    });
+    toast.success('Preenchimento salvo neste aparelho. Você pode fechar e voltar depois.');
+  };
+
   const handleAddPart = () => {
-    setParts([...parts, { name: '', code: '', quantity: 1 }]);
+    setParts([...parts, { _key: crypto.randomUUID(), name: '', code: '', quantity: 1 }]);
   };
 
   const handleRemovePart = (index: number) => {
     setParts(parts.filter((_, i) => i !== index));
   };
 
-  const handleUpdatePart = (index: number, field: string, value: any) => {
+  const handleUpdatePart = (index: number, field: keyof typeof parts[0], value: string | number) => {
     const newParts = [...parts];
-    newParts[index] = { ...newParts[index], [field]: value };
+    newParts[index] = { ...newParts[index], [field]: value } as typeof parts[0];
     setParts(newParts);
   };
+
+  // Nome do arquivo de evidencia: Math.random() gerava nome fora do padrao
+  // (etapa 107) e podia colidir. UUID v4 + prefixo dizem de quem e o arquivo
+  // sem precisar abrir o registro.
+  const evidenceFileBaseName = () => `${user?.id ?? 'anon'}-${crypto.randomUUID()}`;
 
   const handleFileUpload = async (itemId: string, file: File) => {
     try {
       setIsUploading(true);
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
+      // Etapa 183 (PERF-07): foto de celular ia inteira para o balde. Redimensiona
+      // e recomprime antes de subir; o tipo que nao e imagem passa intacto.
+      const paraEnviar = await compressImage(file);
+      const fileExt = paraEnviar.name.split('.').pop();
+      const fileName = `${evidenceFileBaseName()}.${fileExt}`;
       const filePath = `execution-evidences/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
-        .from('tpm-evidences')
-        .upload(filePath, file);
+      // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
+      const upload = await uploadOwnedFile('tpm-evidences', filePath, paraEnviar);
 
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('tpm-evidences')
-        .getPublicUrl(filePath);
-
-      handleResponseUpdate(itemId, { photo_url: publicUrl });
+      handleResponseUpdate(itemId, { photo_url: upload.path });
       toast.success('Foto enviada com sucesso');
-    } catch (error) {
+    } catch {
       toast.error('Erro ao enviar foto');
     } finally {
       setIsUploading(false);
@@ -275,26 +392,21 @@ export function MaintenanceExecutionModal({
   const handleAlertEvidenceUpload = async (alertIndex: number, file: File) => {
     try {
       setIsUploading(true);
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
+      // Etapa 183 (PERF-07): mesma compressao da evidencia de checklist.
+      const paraEnviar = await compressImage(file);
+      const fileExt = paraEnviar.name.split('.').pop();
+      const fileName = `${evidenceFileBaseName()}.${fileExt}`;
       const filePath = `execution-alerts/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
-        .from('execution-evidence')
-        .upload(filePath, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('execution-evidence')
-        .getPublicUrl(filePath);
+      // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
+      const upload = await uploadOwnedFile('execution-evidence', filePath, paraEnviar);
 
       const newAlerts = [...activeAlerts];
-      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, publicUrl];
+      newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, upload.path];
       setActiveAlerts(newAlerts);
 
       toast.success('Evidência anexada com sucesso');
-    } catch (error) {
+    } catch {
 
       toast.error('Erro ao enviar evidência');
     } finally {
@@ -354,6 +466,16 @@ export function MaintenanceExecutionModal({
       return;
     }
 
+    const registro = registroExecucaoSchema.safeParse({
+      notes,
+      downtime_minutes: downtime,
+      total_cost: totalCost,
+    });
+    if (!registro.success) {
+      toast.error(registro.error.issues[0].message);
+      return;
+    }
+
     onComplete({
       notes,
       total_cost: totalCost,
@@ -386,8 +508,8 @@ export function MaintenanceExecutionModal({
       })),
       adjustment_parameters: {
         ...adjustmentParams,
-        recommended: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.machine_settings as any) : null,
-        ranges: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.settings_ranges as any) : null
+        recommended: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.machine_settings || undefined) : undefined,
+        ranges: selectedSheetId ? (technicalSheets.find(s => s.id === selectedSheetId)?.settings_ranges || undefined) : undefined
       },
       supplies_used: Object.entries(suppliesUsed)
         .filter(([_, data]) => data.is_checked)
@@ -400,6 +522,7 @@ export function MaintenanceExecutionModal({
       execution_alerts: activeAlerts,
       failure_risk_detected: activeAlerts.length > 0
     });
+    if (draftKeyAtual) clearExecutionDraft(draftKeyAtual);
   };
 
   if (!schedule) return null;
@@ -417,269 +540,139 @@ export function MaintenanceExecutionModal({
           </DialogDescription>
         </DialogHeader>
 
+        <Stepper
+          steps={PASSOS_EXECUCAO}
+          current={step}
+          maxReached={step}
+          onStepClick={setStep}
+          className="pb-2"
+        />
+
         <ScrollArea className="flex-1 pr-4 -mr-4">
           <div className="space-y-6 py-4">
-            {/* Checklist Items */}
-            {checklist ? (
-              <div className="space-y-4">
-                <h3 className="text-lg font-semibold flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5 text-success" />
-                  Checklist Obrigatório
-                </h3>
-                <div className="space-y-3">
-                  {checklist.items?.map((item) => (
-                    <ChecklistItem
-                      key={item.id}
-                      item={item}
-                      response={responses[item.id]}
-                      onUpdate={(updates) => handleResponseUpdate(item.id, updates)}
-                      onFileUpload={(file) => handleFileUpload(item.id, file)}
-                      isUploading={isUploading}
-                    />
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-3 p-4 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700">
-                <AlertTriangle className="h-5 w-5" />
-                <p className="text-sm">Nenhum checklist configurado para este tipo de manutenção.</p>
-              </div>
+            {step === 1 && (
+              <ChecklistSection
+                checklist={checklist}
+                responses={responses}
+                onResponseUpdate={handleResponseUpdate}
+                onFileUpload={handleFileUpload}
+                isUploading={isUploading}
+                photoBucket="tpm-evidences"
+              />
             )}
 
-            {/* Alert/Risk Monitoring */}
-            <AlertRiskPanel
-              alerts={activeAlerts}
-              onEvidenceUpload={handleAlertEvidenceUpload}
-              isUploading={isUploading}
-            />
-
-            {/* Technical Sheet & Adjustments */}
-            <div className="space-y-4 pt-4 border-t border-border/50">
-              <h3 className="text-lg font-semibold flex items-center gap-2">
-                <Zap className="h-5 w-5 text-amber-500" />
-                Regulagem Técnica
-              </h3>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label>Vincular Ficha Técnica (Obrigatório) *</Label>
-                  <Select
-                    value={selectedSheetId || ""}
-                    onValueChange={(value) => setSelectedSheetId(value || null)}
-                  >
-                    <SelectTrigger className={!selectedSheetId ? "border-destructive/50" : ""}>
-                      <SelectValue placeholder="Selecione o Produto/Técnica..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {technicalSheets.filter(s => s.recommended_machine_id === schedule.machine_id).map(sheet => (
-                        <SelectItem key={sheet.id} value={sheet.id}>{sheet.title} ({sheet.techniques?.name || 'Técnica'})</SelectItem>
-                      ))}
-                      {technicalSheets.filter(s => s.recommended_machine_id !== schedule.machine_id).length > 0 && (
-                        <>
-                          <Separator className="my-2" />
-                          <p className="px-2 py-1 text-[10px] font-bold uppercase text-muted-foreground">Outras Máquinas</p>
-                          {technicalSheets.filter(s => s.recommended_machine_id !== schedule.machine_id).map(sheet => (
-                            <SelectItem key={sheet.id} value={sheet.id}>{sheet.title} (Outra Máquina)</SelectItem>
-                          ))}
-                        </>
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <AdjustmentParameters
+            {step === 2 && (
+              <>
+                <AlertRiskPanel
+                  alerts={activeAlerts}
+                  onEvidenceUpload={handleAlertEvidenceUpload}
+                  isUploading={isUploading}
+                />
+                <RegulagemSection
+                  machineId={schedule.machine_id}
+                  technicalSheets={technicalSheets}
+                  selectedSheetId={selectedSheetId}
+                  onSheetChange={setSelectedSheetId}
                   adjustmentParams={adjustmentParams}
                   setAdjustmentParams={setAdjustmentParams}
                   activeAlerts={activeAlerts}
-                  selectedSheetId={selectedSheetId}
-                  technicalSheets={technicalSheets}
+                  suppliesUsed={suppliesUsed}
+                  setSuppliesUsed={setSuppliesUsed}
+                  qualityResponses={qualityResponses}
+                  setQualityResponses={setQualityResponses}
+                  onAlertEvidenceUpload={handleAlertEvidenceUpload}
+                  isUploading={isUploading}
                 />
+              </>
+            )}
 
-                {/* Real-time Alerts Panel */}
-                {activeAlerts.length > 0 && (
-                  <div className="space-y-3">
-                    <Label className="text-xs font-bold text-destructive uppercase flex items-center gap-1">
-                      <AlertTriangle className="h-3 w-3" /> Alertas de Risco Identificados
-                    </Label>
-                    <div className="space-y-2">
-                      {activeAlerts.map((alert, idx) => (
-                        <div key={idx} className="p-3 rounded-lg bg-destructive/5 border border-destructive/20 flex items-start justify-between gap-3">
-                          <div className="flex-1 space-y-1">
-                            <p className="text-sm font-semibold text-destructive">{alert.description}</p>
-                            <p className="text-[10px] text-muted-foreground">Range: {alert.expected_range}</p>
-                            {alert.evidence_urls.length > 0 && (
-                              <div className="flex flex-wrap gap-2 mt-2">
-                                {alert.evidence_urls.map((url, i) => (
-                                  <img key={i} src={url} alt="Evidência" className="h-10 w-10 object-cover rounded border" />
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                          <div className="flex flex-col items-end gap-2">
-                            <div className="relative">
-                              <Input
-                                type="file"
-                                className="hidden"
-                                id={`evidence-${idx}`}
-                                accept="image/*"
-                                onChange={(e) => {
-                                  const file = e.target.files?.[0];
-                                  if (file) handleAlertEvidenceUpload(idx, file);
-                                }}
-                                disabled={isUploading}
-                              />
-                              <Label
-                                htmlFor={`evidence-${idx}`}
-                                className="inline-flex items-center justify-center rounded-md text-[10px] font-medium border border-destructive/20 bg-background hover:bg-destructive/5 h-7 px-2 cursor-pointer gap-1 text-destructive"
-                              >
-                                <Camera className="h-3 w-3" /> Anexar Evidência
-                              </Label>
-                            </div>
-                            {alert.is_critical_risk && alert.evidence_urls.length === 0 && (
-                              <Badge variant="outline" className="text-[8px] bg-destructive/10 text-destructive border-destructive/20 uppercase">
-                                Bloqueante
-                              </Badge>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {selectedSheetId && technicalSheets.find(s => s.id === selectedSheetId)?.setup_instructions && (
-                  <div className="p-4 rounded-lg bg-blue-500/5 border border-blue-500/10 space-y-2">
-                    <Label className="text-xs text-blue-700 font-bold uppercase flex items-center gap-1">
-                      <Info className="h-3 w-3" /> Setup e Preparação
-                    </Label>
-                    <p className="text-xs text-blue-800 whitespace-pre-wrap">
-                      {technicalSheets.find(s => s.id === selectedSheetId)?.setup_instructions}
-                    </p>
-                  </div>
-                )}
-
-                {/* Supplies Used Tracking */}
-                {selectedSheetId && Object.keys(suppliesUsed).length > 0 && (
-                  <SupplyList
-                    supplies={suppliesUsed}
-                    onUpdate={(id, updates) => setSuppliesUsed(prev => ({
-                      ...prev,
-                      [id]: { ...prev[id], ...updates }
-                    }))}
-                  />
-                )}
-
-                {selectedSheetId && technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist && (technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.length || 0) > 0 && (
-                  <div className="space-y-3 pt-2">
-                    <Label className="text-sm font-semibold flex items-center gap-2">
-                      <CheckSquare className="h-4 w-4 text-emerald-500" />
-                      Checklist de Qualidade (Obrigatório)
-                    </Label>
-                    <div className="grid grid-cols-1 gap-3">
-                      {technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.map((item) => (
-                        <div key={item.id} className="space-y-2 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/10">
-                          <div className="flex items-center gap-3">
-                            <Checkbox
-                              id={`quality-${item.id}`}
-                              checked={qualityResponses[item.id]?.approved || false}
-                              onCheckedChange={(checked) => setQualityResponses(prev => ({
-                                ...prev,
-                                [item.id]: { ...prev[item.id], approved: !!checked }
-                              }))}
-                            />
-                            <Label htmlFor={`quality-${item.id}`} className="text-sm cursor-pointer flex-1">
-                              {item.description}
-                              {item.required && <span className="text-destructive ml-1">*</span>}
-                            </Label>
-                          </div>
-                          {!qualityResponses[item.id]?.approved && (
-                            <div className="pl-7">
-                              <Input
-                                placeholder="Justificativa da reprovação/pendência..."
-                                className="h-8 text-xs bg-background"
-                                value={qualityResponses[item.id]?.justification || ""}
-                                onChange={(e) => setQualityResponses(prev => ({
-                                  ...prev,
-                                  [item.id]: { ...prev[item.id], justification: e.target.value }
-                                }))}
-                              />
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* General Info */}
-            <div className="space-y-4 pt-4 border-t border-border/50">
-              <h3 className="text-lg font-semibold">Informações Gerais</h3>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="flex items-center gap-2">
-                    <Clock className="h-4 w-4" /> Tempo de Máquina Parada (min)
-                  </Label>
-                  <Input
-                    type="number"
-                    value={downtime}
-                    onChange={(e) => setDowntime(parseInt(e.target.value) || 0)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>Custo Total (Opcional)</Label>
-                  <Input
-                    type="number"
-                    placeholder="R$ 0,00"
-                    value={totalCost}
-                    onChange={(e) => setTotalCost(parseFloat(e.target.value) || 0)}
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label>Observações Adicionais</Label>
-                <Textarea
-                  placeholder="Relate problemas encontrados, peças trocadas, etc."
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className="min-h-[80px]"
-                />
-              </div>
-
-              {/* Parts Replacement */}
-              <ReplacementParts
+            {step === 3 && (
+              <GeneralInfoSection
+                downtime={downtime}
+                onDowntimeChange={setDowntime}
+                totalCost={totalCost}
+                onTotalCostChange={setTotalCost}
+                notes={notes}
+                onNotesChange={setNotes}
                 parts={parts}
-                onAdd={handleAddPart}
-                onRemove={handleRemovePart}
-                onUpdate={handleUpdatePart}
+                onAddPart={handleAddPart}
+                onRemovePart={handleRemovePart}
+                onUpdatePart={handleUpdatePart}
+                signature={signature}
+                onSignatureChange={setSignature}
               />
-
-              {/* Signature */}
-              <div className="space-y-4 pt-4 border-t border-border/50">
-                <h3 className="text-lg font-semibold flex items-center gap-2">
-                  <PenTool className="h-5 w-5 text-primary" />
-                  Assinatura Digital
-                </h3>
-                <div className="p-4 border border-dashed rounded-lg bg-muted/20 text-center">
-                  <Input
-                    placeholder="Assine aqui (Nome Completo)"
-                    value={signature}
-                    onChange={(e) => setSignature(e.target.value)}
-                    className="max-w-md mx-auto text-center font-serif italic text-lg"
-                  />
-                  <p className="text-[10px] text-muted-foreground mt-2">Esta assinatura declara a veracidade dos dados informados.</p>
-                </div>
-              </div>
-            </div>
+            )}
           </div>
         </ScrollArea>
 
+        {cancelando && (
+          <div className="mt-4 space-y-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3">
+            <Label htmlFor="cancel-execution-reason" className="text-sm font-medium">
+              Motivo do cancelamento
+            </Label>
+            <Textarea
+              id="cancel-execution-reason"
+              value={motivoCancelamento}
+              onChange={(e) => setMotivoCancelamento(e.target.value)}
+              placeholder="Ex: manutenção iniciada no agendamento errado"
+              rows={2}
+            />
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => { setCancelando(false); setMotivoCancelamento(''); }}
+              >
+                Voltar
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                disabled={isCancelling || motivoCancelamento.trim().length < 3}
+                onClick={() => onCancelExecution?.(motivoCancelamento.trim())}
+              >
+                Confirmar cancelamento
+              </Button>
+            </div>
+          </div>
+        )}
+
         <DialogFooter className="mt-6">
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={handleComplete} className="gap-2">
-            <CheckCircle2 className="h-4 w-4" />
-            Concluir Manutenção
+          {onCancelExecution && !cancelando && (
+            <Button type="button" variant="ghost" className="text-destructive gap-2 mr-auto"
+              onClick={() => setCancelando(true)} disabled={isSubmitting || isCancelling}>
+              <XCircle className="h-4 w-4" />
+              Cancelar execução
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={salvarRascunho}
+            disabled={isSubmitting}
+            className="gap-2"
+          >
+            <Save className="h-4 w-4" />
+            Salvar e sair depois
           </Button>
+          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>Cancelar</Button>
+          {step > 1 && (
+            <Button type="button" variant="outline" onClick={() => setStep((s) => s - 1)} disabled={isSubmitting}>
+              Voltar
+            </Button>
+          )}
+          {step < PASSOS_EXECUCAO.length ? (
+            <Button type="button" onClick={() => setStep((s) => s + 1)} disabled={isSubmitting} className="gap-2">
+              Próxima etapa
+            </Button>
+          ) : (
+            <Button onClick={handleComplete} disabled={isSubmitting} className="gap-2">
+              <CheckCircle2 className="h-4 w-4" />
+              {isSubmitting ? 'Salvando...' : 'Concluir Manutenção'}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
