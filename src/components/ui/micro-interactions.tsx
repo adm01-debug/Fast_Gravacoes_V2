@@ -147,19 +147,12 @@ interface StaggeredListProps {
   children: ReactNode[];
   staggerDelay?: number;
   className?: string;
-  /**
-   * A.18.78: animação de entrada é para conteúdo que carrega. A barra lateral
-   * é fixa — animá-la a cada troca de rota desloca a página inteira. `false`
-   * anima só quando os itens realmente aparecem.
-   */
-  animateOnMount?: boolean;
 }
 
 export const StaggeredList = memo(function StaggeredList({
   children,
   staggerDelay = 0.05,
   className,
-  animateOnMount = true,
 }: StaggeredListProps) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -168,7 +161,7 @@ export const StaggeredList = memo(function StaggeredList({
       {children.map((child, index) => (
         <motion.div
           key={index}
-          initial={prefersReducedMotion || !animateOnMount ? false : { opacity: 0, y: 20 }}
+          initial={prefersReducedMotion ? {} : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
             delay: prefersReducedMotion ? 0 : index * staggerDelay,
