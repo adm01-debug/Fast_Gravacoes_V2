@@ -1,34 +1,36 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 
 interface SidebarContextType {
-  isOpen: boolean;
   isCollapsed: boolean;
+  isMobileOpen: boolean;
   toggle: () => void;
-  open: () => void;
-  close: () => void;
-  toggleCollapse: () => void;
+  collapse: () => void;
+  expand: () => void;
+  openMobile: () => void;
+  closeMobile: () => void;
 }
 
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
 export function SidebarProvider({ children }: { children: ReactNode }) {
-  const [isOpen, setIsOpen] = useState(true);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  const toggle = () => setIsOpen(prev => !prev);
-  const open = () => setIsOpen(true);
-  const close = () => setIsOpen(false);
-  const toggleCollapse = () => setIsCollapsed(prev => !prev);
+  const toggle = useCallback(() => setIsCollapsed((prev) => !prev), []);
+  const collapse = useCallback(() => setIsCollapsed(true), []);
+  const expand = useCallback(() => setIsCollapsed(false), []);
+  const openMobile = useCallback(() => setIsMobileOpen(true), []);
+  const closeMobile = useCallback(() => setIsMobileOpen(false), []);
 
   return (
-    <SidebarContext.Provider value={{ isOpen, isCollapsed, toggle, open, close, toggleCollapse }}>
+    <SidebarContext.Provider value={{ isCollapsed, isMobileOpen, toggle, collapse, expand, openMobile, closeMobile }}>
       {children}
     </SidebarContext.Provider>
   );
 }
 
-export function useSidebar() {
-  const context = useContext(SidebarContext);
-  if (!context) throw new Error('useSidebar must be used within SidebarProvider');
-  return context;
+export function useSidebarContext() {
+  const ctx = useContext(SidebarContext);
+  if (!ctx) throw new Error('useSidebarContext must be used within SidebarProvider');
+  return ctx;
 }
