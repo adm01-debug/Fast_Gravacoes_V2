@@ -57,26 +57,31 @@ aplicada, nunca `db reset` em produção.
 
 ## Backup e restore
 
-Sem PITR automático confirmado no projeto canônico — backup é via `pg_dump`
-agendado **[PAINEL]**. A function `backup-scheduler` existe no repo mas
-hoje não há evidência de agendamento ativo nem de restore testado.
+Sem PITR automático confirmado no projeto canônico. Backup e restore drill
+são automatizados pelo workflow **`.github/workflows/db-backup.yml`**
+(etapa pós-auditoria 2026-11-28, ver `docs/auditorias/`):
 
-### Procedimento de backup (recomendado)
-```bash
-pg_dump "postgresql://postgres:<senha>@<host>:5432/postgres" \
-  --format=custom --file=backup-$(date +%F).dump
-```
-Reter: diário por 7 dias, semanal por 4 semanas, mensal por 12 meses.
-Copiar para storage fora do mesmo host (S3/B2/outro servidor).
+- **Backup diário** (cron `17 5 * * *` + `workflow_dispatch`): `supabase db
+  dump` de `public,app_private` (schema + dados, exceto os dados de
+  `error_logs` — log descartável, não vale o espaço). Sobe como artifact
+  do GitHub Actions (retenção 35 dias), fora do Supabase.
+- **Restore drill em TODA execução**, não só trimestral: um job separado
+  sobe um Postgres 17 descartável no próprio runner, aplica o dump e
+  confere a contagem de `jobs` contra o snapshot tirado de produção no
+  momento do backup. Se não bater, o workflow falha.
+- A function `backup-scheduler` do repo está desativada/quebrada (ver
+  auditoria) — não é a fonte do backup real.
 
-### Restore testado (drill trimestral obrigatório)
-1. Subir Postgres descartável (Docker local ou VPS separada).
-2. `pg_restore --dbname="postgresql://postgres:<senha>@<host-descartavel>:5432/postgres" --clean --if-exists backup-<data>.dump`.
-3. Conferir contagens: `jobs`, `profiles`, `audit_log`, `production_lots`.
-4. Anotar: tempo total, linhas esperadas vs. restauradas, quem assinou.
-5. Registrar a evidência em `docs/operacoes/drills/AAAA-MM-restore.md`.
+Rodar fora do horário: Actions → DB Backup → Run workflow. O resultado
+(contagens, tamanho do dump) fica no step summary e nos artifacts do run —
+não precisa de arquivo manual em `docs/operacoes/drills/`.
 
-**Metas:** RPO ≤ 24h (backup diário) | RTO ≤ 2h (VPS novo + restore + redeploy).
+**Metas:** RPO ≤ 24h (backup diário) | RTO ≤ 2h (restaurar o artifact mais
+recente num Postgres novo + redeploy do front/functions).
+
+**Fora do escopo deste workflow:** PITR do Supabase e os schemas internos
+da plataforma (`auth`, `storage`, `extensions`) — decisão de custo do
+dono, não dado de negócio que este repo controla.
 
 ## Incidentes comuns
 
