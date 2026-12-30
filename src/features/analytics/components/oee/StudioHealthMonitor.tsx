@@ -26,11 +26,12 @@ export function StudioHealthMonitor({ studios }: StudioHealthMonitorProps) {
                 <div className="flex items-center gap-2">
                   <Badge variant="outline" className={cn(
                     "text-[10px] uppercase font-bold px-1.5 py-0 h-4",
+                    studio.healthScore === null ? "text-muted-foreground border-muted-foreground/20" :
                     studio.healthScore > 90 ? "text-green-500 border-green-500/20" :
                     studio.healthScore > 70 ? "text-yellow-500 border-yellow-500/20" :
                     "text-red-500 border-red-500/20"
                   )}>
-                    OEE real: {studio.healthScore}%
+                    {studio.healthScore === null ? 'Sem leitura de saúde' : `Saúde: ${studio.healthScore}%`}
                   </Badge>
                   <Badge variant="outline" className="text-[10px] uppercase font-bold px-1.5 py-0 h-4">
                     OEE: {studio.oee}%
@@ -53,10 +54,25 @@ export function StudioHealthMonitor({ studios }: StudioHealthMonitorProps) {
             <div className="space-y-3">
               <div className="space-y-1.5">
                 <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
-                  <span>OEE real (não é saúde física)</span>
-                  <span>{studio.healthScore}%</span>
+                  <span>Saúde das máquinas (falhas / MTBF)</span>
+                  <span>{studio.healthScore === null ? '--' : `${studio.healthScore}%`}</span>
                 </div>
-                <Progress value={studio.healthScore} className="h-1.5" />
+                {studio.healthScore === null ? (
+                  <p className="text-[11px] text-muted-foreground italic">
+                    Sem métrica de saúde calculada para as máquinas deste estúdio
+                  </p>
+                ) : (
+                  <>
+                    <Progress value={studio.healthScore} className="h-1.5" />
+                    {studio.healthMetrics && (
+                      <p className="text-[10px] text-muted-foreground">
+                        {studio.healthMetrics.equipamentos} equip. · {studio.healthMetrics.falhasCorretivas} falha(s) corretiva(s)
+                        {studio.healthMetrics.mtbfHoras !== null ? ` · MTBF ${studio.healthMetrics.mtbfHoras}h` : ''}
+                        {studio.healthMetrics.mttrHoras !== null ? ` · MTTR ${studio.healthMetrics.mttrHoras}h` : ''}
+                      </p>
+                    )}
+                  </>
+                )}
               </div>
               
               <div className="pt-2 border-t border-primary/5">

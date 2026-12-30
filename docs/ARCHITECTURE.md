@@ -127,7 +127,9 @@ Para manter a consistência e segurança, todos os novos desenvolvimentos devem 
 - Sempre defina um `limit` em operações de `select` para evitar payloads massivos.
 
 ### 2. Tratamento de Erros Padronizado
-A Bridge retorna erros no formato `{ error: string, telemetry: object }`. Nunca exponha stack traces brutos para o frontend; a Bridge já higieniza as mensagens de erro do PostgreSQL.
+Erros de validação e de permissão voltam como `{ error: string }`. Só a falha de operação no banco
+(HTTP 500) acrescenta `telemetry: { severity, duration_ms }`. Nunca exponha stack traces brutos para
+o frontend; a Bridge já higieniza as mensagens de erro do PostgreSQL.
 
 ### 3. Tabelas Permitidas
 A allowlist vive em `supabase/functions/external-db-bridge/policy.ts`
@@ -152,9 +154,9 @@ Ficam **fora** de propósito (o bridge roda com service-role, sem RLS):
 `user_roles`, `audit_log` e `security_events` — por ali um manager podia se
 promover a admin ou adulterar a trilha.
 
-RPCs liberadas (`ALLOWED_RPCS`): `get_user_role`, `has_role`,
+RPCs liberadas (`ALLOWED_RPCS`, `external-db-bridge/policy.ts`): `get_user_role`, `has_role`,
 `has_any_active_role`, `verify_audit_chain`, `increment_sheet_view_count`,
-`check_and_notify_kpi_alert`, `refresh_operator_rankings`.
+`check_and_notify_kpi_alert`.
 
 ### 4. Exemplo de Implementação de Referência (TypeScript)
 
@@ -198,13 +200,17 @@ const { data, error } = await supabase.functions.invoke('external-db-bridge', {
 > `supabase/functions/external-db-bridge/index.ts` (`ALLOWED_TABLES`).
 
 ### Exemplo: Executar RPC (Procedure)
+Só as RPCs de `ALLOWED_RPCS` em `supabase/functions/external-db-bridge/policy.ts`
+(`get_user_role`, `has_role`, `has_any_active_role`, `verify_audit_chain`,
+`increment_sheet_view_count`, `check_and_notify_kpi_alert`) são aceitas; qualquer outra
+responde 400 `RPC não permitida`.
 ```typescript
 const { data, error } = await supabase.functions.invoke('external-db-bridge', {
   body: {
     action: 'rpc',
-    rpc: 'calculate_efficiency_metrics',
+    rpc: 'get_user_role',
     params: {
-      machine_id: 'machine-123'
+      _user_id: '00000000-0000-0000-0000-000000000000'
     }
   }
 });
@@ -213,8 +219,8 @@ const { data, error } = await supabase.functions.invoke('external-db-bridge', {
 ## 6. Modelo de Autorização (RLS)
 
 Etapa 14 do plano de 24/09 (`docs/plano-50-etapas-260924.md`) — padrão já em uso em praticamente todas as
-326 policies do banco canônico (auditado via `pg_policies` em 2026-09-24), só não estava documentado.
-
+policies do banco canônico (o número atual está em `docs/contexto/supabase/`, snapshot que conta
+policies e tabelas a cada geração), só não estava documentado.
 ### Helpers `SECURITY DEFINER` canônicos
 
 Toda policy nova deve reutilizar um destes em vez de reescrever a lógica de papel inline:
@@ -226,8 +232,8 @@ Toda policy nova deve reutilizar um destes em vez de reescrever a lógica de pap
 | `has_any_active_role` | `has_any_active_role()` | `boolean` | "é um usuário autenticado com pelo menos um papel ativo" — usado como piso mínimo antes de checar dono/papel específico |
 | `get_user_role` | `get_user_role(_user_id uuid)` | `app_role` | quando a policy precisa do papel em si, não só um booleano |
 
-Padrão de composição visto no banco (ex.: `packaging_defects`, `packaging_waste` — ver
-`docs/estado/rls-inventario.md`): `has_any_active_role() AND (<dono> = auth.uid())` para "qualquer
+Padrão de composição visto no banco (ex.: "Operators view defects of accessible tasks" em
+`packaging_defects`): `has_any_active_role() AND (<dono> = auth.uid())` para "qualquer
 usuário com papel pode agir sobre o que é seu"; `has_role(auth.uid(), 'coordinator') OR has_role(..., 'manager') OR has_role(..., 'admin')` para "só staff administrativo, qualquer registro".
 
 ### `RESTRICTIVE` vs. `PERMISSIVE`
@@ -235,8 +241,8 @@ usuário com papel pode agir sobre o que é seu"; `has_role(auth.uid(), 'coordin
 O padrão adotado (Etapa 7 do Bloco A, `docs/plano-mestre-10-10.md`) é `RESTRICTIVE` quando duas condições
 precisam ser satisfeitas **simultaneamente** (ex.: AAL2 *e* papel elevado em `user_roles`) — policies
 `PERMISSIVE` (o default) são combinadas por `OR`, então múltiplas policies `PERMISSIVE` de `SELECT` na
-mesma tabela ampliam acesso em vez de restringir (ver a nota sobre policy morta em
-`packaging_defects` em `docs/estado/rls-inventario.md` — um caso real desse efeito).
+mesma tabela ampliam acesso em vez de restringir (ver o caso vivo de `packaging_defects` em
+`docs/estado/rls-inventario.md`).
 
 ### Service role (bypass de RLS)
 

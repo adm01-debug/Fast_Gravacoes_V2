@@ -31,6 +31,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { requireCronSecret, requireUserOrCronSecret } from "../_shared/cronAuth.ts";
+import { type ItemSemProvedor, itensSemProvedor } from "./itensSemProvedor.ts";
 
 interface CheckResult {
   status: "pass" | "warn" | "fail";
@@ -44,6 +45,9 @@ const CRITICAL_SECRETS = [
   "SUPABASE_URL",
   "SUPABASE_SERVICE_ROLE_KEY",
   "SUPABASE_ANON_KEY",
+  // Sem esse segredo toda entrega de e-mail de alerta vira 'provider_not_configured'
+  // na fila e a notificacao de manutencao/risco nunca chega (A.4.108).
+  "RESEND_API_KEY",
 ];
 
 async function timed<T>(fn: () => Promise<T>): Promise<{ result: T | null; ms: number; error: string | null }> {
@@ -130,7 +134,8 @@ Deno.serve(async (req) => {
     };
   }
 
-  // 4. Notification queue backlog
+  // 4. Notification queue backlog — um item sem provedor de envio é uma
+  // notificação que não vai sair, não backlog normal (A.4.108).
   {
     const t = await timed(async () => {
       const { count, error } = await supabase
@@ -138,15 +143,27 @@ Deno.serve(async (req) => {
         .select("id", { count: "exact", head: true })
         .eq("status", "pending");
       if (error) throw error;
-      return count ?? 0;
+      const { data: semProvedor, error: erroSemProvedor } = await supabase
+        .from("tpm_notification_queue")
+        .select("channel, retry_count, error_log")
+        .eq("status", "pending")
+        .limit(1000);
+      if (erroSemProvedor) throw erroSemProvedor;
+      const travados = itensSemProvedor((semProvedor ?? []) as ItemSemProvedor[]);
+      return { backlog: count ?? 0, semProvedor: travados.length, canais: [...new Set(travados.map((i) => i.channel))] };
     });
-    const backlog = (t.result as number | null) ?? 0;
+    const r = t.result as { backlog: number; semProvedor: number; canais: string[] } | null;
+    const backlog = r?.backlog ?? 0;
+    const semProvedor = r?.semProvedor ?? 0;
     checks["queue:tpm_notifications"] = {
-      status: t.error ? "warn" : backlog > 500 ? "warn" : "pass",
+      status: t.error ? "warn" : semProvedor > 0 ? "fail" : backlog > 500 ? "warn" : "pass",
       observedValue: backlog,
       observedUnit: "items",
       time: new Date().toISOString(),
-      output: t.error ?? undefined,
+      output: t.error
+        ?? (semProvedor > 0
+          ? `${semProvedor} item(ns) sem provedor de envio (canal: ${r?.canais.join(", ")}) — nao vao sair`
+          : undefined),
     };
   }
 

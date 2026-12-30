@@ -77,13 +77,7 @@ export function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        className="h-9 w-9"
-        disabled
-        aria-label="Carregando controle de tema"
-      >
+      <Button variant="ghost" size="icon" disabled aria-label="Carregando controle de tema">
         <span className="h-4 w-4" aria-hidden="true" />
       </Button>
     );
@@ -99,9 +93,9 @@ export function ThemeToggle() {
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             className={cn(
-              'relative h-9 w-9 overflow-hidden transition-all duration-300 ease-out rounded-xl',
+              'relative overflow-hidden transition-all duration-300 ease-out rounded-xl',
               'hover:bg-accent/80 hover:scale-110 active:scale-95 shadow-lg shadow-black/5',
               isAnimating && 'scale-90 opacity-80'
             )}

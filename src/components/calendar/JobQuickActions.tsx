@@ -28,14 +28,14 @@ export const JobQuickActions = memo(function JobQuickActions({
       {availableActions.slice(0, 2).map(action => (
         <Button
           key={action.status}
-          size="icon-sm"
+          size="icon"
           variant="ghost"
           className="bg-background/50 backdrop-blur-sm hover:bg-background/80"
           onClick={(e) => {
             e.stopPropagation();
             onStatusChange(jobId, action.status);
           }}
-          title={action.label}
+          title={action.label} aria-label={action.label}
         >
           <action.icon className="h-3.5 w-3.5" />
         </Button>

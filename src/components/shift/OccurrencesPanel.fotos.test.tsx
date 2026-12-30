@@ -143,7 +143,7 @@ describe('fotos na ocorrência de turno', () => {
   });
 });
 
-describe('A.1.11 ? fotos da ocorr?ncia comprimidas e enviadas em paralelo', () => {
+describe('A.1.11 - fotos da ocorrencia comprimidas e enviadas em paralelo', () => {
   beforeEach(() => {
     mutateAsync.mockReset().mockResolvedValue(undefined);
     validateFileMagicBytes.mockReset().mockResolvedValue({ isValid: true });

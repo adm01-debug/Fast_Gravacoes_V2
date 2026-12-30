@@ -54,17 +54,12 @@ export function EditorTipsSection({ tips, sheetId, onAdd, onUpdate, onDelete, is
               {tip.tip_type === 'tip' ? '💡 Dica' : tip.tip_type === 'warning' ? '⚠️ Aviso' : '❗ Importante'}
             </Badge>
             <span className="flex-1 text-sm">{tip.content}</span>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={`Editar dica: ${tip.content}`}
-              onClick={() => setEditing({ id: tip.id, tip_type: tip.tip_type, content: tip.content })}
-            >
+            <Button variant="ghost" size="icon" aria-label={`Editar dica: ${tip.content}`} onClick={() => setEditing({ id: tip.id, tip_type: tip.tip_type, content: tip.content })}>
               <Pencil className="h-3 w-3" />
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label="Remover dica">
+                <Button variant="ghost" size="icon" aria-label="Remover dica">
                   <Trash2 className="h-3 w-3 text-destructive" />
                 </Button>
               </AlertDialogTrigger>
