@@ -978,14 +978,16 @@ html[data-font-scale='maior'] {
     animation: dialog-in 0.2s var(--easing-enter) forwards;
   }
 
+  /* `scale`, nao `transform`: a animacao termina com fill `forwards` e
+     um `transform` aqui apaga o translate(-50%, -50%) que centraliza o modal. */
   @keyframes dialog-in {
     from {
       opacity: 0;
-      transform: scale(0.96);
+      scale: 0.96;
     }
     to {
       opacity: 1;
-      transform: scale(1);
+      scale: 1;
     }
   }
 
