@@ -3,19 +3,18 @@ import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { logger } from "@/lib/logger";
-import {
-  Camera,
-  CameraOff,
-  Play,
-  Pause,
-  CheckCircle2,
+import { 
+  Camera, 
+  CameraOff, 
+  Play, 
+  Pause, 
+  CheckCircle2, 
   Loader2,
   QrCode
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/features/auth";
+import { useAuth } from "@/contexts/AuthContext";
 import { useOfflineSync } from "@/hooks/useOfflineSync";
 
 interface ScannedJob {
@@ -45,14 +44,14 @@ export const QRScanner = () => {
       const deviceInfo = navigator.userAgent;
       await recordQRScanOffline(jobId, user.id, action, deviceInfo);
     } catch (error) {
-      logger.warn('Falha ao registrar leitura de QR offline', error, 'QRScanner');
+      if (import.meta.env.DEV) console.error("Error recording scan:", error);
     }
   };
 
   useEffect(() => {
     return () => {
       if (scannerRef.current?.isScanning) {
-        scannerRef.current.stop().catch((e) => logger.debug('Parada do scanner no cleanup', e, 'QRScanner'));
+        scannerRef.current.stop().catch(() => {});
       }
     };
   }, []);
@@ -83,7 +82,7 @@ export const QRScanner = () => {
       }
       setIsScanning(false);
     } catch (error) {
-      logger.warn('Falha ao parar o leitor de QR', error, 'QRScanner');
+      if (import.meta.env.DEV) console.error("Error stopping scanner:", error);
     }
   };
 
@@ -103,10 +102,10 @@ export const QRScanner = () => {
         if (error) throw error;
         job = res;
       } else {
-        const cached = getCachedJobs() as unknown as ScannedJob[];
+        const cached = getCachedJobs() as ScannedJob[];
         job = cached.find(j => j.id === data.id);
       }
-
+      
       if (!job) {
         toast.error("Job não encontrado");
         setIsLoading(false);
@@ -127,8 +126,8 @@ export const QRScanner = () => {
     if (!scannedJob) return;
     setActionLoading(true);
     try {
-      await updateJobOffline(scannedJob.id, {
-        status,
+      await updateJobOffline(scannedJob.id, { 
+        status, 
         ...(status === "production" ? { actual_start_time: new Date().toISOString() } : {}),
         ...(status === "finished" ? { actual_end_time: new Date().toISOString() } : {})
       });
