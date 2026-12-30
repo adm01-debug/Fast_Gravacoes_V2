@@ -6,7 +6,6 @@ import { requireCronSecret } from "../_shared/cronAuth.ts"
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { authenticate } from "../_shared/auth.ts"
 import { getOrCreateRequestId } from "../_shared/logger.ts"
-import { autoPromoteJobsSchema, parseOrError } from "../_shared/validation.ts"
 
 export const PRIORITY_RANK: Record<string, number> = { urgent: 0, high: 1, medium: 2, low: 3 }
 
@@ -168,12 +167,23 @@ if (import.meta.main) {
           // technique; an absent/empty body means "rebalance all techniques"
           // (cron / global button). A present-but-invalid techniqueId or malformed
           // JSON is a contract violation -> 400, never a silent global rebalance.
-          const corpoPromocao = await parseOrError(autoPromoteJobsSchema, req, {
-            corsHeaders: getCorsHeaders(req),
-            mensagemLegada: 'techniqueId invalido',
-          })
-          if (corpoPromocao.response) return corpoPromocao.response
-          const requestedTechniqueId: string | undefined = corpoPromocao.data.techniqueId
+          let requestedTechniqueId: string | undefined
+          const rawBody = await req.json().catch(() => null)
+          if (rawBody) {
+            if (typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+              return new Response(JSON.stringify({ error: 'Body deve ser um objeto JSON' }), {
+                headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+                status: 400,
+              })
+            }
+            if ('techniqueId' in rawBody && (typeof rawBody.techniqueId !== 'string' || rawBody.techniqueId.trim() === '')) {
+              return new Response(JSON.stringify({ error: 'techniqueId invalido' }), {
+                headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+                status: 400,
+              })
+            }
+            requestedTechniqueId = typeof rawBody.techniqueId === 'string' ? rawBody.techniqueId.trim() : undefined
+          }
 
       // Etapa 049: o alvo do buffer e um parametro de negocio (business_config.buffer_size),
       // nao uma constante. Uma unica leitura por execucao; ausencia da linha mantem o
