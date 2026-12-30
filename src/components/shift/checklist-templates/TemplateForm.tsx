@@ -1,6 +1,6 @@
 import { useState, useId } from 'react';
 import { Plus, X, GripVertical, Save } from 'lucide-react';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -77,7 +77,7 @@ export function TemplateForm({ formData, setFormData, techniques, isEditing, isP
         <Textarea id={`${campoUid}-3`} value={formData.description} onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))} placeholder="Descrição do template..." rows={2} />
       </div>
       <div className="space-y-2">
-        <Label>Itens do Checklist</Label>
+        <span className="text-sm font-medium leading-none">Itens do Checklist</span>
         <div className="border rounded-lg p-3 space-y-2 max-h-[250px] overflow-y-auto">
           {formData.items.map((item, index) => (
             <div key={index} className="flex items-center gap-2 p-2 bg-muted/50 rounded-md group">
@@ -96,15 +96,15 @@ export function TemplateForm({ formData, setFormData, techniques, isEditing, isP
       </div>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Switch checked={formData.is_active} onCheckedChange={(checked) => setFormData(prev => ({ ...prev, is_active: checked }))} />
-          <Label>Template ativo</Label>
+          <Switch id="template-active" checked={formData.is_active} onCheckedChange={(checked) => setFormData(prev => ({ ...prev, is_active: checked }))} />
+          <Label htmlFor="template-active">Template ativo</Label>
         </div>
       </div>
       <div className="flex justify-end gap-2 pt-4">
         <Button variant="outline" onClick={onCancel}>Cancelar</Button>
-        <LoadingButton onClick={onSubmit} isLoading={isPending}>
+        <Button onClick={onSubmit} disabled={isPending}>
           <Save className="h-4 w-4 mr-2" />{isEditing ? 'Atualizar' : 'Criar'} Template
-        </LoadingButton>
+        </Button>
       </div>
     </div>
   );
