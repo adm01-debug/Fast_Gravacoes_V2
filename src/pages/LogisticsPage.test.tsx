@@ -12,12 +12,33 @@ vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
 
+const auditLogRows: Record<string, unknown>[] = [];
+const auditLogOrder = vi.fn();
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    from: () => {
+      const builder: any = {
+        select: () => builder,
+        in: () => builder,
+        order: (col: string, opts: unknown) => {
+          auditLogOrder(col, opts);
+          return builder;
+        },
+        limit: () => Promise.resolve({ data: auditLogRows, error: null }),
+      };
+      return builder;
+    },
+  },
+}));
+
 const updateShipmentMutate = vi.fn();
 vi.mock('@/features/inventory', async (importOriginal) => {
   const actual = await importOriginal<any>();
   return {
     ...actual,
     useLogistics: () => ({
+      providers: { data: [], isLoading: false },
+      archiveShipment: { mutate: vi.fn(), isPending: false },
       shipments: {
         data: [
           { id: 'ship-delivered', job_id: 'job-1', tracking_code: 'OLD-TRACK', status: 'delivered', actual_delivery: '2026-11-10T12:00:00.000Z', job: { id: 'job-1', order_number: 'OS-001', client: 'Cliente A' } },
@@ -36,6 +57,8 @@ vi.mock('@/components/layout/MainLayout', () => ({
 vi.mock('@/components/navigation/Breadcrumbs', () => ({ Breadcrumbs: () => null }));
 vi.mock('@/components/logistics/CreateShipmentModal', () => ({ CreateShipmentModal: () => null }));
 vi.mock('@/components/logistics/EditShipmentModal', () => ({ EditShipmentModal: () => null }));
+vi.mock('@/components/logistics/ShippingProviderModal', () => ({ ShippingProviderModal: () => null }));
+vi.mock('@/features/auth', () => ({ useAuth: () => ({ role: 'admin' }) }));
 vi.mock('@/components/ui/button', () => ({ Button: (p: React.ButtonHTMLAttributes<HTMLButtonElement>) => <button {...p} /> }));
 vi.mock('@/components/ui/card', () => ({
   Card: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
@@ -117,5 +140,40 @@ describe('LogisticsPage - atalho "Marcar como Entregue" (F-010/Devin)', () => {
     expect(screen.queryByText(/Conformidade Fiscal/i)).toBeNull();
     // O detalhamento de custos, que vem de dado real, continua na tela.
     expect(screen.getByText(/Detalhamento de Custos Logísticos/i)).toBeInTheDocument();
+  });
+
+  // A.5.39: a aba de auditoria era um selo prometendo "Hash Chain" e
+  // "21 CFR Part 11" sem ler nada. Agora lista a trilha real de audit_log.
+  it('aba de auditoria lista a trilha real dos envios', async () => {
+    auditLogRows.length = 0;
+    auditLogRows.push({
+      id: 'a1',
+      entity_type: 'shipments',
+      entity_id: 'ship-transit',
+      action: 'UPDATE',
+      actor_email: 'operador@promo.com',
+      changed_fields: ['status'],
+      hash: 'abcdef0123456789',
+      previous_hash: null,
+      created_at: '2026-12-01T10:00:00.000Z',
+    });
+    renderWithProviders();
+
+    await waitFor(() => expect(screen.getByText('operador@promo.com')).toBeInTheDocument());
+    expect(screen.getByText('UPDATE')).toBeInTheDocument();
+    expect(screen.getByText(/campos: status/)).toBeInTheDocument();
+    // Ordem mais recente primeiro — a trilha nao vem embaralhada do banco.
+    expect(auditLogOrder).toHaveBeenCalledWith('created_at', { ascending: false });
+  });
+
+  it('aba sem eventos explica o que aparece ali, sem prometer selo', async () => {
+    auditLogRows.length = 0;
+    renderWithProviders();
+
+    await waitFor(() =>
+      expect(screen.getByText(/Nenhuma alteração registrada nos envios/i)).toBeInTheDocument()
+    );
+    expect(screen.queryByText(/Hyper-Audit Hash Chain/i)).toBeNull();
+    expect(screen.queryByText(/21 CFR Part 11/i)).toBeNull();
   });
 });
