@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 
 export interface OEESimValues {
@@ -26,24 +25,24 @@ export function OEESimulatorPanel({ simValues, onSimValuesChange, overallOEE }: 
                 <div className="space-y-6">
                   <div className="space-y-3">
                     <div className="flex justify-between">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('oee.availability', 'Disponibilidade')}</Label>
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('oee.availability', 'Disponibilidade')}</span>
                       <span className="text-xs font-black">{simValues.availability}%</span>
                     </div>
-                    <Slider value={[simValues.availability]} max={100} step={1} onValueChange={([v]) => onSimValuesChange({...simValues, availability: v})} />
+                    <Slider aria-label={t('oee.availability', 'Disponibilidade')} value={[simValues.availability]} max={100} step={1} onValueChange={([v]) => onSimValuesChange({...simValues, availability: v})} />
                   </div>
                   <div className="space-y-3">
                     <div className="flex justify-between">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('common.performance', 'Performance')}</Label>
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('common.performance', 'Performance')}</span>
                       <span className="text-xs font-black">{simValues.performance}%</span>
                     </div>
-                    <Slider value={[simValues.performance]} max={100} step={1} onValueChange={([v]) => onSimValuesChange({...simValues, performance: v})} />
+                    <Slider aria-label={t('common.performance', 'Performance')} value={[simValues.performance]} max={100} step={1} onValueChange={([v]) => onSimValuesChange({...simValues, performance: v})} />
                   </div>
                   <div className="space-y-3">
                     <div className="flex justify-between">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('common.quality', 'Qualidade')}</Label>
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('common.quality', 'Qualidade')}</span>
                       <span className="text-xs font-black">{simValues.quality}%</span>
                     </div>
-                    <Slider value={[simValues.quality]} max={100} step={1} onValueChange={([v]) => onSimValuesChange({...simValues, quality: v})} />
+                    <Slider aria-label={t('common.quality', 'Qualidade')} value={[simValues.quality]} max={100} step={1} onValueChange={([v]) => onSimValuesChange({...simValues, quality: v})} />
                   </div>
                 </div>
 

@@ -32,6 +32,7 @@ export function NotificationPreferencesPanel() {
     { key: 'productionComplete', label: 'Producao concluida' },
     { key: 'bottleneck', label: 'Gargalo na tecnica' },
     { key: 'lowBuffer', label: 'Buffer insuficiente' },
+    { key: 'criticalBuffer', label: 'Buffer critico (maquina acima do limite)' },
     { key: 'oeeAlerts', label: 'Queda de OEE da maquina' },
     { key: 'goalAlerts', label: 'Meta de producao' },
   ];
@@ -54,7 +55,7 @@ export function NotificationPreferencesPanel() {
           <span />
           <span className="text-center col-span-3">Canais</span>
         </div>
-        <div className="grid grid-cols-[1fr_repeat(3,3.5rem)] items-center gap-2 text-[9px] font-bold uppercase tracking-tighter text-muted-foreground/70">
+        <div className="grid grid-cols-[1fr_repeat(3,3.5rem)] items-center gap-2 text-[11px] font-bold uppercase tracking-tighter text-muted-foreground/70">
           <span />
           <span className="text-center">App</span>
           <span className="text-center">Push</span>
@@ -99,7 +100,7 @@ export function NotificationPreferencesPanel() {
 
         <div className="space-y-3">
           <div className="space-y-0.5">
-            <Label>Avisos em tempo real</Label>
+            <span className="text-sm font-medium leading-none">Avisos em tempo real</span>
             <p className="text-sm text-muted-foreground">
               Disparam sino e push assim que o fato acontece no chao de fabrica.
             </p>
@@ -120,10 +121,10 @@ export function NotificationPreferencesPanel() {
 
         <div className="flex items-center justify-between gap-3">
           <div className="space-y-0.5">
-            <Label className="flex items-center gap-2">
+            <span className="text-sm font-medium leading-none flex items-center gap-2">
               <Moon className="h-4 w-4 text-primary" />
               Horário de silêncio
-            </Label>
+            </span>
             <p className="text-sm text-muted-foreground">
               Não exibir avisos de {String(preferences.dnd.startHour).padStart(2, '0')}:
               {String(preferences.dnd.startMinute).padStart(2, '0')} às{' '}
