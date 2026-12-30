@@ -4,7 +4,7 @@
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
-import { Bell, Clock, AlertTriangle, AlertCircle, Calendar, Mail, MessageCircle, Settings, Check, Send, History, Layout, Users, ShieldCheck, Activity } from 'lucide-react';
+import { Bell, BellOff, Volume2, VolumeX, Clock, AlertTriangle, AlertCircle, Calendar, Mail, MessageCircle, Settings, Check, Send, History, Layout, Users, ShieldCheck, X, ListTodo, Activity } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
@@ -15,13 +15,14 @@ import { useTPMNotifications } from '@/features/notifications';
 import { useNotificationSettings } from '@/features/notifications';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { toast } from 'sonner';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TPMNotificationTemplates } from './TPMNotificationTemplates';
 import { TPMNotificationLogs } from './TPMNotificationLogs';
 import { TPMSeverityConfigs } from './TPMSeverityConfigs';
 import { TPMNotificationQueue } from './TPMNotificationQueue';
-import { ROTULOS_SEVERIDADE_TPM } from '../lib/severidadeTpm';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
@@ -36,7 +37,7 @@ interface ValidationData {
 type TestChannel = 'email' | 'whatsapp' | 'push';
 
 export function TPMNotificationSettings() {
-  const { permission, requestPermission, sendTestNotification } = useTPMNotifications();
+  const { permission, isSupported, requestPermission, sendTestNotification } = useTPMNotifications();
   const { settings, isLoading, updateSettings } = useNotificationSettings();
   const { machines } = useTPM();
   const [whatsappNumber, setWhatsappNumber] = useState('');
@@ -80,11 +81,10 @@ export function TPMNotificationSettings() {
     setIsSendingTest(true);
     const result = await sendTestNotification(testMachineId, testChannel, force);
 
-    if (result?.needsValidation && result.machine) {
+    if (result && result.needsValidation && result.machine) {
       setValidationData({ machine: result.machine, recipients: result.recipients as ValidationRecipient[] });
       setShowValidation(true);
-    } else {
-      // Em falha o toast já avisou; manter o diálogo aberto só geraria novo log de erro.
+    } else if (result && result.success) {
       setShowValidation(false);
     }
 
@@ -167,7 +167,7 @@ export function TPMNotificationSettings() {
                       <MessageCircle className="h-5 w-5 text-green-500" />
                       <div>
                         <p className="font-medium">WhatsApp</p>
-                        <p className="text-xs text-muted-foreground">Sem provedor de WhatsApp configurado: a preferência fica salva, mas nenhuma mensagem é enviada por este canal.</p>
+                        <p className="text-xs text-muted-foreground">Alertas críticos via WhatsApp Business</p>
                       </div>
                     </div>
                     <Switch
@@ -299,10 +299,10 @@ export function TPMNotificationSettings() {
                   <h3 className="text-sm font-semibold text-muted-foreground">Tipos de Alerta Habilitados</h3>
                   <div className="grid grid-cols-2 gap-3">
                     {[
-                      { id: 'upcoming', label: ROTULOS_SEVERIDADE_TPM.upcoming, icon: <Calendar className="h-4 w-4 text-blue-400" /> },
-                      { id: 'due', label: ROTULOS_SEVERIDADE_TPM.due, icon: <Clock className="h-4 w-4 text-warning" /> },
-                      { id: 'overdue', label: ROTULOS_SEVERIDADE_TPM.overdue, icon: <AlertTriangle className="h-4 w-4 text-orange-400" /> },
-                      { id: 'critical', label: ROTULOS_SEVERIDADE_TPM.critical, icon: <AlertCircle className="h-4 w-4 text-destructive" /> },
+                      { id: 'upcoming', label: 'Próximas', icon: <Calendar className="h-4 w-4 text-blue-400" /> },
+                      { id: 'due', label: 'Vence Hoje', icon: <Clock className="h-4 w-4 text-warning" /> },
+                      { id: 'overdue', label: 'Atrasadas', icon: <AlertTriangle className="h-4 w-4 text-orange-400" /> },
+                      { id: 'critical', label: 'Críticas', icon: <AlertCircle className="h-4 w-4 text-destructive" /> },
                     ].map(type => (
                       <div
                         key={type.id}
