@@ -1,12 +1,12 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 
 const PAGE_SIZE = 5000;
 const MAX_PAGES = 20; // hard cap: 100k rows per table
 
 async function fetchAllRows(
-  supabase: ReturnType<typeof createClient>,
+  supabase: any,  // ReturnType<typeof createClient> gera generics incompativeis com o client instanciado via env
   table: string,
 ): Promise<{ rows: Record<string, unknown>[]; truncated: boolean }> {
   const rows: Record<string, unknown>[] = [];
