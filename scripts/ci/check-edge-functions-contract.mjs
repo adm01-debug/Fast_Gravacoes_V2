@@ -14,7 +14,7 @@
  * parser de YAML completo so traria mais superficie para o mesmo resultado.
  */
 
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -23,6 +23,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PASTA_FUNCTIONS = join('supabase', 'functions');
 const OPENAPI = join('docs', 'operacoes', 'openapi-edge-functions.yaml');
 const REGISTRY = join('supabase', 'functions', 'REGISTRY.md');
+const BASELINE_SEM_TESTE = join('scripts', 'ci', 'edge-functions-sem-teste.json');
 
 const REGEX_PATH = /^\s{2}\/functions\/v1\/([A-Za-z0-9_-]+):\s*$/;
 const REGEX_LINHA_TABELA = /^\|\s*([a-z0-9][a-z0-9-]*)\s*\|/;
@@ -30,8 +31,8 @@ const REGEX_SEPARADOR = /^\|[\s:|-]+\|$/;
 const REGEX_TITULO_TABELA = /^\|\s*Function\s*\|/i;
 
 /**
- * Functions cujo `index.test.ts` importa o proprio `index.ts`. O job
- * "Edge Functions (Deno)" roda `supabase/functions/*&#47;index.test.ts`; ao
+ * Functions com algum `*.test.ts` que importa o proprio `index.ts`. O job
+ * "Edge Functions (Deno)" roda `supabase/functions/*&#47;*.test.ts`; ao
  * importar, o `serve(...)` de modulo executa a menos que esteja atras de
  * `import.meta.main`. Uma function dessa lista sem a guarda derrubava a suite
  * inteira com `NotCapable: Requires net access`.
@@ -42,8 +43,13 @@ export function functionsComTesteQueImportaIndex(raiz = RAIZ) {
     .filter((nome) => !nome.startsWith('_') && !nome.startsWith('.'))
     .filter((nome) => {
       try {
-        const texto = readFileSync(join(base, nome, 'index.test.ts'), 'utf8');
-        return /from\s+['"][^'"]*\/index\.ts['"]/.test(texto);
+        return readdirSync(join(base, nome))
+          .filter((arquivo) => arquivo.endsWith('.test.ts'))
+          .some((arquivo) =>
+            /from\s+['"][^'"]*\/index\.ts['"]/.test(
+              readFileSync(join(base, nome, arquivo), 'utf8'),
+            ),
+          );
       } catch {
         return false;
       }
@@ -63,6 +69,25 @@ export function functionsSemGuardaServe(raiz = RAIZ) {
     }
     const sobeServidor = /^\s*(?:await\s+)?(?:Deno\.serve|serve)\s*\(/m.test(texto);
     return sobeServidor && !texto.includes('import.meta.main');
+  });
+}
+
+/**
+ * Functions sem nenhum `*.test.ts` na propria pasta nem em `_shared/<nome>.test.ts`
+ * (as do kit promo-tarefas ficam ali: a pasta delas e copia travada). O baseline
+ * (`scripts/ci/edge-functions-sem-teste.json`) congela a divida que ja existia:
+ * function nova fora dele sem teste reprova o CI, e function que ganhou teste
+ * precisa sair do baseline (o arquivo so encolhe).
+ */
+export function functionsSemTeste(raiz = RAIZ) {
+  const base = join(raiz, PASTA_FUNCTIONS);
+  return funcoesDoRepo(raiz).filter((nome) => {
+    if (existsSync(join(base, '_shared', `${nome}.test.ts`))) return false;
+    try {
+      return !readdirSync(join(base, nome)).some((arquivo) => arquivo.endsWith('.test.ts'));
+    } catch {
+      return true;
+    }
   });
 }
 
@@ -126,8 +151,29 @@ export function conferir({
   registry,
   comTesteQueImporta = [],
   semGuardaServe = [],
+  semTeste = [],
+  baselineSemTeste = [],
 }) {
   const problemas = [];
+
+  for (const nome of semTeste) {
+    if (!baselineSemTeste.includes(nome)) {
+      problemas.push(
+        `${nome}: function sem nenhum *.test.ts em ${PASTA_FUNCTIONS}/${nome}/. Escreva o teste (padrao: index.test.ts importando o handler) ou, se for divida antiga, registre no baseline ${BASELINE_SEM_TESTE} com justificativa na PR.`,
+      );
+    }
+  }
+  for (const nome of baselineSemTeste) {
+    if (!funcoes.includes(nome)) {
+      problemas.push(
+        `${BASELINE_SEM_TESTE}: lista "${nome}", que nao existe mais em ${PASTA_FUNCTIONS}/. Remova a entrada.`,
+      );
+    } else if (!semTeste.includes(nome)) {
+      problemas.push(
+        `${BASELINE_SEM_TESTE}: "${nome}" agora tem teste. Remova a entrada para o baseline so encolher.`,
+      );
+    }
+  }
 
   for (const nome of faltando(funcoes, openapi)) {
     problemas.push(
@@ -147,7 +193,7 @@ export function conferir({
   for (const nome of comTesteQueImporta) {
     if (semGuardaServe.includes(nome)) {
       problemas.push(
-        `${nome}: ${PASTA_FUNCTIONS}/${nome}/index.test.ts importa o index.ts, mas o serve() roda fora da guarda "import.meta.main". A CI importa esse teste e a suite inteira morre com NotCapable: Requires net access. Envolva a chamada de serve com if (import.meta.main) { ... }.`,
+        `${nome}: ${PASTA_FUNCTIONS}/${nome}/um teste importa o index.ts, mas o serve() roda fora da guarda "import.meta.main". A CI importa esse teste e a suite inteira morre com NotCapable: Requires net access. Envolva a chamada de serve com if (import.meta.main) { ... }.`,
       );
     }
   }
@@ -165,13 +211,25 @@ export function verificar(raiz = RAIZ) {
   const registry = funcoesDoRegistry(readFileSync(join(raiz, REGISTRY), 'utf8'));
   const comTesteQueImporta = functionsComTesteQueImportaIndex(raiz);
   const semGuardaServe = functionsSemGuardaServe(raiz);
+  const semTeste = functionsSemTeste(raiz);
+  const baselineSemTeste = JSON.parse(readFileSync(join(raiz, BASELINE_SEM_TESTE), 'utf8'));
   return {
     funcoes,
     openapi,
     registry,
     comTesteQueImporta,
     semGuardaServe,
-    problemas: conferir({ funcoes, openapi, registry, comTesteQueImporta, semGuardaServe }),
+    semTeste,
+    baselineSemTeste,
+    problemas: conferir({
+      funcoes,
+      openapi,
+      registry,
+      comTesteQueImporta,
+      semGuardaServe,
+      semTeste,
+      baselineSemTeste,
+    }),
   };
 }
 
