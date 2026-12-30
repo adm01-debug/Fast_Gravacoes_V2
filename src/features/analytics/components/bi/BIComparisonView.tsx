@@ -28,7 +28,8 @@ interface ComparisonViewProps {
 
 export function BIComparisonView({
   biMetrics, biMetrics2, getPeriodLabel, periodFilter2, customRange2,
-  getComparisonDelta}: ComparisonViewProps) {
+  getComparisonDelta, ComparisonKPICard
+}: ComparisonViewProps) {
   return (
     <>
       {/* Comparison Header */}
