@@ -1,14 +1,5 @@
-import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
-import { updateOperatorSchema } from '../_shared/validation.ts';
-import {
-  camposDeZod,
-  respostaDeContratoInvalido,
-  respostaDeJsonInvalido,
-  resolverVersaoDeContrato,
-  respostaDeVersaoNaoSuportada,
-} from '../_shared/contractError.ts';
-import { checkRateLimit } from '../_shared/rateLimit.ts';
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts';
 import { authenticate, requireElevatedAal2 } from '../_shared/auth.ts';
 
@@ -55,65 +46,25 @@ Deno.serve(async (req) => {
       return guard;
     }
 
-    // Etapa 065: create-operator ja tinha teto e update-operator nao. Mesmo
-    // teto e mesma janela, por usuario que pede a edicao.
-    const rateLimited = await checkRateLimit(supabaseAdmin, {
-      endpoint: 'update-operator',
-      identity: { userId: auth.ctx.userId, email: auth.ctx.email },
-      max: 10,
-      windowSeconds: 3600,
-      corsHeaders: cors,
-      requestId,
-    });
-    if (rateLimited) {
-      log.warn('rate_limited', { userId: auth.ctx.userId });
-      return rateLimited;
-    }
-
-    // Formato unico de falha de validacao: 422 com code/message/fields por
-    // padrao, e o 400 com `{error}` de antes para quem mandar
-    // `x-contract-version: 1`.
-    const resolucao = resolverVersaoDeContrato(req);
-    if (resolucao.versao === null) {
-      return respostaDeVersaoNaoSuportada(resolucao.valorRecebido, { corsHeaders: cors, requestId });
-    }
-    const ctxContrato = { corsHeaders: cors, requestId, contractVersion: resolucao.versao };
     const rawBody = await req.json().catch(() => null);
     if (!rawBody || typeof rawBody !== 'object') {
-      return respostaDeJsonInvalido(ctxContrato, 'Corpo da requisição inválido');
-    }
-    const parsed = updateOperatorSchema.safeParse(rawBody);
-    if (!parsed.success) {
-      return respostaDeContratoInvalido({
-        campos: camposDeZod(parsed.error, rawBody),
-        ctx: ctxContrato,
-        mensagemLegada: parsed.error.issues[0]?.message ?? 'Corpo inválido',
-      });
-    }
-    const { operator_id, full_name, phone } = parsed.data;
-
-    // Etapa 065: sem esta conferencia, a funcao atualizava `profiles` de
-    // QUALQUER usuario pelo id — inclusive de um gestor ou admin — usando a
-    // chave de servico, que ignora RLS. Ela existe para editar operador.
-    const { data: alvo, error: alvoError } = await supabaseAdmin
-      .from('user_roles')
-      .select('user_id')
-      .eq('user_id', operator_id)
-      .eq('role', 'operator')
-      .eq('is_active', true)
-      .maybeSingle();
-
-    if (alvoError) {
-      log.error('target.lookup_failed', { reason: alvoError.message });
-      return new Response(JSON.stringify({ error: 'Erro ao validar o operador' }), {
+      return new Response(JSON.stringify({ error: 'Corpo da requisição inválido' }), {
         status: 400,
         headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
-    if (!alvo) {
-      log.warn('target.not_operator', { operatorId: operator_id });
-      return new Response(JSON.stringify({ error: 'O usuário informado não é um operador ativo' }), {
-        status: 404,
+    const { operator_id, full_name, phone } = rawBody;
+
+    if (!operator_id) {
+      return new Response(JSON.stringify({ error: 'ID do operador é obrigatório' }), {
+        status: 400,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (!full_name?.trim()) {
+      return new Response(JSON.stringify({ error: 'Nome é obrigatório' }), {
+        status: 400,
         headers: { ...cors, 'Content-Type': 'application/json' },
       });
     }
