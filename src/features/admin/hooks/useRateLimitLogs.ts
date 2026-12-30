@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
@@ -70,19 +70,6 @@ export function useRateLimitLogs(limit = 100) {
   });
 }
 
-/**
- * Mesmo critério que o login aplica em supabase/functions/check-login-lockout:
- * só barra IP permanente ou com validade ainda no futuro. Bloqueio vencido
- * (ou sem validade e não permanente) continua na tabela mas não barra ninguém.
- */
-export function isBlockedIPActive(
-  ip: Pick<BlockedIP, 'is_permanent' | 'expires_at' | 'unblocked_at'>,
-  now: Date = new Date()
-): boolean {
-  if (ip.unblocked_at) return false;
-  return ip.is_permanent || (!!ip.expires_at && new Date(ip.expires_at) > now);
-}
-
 export function useBlockedIPs() {
   return useQuery({
     queryKey: ['blocked-ips'],
@@ -91,7 +78,6 @@ export function useBlockedIPs() {
         .from('blocked_ips')
         .select('*')
         .is('unblocked_at', null)
-        .or(`is_permanent.eq.true,expires_at.gt.${new Date().toISOString()}`)
         .order('blocked_at', { ascending: false });
 
       if (error) throw error;
@@ -134,8 +120,6 @@ export function useRateLimitSettings() {
 export function useSecurityEvents(limit = 100) {
   return useQuery({
     queryKey: ['security-events', limit],
-    // A.16.11: ao crescer o limite do "carregar mais", mantem a tabela na tela.
-    placeholderData: keepPreviousData,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('security_events')
@@ -207,7 +191,6 @@ export function useUnblockIP() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['blocked-ips'] });
-      queryClient.invalidateQueries({ queryKey: ['blocked-ips-history'] });
       toast.success('IP desbloqueado com sucesso');
     },
     onError: (error: Error) => {
