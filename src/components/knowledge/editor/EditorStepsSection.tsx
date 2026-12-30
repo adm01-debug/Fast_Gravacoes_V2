@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2, ListOrdered } from 'lucide-react';
+import { Plus, Trash2, ListOrdered, Pencil, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -14,12 +14,44 @@ interface EditorStepsSectionProps {
   steps: TechnicalSheetStep[];
   sheetId: string;
   onAddStep: (step: { technical_sheet_id: string; step_number: number; title: string; description: string; tips?: string; warnings?: string }) => Promise<unknown>;
+  onUpdateStep: (step: { id: string; step_number: number; title: string; description: string; tips: string | null; warnings: string | null }) => Promise<unknown>;
   onDeleteStep: (id: string) => void;
   isAdding: boolean;
+  isUpdating: boolean;
 }
 
-export function EditorStepsSection({ steps, sheetId, onAddStep, onDeleteStep, isAdding }: EditorStepsSectionProps) {
+export function EditorStepsSection({ steps, sheetId, onAddStep, onUpdateStep, onDeleteStep, isAdding, isUpdating }: EditorStepsSectionProps) {
   const [newStep, setNewStep] = useState({ title: '', description: '', tips: '', warnings: '' });
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editStep, setEditStep] = useState({ title: '', description: '', tips: '', warnings: '' });
+
+  const startEdit = (step: TechnicalSheetStep) => {
+    setEditingId(step.id);
+    setEditStep({
+      title: step.title,
+      description: step.description,
+      tips: step.tips || '',
+      warnings: step.warnings || '',
+    });
+  };
+
+  const handleUpdate = async (step: TechnicalSheetStep) => {
+    if (!editStep.title || !editStep.description) return;
+    try {
+      // step_number vai inalterado: corrigir o texto não pode reordenar as instruções.
+      await onUpdateStep({
+        id: step.id,
+        step_number: step.step_number,
+        title: editStep.title,
+        description: editStep.description,
+        tips: editStep.tips || null,
+        warnings: editStep.warnings || null,
+      });
+      setEditingId(null);
+    } catch {
+      // A mutation já mostra o toast de erro; o passo fica em edição para não perder o texto digitado.
+    }
+  };
 
   const handleAdd = async () => {
     if (!newStep.title || !newStep.description) return;
@@ -44,10 +76,34 @@ export function EditorStepsSection({ steps, sheetId, onAddStep, onDeleteStep, is
       {steps.map((step) => (
         <div key={step.id} className="p-3 rounded-lg bg-muted/20 border border-border/30 flex items-start gap-2">
           <Badge className="mt-1">{step.step_number}</Badge>
-          <div className="flex-1">
-            <p className="font-medium text-sm">{step.title}</p>
-            <p className="text-xs text-muted-foreground mt-1">{step.description}</p>
-          </div>
+          {editingId === step.id ? (
+            <div className="flex-1 space-y-2">
+              <Input aria-label="Título do passo" value={editStep.title} onChange={(e) => setEditStep({ ...editStep, title: e.target.value })} />
+              <Textarea aria-label="Descrição do passo" value={editStep.description} onChange={(e) => setEditStep({ ...editStep, description: e.target.value })} rows={2} />
+              <div className="grid grid-cols-2 gap-2">
+                <Input aria-label="Dica do passo" value={editStep.tips} onChange={(e) => setEditStep({ ...editStep, tips: e.target.value })} />
+                <Input aria-label="Aviso do passo" value={editStep.warnings} onChange={(e) => setEditStep({ ...editStep, warnings: e.target.value })} />
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" onClick={() => handleUpdate(step)} disabled={isUpdating}>
+                  <Check className="h-4 w-4 mr-1" />{isUpdating ? 'Salvando...' : 'Salvar passo'}
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setEditingId(null)} disabled={isUpdating}>
+                  <X className="h-4 w-4 mr-1" />Cancelar
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex-1">
+              <p className="font-medium text-sm">{step.title}</p>
+              <p className="text-xs text-muted-foreground mt-1">{step.description}</p>
+            </div>
+          )}
+          {editingId !== step.id && (
+            <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Editar passo ${step.step_number}: ${step.title}`} onClick={() => startEdit(step)}>
+              <Pencil className="h-4 w-4" />
+            </Button>
+          )}
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Remover passo ${step.step_number}: ${step.title}`}>
