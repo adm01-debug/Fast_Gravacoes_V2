@@ -69,7 +69,7 @@ export function isSoundEnabled(): boolean {
   return true;
 }
 
-export function playTone(frequency: number, duration: number, type: OscillatorType = 'sine', volume = 0.15) {
+function playTone(frequency: number, duration: number, type: OscillatorType = 'sine', volume = 0.15) {
   if (!isSoundEnabled()) return;
   const ctx = getAudioContext();
   if (!ctx) return;
@@ -88,16 +88,6 @@ export function playTone(frequency: number, duration: number, type: OscillatorTy
 
   oscillator.start(ctx.currentTime);
   oscillator.stop(ctx.currentTime + duration);
-}
-
-/**
- * A.8.68: havia tres implementacoes de som. `useSoundFeedback` (embalagem)
- * e `useThemeSound` criavam cada um o proprio AudioContext e nao liam o
- * opt-out desta lib — desligar o som em Preferencias silenciava a navegacao
- * mas nao o registro de embalagem. Agora ambos delegam para ca.
- */
-export function soundEnabled(): boolean {
-  return isSoundEnabled();
 }
 
 export const SoundFeedback = {
