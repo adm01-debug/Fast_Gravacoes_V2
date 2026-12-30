@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { useJobs } from '../index';
-import { useMachines } from '@/features/production';
+import { useJobs } from './useJobs';
+import { useMachines } from '@/features/production/hooks/useMachines';
 import { parseISO, parse, isValid, areIntervalsOverlapping } from 'date-fns';
 import { MACHINE_ACTIVE_SCHEDULE_STATUSES } from '@/constants';
 
