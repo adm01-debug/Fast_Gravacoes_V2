@@ -55,13 +55,7 @@ export function EditorConsumablesSection({ consumables, onChange }: EditorConsum
             {item.alternative && (
               <span className="text-xs text-muted-foreground italic">alt.: {item.alternative}</span>
             )}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7"
-              aria-label={`Remover ${item.name}`}
-              onClick={() => remover(item.id)}
-            >
+            <Button variant="ghost" size="icon" aria-label={`Remover ${item.name}`} onClick={() => remover(item.id)}>
               <Trash2 className="h-3.5 w-3.5 text-destructive" />
             </Button>
           </div>

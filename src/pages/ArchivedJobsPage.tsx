@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Archive, Search, RotateCcw, Package, User, CalendarClock } from 'lucide-react';
+import { Search, RotateCcw, Package, User, CalendarClock } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import { useDebounce } from '@/hooks/useDebounce';
 import { parseDateOnly } from '@/lib/dateUtils';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useAnuncioDeCarga } from '@/hooks/useLiveAnnounce';
 
 const FORMATO_DATA = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const FORMATO_DATA_HORA = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -53,18 +54,16 @@ export default function ArchivedJobsPage() {
   // O total sai do count exato da consulta paginada; `arquivadas` (limite 200)
   // fica como fonte da linha completa para a restauracao.
   const total = totalCount ?? arquivadas?.length ?? 0;
+  useAnuncioDeCarga({ carregando: isLoading, erro: Boolean(error), rotulo: 'OS arquivadas', quantidade: total });
 
   const handleRestaurar = async (job: ArchivedJob) => {
-    // Arquivar so move: a linha continua valida em archived_jobs. Restaurar e'
-    // reinserir em jobs com os mesmos campos e apagar do arquivo, na ordem
-    // inversa — se o insert falhar, o historico permanece intacto.
+    // AT.47: reinserir em jobs e apagar do arquivo eram duas chamadas; se a
+    // segunda falhasse, a mesma OS passava a existir nas duas tabelas. A RPC
+    // faz as duas escritas na mesma transacao.
     setRestaurando(job.id);
     try {
-      const { archived_at: _a, children: _c, ...campos } = job;
-      const { error: erroInsert } = await supabase.from('jobs').insert(campos);
-      if (erroInsert) throw erroInsert;
-      const { error: erroDelete } = await supabase.from('archived_jobs').delete().eq('id', job.id);
-      if (erroDelete) throw erroDelete;
+      const { error } = await supabase.rpc('restaurar_job_arquivado', { p_job_id: job.id });
+      if (error) throw error;
       toast.success(`OS ${job.order_number} restaurada para a operação.`);
       await Promise.all([refetch(), refetchAtivas(), paginados.refetch()]);
     } catch (e) {
@@ -79,20 +78,12 @@ export default function ArchivedJobsPage() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in">
-        <Breadcrumbs />
-
-        <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-2 border-b border-border/40">
-          <div>
-            <h1 className="text-2xl font-semibold flex items-center gap-2">
-              <Archive className="h-6 w-6" />
-              OS arquivadas
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Ordens finalizadas que saíram da operação e ficam aqui com toda a produção registrada.
-            </p>
-          </div>
-          {total > 0 && <Badge variant="secondary">{total} arquivada{total === 1 ? '' : 's'}</Badge>}
-        </header>
+        <PageHeader
+          showBreadcrumbs={false}
+          title="OS arquivadas"
+          description="Ordens finalizadas que saíram da operação e ficam aqui com toda a produção registrada."
+          actions={total > 0 ? <Badge variant="secondary">{total} arquivada{total === 1 ? '' : 's'}</Badge> : undefined}
+        />
 
         <div className="relative max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
