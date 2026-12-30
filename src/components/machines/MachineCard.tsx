@@ -10,24 +10,18 @@ interface MachineCardProps {
   onSelect: (id: string) => void;
   onOpenSettings: (machine: any) => void;
   index: number;
-  metrics?: {
-    oee: number;
-    availability: number;
-    performance: number;
-    quality: number;
-  };
 }
 
-export function MachineCard({ machine, isSelected, onSelect, onOpenSettings, index, metrics }: MachineCardProps) {
+export function MachineCard({ machine, isSelected, onSelect, onOpenSettings, index }: MachineCardProps) {
   return (
-    <motion.div
+    <motion.div 
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.03 }}
       className={cn(
         "relative flex items-center justify-between p-4 rounded-xl border transition-all cursor-pointer group",
-        isSelected
-          ? "bg-primary/10 border-primary ring-1 ring-primary/20 shadow-lg"
+        isSelected 
+          ? "bg-primary/10 border-primary ring-1 ring-primary/20 shadow-lg" 
           : "bg-card border-border/50 hover:border-primary/50 hover:shadow-md",
         !machine.is_active && !isSelected && "opacity-60 grayscale-[0.5]"
       )}
@@ -46,7 +40,7 @@ export function MachineCard({ machine, isSelected, onSelect, onOpenSettings, ind
             <span className="absolute -top-1 -right-1 w-3 h-3 bg-success rounded-full border-2 border-background" />
           )}
         </div>
-
+        
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-0.5">
             <p className="font-mono font-bold tracking-tight truncate">{machine.code}</p>
@@ -57,15 +51,15 @@ export function MachineCard({ machine, isSelected, onSelect, onOpenSettings, ind
           <p className="text-xs text-muted-foreground truncate leading-none">
             {machine.name}
           </p>
-
+          
           <div className="flex items-center gap-3 mt-2">
-            <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-              <Activity className={cn("h-3 w-3", (metrics?.oee || 0) < 65 ? "text-destructive" : "text-primary")} />
-              <span>OEE {metrics?.oee ? `${metrics.oee}%` : '--'}</span>
+            <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-medium uppercase tracking-wider">
+              <Activity className="h-3 w-3 text-blue-500" />
+              <span>OEE 85%</span>
             </div>
-            <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-              <Zap className={cn("h-3 w-3", (metrics?.availability || 0) < 80 ? "text-amber-500" : "text-success")} />
-              <span>{metrics?.availability ? `${metrics.availability}%` : '--'} Disponib.</span>
+            <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-medium uppercase tracking-wider">
+              <Zap className="h-3 w-3 text-amber-500" />
+              <span>78% Carga</span>
             </div>
           </div>
         </div>

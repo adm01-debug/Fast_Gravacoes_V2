@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useNavigate } from 'react-router-dom';
-import {
+import { 
   DndContext, DragOverlay, closestCorners,
   KeyboardSensor, PointerSensor, useSensor, useSensors,
 } from '@dnd-kit/core';
@@ -25,31 +25,31 @@ import { CapacityHealthPanel } from '@/components/scheduling/CapacityHealthPanel
 import { useKanbanDragDrop } from '@/hooks/useKanbanDragDrop';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import {
+import { 
   Clock, Package, Calendar, Play, CheckCircle2,
   AlertTriangle, RotateCcw, Pause, Command, Trash2, ArrowRight,
   Sparkles
 } from 'lucide-react';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { DbJob } from '@/hooks/useJobs';
-import { JobStatus, assertTransition } from '@/lib/jobStateMachine';
+import { JobStatus } from '@/types/scheduling';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 
 const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string; wipLimit?: number }[] = [
-  { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info', wipLimit: 25 },
-  { status: 'ready', label: 'No Jeito', icon: Package, color: 'text-indicator-warning', wipLimit: 12 },
-  { status: 'scheduled', label: 'Agendado', icon: Calendar, color: 'text-accent-purple', wipLimit: 15 },
-  { status: 'production', label: 'Em Produção', icon: Play, color: 'text-accent-cyan', wipLimit: 10 },
-  { status: 'finished', label: 'Finalizado', icon: CheckCircle2, color: 'text-indicator-success', wipLimit: 100 },
+  { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-blue-400', wipLimit: 25 },
+  { status: 'ready', label: 'No Jeito', icon: Package, color: 'text-amber-400', wipLimit: 12 },
+  { status: 'scheduled', label: 'Agendado', icon: Calendar, color: 'text-purple-400', wipLimit: 15 },
+  { status: 'production', label: 'Em Produção', icon: Play, color: 'text-cyan-400', wipLimit: 10 },
+  { status: 'finished', label: 'Finalizado', icon: CheckCircle2, color: 'text-green-400', wipLimit: 100 },
 ];
 
 const exceptionStatuses: { status: JobStatus; label: string; icon: React.ElementType; color: string; wipLimit?: number }[] = [
-  { status: 'paused', label: 'Pausado', icon: Pause, color: 'text-indicator-warning', wipLimit: 8 },
-  { status: 'delayed', label: 'Atrasado', icon: AlertTriangle, color: 'text-indicator-danger', wipLimit: 8 },
-  { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink', wipLimit: 5 },
+  { status: 'paused', label: 'Pausado', icon: Pause, color: 'text-orange-400', wipLimit: 8 },
+  { status: 'delayed', label: 'Atrasado', icon: AlertTriangle, color: 'text-red-400', wipLimit: 8 },
+  { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-pink-400', wipLimit: 5 },
 ];
 
 const quickActionMap: Record<string, { status: JobStatus; label: string }> = {
@@ -62,7 +62,7 @@ const quickActionMap: Record<string, { status: JobStatus; label: string }> = {
 export default function KanbanBoard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-
+  
   // Filters (initialized from localStorage)
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTechnique, setSelectedTechnique] = useState(() => localStorage.getItem('kanban-filter-technique') || 'all');
@@ -79,15 +79,15 @@ export default function KanbanBoard() {
     localStorage.setItem('kanban-view-mode', viewMode);
     localStorage.setItem('kanban-swimlanes-mode', swimlanesMode);
   }, [selectedTechnique, selectedPriority, selectedMachine, viewMode, swimlanesMode]);
-
+  
   // Selection
   const [selectedJobs, setSelectedJobs] = useState<Set<string>>(new Set());
-
+  
   // Modal
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const {
+  const { 
     jobs, techniques, machines,
     isLoading: isLoadingJobs, isLoadingTechniques,
     getTechniqueById, getMachineById
@@ -97,7 +97,7 @@ export default function KanbanBoard() {
     queryClient.invalidateQueries({ queryKey: ['jobs'] });
   }, [queryClient]);
 
-  const { activeJob, isUpdating, handleDragStart, handleDragOver, handleDragEnd, handleDragCancel } =
+  const { activeJob, isUpdating, handleDragStart, handleDragOver, handleDragEnd, handleDragCancel } = 
     useKanbanDragDrop({ jobs, onJobsUpdate: handleJobsUpdate });
 
   const sensors = useSensors(
@@ -160,21 +160,10 @@ export default function KanbanBoard() {
     };
 
     const job = jobs.find(j => j.id === jobId);
-    if (!job) return;
-
-    try {
-      assertTransition(job.status as JobStatus, mapping.status);
-    } catch (err) {
-      toast.error('Transição não permitida', {
-        description: err instanceof Error ? err.message : 'Estado inválido'
-      });
-      return;
-    }
-
-    if (mapping.status === 'production' && !job.actual_start_time) {
+    if (mapping.status === 'production' && job && !job.actual_start_time) {
       updateData.actual_start_time = new Date().toISOString();
     }
-    if (mapping.status === 'finished' && !job.actual_end_time) {
+    if (mapping.status === 'finished' && job && !job.actual_end_time) {
       updateData.actual_end_time = new Date().toISOString();
     }
 
@@ -187,9 +176,9 @@ export default function KanbanBoard() {
           label: 'Desfazer',
           onClick: async () => {
             if (job) {
-              await supabase.from('jobs').update({
-                status: job.status,
-                updated_at: new Date().toISOString()
+              await supabase.from('jobs').update({ 
+                status: job.status, 
+                updated_at: new Date().toISOString() 
               }).eq('id', jobId);
               handleJobsUpdate();
             }
@@ -203,11 +192,11 @@ export default function KanbanBoard() {
   // Bulk actions
   const handleBulkAction = useCallback(async (action: 'delete' | 'move' | 'rework' | 'pause', targetStatus?: JobStatus) => {
     if (selectedJobs.size === 0) return;
-
+    
     if (action === 'move' && targetStatus) {
-      const updateData: Record<string, any> = {
-        status: targetStatus,
-        updated_at: new Date().toISOString()
+      const updateData: Record<string, any> = { 
+        status: targetStatus, 
+        updated_at: new Date().toISOString() 
       };
 
       // Add timestamps if needed
@@ -243,38 +232,38 @@ export default function KanbanBoard() {
   // Swimlane grouping
   const swimlaneGroups = useMemo(() => {
     if (swimlanesMode === 'none') return null;
-
+    
     if (swimlanesMode === 'technique') {
       const groups = new Map<string, { label: string; color: string; jobs: DbJob[] }>();
       techniques.forEach(t => groups.set(t.id, { label: t.name, color: t.color, jobs: [] }));
       groups.set('unknown', { label: 'Sem técnica', color: '#888', jobs: [] });
-
+      
       filteredJobs.forEach(job => {
         const group = groups.get(job.technique_id) || groups.get('unknown')!;
         group.jobs.push(job);
       });
-
+      
       return Array.from(groups.entries())
         .filter(([_, g]) => g.jobs.length > 0)
         .map(([id, g]) => ({ id, ...g }));
     }
-
+    
     if (swimlanesMode === 'machine') {
       const groups = new Map<string, { label: string; color: string; jobs: DbJob[] }>();
       (machines || []).forEach(m => groups.set(m.id, { label: m.name, color: '#888', jobs: [] }));
       groups.set('unassigned', { label: 'Sem máquina', color: '#888', jobs: [] });
-
+      
       filteredJobs.forEach(job => {
         const key = job.machine_id || 'unassigned';
         const group = groups.get(key) || groups.get('unassigned')!;
         group.jobs.push(job);
       });
-
+      
       return Array.from(groups.entries())
         .filter(([_, g]) => g.jobs.length > 0)
         .map(([id, g]) => ({ id, ...g }));
     }
-
+    
     return null;
   }, [swimlanesMode, filteredJobs, techniques, machines]);
 
@@ -296,9 +285,9 @@ export default function KanbanBoard() {
 
   const renderColumns = (jobsForColumns: DbJob[], getJobsByStatusFn: (s: JobStatus) => DbJob[]) => (
     <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-thin">
-      {[...statusColumns, ...exceptionStatuses].map((column) => (
-        <DroppableColumn
-          key={column.status}
+      {statusColumns.map((column) => (
+        <DroppableColumn 
+          key={column.status} 
           {...column}
           jobs={getJobsByStatusFn(column.status)}
           getTechniqueById={getTechniqueById}
@@ -316,7 +305,7 @@ export default function KanbanBoard() {
   return (
     <MainLayout>
       <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
-
+      
       <DndContext
         sensors={sensors}
         collisionDetection={closestCorners}
@@ -327,7 +316,7 @@ export default function KanbanBoard() {
       >
         <div className="p-4 sm:p-6 lg:p-8 space-y-4 animate-fade-in-up">
           <Breadcrumbs />
-
+          
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -348,16 +337,16 @@ export default function KanbanBoard() {
               </Badge>
             </div>
           </div>
-
+          
           {/* Planning Efficiency Dashboard */}
-          <motion.div
+          <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
             <PlanningEfficiencyDashboard />
           </motion.div>
-
+          
           <CapacityHealthPanel />
 
           {/* Smart Panels */}
@@ -410,16 +399,16 @@ export default function KanbanBoard() {
             <div className="flex flex-wrap items-center gap-3 p-3 rounded-lg bg-primary/5 border border-primary/20 sticky top-2 z-30 backdrop-blur-md shadow-lg animate-in slide-in-from-top-4 duration-300">
               <Badge variant="secondary" className="font-bold">{selectedJobs.size} selecionados</Badge>
               <div className="h-4 w-px bg-border/50 mx-1 hidden sm:block" />
-              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-indicator-info/30 text-indicator-info hover:bg-indicator-info/10" onClick={() => handleBulkAction('move', 'production')}>
+              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10" onClick={() => handleBulkAction('move', 'production')}>
                 <Play className="h-3 w-3" /> Iniciar Produção
               </Button>
-              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-indicator-success/30 text-indicator-success hover:bg-indicator-success/10" onClick={() => handleBulkAction('move', 'finished')}>
+              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-green-500/30 text-green-400 hover:bg-green-500/10" onClick={() => handleBulkAction('move', 'finished')}>
                 <CheckCircle2 className="h-3 w-3" /> Finalizar
               </Button>
-              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-accent-pink/30 text-accent-pink hover:bg-accent-pink/10" onClick={() => handleBulkAction('rework')}>
+              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-pink-500/30 text-pink-400 hover:bg-pink-500/10" onClick={() => handleBulkAction('rework')}>
                 <RotateCcw className="h-3 w-3" /> Retrabalho
               </Button>
-              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-indicator-danger/30 text-indicator-danger hover:bg-indicator-danger/10" onClick={() => {
+              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-red-500/30 text-red-400 hover:bg-red-500/10" onClick={() => {
                 if (window.confirm('Excluir permanentemente estes jobs?')) handleBulkAction('delete');
               }}>
                 <Trash2 className="h-3 w-3" /> Excluir
@@ -448,7 +437,7 @@ export default function KanbanBoard() {
                       {statusColumns.map((column) => {
                         const columnJobs = group.jobs.filter(j => j.status === column.status);
                         return (
-                          <DroppableColumn
+                          <DroppableColumn 
                             key={`${group.id}-${column.status}`}
                             {...column}
                             jobs={columnJobs}
@@ -502,8 +491,8 @@ export default function KanbanBoard() {
               <CardContent className="px-4 sm:px-6 pb-6">
                 <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-thin">
                   {exceptionStatuses.map((column) => (
-                    <DroppableColumn
-                      key={column.status}
+                    <DroppableColumn 
+                      key={column.status} 
                       {...column}
                       jobs={getJobsByStatus(column.status)}
                       getTechniqueById={getTechniqueById}
