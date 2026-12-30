@@ -6,7 +6,7 @@
     "protegidas": 51,
     "publicas": 5,
     "redirecionamentos": 2,
-    "hooks_distintos": 286,
+    "hooks_distintos": 321,
     "problemas": 0
   },
   "urls": [
@@ -17,7 +17,7 @@
       "protegida": false,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 17,
+      "arquivos_lidos": 16,
       "hooks": [
         {
           "nome": "useBackNavigation",
@@ -65,11 +65,19 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 147,
+      "arquivos_lidos": 156,
       "hooks": [
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
+        },
+        {
+          "nome": "useAnuncioAcessivel",
+          "arquivo": "src/hooks/useLiveAnnounce.ts"
         },
         {
           "nome": "useArchiveJob",
@@ -180,6 +188,10 @@
           "arquivo": "src/hooks/useGamification.ts"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -190,6 +202,10 @@
         {
           "nome": "useInventory",
           "arquivo": "src/features/inventory/index.ts"
+        },
+        {
+          "nome": "useJobNavigation",
+          "arquivo": "src/features/jobs/index.ts"
         },
         {
           "nome": "useKeyboardShortcuts",
@@ -210,6 +226,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useMLPredictions",
@@ -233,7 +253,7 @@
         },
         {
           "nome": "useNotificationSounds",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/useNotificationSounds.ts"
         },
         {
           "nome": "useOEE",
@@ -292,12 +312,16 @@
           "arquivo": "src/features/production/index.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePresenceChannel",
           "arquivo": "src/lib/realtimeChannel.ts"
         },
         {
           "nome": "usePushNotifications",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/usePushNotifications.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -368,16 +392,16 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabParam",
+          "arquivo": "src/hooks/use-tab-param.ts"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
         {
           "nome": "useThemeSound",
           "arquivo": "src/hooks/useThemeSound.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
         },
         {
           "nome": "useTPM",
@@ -421,6 +445,7 @@
       ],
       "rpcs": [
         "check_and_notify_kpi_alert",
+        "decidir_resgate",
         "get_finished_jobs_for_evolution",
         "remove_operator",
         "resgatar_recompensa",
@@ -486,7 +511,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 54,
+      "arquivos_lidos": 60,
       "hooks": [
         {
           "nome": "useABCCalculations",
@@ -507,6 +532,10 @@
         {
           "nome": "useABCMutations",
           "arquivo": "src/hooks/abc/index.ts"
+        },
+        {
+          "nome": "useABCSettings",
+          "arquivo": "src/hooks/abc/useABCSettings.ts"
         },
         {
           "nome": "useAlertCount",
@@ -549,6 +578,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -567,6 +600,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -613,6 +650,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "useQuickFavorites",
           "arquivo": "src/hooks/useQuickFavorites.ts"
         },
@@ -645,6 +686,10 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabDefault",
+          "arquivo": "src/hooks/use-tab-default.ts"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
@@ -667,6 +712,7 @@
       "tabelas": [
         "abc_activities",
         "abc_cost_pools",
+        "abc_settings",
         "machines"
       ],
       "imports_quebrados": []
@@ -681,7 +727,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 56,
+      "arquivos_lidos": 62,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -732,6 +778,10 @@
           "arquivo": "src/contexts/DirtyFormContext.tsx"
         },
         {
+          "nome": "useDocumentVisible",
+          "arquivo": "src/hooks/useDocumentVisible.ts"
+        },
+        {
           "nome": "useEdgeHealthHistory",
           "arquivo": "src/features/admin/hooks/useEdgeHealthHistory.ts"
         },
@@ -742,6 +792,10 @@
         {
           "nome": "useFocusTrap",
           "arquivo": "src/hooks/use-focus-trap.tsx"
+        },
+        {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
         },
         {
           "nome": "useHapticFeedback",
@@ -762,6 +816,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useMonitoringData",
@@ -814,6 +872,10 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -874,6 +936,7 @@
         "check_backup_freshness"
       ],
       "tabelas": [
+        "backup_logs",
         "cron_health_history",
         "cron_p95_daily",
         "edge_health_history",
@@ -898,7 +961,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -941,6 +1004,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -959,6 +1026,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -1007,6 +1078,10 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -1077,7 +1152,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 186,
+      "arquivos_lidos": 194,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -1086,6 +1161,14 @@
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
+        },
+        {
+          "nome": "useAnuncioAcessivel",
+          "arquivo": "src/hooks/useLiveAnnounce.ts"
         },
         {
           "nome": "useArchiveJob",
@@ -1130,6 +1213,10 @@
         {
           "nome": "useDataExport",
           "arquivo": "src/features/admin/index.ts"
+        },
+        {
+          "nome": "useDecidirPrimeiraPeca",
+          "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts"
         },
         {
           "nome": "useDeepLinkFocus",
@@ -1184,6 +1271,10 @@
           "arquivo": "src/hooks/useFuseSearch.ts"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useGoalAlerts",
           "arquivo": "src/features/notifications/hooks/useGoalAlerts.ts"
         },
@@ -1192,12 +1283,20 @@
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
         {
+          "nome": "useHighlightAfterClose",
+          "arquivo": "src/hooks/use-highlight-after-close.ts"
+        },
+        {
           "nome": "useInventory",
           "arquivo": "src/features/inventory/index.ts"
         },
         {
           "nome": "useJobDeepLink",
           "arquivo": "src/hooks/useJobDeepLink.ts"
+        },
+        {
+          "nome": "useJobNavigation",
+          "arquivo": "src/features/jobs/index.ts"
         },
         {
           "nome": "useJobReworkChain",
@@ -1249,11 +1348,15 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -1324,8 +1427,16 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePreProductionChecklist",
           "arquivo": "src/features/jobs/hooks/usePreProductionChecklist.ts"
+        },
+        {
+          "nome": "usePrimeiraPeca",
+          "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts"
         },
         {
           "nome": "usePriorityEscalation",
@@ -1408,6 +1519,10 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabParam",
+          "arquivo": "src/hooks/use-tab-param.ts"
+        },
+        {
           "nome": "useTechnicalSheets",
           "arquivo": "src/hooks/useTechnicalSheets.ts"
         },
@@ -1428,11 +1543,7 @@
           "arquivo": "src/hooks/useThemeSound.ts"
         },
         {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTPMNotifications",
+          "nome": "useTPMAlertListener",
           "arquivo": "src/features/notifications/hooks/useTPMNotifications.ts"
         },
         {
@@ -1462,6 +1573,7 @@
         "daily-maintenance-summary",
         "excel-export",
         "ml-predictions",
+        "pdf-generator",
         "security-alert",
         "send-push-notification",
         "tpm-notification-test"
@@ -1529,11 +1641,15 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 74,
+      "arquivos_lidos": 80,
       "hooks": [
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAnuncioDeCarga",
+          "arquivo": "src/hooks/useLiveAnnounce.ts"
         },
         {
           "nome": "useArchivedJobs",
@@ -1584,6 +1700,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -1605,11 +1725,15 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -1662,6 +1786,10 @@
         {
           "nome": "usePaginatedArchivedJobs",
           "arquivo": "src/features/jobs/index.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -1733,7 +1861,8 @@
         "apply_job_sequence",
         "apply_job_sort_order",
         "archive_jobs",
-        "escalate_job_priorities"
+        "escalate_job_priorities",
+        "restaurar_job_arquivado"
       ],
       "tabelas": [
         "archived_jobs",
@@ -1760,7 +1889,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 57,
+      "arquivos_lidos": 65,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -1807,6 +1936,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -1827,8 +1960,16 @@
           "arquivo": "src/components/accessibility/AccessibilityProvider.tsx"
         },
         {
+          "nome": "useMachines",
+          "arquivo": "src/features/production/index.ts"
+        },
+        {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -1875,6 +2016,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "useQuickFavorites",
           "arquivo": "src/hooks/useQuickFavorites.ts"
         },
@@ -1887,12 +2032,16 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
-          "nome": "useScrollDirection",
-          "arquivo": "src/hooks/use-scroll-direction.tsx"
+          "nome": "useSaudeAssistente",
+          "arquivo": "src/hooks/useSaudeAssistente.ts"
         },
         {
-          "nome": "useSensorReadings",
-          "arquivo": "src/features/maintenance/hooks/useSensorReadings.ts"
+          "nome": "useSaudeManutencao",
+          "arquivo": "src/features/maintenance/hooks/useSaudeManutencao.ts"
+        },
+        {
+          "nome": "useScrollDirection",
+          "arquivo": "src/hooks/use-scroll-direction.tsx"
         },
         {
           "nome": "useServiceWorkerUpdate",
@@ -1915,8 +2064,16 @@
           "arquivo": "src/hooks/useTechnicalConversations.ts"
         },
         {
+          "nome": "useTechnicalMessageFeedback",
+          "arquivo": "src/hooks/useTechnicalMessageFeedback.ts"
+        },
+        {
           "nome": "useTechnicalMessages",
           "arquivo": "src/hooks/useTechnicalConversations.ts"
+        },
+        {
+          "nome": "useTechnicalSheets",
+          "arquivo": "src/hooks/useTechnicalSheets.ts"
         },
         {
           "nome": "useTechniques",
@@ -1952,8 +2109,11 @@
         "jobs",
         "machine_health_metrics",
         "machines",
-        "maintenance_sensor_readings",
+        "maintenance_alerts",
+        "maintenance_records",
+        "maintenance_schedules",
         "technical_conversations",
+        "technical_message_feedback",
         "technical_messages"
       ],
       "imports_quebrados": []
@@ -1968,7 +2128,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 77,
+      "arquivos_lidos": 82,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -2047,6 +2207,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -2056,7 +2220,7 @@
         },
         {
           "nome": "useJobs",
-          "arquivo": "src/features/jobs/index.ts"
+          "arquivo": "src/features/jobs/hooks/useJobs.ts"
         },
         {
           "nome": "useKeyboardShortcuts",
@@ -2068,11 +2232,15 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -2119,6 +2287,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "useQuickFavorites",
           "arquivo": "src/hooks/useQuickFavorites.ts"
         },
@@ -2155,6 +2327,10 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabDefault",
+          "arquivo": "src/hooks/use-tab-default.ts"
+        },
+        {
           "nome": "useTechniques",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -2173,10 +2349,6 @@
         {
           "nome": "useThrottleCallback",
           "arquivo": "src/hooks/useThrottle.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
         },
         {
           "nome": "useTrackLastVisited",
@@ -2234,7 +2406,7 @@
       "protegida": false,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 32,
+      "arquivos_lidos": 33,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2291,7 +2463,7 @@
         "coordinator"
       ],
       "redireciona": null,
-      "arquivos_lidos": 119,
+      "arquivos_lidos": 123,
       "hooks": [
         {
           "nome": "useABCCalculations",
@@ -2314,8 +2486,16 @@
           "arquivo": "src/hooks/abc/index.ts"
         },
         {
+          "nome": "useABCSettings",
+          "arquivo": "src/hooks/abc/useABCSettings.ts"
+        },
+        {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
         },
         {
           "nome": "useAuth",
@@ -2362,6 +2542,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -2387,11 +2571,15 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -2415,7 +2603,7 @@
         },
         {
           "nome": "useNotificationSounds",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/useNotificationSounds.ts"
         },
         {
           "nome": "useOEE",
@@ -2458,12 +2646,16 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePresenceChannel",
           "arquivo": "src/lib/realtimeChannel.ts"
         },
         {
           "nome": "usePushNotifications",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/usePushNotifications.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -2520,10 +2712,6 @@
         {
           "nome": "useThemeSound",
           "arquivo": "src/hooks/useThemeSound.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
         },
         {
           "nome": "useTrackLastVisited",
@@ -2588,7 +2776,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 148,
+      "arquivos_lidos": 160,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -2597,6 +2785,14 @@
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
+        },
+        {
+          "nome": "useAnuncioAcessivel",
+          "arquivo": "src/hooks/useLiveAnnounce.ts"
         },
         {
           "nome": "useArchiveJob",
@@ -2616,7 +2812,7 @@
         },
         {
           "nome": "useBusinessConfig",
-          "arquivo": "src/features/admin/hooks/useBusinessConfig.ts"
+          "arquivo": "src/features/admin/index.ts"
         },
         {
           "nome": "useCalendarFilters",
@@ -2647,6 +2843,14 @@
           "arquivo": "src/features/admin/index.ts"
         },
         {
+          "nome": "useDebouncedCallback",
+          "arquivo": "src/hooks/useDebounce.ts"
+        },
+        {
+          "nome": "useDecidirPrimeiraPeca",
+          "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts"
+        },
+        {
           "nome": "useDeepLinkFocus",
           "arquivo": "src/hooks/use-deeplink-focus.ts"
         },
@@ -2659,8 +2863,16 @@
           "arquivo": "src/hooks/use-device.tsx"
         },
         {
+          "nome": "useDirtyForm",
+          "arquivo": "src/contexts/DirtyFormContext.tsx"
+        },
+        {
           "nome": "useDirtyGuard",
           "arquivo": "src/contexts/DirtyFormContext.tsx"
+        },
+        {
+          "nome": "useDirtyStateGuard",
+          "arquivo": "src/hooks/use-dirty-state-guard.ts"
         },
         {
           "nome": "useDocuments",
@@ -2683,8 +2895,20 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useFormDraft",
+          "arquivo": "src/hooks/useFormDraft.ts"
+        },
+        {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
+        },
+        {
+          "nome": "useHighlightAfterClose",
+          "arquivo": "src/hooks/use-highlight-after-close.ts"
         },
         {
           "nome": "useInventory",
@@ -2693,6 +2917,10 @@
         {
           "nome": "useIsMobile",
           "arquivo": "src/hooks/use-device.tsx"
+        },
+        {
+          "nome": "useJobNavigation",
+          "arquivo": "src/features/jobs/index.ts"
         },
         {
           "nome": "useJobReworkChain",
@@ -2755,6 +2983,10 @@
           "arquivo": "src/features/production/index.ts"
         },
         {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
+        },
+        {
           "nome": "useMTBFMTTR",
           "arquivo": "src/features/production/index.ts"
         },
@@ -2780,7 +3012,7 @@
         },
         {
           "nome": "useNotificationSounds",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/useNotificationSounds.ts"
         },
         {
           "nome": "useOEE",
@@ -2819,12 +3051,20 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePreProductionChecklist",
           "arquivo": "src/features/jobs/hooks/usePreProductionChecklist.ts"
         },
         {
           "nome": "usePresenceChannel",
           "arquivo": "src/lib/realtimeChannel.ts"
+        },
+        {
+          "nome": "usePrimeiraPeca",
+          "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts"
         },
         {
           "nome": "useProductionLosses",
@@ -2836,7 +3076,7 @@
         },
         {
           "nome": "usePushNotifications",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/usePushNotifications.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -2907,6 +3147,10 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabParam",
+          "arquivo": "src/hooks/use-tab-param.ts"
+        },
+        {
           "nome": "useTechnicalSheets",
           "arquivo": "src/hooks/useTechnicalSheets.ts"
         },
@@ -2941,7 +3185,8 @@
       ],
       "buckets": [],
       "edges": [
-        "auto-promote-jobs"
+        "auto-promote-jobs",
+        "pdf-generator"
       ],
       "rpcs": [
         "apply_job_sequence",
@@ -2990,7 +3235,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 80,
+      "arquivos_lidos": 85,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -3045,6 +3290,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -3070,11 +3319,15 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -3123,6 +3376,10 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -3222,7 +3479,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 109,
+      "arquivos_lidos": 120,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -3231,6 +3488,10 @@
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAnuncioAcessivel",
+          "arquivo": "src/hooks/useLiveAnnounce.ts"
         },
         {
           "nome": "useArchiveJob",
@@ -3277,6 +3538,10 @@
           "arquivo": "src/features/admin/index.ts"
         },
         {
+          "nome": "useDecidirPrimeiraPeca",
+          "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts"
+        },
+        {
           "nome": "useDeepLinkFocus",
           "arquivo": "src/hooks/use-deeplink-focus.ts"
         },
@@ -3313,12 +3578,24 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
         {
+          "nome": "useHighlightAfterClose",
+          "arquivo": "src/hooks/use-highlight-after-close.ts"
+        },
+        {
           "nome": "useInventory",
           "arquivo": "src/features/inventory/index.ts"
+        },
+        {
+          "nome": "useJobNavigation",
+          "arquivo": "src/features/jobs/index.ts"
         },
         {
           "nome": "useJobReworkChain",
@@ -3366,7 +3643,7 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useMachineStatusHub",
@@ -3375,6 +3652,10 @@
         {
           "nome": "useMachineUtilization",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -3425,8 +3706,16 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePreProductionChecklist",
           "arquivo": "src/features/jobs/hooks/usePreProductionChecklist.ts"
+        },
+        {
+          "nome": "usePrimeiraPeca",
+          "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts"
         },
         {
           "nome": "useProductionLosses",
@@ -3497,6 +3786,10 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabParam",
+          "arquivo": "src/hooks/use-tab-param.ts"
+        },
+        {
           "nome": "useTechnicalSheets",
           "arquivo": "src/hooks/useTechnicalSheets.ts"
         },
@@ -3535,7 +3828,8 @@
       ],
       "buckets": [],
       "edges": [
-        "auto-promote-jobs"
+        "auto-promote-jobs",
+        "pdf-generator"
       ],
       "rpcs": [
         "apply_job_sequence",
@@ -3562,13 +3856,127 @@
       "imports_quebrados": []
     },
     {
+      "caminho": "/crm",
+      "componente": "CrmPipelinePage",
+      "arquivo": "src/pages/CrmPipelinePage.tsx",
+      "protegida": true,
+      "papeis": [
+        "coordinator",
+        "manager"
+      ],
+      "redireciona": null,
+      "arquivos_lidos": 36,
+      "hooks": [
+        {
+          "nome": "useAtualizarNegocio",
+          "arquivo": "src/features/crm/index.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/features/auth/index.ts"
+        },
+        {
+          "nome": "useBackNavigation",
+          "arquivo": "src/hooks/use-back-navigation.ts"
+        },
+        {
+          "nome": "useBreadcrumbContext",
+          "arquivo": "src/contexts/BreadcrumbContext.tsx"
+        },
+        {
+          "nome": "useBusinessConfig",
+          "arquivo": "src/features/admin/hooks/useBusinessConfig.ts"
+        },
+        {
+          "nome": "useCriarNegocio",
+          "arquivo": "src/features/crm/index.ts"
+        },
+        {
+          "nome": "useCrmHistorico",
+          "arquivo": "src/features/crm/index.ts"
+        },
+        {
+          "nome": "useCrmNegocios",
+          "arquivo": "src/features/crm/index.ts"
+        },
+        {
+          "nome": "useExcluirNegocio",
+          "arquivo": "src/features/crm/index.ts"
+        },
+        {
+          "nome": "useGerarOsDoNegocio",
+          "arquivo": "src/features/crm/index.ts"
+        },
+        {
+          "nome": "useInventory",
+          "arquivo": "src/features/inventory/index.ts"
+        },
+        {
+          "nome": "useJobs",
+          "arquivo": "src/features/jobs/hooks/useJobs.ts"
+        },
+        {
+          "nome": "useMachines",
+          "arquivo": "src/features/production/hooks/useMachines.ts"
+        },
+        {
+          "nome": "useMudarEstagioNegocio",
+          "arquivo": "src/features/crm/index.ts"
+        },
+        {
+          "nome": "useNavFeedback",
+          "arquivo": "src/hooks/useNavFeedback.ts"
+        },
+        {
+          "nome": "useNotificationsContext",
+          "arquivo": "src/contexts/NotificationsContext.tsx"
+        },
+        {
+          "nome": "useRealtimeChannel",
+          "arquivo": "src/lib/realtimeChannel.ts"
+        },
+        {
+          "nome": "useTechniques",
+          "arquivo": "src/features/jobs/index.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [
+        "auto-promote-jobs"
+      ],
+      "rpcs": [
+        "apply_job_sequence",
+        "apply_job_sort_order",
+        "archive_jobs",
+        "escalate_job_priorities"
+      ],
+      "tabelas": [
+        "archived_jobs",
+        "crm_negocio_historico",
+        "crm_negocios",
+        "job_status_history",
+        "jobs",
+        "machine_health_metrics",
+        "machines",
+        "maintenance_records",
+        "maintenance_schedules",
+        "production_losses",
+        "profiles",
+        "shipments",
+        "technical_sheet_materials",
+        "technical_sheets",
+        "techniques"
+      ],
+      "imports_quebrados": []
+    },
+    {
       "caminho": "/design-system",
       "componente": "DesignSystemPage",
       "arquivo": "src/pages/DesignSystemPage.tsx",
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 103,
+      "arquivos_lidos": 104,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -3611,6 +4019,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -3629,6 +4041,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -3673,6 +4089,10 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -3737,7 +4157,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 70,
+      "arquivos_lidos": 77,
       "hooks": [
         {
           "nome": "useABCCalculations",
@@ -3760,8 +4180,16 @@
           "arquivo": "src/hooks/abc/index.ts"
         },
         {
+          "nome": "useABCSettings",
+          "arquivo": "src/hooks/abc/useABCSettings.ts"
+        },
+        {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
         },
         {
           "nome": "useAuth",
@@ -3812,6 +4240,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -3834,6 +4266,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -3880,6 +4316,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "useQuickFavorites",
           "arquivo": "src/hooks/useQuickFavorites.ts"
         },
@@ -3896,16 +4336,16 @@
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
         },
         {
+          "nome": "useRegistrarLeitura",
+          "arquivo": "src/features/maintenance/hooks/useTelemetriaMaquinas.ts"
+        },
+        {
           "nome": "useSchedulingData",
           "arquivo": "src/features/jobs/index.ts"
         },
         {
           "nome": "useScrollDirection",
           "arquivo": "src/hooks/use-scroll-direction.tsx"
-        },
-        {
-          "nome": "useSensorReadings",
-          "arquivo": "src/features/maintenance/hooks/useSensorReadings.ts"
         },
         {
           "nome": "useServiceWorkerUpdate",
@@ -3922,6 +4362,10 @@
         {
           "nome": "useSwipeGesture",
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
+        },
+        {
+          "nome": "useTelemetriaMaquinas",
+          "arquivo": "src/features/maintenance/hooks/useTelemetriaMaquinas.ts"
         },
         {
           "nome": "useTheme",
@@ -3969,7 +4413,6 @@
         "error_logs",
         "inventory_items",
         "jobs",
-        "machine_health_metrics",
         "machines",
         "maintenance_alerts",
         "maintenance_checklists",
@@ -3999,7 +4442,7 @@
         "admin"
       ],
       "redireciona": null,
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -4054,6 +4497,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -4072,6 +4519,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -4118,6 +4569,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "useQuickFavorites",
           "arquivo": "src/hooks/useQuickFavorites.ts"
         },
@@ -4162,10 +4617,6 @@
           "arquivo": "src/hooks/useThemeSound.ts"
         },
         {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
           "nome": "useTrackLastVisited",
           "arquivo": "src/hooks/useLastVisitedRoute.ts"
         },
@@ -4198,11 +4649,15 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 119,
+      "arquivos_lidos": 123,
       "hooks": [
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
         },
         {
           "nome": "useAuth",
@@ -4261,6 +4716,10 @@
           "arquivo": "src/hooks/useGamification.ts"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -4297,6 +4756,10 @@
           "arquivo": "src/features/production/index.ts"
         },
         {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
+        },
+        {
           "nome": "useNavFeedback",
           "arquivo": "src/hooks/useNavFeedback.ts"
         },
@@ -4318,7 +4781,7 @@
         },
         {
           "nome": "useNotificationSounds",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/useNotificationSounds.ts"
         },
         {
           "nome": "useOEE",
@@ -4361,12 +4824,16 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePresenceChannel",
           "arquivo": "src/lib/realtimeChannel.ts"
         },
         {
           "nome": "usePushNotifications",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/usePushNotifications.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -4417,6 +4884,10 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabParam",
+          "arquivo": "src/hooks/use-tab-param.ts"
+        },
+        {
           "nome": "useTechniques",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -4427,10 +4898,6 @@
         {
           "nome": "useThemeSound",
           "arquivo": "src/hooks/useThemeSound.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
         },
         {
           "nome": "useTrackLastVisited",
@@ -4451,6 +4918,7 @@
         "apply_job_sort_order",
         "archive_jobs",
         "check_and_notify_kpi_alert",
+        "decidir_resgate",
         "escalate_job_priorities",
         "get_finished_jobs_for_evolution",
         "remove_operator",
@@ -4498,11 +4966,15 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 54,
+      "arquivos_lidos": 57,
       "hooks": [
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
         },
         {
           "nome": "useAuth",
@@ -4553,6 +5025,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -4571,6 +5047,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -4617,6 +5097,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "useQuickFavorites",
           "arquivo": "src/hooks/useQuickFavorites.ts"
         },
@@ -4653,10 +5137,6 @@
           "arquivo": "src/hooks/useThemeSound.ts"
         },
         {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
           "nome": "useTrackLastVisited",
           "arquivo": "src/hooks/useLastVisitedRoute.ts"
         },
@@ -4691,7 +5171,7 @@
         "coordinator"
       ],
       "redireciona": null,
-      "arquivos_lidos": 113,
+      "arquivos_lidos": 116,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -4750,6 +5230,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -4771,11 +5255,15 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -4826,6 +5314,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "useQuickFavorites",
           "arquivo": "src/hooks/useQuickFavorites.ts"
         },
@@ -4872,10 +5364,6 @@
         {
           "nome": "useThemeSound",
           "arquivo": "src/hooks/useThemeSound.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
         },
         {
           "nome": "useTrackLastVisited",
@@ -4943,7 +5431,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 57,
+      "arquivos_lidos": 61,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -4998,6 +5486,10 @@
           "arquivo": "src/hooks/useGamification.ts"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -5016,6 +5508,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -5062,6 +5558,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "useQuickFavorites",
           "arquivo": "src/hooks/useQuickFavorites.ts"
         },
@@ -5090,16 +5590,16 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabParam",
+          "arquivo": "src/hooks/use-tab-param.ts"
+        },
+        {
           "nome": "useTheme",
           "arquivo": "src/contexts/ThemeContext.tsx"
         },
         {
           "nome": "useThemeSound",
           "arquivo": "src/hooks/useThemeSound.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
         },
         {
           "nome": "useTrackLastVisited",
@@ -5116,6 +5616,7 @@
         "check-login-lockout"
       ],
       "rpcs": [
+        "decidir_resgate",
         "resgatar_recompensa"
       ],
       "tabelas": [
@@ -5140,7 +5641,7 @@
       "protegida": false,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 9,
+      "arquivos_lidos": 10,
       "hooks": [
         {
           "nome": "useBackNavigation",
@@ -5161,6 +5662,10 @@
         {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
+        },
+        {
+          "nome": "useNavFeedback",
+          "arquivo": "src/hooks/useNavFeedback.ts"
         },
         {
           "nome": "useSmartBack",
@@ -5174,183 +5679,6 @@
       "imports_quebrados": []
     },
     {
-      "caminho": "/integrations/bitrix24",
-      "componente": "Bitrix24ConfigPage",
-      "arquivo": "src/pages/Bitrix24ConfigPage.tsx",
-      "protegida": true,
-      "papeis": [
-        "coordinator"
-      ],
-      "redireciona": null,
-      "arquivos_lidos": 51,
-      "hooks": [
-        {
-          "nome": "useAlertCount",
-          "arquivo": "src/hooks/useAlertCount.ts"
-        },
-        {
-          "nome": "useAuth",
-          "arquivo": "src/features/auth/index.ts"
-        },
-        {
-          "nome": "useBackNavigation",
-          "arquivo": "src/hooks/use-back-navigation.ts"
-        },
-        {
-          "nome": "useBitrix24Sync",
-          "arquivo": "src/features/admin/index.ts"
-        },
-        {
-          "nome": "useBreadcrumbContext",
-          "arquivo": "src/contexts/BreadcrumbContext.tsx"
-        },
-        {
-          "nome": "useCommandEntities",
-          "arquivo": "src/components/navigation/useCommandEntities.tsx"
-        },
-        {
-          "nome": "useDeepLinkFocus",
-          "arquivo": "src/hooks/use-deeplink-focus.ts"
-        },
-        {
-          "nome": "useDevice",
-          "arquivo": "src/hooks/use-device.tsx"
-        },
-        {
-          "nome": "useDirtyGuard",
-          "arquivo": "src/contexts/DirtyFormContext.tsx"
-        },
-        {
-          "nome": "useFeatureFlags",
-          "arquivo": "src/contexts/FeatureFlagsContext.tsx"
-        },
-        {
-          "nome": "useFocusTrap",
-          "arquivo": "src/hooks/use-focus-trap.tsx"
-        },
-        {
-          "nome": "useHapticFeedback",
-          "arquivo": "src/hooks/use-haptic-feedback.tsx"
-        },
-        {
-          "nome": "useInventory",
-          "arquivo": "src/features/inventory/index.ts"
-        },
-        {
-          "nome": "useKeyboardShortcuts",
-          "arquivo": "src/components/shortcuts/KeyboardShortcuts.tsx"
-        },
-        {
-          "nome": "useLiveAnnounce",
-          "arquivo": "src/components/accessibility/AccessibilityProvider.tsx"
-        },
-        {
-          "nome": "useMachineStatusHub",
-          "arquivo": "src/features/production/index.ts"
-        },
-        {
-          "nome": "useNavFeedback",
-          "arquivo": "src/hooks/useNavFeedback.ts"
-        },
-        {
-          "nome": "useNavigationHotkeys",
-          "arquivo": "src/hooks/use-navigation-hotkeys.ts"
-        },
-        {
-          "nome": "useNetworkStatus",
-          "arquivo": "src/hooks/useNetworkStatus.tsx"
-        },
-        {
-          "nome": "useNotifications",
-          "arquivo": "src/features/notifications/index.ts"
-        },
-        {
-          "nome": "useOfflineSyncContext",
-          "arquivo": "src/contexts/OfflineSyncContext.tsx"
-        },
-        {
-          "nome": "useOperatorDashboardData",
-          "arquivo": "src/features/production/index.ts"
-        },
-        {
-          "nome": "useOperatorMachines",
-          "arquivo": "src/features/production/index.ts"
-        },
-        {
-          "nome": "useOperatorPresence",
-          "arquivo": "src/features/production/index.ts"
-        },
-        {
-          "nome": "useOptionalNotificationsContext",
-          "arquivo": "src/contexts/NotificationsContext.tsx"
-        },
-        {
-          "nome": "usePackagingOverdueCount",
-          "arquivo": "src/features/packaging/hooks/usePackagingOverdueCount.ts"
-        },
-        {
-          "nome": "usePageTitle",
-          "arquivo": "src/hooks/usePageTitle.ts"
-        },
-        {
-          "nome": "useQuickFavorites",
-          "arquivo": "src/hooks/useQuickFavorites.ts"
-        },
-        {
-          "nome": "useRealtimeConnection",
-          "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
-        },
-        {
-          "nome": "useScrollDirection",
-          "arquivo": "src/hooks/use-scroll-direction.tsx"
-        },
-        {
-          "nome": "useServiceWorkerUpdate",
-          "arquivo": "src/hooks/useServiceWorkerUpdate.ts"
-        },
-        {
-          "nome": "useSincronizacaoEntreAbas",
-          "arquivo": "src/hooks/useSincronizacaoEntreAbas.ts"
-        },
-        {
-          "nome": "useSmartBack",
-          "arquivo": "src/hooks/use-smart-back.ts"
-        },
-        {
-          "nome": "useSwipeGesture",
-          "arquivo": "src/hooks/use-swipe-gesture.tsx"
-        },
-        {
-          "nome": "useTheme",
-          "arquivo": "src/contexts/ThemeContext.tsx"
-        },
-        {
-          "nome": "useThemeSound",
-          "arquivo": "src/hooks/useThemeSound.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTrackLastVisited",
-          "arquivo": "src/hooks/useLastVisitedRoute.ts"
-        },
-        {
-          "nome": "useUserPreferences",
-          "arquivo": "src/contexts/UserPreferencesContext.tsx"
-        }
-      ],
-      "buckets": [],
-      "edges": [],
-      "rpcs": [],
-      "tabelas": [
-        "error_logs",
-        "machines"
-      ],
-      "imports_quebrados": []
-    },
-    {
       "caminho": "/inventory",
       "componente": "InventoryPage",
       "arquivo": "src/pages/InventoryPage.tsx",
@@ -5360,11 +5688,15 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 95,
+      "arquivos_lidos": 103,
       "hooks": [
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAnuncioDeCarga",
+          "arquivo": "src/hooks/useLiveAnnounce.ts"
         },
         {
           "nome": "useAuth",
@@ -5403,6 +5735,10 @@
           "arquivo": "src/hooks/useDeviceDetection.ts"
         },
         {
+          "nome": "useDirtyForm",
+          "arquivo": "src/contexts/DirtyFormContext.tsx"
+        },
+        {
           "nome": "useDirtyGuard",
           "arquivo": "src/contexts/DirtyFormContext.tsx"
         },
@@ -5413,6 +5749,14 @@
         {
           "nome": "useFocusTrap",
           "arquivo": "src/hooks/use-focus-trap.tsx"
+        },
+        {
+          "nome": "useFormDraft",
+          "arquivo": "src/hooks/useFormDraft.ts"
+        },
+        {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
         },
         {
           "nome": "useHapticFeedback",
@@ -5440,11 +5784,15 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useModalParam",
@@ -5499,6 +5847,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "useQuickFavorites",
           "arquivo": "src/hooks/useQuickFavorites.ts"
         },
@@ -5537,6 +5889,10 @@
         {
           "nome": "useSwipeGesture",
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
+        },
+        {
+          "nome": "useTabDefault",
+          "arquivo": "src/hooks/use-tab-default.ts"
         },
         {
           "nome": "useTechniques",
@@ -5619,7 +5975,7 @@
         "operator"
       ],
       "redireciona": null,
-      "arquivos_lidos": 114,
+      "arquivos_lidos": 130,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -5628,6 +5984,14 @@
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
+        },
+        {
+          "nome": "useAnuncioAcessivel",
+          "arquivo": "src/hooks/useLiveAnnounce.ts"
         },
         {
           "nome": "useArchiveJob",
@@ -5651,7 +6015,7 @@
         },
         {
           "nome": "useBusinessConfig",
-          "arquivo": "src/features/admin/index.ts"
+          "arquivo": "src/features/admin/hooks/useBusinessConfig.ts"
         },
         {
           "nome": "useCommandEntities",
@@ -5664,6 +6028,10 @@
         {
           "nome": "useDataExport",
           "arquivo": "src/features/admin/index.ts"
+        },
+        {
+          "nome": "useDecidirPrimeiraPeca",
+          "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts"
         },
         {
           "nome": "useDeepLinkFlag",
@@ -5702,12 +6070,20 @@
           "arquivo": "src/contexts/FeatureFlagsContext.tsx"
         },
         {
+          "nome": "useFilaPrimeiraPeca",
+          "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts"
+        },
+        {
           "nome": "useFocusTrap",
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
           "nome": "useFuseSearch",
           "arquivo": "src/hooks/useFuseSearch.ts"
+        },
+        {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
         },
         {
           "nome": "useHapticFeedback",
@@ -5727,6 +6103,10 @@
         },
         {
           "nome": "useJobInventoryCheck",
+          "arquivo": "src/features/jobs/index.ts"
+        },
+        {
+          "nome": "useJobNavigation",
           "arquivo": "src/features/jobs/index.ts"
         },
         {
@@ -5794,6 +6174,10 @@
           "arquivo": "src/features/production/index.ts"
         },
         {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
+        },
+        {
           "nome": "useMTBFMTTR",
           "arquivo": "src/features/production/index.ts"
         },
@@ -5850,8 +6234,16 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePreProductionChecklist",
           "arquivo": "src/features/jobs/hooks/usePreProductionChecklist.ts"
+        },
+        {
+          "nome": "usePrimeiraPeca",
+          "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts"
         },
         {
           "nome": "useProductionLosses",
@@ -5922,6 +6314,10 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabParam",
+          "arquivo": "src/hooks/use-tab-param.ts"
+        },
+        {
           "nome": "useTechnicalSheets",
           "arquivo": "src/hooks/useTechnicalSheets.ts"
         },
@@ -5942,10 +6338,6 @@
           "arquivo": "src/hooks/useThemeSound.ts"
         },
         {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
           "nome": "useTrackLastVisited",
           "arquivo": "src/hooks/useLastVisitedRoute.ts"
         },
@@ -5964,7 +6356,8 @@
       ],
       "buckets": [],
       "edges": [
-        "auto-promote-jobs"
+        "auto-promote-jobs",
+        "pdf-generator"
       ],
       "rpcs": [
         "apply_job_sequence",
@@ -5975,6 +6368,7 @@
       "tabelas": [
         "archived_jobs",
         "error_logs",
+        "first_piece_approvals",
         "job_status_history",
         "jobs",
         "machine_health_metrics",
@@ -5997,8 +6391,12 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 100,
+      "arquivos_lidos": 110,
       "hooks": [
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
+        },
         {
           "nome": "useAuth",
           "arquivo": "src/features/auth/index.ts"
@@ -6010,6 +6408,10 @@
         {
           "nome": "useBusinessConfig",
           "arquivo": "src/features/admin/index.ts"
+        },
+        {
+          "nome": "useConfirmation",
+          "arquivo": "src/contexts/ConfirmationContext.tsx"
         },
         {
           "nome": "useDailySummaryNotifications",
@@ -6044,6 +6446,10 @@
           "arquivo": "src/features/inventory/index.ts"
         },
         {
+          "nome": "useJobDeepLink",
+          "arquivo": "src/hooks/useJobDeepLink.ts"
+        },
+        {
           "nome": "useJobs",
           "arquivo": "src/features/jobs/hooks/useJobs.ts"
         },
@@ -6057,7 +6463,7 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useNotifications",
@@ -6100,6 +6506,10 @@
           "arquivo": "src/lib/realtimeChannel.ts"
         },
         {
+          "nome": "usePrimeiraPeca",
+          "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts"
+        },
+        {
           "nome": "usePriorityEscalation",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -6108,12 +6518,20 @@
           "arquivo": "src/features/notifications/hooks/usePushNotifications.ts"
         },
         {
+          "nome": "useRBAC",
+          "arquivo": "src/features/auth/hooks/useRBAC.tsx"
+        },
+        {
           "nome": "useRealtimeChannel",
           "arquivo": "src/lib/realtimeChannel.ts"
         },
         {
           "nome": "useRealtimeResetRequests",
           "arquivo": "src/hooks/useRealtimeResetRequests.tsx"
+        },
+        {
+          "nome": "useRegistrarPrimeiraPeca",
+          "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts"
         },
         {
           "nome": "useSchedulingData",
@@ -6140,11 +6558,7 @@
           "arquivo": "src/features/jobs/hooks/useTechniques.ts"
         },
         {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTPMNotifications",
+          "nome": "useTPMAlertListener",
           "arquivo": "src/features/notifications/hooks/useTPMNotifications.ts"
         },
         {
@@ -6173,11 +6587,13 @@
       ],
       "tabelas": [
         "archived_jobs",
+        "audit_log",
         "business_config",
         "energy_alerts",
         "energy_consumption",
         "energy_targets",
         "error_logs",
+        "first_piece_approvals",
         "inventory_items",
         "job_status_history",
         "jobs",
@@ -6189,6 +6605,7 @@
         "maintenance_schedules",
         "pre_production_checklists",
         "production_losses",
+        "production_lots",
         "profiles",
         "push_notifications",
         "push_subscriptions",
@@ -6210,7 +6627,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 103,
+      "arquivos_lidos": 106,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -6231,6 +6648,10 @@
         {
           "nome": "useBusinessConfig",
           "arquivo": "src/features/admin/hooks/useBusinessConfig.ts"
+        },
+        {
+          "nome": "useChecklistProgress",
+          "arquivo": "src/hooks/technical-sheets/useChecklistProgress.ts"
         },
         {
           "nome": "useCommandEntities",
@@ -6265,6 +6686,10 @@
           "arquivo": "src/hooks/useFuseSearch.ts"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -6295,6 +6720,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -6343,6 +6772,10 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -6425,10 +6858,6 @@
           "arquivo": "src/hooks/useThemeSound.ts"
         },
         {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
           "nome": "useTrackLastVisited",
           "arquivo": "src/hooks/useLastVisitedRoute.ts"
         },
@@ -6466,6 +6895,7 @@
         "role_permissions",
         "shipments",
         "technical_sheet_audit",
+        "technical_sheet_checklist_progress",
         "technical_sheet_favorites",
         "technical_sheet_materials",
         "technical_sheet_steps",
@@ -6486,7 +6916,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 141,
+      "arquivos_lidos": 146,
       "hooks": [
         {
           "nome": "useABCCalculations",
@@ -6509,8 +6939,16 @@
           "arquivo": "src/hooks/abc/index.ts"
         },
         {
+          "nome": "useABCSettings",
+          "arquivo": "src/hooks/abc/useABCSettings.ts"
+        },
+        {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
         },
         {
           "nome": "useAuth",
@@ -6577,6 +7015,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useGoalAlerts",
           "arquivo": "src/features/notifications/index.ts"
         },
@@ -6590,7 +7032,7 @@
         },
         {
           "nome": "useJobs",
-          "arquivo": "src/features/jobs/index.ts"
+          "arquivo": "src/features/jobs/hooks/useJobs.ts"
         },
         {
           "nome": "useKeyboardShortcuts",
@@ -6614,11 +7056,15 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -6642,7 +7088,7 @@
         },
         {
           "nome": "useNotificationSounds",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/useNotificationSounds.ts"
         },
         {
           "nome": "useOEE",
@@ -6689,6 +7135,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePresenceChannel",
           "arquivo": "src/lib/realtimeChannel.ts"
         },
@@ -6698,7 +7148,7 @@
         },
         {
           "nome": "usePushNotifications",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/usePushNotifications.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -6753,12 +7203,16 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabParam",
+          "arquivo": "src/hooks/use-tab-param.ts"
+        },
+        {
           "nome": "useTechniqueCapacityAlerts",
           "arquivo": "src/hooks/useTechniqueCapacityAlerts.ts"
         },
         {
           "nome": "useTechniques",
-          "arquivo": "src/features/jobs/index.ts"
+          "arquivo": "src/features/jobs/hooks/useTechniques.ts"
         },
         {
           "nome": "useTheme",
@@ -6769,11 +7223,7 @@
           "arquivo": "src/hooks/useThemeSound.ts"
         },
         {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTPMNotifications",
+          "nome": "useTPMAlertListener",
           "arquivo": "src/features/notifications/hooks/useTPMNotifications.ts"
         },
         {
@@ -6860,7 +7310,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 69,
+      "arquivos_lidos": 75,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -6883,6 +7333,10 @@
           "arquivo": "src/components/navigation/useCommandEntities.tsx"
         },
         {
+          "nome": "useDebouncedCallback",
+          "arquivo": "src/hooks/useDebounce.ts"
+        },
+        {
           "nome": "useDeepLinkFocus",
           "arquivo": "src/hooks/use-deeplink-focus.ts"
         },
@@ -6895,8 +7349,16 @@
           "arquivo": "src/hooks/useDeviceDetection.ts"
         },
         {
+          "nome": "useDirtyForm",
+          "arquivo": "src/contexts/DirtyFormContext.tsx"
+        },
+        {
           "nome": "useDirtyGuard",
           "arquivo": "src/contexts/DirtyFormContext.tsx"
+        },
+        {
+          "nome": "useDirtyStateGuard",
+          "arquivo": "src/hooks/use-dirty-state-guard.ts"
         },
         {
           "nome": "useFeatureFlags",
@@ -6905,6 +7367,14 @@
         {
           "nome": "useFocusTrap",
           "arquivo": "src/hooks/use-focus-trap.tsx"
+        },
+        {
+          "nome": "useFormDraft",
+          "arquivo": "src/hooks/useFormDraft.ts"
+        },
+        {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
         },
         {
           "nome": "useHapticFeedback",
@@ -6941,6 +7411,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -6987,6 +7461,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "useQuickFavorites",
           "arquivo": "src/hooks/useQuickFavorites.ts"
         },
@@ -7021,6 +7499,10 @@
         {
           "nome": "useSwipeGesture",
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
+        },
+        {
+          "nome": "useTabDefault",
+          "arquivo": "src/hooks/use-tab-default.ts"
         },
         {
           "nome": "useTheme",
@@ -7082,7 +7564,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 157,
+      "arquivos_lidos": 163,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -7091,6 +7573,10 @@
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
         },
         {
           "nome": "useAuth",
@@ -7115,6 +7601,10 @@
         {
           "nome": "useCommandEntities",
           "arquivo": "src/components/navigation/useCommandEntities.tsx"
+        },
+        {
+          "nome": "useConfirmation",
+          "arquivo": "src/contexts/ConfirmationContext.tsx"
         },
         {
           "nome": "useDataExport",
@@ -7157,6 +7647,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -7186,7 +7680,7 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useMachineStatusHub",
@@ -7195,6 +7689,10 @@
         {
           "nome": "useMaintenanceTypesMutations",
           "arquivo": "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useMTBFMTTR",
@@ -7222,7 +7720,7 @@
         },
         {
           "nome": "useNotificationSounds",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/useNotificationSounds.ts"
         },
         {
           "nome": "useOEE",
@@ -7261,12 +7759,16 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePresenceChannel",
           "arquivo": "src/lib/realtimeChannel.ts"
         },
         {
           "nome": "usePushNotifications",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/usePushNotifications.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -7317,6 +7819,10 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabDefault",
+          "arquivo": "src/hooks/use-tab-default.ts"
+        },
+        {
           "nome": "useTechnicalSheets",
           "arquivo": "src/hooks/useTechnicalSheets.ts"
         },
@@ -7331,10 +7837,6 @@
         {
           "nome": "useThemeSound",
           "arquivo": "src/hooks/useThemeSound.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
         },
         {
           "nome": "useTPM",
@@ -7454,11 +7956,15 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 93,
+      "arquivos_lidos": 98,
       "hooks": [
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
         },
         {
           "nome": "useAuth",
@@ -7501,6 +8007,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -7522,11 +8032,15 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -7550,7 +8064,7 @@
         },
         {
           "nome": "useNotificationSounds",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/useNotificationSounds.ts"
         },
         {
           "nome": "useOEE",
@@ -7585,12 +8099,16 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePresenceChannel",
           "arquivo": "src/lib/realtimeChannel.ts"
         },
         {
           "nome": "usePushNotifications",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/usePushNotifications.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -7709,7 +8227,7 @@
         "admin"
       ],
       "redireciona": null,
-      "arquivos_lidos": 54,
+      "arquivos_lidos": 62,
       "hooks": [
         {
           "nome": "useAbnormalidadesAutonomas",
@@ -7718,6 +8236,10 @@
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlternarModeloChecklist",
+          "arquivo": "src/hooks/useManutencaoAutonoma.ts"
         },
         {
           "nome": "useAuth",
@@ -7740,6 +8262,10 @@
           "arquivo": "src/components/navigation/useCommandEntities.tsx"
         },
         {
+          "nome": "useCorrigirRegistroAutonomo",
+          "arquivo": "src/hooks/useManutencaoAutonoma.ts"
+        },
+        {
           "nome": "useDeepLinkFocus",
           "arquivo": "src/hooks/use-deeplink-focus.ts"
         },
@@ -7756,6 +8282,10 @@
           "arquivo": "src/contexts/DirtyFormContext.tsx"
         },
         {
+          "nome": "useEncerrarAbnormalidadeAutonoma",
+          "arquivo": "src/hooks/useManutencaoAutonoma.ts"
+        },
+        {
           "nome": "useFeatureFlags",
           "arquivo": "src/contexts/FeatureFlagsContext.tsx"
         },
@@ -7764,12 +8294,20 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
         {
           "nome": "useInventory",
           "arquivo": "src/features/inventory/index.ts"
+        },
+        {
+          "nome": "useItensDoTemplateAutonomo",
+          "arquivo": "src/hooks/useManutencaoAutonoma.ts"
         },
         {
           "nome": "useKeyboardShortcuts",
@@ -7785,6 +8323,14 @@
         },
         {
           "nome": "useMaquinasAtivas",
+          "arquivo": "src/hooks/useManutencaoAutonoma.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
+        },
+        {
+          "nome": "useModelosChecklistGestao",
           "arquivo": "src/hooks/useManutencaoAutonoma.ts"
         },
         {
@@ -7832,6 +8378,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "useQuickFavorites",
           "arquivo": "src/hooks/useQuickFavorites.ts"
         },
@@ -7849,6 +8399,10 @@
         },
         {
           "nome": "useRegistrosAutonomos",
+          "arquivo": "src/hooks/useManutencaoAutonoma.ts"
+        },
+        {
+          "nome": "useSalvarModeloChecklist",
           "arquivo": "src/hooks/useManutencaoAutonoma.ts"
         },
         {
@@ -7878,10 +8432,6 @@
         {
           "nome": "useThemeSound",
           "arquivo": "src/hooks/useThemeSound.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
         },
         {
           "nome": "useTrackLastVisited",
@@ -7919,7 +8469,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 45,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -7966,6 +8516,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -7984,6 +8538,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -8028,6 +8586,10 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -8101,7 +8663,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 41,
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -8144,6 +8706,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -8162,6 +8728,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -8206,6 +8776,10 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -8272,11 +8846,15 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 75,
+      "arquivos_lidos": 78,
       "hooks": [
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
         },
         {
           "nome": "useAuth",
@@ -8335,6 +8913,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useGoalAlerts",
           "arquivo": "src/features/notifications/hooks/useGoalAlerts.ts"
         },
@@ -8361,6 +8943,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useMLPredictionNotifications",
@@ -8435,6 +9021,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePriorityEscalation",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -8483,6 +9073,10 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabDefault",
+          "arquivo": "src/hooks/use-tab-default.ts"
+        },
+        {
           "nome": "useTechniqueCapacityAlerts",
           "arquivo": "src/hooks/useTechniqueCapacityAlerts.ts"
         },
@@ -8495,11 +9089,7 @@
           "arquivo": "src/hooks/useThemeSound.ts"
         },
         {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTPMNotifications",
+          "nome": "useTPMAlertListener",
           "arquivo": "src/features/notifications/hooks/useTPMNotifications.ts"
         },
         {
@@ -8540,11 +9130,15 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 69,
+      "arquivos_lidos": 70,
       "hooks": [
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
         },
         {
           "nome": "useAuth",
@@ -8603,6 +9197,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useGoalAlerts",
           "arquivo": "src/features/notifications/hooks/useGoalAlerts.ts"
         },
@@ -8629,6 +9227,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -8699,6 +9301,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePriorityEscalation",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -8759,11 +9365,7 @@
           "arquivo": "src/hooks/useThemeSound.ts"
         },
         {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTPMNotifications",
+          "nome": "useTPMAlertListener",
           "arquivo": "src/features/notifications/hooks/useTPMNotifications.ts"
         },
         {
@@ -8811,7 +9413,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 166,
+      "arquivos_lidos": 169,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -8820,6 +9422,10 @@
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
         },
         {
           "nome": "useAuth",
@@ -8882,6 +9488,10 @@
           "arquivo": "src/hooks/useFuseSearch.ts"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -8922,6 +9532,10 @@
           "arquivo": "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts"
         },
         {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
+        },
+        {
           "nome": "useMTBFMTTR",
           "arquivo": "src/features/production/index.ts"
         },
@@ -8943,7 +9557,7 @@
         },
         {
           "nome": "useNotificationSounds",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/useNotificationSounds.ts"
         },
         {
           "nome": "useOEE",
@@ -8990,6 +9604,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePresenceChannel",
           "arquivo": "src/lib/realtimeChannel.ts"
         },
@@ -8999,7 +9617,7 @@
         },
         {
           "nome": "usePushNotifications",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/usePushNotifications.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -9056,10 +9674,6 @@
         {
           "nome": "useThemeSound",
           "arquivo": "src/hooks/useThemeSound.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
         },
         {
           "nome": "useTPM",
@@ -9177,7 +9791,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 169,
+      "arquivos_lidos": 185,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -9186,6 +9800,14 @@
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
+        },
+        {
+          "nome": "useAnuncioAcessivel",
+          "arquivo": "src/hooks/useLiveAnnounce.ts"
         },
         {
           "nome": "useArchiveJob",
@@ -9230,6 +9852,10 @@
         {
           "nome": "useDataExport",
           "arquivo": "src/features/admin/index.ts"
+        },
+        {
+          "nome": "useDecidirPrimeiraPeca",
+          "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts"
         },
         {
           "nome": "useDeepLinkFocus",
@@ -9280,6 +9906,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useGoalAlerts",
           "arquivo": "src/features/notifications/hooks/useGoalAlerts.ts"
         },
@@ -9288,8 +9918,20 @@
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
         {
+          "nome": "useHighlightAfterClose",
+          "arquivo": "src/hooks/use-highlight-after-close.ts"
+        },
+        {
           "nome": "useInventory",
           "arquivo": "src/features/inventory/index.ts"
+        },
+        {
+          "nome": "useJobDeepLink",
+          "arquivo": "src/hooks/useJobDeepLink.ts"
+        },
+        {
+          "nome": "useJobNavigation",
+          "arquivo": "src/features/jobs/index.ts"
         },
         {
           "nome": "useJobReworkChain",
@@ -9337,11 +9979,15 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -9365,7 +10011,7 @@
         },
         {
           "nome": "useNotificationSounds",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/useNotificationSounds.ts"
         },
         {
           "nome": "useOEE",
@@ -9416,12 +10062,20 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePreProductionChecklist",
           "arquivo": "src/features/jobs/hooks/usePreProductionChecklist.ts"
         },
         {
           "nome": "usePresenceChannel",
           "arquivo": "src/lib/realtimeChannel.ts"
+        },
+        {
+          "nome": "usePrimeiraPeca",
+          "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts"
         },
         {
           "nome": "usePriorityEscalation",
@@ -9441,7 +10095,7 @@
         },
         {
           "nome": "usePushNotifications",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/usePushNotifications.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -9449,7 +10103,7 @@
         },
         {
           "nome": "useRBAC",
-          "arquivo": "src/features/auth/index.ts"
+          "arquivo": "src/features/auth/hooks/useRBAC.tsx"
         },
         {
           "nome": "useRealtimeChannel",
@@ -9462,6 +10116,10 @@
         {
           "nome": "useRealtimeResetRequests",
           "arquivo": "src/hooks/useRealtimeResetRequests.tsx"
+        },
+        {
+          "nome": "useRegistrarPrimeiraPeca",
+          "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts"
         },
         {
           "nome": "useSchedulingData",
@@ -9512,6 +10170,10 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabParam",
+          "arquivo": "src/hooks/use-tab-param.ts"
+        },
+        {
           "nome": "useTechnicalSheets",
           "arquivo": "src/hooks/useTechnicalSheets.ts"
         },
@@ -9532,11 +10194,7 @@
           "arquivo": "src/hooks/useThemeSound.ts"
         },
         {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
-          "nome": "useTPMNotifications",
+          "nome": "useTPMAlertListener",
           "arquivo": "src/features/notifications/hooks/useTPMNotifications.ts"
         },
         {
@@ -9561,6 +10219,7 @@
         "auto-promote-jobs",
         "check-login-lockout",
         "daily-maintenance-summary",
+        "pdf-generator",
         "security-alert",
         "send-push-notification",
         "tpm-notification-test"
@@ -9577,6 +10236,7 @@
       "tabelas": [
         "archived_jobs",
         "error_logs",
+        "first_piece_approvals",
         "inventory_items",
         "job_status_history",
         "jobs",
@@ -9594,6 +10254,7 @@
         "operator_status_audit",
         "pre_production_checklists",
         "production_losses",
+        "production_lots",
         "profiles",
         "push_notifications",
         "push_subscriptions",
@@ -9619,7 +10280,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 68,
+      "arquivos_lidos": 76,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -9666,6 +10327,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -9687,11 +10352,15 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -9740,6 +10409,14 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePagination",
+          "arquivo": "src/hooks/usePagination.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "usePullToRefresh",
@@ -9839,11 +10516,15 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 82,
+      "arquivos_lidos": 86,
       "hooks": [
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
         },
         {
           "nome": "useAuth",
@@ -9898,6 +10579,10 @@
           "arquivo": "src/hooks/useFuseSearch.ts"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useGoalAlerts",
           "arquivo": "src/features/notifications/index.ts"
         },
@@ -9922,6 +10607,10 @@
           "arquivo": "src/features/production/index.ts"
         },
         {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
+        },
+        {
           "nome": "useNavFeedback",
           "arquivo": "src/hooks/useNavFeedback.ts"
         },
@@ -9939,7 +10628,7 @@
         },
         {
           "nome": "useNotificationSounds",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/useNotificationSounds.ts"
         },
         {
           "nome": "useOEE",
@@ -9966,15 +10655,15 @@
           "arquivo": "src/features/production/index.ts"
         },
         {
+          "nome": "useOperatorPersonalBest",
+          "arquivo": "src/features/production/index.ts"
+        },
+        {
           "nome": "useOperatorPresence",
           "arquivo": "src/features/production/index.ts"
         },
         {
           "nome": "useOperatorProductivity",
-          "arquivo": "src/features/production/index.ts"
-        },
-        {
-          "nome": "useOperatorRankings",
           "arquivo": "src/features/production/index.ts"
         },
         {
@@ -9994,12 +10683,16 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePresenceChannel",
           "arquivo": "src/lib/realtimeChannel.ts"
         },
         {
           "nome": "usePushNotifications",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/usePushNotifications.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -10101,11 +10794,15 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 121,
+      "arquivos_lidos": 128,
       "hooks": [
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
         },
         {
           "nome": "useAuth",
@@ -10172,6 +10869,10 @@
           "arquivo": "src/hooks/useFuseSearch.ts"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -10193,11 +10894,15 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useMfaStatus",
@@ -10225,7 +10930,7 @@
         },
         {
           "nome": "useNotificationSounds",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/useNotificationSounds.ts"
         },
         {
           "nome": "useOEE",
@@ -10284,12 +10989,16 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePresenceChannel",
           "arquivo": "src/lib/realtimeChannel.ts"
         },
         {
           "nome": "usePushNotifications",
-          "arquivo": "src/features/notifications/index.ts"
+          "arquivo": "src/features/notifications/hooks/usePushNotifications.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -10306,6 +11015,10 @@
         {
           "nome": "useRealtimeConnection",
           "arquivo": "src/features/analytics/hooks/useRealtimeConnection.ts"
+        },
+        {
+          "nome": "useReauth",
+          "arquivo": "src/contexts/ReauthContext.tsx"
         },
         {
           "nome": "useSchedulingData",
@@ -10336,6 +11049,10 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabDefault",
+          "arquivo": "src/hooks/use-tab-default.ts"
+        },
+        {
           "nome": "useTechniques",
           "arquivo": "src/features/jobs/hooks/useTechniques.ts"
         },
@@ -10356,10 +11073,6 @@
           "arquivo": "src/hooks/useThrottle.ts"
         },
         {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
           "nome": "useTrackLastVisited",
           "arquivo": "src/hooks/useLastVisitedRoute.ts"
         },
@@ -10372,6 +11085,7 @@
       "edges": [
         "auto-promote-jobs",
         "create-operator",
+        "security-alert",
         "update-operator"
       ],
       "rpcs": [
@@ -10438,7 +11152,7 @@
         "operator"
       ],
       "redireciona": null,
-      "arquivos_lidos": 94,
+      "arquivos_lidos": 100,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -10493,6 +11207,14 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useFormDraft",
+          "arquivo": "src/hooks/useFormDraft.ts"
+        },
+        {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -10515,6 +11237,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -10585,6 +11311,10 @@
           "arquivo": "src/features/packaging/hooks/usePackagingSettings.ts"
         },
         {
+          "nome": "usePackagingSettingsMutation",
+          "arquivo": "src/features/packaging/hooks/usePackagingSettings.ts"
+        },
+        {
           "nome": "usePackagingSlaHeatmap",
           "arquivo": "src/features/packaging/hooks/usePackagingSlaHeatmap.ts"
         },
@@ -10611,6 +11341,10 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -10657,8 +11391,12 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabDefault",
+          "arquivo": "src/hooks/use-tab-default.ts"
+        },
+        {
           "nome": "useTechniquesData",
-          "arquivo": "src/features/jobs/hooks/useSchedulingData.ts"
+          "arquivo": "src/features/jobs/index.ts"
         },
         {
           "nome": "useTheme",
@@ -10675,10 +11413,6 @@
         {
           "nome": "useThrottleCallback",
           "arquivo": "src/hooks/useThrottle.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
         },
         {
           "nome": "useTrackLastVisited",
@@ -10711,7 +11445,6 @@
         "packaging_tasks",
         "profiles",
         "role_permissions",
-        "techniques",
         "user_roles"
       ],
       "imports_quebrados": []
@@ -10727,7 +11460,7 @@
         "operator"
       ],
       "redireciona": null,
-      "arquivos_lidos": 17,
+      "arquivos_lidos": 18,
       "hooks": [
         {
           "nome": "useDirtyStateGuard",
@@ -10784,7 +11517,7 @@
         "coordinator"
       ],
       "redireciona": null,
-      "arquivos_lidos": 122,
+      "arquivos_lidos": 126,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -10793,6 +11526,10 @@
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAnuncioAcessivel",
+          "arquivo": "src/hooks/useLiveAnnounce.ts"
         },
         {
           "nome": "useArchiveJob",
@@ -10829,6 +11566,14 @@
         {
           "nome": "useDataExport",
           "arquivo": "src/features/admin/index.ts"
+        },
+        {
+          "nome": "useDebounce",
+          "arquivo": "src/hooks/useDebounce.ts"
+        },
+        {
+          "nome": "useDecidirPrimeiraPeca",
+          "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts"
         },
         {
           "nome": "useDeepLinkFocus",
@@ -10871,8 +11616,16 @@
           "arquivo": "src/hooks/useFuseSearch.ts"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
+        },
+        {
+          "nome": "useHighlightAfterClose",
+          "arquivo": "src/hooks/use-highlight-after-close.ts"
         },
         {
           "nome": "useInventory",
@@ -10943,6 +11696,10 @@
           "arquivo": "src/features/production/index.ts"
         },
         {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
+        },
+        {
           "nome": "useNavFeedback",
           "arquivo": "src/hooks/useNavFeedback.ts"
         },
@@ -10991,12 +11748,20 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
-          "nome": "usePagination",
-          "arquivo": "src/hooks/usePagination.ts"
+          "nome": "usePaginatedJobs",
+          "arquivo": "src/features/jobs/index.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "usePreProductionChecklist",
           "arquivo": "src/features/jobs/hooks/usePreProductionChecklist.ts"
+        },
+        {
+          "nome": "usePrimeiraPeca",
+          "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts"
         },
         {
           "nome": "useProductionLosses",
@@ -11005,6 +11770,10 @@
         {
           "nome": "useProductionLots",
           "arquivo": "src/features/inventory/index.ts"
+        },
+        {
+          "nome": "useQueueCounts",
+          "arquivo": "src/features/jobs/index.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -11020,7 +11789,7 @@
         },
         {
           "nome": "useRecordDuplication",
-          "arquivo": "src/features/jobs/hooks/useRecordDuplication.ts"
+          "arquivo": "src/features/jobs/index.ts"
         },
         {
           "nome": "useSchedulingData",
@@ -11067,6 +11836,10 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabParam",
+          "arquivo": "src/hooks/use-tab-param.ts"
+        },
+        {
           "nome": "useTechnicalSheets",
           "arquivo": "src/hooks/useTechnicalSheets.ts"
         },
@@ -11083,8 +11856,12 @@
           "arquivo": "src/hooks/useThemeSound.ts"
         },
         {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
+          "nome": "useThrottle",
+          "arquivo": "src/hooks/useThrottle.ts"
+        },
+        {
+          "nome": "useThrottleCallback",
+          "arquivo": "src/hooks/useThrottle.ts"
         },
         {
           "nome": "useTrackLastVisited",
@@ -11111,6 +11888,7 @@
       "edges": [
         "auto-promote-jobs",
         "excel-export",
+        "pdf-generator",
         "security-alert"
       ],
       "rpcs": [
@@ -11128,7 +11906,6 @@
         "business_config",
         "daily_summaries",
         "dashboard_presets",
-        "error_logs",
         "feature_flags",
         "geo_blocking_logs",
         "geo_blocking_rules",
@@ -11162,7 +11939,7 @@
         "coordinator"
       ],
       "redireciona": null,
-      "arquivos_lidos": 60,
+      "arquivos_lidos": 65,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -11209,6 +11986,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -11227,6 +12008,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -11271,6 +12056,10 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -11344,8 +12133,21 @@
       "protegida": false,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 9,
-      "hooks": [],
+      "arquivos_lidos": 10,
+      "hooks": [
+        {
+          "nome": "useDebounce",
+          "arquivo": "src/hooks/useDebounce.ts"
+        },
+        {
+          "nome": "useThrottle",
+          "arquivo": "src/hooks/useThrottle.ts"
+        },
+        {
+          "nome": "useThrottleCallback",
+          "arquivo": "src/hooks/useThrottle.ts"
+        }
+      ],
       "buckets": [],
       "edges": [
         "query-telemetry"
@@ -11363,7 +12165,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 65,
+      "arquivos_lidos": 73,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -11414,6 +12216,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -11432,6 +12238,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -11486,6 +12296,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "useQuickFavorites",
           "arquivo": "src/hooks/useQuickFavorites.ts"
         },
@@ -11524,6 +12338,10 @@
         {
           "nome": "useSwipeGesture",
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
+        },
+        {
+          "nome": "useTabParam",
+          "arquivo": "src/hooks/use-tab-param.ts"
         },
         {
           "nome": "useTheme",
@@ -11571,7 +12389,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 95,
+      "arquivos_lidos": 97,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -11662,6 +12480,10 @@
           "arquivo": "src/features/admin/hooks/useGeoBlocking.ts"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -11671,7 +12493,7 @@
         },
         {
           "nome": "useJobs",
-          "arquivo": "src/features/jobs/index.ts"
+          "arquivo": "src/features/jobs/hooks/useJobs.ts"
         },
         {
           "nome": "useKeyboardShortcuts",
@@ -11687,11 +12509,15 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useMFA",
@@ -11740,6 +12566,10 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "usePushSubscription",
@@ -11814,8 +12644,12 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabDefault",
+          "arquivo": "src/hooks/use-tab-default.ts"
+        },
+        {
           "nome": "useTechniques",
-          "arquivo": "src/features/jobs/index.ts"
+          "arquivo": "src/features/jobs/hooks/useTechniques.ts"
         },
         {
           "nome": "useTheme",
@@ -11824,10 +12658,6 @@
         {
           "nome": "useThemeSound",
           "arquivo": "src/hooks/useThemeSound.ts"
-        },
-        {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
         },
         {
           "nome": "useToggleCountryRule",
@@ -11913,11 +12743,15 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 98,
+      "arquivos_lidos": 105,
       "hooks": [
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
         },
         {
           "nome": "useAuth",
@@ -11930,14 +12764,6 @@
         {
           "nome": "useBackNavigation",
           "arquivo": "src/hooks/use-back-navigation.ts"
-        },
-        {
-          "nome": "useBitrix24Sync",
-          "arquivo": "src/features/admin/index.ts"
-        },
-        {
-          "nome": "useBitrixStatus",
-          "arquivo": "src/components/settings/useSystemStatus.ts"
         },
         {
           "nome": "useBreadcrumbContext",
@@ -11988,6 +12814,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -12022,6 +12852,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -12070,6 +12904,10 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "usePushSubscription",
@@ -12162,9 +13000,11 @@
       ],
       "buckets": [],
       "edges": [
+        "admin-reset-mfa",
         "approve-password-reset",
         "check-login-lockout",
         "create-operator",
+        "delete-user-account",
         "erp-api",
         "health-check",
         "query-telemetry",
@@ -12173,7 +13013,6 @@
       ],
       "rpcs": [
         "agendar_sync",
-        "anonymize_user",
         "buscar_cadastro_espelho",
         "deactivate_user",
         "export_user_data",
@@ -12182,7 +13021,6 @@
       "tabelas": [
         "audit_log",
         "backup_logs",
-        "bitrix24_oauth_tokens",
         "business_config",
         "erp_api_keys",
         "error_logs",
@@ -12209,7 +13047,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 76,
+      "arquivos_lidos": 84,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -12226,6 +13064,10 @@
         {
           "nome": "useBreadcrumbContext",
           "arquivo": "src/contexts/BreadcrumbContext.tsx"
+        },
+        {
+          "nome": "useBusinessConfig",
+          "arquivo": "src/features/admin/index.ts"
         },
         {
           "nome": "useChecklistTemplates",
@@ -12252,8 +13094,16 @@
           "arquivo": "src/hooks/useDeviceDetection.ts"
         },
         {
+          "nome": "useDirtyForm",
+          "arquivo": "src/contexts/DirtyFormContext.tsx"
+        },
+        {
           "nome": "useDirtyGuard",
           "arquivo": "src/contexts/DirtyFormContext.tsx"
+        },
+        {
+          "nome": "useDirtyStateGuard",
+          "arquivo": "src/hooks/use-dirty-state-guard.ts"
         },
         {
           "nome": "useFeatureFlags",
@@ -12266,6 +13116,10 @@
         {
           "nome": "useFormDraft",
           "arquivo": "src/hooks/useFormDraft.ts"
+        },
+        {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
         },
         {
           "nome": "useHapticFeedback",
@@ -12286,6 +13140,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -12330,6 +13188,10 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -12376,6 +13238,10 @@
           "arquivo": "src/hooks/useShiftHandover.ts"
         },
         {
+          "nome": "useShiftSchedule",
+          "arquivo": "src/hooks/shift-handover/useShiftSchedule.ts"
+        },
+        {
           "nome": "useSincronizacaoEntreAbas",
           "arquivo": "src/hooks/useSincronizacaoEntreAbas.ts"
         },
@@ -12390,6 +13256,10 @@
         {
           "nome": "useSwipeGesture",
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
+        },
+        {
+          "nome": "useTabParam",
+          "arquivo": "src/hooks/use-tab-param.ts"
         },
         {
           "nome": "useTechniques",
@@ -12415,7 +13285,8 @@
       "buckets": [],
       "edges": [
         "check-login-lockout",
-        "query-telemetry"
+        "query-telemetry",
+        "send-push-notification"
       ],
       "rpcs": [],
       "tabelas": [
@@ -12442,7 +13313,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 40,
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -12485,6 +13356,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -12503,6 +13378,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -12547,6 +13426,10 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -12614,7 +13497,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 51,
+      "arquivos_lidos": 55,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -12657,6 +13540,10 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
+        },
+        {
           "nome": "useHapticFeedback",
           "arquivo": "src/hooks/use-haptic-feedback.tsx"
         },
@@ -12675,6 +13562,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -12719,6 +13610,10 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -12808,7 +13703,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 38,
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -12843,12 +13738,20 @@
           "arquivo": "src/contexts/DirtyFormContext.tsx"
         },
         {
+          "nome": "useDocumentVisible",
+          "arquivo": "src/hooks/useDocumentVisible.ts"
+        },
+        {
           "nome": "useFeatureFlags",
           "arquivo": "src/contexts/FeatureFlagsContext.tsx"
         },
         {
           "nome": "useFocusTrap",
           "arquivo": "src/hooks/use-focus-trap.tsx"
+        },
+        {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
         },
         {
           "nome": "useHapticFeedback",
@@ -12869,6 +13772,10 @@
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -12913,6 +13820,10 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "useQuickFavorites",
@@ -12981,7 +13892,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 123,
+      "arquivos_lidos": 131,
       "hooks": [
         {
           "nome": "useAbnormalidadesAutonomas",
@@ -12990,6 +13901,10 @@
         {
           "nome": "useAlertCount",
           "arquivo": "src/hooks/useAlertCount.ts"
+        },
+        {
+          "nome": "useAlertLimits",
+          "arquivo": "src/hooks/useAlertLimits.ts"
         },
         {
           "nome": "useAuth",
@@ -13044,12 +13959,20 @@
           "arquivo": "src/features/notifications/hooks/useEfficiencyNotifications.ts"
         },
         {
+          "nome": "useEncerrarAbnormalidadeAutonoma",
+          "arquivo": "src/hooks/useManutencaoAutonoma.ts"
+        },
+        {
           "nome": "useFeatureFlags",
           "arquivo": "src/contexts/FeatureFlagsContext.tsx"
         },
         {
           "nome": "useFocusTrap",
           "arquivo": "src/hooks/use-focus-trap.tsx"
+        },
+        {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
         },
         {
           "nome": "useGoalAlerts",
@@ -13086,6 +14009,14 @@
         {
           "nome": "useMaintenanceTypesMutations",
           "arquivo": "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
+        },
+        {
+          "nome": "useModalParam",
+          "arquivo": "src/hooks/use-modal-param.ts"
         },
         {
           "nome": "useModelosChecklistAutonomo",
@@ -13164,6 +14095,10 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
+        },
+        {
           "nome": "usePriorityEscalation",
           "arquivo": "src/features/jobs/index.ts"
         },
@@ -13232,6 +14167,10 @@
           "arquivo": "src/hooks/use-swipe-gesture.tsx"
         },
         {
+          "nome": "useTabDefault",
+          "arquivo": "src/hooks/use-tab-default.ts"
+        },
+        {
           "nome": "useTechnicalSheets",
           "arquivo": "src/hooks/useTechnicalSheets.ts"
         },
@@ -13248,12 +14187,12 @@
           "arquivo": "src/hooks/useThemeSound.ts"
         },
         {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
           "nome": "useTPM",
           "arquivo": "src/features/maintenance/hooks/useTPM.ts"
+        },
+        {
+          "nome": "useTPMAlertListener",
+          "arquivo": "src/features/notifications/hooks/useTPMNotifications.ts"
         },
         {
           "nome": "useTPMAlertMutations",
@@ -13350,7 +14289,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 113,
+      "arquivos_lidos": 130,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -13385,6 +14324,10 @@
           "arquivo": "src/hooks/useDebounce.ts"
         },
         {
+          "nome": "useDebouncedCallback",
+          "arquivo": "src/hooks/useDebounce.ts"
+        },
+        {
           "nome": "useDeepLinkFocus",
           "arquivo": "src/hooks/use-deeplink-focus.ts"
         },
@@ -13393,8 +14336,20 @@
           "arquivo": "src/hooks/use-device.tsx"
         },
         {
+          "nome": "useDeviceDetection",
+          "arquivo": "src/hooks/useDeviceDetection.ts"
+        },
+        {
+          "nome": "useDirtyForm",
+          "arquivo": "src/contexts/DirtyFormContext.tsx"
+        },
+        {
           "nome": "useDirtyGuard",
           "arquivo": "src/contexts/DirtyFormContext.tsx"
+        },
+        {
+          "nome": "useDirtyStateGuard",
+          "arquivo": "src/hooks/use-dirty-state-guard.ts"
         },
         {
           "nome": "useFeatureFlags",
@@ -13405,8 +14360,16 @@
           "arquivo": "src/hooks/use-focus-trap.tsx"
         },
         {
+          "nome": "useFormDraft",
+          "arquivo": "src/hooks/useFormDraft.ts"
+        },
+        {
           "nome": "useFuseSearch",
           "arquivo": "src/hooks/useFuseSearch.ts"
+        },
+        {
+          "nome": "useGestoVoltarPreferencia",
+          "arquivo": "src/hooks/useGestoVoltarPreferencia.ts"
         },
         {
           "nome": "useHapticFeedback",
@@ -13454,11 +14417,15 @@
         },
         {
           "nome": "useMachines",
-          "arquivo": "src/features/production/index.ts"
+          "arquivo": "src/features/production/hooks/useMachines.ts"
         },
         {
           "nome": "useMachineStatusHub",
           "arquivo": "src/features/production/index.ts"
+        },
+        {
+          "nome": "useMediaQuery",
+          "arquivo": "src/hooks/useMediaQuery.ts"
         },
         {
           "nome": "useNavFeedback",
@@ -13511,6 +14478,10 @@
         {
           "nome": "usePageTitle",
           "arquivo": "src/hooks/usePageTitle.ts"
+        },
+        {
+          "nome": "usePrefetchAoToque",
+          "arquivo": "src/hooks/useRoutePrefetch.ts"
         },
         {
           "nome": "useProductionLots",
@@ -13573,10 +14544,6 @@
           "arquivo": "src/hooks/useThrottle.ts"
         },
         {
-          "nome": "useToast",
-          "arquivo": "src/hooks/use-toast.ts"
-        },
-        {
           "nome": "useTraceabilityMutations",
           "arquivo": "src/features/inventory/index.ts"
         },
@@ -13595,10 +14562,11 @@
       ],
       "buckets": [],
       "edges": [
+        "apply-signed-lot-status",
         "auto-promote-jobs",
         "calculate-inventory-intelligence",
-        "query-telemetry",
-        "security-alert"
+        "check-login-lockout",
+        "query-telemetry"
       ],
       "rpcs": [
         "apply_job_sequence",
@@ -13630,11 +14598,13 @@
         "production_losses",
         "production_lots",
         "profiles",
+        "role_permissions",
         "shipments",
         "shipping_providers",
         "technical_sheet_materials",
         "technical_sheets",
-        "techniques"
+        "techniques",
+        "user_roles"
       ],
       "imports_quebrados": []
     },
@@ -13645,7 +14615,7 @@
       "protegida": false,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 13,
+      "arquivos_lidos": 12,
       "hooks": [
         {
           "nome": "useLiveAnnounce",
@@ -13726,6 +14696,15 @@
         "/kpis"
       ]
     },
+    "useABCSettings": {
+      "arquivo": "src/hooks/abc/useABCSettings.ts",
+      "rotas": [
+        "/abc-costing",
+        "/bi",
+        "/digital-twin",
+        "/kpis"
+      ]
+    },
     "useAbnormalidadesAutonomas": {
       "arquivo": "src/hooks/useManutencaoAutonoma.ts",
       "rotas": [
@@ -13761,7 +14740,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -13793,6 +14771,56 @@
         "/traceability"
       ]
     },
+    "useAlertLimits": {
+      "arquivo": "src/hooks/useAlertLimits.ts",
+      "rotas": [
+        "/",
+        "/alerts",
+        "/bi",
+        "/calendar/daily",
+        "/digital-twin",
+        "/efficiency",
+        "/energy",
+        "/kanban",
+        "/kiosk",
+        "/kpis",
+        "/machines",
+        "/machines/compare",
+        "/ml-predictions",
+        "/notifications",
+        "/oee",
+        "/operator",
+        "/operator-productivity",
+        "/operators",
+        "/settings",
+        "/tpm"
+      ]
+    },
+    "useAlternarModeloChecklist": {
+      "arquivo": "src/hooks/useManutencaoAutonoma.ts",
+      "rotas": [
+        "/manutencao-autonoma"
+      ]
+    },
+    "useAnuncioAcessivel": {
+      "arquivo": "src/hooks/useLiveAnnounce.ts",
+      "rotas": [
+        "/",
+        "/alerts",
+        "/calendar/daily",
+        "/calendar/weekly",
+        "/kanban",
+        "/operator",
+        "/pending"
+      ]
+    },
+    "useAnuncioDeCarga": {
+      "arquivo": "src/hooks/useLiveAnnounce.ts",
+      "rotas": [
+        "/archived-jobs",
+        "/inventory"
+      ]
+    },
     "useArchiveJob": {
       "arquivo": "src/features/jobs/index.ts",
       "rotas": [
@@ -13810,6 +14838,12 @@
       "rotas": [
         "/archived-jobs",
         "/audit"
+      ]
+    },
+    "useAtualizarNegocio": {
+      "arquivo": "src/features/crm/index.ts",
+      "rotas": [
+        "/crm"
       ]
     },
     "useAuditChainVerification": {
@@ -13848,6 +14882,7 @@
         "/calendar/daily",
         "/calendar/monthly",
         "/calendar/weekly",
+        "/crm",
         "/design-system",
         "/digital-twin",
         "/documents",
@@ -13855,7 +14890,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/kiosk",
@@ -13932,6 +14966,7 @@
         "/calendar/daily",
         "/calendar/monthly",
         "/calendar/weekly",
+        "/crm",
         "/design-system",
         "/digital-twin",
         "/documents",
@@ -13940,7 +14975,6 @@
         "/executive",
         "/gamification",
         "/install",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -13976,19 +15010,6 @@
       "arquivo": "src/features/analytics/hooks/useBackupFreshness.ts",
       "rotas": [
         "/admin/monitoring"
-      ]
-    },
-    "useBitrix24Sync": {
-      "arquivo": "src/features/admin/index.ts",
-      "rotas": [
-        "/integrations/bitrix24",
-        "/settings"
-      ]
-    },
-    "useBitrixStatus": {
-      "arquivo": "src/components/settings/useSystemStatus.ts",
-      "rotas": [
-        "/settings"
       ]
     },
     "useBlockIP": {
@@ -14039,6 +15060,7 @@
         "/calendar/daily",
         "/calendar/monthly",
         "/calendar/weekly",
+        "/crm",
         "/design-system",
         "/digital-twin",
         "/documents",
@@ -14047,7 +15069,6 @@
         "/executive",
         "/gamification",
         "/install",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -14107,6 +15128,7 @@
         "/calendar/daily",
         "/calendar/monthly",
         "/calendar/weekly",
+        "/crm",
         "/digital-twin",
         "/efficiency",
         "/energy",
@@ -14127,6 +15149,7 @@
         "/operators",
         "/pending",
         "/settings",
+        "/shift-handover",
         "/tpm",
         "/traceability"
       ]
@@ -14160,6 +15183,12 @@
         "/",
         "/efficiency",
         "/gamification"
+      ]
+    },
+    "useChecklistProgress": {
+      "arquivo": "src/hooks/technical-sheets/useChecklistProgress.ts",
+      "rotas": [
+        "/knowledge"
       ]
     },
     "useChecklistTemplates": {
@@ -14196,7 +15225,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -14237,10 +15265,18 @@
         "/calendar/weekly",
         "/energy",
         "/kanban",
+        "/kiosk",
+        "/machines",
         "/operator",
         "/packaging",
         "/pending",
         "/settings"
+      ]
+    },
+    "useCorrigirRegistroAutonomo": {
+      "arquivo": "src/hooks/useManutencaoAutonoma.ts",
+      "rotas": [
+        "/manutencao-autonoma"
       ]
     },
     "useCreateDocumentVersion": {
@@ -14253,6 +15289,24 @@
       "arquivo": "src/features/admin/hooks/useRateLimitLogs.ts",
       "rotas": [
         "/security"
+      ]
+    },
+    "useCriarNegocio": {
+      "arquivo": "src/features/crm/index.ts",
+      "rotas": [
+        "/crm"
+      ]
+    },
+    "useCrmHistorico": {
+      "arquivo": "src/features/crm/index.ts",
+      "rotas": [
+        "/crm"
+      ]
+    },
+    "useCrmNegocios": {
+      "arquivo": "src/features/crm/index.ts",
+      "rotas": [
+        "/crm"
       ]
     },
     "useCronHealth": {
@@ -14345,13 +15399,29 @@
         "/inventory",
         "/operators",
         "/packaging",
+        "/pending",
+        "/reset-password",
         "/traceability"
       ]
     },
     "useDebouncedCallback": {
       "arquivo": "src/hooks/useDebounce.ts",
       "rotas": [
-        "/shift-handover"
+        "/calendar/daily",
+        "/logistics",
+        "/shift-handover",
+        "/traceability"
+      ]
+    },
+    "useDecidirPrimeiraPeca": {
+      "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts",
+      "rotas": [
+        "/alerts",
+        "/calendar/daily",
+        "/calendar/weekly",
+        "/kanban",
+        "/operator",
+        "/pending"
       ]
     },
     "useDeepLinkFlag": {
@@ -14384,7 +15454,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -14464,7 +15533,6 @@
         "/executive",
         "/gamification",
         "/install",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -14516,15 +15584,21 @@
         "/security",
         "/settings",
         "/shift-handover",
-        "/tpm"
+        "/tpm",
+        "/traceability"
       ]
     },
     "useDirtyForm": {
       "arquivo": "src/contexts/DirtyFormContext.tsx",
       "rotas": [
+        "/calendar/daily",
+        "/inventory",
+        "/logistics",
         "/machines",
         "/operator-productivity",
-        "/operators"
+        "/operators",
+        "/shift-handover",
+        "/traceability"
       ]
     },
     "useDirtyGuard": {
@@ -14551,7 +15625,6 @@
         "/executive",
         "/gamification",
         "/install",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -14586,17 +15659,28 @@
     "useDirtyStateGuard": {
       "arquivo": "src/hooks/use-dirty-state-guard.ts",
       "rotas": [
+        "/calendar/daily",
+        "/logistics",
         "/machines",
         "/operator-productivity",
         "/operators",
         "/packaging/kiosk",
-        "/scanner"
+        "/scanner",
+        "/shift-handover",
+        "/traceability"
       ]
     },
     "useDocumentVersions": {
       "arquivo": "src/hooks/useDocuments.ts",
       "rotas": [
         "/documents"
+      ]
+    },
+    "useDocumentVisible": {
+      "arquivo": "src/hooks/useDocumentVisible.ts",
+      "rotas": [
+        "/admin/monitoring",
+        "/status"
       ]
     },
     "useDocuments": {
@@ -14654,6 +15738,13 @@
         "/tpm"
       ]
     },
+    "useEncerrarAbnormalidadeAutonoma": {
+      "arquivo": "src/hooks/useManutencaoAutonoma.ts",
+      "rotas": [
+        "/manutencao-autonoma",
+        "/tpm"
+      ]
+    },
     "useEnergy": {
       "arquivo": "src/features/analytics/hooks/useEnergy.ts",
       "rotas": [
@@ -14686,6 +15777,12 @@
         "/settings"
       ]
     },
+    "useExcluirNegocio": {
+      "arquivo": "src/features/crm/index.ts",
+      "rotas": [
+        "/crm"
+      ]
+    },
     "useExecutiveDashboard": {
       "arquivo": "src/features/analytics/hooks/useExecutiveDashboard.ts",
       "rotas": [
@@ -14714,7 +15811,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -14752,6 +15848,12 @@
         "/scanner"
       ]
     },
+    "useFilaPrimeiraPeca": {
+      "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts",
+      "rotas": [
+        "/kanban"
+      ]
+    },
     "useFilterParams": {
       "arquivo": "src/hooks/use-filter-params.ts",
       "rotas": [
@@ -14786,7 +15888,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -14821,7 +15922,12 @@
     "useFormDraft": {
       "arquivo": "src/hooks/useFormDraft.ts",
       "rotas": [
-        "/shift-handover"
+        "/calendar/daily",
+        "/inventory",
+        "/logistics",
+        "/packaging",
+        "/shift-handover",
+        "/traceability"
       ]
     },
     "useFuseSearch": {
@@ -14864,6 +15970,65 @@
         "/security"
       ]
     },
+    "useGerarOsDoNegocio": {
+      "arquivo": "src/features/crm/index.ts",
+      "rotas": [
+        "/crm"
+      ]
+    },
+    "useGestoVoltarPreferencia": {
+      "arquivo": "src/hooks/useGestoVoltarPreferencia.ts",
+      "rotas": [
+        "/",
+        "/abc-costing",
+        "/admin/monitoring",
+        "/admin/telemetria",
+        "/alerts",
+        "/archived-jobs",
+        "/assistant",
+        "/audit",
+        "/bi",
+        "/calendar/daily",
+        "/calendar/monthly",
+        "/calendar/weekly",
+        "/design-system",
+        "/digital-twin",
+        "/documents",
+        "/efficiency",
+        "/energy",
+        "/executive",
+        "/gamification",
+        "/inventory",
+        "/kanban",
+        "/knowledge",
+        "/kpis",
+        "/logistics",
+        "/machines",
+        "/machines/compare",
+        "/manutencao-autonoma",
+        "/master-api",
+        "/mfa-enrollment",
+        "/ml-predictions",
+        "/notifications",
+        "/oee",
+        "/operator",
+        "/operator-history",
+        "/operator-productivity",
+        "/operators",
+        "/packaging",
+        "/pending",
+        "/report-builder",
+        "/scanner",
+        "/security",
+        "/settings",
+        "/shift-handover",
+        "/simulation",
+        "/spc",
+        "/status",
+        "/tpm",
+        "/traceability"
+      ]
+    },
     "useGoalAlerts": {
       "arquivo": "src/features/notifications/hooks/useGoalAlerts.ts",
       "rotas": [
@@ -14901,7 +16066,6 @@
         "/executive",
         "/gamification",
         "/install",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -14937,7 +16101,12 @@
       "arquivo": "src/hooks/use-highlight-after-close.ts",
       "rotas": [
         "/",
-        "/kanban"
+        "/alerts",
+        "/calendar/daily",
+        "/calendar/weekly",
+        "/kanban",
+        "/operator",
+        "/pending"
       ]
     },
     "useIdleTimeout": {
@@ -14967,6 +16136,7 @@
         "/calendar/daily",
         "/calendar/monthly",
         "/calendar/weekly",
+        "/crm",
         "/design-system",
         "/digital-twin",
         "/documents",
@@ -14974,7 +16144,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/kiosk",
@@ -15027,11 +16196,19 @@
         "/calendar/daily"
       ]
     },
+    "useItensDoTemplateAutonomo": {
+      "arquivo": "src/hooks/useManutencaoAutonoma.ts",
+      "rotas": [
+        "/manutencao-autonoma"
+      ]
+    },
     "useJobDeepLink": {
       "arquivo": "src/hooks/useJobDeepLink.ts",
       "rotas": [
         "/alerts",
         "/kanban",
+        "/kiosk",
+        "/operator",
         "/pending"
       ]
     },
@@ -15039,6 +16216,17 @@
       "arquivo": "src/features/jobs/index.ts",
       "rotas": [
         "/kanban"
+      ]
+    },
+    "useJobNavigation": {
+      "arquivo": "src/features/jobs/index.ts",
+      "rotas": [
+        "/",
+        "/alerts",
+        "/calendar/daily",
+        "/calendar/weekly",
+        "/kanban",
+        "/operator"
       ]
     },
     "useJobReworkChain": {
@@ -15096,6 +16284,7 @@
         "/calendar/daily",
         "/calendar/monthly",
         "/calendar/weekly",
+        "/crm",
         "/efficiency",
         "/executive",
         "/inventory",
@@ -15165,7 +16354,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -15251,7 +16439,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -15440,7 +16627,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -15480,15 +16666,17 @@
       ]
     },
     "useMachines": {
-      "arquivo": "src/features/production/index.ts",
+      "arquivo": "src/features/production/hooks/useMachines.ts",
       "rotas": [
         "/alerts",
         "/archived-jobs",
+        "/assistant",
         "/audit",
         "/bi",
         "/calendar/daily",
         "/calendar/monthly",
         "/calendar/weekly",
+        "/crm",
         "/efficiency",
         "/executive",
         "/inventory",
@@ -15522,32 +16710,8 @@
         "/manutencao-autonoma"
       ]
     },
-    "useMfaStatus": {
-      "arquivo": "src/features/admin/hooks/useMfaStatus.ts",
-      "rotas": [
-        "/operators"
-      ]
-    },
-    "useModalParam": {
-      "arquivo": "src/hooks/use-modal-param.ts",
-      "rotas": [
-        "/inventory"
-      ]
-    },
-    "useModelosChecklistAutonomo": {
-      "arquivo": "src/features/maintenance/hooks/useAutonomousMaintenance.ts",
-      "rotas": [
-        "/tpm"
-      ]
-    },
-    "useMonitoringData": {
-      "arquivo": "src/features/admin/hooks/useMonitoringData.ts",
-      "rotas": [
-        "/admin/monitoring"
-      ]
-    },
-    "useNavFeedback": {
-      "arquivo": "src/hooks/useNavFeedback.ts",
+    "useMediaQuery": {
+      "arquivo": "src/hooks/useMediaQuery.ts",
       "rotas": [
         "/",
         "/abc-costing",
@@ -15568,7 +16732,98 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
+        "/inventory",
+        "/kanban",
+        "/knowledge",
+        "/kpis",
+        "/logistics",
+        "/machines",
+        "/machines/compare",
+        "/manutencao-autonoma",
+        "/master-api",
+        "/mfa-enrollment",
+        "/ml-predictions",
+        "/notifications",
+        "/oee",
+        "/operator",
+        "/operator-history",
+        "/operator-productivity",
+        "/operators",
+        "/packaging",
+        "/pending",
+        "/report-builder",
+        "/scanner",
+        "/security",
+        "/settings",
+        "/shift-handover",
+        "/simulation",
+        "/spc",
+        "/status",
+        "/tpm",
+        "/traceability"
+      ]
+    },
+    "useMfaStatus": {
+      "arquivo": "src/features/admin/hooks/useMfaStatus.ts",
+      "rotas": [
+        "/operators"
+      ]
+    },
+    "useModalParam": {
+      "arquivo": "src/hooks/use-modal-param.ts",
+      "rotas": [
+        "/inventory",
+        "/tpm"
+      ]
+    },
+    "useModelosChecklistAutonomo": {
+      "arquivo": "src/features/maintenance/hooks/useAutonomousMaintenance.ts",
+      "rotas": [
+        "/tpm"
+      ]
+    },
+    "useModelosChecklistGestao": {
+      "arquivo": "src/hooks/useManutencaoAutonoma.ts",
+      "rotas": [
+        "/manutencao-autonoma"
+      ]
+    },
+    "useMonitoringData": {
+      "arquivo": "src/features/admin/hooks/useMonitoringData.ts",
+      "rotas": [
+        "/admin/monitoring"
+      ]
+    },
+    "useMudarEstagioNegocio": {
+      "arquivo": "src/features/crm/index.ts",
+      "rotas": [
+        "/crm"
+      ]
+    },
+    "useNavFeedback": {
+      "arquivo": "src/hooks/useNavFeedback.ts",
+      "rotas": [
+        "/",
+        "/abc-costing",
+        "/admin/monitoring",
+        "/admin/telemetria",
+        "/alerts",
+        "/archived-jobs",
+        "/assistant",
+        "/audit",
+        "/bi",
+        "/calendar/daily",
+        "/calendar/monthly",
+        "/calendar/weekly",
+        "/crm",
+        "/design-system",
+        "/digital-twin",
+        "/documents",
+        "/efficiency",
+        "/energy",
+        "/executive",
+        "/gamification",
+        "/install",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -15622,7 +16877,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -15676,7 +16930,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -15723,7 +16976,7 @@
       ]
     },
     "useNotificationSounds": {
-      "arquivo": "src/features/notifications/index.ts",
+      "arquivo": "src/features/notifications/hooks/useNotificationSounds.ts",
       "rotas": [
         "/",
         "/alerts",
@@ -15765,7 +17018,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/kiosk",
@@ -15807,6 +17059,7 @@
         "/calendar/daily",
         "/calendar/monthly",
         "/calendar/weekly",
+        "/crm",
         "/efficiency",
         "/executive",
         "/inventory",
@@ -15895,7 +17148,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/kiosk",
@@ -15963,7 +17215,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -16040,7 +17291,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -16072,6 +17322,12 @@
         "/traceability"
       ]
     },
+    "useOperatorPersonalBest": {
+      "arquivo": "src/features/production/index.ts",
+      "rotas": [
+        "/operator-productivity"
+      ]
+    },
     "useOperatorPresence": {
       "arquivo": "src/features/production/index.ts",
       "rotas": [
@@ -16094,7 +17350,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -16144,7 +17399,6 @@
     "useOperatorRankings": {
       "arquivo": "src/features/production/index.ts",
       "rotas": [
-        "/operator-productivity",
         "/operators"
       ]
     },
@@ -16185,7 +17439,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -16280,7 +17533,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -16330,6 +17582,12 @@
       "rotas": [
         "/packaging",
         "/packaging/kiosk"
+      ]
+    },
+    "usePackagingSettingsMutation": {
+      "arquivo": "src/features/packaging/hooks/usePackagingSettings.ts",
+      "rotas": [
+        "/packaging"
       ]
     },
     "usePackagingSlaHeatmap": {
@@ -16393,7 +17651,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -16432,10 +17689,16 @@
         "/archived-jobs"
       ]
     },
+    "usePaginatedJobs": {
+      "arquivo": "src/features/jobs/index.ts",
+      "rotas": [
+        "/pending"
+      ]
+    },
     "usePagination": {
       "arquivo": "src/hooks/usePagination.ts",
       "rotas": [
-        "/pending"
+        "/operator-history"
       ]
     },
     "usePerformanceMetrics": {
@@ -16455,6 +17718,59 @@
         "/pending"
       ]
     },
+    "usePrefetchAoToque": {
+      "arquivo": "src/hooks/useRoutePrefetch.ts",
+      "rotas": [
+        "/",
+        "/abc-costing",
+        "/admin/monitoring",
+        "/admin/telemetria",
+        "/alerts",
+        "/archived-jobs",
+        "/assistant",
+        "/audit",
+        "/bi",
+        "/calendar/daily",
+        "/calendar/monthly",
+        "/calendar/weekly",
+        "/design-system",
+        "/digital-twin",
+        "/documents",
+        "/efficiency",
+        "/energy",
+        "/executive",
+        "/gamification",
+        "/inventory",
+        "/kanban",
+        "/knowledge",
+        "/kpis",
+        "/logistics",
+        "/machines",
+        "/machines/compare",
+        "/manutencao-autonoma",
+        "/master-api",
+        "/mfa-enrollment",
+        "/ml-predictions",
+        "/notifications",
+        "/oee",
+        "/operator",
+        "/operator-history",
+        "/operator-productivity",
+        "/operators",
+        "/packaging",
+        "/pending",
+        "/report-builder",
+        "/scanner",
+        "/security",
+        "/settings",
+        "/shift-handover",
+        "/simulation",
+        "/spc",
+        "/status",
+        "/tpm",
+        "/traceability"
+      ]
+    },
     "usePresenceChannel": {
       "arquivo": "src/lib/realtimeChannel.ts",
       "rotas": [
@@ -16470,6 +17786,18 @@
         "/operator",
         "/operator-productivity",
         "/operators"
+      ]
+    },
+    "usePrimeiraPeca": {
+      "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts",
+      "rotas": [
+        "/alerts",
+        "/calendar/daily",
+        "/calendar/weekly",
+        "/kanban",
+        "/kiosk",
+        "/operator",
+        "/pending"
       ]
     },
     "usePriorityEscalation": {
@@ -16517,7 +17845,7 @@
       ]
     },
     "usePushNotifications": {
-      "arquivo": "src/features/notifications/index.ts",
+      "arquivo": "src/features/notifications/hooks/usePushNotifications.ts",
       "rotas": [
         "/",
         "/alerts",
@@ -16544,6 +17872,12 @@
         "/settings"
       ]
     },
+    "useQueueCounts": {
+      "arquivo": "src/features/jobs/index.ts",
+      "rotas": [
+        "/pending"
+      ]
+    },
     "useQuickFavorites": {
       "arquivo": "src/hooks/useQuickFavorites.ts",
       "rotas": [
@@ -16566,7 +17900,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -16611,6 +17944,7 @@
         "/efficiency",
         "/executive",
         "/inventory",
+        "/kiosk",
         "/kpis",
         "/logistics",
         "/machines",
@@ -16659,6 +17993,7 @@
         "/calendar/daily",
         "/calendar/monthly",
         "/calendar/weekly",
+        "/crm",
         "/digital-twin",
         "/efficiency",
         "/executive",
@@ -16709,7 +18044,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -16762,6 +18096,7 @@
     "useReauth": {
       "arquivo": "src/contexts/ReauthContext.tsx",
       "rotas": [
+        "/operators",
         "/security",
         "/settings"
       ]
@@ -16773,7 +18108,7 @@
       ]
     },
     "useRecordDuplication": {
-      "arquivo": "src/features/jobs/hooks/useRecordDuplication.ts",
+      "arquivo": "src/features/jobs/index.ts",
       "rotas": [
         "/pending"
       ]
@@ -16798,11 +18133,24 @@
         "/calendar/weekly"
       ]
     },
+    "useRegistrarLeitura": {
+      "arquivo": "src/features/maintenance/hooks/useTelemetriaMaquinas.ts",
+      "rotas": [
+        "/digital-twin"
+      ]
+    },
     "useRegistrarManutencaoAutonoma": {
       "arquivo": "src/hooks/useManutencaoAutonoma.ts",
       "rotas": [
         "/manutencao-autonoma",
         "/tpm"
+      ]
+    },
+    "useRegistrarPrimeiraPeca": {
+      "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts",
+      "rotas": [
+        "/kiosk",
+        "/operator"
       ]
     },
     "useRegistrosAutonomos": {
@@ -16878,6 +18226,24 @@
         "/spc"
       ]
     },
+    "useSalvarModeloChecklist": {
+      "arquivo": "src/hooks/useManutencaoAutonoma.ts",
+      "rotas": [
+        "/manutencao-autonoma"
+      ]
+    },
+    "useSaudeAssistente": {
+      "arquivo": "src/hooks/useSaudeAssistente.ts",
+      "rotas": [
+        "/assistant"
+      ]
+    },
+    "useSaudeManutencao": {
+      "arquivo": "src/features/maintenance/hooks/useSaudeManutencao.ts",
+      "rotas": [
+        "/assistant"
+      ]
+    },
     "useSavedFilters": {
       "arquivo": "src/features/admin/hooks/useSavedFilters.ts",
       "rotas": [
@@ -16946,7 +18312,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -16993,8 +18358,6 @@
     "useSensorReadings": {
       "arquivo": "src/features/maintenance/hooks/useSensorReadings.ts",
       "rotas": [
-        "/assistant",
-        "/digital-twin",
         "/tpm"
       ]
     },
@@ -17020,7 +18383,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -17099,7 +18461,8 @@
         "/operator",
         "/operator-productivity",
         "/operators",
-        "/settings"
+        "/settings",
+        "/shift-handover"
       ]
     },
     "useSincronizacaoEntreAbas": {
@@ -17124,7 +18487,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -17180,7 +18542,6 @@
         "/executive",
         "/gamification",
         "/install",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -17287,7 +18648,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -17347,6 +18707,18 @@
         "/tpm"
       ]
     },
+    "useTPMAlertListener": {
+      "arquivo": "src/features/notifications/hooks/useTPMNotifications.ts",
+      "rotas": [
+        "/alerts",
+        "/kiosk",
+        "/kpis",
+        "/ml-predictions",
+        "/notifications",
+        "/operator",
+        "/tpm"
+      ]
+    },
     "useTPMAlertMutations": {
       "arquivo": "src/features/maintenance/hooks/useTPMAlertMutations.ts",
       "rotas": [
@@ -17394,12 +18766,6 @@
     "useTPMNotifications": {
       "arquivo": "src/features/notifications/hooks/useTPMNotifications.ts",
       "rotas": [
-        "/alerts",
-        "/kiosk",
-        "/kpis",
-        "/ml-predictions",
-        "/notifications",
-        "/operator",
         "/settings",
         "/tpm"
       ]
@@ -17414,14 +18780,47 @@
         "/tpm"
       ]
     },
+    "useTabDefault": {
+      "arquivo": "src/hooks/use-tab-default.ts",
+      "rotas": [
+        "/abc-costing",
+        "/audit",
+        "/inventory",
+        "/logistics",
+        "/machines",
+        "/ml-predictions",
+        "/operators",
+        "/packaging",
+        "/security",
+        "/tpm"
+      ]
+    },
     "useTabParam": {
       "arquivo": "src/hooks/use-tab-param.ts",
       "rotas": [
-        "/settings"
+        "/",
+        "/alerts",
+        "/calendar/daily",
+        "/calendar/weekly",
+        "/efficiency",
+        "/gamification",
+        "/kanban",
+        "/kpis",
+        "/operator",
+        "/pending",
+        "/scanner",
+        "/settings",
+        "/shift-handover"
       ]
     },
     "useTechnicalConversations": {
       "arquivo": "src/hooks/useTechnicalConversations.ts",
+      "rotas": [
+        "/assistant"
+      ]
+    },
+    "useTechnicalMessageFeedback": {
+      "arquivo": "src/hooks/useTechnicalMessageFeedback.ts",
       "rotas": [
         "/assistant"
       ]
@@ -17472,6 +18871,7 @@
       "arquivo": "src/hooks/useTechnicalSheets.ts",
       "rotas": [
         "/alerts",
+        "/assistant",
         "/calendar/daily",
         "/calendar/weekly",
         "/documents",
@@ -17507,6 +18907,7 @@
         "/calendar/daily",
         "/calendar/monthly",
         "/calendar/weekly",
+        "/crm",
         "/efficiency",
         "/executive",
         "/inventory",
@@ -17528,9 +18929,15 @@
       ]
     },
     "useTechniquesData": {
-      "arquivo": "src/features/jobs/hooks/useSchedulingData.ts",
+      "arquivo": "src/features/jobs/index.ts",
       "rotas": [
         "/packaging"
+      ]
+    },
+    "useTelemetriaMaquinas": {
+      "arquivo": "src/features/maintenance/hooks/useTelemetriaMaquinas.ts",
+      "rotas": [
+        "/digital-twin"
       ]
     },
     "useTheme": {
@@ -17556,7 +18963,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -17610,7 +19016,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -17650,6 +19055,8 @@
         "/inventory",
         "/operators",
         "/packaging",
+        "/pending",
+        "/reset-password",
         "/traceability"
       ]
     },
@@ -17661,37 +19068,8 @@
         "/inventory",
         "/operators",
         "/packaging",
-        "/traceability"
-      ]
-    },
-    "useToast": {
-      "arquivo": "src/hooks/use-toast.ts",
-      "rotas": [
-        "/",
-        "/alerts",
-        "/audit",
-        "/bi",
-        "/documents",
-        "/efficiency",
-        "/energy",
-        "/executive",
-        "/gamification",
-        "/integrations/bitrix24",
-        "/kanban",
-        "/kiosk",
-        "/knowledge",
-        "/kpis",
-        "/machines",
-        "/manutencao-autonoma",
-        "/ml-predictions",
-        "/notifications",
-        "/oee",
-        "/operator",
-        "/operators",
-        "/packaging",
         "/pending",
-        "/security",
-        "/tpm",
+        "/reset-password",
         "/traceability"
       ]
     },
@@ -17735,7 +19113,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/knowledge",
@@ -17857,7 +19234,6 @@
         "/energy",
         "/executive",
         "/gamification",
-        "/integrations/bitrix24",
         "/inventory",
         "/kanban",
         "/kiosk",
