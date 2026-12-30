@@ -3,7 +3,6 @@
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { useFilterParams } from '@/hooks/use-filter-params';
 import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
@@ -44,12 +43,11 @@ import { useReauth } from '@/contexts/ReauthContext';
 const FILTROS_OPERADORES = { q: '', maquina: 'all', status: 'all' } as const;
 
 export default function OperatorsPage() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('list', ['list', 'matrix', 'ranking']);
   usePageTitle("FAST GRAVAÇÕES | Gestão de Operadores", { "description": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Gestão de operadores e presença em tempo real" });
   const navigate = useNavigate();
-  const { requireReauth } = useReauth();
   const { data: operators = [], isLoading, error: operatorsError, refetch: refetchOperators, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
+  // A.15.5: desativar/remover operador e' acao sensivel ? confere a senha de quem executa.
+  const { requireReauth } = useReauth();
   const { assignments } = useOperatorMachines();
   const { machines, error: schedulingError, refetchAll: refetchScheduling } = useSchedulingData();
   const { isOnline, getLastSeen } = useOperatorPresence();
@@ -192,7 +190,7 @@ export default function OperatorsPage() {
           isLoading={isLoading}
         />
 
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="list" className="space-y-6">
           <TabsList className="glass-card p-1">
             <TabsTrigger value="list">Lista de Operadores</TabsTrigger>
             <TabsTrigger value="matrix">Matrix de Polivalência</TabsTrigger>
@@ -379,33 +377,29 @@ export default function OperatorsPage() {
           onRemoveClose={() => setOperatorToRemove(null)}
           onToggleClose={() => setOperatorToToggle(null)}
           onRemoveConfirm={(reason) => {
-            if (operatorToRemove) {
-              const alvo = operatorToRemove;
-              // A.15.5: remover operador e' acao sensivel - exige senha de novo.
-              requireReauth('manage_users', () => {
-                removeOperator({
-                  operatorId: alvo.user_id,
-                  operatorName: alvo.full_name,
-                  reason
-                });
-                setOperatorToRemove(null);
+            if (!operatorToRemove) return;
+            const alvo = operatorToRemove;
+            requireReauth('manage_users', () => {
+              removeOperator({
+                operatorId: alvo.user_id,
+                operatorName: alvo.full_name,
+                reason
               });
-            }
+              setOperatorToRemove(null);
+            });
           }}
           onToggleConfirm={(reason) => {
-            if (operatorToToggle) {
-              const alvo = operatorToToggle;
-              // A.15.5: desativar/reativar operador e' acao sensivel - exige senha de novo.
-              requireReauth('manage_users', () => {
-                toggleActive({
-                  operatorId: alvo.user_id,
-                  operatorName: alvo.full_name,
-                  isActive: !alvo.is_active,
-                  reason
-                });
-                setOperatorToToggle(null);
+            if (!operatorToToggle) return;
+            const alvo = operatorToToggle;
+            requireReauth('manage_users', () => {
+              toggleActive({
+                operatorId: alvo.user_id,
+                operatorName: alvo.full_name,
+                isActive: !alvo.is_active,
+                reason
               });
-            }
+              setOperatorToToggle(null);
+            });
           }}
         />
       </div>
