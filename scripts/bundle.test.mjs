@@ -287,6 +287,12 @@ function cliFixture() {
   for (const f of ['bundle-report.mjs', 'bundle-diff.mjs']) copyFileSync(join(HERE, f), join(root, 'scripts', f));
   mkdirSync(join(root, 'dist', 'assets'), { recursive: true });
   writeFileSync(join(root, 'dist', 'assets', 'index-ABCDEFGH.js'), 'console.log(1);\n');
+  // O relatorio soma o fechamento transitivo pelo manifesto do Vite (etapa 182).
+  mkdirSync(join(root, 'dist', '.vite'), { recursive: true });
+  writeFileSync(
+    join(root, 'dist', '.vite', 'manifest.json'),
+    JSON.stringify({ 'index.html': { file: 'assets/index-ABCDEFGH.js', isEntry: true, imports: [] } }),
+  );
   const run = (script, args = []) => {
     const r = spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, GITHUB_STEP_SUMMARY: '' } });
     return { code: r.status, out: `${r.stdout}${r.stderr}` };
