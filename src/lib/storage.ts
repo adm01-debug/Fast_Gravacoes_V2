@@ -1,4 +1,10 @@
-﻿import { supabase } from '@/integrations/supabase/client';
+
+import { parseStoragePath } from '@/lib/storageUrl';
+
+import type { StoredFileRef } from '@/lib/storageUrl';
+
+export type { StoredFileRef };
+import { supabase } from '@/integrations/supabase/client';
 
 export interface OwnedFileUpload {
   /** Objeto no balde, `<uid>/...` — e isto que deve ser gravado no banco. */
@@ -39,29 +45,14 @@ export async function uploadOwnedFile(
   return { path: ownedPath, signedUrl: data?.signedUrl ?? '' };
 }
 
-/** Prefixo de uma URL assinada do Supabase Storage (`/storage/v1/object/sign/<balde>/<caminho>?token=...`). */
-const SIGNED_URL_RE = /\/storage\/v1\/object\/sign\/([^/]+)\/([^?]+)/;
-
-export interface StoredFileRef {
-  bucket: string;
-  path: string;
-}
-
 /**
  * Le do banco o que foi gravado: registros novos guardam o caminho cru
- * (`<uid>/...`), os antigos guardam a URL assinada (etapa 021 deixou a
+ * (<uid>/...), os antigos guardam a URL assinada (etapa 021 deixou a
  * migracao do historico para a etapa 022). Devolve o par balde + caminho nos
  * dois formatos, para a tela conseguir pedir uma URL nova.
  */
 export function parseStoredFileRef(stored: string, bucket: string): StoredFileRef | null {
-  if (!stored) return null;
-  const signed = stored.match(SIGNED_URL_RE);
-  if (signed) {
-    return { bucket: signed[1], path: decodeURIComponent(signed[2]) };
-  }
-  if (/^https?:\/\//i.test(stored)) return null;
-  const clean = stored.replace(/^\/+/, '');
-  return clean ? { bucket, path: clean } : null;
+  return parseStoragePath(stored, bucket);
 }
 
 /**
@@ -80,4 +71,42 @@ export async function resolveStoredFileUrl(
   const { data, error } = await supabase.storage.from(ref.bucket).createSignedUrl(ref.path, expiresInSeconds);
   if (error || !data?.signedUrl) return stored;
   return data.signedUrl;
+}
+
+/**
+ * Apaga do balde o objeto gravado no banco.
+ *
+ * O storage-api aplica a policy de DELETE de storage.objects (migration
+ * 20261206121500) e, quando ela barra o pedido, responde 200 com lista VAZIA
+ * em vez de erro — o mesmo 204 com 0 linhas do PostgREST. Sem conferir o que
+ * voltou, a tela diria "removido" com o arquivo intacto no servidor.
+ *
+ * Devolve `false` quando o valor gravado nao aponta para objeto do Storage
+ * (URL externa, `data:`, `blob:`): nao ha o que apagar. Levanta erro quando o
+ * pedido falha ou quando o objeto CONTINUA no balde, para quem chama nao
+ * anunciar sucesso; objeto que ja nao existe conta como apagado.
+ */
+export async function removeStoredFile(
+  stored: string | null | undefined,
+  bucket: string
+): Promise<boolean> {
+  if (!stored) return false;
+  const ref = parseStoredFileRef(stored, bucket);
+  if (!ref) return false;
+
+  const { data, error } = await supabase.storage.from(ref.bucket).remove([ref.path]);
+  if (error) throw error;
+  if (!data || data.length === 0) {
+    // Lista vazia significa "policy barrou" OU "objeto nao existe mais" — o
+    // storage-api nao distingue. Sem esta conferencia, a linha de um documento
+    // cujo arquivo ja saiu do balde ficaria indeletavel para sempre.
+    const dir = ref.path.includes('/') ? ref.path.slice(0, ref.path.lastIndexOf('/')) : '';
+    const name = ref.path.slice(ref.path.lastIndexOf('/') + 1);
+    const { data: achados } = await supabase.storage.from(ref.bucket).list(dir, { search: name });
+    if (achados?.some((o) => o.name === name)) {
+      throw new Error(`Arquivo não removido do servidor: ${ref.bucket}/${ref.path}`);
+    }
+    return true;
+  }
+  return true;
 }
