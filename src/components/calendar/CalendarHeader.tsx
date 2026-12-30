@@ -68,7 +68,7 @@ export function CalendarHeader({
         {filtersSlot}
 
         <div className="flex items-center justify-between sm:justify-start gap-1 bg-card border border-border/40 rounded-lg p-1 w-full sm:w-auto">
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onPrev} aria-label="Anterior">
+          <Button variant="ghost" size="icon" className="max-md:h-11 max-md:w-11" onClick={onPrev} aria-label="Anterior">
             <ChevronLeft className="h-4 w-4" />
           </Button>
 
@@ -90,7 +90,7 @@ export function CalendarHeader({
             </PopoverContent>
           </Popover>
 
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onNext} aria-label="Próximo">
+          <Button variant="ghost" size="icon" className="max-md:h-11 max-md:w-11" onClick={onNext} aria-label="Próximo">
             <ChevronRight className="h-4 w-4" />
           </Button>
 
