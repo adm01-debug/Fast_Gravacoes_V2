@@ -198,25 +198,25 @@ export const useTPMNotifications = () => {
         return { success: true, needsValidation: true, recipients, machine };
       }
 
-      // Etapa 223: a trilha tpm_notification_logs só aceita escrita do servidor
-      // (service role). O navegador registra o evento na trilha de segurança pela
-      // edge function security-alert; a tela de logs continua lendo a tabela.
+      const { data: user } = await supabase.auth.getUser();
+
       // Email e WhatsApp não têm provedor de envio: registrar o mesmo status que
       // a função tpm-notifications usa para canal sem provedor, em vez de
-      // 'failure' — é configuração ausente, não falha de entrega.
+      // 'failure' — é configuração ausente, não falha de entrega, e é esse valor
+      // que a tela de logs mostra como "Sem provedor".
       if (channel === 'email' || channel === 'whatsapp') {
-        const { error: logError } = await supabase.functions.invoke('security-alert', {
-          body: {
-            event_type: 'notification_test',
+        const { error: logError } = await supabase
+          .from('tpm_notification_logs')
+          .insert({
             machine_id: machineId,
+            user_id: user.user?.id,
             channel,
-            severity: 'low',
+            severity: 'critical',
             status: 'provider_not_configured',
             error_message: `Canal ${channel} sem provedor de envio configurado`,
             recipient: `${recipients.length} destinatários`,
-            payload: { test: true, machine_name: machine.name, recipients: recipients.map(r => r.user_id), reason: 'provider_not_configured' },
-          },
-        });
+            payload: { test: true, machine_name: machine.name, recipients: recipients.map(r => r.user_id), reason: 'provider_not_configured' }
+          });
 
         if (logError) throw logError;
 
@@ -230,18 +230,18 @@ export const useTPMNotifications = () => {
         tag: 'tpm-test',
       });
 
-      const { error: logError } = await supabase.functions.invoke('security-alert', {
-        body: {
-          event_type: 'notification_test',
+      const { error: logError } = await supabase
+        .from('tpm_notification_logs')
+        .insert({
           machine_id: machineId,
+          user_id: user.user?.id,
           channel,
-          severity: 'low',
+          severity: 'critical',
           status: delivered ? 'success' : 'failure',
           error_message: delivered ? null : 'Push não entregue (permissão negada ou navegador sem suporte)',
           recipient: `${recipients.length} destinatários`,
-          payload: { test: true, machine_name: machine.name, recipients: recipients.map(r => r.user_id) },
-        },
-      });
+          payload: { test: true, machine_name: machine.name, recipients: recipients.map(r => r.user_id) }
+        });
 
       if (logError) throw logError;
 
