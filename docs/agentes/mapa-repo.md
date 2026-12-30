@@ -42,15 +42,26 @@ aberto (sem binário ou sem grafo, não bloqueia nada). Testado isolado (venv li
 | Guard de env no boot | `src/lib/envGuard.ts` |
 | i18n | `src/i18n/index.ts`, `src/i18n/locales/` (ADR 0004) |
 | Edge Functions (Deno) | `supabase/functions/<nome>/`, helpers em `_shared/`; inventário em `README.md` e gatilhos em `REGISTRY.md` da mesma pasta |
-| Migrations (histórico, não estado) | `supabase/migrations/` (453 `.sql`) |
+<<<<<<< HEAD
+| Migrations (histórico, não estado) | `supabase/migrations/` (453 `.sql` em 2026-12-22) |
 | Matriz de ambientes / refs proibidos | `supabase/ENVIRONMENTS.md` |
-| Testes unitários | ao lado do código + `src/test/` (588 arquivos `*.test.ts*`); config em `vitest.config.ts` |
+| Testes unitários | ao lado do código + `src/test/` (588 arquivos `*.test.ts*` em 2026-12-22); config em `vitest.config.ts` |
 | Testes E2E | `tests/e2e/*.spec.ts` (22) + `helpers/`; config em `playwright.config.ts` (porta 8090, `npm run preview`) |
 | Budgets de bundle | `bundle-budget.json` |
 | Baseline de `any` | `.any-baseline.json` (hoje 0) |
 
-Escala atual: 1740 arquivos em `src/`, 39 pastas em `supabase/functions/` (38 functions + `_shared`).
-Números contados em 2026-12-23; para o estado corrente use `docs/contexto/` (regenerado pelo `contexto.yml`).
+Escala atual (2026-12-22): 1723 arquivos em `src/`, 39 pastas em `supabase/functions/` (38 functions + `_shared`).
+=======
+| Migrations (histórico, não estado) | `supabase/migrations/` (453 `.sql`) |
+| Matriz de ambientes / refs proibidos | `supabase/ENVIRONMENTS.md` |
+| Testes unitários | ao lado do código + `src/test/` (601 arquivos `*.test.ts*` no total; 121 deles sob `src/test/`); config em `vitest.config.ts` |
+| Testes E2E | `tests/e2e/*.spec.ts` (18) + `helpers/`; config em `playwright.config.ts` (porta 8090, `npm run preview`) |
+| Budgets de bundle | `bundle-budget.json` |
+| Baseline de `any` | `.any-baseline.json` (hoje 0) |
+
+Escala atual: 1742 arquivos em `src/`, 35 pastas em `supabase/functions/` (34 functions + `_shared`).
+>>>>>>> origin/main
+
 Dois esquemas de organização convivem — `src/features/<domínio>/` (barrel `index.ts`, importar de fora
 por `@/features/<dom>`; de dentro, caminho profundo, senão cria ciclo) e `src/components/<área>/`.
 Respeite o esquema do módulo que você está tocando.
@@ -74,15 +85,15 @@ Respeite o esquema do módulo que você está tocando.
 | `ai-context/` | Produtor da fonte "código" do contexto (`gerar.mjs`, zero deps) |
 | `supabase_snapshot/` | Produtor da fonte "banco" (snapshot read-only do projeto oficial) |
 | `regras_negocio/` | Produtor da fonte "regras de negócio" + índice + `publish.sh` |
-| `inventario/` | Gera o inventário do estado real (`inventario/estado/`), entregue por PR semanal |
-| `audit/` | Auditoria estática de regras (`run.mjs`, `audit.unit.mjs`, `regras.json`, `excecoes.json`) |
-| `autofix.mjs` · `automation.mjs` · `automation.config.json` | Motor de automação local e contratos verificados por `automation-local.yml` |
-| `check-unused-baseline.mjs` | Ratchet de código morto (`noUnused*` está desligado no tsconfig) |
-| `check-trail-writes.mjs` · `check-navigation.mjs` · `check-contrast.mjs` | Guards de escrita de trilha, navegação e contraste |
-| `graphify-local.mjs` | Motor local do grafo (`automation graph`) — independente do `graphify.mjs` |
-| `job-triggers.mjs` | Inventário de gatilhos de jobs do banco |
-| `seed-users.test.mjs` · `rls-regression.test.mjs` · `*_test.mjs` | Testes dos scripts (`npm run test:scripts`) |
-| `sync/` · `maintenance/` · `rotina/` | Sincronização e rotinas operacionais |
+| `check-navigation.mjs` | `npm run quality:navigation` — garante que toda rota tem entrada de navegação |
+| `check-contrast.mjs` | Contraste de cores do tema contra WCAG (roda no `quality:gate` via lint/CI) |
+| `check-trail-writes.mjs` | Confere que escrita em tabela auditada grava trilha |
+| `check-unused-baseline.mjs` | Ratchet de export sem uso (`npm run quality:unused`) |
+| `automation.mjs` + `automation.config.json` | `npm run automation:*` (doctor/check/heal/nightly/graph/status) |
+| `ci/` | Checks do CI: auth-reset, realtime publication, npm pins, guard de settings do GitHub, render dos docs de workflow (`npm run ci:docs`, `npm run ci:test`) |
+| `inventario/` | Gera o inventário de rotas, edges e banco (`npm run inventario:*`) |
+| `rotina/` · `sync/` · `audit/` · `autofix/` · `maintenance/` | Rotina diária, sincronização, auditoria de dependências, `autofix` e verificação de manutenção |
+| `job-triggers.mjs` | Lista/valida os gatilhos de job no banco |
 
 Automação nova vai em `scripts/<nome>/` com README — nunca dentro de `supabase/` nem de `src/`.
 

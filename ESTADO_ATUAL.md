@@ -1,7 +1,9 @@
 # ESTADO ATUAL — FAST GRAVAÇÕES ES v2
 
-> **Documento histórico (2026-08-16).** Fotografia do estado naquela data; não use como estado corrente.
-> Para o estado atual, consulte a branch `contexto` (`docs/contexto/`) e `docs/auditorias/atualizacao-2026-12-14/`.
+> **HISTÓRICO — não use como estado atual.** Documento de 16/08/2026, mantido como registro da
+> auditoria daquela data. O estado real de hoje (código, banco e regras de negócio) está na branch
+> gerada `contexto`: `git show origin/contexto:docs/contexto/00-INDEX.md`. Para pendências ativas,
+> use `docs/auditorias/atualizacao-2026-12-14/itens.csv`.
 
 **Data:** 2026-08-16
 

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, BrainCircuit, Activity } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -40,8 +39,6 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useModalParam } from '@/hooks/use-modal-param';
 
 export default function TPMDashboard() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('calendar', ['calendar', 'autonomous', 'predictive', 'reliability', 'list', 'history']);
   usePageTitle("FAST GRAVAÇÕES | TPM - Manutenção");
   const navigate = useNavigate();
   const { user, profile } = useAuth();
@@ -246,7 +243,7 @@ export default function TPMDashboard() {
               </Badge>
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300" aria-label="Configurações">
+                <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300">
                   <Settings className="h-4 w-4" />
                 </Button>
               </SheetTrigger>
@@ -349,7 +346,7 @@ export default function TPMDashboard() {
         {/* MTBF/MTTR Widget */}
 
         {/* Main Content */}
-        <Tabs {...propriedadesAbas} className="space-y-6">
+        <Tabs defaultValue="calendar" className="space-y-6">
           <TabsList className="glass-card p-1 flex-wrap h-auto">
             <TabsTrigger value="calendar" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               Calendário
