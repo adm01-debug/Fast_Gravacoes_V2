@@ -217,11 +217,11 @@ describe('AlertScheduleModal - o botao "Analisar Otimizacao" nao e inerte', () =
     renderComSugestao();
     const botao = screen.getByRole('button', { name: 'Analisar Otimização' });
     expect(botao).toHaveAttribute('type', 'button');
-    expect(screen.queryByText(/Análise de Otimização IA/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Encaixe Sugerido na Agenda/)).not.toBeInTheDocument();
 
     fireEvent.click(botao);
 
-    expect(screen.getByText(/Análise de Otimização IA/)).toBeInTheDocument();
+    expect(screen.getByText(/Encaixe Sugerido na Agenda/)).toBeInTheDocument();
   });
 
   it('o clique no botao para de subir ali (nao chega em quem envolve o cartao)', () => {
@@ -230,7 +230,7 @@ describe('AlertScheduleModal - o botao "Analisar Otimizacao" nao e inerte', () =
 
     fireEvent.click(screen.getByRole('button', { name: 'Analisar Otimização' }));
     expect(noPai).not.toHaveBeenCalled();
-    expect(screen.getByText(/Análise de Otimização IA/)).toBeInTheDocument();
+    expect(screen.getByText(/Encaixe Sugerido na Agenda/)).toBeInTheDocument();
 
     // Contraste: o clique no cartao (fora do botao) nao e barrado e chega ao pai —
     // prova que a sonda funciona e que so o botao chama stopPropagation.
@@ -241,9 +241,9 @@ describe('AlertScheduleModal - o botao "Analisar Otimizacao" nao e inerte', () =
   it('aplicar a sugestao a partir da analise preenche maquina e horario', async () => {
     renderComSugestao();
     fireEvent.click(screen.getByRole('button', { name: 'Analisar Otimização' }));
-    fireEvent.click(screen.getByRole('button', { name: /Aplicar Sugestão IA/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Aplicar Sugestão/ }));
 
-    await waitFor(() => expect(screen.queryByText(/Análise de Otimização IA/)).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText(/Encaixe Sugerido na Agenda/)).not.toBeInTheDocument());
     expect((document.querySelector('input[type="time"]') as HTMLInputElement).value).toBe('07:00');
   });
 });

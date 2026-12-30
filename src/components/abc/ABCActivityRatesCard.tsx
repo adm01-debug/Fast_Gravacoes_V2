@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { ABCActivity, ABCCostPool, ABCActivityRate } from '@/hooks/useABCCosts';
 import { toast } from 'sonner';
 import { formatDateOnly } from '@/lib/dateUtils';
+import { formatarMoeda } from "@/lib/format";
 
 interface ABCActivityRatesCardProps {
   activities: ABCActivity[];
@@ -107,7 +108,7 @@ export function ABCActivityRatesCard({
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <h4 className="font-medium">{activity.name}</h4>
+                  <h3 className="font-medium">{activity.name}</h3>
                   <p className="text-sm text-muted-foreground">{activity.description}</p>
                 </div>
                 <Badge variant="secondary" className="text-xs">
@@ -144,18 +145,10 @@ export function ABCActivityRatesCard({
                     />
                     <span className="text-sm text-muted-foreground">/unidade</span>
                   </div>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-9 w-9"
-                    aria-label="Salvar taxa"
-                    title={!editData.cost_pool_id ? 'Selecione o pool de custo para salvar' : undefined}
-                    disabled={!editData.cost_pool_id}
-                    onClick={() => handleSave(activity.id)}
-                  >
+                  <Button size="icon" variant="ghost" aria-label="Salvar taxa" title={!editData.cost_pool_id ? 'Selecione o pool de custo para salvar' : undefined} disabled={!editData.cost_pool_id} onClick={() => handleSave(activity.id)}>
                     <Save className="h-4 w-4 text-green-500" />
                   </Button>
-                  <Button size="icon" variant="ghost" className="h-9 w-9" aria-label="Cancelar edição" onClick={handleCancel}>
+                  <Button size="icon" variant="ghost" aria-label="Cancelar edição" onClick={handleCancel}>
                     <X className="h-4 w-4 text-red-500" />
                   </Button>
                 </div>
@@ -166,7 +159,7 @@ export function ABCActivityRatesCard({
                       <>
                         <Badge variant="outline">{pool.name}</Badge>
                         <span className="font-mono font-semibold text-primary">
-                          R$ {Number(currentRate?.rate_per_unit || 0).toFixed(4)}
+                          {formatarMoeda(Number(currentRate?.rate_per_unit || 0), { casasDecimais: 4 })}
                         </span>
                         <span className="text-sm text-muted-foreground">
                           /{costDriverLabels[activity.cost_driver]?.toLowerCase() || 'unidade'}

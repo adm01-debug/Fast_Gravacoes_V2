@@ -1,21 +1,44 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 
-// O painel do Bitrix24 puxa supabase/realtime; aqui so interessa a lista de
+// O RealTime puxa supabase/realtime; aqui so interessa a lista de
 // integracoes disponiveis.
-vi.mock('./Bitrix24SyncPanel', () => ({
-  Bitrix24SyncPanel: () => <div data-testid="painel-bitrix" />,
+// Os paineis de webhooks, agenda e espelho leem tabelas via supabase: o banco
+// responde vazio (sem erro), que e o estado de uma instalacao sem cadastro.
+vi.mock('@/integrations/supabase/client', () => {
+  const resposta = { data: [], error: null };
+  const consulta: Record<string, unknown> = {};
+  for (const metodo of ['select', 'order', 'limit', 'eq', 'insert', 'update', 'delete']) {
+    consulta[metodo] = () => consulta;
+  }
+  consulta.then = (resolve: (valor: typeof resposta) => unknown) => resolve(resposta);
+  return {
+    supabase: {
+      from: () => consulta,
+      rpc: () => Promise.resolve(resposta),
+      functions: { invoke: () => Promise.resolve(resposta) },
+      auth: { getUser: () => Promise.resolve({ data: { user: null }, error: null }) },
+    },
+  };
+});
+
+// useErpApiKeys so consulta para manager/admin; sem papel a lista fica vazia.
+vi.mock('@/features/auth', () => ({
+  useRBAC: () => ({ isManager: false, isAdmin: false, isLoading: false }),
 }));
 
 import IntegrationHub from './IntegrationHub';
 
 const renderHub = () =>
   render(
-    <MemoryRouter>
-      <IntegrationHub />
-    </MemoryRouter>
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter>
+        <IntegrationHub />
+      </MemoryRouter>
+    </QueryClientProvider>
   );
 
 describe('IntegrationHub — a tela nao promete o que nao entrega', () => {
@@ -24,20 +47,25 @@ describe('IntegrationHub — a tela nao promete o que nao entrega', () => {
     expect(screen.queryByText(/em breve/i)).not.toBeInTheDocument();
   });
 
-  it('webhooks aparecem como disponiveis e levam para as chaves e registros', () => {
+  it('webhooks tem painel real e levam para as chaves e registros', () => {
     renderHub();
     expect(screen.getByText('Webhooks')).toBeInTheDocument();
-    expect(screen.getByText('Disponível')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cadastrar' })).toBeInTheDocument();
     const link = screen.getByRole('link', { name: 'Chaves e registros' });
     expect(link).toHaveAttribute('href', '/master-api');
   });
 
-  it('sincronizacao automatica aparece como nao configurada, sem prometer data', () => {
+  it('sincronizacao automatica tem agenda real e, sem agendamento, diz que e manual', () => {
     renderHub();
     expect(screen.getByText('Sincronização Automática')).toBeInTheDocument();
-    expect(screen.getByText('Não configurado')).toBeInTheDocument();
-    expect(screen.getByText(/o sync com o Bitrix24 é manual/i)).toBeInTheDocument();
-    // Nenhum link/botao prometendo agendamento que o banco nao tem.
-    expect(screen.queryByRole('button', { name: /agendar/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Agendar' })).toBeInTheDocument();
+    expect(
+      screen.getByText(/Nada agendado: a sincronização só acontece quando você aperta o botão/)
+    ).toBeInTheDocument();
+  });
+
+  it('o card ERP API reflete as chaves: sem chave ativa, aparece como desconectado', () => {
+    renderHub();
+    expect(screen.getByText('Nenhuma chave ativa emitida')).toBeInTheDocument();
   });
 });

@@ -66,7 +66,7 @@ export default function MasterAPIPage() {
           <div>
             <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-3">
               <Code2 className="h-8 w-8 text-primary" />
-              Master API Hub
+              API Mestre
             </h1>
             <p className="text-muted-foreground mt-1">Conecte sua fábrica a qualquer ERP, CRM ou BI Externo</p>
           </div>
@@ -99,7 +99,7 @@ export default function MasterAPIPage() {
                          <Globe className="h-6 w-6" />
                       </div>
                       <div>
-                         <h4 className="font-bold text-sm">Webhooks de Eventos</h4>
+                         <h2 className="font-bold text-sm">Webhooks de Eventos</h2>
                          <p className="text-xs text-muted-foreground mt-1">Configure URLs para receber notificações em tempo real de fim de produção.</p>
                       </div>
                    </div>
@@ -112,7 +112,7 @@ export default function MasterAPIPage() {
                          <Database className="h-6 w-6" />
                       </div>
                       <div>
-                         <h4 className="font-bold text-sm">Data Warehouse Sync</h4>
+                         <h2 className="font-bold text-sm">Data Warehouse Sync</h2>
                          <p className="text-xs text-muted-foreground mt-1">Exportação bruta diária via SFTP ou Azure Blob Storage.</p>
                       </div>
                    </div>
@@ -180,7 +180,7 @@ export default function MasterAPIPage() {
                            {ep.params && (
                               <div className="mt-4 flex flex-wrap gap-2">
                                  {ep.params.split(', ').map(p => (
-                                   <Badge key={p} variant="secondary" className="text-[9px] bg-muted/50 text-muted-foreground border-none">
+                                   <Badge key={p} variant="secondary" className="text-[11px] bg-muted/50 text-muted-foreground border-none">
                                       {p}
                                    </Badge>
                                  ))}
