@@ -90,9 +90,11 @@ test.describe('Packaging — Destaque visual da sidebar', () => {
       'a[href="/packaging"] button[class*="accent"]'
     ).first();
     // Verifica que ALGUM indicador de estado está presente (ou apenas que o link existe)
-    const hasIndicator = await activeIndicator.isVisible({ timeout: 2000 }).catch(() => false);
     // Mesmo sem indicador visual específico, o link deve existir e ser clicável
-    expect(await link.isVisible()).toBe(true);
+    // A.22b.17: antes o teste passava com `count() > 0` dentro de if — link
+    // sem nenhum indicador de ativo tambem era aceito.
+    await expect(activeIndicator).toHaveCount(1, { timeout: 5_000 });
+    await expect(activeIndicator.first()).toBeVisible();
   });
 });
 
