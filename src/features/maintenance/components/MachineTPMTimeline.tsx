@@ -64,7 +64,7 @@ export function MachineTPMTimeline({ machineId }: MachineTimelineProps) {
               <CardHeader className="p-4 pb-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-xs font-bold">
+                    <Badge variant="outline" className="text-[10px] font-bold">
                       {record.maintenance_type_id}
                     </Badge>
                     <span className="text-xs text-muted-foreground">
@@ -72,7 +72,7 @@ export function MachineTPMTimeline({ machineId }: MachineTimelineProps) {
                     </span>
                   </div>
                   {record.status === 'approved' && (
-                    <Badge className="bg-success/10 text-success border-success text-xs">
+                    <Badge className="bg-success/10 text-success border-success text-[10px]">
                       APROVADO
                     </Badge>
                   )}
@@ -87,11 +87,11 @@ export function MachineTPMTimeline({ machineId }: MachineTimelineProps) {
                 </p>
 
                 <div className="flex flex-wrap gap-3">
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                     <Package className="h-3 w-3" />
                     {record.total_cost > 0 ? `${formatarMoeda(record.total_cost)} em peças` : 'Sem troca de peças'}
                   </div>
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                     <Clock className="h-3 w-3" />
                     {record.downtime_minutes} min de parada
                   </div>
@@ -103,7 +103,7 @@ export function MachineTPMTimeline({ machineId }: MachineTimelineProps) {
                       <div className="p-1 rounded bg-secondary/30">
                         <User className="h-3 w-3 text-primary" />
                       </div>
-                      <span className="text-xs font-serif italic text-primary">
+                      <span className="text-[10px] font-serif italic text-primary">
                         {record.signature_url}
                       </span>
                     </div>

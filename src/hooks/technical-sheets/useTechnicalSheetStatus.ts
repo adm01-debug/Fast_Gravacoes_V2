@@ -3,7 +3,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { createAppError } from '@/lib/errorHandling';
 import { TechnicalSheet } from './technicalSheetsTypes';
-import { queryKeys } from '@/lib/queryKeys';
 
 export type TechnicalSheetStatus = TechnicalSheet['status'];
 
@@ -42,9 +41,9 @@ export const useTechnicalSheetStatus = () => {
       if (!data?.length) throw new Error('Forbidden: nenhuma linha alterada pela policy.');
     },
     onSuccess: (_, { status }) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.details });
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.audit });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheet'] });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheet-audit'] });
       toast(TITULO_SUCESSO[status]);
     },
     onError: (error: Error) => {

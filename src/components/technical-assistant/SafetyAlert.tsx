@@ -34,7 +34,7 @@ export function SafetyAlert({ parameter, suggestedValue, limit, onConfirm, onCan
         <Button 
           variant="destructive" 
           size="sm" 
-          className="w-full h-10 gap-2 font-black uppercase text-xs tracking-widest shadow-lg shadow-red-500/20"
+          className="w-full h-10 gap-2 font-black uppercase text-[10px] tracking-widest shadow-lg shadow-red-500/20"
           onClick={onConfirm}
         >
           <UserCheck className="h-4 w-4" />
@@ -43,7 +43,7 @@ export function SafetyAlert({ parameter, suggestedValue, limit, onConfirm, onCan
         <Button 
           variant="outline" 
           size="sm" 
-          className="w-full h-10 font-bold uppercase text-xs tracking-widest border-red-500/20 hover:bg-red-500/10"
+          className="w-full h-10 font-bold uppercase text-[10px] tracking-widest border-red-500/20 hover:bg-red-500/10"
           onClick={onCancel}
         >
           Ignorar Sugestão

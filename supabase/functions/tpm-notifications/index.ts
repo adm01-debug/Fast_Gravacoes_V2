@@ -1,10 +1,8 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
 import { requireCronSecret } from '../_shared/cronAuth.ts'
-import { parseOrError, tpmNotificationsSchema } from '../_shared/validation.ts'
 import { processarItemDaFila } from './queueProcessor.ts'
 import { planejarItemTpm, type TemplatePublicado } from './agendamento.ts'
-import { destinatariosDoEmail, usuariosComEmail, type PreferenciaDeNotificacao } from '../_shared/destinatariosDeEmail.ts'
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
@@ -66,30 +64,42 @@ export function estadoAposFalha(
 }
 
 /**
- * E-mails de quem recebe os avisos de manutencao: opt-out (sem linha em
- * user_notification_settings = recebe), respeitando o filtro de maquina —
- * lista de maquinas vazia significa "todas as maquinas". Antes exigia linha
- * salva com email_enabled=true; como a tabela e' criada so quando alguem abre
- * as preferencias, ela estava vazia e nenhum e-mail de manutencao saia (A.10.29).
+ * E-mails de quem aceita notificacao por e-mail (user_notification_settings),
+ * respeitando o filtro de maquina — mesma regra de send-tpm-email: lista de
+ * maquinas vazia significa "todas as maquinas".
  */
 export async function destinatariosDaManutencao(
   supabase: SupabaseClient,
   machineId: string | null,
 ): Promise<string[]> {
-  const { data: preferencias, error } = await supabase
+  const { data: inscricoes, error } = await supabase
     .from('user_notification_settings')
-    .select('user_id, email_enabled, notification_types, machine_filters')
+    .select('user_id, machine_filters')
+    .eq('email_enabled', true)
   if (error) throw error
 
-  const usuarios = await usuariosComEmail(supabase)
-  const destinatarios = new Set(
-    destinatariosDoEmail(
-      usuarios.map((u) => u.id),
-      preferencias as PreferenciaDeNotificacao[] | null,
-      { machineId, tipoDesligado: 'tpm_off' },
-    ),
+  const ids = new Set(
+    (inscricoes ?? [])
+      .filter((s) => {
+        const filtros = (s.machine_filters ?? []) as string[]
+        return filtros.length === 0 || (machineId !== null && filtros.includes(machineId))
+      })
+      .map((s) => s.user_id as string),
   )
-  return usuarios.filter((u) => destinatarios.has(u.id)).map((u) => u.email)
+  if (ids.size === 0) return []
+
+  const emails: string[] = []
+  const perPage = 1000
+  for (let page = 1; ; page++) {
+    const { data: usuarios, error: usuariosError } = await supabase.auth.admin.listUsers({ page, perPage })
+    if (usuariosError) throw usuariosError
+    const lista = usuarios?.users ?? []
+    for (const u of lista) {
+      if (u.email && ids.has(u.id)) emails.push(u.email)
+    }
+    if (lista.length < perPage || emails.length >= ids.size) break
+  }
+  return emails
 }
 
 /** Janela do dedupe: o cron roda de hora em hora, o aviso nao. */
@@ -112,19 +122,10 @@ if (import.meta.main) {
         Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
       )
 
-      // Antes: `req.json().catch(() => ({}))`. Corpo ilegivel virava `{}` em
-      // silencio e a chamada rodava a fila inteira como se fosse o cron — um
-      // teste com JSON torto disparava processamento de producao. Agora o
-      // corpo torto e recusado com 400; sem corpo (GET/cron) segue o default.
-      const validado = req.method === 'POST'
-        ? await parseOrError(tpmNotificationsSchema, req, {
-          corsHeaders: getCorsHeaders(req),
-          mensagemLegada: 'Corpo JSON invalido.',
-          mensagemJsonInvalida: 'Corpo JSON invalido.',
-        })
-        : { data: tpmNotificationsSchema.parse({}), response: null }
-      if (validado.response) return validado.response
-      const { action, recipient: testRecipient, machine_id: testMachineId } = validado.data
+      const corpo = req.method === 'POST' ? await req.json().catch(() => ({})) : {}
+      const action = typeof corpo?.action === 'string' ? corpo.action : 'run'
+      const testRecipient = typeof corpo?.recipient === 'string' ? corpo.recipient : null
+      const testMachineId = typeof corpo?.machine_id === 'string' ? corpo.machine_id : null
 
       console.log('Iniciando processamento de notificações TPM...')
 

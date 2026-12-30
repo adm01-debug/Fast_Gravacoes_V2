@@ -117,7 +117,7 @@ export function ConversationSidebar({
 
                 return Object.entries(groups).map(([label, items]) => items.length > 0 ? (
                   <div key={label} className="space-y-2">
-                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2">{label}</h3>
+                    <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-2">{label}</h3>
                     {items.map((conv) => (
                       <div
                         key={conv.id}
@@ -158,7 +158,7 @@ export function ConversationSidebar({
                                 </Button>
                               </div>
                             </div>
-                            <span className="text-xs text-muted-foreground flex items-center gap-1">
+                            <span className="text-[10px] text-muted-foreground flex items-center gap-1">
                               <Calendar className="h-2.5 w-2.5" />
                               {formatDistanceToNow(new Date(conv.updated_at), { addSuffix: true, locale: ptBR })}
                             </span>

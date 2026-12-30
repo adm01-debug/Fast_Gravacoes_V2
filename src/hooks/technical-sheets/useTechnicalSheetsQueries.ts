@@ -12,13 +12,12 @@ import {
   Material,
   SHEETS_ERROR_CONTEXT,
 } from './technicalSheetsTypes';
-import { queryKeys } from '@/lib/queryKeys';
 
 export const useTechnicalSheets = () => {
   const queryClient = useQueryClient();
 
   const sheetsQuery = useQuery({
-    queryKey: queryKeys.technicalSheets.all,
+    queryKey: ['technical-sheets'],
     queryFn: async () => {
       try {
         const { data, error } = await supabase
@@ -45,16 +44,16 @@ export const useTechnicalSheets = () => {
   });
 
   useRealtimeChannel('technical-sheets-changes', [{ table: 'technical_sheets' }], () => {
-    queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.all });
+    queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
   });
 
   const categoriesQuery = useQuery({
-    queryKey: queryKeys.technicalSheets.catalog('product-categories'),
+    queryKey: ['product-categories'],
     queryFn: async () => {
       try {
         const { data, error } = await supabase
           .from('product_categories')
-          .select('id, name, description, created_at, updated_at')
+          .select('*')
           .order('name');
 
         if (error) throw error;
@@ -69,12 +68,12 @@ export const useTechnicalSheets = () => {
   });
 
   const materialsQuery = useQuery({
-    queryKey: queryKeys.technicalSheets.catalog('materials'),
+    queryKey: ['materials'],
     queryFn: async () => {
       try {
         const { data, error } = await supabase
           .from('materials')
-          .select('id, name, description, created_at, updated_at')
+          .select('*')
           .order('name');
 
         if (error) throw error;
@@ -102,7 +101,7 @@ export const useTechnicalSheets = () => {
 
 export const useTechnicalSheetDetails = (sheetId: string | null) => {
   const sheetQuery = useQuery({
-    queryKey: queryKeys.technicalSheets.detail(sheetId),
+    queryKey: ['technical-sheet', sheetId],
     queryFn: async () => {
       if (!sheetId) return null;
       try {
@@ -132,13 +131,13 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
   });
 
   const stepsQuery = useQuery({
-    queryKey: queryKeys.technicalSheets.stepsOf(sheetId),
+    queryKey: ['technical-sheet-steps', sheetId],
     queryFn: async () => {
       if (!sheetId) return [];
       try {
         const { data, error } = await supabase
           .from('technical_sheet_steps')
-          .select('id, technical_sheet_id, step_number, title, description, tips, warnings, created_at')
+          .select('*')
           .eq('technical_sheet_id', sheetId)
           .order('step_number');
 
@@ -155,13 +154,13 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
   });
 
   const materialsQuery = useQuery({
-    queryKey: queryKeys.technicalSheets.materialsOf(sheetId),
+    queryKey: ['technical-sheet-materials', sheetId],
     queryFn: async () => {
       if (!sheetId) return [];
       try {
         const { data, error } = await supabase
           .from('technical_sheet_materials')
-          .select('id, technical_sheet_id, name, specification, quantity, notes, created_at, inventory_item_id')
+          .select('*')
           .eq('technical_sheet_id', sheetId);
 
         if (error) throw error;
@@ -177,13 +176,13 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
   });
 
   const tipsQuery = useQuery({
-    queryKey: queryKeys.technicalSheets.tipsOf(sheetId),
+    queryKey: ['technical-sheet-tips', sheetId],
     queryFn: async () => {
       if (!sheetId) return [];
       try {
         const { data, error } = await supabase
           .from('technical_sheet_tips')
-          .select('id, technical_sheet_id, tip_type, content, created_at')
+          .select('*')
           .eq('technical_sheet_id', sheetId);
 
         if (error) throw error;
@@ -209,12 +208,12 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
 
 export const useTechnicalSheetAudit = (sheetId: string | null) => {
   return useQuery({
-    queryKey: queryKeys.technicalSheets.auditOf(sheetId),
+    queryKey: ['technical-sheet-audit', sheetId],
     queryFn: async () => {
       if (!sheetId) return [];
       const { data, error } = await supabase
         .from('technical_sheet_audit')
-        .select('id, technical_sheet_id, user_id, action, previous_data, new_data, change_summary, created_at')
+        .select('*')
         .eq('technical_sheet_id', sheetId)
         .order('created_at', { ascending: false });
 
@@ -244,7 +243,7 @@ export const useTechnicalSheetAudit = (sheetId: string | null) => {
 
 export const useTechnicalSheetFavorites = () => {
   return useQuery({
-    queryKey: queryKeys.technicalSheets.favorites,
+    queryKey: ['technical-sheet-favorites'],
     queryFn: async () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) return [];
