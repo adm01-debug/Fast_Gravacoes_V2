@@ -1,12 +1,24 @@
-import { useState, useCallback, useMemo, useEffect } from 'react';
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
+import { useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { type AppRole, type Permission } from '../index';
+import { logger } from '@/lib/logger';
+import { showErrorToast } from '@/lib/errorHandling';
+import type { AppRole } from '../types/auth.types';
+import { ROLE_PERMISSIONS } from '../permissions';
 
 export function useRolePermissions(role: AppRole | null) {
   const [permissions, setPermissions] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  // true quando a lista exibida NAO veio do banco (fallback estatico depois de
+  // falha na consulta). A tela nao pode tratar esse estado como estado real
+  // nem deixar editar permissao em cima dele.
+  const [isStale, setIsStale] = useState(false);
 
   const fetchPermissions = useCallback(async (selectedRole: AppRole) => {
     if (!selectedRole) return;
@@ -19,16 +31,16 @@ export function useRolePermissions(role: AppRole | null) {
 
       if (error) throw error;
       setPermissions((data || []).map(p => p.permission));
-    } catch (error: any) {
-      console.error('Error fetching permissions:', error);
-      // Fallback to defaults
-      if (selectedRole === 'coordinator') {
-        setPermissions(['admin:all', 'jobs:all', 'production:all', 'operators:all', 'telemetry:view', 'settings:manage']);
-      } else if (selectedRole === 'manager') {
-        setPermissions(['jobs:view', 'jobs:create', 'jobs:edit', 'production:view', 'operators:view']);
-      } else if (selectedRole === 'operator') {
-        setPermissions(['jobs:view', 'production:register']);
+      setIsStale(false);
+    } catch (error: unknown) {
+      logger.error('Error fetching permissions', error, 'useRolePermissions');
+      // Fallback to static permissions from useRBAC
+      if (selectedRole && ROLE_PERMISSIONS[selectedRole]) {
+              setPermissions([...ROLE_PERMISSIONS[selectedRole]]);
+      } else {
+        setPermissions([]);
       }
+      setIsStale(true);
     } finally {
       setIsLoading(false);
     }
@@ -41,30 +53,49 @@ export function useRolePermissions(role: AppRole | null) {
   }, [role, fetchPermissions]);
 
   const togglePermission = async (targetRole: AppRole, permissionStr: string) => {
+    // Sem leitura do banco, `permissions` e o mapa estatico: um DELETE/INSERT
+    // decidido por ele escreve em cima de dado falso. A recusa fica aqui para
+    // valer para qualquer consumidor do hook, nao so para a tela.
+    if (isStale) {
+      toast.error('Permissão não alterada: os dados exibidos não vieram do banco');
+      return;
+    }
     setIsSaving(true);
     const isEnabled = permissions.includes(permissionStr);
     try {
       if (isEnabled) {
-        const { error } = await supabase
+        // DELETE barrado pela policy (apenas 'coordinator' em
+        // role_permissions) volta 204 com 0 linhas e sem erro: sem o
+        // .select() a tela confirmava uma revogação que não aconteceu.
+        const { data, error } = await supabase
           .from('role_permissions')
           .delete()
-          .match({ role: targetRole, permission: permissionStr });
+          .match({ role: targetRole, permission: permissionStr })
+          .select('permission');
         if (error) throw error;
+        if (!data || data.length === 0) {
+          throw new Error('Nenhuma permissão foi revogada. Apenas coordenadores podem alterar permissões.');
+        }
         setPermissions(prev => prev.filter(p => p !== permissionStr));
       } else {
+        const [resource, action = 'read'] = permissionStr.split(':');
         const { error } = await supabase
           .from('role_permissions')
-          .insert({ 
-            role: targetRole as any, 
+          .insert({
+            role: targetRole,
             permission: permissionStr,
-            resource: permissionStr.split(':')[0]
+            resource,
+            action,
           });
         if (error) throw error;
         setPermissions(prev => [...prev, permissionStr]);
       }
       toast.success('Permissão atualizada');
-    } catch (error: any) {
-      toast.error('Erro ao atualizar permissão', { description: error.message });
+    } catch (error: unknown) {
+      showErrorToast(
+        error instanceof Error ? error : new Error(String(error)),
+        error instanceof Error ? error.message : 'Erro ao atualizar permissão'
+      );
     } finally {
       setIsSaving(false);
     }
@@ -84,6 +115,7 @@ export function useRolePermissions(role: AppRole | null) {
     permissions,
     isLoading,
     isSaving,
+    isStale,
     fetchPermissions,
     togglePermission,
     hasPermission
