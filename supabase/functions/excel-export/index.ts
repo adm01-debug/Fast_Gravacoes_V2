@@ -20,8 +20,7 @@ const ALLOWED_TABLES = [
 ];
 
 serve(async (req) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === "OPTIONS") return new Response(null, { headers: getCorsHeaders(req) });
 
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: "excel-export", requestId });
@@ -103,8 +102,7 @@ serve(async (req) => {
         });
       }
       filterEntries.forEach(([key, value]) => {
-        // Lista de valores (ex.: vários status) vira `in`; valor simples, igualdade.
-        query = Array.isArray(value) ? query.in(key, value.slice(0, 100)) : query.eq(key, value);
+        query = query.eq(key, value);
       });
     }
 
