@@ -2,6 +2,7 @@ import { useState, useMemo, useRef, useEffect, lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { format, isToday, addDays, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { parseDateOnly } from '@/lib/dateUtils';
 import { Clock } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,14 +22,15 @@ import { OptimizationAssistant } from '@/components/calendar/OptimizationAssista
 import { ConflictResolutionPanel } from '@/components/calendar/ConflictResolutionPanel';
 import { QuickJobDrawer } from '@/components/calendar/QuickJobDrawer';
 import { PlanningEfficiencyDashboard } from '@/components/planning/PlanningEfficiencyDashboard';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { useSchedulingData } from '@/features/jobs';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarPreferences } from '@/hooks/useCalendarPreferences';
 import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
-import { useSchedulingConflicts } from '@/hooks/useSchedulingConflicts';
-import { useMachineUtilization } from '@/hooks/useMachineUtilization';
-import { DbJob } from '@/hooks/useJobs';
+import { useSchedulingConflicts } from '@/features/jobs';
+import { useMachineUtilization } from '@/features/production';
+import { DbJob } from '@/features/jobs';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import { useDevice } from '@/hooks/use-device';
 import { exportElementToPdf, downloadICalFeed } from '@/lib/calendarExports';
 import { toast } from 'sonner';
@@ -87,9 +89,9 @@ export default function DailyCalendar() {
   const dayJobs = useMemo(() => {
     const filtered = applyFilters(jobs);
     return filtered.filter((job) => {
-      if (!job.scheduled_date) return false;
-      const jobDate = new Date(job.scheduled_date);
+      const jobDate = parseDateOnly(job.scheduled_date);
       return (
+        !!jobDate &&
         jobDate.getDate() === selectedDate.getDate() &&
         jobDate.getMonth() === selectedDate.getMonth() &&
         jobDate.getFullYear() === selectedDate.getFullYear()
@@ -163,7 +165,7 @@ export default function DailyCalendar() {
       dayJobs,
       machines,
       `agenda-${format(selectedDate, 'yyyy-MM-dd')}.ics`,
-      `Fast Gravações — ${format(selectedDate, 'dd MMM yyyy', { locale: ptBR })}`
+      `FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO — ${format(selectedDate, 'dd MMM yyyy', { locale: ptBR })}`
     );
     toast.success('Calendário iCal exportado');
   };
@@ -198,18 +200,18 @@ export default function DailyCalendar() {
         <Breadcrumbs />
 
         <PlanningEfficiencyDashboard />
-        
+
         {dayConflicts.length > 0 && (
-          <ConflictResolutionPanel 
-            conflicts={dayConflicts} 
-            onResolved={() => refetchJobs()} 
+          <ConflictResolutionPanel
+            conflicts={dayConflicts}
+            onResolved={() => refetchJobs()}
           />
         )}
 
-        <Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
+        <SectionErrorBoundary compact><Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
           <CalendarHeader
-            title="Calendário Diário"
-            subtitle="Visualização completa da agenda por máquina"
+            title="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO"
+            subtitle="Visualização completa da agenda por máquina | QUALIDADE + VELOCIDADE"
             selectedDate={selectedDate}
             onDateChange={setSelectedDate}
             onPrev={() => setSelectedDate(subDays(selectedDate, 1))}
@@ -233,7 +235,7 @@ export default function DailyCalendar() {
               />
             }
           />
-        </Suspense>
+        </Suspense></SectionErrorBoundary>
 
         <div className="hidden sm:flex print:hidden">
           <CalendarToolbar
@@ -247,8 +249,8 @@ export default function DailyCalendar() {
             onExportICal={handleExportICal}
             onShowOnboarding={() => setOnboardingOpen(true)}
             extraSlot={
-              <OptimizationAssistant 
-                utilizationByMachine={utilizationByMachine} 
+              <OptimizationAssistant
+                utilizationByMachine={utilizationByMachine}
                 machineCount={filteredMachines.length}
               />
             }
@@ -269,7 +271,7 @@ export default function DailyCalendar() {
           <Card className="bg-card border border-border/40 rounded-xl">
             <CardHeader className="border-b border-border/40 pb-3 px-3 sm:px-6">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-sm sm:text-lg font-display gradient-text flex items-center gap-2">
+                <CardTitle className="text-sm sm:text-lg text-title gradient-text flex items-center gap-2">
                   <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                   <span>{format(selectedDate, 'EEEE, dd MMM', { locale: ptBR })}</span>
                 </CardTitle>
@@ -279,7 +281,7 @@ export default function DailyCalendar() {
               </div>
             </CardHeader>
             <CardContent className="p-3 sm:p-4">
-              <Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
+              <SectionErrorBoundary compact><Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
                 <AgendaView
                   jobs={dayJobs}
                   machines={filteredMachines}
@@ -287,13 +289,13 @@ export default function DailyCalendar() {
                   selectedDate={selectedDate}
                   onJobClick={handleJobClick}
                 />
-              </Suspense>
+              </Suspense></SectionErrorBoundary>
             </CardContent>
           </Card>
         ) : (
           <Card className="bg-card border border-border/40 rounded-xl overflow-hidden">
             <CardHeader className="border-b border-border/40 pb-3 px-3 sm:px-6">
-              <CardTitle className="text-sm sm:text-lg font-display gradient-text flex items-center gap-2">
+              <CardTitle className="text-sm sm:text-lg text-title gradient-text flex items-center gap-2">
                 <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                 <span className="hidden sm:inline">
                   {format(selectedDate, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR })}
@@ -308,7 +310,7 @@ export default function DailyCalendar() {
               <div aria-live="polite" className="sr-only">
                 {dayJobs.length} agendamentos · {dayConflicts.length} conflitos
               </div>
-              <Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
+              <SectionErrorBoundary compact><Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
                 <CalendarTimeline
                   machines={filteredMachines}
                   techniques={techniques}
@@ -327,7 +329,7 @@ export default function DailyCalendar() {
                   onRefresh={refetchJobs}
                   allJobs={jobs}
                 />
-              </Suspense>
+              </Suspense></SectionErrorBoundary>
             </CardContent>
           </Card>
         )}
