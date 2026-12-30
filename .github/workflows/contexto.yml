@@ -428,6 +428,7 @@ jobs:
           HEAD_MAIN: ${{ github.sha }}
           VOLATILE_MIN_INTERVAL_MIN: '60'
           HUSKY: '0'
+          CONTEXTO_PUBLICAR: ${{ vars.CONTEXTO_PUBLICAR }}
         run: |
           ART="$RUNNER_TEMP/art"
           PUB="$RUNNER_TEMP/pub"
@@ -507,5 +508,19 @@ jobs:
             fi
           fi
           git commit --quiet -m "chore(contexto): $novos fonte(s) regerada(s) @ main ${HEAD_MAIN:0:7} [skip ci]"
+          # R12 (auditoria 2026-11-28): o repositorio e PUBLICO, mas esta branch
+          # publicava RLS completa, corpo de funcao e desenho de tabelas a cada
+          # hora -- uma descricao pronta do ponto de ataque, indexada pelo
+          # GitHub e por buscadores. Uma branch nao tem como ser privada num repo
+          # publico, entao a publicacao passa a ser opt-in: sem a variavel
+          # CONTEXTO_PUBLICAR=true no repositorio, o trabalho e gerado e
+          # resumido no log mas nao vai para o remoto.
+          if [ "${CONTEXTO_PUBLICAR:-false}" != "true" ]; then
+            if git rev-parse --verify -q origin/"$CONTEXTO_BRANCH" >/dev/null 2>&1; then
+              git push --quiet "$REMOTE" --delete "$CONTEXTO_BRANCH" \
+                && echo "R12: branch $CONTEXTO_BRANCH removida do remoto (repo publico; publicação desligada)."
+            fi
+            echo "R12: publicação desligada (CONTEXTO_PUBLICAR != true)."; exit 0
+          fi
           git push --quiet "$REMOTE" "HEAD:refs/heads/$CONTEXTO_BRANCH"
           echo "Publicado em $CONTEXTO_BRANCH: $(git rev-parse --short HEAD) (fontes novas: $novos)"

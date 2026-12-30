@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +11,7 @@ import { Bell, FileText, Layers, Plus, Scan, Zap } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 
 export function SheetExamples() {
+  const campoUid = useId();
   return (
     <>
       <Card className="card-interactive">
@@ -90,14 +92,14 @@ export function SheetExamples() {
               <SheetHeader><SheetTitle>Novo Trabalho</SheetTitle><SheetDescription>Preencha os dados para criar um novo trabalho de produção.</SheetDescription></SheetHeader>
               <div className="space-y-4 py-6">
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2"><Label>Número do Pedido</Label><Input placeholder="ORD-2024-XXX" /></div>
-                  <div className="space-y-2"><Label>Prioridade</Label><Select><SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger><SelectContent><SelectItem value="low">Baixa</SelectItem><SelectItem value="medium">Média</SelectItem><SelectItem value="high">Alta</SelectItem><SelectItem value="urgent">Urgente</SelectItem></SelectContent></Select></div>
+                  <div className="space-y-2"><Label htmlFor={`${campoUid}-1`}>Número do Pedido</Label><Input id={`${campoUid}-1`} placeholder="ORD-2024-XXX" /></div>
+                  <div className="space-y-2"><Label htmlFor={`${campoUid}-2`}>Prioridade</Label><Select><SelectTrigger id={`${campoUid}-2`}><SelectValue placeholder="Selecione" /></SelectTrigger><SelectContent><SelectItem value="low">Baixa</SelectItem><SelectItem value="medium">Média</SelectItem><SelectItem value="high">Alta</SelectItem><SelectItem value="urgent">Urgente</SelectItem></SelectContent></Select></div>
                 </div>
-                <div className="space-y-2"><Label>Cliente</Label><Input placeholder="Nome do cliente" /></div>
-                <div className="space-y-2"><Label>Produto</Label><Input placeholder="Descrição do produto" /></div>
-                <div className="space-y-2"><Label>Técnica</Label><Select><SelectTrigger><SelectValue placeholder="Selecione a técnica" /></SelectTrigger><SelectContent><SelectItem value="silk">Silk Têxtil</SelectItem><SelectItem value="laser">Fiber Laser</SelectItem><SelectItem value="tampo">Tampografia</SelectItem><SelectItem value="sublimacao">Sublimação</SelectItem></SelectContent></Select></div>
-                <div className="grid grid-cols-2 gap-4"><div className="space-y-2"><Label>Quantidade</Label><Input type="number" placeholder="0" /></div><div className="space-y-2"><Label>Duração (min)</Label><Input type="number" placeholder="60" /></div></div>
-                <div className="space-y-2"><Label>Observações</Label><Textarea placeholder="Notas adicionais..." /></div>
+                <div className="space-y-2"><Label htmlFor={`${campoUid}-3`}>Cliente</Label><Input id={`${campoUid}-3`} placeholder="Nome do cliente" /></div>
+                <div className="space-y-2"><Label htmlFor={`${campoUid}-4`}>Produto</Label><Input id={`${campoUid}-4`} placeholder="Descrição do produto" /></div>
+                <div className="space-y-2"><Label htmlFor={`${campoUid}-5`}>Técnica</Label><Select><SelectTrigger id={`${campoUid}-5`}><SelectValue placeholder="Selecione a técnica" /></SelectTrigger><SelectContent><SelectItem value="silk">Silk Têxtil</SelectItem><SelectItem value="laser">Fiber Laser</SelectItem><SelectItem value="tampo">Tampografia</SelectItem><SelectItem value="sublimacao">Sublimação</SelectItem></SelectContent></Select></div>
+                <div className="grid grid-cols-2 gap-4"><div className="space-y-2"><Label htmlFor={`${campoUid}-6`}>Quantidade</Label><Input id={`${campoUid}-6`} type="number" placeholder="0" /></div><div className="space-y-2"><Label htmlFor={`${campoUid}-7`}>Duração (min)</Label><Input id={`${campoUid}-7`} type="number" placeholder="60" /></div></div>
+                <div className="space-y-2"><Label htmlFor={`${campoUid}-8`}>Observações</Label><Textarea id={`${campoUid}-8`} placeholder="Notas adicionais..." /></div>
               </div>
               <div className="flex gap-3"><Button variant="outline" className="flex-1">Cancelar</Button><Button variant="gradient" className="flex-1">Criar Trabalho</Button></div>
             </SheetContent>
