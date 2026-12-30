@@ -10,7 +10,7 @@ import {
   respostaDeVersaoNaoSuportada,
 } from "../_shared/contractError.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { decidirAcessoPorVinculo, TELEMETRIA_JANELA_SEGUNDOS, TELEMETRIA_MAX_POR_JANELA } from "./acesso.ts";
+import { decidirAcessoPorVinculo, decidirCorpo, TELEMETRIA_JANELA_SEGUNDOS, TELEMETRIA_MAX_POR_JANELA } from "./acesso.ts";
 
 /**
  * Escritora da trilha `query_telemetry`.
@@ -83,6 +83,14 @@ export async function handler(req: Request): Promise<Response> {
     if (rateLimited) return rateLimited;
   }
 
+<<<<<<< HEAD
+  const body = await req.json().catch(() => null);
+  const decisao = decidirCorpo(body, userId, validarCorpoDeTelemetria);
+  if (decisao.status === 400) {
+    return new Response(JSON.stringify({ error: decisao.erro }), {
+      status: 400,
+      headers: { ...cors, "Content-Type": "application/json" },
+=======
   // `validarCorpoDeTelemetria` continua sem zod (o mesmo arquivo entra no bundle
   // do navegador), mas a RESPOSTA agora e a do formato unico: v1 por padrao
   // (400 + `{error}`, que e o que o instrumentador ja recebia) e v2 por
@@ -110,10 +118,11 @@ export async function handler(req: Request): Promise<Response> {
       campos: [campoInvalido(validacao.campo ?? "body", "invalid", mensagem)],
       ctx: ctxContrato,
       mensagemLegada: mensagem,
+>>>>>>> 55db43616e20ed867dd75a68d8ac9237a122dd56
     });
   }
 
-  const registro = { ...validacao.valor, user_id: userId };
+  const registro = decisao.registro;
   const { error } = await supabase.from("query_telemetry").insert(registro);
   if (error) {
     console.error("[query-telemetry] insert falhou:", error.message);
@@ -128,6 +137,7 @@ export async function handler(req: Request): Promise<Response> {
     headers: { ...cors, "Content-Type": "application/json" },
   });
 }
+
 // So sobe o servidor quando este arquivo e o entrypoint: o teste de contrato
 // importa o modulo e nao pode abrir porta.
 if (import.meta.main) {

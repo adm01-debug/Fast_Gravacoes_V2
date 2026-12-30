@@ -1,4 +1,4 @@
-import { useCallback, useId, useState } from "react";
+import { useCallback, useId } from "react";
 import { format } from 'date-fns';
 import { Button, LoadingButton } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
@@ -19,13 +19,6 @@ export interface NewLotState {
   notes: string;
 }
 
-/** Inteiro como se digita no Brasil ("1500" ou "1.500"). Vazio vira 0; o resto vira NaN e o schema recusa. */
-function lerQuantidade(texto: string): number {
-  const limpo = texto.trim();
-  if (!limpo) return 0;
-  return /^-?(\d+|[1-9]\d{0,2}(\.\d{3})+)$/.test(limpo) ? Number(limpo.replace(/\./g, '')) : NaN;
-}
-
 interface CreateLotModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -40,11 +33,6 @@ interface CreateLotModalProps {
 
 export function CreateLotModal({ open, onOpenChange, newLot, setNewLot, jobs, onCreateLot, isPending, valorInicial }: CreateLotModalProps) {
   const campoUid = useId();
-  const [quantidadeDigitada, setQuantidadeDigitada] = useState('');
-  // O texto digitado só vale enquanto representa o número do pai, que também muda por fora (rascunho, limpeza).
-  const quantidadeNoCampo = Object.is(lerQuantidade(quantidadeDigitada), newLot.quantity)
-    ? quantidadeDigitada
-    : String(newLot.quantity || '');
   const generateLotNumber = () => {
     const date = format(new Date(), 'yyyyMMdd');
     const random = Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -88,7 +76,7 @@ export function CreateLotModal({ open, onOpenChange, newLot, setNewLot, jobs, on
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor={`${campoUid}-3`}>Quantidade *</Label>
-              <Input id={`${campoUid}-3`} type="text" inputMode="numeric" placeholder="0" value={quantidadeNoCampo} onChange={(e) => { const texto = e.target.value; setQuantidadeDigitada(texto); setNewLot((prev: NewLotState) => ({ ...prev, quantity: lerQuantidade(texto) })); }} />
+              <Input id={`${campoUid}-3`} type="number" value={newLot.quantity} onChange={(e) => setNewLot((prev: NewLotState) => ({ ...prev, quantity: parseInt(e.target.value, 10) || 0 }))} />
             </div>
             <div className="space-y-2">
               <Label htmlFor={`${campoUid}-4`}>Data de Produção</Label>

@@ -122,11 +122,9 @@ export function useUpdateJobStatus() {
         throw createAppError(error, JOBS_ERROR_CONTEXT.hooks.updateStatus);
       }
     },
-    onSuccess: (_dados, { jobId }) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGINATED_JOBS });
-      // Leitura do detalhe da OS: `[JOBS, 'byId', id]` é aninhada e o prefixo acima não a alcança.
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.JOBS, 'byId', jobId] });
     },
     onError: createMutationErrorHandler('Erro ao atualizar status do job'),
   });
