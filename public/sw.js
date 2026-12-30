@@ -1,4 +1,9 @@
-const CACHE_NAME = 'fast-grava-v2';
+// __BUILD_ID__ e trocado pelo id do build em scripts/ci/inject-sw-version.mjs
+// (rodado no `npm run build`). Sem isso o nome do cache nunca mudava, a
+// limpeza do `activate` nunca apagava nada e arquivos sem hash no nome
+// (/manifest.json, icones, /offline.html) podiam ficar velhos para sempre.
+const BUILD_ID = '__BUILD_ID__';
+const CACHE_NAME = `fast-grava-${BUILD_ID}`;
 const OFFLINE_URL = '/offline.html';
 
 const STATIC_ASSETS = [
@@ -35,6 +40,15 @@ self.addEventListener('activate', (event) => {
 
 // Fetch
 self.addEventListener('fetch', (event) => {
+  // Requisições cross-origin (ex.: Google Fonts) não devem passar pelo cache do
+  // SW: o fetch do worker roda sob a CSP capturada na instalação, e fontes
+  // externas eram bloqueadas mesmo com o host no connect-src da página. Deixar
+  // o documento resolver direto elimina a violação e evita cache cross-origin.
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) {
+    return;
+  }
+
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request).catch(() => {
@@ -50,21 +64,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Cache enquanto revalida: devolve o que esta no cache na hora e busca a
+  // versao nova em segundo plano. Antes era "cache primeiro" puro, entao um
+  // arquivo com o mesmo nome nunca era atualizado no dispositivo que ja tinha
+  // aberto o app. O que o build gera com hash no nome (/assets/*) nao precisa
+  // revalidar: o nome muda a cada build.
   event.respondWith(
-    caches.match(event.request).then((response) => {
-      if (response) {
-        return response;
-      }
-      return fetch(event.request).then((response) => {
-        if (!response || response.status !== 200 || response.type !== 'basic') {
+    caches.match(event.request).then((cached) => {
+      const network = fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const responseToCache = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseToCache);
+            });
+          }
           return response;
-        }
-        const responseToCache = response.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseToCache);
-        });
-        return response;
-      });
+        })
+        .catch(() => cached);
+
+      return cached || network;
     })
   );
 });
@@ -152,7 +171,7 @@ self.addEventListener('notificationclick', (event) => {
     return;
   }
 
-  const urlToOpen = event.notification.data?.url || '/seguranca';
+  const urlToOpen = event.notification.data?.url || '/security';
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
