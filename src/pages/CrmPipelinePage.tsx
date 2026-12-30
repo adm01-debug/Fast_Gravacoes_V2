@@ -9,7 +9,6 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { EmptyState } from '@/components/ui/empty-state';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
@@ -458,29 +457,7 @@ function NegocioDetalheDialog({
   );
 }
 
-/**
- * Desligado: o dono dos negocios e o Promo Champions, e o Fast nao mantem cadastro
- * proprio. As tabelas deste funil nao existem no banco (ver
- * docs/pendencias/CRM-negocios-substituto-bitrix24.sql). Ao ligar, a lista tem de vir do
- * Champions e o funil abaixo vira so leitura: sem criar, editar nem excluir aqui. A rota
- * volta a exigir a permissao crm:read, que tambem nao existe no banco.
- */
-const NEGOCIOS_DO_CHAMPIONS_LIGADOS: boolean = false;
-
-const CrmPipelinePage = () => (NEGOCIOS_DO_CHAMPIONS_LIGADOS ? <FunilDeNegocios /> : <CrmEmPreparacao />);
-
-const CrmEmPreparacao = () => (
-  <div className="space-y-6">
-    <PageHeader title="CRM / Negócios" description="Negócios que viram ordem de serviço no Fast." />
-    <EmptyState
-      variant="maintenance"
-      title="Em preparação"
-      description="Os negócios são cadastrados e acompanhados no Promo Champions. Esta tela vai mostrar os de lá, sem cadastro repetido aqui."
-    />
-  </div>
-);
-
-const FunilDeNegocios = () => {
+const CrmPipelinePage = () => {
   const { data: negocios = [], isLoading, isError, error, refetch } = useCrmNegocios();
   const [busca, setBusca] = useState('');
   const [estagioFiltro, setEstagioFiltro] = useState<'todos' | EstagioNegocio>('todos');
