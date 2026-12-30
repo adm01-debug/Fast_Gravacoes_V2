@@ -30,6 +30,8 @@ export function useTPM() {
     deactivateSchedule,
     startMaintenance,
     completeMaintenance,
+    cancelExecution,
+    reopenExecution,
     approveMaintenance,
     approveBatch,
     requestCorrection,
@@ -70,5 +72,7 @@ export function useTPM() {
     requestCorrection,
     checkAndGenerateAlerts,
     resolveAlert,
+    cancelExecution,
+    reopenExecution,
   };
 }
