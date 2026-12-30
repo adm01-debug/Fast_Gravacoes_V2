@@ -1,5 +1,9 @@
 # Lote 14 — Varredura de features, hooks e lib não citados
 
+> **Histórico de varredura, não estado vigente.** Boa parte dos itens marcados
+> `🟨 IMPLEMENTADO_PARCIAL` / `🟦 SUGERIDO_OU_INICIADO` aqui já foi implementada
+> depois desta varredura. Antes de "corrigir" qualquer linha, confira
+> `docs/estado/REVERIFICACAO-2026-12-11.md` e o código no `main`.
 > Auditoria de estado do repositório `fast-grava-es-v2`. Escopo: os **147 arquivos fora de
 > `src/components/`** que nenhum dos 12 lotes anteriores citou como evidência (lista em `/tmp/sweepB.txt`).
 > Data: 2026-08-16.
