@@ -25,7 +25,7 @@ export function OperatorProductionCard({ job, technique, machine, onPause, onFin
         leftActions={[{ id: 'pause', icon: <Pause className="h-5 w-5" />, label: 'Pausar', color: 'hsl(0, 0%, 100%)', bgColor: 'hsl(var(--warning))', onAction: () => onPause(job) }]}
         rightActions={[{ id: 'finish', icon: <CheckCircle2 className="h-5 w-5" />, label: 'Finalizar', color: 'hsl(0, 0%, 100%)', bgColor: 'hsl(var(--success))', onAction: () => onFinish(job) }]}
       >
-        <Card className={cn("relative glass-card cursor-pointer transition-colors", "border-status-production/40 hover:border-status-production/60", "animate-pulse-border")} onClick={() => onClick(job)}>
+        <Card data-focus-id={job.id} className={cn("relative glass-card cursor-pointer transition-colors", "border-status-production/40 hover:border-status-production/60", "animate-pulse-border")} onClick={() => onClick(job)}>
           {/* O card deixou de ser role="button": ele contem botoes (Pausar,
               Registrar) e um card-botao com filhos interativos quebra a regra
               nested-interactive do axe. A abertura por teclado fica neste
