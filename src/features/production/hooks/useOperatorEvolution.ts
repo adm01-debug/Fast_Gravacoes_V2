@@ -53,7 +53,7 @@ export function useOperatorEvolution(days: number = 30) {
   );
 
   // Fetch finished jobs within the period
-  const { data: finishedJobs, isLoading: isLoadingJobs, error: jobsError } = useQuery({
+  const { data: finishedJobs, isLoading: isLoadingJobs } = useQuery({
     queryKey: ['finished-jobs-evolution', days],
     queryFn: async () => {
       // OS arquivada sai de jobs: sem somar o arquivo, o indicador de
@@ -84,7 +84,7 @@ export function useOperatorEvolution(days: number = 30) {
   });
 
   // Fetch operator machine assignments
-  const { data: machineAssignments, isLoading: isLoadingAssignments, error: assignmentsError } = useQuery({
+  const { data: machineAssignments, isLoading: isLoadingAssignments } = useQuery({
     queryKey: ['operator-machines-evolution'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -99,7 +99,7 @@ export function useOperatorEvolution(days: number = 30) {
   });
 
   // Fetch operator profiles
-  const { data: operators, isLoading: isLoadingOperators, error: operatorsError } = useQuery({
+  const { data: operators, isLoading: isLoadingOperators } = useQuery({
     queryKey: ['operators-evolution'],
     queryFn: async () => {
       const { data: roles, error: rolesError } = await supabase
@@ -251,6 +251,5 @@ export function useOperatorEvolution(days: number = 30) {
     evolutionData,
     overallDailyData,
     isLoading: isLoadingJobs || isLoadingAssignments || isLoadingOperators,
-    error: jobsError || assignmentsError || operatorsError,
   };
 }
