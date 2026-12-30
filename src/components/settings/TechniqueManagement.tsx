@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { QUERY_KEYS } from '@/lib/queryConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { toast } from 'sonner';
 import { Edit2, Plus, Trash2, Hammer, Clock, Zap, Printer, Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { useSchedulingData } from '@/features/jobs';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 
 export function TechniqueManagement() {
   const queryClient = useQueryClient();
@@ -20,7 +19,7 @@ export function TechniqueManagement() {
   const { getMachinesByTechnique, getJobsByTechnique, isLoading: isLoadingData } = useSchedulingData();
 
   const { data: techniques, isLoading: isLoadingTech } = useQuery({
-    queryKey: QUERY_KEYS.TECHNIQUES_ADMIN,
+    queryKey: ['techniques-admin'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('techniques')
@@ -43,7 +42,7 @@ export function TechniqueManagement() {
       return data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES_ADMIN });
+      queryClient.invalidateQueries({ queryKey: ['techniques-admin'] });
       setIsDialogOpen(false);
       setEditingTechnique(null);
       toast.success('Técnica salva com sucesso');
@@ -59,7 +58,7 @@ export function TechniqueManagement() {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES_ADMIN });
+      queryClient.invalidateQueries({ queryKey: ['techniques-admin'] });
       toast.success('Técnica excluída');
     },
     onError: (error: any) => {
@@ -76,10 +75,10 @@ export function TechniqueManagement() {
       name: formData.get('name'),
       short_name: formData.get('short_name'),
       color: formData.get('color'),
-      setup_time: parseInt(formData.get('setup_time') as string, 10),
-      low_threshold: parseInt(formData.get('low_threshold') as string, 10) || 30,
-      medium_threshold: parseInt(formData.get('medium_threshold') as string, 10) || 70,
-      high_threshold: parseInt(formData.get('high_threshold') as string, 10) || 90,
+      setup_time: parseInt(formData.get('setup_time') as string),
+      low_threshold: parseInt(formData.get('low_threshold') as string) || 30,
+      medium_threshold: parseInt(formData.get('medium_threshold') as string) || 70,
+      high_threshold: parseInt(formData.get('high_threshold') as string) || 90,
     };
     saveMutation.mutate(techniqueData);
   };
@@ -121,7 +120,7 @@ export function TechniqueManagement() {
                     <Input id="short_name" name="short_name" defaultValue={editingTechnique?.short_name} placeholder="Ex: SERI" required />
                   </div>
                 </div>
-
+                
                 <div className="grid grid-cols-2 gap-4">
                   <div className="grid gap-2">
                     <Label htmlFor="color">Cor Identificadora</Label>

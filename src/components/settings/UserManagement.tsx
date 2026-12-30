@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { QUERY_KEYS } from '@/lib/queryConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -45,20 +44,20 @@ const roleColors: Record<AppRole, string> = {
 export function UserManagement() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-
+  
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState<Profile | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showInviteModal, setShowInviteModal] = useState(false);
-
+  
   const [editForm, setEditForm] = useState({ full_name: '', phone: '', role: 'operator' as AppRole });
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<AppRole>('operator');
 
   // Fetch users
   const { data: users = [], isLoading } = useQuery({
-    queryKey: QUERY_KEYS.USERS_MANAGEMENT,
+    queryKey: ['users-management'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
@@ -71,7 +70,7 @@ export function UserManagement() {
 
   // Fetch user roles
   const { data: userRoles = [] } = useQuery({
-    queryKey: QUERY_KEYS.USER_ROLES_MANAGEMENT,
+    queryKey: ['user-roles-management'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('user_roles')
@@ -106,12 +105,13 @@ export function UserManagement() {
     },
     onSuccess: () => {
       toast.success('Usuário atualizado com sucesso!');
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS_MANAGEMENT });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER_ROLES_MANAGEMENT });
+      queryClient.invalidateQueries({ queryKey: ['users-management'] });
+      queryClient.invalidateQueries({ queryKey: ['user-roles-management'] });
       setShowEditModal(false);
       setSelectedUser(null);
     },
     onError: (error) => {
+      if (import.meta.env.DEV) console.error('Error updating user:', error);
       toast.error('Erro ao atualizar usuário');
     },
   });
@@ -129,12 +129,13 @@ export function UserManagement() {
     },
     onSuccess: () => {
       toast.success('Usuário removido com sucesso!');
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS_MANAGEMENT });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER_ROLES_MANAGEMENT });
+      queryClient.invalidateQueries({ queryKey: ['users-management'] });
+      queryClient.invalidateQueries({ queryKey: ['user-roles-management'] });
       setShowDeleteDialog(false);
       setSelectedUser(null);
     },
     onError: (error) => {
+      if (import.meta.env.DEV) console.error('Error deleting user:', error);
       toast.error('Erro ao remover usuário');
     },
   });
@@ -157,6 +158,7 @@ export function UserManagement() {
       setInviteRole('operator');
     },
     onError: (error: Error) => {
+      if (import.meta.env.DEV) console.error('Error inviting user:', error);
       // Fallback: just show success since admin invite may not be available
       toast.info('Funcionalidade de convite requer configuração adicional');
       setShowInviteModal(false);
@@ -180,7 +182,7 @@ export function UserManagement() {
 
   const handleSaveEdit = () => {
     if (!selectedUser) return;
-
+    
     updateUserMutation.mutate({
       userId: selectedUser.id,
       updates: {
@@ -358,7 +360,7 @@ export function UserManagement() {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirmar Exclusão</AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja remover o usuário "{selectedUser?.full_name}"?
+              Tem certeza que deseja remover o usuário "{selectedUser?.full_name}"? 
               Esta ação não pode ser desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
