@@ -1,10 +1,5 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
 interface ReportRequest {
   report_type: 'daily' | 'weekly' | 'monthly' | 'custom';
@@ -17,11 +12,9 @@ interface ReportRequest {
   machine_ids?: string[];
 }
 
-serve(async (req) => {
-  // Handle CORS preflight
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
+Deno.serve(async (req) => {
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -29,7 +22,36 @@ serve(async (req) => {
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
     
     const supabase = createClient(supabaseUrl, supabaseKey);
-    
+
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "Não autorizado" }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+    const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user } } = await userClient.auth.getUser();
+    if (!user) {
+      return new Response(JSON.stringify({ error: "Não autorizado" }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+    const { data: roleData } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .single();
+    if (!["coordinator", "admin"].includes(roleData?.role ?? "")) {
+      return new Response(JSON.stringify({ error: "Sem permissão" }), {
+        status: 403,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+
     const body: ReportRequest = await req.json();
     console.log('[send-email-report] Request:', body);
 
@@ -37,7 +59,7 @@ serve(async (req) => {
     if (!body.recipients || body.recipients.length === 0) {
       return new Response(
         JSON.stringify({ error: 'Recipients required' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
       );
     }
 
@@ -235,7 +257,7 @@ serve(async (req) => {
     </div>
     
     <div class="footer">
-      <p>Relatório gerado automaticamente pelo Fast Gravações</p>
+      <p>Relatório gerado automaticamente pelo 52 STÚDIOS DE GRAVAÇÃO</p>
       <p>© ${new Date().getFullYear()} - Sistema de Gestão de Produção</p>
     </div>
   </div>
@@ -254,7 +276,7 @@ serve(async (req) => {
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-              from: 'Fast Gravações <reports@resend.dev>',
+              from: '52 STÚDIOS DE GRAVAÇÃO <reports@resend.dev>',
               to: [recipient],
               subject: `📊 Relatório ${reportTitle} de Produção - ${body.start_date}`,
               html: htmlContent,
@@ -295,7 +317,7 @@ serve(async (req) => {
           failed: failedCount,
           stats,
         }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
       );
     } else {
       // No Resend API key - return report data for preview
@@ -309,14 +331,14 @@ serve(async (req) => {
           html: htmlContent,
           stats,
         }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
       );
     }
   } catch (error: any) {
     console.error('[send-email-report] Error:', error);
     return new Response(
       JSON.stringify({ error: error.message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
     );
   }
 });
