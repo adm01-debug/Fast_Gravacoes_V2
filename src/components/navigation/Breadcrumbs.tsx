@@ -33,15 +33,15 @@ interface BreadcrumbItem {
 export function Breadcrumbs({ className }: { className?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { avancar, voltar: feedbackVoltar } = useNavFeedback();
+  const { avancar } = useNavFeedback();
   const { voltar } = useBackNavigation({ origin: 'breadcrumb' });
   const { items: contextItems } = useBreadcrumbContext();
   const pathnames = location.pathname.split('/').filter(Boolean);
 
   const handleBack = useCallback(() => {
-    feedbackVoltar();
+    avancar();
     voltar();
-  }, [feedbackVoltar, voltar]);
+  }, [avancar, voltar]);
 
   // Don't show breadcrumbs on home page or specific utility pages
   if (pathnames.length === 0 || ['/auth', '/reset-password', '/install', '/track'].includes(location.pathname)) {
@@ -93,7 +93,11 @@ export function Breadcrumbs({ className }: { className?: string }) {
   const fullPathLabel = breadcrumbs.map((b) => b.label).join(' › ');
 
   return (
+<<<<<<< HEAD
+    <nav
+=======
       <nav
+>>>>>>> origin/main
         aria-label="Trilha de navegação"
         className={cn(
           "flex items-center gap-2 text-sm text-muted-foreground no-export animate-in fade-in slide-in-from-left-2 duration-500 ease-out",
@@ -108,7 +112,6 @@ export function Breadcrumbs({ className }: { className?: string }) {
                 <button
                   type="button"
                   onClick={handleBack}
-                  onPointerDown={feedbackVoltar}
                   className="flex items-center justify-center h-8 w-8 rounded-md hover:bg-primary/15 hover:text-foreground transition-all hover:scale-110 active:scale-95 shadow-sm border border-transparent hover:border-primary/30 group/back"
                   aria-label="Voltar para a tela anterior"
                 >

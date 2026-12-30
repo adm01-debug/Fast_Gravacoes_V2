@@ -44,6 +44,13 @@ export default function ManutencaoAutonomaPage() {
     description: 'Checklist de manutenção autônoma do operador e abnormalidades encontradas na rotina das máquinas.',
   });
 
+  // A.18b.61: `react-helmet-async` não tem HelmetProvider no app (quebrava
+  // esta tela ao abrir); o título e a meta passam pelo caminho único.
+  usePageTitle('Manutenção Autônoma', {
+    description:
+      'Checklist de manutenção autônoma do operador e abnormalidades encontradas na rotina das máquinas.',
+  });
+
   // Quem a policy de UPDATE deixa salvar: o autor do registro, o gestor e o
   // admin. Para os demais a ação nem aparece.
   const podeCorrigir = (registro: RegistroAutonomo) =>

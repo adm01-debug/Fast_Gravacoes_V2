@@ -86,13 +86,11 @@ import LogisticsPage from './LogisticsPage';
 
 const renderWithProviders = () =>
   render(
-    <>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>
         <MemoryRouter>
           <LogisticsPage />
         </MemoryRouter>
       </QueryClientProvider>
-    </>
   );
 
 describe('LogisticsPage - atalho "Marcar como Entregue" (F-010/Devin)', () => {
