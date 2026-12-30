@@ -6,40 +6,40 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (402)",
-   "src/features (144)",
+   "src/components (392)",
+   "src/features (149)",
    "src/pages (56)"
   ],
   "hooks": [
-   "src/features (113)",
-   "src/hooks (53)",
-   "src/components (15)"
+   "src/features (118)",
+   "src/hooks (55)",
+   "src/contexts (14)"
   ],
   "servicos_logica": [
-   "src/lib (41)",
+   "src/lib (45)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (87)",
-   "outro (18)",
-   "tests/ (18)"
+   "co-localizado (*.test) (139)",
+   "outro (19)",
+   "tests/ (19)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (6)",
+   "scripts/ci (7)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
   "docs": [
+   "docs (11)",
    "(raiz) (10)",
-   "docs (9)",
    ".github (1)"
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (90%)",
+  "componentes": "PascalCase (91%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
@@ -47,7 +47,7 @@
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (621)"
+  ".tsx (616)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "docs: marca chave Stripe como resolvida no progresso da auditoria (#227)",
-   "docs: fecha pendencia falsa de chave Stripe (sk_live_fast era ficticia) (#226)",
-   "fix(sw): nao intercepta requisicoes cross-origin (Google Fonts) (#225)",
-   "docs: versiona auditoria de PRs do agente (12 arquivos untracked) (#224)",
-   "fix: elimina ReDoS e sanitizacao incompleta (CodeQL HIGH x3) (#223)"
+   "fix: foto do checklist de manutencao volta a ser visivel (etapa 021) (#395)",
+   "feat: estado de erro explícito nas telas de operação (etapas 259-270) (#397)",
+   "chore: marca 12 etapas ja implementadas no main e corrige os totais (#407)",
+   "fix: login E2E do gate de RLS tenta 5x em vez de 3x (504 do Auth) (#406)",
+   "feat: republica as tabelas de negocio no realtime (#347)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
