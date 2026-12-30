@@ -5,7 +5,7 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { Moon, Sun, Volume2, VolumeX, Monitor } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
+import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
@@ -105,7 +105,7 @@ export function ThemeToggle() {
               'hover:bg-accent/80 hover:scale-110 active:scale-95 shadow-lg shadow-black/5',
               isAnimating && 'scale-90 opacity-80'
             )}
-            title={isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'} aria-label={isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
+            title={isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
           >
             {/* Sun icon */}
             <Sun
