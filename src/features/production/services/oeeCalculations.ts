@@ -1,5 +1,5 @@
-import { DbJob, DbMachine, DbTechnique } from '@/features/jobs';
-import { startOfDay, endOfDay, subDays, differenceInMinutes, parseISO, isWithinInterval, isValid } from 'date-fns';
+import { DbJob } from '@/features/jobs';
+import { startOfDay, differenceInMinutes, parseISO, isValid } from 'date-fns';
 
 function isValidDate(dateStr: string | null | undefined): boolean {
   if (!dateStr) return false;
@@ -60,7 +60,7 @@ export function calculateRealOEE(jobs: DbJob[]) {
     ? Math.min(100, (totalEstimatedMinutes / totalActualMinutes) * 100)
     : 100;
 
-  const goodPieces = totalProducedPieces - totalLostPieces;
+  const goodPieces = Math.max(0, totalProducedPieces - totalLostPieces);
   const quality = totalProducedPieces > 0
     ? Math.min(100, (goodPieces / totalProducedPieces) * 100)
     : 100;
