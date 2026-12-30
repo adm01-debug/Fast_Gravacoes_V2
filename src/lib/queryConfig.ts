@@ -16,6 +16,8 @@ export const STALE_TIMES = {
 // Shared Query Keys to avoid duplication
 export const QUERY_KEYS = {
   JOBS: ['jobs'],
+  // FAST[17]: historico da primeira peca de cada OS e a fila de aprovacao.
+  FIRST_PIECE: ['first-piece-approvals'],
   // Distinct from JOBS: jobsService.getAll({ recentOnly: true }) returns a
   // different result set (unfinished + last 30 days only) than the plain
   // JOBS key's full history. They must never share a cache entry — whichever
@@ -25,11 +27,13 @@ export const QUERY_KEYS = {
   // Duas leituras diferentes dividiam esta chave: machinesService.getAll() (todas
   // as maquinas, tela de agendamento) e machinesService.getActive() (so ativas).
   // O react-query identifica a consulta so pela chave, entao qual funcao rodava
-  // dependia de quem abriu a tela primeiro. As duas chaves compartilham o prefixo
-  // ['machines'], entao invalidateQueries({ queryKey: QUERY_KEYS.MACHINES })
-  // continua atingindo as duas.
+  // dependia de quem abriu a tela primeiro. Por isso existem duas chaves.
   MACHINES: ['machines', 'active'],
   MACHINES_ALL: ['machines', 'all'],
+  // A.2.3: invalidar so `MACHINES` ('active') NAO atinge 'all' — a tela de
+  // agendamento (MACHINES_ALL) ficava com a lista velha quando o realtime
+  // avisava de maquina nova/alterada. Invalide pelo prefixo comum.
+  MACHINES_ROOT: ['machines'],
   TECHNIQUES: ['techniques'],
   PROFILES: ['profiles'],
   OPERATOR_PROFILES: ['operator-profiles'],
@@ -198,6 +202,16 @@ export function isAutoRefreshEnabled(): boolean {
     // storage indisponível — mantém a atualização ligada
     return true;
   }
+}
+
+/**
+ * A.17.2: intervalo de atualizacao que respeita o switch 'Atualizacao
+ * Automatica'. Hooks que querem cadencia propria passavam um numero fixo e
+ * continuavam consultando com o switch desligado — o texto da tela prometia
+ * algo que 12 consultas ignoravam. Use sempre este helper no lugar do numero.
+ */
+export function intervaloAuto(ms: number): number | false {
+  return isAutoRefreshEnabled() ? ms : false;
 }
 
 /**
