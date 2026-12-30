@@ -136,27 +136,6 @@ export type Database = {
         }
         Relationships: []
       }
-      abc_settings: {
-        Row: {
-          id: string
-          labor_hours_factor: number
-          updated_at: string
-          updated_by: string | null
-        }
-        Insert: {
-          id?: string
-          labor_hours_factor?: number
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Update: {
-          id?: string
-          labor_hours_factor?: number
-          updated_at?: string
-          updated_by?: string | null
-        }
-        Relationships: []
-      }
       abc_job_costs: {
         Row: {
           activity_id: string
@@ -3968,7 +3947,7 @@ export type Database = {
           action: string
           device_info: string | null
           id: string
-          job_id: string | null
+          job_id: string
           notes: string | null
           operator_id: string
           scanned_at: string
@@ -3977,7 +3956,7 @@ export type Database = {
           action: string
           device_info?: string | null
           id?: string
-          job_id?: string | null
+          job_id: string
           notes?: string | null
           operator_id: string
           scanned_at?: string
@@ -3986,7 +3965,7 @@ export type Database = {
           action?: string
           device_info?: string | null
           id?: string
-          job_id?: string | null
+          job_id?: string
           notes?: string | null
           operator_id?: string
           scanned_at?: string
@@ -4906,9 +4885,6 @@ export type Database = {
           sample_number: number
           std_deviation: number | null
           values: number[]
-          void_reason: string | null
-          voided_at: string | null
-          voided_by: string | null
         }
         Insert: {
           created_at?: string
@@ -4927,9 +4903,6 @@ export type Database = {
           sample_number: number
           std_deviation?: number | null
           values: number[]
-          void_reason?: string | null
-          voided_at?: string | null
-          voided_by?: string | null
         }
         Update: {
           created_at?: string
@@ -4948,9 +4921,6 @@ export type Database = {
           sample_number?: number
           std_deviation?: number | null
           values?: number[]
-          void_reason?: string | null
-          voided_at?: string | null
-          voided_by?: string | null
         }
         Relationships: [
           {
@@ -6828,10 +6798,6 @@ export type Database = {
           points_spent: number
           status: string
         }[]
-      }
-      decidir_resgate: {
-        Args: { p_id: string; p_status: string }
-        Returns: string
       }
       refresh_operator_rankings: {
         Args: { p_type: string }
