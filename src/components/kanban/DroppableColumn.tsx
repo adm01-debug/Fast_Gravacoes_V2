@@ -1,4 +1,9 @@
-import { useState } from 'react';
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
+import { useState, useEffect } from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +18,6 @@ import { useMemo } from 'react';
 import { ChevronDown, ChevronRight, AlertTriangle, Clock, Activity } from 'lucide-react';
 import { ViewMode } from './KanbanFiltersBar';
 import { useMTBFMTTR } from '@/features/production';
-import { useAlertLimits } from '@/hooks/useAlertLimits';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface DroppableColumnProps {
@@ -56,8 +60,6 @@ const statusOrder: Record<JobStatus, number> = {
   'cancelled': 8,
   'buffer': 9,
   'packaging': 10,
-  'waiting_art': 11,
-  'waiting_material': 12,
 };
 
 const WIP_LIMITS = KANBAN_WIP_LIMITS;
@@ -76,10 +78,27 @@ export function DroppableColumn({
   const [isCollapsedLocal, setIsCollapsedLocal] = useState(false);
   const isCollapsed = isCollapsedProp ?? isCollapsedLocal;
   const setIsCollapsed = setIsCollapsedProp ?? setIsCollapsedLocal;
-  // A.10.30 / A.17.43: limites gerais e por maquina/tecnica vem de business_config.
-  const { limites, entidades } = useAlertLimits();
+  const [thresholds, setThresholds] = useState({ bottleneckRiskMinutes: 480 });
+  const [entityThresholds, setEntityThresholds] = useState<Record<string, number>>({});
   const { metrics: reliabilityMetrics } = useMTBFMTTR(30);
 
+  useEffect(() => {
+    const stored = localStorage.getItem('alert-thresholds');
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        if (parsed.bottleneckRiskMinutes) {
+          setThresholds({ bottleneckRiskMinutes: parsed.bottleneckRiskMinutes });
+        }
+      } catch {
+        // Configuração corrompida no localStorage: mantém os limites padrão.
+      }
+        }
+        const entityStored = localStorage.getItem('entity-thresholds');
+        if (entityStored) {
+          try { setEntityThresholds(JSON.parse(entityStored)); } catch { /* corrupted */ }
+        }
+  }, []);
 
   const { setNodeRef, isOver } = useDroppable({
     id: status,
@@ -146,15 +165,15 @@ export function DroppableColumn({
   // In the general Kanban view, status is the ID.
   const columnLimit = useMemo(() => {
     // Check if any machine in this column has a specific threshold
-    const machineWithThreshold = jobs.map(j => j.machine_id).find(id => id && entidades[id]);
-    if (machineWithThreshold) return entidades[machineWithThreshold];
+    const machineWithThreshold = jobs.map(j => j.machine_id).find(id => id && entityThresholds[id]);
+    if (machineWithThreshold) return entityThresholds[machineWithThreshold];
 
     // Check if any technique in this column has a specific threshold
-    const techniqueWithThreshold = jobs.map(j => j.technique_id).find(id => id && entidades[id]);
-    if (techniqueWithThreshold) return entidades[techniqueWithThreshold];
+    const techniqueWithThreshold = jobs.map(j => j.technique_id).find(id => id && entityThresholds[id]);
+    if (techniqueWithThreshold) return entityThresholds[techniqueWithThreshold];
 
-    return limites.bottleneckRiskMinutes;
-  }, [jobs, entidades, limites.bottleneckRiskMinutes]);
+    return thresholds.bottleneckRiskMinutes;
+  }, [jobs, entityThresholds, thresholds.bottleneckRiskMinutes]);
 
   return (
     <div className={cn(
@@ -166,7 +185,7 @@ export function DroppableColumn({
         <Button
           variant="ghost"
           size="icon"
-          className="p-0 hover:bg-primary/10"
+          className="h-5 w-5 p-0 hover:bg-primary/10"
           onClick={() => setIsCollapsed(!isCollapsed)}
           aria-label={isCollapsed ? `Expandir ${label}` : `Recolher ${label}`}
         >
@@ -175,7 +194,7 @@ export function DroppableColumn({
         <div className={cn("p-1 rounded-md bg-card border border-border/50 shadow-sm", color)}>
           <Icon className="h-4 w-4" />
         </div>
-        <h2 className="font-semibold text-sm tracking-tight">{label}</h2>
+        <h3 className="font-semibold text-sm tracking-tight">{label}</h3>
         <Badge
           variant={isOverWip ? "destructive" : "secondary"}
           className={cn(

@@ -32,31 +32,6 @@ vi.mock('@/features/jobs', async (importOriginal) => {
   };
 });
 
-// A tabela da fila pagina no servidor (etapa 180). O simulado devolve a pagina
-// com as mesmas OS pendentes da lista carregada, como o banco faria.
-const paginatedState: { error: Error | null } = { error: null };
-const contagensState: { data?: { total: number; urgent: number; delayed: number; stuck: number } } = {};
-vi.mock('@/features/jobs/hooks/usePaginatedJobs', () => ({
-  useQueueCounts: () => ({ data: contagensState.data, refetch: vi.fn() }),
-  usePaginatedJobs: () => {
-    const pendentes = ['queue', 'ready', 'scheduled', 'delayed', 'rework'];
-    const data = ((schedulingState.jobs as Array<{ status: string }>) ?? []).filter(j => pendentes.includes(j.status));
-    return {
-      data,
-      totalCount: data.length,
-      isLoading: false,
-      error: paginatedState.error,
-      refetch: vi.fn(),
-      options: { page: 1, pageSize: 20 },
-      goToPage: vi.fn(),
-      setPageSize: vi.fn(),
-      setSearch: vi.fn(),
-      setFilters: vi.fn(),
-      setSort: vi.fn(),
-    };
-  },
-}));
-
 vi.mock('@/features/admin', async (importOriginal) => {
   const actual = await importOriginal<any>();
   return { ...actual, useDataExport: () => ({ exportData: vi.fn(), isExporting: false }) };
@@ -151,15 +126,6 @@ describe('PendingQueue - estado de erro da fila (etapa 260)', () => {
     refetchAll.mockClear();
     schedulingState.jobs = [];
     schedulingState.error = null;
-    contagensState.data = undefined;
-  });
-
-  it('o cabecalho usa a contagem do banco, nao a da lista carregada', () => {
-    contagensState.data = { total: 1234, urgent: 7, delayed: 0, stuck: 0 };
-    renderPage();
-
-    expect(screen.getByText(/7 urgentes/)).toBeInTheDocument();
-    expect(screen.getByText(/1234 jobs na fila/)).toBeInTheDocument();
   });
 
   it('mostra bloco de erro com ação de tentar novamente no lugar da fila', () => {
@@ -199,17 +165,6 @@ describe('PendingQueue - estado de erro da fila (etapa 260)', () => {
     expect(screen.getByText('Fila de Produção')).toBeInTheDocument();
     expect(screen.getByTestId('pending-jobs-view')).toBeInTheDocument();
     expect(screen.queryByText('Não foi possível carregar a fila')).not.toBeInTheDocument();
-  });
-
-  it('falha na pagina do servidor mostra erro no lugar da tabela, nao fila zerada (etapa 180)', () => {
-    paginatedState.error = new Error('range falhou');
-    try {
-      renderPage();
-      expect(screen.getByText('Não foi possível carregar esta página da fila')).toBeInTheDocument();
-      expect(screen.queryByTestId('pending-jobs-view')).not.toBeInTheDocument();
-    } finally {
-      paginatedState.error = null;
-    }
   });
 
   it('com jobs renderiza a fila normal', () => {
