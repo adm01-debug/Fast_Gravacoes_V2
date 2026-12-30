@@ -1,9 +1,10 @@
+import { useId } from "react";
 import { AlertTriangle, CheckSquare, Info, Zap, Camera } from 'lucide-react';
+import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { StoredImage } from '@/components/ui/StoredImage';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { AdjustmentParameters } from '@/features/maintenance/components/execution/AdjustmentParameters';
@@ -46,6 +47,7 @@ export function RegulagemSection({
   suppliesUsed, setSuppliesUsed, qualityResponses, setQualityResponses,
   onAlertEvidenceUpload, isUploading,
 }: RegulagemSectionProps) {
+  const campoUid = useId();
   return (
             <div className="space-y-4 pt-4 border-t border-border/50">
               <h3 className="text-lg font-semibold flex items-center gap-2">
@@ -54,12 +56,12 @@ export function RegulagemSection({
               </h3>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Vincular Ficha Técnica (Obrigatório) *</Label>
+                  <Label htmlFor={`${campoUid}-1`}>Vincular Ficha Técnica (Obrigatório) *</Label>
                   <Select
                     value={selectedSheetId || ""}
                     onValueChange={(value) => onSheetChange(value || null)}
                   >
-                    <SelectTrigger className={!selectedSheetId ? "border-destructive/50" : ""}>
+                    <SelectTrigger id={`${campoUid}-1`} className={!selectedSheetId ? "border-destructive/50" : ""}>
                       <SelectValue placeholder="Selecione o Produto/Técnica..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -102,7 +104,7 @@ export function RegulagemSection({
                             {alert.evidence_urls.length > 0 && (
                               <div className="flex flex-wrap gap-2 mt-2">
                                 {alert.evidence_urls.map((url, i) => (
-                                  <StoredImage key={i} value={url} alt="Evidência" className="h-10 w-10 object-cover rounded border" />
+                                  <StoredEvidenceImage key={i} stored={url} bucket="execution-evidence" alt="Evidência" className="h-10 w-10 object-cover rounded border" />
                                 ))}
                               </div>
                             )}
@@ -128,7 +130,7 @@ export function RegulagemSection({
                               </Label>
                             </div>
                             {alert.is_critical_risk && alert.evidence_urls.length === 0 && (
-                              <Badge variant="outline" className="text-[8px] bg-destructive/10 text-destructive border-destructive/20 uppercase">
+                              <Badge variant="outline" className="text-[11px] bg-destructive/10 text-destructive border-destructive/20 uppercase">
                                 Bloqueante
                               </Badge>
                             )}
