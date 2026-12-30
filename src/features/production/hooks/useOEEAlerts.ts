@@ -1,33 +1,28 @@
-import { useOEE, MachineOEE } from './useOEE';
-import { useBusinessConfig } from '@/features/admin';
-import { useAlertLimits } from '@/hooks/useAlertLimits';
+import { useOEE } from './useOEE';
+import { useBusinessConfig } from './useBusinessConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { useEffect, useRef, useCallback } from 'react';
 import { startOfDay, endOfDay } from 'date-fns';
 import { logger } from '@/lib/logger';
-import { usePushNotifications, useNotificationSounds } from '@/features/notifications';
-import { isRealtimeAlertEnabled } from '@/features/notifications/lib/notificationPreferencesStore';
+import { usePushNotifications } from './usePushNotifications';
+import { useNotificationSounds } from './useNotificationSounds';
 import { toast } from 'sonner';
 import { createAppError } from '@/lib/errorHandling';
 
 const CONTEXT = 'useOEEAlerts';
 
-
 export function useOEEAlerts() {
   const { data: oeeData } = useOEE(1, 0, { startDate: startOfDay(new Date()), endDate: endOfDay(new Date()) }); // Check current day OEE strictly
   const { getConfig } = useBusinessConfig();
-  // A.10.30: limites vem de business_config (chave alert_thresholds), nao mais
-  // de uma copia por navegador no localStorage.
-  const { limites } = useAlertLimits();
   const lastAlertsRef = useRef<Record<string, number>>({});
   const lastOEEValueRef = useRef<Record<string, number>>({}); // Track last seen values to detect drops
   const { sendNotification } = usePushNotifications();
   const { playBottleneckAlert } = useNotificationSounds();
 
-  const checkMetric = useCallback(async (machine: MachineOEE, name: string, value: number, warningThreshold: number, criticalThreshold?: number) => {
-    // Etapa 198 — a preferência vem da fonte única; antes o hook lia uma chave
-    // de localStorage em formato paralelo, que a tela nunca gravava.
-    if (!isRealtimeAlertEnabled('oeeAlerts')) return;
+  const checkMetric = useCallback(async (machine: any, name: string, value: number, warningThreshold: number, criticalThreshold?: number) => {
+    const prefs = localStorage.getItem('notification-preferences');
+    const oeeAlertsEnabled = prefs ? JSON.parse(prefs).oeeAlerts !== false : true;
+    if (!oeeAlertsEnabled) return;
     // Logic to prevent alert spam: only alert once every 4 hours per metric/machine
     const now = Date.now();
     const throttleMs = 4 * 60 * 60 * 1000;
@@ -52,7 +47,7 @@ export function useOEEAlerts() {
         // App notification
         const title = severity === 'CRITICAL' ? `🚨 CRÍTICO: ${name} em Queda` : `⚠️ ALERTA: ${name} Baixo`;
         const body = `${machine.machineName}: ${value.toFixed(1)}% (Limite: ${threshold}%)`;
-
+        
         toast[severity === 'CRITICAL' ? 'error' : 'warning'](title, {
           description: body,
           duration: 10000,
@@ -73,21 +68,15 @@ export function useOEEAlerts() {
         });
 
         // Persist in DB
-        const { error: notifyError } = await supabase.rpc('check_and_notify_kpi_alert', {
+        await supabase.rpc('check_and_notify_kpi_alert', {
           p_machine_id: machine.machineId,
           p_metric_name: name,
           p_metric_value: value,
           p_threshold: threshold,
           p_severity: severity
         });
-
-        // A.2.42: o cooldown era gravado mesmo com a RPC falhando — o alerta sumia
-        // do banco e do sino pelos 15 min seguintes. So descansa se persistiu.
-        if (notifyError) {
-          logger.error(`KPI alert nao persistido para ${machine.machineName}`, createAppError(notifyError, { context: CONTEXT }), CONTEXT);
-        } else {
-          lastAlertsRef.current[alertKey] = now;
-        }
+        
+        lastAlertsRef.current[alertKey] = now;
         logger.info(`Alert triggered for ${machine.machineName}: ${name} is ${value}%`, { machine: machine.machineName, metric: name, value }, CONTEXT);
       } catch (err) {
         const appError = createAppError(err, { context: CONTEXT, machine: machine.machineName, metric: name });
@@ -99,19 +88,10 @@ export function useOEEAlerts() {
   useEffect(() => {
     if (!oeeData || !oeeData.byMachine) return;
 
-    // Skip alerts for the entire effect when there is no real production data —
-    // zero OEE because of missing jobs is not an operational alert.
-    const hasAnyProduction = oeeData.byMachine.some(
-      m => m.totalJobs > 0 && m.plannedProductionMinutes > 0
-    );
-    if (!hasAnyProduction) return;
-
     const thresholds = {
       oee: {
-        // A.3.29: os limites salvos em Configurações (oeeWarning/oeeCritical)
-        // prevalecem sobre o padrão do business_config.
-        warning: Number(getConfig('oee_threshold_warning', limites.oeeWarning)),
-        critical: Number(getConfig('oee_threshold_critical', limites.oeeCritical)),
+        warning: Number(getConfig('oee_threshold_warning', 65)),
+        critical: Number(getConfig('oee_threshold_critical', 50)),
       },
       availability: {
         warning: Number(getConfig('availability_threshold_warning', 70)),
@@ -128,9 +108,6 @@ export function useOEEAlerts() {
     };
 
     oeeData.byMachine.forEach(machine => {
-      // Don't alert on 0% if the machine had no jobs at all in this period
-      if (machine.totalJobs === 0 || machine.plannedProductionMinutes === 0) return;
-
       // Check main metrics
       checkMetric(machine, 'OEE', machine.oee, thresholds.oee.warning, thresholds.oee.critical);
       checkMetric(machine, 'Disponibilidade', machine.availability, thresholds.availability.warning);
@@ -150,7 +127,7 @@ export function useOEEAlerts() {
       }
       lastOEEValueRef.current[machine.machineId] = machine.oee;
     });
-  }, [oeeData, getConfig, checkMetric, limites.oeeWarning, limites.oeeCritical]);
+  }, [oeeData, getConfig, checkMetric]);
 
   return null;
 }
