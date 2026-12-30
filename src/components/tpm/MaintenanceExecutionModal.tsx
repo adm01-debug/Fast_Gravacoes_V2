@@ -18,8 +18,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { ChecklistItem } from './execution/ChecklistItem';
 import { AlertRiskPanel } from './execution/AlertRiskPanel';
 import { SupplyList } from './execution/SupplyList';
-import { AdjustmentParameters } from './execution/AdjustmentParameters';
-import { ReplacementParts } from './execution/ReplacementParts';
 
 interface MaintenanceExecutionModalProps {
   isOpen: boolean;
@@ -72,14 +70,14 @@ export function MaintenanceExecutionModal({
     evidence_urls: string[];
     is_critical_risk: boolean;
   }>>([]);
-
+  
   const [suppliesUsed, setSuppliesUsed] = useState<Record<string, {
     quantity: string;
     alternative_used: boolean;
     name: string;
     is_checked: boolean;
   }>>({});
-
+  
   const [notes, setNotes] = useState('');
   const [totalCost, setTotalCost] = useState(0);
   const [downtime, setDowntime] = useState(0);
@@ -96,16 +94,16 @@ export function MaintenanceExecutionModal({
   const checklist = useMemo(() => {
     if (!schedule) return null;
     // Tenta encontrar checklist específico para a técnica/tipo da máquina
-    const techChecklist = checklists.find(c =>
-      c.maintenance_type_id === schedule.maintenance_type_id &&
+    const techChecklist = checklists.find(c => 
+      c.maintenance_type_id === schedule.maintenance_type_id && 
       c.technique_id === schedule.machine?.technique_id &&
       c.is_active
     );
     if (techChecklist) return techChecklist;
 
     // Fallback para checklist global do tipo de manutenção
-    return checklists.find(c =>
-      c.maintenance_type_id === schedule.maintenance_type_id &&
+    return checklists.find(c => 
+      c.maintenance_type_id === schedule.maintenance_type_id && 
       !c.technique_id &&
       c.is_active
     );
@@ -142,7 +140,7 @@ export function MaintenanceExecutionModal({
   // Real-time parameter validation
   useEffect(() => {
     if (!selectedSheetId) return;
-
+    
     const sheet = technicalSheets.find(s => s.id === selectedSheetId);
     if (!sheet) return;
 
@@ -153,14 +151,14 @@ export function MaintenanceExecutionModal({
       if (!range || (!range.min && !range.max)) return;
       const val = parseFloat(value.replace(/[^0-9.]/g, ''));
       if (isNaN(val) && value !== '') return;
-
+      
       const min = range.min ? parseFloat(range.min.replace(/[^0-9.]/g, '')) : -Infinity;
       const max = range.max ? parseFloat(range.max.replace(/[^0-9.]/g, '')) : Infinity;
-
+      
       if (!isNaN(val) && (val < min || val > max)) {
         // Find existing alert to preserve evidence_urls
         const existingAlert = activeAlerts.find(a => a.parameter_name === name);
-
+        
         newAlerts.push({
           alert_type: 'out_of_range',
           parameter_name: name,
@@ -263,10 +261,10 @@ export function MaintenanceExecutionModal({
       const newAlerts = [...activeAlerts];
       newAlerts[alertIndex].evidence_urls = [...newAlerts[alertIndex].evidence_urls, publicUrl];
       setActiveAlerts(newAlerts);
-
+      
       toast.success('Evidência anexada com sucesso');
     } catch (error) {
-
+      console.error('Error uploading evidence:', error);
       toast.error('Erro ao enviar evidência');
     } finally {
       setIsUploading(false);
@@ -281,10 +279,10 @@ export function MaintenanceExecutionModal({
     }
 
     if (checklist?.items) {
-      const missingCritical = checklist.items.filter(item =>
+      const missingCritical = checklist.items.filter(item => 
         item.is_critical && !responses[item.id]?.is_checked
       );
-
+      
       if (missingCritical.length > 0) {
         toast.error(`Existem itens críticos não marcados: ${missingCritical.map(i => i.description).join(', ')}`);
         return;
@@ -295,7 +293,7 @@ export function MaintenanceExecutionModal({
     if (selectedSheetId) {
       const sheet = technicalSheets.find(s => s.id === selectedSheetId);
       if (sheet?.quality_checklist && sheet.quality_checklist.length > 0) {
-        const missingQuality = sheet.quality_checklist.filter(item =>
+        const missingQuality = sheet.quality_checklist.filter(item => 
           item.required && (!qualityResponses[item.id] || !qualityResponses[item.id].approved)
         );
 
@@ -309,7 +307,7 @@ export function MaintenanceExecutionModal({
     // Validação de riscos críticos (Alertas de parâmetros)
     const criticalAlerts = activeAlerts.filter(a => a.is_critical_risk);
     const criticalWithoutEvidence = criticalAlerts.filter(a => a.evidence_urls.length === 0);
-
+    
     if (criticalWithoutEvidence.length > 0) {
       toast.error(`Atenção: Existem riscos críticos (parâmetros fora do range) que exigem o anexo de evidências (fotos) antes de prosseguir.`, {
         description: `Parâmetros: ${criticalWithoutEvidence.map(a => a.parameter_name).join(', ')}`
@@ -421,8 +419,8 @@ export function MaintenanceExecutionModal({
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label>Vincular Ficha Técnica (Obrigatório) *</Label>
-                  <Select
-                    value={selectedSheetId || ""}
+                  <Select 
+                    value={selectedSheetId || ""} 
                     onValueChange={(value) => setSelectedSheetId(value || null)}
                   >
                     <SelectTrigger className={!selectedSheetId ? "border-destructive/50" : ""}>
@@ -445,13 +443,46 @@ export function MaintenanceExecutionModal({
                   </Select>
                 </div>
 
-                <AdjustmentParameters
-                  adjustmentParams={adjustmentParams}
-                  setAdjustmentParams={setAdjustmentParams}
-                  activeAlerts={activeAlerts}
-                  selectedSheetId={selectedSheetId}
-                  technicalSheets={technicalSheets}
-                />
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  {['squeegee_passes', 'pressure', 'speed', 'temperature'].map((param) => {
+                    const labels: Record<string, string> = {
+                      squeegee_passes: 'Passadas',
+                      pressure: 'Pressão',
+                      speed: 'Velocidade',
+                      temperature: 'Temp.'
+                    };
+                    const Icons: Record<string, any> = {
+                      squeegee_passes: MoveHorizontal,
+                      pressure: PenTool,
+                      speed: Zap,
+                      temperature: Thermometer
+                    };
+                    const Icon = Icons[param];
+                    const sheet = technicalSheets.find(s => s.id === selectedSheetId);
+                    const range = (sheet?.settings_ranges as any)?.[param];
+                    const recommended = (sheet?.machine_settings as any)?.[param];
+
+                    return (
+                      <div key={param} className="space-y-2">
+                        <Label className="flex items-center gap-1 text-xs">
+                          {Icon && <Icon className="h-3 w-3" />} {labels[param]}
+                        </Label>
+                        <Input 
+                          placeholder={recommended || "Valor"}
+                          value={(adjustmentParams as any)[param]}
+                          onChange={(e) => setAdjustmentParams(prev => ({ ...prev, [param]: e.target.value }))}
+                          className={activeAlerts.some(a => a.parameter_name === labels[param]) ? "border-destructive ring-destructive/20" : ""}
+                        />
+                        {range && (range.min || range.max) && (
+                          <div className="text-[10px] text-muted-foreground bg-secondary/30 px-1.5 py-0.5 rounded flex justify-between">
+                            <span>Mín: {range.min || '-'}</span>
+                            <span>Máx: {range.max || '-'}</span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
 
                 {/* Real-time Alerts Panel */}
                 {activeAlerts.length > 0 && (
@@ -475,9 +506,9 @@ export function MaintenanceExecutionModal({
                           </div>
                           <div className="flex flex-col items-end gap-2">
                             <div className="relative">
-                              <Input
-                                type="file"
-                                className="hidden"
+                              <Input 
+                                type="file" 
+                                className="hidden" 
                                 id={`evidence-${idx}`}
                                 accept="image/*"
                                 onChange={(e) => {
@@ -486,7 +517,7 @@ export function MaintenanceExecutionModal({
                                 }}
                                 disabled={isUploading}
                               />
-                              <Label
+                              <Label 
                                 htmlFor={`evidence-${idx}`}
                                 className="inline-flex items-center justify-center rounded-md text-[10px] font-medium border border-destructive/20 bg-background hover:bg-destructive/5 h-7 px-2 cursor-pointer gap-1 text-destructive"
                               >
@@ -537,12 +568,12 @@ export function MaintenanceExecutionModal({
                       {technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.map((item) => (
                         <div key={item.id} className="space-y-2 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/10">
                           <div className="flex items-center gap-3">
-                            <Checkbox
+                            <Checkbox 
                               id={`quality-${item.id}`}
                               checked={qualityResponses[item.id]?.approved || false}
-                              onCheckedChange={(checked) => setQualityResponses(prev => ({
-                                ...prev,
-                                [item.id]: { ...prev[item.id], approved: !!checked }
+                              onCheckedChange={(checked) => setQualityResponses(prev => ({ 
+                                ...prev, 
+                                [item.id]: { ...prev[item.id], approved: !!checked } 
                               }))}
                             />
                             <Label htmlFor={`quality-${item.id}`} className="text-sm cursor-pointer flex-1">
@@ -552,7 +583,7 @@ export function MaintenanceExecutionModal({
                           </div>
                           {!qualityResponses[item.id]?.approved && (
                             <div className="pl-7">
-                              <Input
+                              <Input 
                                 placeholder="Justificativa da reprovação/pendência..."
                                 className="h-8 text-xs bg-background"
                                 value={qualityResponses[item.id]?.justification || ""}
@@ -579,25 +610,25 @@ export function MaintenanceExecutionModal({
                   <Label className="flex items-center gap-2">
                     <Clock className="h-4 w-4" /> Tempo de Máquina Parada (min)
                   </Label>
-                  <Input
-                    type="number"
-                    value={downtime}
+                  <Input 
+                    type="number" 
+                    value={downtime} 
                     onChange={(e) => setDowntime(parseInt(e.target.value) || 0)}
                   />
                 </div>
                 <div className="space-y-2">
                   <Label>Custo Total (Opcional)</Label>
-                  <Input
-                    type="number"
+                  <Input 
+                    type="number" 
                     placeholder="R$ 0,00"
-                    value={totalCost}
+                    value={totalCost} 
                     onChange={(e) => setTotalCost(parseFloat(e.target.value) || 0)}
                   />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label>Observações Adicionais</Label>
-                <Textarea
+                <Textarea 
                   placeholder="Relate problemas encontrados, peças trocadas, etc."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
@@ -606,12 +637,41 @@ export function MaintenanceExecutionModal({
               </div>
 
               {/* Parts Replacement */}
-              <ReplacementParts
-                parts={parts}
-                onAdd={handleAddPart}
-                onRemove={handleRemovePart}
-                onUpdate={handleUpdatePart}
-              />
+              <div className="space-y-4 pt-4 border-t border-border/50">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-semibold flex items-center gap-2">
+                    <Plus className="h-5 w-5 text-primary" />
+                    Peças Trocadas
+                  </h3>
+                  <Button variant="outline" size="sm" onClick={handleAddPart}>
+                    <Plus className="h-4 w-4 mr-1" /> Adicionar Peça
+                  </Button>
+                </div>
+                <div className="space-y-3">
+                  {parts.map((part, index) => (
+                    <div key={index} className="grid grid-cols-1 sm:grid-cols-4 gap-2 p-3 border rounded-lg bg-secondary/10">
+                      <Input 
+                        placeholder="Nome da Peça" 
+                        value={part.name} 
+                        onChange={(e) => handleUpdatePart(index, 'name', e.target.value)}
+                        className="sm:col-span-2"
+                      />
+                      <Input 
+                        type="number" 
+                        placeholder="Qtd" 
+                        value={part.quantity} 
+                        onChange={(e) => handleUpdatePart(index, 'quantity', parseFloat(e.target.value) || 1)}
+                      />
+                      <Button variant="ghost" size="icon" className="text-destructive self-end" onClick={() => handleRemovePart(index)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                  {parts.length === 0 && (
+                    <p className="text-sm text-muted-foreground italic">Nenhuma peça registrada.</p>
+                  )}
+                </div>
+              </div>
 
               {/* Signature */}
               <div className="space-y-4 pt-4 border-t border-border/50">
@@ -620,9 +680,9 @@ export function MaintenanceExecutionModal({
                   Assinatura Digital
                 </h3>
                 <div className="p-4 border border-dashed rounded-lg bg-muted/20 text-center">
-                  <Input
-                    placeholder="Assine aqui (Nome Completo)"
-                    value={signature}
+                  <Input 
+                    placeholder="Assine aqui (Nome Completo)" 
+                    value={signature} 
                     onChange={(e) => setSignature(e.target.value)}
                     className="max-w-md mx-auto text-center font-serif italic text-lg"
                   />

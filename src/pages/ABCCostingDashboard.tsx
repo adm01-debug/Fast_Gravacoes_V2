@@ -3,7 +3,6 @@ import { Calculator, DollarSign, TrendingUp, Package } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
-import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import { useABCCosts } from '@/hooks/useABCCosts';
 import { ABCCostPoolsCard } from '@/components/abc/ABCCostPoolsCard';
 import { ABCTechniqueChart } from '@/components/abc/ABCTechniqueChart';
@@ -42,15 +41,18 @@ export default function ABCCostingDashboard() {
 
   if (isLoading) {
     return (
-      <MainLayout>
-        <div className="space-y-6 p-6">
-          <div className="flex flex-col gap-2 mb-8">
-            <Skeleton className="h-10 w-64" />
-            <Skeleton className="h-4 w-96" />
-          </div>
-          <DashboardSkeleton rows={6} columns={4} />
+      <div className="space-y-6 p-6">
+        <Skeleton className="h-10 w-64" />
+        <div className="grid grid-cols-4 gap-4">
+          {[...Array(4)].map((_, i) => (
+            <Skeleton key={i} className="h-28" />
+          ))}
         </div>
-      </MainLayout>
+        <div className="grid grid-cols-2 gap-6">
+          <Skeleton className="h-[400px]" />
+          <Skeleton className="h-[400px]" />
+        </div>
+      </div>
     );
   }
 
@@ -59,10 +61,10 @@ export default function ABCCostingDashboard() {
       <Helmet>
         <title>Financial Intelligence | Sistema de Gravação</title>
       </Helmet>
-
+ 
       <div className="space-y-6">
         <Breadcrumbs />
-
+        
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
@@ -120,10 +122,10 @@ export default function ABCCostingDashboard() {
                 <div>
                   <p className="text-sm text-muted-foreground">Custo Unitário Médio</p>
                   <p className="text-2xl font-bold font-display text-amber-500">
-                    {averageUnitCost.toLocaleString('pt-BR', {
-                      style: 'currency',
+                    {averageUnitCost.toLocaleString('pt-BR', { 
+                      style: 'currency', 
                       currency: 'BRL',
-                      minimumFractionDigits: 4
+                      minimumFractionDigits: 4 
                     })}
                   </p>
                 </div>
@@ -169,8 +171,8 @@ export default function ABCCostingDashboard() {
               </div>
             </div>
 
-            <ABCCostPoolsCard
-              costPools={costPools}
+            <ABCCostPoolsCard 
+              costPools={costPools} 
               totalAllocated={totalAllocatedCost}
               onUpdateBudget={(id, budget) => updateCostPoolBudget.mutate({ id, monthly_budget: budget })}
             />
@@ -193,8 +195,8 @@ export default function ABCCostingDashboard() {
                 activityRates={activityRates}
                 onUpdateRate={(data) => updateActivityRate.mutate(data)}
               />
-              <ABCCostPoolsCard
-                costPools={costPools}
+              <ABCCostPoolsCard 
+                costPools={costPools} 
                 totalAllocated={totalAllocatedCost}
                 onUpdateBudget={(id, budget) => updateCostPoolBudget.mutate({ id, monthly_budget: budget })}
               />
