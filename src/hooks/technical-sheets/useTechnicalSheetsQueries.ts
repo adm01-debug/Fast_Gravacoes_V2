@@ -90,6 +90,9 @@ export const useTechnicalSheets = () => {
   return {
     sheets: sheetsQuery.data || [],
     isLoadingSheets: sheetsQuery.isLoading,
+    // Etapa 295: sem o erro aqui, a base de conhecimento mostrava a lista vazia
+    // quando a leitura falhava — igual a "nenhuma ficha cadastrada".
+    sheetsError: sheetsQuery.error,
     categories: categoriesQuery.data || [],
     materials: materialsQuery.data || [],
     refetchSheets: sheetsQuery.refetch
