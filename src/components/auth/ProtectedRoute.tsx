@@ -12,18 +12,7 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
   const { user, role, isLoading } = useAuth();
   const location = useLocation();
 
-  // Remove debug log in production mode
-  if (process.env.NODE_ENV === 'development') {
-    console.log('[ProtectedRoute] Rendering path:', location.pathname, {
-      hasUser: !!user,
-      role,
-      isLoading,
-      allowedRoles
-    });
-  }
-
   if (isLoading) {
-
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center space-y-4">
@@ -35,33 +24,16 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
   }
 
   if (!user) {
-
     return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 
-  // Wait for role to load before checking permissions
-  // role is fetched async after auth, so it may be null briefly
-  if (allowedRoles && role === null) {
-
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center space-y-4">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-          <p className="text-muted-foreground">Verificando permissões...</p>
-        </div>
-      </div>
-    );
-  }
-
   if (allowedRoles && role && !allowedRoles.includes(role)) {
-
     // Redirect to appropriate page based on role
     if (role === 'operator') {
       return <Navigate to="/operator" replace />;
     }
     return <Navigate to="/" replace />;
   }
-
 
   return <>{children}</>;
 }
