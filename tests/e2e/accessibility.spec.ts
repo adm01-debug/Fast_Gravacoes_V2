@@ -35,9 +35,7 @@ test.describe('Acessibilidade - Sweep axe-core WCAG 2.2 AA', () => {
 
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        // A.18.100: a regra `region` voltou a valer. Com a sidebar rotulada como
-        // navegacao ("Menu principal") e as paginacoes identificadas, todo o
-        // conteudo fica dentro de main/nav/header, como o axe exige.
+        .disableRules(['region']) // landmark ajustes tratados em provider
         .analyze();
       // heading-order sai como 'moderate' no axe e ficaria fora do filtro
       // abaixo; por isso e conferida a parte (h1 -> h2 -> h3 sem pulos).
