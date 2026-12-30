@@ -1,20 +1,20 @@
-import { useOperatorEvolution } from '@/hooks/useOperatorEvolution';
+import { useOperatorEvolution } from '@/features/production';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { 
-  LineChart, 
-  Line, 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
+import {
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
   ResponsiveContainer,
   Legend,
   AreaChart,
   Area
-} from 'recharts';
+} from '@/lib/recharts';
 import { TrendingUp, Target, AlertCircle, Package } from 'lucide-react';
 
 interface OperatorPerformanceTabProps {
@@ -23,7 +23,7 @@ interface OperatorPerformanceTabProps {
 
 export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabProps) {
   const { evolutionData, isLoading } = useOperatorEvolution(30);
-  
+
   const operatorData = evolutionData.find(d => d.operatorId === operatorId);
 
   if (isLoading) {
@@ -117,27 +117,49 @@ export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabPro
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-                <XAxis 
-                  dataKey="dateLabel" 
-                  fontSize={10} 
-                  axisLine={false} 
+                <XAxis
+                  dataKey="dateLabel"
+                  fontSize={10}
+                  axisLine={false}
                   tickLine={false}
                   interval={Math.floor(operatorData.dailyData.length / 7)}
                 />
                 <YAxis fontSize={10} axisLine={false} tickLine={false} domain={[0, 100]} />
-                <Tooltip 
+                <Tooltip
                   contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px', fontSize: '12px' }}
                 />
-                <Area 
-                  type="monotone" 
-                  dataKey="efficiencyScore" 
+                <Area
+                  type="monotone"
+                  dataKey="efficiencyScore"
                   name="Eficiência (%)"
-                  stroke="#3b82f6" 
-                  fillOpacity={1} 
-                  fill="url(#colorEff)" 
+                  stroke="#3b82f6"
+                  fillOpacity={1}
+                  fill="url(#colorEff)"
                 />
               </AreaChart>
             </ResponsiveContainer>
+{/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+              <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+                <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  Ver dados em tabela
+                </summary>
+                <div className="overflow-x-auto px-3 pb-3">
+                  <table className="w-full text-[10px]">
+                    <caption className="sr-only">Eficiencia diaria do operador</caption>
+                    <thead>
+                      <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Eficiência (%)</th></tr>
+                    </thead>
+                    <tbody>
+                      {(operatorData.dailyData || []).map((d) => (
+                        <tr key={`tab-${d.dateLabel}`} className="border-t border-white/5">
+                          <th scope="row" className="py-1 text-left font-bold">{d.dateLabel}</th>
+                          <td className="py-1 text-right">{Number(d.efficiencyScore).toFixed(1)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
           </div>
         </CardContent>
       </Card>
@@ -156,7 +178,7 @@ export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabPro
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
                   <XAxis dataKey="dateLabel" fontSize={10} axisLine={false} tickLine={false} interval={7} />
                   <YAxis fontSize={10} axisLine={false} tickLine={false} />
-                  <Tooltip 
+                  <Tooltip
                     contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px', fontSize: '12px' }}
                   />
                   <Bar dataKey="piecesProduced" name="Produzidas" fill="#10b981" stackId="a" radius={[0, 0, 0, 0]} />
@@ -165,6 +187,29 @@ export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabPro
                 </BarChart>
               </ResponsiveContainer>
             </div>
+{/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+              <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+                <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  Ver dados em tabela
+                </summary>
+                <div className="overflow-x-auto px-3 pb-3">
+                  <table className="w-full text-[10px]">
+                    <caption className="sr-only">Produzidas e perdas por dia</caption>
+                    <thead>
+                      <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Produzidas</th><th scope="col" className="py-1 text-right">Perdas</th></tr>
+                    </thead>
+                    <tbody>
+                  {(operatorData.dailyData || []).map((d) => (
+                    <tr key={`tab-${d.dateLabel}`} className="border-t border-white/5">
+                      <th scope="row" className="py-1 text-left font-bold">{d.dateLabel}</th>
+                      <td className="py-1 text-right">{d.piecesProduced}</td>
+                      <td className="py-1 text-right">{d.piecesLost}</td>
+                    </tr>
+                  ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
           </CardContent>
         </Card>
 
@@ -181,20 +226,42 @@ export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabPro
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
                   <XAxis dataKey="dateLabel" fontSize={10} axisLine={false} tickLine={false} interval={7} />
                   <YAxis fontSize={10} axisLine={false} tickLine={false} />
-                  <Tooltip 
+                  <Tooltip
                     contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px', fontSize: '12px' }}
                   />
-                  <Line 
-                    type="monotone" 
-                    dataKey="lossRate" 
+                  <Line
+                    type="monotone"
+                    dataKey="lossRate"
                     name="Taxa de Perda (%)"
-                    stroke="#ef4444" 
+                    stroke="#ef4444"
                     strokeWidth={2}
                     dot={false}
                   />
                 </LineChart>
               </ResponsiveContainer>
             </div>
+{/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+              <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+                <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  Ver dados em tabela
+                </summary>
+                <div className="overflow-x-auto px-3 pb-3">
+                  <table className="w-full text-[10px]">
+                    <caption className="sr-only">Taxa de perda por dia</caption>
+                    <thead>
+                      <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Taxa de perda (%)</th></tr>
+                    </thead>
+                    <tbody>
+                  {(operatorData.dailyData || []).map((d) => (
+                    <tr key={`tab-${d.dateLabel}`} className="border-t border-white/5">
+                      <th scope="row" className="py-1 text-left font-bold">{d.dateLabel}</th>
+                      <td className="py-1 text-right">{Number(d.lossRate).toFixed(2)}</td>
+                    </tr>
+                  ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
           </CardContent>
         </Card>
       </div>
