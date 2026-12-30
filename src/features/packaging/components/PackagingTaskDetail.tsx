@@ -2,14 +2,11 @@ import { useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { StoredEvidenceLink } from '@/components/common/StoredEvidenceLink';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Printer } from 'lucide-react';
-import { useAuth } from '@/features/auth';
 import { usePackagingTask } from '../hooks/usePackagingTask';
 import { usePackagingSettings, computeSla } from '../hooks/usePackagingSettings';
-import { usePackagingSlaOverrides } from '../hooks/usePackagingSlaOverrides';
 import { DefectTriageForm } from './DefectTriageForm';
 import { PackagingRegisterForm } from './PackagingRegisterForm';
 import { DEFECT_TYPE_LABELS, DECISION_LABELS, SEVERITY_LABELS, TASK_STATUS_LABELS } from '../types/packaging.schema';
@@ -26,13 +23,11 @@ interface Props {
 
 export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
   const { task, defects, isLoading, assign, changeStatus, registerPackaging, recordDefect } = usePackagingTask(taskId);
-  const { isCoordinator, isManager, isAdmin } = useAuth();
   const { data: settings } = usePackagingSettings();
-  const { data: overrides } = usePackagingSlaOverrides();
   const [showLabel, setShowLabel] = useState(false);
   const [showDelay, setShowDelay] = useState(false);
 
-  const sla = task && settings ? computeSla(task, settings, overrides) : null;
+  const sla = task && settings ? computeSla(task, settings) : null;
   const isOverdue = sla?.level === 'overdue';
 
   const handleReadyToShip = () => {
@@ -71,21 +66,10 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
               </div>
             </div>
 
-            {!task.assigned_to && task.status !== 'on_hold' && (
+            {!task.assigned_to && (
               <Button className="w-full" onClick={() => assign.mutate()} disabled={assign.isPending}>
                 Assumir tarefa
               </Button>
-            )}
-            {!task.assigned_to && task.status === 'on_hold' && (
-              isCoordinator || isManager || isAdmin ? (
-                <Button className="w-full" onClick={() => assign.mutate()} disabled={assign.isPending}>
-                  Assumir tarefa
-                </Button>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  Tarefa em espera — aguardando coordenador.
-                </p>
-              )
             )}
 
             <Tabs defaultValue="triage">
@@ -163,9 +147,9 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
                         </p>
                       )}
                       {d.photo_url && (
-                        <StoredEvidenceLink stored={d.photo_url} bucket="production-photos" className="text-xs text-primary underline mt-1 inline-block">
+                        <a href={d.photo_url} target="_blank" rel="noreferrer" className="text-xs text-primary underline mt-1 inline-block">
                           Ver foto
-                        </StoredEvidenceLink>
+                        </a>
                       )}
                     </div>
                   ))
@@ -189,24 +173,6 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
                   approvedQuantity: task.approved_quantity,
                   packagedAt: null,
                   destination: task.jobs?.client ?? null,
-                }}
-              />
-            )}
-
-            {task && (
-              <DelayReasonDialog
-                open={showDelay}
-                onOpenChange={setShowDelay}
-                slaLabel={sla ? `Elapsed ${sla.elapsedHours}h / SLA ${sla.slaHours}h.` : ''}
-                submitting={changeStatus.isPending}
-                onConfirm={async (values) => {
-                  await changeStatus.mutateAsync({
-                    status: 'ready_to_ship',
-                    delay_reason: values.delay_reason,
-                    delay_category: values.delay_category,
-                    was_overdue: true,
-                  });
-                  setShowDelay(false);
                 }}
               />
             )}
