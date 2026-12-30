@@ -127,6 +127,9 @@ const buttonVariants = cva(
         "icon-xs": "h-6 w-6 rounded-md [&_svg]:size-3 max-md:min-h-11 max-md:min-w-11",
         "icon-sm": "h-8 w-8 rounded-md [&_svg]:size-3.5 max-md:min-h-11 max-md:min-w-11",
         "icon-lg": "h-12 w-12 rounded-lg [&_svg]:size-5",
+        // A.18.103: alvo de 56px para o quiosque no chao de fabrica, operado em
+        // pe e de luva (44px da variante icon e pequeno para toque rapido).
+        kiosk: "h-14 w-14 rounded-xl [&_svg]:size-6",
       },
       shimmer: {
         true: "relative overflow-hidden",

@@ -114,4 +114,21 @@ describe('jobsService.update — concorrência otimista (etapa 237)', () => {
     ]);
     expect(estado.payload?.status).toBe('finished');
   });
+
+  // A.18.75: Desfazer do Kanban precisa devolver o job ao estado anterior
+  // inteiro (status + cronometro + operador), nao so o rotulo da coluna.
+  it('restore devolve status, inicio, fim e operador do estado anterior', async () => {
+    await jobsService.updateStatus('job-1', 'scheduled', undefined, {
+      expectedUpdatedAt: MARCA,
+      restore: { actual_start_time: null, actual_end_time: null, operator_id: null },
+    });
+
+    expect(estado.payload).toMatchObject({
+      status: 'scheduled',
+      actual_start_time: null,
+      actual_end_time: null,
+      operator_id: null,
+    });
+    expect(estado.filtros).toContainEqual(['updated_at', MARCA]);
+  });
 });
