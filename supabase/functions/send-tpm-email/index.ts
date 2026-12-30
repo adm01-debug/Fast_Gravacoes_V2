@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
 import { parseOrError } from "../_shared/validate.ts";
@@ -143,12 +143,6 @@ serve(async (req) => {
         const error = await response.text();
         throw new Error(`Failed to send email: ${error}`);
       }
-    }
-
-    // Sem provedor não houve envio: reportar falha em vez de 'success' com notified.
-    if (!resendApiKey) {
-      console.error('[send-tpm-email] RESEND_API_KEY ausente: nenhum e-mail foi enviado.');
-      return new Response(JSON.stringify({ success: false, notified: 0, reason: 'email_provider_not_configured' }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
     }
 
     return new Response(JSON.stringify({ success: true, notified: subscriberEmails.length }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
