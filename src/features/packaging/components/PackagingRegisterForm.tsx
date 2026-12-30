@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId } from "react";
 import { useForm } from 'react-hook-form';
 import { Monitor } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -20,19 +20,30 @@ interface Props {
 
 const DEFAULT_TYPES = ['caixa', 'saco', 'envelope', 'pallet'];
 
-export function PackagingRegisterForm({ received, defaultPackageTypes = DEFAULT_TYPES, onSubmit, submitting, onScaleWeight }: Props) {
+export function PackagingRegisterForm({ received, defaultPackageTypes, onSubmit, submitting, onScaleWeight }: Props) {
   const campoUid = useId();
   const { playSound } = useSoundFeedback();
+  // A lista oficial vem de packaging_settings.package_types; DEFAULT_TYPES so
+  // cobre o banco sem a linha de configuracao (ou com a lista vazia).
+  const tiposDeEmbalagem = defaultPackageTypes?.length ? defaultPackageTypes : DEFAULT_TYPES;
   const form = useForm<PackagingRegisterFormInput, unknown, PackagingRegisterForm>({
     resolver: zodResolver(packagingRegisterFormSchema),
     defaultValues: {
-      package_type: defaultPackageTypes[0],
+      package_type: tiposDeEmbalagem[0],
       packages_count: 1,
       total_weight_kg: undefined,
       approved_quantity: received,
       notes: '',
     },
   });
+
+  // A lista do banco pode chegar depois do primeiro render: se o tipo escolhido
+  // nao estiver mais nela, volta para o primeiro da lista.
+  useEffect(() => {
+    if (!tiposDeEmbalagem.includes(form.getValues('package_type'))) {
+      form.setValue('package_type', tiposDeEmbalagem[0]);
+    }
+  }, [tiposDeEmbalagem, form]);
 
   return (
     <form 
@@ -56,7 +67,7 @@ export function PackagingRegisterForm({ received, defaultPackageTypes = DEFAULT_
           >
             <SelectTrigger id={`${campoUid}-1`}><SelectValue /></SelectTrigger>
             <SelectContent>
-              {defaultPackageTypes.map(t => (
+              {tiposDeEmbalagem.map(t => (
                 <SelectItem key={t} value={t}>{t}</SelectItem>
               ))}
             </SelectContent>

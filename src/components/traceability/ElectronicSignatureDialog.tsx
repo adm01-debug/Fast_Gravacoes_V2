@@ -155,7 +155,7 @@ export function ElectronicSignatureDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button onClick={handleConfirm} disabled={isSubmitting} className="gap-2">
+          <Button onClick={handleConfirm} disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="gap-2">
             {isSubmitting ? "Processando..." : actionLabel}
           </Button>
         </DialogFooter>

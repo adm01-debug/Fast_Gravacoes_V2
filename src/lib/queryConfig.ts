@@ -16,6 +16,8 @@ export const STALE_TIMES = {
 // Shared Query Keys to avoid duplication
 export const QUERY_KEYS = {
   JOBS: ['jobs'],
+  // FAST[17]: historico da primeira peca de cada OS e a fila de aprovacao.
+  FIRST_PIECE: ['first-piece-approvals'],
   // Distinct from JOBS: jobsService.getAll({ recentOnly: true }) returns a
   // different result set (unfinished + last 30 days only) than the plain
   // JOBS key's full history. They must never share a cache entry — whichever

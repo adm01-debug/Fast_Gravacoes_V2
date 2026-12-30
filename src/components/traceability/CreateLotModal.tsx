@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useCallback, useId } from "react";
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
+import { useDirtyForm } from '@/contexts/DirtyFormContext';
 
 export interface NewLotState {
   lot_number: string;
@@ -26,15 +27,32 @@ interface CreateLotModalProps {
   jobs: Array<{ id: string; order_number: string; client: string }> | undefined;
   onCreateLot: () => void;
   isPending: boolean;
+  /** Estado em branco do pai: o guard compara com ele e o "sair sem salvar" volta para ele. */
+  valorInicial?: NewLotState;
 }
 
-export function CreateLotModal({ open, onOpenChange, newLot, setNewLot, jobs, onCreateLot, isPending }: CreateLotModalProps) {
+export function CreateLotModal({ open, onOpenChange, newLot, setNewLot, jobs, onCreateLot, isPending, valorInicial }: CreateLotModalProps) {
   const campoUid = useId();
   const generateLotNumber = () => {
     const date = format(new Date(), 'yyyyMMdd');
     const random = Math.random().toString(36).substring(2, 6).toUpperCase();
     return `LOT-${date}-${random}`;
   };
+
+  // A.18.43: lote digitado pela metade era descartado ao sair da tela.
+  const sujo =
+    !!valorInicial &&
+    (newLot.lot_number !== valorInicial.lot_number ||
+      newLot.product_name !== valorInicial.product_name ||
+      newLot.quantity !== valorInicial.quantity ||
+      newLot.job_id !== valorInicial.job_id ||
+      newLot.production_date !== valorInicial.production_date ||
+      newLot.expiration_date !== valorInicial.expiration_date ||
+      newLot.notes !== valorInicial.notes);
+  const descartar = useCallback(() => {
+    if (valorInicial) setNewLot({ ...valorInicial });
+  }, [valorInicial, setNewLot]);
+  useDirtyForm(open && sujo, descartar);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
