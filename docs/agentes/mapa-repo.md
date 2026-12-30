@@ -60,9 +60,15 @@ Respeite o esquema do módulo que você está tocando.
 | Item | O que faz |
 |---|---|
 | `audit-gate.mjs` | `npm audit` com allowlist por advisory; roda no CI e no deploy |
+| `automation.mjs` + `automation.config.json` | Kit de automação local (`npm run automation:*`): doctor, test, check, heal, nightly, graph, status, hooks. Suites em `testSuites` (`docs/AUTOMACAO_LOCAL.md`) |
+| `graphify-local.mjs` | Motor de grafo local disparado por `automation:graph`; saída em `graphify-local-out/` |
+| `inventario/` | `npm run inventario:*` — gera rotas, edges e banco (`gerar-*.mjs`, com `.unit.mjs`) |
+| `maintenance/` · `autofix/` · `audit/` · `rotina/` · `sync/` | Rotinas do kit de automação (cada pasta tem `README.md`); `npm run automation:test` roda as suites |
+| `ci/` | Checks do pipeline: `github-settings-guard.mjs`, `render-workflow-docs.mjs`, `branch-podaveis.mjs`, `actions-kpi.mjs`, `check-tracker.mjs`, `check-npm-pins.mjs`, `check-realtime-publication.mjs`, `check-auth-reset-config.mjs`, `check-claude-md-integrity.mjs`, `aguardar-backend.mjs`, `verificar-backend.mjs`, `inject-sw-version.mjs` (todos com `.unit.mjs`/`.test.mjs`) |
+| `check-navigation.mjs` · `check-contrast.mjs` · `check-trail-writes.mjs` · `check-unused-baseline.mjs` · `job-triggers.mjs` | Checks de qualidade dos `quality:*`. Runners: `test:scripts` (`scripts/*.test.mjs` + `scripts/ci/*.test.mjs`), `ci:test` (`scripts/ci/*.unit.mjs`), `inventario:test` (`scripts/inventario/*.unit.mjs`) e `automation:test` (suites do `automation.config.json`) |
 | `check-any-baseline.mjs` | Ratchet de `any` (`npm run quality:any`, hook `pre-commit`) |
 | `bundle-report.mjs` · `bundle-diff.mjs` · `bundle.test.mjs` | Relatório/diff de bundle e budgets (`npm run test:scripts`; não roda em CI) |
-| `rls-regression.mjs` | Teste negativo de RLS contra produção (job do CI) |
+| `rls-regression.mjs` | Teste negativo de RLS contra produção (job do CI); está listado também nos checks do `quality:*` |
 | `graphify.mjs` + `graphify/` | Todos os `npm run graph:*` (frontend Node + pipeline Python) |
 | `ci/check-claude-md-integrity.mjs` | Garante que `AGENTS.md` + `docs/agentes/` não foram apagados ou esvaziados |
 | `ai-context/` | Produtor da fonte "código" do contexto (`gerar.mjs`, zero deps) |

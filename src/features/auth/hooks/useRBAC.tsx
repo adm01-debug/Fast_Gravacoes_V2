@@ -66,7 +66,10 @@ export function useRBAC(options?: { enabled?: boolean }): RBACResult {
         const { data, error } = await supabase
           .from('role_permissions')
           .select('permission')
-          .eq('role', role);
+          .eq('role', role)
+          // A.17.3: is_granted e a forma de revogar sem apagar a linha; sem o
+          // filtro, permissao marcada como nao concedida continuava valendo.
+          .eq('is_granted', true);
         if (cancelled) return;
         if (error) throw error;
         // Banco e a fonte primaria da autorizacao (tela de permissoes tem efeito real).
