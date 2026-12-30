@@ -25,6 +25,18 @@ describe('usePagination', () => {
     expect(result.current.page).toBe(1);
   });
 
+  it('voltar ao filtro anterior não restaura a página antiga', () => {
+    const { result, rerender } = renderHook(
+      ({ key }) => usePagination(makeItems(45), { initialPageSize: 20, resetKey: key }),
+      { initialProps: { key: 'a' } },
+    );
+    act(() => result.current.setPage(3));
+    rerender({ key: 'b' });
+    rerender({ key: 'a' });
+    expect(result.current.page).toBe(1);
+    expect(result.current.pageItems[0].id).toBe(1);
+  });
+
   it('puxa a pagina para dentro do intervalo quando a lista encolhe', () => {
     const { result, rerender } = renderHook(
       ({ items }) => usePagination(items, { initialPageSize: 20 }),
