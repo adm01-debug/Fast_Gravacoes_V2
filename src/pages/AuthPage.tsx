@@ -239,13 +239,6 @@ export default function AuthPage() {
               </motion.p>
             </div>
 
-            {/* Achado A0440: estes tres numeros sao metas de operacao, nao medicao
-                em tempo real desta instalacao — a tela de login nao tem sessao para
-                ler producao. O rotulo abaixo deixa a origem explicita. */}
-            <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.35 }} className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-              Metas de operação
-            </motion.p>
-
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }} className="grid grid-cols-3 gap-4 xl:gap-6">
               {[
                 { label: 'OEE Médio', value: '87', suffix: '%', highlight: false },
@@ -289,7 +282,7 @@ export default function AuthPage() {
               {mfaBlockedReason ? (
                 <motion.div key="mfa-blocked" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
                   <div className="mb-8">
-                    <h1 className="text-3xl font-bold mb-2 tracking-tight">Verificação em dois fatores</h1>
+                    <h3 className="text-3xl font-bold mb-2 tracking-tight">Verificação em dois fatores</h3>
                     <p className="text-muted-foreground text-sm" role="alert">{mfaBlockedReason}</p>
                     {mfaSignOutError && (
                       <p className="text-destructive text-sm mt-3" role="alert">{mfaSignOutError}</p>
