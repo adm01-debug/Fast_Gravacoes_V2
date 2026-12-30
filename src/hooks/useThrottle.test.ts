@@ -1,52 +1,84 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-
 import { useThrottle } from './useThrottle';
 
 describe('useThrottle', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
-
-  it('should return initial value immediately', () => {
-    const { result } = renderHook(() => useThrottle('initial', 500));
-    expect(result.current).toBe('initial');
+  beforeEach(() => {
+    vi.useFakeTimers();
   });
 
-  it('should throttle value updates', () => {
-    const { result, rerender } = renderHook(
-      ({ value, delay }) => useThrottle(value, delay),
-      { initialProps: { value: 'a', delay: 500 } }
-    );
-
-    rerender({ value: 'b', delay: 500 });
-    expect(result.current).toBe('a');
-
-    act(() => { vi.advanceTimersByTime(500); });
-    expect(result.current).toBe('b');
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
-  it('should update immediately on first call', () => {
-    const { result, rerender } = renderHook(
-      ({ value, delay }) => useThrottle(value, delay),
-      { initialProps: { value: 'initial', delay: 500 } }
-    );
+  it('executa na hora e descarta as chamadas dentro da janela (sem trailing)', () => {
+    const espiao = vi.fn();
+    const { result } = renderHook(() => useThrottle(espiao, 100));
 
-    expect(result.current).toBe('initial');
+    act(() => {
+      result.current();
+    });
+    act(() => {
+      result.current();
+      result.current();
+    });
+
+    expect(espiao).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    // Janela sem trailing: chamadas extras nao viram disparo atrasado.
+    expect(espiao).toHaveBeenCalledTimes(1);
   });
 
-  it('should handle rapid updates', () => {
-    const { result, rerender } = renderHook(
-      ({ value, delay }) => useThrottle(value, delay),
-      { initialProps: { value: 'a', delay: 500 } }
-    );
+  it('volta a executar depois da janela', () => {
+    const espiao = vi.fn();
+    const { result } = renderHook(() => useThrottle(espiao, 100));
 
-    rerender({ value: 'b', delay: 500 });
-    rerender({ value: 'c', delay: 500 });
-    rerender({ value: 'd', delay: 500 });
+    act(() => {
+      result.current();
+    });
+    act(() => {
+      vi.advanceTimersByTime(101);
+    });
+    act(() => {
+      result.current();
+    });
 
-    expect(result.current).toBe('a');
+    expect(espiao).toHaveBeenCalledTimes(2);
+  });
 
-    act(() => { vi.advanceTimersByTime(500); });
-    expect(result.current).toBe('d');
+  it('com trailing ligado dispara uma vez no fim da janela', () => {
+    const espiao = vi.fn();
+    const { result } = renderHook(() => useThrottle(espiao, 100, { trailing: true }));
+
+    act(() => {
+      result.current();
+    });
+    act(() => {
+      result.current();
+    });
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+
+    expect(espiao).toHaveBeenCalledTimes(2);
+  });
+
+  it('limpa o temporal pendente no unmount', () => {
+    const espiao = vi.fn();
+    const { result, unmount } = renderHook(() => useThrottle(espiao, 100, { trailing: true }));
+
+    act(() => {
+      result.current();
+      result.current();
+    });
+    unmount();
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+
+    expect(espiao).toHaveBeenCalledTimes(1);
   });
 });
