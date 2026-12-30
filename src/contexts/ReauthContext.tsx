@@ -8,9 +8,6 @@ import { Label } from '@/components/ui/label';
 import { Loader2, Lock, Shield } from 'lucide-react';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
-// A.16.96: o helper de trilha de seguranca existia sem uso neste ponto e as
-// duas chamadas duplicavam o corpo da edge function security-alert.
-import { logSecurityEvent } from '@/features/admin/hooks/useSecurityEvents';
 
 type SensitiveAction =
   | 'change_password'
@@ -141,8 +138,14 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
       // Verify password without touching the shared client's session (keeps AAL2).
             await verifyPassword(user.email, password, user.id);
 
-      // Log security event (etapa 218: a trilha so aceita escrita da edge function)
-      await logSecurityEvent('reauth_success', 'info', { action: currentAction });
+      // Log security event
+      await supabase.from('security_events').insert({
+        event_type: 'reauth_success',
+        severity: 'info',
+        user_id: user.id,
+        user_email: user.email,
+        details: { action: currentAction },
+      });
 
       setLastReauthAt(new Date());
       setReauthOwnerId(user.id);
@@ -159,7 +162,13 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
 
       // Log failed attempt
       const { data: { user } } = await supabase.auth.getUser();
-      await logSecurityEvent('reauth_failed', 'warning', { action: currentAction });
+      await supabase.from('security_events').insert({
+        event_type: 'reauth_failed',
+        severity: 'warning',
+        user_id: user?.id,
+        user_email: user?.email,
+        details: { action: currentAction },
+      });
     } finally {
       setIsLoading(false);
     }
