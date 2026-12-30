@@ -200,7 +200,7 @@ export function TPMExecutionHistory() {
           </div>
         ) : filteredRecords.length > 0 ? (
           <div className="rounded-xl border border-border/50 overflow-hidden shadow-sm">
-            <Table>
+            <Table caption="Historico de execucoes de TPM">
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <TableHead className="w-[40px]"></TableHead>
