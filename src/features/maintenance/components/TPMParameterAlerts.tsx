@@ -3,7 +3,7 @@ import { Zap, AlertTriangle, CheckCircle } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/features/auth';
@@ -221,24 +221,24 @@ export function TPMParameterAlerts() {
                     onChange={(e) => setEvidenceUrl(e.target.value)}
                   />
                   <div className="flex justify-end gap-2">
-                    <Button
+                    <LoadingButton
                       size="sm"
                       variant="ghost"
                       className="h-8 text-xs"
-                      disabled={isSaving}
+                      isLoading={isSaving}
                       onClick={closeResolveForm}
                     >
                       Cancelar
-                    </Button>
-                    <Button
+                    </LoadingButton>
+                    <LoadingButton
                       size="sm"
                       className="h-8 text-xs"
-                      disabled={isSaving}
+                      isLoading={isSaving}
                       onClick={() => resolveAlert(alert.id)}
                     >
                       <CheckCircle className="h-3 w-3 mr-1" />
                       {isSaving ? 'Registrando...' : 'Confirmar baixa'}
-                    </Button>
+                    </LoadingButton>
                   </div>
                 </div>
               ) : (
