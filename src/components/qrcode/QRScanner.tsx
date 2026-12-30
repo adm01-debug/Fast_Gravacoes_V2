@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { logger } from "@/lib/logger";
 import {
   Camera,
   CameraOff,
@@ -12,15 +10,12 @@ import {
   Pause,
   CheckCircle2,
   Loader2,
-  QrCode,
-  ExternalLink,
-  Boxes,
-  AlertTriangle
+  QrCode
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/features/auth";
-import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { useOfflineSync } from "@/hooks/useOfflineSync";
 
 interface ScannedJob {
   id: string;
@@ -33,26 +28,11 @@ interface ScannedJob {
   produced_quantity: number | null;
 }
 
-// A.6.32 — a etiqueta de estoque (`{type:'inventory'}`, gerada por
-// QRLabelModal e BatchQRLabelModal) era recusada como "QR Code inválido":
-// o sistema gerava uma etiqueta que ele mesmo não sabia ler.
-interface ScannedInventoryItem {
-  id: string;
-  name: string;
-  category: string;
-  unit: string;
-  current_stock: number;
-  min_stock_level: number;
-  location: string | null;
-  is_active: boolean;
-}
-
 export const QRScanner = () => {
   const { user } = useAuth();
-  const { isOnline, recordQRScanOffline, updateJobOffline, getCachedJobs } = useOfflineSyncContext();
+  const { isOnline, recordQRScanOffline, updateJobOffline, getCachedJobs } = useOfflineSync();
   const [isScanning, setIsScanning] = useState(false);
   const [scannedJob, setScannedJob] = useState<ScannedJob | null>(null);
-  const [scannedItem, setScannedItem] = useState<ScannedInventoryItem | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const scannerRef = useRef<Html5Qrcode | null>(null);
@@ -64,14 +44,13 @@ export const QRScanner = () => {
       const deviceInfo = navigator.userAgent;
       await recordQRScanOffline(jobId, user.id, action, deviceInfo);
     } catch (error) {
-      logger.warn('Falha ao registrar leitura de QR offline', error, 'QRScanner');
     }
   };
 
   useEffect(() => {
     return () => {
       if (scannerRef.current?.isScanning) {
-        scannerRef.current.stop().catch((e) => logger.debug('Parada do scanner no cleanup', e, 'QRScanner'));
+        scannerRef.current.stop().catch(() => {});
       }
     };
   }, []);
@@ -102,104 +81,27 @@ export const QRScanner = () => {
       }
       setIsScanning(false);
     } catch (error) {
-      logger.warn('Falha ao parar o leitor de QR', error, 'QRScanner');
     }
   };
 
   const onScanSuccess = async (decodedText: string) => {
     try {
-      // JobQRCode emite a URL `${origin}/track?q=<orderNumber>&j=<jobId>`;
-      // o formato legado é JSON {"type":"job","id":...}.
-      // `j=` tem prioridade: identifica o job exato. `q=` (QRs antigos) cai
-      // na busca por order_number, que pode casar com mais de um job.
-      let jobId: string | null = null;
-      let orderNumber: string | null = null;
-      try {
-        const data = JSON.parse(decodedText);
-        if (data.type === "inventory" && data.id) {
-          await stopScanner();
-          setIsLoading(true);
-          const { data: item, error } = await supabase
-            .from("inventory_items")
-            .select("id, name, category, unit, current_stock, min_stock_level, location, is_active")
-            .eq("id", data.id)
-            .maybeSingle();
-          if (error) throw error;
-          if (!item) {
-            toast.error("Item de estoque não encontrado");
-            setIsLoading(false);
-            return;
-          }
-          if (!item.is_active) {
-            toast.error(`Item ${item.name} está desativado no estoque`);
-            setIsLoading(false);
-            return;
-          }
-          setScannedItem(item);
-          toast.success(`Item ${item.name} identificado!`);
-          setIsLoading(false);
-          return;
-        }
-        if (data.type !== "job" || !data.id) {
-          toast.error("QR Code inválido");
-          return;
-        }
-        jobId = data.id;
-      } catch {
-        const jMatch = decodedText.match(/[?&]j=([^&]+)/);
-        if (jMatch) {
-          jobId = decodeURIComponent(jMatch[1]);
-        } else {
-          const match = decodedText.match(/[?&]q=([^&]+)/);
-          if (!match) {
-            toast.error("QR Code inválido");
-            return;
-          }
-          orderNumber = decodeURIComponent(match[1]);
-        }
+      const data = JSON.parse(decodedText);
+      if (data.type !== "job" || !data.id) {
+        toast.error("QR Code inválido");
+        return;
       }
-
       await stopScanner();
       setIsLoading(true);
 
       let job;
       if (isOnline) {
-        if (jobId) {
-          const { data: res, error } = await supabase.from("jobs").select("*").eq("id", jobId).maybeSingle();
-          if (error) throw error;
-          job = res;
-        } else {
-          // order_number não é único: dois jobs podem dividir o mesmo
-          // pedido. QR legado ambíguo é rejeitado em vez de escolher um.
-          const { data: res, error } = await supabase
-            .from("jobs")
-            .select("*")
-            .eq("order_number", orderNumber ?? "")
-            .order("created_at", { ascending: false })
-            .limit(2);
-          if (error) throw error;
-          if (res && res.length > 1) {
-            // QR legado sem `j=` é ambíguo: escolher um job arbitrário
-            // poderia levar o operador a iniciar/pausar o job errado.
-            toast.error(`Pedido ${orderNumber} tem ${res.length}+ jobs — escaneie a etiqueta da máquina (com j=) ou selecione o job manualmente`);
-            setIsLoading(false);
-            return;
-          }
-          job = res?.[0] ?? null;
-        }
+        const { data: res, error } = await supabase.from("jobs").select("*").eq("id", data.id).maybeSingle();
+        if (error) throw error;
+        job = res;
       } else {
-        const cached = getCachedJobs() as unknown as ScannedJob[];
-        if (jobId) {
-          job = cached.find(j => j.id === jobId);
-        } else {
-          const matches = cached.filter(j => j.order_number === orderNumber);
-          if (matches.length > 1) {
-            toast.error(`Pedido ${orderNumber} tem ${matches.length}+ jobs — sem desambiguação offline; selecione o job manualmente`);
-            setIsLoading(false);
-            return;
-          }
-          job = matches[0] ?? null;
-        }
+        const cached = getCachedJobs() as ScannedJob[];
+        job = cached.find(j => j.id === data.id);
       }
 
       if (!job) {
@@ -222,19 +124,16 @@ export const QRScanner = () => {
     if (!scannedJob) return;
     setActionLoading(true);
     try {
-      const { error: updateError } = await updateJobOffline(scannedJob.id, {
+      await updateJobOffline(scannedJob.id, {
         status,
         ...(status === "production" ? { actual_start_time: new Date().toISOString() } : {}),
         ...(status === "finished" ? { actual_end_time: new Date().toISOString() } : {})
       });
-      // Etapa 283 — transicao invalida (ex.: OS ja concluida) volta como erro;
-      // antes o toast de sucesso aparecia de qualquer jeito.
-      if (updateError) throw updateError;
       await recordScan(scannedJob.id, action);
       setScannedJob({ ...scannedJob, status });
       toast.success(status === "production" ? "Produção iniciada!" : status === "paused" ? "Produção pausada!" : "Produção finalizada!");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Erro ao atualizar status");
+      toast.error("Erro ao atualizar status");
     } finally {
       setActionLoading(false);
     }
@@ -256,38 +155,7 @@ export const QRScanner = () => {
     <Card className="w-full max-w-md mx-auto glass-card border-border/50">
       <CardHeader><CardTitle className="flex items-center gap-2"><QrCode className="h-5 w-5 text-primary" />Scanner de Produção</CardTitle></CardHeader>
       <CardContent className="space-y-4">
-        {scannedItem ? (
-          <div className="space-y-4">
-            <div className="p-4 bg-muted/30 rounded-lg space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium flex items-center gap-2"><Boxes className="h-4 w-4" />Estoque</span>
-                {scannedItem.current_stock <= scannedItem.min_stock_level
-                  ? <Badge variant="destructive" className="gap-1"><AlertTriangle className="h-3 w-3" />Abaixo do mínimo</Badge>
-                  : <Badge variant="secondary">Estoque ok</Badge>}
-              </div>
-              <p className="text-sm text-foreground font-medium">{scannedItem.name}</p>
-              <p className="text-xs text-muted-foreground">{scannedItem.category} · {scannedItem.unit}</p>
-              <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t border-border/50">
-                <span>Saldo: {scannedItem.current_stock} {scannedItem.unit}</span>
-                <span>Mínimo: {scannedItem.min_stock_level} {scannedItem.unit}</span>
-              </div>
-              {scannedItem.location && (
-                <p className="text-xs text-muted-foreground">Local: {scannedItem.location}</p>
-              )}
-              {/* A pagina de estoque exige permissao inventory:read; quem nao
-                  tem continua vendo saldo pela etiqueta, sem link que quebra. */}
-              <Button asChild variant="link" size="sm" className="h-auto p-0 text-xs">
-                <Link to={`/inventory?q=${encodeURIComponent(scannedItem.name)}`}>
-                  <ExternalLink className="h-3 w-3 mr-1" />
-                  Abrir o item no estoque
-                </Link>
-              </Button>
-            </div>
-            <Button onClick={() => { setScannedItem(null); startScanner(); }} variant="outline" className="w-full">
-              <QrCode className="h-4 w-4 mr-2" />Escanear Outro
-            </Button>
-          </div>
-        ) : !scannedJob ? (
+        {!scannedJob ? (
           <>
             <div ref={containerRef} id="qr-reader" className="w-full aspect-square bg-muted/50 rounded-lg overflow-hidden relative">
               {!isScanning && (<div className="absolute inset-0 flex flex-col items-center justify-center gap-4"><Camera className="h-16 w-16 text-muted-foreground/50" /><p className="text-sm text-muted-foreground">Clique para iniciar o scanner</p></div>)}
@@ -304,15 +172,6 @@ export const QRScanner = () => {
               <p className="text-sm text-foreground font-medium">{scannedJob.product}</p>
               <p className="text-sm text-muted-foreground">{scannedJob.client}</p>
               <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t border-border/50"><span>Quantidade: {scannedJob.quantity}</span><span>Produzido: {scannedJob.produced_quantity || 0}</span></div>
-              {/* Deep link: abre o quadro ja filtrado pela OS lida. O leitor
-                  antigo so mostrava o cartao resumido e obrigava o operador a
-                  procurar a mesma OS de novo pelo numero. */}
-              <Button asChild variant="link" size="sm" className="h-auto p-0 text-xs">
-                <Link to={`/kanban?os=${encodeURIComponent(scannedJob.order_number)}`}>
-                  <ExternalLink className="h-3 w-3 mr-1" />
-                  Abrir a OS no quadro
-                </Link>
-              </Button>
             </div>
             <div className="grid grid-cols-2 gap-2">
               {['queue', 'scheduled'].includes(scannedJob.status) ? (
