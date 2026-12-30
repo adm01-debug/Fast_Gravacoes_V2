@@ -64,3 +64,36 @@ comeca por elas. Uma linha por entrega, veredito do metodo em GARIMPO.md.
 2. As 15 entregas de DDL: aplicar em leva unica (mais rapido, mais risco por rodada) ou em
    duas levas (as de seguranca primeiro)? A #1388 e a de maior efeito imediato: 16 rotinas
    automaticas tomam 401 hoje.
+
+## F2 — Git (ramos, stash, worktrees)
+
+Varredura: 2.613 ramos remotos fora da main e de arquivo/*; 4 stash; 44 worktrees.
+Dos 2.613: 554 sao origin-pull/N (espelhos de PR), 1.134 pr/N, 856 prhead/N, 1.198 de PR fechada.
+Sobram 45 ramos com nome de agente; 26 tem entrega aberta (ja inventariados acima) e **13 nao tem PR**.
+
+| Item | Ramo | O que faz | Veredito | Evidencia | Destino |
+|---|---|---|---|---|---|
+| G-F2-01 | entrega-unica-261229-0130 | consolidou 9 ramos de agente **que nao existem mais no remoto** (botoes-de-toque, ip-real-do-visitante, memoria-do-build, testes-oculos, testes-gamificacao-e-hooks, resgate-telas, contrato-de-erro, acoes-recusadas-pelo-banco, correcoes-de-telas) | **C — maior resgate pendente** | 25 commits; 159 arquivos alterados (7.860 linhas) e **69 arquivos que nao existem na main** (query-state.tsx, Podium, RewardsShop, useExecucaoTPM, edgeFunctions.ts, 30+ testes); esta 1 commit atras da main | ramo proprio a partir da main, aplicar e provar antes de marcar arquivo/ |
+| G-F2-02 | copilot/fix-e097-rotinas-aceitas-261230-0200 | versao ANTERIOR da E097 (7 commits, sem volta) | **B** — a #1388 e a versao madura (validada contra os 16 comandos reais e com arquivo de volta) | mesmo caminho de migration, menos a prova | marcar arquivo/ e apagar |
+| G-F2-03 | copilot/fix-guard-graphify-sem-pasta-261230-1200 | guard tolerante quando supabase/functions nao existe | **B** — a #1396 faz isso **e** o checkout limpo nos 8 jobs | git diff #1396 x este ramo = so as 4 linhas do guard | marcar arquivo/ e apagar |
+| G-F2-04 | copilot/infra-checkout-limpo-261230-1215 | checkout limpo em todos os jobs do ci.yml | **B** — e exatamente a metade clean: true da #1396 | 1 commit 7a6307c53c; diff contra #1396 = so o guard | marcar arquivo/ e apagar |
+| G-F2-05 | copilot/fix-runners-pr-261229-2330 | jobs apontavam para executor-local fixo | **A/superada** — a #1390 ja entrou e usa a forma condicional (ars.EXECUTOR_LOCAL) nos 8 jobs; a fixa quebraria em PR de fork | git show origin/main:.github/workflows/ci.yml = 8 ocorrencias condicionais | marcar arquivo/ e apagar (a fixa e pior) |
+| G-F2-06 | tmp1006 | adota PageHeader em 6 telas + remove duplicado do Design System | **A** — a main ja tem PageHeader nas 6 | grep -c PageHeader = 2 em cada uma das 6 na main | marcar arquivo/ e apagar |
+| G-F2-07 | claude/fix-rascunho-agendamento-261227-1100 | rascunho do QuickJobDrawer + teste de guarda | **A** — main tem 24 ocorrencias de rascunho/draft e o guarda.test | git show origin/main:...QuickJobDrawer.tsx | marcar arquivo/ e apagar |
+| G-F2-08 | copilot/chore-relatorios-os-qualidade-261227-1603 | linha no itens.csv da auditoria | **A** — o csv foi consolidado pela #1208 | itens.csv na main ja tem 9 PRs concorrentes | marcar arquivo/ e apagar |
+| G-F2-09 | copilot/docs-correcao-auditoria-261227-1611 | 6 docs corrigidos | **A** — 1 identico, 5 no csv/mesma familia ja consolidada pela #1208 | git diff origin/main.. | marcar arquivo/ e apagar |
+| G-F2-10 | resgate/1128b | 81 commits, 242 arquivos | **B (duplicata)** — conteudo identico ao claude/chore-consolida-61-prs | git diff entre os dois = vazio | marcar arquivo/ e apagar (guardar o outro) |
+| G-F2-11 | claude/chore-consolida-61-prs-261225-2235 | 79 commits, 269 arquivos | **C — resgatar parcial** | nao esta na main; e o gemeo sobrevivente do 1128b | avaliar junto com G-F2-01 |
+| G-F2-12 | claude/fix-rascunho-.../copilot/fix-nav-crm-1172-261230 | navegacao do CRM + 68 arquivos | **C** | nao esta na main | avaliar (68 arqs) |
+| G-F2-13 | copilot/resgata-1365-migrations-261229-2240 | resgate da 1365: 51 arquivos, trava-bitrix.mjs, substituicao-bitrix24-codigo-vivo.md | **C** | nao esta na main | **avaliar primeiro: mexe no Bitrix** |
+
+### Stash (4)
+
+| Item | Stash | O que e | Veredito |
+|---|---|---|---|
+| G-F2-S0 | stash@{0} | WIP em copilot/fix-e401-ordem-da-fila (o ramo entregou f028340abf) | **A** — o trabalho segue no ramo da #1380 |
+| G-F2-S1 | stash@{1} | merge do claude/fix-carimbo-cron-auto-promote | **NAO VERIFICADO** — precisa abrir e comparar com a main |
+| G-F2-S2 | stash@{2} | merge do claude/fix-assinatura-lote | **NAO VERIFICADO** |
+| G-F2-S3 | stash@{3} | contrato-deno-globalthis | **NAO VERIFICADO** |
+
+**Proibido** git stash drop durante o garimpo: os 3 nao verificados ficam onde estao.
