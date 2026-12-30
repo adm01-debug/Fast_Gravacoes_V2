@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
 
 export type SaudeAssistente = 'verificando' | 'operacional' | 'sem-provedor' | 'indisponivel';
@@ -15,28 +15,17 @@ interface RespostaHealth {
  */
 export function useSaudeAssistente(intervaloMs = 60_000) {
   const [saude, setSaude] = useState<SaudeAssistente>('verificando');
-  // Edge sem `?action=health` responde 400 e conta no teto de perguntas: parar.
-  const semHealth = useRef(false);
 
   const verificar = useCallback(async () => {
-    const semConsulta = document.visibilityState === 'hidden' || !navigator.onLine;
-    if (semHealth.current || semConsulta) return;
     try {
       const resp = await edgeFunctionFetch('technical-assistant?action=health');
-      const corpo = (await resp.json().catch(() => ({}))) as RespostaHealth;
-      // 503 + provedor_configurado=false e o "sem IA" explicito da edge; ok=false
-      // com 200 significa que ela respondeu porem nao esta saudavel.
-      if (corpo.provedor_configurado === false) {
-        setSaude('sem-provedor');
-      } else if (corpo.ok === false) {
-        setSaude('indisponivel');
-      } else if (typeof corpo.provedor_configurado === 'boolean') {
-        setSaude('operacional');
-      } else if (resp.status === 400) {
-        semHealth.current = true;
-      } else if (resp.status >= 500) {
-        setSaude('indisponivel');
+      if (resp.status === 503) {
+        const corpo = (await resp.json().catch(() => ({}))) as RespostaHealth;
+        setSaude(corpo.provedor_configurado === false ? 'sem-provedor' : 'indisponivel');
+        return;
       }
+      const corpo = (await resp.json().catch(() => ({}))) as RespostaHealth;
+      setSaude(resp.ok && corpo.ok ? 'operacional' : 'indisponivel');
     } catch {
       setSaude('indisponivel');
     }
@@ -52,13 +41,14 @@ export function useSaudeAssistente(intervaloMs = 60_000) {
     };
     rodar();
     const id = setInterval(rodar, intervaloMs);
-    document.addEventListener('visibilitychange', rodar);
-    window.addEventListener('online', rodar);
+    const aoVoltar = () => {
+      if (document.visibilityState === 'visible') rodar();
+    };
+    document.addEventListener('visibilitychange', aoVoltar);
     return () => {
       vivo = false;
       clearInterval(id);
-      document.removeEventListener('visibilitychange', rodar);
-      window.removeEventListener('online', rodar);
+      document.removeEventListener('visibilitychange', aoVoltar);
     };
   }, [verificar, intervaloMs]);
 

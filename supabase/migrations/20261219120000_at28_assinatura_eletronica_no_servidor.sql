@@ -1,8 +1,3 @@
--- Era a 20261219120000, mesmo numero da a23_poda_backup_por_storage_api, que ja esta em
--- producao: esta nunca chegaria ao banco e o deploy pararia em "duplicate key". So o numero
--- mudou. Enquanto ela nao entra, assinar a troca de status de um lote falha.
--- Volta: DROP FUNCTION IF EXISTS public.apply_signed_lot_status_bulk(uuid, uuid[], text, text, inet, text);
---
 -- AT.28: a assinatura eletronica (21 CFR Part 11) era so um enfeite de UI.
 -- ElectronicSignatureDialog.tsx validava a senha no navegador por um fetch cru a
 -- /auth/v1/token e depois chamava onConfirm, que alterava production_lots pelo
