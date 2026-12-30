@@ -12,10 +12,7 @@ export const techniquesService = {
       .select('*')
       .order('name');
 
-    if (error) {
-      console.error('Failed to fetch techniques:', error);
-      return [];
-    }
+    if (error) throw error;
     return data || [];
   },
 
