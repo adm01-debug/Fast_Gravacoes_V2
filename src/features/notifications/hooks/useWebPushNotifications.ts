@@ -10,8 +10,9 @@ declare global {
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
-import { VAPID_PUBLIC_KEY } from '@/features/notifications/lib/registrarAssinaturaPush';
 
+// Chave pública VAPID - substitua pela sua chave gerada
+const VAPID_PUBLIC_KEY = 'BNqegy2GmfICoO05Urf9cuBPcEBFBUXhZSQQbQUvT0xta8hOQU3iZOwUnLh4ahv0qA5hELrJCkPf7xE4B99psuo';
 
 export function useWebPushNotifications() {
   const { user } = useAuth();
@@ -142,7 +143,7 @@ export function useWebPushNotifications() {
       toast.success('Notificações push ativadas!');
       return true;
 
-    } catch {
+    } catch (error) {
       toast.error('Erro ao ativar notificações push');
       return false;
     } finally {
@@ -186,7 +187,7 @@ export function useWebPushNotifications() {
       toast.success('Notificações push desativadas');
       return true;
 
-    } catch {
+    } catch (error) {
       toast.error('Erro ao desativar notificações');
       return false;
     } finally {
@@ -228,7 +229,7 @@ export function useWebPushNotifications() {
 
       toast.success('Notificação de teste enviada!');
       return true;
-    } catch {
+    } catch (error) {
       toast.error('Erro ao enviar notificação de teste');
       return false;
     }
