@@ -82,17 +82,26 @@ export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
         }
       });
 
-      // Apply sorting and pagination
-      query = query
-        .order(sortBy as JobKey, { ascending: sortOrder === 'asc' })
-        .range(from, to);
+      // Apply sorting and pagination. Prioridade e' texto (urgent/high/medium/
+      // low): a ordem alfabetica nao e' a do negocio, entao ordena pela coluna
+      // calculada `priority_rank` (0 = urgente) e desempata pela mais antiga.
+      if (sortBy === 'priority') {
+        query = query
+          .order('priority_rank' as JobKey, { ascending: sortOrder === 'asc' })
+          .order('created_at', { ascending: true });
+      } else {
+        query = query.order(sortBy as JobKey, { ascending: sortOrder === 'asc' });
+      }
+      query = query.range(from, to);
 
       const { data: jobs, error, count } = await query;
 
       if (error) throw error;
 
-      // Runtime validation
-      const validatedJobs = (jobs || []).map(job => {
+      // Runtime validation. `priority_rank` e' coluna gerada so para ordenar:
+      // sai da linha para nao voltar num insert/update (o banco recusa valor
+      // explicito em coluna GENERATED), por exemplo ao duplicar a OS.
+      const validatedJobs = (jobs || []).map(({ priority_rank: _rank, ...job }: Record<string, unknown>) => {
         const result = jobSchema.safeParse(job);
         if (!result.success) {
           import('@/lib/logger').then(({ logger }) => {
