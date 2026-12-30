@@ -4,7 +4,7 @@
 // defesa é: schema zod estrito + rate limit por IP + insert via service role
 // (tabela sem policy de INSERT para anon/auth).
 
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { z } from "npm:zod@4.6.7";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 // (schema mantido local e não em _shared/validation.ts para evitar conflito
@@ -16,9 +16,6 @@ import {
   tooManyRequests,
 } from "../_shared/rateLimit.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
-// A.16.63: os erros desta function respondiam {error:"..."} — sem codigo e sem
-// requestId para cruzar com o log. jsonError e o envelope canonico do repo:
-// { ok:false, error:{code,message}, meta:{requestId} } (ver _shared/auth.ts:61).
 import { jsonError } from "../_shared/auth.ts";
 
 const cspReportSchema = z.object({
@@ -155,9 +152,14 @@ Deno.serve(async (req) => {
   if (preflight) return preflight;
 
   const requestId = getOrCreateRequestId(req);
+  // Envelope canônico de erro da plataforma. O navegador descarta o corpo do
+  // relatório, então o formato é para quem debuga o coletor: antes só vinha
+  // `{error:"..."}`, sem código e sem requestId para cruzar com o log.
+  const falhar = (code: string, message: string, status: number) =>
+    jsonError(code, message, { status, requestId, corsHeaders });
 
   if (req.method !== "POST") {
-    return jsonError("METHOD_NOT_ALLOWED", "Use POST.", { requestId, corsHeaders, status: 405 });
+    return falhar("METHOD_NOT_ALLOWED", "Método não permitido: envie POST.", 405);
   }
 
   const supabase = createClient(
@@ -165,12 +167,7 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
   );
 
-  const tooLarge = () =>
-    jsonError("PAYLOAD_TOO_LARGE", `Relatorio maior que ${MAX_BODY_BYTES} bytes.`, {
-      requestId,
-      corsHeaders,
-      status: 413,
-    });
+  const tooLarge = () => falhar("PAYLOAD_TOO_LARGE", "Relatório acima do limite aceito.", 413);
 
   // Rejeição precoce quando o cliente declara o tamanho — evita bufferizar
   // um body gigante só para descartá-lo.
@@ -215,16 +212,12 @@ Deno.serve(async (req) => {
     }
     body = JSON.parse(new TextDecoder().decode(merged));
   } catch {
-    return jsonError("INVALID_JSON", "Corpo nao e JSON valido.", { requestId, corsHeaders, status: 400 });
+    return falhar("INVALID_JSON", "Corpo do relatório não é JSON válido.", 400);
   }
 
   const parsed = cspReportSchema.safeParse(body);
   if (!parsed.success) {
-    return jsonError("INVALID_CSP_REPORT", "Relatorio de CSP fora do schema esperado.", {
-      requestId,
-      corsHeaders,
-      status: 400,
-    });
+    return falhar("INVALID_CSP_REPORT", "Relatório não segue o formato da CSP Reporting API.", 400);
   }
 
   // Vercel preview deploys herdam o mesmo vercel.json e reportam para este
@@ -313,13 +306,7 @@ Deno.serve(async (req) => {
 
   if (error) {
     console.error("[csp-report] insert failed", requestId, error.message);
-    // A mensagem crua do banco nao sai na resposta: este endpoint e publico
-    // (verify_jwt = false) e o detalhe fica so no log, pelo requestId.
-    return jsonError("STORE_FAILED", "Nao foi possivel gravar o relatorio.", {
-      requestId,
-      corsHeaders,
-      status: 500,
-    });
+    return falhar("STORE_FAILED", "Não foi possível gravar o relatório.", 500);
   }
 
   return new Response(null, { status: 204, headers: corsHeaders });

@@ -24,7 +24,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useVirtualRows } from '@/hooks/useVirtualRows';
 
 export default function SPCDashboard() {
-  usePageTitle("SPC — Controle Estatístico");
+  usePageTitle("SPC - Controle Estatístico | Qualidade + Velocidade");
   const campoUid = useId();
   const [selectedParameter, setSelectedParameter] = useState<SPCParameter | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -110,7 +110,7 @@ export default function SPCDashboard() {
     try {
       await exportSPCReport(selectedParameter, measurements, capability);
       toast.success('Relatório SPC gerado com sucesso!');
-    } catch {
+    } catch (err) {
 
       toast.error('Erro ao gerar relatório PDF.');
     }
@@ -450,7 +450,7 @@ export default function SPCDashboard() {
                       </TableRow>
                     </TableHeader>
                     <TableBody style={amostrasBodyStyle}>
-                      {amostrasRows.map(({ item: m, key: _key, ...row }) => (
+                      {amostrasRows.map(({ item: m, key, ...row }) => (
                         <TableRow key={m.id} style={amostrasRowStyle(row)} className="bg-card">
                           <TableCell>#{m.sample_number}</TableCell>
                           <TableCell>{m.mean_value} {selectedParameter.unit}</TableCell>
