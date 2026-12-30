@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FileDown, Loader2, FileText, Image as ImageIcon } from 'lucide-react';
 import html2canvas from 'html2canvas';
@@ -88,7 +88,6 @@ export function DashboardExport() {
         <Button
           variant="outline"
           size="sm"
-          aria-label="Exportar dashboard"
           className="h-8 gap-2 border-primary/20 bg-primary/5 hover:bg-primary/10 no-export"
           disabled={isExporting}
         >
