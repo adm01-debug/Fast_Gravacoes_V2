@@ -7,7 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { useKPIs, formatDuration, KPIPeriod, KPITargets } from '@/features/analytics/hooks/useKPIs';
 import { useOperatorProductivity } from '@/features/production';
 import { useGoalAlerts } from '@/features/notifications';
-import { useBIExport } from '@/features/admin';
+import { useBIExport, periodDateRange } from '@/features/admin';
 import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
 import { toast } from 'sonner';
 import {
@@ -255,7 +255,7 @@ export default function KPIDashboard() {
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon" className="glass-button h-9 w-9" aria-label="Personalizar dashboard">
+                <Button variant="outline" size="icon" className="glass-button" aria-label="Personalizar dashboard">
                   <Settings2 className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -438,10 +438,10 @@ export default function KPIDashboard() {
         </div>
 
         <div className="space-y-4">
-          <h4 className="text-sm font-bold flex items-center gap-2">
+          <h2 className="text-sm font-bold flex items-center gap-2">
             <HistoryIcon className="h-4 w-4" />
             Performance Recente
-          </h4>
+          </h2>
           <div className="h-[200px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={kpis.performanceHistory.slice(-5)}>
@@ -487,7 +487,14 @@ export default function KPIDashboard() {
       onOpenChange={setDrillDownOpen}
       title={drillDownTitle}
       jobs={drillDownJobs as unknown as Parameters<typeof DrillDownDialog>[0]['jobs']}
-      onExport={(format) => handleExport(format, drillDownTitle.replace(/\s+/g, '_'), kpis)}
+      onExport={(format) => {
+        // QA.193: o botão do drill-down exportava o período inteiro e o PDF se dizia "Últimos 30 dias".
+        const recorte = periodDateRange(period);
+        return handleExport(format, drillDownTitle.replace(/\s+/g, '_'), {
+          drillDownJobs,
+          ...(recorte ? { periodStart: recorte.start, periodEnd: recorte.end, periodLabel: recorte.label } : {}),
+        });
+      }}
     />
     </MainLayout>
   );

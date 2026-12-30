@@ -6,6 +6,7 @@ import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { useInventory, useInventoryMovements, InventoryItem } from '@/features/inventory/hooks/useInventory';
+import { formatarNumero } from '@/lib/format';
 
 type InventoryMovementRow = NonNullable<ReturnType<typeof useInventoryMovements>['data']>[number];
 
@@ -69,7 +70,7 @@ export function AIPredictionValidationModal({ open, onOpenChange, items, movemen
             <Card className="bg-muted/50">
               <CardContent className="pt-4">
                 <p className="text-[10px] uppercase font-bold text-muted-foreground">Consumo por item / dia</p>
-                <p className="text-3xl font-black">{consumptionPerItemPerDay.toFixed(2)}</p>
+                <p className="text-3xl font-black">{formatarNumero(consumptionPerItemPerDay, 2)}</p>
                 <p className="text-[10px] text-muted-foreground mt-1">Média real das saídas nos últimos {windowDays} dias</p>
               </CardContent>
             </Card>
