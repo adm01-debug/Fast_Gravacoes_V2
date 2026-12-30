@@ -194,7 +194,7 @@ export function AuditDataImportTab() {
         {preview && (
           <section className="space-y-4">
             <div className="flex flex-wrap items-center gap-3">
-              <Badge variant="outline" className="font-mono text-xs">
+              <Badge variant="outline" className="font-mono text-[10px]">
                 <FileSpreadsheet className="h-3 w-3 mr-1" />
                 {file?.name}
               </Badge>
@@ -246,7 +246,7 @@ export function AuditDataImportTab() {
                   <TableHeader>
                     <TableRow>
                       {preview.headers.map((header, idx) => (
-                        <TableHead key={idx} className="text-xs uppercase">{header}</TableHead>
+                        <TableHead key={idx} className="text-[10px] uppercase">{header}</TableHead>
                       ))}
                     </TableRow>
                   </TableHeader>

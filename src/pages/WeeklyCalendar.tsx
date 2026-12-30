@@ -153,10 +153,7 @@ export default function WeeklyCalendar() {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const printAreaRef = useRef<HTMLDivElement>(null);
 
-  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs } = useSchedulingData({
-    start: format(startOfWeek(selectedDate, { weekStartsOn: 1 }), 'yyyy-MM-dd'),
-    end: format(endOfWeek(selectedDate, { weekStartsOn: 1 }), 'yyyy-MM-dd'),
-  });
+  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs } = useSchedulingData();
   const { handleDragStart, handleDragEnd, activeId } = useWeeklyDragDrop({ onUpdate: refetchJobs, allJobs: jobs });
   const activeJob = useMemo(() => jobs.find(j => j.id === activeId), [jobs, activeId]);
   const { mutate: updateStatus } = useUpdateJobStatus();
@@ -359,7 +356,7 @@ export default function WeeklyCalendar() {
                   />
                 ))}
                 {dayJobs.length > 3 && (
-                  <div className="text-xs text-muted-foreground text-center font-medium">
+                  <div className="text-[10px] text-muted-foreground text-center font-medium">
                     +{dayJobs.length - 3} jobs
                   </div>
                 )}

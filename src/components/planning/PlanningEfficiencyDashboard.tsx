@@ -98,14 +98,14 @@ export function PlanningEfficiencyDashboard() {
               AI-DRIVEN ENGINE
             </div>
           </div>
-          <p className="text-xs text-muted-foreground font-black uppercase tracking-widest mb-1">Score de Planejamento</p>
+          <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mb-1">Score de Planejamento</p>
           <div className="flex items-end gap-2 mb-3">
             <h2 className="text-3xl font-black text-title tracking-tighter">
               {stats.efficiencyScore === null ? "—" : `${stats.efficiencyScore}%`}
             </h2>
             {/* A.3.24: o selo "+2.4%" era numero fixo - nenhuma variacao era medida. */}
             {stats.efficiencyScore === null && (
-              <span className="text-xs text-muted-foreground font-bold mb-1">sem OS concluídas no período</span>
+              <span className="text-[10px] text-muted-foreground font-bold mb-1">sem OS concluídas no período</span>
             )}
           </div>
           <Progress value={stats.efficiencyScore ?? 0} className="h-1.5 bg-primary/10" />
@@ -123,13 +123,13 @@ export function PlanningEfficiencyDashboard() {
               <Clock className="h-5 w-5 text-green-400" />
             </div>
           </div>
-          <p className="text-xs text-muted-foreground font-black uppercase tracking-widest mb-1">
+          <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mb-1">
             {stats.hasHighBottleneck ? "⚠️ RISCO DE GARGALO" : "Saúde dos Prazos"}
           </p>
           <div className="flex items-end gap-2 mb-3">
             <h3 className="text-3xl font-black text-title tracking-tighter">{stats.deadlineHealth}%</h3>
             {stats.delayedCount > 0 && (
-              <div className="text-xs text-red-400 font-bold flex items-center mb-1">
+              <div className="text-[10px] text-red-400 font-bold flex items-center mb-1">
                 <AlertTriangle className="h-3 w-3 mr-0.5" />
                 {stats.delayedCount} atrasados
               </div>
@@ -147,10 +147,10 @@ export function PlanningEfficiencyDashboard() {
               <Zap className="h-5 w-5 text-warning" />
             </div>
           </div>
-          <p className="text-xs text-muted-foreground font-black uppercase tracking-widest mb-1">Recuperação de Setup</p>
+          <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mb-1">Recuperação de Setup</p>
           <div className="flex items-end gap-2 mb-3">
             <h3 className="text-3xl font-black text-title tracking-tighter">-{totalSavings}m</h3>
-            <div className="text-xs text-warning font-bold flex items-center mb-1 uppercase">
+            <div className="text-[10px] text-warning font-bold flex items-center mb-1 uppercase">
               Economia de IA
             </div>
           </div>
@@ -179,16 +179,16 @@ export function PlanningEfficiencyDashboard() {
               <Badge variant="destructive" className="text-[11px] px-1 py-0 h-4">RISCO ALTO</Badge>
             )}
           </div>
-          <p className="text-xs text-muted-foreground font-black uppercase tracking-widest mb-1">Confiabilidade de Ativos</p>
+          <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mb-1">Confiabilidade de Ativos</p>
           <div className="flex items-end gap-2 mb-3">
             <h3 className="text-3xl font-black text-title tracking-tighter">{Math.round(reliabilitySummary.averageAvailability)}<span className="text-lg opacity-50">%</span></h3>
-            <div className="text-xs text-muted-foreground font-bold flex items-center mb-1 uppercase">
+            <div className="text-[10px] text-muted-foreground font-bold flex items-center mb-1 uppercase">
               Disponibilidade
             </div>
           </div>
 
           <div className="space-y-2 mt-2">
-            <div className="flex justify-between items-center text-xs">
+            <div className="flex justify-between items-center text-[10px]">
               <span className="text-muted-foreground uppercase font-semibold">Máquinas Críticas</span>
               <span className={cn(
                 "font-bold",
@@ -225,7 +225,7 @@ export function PlanningEfficiencyDashboard() {
               <BarChart3 className="h-5 w-5 text-blue-400" />
             </div>
           </div>
-          <p className="text-xs text-muted-foreground font-black uppercase tracking-widest mb-1">OEE Real (Fluxo Fabril)</p>
+          <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mb-1">OEE Real (Fluxo Fabril)</p>
           <div className="flex items-end gap-2 mb-3">
             <h3 className="text-3xl font-black text-title tracking-tighter">
               {stats.estimatedOEE === null
@@ -233,7 +233,7 @@ export function PlanningEfficiencyDashboard() {
                 : <>{Math.round(stats.estimatedOEE)}<span className="text-lg opacity-50">%</span></>}
             </h3>
             <div className={cn(
-              "text-xs font-bold flex items-center mb-1 uppercase",
+              "text-[10px] font-bold flex items-center mb-1 uppercase",
               stats.estimatedOEE === null ? "text-muted-foreground" : stats.estimatedOEE >= 85 ? "text-green-400" : stats.estimatedOEE >= 70 ? "text-warning" : "text-red-400"
             )}>
               {stats.estimatedOEE === null ? "sem medição" : stats.estimatedOEE >= 85 ? "World Class" : stats.estimatedOEE >= 70 ? "Bom" : "Crítico"}
@@ -287,7 +287,7 @@ export function PlanningEfficiencyDashboard() {
                 <CardContent className="p-4 pt-0 space-y-4">
                   {byTechnique.map((tech) => (
                     <div key={tech.technique.id} className="space-y-1">
-                      <div className="flex justify-between items-center text-xs mb-1">
+                      <div className="flex justify-between items-center text-[10px] mb-1">
                         <span className="font-semibold truncate max-w-[150px]">{tech.technique.name}</span>
                         <span className={cn(
                           "font-bold",
@@ -310,8 +310,8 @@ export function PlanningEfficiencyDashboard() {
                               />
                             </TooltipTrigger>
                             <TooltipContent>
-                              <p className="text-xs font-bold">{machine.machine.name}</p>
-                              <p className="text-xs">{Math.round(machine.occupancyRate)}% de ocupação</p>
+                              <p className="text-[10px] font-bold">{machine.machine.name}</p>
+                              <p className="text-[10px]">{Math.round(machine.occupancyRate)}% de ocupação</p>
                             </TooltipContent>
                           </Tooltip>
                         ))}
@@ -334,7 +334,7 @@ export function PlanningEfficiencyDashboard() {
         <Button
           variant="ghost"
           size="sm"
-          className="text-xs uppercase font-bold tracking-widest text-muted-foreground hover:text-primary gap-2"
+          className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground hover:text-primary gap-2"
           onClick={() => setShowTrend(!showTrend)}
         >
           {showTrend ? (
@@ -349,7 +349,7 @@ export function PlanningEfficiencyDashboard() {
             size="sm"
             variant="outline"
             disabled={isApplying}
-            className="text-xs uppercase font-bold tracking-widest gap-2 bg-primary/5 border-primary/20 hover:bg-primary/10 hover:border-primary/40 text-primary animate-in fade-in zoom-in duration-500"
+            className="text-[10px] uppercase font-bold tracking-widest gap-2 bg-primary/5 border-primary/20 hover:bg-primary/10 hover:border-primary/40 text-primary animate-in fade-in zoom-in duration-500"
             onClick={handleBulkOptimization}
           >
             {isApplying ? (

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
@@ -58,7 +58,7 @@ describe('EditShipmentModal', () => {
     updateShipmentMutate.mockReset();
   });
 
-  it('nao sobrescreve actual_delivery ao corrigir rastreio de envio ja entregue (F-010/Devin)', async () => {
+  it('nao sobrescreve actual_delivery ao corrigir rastreio de envio ja entregue (F-010/Devin)', () => {
     render(
       <EditShipmentModal shipment={deliveredShipment} open={true} onOpenChange={() => {}} />
     );
@@ -69,7 +69,7 @@ describe('EditShipmentModal', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
 
-    await waitFor(() => expect(updateShipmentMutate).toHaveBeenCalledTimes(1));
+    expect(updateShipmentMutate).toHaveBeenCalledTimes(1);
     const [arg] = updateShipmentMutate.mock.calls[0];
     const data = arg.data;
     expect(data.status).toBeUndefined(); // sem mudança de status: RPC nem é chamada
@@ -77,7 +77,7 @@ describe('EditShipmentModal', () => {
     expect(data.tracking_code).toBe('NEW-TRACK');
   });
 
-  it('nao envia status/actual_delivery quando nenhum campo de status muda (correcao de frete)', async () => {
+  it('nao envia status/actual_delivery quando nenhum campo de status muda (correcao de frete)', () => {
     const transitShipment: DbShipment = {
       ...deliveredShipment,
       tracking_code: 'NEW-TRACK',
@@ -91,7 +91,7 @@ describe('EditShipmentModal', () => {
     fireEvent.change(screen.getByPlaceholderText('Ex: LOG-123456'), { target: { value: 'OTHER' } });
     fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
 
-    await waitFor(() => expect(updateShipmentMutate).toHaveBeenCalledTimes(1));
+    expect(updateShipmentMutate).toHaveBeenCalledTimes(1);
     const [arg] = updateShipmentMutate.mock.calls[0];
     const data = arg.data;
     expect(data.status).toBeUndefined();

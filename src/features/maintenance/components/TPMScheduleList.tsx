@@ -148,7 +148,7 @@ export function TPMScheduleList({
                                   Reenviar correção
                                 </Button>
                                 {correcoesPendentes[schedule.id].deadline && (
-                                  <span className="text-xs text-muted-foreground">
+                                  <span className="text-[10px] text-muted-foreground">
                                     prazo {format(new Date(correcoesPendentes[schedule.id].deadline as string), 'dd/MM HH:mm', { locale: ptBR })}
                                   </span>
                                 )}

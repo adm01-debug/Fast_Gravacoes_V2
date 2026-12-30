@@ -6,6 +6,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { assertMethod } from "../_shared/http.ts";
 import { createLogger, getOrCreateRequestId } from "../_shared/logger.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { toCheckStatus } from "../_shared/checkStatus.ts";
@@ -83,6 +84,8 @@ if (import.meta.main) Deno.serve(async (req) => {
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: "health-monitor", requestId });
   const corsHeaders = { ...getCorsHeaders(req), "Content-Type": "application/json" };
+  const naoPermitido = assertMethod(req, ["POST"], corsHeaders);
+  if (naoPermitido) return naoPermitido;
 
   // Cron auth — fail closed: sem CRON_SECRET configurado ninguém passa
   // (as irmãs usam o mesmo requireCronSecret; a versão inline era fail-open).

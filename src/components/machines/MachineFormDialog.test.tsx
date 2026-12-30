@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MachineFormDialog } from './MachineFormDialog';
 
 // A.4.6: o parque de maquinas nao tinha formulario. Estes testes travam o
@@ -27,7 +27,7 @@ describe('MachineFormDialog', () => {
   });
 
 
-  it('nao envia nada quando nome, codigo e tecnica estao vazios', async () => {
+  it('nao envia nada quando nome, codigo e tecnica estao vazios', () => {
     const onSubmit = vi.fn();
     render(
       <MachineFormDialog
@@ -42,13 +42,13 @@ describe('MachineFormDialog', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Cadastrar' }));
 
-    expect(await screen.findByText(/Informe o nome da máquina/)).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByText(/Informe o nome da máquina/)).toBeInTheDocument();
     expect(screen.getByText(/letras, números, hífen/)).toBeInTheDocument();
     expect(screen.getByText(/Escolha a técnica/)).toBeInTheDocument();
   });
 
-  it('nao grava com nome e codigo validos enquanto a tecnica nao for escolhida', async () => {
+  it('nao grava com nome e codigo validos enquanto a tecnica nao for escolhida', () => {
     const onSubmit = vi.fn();
     render(
       <MachineFormDialog
@@ -65,11 +65,11 @@ describe('MachineFormDialog', () => {
     fireEvent.change(screen.getByLabelText('Código'), { target: { value: 'lsr-03' } });
     fireEvent.click(screen.getByRole('button', { name: 'Cadastrar' }));
 
-    expect(await screen.findByText(/Escolha a técnica/)).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByText(/Escolha a técnica/)).toBeInTheDocument();
   });
 
-  it('rejeita codigo fora do padrao (espaco, acento, simbolo)', async () => {
+  it('rejeita codigo fora do padrao (espaco, acento, simbolo)', () => {
     const onSubmit = vi.fn();
     render(
       <MachineFormDialog
@@ -85,11 +85,11 @@ describe('MachineFormDialog', () => {
     fireEvent.change(screen.getByLabelText('Código'), { target: { value: 'M Q 1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
 
-    expect(await screen.findByText(/letras, números, hífen/)).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByText(/letras, números, hífen/)).toBeInTheDocument();
   });
 
-  it('na edicao vem preenchido e mantem o estado inativo da maquina', async () => {
+  it('na edicao vem preenchido e mantem o estado inativo da maquina', () => {
     const onSubmit = vi.fn();
     render(
       <MachineFormDialog
@@ -107,14 +107,12 @@ describe('MachineFormDialog', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
 
-    await waitFor(() =>
-      expect(onSubmit).toHaveBeenCalledWith({
-        name: 'Laser Alpha',
-        code: 'MQ-01',
-        technique_id: 't2',
-        is_active: false,
-      }),
-    );
+    expect(onSubmit).toHaveBeenCalledWith({
+      name: 'Laser Alpha',
+      code: 'MQ-01',
+      technique_id: 't2',
+      is_active: false,
+    });
   });
 
   it('oferece remover so na edicao', () => {
