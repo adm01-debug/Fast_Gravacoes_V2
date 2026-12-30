@@ -264,5 +264,7 @@ export function useLoadBalancingWithActions(targetDate?: Date) {
     applyAllForTechnique,
     applyAllSuggestions,
     isApplying: applySuggestionMutation.isPending || applyMultipleSuggestionsMutation.isPending,
+    // indice da sugestao sendo aplicada (para o spinner da linha certa)
+    applyingSuggestion: applySuggestionMutation.isPending ? applySuggestionMutation.variables : undefined,
   };
 }
