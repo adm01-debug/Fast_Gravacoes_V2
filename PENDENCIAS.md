@@ -11,13 +11,13 @@ Nenhuma ação pendente.
 ## 1. Secrets E2E (GitHub Actions) — RESOLVIDO ✅
 
 Os secrets obrigatórios já estão configurados: a suíte E2E autenticada roda
-verde na main (CI run 40669038502). O check de pré-requisitos do workflow
-aborta antes do Playwright se faltar `VITE_SUPABASE_URL`,
-`VITE_SUPABASE_PUBLISHABLE_KEY`, `E2E_EMAIL` ou `E2E_PASSWORD`;
-`E2E_TOTP_SECRET` falha no login (conta tem fator TOTP verified — prova no
-RELATORIO_CI). `E2E_OPERATOR_EMAIL`/`E2E_OPERATOR_PASSWORD` são opcionais
-para o Playwright, mas exigidos pelo job RLS Regression — como esse job está
-verde na main, já existem também. Nenhuma ação pendente.
+verde na main (CI run 40669038502) e o workflow aborta antes do Playwright
+se faltar `E2E_EMAIL`, `E2E_PASSWORD`, `E2E_TOTP_SECRET`, `VITE_SUPABASE_URL`
+ou `VITE_SUPABASE_PUBLISHABLE_KEY` — a conta também tem fator TOTP verified
+(prova registrada no RELATORIO_CI).
+
+Resta apenas, **opcional**: `E2E_OPERATOR_EMAIL`/`E2E_OPERATOR_PASSWORD`
+(usuário operador para specs que exigem papel operator sem coordinator).
 
 ## 2. Bitrix OAuth callback vs. gateway JWT
 
@@ -50,14 +50,12 @@ implementados, 160 parciais, 171 pendentes, 14 N/A. Detalhe completo em
   branch protection com required checks.
 - **Bugs reais para o próximo sprint**: Web Push sem criptografia real
   (aes128gcm declarado, payload em texto), JobQRCode↔QRScanner
-  incompatíveis, NotificationsList não marca m-/p- como lidas (o
-  prefixo s-/daily_summaries exige decisão de produto — ver BALANCO),
+  incompatíveis, NotificationsList não marca m-/p-/s- como lidas,
   aprovação TPM sem guarda atômica, useMFA.unenroll sem challenge,
   botões inertes (Novo Item, Aplicar Sequenciamento, Mover OS, envio QR),
   KanbanBoard bypass do jobsService.
 - **Dívida estrutural**: ~30 painéis com dados fabricados, ~50 itens de
   código morto, autociclos de barrels, ciclo logger↔client, ~21
   providers, state machine de jobs só no client, tabelas ausentes
-  (shifts, suppliers, archived_jobs), webhook-handler genérico sem
-  handler real (o mapping Bitrix→jobs já existe no endpoint dedicado),
-  stubs (pdf-generator, image-optimizer), E2E advisory, cobertura ~35%.
+  (shifts, suppliers, archived_jobs), Bitrix→jobs mapping, stubs
+  (pdf-generator, image-optimizer, Twilio), E2E advisory, cobertura ~35%.
