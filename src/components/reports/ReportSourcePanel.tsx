@@ -158,6 +158,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                   >
                     <div className={`p-2 rounded-lg ${selectedTable === table.id ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary transition-colors'}`}>
                       <table.icon className="h-4 w-4" />
+                        <caption className="sr-only">Fontes de dados do relatorio</caption>
                     </div>
                     <span className={`text-sm font-bold ${selectedTable === table.id ? 'text-primary' : 'text-muted-foreground'}`}>{table.name}</span>
                     <ChevronRight className={`h-4 w-4 ml-auto transition-transform ${selectedTable === table.id ? 'rotate-90 text-primary' : 'text-muted-foreground/30'}`} />

@@ -90,7 +90,7 @@ export function TPMSeverityConfigs({ machineId }: TPMSeverityConfigsProps) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6">
-        {configs?.map((config, index) => (
+        {configs?.map((config, _index) => (
           <div key={config.id} className="space-y-4 p-4 border rounded-lg bg-secondary/5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">

@@ -19,6 +19,7 @@ import { DrillDownDialog } from '@/features/analytics/components/bi/drilldown/Dr
 import { BIJob, BIMetrics as BIMetricsTyped } from '@/features/analytics/components/bi/types';
 import { useToast } from '@/hooks/use-toast';
 import { ClipboardList, Package, AlertTriangle, Target } from 'lucide-react';
+import { sanitizeCsvCell } from '@/lib/csvSafety';
 import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -222,9 +223,56 @@ export default function BIDashboard() {
     setDrillDownOpen(true);
   }, []);
 
-  const handleExport = async (format: 'csv' | 'pdf') => {
-    // Basic export implementation
-  };
+  const handleExport = useCallback(async (formatType: 'csv' | 'pdf') => {
+    if (!drillDownJobs.length) {
+      toast({ title: 'Nada para exportar', description: 'A seleção atual não tem ordens.', variant: 'destructive' });
+      return;
+    }
+
+    const headers = ['OS', 'Produto', 'Status', 'Qtd', 'Perdas', 'Eficiência'];
+    const quote = (value: string) => `"${sanitizeCsvCell(value).replace(/"/g, '""')}"`;
+    const rows = drillDownJobs.map((job) => [
+      quote(String(job.order_number ?? '')),
+      quote(String(job.product ?? '')),
+      quote(String(job.status ?? '')),
+      String(job.quantity ?? 0),
+      String(job.lost_pieces ?? 0),
+      quote(String(job.efficiency ?? '')),
+    ]);
+
+    const stamp = format(new Date(), 'yyyy-MM-dd_HHmm');
+    const slug = (drillDownTitle || 'Detalhamento')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9]+/g, '_')
+      .slice(0, 60);
+    const baseName = `BI_${slug}_${stamp}`;
+
+    if (formatType === 'pdf') {
+      const { jsPDF } = await import('jspdf');
+      await import('jspdf-autotable');
+      const doc = new jsPDF() as InstanceType<typeof jsPDF> & { autoTable: (options: Record<string, unknown>) => void };
+      doc.text(drillDownTitle || 'Detalhamento BI', 14, 15);
+      doc.setFontSize(10);
+      doc.text(`Gerado em: ${format(new Date(), 'dd/MM/yyyy HH:mm')}`, 14, 22);
+      doc.autoTable({ startY: 30, head: [headers], body: rows, theme: 'grid' });
+      doc.save(`${baseName}.pdf`);
+    } else {
+      const csv = [headers.join(';'), ...rows.map((row) => row.join(';'))].join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.download = `${baseName}.csv`;
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    toast({ title: 'Exportação concluída', description: `${drillDownJobs.length} ordem(ns) em ${formatType.toUpperCase()}.` });
+  }, [drillDownJobs, drillDownTitle, toast]);
 
   // Etapa 166: antes disso, falha de leitura caia no esqueleto de carregamento
   // para sempre — a tela parecia estar esperando dado que nunca chegaria.

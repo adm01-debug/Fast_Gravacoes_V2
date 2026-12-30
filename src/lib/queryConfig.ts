@@ -25,11 +25,13 @@ export const QUERY_KEYS = {
   // Duas leituras diferentes dividiam esta chave: machinesService.getAll() (todas
   // as maquinas, tela de agendamento) e machinesService.getActive() (so ativas).
   // O react-query identifica a consulta so pela chave, entao qual funcao rodava
-  // dependia de quem abriu a tela primeiro. As duas chaves compartilham o prefixo
-  // ['machines'], entao invalidateQueries({ queryKey: QUERY_KEYS.MACHINES })
-  // continua atingindo as duas.
+  // dependia de quem abriu a tela primeiro. Por isso existem duas chaves.
   MACHINES: ['machines', 'active'],
   MACHINES_ALL: ['machines', 'all'],
+  // A.2.3: invalidar so `MACHINES` ('active') NAO atinge 'all' — a tela de
+  // agendamento (MACHINES_ALL) ficava com a lista velha quando o realtime
+  // avisava de maquina nova/alterada. Invalide pelo prefixo comum.
+  MACHINES_ROOT: ['machines'],
   TECHNIQUES: ['techniques'],
   PROFILES: ['profiles'],
   OPERATOR_PROFILES: ['operator-profiles'],
