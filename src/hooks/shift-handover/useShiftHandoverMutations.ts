@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { useAuth } from '@/features/auth';
 import type { ShiftHandover, ShiftPendingTask, ShiftOccurrence } from './shiftHandoverTypes';
 import { getCurrentShiftType } from './shiftHandoverTypes';
@@ -23,18 +22,16 @@ export function useShiftHandoverMutations() {
       return handover;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-handovers'] }); toast.success('Passagem de turno iniciada'); },
-    onError: (error) => { showErrorToast(error, 'Erro ao iniciar passagem'); }
+    onError: (error) => { toast.error('Erro ao iniciar passagem: ' + error.message); }
   });
 
   const updateHandover = useMutation({
-    mutationFn: async ({ id, machine, outgoing_profile, incoming_profile, ...data }: Partial<ShiftHandover> & { id: string }) => {
-      // Strip joined relations — not columns on `shift_handovers`.
-      void machine; void outgoing_profile; void incoming_profile;
+    mutationFn: async ({ id, ...data }: Partial<ShiftHandover> & { id: string }) => {
       const { error } = await supabase.from('shift_handovers').update(data).eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-handovers'] }); queryClient.invalidateQueries({ queryKey: ['shift-handover'] }); toast.success('Passagem atualizada'); },
-    onError: (error) => { showErrorToast(error, 'Erro ao atualizar'); }
+    onError: (error) => { toast.error('Erro ao atualizar: ' + error.message); }
   });
 
   const completeHandover = useMutation({
@@ -43,42 +40,17 @@ export function useShiftHandoverMutations() {
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-handovers'] }); queryClient.invalidateQueries({ queryKey: ['shift-handover'] }); toast.success('Passagem finalizada, aguardando aceite'); },
-    onError: (error) => { showErrorToast(error, 'Erro ao finalizar'); }
+    onError: (error) => { toast.error('Erro ao finalizar: ' + error.message); }
   });
 
   const acceptHandover = useMutation({
     mutationFn: async (id: string) => {
       if (!user) throw new Error('Usuário não autenticado');
-      // Guard: cannot accept your own handover
-      const { data: handover, error: fetchErr } = await supabase
-        .from('shift_handovers')
-        .select('outgoing_operator_id, status')
-        .eq('id', id)
-        .single();
-      if (fetchErr) throw fetchErr;
-      if (handover.outgoing_operator_id === user.id) {
-        throw new Error('Você não pode aceitar sua própria passagem de turno.');
-      }
-      if (handover.status !== 'pending_acceptance') {
-        throw new Error(`Passagem não está aguardando aceite (status atual: ${handover.status}).`);
-      }
-      const { data: accepted, error } = await supabase
-        .from('shift_handovers')
-        .update({ status: 'completed', incoming_operator_id: user.id, accepted_at: new Date().toISOString() })
-        .eq('id', id)
-        .select('id')
-        .maybeSingle();
+      const { error } = await supabase.from('shift_handovers').update({ status: 'completed', incoming_operator_id: user.id, accepted_at: new Date().toISOString() }).eq('id', id);
       if (error) throw error;
-      if (!accepted) {
-        // UPDATE barrado pela RLS volta 204 sem erro e sem linha. A policy
-        // `Operators can update their handovers` só libera o operador que sai,
-        // quem já está marcado como entrando ou coordenador ativo — e
-        // `incoming_operator_id` ainda é NULL neste ponto.
-        throw new Error('Sem permissão para aceitar esta passagem de turno. Apenas um coordenador ativo pode aceitar a passagem de outro operador.');
-      }
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-handovers'] }); queryClient.invalidateQueries({ queryKey: ['shift-handover'] }); toast.success('Passagem de turno aceita'); },
-    onError: (error) => { showErrorToast(error, 'Erro ao aceitar'); }
+    onError: (error) => { toast.error('Erro ao aceitar: ' + error.message); }
   });
 
   const updateChecklistItem = useMutation({
@@ -86,8 +58,7 @@ export function useShiftHandoverMutations() {
       const { error } = await supabase.from('shift_handover_checklist').update({ is_checked, checked_at: is_checked ? new Date().toISOString() : null, notes: notes || null }).eq('id', id);
       if (error) throw error;
     },
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-checklist'] }); },
-    onError: (error: Error) => { showErrorToast(error, 'Erro ao atualizar checklist'); }
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-checklist'] }); }
   });
 
   const addPendingTask = useMutation({
@@ -96,20 +67,18 @@ export function useShiftHandoverMutations() {
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-pending-tasks'] }); toast.success('Pendência adicionada'); },
-    onError: (error) => { showErrorToast(error, 'Erro ao adicionar pendência'); }
+    onError: (error) => { toast.error('Erro ao adicionar pendência: ' + error.message); }
   });
 
   const updatePendingTask = useMutation({
-    mutationFn: async ({ id, machine, job, ...data }: Partial<ShiftPendingTask> & { id: string }) => {
-      // Strip joined relations — not columns on `shift_pending_tasks`.
-      void machine; void job;
-      const updateData = { ...data } as Partial<Omit<ShiftPendingTask, 'machine' | 'job'>>;
+    mutationFn: async ({ id, ...data }: Partial<ShiftPendingTask> & { id: string }) => {
+      const updateData: Record<string, unknown> = { ...data };
       if (data.status === 'completed' && user) { updateData.completed_at = new Date().toISOString(); updateData.completed_by = user.id; }
       const { error } = await supabase.from('shift_pending_tasks').update(updateData).eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-pending-tasks'] }); toast.success('Pendência atualizada'); },
-    onError: (error) => { showErrorToast(error, 'Erro ao atualizar'); }
+    onError: (error) => { toast.error('Erro ao atualizar: ' + error.message); }
   });
 
   const addOccurrence = useMutation({
@@ -118,7 +87,7 @@ export function useShiftHandoverMutations() {
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-occurrences'] }); toast.success('Ocorrência registrada'); },
-    onError: (error) => { showErrorToast(error, 'Erro ao registrar ocorrência'); }
+    onError: (error) => { toast.error('Erro ao registrar ocorrência: ' + error.message); }
   });
 
   const resolveOccurrence = useMutation({
@@ -128,7 +97,7 @@ export function useShiftHandoverMutations() {
       if (error) throw error;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['shift-occurrences'] }); toast.success('Ocorrência resolvida'); },
-    onError: (error) => { showErrorToast(error, 'Erro ao resolver'); }
+    onError: (error) => { toast.error('Erro ao resolver: ' + error.message); }
   });
 
   return {
