@@ -44,9 +44,9 @@ export function ExecutiveKPICard({
             {value}
           </p>
           <div className="flex items-center justify-between">
-            <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest">{title}</p>
+            <p className="text-xs text-muted-foreground uppercase font-black tracking-widest">{title}</p>
           </div>
-          <p className="text-[10px] text-muted-foreground font-medium italic">{subtitle}</p>
+          <p className="text-xs text-muted-foreground font-medium italic">{subtitle}</p>
         </div>
       </CardContent>
     </Card>
