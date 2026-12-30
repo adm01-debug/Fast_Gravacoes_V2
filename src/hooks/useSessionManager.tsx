@@ -9,7 +9,7 @@ const ACTIVITY_TIMEOUT_MINUTES = 60;
 export function useSessionManager() {
   const { user, signOut } = useAuth();
   const lastActivityRef = useRef<Date>(new Date());
-  const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Update last activity on user interaction
   const updateActivity = useCallback(() => {
@@ -30,25 +30,22 @@ export function useSessionManager() {
 
     try {
       const { data, error } = await supabase.auth.refreshSession();
-
+      
       if (error) {
-        console.error("Session refresh error:", error);
+        console.error('Session refresh error:', error);
+        
         // If refresh fails and session is inactive, sign out
-        // Only sign out on definitive auth errors, not network issues
-        const isAuthError = error.message.includes('refresh_token_not_found') || 
-                           error.message.includes('Invalid Refresh Token');
-                           
-        if (isAuthError || !isSessionActive()) {
+        if (!isSessionActive()) {
           await signOut();
         }
         return;
       }
 
-      if (!data.session) {
-        await signOut();
+      if (data.session) {
+        console.log('Session refreshed successfully');
       }
     } catch (error) {
-      console.error("Critical session refresh error:", error);
+      console.error('Session refresh error:', error);
     }
   }, [user, isSessionActive, signOut]);
 
@@ -57,7 +54,7 @@ export function useSessionManager() {
     if (!user) return;
 
     const events = ['mousedown', 'keydown', 'scroll', 'touchstart'];
-
+    
     events.forEach(event => {
       window.addEventListener(event, updateActivity, { passive: true });
     });
@@ -100,7 +97,7 @@ export function useSessionManager() {
       if (document.visibilityState === 'visible') {
         // When tab becomes visible, check if session needs refresh
         const { data: { session } } = await supabase.auth.getSession();
-
+        
         if (!session) {
           await signOut();
           return;
@@ -112,7 +109,7 @@ export function useSessionManager() {
           const expiryDate = new Date(expiresAt * 1000);
           const now = new Date();
           const diffHours = (expiryDate.getTime() - now.getTime()) / (1000 * 60 * 60);
-
+          
           if (diffHours < 1) {
             await refreshSession();
           }
