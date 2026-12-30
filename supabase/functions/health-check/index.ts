@@ -1,37 +1,11 @@
 // Consolidated health-check — inspired by RFC "Health Check Response Format
 // for HTTP APIs" (draft-inadarei-api-health-check). Returns per-component
 // status with latency and observation timestamps, without leaking secrets.
-//
-// Guarda (2026-12-09): `verify_jwt = true` no config.toml e camada 1, mas o
-// JWT que o gateway aceita inclui a anon key, que e publica no bundle do
-// navegador (AGENTS.md: "VITE_* e publico no bundle"). Ou seja: antes desta
-// guarda, qualquer visitante lia latencia do banco, tamanho da fila de
-// notificacoes, NOME de segredo faltando e a mensagem crua de erro do
-// Postgres/Storage. O proprio plano do repo pedia isso:
-// docs/plano-190-etapas-261122.md:721-722 — "health-check nao checa nada e le
-// profiles com service role" / "passa a exigir cron secret".
-//
-// Em vez de fechar o endpoint inteiro (o que derrubaria qualquer monitor de
-// uptime externo — e ANALISE_TECNICA_SISTEMA.md:672 diz que hoje nao ha um,
-// mas o painel do Supabase nao da para conferir daqui), a resposta virou de
-// dois niveis:
-//   - sem o cron secret: status consolidado + status por componente. Da para
-//     monitorar que esta de pe, e nada mais.
-//   - com o cron secret (x-cron-secret ou Bearer <CRON_SECRET>): corpo
-//     completo, com latencia, contagem de fila, segredo faltando e saida de
-//     erro. E assim que `health-monitor` chama, para seguir gravando os
-//     `checks` em edge_health_history.
-//
-// Portao de entrada (requireUserOrCronSecret, abaixo): so passa sessao de
-// usuario logado ou o cron secret; a anon key sozinha recebe 401. Dentro do
-// portao vale a regra de dois niveis acima: usuario logado ve o resumo, so o
-// cron secret ve o corpo completo.
 
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { requireCronSecret, requireUserOrCronSecret } from "../_shared/cronAuth.ts";
-import { type ItemSemProvedor, itensSemProvedor } from "./itensSemProvedor.ts";
+import { requireUserOrCronSecret } from "../_shared/cronAuth.ts";
 
 interface CheckResult {
   status: "pass" | "warn" | "fail";
@@ -45,9 +19,6 @@ const CRITICAL_SECRETS = [
   "SUPABASE_URL",
   "SUPABASE_SERVICE_ROLE_KEY",
   "SUPABASE_ANON_KEY",
-  // Sem esse segredo toda entrega de e-mail de alerta vira 'provider_not_configured'
-  // na fila e a notificacao de manutencao/risco nunca chega (A.4.108).
-  "RESEND_API_KEY",
 ];
 
 async function timed<T>(fn: () => Promise<T>): Promise<{ result: T | null; ms: number; error: string | null }> {
@@ -84,11 +55,6 @@ Deno.serve(async (req) => {
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: "health-check", requestId });
   const started = Date.now();
-
-  // `failClosed: true` aqui nao rejeita nada: a Response e descartada e so
-  // serve de predicado. Com CRON_SECRET ausente ou errado, o chamador nao e
-  // interno e recebe a versao resumida.
-  const chamadaInterna = requireCronSecret(req, { failClosed: true }) === null;
 
   const url = Deno.env.get("SUPABASE_URL") ?? "";
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -134,8 +100,7 @@ Deno.serve(async (req) => {
     };
   }
 
-  // 4. Notification queue backlog — um item sem provedor de envio é uma
-  // notificação que não vai sair, não backlog normal (A.4.108).
+  // 4. Notification queue backlog
   {
     const t = await timed(async () => {
       const { count, error } = await supabase
@@ -143,27 +108,15 @@ Deno.serve(async (req) => {
         .select("id", { count: "exact", head: true })
         .eq("status", "pending");
       if (error) throw error;
-      const { data: semProvedor, error: erroSemProvedor } = await supabase
-        .from("tpm_notification_queue")
-        .select("channel, retry_count, error_log")
-        .eq("status", "pending")
-        .limit(1000);
-      if (erroSemProvedor) throw erroSemProvedor;
-      const travados = itensSemProvedor((semProvedor ?? []) as ItemSemProvedor[]);
-      return { backlog: count ?? 0, semProvedor: travados.length, canais: [...new Set(travados.map((i) => i.channel))] };
+      return count ?? 0;
     });
-    const r = t.result as { backlog: number; semProvedor: number; canais: string[] } | null;
-    const backlog = r?.backlog ?? 0;
-    const semProvedor = r?.semProvedor ?? 0;
+    const backlog = (t.result as number | null) ?? 0;
     checks["queue:tpm_notifications"] = {
-      status: t.error ? "warn" : semProvedor > 0 ? "fail" : backlog > 500 ? "warn" : "pass",
+      status: t.error ? "warn" : backlog > 500 ? "warn" : "pass",
       observedValue: backlog,
       observedUnit: "items",
       time: new Date().toISOString(),
-      output: t.error
-        ?? (semProvedor > 0
-          ? `${semProvedor} item(ns) sem provedor de envio (canal: ${r?.canais.join(", ")}) — nao vao sair`
-          : undefined),
+      output: t.error ?? undefined,
     };
   }
 
@@ -188,34 +141,18 @@ Deno.serve(async (req) => {
 
   const statusText = overall === "pass" ? "healthy" : overall === "warn" ? "degraded" : "unhealthy";
 
-  log.info("health_check", { overall, latencyMs: Date.now() - started, interna: chamadaInterna });
+  log.info("health_check", { overall, latencyMs: Date.now() - started });
 
-  // Resumo publico: so o veredito de cada componente. Sem observedValue
-  // (latencia, tamanho de fila, quantos segredos faltam) e sem output (que
-  // carrega a mensagem de erro do banco/storage e os nomes dos segredos).
-  const checksResumidos = Object.fromEntries(
-    Object.entries(checks).map(([nome, c]) => [nome, { status: c.status, time: c.time }]),
-  );
-
-  const body = chamadaInterna
-    ? {
-      status: statusText,
-      version: "2.0.0",
-      releaseId: Deno.env.get("APP_VERSION") ?? "unknown",
-      serviceId: "fast-gravacoes-edge",
-      timestamp: new Date().toISOString(),
-      responseTime: `${Date.now() - started}ms`,
-      checks,
-      requestId,
-    }
-    : {
-      status: statusText,
-      version: "2.0.0",
-      serviceId: "fast-gravacoes-edge",
-      timestamp: new Date().toISOString(),
-      checks: checksResumidos,
-      requestId,
-    };
+  const body = {
+    status: statusText,
+    version: "2.0.0",
+    releaseId: Deno.env.get("APP_VERSION") ?? "unknown",
+    serviceId: "fast-gravacoes-edge",
+    timestamp: new Date().toISOString(),
+    responseTime: `${Date.now() - started}ms`,
+    checks,
+    requestId,
+  };
 
   return new Response(JSON.stringify(body), {
     status: 200,
