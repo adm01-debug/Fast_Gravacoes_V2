@@ -16,8 +16,6 @@ import {
   MoreVertical
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { MobileHeader, MobileHeaderSpacer } from "@/components/navigation/MobileHeader";
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -105,14 +103,8 @@ const InstallAppPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Mobile Header with back navigation */}
-      <MobileHeader title="Instalar App" showBack={true} />
-      <MobileHeaderSpacer />
-      
-      <div className="p-4 md:p-8">
-        <Breadcrumbs className="mb-4" />
-        <div className="max-w-2xl mx-auto space-y-6">
+    <div className="min-h-screen bg-background p-4 md:p-8">
+      <div className="max-w-2xl mx-auto space-y-6">
         {/* Header */}
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
@@ -124,7 +116,7 @@ const InstallAppPage = () => {
               <Smartphone className="w-8 h-8 text-white" />
             </div>
           </div>
-          <h1 className="text-3xl font-bold text-foreground">Instalar Fast Gravações</h1>
+          <h1 className="text-3xl font-bold text-foreground">Instalar GravuraPro</h1>
           <p className="text-muted-foreground">
             Instale o app no seu dispositivo para acesso rápido e offline
           </p>
@@ -156,7 +148,7 @@ const InstallAppPage = () => {
               </CardTitle>
               <CardDescription>
                 {isInstalled 
-                  ? "O Fast Gravações já está instalado no seu dispositivo"
+                  ? "O GravuraPro já está instalado no seu dispositivo"
                   : "Adicione à sua tela inicial para acesso rápido"
                 }
               </CardDescription>
@@ -296,7 +288,6 @@ const InstallAppPage = () => {
             </CardContent>
           </Card>
         </motion.div>
-        </div>
       </div>
     </div>
   );
