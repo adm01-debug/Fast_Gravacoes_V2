@@ -3,7 +3,7 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import { useState, useEffect, useId, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -13,7 +13,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useLogistics, DbShipment } from '@/features/inventory';
 import { Truck } from 'lucide-react';
 import { safeParseFloat } from '@/lib/utils';
-import { useDirtyForm } from '@/contexts/DirtyFormContext';
 
 interface EditShipmentModalProps {
   shipment: DbShipment | null;
@@ -22,7 +21,6 @@ interface EditShipmentModalProps {
 }
 
 export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipmentModalProps) {
-  const campoUid = useId();
   const { t } = useTranslation();
   const { providers, updateShipment } = useLogistics();
   const [selectedProviderId, setSelectedProviderId] = useState<string>('');
@@ -33,17 +31,6 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
   const [freightCost, setFreightCost] = useState('0');
   const [insuranceCost, setInsuranceCost] = useState('0');
   const [taxCost, setTaxCost] = useState('0');
-
-  const carregarDoEnvio = useCallback((alvo: DbShipment) => {
-    setSelectedProviderId(alvo.provider_id || '');
-    setTrackingCode(alvo.tracking_code || '');
-    setDestination(alvo.destination || '');
-    setStatus(alvo.status);
-    setEstimatedDelivery(alvo.estimated_delivery ? alvo.estimated_delivery.split('T')[0] : '');
-    setFreightCost(alvo.freight_cost?.toString() || '0');
-    setInsuranceCost(alvo.insurance_cost?.toString() || '0');
-    setTaxCost(alvo.tax_cost?.toString() || '0');
-  }, []);
 
   useEffect(() => {
     if (shipment) {
@@ -57,22 +44,6 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
       setTaxCost(shipment.tax_cost?.toString() || '0');
     }
   }, [shipment]);
-
-  // A.18.43: correcao de rastreio/frete pela metade era descartada ao sair.
-  const sujo =
-    !!shipment &&
-    (selectedProviderId !== (shipment.provider_id || '') ||
-      trackingCode !== (shipment.tracking_code || '') ||
-      destination !== (shipment.destination || '') ||
-      status !== shipment.status ||
-      estimatedDelivery !== (shipment.estimated_delivery ? shipment.estimated_delivery.split('T')[0] : '') ||
-      freightCost !== (shipment.freight_cost?.toString() || '0') ||
-      insuranceCost !== (shipment.insurance_cost?.toString() || '0') ||
-      taxCost !== (shipment.tax_cost?.toString() || '0'));
-  const descartar = useCallback(() => {
-    if (shipment) carregarDoEnvio(shipment);
-  }, [shipment, carregarDoEnvio]);
-  useDirtyForm(open && sujo, descartar);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,9 +105,9 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-1`}>{t('common.status')}</Label>
+              <Label>{t('common.status')}</Label>
               <Select value={status} onValueChange={(v) => setStatus(v as DbShipment['status'])}>
-                <SelectTrigger id={`${campoUid}-1`}>
+                <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -150,9 +121,9 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-2`}>{t('logistics.provider')}</Label>
+              <Label>{t('logistics.provider')}</Label>
               <Select value={selectedProviderId} onValueChange={setSelectedProviderId}>
-                <SelectTrigger id={`${campoUid}-2`}>
+                <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
