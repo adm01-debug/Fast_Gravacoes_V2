@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts"
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
 import { authenticate, requireRole } from '../_shared/auth.ts';
@@ -429,7 +429,7 @@ Deno.serve(async (req) => {
             `).join('')}
           </tbody>
         </table>
-        ${stats.total_jobs > jobs.length ? `<p style="color: #666; font-size: 12px; margin-top: 10px;">... e mais ${stats.total_jobs - jobs.length} jobs no período</p>` : ''}
+        ${stats.total_jobs > jobs.length ? `<p style="color: #666; font-size: 12px; margin-top: 10px;">... e mais ${(stats.total_jobs - jobs.length).toLocaleString('pt-BR')} jobs no período</p>` : ''}
       </div>
       ` : ''}
     </div>

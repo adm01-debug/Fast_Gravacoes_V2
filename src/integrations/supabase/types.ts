@@ -6474,21 +6474,10 @@ export type Database = {
         }
         Returns: string
       }
-      create_operator: {
-        Args: {
-          _email: string
-          _full_name: string
-          _password: string
-          _phone?: string
-          _role?: string
-        }
-        Returns: string
-      }
       cron_expected_interval_minutes: {
         Args: { _schedule: string }
         Returns: number
       }
-      exec_sql: { Args: { query: string }; Returns: Json }
       escalate_job_priorities: {
         Args: never
         Returns: {

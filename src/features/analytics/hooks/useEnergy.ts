@@ -400,11 +400,17 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
       const totalCost = data.consumption_kwh !== undefined
         ? null
         : undefined;
-      const { error } = await supabase
+      // A.9.10: sem `.select()` um UPDATE barrado pela policy responde 0 linhas
+      // e sem erro - a tela dizia "salvo" com a leitura intacta.
+      const { data: alteradas, error } = await supabase
         .from('energy_consumption')
         .update({ ...data, ...(totalCost === null ? { total_cost: null } : {}) })
-        .eq('id', id);
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      if (!alteradas || alteradas.length === 0) {
+        throw new Error('Nenhuma leitura foi corrigida. Verifique sua permissao (coordenador ou gestor).');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['energy-consumption'] });
@@ -416,11 +422,17 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
 
   const deleteConsumption = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      // A.9.10: mesma armadilha do update - DELETE sem retorno mostra
+      // "excluida" mesmo quando a policy bloqueia.
+      const { data: excluidas, error } = await supabase
         .from('energy_consumption')
         .delete()
-        .eq('id', id);
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      if (!excluidas || excluidas.length === 0) {
+        throw new Error('Nenhuma leitura foi excluida. Verifique sua permissao (coordenador ou gestor).');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['energy-consumption'] });
@@ -467,16 +479,70 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
   // Create target
   const createTarget = useMutation({
     mutationFn: async (data: Omit<EnergyTarget, 'id'>) => {
-      const { error } = await supabase
+      // A.9.10: insert barrado nao lanca erro; so descobre com `.select()`.
+      const { data: criadas, error } = await supabase
         .from('energy_targets')
-        .insert(data);
+        .insert(data)
+        .select('id');
       if (error) throw error;
+      if (!criadas || criadas.length === 0) {
+        throw new Error('Nenhuma meta foi cadastrada. Verifique sua permissao (coordenador ou gestor).');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['energy-targets'] });
     },
     onError: (error: Error) => {
       showErrorToast(error, 'Erro ao criar meta de energia');
+    },
+  });
+
+  // A.9.10: a meta so podia ser criada - quem digitava o valor errado tinha de
+  // conviver com ele. Editar e desativar usam as mesmas policies de UPDATE.
+  const updateTarget = useMutation({
+    mutationFn: async ({ id, ...data }: { id: string } & Partial<{
+      target_value: number;
+      target_type: string;
+      machine_id: string | null;
+      period_start: string;
+      period_end: string;
+      is_active: boolean;
+    }>) => {
+      const { data: alteradas, error } = await supabase
+        .from('energy_targets')
+        .update(data)
+        .eq('id', id)
+        .select('id');
+      if (error) throw error;
+      if (!alteradas || alteradas.length === 0) {
+        throw new Error('Nenhuma meta foi alterada. Verifique sua permissao (coordenador ou gestor).');
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['energy-targets'] });
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao alterar meta de energia');
+    },
+  });
+
+  const deleteTarget = useMutation({
+    mutationFn: async (id: string) => {
+      const { data: excluidas, error } = await supabase
+        .from('energy_targets')
+        .delete()
+        .eq('id', id)
+        .select('id');
+      if (error) throw error;
+      if (!excluidas || excluidas.length === 0) {
+        throw new Error('Nenhuma meta foi excluida. Verifique sua permissao (coordenador ou gestor).');
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['energy-targets'] });
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao excluir meta de energia');
     },
   });
 
@@ -508,5 +574,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
     updateConsumption,
     deleteConsumption,
     createTarget,
+    updateTarget,
+    deleteTarget,
   };
 }

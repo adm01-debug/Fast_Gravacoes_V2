@@ -9,6 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { salvarLimitesDeAlerta } from '@/lib/alertThresholds';
 import {
   BrainCircuit, ArrowRight, Zap, AlertTriangle,
   Sparkles, ChevronRight, Bell, Settings,
@@ -358,10 +359,11 @@ export function KanbanAIAdvisor() {
           <DialogFooter>
             <Button variant="ghost" onClick={() => setShowSettings(false)}>Cancelar</Button>
             <Button onClick={() => {
-              try { localStorage.setItem('alert-thresholds', JSON.stringify({
+              // A.3.16: mescla com os limites de Configuracoes em vez de sobrescrever.
+              salvarLimitesDeAlerta({
                 bottleneckHigh: thresholds.bottleneckHigh,
-                bottleneckRiskMinutes: thresholds.bottleneckMedium // Sync with DroppableColumn key
-              })); } catch { /* quota exceeded */ }
+                bottleneckRiskMinutes: thresholds.bottleneckMedium, // Sync with DroppableColumn key
+              });
               toast.success("Configurações de alerta salvas!");
               setShowSettings(false);
               window.location.reload();
