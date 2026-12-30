@@ -1,3 +1,4 @@
+import { Label } from '@/components/ui/label';
 import { AlertTriangle, MoveHorizontal, Thermometer } from 'lucide-react';
 
 interface Range {
@@ -61,9 +62,9 @@ export function AdjustmentParameters({ adjustmentParameters }: AdjustmentParamet
               'bg-secondary/20 border-border/50'
             }`}
           >
-            <span className="text-[10px] text-muted-foreground uppercase flex items-center gap-1">
+            <Label className="text-[10px] text-muted-foreground uppercase flex items-center gap-1">
               {icon} {label}
-            </span>
+            </Label>
             <p className={`text-sm font-bold ${outOfRange ? 'text-destructive' : ''}`}>
               {value}
               {outOfRange && <AlertTriangle className="h-3 w-3 inline ml-1" />}
@@ -74,7 +75,7 @@ export function AdjustmentParameters({ adjustmentParameters }: AdjustmentParamet
               </p>
             )}
             {differsFromRecommended && !outOfRange && (
-              <p className="text-[11px] text-warning font-medium">Rec: {recommended}</p>
+              <p className="text-[9px] text-warning font-medium">Rec: {recommended}</p>
             )}
           </div>
         );

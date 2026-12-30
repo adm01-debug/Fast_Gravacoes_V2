@@ -1,6 +1,4 @@
-import { useId } from "react";
 import { AlertTriangle, CheckSquare, Info, Zap, Camera } from 'lucide-react';
-import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -11,7 +9,7 @@ import { AdjustmentParameters } from '@/features/maintenance/components/executio
 import type { AdjustmentParams } from '@/features/maintenance/components/execution/AdjustmentParameters';
 import { SupplyList } from '@/features/maintenance/components/execution/SupplyList';
 import type { TechnicalSheet } from '@/hooks/useTechnicalSheets';
-import type { ExecutionAlert } from '@/features/maintenance/types/execution';
+import type { ExecutionAlert } from '@/features/maintenance/components/MaintenanceExecutionModal';
 
 interface QualityResponse {
   approved: boolean;
@@ -47,7 +45,6 @@ export function RegulagemSection({
   suppliesUsed, setSuppliesUsed, qualityResponses, setQualityResponses,
   onAlertEvidenceUpload, isUploading,
 }: RegulagemSectionProps) {
-  const campoUid = useId();
   return (
             <div className="space-y-4 pt-4 border-t border-border/50">
               <h3 className="text-lg font-semibold flex items-center gap-2">
@@ -56,12 +53,12 @@ export function RegulagemSection({
               </h3>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor={`${campoUid}-1`}>Vincular Ficha Técnica (Obrigatório) *</Label>
+                  <Label>Vincular Ficha Técnica (Obrigatório) *</Label>
                   <Select
                     value={selectedSheetId || ""}
                     onValueChange={(value) => onSheetChange(value || null)}
                   >
-                    <SelectTrigger id={`${campoUid}-1`} className={!selectedSheetId ? "border-destructive/50" : ""}>
+                    <SelectTrigger className={!selectedSheetId ? "border-destructive/50" : ""}>
                       <SelectValue placeholder="Selecione o Produto/Técnica..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -92,9 +89,9 @@ export function RegulagemSection({
                 {/* Real-time Alerts Panel */}
                 {activeAlerts.length > 0 && (
                   <div className="space-y-3">
-                    <span className="text-xs font-bold text-destructive uppercase flex items-center gap-1">
+                    <Label className="text-xs font-bold text-destructive uppercase flex items-center gap-1">
                       <AlertTriangle className="h-3 w-3" /> Alertas de Risco Identificados
-                    </span>
+                    </Label>
                     <div className="space-y-2">
                       {activeAlerts.map((alert, idx) => (
                         <div key={idx} className="p-3 rounded-lg bg-destructive/5 border border-destructive/20 flex items-start justify-between gap-3">
@@ -104,7 +101,7 @@ export function RegulagemSection({
                             {alert.evidence_urls.length > 0 && (
                               <div className="flex flex-wrap gap-2 mt-2">
                                 {alert.evidence_urls.map((url, i) => (
-                                  <StoredEvidenceImage key={i} stored={url} bucket="execution-evidence" alt="Evidência" className="h-10 w-10 object-cover rounded border" />
+                                  <img key={i} src={url} alt="Evidência" className="h-10 w-10 object-cover rounded border" />
                                 ))}
                               </div>
                             )}
@@ -130,7 +127,7 @@ export function RegulagemSection({
                               </Label>
                             </div>
                             {alert.is_critical_risk && alert.evidence_urls.length === 0 && (
-                              <Badge variant="outline" className="text-[11px] bg-destructive/10 text-destructive border-destructive/20 uppercase">
+                              <Badge variant="outline" className="text-[8px] bg-destructive/10 text-destructive border-destructive/20 uppercase">
                                 Bloqueante
                               </Badge>
                             )}
@@ -143,9 +140,9 @@ export function RegulagemSection({
 
                 {selectedSheetId && technicalSheets.find(s => s.id === selectedSheetId)?.setup_instructions && (
                   <div className="p-4 rounded-lg bg-blue-500/5 border border-blue-500/10 space-y-2">
-                    <span className="text-xs text-blue-700 font-bold uppercase flex items-center gap-1">
+                    <Label className="text-xs text-blue-700 font-bold uppercase flex items-center gap-1">
                       <Info className="h-3 w-3" /> Setup e Preparação
-                    </span>
+                    </Label>
                     <p className="text-xs text-blue-800 whitespace-pre-wrap">
                       {technicalSheets.find(s => s.id === selectedSheetId)?.setup_instructions}
                     </p>
@@ -165,10 +162,10 @@ export function RegulagemSection({
 
                 {selectedSheetId && technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist && (technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.length || 0) > 0 && (
                   <div className="space-y-3 pt-2">
-                    <span className="text-sm font-semibold flex items-center gap-2">
+                    <Label className="text-sm font-semibold flex items-center gap-2">
                       <CheckSquare className="h-4 w-4 text-success" />
                       Checklist de Qualidade (Obrigatório)
-                    </span>
+                    </Label>
                     <div className="grid grid-cols-1 gap-3">
                       {technicalSheets.find(s => s.id === selectedSheetId)?.quality_checklist?.map((item) => (
                         <div key={item.id} className="space-y-2 p-3 rounded-lg bg-success/5 border border-success/10">
