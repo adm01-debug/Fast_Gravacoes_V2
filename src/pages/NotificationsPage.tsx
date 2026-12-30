@@ -22,6 +22,7 @@ import { toast } from 'sonner';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { NotificationStatsCards } from '@/features/notifications/components/NotificationStatsCards';
 import { NotificationsList } from '@/features/notifications/components/NotificationsList';
+import { useUrlState } from '@/hooks/useUrlState';
 
 interface MaintenanceAlert {
   id: string; alert_type: string; message: string; is_resolved: boolean; is_read: boolean;
@@ -45,6 +46,8 @@ type NotificationItem = {
   id: string; type: 'maintenance' | 'prediction' | 'summary' | 'personal' | 'alert'; title: string; message: string;
   severity: 'critical' | 'warning' | 'info' | 'success'; timestamp: string;
   isRead?: boolean; isResolved?: boolean; metadata?: Record<string, unknown>;
+  // A.10.9: destino do clique no aviso (job, alerta, maquina).
+  actionUrl?: string | null; actionLabel?: string | null;
 };
 
 // `cron_email_sent` e marcador de dedupe do servidor (impede reenvio do e-mail),
@@ -56,10 +59,12 @@ const MARCADOR_INTERNO = 'cron_email_sent';
 const ALERTA_DE_ROTINA = /^cron_/;
 
 const NotificationsPage = () => {
-  const [activeTab, setActiveTab] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [severityFilter, setSeverityFilter] = useState('all');
-  const [dateRange, setDateRange] = useState('7');
+  // A.18.149: aba, busca, severidade e periodo ficam na URL — recarregar ou
+  // mandar o link para outra pessoa abre a mesma visao.
+  const [activeTab, setActiveTab] = useUrlState('aba', 'all');
+  const [searchQuery, setSearchQuery] = useUrlState('q');
+  const [severityFilter, setSeverityFilter] = useUrlState('severidade', 'all');
+  const [dateRange, setDateRange] = useUrlState('periodo', '7');
   const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
   const [newNotificationsCount, setNewNotificationsCount] = useState(0);
   const [userId, setUserId] = useState<string | null>(null);
@@ -71,6 +76,8 @@ const NotificationsPage = () => {
   const {
     notifications: personalNotifications,
     isLoading: isLoadingPersonal,
+    isError: isPersonalError,
+    error: personalError,
     markAllAsRead,
   } = useNotifications({ limit: 100 });
 
@@ -163,6 +170,8 @@ const NotificationsPage = () => {
             timestamp: n.created_at,
             isRead: n.is_read,
             metadata: { ...meta, action_url: n.action_url, action_label: n.action_label, source_system: n.source_system },
+            actionUrl: n.action_url ?? null,
+            actionLabel: n.action_label ?? null,
           });
         });
     return items
@@ -235,7 +244,13 @@ const NotificationsPage = () => {
             </Tabs>
           </CardHeader>
           <CardContent>
-            <NotificationsList notifications={filteredNotifications} isLoading={isLoading} />
+            <NotificationsList
+              notifications={filteredNotifications}
+              isLoading={isLoading}
+              isError={isPersonalError}
+              errorMessage={personalError}
+              onRetry={() => { handleRefreshAll(); }}
+            />
           </CardContent>
         </Card>
       </div>

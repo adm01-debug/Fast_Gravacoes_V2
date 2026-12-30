@@ -8,7 +8,7 @@
 // Contrato: a funcao NUNCA marca 'sent' sem chamada bem-sucedida ao provedor.
 // Canal sem provedor registra 'provider_not_configured', nao 'success'.
 
-import type { SupabaseClient } from 'npm:@supabase/supabase-js';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { estadoAposFalha, type ItemDaFila } from './index.ts';
 
 export interface ItemProcessavel extends ItemDaFila {

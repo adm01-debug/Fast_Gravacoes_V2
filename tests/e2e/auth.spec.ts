@@ -79,10 +79,14 @@ test.describe('Protected Routes', () => {
 
     await page.goto('/settings');
 
-        // ProtectedRoute renderiza a tela "Sem acesso a esta área" (etapa 161)
+    // ProtectedRoute renderiza a tela "Sem acesso a esta área" (etapa 161)
     // quando o papel não está em allowedRoles (['coordinator', 'manager']).
-    await expect(page).not.toHaveURL('/settings', { timeout: 10_000 });
+    // A negação é renderizada NA PRÓPRIA rota (AccessDeniedScreen) — desde a
+    // etapa 161 não há redirecionamento, então `not.toHaveURL` nunca poderia
+    // passar. A prova de negação é a tela de acesso negado aparecer.
     await expectDenied(page);
+    // A tela de negação ocupa a área de conteúdo: nada de /settings vaza.
+    await expect(page.getByRole('heading', { name: /Configurações Avançadas/ })).toHaveCount(0);
   });
 });
 

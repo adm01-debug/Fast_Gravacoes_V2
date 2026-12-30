@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { toast } from 'sonner';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FactoryFloorMap } from '@/components/digital-twin/FactoryFloorMap';
@@ -20,12 +19,15 @@ import {
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SupplyChainPanel } from '@/components/digital-twin/SupplyChainPanel';
+import { MaintenanceAlertsPanel } from '@/components/digital-twin/MaintenanceAlertsPanel';
 import { CostSimulationCard } from '@/components/digital-twin/CostSimulationCard';
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 import { useRBAC } from '@/features/auth';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function DigitalTwin() {
+  usePageTitle("Digital Twin - Gêmeo Digital | Qualidade + Velocidade");
   const simulationRef = useRef<HTMLDivElement>(null);
   // Etapa 171: fotografia guardada pelo What-If, para comparar com a leitura ao vivo.
   const [whatIfBaseline, setWhatIfBaseline] = useState<{ oee: number; jobsCount: number | null } | null>(null);
@@ -53,9 +55,6 @@ export default function DigitalTwin() {
   if (kpiError) {
     return (
       <MainLayout>
-        <Helmet>
-          <title>Digital Twin - Gêmeo Digital | Qualidade + Velocidade</title>
-        </Helmet>
         <div className="p-4 sm:p-6 lg:p-8">
           <EmptyState
             variant="error"
@@ -70,10 +69,6 @@ export default function DigitalTwin() {
 
   return (
     <MainLayout>
-      <Helmet>
-        <title>Digital Twin - Gêmeo Digital | Qualidade + Velocidade</title>
-      </Helmet>
-
       <div className="p-4 sm:p-6 lg:p-8 space-y-8 animate-fade-in">
         <Breadcrumbs />
 
@@ -83,6 +78,8 @@ export default function DigitalTwin() {
               <Cpu className="h-8 w-8 text-primary motion-safe:animate-pulse" />
               Gêmeo Digital
             </h1>
+            {/* A.18.12: "(IA Quântica)" saiu do titulo — o menu chama a tela
+                de "Digital Twin" e o titulo agora usa o mesmo nome. */}
             <p className="text-muted-foreground mt-1 font-medium italic">Simulação de Hiper-Performance e Orquestração Global Autônoma</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -187,15 +184,18 @@ export default function DigitalTwin() {
 
           <div className="space-y-6">
             <SupplyChainPanel />
+            <MaintenanceAlertsPanel />
             <div ref={simulationRef}>
               <CostSimulationCard />
             </div>
 
-            {/* Etapa 069 (UI-11): os cards "Insight Espacial IA" (movimentacao de
-                Almoxarifado de Tintas com ganho de 12%) e "Alertas de Espelhamento"
-                (variacao termica em maquina fixa) eram maquete: texto escrito no codigo,
-                sem origem no banco. Removidos para a tela nao apresentar alerta que nunca
-                aconteceu. Religar so quando houver alerta real de maintenance_alerts. */}
+            {/* Etapa 069 (UI-11): o card "Insight Espacial IA" (movimentacao de
+                Almoxarifado de Tintas com ganho de 12%) era maquete: texto escrito
+                no codigo, sem origem no banco. A sugestao de re-alocacao existe de
+                verdade no Mapa WMS de /inventory, calculada pelo giro real.
+                Etapa 171 (UI-21): "Alertas de Espelhamento" (variacao termica em
+                maquina fixa) tambem era maquete e sai; o painel de alertas volta
+                em `MaintenanceAlertsPanel`, lendo `maintenance_alerts` de verdade. */}
           </div>
         </div>
       </div>

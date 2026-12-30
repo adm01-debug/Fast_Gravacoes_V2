@@ -131,6 +131,29 @@ export function BIComparisonView({
                       <Tooltip />
                     </RechartsPieChart>
                   </ResponsiveContainer>
+                  <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+                    <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                      Ver dados em tabela
+                    </summary>
+                    <div className="overflow-x-auto px-3 pb-3">
+                      <table className="w-full text-[10px]">
+                        <thead>
+                          <tr className="text-left text-muted-foreground uppercase">
+                            <th scope="col" className="py-1">Status</th>
+                            <th scope="col" className="py-1 text-right">OS</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(data.statusDistribution ?? []).map((entry) => (
+                            <tr key={`tab-${prefix}-${entry.name}`} className="border-t border-white/5">
+                              <th scope="row" className="py-1 text-left font-bold">{entry.name}</th>
+                              <td className="py-1 text-right">{entry.value}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </details>
                 </div>
               ))}
             </div>
@@ -156,7 +179,7 @@ export function BIComparisonView({
           <CardContent>
             <ResponsiveContainer width="100%" height={280}>
               <BarChart
-                data={biMetrics.techniquePerformance.slice(0, 6).map((t1) => {
+                data={(biMetrics.techniquePerformance ?? []).slice(0, 6).map((t1) => {
                   const t2 = biMetrics2?.techniquePerformance.find((t) => t.id === t1.id);
                   return { name: t1.name, 'Período 1': t1.produced, 'Período 2': t2?.produced ?? 0 };
                 })}
@@ -171,6 +194,34 @@ export function BIComparisonView({
                 <Bar dataKey="Período 2" fill={CHART_COLORS.muted} radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
+            <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                Ver dados em tabela
+              </summary>
+              <div className="overflow-x-auto px-3 pb-3">
+                <table className="w-full text-[10px]">
+                  <thead>
+                    <tr className="text-left text-muted-foreground uppercase">
+                      <th scope="col" className="py-1">Técnica</th>
+                      <th scope="col" className="py-1 text-right">Período 1</th>
+                      <th scope="col" className="py-1 text-right">Período 2</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {biMetrics.techniquePerformance.slice(0, 6).map((t1) => {
+                      const t2 = biMetrics2?.techniquePerformance.find((t) => t.id === t1.id);
+                      return (
+                        <tr key={`tab-${t1.id}`} className="border-t border-white/5">
+                          <th scope="row" className="py-1 text-left font-bold">{t1.name}</th>
+                          <td className="py-1 text-right">{t1.produced}</td>
+                          <td className="py-1 text-right">{t2?.produced ?? 0}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </details>
           </CardContent>
         </Card>
       </div>
