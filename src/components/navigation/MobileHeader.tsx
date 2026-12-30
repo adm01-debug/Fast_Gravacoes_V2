@@ -73,8 +73,7 @@ export function MobileHeader({
   return (
     <header
       className={cn(
-        // A.14.8: cabecalho mobile nao pode sair na impressao.
-        'print-hidden fixed top-0 left-0 right-0 z-40',
+        'fixed top-0 left-0 right-0 z-40',
         'flex items-center justify-between h-14 px-3',
         'safe-area-top',
         transparent
