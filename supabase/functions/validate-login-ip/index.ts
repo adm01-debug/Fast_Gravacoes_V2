@@ -3,7 +3,6 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { parseOrError } from "../_shared/validate.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { validateIPRequestSchema } from "../_shared/validation.ts";
@@ -46,13 +45,20 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 
-    // A.21.2: mesma porta de CRON_SECRET usada pelas demais functions de cron
-    // (x-cron-secret ou Bearer <secret>, fail-closed se o segredo nao existir).
-    const unauthorized = requireCronSecret(req, {
-      failClosed: true,
-      corsHeaders: getCorsHeaders(req),
-    });
-    if (unauthorized) return unauthorized;
+    const apiKey = Deno.env.get('WEBHOOK_API_KEY') || Deno.env.get('CRON_API_KEY');
+    if (!apiKey) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+    const provided = req.headers.get('x-api-key') || req.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
+    if (provided !== apiKey) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
