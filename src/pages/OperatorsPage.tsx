@@ -45,9 +45,8 @@ const FILTROS_OPERADORES = { q: '', maquina: 'all', status: 'all' } as const;
 export default function OperatorsPage() {
   usePageTitle("FAST GRAVAÇÕES | Gestão de Operadores", { "description": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Gestão de operadores e presença em tempo real" });
   const navigate = useNavigate();
-  const { data: operators = [], isLoading, error: operatorsError, refetch: refetchOperators, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
-  // A.15.5: desativar/remover operador e' acao sensivel ? confere a senha de quem executa.
   const { requireReauth } = useReauth();
+  const { data: operators = [], isLoading, error: operatorsError, refetch: refetchOperators, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
   const { assignments } = useOperatorMachines();
   const { machines, error: schedulingError, refetchAll: refetchScheduling } = useSchedulingData();
   const { isOnline, getLastSeen } = useOperatorPresence();
@@ -377,29 +376,33 @@ export default function OperatorsPage() {
           onRemoveClose={() => setOperatorToRemove(null)}
           onToggleClose={() => setOperatorToToggle(null)}
           onRemoveConfirm={(reason) => {
-            if (!operatorToRemove) return;
-            const alvo = operatorToRemove;
-            requireReauth('manage_users', () => {
-              removeOperator({
-                operatorId: alvo.user_id,
-                operatorName: alvo.full_name,
-                reason
+            if (operatorToRemove) {
+              const alvo = operatorToRemove;
+              // A.15.5: remover operador e' acao sensivel - exige senha de novo.
+              requireReauth('manage_users', () => {
+                removeOperator({
+                  operatorId: alvo.user_id,
+                  operatorName: alvo.full_name,
+                  reason
+                });
+                setOperatorToRemove(null);
               });
-              setOperatorToRemove(null);
-            });
+            }
           }}
           onToggleConfirm={(reason) => {
-            if (!operatorToToggle) return;
-            const alvo = operatorToToggle;
-            requireReauth('manage_users', () => {
-              toggleActive({
-                operatorId: alvo.user_id,
-                operatorName: alvo.full_name,
-                isActive: !alvo.is_active,
-                reason
+            if (operatorToToggle) {
+              const alvo = operatorToToggle;
+              // A.15.5: desativar/reativar operador e' acao sensivel - exige senha de novo.
+              requireReauth('manage_users', () => {
+                toggleActive({
+                  operatorId: alvo.user_id,
+                  operatorName: alvo.full_name,
+                  isActive: !alvo.is_active,
+                  reason
+                });
+                setOperatorToToggle(null);
               });
-              setOperatorToToggle(null);
-            });
+            }
           }}
         />
       </div>
