@@ -1,4 +1,4 @@
-import { useMemo, useState, useCallback, useEffect } from 'react';
+import { useMemo, useState, useCallback, useEffect, lazy, Suspense } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -26,34 +26,14 @@ import { FuturisticStatCard } from './FuturisticStatCard';
 import { useBIExport } from '@/hooks/useBIExport';
 import { BITooltip } from './BITooltip';
 import { BIEmptyState } from './BIEmptyState';
-import { BIAIInsights } from './BIAIInsights';
+import { BILoadingSkeleton } from './BILoadingSkeleton';
+const BIAIInsights = lazy(() => import('./BIAIInsights').then(m => ({ default: m.BIAIInsights })));
+import { BIPredictiveROI } from './BIPredictiveROI';
 import { CHART_COLORS, GRADIENTS } from '@/constants/biConstants';
 
-interface FuturisticBIProps {
-  biMetrics: {
-    toDoJobs: number;
-    periodLossRate: number;
-    periodJobsList: any[];
-    dailyTrend: any[];
-    statusDistribution: any[];
-    machineUtilization: any[];
-    periodCompletedJobs: number;
-    periodCompletedPieces: number;
-    periodLostPieces: number;
-  };
-  kpis: {
-    inProgressJobs: number;
-    delayedJobs: number;
-  };
-  oeeData: {
-    overallAvailability: number;
-    overallOEE: number;
-    overallPerformance: number;
-    overallQuality: number;
-  };
-}
+import { BIJob, BIMetrics, BIProps } from '@/types/bi';
 
-export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
+export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
   const navigate = useNavigate();
   const { operators } = useOperatorProductivity(30);
   const { stats: tpmStats } = useTPM();
@@ -118,14 +98,18 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
             (segment === 'Studio Gamma' && !j.technique_id?.includes('Laser') && !j.technique_id?.includes('UV'))
           ))
         );
-      }).map((j: any) => ({
-        id: j.id,
-        order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
-        product: j.product_name || 'Produto',
-        status: j.status,
-        quantity: j.quantity,
-        efficiency: j.produced_quantity > 0 ? (((j.produced_quantity - (j.lost_pieces || 0)) / j.produced_quantity) * 100).toFixed(1) + '%' : '--'
-      }));
+      }).map((j: any) => {
+        const total = (j.produced_quantity || j.quantity || 1) + (j.lost_pieces || 0);
+        return {
+          id: j.id,
+          order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
+          product: j.product_name || 'Produto',
+          status: j.status,
+          quantity: j.quantity,
+          lost_pieces: j.lost_pieces || 0,
+          efficiency: total > 0 ? (((total - (j.lost_pieces || 0)) / total) * 100).toFixed(1) + '%' : '--'
+        };
+      });
       setDrillDownJobs(filtered);
     } else {
       setDrillDownJobs([]);
@@ -170,8 +154,20 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
     return { score: Math.max(0, 100 - deviation), status, color, deviation };
   }, [studioData]);
 
+  if (isLoading) {
+    return (
+      <div className="py-12 space-y-8">
+        <BILoadingSkeleton />
+      </div>
+    );
+  }
+
   if (!biMetrics.periodJobsList || biMetrics.periodJobsList.length === 0) {
-    return <div className="py-12"><BIEmptyState /></div>;
+    return (
+      <div className="py-12 space-y-8">
+        <BIEmptyState />
+      </div>
+    );
   }
 
   return (
@@ -353,12 +349,18 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
         </Card>
       </div>
 
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2">
+          <LossesTable 
+            jobs={jobsWithLosses} 
+            onExport={handleExport} 
+            onShowDetails={(job) => handleDrillDown(`PERDAS DETALHADAS: ${job.order_number || job.id}`, 'lost')}
+          />
+        </div>
+        <BIPredictiveROI biMetrics={biMetrics} />
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <LossesTable 
-          jobs={jobsWithLosses} 
-          onExport={handleExport} 
-          onShowDetails={(job) => handleDrillDown(`PERDAS DETALHADAS: ${job.order_number || job.id}`, 'lost')}
-        />
         <Card className="bg-black/40 border-primary/20 backdrop-blur-xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-3">
@@ -385,7 +387,9 @@ export function FuturisticBI({ biMetrics, kpis, oeeData }: FuturisticBIProps) {
         </Card>
       </div>
 
-      <BIAIInsights biMetrics={biMetrics} oeeData={oeeData} />
+      <Suspense fallback={<BILoadingSkeleton />}>
+        <BIAIInsights biMetrics={biMetrics} oeeData={oeeData} />
+      </Suspense>
       <DrillDownDialog open={drillDownOpen} onOpenChange={setDrillDownOpen} title={drillDownTitle} jobs={drillDownJobs} onExport={(format) => handleExport(format, `DrillDown_${drillDownTitle}`)} />
     </motion.div>
   );
