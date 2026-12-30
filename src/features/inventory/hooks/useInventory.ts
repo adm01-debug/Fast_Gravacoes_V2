@@ -4,15 +4,13 @@
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Database } from '@/integrations/supabase/types';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { subDays, isAfter, parseISO } from 'date-fns';
 import { useMemo } from 'react';
 import { useAuth } from '@/features/auth';
 
-type DbInventoryItem = Database['public']['Tables']['inventory_items']['Row'];
-type DbInventoryMovement = Database['public']['Tables']['inventory_movements']['Row'];
 
 export type InventoryCategory = 'ink' | 'screen' | 'solvent' | 'consumable' | 'other' | string;
 
@@ -53,12 +51,11 @@ export function useInventory() {
   const itemsQuery = useQuery({
     queryKey: ['inventory-items'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('inventory_items')
-        .select('*')
-        .order('name');
-      if (error) throw error;
-      return data as InventoryItem[];
+      // Paginado: inventory_items passando de 1000 truncaria silenciosamente
+      // (cap do PostgREST) e o estoque sumiria da tela.
+      const query = supabase.from('inventory_items').select('*').order('name').order('id');
+      const rows = await fetchAllRows((o, l) => query.range(o, o + l - 1));
+      return rows as InventoryItem[];
     },
     enabled: isAuthenticated,
   });
