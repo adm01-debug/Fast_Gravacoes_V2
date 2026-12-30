@@ -23,6 +23,7 @@ export function InventoryCard({
   onSelect,
   canAdjustStock,
   onEdit,
+  activeJobs = [],
 }: {
   item: InventoryItem,
   onMovement: (data: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => Promise<unknown>,
@@ -31,6 +32,12 @@ export function InventoryCard({
   canAdjustStock: boolean,
   /** Ausente quando o usuario nao pode gerenciar itens: o lapis nao aparece. */
   onEdit?: (item: InventoryItem) => void,
+  /**
+   * OS em producao, para vincular a saida de material ao lote que a consumiu
+   * (`inventory_movements.job_id`). Sem isso o movimento nasce orfao e o custo
+   * por OS nao fecha.
+   */
+  activeJobs?: { id: string; order_number: string; client: string | null }[],
 }) {
   const isLowStock = item.current_stock <= item.min_stock_level;
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -38,6 +45,7 @@ export function InventoryCard({
   const [movementType, setMovementType] = useState<'IN' | 'OUT'>('IN');
 
   const [quantity, setQuantity] = useState('1');
+  const [jobId, setJobId] = useState<string>('none');
 
   const handleRecord = async () => {
       if (movementType === 'OUT' && !canAdjustStock) {
@@ -57,9 +65,10 @@ export function InventoryCard({
       reason: movementType === 'IN' ? 'Reposição' : 'Saída para produção',
       from_location: null,
       to_location: null,
-      job_id: null,
+      job_id: jobId === 'none' ? null : jobId,
     });
     setIsModalOpen(false);
+    setJobId('none');
   };
 
   const depletionDate = useMemo(() => {
@@ -195,6 +204,27 @@ export function InventoryCard({
                   <Input type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
                 </div>
               </div>
+              {movementType === 'OUT' && (
+                <div className="space-y-2">
+                  <Label htmlFor={`job-${item.id}`}>Lote em produção (opcional)</Label>
+                  <Select value={jobId} onValueChange={setJobId}>
+                    <SelectTrigger id={`job-${item.id}`}>
+                      <SelectValue placeholder="Sem vínculo com OS" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Sem vínculo com OS</SelectItem>
+                      {activeJobs.map((job) => (
+                        <SelectItem key={job.id} value={job.id}>
+                          {job.order_number}{job.client ? ` · ${job.client}` : ''}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">
+                    Vincule o material à OS que o consumiu para o custo por lote fechar.
+                  </p>
+                </div>
+              )}
               <Button onClick={handleRecord} className="w-full">Confirmar Movimentação</Button>
             </DialogContent>
           </Dialog>

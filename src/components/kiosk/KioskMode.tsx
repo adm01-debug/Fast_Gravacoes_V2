@@ -410,7 +410,7 @@ export function KioskMode({
 // Etapa 084 (reaberta): o botão existia sem ação e por isso foi removido.
 // Agora leva de fato ao modo kiosk (rota /kiosk), então volta a ser o ponto
 // único de entrada — OperatorView usa este componente em vez de repetir o
-// <Button> com o próprio navigate().
+// botao com o próprio navigate().
 export function KioskModeButton({ className }: { className?: string }) {
   const navigate = useNavigate();
   return (

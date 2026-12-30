@@ -6055,6 +6055,15 @@ export type Database = {
         Returns: number
       }
       exec_sql: { Args: { query: string }; Returns: Json }
+      escalate_job_priorities: {
+        Args: never
+        Returns: {
+          job_id: string
+          order_number: string
+          novo_prioridade: string
+          de_prioridade: string
+        }[]
+      }
       get_cron_health: {
         Args: never
         Returns: {
@@ -6104,7 +6113,7 @@ export type Database = {
         }[]
       }
       get_public_tracking: {
-        Args: { p_job_id?: string; p_order_number?: string }
+        Args: { p_job_id?: string | null; p_order_number?: string | null; p_confirmacao?: string | null }
         Returns: Json
       }
       get_system_status_summary: {
