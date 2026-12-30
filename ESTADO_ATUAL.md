@@ -1,5 +1,10 @@
 # ESTADO ATUAL — FAST GRAVAÇÕES ES v2
 
+> **HISTÓRICO — não use como estado atual.** Documento de 16/08/2026, mantido como registro da
+> auditoria daquela data. O estado real de hoje (código, banco e regras de negócio) está na branch
+> gerada `contexto`: `git show origin/contexto:docs/contexto/00-INDEX.md`. Para pendências ativas,
+> use `docs/auditorias/atualizacao-2026-12-14/itens.csv`.
+
 **Data:** 2026-08-16
 **Escopo:** levantamento de estado de **todas** as funcionalidades, ferramentas e integrações
 do sistema — implementadas, parcialmente implementadas, apenas planejadas ou apenas sugeridas.
@@ -37,7 +42,8 @@ mantido assim mesmo. O erro concentra-se no lote 10 (67% de erro, padrão "monta
 no lote 07 (33%, padrão "grava mas ninguém lê").
 
 Exemplos de ✅ indevidos confirmados: `/code-quality` (painel de saúde do código com números
-literais — informa `anyUsageCount: 0` enquanto o gate `any-ratchet` está vermelho);
+literais — informava `anyUsageCount: 0` enquanto o gate `any-ratchet` está vermelho; **a rota e o
+painel foram removidos na etapa 074**, com teste que impede a volta);
 `/master-api` (zero referências a `supabase` em 234 linhas); par QR Code gerador↔leitor
 incompatível (`JobQRCode.tsx:23` emite URL, `QRScanner.tsx:91-95` exige JSON).
 
