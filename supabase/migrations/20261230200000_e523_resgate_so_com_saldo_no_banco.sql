@@ -67,7 +67,10 @@ begin
     raise exception 'Premio nao encontrado.' using errcode = 'P0002';
   end if;
 
-  if coalesce(v_estoque, 0) <= 0 then
+  -- -1 = sem limite, 0 = esgotado, acima de 0 = quantos restam.
+  -- Os cinco premios cadastrados estao em -1: tratar -1 como esgotado tirava
+  -- do ar TODO resgate pela tela (medido na #1376).
+  if coalesce(v_estoque, 0) = 0 then
     raise exception 'Este premio esta esgotado.' using errcode = 'P0001';
   end if;
 
@@ -98,6 +101,11 @@ begin
   values (v_user_id, p_reward_id, v_custo, 'pending')
   returning rr.id into v_id;
 
+  -- Baixa de estoque so quando ha limite (stock > 0). Em -1 nao mexe.
+  update public.gamification_rewards g
+     set stock = g.stock - 1
+   where g.id = p_reward_id and g.stock > 0;
+
   return query select v_id, v_custo, 'pending'::text;
 end;
 $fn$;
@@ -107,6 +115,16 @@ comment on function public.resgatar_recompensa(uuid) is
 
 revoke all on function public.resgatar_recompensa(uuid) from public, anon;
 grant execute on function public.resgatar_recompensa(uuid) to authenticated;
+
+-- ----------------------------------------------------------------------------
+-- Ninguem grava na tabela pelo app: pedir e resgatar_recompensa(), decidir e
+-- decidir_resgate(). Sem isso a tela de aprovacao mudava o status de qualquer
+-- resgate de qualquer pessoa (vinha da #1376).
+-- ----------------------------------------------------------------------------
+drop policy if exists "Users can create redemptions" on public.reward_redemptions;
+drop policy if exists "Coordenacao aprova resgates" on public.reward_redemptions;
+revoke all on public.reward_redemptions from public, anon, authenticated;
+grant select on public.reward_redemptions to authenticated;
 
 -- ----------------------------------------------------------------------------
 -- A trava que vale para qualquer caminho de escrita
@@ -141,13 +159,26 @@ begin
   -- Estoque consumido = resgates nao cancelados do premio. Na alteracao,
   -- desconsidera a propria linha antiga.
   if tg_op = 'INSERT' then
-    if coalesce(v_estoque, 0) <= 0 then
+    -- -1 = sem limite: nao bloqueia.
+    if coalesce(v_estoque, 0) = 0 then
       raise exception 'Este premio esta esgotado.' using errcode = 'P0001';
     end if;
   end if;
 
   -- Resgate cancelado nao consome saldo; ao sair de 'cancelled' ele volta a
   -- consumir, e a conta abaixo ja pega isso.
+  -- O estoque volta ao cancelar e sai de novo quando o resgate e reaberto
+  -- (pending/approved), mesmo que a escrita venha direto na tabela.
+  if tg_op = 'UPDATE' and new.reward_id = old.reward_id and new.status is distinct from old.status then
+    if new.status = 'cancelled' and coalesce(old.status, '') <> 'cancelled' then
+      update public.gamification_rewards g set stock = g.stock + 1
+       where g.id = new.reward_id and g.stock >= 0;
+    elsif coalesce(new.status, '') <> 'cancelled' and old.status = 'cancelled' then
+      update public.gamification_rewards g set stock = g.stock - 1
+       where g.id = new.reward_id and g.stock > 0;
+    end if;
+  end if;
+
   if coalesce(new.status, '') = 'cancelled' then
     return new;
   end if;
@@ -186,3 +217,57 @@ execute function public.e523_validar_resgate();
 
 comment on function public.e523_validar_resgate() is
   'E523: saldo e custo do premio conferidos em qualquer escrita em reward_redemptions, inclusive gravacao direta na tabela.';
+
+-- ----------------------------------------------------------------------------
+-- Decisao do resgate pela coordenacao (a tela usa esta funcao desde a E523).
+-- Em producao nao existia: a tela aprovava/recusava gravando direto na tabela,
+-- sem conferir papel, sem recusar o proprio pedido e sem devolver o estoque.
+-- Trazida da #1376 (copilot/resgata-1365-migrations-261229-2240).
+-- ----------------------------------------------------------------------------
+create or replace function public.decidir_resgate(p_id uuid, p_status text)
+returns text
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $fn$
+declare
+  v_uid uuid := auth.uid();
+  r public.reward_redemptions%rowtype;
+begin
+  if v_uid is null
+     or not (app_private.has_role(v_uid, 'coordinator'::public.app_role)
+             or app_private.has_role(v_uid, 'manager'::public.app_role)
+             or app_private.has_role(v_uid, 'admin'::public.app_role)) then
+    raise exception 'So a coordenacao decide resgates.' using errcode = '42501';
+  end if;
+
+  if p_status is null or p_status not in ('approved', 'cancelled') then
+    raise exception 'Decisao invalida.' using errcode = '22023';
+  end if;
+
+  select * into r from public.reward_redemptions where id = p_id for update;
+  if not found then
+    raise exception 'Resgate nao encontrado.' using errcode = 'P0002';
+  end if;
+
+  if r.user_id = v_uid then
+    raise exception 'Quem pediu o resgate nao decide sobre ele.' using errcode = '42501';
+  end if;
+
+  if r.status <> 'pending' then
+    raise exception 'Este resgate ja foi decidido.' using errcode = 'P0001';
+  end if;
+
+  -- O estoque e devolvido pelo gatilho trg_e523_resgate_so_com_saldo ao ver a
+  -- troca de status, entao esta funcao nao mexe em gamification_rewards.
+  update public.reward_redemptions set status = p_status where id = p_id;
+
+  return p_status;
+end;
+$fn$;
+
+revoke all on function public.decidir_resgate(uuid, text) from public, anon;
+grant execute on function public.decidir_resgate(uuid, text) to authenticated;
+
+comment on function public.decidir_resgate(uuid, text) is
+  'E523: coordenador/gerente/admin aprova ou cancela um resgate pendente; nunca o proprio pedido. O estoque volta pelo gatilho.';
