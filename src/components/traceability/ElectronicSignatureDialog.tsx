@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -13,10 +13,28 @@ import { Label } from "@/components/ui/label";
 import { ShieldCheck, Fingerprint, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 
+interface SignatureBulkResult {
+  applied: boolean;
+  appliedIds: string[];
+  abortedIds: string[];
+  message?: string;
+}
+
+export interface SignatureConfirmParams {
+  reason: string;
+  /** Segredo de assinatura: vai para o servidor, nunca e usado aqui. */
+  password: string;
+}
+
 interface ElectronicSignatureDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (reason: string) => void;
+  /**
+   * Recebe o motivo e a senha de assinatura. A senha so e validada no servidor
+   * (edge apply-signed-lot-status): AT.28 - antes o dialogo a validava no
+   * navegador e a operacao podia ser aplicada sem assinatura.
+   */
+  onConfirm: (params: SignatureConfirmParams) => Promise<SignatureBulkResult>;
   title?: string;
   description?: string;
   actionLabel?: string;
@@ -28,13 +46,13 @@ export function ElectronicSignatureDialog({
   onConfirm,
   title = "Assinatura Eletrônica (21 CFR Part 11)",
   description = "Para prosseguir com esta operação crítica, confirme sua identidade e o motivo da alteração.",
-  actionLabel = "Confirmar e Assinar"
+  actionLabel = "Confirmar e Assinar",
 }: ElectronicSignatureDialogProps) {
   const [password, setPassword] = useState('');
   const [reason, setReason] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (!password) {
       toast.error('Senha de assinatura é obrigatória');
       return;
@@ -45,15 +63,26 @@ export function ElectronicSignatureDialog({
     }
 
     setIsSubmitting(true);
-    // Em um sistema real, validaríamos a senha contra o Supabase Auth ou um PIN específico
-    setTimeout(() => {
-      onConfirm(reason);
+    try {
+      // AT.28: quem valida a senha e aplica a operacao e o servidor, na mesma
+      // chamada. O navegador nao decide mais se a assinatura e valida nem altera
+      // o dado: se a senha estiver errada, nada muda no banco.
+      const result = await onConfirm({ reason, password });
+      if (!result.applied) {
+        setIsSubmitting(false);
+        toast.error(result.message || 'Operação não aplicada: reabra a assinatura para reconfirmar.');
+        return;
+      }
+
       setIsSubmitting(false);
       onOpenChange(false);
       setPassword('');
       setReason('');
       toast.success('Operação assinada e registrada na trilha de auditoria imutável');
-    }, 800);
+    } catch (err) {
+      setIsSubmitting(false);
+      toast.error(err instanceof Error ? err.message : 'Falha na validação da senha');
+    }
   };
 
   return (
@@ -95,14 +124,14 @@ export function ElectronicSignatureDialog({
           <div className="p-3 bg-muted/50 rounded-lg border border-border/50 text-[10px] text-muted-foreground leading-tight flex gap-3">
              <Fingerprint className="h-5 w-5 shrink-0" />
              <span>
-               ESTA OPERAÇÃO SERÁ VINCULADA AO SEU ID DE USUÁRIO E ENDEREÇO IP, 
+               ESTA OPERAÇÃO SERÁ VINCULADA AO SEU ID DE USUÁRIO E ENDEREÇO IP,
                GERANDO UM HASH SHA-256 IMUTÁVEL NA TRILHA DE AUDITORIA COMPLIANCE.
              </span>
           </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-          <Button onClick={handleConfirm} disabled={isSubmitting} className="gap-2">
+          <Button onClick={handleConfirm} disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="gap-2">
             {isSubmitting ? "Processando..." : actionLabel}
           </Button>
         </DialogFooter>
