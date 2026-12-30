@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import { intervaloAuto } from '@/lib/queryConfig';
 
 /**
  * Histórico de saúde das funções de servidor (`public.edge_health_history`).
@@ -57,7 +56,6 @@ export const EDGE_CHECK_LABELS: Record<string, string> = {
   "storage:list": "Armazenamento (listagem)",
   "database:read": "Banco de dados (leitura)",
   "config:secrets": "Configuração de segredos",
-  "config:email": "Envio de e-mail",
   "queue:tpm_notifications": "Fila de notificações TPM",
 };
 
@@ -149,7 +147,7 @@ export function summarizeEdgeHealth(rows: EdgeHealthRow[]): EdgeHealthSummary {
 export function useEdgeHealthHistory(limit = 24) {
   return useQuery<EdgeHealthSummary>({
     queryKey: ["edge-health-history", limit],
-    refetchInterval: () => intervaloAuto(120_000),
+    refetchInterval: 120_000,
     staleTime: 30_000,
     retry: false,
     queryFn: async () => {
