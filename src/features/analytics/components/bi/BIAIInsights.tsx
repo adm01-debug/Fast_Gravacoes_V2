@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { useOEEAlerts } from '@/features/production';
 import { useABCCosts } from '@/hooks/useABCCosts';
 import { useBusinessConfig } from '@/features/admin';
+import { operatingWindowMinutes } from '@/lib/businessHours';
 
 interface BIAIInsightsProps {
   biMetrics: {
@@ -79,12 +80,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
     );
     const totalRemainingPieces = pendingJobs.reduce((sum, j) => sum + (j.quantity ?? 0), 0);
     const operatingHours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
-    const hoursPerDay = (() => {
-      const [sh, sm] = (operatingHours.start ?? '07:00').split(':').map(Number);
-      const [eh, em] = (operatingHours.end ?? '18:00').split(':').map(Number);
-      const span = eh * 60 + em - (sh * 60 + sm);
-      return span > 0 ? span / 60 : 7.5;
-    })();
+    const hoursPerDay = operatingWindowMinutes(operatingHours) / 60;
     const workedDays = Math.max((biMetrics.dailyTrend ?? []).length, 1);
     const piecesPerHour = biMetrics.periodCompletedPieces / (workedDays * hoursPerDay);
     const hasCadence = Number.isFinite(piecesPerHour) && piecesPerHour > 0;

@@ -53,7 +53,7 @@ export function HyperInsights() {
           </div>
           <div>
             <h3 className="text-sm font-bold uppercase tracking-tight">AI Hyper Insights</h3>
-            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">Inteligência FAST 10/10</p>
+            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">Inteligência FAST</p>
           </div>
         </div>
         <Badge variant="outline" className="bg-muted/30 text-muted-foreground border-muted-foreground/20">Demonstração — dados ilustrativos</Badge>
@@ -85,7 +85,12 @@ export function HyperInsights() {
               </p>
               <div className="flex items-center justify-between mt-auto pt-3 border-t border-primary/5">
                 <span className="text-[10px] font-bold uppercase text-muted-foreground">Ação sugerida</span>
-                <span className="text-[10px] font-black uppercase text-primary">{insight.action}</span>
+                {/* Etapa 301: era um <button> sem onClick prometendo uma ação que
+                    nada executa. A recomendação é texto, não botão. */}
+                <span className="flex items-center gap-1 text-[10px] font-black uppercase text-primary">
+                  {insight.action}
+                </span>
+
               </div>
             </CardContent>
           </Card>

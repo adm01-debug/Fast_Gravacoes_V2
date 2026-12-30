@@ -1,4 +1,4 @@
-import { createClient } from 'npm:@supabase/supabase-js';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -54,6 +54,13 @@ function ipMatchesCidr(ip: string, cidr: string): boolean {
   return (ipInt & mask) === (networkInt & mask);
 }
 
+/** Resposta dos provedores de geo (ipwho.is e ipapi.co). Ausente = null. */
+interface GeoIpResponse {
+  success?: boolean;
+  country_code?: string | null;
+  country_name?: string | null;
+}
+
 // F-006: resolve o país do IP em runtime. ipwho.is como primário (sem chave);
 // ipapi.co como fallback. Fail-open: qualquer erro de infra retorna null e o
 // gate decide pelo block_unknown_countries (ou libera por padrão).
@@ -64,7 +71,7 @@ async function resolveCountry(ip: string): Promise<{ country_code: string; count
   // o reserva não ficar refém da lentidão do primário (thread SEC do review).
   const totalTimeoutMs = 8_000;
   const perProviderTimeoutMs = 5_000;
-  const providers: Array<{ url: string; parse: (json: any) => { country_code: string; country_name: string } | null }> = [
+  const providers: Array<{ url: string; parse: (json: GeoIpResponse) => { country_code: string; country_name: string } | null }> = [
     {
       url: `https://ipwho.is/${ip}`,
       parse: (json) =>
@@ -289,14 +296,31 @@ serve(async (req) => {
             // geo_blocking_logs.ip_address é inet NOT NULL — sem IP (proxy sem
             // x-forwarded-for/x-real-ip) usamos o endereço de loopback como
             // placeholder, preservando o registro de auditoria (thread do review).
-            await supabase.from('geo_blocking_logs').insert({
-              ip_address: ip_address ?? '0.0.0.0',
-              country_code: geo?.country_code ?? null,
-              country_name: geo?.country_name ?? null,
-              action: 'blocked',
-              user_agent: req.headers.get('user-agent'),
-              request_path: '/auth/v1/check-login-lockout',
+            // Etapa 220: geo_blocking_logs só aceita escrita do servidor. A trilha
+            // recebe a mesma informação (país, ação, caminho e IP) por
+            // security-alert, que grava com chave de serviço. Aqui o fetch é direto
+            // porque o cliente Supabase desta função não tem a url do projeto.
+            const geoEventRes = await fetch(`${supabaseUrl}/functions/v1/security-alert`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${supabaseServiceKey}`,
+                'x-cron-secret': Deno.env.get('CRON_SECRET') ?? '',
+              },
+              body: JSON.stringify({
+                event_type: 'geo_blocked',
+                severity: 'medium',
+                ip_address: ip_address ?? '0.0.0.0',
+                country_code: geo?.country_code ?? 'UN',
+                country_name: geo?.country_name ?? null,
+                action: 'blocked',
+                user_agent: req.headers.get('user-agent'),
+                request_path: '/auth/v1/check-login-lockout',
+              }),
             });
+            if (!geoEventRes.ok) {
+              console.error('[check-login-lockout] falha ao registrar geo_bloqueado:', geoEventRes.status, await geoEventRes.text());
+            }
           }
           return new Response(
             JSON.stringify({

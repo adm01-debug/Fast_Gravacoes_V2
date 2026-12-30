@@ -30,7 +30,12 @@ const ACOES = [
 const LINHA_DE_BASE: Record<string, string> = {
   'src/components/dashboard/AlertScheduleModal.tsx:192':
     'a div em volta tem clickableProps(handleOpenOptimization); o clique do botão borbulha',
+  'src/components/kiosk/KioskMode.tsx:409':
+    'falso positivo: a string <Button> está num comentário',
+  'src/components/layout/AppSidebar.tsx:198':
+    'falso positivo: a string <Button> está num comentário',
   'src/components/layout/ThemeToggle.tsx:80':
+
     'placeholder disabled enquanto o tema não montou',
   'src/components/reports/ReportSourcePanel.tsx:241':
     'disabled de propósito: a automação de relatório não existe ainda',
@@ -53,12 +58,18 @@ function varrer(): string[] {
   const suspeitos: string[] = [];
   for (const arq of arquivos) {
     if (arq.includes('/design-system/')) continue; // catálogo: botões de amostra
+    // Etapa 301: <button> nativo minusculo tambem e botao. O HyperInsights
+    // tinha um <button> sem onClick que a varredura de <Button> nao via.
+    // ReDoS: o grupo com alternativas aninhadas sobre [^>"'] explode em
+    // entrada hostil. A varredura de atributos nao precisa disso: um
+    // <Button> abre e fecha na primeira tag, entao o corpo pode ser [^>]*.
     const bruto = readFileSync(path.join(root, arq), 'utf8');
     const txt = semComentario(bruto);
-    const re = /<Button\b([^>]*?)\/?>/gs;
+    const re = /<(Button|button)\b([^>]*?)(\/?)>/gs;
+
     let m: RegExpExecArray | null;
     while ((m = re.exec(txt)) !== null) {
-      if (ACOES.some((a) => m![1].includes(a))) continue;
+      if (ACOES.some((a) => m![2].includes(a))) continue;
       const antes = txt.slice(Math.max(0, m.index - 200), m.index);
       if (/<\w*Trigger\b[^>]*asChild[^>]*>\s*$/s.test(antes)) continue;
       // A linha é localizada no texto bruto para o número bater com o editor.
@@ -87,34 +98,36 @@ describe('botões sem ação (etapa 084)', () => {
     expect(insights).toContain('insight.actionHref &&');
   });
 
-  it('as funções que voltaram têm implementação por trás do rótulo', () => {
-    // Etapa 084 reaberta: o dono pediu a função, não o rótulo. Cada item
-    // reintroduzido fica amarrado aqui à chamada que o sustenta.
-    const esperado: Array<[string, string, string]> = [
-      ['src/components/technical-assistant/ChatArea.tsx', 'Gerar PDF Técnico', "import('jspdf')"],
-      ['src/components/technical-assistant/ChatArea.tsx', 'Entrada por Voz', 'useVoiceCommands'],
-      ['src/components/technical-assistant/ChatMessage.tsx', 'Gerar JSON', 'createObjectURL'],
-      ['src/components/technical-assistant/ChatMessage.tsx', 'Aplicar Parâmetros', 'parsedParams'],
-      ['src/components/technical-assistant/ChatMessage.tsx', 'Compartilhar diagnóstico', 'handleShare'],
-      ['src/pages/EfficiencyDashboard.tsx', 'Histórico', "setActiveTab('history')"],
-      ['src/pages/EfficiencyDashboard.tsx', 'Otimizar', "navigate('/simulation')"],
-      ['src/components/kiosk/KioskMode.tsx', 'Modo Kiosk', "navigate('/kiosk')"],
-    ];
-    for (const [arq, rotulo, implementacao] of esperado) {
-      const fonte = readFileSync(path.join(root, arq), 'utf8');
-      expect(fonte, `${arq} deveria conter o rótulo "${rotulo}"`).toContain(rotulo);
-      expect(fonte, `${arq}: "${rotulo}" está sem ${implementacao}`).toContain(implementacao);
-    }
-  });
-
-  it('o Gêmeo Digital não voltou a prometer simulação de página', () => {
-    // Etapas 171 e 068: Resetar Simulação e Iniciar "What-If" são outra
-    // funcionalidade e seguem fora; o hash não era segurança, era enfeite.
+  // Etapa 303: a lista abaixo e do que continua SEM destino. Quando um rotulo
+  // volta a executar algo de verdade (Resetar Simulacao, Gerar JSON, Gerar PDF
+  // Tecnico, Historico, Modo Kiosk), ele sai daqui e passa a ser vigiado por
+  // 'os botões que foram ligados continuam com destino'.
+  it('os rótulos que prometiam função inexistente não voltaram', () => {
+    // Sem os comentários: eles citam os rótulos removidos para explicar o porquê.
     const semComentario = (txt: string) =>
       txt.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '');
-    const fonte = semComentario(readFileSync(path.join(root, 'src/pages/DigitalTwin.tsx'), 'utf8'));
-    for (const rotulo of ['Resetar Simulação', 'Iniciar "What-If"', 'SECURE HASH']) {
-      expect(fonte, `DigitalTwin.tsx voltou a prometer "${rotulo}"`).not.toContain(rotulo);
+
+    const removidos: Array<[string, string]> = [
+      // Etapa 171 + resto da 068: o Gêmeo Digital prometia simulação de página
+      // e afirmava uma propriedade de segurança que nada mede.
+      // Etapa 303: "Resetar Simulacao" e Iniciar "What-If" SAIRAM desta lista
+      // porque voltaram a ter destino real: disparam fast:twin-reset e
+      // fast:twin-whatif, que o CostSimulationCard escuta e obedece.
+      ['src/pages/DigitalTwin.tsx', 'SECURE HASH'],
+      ['src/components/technical-assistant/ChatMessage.tsx', 'Aplicar Parâmetros'],
+      // Etapa 303: "Gerar JSON" saiu desta lista porque voltou a ter destino
+      // real: handleExportJson baixa o diagnostico em .json (antes so copiava).
+      // Etapa 303: "Gerar PDF Técnico" saiu desta lista porque voltou a ter
+      // destino real: handleExportPdf monta o PDF da conversa com jsPDF.
+      // Etapa 303: o "Histórico" do EfficiencyDashboard saiu desta lista porque
+      // voltou a ter destino real: leva para a aba history da propria tela.
+      // Etapa 303: "Modo Kiosk" saiu desta lista porque voltou a ter destino
+      // real: KioskModeButton e asChild + <Link to="/kiosk"> (rota existe).
+    ];
+    for (const [arq, rotulo] of removidos) {
+      const fonte = semComentario(readFileSync(path.join(root, arq), 'utf8'));
+      expect(fonte, `${arq} voltou a prometer "${rotulo}"`).not.toContain(rotulo);
+
     }
   });
 });

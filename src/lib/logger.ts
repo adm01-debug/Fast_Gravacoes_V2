@@ -48,6 +48,25 @@ const FLUSH_AT_SIZE = 25;
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 let isFlushing = false;
 
+// Etapa 103: a policy de leitura de `error_logs` filtra por `user_id` e o
+// gravador nunca preenchia a coluna, então nenhuma linha era legível. O id do
+// usuário é lido uma vez por sessão (getSession usa o token em memória, sem
+// chamada de rede) e carimbado nas linhas da fila antes do insert.
+let currentUserId: string | null = null;
+let userIdLoaded = false;
+
+async function loadCurrentUserId(supabase: { auth: { getSession: () => Promise<{ data: { session: { user: { id: string } } | null } }> } }): Promise<string | null> {
+  if (userIdLoaded) return currentUserId;
+  try {
+    const { data } = await supabase.auth.getSession();
+    currentUserId = data.session?.user?.id ?? null;
+    userIdLoaded = true;
+  } catch {
+    // Sem sessão legível: a linha é gravada sem dono, como antes.
+  }
+  return currentUserId;
+}
+
 // --- Deduplicacao por janela ----------------------------------------------
 // Uma falha que se repete N vezes gerava N linhas identicas. Medido em producao
 // (etapa 027): 1.014.036 linhas de um unico aviso de validacao e 35.863 do mesmo
@@ -112,6 +131,12 @@ async function flushLogs(): Promise<void> {
     // o client instrumenta fetch via logger, então o logger não pode
     // depender do client no grafo de imports.
     const { supabase } = await import('@/integrations/supabase/client');
+    const userId = await loadCurrentUserId(supabase);
+    if (userId) {
+      for (const row of batch) {
+        if (!row.user_id) row.user_id = userId;
+      }
+    }
     const { error } = await supabase.from('error_logs').insert(batch);
     if (error) {
       // Do NOT route this through the logger (would recurse). Plain console only.

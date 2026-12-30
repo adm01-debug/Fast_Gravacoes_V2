@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, BrainCircuit, Activity } from 'lucide-react';
@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
-import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
+import type { MaintenanceSchedule, ChecklistSnapshot } from '@/features/maintenance/hooks/types';
 import { useTPMNotifications } from '@/features/notifications';
 import { useAuth, useRBAC } from '@/features/auth';
 import { TPMAlertsPanel } from '@/features/maintenance/components/TPMAlertsPanel';
@@ -30,7 +30,9 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { PredictiveHealthCard } from '@/features/maintenance/components/PredictiveHealthCard';
+import { MonitoramentoAtivoCard } from '@/features/maintenance/components/MonitoramentoAtivoCard';
 import { VirtualSensorPanel } from '@/features/maintenance/components/VirtualSensorPanel';
+import { AutonomousMaintenancePanel } from '@/features/maintenance/components/AutonomousMaintenancePanel';
 
 export default function TPMDashboard() {
   const navigate = useNavigate();
@@ -49,8 +51,11 @@ export default function TPMDashboard() {
     deactivateSchedule,
     startMaintenance,
     completeMaintenance,
+    cancelExecution,
     checkAndGenerateAlerts,
     resolveAlert,
+    fetchRecordDetails,
+    records,
   } = useTPM();
 
   const [executionModalOpen, setExecutionModalOpen] = useState(false);
@@ -83,6 +88,50 @@ export default function TPMDashboard() {
         setExecutionModalOpen(true);
       }
     });
+  };
+
+  // A.4.93/A.4.94: execucao reaberta de uma correcao — reenviada por cima do
+  // mesmo registro em vez de abrir uma execucao nova.
+  const [reopenedRecord, setReopenedRecord] = useState<{ id: string; checklist_snapshot?: ChecklistSnapshot | null; technical_sheet_id?: string | null } | null>(null);
+
+  // Um agendamento pode ter varias execucoes devolvidas; vale a mais recente.
+  const correcoesPendentes = useMemo(() => {
+    const mapa: Record<string, { id: string; notes: string | null; deadline: string | null }> = {};
+    for (const registro of records) {
+      if (registro.status !== 'correction_requested') continue;
+      if (mapa[registro.schedule_id]) continue;
+      mapa[registro.schedule_id] = {
+        id: registro.id,
+        notes: registro.correction_notes ?? null,
+        deadline: registro.correction_deadline ?? null,
+      };
+    }
+    return mapa;
+  }, [records]);
+
+  const handleRetomarCorrecao = async (recordId: string) => {
+    try {
+      const detalhes = await fetchRecordDetails(recordId);
+      if (!detalhes?.schedule_id) {
+        toast.error('Registro sem agendamento vinculado — abra os detalhes para corrigir.');
+        return;
+      }
+      const agendamento = schedules.find((s) => s.id === detalhes.schedule_id) ?? null;
+      if (!agendamento) {
+        toast.error('Agendamento do registro não está mais ativo.');
+        return;
+      }
+      setSelectedSchedule(agendamento);
+      setCurrentRecordId(recordId);
+      setReopenedRecord({
+        id: recordId,
+        checklist_snapshot: (detalhes.checklist_snapshot as ChecklistSnapshot | null) ?? null,
+        technical_sheet_id: detalhes.technical_sheet_id ?? null,
+      });
+      setExecutionModalOpen(true);
+    } catch {
+      toast.error('Não foi possível carregar o registro para correção.');
+    }
   };
 
   const handleCompleteMaintenance: NonNullable<React.ComponentProps<typeof MaintenanceExecutionModal>['onComplete']> = (data) => {
@@ -272,6 +321,10 @@ export default function TPMDashboard() {
             <TabsTrigger value="calendar" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               Calendário
             </TabsTrigger>
+            <TabsTrigger value="autonomous" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
+              <CheckCircle className="h-4 w-4 mr-2" />
+              Autônoma
+            </TabsTrigger>
             <TabsTrigger value="predictive" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               <BrainCircuit className="h-4 w-4 mr-2" />
               Preditiva IA
@@ -302,6 +355,10 @@ export default function TPMDashboard() {
             </TabsTrigger>
           </TabsList>
 
+          <TabsContent value="autonomous" className="space-y-6">
+            <AutonomousMaintenancePanel machines={machines} operatorId={user?.id} />
+          </TabsContent>
+
           <TabsContent value="reliability" className="space-y-6 animate-fade-in">
              <MTBFMTTRWidget />
           </TabsContent>
@@ -329,28 +386,7 @@ export default function TPMDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
               <div className="lg:col-span-1 space-y-6">
                 <PredictiveHealthCard machineId={machines[0]?.id} />
-                <Card className="glass-card">
-                  <CardContent className="pt-6">
-                    <h3 className="text-sm font-bold mb-2">Monitoramento Ativo</h3>
-                    <p className="text-xs text-muted-foreground mb-4">
-                      Sensores virtuais processando telemetria em tempo real para detecção de anomalias.
-                    </p>
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-xs">
-                        <span>Análise Vibracional</span>
-                        <span className="text-success">OK</span>
-                      </div>
-                      <div className="flex justify-between text-xs">
-                        <span>Perfil Térmico</span>
-                        <span className="text-success">OK</span>
-                      </div>
-                      <div className="flex justify-between text-xs">
-                        <span>Consumo Energético</span>
-                        <span className="text-warning">Nominal</span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                <MonitoramentoAtivoCard machineId={machines[0]?.id} />
               </div>
               <div className="lg:col-span-3">
                 <VirtualSensorPanel machineId={machines[0]?.id} />
@@ -362,6 +398,8 @@ export default function TPMDashboard() {
             <TPMScheduleList
               schedules={schedules}
               onStartMaintenance={handleStartMaintenance}
+              correcoesPendentes={correcoesPendentes}
+              onRetomarCorrecao={handleRetomarCorrecao}
               canManageSchedules={podeGerenciarAgendamentos}
               onEditSchedule={setScheduleEmEdicao}
               onDeactivateSchedule={(schedule) => deactivateSchedule.mutate(schedule.id)}
@@ -412,11 +450,24 @@ export default function TPMDashboard() {
 
         <MaintenanceExecutionModal
           isOpen={executionModalOpen}
-          onClose={() => setExecutionModalOpen(false)}
+          onClose={() => { setExecutionModalOpen(false); setReopenedRecord(null); }}
+          reopenedRecord={reopenedRecord}
           schedule={selectedSchedule}
           recordId={currentRecordId}
           onComplete={handleCompleteMaintenance}
           isSubmitting={completeMaintenance.isPending}
+          isCancelling={cancelExecution.isPending}
+          onCancelExecution={(reason) => {
+            if (!currentRecordId) return;
+            // F-6: execucao iniciada por engano era presa no modal.
+            cancelExecution.mutate({ record_id: currentRecordId, reason }, {
+              onSuccess: () => {
+                setExecutionModalOpen(false);
+                setSelectedSchedule(null);
+                setCurrentRecordId(null);
+              },
+            });
+          }}
         />
       </div>
     </MainLayout>
