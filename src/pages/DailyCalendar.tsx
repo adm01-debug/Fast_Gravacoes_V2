@@ -64,7 +64,7 @@ export default function DailyCalendar() {
   const printAreaRef = useRef<HTMLDivElement>(null);
   const { isMobile } = useDevice();
 
-  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs, isLoading: isLoadingScheduling } = useSchedulingData();
+  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs } = useSchedulingData();
   const { conflicts } = useSchedulingConflicts();
   const { prefs, setZoom, setGroupBy, toggleOverlay, completeOnboarding } =
     useCalendarPreferences('daily');
@@ -212,18 +212,6 @@ export default function DailyCalendar() {
       </MainLayout>
     );
   }
-
-  // Sem este ramo a agenda aparecia vazia durante a leitura, indistinguivel de "sem OS no dia".
-  if (isLoadingScheduling) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6" role="status" aria-busy="true" aria-label="Carregando a agenda do dia">
-          <CalendarSkeleton />
-        </div>
-      </MainLayout>
-    );
-  }
-
   return (
     <MainLayout>
       <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
