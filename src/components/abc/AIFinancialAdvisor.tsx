@@ -79,7 +79,7 @@ export function AIFinancialAdvisor() {
             <BrainCircuit className="h-5 w-5 text-primary animate-pulse" />
             AI Financial Advisor
           </CardTitle>
-          <Badge variant="outline" className="text-xs uppercase font-bold border-primary/30 text-primary">Live Data</Badge>
+          <Badge variant="outline" className="text-[10px] uppercase font-bold border-primary/30 text-primary">Live Data</Badge>
         </div>
         <CardDescription>Inteligência financeira aplicada ao custeio industrial</CardDescription>
       </CardHeader>

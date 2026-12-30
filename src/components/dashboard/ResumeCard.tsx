@@ -89,7 +89,7 @@ export function ResumeCard({ maxJobs = 3 }: { maxJobs?: number }) {
                         {job.product ?? 'Produto não informado'}
                       </p>
                     </div>
-                    <Badge variant="secondary" className="shrink-0 text-xs">
+                    <Badge variant="secondary" className="shrink-0 text-[10px]">
                       {job.status === 'production' ? 'Em produção' : job.status === 'paused' ? 'Pausada' : 'Pronta'}
                     </Badge>
                   </Link>

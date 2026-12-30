@@ -77,19 +77,19 @@ export function SupplyChainPanel() {
       <CardContent className="p-0">
         <div className="divide-y divide-primary/10">
           {isLoading ? (
-            <div className="p-4 text-center text-xs text-muted-foreground animate-pulse font-bold uppercase">
+            <div className="p-4 text-center text-[10px] text-muted-foreground animate-pulse font-bold uppercase">
               Carregando estoque...
             </div>
           ) : isError ? (
             <div
               role="alert"
-              className="p-4 flex items-center justify-center gap-2 text-xs font-bold uppercase text-destructive"
+              className="p-4 flex items-center justify-center gap-2 text-[10px] font-bold uppercase text-destructive"
             >
               <AlertTriangle className="h-3 w-3" />
               Falha ao carregar o estoque — números indisponíveis
             </div>
           ) : criticos.length === 0 ? (
-            <div className="p-4 text-center text-xs text-muted-foreground font-bold uppercase">
+            <div className="p-4 text-center text-[10px] text-muted-foreground font-bold uppercase">
               Nenhum item de estoque cadastrado
             </div>
           ) : criticos.map((item) => {
@@ -105,7 +105,7 @@ export function SupplyChainPanel() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-center mb-1">
-                    <span className="text-xs font-black uppercase truncate">{item.name}</span>
+                    <span className="text-[10px] font-black uppercase truncate">{item.name}</span>
                     <Badge variant={alerta ? "destructive" : semConsumo ? "secondary" : "outline"} className="text-[11px] h-4 py-0 border-primary/30">
                       {alerta ? 'REPOR' : semConsumo ? 'SEM CONSUMO' : 'ESTOQUE OK'}
                     </Badge>

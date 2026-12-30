@@ -78,7 +78,7 @@ export function TechnicalSheetVersionsTab({ sheetId, currentSheet }: TechnicalSh
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-semibold">{versionRecordLabel(version)}</p>
                     {version.id === currentVersionRecordId && (
-                      <Badge variant="secondary" className="text-xs font-bold uppercase">
+                      <Badge variant="secondary" className="text-[10px] font-bold uppercase">
                         Versão vigente da ficha
                       </Badge>
                     )}

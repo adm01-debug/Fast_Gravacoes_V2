@@ -117,7 +117,7 @@ export function ConflictResolutionPanel({ conflicts, onResolved }: ConflictResol
           >
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <Badge variant="outline" className="border-destructive/30 text-destructive font-mono text-xs">
+                <Badge variant="outline" className="border-destructive/30 text-destructive font-mono text-[10px]">
                   {conflict.machineCode}
                 </Badge>
                 <span className="font-semibold text-sm">{conflict.machineName}</span>
@@ -158,7 +158,7 @@ export function ConflictResolutionPanel({ conflicts, onResolved }: ConflictResol
           </div>
         ))}
 
-        <p className="text-xs text-muted-foreground text-center italic">
+        <p className="text-[10px] text-muted-foreground text-center italic">
           A otimização mantém a primeira OS de cada máquina e move as demais para o primeiro
           horário livre do dia. Os conflitos comprometem os KPIs de eficiência (OEE) e atrasam a entrega.
         </p>

@@ -61,15 +61,15 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
         <div className="flex items-center gap-2">
            <div className="flex items-center gap-1">
              <div className="w-2 h-2 rounded-sm bg-destructive" />
-             <span className="text-xs text-muted-foreground">Crítico</span>
+             <span className="text-[10px] text-muted-foreground">Crítico</span>
            </div>
            <div className="flex items-center gap-1">
              <div className="w-2 h-2 rounded-sm bg-indicator-warning" />
-             <span className="text-xs text-muted-foreground">Atenção</span>
+             <span className="text-[10px] text-muted-foreground">Atenção</span>
            </div>
            <div className="flex items-center gap-1">
              <div className="w-2 h-2 rounded-sm bg-success" />
-             <span className="text-xs text-muted-foreground">Meta</span>
+             <span className="text-[10px] text-muted-foreground">Meta</span>
            </div>
         </div>
       </CardHeader>
@@ -80,11 +80,11 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
             <caption className="sr-only">OEE por maquina</caption>
             <thead>
               <tr>
-                <th className="text-left text-xs font-bold text-muted-foreground uppercase p-1 sticky left-0 bg-background/80 backdrop-blur-sm z-10 w-24">
+                <th className="text-left text-[10px] font-bold text-muted-foreground uppercase p-1 sticky left-0 bg-background/80 backdrop-blur-sm z-10 w-24">
                   Máquina
                 </th>
                 {dates.map((date, idx) => (
-                  <th key={date} className="text-center text-xs font-bold text-muted-foreground uppercase p-1 min-w-[30px]">
+                  <th key={date} className="text-center text-[10px] font-bold text-muted-foreground uppercase p-1 min-w-[30px]">
                     {idx % 3 === 0 ? format(parseISO(date), 'dd/MM', { locale: ptBR }) : ''}
                   </th>
                 ))}
@@ -121,14 +121,14 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
                           />
                         </TooltipTrigger>
                         <TooltipContent className="bg-black/95 border-primary/20 backdrop-blur-md">
-                          <div className="text-xs space-y-1">
+                          <div className="text-[10px] space-y-1">
                             <p className="font-bold text-primary">{machine.machineName}</p>
                             <p className="text-muted-foreground">{format(parseISO(day.date), 'PPPP', { locale: ptBR })}</p>
                             <div className="grid grid-cols-2 gap-x-4 gap-y-1 mt-2">
                               <p className="text-white font-black text-xs">OEE: {day.oee}%</p>
-                              <p className="text-indicator-info font-bold text-xs">Disp: {day.availability}%</p>
-                              <p className="text-indicator-warning font-bold text-xs">Perf: {day.performance}%</p>
-                              <p className="text-accent-purple font-bold text-xs">Qual: {day.quality}%</p>
+                              <p className="text-indicator-info font-bold text-[10px]">Disp: {day.availability}%</p>
+                              <p className="text-indicator-warning font-bold text-[10px]">Perf: {day.performance}%</p>
+                              <p className="text-accent-purple font-bold text-[10px]">Qual: {day.quality}%</p>
                             </div>
                             <p className="text-[11px] italic opacity-70 mt-2">
                               {day.oee >= 85 ? 'Desempenho de classe mundial' : 

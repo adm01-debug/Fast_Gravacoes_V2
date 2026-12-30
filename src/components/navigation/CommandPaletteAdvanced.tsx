@@ -239,9 +239,9 @@ export function CommandPaletteAdvanced() {
       </CommandList>
       <div className="flex items-center justify-between gap-4 px-3 py-2 border-t text-xs text-muted-foreground">
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 bg-muted rounded text-xs">↑↓</kbd>navegar</span>
-          <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 bg-muted rounded text-xs">↵</kbd>selecionar</span>
-          <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 bg-muted rounded text-xs">esc</kbd>fechar</span>
+          <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px]">↑↓</kbd>navegar</span>
+          <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px]">↵</kbd>selecionar</span>
+          <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 bg-muted rounded text-[10px]">esc</kbd>fechar</span>
         </div>
         <span>{filteredCommands.length} comandos</span>
       </div>
