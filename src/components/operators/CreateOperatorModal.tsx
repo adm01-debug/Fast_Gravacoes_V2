@@ -1,14 +1,12 @@
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { Loader2, UserPlus } from 'lucide-react';
-import { PasswordStrengthIndicator } from '@/components/auth/PasswordStrengthIndicator';
 
 interface CreateOperatorModalProps {
   open: boolean;
@@ -93,10 +91,9 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
       queryClient.invalidateQueries({ queryKey: ['operators'] });
       onOpenChange(false);
       setFormData({ full_name: '', email: '', password: '', phone: '' });
-    } catch (error) {
-      if (import.meta.env.DEV) console.error('Error creating operator:', error);
-      const message = error instanceof Error ? error.message : 'Erro ao criar operador';
-      toast.error(message);
+    } catch (error: any) {
+      console.error('Error creating operator:', error);
+      toast.error(error.message || 'Erro ao criar operador');
     } finally {
       setIsLoading(false);
     }
@@ -110,9 +107,6 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
             <UserPlus className="h-5 w-5" />
             Criar Novo Operador
           </DialogTitle>
-          <DialogDescription>
-            Preencha os dados abaixo para cadastrar um novo operador no sistema.
-          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -155,8 +149,9 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
 
           <div className="space-y-2">
             <Label htmlFor="password">Senha *</Label>
-            <PasswordInput
+            <Input
               id="password"
+              type="password"
               value={formData.password}
               onChange={(e) => {
                 setFormData({ ...formData, password: e.target.value });
@@ -166,7 +161,6 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
               disabled={isLoading}
               className={errors.password ? 'border-destructive' : ''}
             />
-            <PasswordStrengthIndicator password={formData.password} />
             {errors.password && (
               <p className="text-sm text-destructive">{errors.password}</p>
             )}
