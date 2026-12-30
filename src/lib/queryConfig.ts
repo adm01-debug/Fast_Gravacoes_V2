@@ -1,4 +1,5 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryCache, QueryClient } from '@tanstack/react-query';
+import { categorizeError, createMutationErrorHandler } from './errorHandling';
 
 // ============================================
 // Query Configuration with Retry Mechanisms
@@ -162,10 +163,36 @@ export const defaultQueryOptions = {
 } as const;
 
 /**
+ * Falha de leitura não avisava o usuário: a tela simplesmente ficava vazia e
+ * o operador concluía que não havia trabalho. O tratador global cobre todas as
+ * consultas de uma vez, no mesmo formato de mensagem já usado nas mutações.
+ *
+ * Sessão expirada ou rede fora derrubam dezenas de consultas juntas; sem a
+ * janela de deduplicação abaixo o usuário receberia uma avalanche de avisos.
+ */
+const QUERY_ERROR_DEDUP_WINDOW_MS = 15_000;
+const ultimoAvisoPorCodigo = new Map<string, number>();
+
+/** Usado pelos testes para isolar um caso do outro. */
+export function limparJanelaDeduplicacao(): void {
+  ultimoAvisoPorCodigo.clear();
+}
+
+export function reportQueryError(error: unknown): void {
+  const agora = Date.now();
+  const codigo = String(categorizeError(error));
+  const anterior = ultimoAvisoPorCodigo.get(codigo);
+  if (anterior !== undefined && agora - anterior < QUERY_ERROR_DEDUP_WINDOW_MS) return;
+  ultimoAvisoPorCodigo.set(codigo, agora);
+  createMutationErrorHandler(undefined, { source: 'query' })(error);
+}
+
+/**
  * Creates a configured QueryClient with global defaults
  */
 export function createQueryClient(): QueryClient {
   return new QueryClient({
+    queryCache: new QueryCache({ onError: reportQueryError }),
     defaultOptions: {
       queries: {
         ...defaultQueryOptions,
