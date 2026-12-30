@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback } from 'react';
 import { logger } from '@/lib/logger';
 
 /**
@@ -32,27 +32,6 @@ export function useLocalStorage<T>(
     },
     [key]
   );
-
-  // A.18.150: outra aba pode gravar a mesma chave. Sem isso cada aba ficava com
-  // o valor que leu ao montar (filtro, layout, progresso) e "sincronizava" o
-  // sistema pela tela errada. `storage` so chega as outras abas, nunca a esta.
-  const initialRef = useRef(initialValue);
-  useEffect(() => {
-    const aoMudarStorage = (event: StorageEvent) => {
-      if (event.key !== key) return;
-      if (event.newValue === null) {
-        setStoredValue(initialRef.current);
-        return;
-      }
-      try {
-        setStoredValue(JSON.parse(event.newValue) as T);
-      } catch (e) {
-        logger.error(`Failed to sync value for key "${key}" from localStorage`, e, 'useLocalStorage');
-      }
-    };
-    window.addEventListener('storage', aoMudarStorage);
-    return () => window.removeEventListener('storage', aoMudarStorage);
-  }, [key]);
 
   const removeValue = useCallback(() => {
     try {
