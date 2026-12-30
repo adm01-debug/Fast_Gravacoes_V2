@@ -76,7 +76,7 @@ export function CreateLotModal({ open, onOpenChange, newLot, setNewLot, jobs, on
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor={`${campoUid}-3`}>Quantidade *</Label>
-              <Input id={`${campoUid}-3`} type="number" value={newLot.quantity} onChange={(e) => setNewLot((prev: NewLotState) => ({ ...prev, quantity: parseInt(e.target.value, 10) || 0 }))} />
+              <Input id={`${campoUid}-3`} type="number" placeholder="0" value={newLot.quantity || ''} onChange={(e) => setNewLot((prev: NewLotState) => ({ ...prev, quantity: Number(e.target.value) || 0 }))} />
             </div>
             <div className="space-y-2">
               <Label htmlFor={`${campoUid}-4`}>Data de Produção</Label>
