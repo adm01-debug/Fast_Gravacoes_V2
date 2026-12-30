@@ -32,7 +32,7 @@ import { useShiftHandoverMutations, useChecklistTemplates, SHIFT_TYPE_LABELS, ge
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { useAuth } from '@/features/auth';
-import { toast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
 
 const formSchema = z.object({
@@ -375,9 +375,10 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon" className="opacity-0 group-hover:opacity-100 transition-opacity"
+                      size="icon"
+                      className="opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => handleRemoveItem(index)}
-                    >
+                     aria-label="Excluir">
                       <X className="h-3 w-3" />
                     </Button>
                   </div>
