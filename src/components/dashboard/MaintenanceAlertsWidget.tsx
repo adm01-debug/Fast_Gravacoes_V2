@@ -49,7 +49,7 @@ export function MaintenanceAlertsWidget() {
           </div>
           <span className="gradient-text">Manutenções Pendentes</span>
           {pendingMaintenance.length > 0 && (
-            <Badge variant="outline" className="ml-auto text-xs h-5 bg-destructive/10 text-destructive border-destructive/20">
+            <Badge variant="outline" className="ml-auto text-[10px] h-5 bg-destructive/10 text-destructive border-destructive/20">
               {pendingMaintenance.length}
             </Badge>
           )}
@@ -88,15 +88,15 @@ export function MaintenanceAlertsWidget() {
                     <Badge
                       variant="outline"
                       className={cn(
-                        "text-xs h-5 px-1 leading-none",
+                        "text-[10px] h-4 px-1 leading-none",
                         schedule.statusType === 'overdue' ? "text-destructive border-destructive/30" : "text-primary border-primary/30"
                       )}
                     >
                       {schedule.statusType === 'overdue' ? 'Atrasada' : 'Vence hoje'}
                     </Badge>
                   </div>
-                  <p className="text-xs text-muted-foreground truncate">{schedule.name}</p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                  <p className="text-[10px] text-muted-foreground truncate">{schedule.name}</p>
+                  <p className="text-[9px] text-muted-foreground mt-0.5">
                     Vencimento: {formatDistanceToNow(new Date(schedule.next_due_at), { addSuffix: true, locale: ptBR })}
                   </p>
                 </div>

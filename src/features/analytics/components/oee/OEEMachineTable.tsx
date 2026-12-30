@@ -27,7 +27,6 @@ import { MachineTPMPanel } from '@/features/maintenance/components/MachineTPMPan
 import { MachineReliabilityTab } from '@/components/machines/MachineReliabilityTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
-import { useVirtualRows } from '@/hooks/useVirtualRows';
 
 interface OEEMachineTableProps {
   machines: MachineOEE[];
@@ -81,11 +80,6 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
         return ((aVal as number) - (bVal as number)) * dir;
       });
   }, [fuseSearchedMachines, techniqueFilter, sortField, sortDirection]);
-  const maquinasVirtual = useVirtualRows(filteredMachines, 72, 8);
-
-  // A.18.106: cabecalho ordenavel informa o estado por aria-sort.
-  const ariaSort = (field: SortField): 'ascending' | 'descending' | 'none' =>
-    sortField === field ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none';
 
   const toggleSort = (field: SortField) => {
     if (sortField === field) {
@@ -182,61 +176,54 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
         {/* A rolagem horizontal fica no wrapper da propria Table (tabIndex so quando
             transborda); manter overflow + tabIndex aqui criaria uma segunda parada
             de Tab para a mesma tabela. */}
-        {/* Etapa 154 (A.19.41): o parque tem centenas de maquinas; rolagem
-            vertical propria (o wrapper shadcn da Table nao aceita altura). */}
-        <div
-          ref={maquinasVirtual.scrollRef}
-          className="rounded-md border-x sm:border max-h-[520px] overflow-auto"
-          role="region"
-          aria-label="Tabela de OEE por máquina"
-        >
-          <Table className="min-w-[800px] sm:min-w-full" caption="OEE por máquina, ordenável por coluna">
+        <div className="rounded-md border-x sm:border" role="region" aria-label="Tabela de OEE por máquina">
+          <Table className="min-w-[800px] sm:min-w-full">
             <TableHeader>
               <TableRow>
-                <TableHead aria-sort={ariaSort('machineName')}>
+                <TableHead>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('machineName')}>
                     Máquina
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
                 <TableHead>Técnica</TableHead>
-                <TableHead aria-sort={ariaSort('availability')}>
+                <TableHead>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('availability')}>
                     Disponibilidade
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead aria-sort={ariaSort('performance')}>
+                <TableHead>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('performance')}>
                     Performance
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead aria-sort={ariaSort('quality')}>
+                <TableHead>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('quality')}>
                     Qualidade
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead aria-sort={ariaSort('oee')}>
+                <TableHead>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('oee')}>
                     OEE
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead aria-sort={ariaSort('gap')}>
+                <TableHead>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('gap')}>
                     Gap vs Meta
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead aria-sort={ariaSort('trend')}>
+                <TableHead>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('trend')}>
                     Tendência
                     <ArrowUpDown className="ml-2 h-4 w-4" />
                   </Button>
                 </TableHead>
-                <TableHead aria-sort={ariaSort('totalPiecesProduced')}>
+                <TableHead>
                   <Button variant="ghost" size="sm" onClick={() => toggleSort('totalPiecesProduced')}>
                     Produção
                     <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -246,7 +233,7 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody style={maquinasVirtual.bodyStyle}>
+            <TableBody>
               {filteredMachines.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={10} className="text-center text-muted-foreground py-8">
@@ -254,8 +241,8 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                   </TableCell>
                 </TableRow>
               ) : (
-                maquinasVirtual.rows.map(({ item: machine, key: _key, ...row }) => (
-                  <TableRow key={machine.machineId} style={maquinasVirtual.rowStyle(row)} className="hover:bg-muted/50 bg-card">
+                filteredMachines.map(machine => (
+                  <TableRow key={machine.machineId} className="hover:bg-muted/50 content-visibility-auto">
                     <TableCell>
                       <div>
                         <div className="font-medium">{machine.machineName}</div>
@@ -298,7 +285,7 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                     <TableCell>
                       <div className="text-sm">
                         <span className="font-bold text-primary">{machine.totalPiecesProduced.toLocaleString()}</span>
-                        <p className="text-xs text-muted-foreground uppercase">{machine.completedJobs} jobs</p>
+                        <p className="text-[10px] text-muted-foreground uppercase">{machine.completedJobs} jobs</p>
                       </div>
                     </TableCell>
                     <TableCell>

@@ -37,14 +37,14 @@ export function OEEAuditPanel({ data, machineId, industryBenchmark, onBenchmarkC
                 </CardTitle>
                 
                 <div className="flex items-center gap-2 bg-background/50 p-1 rounded-lg border border-border/50">
-                  <span className="text-xs font-bold text-muted-foreground uppercase px-2">Setor:</span>
+                  <span className="text-[10px] font-bold text-muted-foreground uppercase px-2">Setor:</span>
                   <Select value={industryBenchmark} onValueChange={onBenchmarkChange}>
-                    <SelectTrigger aria-label="Setor de referência" className="h-7 w-40 text-xs font-bold border-none bg-transparent">
+                    <SelectTrigger aria-label="Setor de referência" className="h-7 w-40 text-[10px] font-bold border-none bg-transparent">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {Object.entries(INDUSTRY_BENCHMARKS).map(([id, b]) => (
-                        <SelectItem key={id} value={id} className="text-xs font-medium">{b.label} ({b.target}%)</SelectItem>
+                        <SelectItem key={id} value={id} className="text-[10px] font-medium">{b.label} ({b.target}%)</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -55,11 +55,11 @@ export function OEEAuditPanel({ data, machineId, industryBenchmark, onBenchmarkC
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="space-y-4">
                   <div className="bg-background/50 p-4 rounded-xl border border-border/50">
-                    <p className="text-xs font-black text-primary uppercase mb-2">Fórmula Disponibilidade</p>
+                    <p className="text-[10px] font-black text-primary uppercase mb-2">Fórmula Disponibilidade</p>
                     <p className="text-xs font-mono mb-2">(Tempo Operação / Tempo Planejado) * 100</p>
                     <div className="flex justify-between items-end mt-4">
                       <div>
-                        <p className="text-xs text-muted-foreground uppercase">Real / Alvo</p>
+                        <p className="text-[10px] text-muted-foreground uppercase">Real / Alvo</p>
                         <p className="text-sm font-bold">{data.byMachine.reduce((s, m) => s + m.actualOperatingMinutes, 0)} / {data.byMachine.reduce((s, m) => s + m.plannedProductionMinutes, 0)} min</p>
                       </div>
                       <p className="text-xl font-black text-primary">{data.overallAvailability.toFixed(1)}%</p>
@@ -69,11 +69,11 @@ export function OEEAuditPanel({ data, machineId, industryBenchmark, onBenchmarkC
 
                 <div className="space-y-4">
                   <div className="bg-background/50 p-4 rounded-xl border border-border/50">
-                    <p className="text-xs font-black text-indicator-info uppercase mb-2">Fórmula Performance</p>
+                    <p className="text-[10px] font-black text-indicator-info uppercase mb-2">Fórmula Performance</p>
                     <p className="text-xs font-mono mb-2">(Tempo Ideal / Tempo Real) * 100</p>
                     <div className="flex justify-between items-end mt-4">
                       <div>
-                        <p className="text-xs text-muted-foreground uppercase">Ideal / Real</p>
+                        <p className="text-[10px] text-muted-foreground uppercase">Ideal / Real</p>
                         <p className="text-sm font-bold">{data.byMachine.reduce((s, m) => s + m.idealCycleMinutes, 0)} / {data.byMachine.reduce((s, m) => s + m.actualOperatingMinutes, 0)} min</p>
                       </div>
                       <p className="text-xl font-black text-indicator-info">{data.overallPerformance.toFixed(1)}%</p>
@@ -83,11 +83,11 @@ export function OEEAuditPanel({ data, machineId, industryBenchmark, onBenchmarkC
 
                 <div className="space-y-4">
                   <div className="bg-background/50 p-4 rounded-xl border border-border/50">
-                    <p className="text-xs font-black text-accent-purple uppercase mb-2">Fórmula Qualidade</p>
+                    <p className="text-[10px] font-black text-accent-purple uppercase mb-2">Fórmula Qualidade</p>
                     <p className="text-xs font-mono mb-2">(Peças Boas / Peças Produzidas) * 100</p>
                     <div className="flex justify-between items-end mt-4">
                       <div>
-                        <p className="text-xs text-muted-foreground uppercase">Boas / Total</p>
+                        <p className="text-[10px] text-muted-foreground uppercase">Boas / Total</p>
                         <p className="text-sm font-bold">{data.byMachine.reduce((s, m) => s + m.goodPieces, 0)} / {data.byMachine.reduce((s, m) => s + m.totalPiecesProduced, 0)} pcs</p>
                       </div>
                       <p className="text-xl font-black text-accent-purple">{data.overallQuality.toFixed(1)}%</p>
@@ -119,7 +119,7 @@ export function OEEAuditPanel({ data, machineId, industryBenchmark, onBenchmarkC
                       {data.overallOEE >= currentBenchmark.target ? <Award className="h-5 w-5" /> : <AlertTriangle className="h-5 w-5" />}
                     </div>
                     <div>
-                      <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">Performance vs Benchmark</p>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Performance vs Benchmark</p>
                       <p className="text-xs font-medium">{currentBenchmark.label}: {currentBenchmark.target}%</p>
                     </div>
                   </div>
@@ -130,13 +130,13 @@ export function OEEAuditPanel({ data, machineId, industryBenchmark, onBenchmarkC
                     )}>
                       {(data.overallOEE - currentBenchmark.target).toFixed(1)}%
                     </p>
-                    <p className="text-[11px] font-bold uppercase text-muted-foreground">{data.overallOEE >= currentBenchmark.target ? 'Acima da Média' : 'Abaixo da Média'}</p>
+                    <p className="text-[9px] font-bold uppercase text-muted-foreground">{data.overallOEE >= currentBenchmark.target ? 'Acima da Média' : 'Abaixo da Média'}</p>
                   </div>
                 </div>
               </div>
 
               <div className="mt-8 space-y-6">
-                <p className="text-xs font-black uppercase tracking-[0.2em] text-center text-primary/60">Detalhamento por Unidade</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-center text-primary/60">Detalhamento por Unidade</p>
                 <SectionErrorBoundary compact><Suspense fallback={<div className="h-48 animate-pulse bg-muted rounded-xl" />}>
                   {machineId !== 'all' ? (
                     <OEECalculationAudit 

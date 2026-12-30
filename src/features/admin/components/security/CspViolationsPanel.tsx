@@ -116,7 +116,7 @@ const CspViolationsPanelComponent = () => {
             </div>
 
             <ScrollArea className="h-[320px] rounded-md border">
-              <Table caption="Violacoes de CSP">
+              <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Quando</TableHead>
@@ -134,7 +134,7 @@ const CspViolationsPanelComponent = () => {
                       </TableCell>
                       <TableCell className="text-xs">
                         <span className="block">{cspDirectiveLabel(cspDirective(row))}</span>
-                        <span className="font-mono text-xs text-muted-foreground">
+                        <span className="font-mono text-[10px] text-muted-foreground">
                           {cspDirective(row)}
                         </span>
                       </TableCell>
@@ -142,7 +142,7 @@ const CspViolationsPanelComponent = () => {
                         {cspResource(row)}
                       </TableCell>
                       <TableCell className="max-w-[160px] truncate text-xs">{cspPage(row)}</TableCell>
-                      <TableCell className="max-w-[200px] truncate font-mono text-xs text-muted-foreground">
+                      <TableCell className="max-w-[200px] truncate font-mono text-[10px] text-muted-foreground">
                         {cspSource(row)}
                       </TableCell>
                     </TableRow>

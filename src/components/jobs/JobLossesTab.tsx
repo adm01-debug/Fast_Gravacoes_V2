@@ -1,6 +1,4 @@
-import { useForm, useWatch } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { useState } from 'react';
 import { useProductionLosses } from '@/features/production';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -27,38 +25,36 @@ const LOSS_BADGE: Record<LossType, string> = {
   quality: 'border-destructive text-destructive',
 };
 
-const lossSchema = z.object({
-  quantity: z.string().refine((v) => Number.parseInt(v, 10) >= 1, 'Informe uma quantidade maior que zero.'),
-  loss_type: z.enum(['availability', 'performance', 'quality']),
-  notes: z.string(),
-});
-
-type LossValues = z.infer<typeof lossSchema>;
-
 interface JobLossesTabProps {
   jobId: string;
 }
 
 export function JobLossesTab({ jobId }: JobLossesTabProps) {
   const { losses, isLoading, recordLossAsync, isRecording } = useProductionLosses(jobId);
-  const form = useForm<LossValues>({
-    resolver: zodResolver(lossSchema),
-    defaultValues: { quantity: '1', loss_type: 'performance', notes: '' },
-  });
-  const valores = useWatch({ control: form.control }) as LossValues;
-  const formError = form.formState.errors.quantity?.message;
+  const [quantity, setQuantity] = useState('1');
+  const [lossType, setLossType] = useState<LossType>('performance');
+  const [notes, setNotes] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
 
   const total = (losses ?? []).reduce((acc, loss) => acc + (loss.quantity ?? 0), 0);
 
-  const registrar = async ({ quantity, loss_type, notes }: LossValues) => {
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const parsed = Number.parseInt(quantity, 10);
+    if (!Number.isFinite(parsed) || parsed < 1) {
+      setFormError('Informe uma quantidade maior que zero.');
+      return;
+    }
+    setFormError(null);
     try {
       await recordLossAsync({
         job_id: jobId,
-        quantity: Number.parseInt(quantity, 10),
-        loss_type,
+        quantity: parsed,
+        loss_type: lossType,
         notes: notes.trim() ? notes.trim() : undefined,
       });
-      form.reset({ quantity: '1', loss_type, notes: '' });
+      setQuantity('1');
+      setNotes('');
     } catch {
       // O toast de erro e disparado pelo hook; o formulario permanece preenchido.
     }
@@ -72,7 +68,7 @@ export function JobLossesTab({ jobId }: JobLossesTabProps) {
         </h4>
         <Card className="border-border/50 bg-secondary/10 shadow-none">
           <CardContent className="p-4">
-            <form onSubmit={form.handleSubmit(registrar)} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="loss-quantity" className="text-xs">Peças perdidas</Label>
@@ -82,15 +78,15 @@ export function JobLossesTab({ jobId }: JobLossesTabProps) {
                     min={1}
                     step={1}
                     inputMode="numeric"
-                    value={valores.quantity}
-                    onChange={(e) => form.setValue('quantity', e.target.value)}
+                    value={quantity}
+                    onChange={(e) => setQuantity(e.target.value)}
                     className="bg-background"
                     required
                   />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="loss-type" className="text-xs">Tipo de perda</Label>
-                  <Select value={valores.loss_type} onValueChange={(value) => form.setValue('loss_type', value as LossType)}>
+                  <Select value={lossType} onValueChange={(value) => setLossType(value as LossType)}>
                     <SelectTrigger id="loss-type" className="bg-background">
                       <SelectValue placeholder="Selecione o tipo" />
                     </SelectTrigger>
@@ -108,8 +104,8 @@ export function JobLossesTab({ jobId }: JobLossesTabProps) {
                 <Label htmlFor="loss-notes" className="text-xs">Observações</Label>
                 <Textarea
                   id="loss-notes"
-                  value={valores.notes}
-                  onChange={(e) => form.setValue('notes', e.target.value)}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
                   placeholder="Causa da perda, máquina, operador..."
                   className="bg-background min-h-[70px]"
                 />
@@ -132,7 +128,7 @@ export function JobLossesTab({ jobId }: JobLossesTabProps) {
           <h4 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
             <PackageX className="h-4 w-4" /> Perdas da OS
           </h4>
-          <Badge variant="outline" className="text-xs">
+          <Badge variant="outline" className="text-[10px]">
             {total} peça(s) em {(losses ?? []).length} registro(s)
           </Badge>
         </div>
@@ -158,13 +154,12 @@ export function JobLossesTab({ jobId }: JobLossesTabProps) {
               return (
                 <li key={loss.id} className="p-3 rounded-lg border border-border/50 bg-secondary/20 space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant="outline" className={`text-xs ${LOSS_BADGE[type] ?? ''}`}>{label}</Badge>
+                    <Badge variant="outline" className={`text-[10px] ${LOSS_BADGE[type] ?? ''}`}>{label}</Badge>
                     <span className="text-sm font-bold">{loss.quantity} un.</span>
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-[10px] text-muted-foreground">
                     {format(new Date(loss.created_at), 'dd/MM/yyyy HH:mm')}
                     {loss.shift ? ` | Turno ${loss.shift}` : ''}
-                    {` | ${loss.operator_name ?? 'Operador não identificado'}`}
                   </p>
                   {loss.notes && <p className="text-xs break-words">{loss.notes}</p>}
                 </li>

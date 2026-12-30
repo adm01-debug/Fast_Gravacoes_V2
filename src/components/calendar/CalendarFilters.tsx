@@ -46,7 +46,7 @@ function FilterSection({ title, items, selected, onItemToggle }: FilterSectionPr
         {selected.length > 0 && (
           <button
             onClick={() => selected.forEach(onItemToggle)}
-            className="text-xs text-muted-foreground hover:text-foreground"
+            className="text-[10px] text-muted-foreground hover:text-foreground"
           >
             limpar
           </button>
@@ -124,7 +124,7 @@ export function CalendarFilters({
             <Filter className="h-3.5 w-3.5" />
             Filtros
             {activeCount > 0 && (
-              <Badge className="h-5 min-w-5 px-1 bg-primary text-primary-foreground text-xs">
+              <Badge className="h-4 min-w-4 px-1 bg-primary text-primary-foreground text-[10px]">
                 {activeCount}
               </Badge>
             )}
