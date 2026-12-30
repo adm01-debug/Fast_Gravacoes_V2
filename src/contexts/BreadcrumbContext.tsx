@@ -1,47 +1,44 @@
-import { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 
-interface BreadcrumbItem {
+interface Breadcrumb {
   label: string;
   href?: string;
+  icon?: React.ReactNode;
 }
 
 interface BreadcrumbContextType {
-  items: BreadcrumbItem[];
-  setItems: (items: BreadcrumbItem[]) => void;
-  push: (item: BreadcrumbItem) => void;
-  pop: () => void;
-  clear: () => void;
+  breadcrumbs: Breadcrumb[];
+  setBreadcrumbs: (breadcrumbs: Breadcrumb[]) => void;
+  addBreadcrumb: (breadcrumb: Breadcrumb) => void;
+  clearBreadcrumbs: () => void;
 }
 
 const BreadcrumbContext = createContext<BreadcrumbContextType | undefined>(undefined);
 
 export function BreadcrumbProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<BreadcrumbItem[]>([]);
+  const [breadcrumbs, setBreadcrumbsState] = useState<Breadcrumb[]>([]);
 
-  const push = useCallback((item: BreadcrumbItem) => {
-    setItems((prev) => [...prev, item]);
+  const setBreadcrumbs = useCallback((newBreadcrumbs: Breadcrumb[]) => {
+    setBreadcrumbsState(newBreadcrumbs);
   }, []);
 
-  const pop = useCallback(() => {
-    setItems((prev) => prev.slice(0, -1));
+  const addBreadcrumb = useCallback((breadcrumb: Breadcrumb) => {
+    setBreadcrumbsState(prev => [...prev, breadcrumb]);
   }, []);
 
-  const clear = useCallback(() => setItems([]), []);
-
-  const value = useMemo(
-    () => ({ items, setItems, push, pop, clear }),
-    [items, push, pop, clear],
-  );
+  const clearBreadcrumbs = useCallback(() => {
+    setBreadcrumbsState([]);
+  }, []);
 
   return (
-    <BreadcrumbContext.Provider value={value}>
+    <BreadcrumbContext.Provider value={{ breadcrumbs, setBreadcrumbs, addBreadcrumb, clearBreadcrumbs }}>
       {children}
     </BreadcrumbContext.Provider>
   );
 }
 
-export function useBreadcrumbContext() {
-  const ctx = useContext(BreadcrumbContext);
-  if (!ctx) throw new Error('useBreadcrumbContext must be used within BreadcrumbProvider');
-  return ctx;
+export function useBreadcrumb() {
+  const context = useContext(BreadcrumbContext);
+  if (!context) throw new Error('useBreadcrumb must be used within BreadcrumbProvider');
+  return context;
 }
