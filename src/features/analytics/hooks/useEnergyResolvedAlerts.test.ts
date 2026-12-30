@@ -12,9 +12,6 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 vi.mock('@/lib/errorHandling', () => ({ showErrorToast: vi.fn() }));
-vi.mock('@/features/admin/hooks/useBusinessConfig', () => ({
-  useBusinessConfig: () => ({ getConfig: (_k: string, d?: unknown) => d, updateConfig: vi.fn(), isUpdating: false }),
-}));
 
 const resolvedAlert = {
   id: 'a9', machine_id: 'm1', alert_type: 'consumption', threshold_value: 10,

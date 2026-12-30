@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { useSPCParameters, useSPCMeasurements, useSPCMutations } from '@/features/analytics/hooks/useSPC';
-import { usePreProductionChecklist, type PreProductionChecklistRecord } from '@/features/jobs/hooks/usePreProductionChecklist';
-import { baixarRelatorio, dadosRelatorioQualidade, type JobParaRelatorio } from '@/features/jobs/lib/relatorioPdf';
-import { toast } from 'sonner';
+import { usePreProductionChecklist } from '@/features/jobs/hooks/usePreProductionChecklist';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,8 +18,7 @@ import {
   ClipboardCheck,
   CheckCircle2,
   XCircle,
-  AlertTriangle,
-  FileText
+  AlertTriangle
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -30,7 +27,6 @@ interface JobQualityTabProps {
   jobId: string;
   techniqueId: string;
   machineId?: string | null;
-  job: JobParaRelatorio;
 }
 
 const checklistFields = [
@@ -40,60 +36,14 @@ const checklistFields = [
   { key: 'tools_ready' as const, label: 'Ferramentas e insumos prontos' },
 ];
 
-/** A.14.17: a edge `pdf-generator` já monta o relatório de qualidade, mas nenhuma tela o chamava. */
-function BotaoRelatorioQualidade({
-  job,
-  checklist,
-}: {
-  job: JobParaRelatorio;
-  checklist: PreProductionChecklistRecord | null;
-}) {
-  const [baixando, setBaixando] = useState(false);
-
-  const handleClick = async () => {
-    setBaixando(true);
-    try {
-      await baixarRelatorio(
-        'quality-report',
-        dadosRelatorioQualidade(job, checklist),
-        `qualidade_os_${job.order_number}`,
-      );
-      toast.success('Relatório de qualidade baixado');
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Não foi possível gerar o relatório de qualidade',
-      );
-    } finally {
-      setBaixando(false);
-    }
-  };
-
-  return (
-    <Button
-      variant="outline"
-      size="sm"
-      className="h-7 text-[10px] uppercase tracking-wider border-border/50"
-      onClick={handleClick}
-      disabled={baixando}
-      title="Baixar o relatório de qualidade desta OS em texto"
-    >
-      <FileText className="h-3.5 w-3.5 mr-1" />
-      Relatório
-    </Button>
-  );
-}
-
 /** Leitura do checklist de pré-produção para supervisão e qualidade. */
-function PreProductionChecklistSummary({ jobId, job }: { jobId: string; job: JobParaRelatorio }) {
+function PreProductionChecklistSummary({ jobId }: { jobId: string }) {
   const { data: checklist, isLoading, isError } = usePreProductionChecklist(jobId);
 
   const header = (
-    <div className="flex items-center justify-between gap-2">
-      <h4 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
-        <ClipboardCheck className="h-4 w-4" /> Checklist Pré-Produção
-      </h4>
-      <BotaoRelatorioQualidade job={job} checklist={checklist ?? null} />
-    </div>
+    <h4 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
+      <ClipboardCheck className="h-4 w-4" /> Checklist Pré-Produção
+    </h4>
   );
 
   if (isLoading) {
@@ -174,7 +124,7 @@ function PreProductionChecklistSummary({ jobId, job }: { jobId: string; job: Job
   );
 }
 
-export function JobQualityTab({ jobId, techniqueId, machineId, job }: JobQualityTabProps) {
+export function JobQualityTab({ jobId, techniqueId, machineId }: JobQualityTabProps) {
   const { data: allParameters, isLoading: loadingParams } = useSPCParameters();
   const { addMeasurement } = useSPCMutations();
   const [selectedParamId, setSelectedParamId] = useState<string | null>(null);
@@ -214,7 +164,7 @@ export function JobQualityTab({ jobId, techniqueId, machineId, job }: JobQuality
   if (loadingParams) {
     return (
       <div className="space-y-6 py-4">
-        <PreProductionChecklistSummary jobId={jobId} job={job} />
+        <PreProductionChecklistSummary jobId={jobId} />
         <div className="space-y-4"><Skeleton className="h-20 w-full" /><Skeleton className="h-40 w-full" /></div>
       </div>
     );
@@ -223,7 +173,7 @@ export function JobQualityTab({ jobId, techniqueId, machineId, job }: JobQuality
   if (parameters.length === 0) {
     return (
       <div className="space-y-6 py-4">
-        <PreProductionChecklistSummary jobId={jobId} job={job} />
+        <PreProductionChecklistSummary jobId={jobId} />
         <div className="text-center py-12 border border-dashed rounded-xl space-y-3">
           <Activity className="h-12 w-12 text-muted-foreground mx-auto opacity-50" />
           <div className="space-y-1">
@@ -239,7 +189,7 @@ export function JobQualityTab({ jobId, techniqueId, machineId, job }: JobQuality
 
   return (
     <div className="space-y-6 py-4">
-      <PreProductionChecklistSummary jobId={jobId} job={job} />
+      <PreProductionChecklistSummary jobId={jobId} />
 
       {/* Parameter Selection */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -350,7 +300,7 @@ export function JobQualityTab({ jobId, techniqueId, machineId, job }: JobQuality
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-xs font-mono font-bold">Média: {m.mean_value.toFixed(3)}</span>
                         <Badge className={cn(
-                          "h-4 text-[11px] uppercase px-1",
+                          "h-4 text-[8px] uppercase px-1",
                           m.is_in_control ? "bg-success/20 text-success border-success/30" : "bg-destructive/20 text-destructive border-destructive/30"
                         )}>
                           {m.is_in_control ? 'Estável' : 'Fora de Controle'}
