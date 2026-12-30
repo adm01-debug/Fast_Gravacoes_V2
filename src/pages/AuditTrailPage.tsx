@@ -4,12 +4,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useAuditTrail } from '@/features/admin';
-import { AuditFilters } from '@/features/admin/components/audit/AuditFilters';
-import { AuditEntryCard } from '@/features/admin/components/audit/AuditEntryCard';
-import { AuditChainStatus } from '@/features/admin/components/audit/AuditChainStatus';
+import { useAuditTrail } from '@/hooks/useAuditTrail';
+import { AuditFilters } from '@/components/audit/AuditFilters';
+import { AuditEntryCard } from '@/components/audit/AuditEntryCard';
+import { AuditChainStatus } from '@/components/audit/AuditChainStatus';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { AuditAIAdvisor } from '@/features/admin/components/audit/AuditAIAdvisor';
+import { AuditAIAdvisor } from '@/components/audit/AuditAIAdvisor';
 
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import type { AuditFilters as AuditFiltersType } from '@/lib/schemas/auditLog';
@@ -20,28 +20,28 @@ export default function AuditTrailPage() {
   const { data, isLoading, error } = useAuditTrail(filters);
 
   useEffect(() => {
-    document.title = 'FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO | Auditoria';
+    document.title = 'Trilha de Auditoria — Fast Gravações';
   }, []);
 
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-8 animate-fade-in">
         <Breadcrumbs />
-
+        
         <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-2 border-b border-border/40">
           <div className="flex items-center gap-4">
             <div className="p-3 rounded-2xl bg-primary/10 border border-primary/20 shadow-glow-primary">
               <ShieldCheckIcon className="h-7 w-7 text-primary" aria-hidden />
             </div>
             <div>
-              <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-2 uppercase">
-                <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
-                <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest bg-success/10 text-success border-success/20">
+              <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-2">
+                <span className="gradient-text animate-pulse-glow">Hyper-Audit Traceability 10/10</span>
+                <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
                   <Lock className="h-2 w-2 mr-1" /> Imutável
                 </Badge>
               </h1>
-              <p className="text-sm text-muted-foreground font-black uppercase tracking-widest opacity-70">
-                QUALIDADE + VELOCIDADE
+              <p className="text-sm text-muted-foreground font-medium">
+                Governança Industrial: Cadeia de hash SHA-256 (21 CFR Part 11)
               </p>
             </div>
           </div>
@@ -109,10 +109,10 @@ export default function AuditTrailPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center justify-between">
-                    <p className="text-2xl font-black text-warning">
+                    <p className="text-2xl font-black text-amber-600">
                       {data?.filter(e => e.action === 'UPDATE').length || 0}
                     </p>
-                    <AlertTriangle className="h-5 w-5 text-warning opacity-50" />
+                    <AlertTriangle className="h-5 w-5 text-amber-500 opacity-50" />
                   </div>
                 </CardContent>
               </Card>
@@ -122,10 +122,10 @@ export default function AuditTrailPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center justify-between">
-                    <p className="text-2xl font-black text-success">
+                    <p className="text-2xl font-black text-emerald-600">
                       {new Set(data?.map(e => e.actor_id)).size}
                     </p>
-                    <UserCheck className="h-5 w-5 text-success opacity-50" />
+                    <UserCheck className="h-5 w-5 text-emerald-500 opacity-50" />
                   </div>
                 </CardContent>
               </Card>
