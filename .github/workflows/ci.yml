@@ -28,6 +28,12 @@ permissions:
 # Fora da main cancelar segue correto: varios pushes na mesma PR.
 concurrency:
   group: ci-${{ github.ref }}
+<<<<<<< HEAD
+  # main NUNCA cancela: run cancelado na main nao conclui com 'success', e o
+  # deploy.yml (workflow_run com conclusion == 'success') nunca dispara.
+  # Em PR/branch continua cancelando (economia de runner em push repetido).
+=======
+>>>>>>> origin/main
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # ──────────────────────────────────────────────────────────────────────────
