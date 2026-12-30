@@ -9,12 +9,10 @@ test.describe('Dashboard de Manutenção (TPM)', () => {
   test('deve carregar o dashboard de TPM', async ({ page }) => {
     await page.goto('/tpm');
 
-    // Página renderiza com heading OU acesso negado
-    const heading = page.locator('h1, h2').first();
-    const denied = page.getByText(/acesso negado|sem permiss/i).first();
-    await expect(heading.or(denied).first()).toBeVisible({ timeout: 15_000 });
-
-    if (await denied.isVisible().catch(() => false)) return;
+    // Etapa 211: negação é falha (ver dashboard.spec.ts) — a conta da suíte
+    // tem coordinator e deve ver /tpm.
+    await expect(page.locator('h1, h2').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/acesso negado|sem permiss/i).first()).toBeHidden();
 
     // Verifica que ALGUM conte[úu]do est[áa] presente (cards, m[ée]tricas ou estado vazio)
     const content = page.locator('[class*="card"], [class*="metric"], table, [role="tabpanel"]').first();
@@ -26,14 +24,14 @@ test.describe('Dashboard de Manutenção (TPM)', () => {
     await page.goto('/tpm');
 
     // Procura QUALQUER aba com texto de alerta
+    // A.22b.22: `if (await alertTab.isVisible(...))` fazia o teste passar sem
+    // validar nada quando a aba nao aparecia. O dashboard de TPM tem a aba de
+    // alertas para o papel da conta E2E — ausencia agora e' falha.
     const alertTab = page.locator('button[role="tab"]').filter({ hasText: /alerta/i }).first();
-    if (await alertTab.isVisible({ timeout: 5000 }).catch(() => false)) {
-      await alertTab.click();
-      await page.waitForTimeout(1000);
-      // Container de alertas deve renderizar (com dados OU estado vazio)
-      const alertContent = page.locator('[role="tabpanel"]').first();
-      const anyText = page.locator('h3, p, span').first();
-      await expect(alertContent.or(anyText).first()).toBeVisible({ timeout: 10_000 });
-    }
+    await expect(alertTab).toBeVisible({ timeout: 10_000 });
+    await alertTab.click();
+    await expect(alertTab).toHaveAttribute('aria-selected', 'true');
+    // Container de alertas deve renderizar (com dados OU estado vazio)
+    await expect(page.locator('[role="tabpanel"]').first()).toBeVisible({ timeout: 10_000 });
   });
 });
