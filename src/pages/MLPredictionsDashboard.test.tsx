@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import React from 'react';
 import MLPredictionsDashboard from './MLPredictionsDashboard';
 
@@ -17,15 +17,12 @@ const mlState: Record<string, unknown> = {
   refetch: vi.fn(),
   generatePredictions: vi.fn(),
   acknowledgePrediction: vi.fn(),
-  savePredictionAccuracy: { mutate: vi.fn(), isPending: false },
-  reopenPredictionAccuracy: { mutate: vi.fn(), isPending: false },
   getRiskLevel: () => ({ label: 'Mínimo', color: 'outline' }),
   getPredictionTypeLabel: (t: string) => t,
 };
 
 vi.mock('@/features/analytics/hooks/useMLPredictions', () => ({ useMLPredictions: () => mlState }));
 vi.mock('@/features/notifications', () => ({ useMLPredictionNotifications: () => undefined }));
-vi.mock('@/features/auth/hooks/useAuth', () => ({ useAuth: () => ({ role: 'coordinator' }) }));
 vi.mock('@/components/layout/MainLayout', () => ({
   MainLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
@@ -34,7 +31,7 @@ vi.mock('@/components/ml/MLPredictionCard', () => ({ MLPredictionCard: () => nul
 vi.mock('@/components/ml/MLRiskDistributionChart', () => ({ MLRiskDistributionChart: () => <div data-testid="ml-risk-chart" /> }));
 vi.mock('@/components/ml/MLNotificationSettings', () => ({ MLNotificationSettings: () => null }));
 
-const renderPage = () => render(<MemoryRouter><MLPredictionsDashboard /></MemoryRouter>);
+const renderPage = () => render(<HelmetProvider><MLPredictionsDashboard /></HelmetProvider>);
 
 describe('MLPredictionsDashboard — estado de erro (etapa 167)', () => {
   beforeEach(() => {
