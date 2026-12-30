@@ -13,7 +13,6 @@ vi.mock('@/contexts/DirtyFormContext', () => ({
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string, d?: string) => d ?? k, i18n: { language: 'pt-BR' } }),
 }));
-vi.mock('@/hooks/use-toast', () => ({ toast: vi.fn() }));
 vi.mock('@/features/auth', () => ({ useAuth: () => ({ user: { id: 'u-1' } }) }));
 vi.mock('@/hooks/useShiftHandover', () => ({
   useShiftHandoverMutations: () => ({ createHandover: { mutate: vi.fn(), isPending: false } }),
