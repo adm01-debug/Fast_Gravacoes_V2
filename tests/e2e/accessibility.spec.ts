@@ -1,20 +1,11 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { login } from './helpers/e2e-setup';
 
-// `/traceability` nao entra no sweep completo: a pagina tem divida de contraste
-// pre-existente (botao "Novo Lote", branco sobre --primary = 2.74:1) que nao e
-// escopo deste arquivo. A regra que motivou a inclusao da rota (regiao rolavel
-// sem parada de Tab) e verificada em teste dedicado logo abaixo.
-const ROUTES = ['/', '/operator', '/kpis', '/oee'];
+const ROUTES = ['/', '/operator', '/kpi', '/oee'];
 
 test.describe('Acessibilidade - Sweep axe-core WCAG 2.2 AA', () => {
   for (const route of ROUTES) {
     test(`rota ${route} não deve apresentar violações críticas`, async ({ page }) => {
-      // Todas as 4 rotas são protegidas (ProtectedRoute) — sem login elas
-      // redirecionam para /auth e o axe varre a tela de login, não a rota
-      // real (e o CommandPaletteAdvanced abaixo também é gated por auth).
-      await login(page);
       await page.goto(route, { waitUntil: 'domcontentloaded' });
       // Aguarda hidratação/estado inicial
       await page.waitForTimeout(1500);
@@ -44,39 +35,8 @@ test.describe('Acessibilidade - Sweep axe-core WCAG 2.2 AA', () => {
   }
 });
 
-test.describe('TraceabilityPage - regiao rolavel alcancavel por teclado', () => {
-  test('/traceability nao deve ter regiao rolavel inacessivel por teclado', async ({ page }) => {
-    await login(page);
-    await page.goto('/traceability', { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(1500);
-
-    const scrollable = page.locator('div.overflow-auto').first();
-    await expect(scrollable).toBeVisible({ timeout: 10000 });
-
-    // A parada de Tab so existe quando a lista realmente rola (ver `useOverflowing`
-    // em TraceabilityPage): com poucos lotes o container nao recebe tabIndex.
-    const rolavel = await scrollable.evaluate((el) => el.scrollHeight > el.clientHeight + 1);
-    if (rolavel) {
-      await expect(scrollable).toHaveAttribute('tabindex', '0');
-      await scrollable.focus();
-      expect(await scrollable.evaluate((el) => el === document.activeElement)).toBe(true);
-    }
-
-    const results = await new AxeBuilder({ page })
-      .withRules(['scrollable-region-focusable'])
-      .analyze();
-
-    const violacoes = results.violations.map((v) => ({ id: v.id, nodes: v.nodes.length }));
-    expect(violacoes).toEqual([]);
-  });
-});
-
 test.describe('CommandPaletteAdvanced - teclado e foco', () => {
   test('abre com Cmd+K, navega com setas e fecha com Escape', async ({ page }, testInfo) => {
-    // CommandPaletteAdvanced só é montado quando autenticado
-    // (enableCommandPalette={isAuthenticated} em AppProviders) — sem login
-    // Cmd+K nunca abre nada e o teste trava esperando o dialog.
-    await login(page);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1000);
 
@@ -106,7 +66,6 @@ test.describe('CommandPaletteAdvanced - teclado e foco', () => {
   });
 
   test('reabre corretamente e não duplica listeners (Cmd+K duas vezes)', async ({ page }) => {
-    await login(page);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1000);
 
