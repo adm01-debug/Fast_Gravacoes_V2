@@ -14,8 +14,8 @@ import {
   Image as ImageIcon,
   Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { format } from 'date-fns';
+import { useStoredFileUrl } from '@/lib/useStoredFileUrl';
 import { ptBR } from 'date-fns/locale';
 
 interface ProductionPhotosProps {
@@ -77,12 +77,7 @@ export function ProductionPhotos({
                 onClick={() => setSelectedPhotoIndex(index)}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedPhotoIndex(index); } }}
               >
-                <StoredEvidenceImage
-                  stored={photo}
-                  bucket="production-photos"
-                  alt={`Produção ${index + 1}`}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
+                <PhotoThumb photo={photo} index={index} />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <Maximize2 className="h-6 w-6 text-white" />
                 </div>
@@ -90,12 +85,7 @@ export function ProductionPhotos({
             </DialogTrigger>
             <DialogContent className="max-w-4xl w-[95vw] h-[85vh] p-0 overflow-hidden bg-black/95 border-none">
               <div className="relative w-full h-full flex items-center justify-center">
-                <StoredEvidenceImage
-                  stored={photos[selectedPhotoIndex ?? index]}
-                  bucket="production-photos"
-                  alt={`Produção ${index + 1} em tela cheia`}
-                  className="max-w-full max-h-full object-contain"
-                />
+                <PhotoFullView photo={photos[selectedPhotoIndex ?? index]} />
 
                 {photos.length > 1 && (
                   <>
@@ -104,7 +94,7 @@ export function ProductionPhotos({
                       size="icon"
                       className="absolute left-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/10 hover:bg-white/20 text-white border-none"
                       onClick={handlePrev}
-                     aria-label="Mês anterior">
+                    >
                       <ChevronLeft className="h-8 w-8" />
                     </Button>
                     <Button
@@ -112,7 +102,7 @@ export function ProductionPhotos({
                       size="icon"
                       className="absolute right-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/10 hover:bg-white/20 text-white border-none"
                       onClick={handleNext}
-                     aria-label="Próximo mês">
+                    >
                       <ChevronRight className="h-8 w-8" />
                     </Button>
                   </>
@@ -154,5 +144,42 @@ export function PhotosCountBadge({ count }: { count: number }) {
       <Camera className="h-3 w-3" />
       {count}
     </div>
+  );
+}
+
+/**
+ * Cada evidencia e resolvida individualmente: o banco guarda o caminho do
+ * objeto, nao uma URL pronta, entao a URL assinada precisa ser pedida por foto.
+ */
+function PhotoThumb({ photo, index }: { photo: string; index: number }) {
+  const url = useStoredFileUrl(photo, 'production-photos');
+  if (!url) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-muted">
+        <ImageIcon className="h-6 w-6 text-muted-foreground/40" />
+      </div>
+    );
+  }
+  return (
+    <img
+      src={url}
+      alt={`Produção ${index + 1}`}
+      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+      loading="lazy"
+    />
+  );
+}
+
+function PhotoFullView({ photo }: { photo: string }) {
+  const url = useStoredFileUrl(photo, 'production-photos');
+  if (!url) {
+    return <p className="text-sm text-white/60">Foto indisponível.</p>;
+  }
+  return (
+    <img
+      src={url}
+      alt="Foto em tela cheia"
+      className="max-w-full max-h-full object-contain"
+    />
   );
 }
