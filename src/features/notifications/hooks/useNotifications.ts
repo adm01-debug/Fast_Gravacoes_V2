@@ -173,6 +173,28 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
     },
   });
 
+  // A.10.12: leitura otimista e desfazer compartilham a mesma chave de lista e
+  // a mesma atualização de caches — antes o clique só aparecia depois de um
+  // round-trip e a invalidação era repetida em cada mutation.
+  const chaveLista = ['notifications', { limit, unreadOnly, userId }];
+  const chaveContador = ['notifications', 'unread-count', userId];
+
+  const invalidarAvisos = () => {
+    queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    queryClient.invalidateQueries({ queryKey: ['maintenance-alerts-history'] });
+    queryClient.invalidateQueries({ queryKey: ['ml-predictions-history'] });
+    // A Central lista as mesmas linhas de `push_notifications`; sem esta
+    // invalidação o histórico por período fica com o estado anterior.
+    queryClient.invalidateQueries({ queryKey: ['push-notifications-history'] });
+    // A.10.13: o badge do sino nas outras abas tambem precisa cair.
+    publicarAtualizacao([
+      'notifications',
+      'maintenance-alerts-history',
+      'ml-predictions-history',
+      'push-notifications-history',
+    ]);
+  };
+
   // A página sintetiza ids por fonte: m- (maintenance_alerts),
   // p- (machine_predictions), s- (daily_summaries) e push- (push_notifications).
   const markAsRead = useMutation({
@@ -206,24 +228,113 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
       if (error) throw error;
       if (rows !== null && rows.length === 0) throw new Error('Sem permissão ou registro inexistente');
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      queryClient.invalidateQueries({ queryKey: ['maintenance-alerts-history'] });
-      queryClient.invalidateQueries({ queryKey: ['ml-predictions-history'] });
-            // A Central lista as mesmas linhas de `push_notifications`; sem esta
-            // invalidação o histórico por período fica com o estado anterior.
-            queryClient.invalidateQueries({ queryKey: ['push-notifications-history'] });
-      // A.10.13: o badge do sino nas outras abas tambem precisa cair.
-      publicarAtualizacao([
-        'notifications',
-        'maintenance-alerts-history',
-        'ml-predictions-history',
-        'push-notifications-history',
-      ]);
+    // A.10.12: marca na hora (lista + sino). Resumos diários são imutáveis:
+    // não têm estado de leitura para antecipar.
+    onMutate: async (id: string) => {
+      if (id.startsWith('s-')) return {};
+      await queryClient.cancelQueries({ queryKey: chaveLista });
+      const anterior = queryClient.getQueryData<Notification[]>(chaveLista);
+      if (anterior) {
+        queryClient.setQueryData<Notification[]>(
+          chaveLista,
+          anterior.map((n) =>
+            n.id === id ? { ...n, is_read: true, read_at: new Date().toISOString() } : n,
+          ),
+        );
+      }
+      const contadorAnterior = queryClient.getQueryData<number>(chaveContador);
+      if (typeof contadorAnterior === 'number' && contadorAnterior > 0) {
+        queryClient.setQueryData<number>(chaveContador, contadorAnterior - 1);
+      }
+      return { anterior, contadorAnterior };
     },
-    onError: (error) => {
+    onSuccess: () => {
+      invalidarAvisos();
+    },
+    onError: (error, _id, contexto) => {
+      // Rollback: a lista volta ao estado anterior em vez de ficar "lida" numa
+      // escrita que o banco recusou (RLS, registro inexistente).
+      const { anterior, contadorAnterior } = (contexto ?? {}) as {
+        anterior?: Notification[];
+        contadorAnterior?: number;
+      };
+      if (anterior) queryClient.setQueryData<Notification[]>(chaveLista, anterior);
+      if (typeof contadorAnterior === 'number') {
+        queryClient.setQueryData<number>(chaveContador, contadorAnterior);
+      }
       logger.error('Erro ao marcar notificação como lida', error, 'useNotifications');
       toast.error('Erro ao marcar notificação como lida');
+    },
+  });
+
+  // A.10.12: desfazer da leitura. Sem isto um clique acidental tirava o aviso
+  // do sino para sempre — cada fonte reverte o próprio campo de leitura.
+  const markAsUnread = useMutation({
+    mutationFn: async (id: string) => {
+      const user = await AuthService.getUser();
+      if (!user) throw new Error('Not authenticated');
+      let error;
+      let rows: unknown[] | null = null;
+      if (id.startsWith('push-')) {
+        ({ error } = await supabase
+          .from('push_notifications')
+          .update({ status: 'unread' })
+          .eq('id', id.slice(5))
+          .eq('user_id', user.id));
+      } else if (id.startsWith('m-')) {
+        ({ data: rows, error } = await supabase
+          .from('maintenance_alerts')
+          .update({ is_read: false })
+          .eq('id', id.slice(2))
+          .select('id'));
+      } else if (id.startsWith('p-')) {
+        ({ data: rows, error } = await supabase
+          .from('machine_predictions')
+          .update({ acknowledged_at: null, acknowledged_by: null } as never)
+          .eq('id', id.slice(2))
+          .select('id'));
+      } else if (id.startsWith('s-')) {
+        return; // resumos diários são registros imutáveis, sem estado de leitura
+      } else {
+        ({ error } = await supabase
+          .from('push_notifications')
+          .update({ status: 'unread' })
+          .eq('id', id)
+          .eq('user_id', user.id));
+      }
+      if (error) throw error;
+      if (rows !== null && rows.length === 0) throw new Error('Sem permissão ou registro inexistente');
+    },
+    onMutate: async (id: string) => {
+      if (id.startsWith('s-')) return {};
+      await queryClient.cancelQueries({ queryKey: chaveLista });
+      const anterior = queryClient.getQueryData<Notification[]>(chaveLista);
+      if (anterior) {
+        queryClient.setQueryData<Notification[]>(
+          chaveLista,
+          anterior.map((n) => (n.id === id ? { ...n, is_read: false, read_at: null } : n)),
+        );
+      }
+      const contadorAnterior = queryClient.getQueryData<number>(chaveContador);
+      if (typeof contadorAnterior === 'number') {
+        queryClient.setQueryData<number>(chaveContador, contadorAnterior + 1);
+      }
+      return { anterior, contadorAnterior };
+    },
+    onSuccess: () => {
+      invalidarAvisos();
+    },
+    onError: (error, _id, contexto) => {
+      const { anterior, contadorAnterior } = (contexto ?? {}) as {
+        anterior?: Notification[];
+        contadorAnterior?: number;
+      };
+      if (anterior) queryClient.setQueryData<Notification[]>(chaveLista, anterior);
+      if (typeof contadorAnterior === 'number') {
+        queryClient.setQueryData<number>(chaveContador, contadorAnterior);
+      }
+      logger.error('Erro ao desfazer leitura da notificação', error, 'useNotifications');
+      toast.error('Não foi possível desfazer a leitura');
     },
   });
 
@@ -364,7 +475,8 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
     notifications, unreadCount, isLoading,
     isError,
     error: isError ? (error as Error).message || 'Falha ao carregar notificações' : null,
-    markAsRead: markAsRead.mutate, markAllAsRead: markAllAsRead.mutate,
+    markAsRead: markAsRead.mutate, markAsUnread: markAsUnread.mutate,
+    markAllAsRead: markAllAsRead.mutate,
     deleteNotification: deleteNotification.mutate,
     dismissNotification: dismissNotification.mutate,
   };

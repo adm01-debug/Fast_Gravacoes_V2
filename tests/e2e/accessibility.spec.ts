@@ -55,6 +55,10 @@ test.describe('Acessibilidade - Sweep axe-core WCAG 2.2 AA', () => {
               nodes: v.nodes.length,
               // Sem os alvos a contagem nao diz qual container falhou.
               targets: v.nodes.map((n) => n.target),
+              // O HTML do primeiro nó mostra qual atributo foi aplicado — o caso
+              // intermitente `aria-prohibited-attr` em `:root` só é diagnosticável
+              // com ele (nenhum código do app escreve aria-* em <html>).
+              html: v.nodes[0]?.html,
             })),
             null,
             2,

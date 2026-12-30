@@ -1,5 +1,10 @@
 # O que falta no sistema (14/12/2026)
 
+> **Procedencia:** este levantamento foi produzido pela sessao `claude` na PR #756
+> (`claude/chore-auditoria-atualizacao-261214-0317`). O conteudo foi preservado aqui, sem
+> alteracao, porque a #756 estava `BEHIND` e nao podia ser mergeada sem reescrever a branch
+> de outra sessao. Nada foi reinterpretado: e o mesmo `itens.csv` de 2.402 linhas.
+
 **1.138 itens abertos.** **350 dependem de decisão, credencial ou aprovação sua.**
 
 Lista completa: [`itens.csv`](itens.csv) (2.402 linhas: os 1.138 abertos primeiro, depois os 1.237 resolvidos e os 27 obsoletos, para rastreio). Todos os abertos, por área e com evidência: [`por-area.md`](por-area.md).
