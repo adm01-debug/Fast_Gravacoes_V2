@@ -46,6 +46,7 @@ test-results/
 
 # Local architecture graphs and Python tooling (never ship in Vite/public).
 graphify-out/
+graphify-local-out/
 .graphify-cache/
 .graphify_cache/
 .venv-graphify/
@@ -68,3 +69,8 @@ docs/contexto/regras/*
 # Relatórios gerados pelos scripts autofix/audit
 .autofix/
 .audit/
+.impeccable/
+
+# Artefatos de execução local (scripts de sessão e PDFs gerados pelo app)
+/s.sh
+conversa-tecnica-*.pdf

@@ -1,13 +1,17 @@
-import { useProductionLots, useLotComponents, useLotMovements } from '@/features/inventory';
+import { useState } from 'react';
+import { useProductionLots, useLotComponents, useLotMovements, TraceabilityService } from '@/features/inventory';
 import { useJobStatusHistory } from '@/features/jobs';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Package, Truck, Layers, Info, History, Clock, User } from 'lucide-react';
+import { Package, Truck, Layers, Info, History, Clock, User, Download, Loader2 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { parseDateOnly } from '@/lib/dateUtils';
+import { parseDateOnly, formatDateOnly } from '@/lib/dateUtils';
+import { sanitizeCsvCell } from '@/lib/csvSafety';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 
 interface JobTraceabilityTabProps {
   jobId: string;
@@ -21,6 +25,56 @@ export function JobTraceabilityTab({ jobId }: JobTraceabilityTabProps) {
 
   const { data: components, isLoading: isLoadingComponents } = useLotComponents(jobLot?.id || null);
   const { data: movements, isLoading: isLoadingMovements } = useLotMovements(jobLot?.id || null);
+  const [isExporting, setIsExporting] = useState(false);
+
+  // A.6.35 — o TraceabilityService existia so para os testes. Aqui ele vira o
+  // dossie de rastreio da OS: o documento que responde "de onde veio este
+  // brinde" numa auditoria ou devolucao. Vai completo (todos os lotes da OS,
+  // nao so o primeiro), com componentes, movimentacoes e inspecoes.
+  const exportarDossie = async () => {
+    setIsExporting(true);
+    try {
+      const lots = await TraceabilityService.getLots(jobId);
+      if (!lots || lots.length === 0) {
+        toast.info('Esta OS não tem lote registrado para exportar.');
+        return;
+      }
+      const escape = (v: unknown) => {
+        const c = sanitizeCsvCell(v === null || v === undefined ? '' : String(v));
+        return /[",;\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c;
+      };
+      const line = (cells: unknown[]) => cells.map(escape).join(';');
+      const out: string[] = [line(['lote', 'produto', 'quantidade', 'produzido', 'status', 'data_producao', 'validade', 'observacoes'])];
+      for (const l of lots) {
+        out.push(line([l.lot_number, l.product_name, l.quantity, l.produced_quantity, l.status, l.production_date, l.expiration_date, l.notes]));
+        out.push('');
+        for (const [titulo, rows] of [
+          ['Componentes', await TraceabilityService.getLotComponents(l.id)],
+          ['Movimentações', await TraceabilityService.getLotMovements(l.id)],
+          ['Inspeções', await TraceabilityService.getQualityInspections(l.id)],
+        ] as const) {
+          out.push(line([titulo]));
+          out.push(line(Object.keys(rows?.[0] ?? { id: '' })));
+          for (const r of rows ?? []) out.push(line(Object.values(r as Record<string, unknown>)));
+          out.push('');
+        }
+      }
+      const blob = new Blob(['\uFEFF' + out.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dossie-rastreio-${formatDateOnly(new Date())}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast.success(`Dossiê gerado com ${lots.length} lote(s).`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Erro ao gerar o dossiê de rastreio');
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   if (isLoadingLots) {
     return (
@@ -62,9 +116,15 @@ export function JobTraceabilityTab({ jobId }: JobTraceabilityTabProps) {
                 </p>
               </div>
             </div>
-            <Badge variant="outline" className="bg-success/10 text-success border-success/30">
-              {jobLot.status === 'finished' ? 'Concluído' : jobLot.status}
-            </Badge>
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="outline" onClick={exportarDossie} disabled={isExporting}>
+                {isExporting ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Download className="h-3.5 w-3.5 mr-1" />}
+                Dossiê de rastreio
+              </Button>
+              <Badge variant="outline" className="bg-success/10 text-success border-success/30">
+                {jobLot.status === 'finished' ? 'Concluído' : jobLot.status}
+              </Badge>
+            </div>
           </div>
         </CardContent>
       </Card>
