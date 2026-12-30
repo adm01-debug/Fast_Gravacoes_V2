@@ -1,4 +1,4 @@
-import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
+import { useOfflineSync } from '@/hooks/useOfflineSync';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import {
@@ -34,7 +34,7 @@ export function OfflineStatusBanner({
     forceSync,
     cacheData,
     hasCachedData
-  } = useOfflineSyncContext();
+  } = useOfflineSync();
 
   const [storageInfo, setStorageInfo] = useState<{ usage: number; quota: number; percentUsed: number } | null>(null);
   const [isCaching, setIsCaching] = useState(false);
