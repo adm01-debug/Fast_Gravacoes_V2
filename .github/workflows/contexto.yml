@@ -1,5 +1,5 @@
 # docs:
-#   gatilho: push em main que toque código, banco, scripts das automações ou docs/contexto/regras/manual/; a cada 10 min (minuto 3); dispatch
+#   gatilho: push em main que toque código, banco, scripts das automações ou docs/contexto/regras/manual/; a cada 30 min (minutos 3 e 33); dispatch
 #   prova: branch contexto com docs/contexto/{codigo,supabase,regras}/ regerados das três fontes de verdade (código em main, banco oficial, código+migrations+manual/) e docs/contexto/00-INDEX.md montado a partir dos manifests
 #   falha: falha fatal de produtor reprova o workflow; fontes com artefato publicam e as demais mantêm a última versão; erro de download impede a publicação
 #   avisa: ninguém (a branch contexto é a prova; errors.md em supabase/ e erros_do_gerador em codigo/ listam seções com falha)
@@ -7,7 +7,7 @@
 #   - sem-commit: "nada mudou" no publicar significa que nenhuma das três fontes mudou desde a última publicação
 #   - metricas: métricas/manifests do banco aguardam 60 min desde a coleta publicada; commits de código não reiniciam o prazo; data ausente/inválida/futura e mudanças de saúde/estado do índice publicam sem espera
 #   - banco-pulado: sem credencial de banco utilizável o job do banco sai verde com aviso e a pasta supabase/ fica como estava
-name: Contexto para agentes de IA (10 min)
+name: Contexto para agentes de IA (30 min)
 
 # UM workflow, TRÊS produtores independentes (um job cada), UM índice, UMA branch:
 # Falha fatal deixa o workflow vermelho; publicar ainda reúne as fontes disponíveis via !cancelled().
@@ -43,7 +43,7 @@ on:
       - '.env.example'
       - '.github/workflows/**'
   schedule:
-    - cron: '3-59/10 * * * *' # minuto 3: fora do minuto 0 (fila do GitHub) e dos outros crons do repo
+    - cron: '3,33 * * * *' # minutos 3 e 33: fora do minuto 0 (fila do GitHub) e dos outros crons do repo
   workflow_dispatch:
     inputs:
       graphify:
@@ -148,7 +148,7 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.graphify
         continue-on-error: true # grafo é extra: se falhar, o inventário sai sem ele
         env:
-          GRAPHIFY_VERSION: '0.9.48' # mesma versão de graphify.config.json
+          GRAPHIFY_VERSION: '0.9.115' # mesma versão de graphify.config.json
         run: |
           if ! command -v uvx >/dev/null 2>&1; then pip install --quiet --user uv && export PATH="$HOME/.local/bin:$PATH"; fi
           uvx --from "graphifyy[sql]==${GRAPHIFY_VERSION}" graphify update . --force
@@ -194,6 +194,9 @@ jobs:
         run: |
           python3 -m pip install --quiet --break-system-packages --only-binary :all: -r scripts/supabase_snapshot/requirements.txt
           command -v psql >/dev/null || sudo apt-get install -y -qq --no-install-recommends postgresql-client
+
+      - name: Testar o coletor (inclusive a redação de segredo do command do cron)
+        run: python3 -m unittest scripts.supabase_snapshot.test_snapshot -v
 
       - name: Resolver a connection string (mesma descoberta do db-admin.yml)
         id: conn
@@ -280,14 +283,18 @@ jobs:
           output = pathlib.Path(sys.argv[1])
           snapshot = output / "snapshot.json"
           data = json.loads(snapshot.read_text(encoding="utf-8"))
+          # So confere a FORMA (e' nosso, seguro de apagar), nao a versao exata -- mesmo motivo
+          # de valid_previous_snapshot() em snapshot.py: exigir a versao atual aqui recusaria um
+          # --force logo depois de um bump de FORMAT_VERSION, bem quando ele seria mais util.
           if not (
               isinstance(data, dict)
-              and data.get("format_version") == 2
+              and isinstance(data.get("format_version"), int)
               and isinstance(data.get("db"), dict)
               and isinstance(data.get("api"), dict)
           ):
               raise SystemExit("snapshot anterior inválido; regeneração forçada recusada")
-          (output / ".supabase-snapshot-output").write_text("supabase-snapshot-v2\n", encoding="utf-8")
+          # v3 = FORMAT_VERSION atual de snapshot.py; mantenha os dois em sincronia.
+          (output / ".supabase-snapshot-output").write_text("supabase-snapshot-v3\n", encoding="utf-8")
           snapshot.unlink()
           PY
           fi
@@ -396,21 +403,21 @@ jobs:
       # Com um único artefato, a action extrai diretamente em path. Cada fonte tem destino explícito.
       - name: Baixar codigo/
         if: needs.codigo.outputs.artifact-id != ''
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.codigo.outputs.artifact-id }}
           path: ${{ runner.temp }}/art/contexto-codigo
 
       - name: Baixar supabase/
         if: needs.banco.outputs.artifact-id != ''
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.banco.outputs.artifact-id }}
           path: ${{ runner.temp }}/art/contexto-supabase
 
       - name: Baixar regras/
         if: needs.regras.outputs.artifact-id != ''
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.regras.outputs.artifact-id }}
           path: ${{ runner.temp }}/art/contexto-regras
@@ -502,3 +509,66 @@ jobs:
           git commit --quiet -m "chore(contexto): $novos fonte(s) regerada(s) @ main ${HEAD_MAIN:0:7} [skip ci]"
           git push --quiet "$REMOTE" "HEAD:refs/heads/$CONTEXTO_BRANCH"
           echo "Publicado em $CONTEXTO_BRANCH: $(git rev-parse --short HEAD) (fontes novas: $novos)"
+
+  notify-failure:
+    name: Avisar falha (issue)
+    needs: [gate, codigo, banco, regras, publicar]
+    # Sem isto a falha é silenciosa: ninguém olha a aba Actions todo dia.
+    if: failure()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          ROTULO_WORKFLOW: falha-ci:contexto
+        with:
+          script: |
+            // Uma issue por workflow: enquanto a do rótulo estiver aberta, cada
+            // falha nova vira comentário — não uma issue nova por dia.
+            const rotulos = ['falha-ci', process.env.ROTULO_WORKFLOW];
+            const marcador = `<!-- ${process.env.ROTULO_WORKFLOW} -->`;
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const corpo = [
+              marcador,
+              `\`${context.workflow}\` falhou em ${new Date().toISOString()}.`,
+              '',
+              `- run: ${run}`,
+              `- commit: \`${context.sha.slice(0, 7)}\``,
+              `- evento: \`${context.eventName}\``,
+            ].join('\n');
+            for (const name of rotulos) {
+              await github.rest.issues.createLabel({ ...context.repo, name, color: 'e11d48' }).catch(() => {});
+            }
+            const { data: abertas } = await github.rest.issues.listForRepo({
+              ...context.repo,
+              state: 'open',
+              labels: rotulos.join(','),
+              per_page: 1,
+            });
+            if (abertas.length > 0) {
+              // Janela de 6 h: o contexto.yml roda a cada 30 min e inundaria a
+              // issue com um comentário por execução enquanto a falha durasse.
+              const desde = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
+              const { data: recentes } = await github.rest.issues.listComments({
+                ...context.repo,
+                issue_number: abertas[0].number,
+                since: desde,
+                per_page: 100,
+              });
+              if (recentes.some((c) => (c.body ?? '').includes(marcador))) {
+                core.notice(`Falha já registrada na issue #${abertas[0].number} nas últimas 6 h.`);
+                return;
+              }
+              await github.rest.issues.createComment({ ...context.repo, issue_number: abertas[0].number, body: corpo });
+              core.notice(`Falha registrada na issue #${abertas[0].number}.`);
+            } else {
+              const { data: issue } = await github.rest.issues.create({
+                ...context.repo,
+                title: `[falha-ci] ${context.workflow}`,
+                body: corpo,
+                labels: rotulos,
+              });
+              core.notice(`Issue #${issue.number} aberta para a falha.`);
+            }
