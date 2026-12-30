@@ -1,7 +1,8 @@
 import { useState, useCallback } from 'react';
+import { logger } from '@/lib/logger';
 
 /**
- * Persists state in localStorage with automatic JSON serialization.
+ * Persists state in localStorage with automatic JSON serialization and error handling.
  */
 export function useLocalStorage<T>(
   key: string,
@@ -11,7 +12,8 @@ export function useLocalStorage<T>(
     try {
       const item = window.localStorage.getItem(key);
       return item ? (JSON.parse(item) as T) : initialValue;
-    } catch {
+    } catch (e) {
+      logger.error(`Failed to load value for key "${key}" from localStorage`, e, 'useLocalStorage');
       return initialValue;
     }
   });
@@ -22,8 +24,8 @@ export function useLocalStorage<T>(
         const nextValue = value instanceof Function ? value(prev) : value;
         try {
           window.localStorage.setItem(key, JSON.stringify(nextValue));
-        } catch {
-          // Storage full or unavailable
+        } catch (e) {
+          logger.error(`Failed to set value for key "${key}" to localStorage`, e, 'useLocalStorage');
         }
         return nextValue;
       });
@@ -35,8 +37,8 @@ export function useLocalStorage<T>(
     try {
       window.localStorage.removeItem(key);
       setStoredValue(initialValue);
-    } catch {
-      // Storage unavailable
+    } catch (e) {
+      logger.error(`Failed to remove key "${key}" from localStorage`, e, 'useLocalStorage');
     }
   }, [key, initialValue]);
 

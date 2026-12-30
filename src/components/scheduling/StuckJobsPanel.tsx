@@ -1,12 +1,12 @@
-import { useStuckJobsDetection } from '@/hooks/useStuckJobsDetection';
+import { useStuckJobsDetection } from '@/features/jobs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { AlertCircle, ArrowRight, Clock, HelpCircle, History, Zap } from 'lucide-react';
+import { AlertCircle, ArrowRight, Clock } from 'lucide-react';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { useState } from 'react';
-import { DbJob } from '@/hooks/useJobs';
-import { motion, AnimatePresence } from 'framer-motion';
+import { DbJob } from '@/features/jobs';
+import { motion } from 'framer-motion';
 
 export function StuckJobsPanel() {
   const { stuckJobs, hasStuckJobs } = useStuckJobsDetection();
@@ -24,7 +24,7 @@ export function StuckJobsPanel() {
       />
 
       <CardHeader className="pb-3 pt-4 px-4">
-        <CardTitle className="text-sm font-display flex items-center justify-between">
+        <CardTitle className="text-sm text-title flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-destructive/20">
               <AlertCircle className="h-4 w-4 text-destructive" />
