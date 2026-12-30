@@ -34,7 +34,25 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
     return data[0].data.map(d => d.date);
   }, [data]);
 
-  if (!data || data.length === 0) return null;
+  // Etapas 110/272 (UI-23): `return null` apagava o componente inteiro — quem
+  // olha a tela nao distingue "sem leitura no periodo" de bloco que nao
+  // carregou. Agora o cartao aparece e diz o que falta.
+  if (!data || data.length === 0) {
+    return (
+      <Card className="border-primary/20 bg-background/50 backdrop-blur-xl">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-bold">
+            Mapa de Calor de Produtividade: OEE Diário por Máquina
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="py-6 text-center text-xs text-muted-foreground">
+            Nenhuma leitura de OEE no período selecionado.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="border-primary/20 bg-background/50 backdrop-blur-xl">
