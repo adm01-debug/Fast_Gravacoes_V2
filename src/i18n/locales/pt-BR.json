@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Fast Grava ES",
+    "appName": "Fast Gravações",
     "loading": "Carregando...",
     "error": "Erro",
     "success": "Sucesso",
@@ -48,12 +48,22 @@
     "confirmPassword": "Confirmar senha",
     "forgotPassword": "Esqueci minha senha",
     "resetPassword": "Redefinir senha",
+    "newPassword": "Nova senha",
+    "enterNewPassword": "Digite sua nova senha",
+    "updatePassword": "Atualizar senha",
+    "passwordUpdated": "Senha atualizada com sucesso!",
+    "redirectingToLogin": "Redirecionando para o login...",
+    "backToLogin": "Voltar ao login",
+    "invalidResetLink": "Link de redefinição inválido ou expirado",
+    "resetEmailSent": "E-mail de redefinição enviado! Verifique sua caixa de entrada.",
+    "passwordRequirements": "Mínimo 6 caracteres, 1 maiúscula e 1 número",
     "invalidEmail": "E-mail inválido",
     "passwordMinLength": "Senha deve ter pelo menos {{min}} caracteres",
     "passwordMismatch": "As senhas não coincidem",
     "loginSuccess": "Login realizado com sucesso!",
     "loginError": "Erro ao fazer login",
-    "logoutSuccess": "Logout realizado com sucesso!"
+    "logoutSuccess": "Logout realizado com sucesso!",
+    "resetRequestSent": "Solicitação enviada! Aguarde aprovação do gestor."
   },
   "dashboard": {
     "title": "Dashboard Principal",
@@ -254,6 +264,8 @@
     "positive": "Deve ser um valor positivo",
     "integer": "Deve ser um número inteiro",
     "date": "Data inválida",
-    "url": "URL inválida"
+    "url": "URL inválida",
+    "passwordUppercase": "Deve conter pelo menos uma letra maiúscula",
+    "passwordNumber": "Deve conter pelo menos um número"
   }
 }
