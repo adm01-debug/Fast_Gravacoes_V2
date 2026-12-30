@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import {
   ERPJobRequestSchema,
   ERPJobPatchSchema,
@@ -49,7 +49,23 @@ async function validateApiKey(req: Request, supabase: any): Promise<boolean> {
       .eq('key_hash', await hashKey(apiKey))
       .eq('is_active', true)
       .maybeSingle();
-    if (!error && data) return true;
+    if (!error && data) {
+      // Auditoria de uso: best-effort e fora do caminho critico. A rota nao
+      // espera essa gravacao (era uma ida extra ao banco em toda chamada) e
+      // uma falha ao registrar nao invalida uma chave ja conferida.
+      const audit = Promise.resolve(
+        supabase
+          .from('erp_api_keys')
+          .update({ last_used_at: new Date().toISOString() })
+          .eq('id', data.id),
+      ).catch(() => {});
+      const runtime = (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } })
+        .EdgeRuntime;
+      if (runtime?.waitUntil) {
+        runtime.waitUntil(audit);
+      }
+      return true;
+    }
   }
 
   return false;
@@ -314,7 +330,30 @@ async function handleLots(req: Request, supabase: any, lotId: string | undefined
     if (!validation.success) {
       return jsonResponse(req, { error: validation.error, message: "Invalid lot data", details: validation.details }, 400);
     }
-    const { data, error } = await supabase.from('production_lots').insert(validation.data).select().single();
+    // `product_name` e obrigatorio na tabela. Quando o ERP nao manda, puxa do
+    // job vinculado (jobs.product) em vez de deixar o insert estourar.
+    const lote = { ...validation.data } as Record<string, unknown>;
+    if (!lote.product_name) {
+      const { data: job, error: jobError } = await supabase
+        .from('jobs')
+        .select('product')
+        .eq('id', lote.job_id)
+        .maybeSingle();
+      if (jobError) throw jobError;
+      if (!job?.product) {
+        return jsonResponse(
+          req,
+          {
+            error: 'VALIDATION_ERROR',
+            message: 'product_name is required when the linked job has no product',
+          },
+          400,
+        );
+      }
+      lote.product_name = job.product;
+    }
+
+    const { data, error } = await supabase.from('production_lots').insert(lote).select().single();
     if (error) throw error;
     return jsonResponse(req, data, 201);
   }
