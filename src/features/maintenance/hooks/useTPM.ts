@@ -24,6 +24,8 @@ export function useTPM() {
   // Mutations for CRUD operations
   const {
     createSchedule,
+    updateSchedule,
+    deactivateSchedule,
     startMaintenance,
     completeMaintenance,
     approveMaintenance,
@@ -55,6 +57,8 @@ export function useTPM() {
 
     // Mutations
     createSchedule,
+    updateSchedule,
+    deactivateSchedule,
     startMaintenance,
     completeMaintenance,
     approveMaintenance,
