@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
 
 const { passthrough, dialogPassthrough, textareaStub } = vi.hoisted(() => ({
   passthrough: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
@@ -135,13 +134,10 @@ vi.mock('@/integrations/supabase/client', () => ({
 
 import ShiftHandoverPage from './ShiftHandoverPage';
 
-// A.18.46 (onda 2): a tela le a aba de ?tab= via useTabParam, que exige um Router.
 const wrapper = ({ children }: { children: React.ReactNode }) => (
-  <MemoryRouter>
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      {children}
-    </QueryClientProvider>
-  </MemoryRouter>
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    {children}
+  </QueryClientProvider>
 );
 
 describe('ShiftHandoverPage - botão "Ver detalhes" da passagem', () => {
