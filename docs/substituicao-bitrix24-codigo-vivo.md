@@ -41,7 +41,7 @@ dependência: o sistema pode ter um arquivo citando Bitrix em comentário e nenh
 | `src/pages/CrmPipelinePage.tsx:354` | rótulo de procedência: `origem === 'importado_bitrix'` → "Importado do Bitrix24" | não — sem ele não se distingue dado legado de dado novo |
 | `src/pages/CrmPipelinePage.tsx:464` | comentário citando o script de migração do CRM | não |
 | `src/integrations/supabase/types.ts` | tipo **gerado** das tabelas `bitrix24_*` | só some quando as tabelas saírem |
-| `supabase/functions/_shared/promo-tarefas/contratos.gerado.ts` e `supabase/functions/_shared/promo-tarefas/contrato.test.ts` | contrato de evento do Singu: `bitrix_contact_id` / `importacao_bitrix` como marcador de **carga em massa** | não — é o Singu dizendo "não emitir evento para carga", não uma chamada ao Bitrix |
+| `supabase/functions/_shared/promo-tarefas/contratos.gerado.ts:1232,1242` | contrato de evento do Singu: `bitrix_contact_id` / `importacao_bitrix` como marcador de **carga em massa** | não — é o Singu dizendo "não emitir evento para carga", não uma chamada ao Bitrix |
 | `src/features/crm/services/crmService.test.ts` | teste do mapa de estágios | não |
 | `src/test/agendarSyncCadastrosMigration.test.ts` | teste da migração de agenda | não |
 | `src/test/syncAgendaSemBitrix24Migration.test.ts` | **guarda**: impede a agenda de voltar a chamar o Bitrix | manter |
@@ -73,9 +73,12 @@ histórico ainda consultar, a remoção apaga o histórico. Ficam como estão at
    Fast — a meta de OTIF/SLA do Fast vem de `computeSla` + `packaging_sla_overrides`
    (`src/pages/PackagingDashboard.tsx:56-61`). A tela que falta é do produto **promo-tarefas**,
    não deste sistema.
-2. **Regra "nenhuma funcionalidade nova depende do Bitrix"** é verificável só por revisão de
-   PR. Não há teste automatizado que barre uma chamada nova a `bitrix24.com` fora de
-   `src/integrations/`. Fica anotado como próximo item se o dono quiser travar isso.
+2. **Regra "nenhuma funcionalidade nova depende do Bitrix"** — **resolvida em 27/12** pela PR
+   [#1328](https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/1328): `scripts/automacao/trava-bitrix.mjs`
+   roda no job `Tests` do `ci.yml` e falha quando aparece URL/API `bitrix24.com|.ru` fora dos 10 arquivos
+   legados acima. Menção em comentário ou rótulo de procedência não dispara — a trava distingue dependência
+   de menção. Prova negativa: arquivo com `fetch("https://api.bitrix24.com/...")` derruba o script com
+   exit 1.
 
 ## Como reconferir
 
