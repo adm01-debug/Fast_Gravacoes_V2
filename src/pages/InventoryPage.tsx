@@ -20,6 +20,7 @@ import {
   Boxes,
   QrCode,
   BrainCircuit,
+  Plus,
 } from 'lucide-react';
 
 import { useInventory, useInventoryMovements, InventoryItem } from '@/features/inventory';
@@ -32,6 +33,7 @@ import {
   BatchQRLabelModal,
   InventoryCard,
   InventoryHistoryTable,
+  InventoryItemFormModal,
 } from '@/features/inventory';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -39,9 +41,13 @@ import { toast } from 'sonner';
 import { useModalParam } from '@/hooks/use-modal-param';
 
 export default function InventoryPage() {
-  const { items, isLoading, recordMovement, stats, transferItems, deleteMovement, calculateAI, isCalculatingAI } = useInventory();
+  const {
+    items, isLoading, recordMovement, stats, canManageItems,
+    createItem, isCreatingItem, updateItem, isUpdatingItem,
+  } = useInventory();
   const { data: movements } = useInventoryMovements();
   const { hasPermission } = useRBAC();
+  const canAdjustStock = hasPermission('inventory:adjust');
   // Filtros persistidos na URL: sobrevivem a voltar/recarregar/compartilhar.
   const [searchParams, setSearchParams] = useSearchParams();
   const searchTerm = searchParams.get('q') ?? '';
@@ -86,6 +92,13 @@ export default function InventoryPage() {
   // Modais compartilháveis via URL (?modal=batch-qr | ai-prediction).
   const [isBatchQRModalOpen, setIsBatchQRModalOpen] = useModalParam('batch-qr');
   const [isAIPredictionModalOpen, setIsAIPredictionModalOpen] = useModalParam('ai-prediction');
+  const [isNewItemModalOpen, setIsNewItemModalOpen] = useModalParam('novo-item');
+  // Mesmo modal para cadastrar e corrigir: com item preenchido entra em edicao
+  // (etapa 281). O item nao vai para a URL porque o link compartilhado deve
+  // abrir o cadastro, nao a edicao de um id que o outro usuario pode nao ver.
+  const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
+  const abrirCadastro = () => { setEditingItem(null); setIsNewItemModalOpen(true); };
+  const abrirEdicao = (item: InventoryItem) => { setEditingItem(item); setIsNewItemModalOpen(true); };
   const debouncedSearch = useDebounce(searchTerm, 300);
   const isSearching = searchTerm !== debouncedSearch;
 
@@ -126,8 +139,15 @@ export default function InventoryPage() {
                <QrCode className="h-4 w-4" />
                Etiquetas em Lote ({selectedItems.size})
              </Button>
-             {/* Botão "Novo Item" removido: não havia ação/modal de criação
-                 implementado — reintroduzir quando o formulário existir. */}
+             {/* Etapa 280: o botão volta agora que o formulário existe. Só
+                 aparece para quem a policy deixa escrever (admin, gestor ou
+                 coordenador) — oferecê-lo aos outros daria erro no envio. */}
+             {canManageItems && (
+               <Button className="gap-2" onClick={abrirCadastro}>
+                 <Plus className="h-4 w-4" />
+                 Novo Item
+               </Button>
+             )}
           </div>
         </div>
 
@@ -202,6 +222,8 @@ export default function InventoryPage() {
                     item={item as InventoryItem}
                     onMovement={recordMovement}
                     isSelected={selectedItems.has(item.id)}
+                    canAdjustStock={canAdjustStock}
+                    onEdit={canManageItems ? abrirEdicao : undefined}
                     onSelect={(id: string, checked: boolean) => {
                       const next = new Set(selectedItems);
                       if (checked) next.add(id);
@@ -262,6 +284,19 @@ export default function InventoryPage() {
         open={isBatchQRModalOpen}
         onOpenChange={setIsBatchQRModalOpen}
         items={items.filter(i => selectedItems.has(i.id)) as InventoryItem[]}
+      />
+
+      <InventoryItemFormModal
+        open={isNewItemModalOpen}
+        onOpenChange={(proximo) => {
+          if (!proximo) setEditingItem(null);
+          setIsNewItemModalOpen(proximo);
+        }}
+        item={editingItem}
+        onSubmit={(form) => editingItem
+          ? updateItem({ id: editingItem.id, form })
+          : createItem(form)}
+        isSubmitting={isCreatingItem || isUpdatingItem}
       />
 
       <AIPredictionValidationModal

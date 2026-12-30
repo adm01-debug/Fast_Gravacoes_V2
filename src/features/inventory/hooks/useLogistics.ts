@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 
 export interface DbShippingProvider {
   id: string;
@@ -35,6 +36,17 @@ export interface DbShipment {
 export function useLogistics() {
   const queryClient = useQueryClient();
 
+  // Etapa 298: despacho/status e cadastro de transportadora feitos por outra
+  // pessoa aparecem sem recarregar a tela. As duas tabelas sao publicadas em
+  // `supabase_realtime` pela migration 20261208040000_a298.
+  useRealtimeChannel('shipments-changes', [{ table: 'shipments' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['shipments'] });
+    queryClient.invalidateQueries({ queryKey: ['jobs'] });
+  });
+  useRealtimeChannel('shipping-providers-changes', [{ table: 'shipping_providers' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['shipping-providers'] });
+  });
+
   const providers = useQuery({
     queryKey: ['shipping-providers'],
     queryFn: async () => {
@@ -54,7 +66,7 @@ export function useLogistics() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('shipments')
-        .select('*, provider:shipping_providers(*), job:jobs(order_number, client, product)')
+        .select('*, provider:shipping_providers(*), job:jobs(id, order_number, client, product)')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -119,12 +131,36 @@ export function useLogistics() {
       const { provider, job, ...data } = input;
       void provider;
       void job;
-      const { error } = await supabase
-        .from('shipments')
-        .update(data)
-        .eq('id', id);
 
-      if (error) throw error;
+      // Mudança de status passa pela RPC update_shipment_status (F-010):
+      // ela aplica o bloqueio de despacho quando o job tem packaging_task em
+      // on_hold (defeito crítico/cancelamento) e retorna 'blocked' sem
+      // alterar nada. Retorna flag para o chamador decidir como informar.
+      const blocked = false;
+      if (data.status) {
+        const { data: result, error } = await supabase.rpc('update_shipment_status', {
+          p_shipment_id: id,
+          p_status: data.status,
+        });
+        if (error) throw error;
+        if (result === 'blocked') {
+          // Envio retido: encerra a mutação sem gravar os demais campos —
+          // metadados não podem ser persistidos "por cima" de um despacho
+          // barrado (o usuário veria a edição parcialmente aplicada).
+          return { blocked: true };
+        }
+      }
+
+      // Atualiza os demais campos (exceto status, tratado pela RPC acima).
+      const patch = { ...data };
+      delete patch.status;
+      if (Object.keys(patch).length > 0) {
+        const { error } = await supabase
+          .from('shipments')
+          .update(patch)
+          .eq('id', id);
+        if (error) throw error;
+      }
 
       // Sync with job if status changed — idem: erro propagado em vez
       // de divergência silenciosa.
@@ -141,11 +177,16 @@ export function useLogistics() {
           }
         }
       }
+      return { blocked };
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['shipments'] });
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      toast.success('Envio atualizado com sucesso');
+      if (result?.blocked) {
+        toast.warning('Envio bloqueado: a embalagem deste pedido está em espera.');
+      } else {
+        toast.success('Envio atualizado com sucesso');
+      }
     },
     onError: (error) => {
       queryClient.invalidateQueries({ queryKey: ['shipments'] });
