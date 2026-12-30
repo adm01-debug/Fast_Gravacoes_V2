@@ -1,5 +1,5 @@
-import { useSecurityEvents } from '@/features/admin/hooks/useRateLimitLogs';
-import { useRealtimeSecurityEvents } from '@/features/admin/hooks/useSecurityEvents';
+import { useSecurityEvents } from '@/features/admin';
+import { useRealtimeSecurityEvents } from '@/features/admin';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -28,7 +28,7 @@ const severityConfig: Record<string, {
   warning: {
     icon: AlertTriangle,
     variant: 'outline',
-    className: 'text-warning'
+    className: 'text-amber-500'
   },
   error: {
     icon: AlertCircle,
@@ -123,8 +123,8 @@ export function SecurityEventsLog() {
                         {event.ip_address || '-'}
                       </TableCell>
                       <TableCell className="max-w-[200px] truncate text-sm text-muted-foreground">
-                        {(event.details?.message as string | undefined) ||
-                         (event.details?.reason as string | undefined) ||
+                        {event.details?.message ||
+                         event.details?.reason ||
                          JSON.stringify(event.details).slice(0, 50)}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
