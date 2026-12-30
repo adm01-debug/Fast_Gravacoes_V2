@@ -123,12 +123,15 @@ jobs:
             sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
           fi
 
-          # As credenciais de banco direto (db.<ref>.supabase.co) estao
-          # desativadas nos projetos novos e o host nao resolve; o pooler
-          # tambem nao aceita conexao IPv6 pelo runner do GitHub. Por isso a
-          # lista e fixa nos endpoints publicos do pooler (IPv4), sem
-          # depender de `supabase projects list` (que exige permissao de
-          # organizacao e nao devolve `region`).
+          REGION="$(supabase projects list --output json \
+            | jq -r --arg ref "$SUPABASE_PROJECT_ID" \
+                '.[] | select((.id? // .ref? // "") == $ref) | (.region // "")' \
+            | head -1)"
+          case "$REGION" in
+            *[Ss]ao*Paulo*|*sa-east*) REGION=sa-east-1 ;;
+            *[Uu]S*East*)            REGION=us-east-1 ;;
+          esac
+
           try_conn() {
             PGPASSWORD="$SUPABASE_DB_PASSWORD" timeout 15 psql \
               "host=$1 port=5432 dbname=postgres user=$2 sslmode=require connect_timeout=10" \
@@ -136,24 +139,16 @@ jobs:
           }
 
           HOST=""; USER=""
-          for candidate in \
-            "aws-0-sa-east-1.pooler.supabase.com" \
-            "aws-1-sa-east-1.pooler.supabase.com" \
-            "aws-0-us-east-1.pooler.supabase.com" \
-            "aws-1-us-east-1.pooler.supabase.com" \
-            "aws-0-us-west-1.pooler.supabase.com" \
-            "aws-0-eu-central-1.pooler.supabase.com" \
-            "aws-1-eu-central-1.pooler.supabase.com" \
-            "aws-0-eu-west-3.pooler.supabase.com"; do
-            if try_conn "$candidate" "postgres.${SUPABASE_PROJECT_ID}"; then
-              HOST="$candidate"; USER="postgres.${SUPABASE_PROJECT_ID}"; break
-            fi
-          done
-          if [ -z "$HOST" ]; then
-            echo "::error title=DB unreachable::Nenhum endpoint do pooler respondeu para o snapshot de contagem."
+          if try_conn "db.${SUPABASE_PROJECT_ID}.supabase.co" "postgres"; then
+            HOST="db.${SUPABASE_PROJECT_ID}.supabase.co"; USER="postgres"
+          elif [ -n "$REGION" ] && try_conn "aws-0-${REGION}.pooler.supabase.com" "postgres.${SUPABASE_PROJECT_ID}"; then
+            HOST="aws-0-${REGION}.pooler.supabase.com"; USER="postgres.${SUPABASE_PROJECT_ID}"
+          elif [ -n "$REGION" ] && try_conn "aws-1-${REGION}.pooler.supabase.com" "postgres.${SUPABASE_PROJECT_ID}"; then
+            HOST="aws-1-${REGION}.pooler.supabase.com"; USER="postgres.${SUPABASE_PROJECT_ID}"
+          else
+            echo "::error title=DB unreachable::Nenhum endpoint respondeu para o snapshot de contagem."
             exit 1
           fi
-          echo "snapshot de contagem via ${HOST}"
 
           COUNT="$(PGPASSWORD="$SUPABASE_DB_PASSWORD" psql "host=$HOST port=5432 dbname=postgres user=$USER sslmode=require" -Atqc 'select count(*) from public.jobs')"
           echo "PROD_JOBS_COUNT=${COUNT}" >> "$GITHUB_ENV"
@@ -210,7 +205,7 @@ jobs:
       - name: Descompactar
         run: gunzip -f /tmp/backup/*.gz && ls -la /tmp/backup
 
-      - name: Andaime mínimo compatível com Supabase (roles + extensions + auth stub)
+      - name: Andaime mínimo compatível com Supabase (roles + auth stub)
         env:
           PGPASSWORD: postgres
         run: |
@@ -221,14 +216,6 @@ jobs:
             if not exists (select from pg_roles where rolname = 'authenticated') then create role authenticated; end if;
             if not exists (select from pg_roles where rolname = 'service_role') then create role service_role; end if;
           end $$;
-
-          -- O dump de public traz defaults que chamam extensions.gen_random_bytes
-          -- (ex.: webhook_endpoints.segredo): sem este schema o restore para no
-          -- CREATE TABLE. Produção mantém pgcrypto e uuid-ossp em extensions.
-          create schema if not exists extensions;
-          create extension if not exists pgcrypto with schema extensions;
-          create extension if not exists "uuid-ossp" with schema extensions;
-          grant usage on schema extensions to anon, authenticated, service_role;
 
           create schema if not exists auth;
           create table if not exists auth.users (
@@ -278,66 +265,3 @@ jobs:
             exit 1
           fi
           echo "✅ restore drill ok: dump de ${{ needs.backup.outputs.stamp }} restaura e bate a contagem de jobs."
-
-  notify-failure:
-    name: Avisar falha (issue)
-    needs: [backup, restore-test]
-    # Sem isto a falha é silenciosa: ninguém olha a aba Actions todo dia.
-    if: failure()
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      issues: write
-    steps:
-      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        env:
-          ROTULO_WORKFLOW: falha-ci:db-backup
-        with:
-          script: |
-            // Uma issue por workflow: enquanto a do rótulo estiver aberta, cada
-            // falha nova vira comentário — não uma issue nova por dia.
-            const rotulos = ['falha-ci', process.env.ROTULO_WORKFLOW];
-            const marcador = `<!-- ${process.env.ROTULO_WORKFLOW} -->`;
-            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const corpo = [
-              marcador,
-              `\`${context.workflow}\` falhou em ${new Date().toISOString()}.`,
-              '',
-              `- run: ${run}`,
-              `- commit: \`${context.sha.slice(0, 7)}\``,
-              `- evento: \`${context.eventName}\``,
-            ].join('\n');
-            for (const name of rotulos) {
-              await github.rest.issues.createLabel({ ...context.repo, name, color: 'e11d48' }).catch(() => {});
-            }
-            const { data: abertas } = await github.rest.issues.listForRepo({
-              ...context.repo,
-              state: 'open',
-              labels: rotulos.join(','),
-              per_page: 1,
-            });
-            if (abertas.length > 0) {
-              // Janela de 6 h: o contexto.yml roda a cada 30 min e inundaria a
-              // issue com um comentário por execução enquanto a falha durasse.
-              const desde = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
-              const { data: recentes } = await github.rest.issues.listComments({
-                ...context.repo,
-                issue_number: abertas[0].number,
-                since: desde,
-                per_page: 100,
-              });
-              if (recentes.some((c) => (c.body ?? '').includes(marcador))) {
-                core.notice(`Falha já registrada na issue #${abertas[0].number} nas últimas 6 h.`);
-                return;
-              }
-              await github.rest.issues.createComment({ ...context.repo, issue_number: abertas[0].number, body: corpo });
-              core.notice(`Falha registrada na issue #${abertas[0].number}.`);
-            } else {
-              const { data: issue } = await github.rest.issues.create({
-                ...context.repo,
-                title: `[falha-ci] ${context.workflow}`,
-                body: corpo,
-                labels: rotulos,
-              });
-              core.notice(`Issue #${issue.number} aberta para a falha.`);
-            }
