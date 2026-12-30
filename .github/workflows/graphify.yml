@@ -63,6 +63,9 @@ jobs:
           n, e = d['nodes'], d['edges']
           print(f"nodes: +{len(n['added'])} / -{len(n['removed'])} | edges: +{len(e['added'])} / -{len(e['removed'])}")
           PY
+          mudou=$(python3 -c "import json;d=json.load(open('graphify-out/graph-diff.json'));n,e=d['nodes'],d['edges'];print(int(any(len(n[k]) or len(e[k]) for k in ('added','removed'))))")
+          echo "mudou=$mudou" >> "$GITHUB_OUTPUT"
+
       - name: Validate snapshot integrity and freshness
         run: npm run graph:check
       - name: Audit structural controls
@@ -103,7 +106,10 @@ jobs:
       # O summary trunca cada seção em 50 entradas e aponta para
       # graph-diff.json — sem upload o arquivo morre com o runner.
       - name: Upload graph diff artifact
-        if: always() && github.event_name == 'pull_request' && steps.graph-diff.outcome == 'success'
+        # A cota de arquivos da conta encheu em 27/12: relatório que não sobe não pode reprovar código bom.
+        continue-on-error: true
+        # Sem diferenca o arquivo nao interessa a ninguem e so gasta cota.
+        if: always() && github.event_name == 'pull_request' && steps.graph-diff.outcome == 'success' && steps.graph-diff.outputs.mudou == '1'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: graph-diff
