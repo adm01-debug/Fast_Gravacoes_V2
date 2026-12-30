@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { MachinePrediction, PredictionFactor } from '@/features/analytics/hooks/useMLPredictions';
+import { MachinePrediction, PredictionFactor } from '@/hooks/useMLPredictions';
 import { format, formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -15,13 +15,13 @@ interface MLPredictionCardProps {
 }
 
 const impactColors = {
-  high: 'text-indicator-danger bg-indicator-danger/10',
-  medium: 'text-indicator-warning bg-indicator-warning/10',
-  low: 'text-indicator-info bg-indicator-info/10',
+  high: 'text-red-500 bg-red-500/10',
+  medium: 'text-amber-500 bg-amber-500/10',
+  low: 'text-blue-500 bg-blue-500/10',
 };
 
-export function MLPredictionCard({
-  prediction,
+export function MLPredictionCard({ 
+  prediction, 
   onAcknowledge,
   getRiskLevel,
   getPredictionTypeLabel,
@@ -30,7 +30,7 @@ export function MLPredictionCard({
   const isHighRisk = Number(prediction.risk_score) >= 60;
 
   return (
-    <Card className={`card-glass ${isHighRisk ? 'border-primary/50 bg-primary/5' : ''}`}>
+    <Card className={`card-glass ${isHighRisk ? 'border-red-500/50 bg-red-500/5' : ''}`}>
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div>
@@ -44,8 +44,8 @@ export function MLPredictionCard({
               {getPredictionTypeLabel(prediction.prediction_type)}
             </p>
           </div>
-          <Badge
-            variant={riskLevel.color as "default" | "secondary" | "destructive" | "outline"}
+          <Badge 
+            variant={riskLevel.color as any}
             className={`${isHighRisk ? 'animate-pulse' : ''}`}
           >
             {riskLevel.label}
@@ -59,9 +59,9 @@ export function MLPredictionCard({
             <span className="text-muted-foreground">Risco de Falha</span>
             <span className="font-bold text-lg">{Math.round(prediction.risk_score)}%</span>
           </div>
-          <Progress
-            value={Number(prediction.risk_score)}
-            className={`h-3 ${isHighRisk ? '[&>div]:bg-primary' : ''}`}
+          <Progress 
+            value={Number(prediction.risk_score)} 
+            className={`h-3 ${isHighRisk ? '[&>div]:bg-red-500' : ''}`}
           />
         </div>
 
@@ -76,8 +76,8 @@ export function MLPredictionCard({
 
         {/* Predicted Failure Date */}
         {prediction.predicted_failure_date && (
-          <div className="p-3 rounded-lg bg-primary/10 border border-primary/30">
-            <div className="flex items-center gap-2 text-primary">
+          <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/30">
+            <div className="flex items-center gap-2 text-destructive">
               <AlertTriangle className="h-4 w-4" />
               <span className="text-sm font-medium">
                 Falha prevista: {format(new Date(prediction.predicted_failure_date), "dd/MM/yyyy", { locale: ptBR })}
@@ -92,8 +92,8 @@ export function MLPredictionCard({
             <span className="text-sm font-medium">Fatores de Risco:</span>
             <div className="space-y-1">
               {prediction.factors.slice(0, 3).map((factor: PredictionFactor, idx: number) => (
-                <div
-                  key={idx}
+                <div 
+                  key={idx} 
                   className={`flex items-center gap-2 p-2 rounded-md ${impactColors[factor.impact]}`}
                 >
                   <TrendingUp className="h-3 w-3" />
@@ -126,8 +126,8 @@ export function MLPredictionCard({
             {formatDistanceToNow(new Date(prediction.created_at), { addSuffix: true, locale: ptBR })}
           </span>
           {!prediction.acknowledged_at && Number(prediction.risk_score) >= 50 && (
-            <Button
-              size="sm"
+            <Button 
+              size="sm" 
               variant="outline"
               onClick={() => onAcknowledge(prediction.id)}
             >
