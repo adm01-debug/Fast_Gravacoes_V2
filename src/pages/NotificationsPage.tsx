@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -21,6 +22,7 @@ import { toast } from 'sonner';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { NotificationStatsCards } from '@/features/notifications/components/NotificationStatsCards';
 import { NotificationsList } from '@/features/notifications/components/NotificationsList';
+import { useUrlState } from '@/hooks/useUrlState';
 
 interface MaintenanceAlert {
   id: string; alert_type: string; message: string; is_resolved: boolean; is_read: boolean;
@@ -44,6 +46,8 @@ type NotificationItem = {
   id: string; type: 'maintenance' | 'prediction' | 'summary' | 'personal' | 'alert'; title: string; message: string;
   severity: 'critical' | 'warning' | 'info' | 'success'; timestamp: string;
   isRead?: boolean; isResolved?: boolean; metadata?: Record<string, unknown>;
+  // A.10.9: destino do clique no aviso (job, alerta, maquina).
+  actionUrl?: string | null; actionLabel?: string | null;
 };
 
 // `cron_email_sent` e marcador de dedupe do servidor (impede reenvio do e-mail),
@@ -55,10 +59,12 @@ const MARCADOR_INTERNO = 'cron_email_sent';
 const ALERTA_DE_ROTINA = /^cron_/;
 
 const NotificationsPage = () => {
-  const [activeTab, setActiveTab] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [severityFilter, setSeverityFilter] = useState('all');
-  const [dateRange, setDateRange] = useState('7');
+  // A.18.149: aba, busca, severidade e periodo ficam na URL — recarregar ou
+  // mandar o link para outra pessoa abre a mesma visao.
+  const [activeTab, setActiveTab] = useUrlState('aba', 'all');
+  const [searchQuery, setSearchQuery] = useUrlState('q');
+  const [severityFilter, setSeverityFilter] = useUrlState('severidade', 'all');
+  const [dateRange, setDateRange] = useUrlState('periodo', '7');
   const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
   const [newNotificationsCount, setNewNotificationsCount] = useState(0);
   const [userId, setUserId] = useState<string | null>(null);
@@ -70,6 +76,8 @@ const NotificationsPage = () => {
   const {
     notifications: personalNotifications,
     isLoading: isLoadingPersonal,
+    isError: isPersonalError,
+    error: personalError,
     markAllAsRead,
   } = useNotifications({ limit: 100 });
 
@@ -91,18 +99,34 @@ const NotificationsPage = () => {
     queryClient.invalidateQueries({ queryKey: [key] });
   }, [queryClient, playSound, isSoundEnabled]);
 
-  useEffect(() => {
-    if (!userId) return;
-    const channel = supabase.channel(`notifications-page-realtime-${userId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'maintenance_alerts' }, () => handleNewNotification('maintenance'))
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'machine_predictions' }, () => handleNewNotification('prediction'))
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'daily_summaries' }, () => handleNewNotification('summary'))
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'push_notifications', filter: `user_id=eq.${userId}` }, () => handleNewNotification('personal'))
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'maintenance_alerts' }, () => queryClient.invalidateQueries({ queryKey: ['maintenance-alerts-history'] }))
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'machine_predictions' }, () => queryClient.invalidateQueries({ queryKey: ['ml-predictions-history'] }))
-      .subscribe((status) => setIsRealtimeConnected(status === 'SUBSCRIBED'));
-    return () => { supabase.removeChannel(channel); };
-  }, [handleNewNotification, queryClient, userId]);
+  // Canal compartilhado (registry). O nome carrega o usuario porque o filtro
+  // de push_notifications e por user_id; sem usuario nada e inscrito.
+  useRealtimeChannel(
+    userId ? `notifications-page-realtime-${userId}` : 'notifications-page-realtime-anonimo',
+    userId
+      ? [
+          { event: 'INSERT', table: 'maintenance_alerts' },
+          { event: 'INSERT', table: 'machine_predictions' },
+          { event: 'INSERT', table: 'daily_summaries' },
+          { event: 'INSERT', table: 'push_notifications', filter: `user_id=eq.${userId}` },
+          { event: 'UPDATE', table: 'maintenance_alerts' },
+          { event: 'UPDATE', table: 'machine_predictions' },
+        ]
+      : [],
+    (payload) => {
+      const tabela = payload.table;
+      if (payload.eventType === 'UPDATE') {
+        if (tabela === 'maintenance_alerts') queryClient.invalidateQueries({ queryKey: ['maintenance-alerts-history'] });
+        else if (tabela === 'machine_predictions') queryClient.invalidateQueries({ queryKey: ['ml-predictions-history'] });
+        return;
+      }
+      if (tabela === 'maintenance_alerts') handleNewNotification('maintenance');
+      else if (tabela === 'machine_predictions') handleNewNotification('prediction');
+      else if (tabela === 'daily_summaries') handleNewNotification('summary');
+      else if (tabela === 'push_notifications') handleNewNotification('personal');
+    },
+    (status) => setIsRealtimeConnected(status === 'SUBSCRIBED'),
+  );
 
   const { data: maintenanceAlerts, isLoading: isLoadingAlerts, refetch: refetchAlerts } = useQuery({
     queryKey: ['maintenance-alerts-history', dateRange],
@@ -146,6 +170,8 @@ const NotificationsPage = () => {
             timestamp: n.created_at,
             isRead: n.is_read,
             metadata: { ...meta, action_url: n.action_url, action_label: n.action_label, source_system: n.source_system },
+            actionUrl: n.action_url ?? null,
+            actionLabel: n.action_label ?? null,
           });
         });
     return items
@@ -218,7 +244,13 @@ const NotificationsPage = () => {
             </Tabs>
           </CardHeader>
           <CardContent>
-            <NotificationsList notifications={filteredNotifications} isLoading={isLoading} />
+            <NotificationsList
+              notifications={filteredNotifications}
+              isLoading={isLoading}
+              isError={isPersonalError}
+              errorMessage={personalError}
+              onRetry={() => { handleRefreshAll(); }}
+            />
           </CardContent>
         </Card>
       </div>
