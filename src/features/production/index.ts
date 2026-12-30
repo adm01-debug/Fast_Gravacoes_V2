@@ -18,8 +18,6 @@ export * from './hooks/useOperatorDashboardData';
 export * from './hooks/useOperatorGoals';
 export * from './hooks/useOperatorPresence';
 export * from './services/machinesService';
-export * from './services/operatorsService';
-export * from './services/maintenanceService';
 export * from './services/oeeCalculations';
 export * from './types/machine.schema';
 export * from './types/operator.schema';
