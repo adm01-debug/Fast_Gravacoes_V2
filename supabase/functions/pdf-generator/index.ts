@@ -90,7 +90,6 @@ Deno.serve(async (req) => {
 		log.warn("validation.rejected", { contract: "corpo-pdf" });
     const { type, data, options } = corpoPdf.data;
 
-
     let textContent: Uint8Array;
 
     switch (type) {
