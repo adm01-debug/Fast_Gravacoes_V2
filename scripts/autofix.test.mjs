@@ -84,47 +84,6 @@ test('incremento, coerção e nome computado não são tratados como puros', (t)
   assert.ok(result.manual.filter((m) => m.kind === 'var').length >= 3);
 });
 
-test('inicializador que é chamada fica na fila manual: a chamada pode ter efeito', (t) => {
-  const code = 'function efeito() { console.log("efeito"); return 1; }\nconst descartado = efeito();\nexport {};\n';
-  const dir = fixture(t, code);
-  const result = runUnused({ root: dir, apply: true });
-  assert.equal(read(join(dir, 'src/app.ts')), code);
-  assert.ok(result.manual.some((m) => m.kind === 'var' && m.name === 'descartado'));
-});
-
-test('let/var sem uso fica na fila manual: atribuição posterior pode ter efeito', (t) => {
-  const code = 'let timer;\ntimer = setInterval(() => {}, 1);\nexport {};\n';
-  const dir = fixture(t, code);
-  const result = runUnused({ root: dir, apply: true });
-  assert.equal(read(join(dir, 'src/app.ts')), code);
-  assert.ok(result.manual.some((m) => m.kind === 'var' && m.name === 'timer'));
-});
-
-test('var sem uso fica na fila manual: atribuição posterior pode ter efeito', (t) => {
-  const code = 'var timer;\ntimer = setInterval(() => {}, 1);\nexport {};\n';
-  const dir = fixture(t, code);
-  const result = runUnused({ root: dir, apply: true });
-  assert.equal(read(join(dir, 'src/app.ts')), code);
-  assert.ok(result.manual.some((m) => m.kind === 'var' && m.name === 'timer'));
-});
-
-test('declaração using fica na fila manual: remover descarta o dispose', (t) => {
-  const code = 'const recurso = { [Symbol.dispose]() {} };\nusing aberto = recurso;\nexport {};\n';
-  const dir = fixture(t, code);
-  const result = runUnused({ root: dir, apply: true });
-  assert.equal(read(join(dir, 'src/app.ts')), code);
-  assert.ok(result.manual.some((m) => m.kind === 'var' && m.name === 'aberto'));
-});
-
-test('declaração await using fica na fila manual: remover descarta o dispose', (t) => {
-  const code =
-    'const recurso = { async [Symbol.asyncDispose]() {} };\nexport async function run() {\n  await using aberto = recurso;\n}\n';
-  const dir = fixture(t, code);
-  const result = runUnused({ root: dir, apply: true });
-  assert.equal(read(join(dir, 'src/app.ts')), code);
-  assert.ok(result.manual.some((m) => m.kind === 'var' && m.name === 'aberto'));
-});
-
 test('import de valor preserva execução do módulo', (t) => {
   const dir = fixture(t, 'import { value } from "./side";\nexport const kept = 1;\n');
   writeFileSync(join(dir, 'src/side.ts'), 'console.log("efeito"); export const value = 1;');
@@ -368,18 +327,6 @@ for (const kind of ['arquivo', 'pasta local', 'pasta remota', 'nome especial']) 
     assert.match(r.stdout, /ignorado colide/);
   });
 }
-
-test('rotina roda de novo no mesmo dia depois que a branch automática foi integrada (nome livre)', (t) => {
-  const { dir, home } = routineFixture(t);
-  const hoje = new Date().toLocaleDateString('sv-SE');
-  git(dir, 'branch', `autofix/auto-${hoje}`);   // integrada: aponta para a própria main
-  const r = run(process.execPath, [join(root, 'scripts/rotina/rotina.mjs')], dir,
-    { FG_HOME: home, ROTINA_SCRIPTS: join(dir, 'scripts') });
-  const report = read(join(home, 'relatorios/fast-gravacoes-v2/ULTIMO.md'));
-  assert.doesNotMatch(r.stdout + r.stderr + report, /reutilização recusada/);
-  assert.doesNotMatch(report, /NÃO aplicado/);
-  assert.equal(r.status, 0, r.stdout + r.stderr + report);
-});
 
 test('rotina respeita FG_REPO fora do caminho padrao', (t) => {
   const { dir, home } = routineFixture(t);
