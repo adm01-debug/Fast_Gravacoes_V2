@@ -1,9 +1,10 @@
  
 import { useMemo } from 'react';
-import { useJobs, useTechniques, DbJob, DbMachine, DbTechnique } from '@/features/jobs';
+import { useRecentJobs, useTechniques, DbJob, DbMachine } from '@/features/jobs';
 import { useMachines } from '@/features/production';
 import { useBusinessConfig } from '@/features/admin';
 import { format } from 'date-fns';
+import { operatingWindowMinutes } from '@/lib/businessHours';
 import { MachineLoad, LoadBalancingSuggestion, TechniqueLoadSummary } from '../types';
 
 // Data validation helpers
@@ -35,18 +36,14 @@ function clampPercentage(value: number): number {
 
 
 export function useLoadBalancing(targetDate?: Date) {
-  const { data: jobs } = useJobs();
+  const { data: jobs } = useRecentJobs();
   const { data: machines } = useMachines();
   const { data: techniques } = useTechniques();
   const { getConfig, isLoading: configLoading } = useBusinessConfig();
 
   const DAILY_CAPACITY_MINUTES = useMemo(() => {
-    const hours = getConfig('operating_hours', { start: '07:00', end: '18:00' });
-    const startParts = (hours.start || '07:00').split(':');
-    const endParts = (hours.end || '18:00').split(':');
-    const startMin = parseInt(startParts[0], 10) * 60 + parseInt(startParts[1], 10);
-    const endMin = parseInt(endParts[0], 10) * 60 + parseInt(endParts[1], 10);
-    return Math.max(60, endMin - startMin);
+    const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
+    return operatingWindowMinutes(hours);
   }, [getConfig]);
 
   const analysis = useMemo(() => {

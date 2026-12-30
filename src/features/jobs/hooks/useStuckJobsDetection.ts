@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { DbJob, useJobs } from '@/features/jobs';
+import { useRecentJobs } from '@/features/jobs/hooks/useJobs';
+import { type Job as DbJob } from '@/features/jobs/services/jobsService';
 import { useMemo } from 'react';
 
 export interface StuckJob {
@@ -13,7 +14,7 @@ const WARNING_HOURS = 8; // Alert after 8 hours in production
 const CRITICAL_HOURS = 24; // Critical after 24 hours
 
 export function useStuckJobsDetection() {
-  const { data: jobs } = useJobs();
+  const { data: jobs } = useRecentJobs();
 
   const stuckJobs = useMemo(() => {
     if (!jobs || jobs.length === 0) return [];

@@ -5,8 +5,8 @@ import { useOperatorSkills, type SkillLevel } from '@/features/production';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Check, X, Shield, Star, Award } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { X, Shield, Star, Award } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 export function SkillsMatrix() {
   const { data: operators = [] } = useOperators();
@@ -59,7 +59,7 @@ export function SkillsMatrix() {
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
-          <Table>
+          <Table caption="Matriz de habilidades por operador">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead className="w-[200px]">Operador</TableHead>
@@ -70,7 +70,7 @@ export function SkillsMatrix() {
                         className="w-2 h-2 rounded-full"
                         style={{ backgroundColor: tech.color || '#888' }}
                       />
-                      <span className="text-[10px] uppercase font-bold tracking-tighter">
+                      <span className="text-xs uppercase font-bold tracking-tighter">
                         {tech.name}
                       </span>
                     </div>
@@ -84,28 +84,26 @@ export function SkillsMatrix() {
                   <TableCell className="font-medium">
                     <div className="flex flex-col">
                       <span>{op.full_name}</span>
-                      <span className="text-[10px] text-muted-foreground uppercase">{op.role || 'Operador'}</span>
+                      <span className="text-xs text-muted-foreground uppercase">{op.role || 'Operador'}</span>
                     </div>
                   </TableCell>
                   {techniques.map((tech) => (
                     <TableCell key={tech.id} className="text-center">
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <div className="flex justify-center">
-                              {getLevelBadge(getSkillLevel(op.user_id, tech.id))}
-                            </div>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>{op.full_name} - {tech.name}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {getSkillLevel(op.user_id, tech.id)
-                                ? `Nível ${getSkillLevel(op.user_id, tech.id)} confirmado por alocação de ativos.`
-                                : 'Sem certificação ativa para esta técnica.'}
-                            </p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div className="flex justify-center">
+                            {getLevelBadge(getSkillLevel(op.user_id, tech.id))}
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{op.full_name} - {tech.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {getSkillLevel(op.user_id, tech.id)
+                              ? `Nível ${getSkillLevel(op.user_id, tech.id)} confirmado por alocação de ativos.`
+                              : 'Sem certificação ativa para esta técnica.'}
+                          </p>
+                        </TooltipContent>
+                      </Tooltip>
                     </TableCell>
                   ))}
                 </TableRow>
