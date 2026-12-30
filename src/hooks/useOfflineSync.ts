@@ -18,7 +18,6 @@ import type {
   CachedData,
   FailedAction,
   PendingAction,
-  ReplayResult,
 } from '@/lib/offline/offlineQueue';
 
 export function useOfflineSync() {
@@ -237,6 +236,10 @@ export function useOfflineSync() {
     if (!safeLocalStorageSet(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify(next))) {
       unpersistedIdsRef.current.add(action.id);
     }
+    // Update the mirror synchronously — the mirror effect only runs after
+    // commit, and a second enqueue in the same event (e.g. status update +
+    // QR scan in one handler) would otherwise miss this action entirely.
+    pendingActionsRef.current = next;
     setPendingActions(next);
 
     // Ask the browser to fire the SW 'sync' event when connectivity returns,
@@ -393,9 +396,26 @@ export function useOfflineSync() {
       // ones are finished, retried ones are in remainingActions. If that
       // persist also fails (private mode), re-mark the survivors so the
       // next pass still unions them.
-      const persisted = safeLocalStorageSet(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify(remainingActions));
+      // Re-read before writing: enqueue doesn't take the sync lock, so
+      // another tab can append while this pass holds it. Entries in
+      // storage that aren't part of this pass's snapshot must survive the
+      // write-back instead of being clobbered by it.
+      const snapshotIds = new Set(queue.map(a => a.id));
+      const concurrentAdds = readQueueFromStorage().filter(
+        a => !snapshotIds.has(a.id) && !acknowledgedIdsRef.current.has(a.id) && !storedAcknowledged.has(a.id),
+      );
+      // Actions enqueued in THIS tab during the pass whose storage append
+      // failed live only in memory + unpersisted marks — union them too or
+      // the state replace below erases their only copy.
+      const concurrentIds = new Set(concurrentAdds.map(a => a.id));
+      const inFlightAdds = pendingActionsRef.current.filter(
+        a => unpersistedIdsRef.current.has(a.id) && !snapshotIds.has(a.id) && !concurrentIds.has(a.id),
+      );
+      const remainingMerged = [...remainingActions, ...concurrentAdds, ...inFlightAdds];
+      const persisted = safeLocalStorageSet(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify(remainingMerged));
       queue.forEach(a => unpersistedIdsRef.current.delete(a.id));
       if (persisted) {
+        inFlightAdds.forEach(a => unpersistedIdsRef.current.delete(a.id));
         queue.forEach(a => acknowledgedIdsRef.current.delete(a.id));
       } else {
         // Storage still holds every entry from this pass: mark the processed
@@ -413,7 +433,7 @@ export function useOfflineSync() {
         });
         safeLocalStorageSet(STORAGE_KEYS.ACKNOWLEDGED_ACTIONS, JSON.stringify([...acknowledgedIdsRef.current]));
       }
-      setPendingActions(remainingActions);
+      setPendingActions(remainingMerged);
       if (newlyFailed.length > 0) {
         setFailedActions(prev => [...prev, ...newlyFailed]);
       }
