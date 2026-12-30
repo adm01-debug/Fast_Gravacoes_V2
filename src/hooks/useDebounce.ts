@@ -1,5 +1,5 @@
-/* eslint-disable react-hooks/use-memo -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+
 /**
  * useDebounce - Delays updating a value until after a specified delay
  *
@@ -50,7 +50,7 @@ export function useDebounce<T>(value: T, delay: number): T {
  * // Use debouncedCallback in onChange handlers
  * <input onChange={(e) => debouncedCallback(e.target.value)} />
  */
-export function useDebouncedCallback<T extends (...args: unknown[]) => unknown>(
+export function useDebouncedCallback<T extends (...args: any[]) => any>(
   callback: T,
   delay: number,
   deps: React.DependencyList = []
@@ -126,6 +126,72 @@ export function useDebouncedCallback<T extends (...args: unknown[]) => unknown>(
 // Use the canonical import: import { useThrottle, useThrottleCallback } from '@/hooks/useThrottle';
 
 /**
+ * useDebouncedState - State that debounces updates
+ *
+ * @param initialValue - Initial state value
+ * @param delay - Delay in milliseconds
+ * @returns [debouncedValue, setValue, immediateValue]
+ *
+ * @example
+ * const [debouncedSearch, setSearch, immediateSearch] = useDebouncedState('', 300);
+ */
+export function useDebouncedState<T>(
+  initialValue: T,
+  delay: number
+): [T, (value: T) => void, T] {
+  const [value, setValue] = useState<T>(initialValue);
+  const debouncedValue = useDebounce(value, delay);
+
+  return [debouncedValue, setValue, value];
+}
+
+/**
+ * useDebounceWithLoading - Debounce with loading state indicator
+ *
+ * @param value - The value to debounce
+ * @param delay - Delay in milliseconds
+ * @returns Object with debounced value and loading state
+ *
+ * @example
+ * const { debouncedValue, isDebouncing } = useDebounceWithLoading(search, 300);
+ *
+ * return (
+ *   <>
+ *     <input value={search} onChange={(e) => setSearch(e.target.value)} />
+ *     {isDebouncing && <Spinner />}
+ *   </>
+ * );
+ */
+export function useDebounceWithLoading<T>(
+  value: T,
+  delay: number
+): { debouncedValue: T; isDebouncing: boolean } {
+  const [debouncedValue, setDebouncedValue] = useState<T>(value);
+  const [isDebouncing, setIsDebouncing] = useState(false);
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
+    setIsDebouncing(true);
+
+    const timer = setTimeout(() => {
+      setDebouncedValue(value);
+      setIsDebouncing(false);
+    }, delay);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [value, delay]);
+
+  return { debouncedValue, isDebouncing };
+}
+
+/**
  * useSearchDebounce - Specialized debounce for search inputs
  * Includes minimum character requirement and loading state
  *
@@ -159,24 +225,10 @@ export function useSearchDebounce(
     [value, trimValue]
   );
 
-  const [debouncedValue, setDebouncedValue] = useState(processedValue);
-  const [isDebouncing, setIsDebouncing] = useState(false);
-  const isFirstRender = useRef(true);
-
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-
-    setIsDebouncing(true);
-    const timer = setTimeout(() => {
-      setDebouncedValue(processedValue);
-      setIsDebouncing(false);
-    }, delay);
-
-    return () => clearTimeout(timer);
-  }, [processedValue, delay]);
+  const { debouncedValue, isDebouncing } = useDebounceWithLoading(
+    processedValue,
+    delay
+  );
 
   const isValid = processedValue.length >= minLength;
   const isEmpty = processedValue.length === 0;
