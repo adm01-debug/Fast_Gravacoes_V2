@@ -3,17 +3,7 @@
  * Prevents illegal state changes (e.g. "finished" → "queue").
  */
 
-export type JobStatus =
-  | 'queue'
-  | 'scheduled'
-  | 'ready'
-  | 'production'
-  | 'paused'
-  | 'delayed'
-  | 'finished'
-  | 'cancelled'
-  | 'rework'
-  | 'buffer';
+import { JobStatus } from './jobsService';
 
 const TRANSITIONS: Record<JobStatus, JobStatus[]> = {
   queue: ['scheduled', 'ready', 'cancelled'],
@@ -24,8 +14,9 @@ const TRANSITIONS: Record<JobStatus, JobStatus[]> = {
   delayed: ['production', 'cancelled'],
   rework: ['production', 'finished', 'cancelled'],
   buffer: ['ready', 'scheduled', 'cancelled'],
-  finished: [], // terminal
-  cancelled: ['queue'], // allow re-queue
+  packaging: ['finished', 'rework', 'cancelled'],
+  finished: ['packaging'], // finished can be sent (auto) to packaging
+  cancelled: ['queue'],
 };
 
 export function canTransition(from: JobStatus, to: JobStatus): boolean {
