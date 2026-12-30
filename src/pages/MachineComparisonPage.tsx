@@ -145,7 +145,7 @@ export default function MachineComparisonPage() {
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Benchmarking Industrial</span>
+                <span className="gradient-text animate-pulse-glow">Benchmarking Industrial 10/10</span>
               </h1>
             </div>
             <p className="text-muted-foreground">Comparativo analítico de performance e eficiência entre ativos</p>

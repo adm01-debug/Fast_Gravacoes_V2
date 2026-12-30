@@ -442,9 +442,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // XP_W: falha no login com senha deixa o marker 'true' e um OAuth
           // posterior pularia o gate. Limpa para o gate valer na proxima sessao.
           passwordSignInRef.current = false;
-      // Etapa 058: manda a senha que falhou para a funcao conferir no Supabase
-      // Auth que ela e mesmo invalida antes de contar a tentativa.
-      const result = await AuthService.recordLoginAttempt(email, false, password);
+      const result = await AuthService.recordLoginAttempt(email, false);
 
       if (result.locked) {
         const lockoutError = new LockoutError(

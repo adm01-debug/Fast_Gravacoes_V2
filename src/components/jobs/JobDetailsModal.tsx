@@ -35,6 +35,7 @@ import { useDuplicateJob } from "@/features/jobs";
 import { useEntityAuditTrail } from "@/features/admin";
 import { AuditEntryCard } from "@/features/admin/components/audit/AuditEntryCard";
 import { HistoryPeriodFilter, type HistoryPeriodValue } from "@/features/admin/components/audit/HistoryPeriodFilter";
+import { JobStatusAuditLegacy } from "./JobStatusAuditLegacy";
 import { Skeleton } from "@/components/ui/skeleton";
 import { JobCostsTab } from "./JobCostsTab";
 import { JobTraceabilityTab } from "./JobTraceabilityTab";
@@ -654,6 +655,7 @@ function JobHistoryTab({ jobId }: { jobId: string }) {
           </div>
         </ScrollArea>
       )}
+      <JobStatusAuditLegacy jobId={jobId} />
     </div>
   );
 }
