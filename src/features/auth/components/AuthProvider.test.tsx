@@ -1,8 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './AuthProvider';
 import { useAuth } from '../hooks/useAuth';
+import { toast } from 'sonner';
+import { resetarCanalDeAbas } from '@/lib/crossTabSync';
 import { supabase } from '@/integrations/supabase/client';
 import React from 'react';
 
@@ -30,6 +32,12 @@ vi.mock('@/hooks/useDeviceDetection', () => ({
     checkDevice: vi.fn().mockResolvedValue({ isNewDevice: false }),
   }),
 }));
+
+const offlineStorageMock = vi.hoisted(() => ({
+  clearAll: vi.fn(() => Promise.resolve()),
+}));
+
+vi.mock('@/lib/offlineStorage', () => ({ offlineStorage: offlineStorageMock }));
 
 let queryClient: QueryClient;
 
@@ -108,6 +116,44 @@ describe('AuthContext', () => {
     expect(supabase.auth.signInWithPassword).toHaveBeenCalledWith({
       email: 'test@example.com',
       password: 'password123',
+    });
+
+    // A.16.75: entrar com senha precisa aparecer no painel de seguranca.
+    await waitFor(() => {
+      expect(supabase.functions.invoke).toHaveBeenCalledWith('security-alert', {
+        body: expect.objectContaining({ event_type: 'login_success' }),
+      });
+    });
+  });
+
+  it('falha de login registra evento de seguranca (A.16.75)', async () => {
+    (supabase.auth.signInWithPassword as any).mockResolvedValue({
+      data: { user: null, session: null },
+      error: new Error('Invalid login credentials'),
+    });
+    (supabase.functions.invoke as any).mockImplementation(async (name: string) =>
+      name === 'security-alert'
+        ? { data: { success: true }, error: null }
+        : { data: { locked: false, attempts_remaining: 4 }, error: null },
+    );
+
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>{children}</AuthProvider>
+      </QueryClientProvider>
+    );
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+
+    await act(async () => {
+      const r = await result.current.signIn('test@example.com', 'errada');
+      expect(r.error).toBeTruthy();
+    });
+
+    await waitFor(() => {
+      expect(supabase.functions.invoke).toHaveBeenCalledWith('security-alert', {
+        body: expect.objectContaining({ event_type: 'login_failed', severity: 'warning' }),
+      });
     });
   });
 
@@ -674,5 +720,241 @@ describe('AuthContext', () => {
     expect(supabase.auth.signOut).toHaveBeenCalled();
     expect(result.current.user).toBeNull();
     expect(result.current.session).toBeNull();
+  });
+
+
+      it('marca roleLoadFailed sem apagar o papel quando a rede falha (etapa 095)', async () => {
+        // Antes: timeout/erro em Promise.allSettled zerava o papel, o
+        // ProtectedRoute mandava a pessoa para a home e ela perdia o acesso.
+        const mockUser = { id: 'rede-user', email: 'rede@example.com' };
+        (supabase.auth.onAuthStateChange as any).mockImplementation((cb: any) => {
+          queueMicrotask(() => cb('INITIAL_SESSION', { user: mockUser, access_token: 'tok' }));
+          return { data: { subscription: { unsubscribe: vi.fn() } } };
+        });
+        (supabase.functions.invoke as any).mockResolvedValue({
+          data: { geo_blocked: false, blocked_by_ip: false },
+          error: null,
+        });
+
+        const falhas: string[] = [];
+        (supabase.from as any).mockImplementation((table: string) => {
+          const chainable: Record<string, any> = {};
+          ['select', 'eq', 'limit', 'order', 'range'].forEach((m) => {
+            chainable[m] = vi.fn(() => chainable);
+          });
+          chainable.maybeSingle = vi.fn(() =>
+            table === 'profiles'
+              ? Promise.resolve({ data: { id: 'rede-user', full_name: 'Rede' }, error: null })
+              : Promise.resolve({ data: null, error: null }),
+          );
+          chainable.then = (resolve: any, reject: any) => {
+            falhas.push(table);
+            return Promise.reject(new Error('timeout de rede')).then(resolve, reject);
+          };
+          return chainable;
+        });
+
+        const wrapper = ({ children }: { children: React.ReactNode }) => (
+          <QueryClientProvider client={queryClient}>
+            <AuthProvider>{children}</AuthProvider>
+          </QueryClientProvider>
+        );
+
+        const { result } = renderHook(() => useAuth(), { wrapper });
+
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+        expect(falhas).toContain('user_roles');
+        expect(result.current.roleLoadFailed).toBe(true);
+      });
+
+      it('refetchUserData limpa a falha e recupera o papel (etapa 095)', async () => {
+        const mockUser = { id: 'retry-user', email: 'retry@example.com' };
+        (supabase.auth.onAuthStateChange as any).mockImplementation((cb: any) => {
+          queueMicrotask(() => cb('INITIAL_SESSION', { user: mockUser, access_token: 'tok' }));
+          return { data: { subscription: { unsubscribe: vi.fn() } } };
+        });
+        (supabase.functions.invoke as any).mockResolvedValue({
+          data: { geo_blocked: false, blocked_by_ip: false },
+          error: null,
+        });
+
+        let redeFora = true;
+        (supabase.from as any).mockImplementation((table: string) => {
+          const chainable: Record<string, any> = {};
+          ['select', 'eq', 'limit', 'order', 'range'].forEach((m) => {
+            chainable[m] = vi.fn(() => chainable);
+          });
+          chainable.maybeSingle = vi.fn(() =>
+            Promise.resolve({ data: { id: 'retry-user', full_name: 'Retry' }, error: null }),
+          );
+          chainable.then = (resolve: any, reject: any) => {
+            if (redeFora) return Promise.reject(new Error('sem rede')).then(resolve, reject);
+            return Promise.resolve({
+              data: table === 'user_roles' ? [{ role: 'manager' }] : [],
+              error: null,
+            }).then(resolve, reject);
+          };
+          return chainable;
+        });
+
+        const wrapper = ({ children }: { children: React.ReactNode }) => (
+          <QueryClientProvider client={queryClient}>
+            <AuthProvider>{children}</AuthProvider>
+          </QueryClientProvider>
+        );
+
+        const { result } = renderHook(() => useAuth(), { wrapper });
+        await waitFor(() => expect(result.current.roleLoadFailed).toBe(true));
+
+        redeFora = false;
+        await act(async () => {
+          await result.current.refetchUserData();
+        });
+
+        await waitFor(() => expect(result.current.role).toBe('manager'));
+        expect(result.current.roleLoadFailed).toBe(false);
+      });
+
+      it('limpa cache, IndexedDB e rascunhos em toda saída de sessão (etapa 232)', async () => {
+        // Saídas que chamam supabase.auth.signOut() direto (inatividade, gate de
+        // geo/IP, expiração de token) não passam pelo signOut() do contexto.
+        const mockUser = { id: 'saida-user', email: 'saida@example.com' };
+        let authCb: any;
+        (supabase.auth.onAuthStateChange as any).mockImplementation((cb: any) => {
+          authCb = cb;
+          queueMicrotask(() => cb('INITIAL_SESSION', { user: mockUser, access_token: 'tok' }));
+          return { data: { subscription: { unsubscribe: vi.fn() } } };
+        });
+        (supabase.functions.invoke as any).mockResolvedValue({
+          data: { geo_blocked: false, blocked_by_ip: false },
+          error: null,
+        });
+
+        const wrapper = ({ children }: { children: React.ReactNode }) => (
+          <QueryClientProvider client={queryClient}>
+            <AuthProvider>{children}</AuthProvider>
+          </QueryClientProvider>
+        );
+
+        const { result } = renderHook(() => useAuth(), { wrapper });
+        await waitFor(() => expect(result.current.user?.id).toBe('saida-user'));
+
+        queryClient.setQueryData(['jobs'], [{ id: 'job-do-usuario-anterior' }]);
+        localStorage.setItem('fg-new-job-draft:saida-user', '{"cliente":"x"}');
+
+        await act(async () => {
+          authCb('SIGNED_OUT', null);
+        });
+
+        // Sem essa limpeza o próximo login no mesmo navegador vê dados do anterior.
+        expect(queryClient.getQueryData(['jobs'])).toBeUndefined();
+        expect(offlineStorageMock.clearAll).toHaveBeenCalled();
+        expect(localStorage.getItem('fg-new-job-draft:saida-user')).toBeNull();
+      });
+
+  // A.15.9 — logout entre abas: a aba que nao iniciou a saida explica o motivo.
+  describe('sincronizacao de logout entre abas', () => {
+    class CanalFalso {
+      static instancias: CanalFalso[] = [];
+      ouvintes = new Set<(e: { data: unknown }) => void>();
+      constructor(public nome: string) {
+        CanalFalso.instancias.push(this);
+      }
+      addEventListener(_tipo: string, ouvinte: (e: { data: unknown }) => void) {
+        this.ouvintes.add(ouvinte);
+      }
+      removeEventListener(_tipo: string, ouvinte: (e: { data: unknown }) => void) {
+        this.ouvintes.delete(ouvinte);
+      }
+      postMessage(data: unknown) {
+        CanalFalso.instancias
+          .filter((c) => c !== this && c.nome === this.nome)
+          .forEach((c) => c.ouvintes.forEach((o) => o({ data })));
+      }
+      close() {
+        this.ouvintes.clear();
+      }
+    }
+
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>{children}</AuthProvider>
+      </QueryClientProvider>
+    );
+
+    /** Entrega o aviso como o navegador faria a partir de outra aba. */
+    const avisarDeOutraAba = () => {
+      new CanalFalso('fastgrava-sessao').postMessage({ origem: 'outra-aba', motivo: 'logout' });
+    };
+
+    beforeEach(() => {
+      // Os testes anteriores deste arquivo ja montaram o provider e criaram o
+      // canal real do jsdom/Node; sem fechar, o singleton ignora o stub.
+      resetarCanalDeAbas();
+      CanalFalso.instancias = [];
+      vi.stubGlobal('BroadcastChannel', CanalFalso);
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      resetarCanalDeAbas();
+    });
+
+    it('mostra o aviso quando a saida vem de outra aba', async () => {
+      const aviso = vi.spyOn(toast, 'info');
+      let emitir: (evento: string, sessao: unknown) => void = () => {};
+      (supabase.auth.onAuthStateChange as any).mockImplementation((cb: any) => {
+        emitir = cb;
+        queueMicrotask(() => cb('INITIAL_SESSION', null));
+        return { data: { subscription: { unsubscribe: vi.fn() } } };
+      });
+
+      const { result } = renderHook(() => useAuth(), { wrapper });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      act(() => { avisarDeOutraAba(); });
+      act(() => { emitir('SIGNED_OUT', null); });
+
+      expect(aviso).toHaveBeenCalledWith('Sessão encerrada em outra aba', expect.anything());
+      aviso.mockRestore();
+    });
+
+    it('avisa igual quando o aviso da outra aba chega depois do SIGNED_OUT', async () => {
+      const aviso = vi.spyOn(toast, 'info');
+      let emitir: (evento: string, sessao: unknown) => void = () => {};
+      (supabase.auth.onAuthStateChange as any).mockImplementation((cb: any) => {
+        emitir = cb;
+        queueMicrotask(() => cb('INITIAL_SESSION', null));
+        return { data: { subscription: { unsubscribe: vi.fn() } } };
+      });
+
+      const { result } = renderHook(() => useAuth(), { wrapper });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      act(() => { emitir('SIGNED_OUT', null); });
+      act(() => { avisarDeOutraAba(); });
+
+      expect(aviso).toHaveBeenCalledTimes(1);
+      aviso.mockRestore();
+    });
+
+    it('nao avisa quando o logout foi feito nesta aba', async () => {
+      const aviso = vi.spyOn(toast, 'info');
+      let emitir: (evento: string, sessao: unknown) => void = () => {};
+      (supabase.auth.onAuthStateChange as any).mockImplementation((cb: any) => {
+        emitir = cb;
+        queueMicrotask(() => cb('INITIAL_SESSION', null));
+        return { data: { subscription: { unsubscribe: vi.fn() } } };
+      });
+
+      const { result } = renderHook(() => useAuth(), { wrapper });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => { await result.current.signOut(); });
+      act(() => { emitir('SIGNED_OUT', null); });
+
+      expect(aviso).not.toHaveBeenCalled();
+      aviso.mockRestore();
+    });
   });
 });
