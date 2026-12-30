@@ -45,7 +45,7 @@ import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useMutation } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
-import * as XLSX from 'xlsx';
+import { downloadWorkbook, objectsToRows } from '@/lib/excel';
 
 interface ReportFilters {
   status: string;
@@ -114,7 +114,9 @@ export default function ReportBuilderPage() {
       }
 
       if (selectedStatus !== 'all' && STATUS_OPTIONS[selectedTable]) {
-        query = query.eq('status', selectedStatus);
+        // `selectedTable` is a union of tables; not all share a `status` column, so the
+        // typed builder narrows the key to `never`. Runtime is guarded by STATUS_OPTIONS above.
+        query = (query as unknown as { eq: (column: string, value: string) => typeof query }).eq('status', selectedStatus);
       }
 
       const { data, error } = await query;
@@ -189,7 +191,9 @@ export default function ReportBuilderPage() {
       }
 
       if (selectedStatus !== 'all' && STATUS_OPTIONS[selectedTable]) {
-        query = query.eq('status', selectedStatus);
+        // `selectedTable` is a union of tables; not all share a `status` column, so the
+        // typed builder narrows the key to `never`. Runtime is guarded by STATUS_OPTIONS above.
+        query = (query as unknown as { eq: (column: string, value: string) => typeof query }).eq('status', selectedStatus);
       }
 
       const { data, error } = await query;
@@ -225,9 +229,9 @@ export default function ReportBuilderPage() {
         doc.rect(0, 0, 210, 40, 'F');
         doc.setFontSize(22);
         doc.setTextColor(255, 255, 255);
-        doc.text('FAST GRAVAÇÕES - RELATÓRIO OFICIAL', 105, 20, { align: 'center' });
+        doc.text('FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO', 105, 20, { align: 'center' });
         doc.setFontSize(10);
-        doc.text(`MÓDULO: ${selectedTable.replace(/_/g, ' ').toUpperCase()}`, 105, 30, { align: 'center' });
+        doc.text(`QUALIDADE + VELOCIDADE | MÓDULO: ${selectedTable.replace(/_/g, ' ').toUpperCase()}`, 105, 30, { align: 'center' });
 
         doc.setFontSize(18);
         doc.setTextColor(14, 165, 233); // Primary color
@@ -266,10 +270,10 @@ export default function ReportBuilderPage() {
 
         doc.save(`relatorio_${selectedTable}_${format(new Date(), 'yyyy-MM-dd')}.pdf`);
       } else if (formatType === 'excel') {
-        const worksheet = XLSX.utils.json_to_sheet(data);
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Relatório");
-        XLSX.writeFile(workbook, `relatorio_${selectedTable}_${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
+        await downloadWorkbook(
+          [{ name: 'Relatório', rows: objectsToRows(data as unknown as Array<Record<string, unknown>>) }],
+          `relatorio_${selectedTable}_${format(new Date(), 'yyyy-MM-dd')}.xlsx`,
+        );
       }
 
       toast.success(`${data.length} registros exportados!`);
@@ -288,11 +292,11 @@ export default function ReportBuilderPage() {
         <Breadcrumbs />
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold flex items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl font-display font-black flex items-center gap-3 tracking-tighter uppercase">
               <FileDown className="h-8 w-8 text-primary" />
-              Construtor de Relatórios
+              FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
             </h1>
-            <p className="text-muted-foreground mt-1">Geração dinâmica de dados e exportação personalizada</p>
+            <p className="text-muted-foreground mt-1 font-black uppercase tracking-widest text-xs opacity-70">QUALIDADE + VELOCIDADE</p>
           </div>
           <Button
             className="gap-2 bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20"
