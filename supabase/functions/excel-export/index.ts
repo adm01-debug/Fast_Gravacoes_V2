@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
@@ -102,7 +102,8 @@ serve(async (req) => {
         });
       }
       filterEntries.forEach(([key, value]) => {
-        query = query.eq(key, value);
+        // Lista de valores (ex.: vários status) vira `in`; valor simples, igualdade.
+        query = Array.isArray(value) ? query.in(key, value.slice(0, 100)) : query.eq(key, value);
       });
     }
 
