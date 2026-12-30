@@ -392,7 +392,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   bundle-diff:
     name: Bundle Diff vs main
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
     timeout-minutes: 10
     needs: [build]
     if: github.event_name == 'pull_request'
