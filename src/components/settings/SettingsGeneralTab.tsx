@@ -5,7 +5,7 @@ import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Moon, RefreshCw, Database, Shield, Palette, AlertTriangle, HelpCircle, Vibrate, Keyboard, Contrast } from 'lucide-react';
-import { restartOnboarding } from '@/components/onboarding/onboardingStorage';
+import { restartOnboarding } from '@/components/onboarding/SystemOnboarding';
 import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { AutoThemeToggle } from '@/components/settings/AutoThemeToggle';
@@ -145,7 +145,7 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
           <Separator />
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label className="flex items-center gap-2"><HelpCircle className="h-4 w-4" />Tour de boas-vindas</Label>
+              <span className="text-sm font-medium leading-none flex items-center gap-2"><HelpCircle className="h-4 w-4" />Tour de boas-vindas</span>
               <p className="text-sm text-muted-foreground">Refaça o tour guiado pelas principais funcionalidades</p>
             </div>
             <Button
