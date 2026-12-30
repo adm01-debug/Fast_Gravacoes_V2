@@ -36,6 +36,7 @@ export const useTechnicalSheets = () => {
         return data as unknown as TechnicalSheet[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.sheets);
+        if (import.meta.env.DEV) console.error('[useTechnicalSheets]', appError);
         throw error;
       }
     },
@@ -73,6 +74,7 @@ export const useTechnicalSheets = () => {
         return data as ProductCategory[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.categories);
+        if (import.meta.env.DEV) console.error('[useTechnicalSheets:categories]', appError);
         throw error;
       }
     },
@@ -93,6 +95,7 @@ export const useTechnicalSheets = () => {
         return data as Material[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.materials);
+        if (import.meta.env.DEV) console.error('[useTechnicalSheets:materials]', appError);
         throw error;
       }
     },
@@ -132,6 +135,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
         return data as unknown as TechnicalSheet;
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.sheetDetails);
+        if (import.meta.env.DEV) console.error('[useTechnicalSheetDetails]', appError);
         throw error;
       }
     },
@@ -155,6 +159,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
         return data as TechnicalSheetStep[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.steps);
+        if (import.meta.env.DEV) console.error('[useTechnicalSheetDetails:steps]', appError);
         throw error;
       }
     },
@@ -177,6 +182,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
         return data as TechnicalSheetMaterial[];
       } catch (error) {
         const appError = createAppError(error, { entity: 'technical_sheet_materials', operation: 'fetch' });
+        if (import.meta.env.DEV) console.error('[useTechnicalSheetDetails:materials]', appError);
         throw error;
       }
     },
@@ -199,6 +205,7 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
         return data as TechnicalSheetTip[];
       } catch (error) {
         const appError = createAppError(error, SHEETS_ERROR_CONTEXT.tips);
+        if (import.meta.env.DEV) console.error('[useTechnicalSheetDetails:tips]', appError);
         throw error;
       }
     },
@@ -221,17 +228,22 @@ export const useTechnicalSheetAudit = (sheetId: string | null) => {
     queryKey: ['technical-sheet-audit', sheetId],
     queryFn: async () => {
       if (!sheetId) return [];
-      const { data, error } = await supabase
-        .from('technical_sheet_audit')
-        .select(`
-          *,
-          profiles:user_id (display_name, avatar_url)
-        `)
-        .eq('technical_sheet_id', sheetId)
-        .order('created_at', { ascending: false });
+      try {
+        const { data, error } = await supabase
+          .from('technical_sheet_audit')
+          .select(`
+            *,
+            profiles:user_id (display_name, avatar_url)
+          `)
+          .eq('technical_sheet_id', sheetId)
+          .order('created_at', { ascending: false });
 
-      if (error) throw error;
-      return data;
+        if (error) throw error;
+        return data;
+      } catch (error) {
+        if (import.meta.env.DEV) console.error('[useTechnicalSheetAudit]', error);
+        throw error;
+      }
     },
     enabled: !!sheetId,
     staleTime: STALE_TIMES.DYNAMIC,
@@ -245,14 +257,19 @@ export const useTechnicalSheetFavorites = () => {
     queryFn: async () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) return [];
+      
+      try {
+        const { data, error } = await supabase
+          .from('technical_sheet_favorites')
+          .select('technical_sheet_id')
+          .eq('user_id', userData.user.id);
 
-      const { data, error } = await supabase
-        .from('technical_sheet_favorites')
-        .select('technical_sheet_id')
-        .eq('user_id', userData.user.id);
-
-      if (error) throw error;
-      return data.map(f => f.technical_sheet_id);
+        if (error) throw error;
+        return data.map(f => f.technical_sheet_id);
+      } catch (error) {
+        if (import.meta.env.DEV) console.error('[useTechnicalSheetFavorites]', error);
+        throw error;
+      }
     },
     staleTime: STALE_TIMES.DYNAMIC,
     ...defaultQueryOptions,
