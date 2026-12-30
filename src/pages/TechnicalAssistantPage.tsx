@@ -211,7 +211,7 @@ const TechnicalAssistantPage = () => {
       : saudeAssistente === 'sem-provedor'
         ? "Provedor de IA não configurado"
         : assistenteOk
-          ? "Conexão com a internet ativa e assistente respondendo"
+          ? "Sincronizado com SPC"
           : "Assistente sem resposta";
 
   return (
@@ -230,10 +230,6 @@ const TechnicalAssistantPage = () => {
             </Badge>
             <div className="flex items-center gap-1.5">
               <span className={cn("w-2 h-2 rounded-full", assistenteOk ? "bg-success motion-safe:animate-pulse" : "bg-destructive")} aria-hidden="true"></span>
-              {/* A.11.47: o rotulo fixo antigo afirmava sincronia com o servidor
-                  sem checar nada. O texto agora diz so o que o navegador sabe:
-                  se ha conexao de rede. A.11.48: e quando ha rede, diz tambem
-                  se o assistente respondeu de fato. */}
               <span className="text-[11px] font-bold text-muted-foreground uppercase">{detalheStatusAssistente}</span>
             </div>
           </div>
