@@ -26,7 +26,8 @@ vi.mock('react-router-dom', async (importOriginal) => {
   return { ...actual, useNavigate: () => navigateMock };
 });
 
-vi.mock('react-i18next', () => ({
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('react-i18next')>()),
   useTranslation: () => ({ t: (key: string, fallback?: string) => fallback ?? key }),
 }));
 
@@ -65,17 +66,11 @@ vi.mock('@/components/auth/MFALoginVerification', () => ({
 
 const renderPage = () =>
   render(
-<<<<<<< HEAD
     <>
       <MemoryRouter>
         <AuthPage />
       </MemoryRouter>
     </>,
-=======
-      <MemoryRouter>
-        <AuthPage />
-      </MemoryRouter>
->>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
   );
 
 describe('AuthPage: 2FA sem desafio possivel (etapa 032)', () => {
@@ -190,17 +185,11 @@ describe('AuthPage: 2FA sem desafio possivel (etapa 032)', () => {
     shared.aal = { ...shared.aal, checked: true, needsMfaChallenge: false, challengeableFactorId: null };
 
     rerender(
-<<<<<<< HEAD
       <>
         <MemoryRouter>
           <AuthPage />
         </MemoryRouter>
       </>,
-=======
-        <MemoryRouter>
-          <AuthPage />
-        </MemoryRouter>
->>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
     );
 
     expect(await screen.findByTestId('login-form')).toBeInTheDocument();

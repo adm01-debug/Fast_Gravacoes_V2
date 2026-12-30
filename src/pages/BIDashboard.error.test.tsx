@@ -50,19 +50,13 @@ import BIDashboard from './BIDashboard';
 
 const renderizar = () =>
   render(
-<<<<<<< HEAD
     <>
-=======
->>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <MemoryRouter>
           <BIDashboard />
         </MemoryRouter>
       </QueryClientProvider>
-<<<<<<< HEAD
     </>
-=======
->>>>>>> d45706d436 (fix: faz o diálogo de confirmação existir e conclui limpeza de UI pendente)
   );
 
 describe('BIDashboard — falha de leitura (etapa 166)', () => {
