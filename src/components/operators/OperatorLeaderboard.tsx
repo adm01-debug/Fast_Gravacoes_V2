@@ -1,4 +1,4 @@
-import { useOperatorRankings } from '@/features/production';
+import { useOperatorRankings } from '@/hooks/useOperatorRankings';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -60,7 +60,7 @@ export function OperatorLeaderboard() {
         ) : (
           <div className="space-y-3">
             {rankings.map((ranking, index) => (
-              <div
+              <div 
                 key={ranking.operatorId}
                 className={cn(
                   "flex items-center gap-4 p-4 rounded-xl border border-border/50 transition-all animate-fade-in",
