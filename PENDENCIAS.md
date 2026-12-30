@@ -1,37 +1,33 @@
 # PENDENCIAS — itens que dependem de ação manual do Joaquim
 
-## 0. Conta E2E reprovisionada ✅ — resta só mergear o snapshot (PR #110)
+## 0. Merge do PR #105 (correção dos workflows) — decisão do Joaquim
 
-**RESOLVIDO em produção:** papéis `operator` + `coordinator` ativos (DB
-Admin `apply`, run 40581585129) e fator TOTP `verified` com o seed do
-secret `E2E_TOTP_SECRET` (run 40595010266). A suíte E2E caiu de 29 falhas
-para **1**: o snapshot `sidebar-expanded` (a conta recriada exibe nome
-"E2E", antes "E2E CI ROBOT") — baseline atualizado no PR #110, E2E verde
-no CI do próprio PR.
+O PR https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/105 corrige a causa
+raiz das falhas de CI/Deploy e está com todos os checks obrigatórios verdes.
+Ele NÃO foi mergeado porque a regra do projeto proíbe merge automático quando
+o PR altera código da aplicação (não só CI/config) e o merge dispara deploy de
+produção — este PR toca `src/lib/soundFeedback.ts` e uma migration SQL, e o
+merge no main dispara o workflow Deploy, que aplicará
+`20261019140000_validation_hardening.sql` em produção.
 
-**O que fazer:** mergear o PR #110 (toca `src/` → merge dispara deploy,
-então fica com o Joaquim). Depois do merge, o CI da main deve fechar
-verde em todos os jobs, incluindo E2E.
+**O que fazer:** revisar e mergear o PR #105. Sem o merge, CI e Deploy na main
+seguem falhando (audit gate) e a migration com o bug `has_role` continua armada
+para quebrar o próximo deploy.
 
 ## 1. Secrets E2E (GitHub Actions)
 
-A suíte E2E autenticada depende destes secrets no repositório
-(Settings → Secrets and variables → Actions). O workflow lê `E2E_EMAIL`,
-`E2E_PASSWORD`, `E2E_TOTP_SECRET`, `VITE_SUPABASE_URL` e
-`VITE_SUPABASE_PUBLISHABLE_KEY` (opcionalmente `E2E_OPERATOR_EMAIL`/
-`E2E_OPERATOR_PASSWORD`) — conferir se os nomes cadastrados batem exatamente:
+A suíte E2E autenticada não roda sem estes secrets no repositório
+(Settings → Secrets and variables → Actions):
 
 | Secret | Para que serve |
 |---|---|
-| `E2E_EMAIL` | e-mail do usuário de teste |
-| `E2E_PASSWORD` | senha do usuário de teste |
-| `E2E_TOTP_SECRET` | seed TOTP do 2FA do usuário de teste |
-| `VITE_SUPABASE_URL` | URL do projeto Supabase |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | chave publishable do Supabase |
-| `E2E_OPERATOR_EMAIL` / `E2E_OPERATOR_PASSWORD` | usuário operador (opcional) |
+| `FAST_GRAVACOES_VITE_SUPABASE_PUBLISHABLE_KEY` | chave publishable do Supabase |
+| `FAST_GRAVACOES_E2E_EMAIL` | e-mail do usuário de teste |
+| `FAST_GRAVACOES_E2E_PASSWORD` | senha do usuário de teste |
+| `_2FA_FAST_GRAVACOES_2FA_SEED` | seed TOTP do 2FA do usuário de teste |
 
-Obs.: os cartões anteriores usavam o prefixo `FAST_GRAVACOES_` — o nome final
-é o do workflow acima.
+Sem eles, fluxos autenticados (wizard etapa 2, dirty-guard com data, scroll
+restaurado, deep-link pós-login, `?focus=`, opt-out de som) ficam sem cobertura.
 
 ## 2. Bitrix OAuth callback vs. gateway JWT
 
@@ -43,11 +39,8 @@ o config.toml exige validação contra o projeto canônico antes de mudar gatewa
 O handler já se protege (cada action exige a própria credencial), então a
 mudança é segura; falta a validação formal no projeto canônico.
 
-## 3. Rate-limit do ghcr.io nos runners do GitHub
+## 3. Reexecução dos workflows pós-merge
 
-Pulls do registry `ghcr.io` (edge-runtime no deploy, postgres no
-`migration-repair`) estouram `toomanyrequests` (~44k/min compartilhado entre
-todos os IPs de runner do GitHub). Mitigado no `deploy.yml` com retry de 5×
-60s (PR #107) — o deploy ficou verde. Se voltar a falhar com
-`toomanyrequests`, re-rodar o job; o `migration-repair` segue suscetível no
-dump via `supabase db dump` (usa imagem `supabase/postgres`).
+Após o merge do PR, os workflows de push da main (CI + Deploy) precisam
+rodar verdes — monitorar na página de Actions. O Deploy aplicará a migration
+`20261019140000_validation_hardening.sql` (corrigida neste PR).
