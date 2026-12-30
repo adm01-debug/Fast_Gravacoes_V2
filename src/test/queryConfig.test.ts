@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   AUTO_REFRESH_INTERVAL_MS,
   isAutoRefreshEnabled,
-  intervaloAuto,
+  autoRefreshInterval,
   defaultQueryOptions,
   calculateRetryDelay,
   shouldRetry,
@@ -298,9 +298,8 @@ describe('isAutoRefreshEnabled', () => {
   });
 });
 
-// A.17.2: hooks com cadencia propria passaram a usar intervaloAuto; com o
-// switch desligado eles nao podem continuar consultando o servidor.
-describe('intervaloAuto', () => {
+// A.17.2: consultas com refetchInterval proprio tambem obedecem a preferencia.
+describe('autoRefreshInterval', () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
@@ -311,12 +310,21 @@ describe('intervaloAuto', () => {
     sessionStorage.clear();
   });
 
-  it('mantem a cadencia quando a atualizacao automatica esta ligada', () => {
-    expect(intervaloAuto(30_000)).toBe(30_000);
+  it('devolve o intervalo quando a atualizacao automatica esta ligada', () => {
+    expect(autoRefreshInterval(30_000)()).toBe(30_000);
   });
 
-  it('devolve falso (sem polling) quando o usuario desliga a atualizacao automatica', () => {
+  it('devolve false quando o usuario desligou a atualizacao automatica', () => {
     localStorage.setItem('app-settings-guest', JSON.stringify({ autoRefresh: false }));
-    expect(intervaloAuto(30_000)).toBe(false);
+    expect(autoRefreshInterval(30_000)()).toBe(false);
+  });
+
+  it('le a preferencia a cada chamada, sem congelar o valor', () => {
+    const intervalo = autoRefreshInterval(60_000);
+    expect(intervalo()).toBe(60_000);
+    localStorage.setItem('app-settings-guest', JSON.stringify({ autoRefresh: false }));
+    expect(intervalo()).toBe(false);
+    localStorage.setItem('app-settings-guest', JSON.stringify({ autoRefresh: true }));
+    expect(intervalo()).toBe(60_000);
   });
 });
