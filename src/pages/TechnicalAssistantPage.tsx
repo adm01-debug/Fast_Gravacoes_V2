@@ -23,7 +23,6 @@ import { createSseDataReader } from "@/lib/sseDataReader";
 import { exportConversationPdf, nomeDoArquivoRelatorioSPC } from "@/lib/assistantReportPdf";
 import type { DocumentoAnalisado } from "@/components/technical-assistant/lerDocumento";
 import { OfflineOverlay, useNetworkStatus } from "@/hooks/useNetworkStatus";
-import { useSaudeAssistente } from "@/hooks/useSaudeAssistente";
 
 const techniqueSuggestions = [
   { label: "Fiber Laser", icon: Zap, question: "Quais são os parâmetros ideais para gravar aço inox com Fiber Laser?" },
@@ -179,38 +178,6 @@ const TechnicalAssistantPage = () => {
   };
 
   const { isOnline } = useNetworkStatus();
-  // A.11.48: o status da tela respondia so "tem internet?" - nao respondia a
-  // pergunta que importa, "o assistente consegue atender?". A edge tem
-  // `action=health`; aqui ela vira rotulo.
-  const { saude } = useSaudeAssistente();
-
-  // Sem rede a IA nao alcanca a edge: nao adianta perguntar saude. Com rede,
-  // quem manda e a resposta da edge.
-  const rotuloStatusAssistente = !isOnline
-    ? "Status: Offline"
-    : saude === "operacional"
-      ? "Status: Operacional"
-      : saude === "sem-provedor"
-        ? "Status: IA sem provedor"
-        : saude === "indisponivel"
-          ? "Status: IA indisponível"
-          : "Status: Verificando";
-
-  const corDoStatus = !isOnline
-    ? "text-destructive border-destructive/40 bg-destructive/10"
-    : saude === "operacional"
-      ? "text-primary border-primary/30 bg-primary/10"
-      : saude === "verificando"
-        ? "text-muted-foreground border-border bg-muted/40"
-        : "text-amber-600 border-amber-500/40 bg-amber-500/10";
-
-  const pontoDoStatus = !isOnline
-    ? "bg-destructive"
-    : saude === "operacional"
-      ? "bg-success motion-safe:animate-pulse"
-      : saude === "verificando"
-        ? "bg-muted-foreground"
-        : "bg-amber-500";
 
   return (
     <MainLayout>
@@ -223,17 +190,15 @@ const TechnicalAssistantPage = () => {
         <h1 className="sr-only">Assistente Técnico</h1>
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className={cn("text-[11px] font-black uppercase tracking-widest", corDoStatus)}>
-              {rotuloStatusAssistente}
+            <Badge variant="outline" className={cn("text-[11px] font-black uppercase tracking-widest", isOnline ? "text-primary border-primary/30 bg-primary/10" : "text-destructive border-destructive/40 bg-destructive/10")}>
+              {isOnline ? "Status: Online" : "Status: Offline"}
             </Badge>
             <div className="flex items-center gap-1.5">
-              <span className={cn("w-2 h-2 rounded-full", pontoDoStatus)} aria-hidden="true"></span>
+              <span className={cn("w-2 h-2 rounded-full", isOnline ? "bg-success motion-safe:animate-pulse" : "bg-destructive")} aria-hidden="true"></span>
               {/* A.11.47: o rotulo fixo antigo afirmava sincronia com o servidor
                   sem checar nada. O texto agora diz so o que o navegador sabe:
                   se ha conexao de rede. */}
-              <span className="text-[11px] font-bold text-muted-foreground uppercase">{isOnline ? "Conexão com a internet ativa" : "Sem conexão com a internet"}
-                {isOnline && saude === "sem-provedor" ? " - IA sem provedor configurado" : ""}
-                {isOnline && saude === "indisponivel" ? " - IA indisponível" : ""}</span>
+              <span className="text-[11px] font-bold text-muted-foreground uppercase">{isOnline ? "Conexão com a internet ativa" : "Sem conexão com a internet"}</span>
             </div>
           </div>
           <div className="flex items-center gap-2">
