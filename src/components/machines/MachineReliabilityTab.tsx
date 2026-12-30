@@ -1,19 +1,20 @@
-import { useMTBFMTTR } from '@/hooks/useMTBFMTTR';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useMTBFMTTR } from '@/features/production';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Clock, Wrench, Activity, AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react';
+import { Clock, Activity, AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
-import { 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip as RechartsTooltip, 
+import { useTPM } from '@/features/maintenance/hooks/useTPM';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip as RechartsTooltip,
   ResponsiveContainer,
   Cell
-} from 'recharts';
+} from '@/lib/recharts';
 
 interface MachineReliabilityTabProps {
   machineId: string;
@@ -21,7 +22,7 @@ interface MachineReliabilityTabProps {
 
 export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps) {
   const { metrics, isLoading } = useMTBFMTTR(90); // Last 90 days
-  
+
   const machineMetrics = metrics.find(m => m.machineId === machineId);
 
   if (isLoading) {
@@ -171,7 +172,7 @@ export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps)
                   <span className="text-sm">Última Falha</span>
                 </div>
                 <span className="text-xs text-muted-foreground">
-                  {new Date(machineMetrics.lastFailure).toLocaleDateString()}
+                  {new Date(machineMetrics.lastFailure).toLocaleDateString('pt-BR')}
                 </span>
               </div>
             )}
@@ -184,7 +185,7 @@ export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps)
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.1)" />
               <XAxis dataKey="name" fontSize={10} axisLine={false} tickLine={false} />
               <YAxis fontSize={10} axisLine={false} tickLine={false} />
-              <RechartsTooltip 
+              <RechartsTooltip
                 contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px', fontSize: '12px' }}
                 cursor={{ fill: 'rgba(255,255,255,0.05)' }}
               />
