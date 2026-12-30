@@ -1,72 +1,108 @@
-import { useMemo } from 'react';
+import { memo } from 'react';
+import { AlertTriangle, Clock, AlertOctagon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, CheckCircle } from 'lucide-react';
-import { useSchedulingConflicts } from '@/hooks/useSchedulingConflicts';
-import { cn } from '@/lib/utils';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { useSchedulingConflicts, SchedulingConflict } from '@/hooks/useSchedulingConflicts';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-export function ConflictAlertsWidget() {
-  const { conflicts } = useSchedulingConflicts();
+const ConflictCard = memo(function ConflictCard({ conflict }: { conflict: SchedulingConflict }) {
+  const isError = conflict.severity === 'error';
+  
+  return (
+    <div 
+      className={`p-3 rounded-lg border ${
+        isError 
+          ? 'bg-destructive/10 border-destructive/30' 
+          : 'bg-yellow-500/10 border-yellow-500/30'
+      }`}
+    >
+      <div className="flex items-start gap-2 mb-2">
+        {isError ? (
+          <AlertOctagon className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
+        ) : (
+          <AlertTriangle className="h-4 w-4 text-yellow-500 shrink-0 mt-0.5" />
+        )}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-medium text-sm">{conflict.machineCode}</span>
+            <Badge variant="outline" className="text-xs">
+              {format(conflict.date, "dd/MM", { locale: ptBR })}
+            </Badge>
+          </div>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {conflict.jobs.length} jobs com horários sobrepostos
+          </p>
+        </div>
+      </div>
+      
+      <div className="space-y-1 ml-6">
+        {conflict.jobs.map(job => (
+          <div 
+            key={job.id}
+            className="flex items-center gap-2 text-xs"
+          >
+            <Clock className="h-3 w-3 text-muted-foreground" />
+            <span className="font-mono">{job.startTime}-{job.endTime}</span>
+            <span className="text-muted-foreground truncate">
+              {job.orderNumber} • {job.client}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+});
+ConflictCard.displayName = 'ConflictCard';
 
-  const activeConflicts = useMemo(() => {
-    return conflicts?.filter(c => c.severity === 'error') ?? [];
-  }, [conflicts]);
-
-  const warnings = useMemo(() => {
-    return conflicts?.filter(c => c.severity === 'warning') ?? [];
-  }, [conflicts]);
-
-  const hasIssues = activeConflicts.length > 0 || warnings.length > 0;
+function ConflictAlertsWidgetComponent() {
+  const { conflicts, hasConflicts, errorCount, warningCount } = useSchedulingConflicts();
 
   return (
-    <Card className={cn(
-      "glass-card",
-      activeConflicts.length > 0 && "border-destructive/30"
-    )}>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium flex items-center gap-2">
-          <AlertTriangle className={cn(
-            "h-4 w-4",
-            activeConflicts.length > 0 ? "text-destructive" : "text-muted-foreground"
-          )} />
-          Conflitos de Agendamento
-          {hasIssues && (
-            <Badge variant={activeConflicts.length > 0 ? "destructive" : "secondary"} className="ml-auto">
-              {activeConflicts.length + warnings.length}
-            </Badge>
+    <Card className="bg-card/50 backdrop-blur border-border/50">
+      <CardHeader className="pb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <CardTitle className="text-sm sm:text-base font-semibold flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-yellow-500" />
+            <span className="text-xs sm:text-sm">Conflitos de Agendamento</span>
+          </CardTitle>
+          {hasConflicts && (
+            <div className="flex gap-1 flex-wrap">
+              {errorCount > 0 && (
+                <Badge variant="destructive" className="text-xs">
+                  {errorCount} crít.
+                </Badge>
+              )}
+              {warningCount > 0 && (
+                <Badge className="bg-yellow-500/20 text-yellow-500 border-yellow-500/30 text-xs">
+                  {warningCount} aviso{warningCount > 1 ? 's' : ''}
+                </Badge>
+              )}
+            </div>
           )}
-        </CardTitle>
+        </div>
       </CardHeader>
       <CardContent>
-        {!hasIssues ? (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <CheckCircle className="h-4 w-4 text-green-500" />
-            Nenhum conflito detectado
+        {!hasConflicts ? (
+          <div className="text-center py-6 text-muted-foreground">
+            <AlertTriangle className="h-8 w-8 mx-auto mb-2 opacity-50" />
+            <p className="text-sm">Nenhum conflito detectado</p>
+            <p className="text-xs mt-1">Todos os agendamentos estão ok</p>
           </div>
         ) : (
-          <div className="space-y-2">
-            {activeConflicts.slice(0, 3).map((conflict) => (
-              <div key={conflict.id} className="text-xs p-2 rounded bg-destructive/10 border border-destructive/20">
-                <span className="font-medium">{conflict.machineName}</span>
-                <span className="text-muted-foreground ml-1">
-                  — {conflict.jobs.length} jobs sobrepostos em{' '}
-                  {format(conflict.date, "dd/MM", { locale: ptBR })}
-                </span>
-              </div>
-            ))}
-            {warnings.slice(0, 2).map((w) => (
-              <div key={w.id} className="text-xs p-2 rounded bg-yellow-500/10 border border-yellow-500/20">
-                <span className="font-medium">{w.machineName}</span>
-                <span className="text-muted-foreground ml-1">
-                  — {w.jobs.length} jobs próximos
-                </span>
-              </div>
-            ))}
-          </div>
+          <ScrollArea className="h-[200px] pr-2">
+            <div className="space-y-2">
+              {conflicts.map(conflict => (
+                <ConflictCard key={conflict.id} conflict={conflict} />
+              ))}
+            </div>
+          </ScrollArea>
         )}
       </CardContent>
     </Card>
   );
 }
+
+export const ConflictAlertsWidget = memo(ConflictAlertsWidgetComponent);
+ConflictAlertsWidget.displayName = 'ConflictAlertsWidget';
