@@ -1,5 +1,8 @@
 import { useMemo } from 'react';
-import { useJobs, useTechniques, DbJob, DbMachine, DbTechnique } from '../index';
+import { useJobs } from './useJobs';
+import { useTechniques } from './useTechniques';
+import type { Job as DbJob } from '../services/jobsService';
+import type { Machine as DbMachine } from '@/features/production/services/machinesService';
 import { useMachines } from '@/features/production';
 import { parseDateOnly } from '@/lib/dateUtils';
 
@@ -20,7 +23,7 @@ function isValidMachine(machine: DbMachine): boolean {
   );
 }
 
-function sanitizeNumber(value: any, fallback = 0): number {
+function sanitizeNumber(value: unknown, fallback = 0): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
   return Math.max(0, value);
 }
