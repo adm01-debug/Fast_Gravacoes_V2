@@ -13,7 +13,7 @@ import { Search, X, Clock, TrendingUp, Loader2 } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
 import { apiLimiter } from "@/lib/rateLimiter";
 
-interface SearchResult {
+export interface SearchResult {
   id: string;
   title: string;
   description?: string;
