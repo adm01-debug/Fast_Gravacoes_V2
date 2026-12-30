@@ -13,8 +13,6 @@
     "vendor-motion": 140,
     "vendor-icons": 120,
     "vendor-query": 60,
-    "vendor-forms": 80,
-    "vendor-i18n": 80,
     "lib-charts": 320,
     "lib-excel": 400,
     "lib-pdf": 400,
@@ -22,8 +20,6 @@
     "lib-markdown": 200,
     "lib-qrcode": 120,
     "lib-joyride": 120,
-    "lib-confetti": 30,
-    "lib-carousel": 60,
     "elk": 470
   },
   "entrypoints": {
