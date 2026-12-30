@@ -123,6 +123,35 @@ export function podeAcessarRota(destino: DestinoDeVoz, role: string | null): boo
   return Boolean(role && destino.allowedRoles.includes(role as RouteRole));
 }
 
+/**
+ * A.18b.136: o botão de voz aparece em nove telas e só duas ligavam o comando.
+ * "Buscar X" e "criar X" escreviam o texto e paravam ali — o microfone
+ * prometia e não fazia. Aqui a fala vira destino real: a busca cai no Kanban,
+ * que já aceita ?os= (o deep link do QR), e a criação cai no formulário de
+ * nova ordem quando o perfil permite.
+ */
+export function acaoDeBusca(
+  termo: string,
+  role: string | null,
+): { path: string | null; aviso: string | null } {
+  const ordens = resolverDestinoDeVoz('ordens');
+  if (!ordens) return { path: null, aviso: null };
+  if (!podeAcessarRota(ordens, role)) {
+    return { path: null, aviso: 'A busca de ordens é restrita ao seu perfil.' };
+  }
+  const limpo = termo.trim();
+  return { path: limpo ? `${ordens.path}?os=${encodeURIComponent(limpo)}` : ordens.path, aviso: null };
+}
+
+export function acaoDeCriarOrdem(role: string | null): { path: string | null; aviso: string | null } {
+  const novaOrdem = resolverDestinoDeVoz('nova ordem');
+  if (!novaOrdem) return { path: null, aviso: null };
+  if (!podeAcessarRota(novaOrdem, role)) {
+    return { path: null, aviso: 'Criar ordem é restrito à coordenação e gerência.' };
+  }
+  return { path: novaOrdem.path, aviso: null };
+}
+
 /** Resposta falada para "quantos jobs em produção" — número real, nunca fixo. */
 export function respostaDeJobsEmProducao(emProducao: number): string {
   if (emProducao === 0) return 'Nenhuma ordem em produção neste momento.';
