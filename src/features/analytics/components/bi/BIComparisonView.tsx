@@ -7,9 +7,9 @@ import {
 import {
   BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
-} from '@/lib/recharts';
+} from 'recharts';
 import { cn } from '@/lib/utils';
-import { BIMetrics } from './types';
+import { BIMetrics } from '@/features/analytics/types';
 
 const CHART_COLORS = {
   primary: 'hsl(var(--primary))',
@@ -26,73 +26,10 @@ interface ComparisonViewProps {
   ComparisonKPICard: React.ComponentType<{ title: string; value1: number; value2: number; icon: React.ElementType; format?: (v: number) => string; higherIsBetter?: boolean }>;
 }
 
-/** Cartao que compara o mesmo indicador nos dois periodos. */
-export function ComparisonKPICard({
-  title,
-  value1,
-  value2,
-  icon: Icon,
-  format = (v) => v.toLocaleString('pt-BR'),
-  higherIsBetter = true,
-}: {
-  title: string;
-  value1: number;
-  value2: number;
-  icon: React.ElementType;
-  format?: (v: number) => string;
-  higherIsBetter?: boolean;
-}) {
-  // Divisao por zero: sem base no periodo 1 nao ha variacao percentual, so
-  // "novo" quando o periodo 2 trouxe algo.
-  let variacao: number | null = null;
-  if (value1 !== 0) variacao = ((value2 - value1) / Math.abs(value1)) * 100;
-  else if (value2 !== 0) variacao = 100;
-
-  const melhorou =
-    variacao === null ? null : higherIsBetter ? variacao > 0 : variacao < 0;
-  const TrendIcon = variacao === null || variacao === 0 ? Minus : variacao > 0 ? ArrowUp : ArrowDown;
-
-  return (
-    <Card className="card-interactive">
-      <CardContent className="pt-6">
-        <div className="flex items-start justify-between gap-3">
-          <div className="space-y-2 min-w-0">
-            <p className="text-sm text-muted-foreground font-medium">{title}</p>
-            <div className="flex items-baseline gap-2 flex-wrap">
-              <span className="text-2xl font-bold">{format(value1)}</span>
-              <span className="text-xs text-muted-foreground">vs</span>
-              <span className="text-2xl font-bold text-muted-foreground">{format(value2)}</span>
-            </div>
-            <div
-              className={cn(
-                'flex items-center gap-1 text-sm font-medium',
-                melhorou === null
-                  ? 'text-muted-foreground'
-                  : melhorou
-                    ? 'text-green-500'
-                    : 'text-red-500'
-              )}
-            >
-              <TrendIcon className="h-4 w-4" aria-hidden="true" />
-              <span>
-                {variacao === null
-                  ? 'sem base no período 1'
-                  : `${variacao > 0 ? '+' : ''}${variacao.toFixed(1)}%`}
-              </span>
-            </div>
-          </div>
-          <div className="p-3 rounded-xl bg-primary/10 shrink-0">
-            <Icon className="h-6 w-6 text-primary" />
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
 export function BIComparisonView({
   biMetrics, biMetrics2, getPeriodLabel, periodFilter2, customRange2,
-  getComparisonDelta}: ComparisonViewProps) {
+  getComparisonDelta, ComparisonKPICard
+}: ComparisonViewProps) {
   return (
     <>
       {/* Comparison Header */}
@@ -198,12 +135,12 @@ export function BIComparisonView({
                 </tr>
               </thead>
               <tbody>
-                {(biMetrics.machineUtilization ?? []).map((m1) => {
-                  const m2 = biMetrics2?.machineUtilization?.find((m) => m.machine === m1.machine);
+                {biMetrics.machineUtilization.map((m1) => {
+                  const m2 = biMetrics2?.machineUtilization.find((m) => m.id === m1.id);
                   const { delta, trend } = getComparisonDelta(m1.utilization, m2?.utilization ?? 0);
                   return (
-                    <tr key={m1.machine} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
-                      <td className="py-3 px-4 font-medium">{m1.machine}</td>
+                    <tr key={m1.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
+                      <td className="py-3 px-4 font-medium">{m1.name}</td>
                       <td className="py-3 px-4"><Badge variant="outline" className="text-xs">{m1.technique}</Badge></td>
                       <td className="py-3 px-4 text-center text-primary">{m1.totalJobs}</td>
                       <td className="py-3 px-4 text-center text-primary font-medium">{m1.utilization.toFixed(0)}%</td>
@@ -220,15 +157,6 @@ export function BIComparisonView({
                     </tr>
                   );
                 })}
-                {/* Etapas 110/271 (UI-23): sem OS no primeiro periodo a tabela
-                    mostrava so o cabecalho, e comparacao vazia nao se explica. */}
-                {(biMetrics.machineUtilization ?? []).length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="py-8 px-4 text-center text-muted-foreground">
-                      Nenhuma OS no primeiro período selecionado — sem base para comparar.
-                    </td>
-                  </tr>
-                )}
               </tbody>
             </table>
           </div>
