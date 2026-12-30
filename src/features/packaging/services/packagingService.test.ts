@@ -56,6 +56,16 @@ describe('packagingService.uploadDefectPhoto', () => {
     expect(upload).not.toHaveBeenCalled();
   });
 
+  it('nome com ../ não escapa da pasta da tarefa (AT.104)', async () => {
+    const png = fileFromBytes('../../outro-cliente/foto.png', PNG_HEADER, 'image/png');
+
+    const stored = await packagingService.uploadDefectPhoto('task-1', png);
+
+    expect(stored).toMatch(/^user-1\/packaging\/task-1\/[0-9a-f-]{36}\.png$/);
+    expect(stored).not.toContain('..');
+    expect(stored).not.toContain('outro-cliente');
+  });
+
   it('aceita imagem com assinatura PNG e devolve o caminho do objeto', async () => {
     const png = fileFromBytes('foto.png', PNG_HEADER, 'image/png');
 
@@ -63,7 +73,9 @@ describe('packagingService.uploadDefectPhoto', () => {
     // a evidencia deixava de abrir (etapa 021).
     const stored = await packagingService.uploadDefectPhoto('task-1', png);
 
-    expect(stored).toMatch(/^user-1\/packaging\/task-1\/.+-foto\.png$/);
+    // AT.104: o nome do cliente não vai mais para o caminho — só uuid + extensão.
+    expect(stored).toMatch(/^user-1\/packaging\/task-1\/[0-9a-f-]{36}\.png$/);
+    expect(stored).not.toContain('foto');
     expect(stored).not.toContain('https://');
     expect(upload).toHaveBeenCalledTimes(1);
     expect(createSignedUrl).not.toHaveBeenCalled();

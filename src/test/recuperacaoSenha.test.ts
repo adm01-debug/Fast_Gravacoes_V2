@@ -42,11 +42,23 @@ describe('fluxo de recuperação de senha (etapa 297)', () => {
     expect(rotas).toMatch(/path="\/reset-password"/);
   });
 
-  it('o pedido de recuperação sai com redirectTo explícito para /reset-password', () => {
+  it('o pedido de recuperação entra pela solicitação aprovada pelo gestor', () => {
+    // A.2.59 (937228844): `AuthService.resetPassword` foi removido DE PROPÓSITO.
+    // Trocar a senha passa por `request_password_reset` (RPC) e só a edge
+    // `approve-password-reset` manda o e-mail, depois da aprovação. Um envio
+    // direto por `resetPasswordForEmail` furava essa aprovação — este teste
+    // agora guarda a regra, em vez de exigir o atalho.
+    const pagina = ler('pages/AuthPage.tsx');
+    expect(pagina).toMatch(/rpc\('request_password_reset'/);
+
     const auth = ler('features/auth/services/authService.ts');
-    const chamada = auth.match(/resetPasswordForEmail\([\s\S]{0,400}?\}\)/);
+    expect(auth).not.toMatch(/resetPasswordForEmail\(/);
+
+    // O link de retorno continua saindo com destino explícito, agora na
+    // aprovação — é ela quem dispara o e-mail.
+    const solicitacoes = ler('components/settings/PasswordResetRequests.tsx');
+    const chamada = solicitacoes.match(/redirectUrl:\s*`[^`]*`/);
     expect(chamada).not.toBeNull();
-    expect(chamada?.[0]).toMatch(/redirectTo/);
     expect(chamada?.[0]).toMatch(/reset-password/);
   });
 

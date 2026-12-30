@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { jobsService } from '../services/jobsService';
+import { jobsService, type JobListFilters } from '../services/jobsService';
 
 /** Chave própria: a checagem não pode compartilhar cache com `useJobs`. */
 export const JOBS_TRUNCATION_QUERY_KEY = ['jobs-truncation'] as const;
@@ -11,12 +11,14 @@ export const JOBS_TRUNCATION_QUERY_KEY = ['jobs-truncation'] as const;
  * do que existem. Antes desta verificação isso era invisível; agora
  * `truncated` alimenta o aviso de `JobsTruncationAlert`.
  */
-export function useJobsTruncated() {
+export function useJobsTruncated(filters?: JobListFilters) {
   return useQuery({
-    queryKey: JOBS_TRUNCATION_QUERY_KEY,
+    // Chave inclui o filtro: o Kanban le so o conjunto recente, e checar o
+    // conjunto inteiro diria "cortado" onde a tela nao cortou (e vice-versa).
+    queryKey: [...JOBS_TRUNCATION_QUERY_KEY, filters ?? null],
     refetchInterval: 300_000,
     staleTime: 120_000,
     retry: false,
-    queryFn: () => jobsService.getAllWithMeta(),
+    queryFn: () => jobsService.getAllWithMeta(filters),
   });
 }
