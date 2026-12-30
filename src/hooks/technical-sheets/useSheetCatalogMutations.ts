@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { createAppError, showErrorToast, showSuccessToast } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
+import { queryKeys } from '@/lib/queryKeys';
 
 /**
  * Catalogo de apoio da ficha tecnica (etapa: cadastro de material e categoria).
@@ -97,7 +98,7 @@ export const useSheetCatalog = (kind: SheetCatalogKind, enabled = true) => {
   const { table } = CATALOG[kind];
   const queryClient = useQueryClient();
   const query = useQuery({
-    queryKey: [kind],
+    queryKey: queryKeys.technicalSheets.catalog(kind),
     queryFn: async () => {
       const { data, error } =
         table === 'materials'
@@ -116,8 +117,8 @@ export const useSheetCatalog = (kind: SheetCatalogKind, enabled = true) => {
   // aqui: quem cadastrava material em outra aba so aparecia no select do editor
   // depois de recarregar a pagina.
   useRealtimeChannel(`sheet-catalog-${kind}`, [{ table }], () => {
-    queryClient.invalidateQueries({ queryKey: [kind] });
-    queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
+    queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.catalog(kind) });
+    queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.all });
   });
 
   return query;
@@ -128,8 +129,8 @@ export const useSheetCatalogMutations = (kind: SheetCatalogKind) => {
   const { table, singular, emUso } = CATALOG[kind];
 
   const invalidate = () => {
-    queryClient.invalidateQueries({ queryKey: [kind] });
-    queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
+    queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.catalog(kind) });
+    queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.all });
   };
 
   const createEntry = useMutation({

@@ -65,7 +65,7 @@ export function OEEStudiosTab({ data, machinesAtWorldClass, machinesBelowTarget,
                               <span className="text-xs font-black text-muted-foreground w-4">{idx + 1}</span>
                               <div>
                                 <p className="text-sm font-bold tracking-tight">{m.machineName}</p>
-                                <p className="text-[10px] text-muted-foreground uppercase">{m.techniqueName}</p>
+                                <p className="text-xs text-muted-foreground uppercase">{m.techniqueName}</p>
                               </div>
                             </div>
                             <div className="text-right">
@@ -111,7 +111,7 @@ export function OEEStudiosTab({ data, machinesAtWorldClass, machinesBelowTarget,
                            </div>
                            <div className="flex items-center gap-2">
                               <Progress value={loss.percent * 4} className="h-1 bg-muted" />
-                              <span className="text-[10px] font-black text-muted-foreground">{loss.percent}%</span>
+                              <span className="text-xs font-black text-muted-foreground">{loss.percent}%</span>
                            </div>
                         </div>
                       ))}
@@ -150,7 +150,7 @@ export function OEEStudiosTab({ data, machinesAtWorldClass, machinesBelowTarget,
                       </div>
                       <div>
                         <p className="text-2xl font-black text-success">{machinesAtWorldClass}</p>
-                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">World Class</p>
+                        <p className="text-xs font-black text-muted-foreground uppercase tracking-wider">World Class</p>
                       </div>
                    </div>
                 </CardContent>
@@ -164,7 +164,7 @@ export function OEEStudiosTab({ data, machinesAtWorldClass, machinesBelowTarget,
                       </div>
                       <div>
                         <p className="text-2xl font-black text-destructive">{machinesBelowTarget}</p>
-                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">Crítico/Baixo</p>
+                        <p className="text-xs font-black text-muted-foreground uppercase tracking-wider">Crítico/Baixo</p>
                       </div>
                    </div>
                 </CardContent>
@@ -178,7 +178,7 @@ export function OEEStudiosTab({ data, machinesAtWorldClass, machinesBelowTarget,
                       </div>
                       <div>
                         <p className="text-2xl font-black text-primary">{activeMachinesCount}</p>
-                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">Máquinas Ativas</p>
+                        <p className="text-xs font-black text-muted-foreground uppercase tracking-wider">Máquinas Ativas</p>
                       </div>
                    </div>
                 </CardContent>
@@ -192,7 +192,7 @@ export function OEEStudiosTab({ data, machinesAtWorldClass, machinesBelowTarget,
                       </div>
                       <div>
                         <p className="text-2xl font-black text-indicator-info">{data.byTechnique.length}</p>
-                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider">Técnicas</p>
+                        <p className="text-xs font-black text-muted-foreground uppercase tracking-wider">Técnicas</p>
                       </div>
                    </div>
                 </CardContent>

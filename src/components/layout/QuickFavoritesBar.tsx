@@ -138,7 +138,7 @@ const SortableFavorite = memo(function SortableFavorite({
             >
               <Icon className="h-4 w-4" />
               {showBadge && (
-                <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-[10px] flex items-center justify-center font-medium">
+                <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-medium">
                   {alertCount > 9 ? '9+' : alertCount}
                 </span>
               )}
@@ -148,7 +148,7 @@ const SortableFavorite = memo(function SortableFavorite({
         <TooltipContent side="bottom" className="text-xs flex items-center gap-2">
           <span>{fav.label}</span>
           {index < 6 && (
-            <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-muted rounded border border-border">
+            <kbd className="px-1.5 py-0.5 text-xs font-mono bg-muted rounded border border-border">
               Alt+{index + 1}
             </kbd>
           )}

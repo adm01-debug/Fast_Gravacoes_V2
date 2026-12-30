@@ -45,7 +45,7 @@ function listarPacoteDeFilhos(children: ArchivedJob['children']): Array<{ tabela
 function LinhaDeDetalhe({ rotulo, valor }: { rotulo: string; valor: string }) {
   return (
     <div className="space-y-0.5">
-      <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{rotulo}</p>
+      <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{rotulo}</p>
       <p className="text-sm font-medium break-words">{valor}</p>
     </div>
   );
@@ -207,7 +207,7 @@ export function ArchivedJobsTab() {
               )}
 
               <div className="space-y-2">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                   Pacote arquivado junto
                 </p>
                 {pacote.length === 0 ? (

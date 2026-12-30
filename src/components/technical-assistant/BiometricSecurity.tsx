@@ -13,7 +13,7 @@ export const BiometricSecurity = ({ onVerify }: { onVerify: () => void }) => {
         <Fingerprint className="h-8 w-8 text-primary animate-pulse" />
       </div>
       <h3 className="text-sm font-black uppercase tracking-widest text-white">Verificação de Segurança</h3>
-      <p className="text-[10px] text-zinc-400">Autenticação biométrica necessária para confirmar operação industrial crítica.</p>
+      <p className="text-xs text-zinc-400">Autenticação biométrica necessária para confirmar operação industrial crítica.</p>
       <Button
         onClick={onVerify}
         className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-black uppercase text-xs tracking-widest h-12"

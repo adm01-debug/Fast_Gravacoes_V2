@@ -99,7 +99,7 @@ export function RlsTestResultsPanel() {
                         {r.passed ? 'Passou' : 'Falhou'}
                       </Badge>
                       {!r.passed && r.error_message && (
-                        <p className="mt-1 text-[10px] text-destructive">{r.error_message}</p>
+                        <p className="mt-1 text-xs text-destructive">{r.error_message}</p>
                       )}
                     </td>
                   </tr>

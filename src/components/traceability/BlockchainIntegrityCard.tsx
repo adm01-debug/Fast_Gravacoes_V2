@@ -56,11 +56,11 @@ export function BlockchainIntegrityCard() {
                 ) : (
                   <ShieldAlert className="h-3.5 w-3.5 text-destructive" />
                 )}
-                <span className={integral ? 'text-[10px] font-black text-success uppercase' : 'text-[10px] font-black text-destructive uppercase'}>
+                <span className={integral ? 'text-xs font-black text-success uppercase' : 'text-xs font-black text-destructive uppercase'}>
                   {integral ? 'Cadeia íntegra' : `${data.broken} registro(s) fora da cadeia`}
                 </span>
               </div>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {data.verified} de {data.total_records} registros conferidos
                 {data.first_broken_id ? ` · primeiro problema: ${data.first_broken_id}` : ''}
               </p>

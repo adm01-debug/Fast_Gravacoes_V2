@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { createAppError, showErrorToast, showSuccessToast } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 import type { MachineSettingProfile, ProductionInk, SheetProductionParams } from './productionParams';
+import { queryKeys } from '@/lib/queryKeys';
 
 /**
  * Biblioteca de producao do Fast (RB-081 / DD-37): tintas e configuracoes de
@@ -38,8 +39,8 @@ type LibraryDb = {
 };
 const db = supabase as unknown as LibraryDb;
 
-export const PRODUCTION_INKS_KEY = ['production-inks'] as const;
-export const MACHINE_PROFILES_KEY = ['machine-setting-profiles'] as const;
+export const PRODUCTION_INKS_KEY = queryKeys.technicalSheets.productionInks;
+export const MACHINE_PROFILES_KEY = queryKeys.technicalSheets.machineProfiles;
 
 export const SEM_PERMISSAO_BIBLIOTECA =
   'Nada foi gravado. Só quem tem o papel de coordenador pode alterar a biblioteca e a ficha técnica.';
@@ -149,9 +150,9 @@ export const useSaveSheetProductionParams = () => {
       );
     },
     onSuccess: (_id, vars) => {
-      queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
-      queryClient.invalidateQueries({ queryKey: ['technical-sheet', vars.sheetId] });
-      queryClient.invalidateQueries({ queryKey: ['job-technical-sheet'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.detail(vars.sheetId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.jobSheets });
       showSuccessToast('Parâmetros da ficha gravados.');
     },
     onError: avisarErro,

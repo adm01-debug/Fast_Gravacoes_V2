@@ -3,7 +3,7 @@ import { Reward } from '@/hooks/useGamification';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { EmptyState } from '@/components/ui/empty-state';
+import { QueryState } from '@/components/ui/query-state';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -76,30 +76,26 @@ export default function GamificationPage() {
 
   // Etapa 080: a falha de leitura caia no render normal com ranking vazio,
   // zero conquista e saldo 0 — o operador lia isso como "perdi meus pontos".
-  if (error) {
+  if (error || isLoading) {
     return (
       <MainLayout>
         <div className="p-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar o ranking"
-            description="A leitura do ranking, das conquistas ou das recompensas falhou. Os números desta tela não são os seus de verdade — nada foi alterado, e seus pontos continuam no sistema. Tente novamente."
-            action={{ label: 'Tentar novamente', onClick: () => refetchAll() }}
+          <QueryState
+            error={error}
+            isLoading={isLoading}
+            errorTitle="Não foi possível carregar o ranking"
+            errorDescription="A leitura do ranking, das conquistas ou das recompensas falhou. Os números desta tela não são os seus de verdade — nada foi alterado, e seus pontos continuam no sistema. Tente novamente."
+            onRetry={() => void refetchAll()}
+            skeleton={
+              <div className="space-y-6">
+                <Skeleton className="h-10 w-64" />
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <Skeleton className="h-96 lg:col-span-2" />
+                  <Skeleton className="h-96" />
+                </div>
+              </div>
+            }
           />
-        </div>
-      </MainLayout>
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <MainLayout>
-        <div className="p-6 space-y-6">
-          <Skeleton className="h-10 w-64" />
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Skeleton className="h-96 lg:col-span-2" />
-            <Skeleton className="h-96" />
-          </div>
         </div>
       </MainLayout>
     );
@@ -134,7 +130,7 @@ export default function GamificationPage() {
               <Zap className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-widest text-primary/70">{t('gamification.balance')}</p>
+              <p className="text-xs font-black uppercase tracking-widest text-primary/70">{t('gamification.balance')}</p>
               <p className="text-xl font-black text-primary">{balance.toLocaleString()} PTS</p>
             </div>
           </div>
@@ -227,7 +223,7 @@ export default function GamificationPage() {
                       )}
                       {redeemReward.isPending && redeemReward.variables?.id === reward.id ? t('gamification.redeeming') : t('gamification.redeem')}
                     </Button>
-                    <div className="mt-4 flex items-center justify-between text-[10px] font-black uppercase tracking-widest">
+                    <div className="mt-4 flex items-center justify-between text-xs font-black uppercase tracking-widest">
                       <span className={balance < reward.cost_points ? 'text-destructive' : 'text-success'}>
                         {balance < reward.cost_points ? t('gamification.pointsNeeded', { points: (reward.cost_points - balance).toLocaleString() }) : t('gamification.sufficientBalance')}
                       </span>
@@ -331,7 +327,7 @@ export default function GamificationPage() {
                     </div>
                     <div className="text-right">
                       <Badge className={cn(
-                        "font-black text-[10px] uppercase",
+                        "font-black text-xs uppercase",
                         redemption.status === 'pending' ? 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' :
                         redemption.status === 'approved' ? 'bg-green-500/10 text-green-500 border-green-500/20' :
                         'bg-red-500/10 text-red-500 border-red-500/20'
@@ -457,7 +453,7 @@ export default function GamificationPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <p className="font-bold text-base truncate">{r.profile?.full_name}</p>
-                          <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black h-5">
+                          <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 text-xs font-black h-5">
                             {t('gamification.level', { level: r.level })}
                           </Badge>
                         </div>
@@ -469,7 +465,7 @@ export default function GamificationPage() {
                       </div>
 
                       <div className="text-right hidden sm:block">
-                        <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('gamification.xpProgress')}</p>
+                        <p className="text-xs font-bold text-muted-foreground uppercase mb-1">{t('gamification.xpProgress')}</p>
                         <div className="w-32">
                           {/* A.8.22: a barra simples não avisava a troca de nível; o
                               ProgressMilestone anuncia 25/50/75/100% da meta de XP. */}

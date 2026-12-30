@@ -356,7 +356,7 @@ export default function WeeklyCalendar() {
                   />
                 ))}
                 {dayJobs.length > 3 && (
-                  <div className="text-[10px] text-muted-foreground text-center font-medium">
+                  <div className="text-xs text-muted-foreground text-center font-medium">
                     +{dayJobs.length - 3} jobs
                   </div>
                 )}
