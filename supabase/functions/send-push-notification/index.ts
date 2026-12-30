@@ -7,6 +7,7 @@ import { pushNotificationPayloadSchema } from "../_shared/validation.ts";
 import {
   destinoPorGrupo,
   gruposConfigurados,
+  destinoPorTelefone,
   enviarPorZapp,
   textoDoAviso,
   zappConfigurado,
@@ -275,21 +276,20 @@ async function despacharPendentes(
     porUsuario.set(sub.user_id, [...(porUsuario.get(sub.user_id) ?? []), sub]);
   }
 
-  // `profiles.email` e' o contato que a porta do Zapp usa para achar o WhatsApp
-  // do colaborador (telefone solto e' recusado por ela). Canal ADICIONAL: falha
-  // de leitura aqui nunca devolve a linha nem derruba o push.
-  const contatoPorUsuario = new Map<string, string>();
+  // `profiles.phone` é a ponte colaborador -> WhatsApp. Telefone é canal
+  // ADICIONAL: falha de leitura aqui nunca devolve a linha nem derruba o push.
+  const telefonePorUsuario = new Map<string, string>();
   if (zappLigado && userIds.length > 0) {
     const { data: perfis, error: perfilError } = await supabase
       .from("profiles")
-      .select("id, email")
+      .select("id, phone")
       .in("id", userIds);
     if (perfilError) {
-      console.error("Error reading profiles.email for Zapp:", perfilError);
+      console.error("Error reading profiles.phone for Zapp:", perfilError);
     }
-    for (const p of (perfis ?? []) as Array<{ id: string; email: string | null }>) {
-      const email = typeof p.email === "string" ? p.email.trim().toLowerCase() : "";
-      if (email.includes("@")) contatoPorUsuario.set(p.id, email);
+    for (const p of (perfis ?? []) as Array<{ id: string; phone: string | null }>) {
+      const destino = destinoPorTelefone(p.phone);
+      if (destino) telefonePorUsuario.set(p.id, destino.numero);
     }
   }
 
@@ -305,9 +305,9 @@ async function despacharPendentes(
     id: string; user_id: string; title: string; body: string; icon: string | null; data: unknown;
   }>) {
     const textoAviso = textoDoAviso(n.title, n.body);
-    const email = contatoPorUsuario.get(n.user_id);
-    if (email) {
-      const envio = await enviarPorZapp({ kind: "colaborador", email }, textoAviso, {
+    const numero = telefonePorUsuario.get(n.user_id);
+    if (numero) {
+      const envio = await enviarPorZapp({ kind: "telefone", numero }, textoAviso, {
         requestId: `fast-push-${n.id}`,
       });
       if (envio.ok) zappEnviados++;
