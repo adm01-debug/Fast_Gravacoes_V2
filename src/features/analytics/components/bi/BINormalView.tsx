@@ -10,7 +10,7 @@ import {
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
   LineChart as RechartsLineChart, Line,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
-} from '@/lib/recharts';
+} from 'recharts';
 import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
 import { BITooltip } from './BITooltip';
@@ -60,7 +60,7 @@ function StatCard({ title, value, subtitle, icon: Icon, trend, trendValue, varia
         <div className="flex items-start justify-between">
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground font-medium">{title}</p>
-            <p className="text-3xl font-bold text-display bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/80">{value}</p>
+            <p className="text-3xl font-bold font-display bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/80">{value}</p>
             {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
             {trend && trendValue && (
               <div className={cn("flex items-center gap-1 text-sm font-medium", trendColor)}>
@@ -92,7 +92,7 @@ interface BINormalViewProps {
     qualityLosses: number;
     trendData: Array<{ date: string; oee: number; quality: number }>;
   };
-  getPeriodLabel: (filter?: string, range?: { from: Date; to: Date }) => string;
+  getPeriodLabel: (filter?: any, range?: any) => string;
   onDrillDown: (title: string, jobs: BIJob[]) => void;
 }
 
@@ -126,7 +126,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 <Printer className="h-5 w-5 text-primary group-hover:scale-110 transition-transform" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-title">{biMetrics.activeMachines}</p>
+                <p className="text-2xl font-bold font-display">{biMetrics.activeMachines}</p>
                 <p className="text-xs text-muted-foreground">Máquinas Ativas</p>
               </div>
             </div>
@@ -139,7 +139,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 <Activity className="h-5 w-5 text-xp group-hover:scale-110 transition-transform" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-title">{biMetrics.activeTechniques}</p>
+                <p className="text-2xl font-bold font-display">{biMetrics.activeTechniques}</p>
                 <p className="text-xs text-muted-foreground">Técnicas</p>
               </div>
             </div>
@@ -155,7 +155,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 <TrendingUp className="h-5 w-5 text-success group-hover:scale-110 transition-transform" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-title">{kpis.inProgressJobs}</p>
+                <p className="text-2xl font-bold font-display">{kpis.inProgressJobs}</p>
                 <p className="text-xs text-muted-foreground">Em Produção</p>
               </div>
             </div>
@@ -171,7 +171,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 <AlertTriangle className="h-5 w-5 text-warning group-hover:scale-110 transition-transform" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-title">{kpis.delayedJobs}</p>
+                <p className="text-2xl font-bold font-display">{kpis.delayedJobs}</p>
                 <p className="text-xs text-muted-foreground">Atrasados</p>
               </div>
             </div>
@@ -238,7 +238,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                   dataKey="value"
                   label={({ name, percent }: { name: string; percent: number }) => `${name} (${(percent * 100).toFixed(0)}%)`}
                   labelLine={false}
-                  onClick={(data: { name?: string }) => {
+                  onClick={(data: any) => {
                     if (data && data.name) {
                       onDrillDown(`PEDIDOS: ${data.name}`, biMetrics.periodJobsList.filter(j => j.status === (data.name === 'Finalizados' ? 'finished' : data.name === 'Em Produção' ? 'production' : data.name === 'Atrasados' ? 'delayed' : 'scheduled')));
                     }
@@ -278,7 +278,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                   fill={CHART_COLORS.success}
                   name="Produzidas"
                   radius={[0, 6, 6, 0]}
-                  onClick={(data: { name?: string; id?: string }) => {
+                  onClick={(data: any) => {
                     if (data && data.name) onDrillDown(`TÉCNICA: ${data.name}`, biMetrics.periodJobsList.filter(j => j.technique_id === data.id));
                   }}
                 />
@@ -287,7 +287,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                   fill={CHART_COLORS.danger}
                   name="Perdidas"
                   radius={[0, 6, 6, 0]}
-                  onClick={(data: { name?: string; id?: string }) => {
+                  onClick={(data: any) => {
                     if (data && data.name) onDrillDown(`PERDAS EM ${data.name}`, biMetrics.periodJobsList.filter(j => j.technique_id === data.id && (j.lost_pieces || 0) > 0));
                   }}
                 />
@@ -343,7 +343,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 </tr>
               </thead>
               <tbody>
-                {(biMetrics.machineUtilization || []).map((machine: { machine?: string; name?: string; technique?: string; totalJobs?: number; completedJobs?: number; utilization?: number }, index: number) => (
+                {(biMetrics.machineUtilization || []).map((machine: any, index: number) => (
                   <tr key={machine.machine || index} className="border-b border-border/50 hover:bg-primary/5 transition-all duration-200 group">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2">
@@ -358,11 +358,11 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                       <div className="flex items-center justify-end gap-2">
                         <div className="w-24 h-2.5 bg-muted rounded-full overflow-hidden">
                           <div className="h-full rounded-full transition-all duration-500" style={{
-                            width: `${machine.utilization ?? 0}%`,
-                            background: (machine.utilization ?? 0) >= 80 ? 'linear-gradient(90deg, hsl(var(--success)), hsl(var(--success) / 0.8))' : (machine.utilization ?? 0) >= 50 ? 'linear-gradient(90deg, hsl(var(--warning)), hsl(var(--warning) / 0.8))' : 'linear-gradient(90deg, hsl(var(--destructive)), hsl(var(--destructive) / 0.8))'
+                            width: `${machine.utilization}%`,
+                            background: machine.utilization >= 80 ? 'linear-gradient(90deg, hsl(var(--success)), hsl(var(--success) / 0.8))' : machine.utilization >= 50 ? 'linear-gradient(90deg, hsl(var(--warning)), hsl(var(--warning) / 0.8))' : 'linear-gradient(90deg, hsl(var(--destructive)), hsl(var(--destructive) / 0.8))'
                           }} />
                         </div>
-                        <span className="text-sm font-bold w-12 text-right">{(machine.utilization ?? 0).toFixed(0)}%</span>
+                        <span className="text-sm font-bold w-12 text-right">{machine.utilization.toFixed(0)}%</span>
                       </div>
                     </td>
                   </tr>
@@ -382,7 +382,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 <Clock className="h-8 w-8 text-primary" />
               </div>
               <p className="text-sm text-muted-foreground font-medium">Disponibilidade</p>
-              <p className="text-4xl font-bold text-display-lg gradient-text mt-1">{oeeData.overallAvailability.toFixed(1)}%</p>
+              <p className="text-4xl font-bold font-display gradient-text mt-1">{oeeData.overallAvailability.toFixed(1)}%</p>
               <p className="text-xs text-muted-foreground mt-2">Perda: {oeeData.availabilityLosses.toFixed(1)}%</p>
             </div>
           </CardContent>
@@ -394,7 +394,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 <TrendingUp className="h-8 w-8 text-xp" />
               </div>
               <p className="text-sm text-muted-foreground font-medium">Performance</p>
-              <p className="text-4xl font-bold text-display-lg text-xp mt-1">{oeeData.overallPerformance.toFixed(1)}%</p>
+              <p className="text-4xl font-bold font-display text-xp mt-1">{oeeData.overallPerformance.toFixed(1)}%</p>
               <p className="text-xs text-muted-foreground mt-2">Perda: {oeeData.performanceLosses.toFixed(1)}%</p>
             </div>
           </CardContent>
@@ -406,7 +406,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 <Target className="h-8 w-8 text-success" />
               </div>
               <p className="text-sm text-muted-foreground font-medium">Qualidade</p>
-              <p className="text-4xl font-bold text-display-lg text-success mt-1">{oeeData.overallQuality.toFixed(1)}%</p>
+              <p className="text-4xl font-bold font-display text-success mt-1">{oeeData.overallQuality.toFixed(1)}%</p>
               <p className="text-xs text-muted-foreground mt-2">Perda: {oeeData.qualityLosses.toFixed(1)}%</p>
             </div>
           </CardContent>
