@@ -10,7 +10,7 @@ import { usePackagingSlaServer, type ServerSlaItem } from './usePackagingSlaServ
 
 const item = (id: string, sobrescreve: Partial<ServerSlaItem['settings']> = {}): ServerSlaItem => ({
   id,
-  task: { status: 'packaging', created_at: '2026-01-01T10:00:00Z', started_at: '2026-01-01T11:00:00Z' },
+  task: { status: 'packaging', created_at: '2026-01-01T10:00:00Z', started_at: '2026-01-01T11:00:00Z', completed_at: null },
   settings: {
     id: '', package_types: [], defect_reasons: [], weight_unit: 'kg',
     sla_triage_hours: 4, sla_packaging_hours: 8, sla_total_hours: 24, warning_threshold_pct: 75,
