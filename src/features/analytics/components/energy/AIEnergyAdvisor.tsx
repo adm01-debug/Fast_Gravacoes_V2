@@ -5,7 +5,6 @@ import { motion } from 'framer-motion';
 import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 import { EnergyAlertsPanel } from './EnergyAlertsPanel';
 import { useMemo } from 'react';
-import { formatarNumero } from '@/lib/format';
 
 export function AIEnergyAdvisor() {
   const { stats } = useEnergy();
@@ -18,7 +17,7 @@ export function AIEnergyAdvisor() {
       list.push({
         type: 'success',
         title: 'Eficiência Energética Excelente',
-        description: `Sua fábrica opera com score ${stats.energyScore}/100. O fator de potência médio (${formatarNumero(stats.avgPowerFactor, 2)}) está acima do limite regulatório.`,
+        description: `Sua fábrica opera com score ${stats.energyScore}/100. O fator de potência médio (${stats.avgPowerFactor.toFixed(2)}) está acima do limite regulatório.`,
         icon: <Leaf className="h-4 w-4 text-success" />
       });
     }
