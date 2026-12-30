@@ -6,40 +6,40 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (402)",
-   "src/features (144)",
+   "src/components (392)",
+   "src/features (149)",
    "src/pages (56)"
   ],
   "hooks": [
-   "src/features (113)",
-   "src/hooks (53)",
-   "src/components (15)"
+   "src/features (118)",
+   "src/hooks (55)",
+   "src/contexts (14)"
   ],
   "servicos_logica": [
-   "src/lib (41)",
+   "src/lib (43)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (85)",
-   "outro (18)",
-   "tests/ (18)"
+   "co-localizado (*.test) (138)",
+   "outro (19)",
+   "tests/ (19)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (6)",
+   "scripts/ci (7)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
   "docs": [
+   "docs (11)",
    "(raiz) (10)",
-   "docs (9)",
    ".github (1)"
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (90%)",
+  "componentes": "PascalCase (91%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
@@ -47,7 +47,7 @@
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (621)"
+  ".tsx (616)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix: libera o Google Fonts no connect-src das tres politicas de CSP (#197)",
-   "fix: libera o dominio de producao da Vercel no CORS das edge functions (#196)",
-   "fix: gera o QR do 2FA a partir do otpauth uri (#195)",
-   "docs: preserva #187 e registra incidente de CI (allowed_actions) + limpeza de workflows orfaos (#193)",
-   "test: cobre inicializador que e chamada de funcao no autofix de nao usados (#194)"
+   "fix: storage impoe limite de tamanho e de tipo nos quatro baldes (etapa 023) (#387)",
+   "fix: reordenar card do Kanban grava por identificador em vez de upsert (etapa 100) (#382)",
+   "fix: normaliza evidencias ja gravadas que apontam para link assinado (etapa 022) (#386)",
+   "docs: fecha a evidencia das etapas 021 a 023 com os links das PRs (#389)",
+   "chore: marca a etapa 011 como concluida (#390)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

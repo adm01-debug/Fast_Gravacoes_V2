@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 41,
+ "total": 42,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -41,7 +41,7 @@
   {
    "arquivo": "scripts/audit-gate.mjs",
    "descricao": "* Audit gate — falha em vulnerabilidades high/critical, com allowlist EXPLÍCITA",
-   "linhas": 235,
+   "linhas": 241,
    "env": [],
    "npm_scripts": [],
    "workflows": [
@@ -53,7 +53,7 @@
   {
    "arquivo": "scripts/audit/run.mjs",
    "descricao": "* Audit — detecta falhas e gaps por regra MECÂNICA, sem IA e sem custo de token.",
-   "linhas": 446,
+   "linhas": 456,
    "env": [
     "AUDIT_BASELINE"
    ],
@@ -83,7 +83,7 @@
   {
    "arquivo": "scripts/autofix/unused.mjs",
    "descricao": "* Fixer \"unused\" — remove código não usado SEM mudar comportamento, usando o",
-   "linhas": 244,
+   "linhas": 245,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
@@ -92,7 +92,7 @@
   {
    "arquivo": "scripts/automation.mjs",
    "descricao": null,
-   "linhas": 1191,
+   "linhas": 1205,
    "env": [
     "REPO_AUTOMATION_CHAINING"
    ],
@@ -215,6 +215,17 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/ci/inject-sw-version.mjs",
+   "descricao": "* Troca o marcador __BUILD_ID__ em `dist/sw.js` pelo identificador do build.",
+   "linhas": 52,
+   "env": [],
+   "npm_scripts": [
+    "build"
+   ],
+   "workflows": [],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/ci/render-workflow-docs.mjs",
    "descricao": "* Gera `docs/ci/README.md` a partir dos blocos `# docs:` e `# nao-e-bug:` de cada workflow.",
    "linhas": 231,
@@ -238,7 +249,7 @@
   {
    "arquivo": "scripts/graphify-local.mjs",
    "descricao": null,
-   "linhas": 1271,
+   "linhas": 1297,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
