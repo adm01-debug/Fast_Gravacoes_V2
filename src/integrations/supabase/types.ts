@@ -1339,7 +1339,10 @@ export type Database = {
           current_stock: number
           daily_usage_avg: number | null
           days_of_supply: number | null
+          deactivated_at: string | null
+          deactivated_by: string | null
           id: string
+          is_active: boolean
           location: string | null
           min_stock_level: number
           name: string
@@ -1354,7 +1357,10 @@ export type Database = {
           current_stock?: number
           daily_usage_avg?: number | null
           days_of_supply?: number | null
+          deactivated_at?: string | null
+          deactivated_by?: string | null
           id?: string
+          is_active?: boolean
           location?: string | null
           min_stock_level?: number
           name: string
@@ -1369,7 +1375,10 @@ export type Database = {
           current_stock?: number
           daily_usage_avg?: number | null
           days_of_supply?: number | null
+          deactivated_at?: string | null
+          deactivated_by?: string | null
           id?: string
+          is_active?: boolean
           location?: string | null
           min_stock_level?: number
           name?: string
@@ -4257,6 +4266,8 @@ export type Database = {
       shipments: {
         Row: {
           actual_delivery: string | null
+          archived_at: string | null
+          archived_by: string | null
           cost_currency: string | null
           created_at: string
           destination: string | null
@@ -4275,6 +4286,8 @@ export type Database = {
         }
         Insert: {
           actual_delivery?: string | null
+          archived_at?: string | null
+          archived_by?: string | null
           cost_currency?: string | null
           created_at?: string
           destination?: string | null
@@ -4293,6 +4306,8 @@ export type Database = {
         }
         Update: {
           actual_delivery?: string | null
+          archived_at?: string | null
+          archived_by?: string | null
           cost_currency?: string | null
           created_at?: string
           destination?: string | null
@@ -6054,6 +6069,7 @@ export type Database = {
         Args: { _schedule: string }
         Returns: number
       }
+      deactivate_user: { Args: { p_user_id: string }; Returns: number }
       exec_sql: { Args: { query: string }; Returns: Json }
       escalate_job_priorities: {
         Args: never
@@ -6236,8 +6252,18 @@ export type Database = {
       rollup_cron_p95_daily: { Args: { _days?: number }; Returns: number }
       snapshot_cron_health: { Args: never; Returns: number }
       update_shipment_status: {
-        Args: { p_shipment_id: string; p_status: string }
+        Args: { p_shipment_id: string; p_status: string; p_reason?: string | null }
         Returns: string
+      }
+      // F-159: arquivamento de envio (soft delete, preserva historico).
+      archive_shipment: {
+        Args: { p_shipment_id: string; p_archived: boolean }
+        Returns: undefined
+      }
+      // F-150: transferencia atomica (UPDATE do local + INSERT da movimentacao).
+      transfer_inventory_items: {
+        Args: { p_item_ids: string[]; p_from_location: string; p_to_location: string }
+        Returns: number
       }
       verify_audit_chain:
         | {
