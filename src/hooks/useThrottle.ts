@@ -1,12 +1,23 @@
 /* eslint-disable react-hooks/use-memo -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useRef, useEffect, useCallback } from 'react';
+interface ThrottleOptions {
+  /**
+   * A.18b.9: com `trailing: true` a ultima chamada da janela ainda executa
+   * quando a janela fecha (o comportamento antigo). Sem ele a chamada dentro
+   * da janela e descartada, que e o que a varredura de acessibilidade precisa.
+   */
+  trailing?: boolean;
+}
+
 /**
  * Returns a throttled version of the callback that executes at most once per `delay` ms.
  */
 export function useThrottle<T extends (...args: unknown[]) => void>(
   callback: T,
-  delay: number
+  delay: number,
+  options: ThrottleOptions = {}
 ): T {
+  const trailing = options.trailing === true;
   const lastCall = useRef(0);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -26,7 +37,7 @@ export function useThrottle<T extends (...args: unknown[]) => void>(
       if (remaining <= 0) {
         lastCall.current = now;
         callback(...args);
-      } else if (!timeoutRef.current) {
+      } else if (trailing && !timeoutRef.current) {
         timeoutRef.current = setTimeout(() => {
           lastCall.current = Date.now();
           timeoutRef.current = null;
@@ -34,6 +45,6 @@ export function useThrottle<T extends (...args: unknown[]) => void>(
         }, remaining);
       }
     }) as T,
-    [callback, delay]
+    [callback, delay, trailing]
   );
 }

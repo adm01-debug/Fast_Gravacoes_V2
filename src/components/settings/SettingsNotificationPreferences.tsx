@@ -13,8 +13,19 @@ import { useNotificationPreferences } from '@/features/notifications/hooks/useNo
  * `PushNotificationManager` foi removido e sobrou este, que tem o portao
  * `shouldNotify` usado por `useNotifications`.
  */
+/** Etapa 198: avisos de tempo real que o usuario pode desligar. */
+const AVISOS_TEMPO_REAL: Array<{ key: 'delayedJobs' | 'lowBuffer' | 'bottleneck' | 'statusChanges' | 'productionComplete' | 'goalAlerts' | 'oeeAlerts'; label: string }> = [
+  { key: 'delayedJobs', label: 'OS atrasada' },
+  { key: 'lowBuffer', label: 'Buffer baixo' },
+  { key: 'bottleneck', label: 'Gargalo' },
+  { key: 'statusChanges', label: 'Mudanca de status da OS' },
+  { key: 'productionComplete', label: 'Producao concluida' },
+  { key: 'goalAlerts', label: 'Meta de producao' },
+  { key: 'oeeAlerts', label: 'Queda de OEE' },
+];
+
 export function SettingsNotificationPreferences() {
-  const { preferences, updateCategory, updateCategoryChannel, resetToDefaults } = useNotificationPreferences();
+  const { preferences, updateCategory, updateCategoryChannel, toggleRealtimeAlert, resetToDefaults } = useNotificationPreferences();
 
   return (
     <Card className="glass-card">
@@ -65,6 +76,26 @@ export function SettingsNotificationPreferences() {
             <Separator />
           </div>
         ))}
+        <div className="space-y-2">
+          <Label>Avisos em tempo real</Label>
+          <p className="text-sm text-muted-foreground">
+            Estes avisos sao disparados por eventos do sistema, fora da lista de notificacoes.
+            Antes eram gravados num formato paralelo que nada lia: desligar aqui nao tinha efeito.
+          </p>
+          <div className="flex flex-wrap gap-x-6 gap-y-2 pl-1">
+            {AVISOS_TEMPO_REAL.map(({ key, label }) => (
+              <label key={key} className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Switch
+                  checked={preferences.realtimeAlerts[key]}
+                  onCheckedChange={() => toggleRealtimeAlert(key)}
+                  aria-label={`Aviso de ${label}`}
+                />
+                {label}
+              </label>
+            ))}
+          </div>
+        </div>
+        <Separator />
         <div className="flex justify-end">
           <Button variant="outline" size="sm" onClick={resetToDefaults}>
             Restaurar padroes
