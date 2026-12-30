@@ -64,7 +64,7 @@ export async function processPendingAction(action: PendingAction): Promise<Repla
 
         case 'qr_scan': {
           const { jobId, operatorId, action: scanAction, deviceInfo, notes } = action.payload as {
-            jobId: string | null;
+            jobId: string;
             operatorId: string;
             action: string;
             deviceInfo?: string;
