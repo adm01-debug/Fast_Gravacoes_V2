@@ -1,0 +1,45 @@
+import { useCallback, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+
+/**
+ * A.18.125: `?modal=job&id=<uuid>` e' o endereco canonico do detalhe de uma OS.
+ * Quem abre o detalhe escreve esses dois parametros; quem fecha apaga os dois.
+ * Assim um link de alerta, de notificacao ou colado no chat reabre a mesma OS.
+ */
+export function useJobDeepLink<T extends { id: string }>(jobs: T[]) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const modalParam = searchParams.get('modal');
+  const idParam = searchParams.get('id');
+
+  const jobId = modalParam === 'job' ? idParam : null;
+
+  const deepLinkJob = useMemo(
+    () => (jobId ? jobs.find(j => j.id === jobId) ?? null : null),
+    [jobId, jobs],
+  );
+
+  const clearDeepLink = useCallback(() => {
+    if (!searchParams.has('modal') && !searchParams.has('id')) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete('modal');
+    next.delete('id');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
+
+  const openJob = useCallback(
+    (id: string) => {
+      const next = new URLSearchParams(searchParams);
+      next.set('modal', 'job');
+      next.set('id', id);
+      setSearchParams(next, { replace: true });
+    },
+    [searchParams, setSearchParams],
+  );
+
+  return { jobId, deepLinkJob, openJob, clearDeepLink };
+}
+
+/** Monta o endereco do detalhe de uma OS para reuso em links e notificacoes. */
+export function jobDeepLinkUrl(basePath: string, jobId: string) {
+  return `${basePath}?modal=job&id=${encodeURIComponent(jobId)}`;
+}
