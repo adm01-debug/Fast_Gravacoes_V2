@@ -1,5 +1,9 @@
 # Lote 11 — Camada de Dados (schema, RLS, RPCs, cron)
 
+> **Histórico de varredura, não estado vigente.** Boa parte dos itens marcados
+> `🟨 IMPLEMENTADO_PARCIAL` / `🟦 SUGERIDO_OU_INICIADO` aqui já foi implementada
+> depois desta varredura. Antes de "corrigir" qualquer linha, confira
+> `docs/estado/REVERIFICACAO-2026-12-11.md` e o código no `main`.
 > Auditoria de estado do repositório `fast-grava-es-v2`, domínio **camada de dados**:
 > `supabase/migrations/` (216 arquivos, ~1,1 MB de SQL) + `src/integrations/supabase/types.ts` (6.273 linhas).
 > Data da auditoria: 2026-08-16. Escopo: **apenas o que está no repositório**.
