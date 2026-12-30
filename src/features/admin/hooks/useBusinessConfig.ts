@@ -17,8 +17,8 @@ export interface BusinessConfig {
 
 export function useBusinessConfig() {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
-  const isAuthenticated = Boolean(user?.id);
+  const { user, isLoading: authLoading } = useAuth();
+  const isAuthenticated = Boolean(user?.id) && !authLoading;
 
   const configQuery = useQuery({
     queryKey: ['business-config'],
@@ -56,7 +56,7 @@ export function useBusinessConfig() {
       toast.success('Configuração atualizada com sucesso');
     },
     onError: (error: Error) => {
-      showErrorToast(error, 'Erro ao atualizar configuração');
+      toast.error('Erro ao atualizar configuração: ' + (error.message || 'Erro desconhecido'));
     }
   });
 

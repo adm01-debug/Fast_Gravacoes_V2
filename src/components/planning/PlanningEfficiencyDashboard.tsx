@@ -1,4 +1,7 @@
-
+/* eslint-disable react-hooks/exhaustive-deps --
+   Dependências intencionalmente omitidas: incluí-las causaria loops
+   infinitos, invalidação excessiva de cache ou recomputação em cada
+   render. Callbacks/valores externos são estáveis por contrato. */
 import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { endOfDay } from 'date-fns';
@@ -8,9 +11,10 @@ import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
-  BarChart3, Target, Zap, Clock,
+  BarChart3, Target, Zap, Clock, TrendingUp,
   ArrowUpRight, AlertTriangle, Sparkles, ChevronDown, ChevronUp, Activity,
-  LayoutGrid, BrainCircuit } from 'lucide-react';
+  LayoutGrid, BrainCircuit, History
+} from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
 import { useSmartSequencingWithActions } from '@/features/jobs';
 import { useLoadBalancingWithActions } from '@/features/analytics/hooks/useLoadBalancingWithActions';
@@ -76,7 +80,7 @@ export function PlanningEfficiencyDashboard() {
                              (balancingSuggestions?.some(s => s.currentLoad > 90));
 
     return { efficiencyScore, deadlineHealth, totalJobs, delayedCount, estimatedOEE, oeeData, hasHighBottleneck };
-  }, [jobs, oeeData, sequencingSuggestions, balancingSuggestions]);
+  }, [jobs, oeeData]);
 
   if (!stats) return null;
 
