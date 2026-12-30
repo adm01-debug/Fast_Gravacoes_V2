@@ -259,6 +259,8 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       <Button
         size="icon"
         variant={isListening ? 'default' : 'outline'}
+        aria-label={isListening ? 'Parar comando de voz' : 'Ativar comando de voz'}
+        aria-pressed={isListening}
         onClick={toggleListening}
         className={cn(
           'relative transition-all',
@@ -302,7 +304,7 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
                   </>
                 )}
               </span>
-              <button onClick={() => setShowFeedback(false)}>
+              <button onClick={() => setShowFeedback(false)} aria-label="Fechar feedback de voz">
                 <X className="h-4 w-4 text-muted-foreground" />
               </button>
             </div>
