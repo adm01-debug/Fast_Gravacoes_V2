@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Activity as ActivityIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCronHealthHistory } from "@/features/admin/hooks/useCronHealthHistory";
+import { useDocumentVisible } from "@/hooks/useDocumentVisible";
 
 const PERIODS = [7, 30, 90] as const;
 
@@ -31,7 +32,8 @@ function Sparkbars({ values }: { values: number[] }) {
 
 export function CronHealthHistoryCard() {
   const [days, setDays] = useState<(typeof PERIODS)[number]>(7);
-  const { data, isLoading, error } = useCronHealthHistory(days);
+  const documentVisible = useDocumentVisible();
+  const { data, isLoading, error } = useCronHealthHistory(days, documentVisible);
   const trends = data ?? [];
 
   return (
@@ -47,6 +49,8 @@ export function CronHealthHistoryCard() {
               size="sm"
               variant={days === p ? "default" : "outline"}
               className="h-7 px-2 text-xs"
+              aria-label={`Período de ${p} dias`}
+              aria-pressed={days === p}
               onClick={() => setDays(p)}
             >
               {p}d
