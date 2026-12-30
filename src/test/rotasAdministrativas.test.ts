@@ -14,7 +14,7 @@ const ESPERADO: Record<string, string> = {
   '/inventory': 'inventory:read',
   '/shift-handover': 'shifts:read',
   '/gamification': 'gamification:read',
-  '/crm': 'crm:read',
+  '/integrations/bitrix24': 'bitrix:read',
   '/security': 'security:read',
   '/audit': 'audit:read',
 };

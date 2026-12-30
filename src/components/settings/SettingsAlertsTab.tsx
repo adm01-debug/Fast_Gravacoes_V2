@@ -64,7 +64,7 @@ export function SettingsAlertsTab({ thresholds, onThresholdChange, onEntityThres
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <Settings2 className="h-4 w-4 text-primary" />
-            <h3 className="text-sm font-bold">Configuração por Máquina ou Técnica</h3>
+            <h4 className="text-sm font-bold">Configuração por Máquina ou Técnica</h4>
           </div>
           <p className="text-xs text-muted-foreground">Define limites de gargalo específicos para equipamentos ou processos específicos.</p>
 

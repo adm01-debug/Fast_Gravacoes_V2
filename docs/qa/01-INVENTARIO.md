@@ -110,7 +110,7 @@ A varredura foi feita por dezesseis auditores independentes, um por camada, todo
 | Edge functions — parte B (18 funções) | CSP, alertas de rotina, limpeza, resumos, exportações, saúde, imagens, métricas, predições, notificações | 9 | revisado |
 | Controle de acesso no banco | 327 policies, 131 tabelas, funções de autorização, grants, lints | 11 | revisado por catálogo |
 | Integridade e performance do banco | constraints, chaves estrangeiras, 379 índices, estatísticas, rotinas, migrations | 7 | revisado por catálogo |
-| Integrações e webhooks | CRM nativo (substitui o Bitrix24), e-mail (Resend), notificações, ERP, ponte de banco, assistente de IA | 10 | revisado |
+| Integrações e webhooks | CRM (Bitrix24), e-mail (Resend), notificações, ERP, ponte de banco, assistente de IA | 10 | revisado |
 | Infraestrutura, publicação e CI | 12 workflows, `vercel.json`, `index.html`, arquivos de ambiente, service worker, travamento de dependências | 9 | revisado |
 | Segurança transversal no cliente | cliente do banco, utilitários, uploads, telas públicas, registro de erro | 4 | revisado |
 | Performance e carga | consultas mais caras do banco, listagens, repetição automática, pacote do site, uploads | 7 | revisado |
