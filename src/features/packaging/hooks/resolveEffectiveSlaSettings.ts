@@ -1,4 +1,5 @@
-import type { PackagingSettings, PackagingSlaOverride } from '../types/sla';
+import type { PackagingSettings } from './usePackagingSettings';
+import type { PackagingSlaOverride } from './usePackagingSlaOverrides';
 
 export type SlaScope = 'client+technique' | 'client' | 'technique' | 'global';
 
