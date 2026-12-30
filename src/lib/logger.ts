@@ -12,7 +12,7 @@ interface LogEntry {
   level: LogLevel;
   message: string;
   context?: string;
-  data?: any;
+  data?: unknown;
   timestamp: string;
 }
 
@@ -21,7 +21,7 @@ function formatEntry(entry: LogEntry): string {
   return entry.context ? `${prefix} [${entry.context}] ${entry.message}` : `${prefix} ${entry.message}`;
 }
 
-function createEntry(level: LogLevel, message: string, context?: string, data?: any): LogEntry {
+function createEntry(level: LogLevel, message: string, context?: string, data?: unknown): LogEntry {
   return {
     level,
     message,
@@ -32,35 +32,29 @@ function createEntry(level: LogLevel, message: string, context?: string, data?: 
 }
 
 export const logger = {
-  debug(message: string, data?: any, context?: string) {
+  debug(message: string, data?: unknown, context?: string) {
     if (!isDev) return;
     const entry = createEntry('debug', message, context, data);
     console.debug(formatEntry(entry), data ?? '');
   },
 
-  info(message: string, data?: any, context?: string) {
+  info(message: string, data?: unknown, context?: string) {
     if (!isDev) return;
     const entry = createEntry('info', message, context, data);
     console.info(formatEntry(entry), data ?? '');
   },
 
-  warn(message: string, data?: any, context?: string) {
+  warn(message: string, data?: unknown, context?: string) {
     if (!isDev) return;
     const entry = createEntry('warn', message, context, data);
     console.warn(formatEntry(entry), data ?? '');
   },
 
-  error(message: string, error?: any, context?: string) {
+  error(message: string, error?: unknown, context?: string) {
     // Errors always log (even in prod for Sentry/error tracking)
     const entry = createEntry('error', message, context, error);
     if (isDev) {
       console.error(formatEntry(entry), error ?? '');
-    } else {
-      // Production fallback for critical errors if Sentry is not yet initialized
-      if (entry.level === 'error') {
-        // Minimal production logging for diagnostics without leaking data
-        console.error(`[FATAL] ${entry.timestamp} ${message}`);
-      }
     }
     // In production, Sentry captures via its global handler
   },
