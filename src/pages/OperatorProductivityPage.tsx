@@ -1,13 +1,12 @@
 import { useState, useMemo } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
-import { EmptyState } from '@/components/ui/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { useOperatorProductivity, OperatorProductivityMetrics, ProductivityPeriod } from '@/features/production';
 import { useOperatorEvolution } from '@/features/production';
 import { useOperatorGoals } from '@/features/production';
@@ -25,13 +24,11 @@ import { EvolutionChart } from '@/components/operators/EvolutionChart';
 import { EfficiencyChart } from '@/components/operators/EfficiencyChart';
 import { ProductionRadarChart } from '@/components/operators/ProductionRadarChart';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { AIWorkforceAdvisor } from '@/components/operators/AIWorkforceAdvisor';
 
 
 export default function OperatorProductivityPage() {
   const [period, setPeriod] = useState<ProductivityPeriod>(30);
   const { operators, overallStats, isLoading, error } = useOperatorProductivity(period);
-  const queryClient = useQueryClient();
   const { goals, activeGoals, getGoalsByOperator } = useOperatorGoals();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
@@ -72,20 +69,8 @@ export default function OperatorProductivityPage() {
     } finally { setIsExporting(false); }
   };
 
-  if (isLoading) {
-    return (
-      <MainLayout>
-        <div className="space-y-6">
-          <div className="flex items-center justify-between"><div><Skeleton className="h-8 w-64 mb-2" /><Skeleton className="h-4 w-96" /></div></div>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">{[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-32" />)}</div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6"><Skeleton className="h-[400px]" /><Skeleton className="h-[400px]" /></div>
-        </div>
-      </MainLayout>
-    );
-  }
-
-  // Etapa 168: falha de leitura deixava a tela com todos os indicadores em
-  // zero, indistinguivel de "ninguem produziu".
+  // Etapa 168: falha na leitura deixava a tela no esqueleto para sempre, ou pior,
+  // mostrava produtividade zerada — indistinguível de "ninguém produziu".
   if (error || evolutionError) {
     return (
       <MainLayout>
@@ -93,10 +78,22 @@ export default function OperatorProductivityPage() {
           <Breadcrumbs />
           <EmptyState
             variant="error"
-            title="Não foi possível carregar a produtividade"
-            description="A leitura das ordens, dos operadores e das marcações falhou, então os indicadores desta tela não representam o período. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: 'Tentar novamente', onClick: () => void queryClient.invalidateQueries() }}
+            title="Não foi possível carregar a produtividade dos operadores"
+            description="A leitura dos dados falhou, então os indicadores de eficiência, peças e perdas nesta tela não representam a operação real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: () => window.location.reload() }}
           />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <MainLayout>
+        <div className="space-y-6">
+          <div className="flex items-center justify-between"><div><Skeleton className="h-8 w-64 mb-2" /><Skeleton className="h-4 w-96" /></div></div>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">{[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-32" />)}</div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6"><Skeleton className="h-[400px]" /><Skeleton className="h-[400px]" /></div>
         </div>
       </MainLayout>
     );
@@ -145,19 +142,12 @@ export default function OperatorProductivityPage() {
           <OperatorProductivityStatCard title="Taxa de Perda Média" value={`${overallStats.averageLossRate.toFixed(1)}%`} subtitle="Índice de refugo geral" icon={AlertTriangle} trend={overallStats.averageLossRate <= 5 ? 'up' : 'down'} />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            {activeGoals.length > 0 && (
-              <div className="grid grid-cols-1 gap-4">
-                <GoalsSummary allGoals={activeGoals} allMetrics={operators} />
-                <GoalAlertsWidget maxVisible={3} />
-              </div>
-            )}
+        {activeGoals.length > 0 && (
+          <div className="grid grid-cols-1 gap-4">
+            <GoalsSummary allGoals={activeGoals} allMetrics={operators} />
+            <GoalAlertsWidget maxVisible={3} />
           </div>
-          <div className="lg:col-span-1">
-            <AIWorkforceAdvisor operators={operators} goals={activeGoals} />
-          </div>
-        </div>
+        )}
 
         {overallStats.topPerformer && overallStats.topPerformer.totalJobsCompleted > 0 && (
           <Card className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border-primary/20">
