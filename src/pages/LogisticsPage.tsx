@@ -87,8 +87,6 @@ export default function LogisticsPage() {
   const setShowArchived = (v: boolean) => setShowArchivedUrl(v ? 'true' : '');
   // F-169: gestao de transportadoras (antes a tabela so era lida).
   const [providerModalOpen, setProviderModalOpen] = useState(false);
-  // A.18.45: a aba vai para ?tab= (useTabParam), para o link abrir direto na
-  // aba certa e o Voltar devolver a aba anterior.
   const [editingProvider, setEditingProvider] = useState<DbShippingProvider | null>(null);
 
   const isLoading = shipments.isLoading;
@@ -395,12 +393,12 @@ export default function LogisticsPage() {
                               size="icon"
                               className="group-hover:text-primary"
                               onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank', 'noopener,noreferrer')}
-                             aria-label="Abrir em nova aba">
+                            >
                               <ExternalLink className="h-4 w-4" />
                             </Button>
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" aria-label="Mais opções">
+                                <Button variant="ghost" size="icon">
                                   <MoreVertical className="h-4 w-4" />
                                 </Button>
                               </DropdownMenuTrigger>
