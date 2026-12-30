@@ -1,21 +1,14 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { requireCronSecret } from "../_shared/cronAuth.ts";
 
-const ALLOWED_ORIGINS = [
-  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
-  'https://xxroejpvloldkmqdydar.lovableproject.com',
-].filter(Boolean);
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { getOrCreateRequestId } from "../_shared/logger.ts";
+import { authenticate, requireRole, type AppRole } from "../_shared/auth.ts";
 
-function getCorsHeaders(req: Request): Record<string, string> {
-  const origin = req.headers.get('origin') || '';
-  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key, x-webhook-signature, x-forwarded-for, x-real-ip',
-    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
-    'Vary': 'Origin',
-  };
-}
+// Papeis que podem disparar o recalculo. Fonte unica: a lista mais restritiva
+// das duas que a funcao tinha (a que exigia is_active e nao aceitava manager).
+const ALLOWED_RANKING_ROLES: readonly AppRole[] = ["admin", "coordinator"];
 
 interface RankingResult {
   operator_id: string;
@@ -30,38 +23,55 @@ serve(async (req: Request): Promise<Response> => {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
 
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+
+  const requestId = getOrCreateRequestId(req);
+  const corsHeaders = getCorsHeaders(req);
+
+  // Duas portas: segredo de cron (execucao agendada) ou sessao de usuario com
+  // papel ativo. O criterio de papel e unico e vem do middleware comum
+  // (_shared/auth.ts) — antes havia duas verificacoes com listas diferentes na
+  // mesma funcao, e a primeira aceitava papel revogado (sem is_active).
+  const cronApiKey = Deno.env.get("CRON_API_KEY");
+  const authHeader = req.headers.get("authorization") || req.headers.get("Authorization");
+  const providedKey = req.headers.get("x-api-key") || authHeader?.match(/^Bearer\s+(.+)$/i)?.[1];
+  const isCronKey = !!cronApiKey && providedKey === cronApiKey;
+  // Chamadas de cron no padrao dual-header (Bearer service_role +
+  // x-cron-secret) nao resolvem usuario — o segredo precisa ser avaliado ANTES
+  // do getUser, senao o Bearer service_role vira 401 e o x-cron-secret nunca e
+  // consultado.
+  const isCron = isCronKey ||
+    !requireCronSecret(req, { failClosed: true, corsHeaders });
+
+  if (!isCron) {
+    const auth = await authenticate(req, {
+      supabaseUrl,
+      supabaseAnonKey: Deno.env.get("SUPABASE_ANON_KEY")!,
+      requestId,
+      corsHeaders,
+    });
+    if (!auth.ok) return auth.response;
+
+    const forbidden = requireRole(auth.ctx, ALLOWED_RANKING_ROLES, { requestId, corsHeaders });
+    if (forbidden) return forbidden;
+  }
+
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const authHeader = req.headers.get("Authorization");
-    if (authHeader) {
-      const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
-        global: { headers: { Authorization: authHeader } },
-      });
-      const { data: { user } } = await userClient.auth.getUser();
-      if (!user) {
-        return new Response(JSON.stringify({ error: "Não autorizado" }), {
-          status: 401,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-      const { data: roleData } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .single();
-      if (!["coordinator", "admin"].includes(roleData?.role ?? "")) {
-        return new Response(JSON.stringify({ error: "Sem permissão" }), {
-          status: 403,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-    }
+    // A autorizacao ja foi resolvida no gate acima (segredo de cron ou
+    // authenticate + requireRole) — nada de re-checagem de papel aqui.
 
     const body = await req.json().catch(() => ({}));
-    const rankingType = body.ranking_type || "weekly";
+    const rankingType: string = body.ranking_type || "weekly";
+    const ALLOWED_RANKING_TYPES = ["daily", "weekly", "monthly"];
+    if (!ALLOWED_RANKING_TYPES.includes(rankingType)) {
+      return new Response(JSON.stringify({ error: "ranking_type inválido. Use: daily, weekly ou monthly" }), {
+        status: 400,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
 
     console.log(`Calculating ${rankingType} rankings...`);
 
@@ -95,6 +105,7 @@ serve(async (req: Request): Promise<Response> => {
         quantity,
         lost_pieces,
         machine_id,
+        operator_id,
         actual_end_time
       `)
       .eq("status", "finished")
@@ -126,10 +137,14 @@ serve(async (req: Request): Promise<Response> => {
     const operatorStats: Record<string, RankingResult> = {};
 
     (jobs || []).forEach((job) => {
-      // Only attribute production to a real operator. Falling back to the
-      // machine id would fabricate phantom "operators" in the rankings.
-      const operatorId = machineToOperator[job.machine_id];
-      if (!operatorId) return;
+      // Only attribute jobs that have a recorded operator_id (written by updateStatus
+      // when production starts). Falling back to the current machine→operator map would
+      // silently misattribute credit when assignments change or operators share machines.
+      const operatorId = job.operator_id;
+      if (!operatorId) {
+        console.warn(`Job ${job.id} has no operator_id — skipping from rankings`);
+        return;
+      }
 
       if (!operatorStats[operatorId]) {
         operatorStats[operatorId] = {
@@ -185,25 +200,37 @@ serve(async (req: Request): Promise<Response> => {
 
     console.log(`Calculated ${rankings.length} rankings`);
 
-    // Delete old rankings for this period and type
-    await supabase
+    // Upsert new rankings first so the table is never left empty.
+    // The UNIQUE constraint is on (operator_id, ranking_type, period_start,
+    // period_end) — period_end has to be listed here, otherwise PostgREST
+    // rejects the ON CONFLICT with 400 and nothing is ever written.
+    if (rankings.length > 0) {
+      const { error: upsertError } = await supabase
+        .from("operator_rankings")
+        .upsert(rankings, { onConflict: "operator_id,ranking_type,period_start,period_end" });
+
+      if (upsertError) {
+        console.error("Error upserting rankings:", upsertError);
+        throw upsertError;
+      }
+    }
+
+    // Remove stale entries from previous runs: period rows whose operator_id is
+    // no longer in the newly calculated set (operator had no qualifying jobs).
+    // Using a post-upsert delete means the window with no data never occurs.
+    let staleDelete = supabase
       .from("operator_rankings")
       .delete()
       .eq("ranking_type", rankingType)
       .gte("period_start", periodStart.toISOString())
-      .lt("period_end", periodEnd.toISOString());
-
-    // Insert new rankings
+      .eq("period_end", periodEnd.toISOString());
     if (rankings.length > 0) {
-      const { error: insertError } = await supabase
-        .from("operator_rankings")
-        .insert(rankings);
-
-      if (insertError) {
-        console.error("Error inserting rankings:", insertError);
-        throw insertError;
-      }
+      staleDelete = staleDelete.not(
+        "operator_id", "in",
+        `(${rankings.map((r) => r.operator_id).join(",")})`,
+      );
     }
+    await staleDelete;
 
     // Award achievements for top performers
     const achievements = [];
@@ -218,8 +245,8 @@ serve(async (req: Request): Promise<Response> => {
         .eq("operator_id", topOperator.operator_id)
         .eq("achievement_type", `top_${rankingType}`)
         .gte("period_start", periodStart.toISOString())
-        .lt("period_end", periodEnd.toISOString())
-        .single();
+        .eq("period_end", periodEnd.toISOString())
+        .maybeSingle();
 
       if (!existing) {
         const achievementNames: Record<string, string> = {
@@ -250,7 +277,7 @@ serve(async (req: Request): Promise<Response> => {
             .eq("operator_id", ranking.operator_id)
             .eq("achievement_type", "quality_master")
             .gte("achieved_at", periodStart.toISOString())
-            .single();
+            .maybeSingle();
 
           if (!qualityExists) {
             achievements.push({
@@ -299,10 +326,9 @@ serve(async (req: Request): Promise<Response> => {
       }
     );
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
     console.error("Error calculating rankings:", error);
     return new Response(
-      JSON.stringify({ error: errorMessage }),
+      JSON.stringify({ error: "Internal server error" }),
       {
         status: 500,
         headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
