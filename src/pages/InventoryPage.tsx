@@ -3,7 +3,6 @@
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { useSearchParams } from 'react-router-dom';
 import { useRBAC } from '@/features/auth';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -45,23 +44,14 @@ import { useModalParam } from '@/hooks/use-modal-param';
 import { useSchedulingData } from '@/features/jobs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { useAnuncioDeCarga } from '@/hooks/useLiveAnnounce';
 
 export default function InventoryPage() {
-  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('inventory', ['inventory', 'wms', 'abc', 'history']);
-  usePageTitle("Estoque", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
+  usePageTitle("Gestão de Materiais | Inventory Intelligence", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
   const {
     items, isLoading, error: inventoryError, refetch: refetchInventory, recordMovement, stats, canManageItems,
     createItem, isCreatingItem, updateItem, isUpdatingItem,
     setItemActive,
   } = useInventory();
-  useAnuncioDeCarga({
-    carregando: isLoading,
-    erro: Boolean(inventoryError),
-    rotulo: 'Estoque',
-    quantidade: items.length,
-  });
   const { data: movements } = useInventoryMovements();
   // OS em producao: opcoes para vincular a saida de material ao lote que a
   // consumiu (inventory_movements.job_id).
@@ -132,15 +122,6 @@ export default function InventoryPage() {
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   const abrirCadastro = () => { setEditingItem(null); setIsNewItemModalOpen(true); };
   const abrirEdicao = (item: InventoryItem) => { setEditingItem(item); setIsNewItemModalOpen(true); };
-  // A.18.144: `?focus=<id>` vindo da busca abre o formulario do material.
-  const focusItemId = searchParams.get('focus');
-  const itemFocado = focusItemId ? items.find(i => i.id === focusItemId) ?? null : null;
-  const [itemAbertoPorLink, setItemAbertoPorLink] = useState<string | null>(null);
-  if (itemFocado && itemFocado.id !== itemAbertoPorLink) {
-    setItemAbertoPorLink(itemFocado.id);
-    setEditingItem(itemFocado);
-    setIsNewItemModalOpen(true);
-  }
   const debouncedSearch = useDebounce(searchTerm, 300);
   const isSearching = searchTerm !== debouncedSearch;
 
@@ -238,7 +219,7 @@ export default function InventoryPage() {
         <PageHeader
           showBreadcrumbs={false}
           title="Gestão de Materiais"
-          description="Controle de insumos, tintas, telas e solventes"
+          description="Inventory Intelligence & Controle de Insumos"
           actions={
             <>
              <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5" onClick={() => setIsAIPredictionModalOpen(true)}>
@@ -280,7 +261,7 @@ export default function InventoryPage() {
         )}
 
         <SectionErrorBoundary section="Abas de Inventário">
-          <Tabs {...propriedadesAbas} className="space-y-6">
+          <Tabs defaultValue="inventory" className="space-y-6">
             <TabsList className="bg-muted/50 p-1">
 
             <TabsTrigger value="inventory" className="gap-2">
