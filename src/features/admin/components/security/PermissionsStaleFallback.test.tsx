@@ -44,14 +44,12 @@ const mockFrom = supabase.from as ReturnType<typeof vi.fn>;
 // `role_permissions` e consultada de dois jeitos: .select().eq() (PermissionManager,
 // via useRolePermissions) e .select() direto (PermissionMatrix). O mock responde aos dois.
 function mockQuery(result: QueryResult) {
-  // A.17.3: useRolePermissions encadeia dois eq (role e is_granted); a cadeia
-  // devolve a si mesma e resolve no await, como o PostgREST.
-  const chain: Record<string, unknown> = {
-    select: () => chain,
-    eq: () => chain,
-    then: (onFulfilled: (value: QueryResult) => unknown) => Promise.resolve(result).then(onFulfilled),
-  };
-  mockFrom.mockReturnValue(chain as never);
+  mockFrom.mockReturnValue({
+    select: () => ({
+      eq: () => Promise.resolve(result),
+      then: (onFulfilled: (value: QueryResult) => unknown) => Promise.resolve(result).then(onFulfilled),
+    }),
+  } as never);
 }
 
 const dbError: QueryResult = { data: null, error: { message: 'permission denied for table role_permissions' } };

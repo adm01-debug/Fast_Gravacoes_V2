@@ -165,11 +165,7 @@
       "production": "Em Produção",
       "paused": "Pausado",
       "finished": "Finalizado",
-      "cancelled": "Cancelado",
-      "delayed": "Atrasado",
-      "rework": "Retrabalho",
-      "buffer": "Buffer",
-      "packaging": "Embalagem"
+      "cancelled": "Cancelado"
     },
     "lostPieces": "Peças Perdidas",
     "producedQuantity": "Quantidade Produzida",
