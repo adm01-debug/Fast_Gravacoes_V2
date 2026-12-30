@@ -282,6 +282,7 @@ export default function BIDashboard() {
         <div className="p-4 sm:p-6 lg:p-8">
           <EmptyState
             variant="error"
+            titleAs="h1"
             title="Não foi possível carregar os indicadores"
             description="A leitura das ordens, dos indicadores de produção e da OEE falhou, então os números deste painel não representam o período. Nada foi alterado: tente novamente."
             action={{ label: 'Tentar novamente', onClick: () => void queryClient.invalidateQueries() }}
