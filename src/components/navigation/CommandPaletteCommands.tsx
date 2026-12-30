@@ -60,10 +60,12 @@ interface BuildCommandsArgs {
   setTheme: (t: string) => void;
   signOut: () => void;
   setOpen: (open: boolean) => void;
+  /** N63: abre o dialogo de atalhos que ja existe em KeyboardShortcutsProvider. */
+  showShortcutsHelp: () => void;
 }
 
 export function buildAllCommands({
-  navigateTo, executeAction, confirmIfDirty, theme, setTheme, signOut, setOpen
+  navigateTo, executeAction, confirmIfDirty, theme, setTheme, signOut, setOpen, showShortcutsHelp
 }: BuildCommandsArgs): CommandItemType[] {
   return [
     { id: "nav-dashboard", name: "Dashboard", description: "Visão geral do sistema", icon: <LayoutDashboard className="h-4 w-4" />, shortcut: "⌘D", action: () => navigateTo("/", "nav-dashboard"), allowedRoles: ["coordinator", "manager", "operator", "admin"], category: "navigation", keywords: ["home", "início", "painel", "principal"], priority: 100 },
@@ -85,34 +87,30 @@ export function buildAllCommands({
     { id: "nav-tpm", name: "TPM Dashboard", description: "Total Productive Maintenance", icon: <Clock className="h-4 w-4" />, action: () => navigateTo("/tpm", "nav-tpm"), allowedRoles: ["coordinator", "manager", "admin"], category: "navigation", keywords: ["manutenção", "preventiva", "tpm"], priority: 45 },
     { id: "nav-spc", name: "SPC Dashboard", description: "Controle Estatístico", icon: <Activity className="h-4 w-4" />, action: () => navigateTo("/spc", "nav-spc"), allowedRoles: ["coordinator", "manager", "admin"], category: "navigation", keywords: ["estatística", "controle", "qualidade"], priority: 44 },
     { id: "nav-bi", name: "Business Intelligence", description: "Análises avançadas", icon: <BarChart3 className="h-4 w-4" />, action: () => navigateTo("/bi", "nav-bi"), allowedRoles: ["coordinator", "manager", "admin"], category: "navigation", keywords: ["bi", "analytics", "relatórios"], priority: 43 },
+    { id: "nav-archived-jobs", name: "OS Arquivadas", description: "Histórico de ordens finalizadas e arquivadas", icon: <Package className="h-4 w-4" />, action: () => navigateTo("/archived-jobs", "nav-archived-jobs"), allowedRoles: ["manager", "admin"], category: "navigation", keywords: ["arquivadas", "histórico", "finalizadas"], priority: 45 },
     { id: "nav-security", name: "Segurança", description: "Dashboard de segurança", icon: <Shield className="h-4 w-4" />, action: () => navigateTo("/security", "nav-security"), allowedRoles: ["coordinator", "manager", "admin"], category: "navigation", keywords: ["auditoria", "logs", "acessos"], priority: 40 },
     { id: "nav-settings", name: "Configurações", description: "Configurações do sistema", icon: <Settings className="h-4 w-4" />, shortcut: "⌘,", action: () => navigateTo("/settings", "nav-settings"), allowedRoles: ["coordinator", "manager", "admin"], category: "navigation", keywords: ["preferências", "opções", "config"], priority: 35 },
     { id: "action-new-job", name: "Criar Nova Ordem", description: "Nova ordem de produção", icon: <Plus className="h-4 w-4 text-success" />, shortcut: "⌘N", action: () => navigateTo("/new-job", "action-new-job"), category: "actions", keywords: ["criar", "adicionar", "ordem", "nova"], priority: 100, badge: "Ação", badgeVariant: "default" },
     { id: "action-refresh", name: "Atualizar Dados", description: "Recarregar informações", icon: <RefreshCw className="h-4 w-4 text-blue-400" />, shortcut: "⌘R", action: () => executeAction("action-refresh", () => { setOpen(false); confirmIfDirty(() => window.location.reload()); }), category: "actions", keywords: ["refresh", "reload", "atualizar"], priority: 90 },
-    { id: "action-export", name: "Exportar Dados", description: "Download em Excel/CSV", icon: <Download className="h-4 w-4 text-primary" />, action: () => setOpen(false), category: "actions", keywords: ["download", "excel", "csv", "exportar"], priority: 80 },
-    { id: "action-filter", name: "Abrir Filtros", description: "Filtrar visualização", icon: <Filter className="h-4 w-4" />, shortcut: "⌘F", action: () => setOpen(false), category: "actions", keywords: ["filtrar", "buscar", "pesquisar"], priority: 75 },
     { id: "settings-theme", name: theme === "dark" ? "Ativar Modo Claro" : "Ativar Modo Escuro", description: "Alternar tema do sistema", icon: theme === "dark" ? <Sun className="h-4 w-4 text-warning" /> : <Moon className="h-4 w-4 text-primary" />, shortcut: "⌘T", action: () => executeAction("settings-theme", () => { setTheme(theme === "dark" ? "light" : "dark"); setOpen(false); }), category: "settings", keywords: ["tema", "dark", "light", "escuro", "claro"], priority: 60 },
-    { id: "settings-shortcuts", name: "Ver Atalhos de Teclado", description: "Lista de atalhos", icon: <Keyboard className="h-4 w-4" />, shortcut: "⌘/", action: () => setOpen(false), category: "settings", keywords: ["keyboard", "atalhos", "teclas"], priority: 55 },
+    // N63: o dialogo ja existia (KeyboardShortcutsProvider.showHelp) mas a entrada so fechava a paleta.
+    { id: "settings-shortcuts", name: "Ver Atalhos de Teclado", description: "Lista de atalhos", icon: <Keyboard className="h-4 w-4" />, shortcut: "⌘/", action: () => { setOpen(false); showShortcutsHelp(); }, category: "settings", keywords: ["keyboard", "atalhos", "teclas"], priority: 55 },
     { id: "settings-help", name: "Central de Ajuda", description: "Documentação e suporte", icon: <HelpCircle className="h-4 w-4" />, action: () => navigateTo("/knowledge", "settings-help"), category: "settings", keywords: ["ajuda", "help", "suporte", "docs"], priority: 50 },
     { id: "settings-logout", name: "Sair do Sistema", description: "Encerrar sessão", icon: <LogOut className="h-4 w-4 text-destructive" />, action: () => executeAction("settings-logout", () => { setOpen(false); confirmIfDirty(() => signOut()); }), category: "settings", keywords: ["logout", "desconectar", "sair"], priority: 10 },
   ];
 }
 
-export function buildContextualCommands(pathname: string, setOpen: (o: boolean) => void): CommandItemType[] {
-  const commands: CommandItemType[] = [];
-  if (pathname === "/" || pathname.includes("dashboard")) {
-    commands.push({ id: "ctx-customize-dashboard", name: "Personalizar Dashboard", description: "Reorganizar widgets", icon: <Layers className="h-4 w-4 text-accent-foreground" />, action: () => setOpen(false), category: "contextual", priority: 100 });
-  }
-  if (pathname.includes("kanban")) {
-    commands.push(
-      { id: "ctx-add-column", name: "Adicionar Coluna", description: "Nova coluna no Kanban", icon: <Plus className="h-4 w-4" />, action: () => setOpen(false), category: "contextual", priority: 100 },
-      { id: "ctx-collapse-all", name: "Recolher Todas Colunas", icon: <Layers className="h-4 w-4" />, action: () => setOpen(false), category: "contextual", priority: 90 }
-    );
-  }
-  if (pathname.includes("operators")) {
-    commands.push({ id: "ctx-add-operator", name: "Adicionar Operador", description: "Novo operador", icon: <Plus className="h-4 w-4" />, action: () => setOpen(false), category: "contextual", priority: 100 });
-  }
-  return commands;
+/**
+ * N63: aqui existiam "Personalizar Dashboard", "Adicionar Coluna", "Recolher
+ * Todas Colunas" e "Adicionar Operador". Nenhum deles executava nada: a acao
+ * era so `setOpen(false)`, e as telas (Index, KanbanBoard, OperatorsPage) nao
+ * expoem estado para abrir esses modais por fora. Oferecer uma entrada que nao
+ * faz nada e pior do que nao oferecer -- o usuario acha que agiu.
+ * Quando uma tela passar a expor o gatilho (ex.: via query string), a entrada
+ * volta aqui ligada de verdade.
+ */
+export function buildContextualCommands(_pathname: string, _setOpen: (o: boolean) => void): CommandItemType[] {
+  return [];
 }
 
 export function fuzzyMatch(pattern: string, str: string): { match: boolean; score: number } {

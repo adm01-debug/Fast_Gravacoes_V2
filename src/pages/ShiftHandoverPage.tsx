@@ -23,6 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { useAuth } from '@/features/auth';
 import {
@@ -35,6 +36,7 @@ import {
   ShiftHandover
 } from '@/hooks/useShiftHandover';
 import { supabase } from '@/integrations/supabase/client';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import CreateHandoverModal from '@/components/shift/CreateHandoverModal';
 import HandoverDetailsModal from '@/components/shift/HandoverDetailsModal';
@@ -81,7 +83,7 @@ export default function ShiftHandoverPage() {
   });
 
   // Fetch current/recent handovers
-  const { data: handovers, isLoading: loadingHandovers, refetch } = useShiftHandovers({
+  const { data: handovers, isLoading: loadingHandovers, error: handoversError, refetch } = useShiftHandovers({
     date: activeTab === 'history' ? undefined : selectedDate,
     machineId: selectedMachine !== 'all' ? selectedMachine : undefined,
     status: statusFilter !== 'all' ? statusFilter : undefined,
@@ -98,30 +100,20 @@ export default function ShiftHandoverPage() {
 
   const { acceptHandover } = useShiftHandoverMutations();
 
-  // Real-time subscription
-  useEffect(() => {
-    const channel = supabase
-      .channel('shift-handovers-realtime')
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'shift_handovers'
-      }, () => {
-        queryClient.invalidateQueries({ queryKey: ['shift-handovers'] });
-      })
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'shift_pending_tasks'
-      }, () => {
-        queryClient.invalidateQueries({ queryKey: ['shift-pending-tasks'] });
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
+  // Canal compartilhado (registry). O payload nao diz de qual tabela veio,
+  // entao cada invalidacao roda para os dois eventos -- e o custo e uma
+  // consulta em cache, nao um canal novo por visita a pagina.
+  useRealtimeChannel(
+    'shift-handovers-realtime',
+    [
+      { event: '*', table: 'shift_handovers' },
+      { event: '*', table: 'shift_pending_tasks' },
+    ],
+    () => {
+      queryClient.invalidateQueries({ queryKey: ['shift-handovers'] });
+      queryClient.invalidateQueries({ queryKey: ['shift-pending-tasks'] });
+    },
+  );
 
   // Stats
   const stats = useMemo(() => ({
@@ -303,7 +295,16 @@ export default function ShiftHandoverPage() {
 
           {/* Handovers List */}
           <div className="grid gap-4">
-            {loadingHandovers ? (
+            {handoversError && !loadingHandovers ? (
+              // Sem este ramo a falha caia em "nenhum handover", indistinguivel
+              // de plantao sem passagem registrada.
+              <EmptyState
+                variant="error"
+                title="Nao foi possivel carregar as passagens de plantao"
+                description="A leitura falhou, entao a lista vazia nao significa que nada foi registrado. Nada foi alterado: tente novamente."
+                action={{ label: "Tentar novamente", onClick: () => void refetch() }}
+              />
+            ) : loadingHandovers ? (
               Array(3).fill(0).map((_, i) => (
                 <Card key={i}>
                   <CardContent className="pt-4">

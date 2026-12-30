@@ -9,6 +9,7 @@ const args = {
   setTheme: vi.fn(),
   signOut: vi.fn(),
   setOpen: vi.fn(),
+  showShortcutsHelp: vi.fn(),
 };
 
 const ids = (role: 'admin' | 'manager' | 'coordinator' | 'operator', commands: ReturnType<typeof buildAllCommands>) =>
@@ -37,5 +38,23 @@ describe('paleta de comandos por papel (etapa 098)', () => {
   it('sem papel carregado a lista não é truncada (a rota continua sendo a autoridade)', () => {
     const todos = buildAllCommands(args);
     expect(filterCommandsByRole(todos, null)).toHaveLength(todos.length);
+  });
+});
+
+describe('N63: entrada da paleta que não faz nada não é oferecida', () => {
+  it('"Ver Atalhos de Teclado" abre o diálogo em vez de só fechar a paleta', () => {
+    const entrada = buildAllCommands(args).find((c) => c.id === 'settings-shortcuts');
+
+    expect(entrada).toBeDefined();
+    entrada?.action();
+
+    expect(args.showShortcutsHelp).toHaveBeenCalled();
+    expect(args.setOpen).toHaveBeenCalledWith(false);
+  });
+
+  it('não oferece "Exportar Dados" nem "Abrir Filtros" (nenhuma das duas existia)', () => {
+    const ids = buildAllCommands(args).map((c) => c.id);
+    expect(ids).not.toContain('action-export');
+    expect(ids).not.toContain('action-filter');
   });
 });
