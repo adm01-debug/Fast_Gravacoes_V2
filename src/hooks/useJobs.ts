@@ -10,6 +10,8 @@ const JOBS_ERROR_CONTEXT = {
     machines: { entity: 'machines', operation: 'fetch' },
     jobs: { entity: 'jobs', operation: 'fetch' },
     updateStatus: { entity: 'jobs', operation: 'update_status' },
+    updateJob: { entity: 'jobs', operation: 'update' },
+    deleteJob: { entity: 'jobs', operation: 'delete' },
   }
 };
 
@@ -26,15 +28,21 @@ export interface DbJob {
   start_time: string | null;
   end_time: string | null;
   estimated_duration: number;
-  status: 'queue' | 'ready' | 'scheduled' | 'production' | 'finished' | 'paused' | 'cancelled' | 'delayed' | 'rework';
+  status: 'queue' | 'ready' | 'scheduled' | 'production' | 'finished' | 'paused' | 'cancelled' | 'delayed' | 'rework' | 'buffer';
   gravure_color: string | null;
   notes: string | null;
   actual_start_time: string | null;
   actual_end_time: string | null;
   lost_pieces: number | null;
   priority: 'low' | 'medium' | 'high' | 'urgent';
+  product_category_id: string | null;
+  operator_id: string | null;
   created_at: string;
   updated_at: string;
+  sort_order: number | null;
+  production_photos: string[] | null;
+  shipment_id: string | null;
+  shipping_status: string | null;
 }
 
 export interface DbTechnique {
@@ -43,6 +51,9 @@ export interface DbTechnique {
   short_name: string;
   color: string;
   setup_time: number;
+  low_threshold: number | null;
+  medium_threshold: number | null;
+  high_threshold: number | null;
 }
 
 export interface DbMachine {
@@ -68,12 +79,11 @@ export function useTechniques() {
           .from('techniques')
           .select('*')
           .order('name');
-        
+
         if (error) throw error;
         return data as DbTechnique[];
       } catch (error) {
         const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.techniques);
-        if (import.meta.env.DEV) console.error('[useTechniques]', appError);
         throw error;
       }
     },
@@ -117,12 +127,11 @@ export function useMachines() {
           .select('*')
           .eq('is_active', true)
           .order('code');
-        
+
         if (error) throw error;
         return data as DbMachine[];
       } catch (error) {
         const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.machines);
-        if (import.meta.env.DEV) console.error('[useMachines]', appError);
         throw error;
       }
     },
@@ -165,12 +174,11 @@ export function useJobs() {
           .from('jobs')
           .select('*')
           .order('created_at', { ascending: false });
-        
+
         if (error) throw error;
         return data as DbJob[];
       } catch (error) {
         const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.jobs);
-        if (import.meta.env.DEV) console.error('[useJobs]', appError);
         throw error;
       }
     },
@@ -208,10 +216,12 @@ export function useUpdateJobStatus() {
   return useMutation({
     mutationFn: async ({ jobId, status }: { jobId: string; status: DbJob['status'] }) => {
       try {
+        const { data: { user } } = await supabase.auth.getUser();
         const updateData: Partial<DbJob> = { status };
-        
+
         if (status === 'production') {
           updateData.actual_start_time = new Date().toISOString();
+          if (user) updateData.operator_id = user.id;
         } else if (status === 'finished') {
           updateData.actual_end_time = new Date().toISOString();
         }
@@ -220,7 +230,7 @@ export function useUpdateJobStatus() {
           .from('jobs')
           .update(updateData)
           .eq('id', jobId);
-        
+
         if (error) throw error;
 
         // Push status update to Bitrix24 (fire and forget)
@@ -237,11 +247,9 @@ export function useUpdateJobStatus() {
             }).catch(() => { /* fire and forget */ });
           }
         } catch (e) {
-          if (import.meta.env.DEV) console.error('[useUpdateJobStatus] Bitrix24 sync error:', e);
         }
       } catch (error) {
         const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.updateStatus);
-        if (import.meta.env.DEV) console.error('[useUpdateJobStatus]', appError);
         throw error;
       }
     },
@@ -249,6 +257,56 @@ export function useUpdateJobStatus() {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
     },
     onError: createMutationErrorHandler('Erro ao atualizar status do job'),
+  });
+}
+
+export function useUpdateJob() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ jobId, data }: { jobId: string; data: Partial<DbJob> }) => {
+      try {
+        const { error } = await supabase
+          .from('jobs')
+          .update(data)
+          .eq('id', jobId);
+
+        if (error) throw error;
+      } catch (error) {
+        const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.updateJob);
+        throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
+    },
+    onError: createMutationErrorHandler('Erro ao atualizar job'),
+  });
+}
+
+export function useDeleteJob() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (jobId: string) => {
+      try {
+        const { error } = await supabase
+          .from('jobs')
+          .delete()
+          .eq('id', jobId);
+
+        if (error) throw error;
+      } catch (error) {
+        const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.deleteJob);
+        throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
+    },
+    onError: createMutationErrorHandler('Erro ao excluir job'),
   });
 }
 
@@ -271,10 +329,10 @@ export function useBufferStatus() {
 
   const bufferByTechnique: BufferTechniqueStatus[] = techniques.map(technique => {
     const techniqueJobs = jobs.filter(job => job.technique_id === technique.id);
-    
+
     const readyJobs = techniqueJobs.filter(job => job.status === 'ready');
     const queueJobs = techniqueJobs.filter(job => job.status === 'queue');
-    const activeJobs = techniqueJobs.filter(job => 
+    const activeJobs = techniqueJobs.filter(job =>
       ['production', 'scheduled', 'delayed', 'paused', 'rework'].includes(job.status)
     );
 
