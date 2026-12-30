@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
-import { CodeBlock } from '@/components/ui/code-block';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
@@ -182,10 +181,9 @@ import {
   Building,
   Factory,
   Warehouse,
-  type LucideIcon,
-  Pause
+  type LucideIcon
 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { 
   Table, 
   TableBody, 
@@ -207,99 +205,19 @@ import {
 } from '@/components/ui/pagination';
 
 export default function DesignSystemPage() {
-  const [activeTab, setActiveTab] = useState("overview");
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [systemPrefersReducedMotion, setSystemPrefersReducedMotion] = useState(false);
-
-  // Detect system preference for reduced motion
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setSystemPrefersReducedMotion(mediaQuery.matches);
-    
-    const handler = (e: MediaQueryListEvent) => setSystemPrefersReducedMotion(e.matches);
-    mediaQuery.addEventListener('change', handler);
-    return () => mediaQuery.removeEventListener('change', handler);
-  }, []);
-
-  // Apply/remove reduced motion simulation class
-  useEffect(() => {
-    if (reducedMotion) {
-      document.documentElement.classList.add('simulate-reduced-motion');
-    } else {
-      document.documentElement.classList.remove('simulate-reduced-motion');
-    }
-    return () => {
-      document.documentElement.classList.remove('simulate-reduced-motion');
-    };
-  }, [reducedMotion]);
-
-  const isReducedMotionActive = reducedMotion || systemPrefersReducedMotion;
-
   return (
     <MainLayout>
       <div className="p-6 space-y-8 max-w-7xl mx-auto">
-        {/* Floating Reduced Motion Indicator */}
-        {isReducedMotionActive && (
-          <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2 px-3 py-2 rounded-full bg-warning/90 text-warning-foreground shadow-lg border border-warning/50 backdrop-blur-sm">
-            <Pause className="h-4 w-4" />
-            <span className="text-xs font-medium">
-              {systemPrefersReducedMotion && !reducedMotion 
-                ? 'Reduced Motion (Sistema)' 
-                : 'Reduced Motion (Simulado)'}
-            </span>
-            {reducedMotion && (
-              <button 
-                onClick={() => setReducedMotion(false)}
-                className="ml-1 p-0.5 rounded-full hover:bg-warning-foreground/20 transition-colors"
-                title="Desativar simulação"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            )}
-          </div>
-        )}
-
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="space-y-2">
-            <h1 className="text-4xl font-display font-bold gradient-text">Design System</h1>
-            <p className="text-muted-foreground">
-              Biblioteca completa de componentes, variantes e animações do sistema.
-            </p>
-          </div>
-          
-          {/* Reduced Motion Toggle */}
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border border-border">
-            <div className="flex items-center gap-2">
-              <Activity className={`h-4 w-4 ${isReducedMotionActive ? 'text-muted-foreground' : 'text-primary animate-pulse'}`} />
-              <Label htmlFor="reduced-motion-toggle" className="text-sm font-medium cursor-pointer">
-                Simular Reduced Motion
-              </Label>
-            </div>
-            <Switch 
-              id="reduced-motion-toggle"
-              checked={reducedMotion}
-              onCheckedChange={setReducedMotion}
-              disabled={systemPrefersReducedMotion}
-            />
-            {systemPrefersReducedMotion && (
-              <Badge variant="outline" className="text-xs border-warning text-warning">
-                Sistema
-              </Badge>
-            )}
-            {reducedMotion && !systemPrefersReducedMotion && (
-              <Badge variant="secondary" className="text-xs">
-                Ativo
-              </Badge>
-            )}
-          </div>
+        <div className="space-y-2">
+          <h1 className="text-4xl font-display font-bold gradient-text">Design System</h1>
+          <p className="text-muted-foreground">
+            Biblioteca completa de componentes, variantes e animações do sistema.
+          </p>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <Tabs defaultValue="buttons" className="space-y-6">
           <TabsList className="flex flex-wrap gap-2 h-auto p-1">
-            <TabsTrigger value="overview" className="data-[state=active]:gradient-primary data-[state=active]:text-white">
-              Overview
-            </TabsTrigger>
             <TabsTrigger value="buttons" className="data-[state=active]:gradient-primary data-[state=active]:text-white">
               Botões
             </TabsTrigger>
@@ -360,19 +278,10 @@ export default function DesignSystemPage() {
             <TabsTrigger value="theme" className="data-[state=active]:gradient-primary data-[state=active]:text-white">
               Theme Toggle
             </TabsTrigger>
-            <TabsTrigger value="changelog" className="data-[state=active]:gradient-primary data-[state=active]:text-white">
-              Changelog
-            </TabsTrigger>
           </TabsList>
-
-          {/* Overview Tab */}
-          <TabsContent value="overview" className="space-y-6">
-            <OverviewSection onNavigate={setActiveTab} />
-          </TabsContent>
 
           {/* Buttons Tab */}
           <TabsContent value="buttons" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <Card className="card-interactive card-shine">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -383,7 +292,7 @@ export default function DesignSystemPage() {
               </CardHeader>
               <CardContent className="space-y-6">
                 {/* Standard Variants */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Padrão</h4>
                   <div className="flex flex-wrap gap-3">
                     <Button variant="default">Default</Button>
@@ -392,29 +301,11 @@ export default function DesignSystemPage() {
                     <Button variant="ghost">Ghost</Button>
                     <Button variant="link">Link</Button>
                     <Button variant="destructive">Destructive</Button>
-                    <Button variant="success">Success</Button>
-                    <Button variant="warning">Warning</Button>
-                    <Button variant="subtle">Subtle</Button>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <CodeBlock code={'<Button variant="default">\n  Texto\n</Button>'} label="Default" />
-                    <CodeBlock code={'<Button variant="secondary">\n  Texto\n</Button>'} label="Secondary" />
-                    <CodeBlock code={'<Button variant="outline">\n  Texto\n</Button>'} label="Outline" />
-                    <CodeBlock code={'<Button variant="destructive">\n  Texto\n</Button>'} label="Destructive" />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <CodeBlock code={'<Button variant="ghost">\n  Texto\n</Button>'} label="Ghost" />
-                    <CodeBlock code={'<Button variant="link">\n  Texto\n</Button>'} label="Link" />
-                    <CodeBlock code={'<Button variant="success">\n  Texto\n</Button>'} label="Success" />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <CodeBlock code={'<Button variant="warning">\n  Texto\n</Button>'} label="Warning" />
-                    <CodeBlock code={'<Button variant="subtle">\n  Texto\n</Button>'} label="Subtle" />
                   </div>
                 </div>
 
                 {/* Gaming/Gradient Variants */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Variantes Gaming/Gradiente</h4>
                   <div className="flex flex-wrap gap-3">
                     <Button variant="gradient">Gradient</Button>
@@ -422,32 +313,16 @@ export default function DesignSystemPage() {
                     <Button variant="gradient-success">Gradient Success</Button>
                     <Button variant="glow">Glow</Button>
                     <Button variant="glass">Glass</Button>
-                    <Button variant="premium">Premium</Button>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <CodeBlock code={'<Button variant="gradient">\n  Texto\n</Button>'} label="Gradient" />
-                    <CodeBlock code={'<Button variant="gradient-secondary">\n  Texto\n</Button>'} label="Gradient Secondary" />
-                    <CodeBlock code={'<Button variant="gradient-success">\n  Texto\n</Button>'} label="Gradient Success" />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <CodeBlock code={'<Button variant="glow">\n  Texto\n</Button>'} label="Glow" />
-                    <CodeBlock code={'<Button variant="glass">\n  Texto\n</Button>'} label="Glass" />
-                    <CodeBlock code={'<Button variant="premium">\n  Texto\n</Button>'} label="Premium" />
                   </div>
                 </div>
 
                 {/* With Shimmer */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Com Efeito Shimmer</h4>
                   <div className="flex flex-wrap gap-3">
                     <Button variant="gradient" shimmer>Gradient + Shimmer</Button>
                     <Button variant="default" shimmer>Default + Shimmer</Button>
                     <Button variant="gradient-success" shimmer>Success + Shimmer</Button>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <CodeBlock code={'<Button variant="gradient" shimmer>\n  Texto\n</Button>'} label="Gradient + Shimmer" />
-                    <CodeBlock code={'<Button variant="default" shimmer>\n  Texto\n</Button>'} label="Default + Shimmer" />
-                    <CodeBlock code={'<Button variant="gradient-success" shimmer>\n  Texto\n</Button>'} label="Success + Shimmer" />
                   </div>
                 </div>
 
@@ -459,99 +334,18 @@ export default function DesignSystemPage() {
                     <Button size="default">Default</Button>
                     <Button size="lg">Large</Button>
                     <Button size="xl">Extra Large</Button>
-                  </div>
-                </div>
-
-                {/* Icon Sizes */}
-                <div className="space-y-4">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tamanhos de Ícone</h4>
-                  
-                  {/* Visual Examples */}
-                  <div className="flex flex-wrap items-end gap-4">
-                    <div className="flex flex-col items-center gap-2">
-                      <Button size="icon-xs" variant="outline"><Star className="h-3 w-3" /></Button>
-                      <span className="text-xs text-muted-foreground">icon-xs</span>
-                      <span className="text-[10px] text-muted-foreground/60">24×24px</span>
-                    </div>
-                    <div className="flex flex-col items-center gap-2">
-                      <Button size="icon-sm" variant="outline"><Star /></Button>
-                      <span className="text-xs text-muted-foreground">icon-sm</span>
-                      <span className="text-[10px] text-muted-foreground/60">32×32px</span>
-                    </div>
-                    <div className="flex flex-col items-center gap-2">
-                      <Button size="icon" variant="outline"><Star /></Button>
-                      <span className="text-xs text-muted-foreground">icon</span>
-                      <span className="text-[10px] text-muted-foreground/60">40×40px</span>
-                    </div>
-                    <div className="flex flex-col items-center gap-2">
-                      <Button size="icon-lg" variant="outline"><Star /></Button>
-                      <span className="text-xs text-muted-foreground">icon-lg</span>
-                      <span className="text-[10px] text-muted-foreground/60">48×48px</span>
-                    </div>
-                  </div>
-
-                  {/* Examples with variants */}
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Button size="icon-sm" variant="gradient"><Plus /></Button>
-                    <Button size="icon" variant="gradient"><Plus /></Button>
-                    <Button size="icon-lg" variant="gradient"><Plus /></Button>
-                    <Button size="icon-sm" variant="destructive"><Trash2 /></Button>
-                    <Button size="icon" variant="destructive"><Trash2 /></Button>
-                    <Button size="icon-lg" variant="destructive"><Trash2 /></Button>
-                  </div>
-
-                  {/* Code Examples */}
-                  <div className="space-y-3 mt-4">
-                    <h5 className="text-xs font-medium text-muted-foreground">Código de Uso</h5>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                      <CodeBlock 
-                        code={'<Button size="icon-xs">\n  <Star className="h-3 w-3" />\n</Button>'} 
-                        label="Icon XS (24px)"
-                      />
-                      <CodeBlock 
-                        code={'<Button size="icon-sm">\n  <Plus />\n</Button>'} 
-                        label="Icon Small (32px)"
-                      />
-                      <CodeBlock 
-                        code={'<Button size="icon">\n  <Plus />\n</Button>'} 
-                        label="Icon Default (40px)"
-                      />
-                      <CodeBlock 
-                        code={'<Button size="icon-lg">\n  <Plus />\n</Button>'} 
-                        label="Icon Large (48px)"
-                      />
-                    </div>
+                    <Button size="icon"><Star className="h-4 w-4" /></Button>
                   </div>
                 </div>
 
                 {/* With Icons */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Com Ícones</h4>
                   <div className="flex flex-wrap gap-3">
                     <Button variant="gradient"><Trophy className="h-4 w-4" /> Conquista</Button>
                     <Button variant="gradient-success"><Check className="h-4 w-4" /> Confirmar</Button>
                     <Button variant="destructive"><X className="h-4 w-4" /> Cancelar</Button>
                     <Button variant="outline"><Target className="h-4 w-4" /> Meta</Button>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <CodeBlock 
-                      code={'<Button variant="gradient">\n  <Trophy className="h-4 w-4" />\n  Conquista\n</Button>'} 
-                      label="Ícone à esquerda"
-                    />
-                    <CodeBlock 
-                      code={'<Button variant="gradient-success">\n  <Check className="h-4 w-4" />\n  Confirmar\n</Button>'} 
-                      label="Success com ícone"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <CodeBlock 
-                      code={'<Button variant="destructive">\n  <X className="h-4 w-4" />\n  Cancelar\n</Button>'} 
-                      label="Destructive com ícone"
-                    />
-                    <CodeBlock 
-                      code={'<Button variant="outline">\n  <Target className="h-4 w-4" />\n  Meta\n</Button>'} 
-                      label="Outline com ícone"
-                    />
                   </div>
                 </div>
               </CardContent>
@@ -560,539 +354,168 @@ export default function DesignSystemPage() {
 
           {/* Forms Tab */}
           <TabsContent value="forms" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <FormsSection />
           </TabsContent>
 
           {/* Modals Tab */}
           <TabsContent value="modals" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <ModalsSection />
           </TabsContent>
 
           {/* Tooltips Tab */}
           <TabsContent value="tooltips" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <TooltipsSection />
           </TabsContent>
 
           {/* Tables Tab */}
           <TabsContent value="tables" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <TablesSection />
           </TabsContent>
 
           {/* Navigation Tab */}
           <TabsContent value="navigation" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <NavigationSection />
           </TabsContent>
 
           {/* Cards Tab */}
           <TabsContent value="cards" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
-            {/* Card Variants Section */}
-            <Card variant="default">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Layers className="h-5 w-5 text-primary" />
-                  Variantes de Card
-                </CardTitle>
-                <CardDescription>
-                  O componente Card agora suporta variantes via prop: <code className="text-primary">variant="..."</code>
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {/* Default */}
-                  <Card variant="default">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Default</CardTitle>
-                      <CardDescription>Variante padrão com sombra sutil</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">variant="default"</code>
-                    </CardContent>
-                  </Card>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {/* Interactive Card */}
+              <Card className="card-interactive card-shine">
+                <CardHeader>
+                  <CardTitle className="text-lg">Card Interactive + Shine</CardTitle>
+                  <CardDescription>Hover para ver o efeito de brilho passando</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classes: <code className="text-primary">card-interactive card-shine</code>
+                  </p>
+                </CardContent>
+              </Card>
 
-                  {/* Elevated */}
-                  <Card variant="elevated">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Elevated</CardTitle>
-                      <CardDescription>Maior elevação e profundidade</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">variant="elevated"</code>
-                    </CardContent>
-                  </Card>
+              {/* Float Card */}
+              <Card className="card-float">
+                <CardHeader>
+                  <CardTitle className="text-lg">Card Float</CardTitle>
+                  <CardDescription>Elevação suave no hover</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classe: <code className="text-primary">card-float</code>
+                  </p>
+                </CardContent>
+              </Card>
 
-                  {/* Interactive */}
-                  <Card variant="interactive">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Interactive</CardTitle>
-                      <CardDescription>Hover com lift e glow (clicável)</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">variant="interactive"</code>
-                    </CardContent>
-                  </Card>
+              {/* Pulse Border Card */}
+              <Card className="card-pulse-border">
+                <CardHeader>
+                  <CardTitle className="text-lg">Card Pulse Border</CardTitle>
+                  <CardDescription>Borda com animação pulsante</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classe: <code className="text-primary">card-pulse-border</code>
+                  </p>
+                </CardContent>
+              </Card>
 
-                  {/* Glass */}
-                  <Card variant="glass">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Glass</CardTitle>
-                      <CardDescription>Glassmorphism com blur</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">variant="glass"</code>
-                    </CardContent>
-                  </Card>
+              {/* Glow Blue */}
+              <Card className="card-glow-blue">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-[hsl(210,100%,55%)]" />
+                    Card Glow Blue
+                  </CardTitle>
+                  <CardDescription>Glow azul no hover</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classe: <code className="text-primary">card-glow-blue</code>
+                  </p>
+                </CardContent>
+              </Card>
 
-                  {/* Ghost */}
-                  <Card variant="ghost">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Ghost</CardTitle>
-                      <CardDescription>Transparente, aparece no hover</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">variant="ghost"</code>
-                    </CardContent>
-                  </Card>
+              {/* Glow Green */}
+              <Card className="card-glow-green">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-[hsl(142,70%,45%)]" />
+                    Card Glow Green
+                  </CardTitle>
+                  <CardDescription>Glow verde no hover</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classe: <code className="text-primary">card-glow-green</code>
+                  </p>
+                </CardContent>
+              </Card>
 
-                  {/* Outline */}
-                  <Card variant="outline">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Outline</CardTitle>
-                      <CardDescription>Apenas borda, sem preenchimento</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">variant="outline"</code>
-                    </CardContent>
-                  </Card>
+              {/* Glow Purple */}
+              <Card className="card-glow-purple">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-[hsl(280,80%,55%)]" />
+                    Card Glow Purple
+                  </CardTitle>
+                  <CardDescription>Glow roxo no hover</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classe: <code className="text-primary">card-glow-purple</code>
+                  </p>
+                </CardContent>
+              </Card>
 
-                  {/* Stat */}
-                  <Card variant="stat">
-                    <CardHeader>
-                      <CardTitle className="text-lg flex items-center gap-2">
-                        <TrendingUp className="h-4 w-4 text-success" />
-                        Stat
-                      </CardTitle>
-                      <CardDescription>Para dashboards e KPIs</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="text-2xl font-bold text-foreground">1,234</div>
-                      <code className="text-xs text-primary mt-2 block">variant="stat"</code>
-                    </CardContent>
-                  </Card>
+              {/* Glow Orange */}
+              <Card className="card-glow-orange">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-[hsl(24,95%,50%)]" />
+                    Card Glow Orange
+                  </CardTitle>
+                  <CardDescription>Glow laranja no hover</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classe: <code className="text-primary">card-glow-orange</code>
+                  </p>
+                </CardContent>
+              </Card>
 
-                  {/* Premium */}
-                  <Card variant="premium">
-                    <CardHeader>
-                      <CardTitle className="text-lg flex items-center gap-2">
-                        <Coins className="h-4 w-4 text-amber-500" />
-                        Premium
-                      </CardTitle>
-                      <CardDescription>Destaque especial com acento dourado</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">variant="premium"</code>
-                    </CardContent>
-                  </Card>
-                </div>
+              {/* Glow Yellow */}
+              <Card className="card-glow-yellow">
+                <CardHeader>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full bg-[hsl(45,100%,50%)]" />
+                    Card Glow Yellow
+                  </CardTitle>
+                  <CardDescription>Glow amarelo no hover</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classe: <code className="text-primary">card-glow-yellow</code>
+                  </p>
+                </CardContent>
+              </Card>
 
-                {/* Code Examples for Card Variants */}
-                <div className="space-y-3 pt-4 border-t border-border">
-                  <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <CodeBlock 
-                      code={'<Card variant="default">\n  <CardHeader>\n    <CardTitle>Título</CardTitle>\n  </CardHeader>\n  <CardContent>\n    Conteúdo\n  </CardContent>\n</Card>'} 
-                      label="Default"
-                    />
-                    <CodeBlock 
-                      code={'<Card variant="elevated">\n  <CardHeader>\n    <CardTitle>Título</CardTitle>\n  </CardHeader>\n  <CardContent>\n    Conteúdo\n  </CardContent>\n</Card>'} 
-                      label="Elevated"
-                    />
-                    <CodeBlock 
-                      code={'<Card variant="interactive">\n  <CardHeader>\n    <CardTitle>Título</CardTitle>\n  </CardHeader>\n  <CardContent>\n    Conteúdo\n  </CardContent>\n</Card>'} 
-                      label="Interactive"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <CodeBlock 
-                      code={'<Card variant="glass">\n  ...\n</Card>'} 
-                      label="Glass"
-                    />
-                    <CodeBlock 
-                      code={'<Card variant="ghost">\n  ...\n</Card>'} 
-                      label="Ghost"
-                    />
-                    <CodeBlock 
-                      code={'<Card variant="outline">\n  ...\n</Card>'} 
-                      label="Outline"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <CodeBlock 
-                      code={'<Card variant="stat">\n  <CardHeader>\n    <CardTitle>Vendas</CardTitle>\n  </CardHeader>\n  <CardContent>\n    <div className="text-2xl font-bold">1,234</div>\n  </CardContent>\n</Card>'} 
-                      label="Stat (Dashboard)"
-                    />
-                    <CodeBlock 
-                      code={'<Card variant="premium">\n  <CardHeader>\n    <CardTitle>Premium</CardTitle>\n  </CardHeader>\n  <CardContent>\n    Conteúdo especial\n  </CardContent>\n</Card>'} 
-                      label="Premium (Destaque)"
-                    />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Dashboard Example Section */}
-            <Card variant="default">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Gauge className="h-5 w-5 text-primary" />
-                  Exemplo de Dashboard
-                </CardTitle>
-                <CardDescription>
-                  Layout combinando Cards stat e premium para painéis de controle
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Stats Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <Card variant="stat" className="hover-lift-sm">
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-xs text-muted-foreground uppercase tracking-wider">Total Vendas</p>
-                          <p className="text-2xl font-bold text-foreground mt-1">R$ 45.231</p>
-                          <p className="text-xs text-success flex items-center gap-1 mt-1">
-                            <TrendingUp className="h-3 w-3" /> +12.5%
-                          </p>
-                        </div>
-                        <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                          <DollarSign className="h-5 w-5 text-primary" />
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card variant="stat" className="hover-lift-sm">
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-xs text-muted-foreground uppercase tracking-wider">Pedidos</p>
-                          <p className="text-2xl font-bold text-foreground mt-1">1,234</p>
-                          <p className="text-xs text-success flex items-center gap-1 mt-1">
-                            <TrendingUp className="h-3 w-3" /> +8.2%
-                          </p>
-                        </div>
-                        <div className="h-10 w-10 rounded-lg bg-success/10 flex items-center justify-center">
-                          <Package className="h-5 w-5 text-success" />
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card variant="stat" className="hover-lift-sm">
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-xs text-muted-foreground uppercase tracking-wider">Clientes</p>
-                          <p className="text-2xl font-bold text-foreground mt-1">892</p>
-                          <p className="text-xs text-warning flex items-center gap-1 mt-1">
-                            <Activity className="h-3 w-3" /> +2.1%
-                          </p>
-                        </div>
-                        <div className="h-10 w-10 rounded-lg bg-info/10 flex items-center justify-center">
-                          <Users className="h-5 w-5 text-info" />
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card variant="stat" className="hover-lift-sm">
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-xs text-muted-foreground uppercase tracking-wider">Taxa Conversão</p>
-                          <p className="text-2xl font-bold text-foreground mt-1">3.24%</p>
-                          <p className="text-xs text-destructive flex items-center gap-1 mt-1">
-                            <TrendingUp className="h-3 w-3 rotate-180" /> -0.8%
-                          </p>
-                        </div>
-                        <div className="h-10 w-10 rounded-lg bg-warning/10 flex items-center justify-center">
-                          <Target className="h-5 w-5 text-warning" />
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-
-                {/* Premium Highlight + Stats */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                  <Card variant="premium" className="lg:col-span-2">
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Coins className="h-5 w-5 text-amber-500" />
-                        Plano Premium Ativo
-                      </CardTitle>
-                      <CardDescription>Acesso completo a todas as funcionalidades</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="flex flex-wrap gap-4 items-center">
-                        <div className="flex-1 min-w-[200px]">
-                          <p className="text-sm text-muted-foreground mb-2">Uso do plano este mês</p>
-                          <Progress value={68} className="h-2" />
-                          <p className="text-xs text-muted-foreground mt-1">68% de 10.000 créditos</p>
-                        </div>
-                        <Button variant="gradient" shimmer size="sm">
-                          <Sparkles className="h-4 w-4" />
-                          Upgrade
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card variant="stat">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-base flex items-center gap-2">
-                        <Trophy className="h-4 w-4 text-amber-500" />
-                        Top Performer
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="flex items-center gap-3">
-                        <Avatar className="h-12 w-12 border-2 border-amber-500/50">
-                          <AvatarFallback className="bg-gradient-to-br from-amber-400 to-orange-500 text-white">JD</AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <p className="font-semibold text-foreground">João Silva</p>
-                          <p className="text-xs text-muted-foreground">156 vendas este mês</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-
-                {/* Code Example */}
-                <div className="space-y-3 pt-4 border-t border-border">
-                  <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Estrutura do Layout</h5>
-                  <CodeBlock 
-                    code={`{/* Stats Row */}
-<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-  <Card variant="stat" className="hover-lift-sm">
-    <CardContent className="p-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-xs text-muted-foreground">Label</p>
-          <p className="text-2xl font-bold">Valor</p>
-          <p className="text-xs text-success">
-            <TrendingUp /> +12.5%
-          </p>
-        </div>
-        <div className="h-10 w-10 rounded-lg bg-primary/10">
-          <Icon />
-        </div>
-      </div>
-    </CardContent>
-  </Card>
-  {/* ... mais cards */}
-</div>
-
-{/* Premium + Side Card */}
-<div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-  <Card variant="premium" className="lg:col-span-2">
-    {/* Conteúdo premium */}
-  </Card>
-  <Card variant="stat">
-    {/* Card auxiliar */}
-  </Card>
-</div>`}
-                    label="Layout Dashboard"
-                    showLineNumbers
-                  />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* CSS Class Cards Section */}
-            <Card variant="default">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Sparkles className="h-5 w-5 text-primary" />
-                  Classes CSS Utilitárias
-                </CardTitle>
-                <CardDescription>
-                  Classes adicionais para efeitos especiais via className
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {/* Interactive + Shine */}
-                  <Card className="card-interactive card-shine">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Card Shine</CardTitle>
-                      <CardDescription>Efeito de brilho passando</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">card-interactive card-shine</code>
-                    </CardContent>
-                  </Card>
-
-                  {/* Float Card */}
-                  <Card className="card-float">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Card Float</CardTitle>
-                      <CardDescription>Elevação suave no hover</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">card-float</code>
-                    </CardContent>
-                  </Card>
-
-                  {/* Pulse Border */}
-                  <Card className="card-pulse-border">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Pulse Border</CardTitle>
-                      <CardDescription>Borda pulsante animada</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">card-pulse-border</code>
-                    </CardContent>
-                  </Card>
-
-                  {/* Glow Blue */}
-                  <Card className="card-glow-blue">
-                    <CardHeader>
-                      <CardTitle className="text-lg flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full bg-[hsl(210,100%,55%)]" />
-                        Glow Blue
-                      </CardTitle>
-                      <CardDescription>Glow azul no hover</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">card-glow-blue</code>
-                    </CardContent>
-                  </Card>
-
-                  {/* Glow Green */}
-                  <Card className="card-glow-green">
-                    <CardHeader>
-                      <CardTitle className="text-lg flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full bg-[hsl(142,70%,45%)]" />
-                        Glow Green
-                      </CardTitle>
-                      <CardDescription>Glow verde no hover</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">card-glow-green</code>
-                    </CardContent>
-                  </Card>
-
-                  {/* Glow Purple */}
-                  <Card className="card-glow-purple">
-                    <CardHeader>
-                      <CardTitle className="text-lg flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full bg-[hsl(280,80%,55%)]" />
-                        Glow Purple
-                      </CardTitle>
-                      <CardDescription>Glow roxo no hover</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">card-glow-purple</code>
-                    </CardContent>
-                  </Card>
-
-                  {/* Glow Orange */}
-                  <Card className="card-glow-orange">
-                    <CardHeader>
-                      <CardTitle className="text-lg flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full bg-[hsl(24,95%,50%)]" />
-                        Glow Orange
-                      </CardTitle>
-                      <CardDescription>Glow laranja no hover</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">card-glow-orange</code>
-                    </CardContent>
-                  </Card>
-
-                  {/* Glass Card */}
-                  <Card className="glass-card hover-lift">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Glass Card</CardTitle>
-                      <CardDescription>Glassmorphism clássico</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">glass-card hover-lift</code>
-                    </CardContent>
-                  </Card>
-
-                  {/* Hover Lift */}
-                  <Card className="hover-lift">
-                    <CardHeader>
-                      <CardTitle className="text-lg">Hover Lift</CardTitle>
-                      <CardDescription>Eleva no hover com sombra</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <code className="text-xs text-primary">hover-lift</code>
-                    </CardContent>
-                  </Card>
-                </div>
-
-                {/* Code Examples for CSS Classes */}
-                <div className="space-y-3 pt-4 border-t border-border">
-                  <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <CodeBlock 
-                      code={'<Card className="card-interactive card-shine">\n  ...\n</Card>'} 
-                      label="Interactive + Shine"
-                    />
-                    <CodeBlock 
-                      code={'<Card className="card-float">\n  ...\n</Card>'} 
-                      label="Float"
-                    />
-                    <CodeBlock 
-                      code={'<Card className="card-pulse-border">\n  ...\n</Card>'} 
-                      label="Pulse Border"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <CodeBlock 
-                      code={'<Card className="card-glow-blue">\n  ...\n</Card>'} 
-                      label="Glow Blue"
-                    />
-                    <CodeBlock 
-                      code={'<Card className="card-glow-green">\n  ...\n</Card>'} 
-                      label="Glow Green"
-                    />
-                    <CodeBlock 
-                      code={'<Card className="card-glow-purple">\n  ...\n</Card>'} 
-                      label="Glow Purple"
-                    />
-                    <CodeBlock 
-                      code={'<Card className="card-glow-orange">\n  ...\n</Card>'} 
-                      label="Glow Orange"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <CodeBlock 
-                      code={'<Card className="glass-card hover-lift">\n  ...\n</Card>'} 
-                      label="Glass + Hover Lift"
-                    />
-                    <CodeBlock 
-                      code={'<Card className="hover-lift">\n  ...\n</Card>'} 
-                      label="Hover Lift"
-                    />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+              {/* Glass Card */}
+              <Card className="glass-card hover-lift">
+                <CardHeader>
+                  <CardTitle className="text-lg">Glass Card</CardTitle>
+                  <CardDescription>Efeito glassmorphism</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-muted-foreground">
+                    Classe: <code className="text-primary">glass-card hover-lift</code>
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           {/* Badges Tab */}
           <TabsContent value="badges" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <Card className="card-interactive">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -1130,8 +553,7 @@ export default function DesignSystemPage() {
 
                 {/* Status Badges */}
                 <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Status Badges (9 variantes)</h4>
-                  <p className="text-xs text-muted-foreground">Badges específicas para status de jobs no sistema de agendamento</p>
+                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Status Badges</h4>
                   <div className="flex flex-wrap gap-3">
                     <StatusBadge status="queue" />
                     <StatusBadge status="ready" />
@@ -1144,132 +566,12 @@ export default function DesignSystemPage() {
                     <StatusBadge status="rework" />
                   </div>
                 </div>
-
-                {/* StatusBadge Sizes */}
-                <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Tamanhos de StatusBadge</h4>
-                  <div className="flex flex-wrap items-center gap-4">
-                    <div className="flex flex-col items-center gap-2">
-                      <StatusBadge status="production" size="sm" />
-                      <span className="text-xs text-muted-foreground">sm</span>
-                    </div>
-                    <div className="flex flex-col items-center gap-2">
-                      <StatusBadge status="production" size="md" />
-                      <span className="text-xs text-muted-foreground">md (default)</span>
-                    </div>
-                    <div className="flex flex-col items-center gap-2">
-                      <StatusBadge status="production" size="lg" />
-                      <span className="text-xs text-muted-foreground">lg</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* StatusBadge with Animation */}
-                <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">StatusBadge Animadas</h4>
-                  <p className="text-xs text-muted-foreground">Prop <code className="text-primary">animated</code> ativa animações específicas por status</p>
-                  <div className="flex flex-wrap gap-3">
-                    <StatusBadge status="ready" animated />
-                    <StatusBadge status="production" animated />
-                    <StatusBadge status="delayed" animated />
-                  </div>
-                  <div className="p-3 rounded-lg bg-muted/50 border border-border">
-                    <p className="text-xs text-muted-foreground">
-                      <strong className="text-foreground">Animações por status:</strong><br />
-                      • <code className="text-primary">ready</code>: pulse suave (animate-pulse-soft)<br />
-                      • <code className="text-primary">production</code>: streak de fogo (streak-fire)<br />
-                      • <code className="text-primary">delayed</code>: streak de fogo (streak-fire)
-                    </p>
-                  </div>
-                </div>
-
-                {/* StatusBadge without Icon */}
-                <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">StatusBadge sem Ícone</h4>
-                  <div className="flex flex-wrap gap-3">
-                    <StatusBadge status="production" showIcon={false} />
-                    <StatusBadge status="finished" showIcon={false} />
-                    <StatusBadge status="delayed" showIcon={false} />
-                  </div>
-                </div>
-
-                {/* StatusBadge Pop Animation */}
-                <div className="space-y-3">
-                  <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Animação Pop Automática</h4>
-                  <p className="text-xs text-muted-foreground">StatusBadge detecta mudanças de status e aplica <code className="text-primary">animate-pop</code> automaticamente</p>
-                  <div className="p-3 rounded-lg bg-info/10 border border-info/30">
-                    <p className="text-xs text-info">
-                      Quando o status muda, a badge automaticamente executa uma animação pop para chamar atenção do usuário.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Code Examples */}
-                <div className="space-y-3 pt-4 border-t border-border">
-                  <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-                  
-                  {/* Standard Badges */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <CodeBlock 
-                      code={'<Badge variant="default">Label</Badge>'} 
-                      label="Default"
-                    />
-                    <CodeBlock 
-                      code={'<Badge variant="success">Sucesso</Badge>'} 
-                      label="Success"
-                    />
-                    <CodeBlock 
-                      code={'<Badge variant="destructive">Erro</Badge>'} 
-                      label="Destructive"
-                    />
-                  </div>
-                  
-                  {/* Gamification Badges */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <CodeBlock 
-                      code={'<Badge variant="xp" animated>\n  <Sparkles className="h-3 w-3" />\n  +150 XP\n</Badge>'} 
-                      label="XP Badge"
-                    />
-                    <CodeBlock 
-                      code={'<Badge variant="gold" animated>\n  <Trophy className="h-3 w-3" />\n  Ouro\n</Badge>'} 
-                      label="Gold Badge"
-                    />
-                  </div>
-                  
-                  {/* Status Badges - Expanded */}
-                  <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider pt-2">StatusBadge Props</h5>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <CodeBlock 
-                      code={'<StatusBadge status="production" />'} 
-                      label="Básico"
-                    />
-                    <CodeBlock 
-                      code={'<StatusBadge \n  status="production" \n  size="lg" \n/>'} 
-                      label="Com tamanho"
-                    />
-                    <CodeBlock 
-                      code={'<StatusBadge \n  status="production" \n  animated \n/>'} 
-                      label="Com animação"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <CodeBlock 
-                      code={'<StatusBadge \n  status="finished" \n  showIcon={false} \n/>'} 
-                      label="Sem ícone"
-                    />
-                    <CodeBlock 
-                      code={'// Status disponíveis:\n// queue, ready, scheduled,\n// production, finished, paused,\n// cancelled, delayed, rework'} 
-                      label="Lista de status"
-                    />
-                  </div>
-                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* Progress Tab */}
           <TabsContent value="progress" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <Card className="card-interactive">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -1360,48 +662,17 @@ export default function DesignSystemPage() {
                     </div>
                   </div>
                 </div>
-
-                {/* Code Examples */}
-                <div className="space-y-3 pt-4 border-t border-border">
-                  <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <CodeBlock 
-                      code={'<Progress value={65} />'} 
-                      label="Default"
-                    />
-                    <CodeBlock 
-                      code={'<Progress \n  value={82} \n  variant="xp" \n  animated \n  showGlow \n/>'} 
-                      label="XP com Animação e Glow"
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <CodeBlock 
-                      code={'<Progress \n  value={100} \n  variant="success" \n  animated \n  showGlow \n/>'} 
-                      label="Success"
-                    />
-                    <CodeBlock 
-                      code={'<Progress \n  value={75} \n  variant="warning" \n  animated \n/>'} 
-                      label="Warning"
-                    />
-                  </div>
-                  <CodeBlock 
-                    code={'<Progress \n  value={95} \n  variant="destructive" \n  animated \n  showGlow \n/>'} 
-                    label="Destructive (Crítico)"
-                  />
-                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* Icons Tab */}
           <TabsContent value="icons" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <IconsSection />
           </TabsContent>
 
           {/* Colors Tab */}
           <TabsContent value="colors" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <Card className="card-interactive">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -1529,7 +800,6 @@ export default function DesignSystemPage() {
 
           {/* Typography Tab */}
           <TabsContent value="typography" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <Card className="card-interactive">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -1701,31 +971,6 @@ export default function DesignSystemPage() {
                     <h6 className="text-base font-medium">Heading 6 - Label</h6>
                     <p className="text-xs text-muted-foreground">text-base font-medium</p>
                   </div>
-                  
-                  {/* Code Examples for Headings */}
-                  <div className="space-y-3 pt-4 border-t border-border">
-                    <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <CodeBlock 
-                        code={'<h1 className="text-4xl font-bold tracking-tight">\n  Título Principal\n</h1>'} 
-                        label="Heading 1"
-                      />
-                      <CodeBlock 
-                        code={'<h2 className="text-3xl font-semibold tracking-tight">\n  Título de Seção\n</h2>'} 
-                        label="Heading 2"
-                      />
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <CodeBlock 
-                        code={'<h3 className="text-2xl font-semibold">\n  Subseção\n</h3>'} 
-                        label="Heading 3"
-                      />
-                      <CodeBlock 
-                        code={'<h4 className="text-xl font-medium">\n  Card Title\n</h4>'} 
-                        label="Heading 4"
-                      />
-                    </div>
-                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -1825,25 +1070,6 @@ export default function DesignSystemPage() {
                       </pre>
                     </div>
                   </div>
-                  
-                  {/* Code Examples */}
-                  <div className="space-y-3 pt-4 border-t border-border">
-                    <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <CodeBlock 
-                        code={'<code className="px-1.5 py-0.5 rounded bg-muted text-primary text-sm font-mono">\n  .classe-exemplo\n</code>'} 
-                        label="Inline Code"
-                      />
-                      <CodeBlock 
-                        code={'<pre className="p-4 rounded-lg bg-card border text-sm font-mono overflow-x-auto">\n  {codeString}\n</pre>'} 
-                        label="Code Block"
-                      />
-                    </div>
-                    <CodeBlock 
-                      code={'<p className="text-2xl font-bold gradient-text">\n  Texto com Gradiente\n</p>'} 
-                      label="Gradient Text"
-                    />
-                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -1851,7 +1077,6 @@ export default function DesignSystemPage() {
 
           {/* Spacing Tab */}
           <TabsContent value="spacing" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             {/* Spacing Scale */}
             <Card className="card-interactive">
               <CardHeader>
@@ -2146,50 +1371,37 @@ export default function DesignSystemPage() {
 
           {/* Shadows Tab */}
           <TabsContent value="shadows" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <ShadowsSection />
           </TabsContent>
 
           {/* Animations Tab */}
           <TabsContent value="animations" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <AnimationsSection />
           </TabsContent>
 
           {/* Feedback Tab */}
           <TabsContent value="feedback" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <FeedbackSection />
           </TabsContent>
 
           {/* Loading Tab */}
           <TabsContent value="loading" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <LoadingSection />
           </TabsContent>
 
           {/* Empty States Tab */}
           <TabsContent value="empty" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <EmptyStatesSection />
           </TabsContent>
 
           {/* Error States Tab */}
           <TabsContent value="errors" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <ErrorStatesSection />
           </TabsContent>
 
           {/* Theme Toggle Tab */}
           <TabsContent value="theme" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
             <ThemeToggleSection />
-          </TabsContent>
-
-          {/* Changelog Tab */}
-          <TabsContent value="changelog" className="space-y-6">
-            <BackToOverviewButton onNavigate={setActiveTab} />
-            <ChangelogSection />
           </TabsContent>
         </Tabs>
       </div>
@@ -3055,33 +2267,6 @@ function FormsSection() {
               <p className="text-xs text-muted-foreground">type="time"</p>
             </div>
           </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <CodeBlock
-                label="Input Padrão"
-                code={`<Input placeholder="Digite algo..." />`}
-              />
-              <CodeBlock
-                label="Input Desabilitado"
-                code={`<Input placeholder="Desabilitado" disabled />`}
-              />
-              <CodeBlock
-                label="Input com Ícone"
-                code={`<div className="relative">
-  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-  <Input placeholder="Buscar..." className="pl-10" />
-</div>`}
-              />
-              <CodeBlock
-                label="Input de Data/Hora"
-                code={`<Input type="date" />
-<Input type="time" />`}
-              />
-            </div>
-          </div>
         </CardContent>
       </Card>
 
@@ -3106,21 +2291,6 @@ function FormsSection() {
               <Textarea id="textarea-disabled" placeholder="Desabilitado" disabled />
               <p className="text-xs text-muted-foreground">disabled</p>
             </div>
-          </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Textarea"
-              code={`<Textarea placeholder="Digite sua mensagem..." />
-
-{/* Desabilitado */}
-<Textarea placeholder="Desabilitado" disabled />
-
-{/* Com linhas definidas */}
-<Textarea placeholder="..." rows={4} />`}
-            />
           </div>
         </CardContent>
       </Card>
@@ -3179,32 +2349,6 @@ function FormsSection() {
               <p className="text-xs text-muted-foreground">disabled</p>
             </div>
           </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Select"
-              code={`<Select>
-  <SelectTrigger>
-    <SelectValue placeholder="Selecione uma opção" />
-  </SelectTrigger>
-  <SelectContent>
-    <SelectItem value="option1">Opção 1</SelectItem>
-    <SelectItem value="option2">Opção 2</SelectItem>
-    <SelectItem value="option3">Opção 3</SelectItem>
-  </SelectContent>
-</Select>
-
-{/* Com valor padrão */}
-<Select defaultValue="option2">
-  <SelectTrigger>
-    <SelectValue />
-  </SelectTrigger>
-  <SelectContent>...</SelectContent>
-</Select>`}
-            />
-          </div>
         </CardContent>
       </Card>
 
@@ -3254,30 +2398,6 @@ function FormsSection() {
                 ))}
               </div>
             </div>
-          </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Checkbox"
-              code={`{/* Básico */}
-<div className="flex items-center space-x-2">
-  <Checkbox id="terms" />
-  <Label htmlFor="terms">Aceito os termos</Label>
-</div>
-
-{/* Controlado */}
-<Checkbox 
-  checked={checked} 
-  onCheckedChange={(checked) => setChecked(checked as boolean)} 
-/>
-
-{/* Estados */}
-<Checkbox defaultChecked />
-<Checkbox disabled />
-<Checkbox disabled defaultChecked />`}
-            />
           </div>
         </CardContent>
       </Card>
@@ -3333,34 +2453,6 @@ function FormsSection() {
               </RadioGroup>
             </div>
           </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="RadioGroup"
-              code={`{/* Vertical */}
-<RadioGroup defaultValue="option1">
-  <div className="flex items-center space-x-2">
-    <RadioGroupItem value="option1" id="radio-1" />
-    <Label htmlFor="radio-1">Opção 1</Label>
-  </div>
-  <div className="flex items-center space-x-2">
-    <RadioGroupItem value="option2" id="radio-2" />
-    <Label htmlFor="radio-2">Opção 2</Label>
-  </div>
-</RadioGroup>
-
-{/* Horizontal */}
-<RadioGroup defaultValue="high" className="flex gap-4">
-  <div className="flex items-center space-x-2">
-    <RadioGroupItem value="low" id="priority-low" />
-    <Label htmlFor="priority-low">Baixa</Label>
-  </div>
-  ...
-</RadioGroup>`}
-            />
-          </div>
         </CardContent>
       </Card>
 
@@ -3398,29 +2490,6 @@ function FormsSection() {
               </div>
               <Switch id="switch-disabled" disabled />
             </div>
-          </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Switch"
-              code={`{/* Básico */}
-<div className="flex items-center space-x-2">
-  <Switch id="airplane-mode" />
-  <Label htmlFor="airplane-mode">Modo Avião</Label>
-</div>
-
-{/* Controlado */}
-<Switch 
-  checked={switchValue} 
-  onCheckedChange={setSwitchValue} 
-/>
-
-{/* Estados */}
-<Switch defaultChecked />
-<Switch disabled />`}
-            />
           </div>
         </CardContent>
       </Card>
@@ -3488,33 +2557,6 @@ function FormsSection() {
               />
               <p className="text-xs text-muted-foreground">disabled</p>
             </div>
-          </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Slider"
-              code={`{/* Básico */}
-<Slider defaultValue={[50]} max={100} step={1} />
-
-{/* Controlado */}
-<Slider 
-  value={sliderValue} 
-  onValueChange={setSliderValue} 
-  max={100} 
-  step={1} 
-/>
-
-{/* Com Steps */}
-<Slider defaultValue={[25]} max={100} step={25} />
-
-{/* Range (dois valores) */}
-<Slider defaultValue={[20, 80]} max={100} step={1} />
-
-{/* Desabilitado */}
-<Slider defaultValue={[50]} max={100} disabled />`}
-            />
           </div>
         </CardContent>
       </Card>
@@ -3639,40 +2681,6 @@ function FormsSection() {
               </p>
             </div>
           </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Estados de Validação"
-              code={`{/* Sucesso */}
-<Label className="text-[hsl(var(--success))]">Campo Válido</Label>
-<Input 
-  className="border-[hsl(var(--success))] focus-visible:ring-[hsl(var(--success))]" 
-/>
-<p className="text-xs text-[hsl(var(--success))]">
-  <Check className="h-3 w-3" /> Email válido
-</p>
-
-{/* Erro */}
-<Label className="text-destructive">Campo com Erro</Label>
-<Input 
-  className="border-destructive focus-visible:ring-destructive" 
-/>
-<p className="text-xs text-destructive">
-  <X className="h-3 w-3" /> Email inválido
-</p>
-
-{/* Aviso */}
-<Label className="text-[hsl(var(--warning))]">Campo com Aviso</Label>
-<Input 
-  className="border-[hsl(var(--warning))] focus-visible:ring-[hsl(var(--warning))]" 
-/>
-<p className="text-xs text-[hsl(var(--warning))]">
-  <AlertTriangle className="h-3 w-3" /> Senha fraca
-</p>`}
-            />
-          </div>
         </CardContent>
       </Card>
     </div>
@@ -3795,43 +2803,6 @@ function ModalsSection() {
               </DialogContent>
             </Dialog>
           </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Dialog"
-              code={`<Dialog>
-  <DialogTrigger asChild>
-    <Button variant="outline">Abrir Dialog</Button>
-  </DialogTrigger>
-  <DialogContent>
-    <DialogHeader>
-      <DialogTitle>Título do Dialog</DialogTitle>
-      <DialogDescription>
-        Descrição do dialog aqui.
-      </DialogDescription>
-    </DialogHeader>
-    <div className="py-4">
-      {/* Conteúdo */}
-    </div>
-    <DialogFooter>
-      <Button variant="outline">Cancelar</Button>
-      <Button variant="gradient">Confirmar</Button>
-    </DialogFooter>
-  </DialogContent>
-</Dialog>
-
-{/* Dialog com largura customizada */}
-<DialogContent className="sm:max-w-md">
-  ...
-</DialogContent>
-
-<DialogContent className="sm:max-w-2xl">
-  ...
-</DialogContent>`}
-            />
-          </div>
         </CardContent>
       </Card>
 
@@ -3913,75 +2884,6 @@ function ModalsSection() {
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
-          </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Alert Dialog"
-              code={`<AlertDialog>
-  <AlertDialogTrigger asChild>
-    <Button variant="destructive">Excluir</Button>
-  </AlertDialogTrigger>
-  <AlertDialogContent>
-    <AlertDialogHeader>
-      <AlertDialogTitle>Tem certeza?</AlertDialogTitle>
-      <AlertDialogDescription>
-        Esta ação não pode ser desfeita.
-      </AlertDialogDescription>
-    </AlertDialogHeader>
-    <AlertDialogFooter>
-      <AlertDialogCancel>Cancelar</AlertDialogCancel>
-      <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-        Excluir
-      </AlertDialogAction>
-    </AlertDialogFooter>
-  </AlertDialogContent>
-</AlertDialog>
-
-{/* Estilo success/warning */}
-<AlertDialogAction className="gradient-primary text-white">
-  Confirmar
-</AlertDialogAction>
-
-<AlertDialogAction className="bg-[hsl(var(--warning))] text-[hsl(var(--warning-foreground))]">
-  Continuar
-</AlertDialogAction>`}
-            />
-          </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Sheet"
-              code={`<Sheet>
-  <SheetTrigger asChild>
-    <Button variant="outline">Abrir Sheet</Button>
-  </SheetTrigger>
-  <SheetContent side="right">
-    <SheetHeader>
-      <SheetTitle>Título</SheetTitle>
-      <SheetDescription>Descrição aqui.</SheetDescription>
-    </SheetHeader>
-    <div className="py-6">
-      {/* Conteúdo */}
-    </div>
-  </SheetContent>
-</Sheet>
-
-{/* Posições */}
-<SheetContent side="right">...</SheetContent>
-<SheetContent side="left">...</SheetContent>
-<SheetContent side="top" className="h-auto">...</SheetContent>
-<SheetContent side="bottom" className="h-auto">...</SheetContent>
-
-{/* Com largura customizada */}
-<SheetContent side="right" className="sm:max-w-lg">
-  ...
-</SheetContent>`}
-            />
           </div>
         </CardContent>
       </Card>
@@ -4383,46 +3285,6 @@ function TooltipsSection() {
               </div>
             </div>
           </TooltipProvider>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Tooltip"
-              code={`<TooltipProvider>
-  <Tooltip>
-    <TooltipTrigger asChild>
-      <Button variant="outline">Hover me</Button>
-    </TooltipTrigger>
-    <TooltipContent side="top">
-      <p>Tooltip no topo</p>
-    </TooltipContent>
-  </Tooltip>
-</TooltipProvider>
-
-{/* Posições: side="top" | "bottom" | "left" | "right" */}
-
-{/* Com atalho de teclado */}
-<TooltipContent className="flex items-center gap-2">
-  <p>Salvar</p>
-  <kbd className="inline-flex h-5 items-center rounded border bg-muted px-1.5 font-mono text-[10px]">
-    ⌘S
-  </kbd>
-</TooltipContent>
-
-{/* Em ícones */}
-<Tooltip>
-  <TooltipTrigger asChild>
-    <Button variant="ghost" size="icon">
-      <Settings className="h-5 w-5" />
-    </Button>
-  </TooltipTrigger>
-  <TooltipContent>
-    <p>Configurações</p>
-  </TooltipContent>
-</Tooltip>`}
-            />
-          </div>
         </CardContent>
       </Card>
 
@@ -4634,102 +3496,6 @@ function TooltipsSection() {
                 </Popover>
               </div>
             </div>
-          </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Popover"
-              code={`<Popover>
-  <PopoverTrigger asChild>
-    <Button variant="outline">Abrir Popover</Button>
-  </PopoverTrigger>
-  <PopoverContent side="bottom" className="w-80">
-    <div className="space-y-2">
-      <h4 className="font-medium">Título</h4>
-      <p className="text-sm text-muted-foreground">
-        Conteúdo do popover aqui.
-      </p>
-    </div>
-  </PopoverContent>
-</Popover>
-
-{/* Posições: side="top" | "bottom" | "left" | "right" */}
-
-{/* Com formulário */}
-<PopoverContent className="w-80">
-  <div className="space-y-4">
-    <Label htmlFor="name">Nome</Label>
-    <Input id="name" placeholder="Digite..." />
-    <Button variant="gradient" className="w-full">Salvar</Button>
-  </div>
-</PopoverContent>
-
-{/* Com Calendar (DatePicker) */}
-<PopoverContent className="w-auto p-0" align="start">
-  <Calendar
-    mode="single"
-    selected={date}
-    onSelect={setDate}
-    className="pointer-events-auto"
-  />
-</PopoverContent>
-
-{/* Menu de ações */}
-<PopoverContent className="w-48 p-1">
-  <Button variant="ghost" className="w-full justify-start gap-2">
-    <Edit className="h-4 w-4" /> Editar
-  </Button>
-  <Button variant="ghost" className="w-full justify-start gap-2 text-destructive">
-    <Trash2 className="h-4 w-4" /> Excluir
-  </Button>
-</PopoverContent>`}
-            />
-          </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="HoverCard"
-              code={`<HoverCard>
-  <HoverCardTrigger asChild>
-    <span className="cursor-pointer underline">@username</span>
-  </HoverCardTrigger>
-  <HoverCardContent className="w-80">
-    <div className="flex space-x-4">
-      <Avatar>
-        <AvatarImage src="..." />
-        <AvatarFallback>JD</AvatarFallback>
-      </Avatar>
-      <div className="space-y-1">
-        <h4 className="text-sm font-semibold">Nome Completo</h4>
-        <p className="text-sm text-muted-foreground">@username</p>
-        <p className="text-sm">Bio do usuário aqui.</p>
-      </div>
-    </div>
-  </HoverCardContent>
-</HoverCard>
-
-{/* Com informações detalhadas */}
-<HoverCardContent className="w-80">
-  <div className="space-y-3">
-    <div className="flex items-center justify-between">
-      <h4 className="text-sm font-semibold">Pedido #001</h4>
-      <StatusBadge status="production" />
-    </div>
-    <div className="grid grid-cols-2 gap-2 text-sm">
-      <div>
-        <p className="text-muted-foreground">Cliente</p>
-        <p className="font-medium">Empresa ABC</p>
-      </div>
-      ...
-    </div>
-    <Progress value={65} variant="xp" className="h-2" />
-  </div>
-</HoverCardContent>`}
-            />
           </div>
         </CardContent>
       </Card>
@@ -5014,41 +3780,6 @@ function TablesSection() {
               </TableRow>
             </TableFooter>
           </Table>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Tabela Básica"
-              code={`<Table>
-  <TableCaption>Lista de faturas</TableCaption>
-  <TableHeader>
-    <TableRow>
-      <TableHead className="w-[100px]">Fatura</TableHead>
-      <TableHead>Status</TableHead>
-      <TableHead>Método</TableHead>
-      <TableHead className="text-right">Valor</TableHead>
-    </TableRow>
-  </TableHeader>
-  <TableBody>
-    {data.map((item) => (
-      <TableRow key={item.id}>
-        <TableCell className="font-medium">{item.id}</TableCell>
-        <TableCell>{item.status}</TableCell>
-        <TableCell>{item.method}</TableCell>
-        <TableCell className="text-right">{item.amount}</TableCell>
-      </TableRow>
-    ))}
-  </TableBody>
-  <TableFooter>
-    <TableRow>
-      <TableCell colSpan={3}>Total</TableCell>
-      <TableCell className="text-right">R$ 1.750,00</TableCell>
-    </TableRow>
-  </TableFooter>
-</Table>`}
-            />
-          </div>
         </CardContent>
       </Card>
 
@@ -5082,26 +3813,6 @@ function TablesSection() {
               ))}
             </TableBody>
           </Table>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Tabela Zebrada"
-              code={`{/* Aplique bg-muted/50 em linhas alternadas */}
-<TableBody>
-  {data.map((item, index) => (
-    <TableRow 
-      key={item.id} 
-      className={index % 2 === 0 ? "bg-muted/50" : ""}
-    >
-      <TableCell>{item.id}</TableCell>
-      ...
-    </TableRow>
-  ))}
-</TableBody>`}
-            />
-          </div>
         </CardContent>
       </Card>
 
@@ -5139,28 +3850,6 @@ function TablesSection() {
               ))}
             </TableBody>
           </Table>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Tabela com Badges"
-              code={`{/* Helper function para badges de status */}
-const getStatusBadge = (status: string) => {
-  const statusMap = {
-    production: { label: "Em Produção", variant: "default" },
-    queue: { label: "Na Fila", variant: "secondary" },
-    finished: { label: "Finalizado", variant: "outline" },
-    delayed: { label: "Atrasado", variant: "destructive" },
-  };
-  const { label, variant } = statusMap[status];
-  return <Badge variant={variant}>{label}</Badge>;
-};
-
-{/* Na tabela */}
-<TableCell>{getStatusBadge(job.status)}</TableCell>`}
-            />
-          </div>
         </CardContent>
       </Card>
 
@@ -5212,33 +3901,6 @@ const getStatusBadge = (status: string) => {
               ))}
             </TableBody>
           </Table>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Tabela com Ações"
-              code={`<TableHead className="text-center">Ações</TableHead>
-
-<TableCell className="text-center">
-  <div className="flex items-center justify-center gap-2">
-    <Button variant="ghost" size="icon" className="h-8 w-8">
-      <Eye className="h-4 w-4" />
-    </Button>
-    <Button variant="ghost" size="icon" className="h-8 w-8">
-      <Edit className="h-4 w-4" />
-    </Button>
-    <Button 
-      variant="ghost" 
-      size="icon" 
-      className="h-8 w-8 text-destructive hover:text-destructive"
-    >
-      <Trash2 className="h-4 w-4" />
-    </Button>
-  </div>
-</TableCell>`}
-            />
-          </div>
         </CardContent>
       </Card>
 
@@ -5272,43 +3934,6 @@ const getStatusBadge = (status: string) => {
               ))}
             </TableBody>
           </Table>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Tabela com Seleção"
-              code={`<TableHeader>
-  <TableRow>
-    <TableHead className="w-[50px]">
-      <Checkbox 
-        checked={allSelected}
-        onCheckedChange={handleSelectAll}
-      />
-    </TableHead>
-    ...
-  </TableRow>
-</TableHeader>
-
-<TableBody>
-  {data.map((item) => (
-    <TableRow 
-      key={item.id} 
-      className="cursor-pointer"
-      data-state={selected.includes(item.id) ? "selected" : undefined}
-    >
-      <TableCell>
-        <Checkbox 
-          checked={selected.includes(item.id)}
-          onCheckedChange={() => handleSelect(item.id)}
-        />
-      </TableCell>
-      ...
-    </TableRow>
-  ))}
-</TableBody>`}
-            />
-          </div>
         </CardContent>
       </Card>
 
@@ -5403,33 +4028,6 @@ const getStatusBadge = (status: string) => {
               </PaginationItem>
             </PaginationContent>
           </Pagination>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Paginação"
-              code={`<Pagination>
-  <PaginationContent>
-    <PaginationItem>
-      <PaginationPrevious href="#" />
-    </PaginationItem>
-    <PaginationItem>
-      <PaginationLink href="#" isActive>1</PaginationLink>
-    </PaginationItem>
-    <PaginationItem>
-      <PaginationLink href="#">2</PaginationLink>
-    </PaginationItem>
-    <PaginationItem>
-      <PaginationEllipsis />
-    </PaginationItem>
-    <PaginationItem>
-      <PaginationNext href="#" />
-    </PaginationItem>
-  </PaginationContent>
-</Pagination>`}
-            />
-          </div>
         </CardContent>
       </Card>
 
@@ -5571,35 +4169,6 @@ function NavigationSection() {
               </BreadcrumbList>
             </Breadcrumb>
           </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Breadcrumb"
-              code={`<Breadcrumb>
-  <BreadcrumbList>
-    <BreadcrumbItem>
-      <BreadcrumbLink href="#">Home</BreadcrumbLink>
-    </BreadcrumbItem>
-    <BreadcrumbSeparator />
-    <BreadcrumbItem>
-      <BreadcrumbLink href="#">Categoria</BreadcrumbLink>
-    </BreadcrumbItem>
-    <BreadcrumbSeparator />
-    <BreadcrumbItem>
-      <BreadcrumbPage>Página Atual</BreadcrumbPage>
-    </BreadcrumbItem>
-  </BreadcrumbList>
-</Breadcrumb>
-
-{/* Com ícones */}
-<BreadcrumbLink href="#" className="flex items-center gap-1">
-  <Home className="h-4 w-4" />
-  Home
-</BreadcrumbLink>`}
-            />
-          </div>
         </CardContent>
       </Card>
 
@@ -5695,41 +4264,6 @@ function NavigationSection() {
                 <p className="text-sm text-muted-foreground">Lista de clientes</p>
               </TabsContent>
             </Tabs>
-          </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Tabs"
-              code={`<Tabs defaultValue="tab1">
-  <TabsList>
-    <TabsTrigger value="tab1">Aba 1</TabsTrigger>
-    <TabsTrigger value="tab2">Aba 2</TabsTrigger>
-    <TabsTrigger value="tab3">Aba 3</TabsTrigger>
-  </TabsList>
-  <TabsContent value="tab1">
-    Conteúdo da aba 1
-  </TabsContent>
-  <TabsContent value="tab2">
-    Conteúdo da aba 2
-  </TabsContent>
-</Tabs>
-
-{/* Com ícones */}
-<TabsTrigger value="settings" className="flex items-center gap-2">
-  <Settings className="h-4 w-4" />
-  Configurações
-</TabsTrigger>
-
-{/* Com gradiente ativo */}
-<TabsTrigger 
-  value="home" 
-  className="data-[state=active]:gradient-primary data-[state=active]:text-white"
->
-  Home
-</TabsTrigger>`}
-            />
           </div>
         </CardContent>
       </Card>
@@ -5901,41 +4435,6 @@ function NavigationSection() {
               </NavigationMenuList>
             </NavigationMenu>
           </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Navigation Menu"
-              code={`<NavigationMenu>
-  <NavigationMenuList>
-    {/* Link simples */}
-    <NavigationMenuItem>
-      <NavigationMenuLink className={navigationMenuTriggerStyle()} href="#">
-        Home
-      </NavigationMenuLink>
-    </NavigationMenuItem>
-
-    {/* Com dropdown */}
-    <NavigationMenuItem>
-      <NavigationMenuTrigger>Produtos</NavigationMenuTrigger>
-      <NavigationMenuContent>
-        <ul className="grid gap-3 p-4 w-[400px] md:grid-cols-2">
-          <li>
-            <NavigationMenuLink asChild>
-              <a href="#" className="block p-3 rounded-md hover:bg-accent">
-                <div className="text-sm font-medium">Título</div>
-                <p className="text-sm text-muted-foreground">Descrição</p>
-              </a>
-            </NavigationMenuLink>
-          </li>
-        </ul>
-      </NavigationMenuContent>
-    </NavigationMenuItem>
-  </NavigationMenuList>
-</NavigationMenu>`}
-            />
-          </div>
         </CardContent>
       </Card>
 
@@ -6040,31 +4539,6 @@ function AnimationsSection() {
               <p className="text-xs text-muted-foreground text-center">.animate-enter</p>
             </div>
           </div>
-          
-          {/* Code Examples */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={'<div className="animate-fade-in">\n  Conteúdo com fade in\n</div>'} 
-                label="Fade In"
-              />
-              <CodeBlock 
-                code={'<div className="animate-scale-in">\n  Conteúdo com scale in\n</div>'} 
-                label="Scale In"
-              />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={'<div className="animate-slide-in-right">\n  Slide da direita\n</div>'} 
-                label="Slide In Right"
-              />
-              <CodeBlock 
-                code={'<div className="animate-enter">\n  Fade + Scale combinados\n</div>'} 
-                label="Enter (Combined)"
-              />
-            </div>
-          </div>
         </CardContent>
       </Card>
 
@@ -6091,40 +4565,6 @@ function AnimationsSection() {
           <p className="text-xs text-muted-foreground mt-3">
             Classes: <code className="text-primary">.stagger-1</code> até <code className="text-primary">.stagger-6</code>
           </p>
-          
-          {/* Code Examples */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-            <CodeBlock 
-              code={'{items.map((item, index) => (\n  <div \n    key={item.id}\n    className={`animate-fade-in stagger-${index + 1}`}\n  >\n    {item.content}\n  </div>\n))}'} 
-              label="Lista com Stagger"
-            />
-          </div>
-          
-          {/* Code Examples */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={'<div className="hover-lift">\n  Eleva no hover\n</div>'} 
-                label="Hover Lift"
-              />
-              <CodeBlock 
-                code={'<div className="hover-scale">\n  Escala no hover\n</div>'} 
-                label="Hover Scale"
-              />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={'<div className="hover-glow">\n  Brilha no hover\n</div>'} 
-                label="Hover Glow"
-              />
-              <CodeBlock 
-                code={'<Card className="card-interactive">\n  Card interativo\n</Card>'} 
-                label="Card Interactive"
-              />
-            </div>
-          </div>
         </CardContent>
       </Card>
 
@@ -6165,21 +4605,6 @@ function AnimationsSection() {
                 <span className="text-sm font-medium">Card Interactive</span>
               </div>
               <p className="text-xs text-muted-foreground text-center">.card-interactive</p>
-            </div>
-          </div>
-          
-          {/* Code Examples */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={'<div className="bg-primary glow-primary">\n  Glow Primary\n</div>'} 
-                label="Glow Primary"
-              />
-              <CodeBlock 
-                code={'<div className="bg-success glow-success">\n  Glow Success\n</div>'} 
-                label="Glow Success"
-              />
             </div>
           </div>
         </CardContent>
@@ -6229,51 +4654,6 @@ function AnimationsSection() {
                 <span className="text-sm font-medium text-foreground">Warning</span>
               </div>
               <p className="text-xs text-muted-foreground text-center">.glow-warning</p>
-            </div>
-          </div>
-          
-          {/* Code Examples */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={'<div className="xp-bar xp-bar-glow">\n  Barra de XP\n</div>'} 
-                label="XP Bar"
-              />
-              <CodeBlock 
-                code={'<div className="streak-fire">\n  <Flame /> 7\n</div>'} 
-                label="Streak Fire"
-              />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={'<div className="coin-shine">\n  <Coins />\n</div>'} 
-                label="Coin Shine"
-              />
-              <CodeBlock 
-                code={'<div className="animate-level-up">\n  LEVEL UP!\n</div>'} 
-                label="Level Up"
-              />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={'<div className="achievement-unlock">\n  <Trophy /> Conquista!\n</div>'} 
-                label="Achievement Unlock"
-              />
-              <CodeBlock 
-                code={'<div className="points-pop">\n  +100\n</div>'} 
-                label="Points Pop"
-              />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={'<div className="rank-gold">\n  <Trophy />\n</div>'} 
-                label="Rank Gold"
-              />
-              <CodeBlock 
-                code={'<div className="animate-float">\n  <Sparkles />\n</div>'} 
-                label="Float Animation"
-              />
             </div>
           </div>
         </CardContent>
@@ -6415,708 +4795,6 @@ function AnimationsSection() {
               <p className="text-xs text-muted-foreground">Efeito de pulsação contínua ideal para CTAs e notificações</p>
             </div>
           </div>
-          
-          {/* Code Examples */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-            <CodeBlock 
-              code={'<div className="pulse-glow">\n  <Zap /> Ação importante\n</div>'} 
-              label="Pulse Glow"
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* New Interactive Animations */}
-      <Card className="card-interactive">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" />
-            Novas Animações Interativas
-            <Badge className="ml-2 bg-primary/20 text-primary border-primary/30">Novo</Badge>
-          </CardTitle>
-          <CardDescription>Animações importadas do projeto TASK GIFTS - clique para testar</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-8">
-          {/* Bounce In */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Bounce In</h4>
-            <div className="flex items-center gap-6">
-              <div key={animationKey + 10} className="h-20 w-20 rounded-xl bg-primary flex items-center justify-center animate-bounce-in text-primary-foreground font-bold">
-                Bounce
-              </div>
-              <div className="space-y-1">
-                <p className="text-sm font-medium">Entrada com efeito elástico</p>
-                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.animate-bounce-in</code></p>
-                <p className="text-xs text-muted-foreground">Ideal para cards e modais aparecendo</p>
-              </div>
-            </div>
-            <CodeBlock 
-              code={'<div className="animate-bounce-in">\n  Conteúdo com bounce\n</div>'} 
-              label="Bounce In"
-            />
-          </div>
-
-          {/* Wiggle */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Wiggle</h4>
-            <div className="flex items-center gap-6">
-              <Button 
-                variant="outline" 
-                className="wiggle-infinite border-warning text-warning hover:bg-warning/10"
-              >
-                <AlertTriangle className="h-4 w-4 mr-2" />
-                Atenção!
-              </Button>
-              <div className="space-y-1">
-                <p className="text-sm font-medium">Balanço para chamar atenção</p>
-                <p className="text-xs text-muted-foreground">Classes: <code className="text-primary">.wiggle</code> (único) ou <code className="text-primary">.wiggle-infinite</code></p>
-                <p className="text-xs text-muted-foreground">Ideal para alertas e badges urgentes</p>
-              </div>
-            </div>
-            <CodeBlock 
-              code={'<Badge className="wiggle-infinite">\n  Urgente\n</Badge>'} 
-              label="Wiggle Infinite"
-            />
-          </div>
-
-          {/* Pulse Ring */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Pulse Ring</h4>
-            <div className="flex items-center gap-6">
-              <div className="relative flex items-center gap-3">
-                <span className="h-3 w-3 rounded-full bg-success pulse-ring" />
-                <span className="text-sm font-medium text-success">Online</span>
-              </div>
-              <div className="space-y-1">
-                <p className="text-sm font-medium">Anel pulsante com ondas</p>
-                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.pulse-ring</code></p>
-                <p className="text-xs text-muted-foreground">Ideal para indicadores de status online/conectado</p>
-              </div>
-            </div>
-            <CodeBlock 
-              code={'<span className="h-3 w-3 rounded-full bg-success pulse-ring" />'} 
-              label="Pulse Ring"
-            />
-          </div>
-
-          {/* Bounce Attention */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Bounce Attention</h4>
-            <div className="flex items-center gap-6">
-              <div className="p-3 rounded-xl bg-destructive/20 animate-bounce-attention">
-                <AlertCircle className="h-6 w-6 text-destructive" />
-              </div>
-              <div className="space-y-1">
-                <p className="text-sm font-medium">Pulo suave para atenção</p>
-                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.animate-bounce-attention</code></p>
-                <p className="text-xs text-muted-foreground">Ideal para ícones de alertas críticos</p>
-              </div>
-            </div>
-            <CodeBlock 
-              code={'<div className="animate-bounce-attention">\n  <AlertIcon />\n</div>'} 
-              label="Bounce Attention"
-            />
-          </div>
-
-          {/* Pop */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Pop</h4>
-            <div className="flex items-center gap-6">
-              <div key={animationKey + 11} className="animate-pop">
-                <Badge className="bg-success text-success-foreground">
-                  <CheckCircle className="h-3 w-3 mr-1" />
-                  Sucesso
-                </Badge>
-              </div>
-              <div className="space-y-1">
-                <p className="text-sm font-medium">Entrada com elasticidade rápida</p>
-                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.animate-pop</code></p>
-                <p className="text-xs text-muted-foreground">Ideal para badges e notificações que mudam</p>
-              </div>
-            </div>
-            <CodeBlock 
-              code={'<Badge className="animate-pop">\n  Novo!\n</Badge>'} 
-              label="Pop"
-            />
-          </div>
-
-          {/* Press Scale */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Press Scale (Feedback Tátil)</h4>
-            <div className="flex items-center gap-6">
-              <Button className="press-scale">
-                Clique e segure
-              </Button>
-              <div className="space-y-1">
-                <p className="text-sm font-medium">Escala ao pressionar</p>
-                <p className="text-xs text-muted-foreground">Classe: <code className="text-primary">.press-scale</code></p>
-                <p className="text-xs text-muted-foreground">Já aplicado em todos os botões por padrão</p>
-              </div>
-            </div>
-            <CodeBlock 
-              code={'<button className="press-scale">\n  Botão com feedback\n</button>'} 
-              label="Press Scale"
-            />
-          </div>
-
-          {/* Interactive Demo */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Demo Interativo</h4>
-            <p className="text-xs text-muted-foreground mb-4">Clique no botão "Replay Animações" acima para ver todas as animações novamente</p>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-              <div key={animationKey + 20} className="h-16 rounded-lg bg-primary/20 flex items-center justify-center animate-bounce-in text-xs font-medium" style={{ animationDelay: '0s' }}>
-                bounce-in
-              </div>
-              <div className="h-16 rounded-lg bg-warning/20 flex items-center justify-center text-xs font-medium wiggle-infinite">
-                wiggle
-              </div>
-              <div className="h-16 rounded-lg bg-success/20 flex items-center justify-center text-xs font-medium">
-                <span className="h-2 w-2 rounded-full bg-success pulse-ring mr-2" />
-                pulse-ring
-              </div>
-              <div className="h-16 rounded-lg bg-destructive/20 flex items-center justify-center text-xs font-medium animate-bounce-attention">
-                bounce-att
-              </div>
-              <div key={animationKey + 21} className="h-16 rounded-lg bg-info/20 flex items-center justify-center text-xs font-medium animate-pop" style={{ animationDelay: '0.2s' }}>
-                pop
-              </div>
-              <div className="h-16 rounded-lg bg-muted flex items-center justify-center text-xs font-medium press-scale cursor-pointer hover:bg-muted/80 active:scale-95">
-                press-scale
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Componentes com animate-bounce-in */}
-      <Card className="card-interactive">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Layers className="h-5 w-5 text-primary" />
-            Componentes com Bounce-In
-            <Badge className="ml-2 bg-success/20 text-success border-success/30">Integrado</Badge>
-          </CardTitle>
-          <CardDescription>16 componentes UI com bounce-in + 3 sub-menus + Collapsible com accordion</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <Alert className="border-info bg-info/10">
-            <Info className="h-4 w-4 text-info" />
-            <AlertTitle className="text-info">Animação Automática</AlertTitle>
-            <AlertDescription>
-              Os componentes abaixo já possuem <code className="text-primary">.animate-bounce-in</code> aplicado automaticamente ao abrir.
-            </AlertDescription>
-          </Alert>
-
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {/* Dialog */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-primary/20 flex items-center justify-center">
-                  <Square className="h-4 w-4 text-primary" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Dialog</h4>
-                  <p className="text-xs text-muted-foreground">Modais e diálogos</p>
-                </div>
-              </div>
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button variant="outline" size="sm" className="w-full">
-                    <Eye className="h-3 w-3 mr-2" />
-                    Testar Dialog
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Dialog com Bounce-In</DialogTitle>
-                    <DialogDescription>
-                      Este modal aparece com animação elástica suave.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <p className="text-sm text-muted-foreground">
-                    A animação <code className="text-primary">animate-bounce-in</code> é aplicada automaticamente.
-                  </p>
-                </DialogContent>
-              </Dialog>
-            </div>
-
-            {/* Popover */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-info/20 flex items-center justify-center">
-                  <MessageSquare className="h-4 w-4 text-info" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Popover</h4>
-                  <p className="text-xs text-muted-foreground">Painéis flutuantes</p>
-                </div>
-              </div>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" size="sm" className="w-full">
-                    <Eye className="h-3 w-3 mr-2" />
-                    Testar Popover
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent>
-                  <p className="text-sm">Popover com bounce-in!</p>
-                </PopoverContent>
-              </Popover>
-            </div>
-
-            {/* Tooltip */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-warning/20 flex items-center justify-center">
-                  <HelpCircle className="h-4 w-4 text-warning" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Tooltip</h4>
-                  <p className="text-xs text-muted-foreground">Dicas de contexto</p>
-                </div>
-              </div>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button variant="outline" size="sm" className="w-full">
-                      <Eye className="h-3 w-3 mr-2" />
-                      Passe o mouse
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Tooltip com bounce-in!</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </div>
-
-            {/* Dropdown Menu */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-success/20 flex items-center justify-center">
-                  <Menu className="h-4 w-4 text-success" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Dropdown Menu</h4>
-                  <p className="text-xs text-muted-foreground">Menus suspensos</p>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Abra qualquer dropdown para ver a animação bounce-in.
-              </p>
-            </div>
-
-            {/* Hover Card */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-destructive/20 flex items-center justify-center">
-                  <MousePointer2 className="h-4 w-4 text-destructive" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Hover Card</h4>
-                  <p className="text-xs text-muted-foreground">Cards ao passar o mouse</p>
-                </div>
-              </div>
-              <HoverCard>
-                <HoverCardTrigger asChild>
-                  <Button variant="outline" size="sm" className="w-full">
-                    <Eye className="h-3 w-3 mr-2" />
-                    Hover aqui
-                  </Button>
-                </HoverCardTrigger>
-                <HoverCardContent>
-                  <p className="text-sm font-medium">Hover Card</p>
-                  <p className="text-xs text-muted-foreground">Com bounce-in suave!</p>
-                </HoverCardContent>
-              </HoverCard>
-            </div>
-
-            {/* Drawer */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-muted flex items-center justify-center">
-                  <ChevronUp className="h-4 w-4 text-foreground" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Drawer</h4>
-                  <p className="text-xs text-muted-foreground">Painéis deslizantes</p>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Drawer bottom sheet também usa bounce-in.
-              </p>
-            </div>
-
-            {/* Alert */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-warning/20 flex items-center justify-center">
-                  <AlertCircle className="h-4 w-4 text-warning" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Alert</h4>
-                  <p className="text-xs text-muted-foreground">Mensagens de alerta</p>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Alertas aparecem com bounce-in para chamar atenção.
-              </p>
-            </div>
-
-            {/* Alert Dialog */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-destructive/20 flex items-center justify-center">
-                  <AlertTriangle className="h-4 w-4 text-destructive" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Alert Dialog</h4>
-                  <p className="text-xs text-muted-foreground">Confirmações críticas</p>
-                </div>
-              </div>
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="outline" size="sm" className="w-full">
-                    <Eye className="h-3 w-3 mr-2" />
-                    Testar AlertDialog
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>AlertDialog com Bounce-In</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Este diálogo de confirmação aparece com animação elástica.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction>Confirmar</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </div>
-
-            {/* Sheet */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-info/20 flex items-center justify-center">
-                  <Layers className="h-4 w-4 text-info" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Sheet</h4>
-                  <p className="text-xs text-muted-foreground">Painéis laterais</p>
-                </div>
-              </div>
-              <Sheet>
-                <SheetTrigger asChild>
-                  <Button variant="outline" size="sm" className="w-full">
-                    <Eye className="h-3 w-3 mr-2" />
-                    Testar Sheet
-                  </Button>
-                </SheetTrigger>
-                <SheetContent>
-                  <SheetHeader>
-                    <SheetTitle>Sheet com Bounce-In</SheetTitle>
-                    <SheetDescription>
-                      Painel lateral com animação elástica ao abrir.
-                    </SheetDescription>
-                  </SheetHeader>
-                </SheetContent>
-              </Sheet>
-            </div>
-
-            {/* Context Menu */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-primary/20 flex items-center justify-center">
-                  <MoreHorizontal className="h-4 w-4 text-primary" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Context Menu</h4>
-                  <p className="text-xs text-muted-foreground">Menu de contexto</p>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Clique direito em elementos para ver o bounce-in no menu.
-              </p>
-            </div>
-
-            {/* Menubar */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-info/20 flex items-center justify-center">
-                  <Menu className="h-4 w-4 text-info" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Menubar</h4>
-                  <p className="text-xs text-muted-foreground">Barra de menu</p>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Menus e sub-menus com bounce-in.
-              </p>
-            </div>
-
-            {/* NavigationMenu */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-success/20 flex items-center justify-center">
-                  <Navigation className="h-4 w-4 text-success" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">NavigationMenu</h4>
-                  <p className="text-xs text-muted-foreground">Menu de navegação</p>
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Conteúdo de navegação com bounce-in.
-              </p>
-            </div>
-
-            {/* Select */}
-            <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-md bg-warning/20 flex items-center justify-center">
-                  <ChevronDown className="h-4 w-4 text-warning" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold">Select</h4>
-                  <p className="text-xs text-muted-foreground">Dropdown de seleção</p>
-                </div>
-              </div>
-              <Select>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Testar Select" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1">Opção 1</SelectItem>
-                  <SelectItem value="2">Opção 2</SelectItem>
-                  <SelectItem value="3">Opção 3</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          {/* Sub-menus section */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Sub-menus (também com bounce-in)</h4>
-            <div className="flex flex-wrap gap-2">
-              <Badge variant="outline" className="text-xs">MenubarSubContent</Badge>
-              <Badge variant="outline" className="text-xs">DropdownMenuSubContent</Badge>
-              <Badge variant="outline" className="text-xs">ContextMenuSubContent</Badge>
-            </div>
-          </div>
-
-          {/* Collapsible section */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Animação de Expansão (Accordion)</h4>
-            <div className="flex items-center gap-4">
-              <Badge className="bg-secondary text-secondary-foreground">Collapsible</Badge>
-              <Badge className="bg-secondary text-secondary-foreground">Accordion</Badge>
-              <span className="text-xs text-muted-foreground">Usam animate-accordion-down/up</span>
-            </div>
-          </div>
-
-          {/* Code Example */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Como foi implementado</h4>
-            <CodeBlock 
-              code={`// Componentes flutuantes (16 total)
-// Dialog, AlertDialog, Popover, Tooltip, DropdownMenu,
-// HoverCard, Drawer, Alert, Sheet, ContextMenu,
-// Menubar, NavigationMenu, Select
-
-// Padrão: data-[state=open]:animate-bounce-in
-<DialogContent className={cn(
-  "... data-[state=open]:animate-bounce-in ...",
-  className
-)}>
-
-// Sub-menus (3 total)
-// MenubarSubContent, DropdownMenuSubContent, ContextMenuSubContent
-<DropdownMenuSubContent className={cn(
-  "... data-[state=open]:animate-bounce-in ...",
-  className
-)}>
-
-// Componentes de expansão
-// Collapsible, Accordion
-<CollapsibleContent className={cn(
-  "... data-[state=open]:animate-accordion-down ...",
-  "... data-[state=closed]:animate-accordion-up ...",
-  className
-)}>`} 
-              label="Implementação - 16 bounce-in + 3 sub-menus + 2 accordion"
-            />
-          </div>
-
-          {/* Benefits */}
-          <div className="grid gap-3 md:grid-cols-3 pt-4 border-t border-border">
-            <div className="p-3 rounded-lg bg-success/10 border border-success/20">
-              <div className="flex items-center gap-2 mb-1">
-                <CheckCircle className="h-4 w-4 text-success" />
-                <h5 className="text-sm font-medium text-success">Feedback Visual</h5>
-              </div>
-              <p className="text-xs text-muted-foreground">Entradas dinâmicas criam sensação de responsividade</p>
-            </div>
-            <div className="p-3 rounded-lg bg-info/10 border border-info/20">
-              <div className="flex items-center gap-2 mb-1">
-                <Zap className="h-4 w-4 text-info" />
-                <h5 className="text-sm font-medium text-info">Performance</h5>
-              </div>
-              <p className="text-xs text-muted-foreground">Animação leve usando transforms e opacity</p>
-            </div>
-            <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
-              <div className="flex items-center gap-2 mb-1">
-                <Sparkles className="h-4 w-4 text-primary" />
-                <h5 className="text-sm font-medium text-primary">Consistência</h5>
-              </div>
-              <p className="text-xs text-muted-foreground">Mesma animação em todos os componentes flutuantes</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Accessibility - Reduced Motion */}
-      <Card className="card-interactive border-warning/30">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Pause className="h-5 w-5 text-warning" />
-            Acessibilidade - Reduced Motion
-            <Badge className="ml-2 bg-warning/20 text-warning border-warning/30">A11y</Badge>
-          </CardTitle>
-          <CardDescription>Suporte a usuários que preferem menos movimento nas animações</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <Alert className="border-warning bg-warning/10">
-            <AlertTriangle className="h-4 w-4 text-warning" />
-            <AlertTitle className="text-warning">Importante para Acessibilidade</AlertTitle>
-            <AlertDescription>
-              Algumas pessoas têm sensibilidade a animações e podem experienciar náuseas, tonturas ou desconforto. 
-              O sistema respeita automaticamente a preferência <code className="text-primary">prefers-reduced-motion</code>.
-            </AlertDescription>
-          </Alert>
-
-          {/* Como funciona */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Como Funciona</h4>
-            <div className="grid gap-3 md:grid-cols-2">
-              <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-                <h5 className="text-sm font-medium flex items-center gap-2">
-                  <Settings className="h-4 w-4 text-muted-foreground" />
-                  Preferência do Sistema
-                </h5>
-                <p className="text-xs text-muted-foreground">
-                  Quando o usuário ativa "Reduzir Movimento" nas configurações do sistema operacional, 
-                  todas as animações são automaticamente desabilitadas via CSS media query.
-                </p>
-              </div>
-              <div className="p-4 rounded-lg border border-border bg-muted/30 space-y-2">
-                <h5 className="text-sm font-medium flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-muted-foreground" />
-                  Toggle de Simulação
-                </h5>
-                <p className="text-xs text-muted-foreground">
-                  Use o toggle "Simular Reduced Motion" no topo desta página para testar 
-                  como a interface se comporta sem animações.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Classes Utilitárias */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Classes Utilitárias</h4>
-            <div className="grid gap-3">
-              <CodeBlock 
-                code={'/* Aplicar apenas quando motion é seguro */\n.motion-safe-only {\n  @media (prefers-reduced-motion: reduce) {\n    animation: none !important;\n    transition: none !important;\n  }\n}'} 
-                label=".motion-safe-only"
-              />
-              <CodeBlock 
-                code={'/* Forçar animação mesmo com reduced-motion */\n.motion-reduce-override {\n  animation-duration: inherit !important;\n  transition-duration: inherit !important;\n}'} 
-                label=".motion-reduce-override (usar com cuidado)"
-              />
-              <CodeBlock 
-                code={'/* Estilos alternativos quando motion é reduzido */\n.reduced-motion-visible {\n  /* Garante visibilidade sem animação */\n  opacity: 1 !important;\n  visibility: visible !important;\n}\n\n.reduced-motion-border {\n  /* Destaque via borda ao invés de animação */\n  border: 2px solid hsl(var(--primary)) !important;\n}'} 
-                label="Estilos Alternativos"
-              />
-            </div>
-          </div>
-
-          {/* O que é desabilitado */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">O que é Desabilitado</h4>
-            <div className="grid gap-2 md:grid-cols-3">
-              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
-                <h5 className="text-xs font-semibold text-destructive mb-2">Animações de Entrada</h5>
-                <ul className="text-xs text-muted-foreground space-y-1">
-                  <li>• animate-fade-in</li>
-                  <li>• animate-scale-in</li>
-                  <li>• animate-bounce-in</li>
-                  <li>• animate-slide-in-*</li>
-                </ul>
-              </div>
-              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
-                <h5 className="text-xs font-semibold text-destructive mb-2">Animações Contínuas</h5>
-                <ul className="text-xs text-muted-foreground space-y-1">
-                  <li>• animate-pulse</li>
-                  <li>• animate-float</li>
-                  <li>• pulse-ring</li>
-                  <li>• wiggle-infinite</li>
-                </ul>
-              </div>
-              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
-                <h5 className="text-xs font-semibold text-destructive mb-2">Efeitos Hover</h5>
-                <ul className="text-xs text-muted-foreground space-y-1">
-                  <li>• hover-lift</li>
-                  <li>• hover-scale</li>
-                  <li>• hover-glow</li>
-                  <li>• glow-* effects</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          {/* Boas Práticas */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Boas Práticas</h4>
-            <div className="grid gap-3 md:grid-cols-2">
-              <div className="p-3 rounded-lg bg-success/10 border border-success/20">
-                <div className="flex items-center gap-2 mb-2">
-                  <Check className="h-4 w-4 text-success" />
-                  <h5 className="text-sm font-medium text-success">Fazer</h5>
-                </div>
-                <ul className="text-xs text-muted-foreground space-y-1">
-                  <li>• Usar CSS transforms (performático)</li>
-                  <li>• Manter animações opcionais</li>
-                  <li>• Fornecer alternativas estáticas</li>
-                  <li>• Testar com reduced-motion ativo</li>
-                </ul>
-              </div>
-              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
-                <div className="flex items-center gap-2 mb-2">
-                  <X className="h-4 w-4 text-destructive" />
-                  <h5 className="text-sm font-medium text-destructive">Evitar</h5>
-                </div>
-                <ul className="text-xs text-muted-foreground space-y-1">
-                  <li>• Animações que obscurecem conteúdo</li>
-                  <li>• Flashings rápidos (&lt; 3 por segundo)</li>
-                  <li>• Movimento parallax intenso</li>
-                  <li>• Animações obrigatórias para funcionalidade</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          {/* Implementação */}
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Implementação no Código</h4>
-            <CodeBlock 
-              code={'// Detectar preferência do sistema em React\nconst [prefersReducedMotion, setPrefersReducedMotion] = useState(false);\n\nuseEffect(() => {\n  const mediaQuery = window.matchMedia(\'(prefers-reduced-motion: reduce)\');\n  setPrefersReducedMotion(mediaQuery.matches);\n  \n  const handler = (e) => setPrefersReducedMotion(e.matches);\n  mediaQuery.addEventListener(\'change\', handler);\n  return () => mediaQuery.removeEventListener(\'change\', handler);\n}, []);\n\n// Uso condicional\n<div className={prefersReducedMotion ? \'\' : \'animate-bounce-in\'}>\n  Conteúdo\n</div>'} 
-              label="Detecção em React"
-            />
-          </div>
         </CardContent>
       </Card>
     </div>
@@ -7180,45 +4858,6 @@ function FeedbackSection() {
                 </AlertDescription>
               </Alert>
             </div>
-          </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Alert"
-              code={`{/* Default */}
-<Alert>
-  <Info className="h-4 w-4" />
-  <AlertTitle>Informação</AlertTitle>
-  <AlertDescription>
-    Mensagem informativa aqui.
-  </AlertDescription>
-</Alert>
-
-{/* Destructive */}
-<Alert variant="destructive">
-  <AlertCircle className="h-4 w-4" />
-  <AlertTitle>Erro</AlertTitle>
-  <AlertDescription>
-    Ocorreu um erro.
-  </AlertDescription>
-</Alert>
-
-{/* Custom Success */}
-<Alert className="border-success bg-success/10">
-  <CheckCircle className="h-4 w-4 text-success" />
-  <AlertTitle className="text-success">Sucesso</AlertTitle>
-  <AlertDescription>Operação realizada!</AlertDescription>
-</Alert>
-
-{/* Custom Warning */}
-<Alert className="border-warning bg-warning/10">
-  <AlertTriangle className="h-4 w-4 text-warning" />
-  <AlertTitle className="text-warning">Atenção</AlertTitle>
-  <AlertDescription>Verifique antes de prosseguir.</AlertDescription>
-</Alert>`}
-            />
           </div>
         </CardContent>
       </Card>
@@ -7303,41 +4942,6 @@ function FeedbackSection() {
               </Button>
             </div>
           </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Toast (Sonner)"
-              code={`import { toast } from "sonner";
-
-{/* Variantes básicas */}
-toast("Mensagem padrão", { description: "Descrição opcional" });
-toast.success("Sucesso!", { description: "Operação completada." });
-toast.error("Erro!", { description: "Algo deu errado." });
-toast.warning("Atenção!", { description: "Verifique esta ação." });
-toast.info("Informação", { description: "Detalhes importantes." });
-
-{/* Com ação */}
-toast("Confirmar?", {
-  description: "Deseja continuar?",
-  action: {
-    label: "Confirmar",
-    onClick: () => toast.success("Confirmado!")
-  }
-});
-
-{/* Promise (loading -> success/error) */}
-toast.promise(
-  fetch("/api/save"),
-  {
-    loading: "Salvando...",
-    success: "Dados salvos!",
-    error: "Erro ao salvar",
-  }
-);`}
-            />
-          </div>
         </CardContent>
       </Card>
 
@@ -7421,40 +5025,6 @@ toast.promise(
                 </div>
               ))}
             </div>
-          </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Skeleton"
-              code={`{/* Linha de texto */}
-<Skeleton className="h-4 w-[250px]" />
-
-{/* Avatar circular */}
-<Skeleton className="h-12 w-12 rounded-full" />
-
-{/* Botão */}
-<Skeleton className="h-8 w-24 rounded-md" />
-
-{/* Card Skeleton */}
-<div className="border rounded-lg p-4 space-y-3">
-  <div className="flex items-center gap-3">
-    <Skeleton className="h-10 w-10 rounded-full" />
-    <div className="space-y-2">
-      <Skeleton className="h-4 w-[150px]" />
-      <Skeleton className="h-3 w-[100px]" />
-    </div>
-  </div>
-  <Skeleton className="h-4 w-full" />
-  <Skeleton className="h-4 w-[80%]" />
-</div>
-
-{/* Múltiplas linhas */}
-{[1, 2, 3].map((i) => (
-  <Skeleton key={i} className="h-4 w-full" />
-))}`}
-            />
           </div>
         </CardContent>
       </Card>
@@ -7581,36 +5151,6 @@ function LoadingSection() {
               </div>
             </div>
           </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Spinners"
-              code={`{/* Spinner básico com Lucide */}
-<Loader2 className="h-6 w-6 animate-spin text-primary" />
-
-{/* Tamanhos */}
-<Loader2 className="h-4 w-4 animate-spin" />  {/* Small */}
-<Loader2 className="h-8 w-8 animate-spin" />  {/* Large */}
-<Loader2 className="h-12 w-12 animate-spin" /> {/* XL */}
-
-{/* Cores */}
-<Loader2 className="animate-spin text-success" />
-<Loader2 className="animate-spin text-warning" />
-<Loader2 className="animate-spin text-destructive" />
-
-{/* CSS Border Spinner */}
-<div className="h-6 w-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-
-{/* Dots Bounce */}
-<div className="flex gap-1">
-  <div className="h-2 w-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "0ms" }} />
-  <div className="h-2 w-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "150ms" }} />
-  <div className="h-2 w-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: "300ms" }} />
-</div>`}
-            />
-          </div>
         </CardContent>
       </Card>
 
@@ -7699,36 +5239,6 @@ function LoadingSection() {
               </div>
               <p className="text-xs text-muted-foreground">Para operações sem tempo definido</p>
             </div>
-          </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Progress Bars"
-              code={`{/* Básico */}
-<Progress value={50} />
-
-{/* Com label */}
-<div className="space-y-1">
-  <div className="flex justify-between text-xs">
-    <span>50%</span>
-    <span className="text-muted-foreground">Processando</span>
-  </div>
-  <Progress value={50} />
-</div>
-
-{/* Animado com estado */}
-const [progress, setProgress] = useState(0);
-
-<Progress value={progress} className="transition-all duration-200" />
-
-{/* Variantes */}
-<Progress value={75} variant="xp" />
-<Progress value={50} variant="success" />
-<Progress value={30} variant="warning" />
-<Progress value={80} variant="destructive" />`}
-            />
           </div>
         </CardContent>
       </Card>
@@ -7829,44 +5339,6 @@ const [progress, setProgress] = useState(0);
               </Button>
             </div>
           </div>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Button Loading States"
-              code={`{/* Botão com loading */}
-<Button disabled>
-  <Loader2 className="h-4 w-4 animate-spin" />
-  Carregando...
-</Button>
-
-{/* Toggle loading com estado */}
-const [isLoading, setIsLoading] = useState(false);
-
-<Button 
-  disabled={isLoading}
-  onClick={handleAction}
->
-  {isLoading ? (
-    <>
-      <Loader2 className="h-4 w-4 animate-spin" />
-      Processando...
-    </>
-  ) : (
-    <>
-      <Save className="h-4 w-4" />
-      Salvar
-    </>
-  )}
-</Button>
-
-{/* Icon button loading */}
-<Button size="icon" disabled>
-  <Loader2 className="h-4 w-4 animate-spin" />
-</Button>`}
-            />
-          </div>
         </CardContent>
       </Card>
 
@@ -7895,32 +5367,6 @@ const [isLoading, setIsLoading] = useState(false);
           <p className="text-xs text-muted-foreground">
             Use este padrão para carregamentos que ocupam a tela inteira ou seções grandes.
           </p>
-
-          {/* Code Examples */}
-          <div className="space-y-4 pt-4 border-t">
-            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
-            <CodeBlock
-              label="Full Page Loading"
-              code={`{/* Spinner circular duplo */}
-<div className="flex flex-col items-center justify-center space-y-4">
-  <div className="relative">
-    <div className="h-16 w-16 rounded-full border-4 border-muted" />
-    <div className="absolute top-0 left-0 h-16 w-16 rounded-full border-4 border-primary border-t-transparent animate-spin" />
-  </div>
-  <div className="space-y-2 text-center">
-    <p className="text-sm font-medium">Carregando dados...</p>
-    <p className="text-xs text-muted-foreground">Por favor, aguarde</p>
-  </div>
-</div>
-
-{/* Overlay de loading */}
-{isLoading && (
-  <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center">
-    <Loader2 className="h-12 w-12 animate-spin text-primary" />
-  </div>
-)}`}
-            />
-          </div>
         </CardContent>
       </Card>
     </div>
@@ -7965,47 +5411,6 @@ function EmptyStatesSection() {
                   Sua busca não retornou resultados. Tente outros termos.
                 </p>
               </div>
-            </div>
-          </div>
-
-          {/* Code Examples */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={`<div className="border rounded-lg p-8 bg-background/50 
-  flex flex-col items-center justify-center 
-  text-center space-y-4">
-  <div className="h-16 w-16 rounded-full bg-muted 
-    flex items-center justify-center">
-    <Package className="h-8 w-8 text-muted-foreground" />
-  </div>
-  <div className="space-y-1">
-    <h3 className="font-medium">Nenhum item</h3>
-    <p className="text-sm text-muted-foreground">
-      Não há itens para exibir.
-    </p>
-  </div>
-</div>`} 
-                label="Sem Dados (Básico)"
-              />
-              <CodeBlock 
-                code={`<div className="border rounded-lg p-8 bg-background/50 
-  flex flex-col items-center justify-center 
-  text-center space-y-4">
-  <div className="h-16 w-16 rounded-full bg-muted 
-    flex items-center justify-center">
-    <Search className="h-8 w-8 text-muted-foreground" />
-  </div>
-  <div className="space-y-1">
-    <h3 className="font-medium">Nenhum resultado</h3>
-    <p className="text-sm text-muted-foreground">
-      Tente outros termos.
-    </p>
-  </div>
-</div>`} 
-                label="Sem Resultados de Busca"
-              />
             </div>
           </div>
         </CardContent>
@@ -8073,73 +5478,6 @@ function EmptyStatesSection() {
               </Button>
             </div>
           </div>
-
-          {/* Code Examples */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              <CodeBlock 
-                code={`<div className="border rounded-lg p-6 bg-background/50 
-  flex flex-col items-center text-center space-y-4">
-  <div className="h-14 w-14 rounded-full bg-primary/10 
-    flex items-center justify-center">
-    <Calendar className="h-7 w-7 text-primary" />
-  </div>
-  <div className="space-y-1">
-    <h3 className="font-medium">Nenhum job</h3>
-    <p className="text-sm text-muted-foreground">
-      Comece criando seu primeiro job.
-    </p>
-  </div>
-  <Button variant="gradient" size="sm">
-    <Plus className="h-4 w-4" />
-    Criar Job
-  </Button>
-</div>`} 
-                label="Com Botão Primário"
-              />
-              <CodeBlock 
-                code={`<div className="border rounded-lg p-6 bg-background/50 
-  flex flex-col items-center text-center space-y-4">
-  <div className="h-14 w-14 rounded-full bg-info/10 
-    flex items-center justify-center">
-    <MessageSquare className="h-7 w-7 text-info" />
-  </div>
-  <div className="space-y-1">
-    <h3 className="font-medium">Sem conversas</h3>
-    <p className="text-sm text-muted-foreground">
-      Inicie uma conversa.
-    </p>
-  </div>
-  <Button variant="outline" size="sm">
-    <MessageSquare className="h-4 w-4" />
-    Nova Conversa
-  </Button>
-</div>`} 
-                label="Com Botão Outline"
-              />
-              <CodeBlock 
-                code={`<div className="border rounded-lg p-6 bg-background/50 
-  flex flex-col items-center text-center space-y-4">
-  <div className="h-14 w-14 rounded-full bg-success/10 
-    flex items-center justify-center">
-    <Bell className="h-7 w-7 text-success" />
-  </div>
-  <div className="space-y-1">
-    <h3 className="font-medium">Tudo em dia!</h3>
-    <p className="text-sm text-muted-foreground">
-      Sem notificações pendentes.
-    </p>
-  </div>
-  <Button variant="ghost" size="sm">
-    <Settings className="h-4 w-4" />
-    Configurar
-  </Button>
-</div>`} 
-                label="Estado Positivo"
-              />
-            </div>
-          </div>
         </CardContent>
       </Card>
 
@@ -8197,63 +5535,6 @@ function EmptyStatesSection() {
                 <RefreshCw className="h-4 w-4" />
                 Tentar Novamente
               </Button>
-            </div>
-          </div>
-
-          {/* Code Examples */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={`<div className="border rounded-xl p-8 
-  bg-gradient-to-br from-primary/5 to-transparent 
-  flex flex-col items-center text-center space-y-6">
-  <div className="relative">
-    <div className="h-24 w-24 rounded-full 
-      bg-gradient-to-br from-primary/20 to-primary/5 
-      flex items-center justify-center">
-      <Wand2 className="h-12 w-12 text-primary" />
-    </div>
-    <div className="absolute -top-1 -right-1 h-6 w-6 
-      rounded-full bg-success flex items-center justify-center">
-      <Sparkles className="h-3 w-3 text-success-foreground" />
-    </div>
-  </div>
-  <div className="space-y-2 max-w-xs">
-    <h3 className="text-lg font-semibold">Bem-vindo!</h3>
-    <p className="text-sm text-muted-foreground">
-      Descrição do estado.
-    </p>
-  </div>
-  <div className="flex gap-2">
-    <Button variant="gradient">Começar</Button>
-    <Button variant="outline">Tutorial</Button>
-  </div>
-</div>`} 
-                label="Welcome State"
-              />
-              <CodeBlock 
-                code={`<div className="border rounded-xl p-8 
-  bg-gradient-to-br from-destructive/5 to-transparent 
-  flex flex-col items-center text-center space-y-6">
-  <div className="h-24 w-24 rounded-full 
-    bg-gradient-to-br from-destructive/20 to-destructive/5 
-    flex items-center justify-center">
-    <WifiOff className="h-12 w-12 text-destructive" />
-  </div>
-  <div className="space-y-2 max-w-xs">
-    <h3 className="text-lg font-semibold">Sem Conexão</h3>
-    <p className="text-sm text-muted-foreground">
-      Verifique sua conexão.
-    </p>
-  </div>
-  <Button variant="outline">
-    <RefreshCw className="h-4 w-4" />
-    Tentar Novamente
-  </Button>
-</div>`} 
-                label="Offline State"
-              />
             </div>
           </div>
         </CardContent>
@@ -8331,107 +5612,6 @@ function EmptyStatesSection() {
                 <X className="h-4 w-4" />
                 Limpar Filtros
               </Button>
-            </div>
-          </div>
-
-          {/* Code Examples */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={`{/* Tabela Vazia */}
-<div className="border rounded-lg overflow-hidden">
-  <div className="bg-muted/30 p-3 border-b">
-    <div className="flex gap-4">
-      <span className="text-xs font-medium 
-        text-muted-foreground w-20">ID</span>
-      <span className="text-xs font-medium 
-        text-muted-foreground flex-1">Nome</span>
-    </div>
-  </div>
-  <div className="p-12 flex flex-col items-center 
-    justify-center text-center space-y-3">
-    <TableIcon className="h-10 w-10 
-      text-muted-foreground/50" />
-    <div>
-      <p className="text-sm font-medium">Tabela vazia</p>
-      <p className="text-xs text-muted-foreground">
-        Nenhum registro encontrado
-      </p>
-    </div>
-  </div>
-</div>`} 
-                label="Tabela Vazia"
-              />
-              <CodeBlock 
-                code={`{/* Upload Area */}
-<div className="border rounded-lg p-6 
-  flex flex-col items-center text-center space-y-4 
-  border-dashed">
-  <div className="h-12 w-12 rounded-lg bg-muted 
-    flex items-center justify-center">
-    <Upload className="h-6 w-6 text-muted-foreground" />
-  </div>
-  <div className="space-y-1">
-    <p className="text-sm font-medium">
-      Arraste arquivos aqui
-    </p>
-    <p className="text-xs text-muted-foreground">
-      ou clique para selecionar
-    </p>
-  </div>
-  <Button variant="outline" size="sm">
-    <FolderOpen className="h-4 w-4" />
-    Procurar
-  </Button>
-</div>`} 
-                label="Upload Dropzone"
-              />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={`{/* Lista Vazia (Sucesso) */}
-<div className="border rounded-lg p-4 space-y-3">
-  <div className="flex items-center justify-between">
-    <h4 className="text-sm font-medium">Alertas</h4>
-    <Badge variant="secondary">0</Badge>
-  </div>
-  <div className="py-8 flex flex-col items-center 
-    text-center space-y-2">
-    <CheckCircle className="h-10 w-10 text-success/50" />
-    <div>
-      <p className="text-sm font-medium">Nenhum alerta</p>
-      <p className="text-xs text-muted-foreground">
-        Sistema funcionando normalmente
-      </p>
-    </div>
-  </div>
-</div>`} 
-                label="Lista Vazia (Sucesso)"
-              />
-              <CodeBlock 
-                code={`{/* Filtros Restritivos */}
-<div className="border rounded-lg p-6 
-  flex flex-col items-center text-center space-y-4">
-  <div className="h-12 w-12 rounded-lg bg-warning/10 
-    flex items-center justify-center">
-    <Filter className="h-6 w-6 text-warning" />
-  </div>
-  <div className="space-y-1">
-    <p className="text-sm font-medium">
-      Filtros muito restritivos
-    </p>
-    <p className="text-xs text-muted-foreground">
-      Tente ajustar os filtros
-    </p>
-  </div>
-  <Button variant="ghost" size="sm">
-    <X className="h-4 w-4" />
-    Limpar Filtros
-  </Button>
-</div>`} 
-                label="Filtros Restritivos"
-              />
             </div>
           </div>
         </CardContent>
@@ -8552,72 +5732,6 @@ function ErrorStatesSection() {
               </Button>
             </div>
           </div>
-
-          {/* Code Examples */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={`{/* Erro 404 */}
-<div className="border rounded-xl p-8 
-  bg-gradient-to-br from-warning/5 to-transparent 
-  flex flex-col items-center text-center space-y-6">
-  <div className="relative">
-    <div className="text-8xl font-display font-bold 
-      text-warning/20">404</div>
-    <div className="absolute inset-0 flex items-center 
-      justify-center">
-      <Search className="h-12 w-12 text-warning" />
-    </div>
-  </div>
-  <div className="space-y-2 max-w-xs">
-    <h3 className="text-xl font-semibold">
-      Página não encontrada
-    </h3>
-    <p className="text-sm text-muted-foreground">
-      A página não existe ou foi movida.
-    </p>
-  </div>
-  <div className="flex gap-2">
-    <Button variant="gradient">
-      <Home className="h-4 w-4" /> Início
-    </Button>
-    <Button variant="outline">
-      <ArrowLeft className="h-4 w-4" /> Voltar
-    </Button>
-  </div>
-</div>`} 
-                label="Erro 404"
-              />
-              <CodeBlock 
-                code={`{/* Erro 500 */}
-<div className="border rounded-xl p-8 
-  bg-gradient-to-br from-destructive/5 to-transparent 
-  flex flex-col items-center text-center space-y-6">
-  <div className="relative">
-    <div className="text-8xl font-display font-bold 
-      text-destructive/20">500</div>
-    <div className="absolute inset-0 flex items-center 
-      justify-center">
-      <Server className="h-12 w-12 text-destructive" />
-    </div>
-  </div>
-  <div className="space-y-2 max-w-xs">
-    <h3 className="text-xl font-semibold">
-      Erro no Servidor
-    </h3>
-    <p className="text-sm text-muted-foreground">
-      Algo deu errado. Estamos resolvendo.
-    </p>
-  </div>
-  <Button variant="outline">
-    <RefreshCw className="h-4 w-4" /> Tentar Novamente
-  </Button>
-</div>`} 
-                label="Erro 500"
-              />
-            </div>
-          </div>
         </CardContent>
       </Card>
 
@@ -8726,110 +5840,6 @@ function ErrorStatesSection() {
               </div>
             </div>
           </div>
-
-          {/* Code Examples */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={`{/* Campo com Erro */}
-<div className="space-y-2">
-  <Label className="text-destructive">Email</Label>
-  <Input 
-    className="border-destructive 
-      focus-visible:ring-destructive"
-    defaultValue="email-invalido"
-  />
-  <p className="text-xs text-destructive 
-    flex items-center gap-1">
-    <AlertCircle className="h-3 w-3" />
-    Por favor, insira um email válido
-  </p>
-</div>`} 
-                label="Campo com Erro"
-              />
-              <CodeBlock 
-                code={`{/* Card com Erro */}
-<div className="border border-destructive/50 
-  rounded-lg p-4 bg-destructive/5 space-y-3">
-  <div className="flex items-start gap-3">
-    <div className="h-8 w-8 rounded-full bg-destructive/10 
-      flex items-center justify-center flex-shrink-0">
-      <XCircle className="h-4 w-4 text-destructive" />
-    </div>
-    <div className="space-y-1">
-      <h4 className="text-sm font-medium">
-        Falha ao carregar dados
-      </h4>
-      <p className="text-xs text-muted-foreground">
-        Não foi possível conectar ao servidor.
-      </p>
-    </div>
-  </div>
-  <Button variant="outline" size="sm" className="w-full">
-    <RefreshCw className="h-3 w-3" /> Tentar Novamente
-  </Button>
-</div>`} 
-                label="Card com Erro"
-              />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={`{/* Requisição Falhou */}
-<div className="border rounded-lg p-4 space-y-3">
-  <div className="flex items-center justify-between">
-    <span className="text-sm font-medium">
-      GET /api/jobs
-    </span>
-    <Badge variant="destructive">500</Badge>
-  </div>
-  <div className="bg-destructive/10 rounded p-3">
-    <code className="text-xs text-destructive">
-      Error: Internal Server Error
-    </code>
-  </div>
-  <div className="flex gap-2">
-    <Button variant="outline" size="sm">
-      <RefreshCw className="h-3 w-3" /> Retry
-    </Button>
-    <Button variant="ghost" size="sm">
-      <Copy className="h-3 w-3" /> Copy Error
-    </Button>
-  </div>
-</div>`} 
-                label="Requisição Falhou"
-              />
-              <CodeBlock 
-                code={`{/* Resumo de Validação */}
-<div className="border border-destructive/50 
-  rounded-lg p-4 bg-destructive/5">
-  <div className="flex items-start gap-3 mb-3">
-    <AlertTriangle className="h-5 w-5 text-destructive 
-      flex-shrink-0" />
-    <div>
-      <h4 className="text-sm font-medium text-destructive">
-        Corrija os erros abaixo
-      </h4>
-      <p className="text-xs text-muted-foreground">
-        3 campos precisam de atenção
-      </p>
-    </div>
-  </div>
-  <ul className="space-y-1 text-xs text-destructive">
-    <li className="flex items-center gap-2">
-      <MinusCircle className="h-3 w-3" />
-      Nome é obrigatório
-    </li>
-    <li className="flex items-center gap-2">
-      <MinusCircle className="h-3 w-3" />
-      Email inválido
-    </li>
-  </ul>
-</div>`} 
-                label="Resumo de Validação"
-              />
-            </div>
-          </div>
         </CardContent>
       </Card>
 
@@ -8915,107 +5925,6 @@ function ErrorStatesSection() {
               <div className="text-2xl font-mono font-bold text-orange-500">
                 00:42
               </div>
-            </div>
-          </div>
-
-          {/* Code Examples */}
-          <div className="space-y-3 pt-4 border-t border-border">
-            <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={`{/* Sessão Expirada */}
-<div className="border rounded-xl p-6 
-  bg-gradient-to-br from-warning/10 to-transparent 
-  flex flex-col items-center text-center space-y-4">
-  <div className="h-16 w-16 rounded-full bg-warning/20 
-    flex items-center justify-center">
-    <Clock className="h-8 w-8 text-warning" />
-  </div>
-  <div className="space-y-1">
-    <h3 className="font-semibold">Sessão Expirada</h3>
-    <p className="text-sm text-muted-foreground">
-      Sua sessão expirou. Faça login novamente.
-    </p>
-  </div>
-  <Button variant="gradient">
-    <Key className="h-4 w-4" /> Fazer Login
-  </Button>
-</div>`} 
-                label="Sessão Expirada"
-              />
-              <CodeBlock 
-                code={`{/* Conexão Perdida */}
-<div className="border rounded-xl p-6 
-  bg-gradient-to-br from-destructive/10 to-transparent 
-  flex flex-col items-center text-center space-y-4">
-  <div className="h-16 w-16 rounded-full bg-destructive/20 
-    flex items-center justify-center animate-pulse">
-    <WifiOff className="h-8 w-8 text-destructive" />
-  </div>
-  <div className="space-y-1">
-    <h3 className="font-semibold">Conexão Perdida</h3>
-    <p className="text-sm text-muted-foreground">
-      Conexão interrompida. Reconectando...
-    </p>
-  </div>
-  <div className="flex items-center gap-2 text-xs 
-    text-muted-foreground">
-    <Loader2 className="h-3 w-3 animate-spin" />
-    Tentando reconectar...
-  </div>
-</div>`} 
-                label="Conexão Perdida"
-              />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <CodeBlock 
-                code={`{/* Alterações não salvas */}
-<div className="border rounded-xl p-6 
-  bg-gradient-to-br from-info/10 to-transparent 
-  flex flex-col items-center text-center space-y-4">
-  <div className="h-16 w-16 rounded-full bg-info/20 
-    flex items-center justify-center">
-    <Save className="h-8 w-8 text-info" />
-  </div>
-  <div className="space-y-1">
-    <h3 className="font-semibold">Alterações não salvas</h3>
-    <p className="text-sm text-muted-foreground">
-      Deseja continuar sem salvar?
-    </p>
-  </div>
-  <div className="flex gap-2">
-    <Button variant="gradient-success" size="sm">
-      <Save className="h-4 w-4" /> Salvar
-    </Button>
-    <Button variant="destructive" size="sm">
-      <Trash2 className="h-4 w-4" /> Descartar
-    </Button>
-  </div>
-</div>`} 
-                label="Alterações não salvas"
-              />
-              <CodeBlock 
-                code={`{/* Rate Limited */}
-<div className="border rounded-xl p-6 
-  bg-gradient-to-br from-orange-500/10 to-transparent 
-  flex flex-col items-center text-center space-y-4">
-  <div className="h-16 w-16 rounded-full bg-orange-500/20 
-    flex items-center justify-center">
-    <Shield className="h-8 w-8 text-orange-500" />
-  </div>
-  <div className="space-y-1">
-    <h3 className="font-semibold">Limite Atingido</h3>
-    <p className="text-sm text-muted-foreground">
-      Muitas requisições. Aguarde.
-    </p>
-  </div>
-  <div className="text-2xl font-mono font-bold 
-    text-orange-500">
-    00:42
-  </div>
-</div>`} 
-                label="Rate Limited"
-              />
             </div>
           </div>
         </CardContent>
@@ -9373,1141 +6282,6 @@ html, body, .bg-background, .bg-card {
                   <li><code className="text-primary">300-400ms</code> - Transições de tema</li>
                   <li><code className="text-primary">500-600ms</code> - Overlay cinematográfico</li>
                 </ul>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-
-// Changelog Section Component
-function ChangelogSection() {
-  const versions = [
-    {
-      version: '2.0.0',
-      date: 'Dezembro 2024',
-      isLatest: true,
-      type: 'major' as const,
-      highlights: [
-        'Redesign completo do tema claro com tons de cinza suaves',
-        'Refinamento do tema escuro com bordas e glows aprimorados',
-        'Transições cinematográficas de tema com overlay e som',
-        'Novas animações interativas importadas do TASK GIFTS'
-      ],
-      changes: [
-        { type: 'new', category: 'Animations', description: 'bounce-in - Entrada com efeito elástico para cards' },
-        { type: 'new', category: 'Animations', description: 'wiggle / wiggle-infinite - Balanço para chamar atenção' },
-        { type: 'new', category: 'Animations', description: 'pulse-ring - Anel pulsante para indicadores de status' },
-        { type: 'new', category: 'Animations', description: 'bounce-attention - Pulo suave para alertas críticos' },
-        { type: 'new', category: 'Animations', description: 'pop - Entrada rápida com elasticidade para badges' },
-        { type: 'new', category: 'Animations', description: 'press-scale - Feedback tátil em todos os botões' },
-        { type: 'new', category: 'Cards', description: 'Variantes stat e premium adicionadas' },
-        { type: 'new', category: 'Buttons', description: 'Variantes warning, subtle e tamanho icon-xs' },
-        { type: 'new', category: 'Utilities', description: 'Classes hover-lift-sm, hover-scale, gradient-text-success' },
-        { type: 'new', category: 'Typography', description: 'Font-family Outfit para headers (.text-display)' },
-        { type: 'improved', category: 'Theme', description: 'Modo claro com tons mais quentes e contraste melhorado' },
-        { type: 'improved', category: 'Theme', description: 'Modo escuro com refinamento de bordas e glows' },
-        { type: 'improved', category: 'ThemeToggle', description: 'Animações cinematográficas com overlay radial' },
-        { type: 'improved', category: 'ThemeToggle', description: 'Feedback sonoro integrado (Web Audio API)' },
-        { type: 'improved', category: 'Overview', description: 'Cards interativos com ripple, confetti e explosões' },
-        { type: 'improved', category: 'StatusBadge', description: 'Animação pop automática ao mudar status' },
-        { type: 'improved', category: 'StatsCard', description: 'Animação bounce-in na entrada' },
-        { type: 'improved', category: 'RealtimeIndicator', description: 'Pulse-ring quando conectado' },
-        { type: 'improved', category: 'AlertsDashboard', description: 'Bounce-attention em alertas críticos' },
-        { type: 'improved', category: 'Documentation', description: 'CodeBlocks copiáveis em todas as seções' },
-        { type: 'fixed', category: 'Colors', description: 'Contraste de texto secundário no modo claro' },
-        { type: 'fixed', category: 'Focus', description: 'Estados de foco mais elegantes e consistentes' },
-      ]
-    },
-    {
-      version: '1.5.0',
-      date: 'Novembro 2024',
-      type: 'minor' as const,
-      highlights: [
-        'Seção Novidades com animações staggered',
-        'Badge v2.0 com shimmer e glow pulsante',
-        'Documentação expandida de Error States'
-      ],
-      changes: [
-        { type: 'new', category: 'Overview', description: 'Seção Novidades destacando atualizações recentes' },
-        { type: 'new', category: 'Animations', description: 'Animações staggered para listas e grids' },
-        { type: 'new', category: 'Badges', description: 'Efeito shimmer e glow pulsante' },
-        { type: 'new', category: 'Error States', description: 'Páginas de erro HTTP (404, 500, 403, 503)' },
-        { type: 'new', category: 'Error States', description: 'Estados inline e críticos documentados' },
-        { type: 'improved', category: 'Overview', description: 'Navegação direta via cards de categoria' },
-        { type: 'improved', category: 'Tables', description: 'Exemplos com seleção, paginação e ações' },
-      ]
-    },
-    {
-      version: '1.4.0',
-      date: 'Outubro 2024',
-      type: 'minor' as const,
-      highlights: [
-        'Componentes de Loading expandidos',
-        'Empty States contextuais',
-        'Seção de navegação completa'
-      ],
-      changes: [
-        { type: 'new', category: 'Loading', description: 'Spinners, progress bars e estados de botão' },
-        { type: 'new', category: 'Loading', description: 'Loading de página inteira com overlay' },
-        { type: 'new', category: 'Empty States', description: 'Estados vazios contextuais (dados, busca, notificações)' },
-        { type: 'new', category: 'Navigation', description: 'Breadcrumbs, Tabs e menus documentados' },
-        { type: 'improved', category: 'Feedback', description: 'Alerts, Toast e Skeleton refinados' },
-      ]
-    },
-    {
-      version: '1.3.0',
-      date: 'Setembro 2024',
-      type: 'minor' as const,
-      highlights: [
-        'Sistema de animações completo',
-        'Efeitos hover e glow padronizados',
-        'Suporte a prefers-reduced-motion'
-      ],
-      changes: [
-        { type: 'new', category: 'Animations', description: 'Keyframes para fade, scale, slide e accordion' },
-        { type: 'new', category: 'Animations', description: 'Classes de stagger (stagger-1 a stagger-6)' },
-        { type: 'new', category: 'Hover Effects', description: 'hover-lift, hover-scale, hover-glow' },
-        { type: 'new', category: 'Glow Effects', description: 'glow-primary, glow-success, card-glow' },
-        { type: 'improved', category: 'Accessibility', description: 'Respeito a prefers-reduced-motion' },
-      ]
-    },
-    {
-      version: '1.2.0',
-      date: 'Agosto 2024',
-      type: 'minor' as const,
-      highlights: [
-        'Cards com 6 variantes distintas',
-        'Sistema de tipografia hierárquico',
-        'Formulários completos documentados'
-      ],
-      changes: [
-        { type: 'new', category: 'Cards', description: 'Variantes default, elevated, interactive, glass, ghost, outline' },
-        { type: 'new', category: 'Typography', description: 'Hierarquia h1-h4 com Plus Jakarta Sans' },
-        { type: 'new', category: 'Forms', description: 'Inputs, selects, checkboxes, radios, switches, sliders' },
-        { type: 'new', category: 'Modals', description: 'Dialog, AlertDialog e Sheet documentados' },
-        { type: 'improved', category: 'Buttons', description: 'Variantes gradient, glow e glass' },
-      ]
-    },
-    {
-      version: '1.1.0',
-      date: 'Julho 2024',
-      type: 'minor' as const,
-      highlights: [
-        'Tema escuro elegante implementado',
-        'Sistema de cores com tokens semânticos',
-        'Badges para gamificação'
-      ],
-      changes: [
-        { type: 'new', category: 'Theme', description: 'Tema escuro com gradientes e glassmorphism' },
-        { type: 'new', category: 'Colors', description: 'Tokens semânticos (primary, secondary, accent, etc.)' },
-        { type: 'new', category: 'Badges', description: 'Variantes XP, coins, streak, gold, silver, bronze' },
-        { type: 'new', category: 'Progress', description: 'Barras de progresso com gradientes' },
-      ]
-    },
-    {
-      version: '1.0.0',
-      date: 'Junho 2024',
-      type: 'major' as const,
-      highlights: [
-        'Lançamento inicial do Design System',
-        'Componentes base do shadcn/ui',
-        'Estrutura de documentação estabelecida'
-      ],
-      changes: [
-        { type: 'new', category: 'Core', description: 'Setup inicial com Tailwind CSS e shadcn/ui' },
-        { type: 'new', category: 'Buttons', description: 'Variantes default, outline, destructive, ghost' },
-        { type: 'new', category: 'Inputs', description: 'Campos de texto, password e textarea' },
-        { type: 'new', category: 'Cards', description: 'Card básico com header, content e footer' },
-        { type: 'new', category: 'Tables', description: 'Componentes de tabela responsivos' },
-      ]
-    },
-  ];
-
-  const getTypeStyles = (type: string) => {
-    switch (type) {
-      case 'new': return 'bg-success/10 text-success border-success/20';
-      case 'improved': return 'bg-info/10 text-info border-info/20';
-      case 'fixed': return 'bg-warning/10 text-warning border-warning/20';
-      case 'removed': return 'bg-destructive/10 text-destructive border-destructive/20';
-      default: return 'bg-muted/10 text-muted-foreground border-muted/20';
-    }
-  };
-
-  const getTypeLabel = (type: string) => {
-    switch (type) {
-      case 'new': return 'Novo';
-      case 'improved': return 'Melhorado';
-      case 'fixed': return 'Corrigido';
-      case 'removed': return 'Removido';
-      default: return type;
-    }
-  };
-
-  const getVersionBadgeStyle = (type: 'major' | 'minor' | 'patch') => {
-    switch (type) {
-      case 'major': return 'bg-gradient-to-r from-primary to-accent text-primary-foreground';
-      case 'minor': return 'bg-secondary text-secondary-foreground';
-      case 'patch': return 'bg-muted text-muted-foreground';
-    }
-  };
-
-  return (
-    <div className="space-y-6">
-      {/* Header */}
-      <Card variant="glass" className="overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5" />
-        <CardHeader className="relative">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center animate-scale-in">
-                <FileText className="h-6 w-6 text-white" />
-              </div>
-              <div className="animate-fade-in" style={{ animationDelay: '100ms' }}>
-                <CardTitle className="text-display text-2xl">Histórico de Versões</CardTitle>
-                <CardDescription>
-                  Acompanhe a evolução do Design System
-                </CardDescription>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: '200ms' }}>
-              <Badge className="bg-gradient-to-r from-primary to-accent text-white">
-                {versions.length} versões
-              </Badge>
-              <Badge variant="outline">
-                Última: v{versions[0].version}
-              </Badge>
-            </div>
-          </div>
-        </CardHeader>
-      </Card>
-
-      {/* Timeline */}
-      <div className="relative">
-        {/* Timeline line */}
-        <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary via-accent to-muted hidden md:block" />
-
-        <div className="space-y-6">
-          {versions.map((version, versionIndex) => (
-            <Card 
-              key={version.version} 
-              variant={version.isLatest ? 'premium' : 'elevated'}
-              className={`relative ml-0 md:ml-14 animate-fade-in ${version.isLatest ? 'ring-2 ring-primary/50' : ''}`}
-              style={{ animationDelay: `${versionIndex * 100}ms` }}
-            >
-              {/* Timeline dot */}
-              <div className={`absolute -left-[3.25rem] top-6 hidden md:flex h-4 w-4 rounded-full border-2 ${
-                version.isLatest 
-                  ? 'bg-primary border-primary animate-pulse' 
-                  : 'bg-background border-muted-foreground/30'
-              }`} />
-
-              <CardHeader className="pb-4">
-                <div className="flex flex-wrap items-center gap-3">
-                  <Badge 
-                    className={`text-sm font-bold ${getVersionBadgeStyle(version.type)}`}
-                    style={{ animationDelay: `${versionIndex * 100 + 50}ms` }}
-                  >
-                    v{version.version}
-                  </Badge>
-                  {version.isLatest && (
-                    <Badge variant="success" className="animate-pulse">
-                      <Sparkles className="h-3 w-3 mr-1" />
-                      Atual
-                    </Badge>
-                  )}
-                  <span className="text-sm text-muted-foreground flex items-center gap-1">
-                    <Calendar className="h-3.5 w-3.5" />
-                    {version.date}
-                  </span>
-                  <Badge variant="outline" className="capitalize">
-                    {version.type === 'major' ? 'Major' : version.type === 'minor' ? 'Minor' : 'Patch'}
-                  </Badge>
-                </div>
-
-                {/* Highlights */}
-                <div className="mt-4 space-y-2">
-                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Destaques</span>
-                  <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    {version.highlights.map((highlight, hIndex) => (
-                      <li 
-                        key={hIndex} 
-                        className="flex items-start gap-2 text-sm animate-fade-in"
-                        style={{ animationDelay: `${versionIndex * 100 + hIndex * 50 + 100}ms` }}
-                      >
-                        <Star className="h-4 w-4 text-warning shrink-0 mt-0.5" />
-                        <span>{highlight}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </CardHeader>
-
-              <CardContent>
-                <div className="space-y-3">
-                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Alterações</span>
-                  <div className="grid gap-2">
-                    {version.changes.map((change, cIndex) => (
-                      <div 
-                        key={cIndex} 
-                        className="flex items-start gap-3 p-2 rounded-lg bg-muted/20 hover:bg-muted/40 transition-colors animate-fade-in"
-                        style={{ animationDelay: `${versionIndex * 100 + cIndex * 30 + 200}ms` }}
-                      >
-                        <Badge 
-                          variant="outline" 
-                          className={`text-xs shrink-0 ${getTypeStyles(change.type)}`}
-                        >
-                          {getTypeLabel(change.type)}
-                        </Badge>
-                        <div className="flex-1 min-w-0">
-                          <span className="text-xs font-medium text-primary">{change.category}</span>
-                          <p className="text-sm text-muted-foreground">{change.description}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
-
-      {/* Legend */}
-      <Card variant="ghost" className="border border-dashed animate-fade-in" style={{ animationDelay: '800ms' }}>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm">Legenda</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-4">
-            <div className="flex items-center gap-2">
-              <Badge variant="outline" className={getTypeStyles('new')}>Novo</Badge>
-              <span className="text-xs text-muted-foreground">Funcionalidade adicionada</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="outline" className={getTypeStyles('improved')}>Melhorado</Badge>
-              <span className="text-xs text-muted-foreground">Aprimoramento existente</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="outline" className={getTypeStyles('fixed')}>Corrigido</Badge>
-              <span className="text-xs text-muted-foreground">Bug resolvido</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge className="bg-gradient-to-r from-primary to-accent text-white text-xs">Major</Badge>
-              <span className="text-xs text-muted-foreground">Mudanças significativas</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="text-xs">Minor</Badge>
-              <span className="text-xs text-muted-foreground">Novas funcionalidades</span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Code Example */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">Referência de Versionamento</CardTitle>
-          <CardDescription>Seguimos o padrão Semantic Versioning (SemVer)</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <CodeBlock 
-            label="Formato de Versão"
-            code={`MAJOR.MINOR.PATCH
-
-MAJOR - Mudanças incompatíveis com versões anteriores
-MINOR - Novas funcionalidades compatíveis
-PATCH - Correções de bugs compatíveis
-
-Exemplos:
-v1.0.0 → v2.0.0  // Breaking changes (redesign completo)
-v1.0.0 → v1.1.0  // Nova funcionalidade (novo componente)
-v1.0.0 → v1.0.1  // Bug fix (correção de cor)`}
-            showLineNumbers
-          />
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-
-// Back to Overview Button Component
-function BackToOverviewButton({ onNavigate }: { onNavigate: (tabId: string) => void }) {
-  return (
-    <Button 
-      variant="ghost" 
-      size="sm" 
-      onClick={() => onNavigate('overview')}
-      className="gap-2 text-muted-foreground hover:text-foreground"
-    >
-      <ArrowLeft className="h-4 w-4" />
-      Voltar ao Overview
-    </Button>
-  );
-}
-
-// Overview Section Component
-interface OverviewSectionProps {
-  onNavigate: (tabId: string) => void;
-}
-
-type ConfettiShape = 'circle' | 'square' | 'rectangle' | 'star';
-
-interface ConfettiParticle {
-  id: number;
-  x: number;
-  y: number;
-  color: string;
-  angle: number;
-  velocity: number;
-  size: number;
-  rotation: number;
-  shape: ConfettiShape;
-  duration: number;
-}
-
-const getConfettiShapeStyle = (shape: ConfettiShape, size: number, color: string): React.CSSProperties => {
-  const trailShadow = `
-    0 2px 4px ${color}80,
-    0 4px 8px ${color}60,
-    0 8px 12px ${color}40,
-    0 12px 16px ${color}20
-  `;
-  
-  switch (shape) {
-    case 'circle':
-      return { 
-        borderRadius: '50%',
-        boxShadow: trailShadow,
-      };
-    case 'square':
-      return { 
-        borderRadius: '2px',
-        boxShadow: trailShadow,
-      };
-    case 'rectangle':
-      return { 
-        width: size * 0.5, 
-        height: size * 1.5, 
-        borderRadius: '1px',
-        boxShadow: trailShadow,
-      };
-    case 'star':
-      return {
-        width: 0,
-        height: 0,
-        backgroundColor: 'transparent',
-        borderLeft: `${size * 0.5}px solid transparent`,
-        borderRight: `${size * 0.5}px solid transparent`,
-        borderBottom: `${size}px solid currentColor`,
-        clipPath: 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)',
-        filter: `drop-shadow(0 4px 6px ${color}60)`,
-      };
-    default:
-      return {};
-  }
-};
-
-const confettiShapes: ConfettiShape[] = ['circle', 'square', 'rectangle', 'star'];
-
-function OverviewSection({ onNavigate }: OverviewSectionProps) {
-  const [animatedValues, setAnimatedValues] = useState({ categories: 0, components: 0, variants: 0, copiable: 0 });
-  const [ripples, setRipples] = useState<{ id: number; x: number; y: number; color: string }[]>([]);
-  const [confetti, setConfetti] = useState<ConfettiParticle[]>([]);
-  const [explosionFlash, setExplosionFlash] = useState<{ id: number; x: number; y: number } | null>(null);
-
-  const confettiColors = [
-    'hsl(var(--primary))',
-    'hsl(var(--success))',
-    'hsl(var(--warning))',
-    'hsl(var(--info))',
-    'hsl(var(--destructive))',
-    '#FFD700',
-    '#FF6B6B',
-    '#4ECDC4',
-    '#A855F7',
-    '#F472B6',
-  ];
-
-  const handleRipple = (e: React.MouseEvent<HTMLDivElement>, color: string) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const id = Date.now();
-    
-    setRipples(prev => [...prev, { id, x, y, color }]);
-    setTimeout(() => {
-      setRipples(prev => prev.filter(r => r.id !== id));
-    }, 600);
-
-    // Generate confetti particles
-    const particles: ConfettiParticle[] = [];
-    const particleCount = 40;
-    
-    for (let i = 0; i < particleCount; i++) {
-      // Vary velocity more dramatically for organic movement
-      const baseVelocity = 50 + Math.random() * 120;
-      const velocityVariation = Math.random() > 0.7 ? 1.5 : 1; // Some particles go faster
-      
-      particles.push({
-        id: id + i,
-        x,
-        y,
-        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
-        angle: (Math.PI * 2 / particleCount) * i + (Math.random() - 0.5) * 0.8,
-        velocity: baseVelocity * velocityVariation,
-        size: 3 + Math.random() * 8,
-        rotation: Math.random() * 360,
-        shape: confettiShapes[Math.floor(Math.random() * confettiShapes.length)],
-        duration: 0.8 + Math.random() * 0.8, // 0.8s to 1.6s
-      });
-    }
-    
-    setConfetti(prev => [...prev, ...particles]);
-    
-    // Trigger explosion flash
-    setExplosionFlash({ id, x, y });
-    setTimeout(() => setExplosionFlash(null), 400);
-    
-    // Play confetti sound
-    playConfettiSound();
-    
-    setTimeout(() => {
-      setConfetti(prev => prev.filter(p => p.id < id || p.id >= id + particleCount));
-    }, 1600);
-  };
-
-  const playConfettiSound = () => {
-    try {
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      const now = audioContext.currentTime;
-      
-      // Create multiple quick ascending notes for celebration effect
-      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // C5, E5, G5, C6, E6
-      
-      notes.forEach((freq, i) => {
-        const oscillator = audioContext.createOscillator();
-        const gainNode = audioContext.createGain();
-        
-        oscillator.connect(gainNode);
-        gainNode.connect(audioContext.destination);
-        
-        oscillator.type = 'triangle';
-        oscillator.frequency.setValueAtTime(freq, now + i * 0.04);
-        
-        gainNode.gain.setValueAtTime(0, now + i * 0.04);
-        gainNode.gain.linearRampToValueAtTime(0.15, now + i * 0.04 + 0.02);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, now + i * 0.04 + 0.2);
-        
-        oscillator.start(now + i * 0.04);
-        oscillator.stop(now + i * 0.04 + 0.25);
-      });
-      
-      // Add a sparkle effect with high frequency
-      for (let i = 0; i < 6; i++) {
-        const sparkle = audioContext.createOscillator();
-        const sparkleGain = audioContext.createGain();
-        
-        sparkle.connect(sparkleGain);
-        sparkleGain.connect(audioContext.destination);
-        
-        sparkle.type = 'sine';
-        sparkle.frequency.setValueAtTime(2000 + Math.random() * 2000, now + i * 0.05);
-        
-        sparkleGain.gain.setValueAtTime(0, now + i * 0.05);
-        sparkleGain.gain.linearRampToValueAtTime(0.05, now + i * 0.05 + 0.01);
-        sparkleGain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.15);
-        
-        sparkle.start(now + i * 0.05);
-        sparkle.stop(now + i * 0.05 + 0.2);
-      }
-    } catch (e) {
-      console.log('Audio not supported');
-    }
-  };
-
-  useEffect(() => {
-    const duration = 1500;
-    const steps = 60;
-    const interval = duration / steps;
-    
-    const targets = { categories: 20, components: 150, variants: 50, copiable: 100 };
-    let step = 0;
-
-    const timer = setInterval(() => {
-      step++;
-      const progress = step / steps;
-      // Bounce easing function
-      const eased = progress < 0.5
-        ? 4 * progress * progress * progress
-        : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-      
-      // Add overshoot for bounce effect at the end
-      const bounceProgress = progress >= 0.8 
-        ? 1 + Math.sin((progress - 0.8) * 5 * Math.PI) * 0.1 * (1 - progress) * 5
-        : eased;
-      
-      const finalProgress = Math.min(1, Math.max(0, progress >= 0.95 ? 1 : bounceProgress));
-      
-      setAnimatedValues({
-        categories: Math.round(targets.categories * finalProgress),
-        components: Math.round(targets.components * finalProgress),
-        variants: Math.round(targets.variants * finalProgress),
-        copiable: Math.round(targets.copiable * finalProgress),
-      });
-
-      if (step >= steps) clearInterval(timer);
-    }, interval);
-
-    return () => clearInterval(timer);
-  }, []);
-
-  const categories = [
-    { id: 'buttons', icon: Zap, title: 'Botões', description: '12 variantes de botões incluindo gradient, glow e premium', count: 12 },
-    { id: 'forms', icon: Edit, title: 'Formulários', description: 'Inputs, selects, checkboxes, radio buttons e mais', count: 8 },
-    { id: 'modals', icon: Layers, title: 'Modais', description: 'Dialog, AlertDialog, Sheet e Drawer', count: 4 },
-    { id: 'tooltips', icon: MessageSquare, title: 'Tooltips', description: 'Tooltips, Popovers e HoverCards', count: 3 },
-    { id: 'tables', icon: TableIcon, title: 'Tabelas', description: 'Tabelas com zebra, badges, ações e paginação', count: 5 },
-    { id: 'navigation', icon: Navigation, title: 'Navegação', description: 'Breadcrumbs, Tabs, Navigation Menu', count: 4 },
-    { id: 'cards', icon: Square, title: 'Cards', description: '8 variantes incluindo stat, premium e glass', count: 8 },
-    { id: 'badges', icon: Tag, title: 'Badges', description: 'Status badges com variantes coloridas', count: 6 },
-    { id: 'progress', icon: Activity, title: 'Progress', description: 'Barras de progresso com variantes', count: 4 },
-    { id: 'icons', icon: Sparkles, title: 'Ícones', description: 'Biblioteca completa de ícones Lucide', count: 150 },
-    { id: 'typography', icon: Type, title: 'Tipografia', description: 'Hierarquia tipográfica e fontes', count: 6 },
-    { id: 'spacing', icon: Ruler, title: 'Spacing', description: 'Escala de espaçamentos e gaps', count: 12 },
-    { id: 'shadows', icon: Layers, title: 'Sombras', description: 'Sombras e elevações para cards', count: 5 },
-    { id: 'animations', icon: Play, title: 'Animações', description: 'Entry, hover, stagger, glow e interativas', count: 26 },
-    { id: 'colors', icon: Palette, title: 'Cores', description: 'Paleta de cores semânticas do sistema', count: 16 },
-    { id: 'feedback', icon: Bell, title: 'Feedback', description: 'Alerts, Toasts e Skeletons', count: 6 },
-    { id: 'loading', icon: Loader2, title: 'Loading', description: 'Spinners, progress e estados de loading', count: 5 },
-    { id: 'empty', icon: Package, title: 'Empty States', description: 'Estados vazios com CTAs e ilustrações', count: 8 },
-    { id: 'errors', icon: AlertCircle, title: 'Error States', description: 'Páginas de erro HTTP e inline', count: 10 },
-    { id: 'theme', icon: Sun, title: 'Theme Toggle', description: 'Alternador de tema com animações', count: 2 },
-  ];
-
-  return (
-    <div className="space-y-6 relative">
-      {/* Floating Particles */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(24)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute rounded-full animate-float"
-            style={{
-              width: `${Math.random() * 12 + 6}px`,
-              height: `${Math.random() * 12 + 6}px`,
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              background: `hsl(var(--${['primary', 'success', 'warning', 'info'][i % 4]}))`,
-              opacity: 0.15 + Math.random() * 0.15,
-              filter: `blur(${Math.random() * 2 + 1}px)`,
-              animationDelay: `${i * 0.2}s`,
-              animationDuration: `${3 + Math.random() * 3}s`,
-            }}
-          />
-        ))}
-      </div>
-      
-      {/* Stats Overview */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <Card variant="stat" className="hover-lift-sm group relative overflow-hidden cursor-pointer" onClick={(e) => handleRipple(e, 'primary')}>
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/10 bg-[length:200%_200%] animate-[gradient-shift_4s_ease_infinite]" />
-          <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-          {ripples.filter(r => r.color === 'primary').map(ripple => (
-            <span
-              key={ripple.id}
-              className="absolute rounded-full bg-primary/30 animate-ripple pointer-events-none"
-              style={{ left: ripple.x, top: ripple.y, width: 20, height: 20, marginLeft: -10, marginTop: -10 }}
-            />
-          ))}
-          {explosionFlash && (
-            <>
-              <span
-                className="absolute rounded-full bg-white pointer-events-none animate-explosion-flash z-10"
-                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 20, height: 20 }}
-              />
-              <span
-                className="absolute rounded-full border-white/60 pointer-events-none animate-shockwave z-10"
-                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 40, height: 40, borderStyle: 'solid' }}
-              />
-              <span
-                className="absolute rounded-full border-primary/40 pointer-events-none animate-shockwave z-10"
-                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 60, height: 60, borderStyle: 'solid', animationDelay: '0.1s' }}
-              />
-            </>
-          )}
-          {confetti.map(particle => (
-            <span
-              key={particle.id}
-              className="absolute pointer-events-none"
-              style={{
-                left: particle.x,
-                top: particle.y,
-                width: particle.size,
-                height: particle.size,
-                backgroundColor: particle.shape === 'star' ? 'transparent' : particle.color,
-                color: particle.color,
-                transform: `translate(-50%, -50%)`,
-                animation: `confetti-burst ${particle.duration}s ease-out forwards`,
-                '--confetti-x': `${Math.cos(particle.angle) * particle.velocity}px`,
-                '--confetti-y': `${Math.sin(particle.angle) * particle.velocity - 50}px`,
-                '--confetti-rotation': `${particle.rotation + 720}deg`,
-                '--confetti-glow': particle.color,
-                ...getConfettiShapeStyle(particle.shape, particle.size, particle.color),
-              } as React.CSSProperties}
-            />
-          ))}
-          <CardContent className="p-4 relative">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_20px_hsl(var(--primary)/0.4)]">
-                <LayoutGrid className="h-5 w-5 text-primary transition-transform duration-300 group-hover:rotate-12" />
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-primary tabular-nums drop-shadow-[0_0_10px_hsl(var(--primary)/0.5)] animate-[glow-pulse_2s_ease-in-out_infinite]">{animatedValues.categories}</div>
-                <p className="text-xs text-muted-foreground">Categorias</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card variant="stat" className="hover-lift-sm group relative overflow-hidden cursor-pointer" onClick={(e) => handleRipple(e, 'success')}>
-          <div className="absolute inset-0 bg-gradient-to-br from-success/5 via-transparent to-success/10 bg-[length:200%_200%] animate-[gradient-shift_4s_ease_infinite]" />
-          <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-          {ripples.filter(r => r.color === 'success').map(ripple => (
-            <span
-              key={ripple.id}
-              className="absolute rounded-full bg-success/30 animate-ripple pointer-events-none"
-              style={{ left: ripple.x, top: ripple.y, width: 20, height: 20, marginLeft: -10, marginTop: -10 }}
-            />
-          ))}
-          {explosionFlash && (
-            <>
-              <span
-                className="absolute rounded-full bg-white pointer-events-none animate-explosion-flash z-10"
-                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 20, height: 20 }}
-              />
-              <span
-                className="absolute rounded-full border-white/60 pointer-events-none animate-shockwave z-10"
-                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 40, height: 40, borderStyle: 'solid' }}
-              />
-              <span
-                className="absolute rounded-full border-success/40 pointer-events-none animate-shockwave z-10"
-                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 60, height: 60, borderStyle: 'solid', animationDelay: '0.1s' }}
-              />
-            </>
-          )}
-          {confetti.map(particle => (
-            <span
-              key={particle.id}
-              className="absolute pointer-events-none"
-              style={{
-                left: particle.x,
-                top: particle.y,
-                width: particle.size,
-                height: particle.size,
-                backgroundColor: particle.shape === 'star' ? 'transparent' : particle.color,
-                color: particle.color,
-                transform: `translate(-50%, -50%)`,
-                animation: `confetti-burst ${particle.duration}s ease-out forwards`,
-                '--confetti-x': `${Math.cos(particle.angle) * particle.velocity}px`,
-                '--confetti-y': `${Math.sin(particle.angle) * particle.velocity - 50}px`,
-                '--confetti-rotation': `${particle.rotation + 720}deg`,
-                '--confetti-glow': particle.color,
-                ...getConfettiShapeStyle(particle.shape, particle.size, particle.color),
-              } as React.CSSProperties}
-            />
-          ))}
-          <CardContent className="p-4 relative">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-success/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_20px_hsl(var(--success)/0.4)]">
-                <Layers className="h-5 w-5 text-success transition-transform duration-300 group-hover:rotate-12" />
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-success tabular-nums drop-shadow-[0_0_10px_hsl(var(--success)/0.5)] animate-[glow-pulse_2s_ease-in-out_infinite]">{animatedValues.components}+</div>
-                <p className="text-xs text-muted-foreground">Componentes</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card variant="stat" className="hover-lift-sm group relative overflow-hidden cursor-pointer" onClick={(e) => handleRipple(e, 'warning')}>
-          <div className="absolute inset-0 bg-gradient-to-br from-warning/5 via-transparent to-warning/10 bg-[length:200%_200%] animate-[gradient-shift_4s_ease_infinite]" />
-          <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-          {ripples.filter(r => r.color === 'warning').map(ripple => (
-            <span
-              key={ripple.id}
-              className="absolute rounded-full bg-warning/30 animate-ripple pointer-events-none"
-              style={{ left: ripple.x, top: ripple.y, width: 20, height: 20, marginLeft: -10, marginTop: -10 }}
-            />
-          ))}
-          {explosionFlash && (
-            <>
-              <span
-                className="absolute rounded-full bg-white pointer-events-none animate-explosion-flash z-10"
-                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 20, height: 20 }}
-              />
-              <span
-                className="absolute rounded-full border-white/60 pointer-events-none animate-shockwave z-10"
-                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 40, height: 40, borderStyle: 'solid' }}
-              />
-              <span
-                className="absolute rounded-full border-warning/40 pointer-events-none animate-shockwave z-10"
-                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 60, height: 60, borderStyle: 'solid', animationDelay: '0.1s' }}
-              />
-            </>
-          )}
-          {explosionFlash && (
-            <>
-              <span
-                className="absolute rounded-full bg-white pointer-events-none animate-explosion-flash z-10"
-                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 20, height: 20 }}
-              />
-              <span
-                className="absolute rounded-full border-white/60 pointer-events-none animate-shockwave z-10"
-                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 40, height: 40, borderStyle: 'solid' }}
-              />
-              <span
-                className="absolute rounded-full border-info/40 pointer-events-none animate-shockwave z-10"
-                style={{ left: explosionFlash.x, top: explosionFlash.y, width: 60, height: 60, borderStyle: 'solid', animationDelay: '0.1s' }}
-              />
-            </>
-          )}
-          {confetti.map(particle => (
-            <span
-              key={particle.id}
-              className="absolute pointer-events-none"
-              style={{
-                left: particle.x,
-                top: particle.y,
-                width: particle.size,
-                height: particle.size,
-                backgroundColor: particle.shape === 'star' ? 'transparent' : particle.color,
-                color: particle.color,
-                transform: `translate(-50%, -50%)`,
-                animation: `confetti-burst ${particle.duration}s ease-out forwards`,
-                '--confetti-x': `${Math.cos(particle.angle) * particle.velocity}px`,
-                '--confetti-y': `${Math.sin(particle.angle) * particle.velocity - 50}px`,
-                '--confetti-rotation': `${particle.rotation + 720}deg`,
-                '--confetti-glow': particle.color,
-                ...getConfettiShapeStyle(particle.shape, particle.size, particle.color),
-              } as React.CSSProperties}
-            />
-          ))}
-          <CardContent className="p-4 relative">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-warning/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_20px_hsl(var(--warning)/0.4)]">
-                <Sparkles className="h-5 w-5 text-warning transition-transform duration-300 group-hover:rotate-12" />
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-warning tabular-nums drop-shadow-[0_0_10px_hsl(var(--warning)/0.5)] animate-[glow-pulse_2s_ease-in-out_infinite]">{animatedValues.variants}+</div>
-                <p className="text-xs text-muted-foreground">Variantes</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card variant="stat" className="hover-lift-sm group relative overflow-hidden cursor-pointer" onClick={(e) => handleRipple(e, 'info')}>
-          <div className="absolute inset-0 bg-gradient-to-br from-info/5 via-transparent to-info/10 bg-[length:200%_200%] animate-[gradient-shift_4s_ease_infinite]" />
-          <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-          {ripples.filter(r => r.color === 'info').map(ripple => (
-            <span
-              key={ripple.id}
-              className="absolute rounded-full bg-info/30 animate-ripple pointer-events-none"
-              style={{ left: ripple.x, top: ripple.y, width: 20, height: 20, marginLeft: -10, marginTop: -10 }}
-            />
-          ))}
-          {confetti.map(particle => (
-            <span
-              key={particle.id}
-              className="absolute pointer-events-none"
-              style={{
-                left: particle.x,
-                top: particle.y,
-                width: particle.size,
-                height: particle.size,
-                backgroundColor: particle.shape === 'star' ? 'transparent' : particle.color,
-                color: particle.color,
-                transform: `translate(-50%, -50%)`,
-                animation: `confetti-burst ${particle.duration}s ease-out forwards`,
-                '--confetti-x': `${Math.cos(particle.angle) * particle.velocity}px`,
-                '--confetti-y': `${Math.sin(particle.angle) * particle.velocity - 50}px`,
-                '--confetti-rotation': `${particle.rotation + 720}deg`,
-                '--confetti-glow': particle.color,
-                ...getConfettiShapeStyle(particle.shape, particle.size, particle.color),
-              } as React.CSSProperties}
-            />
-          ))}
-          <CardContent className="p-4 relative">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg bg-info/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_20px_hsl(var(--info)/0.4)]">
-                <Copy className="h-5 w-5 text-info transition-transform duration-300 group-hover:rotate-12" />
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-info tabular-nums drop-shadow-[0_0_10px_hsl(var(--info)/0.5)] animate-[glow-pulse_2s_ease-in-out_infinite]">{animatedValues.copiable}%</div>
-                <p className="text-xs text-muted-foreground">Copiável</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* What's New Section */}
-      <Card variant="glass" className="border-primary/20 relative overflow-hidden animate-fade-in">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-primary/10 to-transparent rounded-bl-full" />
-        <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-success/10 to-transparent rounded-tr-full" />
-        <CardHeader className="animate-fade-in" style={{ animationDelay: '100ms' }}>
-          <div className="flex items-center justify-between">
-            <CardTitle className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary animate-pulse" />
-              Novidades
-              <Badge 
-                variant="default" 
-                className="ml-2 text-xs animate-scale-in relative overflow-hidden group/badge" 
-                style={{ animationDelay: '300ms' }}
-              >
-                {/* Shimmer effect */}
-                <span className="absolute inset-0 -translate-x-full group-hover/badge:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
-                {/* Glow pulse animation */}
-                <span className="absolute inset-0 rounded-md animate-[glow-pulse_2s_ease-in-out_infinite] opacity-60" style={{ boxShadow: '0 0 12px hsl(var(--primary) / 0.6)' }} />
-                <span className="relative z-10">v2.0</span>
-              </Badge>
-            </CardTitle>
-            <span className="text-xs text-muted-foreground animate-fade-in" style={{ animationDelay: '400ms' }}>Dezembro 2024</span>
-          </div>
-          <CardDescription className="animate-fade-in" style={{ animationDelay: '200ms' }}>
-            Últimas adições e melhorias no Design System
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4 relative">
-          {/* New Variants */}
-          <div className="space-y-3 animate-fade-in" style={{ animationDelay: '300ms' }}>
-            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <Plus className="h-4 w-4 text-success" />
-              Novas Variantes
-            </h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {/* Card Variants */}
-              <div className="p-3 rounded-lg bg-card/50 border border-border/50 space-y-2 animate-fade-in hover-lift-sm transition-all" style={{ animationDelay: '400ms' }}>
-                <div className="flex items-center gap-2">
-                  <Square className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-medium">Cards</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '500ms' }}>
-                    <code>stat</code> - KPIs e dashboards
-                  </Badge>
-                  <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '550ms' }}>
-                    <code>premium</code> - Destaque dourado
-                  </Badge>
-                </div>
-              </div>
-              
-              {/* Button Variants */}
-              <div className="p-3 rounded-lg bg-card/50 border border-border/50 space-y-2 animate-fade-in hover-lift-sm transition-all" style={{ animationDelay: '450ms' }}>
-                <div className="flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-warning" />
-                  <span className="text-sm font-medium">Botões</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '600ms' }}>
-                    <code>warning</code> - Alertas
-                  </Badge>
-                  <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '650ms' }}>
-                    <code>subtle</code> - Discreto
-                  </Badge>
-                  <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '700ms' }}>
-                    <code>icon-xs</code> - Ícone mini
-                  </Badge>
-                </div>
-              </div>
-            </div>
-            
-            {/* Animation Variants */}
-            <div className="p-3 rounded-lg bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/30 space-y-2 animate-fade-in hover-lift-sm transition-all" style={{ animationDelay: '500ms' }}>
-              <div className="flex items-center gap-2">
-                <Play className="h-4 w-4 text-primary animate-bounce-attention" />
-                <span className="text-sm font-medium">Novas Animações</span>
-                <Badge className="text-xs bg-primary/20 text-primary border-primary/30 wiggle-infinite">TASK GIFTS</Badge>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '600ms' }}>
-                  <code>bounce-in</code>
-                </Badge>
-                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '650ms' }}>
-                  <code>wiggle</code>
-                </Badge>
-                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '700ms' }}>
-                  <code>pulse-ring</code>
-                </Badge>
-                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '750ms' }}>
-                  <code>bounce-attention</code>
-                </Badge>
-                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '800ms' }}>
-                  <code>pop</code>
-                </Badge>
-                <Badge variant="outline" className="text-xs animate-scale-in" style={{ animationDelay: '850ms' }}>
-                  <code>press-scale</code>
-                </Badge>
-              </div>
-            </div>
-          </div>
-
-          {/* Design Improvements */}
-          <div className="space-y-3 animate-fade-in" style={{ animationDelay: '500ms' }}>
-            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-info" />
-              Melhorias de Design
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {[
-                'Light mode com tons mais quentes',
-                'Dark mode refinado com glows',
-                'Transições de tema cinematográficas',
-                'Typography com Outfit para headers',
-                'Focus states elegantes com glow',
-                'Melhor contraste de texto secundário',
-              ].map((item, index) => (
-                <div 
-                  key={item}
-                  className="flex items-center gap-2 text-xs text-muted-foreground animate-fade-in"
-                  style={{ animationDelay: `${600 + index * 80}ms` }}
-                >
-                  <Check className="h-3 w-3 text-success shrink-0" />
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* New Utilities */}
-          <div className="space-y-3 animate-fade-in" style={{ animationDelay: '800ms' }}>
-            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <Wand2 className="h-4 w-4 text-accent" />
-              Novas Utilities
-            </h4>
-            <div className="flex flex-wrap gap-2">
-              {[
-                '.animate-bounce-in',
-                '.wiggle-infinite',
-                '.pulse-ring',
-                '.animate-bounce-attention',
-                '.animate-pop',
-                '.press-scale',
-                '.hover-lift-sm',
-                '.hover-scale',
-                '.gradient-text-success',
-              ].map((utility, index) => (
-                <code 
-                  key={utility}
-                  className="text-xs bg-muted px-2 py-1 rounded animate-scale-in hover:bg-primary/20 transition-colors cursor-default"
-                  style={{ animationDelay: `${900 + index * 60}ms` }}
-                >
-                  {utility}
-                </code>
-              ))}
-            </div>
-          </div>
-
-          {/* Quick Preview */}
-          <div className="pt-3 border-t border-border/50 animate-fade-in" style={{ animationDelay: '1100ms' }}>
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-xs text-muted-foreground">Preview:</span>
-              <Card variant="stat" className="p-2 inline-flex items-center gap-2 animate-bounce-in hover-lift-sm" style={{ animationDelay: '1200ms' }}>
-                <TrendingUp className="h-3 w-3 text-success" />
-                <span className="text-xs font-medium">Stat Card</span>
-              </Card>
-              <Card variant="premium" className="p-2 inline-flex items-center gap-2 animate-bounce-in hover-lift-sm" style={{ animationDelay: '1250ms' }}>
-                <Coins className="h-3 w-3 text-amber-500" />
-                <span className="text-xs font-medium">Premium</span>
-              </Card>
-              <div className="flex items-center gap-1.5 animate-fade-in" style={{ animationDelay: '1300ms' }}>
-                <span className="h-2 w-2 rounded-full bg-success pulse-ring" />
-                <span className="text-xs text-success">Online</span>
-              </div>
-              <Badge className="animate-pop wiggle-infinite bg-warning/20 text-warning border-warning/30" style={{ animationDelay: '1350ms' }}>Urgente</Badge>
-              <Button variant="warning" size="sm" className="animate-scale-in" style={{ animationDelay: '1400ms' }}>Warning</Button>
-              <Button size="icon-xs" variant="outline" className="animate-scale-in" style={{ animationDelay: '1450ms' }}><Star className="h-3 w-3" /></Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Categories Grid */}
-      <Card variant="elevated">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <LayoutGrid className="h-5 w-5 text-primary" />
-            Categorias do Design System
-          </CardTitle>
-          <CardDescription>
-            Clique em qualquer card abaixo para navegar diretamente para a categoria
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {categories.map((category, index) => {
-              const Icon = category.icon;
-              return (
-                <div
-                  key={category.id}
-                  onClick={() => onNavigate(category.id)}
-                  className="group relative p-4 rounded-xl bg-card/50 hover:bg-primary/5 hover:shadow-lg hover:shadow-primary/10 transition-all duration-300 cursor-pointer hover-lift-sm animate-fade-in before:absolute before:inset-0 before:rounded-xl before:p-[1px] before:bg-border before:transition-all before:duration-300 hover:before:bg-[linear-gradient(135deg,hsl(var(--primary)),hsl(var(--accent)),hsl(var(--primary)))] hover:before:bg-[length:200%_200%] hover:before:animate-[gradient-shift_2s_ease_infinite] before:-z-10 after:absolute after:inset-[1px] after:rounded-[11px] after:bg-card/50 group-hover:after:bg-primary/5 after:transition-all after:duration-300 after:-z-10"
-                  style={{ animationDelay: `${index * 50}ms` }}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 group-hover:shadow-[0_0_20px_hsl(var(--primary)/0.4)] transition-all duration-300">
-                      <Icon className="h-5 w-5 text-primary transition-transform duration-300 group-hover:scale-125 group-hover:animate-pulse" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-medium text-sm truncate">{category.title}</h3>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <Badge variant="secondary" className="text-xs">
-                            {category.count}
-                          </Badge>
-                          <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300" />
-                        </div>
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                        {category.description}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Quick Start */}
-      <Card variant="premium">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Wand2 className="h-5 w-5 text-amber-500" />
-            Como Usar
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="flex items-start gap-3 p-4 rounded-lg bg-background/50">
-              <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold">1</div>
-              <div>
-                <h4 className="font-medium text-sm">Navegue pelas abas</h4>
-                <p className="text-xs text-muted-foreground mt-1">Explore cada categoria usando o menu de abas acima</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 p-4 rounded-lg bg-background/50">
-              <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold">2</div>
-              <div>
-                <h4 className="font-medium text-sm">Visualize exemplos</h4>
-                <p className="text-xs text-muted-foreground mt-1">Veja os componentes renderizados com suas variantes</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 p-4 rounded-lg bg-background/50">
-              <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold">3</div>
-              <div>
-                <h4 className="font-medium text-sm">Copie o código</h4>
-                <p className="text-xs text-muted-foreground mt-1">Use os CodeBlocks para copiar e colar no seu projeto</p>
               </div>
             </div>
           </div>

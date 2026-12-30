@@ -5,8 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { useUpdateJobStatus, DbJob } from '@/hooks/useJobs';
+import { useJobs, useTechniques, useMachines, useUpdateJobStatus, DbJob } from '@/hooks/useJobs';
 import { notifyStatusChange } from '@/hooks/useNotifications';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { ProductionRegistrationModal } from '@/components/operator/ProductionRegistrationModal';
@@ -21,17 +20,49 @@ import {
   ClipboardCheck
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { JobStatus } from '@/types/scheduling';
+import { Job } from '@/types/scheduling';
+
+// Convert DbJob to Job for modal compatibility
+function dbJobToJob(dbJob: DbJob): Job {
+  return {
+    id: dbJob.id,
+    orderNumber: dbJob.order_number,
+    client: dbJob.client,
+    product: dbJob.product,
+    quantity: dbJob.quantity,
+    techniqueId: dbJob.technique_id as Job['techniqueId'],
+    machineId: dbJob.machine_id || '',
+    operatorId: '',
+    scheduledDate: dbJob.scheduled_date ? new Date(dbJob.scheduled_date) : new Date(),
+    startTime: dbJob.start_time || '',
+    endTime: dbJob.end_time || '',
+    estimatedDuration: dbJob.estimated_duration,
+    status: dbJob.status as Job['status'],
+    gravureColor: dbJob.gravure_color || '',
+    notes: dbJob.notes || undefined,
+    actualStartTime: dbJob.actual_start_time ? new Date(dbJob.actual_start_time) : undefined,
+    actualEndTime: dbJob.actual_end_time ? new Date(dbJob.actual_end_time) : undefined,
+    lostPieces: dbJob.lost_pieces || undefined,
+    priority: dbJob.priority as Job['priority'],
+    createdAt: new Date(dbJob.created_at),
+    updatedAt: new Date(dbJob.updated_at),
+    createdBy: '',
+  };
+}
 
 export default function OperatorView() {
   const [selectedMachine, setSelectedMachine] = useState<string>('all');
-  const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
+  const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [productionJob, setProductionJob] = useState<DbJob | null>(null);
   const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
 
-  const { jobs, techniques, machines, isLoading, getTechniqueById, getMachineById } = useSchedulingData();
+  const { data: jobs, isLoading: jobsLoading } = useJobs();
+  const { data: techniques } = useTechniques();
+  const { data: machines, isLoading: machinesLoading } = useMachines();
   const updateStatus = useUpdateJobStatus();
+
+  const isLoading = jobsLoading || machinesLoading;
 
   const filteredJobs = useMemo(() => {
     if (!jobs) return [];
@@ -71,12 +102,17 @@ export default function OperatorView() {
   };
 
   const handleJobClick = (job: DbJob) => {
-    setSelectedJob(job);
+    setSelectedJob(dbJobToJob(job));
     setIsModalOpen(true);
   };
 
-  const getTechnique = getTechniqueById;
-  const getMachine = getMachineById;
+  const getTechnique = (techniqueId: string) => {
+    return techniques?.find(t => t.id === techniqueId);
+  };
+
+  const getMachine = (machineId: string | null) => {
+    return machines?.find(m => m.id === machineId);
+  };
 
   if (isLoading) {
     return (
@@ -110,21 +146,21 @@ export default function OperatorView() {
         onOpenChange={setIsProductionModalOpen}
       />
       
-      <div className="p-4 sm:p-6 lg:p-8 space-y-4 sm:space-y-6 animate-fade-in-up">
+      <div className="p-8 space-y-6 animate-fade-in-up">
         {/* Header */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold">
+            <h1 className="text-3xl font-display font-bold">
               <span className="gradient-text">Visão do Operador</span>
             </h1>
-            <p className="text-muted-foreground text-sm">
+            <p className="text-muted-foreground">
               Gerencie suas produções
             </p>
           </div>
           
-          <div className="flex items-center">
+          <div className="flex items-center gap-3">
             <Select value={selectedMachine} onValueChange={setSelectedMachine}>
-              <SelectTrigger className="w-full sm:w-[220px] bg-card/50 border-border/50">
+              <SelectTrigger className="w-[220px] bg-card/50 border-border/50">
                 <User className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Selecionar máquina" />
               </SelectTrigger>
@@ -142,12 +178,12 @@ export default function OperatorView() {
 
         {/* In Production */}
         {inProductionJobs.length > 0 && (
-          <div className="space-y-3 sm:space-y-4">
-            <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2">
+          <div className="space-y-4">
+            <h2 className="text-xl font-semibold flex items-center gap-2">
               <Play className="h-5 w-5 text-cyan-400" />
               Em Produção
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-3 sm:gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {inProductionJobs.map(job => {
                 const technique = getTechnique(job.technique_id);
                 const machine = getMachine(job.machine_id);
