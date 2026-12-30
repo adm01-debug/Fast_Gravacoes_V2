@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useSchedulingData } from './useSchedulingData';
 import { useOperatorMachines } from './useOperatorMachines';
 import { DateRange } from 'react-day-picker';
-import { isWithinInterval, startOfDay, endOfDay } from 'date-fns';
+import { isWithinInterval, startOfDay, endOfDay, format } from 'date-fns';
 
 /**
  * Hook that provides dashboard data filtered by user role.
@@ -35,7 +35,7 @@ export function useOperatorDashboardData(dateRange?: DateRange) {
 
     // Filter by machine assignment if operator
     if (isOperator && assignedMachineIds) {
-      filtered = filtered.filter(j => 
+      filtered = filtered.filter(j =>
         j.machine_id && assignedMachineIds.includes(j.machine_id)
       );
     }
@@ -44,7 +44,7 @@ export function useOperatorDashboardData(dateRange?: DateRange) {
     if (dateRange?.from) {
       const from = startOfDay(dateRange.from);
       const to = dateRange.to ? endOfDay(dateRange.to) : endOfDay(dateRange.from);
-      
+
       filtered = filtered.filter(j => {
         if (!j.scheduled_date) return false;
         try {
@@ -70,11 +70,11 @@ export function useOperatorDashboardData(dateRange?: DateRange) {
 
   // Single-pass stats computation
   const stats = useMemo(() => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = format(new Date(), 'yyyy-MM-dd');
     const result = {
       total: jobs.length,
       completed: 0, inProgress: 0, delayed: 0, queue: 0,
-      ready: 0, scheduled: 0, paused: 0, rework: 0,
+      ready: 0, scheduled: 0, paused: 0, rework: 0, buffer: 0,
       todayScheduled: 0, todayCompleted: 0, todayInProgress: 0, todayDelayed: 0,
       totalPieces: 0, completedPieces: 0, lostPieces: 0,
     };
@@ -105,6 +105,7 @@ export function useOperatorDashboardData(dateRange?: DateRange) {
         case 'scheduled': result.scheduled++; break;
         case 'paused': result.paused++; break;
         case 'rework': result.rework++; break;
+        case 'buffer': result.buffer++; break;
       }
     }
     return result;
