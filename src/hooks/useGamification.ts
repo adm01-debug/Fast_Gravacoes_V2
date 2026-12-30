@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfDay, endOfDay } from 'date-fns';
 import { toast } from 'sonner';
+import { useAuth } from '@/features/auth';
 
 export interface Achievement {
   id: string;
@@ -34,13 +35,24 @@ export interface OperatorRanking {
   xp_target?: number;
 }
 
+export interface Reward {
+  id: string;
+  name: string;
+  description: string;
+  cost_points: number;
+  icon: string;
+  color_class: string;
+  stock: number;
+}
+
 export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly') {
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const now = new Date();
-  
+
   let periodStart: Date;
   let periodEnd: Date;
-  
+
   if (period === 'daily') {
     periodStart = startOfDay(now);
     periodEnd = endOfDay(now);
@@ -69,7 +81,7 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
 
       // Get profiles for operator names
       const operatorIds = rankings?.map(r => r.operator_id) || [];
-      
+
       if (operatorIds.length === 0) {
         // No persisted rankings, calculate on the fly
         return await calculateRankingsLocally(periodStart, periodEnd, period);
@@ -104,7 +116,7 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
         .select('*')
         .order('achieved_at', { ascending: false })
         .limit(50);
-      
+
       if (error) throw error;
       return data as Achievement[];
     },
@@ -127,26 +139,101 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
       queryClient.invalidateQueries({ queryKey: ['operator-achievements'] });
     },
     onError: (error) => {
-      if (import.meta.env.DEV) console.error('Error calculating rankings:', error);
       toast.error('Erro ao calcular rankings');
     },
+  });
+
+  // Fetch rewards store
+  const rewardsQuery = useQuery({
+    queryKey: ['gamification-rewards'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('gamification_rewards').select('*').eq('is_active', true);
+      if (error) throw error;
+      return data as Reward[];
+    },
+    staleTime: 300000,
+  });
+
+  // Calculate user balance
+  const balanceQuery = useQuery({
+    queryKey: ['user-points-balance', user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      // Points from achievements (the source of truth for earned points)
+      const { data: achievements } = await supabase
+        .from('operator_achievements')
+        .select('points')
+        .eq('operator_id', user!.id);
+
+      const earned = (achievements || []).reduce((sum, a) => sum + a.points, 0);
+
+      // Deduct redemptions
+      const { data: redemptions } = await supabase
+        .from('reward_redemptions')
+        .select('points_spent')
+        .eq('user_id', user!.id)
+        .neq('status', 'cancelled');
+
+      const spent = (redemptions || []).reduce((sum, r) => sum + r.points_spent, 0);
+
+      return Math.max(0, earned - spent);
+    },
+    staleTime: 30000,
+  });
+
+  // Fetch redemptions history
+  const redemptionsQuery = useQuery({
+    queryKey: ['reward-redemptions', user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('reward_redemptions')
+        .select('*, reward:gamification_rewards(*)')
+        .eq('user_id', user!.id)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    staleTime: 60000,
+  });
+
+  // Redemption mutation
+  const redeemReward = useMutation({
+    mutationFn: async (reward: Reward) => {
+      const { error } = await supabase.from('reward_redemptions').insert({
+        user_id: user!.id,
+        reward_id: reward.id,
+        points_spent: reward.cost_points,
+        status: 'pending'
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['user-points-balance'] });
+      toast.success('Resgate solicitado com sucesso! Aguardando aprovação.');
+    },
+    onError: (err: any) => toast.error(`Erro no resgate: ${err.message}`),
   });
 
   return {
     rankings: rankingsQuery.data || [],
     achievements: achievementsQuery.data || [],
-    isLoading: rankingsQuery.isLoading || achievementsQuery.isLoading,
+    rewards: rewardsQuery.data || [],
+    balance: balanceQuery.data || 0,
+    isLoading: rankingsQuery.isLoading || achievementsQuery.isLoading || rewardsQuery.isLoading,
     periodStart,
     periodEnd,
     calculateRankings: () => calculateRankingsMutation.mutate(period),
     isCalculating: calculateRankingsMutation.isPending,
+    redeemReward,
+    redemptionsQuery
   };
 }
 
 // Local calculation fallback when no persisted rankings exist
 async function calculateRankingsLocally(
-  periodStart: Date, 
-  periodEnd: Date, 
+  periodStart: Date,
+  periodEnd: Date,
   period: string
 ): Promise<OperatorRanking[]> {
   const { data: jobs } = await supabase
@@ -190,12 +277,12 @@ async function calculateRankingsLocally(
   const rankings: OperatorRanking[] = Object.entries(operatorStats)
     .map(([id, stats]) => {
       const efficiency = stats.quantity > 0 ? (stats.produced / stats.quantity) * 100 : 0;
-      const quality = (stats.produced + stats.lost) > 0 
-        ? (stats.produced / (stats.produced + stats.lost)) * 100 
+      const quality = (stats.produced + stats.lost) > 0
+        ? (stats.produced / (stats.produced + stats.lost)) * 100
         : 100;
-      
+
       const points = Math.round(stats.produced + efficiency * 10 + quality * 5 + stats.jobs * 2);
-      
+
       return {
         id: crypto.randomUUID(),
         operator_id: id,
