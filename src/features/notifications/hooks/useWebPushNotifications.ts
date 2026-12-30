@@ -143,7 +143,7 @@ export function useWebPushNotifications() {
       toast.success('Notificações push ativadas!');
       return true;
 
-    } catch (error) {
+    } catch {
       toast.error('Erro ao ativar notificações push');
       return false;
     } finally {
@@ -153,7 +153,12 @@ export function useWebPushNotifications() {
 
   // Cancelar inscrição
   const unsubscribe = useCallback(async () => {
-    if (!user) return false;
+    // Mesmo padrao de usePushNotifications: o desativar nao pode devolver
+    // false em silencio para quem nao esta logado (a tela dizia "desativado").
+    if (!user) {
+      toast.error('Entre na sua conta para desativar as notificações push');
+      return false;
+    }
 
     try {
       setIsLoading(true);
@@ -164,19 +169,25 @@ export function useWebPushNotifications() {
       if (subscription) {
         await subscription.unsubscribe();
 
-        // Remover do banco
-        await supabase
+        // Remover do banco — A.10.49: sem checar o erro, a linha ficava viva
+        // e o push continuava chegando depois de "desativar".
+        const { error: erroDelete } = await supabase
           .from('push_subscriptions')
           .delete()
           .eq('user_id', user.id)
           .eq('endpoint', subscription.endpoint);
+
+        if (erroDelete) {
+          toast.error('Não foi possível desativar no servidor — o push continua ativo');
+          return false;
+        }
       }
 
       setIsSubscribed(false);
       toast.success('Notificações push desativadas');
       return true;
 
-    } catch (error) {
+    } catch {
       toast.error('Erro ao desativar notificações');
       return false;
     } finally {
@@ -210,9 +221,15 @@ export function useWebPushNotifications() {
         );
       }
 
+      // Sem nenhuma inscricao a funcao responde 200 com `sent: 0`; o mesmo vale
+      // quando todas as entregas falharam. Nenhum aparelho recebeu o teste.
+      if (data && typeof data.sent === 'number' && data.sent === 0) {
+        throw new Error('Nenhum aparelho recebeu o teste: sem inscrição ativa ou todas as entregas falharam.');
+      }
+
       toast.success('Notificação de teste enviada!');
       return true;
-    } catch (error) {
+    } catch {
       toast.error('Erro ao enviar notificação de teste');
       return false;
     }
