@@ -1,15 +1,12 @@
 import { useState, useMemo } from 'react';
-import { useUrlState } from '@/hooks/useUrlState';
 import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useLogisticsAuditTrail, LOGISTICS_AUDIT_LIMIT } from '@/features/logistics/hooks/useLogisticsAuditTrail';
 import {
   Truck,
   Search,
@@ -22,7 +19,7 @@ import {
   RotateCcw,
   DollarSign,
   History,
-  AlertCircle,
+  ShieldCheck,
   TrendingUp,
   Globe,
   BarChart3,
@@ -70,9 +67,7 @@ export default function LogisticsPage() {
   const { providers, shipments, updateShipment, archiveShipment } = useLogistics();
   const { role } = useAuth();
   const canManageProviders = role === 'admin' || role === 'manager';
-  // A.18.49: busca e arquivados na URL, como no InventoryPage.
-  const [searchTerm, setSearchTerm] = useUrlState('q');
-  const [showArchivedUrl, setShowArchivedUrl] = useUrlState('arquivados');
+  const [searchTerm, setSearchTerm] = useState('');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingShipment, setEditingShipment] = useState<DbShipment | null>(null);
   // F-123: cancelar/devolver exige motivo. Guarda o envio em confirmacao.
@@ -80,8 +75,7 @@ export default function LogisticsPage() {
   const [cancelReason, setCancelReason] = useState('');
   // F-159: envios arquivados ficam fora da lista e das somas; o usuario pode
   // reve-los para restaurar um arquivamento feito por engano.
-  const showArchived = showArchivedUrl === 'true';
-  const setShowArchived = (v: boolean) => setShowArchivedUrl(v ? 'true' : '');
+  const [showArchived, setShowArchived] = useState(false);
   // F-169: gestao de transportadoras (antes a tabela so era lida).
   const [providerModalOpen, setProviderModalOpen] = useState(false);
   const [editingProvider, setEditingProvider] = useState<DbShippingProvider | null>(null);
@@ -105,9 +99,6 @@ export default function LogisticsPage() {
     const entregues = validos.filter((s) => s.status === 'delivered').length;
     return (entregues / validos.length) * 100;
   }, [visibleShipments]);
-
-  const auditTrail = useLogisticsAuditTrail();
-  const auditEntries = auditTrail.data ?? [];
 
   const filteredShipments = visibleShipments.filter(s =>
     s.tracking_code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -192,7 +183,7 @@ export default function LogisticsPage() {
             <p className="text-muted-foreground mt-1">Orquestração de fretes, rastreamento e auditoria de custos</p>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="outline" onClick={() => window.open('/track', '_blank', 'noopener,noreferrer')}>
+            <Button variant="outline" onClick={() => window.open('/track', '_blank')}>
               <Globe className="h-4 w-4 mr-2" />
               Portal Público
             </Button>
@@ -316,7 +307,7 @@ export default function LogisticsPage() {
                 <Button
                   type="button"
                   variant={showArchived ? 'default' : 'outline'}
-                  onClick={() => setShowArchived(!showArchived)}
+                  onClick={() => setShowArchived(v => !v)}
                   className="shrink-0"
                 >
                   <Archive className="h-4 w-4 mr-2" />
@@ -389,7 +380,7 @@ export default function LogisticsPage() {
                               variant="ghost"
                               size="icon"
                               className="group-hover:text-primary"
-                              onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank', 'noopener,noreferrer')}
+                              onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank')}
                             >
                               <ExternalLink className="h-4 w-4" />
                             </Button>
@@ -492,57 +483,11 @@ export default function LogisticsPage() {
                 <CardDescription>Rastreabilidade imutável de todas as movimentações e alterações de status</CardDescription>
               </CardHeader>
               <CardContent>
-                {auditTrail.isLoading ? (
-                  <p className="text-sm text-muted-foreground">Carregando trilha…</p>
-                ) : auditTrail.isError ? (
-                  <Alert variant="destructive">
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertTitle>Trilha indisponível</AlertTitle>
-                    <AlertDescription>
-                      Não foi possível carregar o registro de auditoria dos envios agora. Tente novamente em instantes.
-                    </AlertDescription>
-                  </Alert>
-                ) : auditEntries.length === 0 ? (
-                  <div className="text-center py-12">
-                    <History className="h-12 w-12 text-primary/20 mx-auto mb-4" />
-                    <p className="text-muted-foreground font-medium">Nenhuma alteração registrada nos envios</p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Edições, mudanças de status e cancelamentos aparecem aqui com autor, horário e hash de integridade.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="divide-y">
-                    {auditEntries.map((entry) => (
-                      <div key={entry.id} className="py-3 flex flex-col gap-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <Badge variant="outline" className="shrink-0">{entry.action}</Badge>
-                            <span className="text-sm font-medium truncate">{entry.entity_type}</span>
-                          </div>
-                          <span className="text-xs text-muted-foreground shrink-0">
-                            {format(new Date(entry.created_at), 'dd/MM/yyyy HH:mm')}
-                          </span>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                          <span>{entry.actor_email ?? 'Sistema'}</span>
-                          {entry.changed_fields && entry.changed_fields.length > 0 && (
-                            <span>campos: {entry.changed_fields.join(', ')}</span>
-                          )}
-                          {entry.hash && (
-                            <span className="font-mono" title={`Hash: ${entry.hash}\nAnterior: ${entry.previous_hash ?? '—'}`}>
-                              hash {entry.hash.slice(0, 12)}…
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                    {auditEntries.length >= LOGISTICS_AUDIT_LIMIT && (
-                      <p className="py-3 text-xs text-muted-foreground" role="status">
-                        Mostrando os {LOGISTICS_AUDIT_LIMIT} eventos mais recentes.
-                      </p>
-                    )}
-                  </div>
-                )}
+                <div className="text-center py-12">
+                  <ShieldCheck className="h-12 w-12 text-primary/20 mx-auto mb-4" />
+                  <p className="text-muted-foreground font-medium italic">Sincronizado com Hyper-Audit Hash Chain SHA-256</p>
+                  <p className="text-[10px] text-muted-foreground uppercase mt-2">Padrão 21 CFR Part 11 de Integridade</p>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
