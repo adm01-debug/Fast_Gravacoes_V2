@@ -2,19 +2,23 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
-import { createRealtimeMock } from '@/test/realtimeMock';
+import type { RealtimeMock } from '@/test/realtimeMock';
+import { assertNonNull } from '@/test/assertNonNull';
 
-const { getAllMock, realtime } = vi.hoisted(() => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { createRealtimeMock: make } = require('@/test/realtimeMock') as typeof import('@/test/realtimeMock');
-  return { getAllMock: vi.fn(), realtime: make() };
-});
-
-vi.mock('@/features/jobs', () => ({
-  techniquesService: { getAll: (...args: unknown[]) => getAllMock(...args) },
+const holder = vi.hoisted(() => ({
+  getAllMock: vi.fn(),
+  realtime: null as RealtimeMock | null,
 }));
 
-vi.mock('@/integrations/supabase/client', () => ({ supabase: realtime.supabase }));
+vi.mock('@/features/jobs/services/techniquesService', () => ({
+  techniquesService: { getAll: (...args: unknown[]) => holder.getAllMock(...args) },
+}));
+
+vi.mock('@/integrations/supabase/client', async () => {
+  const { createRealtimeMock } = await import('@/test/realtimeMock');
+  holder.realtime = createRealtimeMock();
+  return { supabase: holder.realtime.supabase };
+});
 
 import { useTechniques } from './useTechniques';
 
@@ -25,8 +29,31 @@ function makeWrapper(client: QueryClient) {
 
 describe('useTechniques — Realtime invalidation', () => {
   beforeEach(() => {
-    getAllMock.mockReset();
-    getAllMock.mockResolvedValue([{ id: '1', name: 'Bordado' }]);
+    holder.getAllMock.mockReset();
+    holder.getAllMock.mockResolvedValue([{ id: '1', name: 'Bordado' }]);
+    assertNonNull(holder.realtime, 'realtime').removeChannel.mockClear();
+    // Discard handlers captured by a previous test in this file — the mock
+    // never simulates real unsubscription, so stale handlers would otherwise
+    // double-fire alongside this test's own handler (see RealtimeMock.reset).
+    assertNonNull(holder.realtime, 'realtime').reset();
+  });
+
+  it('chama removeChannel no unmount e ignora eventos posteriores', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = makeWrapper(client);
+
+    const { unmount } = renderHook(() => useTechniques(), { wrapper });
+    await waitFor(() => expect(holder.getAllMock).toHaveBeenCalledTimes(1));
+    expect(assertNonNull(holder.realtime, 'realtime').removeChannel).not.toHaveBeenCalled();
+
+    unmount();
+
+    expect(assertNonNull(holder.realtime, 'realtime').removeChannel).toHaveBeenCalledTimes(1);
+
+    const callsBefore = holder.getAllMock.mock.calls.length;
+    act(() => assertNonNull(holder.realtime, 'realtime').emit({ eventType: 'INSERT' }));
+    await new Promise(r => setTimeout(r, 50));
+    expect(holder.getAllMock.mock.calls.length).toBe(callsBefore);
   });
 
   it('refetches when a Realtime postgres_changes event arrives', async () => {
@@ -35,11 +62,11 @@ describe('useTechniques — Realtime invalidation', () => {
 
     const { result } = renderHook(() => useTechniques(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(getAllMock).toHaveBeenCalledTimes(1);
+    expect(holder.getAllMock).toHaveBeenCalledTimes(1);
 
-    expect(realtime.hasHandler).toBe(true);
-    act(() => realtime.emit({ eventType: 'INSERT' }));
+    expect(assertNonNull(holder.realtime, 'realtime').hasHandler).toBe(true);
+    act(() => assertNonNull(holder.realtime, 'realtime').emit({ eventType: 'INSERT' }));
 
-    await waitFor(() => expect(getAllMock).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(holder.getAllMock).toHaveBeenCalledTimes(2));
   });
 });
