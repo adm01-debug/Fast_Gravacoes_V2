@@ -3,10 +3,10 @@
  "format_version": 2,
  "descricao": "Em cada url/vista, tabelas/rpcs/edges/hooks são TRANSITIVOS por import estático (import() não é seguido; um barrel index.ts puxa só os arquivos que exportam os nomes importados — namespace/default/dúvida puxam o barrel inteiro; o lazy da própria rota é a entrada). `diretos` tem só o arquivo da tela e os imports de 1º nível — comece por ele. `protegida` olha os wrappers do element e os layouts pais, nunca o nome da página.",
  "resumo": {
-  "urls": 57,
+  "urls": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
-  "itens_menu": 72,
+  "itens_menu": 69,
   "lazy": 117
  },
  "urls": [
@@ -38,14 +38,16 @@
     "useEffect",
     "useFavorites",
     "useGamification",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -105,12 +107,14 @@
     "useDirtyGuard",
     "useFavorites",
     "useGamification",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -164,9 +168,7 @@
     "techniques",
     "telemetry_traces"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "calculate-rankings"
@@ -179,7 +181,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 113,
+   "arquivos_puxados": 109,
    "diretos": {
     "tabelas": [
      "dashboard_layouts",
@@ -212,6 +214,7 @@
     "useDirtyGuard",
     "useEffect",
     "useFuseSearch",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
@@ -238,6 +241,7 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useFuseSearch",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
@@ -321,14 +325,16 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -380,12 +386,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -429,9 +437,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -443,7 +449,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 104,
+   "arquivos_puxados": 97,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -476,16 +482,17 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
-    "useEdgeHealthHistory",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMonitoringData",
@@ -520,7 +527,6 @@
     "useState",
     "useSwipeGesture",
     "useSyncExternalStore",
-    "useSystemMetrics",
     "useTechniquesData",
     "useTheme",
     "useThemeSound",
@@ -536,13 +542,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
-    "useEdgeHealthHistory",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useMonitoringData",
     "useNavigationHotkeys",
@@ -565,14 +572,12 @@
     "useSessionTimeout",
     "useSmartBack",
     "useSwipeGesture",
-    "useSystemMetrics",
     "useTechniquesData",
     "useThemeSound"
    ],
    "tabelas": [
     "cron_health_history",
     "cron_p95_daily",
-    "edge_health_history",
     "error_logs",
     "jobs",
     "login_audit",
@@ -588,13 +593,10 @@
     "qr_scan_history",
     "query_telemetry",
     "security_events",
-    "system_metrics",
     "techniques",
     "user_notification_settings"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -606,7 +608,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 104,
+   "arquivos_puxados": 93,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -642,14 +644,16 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -694,12 +698,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -740,13 +746,13 @@
     "techniques",
     "telemetry_traces"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
-   "canais_realtime": [],
+   "canais_realtime": [
+    "admin-telemetry-realtime"
+   ],
    "flags": [],
    "papeis": [
     "admin",
@@ -754,7 +760,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 89,
+   "arquivos_puxados": 84,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -785,7 +791,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -809,6 +814,7 @@
     "useEfficiencyAlertHistory",
     "useEfficiencyNotifications",
     "useEntityAuditTrail",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
@@ -816,8 +822,8 @@
     "useIsTouch",
     "useJobStatusHistory",
     "useJobs",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLoadBalancing",
     "useLocation",
     "useLotComponents",
@@ -825,6 +831,7 @@
     "useLotInspections",
     "useLotMovements",
     "useMachines",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -844,12 +851,11 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
+    "useProductionLot",
     "useProductionLots",
     "useQueries",
     "useQuery",
     "useQueryClient",
-    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
@@ -860,6 +866,7 @@
     "useSPCMutations",
     "useSPCParameters",
     "useSchedulingData",
+    "useSearchLots",
     "useSearchParams",
     "useSessionTimeout",
     "useSmartBack",
@@ -884,7 +891,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -905,6 +911,7 @@
     "useEfficiencyAlertHistory",
     "useEfficiencyNotifications",
     "useEntityAuditTrail",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
@@ -912,13 +919,14 @@
     "useIsTouch",
     "useJobStatusHistory",
     "useJobs",
-    "useLiveAnnounce",
+    "useJobsData",
     "useLoadBalancing",
     "useLotComponents",
     "useLotGenealogy",
     "useLotInspections",
     "useLotMovements",
     "useMachines",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -934,9 +942,8 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
+    "useProductionLot",
     "useProductionLots",
-    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSPCAlerts",
@@ -945,6 +952,7 @@
     "useSPCMutations",
     "useSPCParameters",
     "useSchedulingData",
+    "useSearchLots",
     "useSessionTimeout",
     "useSmartBack",
     "useStuckJobsDetection",
@@ -982,12 +990,10 @@
     "packaging_sla_overrides",
     "packaging_tasks",
     "product_categories",
-    "production_losses",
     "production_lots",
     "profiles",
     "push_notifications",
     "qr_scan_history",
-    "role_permissions",
     "spc_alerts",
     "spc_capability_history",
     "spc_control_parameters",
@@ -1002,7 +1008,6 @@
     "techniques"
    ],
    "rpcs": [
-    "archive_jobs",
     "verify_audit_chain"
    ],
    "edges": [
@@ -1016,7 +1021,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 161,
+   "arquivos_puxados": 150,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -1050,14 +1055,16 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -1104,12 +1111,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -1152,9 +1161,7 @@
     "technical_messages",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "technical-assistant"
@@ -1169,7 +1176,7 @@
     "operator",
     "user"
    ],
-   "arquivos_puxados": 96,
+   "arquivos_puxados": 91,
    "diretos": {
     "tabelas": [
      "technical_conversations",
@@ -1197,7 +1204,6 @@
    "redireciona": null,
    "hooks": [
     "useAlertCount",
-    "useArchivedJobs",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -1205,24 +1211,22 @@
     "useBreadcrumbLabel",
     "useCallback",
     "useContext",
-    "useDataExport",
-    "useDataImport",
-    "useDebounce",
-    "useDebounceWithLoading",
     "useDeepLinkFocus",
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
     "useEntityAuditTrail",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -1244,13 +1248,11 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
-    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
     "useRipple",
     "useSchedulingData",
-    "useSearchDebounce",
     "useSearchParams",
     "useSessionTimeout",
     "useSmartBack",
@@ -1264,27 +1266,24 @@
    ],
    "hooks_locais": [
     "useAlertCount",
-    "useArchivedJobs",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
     "useBreadcrumbContext",
     "useBreadcrumbLabel",
-    "useDataExport",
-    "useDataImport",
-    "useDebounce",
-    "useDebounceWithLoading",
     "useDeepLinkFocus",
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
     "useEntityAuditTrail",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -1299,11 +1298,9 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
-    "useSearchDebounce",
     "useSessionTimeout",
     "useSmartBack",
     "useSwipeGesture",
@@ -1311,7 +1308,6 @@
     "useThemeSound"
    ],
    "tabelas": [
-    "archived_jobs",
     "audit_log",
     "error_logs",
     "jobs",
@@ -1325,11 +1321,9 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
-    "role_permissions",
     "techniques"
    ],
    "rpcs": [
-    "archive_jobs",
     "verify_audit_chain"
    ],
    "edges": [
@@ -1343,11 +1337,10 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 114,
+   "arquivos_puxados": 89,
    "diretos": {
     "tabelas": [
-     "audit_log",
-     "role_permissions"
+     "audit_log"
     ],
     "rpcs": [
      "verify_audit_chain"
@@ -1371,7 +1364,6 @@
    "redireciona": null,
    "hooks": [
     "useAuth",
-    "useAuthenticatorAssuranceLevel",
     "useCallback",
     "useContext",
     "useEffect",
@@ -1385,7 +1377,6 @@
    ],
    "hooks_locais": [
     "useAuth",
-    "useAuthenticatorAssuranceLevel",
     "useRipple"
    ],
    "tabelas": [
@@ -1397,7 +1388,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 29,
+   "arquivos_puxados": 27,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -1441,15 +1432,17 @@
     "useEffect",
     "useExecutiveDashboard",
     "useFavorites",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useKPIs",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -1517,13 +1510,15 @@
     "useDirtyGuard",
     "useExecutiveDashboard",
     "useFavorites",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useKPIs",
-    "useLiveAnnounce",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -1594,7 +1589,6 @@
    ],
    "rpcs": [
     "approve_maintenance_record",
-    "archive_jobs",
     "complete_maintenance_record"
    ],
    "edges": [
@@ -1609,7 +1603,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 143,
+   "arquivos_puxados": 135,
    "diretos": {
     "tabelas": [
      "operator_machines",
@@ -1642,7 +1636,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -1666,6 +1659,7 @@
     "useDuplicateJob",
     "useEffect",
     "useEntityAuditTrail",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
@@ -1673,8 +1667,8 @@
     "useIsTouch",
     "useJobStatusHistory",
     "useJobs",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLoadBalancingWithActions",
     "useLocation",
     "useLotComponents",
@@ -1684,6 +1678,7 @@
     "useMTBFMTTR",
     "useMachineUtilization",
     "useMachines",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -1703,7 +1698,7 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
+    "useProductionLot",
     "useProductionLots",
     "useQueries",
     "useQuery",
@@ -1719,6 +1714,7 @@
     "useSPCParameters",
     "useSchedulingConflicts",
     "useSchedulingData",
+    "useSearchLots",
     "useSearchParams",
     "useSessionTimeout",
     "useSmartBack",
@@ -1743,7 +1739,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -1764,6 +1759,7 @@
     "useDocuments",
     "useDuplicateJob",
     "useEntityAuditTrail",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
@@ -1771,7 +1767,7 @@
     "useIsTouch",
     "useJobStatusHistory",
     "useJobs",
-    "useLiveAnnounce",
+    "useJobsData",
     "useLoadBalancingWithActions",
     "useLotComponents",
     "useLotGenealogy",
@@ -1780,6 +1776,7 @@
     "useMTBFMTTR",
     "useMachineUtilization",
     "useMachines",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -1795,7 +1792,7 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
+    "useProductionLot",
     "useProductionLots",
     "useRealtimeChannel",
     "useRipple",
@@ -1806,6 +1803,7 @@
     "useSPCParameters",
     "useSchedulingConflicts",
     "useSchedulingData",
+    "useSearchLots",
     "useSessionTimeout",
     "useSmartBack",
     "useSmartSequencingWithActions",
@@ -1843,7 +1841,6 @@
     "packaging_sla_overrides",
     "packaging_tasks",
     "product_categories",
-    "production_losses",
     "production_lots",
     "profiles",
     "push_notifications",
@@ -1863,7 +1860,6 @@
    ],
    "rpcs": [
     "apply_job_sequence",
-    "archive_jobs",
     "verify_audit_chain"
    ],
    "edges": [
@@ -1877,7 +1873,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 177,
+   "arquivos_puxados": 168,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -1916,14 +1912,16 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -1972,12 +1970,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -2016,9 +2016,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -2030,7 +2028,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 93,
+   "arquivos_puxados": 88,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -2060,7 +2058,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -2085,6 +2082,7 @@
     "useDuplicateJob",
     "useEffect",
     "useEntityAuditTrail",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
@@ -2092,14 +2090,15 @@
     "useIsTouch",
     "useJobStatusHistory",
     "useJobs",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
     "useLotComponents",
     "useLotGenealogy",
     "useLotInspections",
     "useLotMovements",
     "useMachines",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -2118,7 +2117,7 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
+    "useProductionLot",
     "useProductionLots",
     "useQueries",
     "useQuery",
@@ -2134,6 +2133,7 @@
     "useSPCParameters",
     "useSchedulingConflicts",
     "useSchedulingData",
+    "useSearchLots",
     "useSearchParams",
     "useSessionTimeout",
     "useSmartBack",
@@ -2158,7 +2158,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -2178,6 +2177,7 @@
     "useDocuments",
     "useDuplicateJob",
     "useEntityAuditTrail",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
@@ -2185,12 +2185,13 @@
     "useIsTouch",
     "useJobStatusHistory",
     "useJobs",
-    "useLiveAnnounce",
+    "useJobsData",
     "useLotComponents",
     "useLotGenealogy",
     "useLotInspections",
     "useLotMovements",
     "useMachines",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -2205,7 +2206,7 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
+    "useProductionLot",
     "useProductionLots",
     "useRealtimeChannel",
     "useRipple",
@@ -2216,6 +2217,7 @@
     "useSPCParameters",
     "useSchedulingConflicts",
     "useSchedulingData",
+    "useSearchLots",
     "useSessionTimeout",
     "useSmartBack",
     "useSwipeGesture",
@@ -2251,7 +2253,6 @@
     "packaging_sla_overrides",
     "packaging_tasks",
     "product_categories",
-    "production_losses",
     "production_lots",
     "profiles",
     "push_notifications",
@@ -2270,7 +2271,6 @@
     "techniques"
    ],
    "rpcs": [
-    "archive_jobs",
     "verify_audit_chain"
    ],
    "edges": [
@@ -2284,7 +2284,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 156,
+   "arquivos_puxados": 148,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -2299,6 +2299,155 @@
    "protegida": true,
    "wrappers": [
     "ProtectedPage"
+   ],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/code-quality",
+   "componente": "CodeQualityDashboard",
+   "arquivo": "src/pages/CodeQualityDashboard.tsx",
+   "definida_em": "src/routes/AppRoutes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useAlertCount",
+    "useAuth",
+    "useBreadcrumbContext",
+    "useBreadcrumbLabel",
+    "useCallback",
+    "useCodeQualityMetrics",
+    "useContext",
+    "useDeepLinkFocus",
+    "useDevice",
+    "useDirtyForm",
+    "useDirtyGuard",
+    "useEffect",
+    "useHapticButton",
+    "useHapticFeedback",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useIsTouch",
+    "useJobsData",
+    "useLayoutEffect",
+    "useLocation",
+    "useMachinesData",
+    "useMemo",
+    "useModalParam",
+    "useMutation",
+    "useNavigate",
+    "useNavigationHotkeys",
+    "useNavigationType",
+    "useNetworkStatus",
+    "useNotifications",
+    "useOfflineSync",
+    "useOfflineSyncContext",
+    "useOrientation",
+    "usePackagingOverdueCount",
+    "usePackagingSettings",
+    "usePackagingSlaOverrideMutations",
+    "usePackagingSlaOverrides",
+    "usePageTitle",
+    "usePrefersReducedMotion",
+    "usePresenceChannel",
+    "useQueries",
+    "useQuery",
+    "useQueryClient",
+    "useRealtimeChannel",
+    "useReducedMotion",
+    "useRef",
+    "useRipple",
+    "useSchedulingData",
+    "useSearchParams",
+    "useSessionTimeout",
+    "useSmartBack",
+    "useState",
+    "useSwipeGesture",
+    "useSyncExternalStore",
+    "useTechniquesData",
+    "useTheme",
+    "useThemeSound",
+    "useTranslation"
+   ],
+   "hooks_locais": [
+    "useAlertCount",
+    "useAuth",
+    "useBreadcrumbContext",
+    "useBreadcrumbLabel",
+    "useCodeQualityMetrics",
+    "useDeepLinkFocus",
+    "useDevice",
+    "useDirtyForm",
+    "useDirtyGuard",
+    "useHapticButton",
+    "useHapticFeedback",
+    "useIsDesktop",
+    "useIsMobile",
+    "useIsTablet",
+    "useIsTouch",
+    "useJobsData",
+    "useMachinesData",
+    "useModalParam",
+    "useNavigationHotkeys",
+    "useNetworkStatus",
+    "useNotifications",
+    "useOfflineSync",
+    "useOfflineSyncContext",
+    "useOrientation",
+    "usePackagingOverdueCount",
+    "usePackagingSettings",
+    "usePackagingSlaOverrideMutations",
+    "usePackagingSlaOverrides",
+    "usePageTitle",
+    "usePrefersReducedMotion",
+    "usePresenceChannel",
+    "useRealtimeChannel",
+    "useRipple",
+    "useSchedulingData",
+    "useSessionTimeout",
+    "useSmartBack",
+    "useSwipeGesture",
+    "useTechniquesData",
+    "useThemeSound"
+   ],
+   "tabelas": [
+    "error_logs",
+    "jobs",
+    "machine_health_metrics",
+    "machine_predictions",
+    "machines",
+    "maintenance_alerts",
+    "packaging_settings",
+    "packaging_sla_overrides",
+    "packaging_tasks",
+    "profiles",
+    "push_notifications",
+    "qr_scan_history",
+    "techniques"
+   ],
+   "rpcs": [],
+   "edges": [
+    "bitrix24-sync"
+   ],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager",
+    "operator"
+   ],
+   "arquivos_puxados": 83,
+   "diretos": {
+    "tabelas": [],
+    "rpcs": [],
+    "edges": []
+   }
+  },
+  {
+   "protegida": false,
+   "wrappers": [
+    "PublicPage"
    ],
    "pai": null,
    "indice": false,
@@ -2322,17 +2471,19 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useKPIs",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLoadBalancingWithActions",
     "useLocation",
     "useMLPredictions",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -2384,15 +2535,17 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useKPIs",
-    "useLiveAnnounce",
     "useLoadBalancingWithActions",
     "useMLPredictions",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -2434,9 +2587,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -2448,7 +2599,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 174,
+   "arquivos_puxados": 169,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -2487,15 +2638,17 @@
     "useDirtyGuard",
     "useEffect",
     "useEnergy",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useKPIs",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -2557,13 +2710,15 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEnergy",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useKPIs",
-    "useLiveAnnounce",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -2632,7 +2787,6 @@
    ],
    "rpcs": [
     "approve_maintenance_record",
-    "archive_jobs",
     "complete_maintenance_record"
    ],
    "edges": [
@@ -2647,7 +2801,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 110,
+   "arquivos_puxados": 104,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -2688,14 +2842,16 @@
     "useDirtyGuard",
     "useDocuments",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -2726,7 +2882,6 @@
     "useSessionTimeout",
     "useSmartBack",
     "useState",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTechnicalSheets",
@@ -2746,12 +2901,14 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useDocuments",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -2771,7 +2928,6 @@
     "useSchedulingData",
     "useSessionTimeout",
     "useSmartBack",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useTechnicalSheets",
     "useTechniquesData",
@@ -2803,9 +2959,7 @@
     "technical_sheets",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -2817,7 +2971,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 104,
+   "arquivos_puxados": 95,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -2840,7 +2994,6 @@
    "redireciona": null,
    "hooks": [
     "useAlertCount",
-    "useArchiveJob",
     "useAuth",
     "useBottleneckPrediction",
     "useBreadcrumbContext",
@@ -2859,6 +3012,7 @@
     "useEfficiencyAlertHistory",
     "useFavorites",
     "useGamification",
+    "useHapticButton",
     "useHapticFeedback",
     "useId",
     "useIsDesktop",
@@ -2866,11 +3020,12 @@
     "useIsTablet",
     "useIsTouch",
     "useJobs",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLoadBalancing",
     "useLocation",
     "useMachines",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -2921,7 +3076,6 @@
    ],
    "hooks_locais": [
     "useAlertCount",
-    "useArchiveJob",
     "useAuth",
     "useBottleneckPrediction",
     "useBreadcrumbContext",
@@ -2936,15 +3090,17 @@
     "useEfficiencyAlertHistory",
     "useFavorites",
     "useGamification",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
     "useJobs",
-    "useLiveAnnounce",
+    "useJobsData",
     "useLoadBalancing",
     "useMachines",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -3004,8 +3160,7 @@
     "user_roles"
    ],
    "rpcs": [
-    "apply_job_sequence",
-    "archive_jobs"
+    "apply_job_sequence"
    ],
    "edges": [
     "bitrix24-sync",
@@ -3019,7 +3174,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 126,
+   "arquivos_puxados": 120,
    "diretos": {
     "tabelas": [
      "efficiency_alert_history"
@@ -3058,14 +3213,16 @@
     "useEffect",
     "useEnergy",
     "useFavorites",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -3115,12 +3272,14 @@
     "useDirtyGuard",
     "useEnergy",
     "useFavorites",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -3163,9 +3322,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -3177,7 +3334,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 93,
+   "arquivos_puxados": 88,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -3208,7 +3365,6 @@
     "useAuth",
     "useBreadcrumbContext",
     "useBreadcrumbLabel",
-    "useBusinessConfig",
     "useCallback",
     "useContext",
     "useDeepLinkFocus",
@@ -3217,14 +3373,16 @@
     "useDirtyGuard",
     "useEffect",
     "useExecutiveDashboard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -3246,7 +3404,6 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
-    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
@@ -3272,18 +3429,19 @@
     "useAuth",
     "useBreadcrumbContext",
     "useBreadcrumbLabel",
-    "useBusinessConfig",
     "useDeepLinkFocus",
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
     "useExecutiveDashboard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -3298,7 +3456,6 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
@@ -3313,7 +3470,6 @@
     "useVoiceFeedback"
    ],
    "tabelas": [
-    "business_config",
     "error_logs",
     "jobs",
     "machine_health_metrics",
@@ -3327,12 +3483,9 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
-    "role_permissions",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -3344,16 +3497,14 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 111,
+   "arquivos_puxados": 101,
    "diretos": {
     "tabelas": [
-     "business_config",
      "jobs",
      "machine_health_metrics",
      "machines",
      "maintenance_records",
      "profiles",
-     "role_permissions",
      "techniques"
     ],
     "rpcs": [],
@@ -3388,14 +3539,16 @@
     "useEffect",
     "useFavorites",
     "useGamification",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -3447,12 +3600,14 @@
     "useDirtyGuard",
     "useFavorites",
     "useGamification",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -3499,9 +3654,7 @@
     "reward_redemptions",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "calculate-rankings"
@@ -3514,7 +3667,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 92,
+   "arquivos_puxados": 86,
    "diretos": {
     "tabelas": [
      "gamification_rewards",
@@ -3554,6 +3707,7 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
@@ -3581,6 +3735,7 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
@@ -3633,15 +3788,17 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useId",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -3690,12 +3847,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -3735,9 +3894,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -3749,7 +3906,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 100,
+   "arquivos_puxados": 95,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -3784,19 +3941,18 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
-    "useFormContext",
-    "useFormField",
+    "useHapticButton",
     "useHapticFeedback",
-    "useId",
     "useInventory",
     "useInventoryMovements",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -3845,7 +4001,7 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
-    "useFormField",
+    "useHapticButton",
     "useHapticFeedback",
     "useInventory",
     "useInventoryMovements",
@@ -3853,7 +4009,8 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -3897,9 +4054,7 @@
     "role_permissions",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "calculate-inventory-intelligence"
@@ -3912,7 +4067,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 109,
+   "arquivos_puxados": 100,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -3945,7 +4100,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -3968,6 +4122,7 @@
     "useEntityAuditTrail",
     "useFavorites",
     "useFuseSearch",
+    "useHapticButton",
     "useHapticFeedback",
     "useInventory",
     "useInventoryMovements",
@@ -3978,9 +4133,9 @@
     "useJobInventoryCheck",
     "useJobStatusHistory",
     "useJobs",
+    "useJobsData",
     "useKanbanDragDrop",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLoadBalancing",
     "useLoadBalancingWithActions",
     "useLocation",
@@ -3990,6 +4145,7 @@
     "useLotMovements",
     "useMTBFMTTR",
     "useMachines",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -4010,12 +4166,11 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
+    "useProductionLot",
     "useProductionLots",
     "useQueries",
     "useQuery",
     "useQueryClient",
-    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
@@ -4026,6 +4181,7 @@
     "useSPCMutations",
     "useSPCParameters",
     "useSchedulingData",
+    "useSearchLots",
     "useSearchParams",
     "useSensor",
     "useSensors",
@@ -4056,7 +4212,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -4075,6 +4230,7 @@
     "useEntityAuditTrail",
     "useFavorites",
     "useFuseSearch",
+    "useHapticButton",
     "useHapticFeedback",
     "useInventory",
     "useInventoryMovements",
@@ -4085,8 +4241,8 @@
     "useJobInventoryCheck",
     "useJobStatusHistory",
     "useJobs",
+    "useJobsData",
     "useKanbanDragDrop",
-    "useLiveAnnounce",
     "useLoadBalancing",
     "useLoadBalancingWithActions",
     "useLotComponents",
@@ -4095,6 +4251,7 @@
     "useLotMovements",
     "useMTBFMTTR",
     "useMachines",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -4111,9 +4268,8 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
+    "useProductionLot",
     "useProductionLots",
-    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSPCAlerts",
@@ -4122,6 +4278,7 @@
     "useSPCMutations",
     "useSPCParameters",
     "useSchedulingData",
+    "useSearchLots",
     "useSessionTimeout",
     "useSmartBack",
     "useSmartSequencing",
@@ -4164,12 +4321,10 @@
     "packaging_sla_overrides",
     "packaging_tasks",
     "product_categories",
-    "production_losses",
     "production_lots",
     "profiles",
     "push_notifications",
     "qr_scan_history",
-    "role_permissions",
     "spc_alerts",
     "spc_capability_history",
     "spc_control_parameters",
@@ -4185,8 +4340,6 @@
    ],
    "rpcs": [
     "apply_job_sequence",
-    "apply_job_sort_order",
-    "archive_jobs",
     "verify_audit_chain"
    ],
    "edges": [
@@ -4201,17 +4354,14 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 178,
+   "arquivos_puxados": 168,
    "diretos": {
     "tabelas": [
      "jobs",
      "profiles",
      "techniques"
     ],
-    "rpcs": [
-     "apply_job_sort_order",
-     "archive_jobs"
-    ],
+    "rpcs": [],
     "edges": [
      "bitrix24-sync"
     ]
@@ -4236,6 +4386,8 @@
     "useCallback",
     "useContext",
     "useEffect",
+    "useJobsData",
+    "useMachinesData",
     "useMemo",
     "useMutation",
     "useNavigate",
@@ -4252,11 +4404,12 @@
     "useRipple",
     "useSchedulingData",
     "useState",
-    "useStoredFileUrl",
     "useTechniquesData"
    ],
    "hooks_locais": [
     "useAuth",
+    "useJobsData",
+    "useMachinesData",
     "useNotifications",
     "useOfflineSync",
     "useOfflineSyncContext",
@@ -4264,7 +4417,6 @@
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
-    "useStoredFileUrl",
     "useTechniquesData"
    ],
    "tabelas": [
@@ -4279,19 +4431,18 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 51,
+   "arquivos_puxados": 45,
    "diretos": {
     "tabelas": [
      "error_logs",
+     "jobs",
      "machine_predictions",
      "maintenance_alerts",
      "profiles",
@@ -4329,6 +4480,7 @@
     "useDirtyGuard",
     "useEffect",
     "useFuseSearch",
+    "useHapticButton",
     "useHapticFeedback",
     "useInventory",
     "useInventoryMovements",
@@ -4336,10 +4488,10 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
-    "useMachines",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -4361,12 +4513,9 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
-    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
-    "useRegisterSheetView",
-    "useRestoreTechnicalSheetVersion",
     "useRipple",
     "useSchedulingData",
     "useSearchParams",
@@ -4379,7 +4528,6 @@
     "useTechnicalSheetDetails",
     "useTechnicalSheetFavorites",
     "useTechnicalSheetMutations",
-    "useTechnicalSheetVersions",
     "useTechnicalSheets",
     "useTechniques",
     "useTechniquesData",
@@ -4398,6 +4546,7 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useFuseSearch",
+    "useHapticButton",
     "useHapticFeedback",
     "useInventory",
     "useInventoryMovements",
@@ -4405,8 +4554,8 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
-    "useMachines",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -4421,10 +4570,7 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useRBAC",
     "useRealtimeChannel",
-    "useRegisterSheetView",
-    "useRestoreTechnicalSheetVersion",
     "useRipple",
     "useSchedulingData",
     "useSessionTimeout",
@@ -4434,7 +4580,6 @@
     "useTechnicalSheetDetails",
     "useTechnicalSheetFavorites",
     "useTechnicalSheetMutations",
-    "useTechnicalSheetVersions",
     "useTechnicalSheets",
     "useTechniques",
     "useTechniquesData",
@@ -4458,20 +4603,15 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
-    "role_permissions",
     "technical_sheet_audit",
     "technical_sheet_favorites",
     "technical_sheet_materials",
     "technical_sheet_steps",
     "technical_sheet_tips",
-    "technical_sheet_versions",
     "technical_sheets",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs",
-    "increment_sheet_view_count"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "calculate-inventory-intelligence"
@@ -4484,14 +4624,12 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 131,
+   "arquivos_puxados": 115,
    "diretos": {
     "tabelas": [
      "machines"
     ],
-    "rpcs": [
-     "increment_sheet_view_count"
-    ],
+    "rpcs": [],
     "edges": []
    }
   },
@@ -4528,16 +4666,17 @@
     "useEffect",
     "useExecutiveDashboard",
     "useGoalAlerts",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useKPIAlerts",
+    "useJobsData",
     "useKPIs",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -4597,14 +4736,15 @@
     "useDirtyGuard",
     "useExecutiveDashboard",
     "useGoalAlerts",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useKPIAlerts",
+    "useJobsData",
     "useKPIs",
-    "useLiveAnnounce",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -4643,7 +4783,6 @@
     "error_logs",
     "job_status_audit",
     "jobs",
-    "kpi_alerts",
     "machine_event_audit",
     "machine_health_metrics",
     "machine_predictions",
@@ -4661,9 +4800,7 @@
     "techniques",
     "user_roles"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -4675,7 +4812,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 123,
+   "arquivos_puxados": 116,
    "diretos": {
     "tabelas": [
      "operator_machines",
@@ -4704,7 +4841,6 @@
    "redireciona": null,
    "hooks": [
     "useAlertCount",
-    "useArchiveJob",
     "useAuth",
     "useBreadcrumbContext",
     "useBreadcrumbLabel",
@@ -4717,16 +4853,18 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
     "useJobs",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
     "useLogistics",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -4769,7 +4907,6 @@
    ],
    "hooks_locais": [
     "useAlertCount",
-    "useArchiveJob",
     "useAuth",
     "useBreadcrumbContext",
     "useBreadcrumbLabel",
@@ -4779,14 +4916,16 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
     "useJobs",
-    "useLiveAnnounce",
+    "useJobsData",
     "useLogistics",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -4831,7 +4970,6 @@
     "techniques"
    ],
    "rpcs": [
-    "archive_jobs",
     "update_shipment_status"
    ],
    "edges": [
@@ -4845,7 +4983,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 97,
+   "arquivos_puxados": 91,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -4887,16 +5025,17 @@
     "useDirtyGuard",
     "useEffect",
     "useEntityAuditTrail",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
     "useMTBFMTTR",
-    "useMaintenanceTypesMutations",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -4919,7 +5058,6 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
-    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
@@ -4929,7 +5067,6 @@
     "useSessionTimeout",
     "useSmartBack",
     "useState",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTPM",
@@ -4960,14 +5097,15 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEntityAuditTrail",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
     "useMTBFMTTR",
-    "useMaintenanceTypesMutations",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -4983,13 +5121,11 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
     "useSessionTimeout",
     "useSmartBack",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useTPM",
     "useTPMAlertMutations",
@@ -5027,7 +5163,6 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
-    "role_permissions",
     "technical_sheet_audit",
     "technical_sheet_favorites",
     "technical_sheet_materials",
@@ -5042,7 +5177,6 @@
    ],
    "rpcs": [
     "approve_maintenance_record",
-    "archive_jobs",
     "complete_maintenance_record",
     "verify_audit_chain"
    ],
@@ -5059,7 +5193,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 161,
+   "arquivos_puxados": 145,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -5099,14 +5233,16 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -5155,12 +5291,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -5201,9 +5339,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -5215,7 +5351,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 89,
+   "arquivos_puxados": 83,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -5251,15 +5387,16 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
-    "useErpApiKeys",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -5281,7 +5418,6 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
-    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
@@ -5307,13 +5443,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
-    "useErpApiKeys",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -5328,7 +5465,6 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
@@ -5339,7 +5475,6 @@
     "useThemeSound"
    ],
    "tabelas": [
-    "erp_api_keys",
     "error_logs",
     "jobs",
     "machine_health_metrics",
@@ -5352,15 +5487,11 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
-    "role_permissions",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
-    "bitrix24-sync",
-    "erp-api"
+    "bitrix24-sync"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -5370,15 +5501,11 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 92,
+   "arquivos_puxados": 82,
    "diretos": {
-    "tabelas": [
-     "erp_api_keys"
-    ],
+    "tabelas": [],
     "rpcs": [],
-    "edges": [
-     "erp-api"
-    ]
+    "edges": []
    }
   },
   {
@@ -5405,14 +5532,16 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -5457,12 +5586,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -5502,9 +5633,7 @@
     "techniques",
     "user_mfa_settings"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -5516,9 +5645,11 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 86,
+   "arquivos_puxados": 80,
    "diretos": {
-    "tabelas": [],
+    "tabelas": [
+     "user_mfa_settings"
+    ],
     "rpcs": [],
     "edges": []
    }
@@ -5549,16 +5680,18 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
     "useMLPredictionNotifications",
     "useMLPredictions",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -5608,14 +5741,16 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
     "useMLPredictionNotifications",
     "useMLPredictions",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -5659,9 +5794,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "ml-predictions"
@@ -5674,7 +5807,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 108,
+   "arquivos_puxados": 92,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -5719,16 +5852,18 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useKPIs",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
     "useMachineSuggestion",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -5782,14 +5917,16 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useKPIs",
-    "useLiveAnnounce",
     "useMachineSuggestion",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -5835,9 +5972,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -5849,7 +5984,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 104,
+   "arquivos_puxados": 99,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -5887,14 +6022,16 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -5945,12 +6082,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -5994,15 +6133,13 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "daily-maintenance-summary"
    ],
    "canais_realtime": [
-    "notifications-page-realtime-${userId}"
+    "notifications-page-realtime"
    ],
    "flags": [],
    "papeis": [
@@ -6011,7 +6148,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 96,
+   "arquivos_puxados": 91,
    "diretos": {
     "tabelas": [
      "daily_summaries",
@@ -6052,15 +6189,16 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
-    "useMaintenanceTypesMutations",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -6088,7 +6226,6 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
-    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
@@ -6100,13 +6237,6 @@
     "useState",
     "useSwipeGesture",
     "useSyncExternalStore",
-    "useTPM",
-    "useTPMAlertMutations",
-    "useTPMApprovalMutations",
-    "useTPMData",
-    "useTPMLifecycleMutations",
-    "useTPMMutations",
-    "useTPMStats",
     "useTechniquesData",
     "useTheme",
     "useThemeSound",
@@ -6124,13 +6254,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
-    "useMaintenanceTypesMutations",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -6151,20 +6282,12 @@
     "usePresenceChannel",
     "useProductionLosses",
     "usePushNotifications",
-    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
     "useSessionTimeout",
     "useSmartBack",
     "useSwipeGesture",
-    "useTPM",
-    "useTPMAlertMutations",
-    "useTPMApprovalMutations",
-    "useTPMData",
-    "useTPMLifecycleMutations",
-    "useTPMMutations",
-    "useTPMStats",
     "useTechniquesData",
     "useThemeSound",
     "useToast",
@@ -6180,11 +6303,6 @@
     "machine_predictions",
     "machines",
     "maintenance_alerts",
-    "maintenance_checklists",
-    "maintenance_item_responses",
-    "maintenance_records",
-    "maintenance_schedules",
-    "maintenance_types",
     "packaging_settings",
     "packaging_sla_overrides",
     "packaging_tasks",
@@ -6193,22 +6311,14 @@
     "push_notifications",
     "push_subscriptions",
     "qr_scan_history",
-    "role_permissions",
-    "technical_sheets",
-    "techniques",
-    "tpm_execution_alerts",
-    "tpm_execution_parts",
-    "tpm_execution_supplies"
+    "techniques"
    ],
    "rpcs": [
-    "approve_maintenance_record",
-    "archive_jobs",
     "check_and_notify_kpi_alert",
-    "complete_maintenance_record"
+    "increment_job_lost_pieces"
    ],
    "edges": [
-    "bitrix24-sync",
-    "ml-predictions"
+    "bitrix24-sync"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -6218,7 +6328,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 131,
+   "arquivos_puxados": 110,
    "diretos": {
     "tabelas": [
      "dashboard_presets",
@@ -6226,7 +6336,8 @@
      "production_losses"
     ],
     "rpcs": [
-     "check_and_notify_kpi_alert"
+     "check_and_notify_kpi_alert",
+     "increment_job_lost_pieces"
     ],
     "edges": []
    }
@@ -6251,7 +6362,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -6269,6 +6379,7 @@
     "useDuplicateJob",
     "useEffect",
     "useEntityAuditTrail",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
@@ -6276,13 +6387,14 @@
     "useIsTouch",
     "useJobStatusHistory",
     "useJobs",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
     "useLotComponents",
     "useLotGenealogy",
     "useLotInspections",
     "useLotMovements",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMotionValue",
@@ -6304,7 +6416,7 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
+    "useProductionLot",
     "useProductionLots",
     "useQueries",
     "useQuery",
@@ -6319,11 +6431,11 @@
     "useSPCMutations",
     "useSPCParameters",
     "useSchedulingData",
+    "useSearchLots",
     "useSearchParams",
     "useSessionTimeout",
     "useSmartBack",
     "useState",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTechnicalSheets",
@@ -6346,7 +6458,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -6361,6 +6472,7 @@
     "useDocuments",
     "useDuplicateJob",
     "useEntityAuditTrail",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
@@ -6368,11 +6480,12 @@
     "useIsTouch",
     "useJobStatusHistory",
     "useJobs",
-    "useLiveAnnounce",
+    "useJobsData",
     "useLotComponents",
     "useLotGenealogy",
     "useLotInspections",
     "useLotMovements",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -6389,7 +6502,7 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
+    "useProductionLot",
     "useProductionLots",
     "useRealtimeChannel",
     "useRipple",
@@ -6399,9 +6512,9 @@
     "useSPCMutations",
     "useSPCParameters",
     "useSchedulingData",
+    "useSearchLots",
     "useSessionTimeout",
     "useSmartBack",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useTechnicalSheets",
     "useTechniques",
@@ -6438,7 +6551,6 @@
     "packaging_tasks",
     "pre_production_checklists",
     "product_categories",
-    "production_losses",
     "production_lots",
     "profiles",
     "push_notifications",
@@ -6457,7 +6569,6 @@
     "techniques"
    ],
    "rpcs": [
-    "archive_jobs",
     "verify_audit_chain"
    ],
    "edges": [
@@ -6471,9 +6582,10 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 158,
+   "arquivos_puxados": 149,
    "diretos": {
     "tabelas": [
+     "jobs",
      "machine_predictions",
      "maintenance_alerts",
      "push_notifications"
@@ -6508,14 +6620,16 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -6562,12 +6676,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -6606,9 +6722,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -6620,7 +6734,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 86,
+   "arquivos_puxados": 80,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -6658,14 +6772,16 @@
     "useEffect",
     "useFuseSearch",
     "useGoalAlerts",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -6718,12 +6834,14 @@
     "useDirtyGuard",
     "useFuseSearch",
     "useGoalAlerts",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -6770,10 +6888,7 @@
     "techniques",
     "user_roles"
    ],
-   "rpcs": [
-    "archive_jobs",
-    "get_finished_jobs_for_evolution"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -6785,18 +6900,17 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 111,
+   "arquivos_puxados": 106,
    "diretos": {
     "tabelas": [
+     "jobs",
      "operator_goals",
      "operator_machines",
      "profiles",
      "qr_scan_history",
      "user_roles"
     ],
-    "rpcs": [
-     "get_finished_jobs_for_evolution"
-    ],
+    "rpcs": [],
     "edges": []
    }
   },
@@ -6830,16 +6944,17 @@
     "useEffect",
     "useFavorites",
     "useFuseSearch",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
-    "useMfaStatus",
     "useModalParam",
     "useMutation",
     "useNavigate",
@@ -6863,6 +6978,7 @@
     "usePackagingSlaOverrideMutations",
     "usePackagingSlaOverrides",
     "usePageTitle",
+    "usePasswordStrength",
     "usePrefersReducedMotion",
     "usePresenceChannel",
     "useQueries",
@@ -6899,13 +7015,14 @@
     "useDirtyGuard",
     "useFavorites",
     "useFuseSearch",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
-    "useMfaStatus",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -6926,6 +7043,7 @@
     "usePackagingSlaOverrideMutations",
     "usePackagingSlaOverrides",
     "usePageTitle",
+    "usePasswordStrength",
     "usePrefersReducedMotion",
     "usePresenceChannel",
     "useRealtimeChannel",
@@ -6958,13 +7076,9 @@
     "push_notifications",
     "qr_scan_history",
     "techniques",
-    "user_mfa_settings",
     "user_roles"
    ],
-   "rpcs": [
-    "archive_jobs",
-    "get_finished_jobs_for_evolution"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "create-operator",
@@ -6978,14 +7092,13 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 129,
+   "arquivos_puxados": 122,
    "diretos": {
     "tabelas": [
      "operator_machines",
      "operator_status_audit",
      "profiles",
      "techniques",
-     "user_mfa_settings",
      "user_roles"
     ],
     "rpcs": [],
@@ -7050,14 +7163,16 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -7100,7 +7215,6 @@
     "useSmartBack",
     "useSoundFeedback",
     "useState",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTechniquesData",
@@ -7117,12 +7231,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -7154,7 +7270,6 @@
     "useSessionTimeout",
     "useSmartBack",
     "useSoundFeedback",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useTechniquesData",
     "useThemeSound"
@@ -7181,7 +7296,6 @@
     "user_roles"
    ],
    "rpcs": [
-    "archive_jobs",
     "assign_packaging_task",
     "get_packaging_leaderboard",
     "record_packaging_defect"
@@ -7197,11 +7311,10 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 136,
+   "arquivos_puxados": 124,
    "diretos": {
     "tabelas": [
-     "packaging_settings",
-     "packaging_sla_overrides"
+     "packaging_settings"
     ],
     "rpcs": [
      "get_packaging_leaderboard"
@@ -7227,14 +7340,10 @@
     "useCallback",
     "useEffect",
     "useMemo",
-    "useMutation",
     "usePackagingQueue",
     "usePackagingSettings",
-    "usePackagingSlaOverrideMutations",
-    "usePackagingSlaOverrides",
     "usePresenceChannel",
     "useQuery",
-    "useQueryClient",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRipple",
@@ -7243,8 +7352,6 @@
    "hooks_locais": [
     "usePackagingQueue",
     "usePackagingSettings",
-    "usePackagingSlaOverrideMutations",
-    "usePackagingSlaOverrides",
     "usePresenceChannel",
     "useRealtimeChannel",
     "useRipple"
@@ -7253,7 +7360,6 @@
     "error_logs",
     "packaging_defects",
     "packaging_settings",
-    "packaging_sla_overrides",
     "packaging_tasks"
    ],
    "rpcs": [
@@ -7264,12 +7370,11 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 15,
+   "arquivos_puxados": 13,
    "diretos": {
     "tabelas": [
      "packaging_defects",
      "packaging_settings",
-     "packaging_sla_overrides",
      "packaging_tasks"
     ],
     "rpcs": [
@@ -7299,7 +7404,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -7322,6 +7426,7 @@
     "useEffect",
     "useEntityAuditTrail",
     "useFuseSearch",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
@@ -7329,8 +7434,8 @@
     "useIsTouch",
     "useJobStatusHistory",
     "useJobs",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLoadBalancing",
     "useLoadBalancingWithActions",
     "useLocation",
@@ -7339,6 +7444,7 @@
     "useLotInspections",
     "useLotMovements",
     "useMachines",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -7357,7 +7463,7 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
+    "useProductionLot",
     "useProductionLots",
     "useQueries",
     "useQuery",
@@ -7372,6 +7478,7 @@
     "useSPCMutations",
     "useSPCParameters",
     "useSchedulingData",
+    "useSearchLots",
     "useSearchParams",
     "useSessionTimeout",
     "useSmartBack",
@@ -7398,7 +7505,6 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
-    "useArchiveJob",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -7418,6 +7524,7 @@
     "useDuplicateJob",
     "useEntityAuditTrail",
     "useFuseSearch",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
@@ -7425,7 +7532,7 @@
     "useIsTouch",
     "useJobStatusHistory",
     "useJobs",
-    "useLiveAnnounce",
+    "useJobsData",
     "useLoadBalancing",
     "useLoadBalancingWithActions",
     "useLotComponents",
@@ -7433,6 +7540,7 @@
     "useLotInspections",
     "useLotMovements",
     "useMachines",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -7447,7 +7555,7 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useProductionLosses",
+    "useProductionLot",
     "useProductionLots",
     "useRealtimeChannel",
     "useRipple",
@@ -7457,6 +7565,7 @@
     "useSPCMutations",
     "useSPCParameters",
     "useSchedulingData",
+    "useSearchLots",
     "useSessionTimeout",
     "useSmartBack",
     "useSmartSequencing",
@@ -7494,7 +7603,6 @@
     "packaging_sla_overrides",
     "packaging_tasks",
     "product_categories",
-    "production_losses",
     "production_lots",
     "profiles",
     "push_notifications",
@@ -7514,7 +7622,6 @@
    ],
    "rpcs": [
     "apply_job_sequence",
-    "archive_jobs",
     "verify_audit_chain"
    ],
    "edges": [
@@ -7529,7 +7636,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 162,
+   "arquivos_puxados": 156,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -7538,12 +7645,10 @@
      "techniques"
     ],
     "rpcs": [
-     "apply_job_sequence",
-     "archive_jobs"
+     "apply_job_sequence"
     ],
     "edges": [
-     "auto-promote-jobs",
-     "bitrix24-sync"
+     "auto-promote-jobs"
     ]
    }
   },
@@ -7573,14 +7678,16 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -7627,12 +7734,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -7672,9 +7781,7 @@
     "report_templates",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -7686,7 +7793,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 94,
+   "arquivos_puxados": 89,
    "diretos": {
     "tabelas": [
      "report_templates"
@@ -7761,15 +7868,17 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useId",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -7816,12 +7925,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -7860,9 +7971,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -7874,7 +7983,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 101,
+   "arquivos_puxados": 95,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -7911,7 +8020,6 @@
     "useCallback",
     "useContext",
     "useCreateRateLimitSetting",
-    "useCspViolationReports",
     "useDeepLinkFocus",
     "useDeleteRateLimitSetting",
     "useDevice",
@@ -7922,16 +8030,17 @@
     "useGeoBlockingLogs",
     "useGeoBlockingRules",
     "useGeoBlockingSettings",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
-    "useLoginLockouts",
     "useMFA",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -7958,7 +8067,6 @@
     "useRealtimeBlockedIPs",
     "useRealtimeChannel",
     "useRealtimeSecurityEvents",
-    "useReauth",
     "useReducedMotion",
     "useRef",
     "useRemoveCountryRule",
@@ -7996,7 +8104,6 @@
     "useBreadcrumbContext",
     "useBreadcrumbLabel",
     "useCreateRateLimitSetting",
-    "useCspViolationReports",
     "useDeepLinkFocus",
     "useDeleteRateLimitSetting",
     "useDevice",
@@ -8006,14 +8113,15 @@
     "useGeoBlockingLogs",
     "useGeoBlockingRules",
     "useGeoBlockingSettings",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
-    "useLoginLockouts",
+    "useJobsData",
     "useMFA",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -8033,7 +8141,6 @@
     "useRealtimeBlockedIPs",
     "useRealtimeChannel",
     "useRealtimeSecurityEvents",
-    "useReauth",
     "useRemoveCountryRule",
     "useRipple",
     "useRolePermissions",
@@ -8056,7 +8163,6 @@
    ],
    "tabelas": [
     "blocked_ips",
-    "csp_violation_reports",
     "error_logs",
     "geo_blocking_logs",
     "geo_blocking_rules",
@@ -8083,9 +8189,7 @@
     "techniques",
     "user_devices"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "send-push-notification"
@@ -8098,7 +8202,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 128,
+   "arquivos_puxados": 117,
    "diretos": {
     "tabelas": [
      "blocked_ips",
@@ -8136,7 +8240,6 @@
    "hooks": [
     "useAlertCount",
     "useAlertThresholds",
-    "useArchiveJob",
     "useAuth",
     "useAutoTheme",
     "useBitrix24Sync",
@@ -8152,16 +8255,18 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
     "useJobs",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
     "useMachines",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -8186,7 +8291,6 @@
     "useQuery",
     "useQueryClient",
     "useRealtimeChannel",
-    "useReauth",
     "useReducedMotion",
     "useRef",
     "useRipple",
@@ -8209,7 +8313,6 @@
    ],
    "hooks_locais": [
     "useAlertCount",
-    "useArchiveJob",
     "useAuth",
     "useAutoTheme",
     "useBitrix24Sync",
@@ -8222,14 +8325,16 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
     "useJobs",
-    "useLiveAnnounce",
+    "useJobsData",
     "useMachines",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -8246,7 +8351,6 @@
     "usePresenceChannel",
     "usePushSubscription",
     "useRealtimeChannel",
-    "useReauth",
     "useRipple",
     "useSchedulingData",
     "useSessionTimeout",
@@ -8277,14 +8381,11 @@
     "push_notifications",
     "push_subscriptions",
     "qr_scan_history",
-    "security_events",
     "techniques",
     "user_mfa_settings",
     "user_roles"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "approve-password-reset",
     "bitrix24-sync",
@@ -8298,7 +8399,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 131,
+   "arquivos_puxados": 122,
    "diretos": {
     "tabelas": [
      "ip_allowlist",
@@ -8308,6 +8409,7 @@
      "password_reset_requests",
      "profiles",
      "techniques",
+     "user_mfa_settings",
      "user_roles"
     ],
     "rpcs": [],
@@ -8345,15 +8447,17 @@
     "useEffect",
     "useFormContext",
     "useFormField",
+    "useHapticButton",
     "useHapticFeedback",
     "useId",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -8375,7 +8479,6 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
-    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
@@ -8410,12 +8513,14 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useFormField",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -8430,7 +8535,6 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
-    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
@@ -8460,7 +8564,6 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
-    "role_permissions",
     "shift_checklist_templates",
     "shift_handover_checklist",
     "shift_handovers",
@@ -8468,9 +8571,7 @@
     "shift_pending_tasks",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -8484,7 +8585,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 110,
+   "arquivos_puxados": 103,
    "diretos": {
     "tabelas": [
      "machines",
@@ -8519,14 +8620,16 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -8571,12 +8674,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -8615,9 +8720,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync",
     "webhook-handler"
@@ -8630,7 +8733,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 82,
+   "arquivos_puxados": 77,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -8665,14 +8768,16 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -8724,12 +8829,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -8777,9 +8884,7 @@
     "spc_measurements",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -8791,7 +8896,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 94,
+   "arquivos_puxados": 88,
    "diretos": {
     "tabelas": [
      "spc_alerts",
@@ -8827,14 +8932,16 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -8880,12 +8987,14 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -8925,9 +9034,7 @@
     "qr_scan_history",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -8939,7 +9046,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 82,
+   "arquivos_puxados": 77,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -8973,16 +9080,17 @@
     "useDirtyGuard",
     "useEffect",
     "useFavorites",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
     "useMTBFMTTR",
-    "useMaintenanceTypesMutations",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -9007,7 +9115,6 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
-    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
@@ -9017,7 +9124,6 @@
     "useSessionTimeout",
     "useSmartBack",
     "useState",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTPM",
@@ -9047,14 +9153,15 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useFavorites",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
-    "useLiveAnnounce",
+    "useJobsData",
     "useMTBFMTTR",
-    "useMaintenanceTypesMutations",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -9072,13 +9179,11 @@
     "usePrefersReducedMotion",
     "usePresenceChannel",
     "usePushNotifications",
-    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
     "useSessionTimeout",
     "useSmartBack",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useTPM",
     "useTPMAlertMutations",
@@ -9117,7 +9222,6 @@
     "push_notifications",
     "push_subscriptions",
     "qr_scan_history",
-    "role_permissions",
     "technical_sheet_audit",
     "technical_sheet_favorites",
     "technical_sheet_materials",
@@ -9138,7 +9242,6 @@
    ],
    "rpcs": [
     "approve_maintenance_record",
-    "archive_jobs",
     "complete_maintenance_record"
    ],
    "edges": [
@@ -9154,14 +9257,13 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 164,
+   "arquivos_puxados": 148,
    "diretos": {
     "tabelas": [
      "machine_predictions",
      "machines",
      "maintenance_checklist_items",
      "maintenance_checklists",
-     "role_permissions",
      "tpm_notification_logs",
      "tpm_parameter_alerts",
      "user_notification_settings"
@@ -9186,7 +9288,6 @@
    "redireciona": null,
    "hooks": [
     "useAlertCount",
-    "useArchiveJob",
     "useAuth",
     "useBreadcrumbContext",
     "useBreadcrumbLabel",
@@ -9203,19 +9304,21 @@
     "useEffect",
     "useFavorites",
     "useFuseSearch",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
     "useJobs",
+    "useJobsData",
     "useLayoutEffect",
-    "useLiveAnnounce",
     "useLocation",
     "useLotComponents",
     "useLotGenealogy",
     "useLotInspections",
     "useLotMovements",
+    "useMachinesData",
     "useMemo",
     "useModalParam",
     "useMutation",
@@ -9234,6 +9337,7 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
+    "useProductionLot",
     "useProductionLots",
     "useQueries",
     "useQuery",
@@ -9244,11 +9348,11 @@
     "useRipple",
     "useSchedulingData",
     "useSearchDebounce",
+    "useSearchLots",
     "useSearchParams",
     "useSessionTimeout",
     "useSmartBack",
     "useState",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTechniques",
@@ -9266,7 +9370,6 @@
    ],
    "hooks_locais": [
     "useAlertCount",
-    "useArchiveJob",
     "useAuth",
     "useBreadcrumbContext",
     "useBreadcrumbLabel",
@@ -9280,17 +9383,19 @@
     "useDirtyGuard",
     "useFavorites",
     "useFuseSearch",
+    "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
     "useJobs",
-    "useLiveAnnounce",
+    "useJobsData",
     "useLotComponents",
     "useLotGenealogy",
     "useLotInspections",
     "useLotMovements",
+    "useMachinesData",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -9305,14 +9410,15 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
+    "useProductionLot",
     "useProductionLots",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
     "useSearchDebounce",
+    "useSearchLots",
     "useSessionTimeout",
     "useSmartBack",
-    "useStoredFileUrl",
     "useSwipeGesture",
     "useTechniques",
     "useTechniquesData",
@@ -9344,9 +9450,7 @@
     "security_events",
     "techniques"
    ],
-   "rpcs": [
-    "archive_jobs"
-   ],
+   "rpcs": [],
    "edges": [
     "bitrix24-sync"
    ],
@@ -9358,7 +9462,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 124,
+   "arquivos_puxados": 112,
    "diretos": {
     "tabelas": [
      "lot_components",
@@ -9405,7 +9509,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 13,
+   "arquivos_puxados": 12,
    "diretos": {
     "tabelas": [],
     "rpcs": [
@@ -9449,11 +9553,7 @@
    "rotulo": "Business Intelligence",
    "destino": "/bi",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/BIDashboard.tsx"
@@ -9462,11 +9562,7 @@
    "rotulo": "Calendário Diário",
    "destino": "/calendar/daily",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/DailyCalendar.tsx"
@@ -9475,11 +9571,7 @@
    "rotulo": "Calendário Semanal",
    "destino": "/calendar/weekly",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/WeeklyCalendar.tsx"
@@ -9497,12 +9589,7 @@
    "rotulo": "Central de Notificações",
    "destino": "/notifications",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager",
-    "operator"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/NotificationsPage.tsx"
@@ -9538,11 +9625,7 @@
    "rotulo": "Documentos Técnicos",
    "destino": "/documents",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/DocumentsPage.tsx"
@@ -9551,11 +9634,7 @@
    "rotulo": "Eficiência Operacional",
    "destino": "/efficiency",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/EfficiencyDashboard.tsx"
@@ -9564,10 +9643,7 @@
    "rotulo": "Fila de Espera",
    "destino": "/pending",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/PendingQueue.tsx"
@@ -9576,12 +9652,7 @@
    "rotulo": "Gamificação",
    "destino": "/gamification",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager",
-    "operator"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/GamificationPage.tsx"
@@ -9590,11 +9661,7 @@
    "rotulo": "Gestão de Máquinas",
    "destino": "/machines",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/MachinesPage.tsx"
@@ -9603,11 +9670,7 @@
    "rotulo": "Gestão de Operadores",
    "destino": "/operators",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/OperatorsPage.tsx"
@@ -9652,12 +9715,7 @@
    "rotulo": "Kanban Board",
    "destino": "/kanban",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager",
-    "operator"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/KanbanBoard.tsx"
@@ -9666,11 +9724,7 @@
    "rotulo": "KPIs Dashboard",
    "destino": "/kpis",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/KPIDashboard.tsx"
@@ -9706,11 +9760,7 @@
    "rotulo": "OEE Dashboard",
    "destino": "/oee",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/OEEDashboard.tsx"
@@ -9719,12 +9769,7 @@
    "rotulo": "Passagem de Turno",
    "destino": "/shift-handover",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager",
-    "operator"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/ShiftHandoverPage.tsx"
@@ -9751,11 +9796,7 @@
    "rotulo": "Rastreabilidade",
    "destino": "/traceability",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/TraceabilityPage.tsx"
@@ -9782,12 +9823,7 @@
    "rotulo": "Scanner QR Code",
    "destino": "/scanner",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager",
-    "operator"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/QRScannerPage.tsx"
@@ -9796,11 +9832,7 @@
    "rotulo": "Segurança",
    "destino": "/security",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/SecurityDashboard.tsx"
@@ -9809,11 +9841,7 @@
    "rotulo": "SPC Dashboard",
    "destino": "/spc",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/SPCDashboard.tsx"
@@ -9831,11 +9859,7 @@
    "rotulo": "TPM Dashboard",
    "destino": "/tpm",
    "grupo": null,
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
+   "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/TPMDashboard.tsx"
@@ -9851,12 +9875,12 @@
   },
   {
    "rotulo": "Voltar",
-   "destino": "/",
+   "destino": "#",
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/MobileNavigation.tsx",
-   "resolve_para": "src/pages/Index.tsx"
+   "resolve_para": null
   },
   {
    "rotulo": "BI Executivo",
@@ -10056,19 +10080,6 @@
    "resolve_para": "src/pages/MLPredictionsDashboard.tsx"
   },
   {
-   "rotulo": "Simulador de Stress e Webhooks",
-   "destino": "/simulation",
-   "grupo": "Inteligência",
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
-   "resolve_para": "src/pages/SimulationDashboard.tsx"
-  },
-  {
    "rotulo": "Comparativo Máquinas",
    "destino": "/machines/compare",
    "grupo": "Operações",
@@ -10106,19 +10117,6 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
    "resolve_para": "src/pages/InventoryPage.tsx"
-  },
-  {
-   "rotulo": "Logística",
-   "destino": "/logistics",
-   "grupo": "Operações",
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
-   "resolve_para": "src/pages/LogisticsPage.tsx"
   },
   {
    "rotulo": "Manuseio e Embalagem",
@@ -10225,8 +10223,8 @@
    "resolve_para": "src/pages/MasterAPIPage.tsx"
   },
   {
-   "rotulo": "Monitoramento",
-   "destino": "/admin/monitoring",
+   "rotulo": "Qualidade de Código",
+   "destino": "/code-quality",
    "grupo": "Sistema",
    "papeis": [
     "admin",
@@ -10235,7 +10233,7 @@
    ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
-   "resolve_para": "src/pages/SystemMonitoringPage.tsx"
+   "resolve_para": "src/pages/CodeQualityDashboard.tsx"
   },
   {
    "rotulo": "Scanner QR",
@@ -10250,20 +10248,6 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
    "resolve_para": "src/pages/QRScannerPage.tsx"
-  },
-  {
-   "rotulo": "Status do Sistema",
-   "destino": "/status",
-   "grupo": "Sistema",
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager",
-    "operator"
-   ],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
-   "resolve_para": "src/pages/SystemStatusPage.tsx"
   },
   {
    "rotulo": "Telemetria e Performance",
@@ -10302,11 +10286,11 @@
   "CalendarHeader": "src/components/calendar/CalendarHeader.tsx",
   "CalendarTimeline": "src/components/calendar/CalendarTimeline.tsx",
   "CalendarToolbar": "src/components/calendar/CalendarToolbar.tsx",
+  "CodeQualityDashboard": "src/pages/CodeQualityDashboard.tsx",
   "CompactTimeline": "src/components/dashboard/CompactTimeline.tsx",
   "ConflictAlertsWidget": "src/components/dashboard/ConflictAlertsWidget.tsx",
   "DailyCalendar": "src/pages/DailyCalendar.tsx",
   "DailySummaryCard": "src/features/notifications/components/DailySummaryCard.tsx",
-  "DashboardExport": "src/components/dashboard/DashboardExport.tsx",
   "DesignSystemPage": "src/pages/DesignSystemPage.tsx",
   "DialogHistoryGuard": "src/components/navigation/DialogHistoryGuard.tsx",
   "DigitalTwin": "src/pages/DigitalTwin.tsx",

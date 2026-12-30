@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 42,
+ "total": 41,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -26,7 +26,7 @@
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
    "descricao": "Gera o contexto de projeto para agentes de IA (padrão: inventario/ia/*). Zero dependências. Node >= 18. Genérico: funciona em qualquer repositório.",
-   "linhas": 1198,
+   "linhas": 1132,
    "env": [
     "AI_CONTEXT_DIR",
     "AI_CONTEXT_PUBLICACAO",
@@ -92,7 +92,7 @@
   {
    "arquivo": "scripts/automation.mjs",
    "descricao": null,
-   "linhas": 1205,
+   "linhas": 1191,
    "env": [
     "REPO_AUTOMATION_CHAINING"
    ],
@@ -212,17 +212,6 @@
    "workflows": [
     "settings-guard.yml"
    ],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/ci/inject-sw-version.mjs",
-   "descricao": "* Troca o marcador __BUILD_ID__ em `dist/sw.js` pelo identificador do build.",
-   "linhas": 52,
-   "env": [],
-   "npm_scripts": [
-    "build"
-   ],
-   "workflows": [],
    "orfao": false
   },
   {
@@ -474,10 +463,9 @@
   {
    "arquivo": "scripts/rls-regression.mjs",
    "descricao": "* RLS regression gate — verifica, contra o Supabase de produção, que a",
-   "linhas": 202,
+   "linhas": 193,
    "env": [
     "RLS_FOREIGN_USER_ID",
-    "RLS_LOGIN_MAX_RETRY_DELAY_MS",
     "RLS_LOGIN_RETRY_DELAY_MS"
    ],
    "npm_scripts": [],

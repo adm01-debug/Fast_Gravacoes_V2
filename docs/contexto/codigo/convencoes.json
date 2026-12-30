@@ -3,32 +3,32 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (55)"
+   "src/pages (56)"
   ],
   "componentes": [
-   "src/components (389)",
-   "src/features (153)",
-   "src/pages (55)"
+   "src/components (403)",
+   "src/features (144)",
+   "src/pages (56)"
   ],
   "hooks": [
-   "src/features (119)",
+   "src/features (113)",
    "src/hooks (54)",
-   "src/contexts (13)"
+   "src/components (15)"
   ],
   "servicos_logica": [
-   "src/lib (46)",
+   "src/lib (42)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (220)",
-   "outro (19)",
-   "tests/ (19)"
+   "co-localizado (*.test) (101)",
+   "outro (18)",
+   "tests/ (18)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (7)",
+   "scripts/ci (6)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
@@ -39,15 +39,15 @@
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (91%)",
+  "componentes": "PascalCase (90%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 19,
+ "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (615)"
+  ".tsx (622)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(turnos): editar e excluir template de checklist so confirma se gravou (#553)",
-   "fix(qualidade): gerar e reconhecer alerta de ponto fora de controle no SPC (#552)",
-   "fix(turnos): aceitar passagem de turno passa a gravar (#551)",
-   "feat(manutencao): cadastrar tipo de manutencao no agendamento (#550)",
-   "feat(admin): tela dos parametros de negocio e alertas (#549)"
+   "fix: install do graphify repara ambiente divergente do pin em vez de reprovar (#290)",
+   "fix: grafico do simulador agrupa por cenario base (etapa 076) (#289)",
+   "fix: stack trace rolavel acessivel por teclado (useOverflowing) (#288)",
+   "chore(graphify): sobe o pin de 0.9.48 para 0.9.115 (#287)",
+   "fix: restabelece EXECUTE de public.has_role para authenticated (#285)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

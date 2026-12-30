@@ -46,15 +46,15 @@
 
 ## Policies (RLS)
 
-### `Managers and admins can manage API keys`
+### `Managers can manage API keys`
 
 | campo | valor |
 |---|---|
 | comando | ALL |
 | tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `(app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| WITH CHECK | `(app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| roles | public |
+| USING | `has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
+| WITH CHECK | `has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
 
 
 ## Triggers
