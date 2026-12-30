@@ -17,24 +17,8 @@ serve(async (req) => {
 
     const signature = req.headers.get("x-webhook-signature");
     const bodyText = await req.text();
-    let payload;
-    try {
-      payload = JSON.parse(bodyText);
-    } catch (e) {
-      return new Response(JSON.stringify({ error: "Invalid JSON payload" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
+    const payload = JSON.parse(bodyText);
     const { source, event, data } = payload;
-
-    if (!source || !event) {
-      return new Response(JSON.stringify({ error: "Source and event are required" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
 
     // HMAC verification for security
     const secret = Deno.env.get(`WEBHOOK_SECRET_${source.toUpperCase()}`);
@@ -75,16 +59,12 @@ serve(async (req) => {
     }
 
     // Log webhook
-    const { error: logError } = await supabase.from("webhook_logs").insert({
+    await supabase.from("webhook_logs").insert({
       source,
       event,
       payload: data,
       received_at: new Date().toISOString(),
     });
-
-    if (logError) {
-      console.error("Error logging webhook:", logError);
-    }
 
     // Process based on source
     let result = { processed: true };
@@ -105,7 +85,6 @@ serve(async (req) => {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
-    console.error("Webhook Error:", error);
     return new Response(JSON.stringify({ error: message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -115,26 +94,10 @@ serve(async (req) => {
 
 async function processBitrix24Webhook(supabase: any, event: string, data: any) {
   console.log(`Processing Bitrix24 event: ${event}`);
-  
-  // Rastreabilidade: registrar tentativa de sincronização
-  await supabase.from("bitrix24_sync_history").insert({
-    event_type: event,
-    payload: data,
-    status: 'received',
-    sync_date: new Date().toISOString()
-  });
-
-  // TODO: Implementar mapeamento dinâmico de campos Bitrix24 -> Hyper-Logistics
-  return { source: "bitrix24", event, processed: true, timestamp: new Date().toISOString() };
+  return { source: "bitrix24", event, processed: true };
 }
 
 async function processStripeWebhook(supabase: any, event: string, data: any) {
   console.log(`Processing Stripe event: ${event}`);
-  
-  if (event === 'checkout.session.completed') {
-    // Lógica para liberar créditos ou funcionalidades Pro
-    console.log("Stripe Checkout Completed - Processing billing update");
-  }
-
-  return { source: "stripe", event, processed: true, timestamp: new Date().toISOString() };
+  return { source: "stripe", event, processed: true };
 }
