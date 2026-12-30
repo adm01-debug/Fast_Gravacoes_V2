@@ -154,9 +154,9 @@ Ficam **fora** de propósito (o bridge roda com service-role, sem RLS):
 `user_roles`, `audit_log` e `security_events` — por ali um manager podia se
 promover a admin ou adulterar a trilha.
 
-RPCs liberadas (`ALLOWED_RPCS`): `get_user_role`, `has_role`,
+RPCs liberadas (`ALLOWED_RPCS`, `external-db-bridge/policy.ts`): `get_user_role`, `has_role`,
 `has_any_active_role`, `verify_audit_chain`, `increment_sheet_view_count`,
-`check_and_notify_kpi_alert`, `refresh_operator_rankings`.
+`check_and_notify_kpi_alert`.
 
 ### 4. Exemplo de Implementação de Referência (TypeScript)
 
@@ -232,8 +232,8 @@ Toda policy nova deve reutilizar um destes em vez de reescrever a lógica de pap
 | `has_any_active_role` | `has_any_active_role()` | `boolean` | "é um usuário autenticado com pelo menos um papel ativo" — usado como piso mínimo antes de checar dono/papel específico |
 | `get_user_role` | `get_user_role(_user_id uuid)` | `app_role` | quando a policy precisa do papel em si, não só um booleano |
 
-Padrão de composição visto no banco (ex.: `packaging_defects`, `packaging_waste` — ver
-`docs/estado/rls-inventario.md`): `has_any_active_role() AND (<dono> = auth.uid())` para "qualquer
+Padrão de composição visto no banco (ex.: "Operators view defects of accessible tasks" em
+`packaging_defects`): `has_any_active_role() AND (<dono> = auth.uid())` para "qualquer
 usuário com papel pode agir sobre o que é seu"; `has_role(auth.uid(), 'coordinator') OR has_role(..., 'manager') OR has_role(..., 'admin')` para "só staff administrativo, qualquer registro".
 
 ### `RESTRICTIVE` vs. `PERMISSIVE`
@@ -241,8 +241,8 @@ usuário com papel pode agir sobre o que é seu"; `has_role(auth.uid(), 'coordin
 O padrão adotado (Etapa 7 do Bloco A, `docs/plano-mestre-10-10.md`) é `RESTRICTIVE` quando duas condições
 precisam ser satisfeitas **simultaneamente** (ex.: AAL2 *e* papel elevado em `user_roles`) — policies
 `PERMISSIVE` (o default) são combinadas por `OR`, então múltiplas policies `PERMISSIVE` de `SELECT` na
-mesma tabela ampliam acesso em vez de restringir (ver a nota sobre policy morta em
-`packaging_defects` em `docs/estado/rls-inventario.md` — um caso real desse efeito).
+mesma tabela ampliam acesso em vez de restringir (ver o caso vivo de `packaging_defects` em
+`docs/estado/rls-inventario.md`).
 
 ### Service role (bypass de RLS)
 
