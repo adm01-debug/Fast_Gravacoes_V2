@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
-import { internalDepth, recordLocation, subscribeNavHistory } from '@/lib/navHistory';
+import {
+  cortarLoopDeVoltar,
+  internalDepth,
+  recordLocation,
+  subscribeNavHistory,
+} from '@/lib/navHistory';
 import { SENTINEL_KEY } from '@/components/navigation/DialogHistoryGuard';
 
 const getCanGoBack = () => internalDepth() > 0;
@@ -21,8 +26,8 @@ export function useSmartBack(fallbackTo = '/') {
   const canGoBack = useSyncExternalStore(subscribeNavHistory, getCanGoBack, getCanGoBack);
 
   useEffect(() => {
-    recordLocation(navType, location.key);
-  }, [navType, location.key]);
+    recordLocation(navType, location.key, location.pathname);
+  }, [navType, location.key, location.pathname]);
 
   const goBack = useCallback(() => {
     // Sentinela de dialog ativa (pushState da guarda, invisível ao
@@ -34,6 +39,15 @@ export function useSmartBack(fallbackTo = '/') {
       return;
     }
     if (internalDepth() > 0) {
+      // A.18.127: com a pilha em P→Q→P o voltar nativo só alterna P↔Q.
+      // O corte apara a oscilação e cai na entrada anterior ao ciclo (ou
+      // no fallback da rota) com REPLACE, sem deixar rastro para o
+      // browser-back repetir o ciclo.
+      const corte = cortarLoopDeVoltar();
+      if (corte.cortado) {
+        navigate(corte.destino ?? fallbackTo, { replace: true });
+        return;
+      }
       navigate(-1);
     } else {
       // REPLACE no deep-link: um PUSH criaria o ciclo voltar→home→

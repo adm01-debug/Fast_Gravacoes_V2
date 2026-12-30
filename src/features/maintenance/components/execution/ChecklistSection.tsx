@@ -9,10 +9,11 @@ interface ChecklistSectionProps {
   onResponseUpdate: (itemId: string, updates: ChecklistItemUpdate) => void;
   onFileUpload: (itemId: string, file: File) => void;
   isUploading: boolean;
-  photoPreviewUrls?: Record<string, string>;
+  /** Balde das fotos do checklist (etapa 021 grava o caminho, nao o link). */
+  photoBucket?: string;
 }
 
-export function ChecklistSection({ checklist, responses, onResponseUpdate, onFileUpload, isUploading, photoPreviewUrls }: ChecklistSectionProps) {
+export function ChecklistSection({ checklist, responses, onResponseUpdate, onFileUpload, isUploading, photoBucket }: ChecklistSectionProps) {
   return (
     <div>
             {checklist ? (
@@ -30,7 +31,7 @@ export function ChecklistSection({ checklist, responses, onResponseUpdate, onFil
                       onUpdate={(updates) => onResponseUpdate(item.id, updates)}
                       onFileUpload={(file) => onFileUpload(item.id, file)}
                       isUploading={isUploading}
-                      photoPreviewUrl={photoPreviewUrls?.[item.id]}
+                      photoBucket={photoBucket}
                     />
                   ))}
                 </div>
