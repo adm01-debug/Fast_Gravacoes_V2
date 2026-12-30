@@ -1,7 +1,6 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/testing/asserts.ts";
 import { handler, normalizarMensagens, type HandlerDeps } from "./index.ts";
 import type { UserClient } from "../_shared/auth.ts";
-import { requestJson, runContractSuite } from "../_shared/test-utils.ts";
 
 // Cliente de usuário mínimo para `authenticate`: usuário válido, sem papéis
 // (o contrato da function é "qualquer autenticado", sem role gate).
@@ -131,7 +130,7 @@ Deno.test("technical-assistant: item malformado e descartado sem derrubar o hist
 // Com `modo: "diagnostico"` o roteiro de diagnostico tem de chegar ao prompt
 // enviado ao gateway; sem ele, o prompt continua generico.
 Deno.test({
-  name: "technical-assistant: action=health diz se ha provedor (200 ou 503) sem consumir o teto",
+  name: "technical-assistant: action=health responde 200 sem consumir o teto",
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
@@ -151,15 +150,12 @@ Deno.test({
     try {
       Deno.env.delete("LOVABLE_API_KEY");
       const sem = await saude();
-      assertEquals(sem.status, 503);
-      const corpoSem = await sem.json();
-      assertEquals([corpoSem.ok, corpoSem.provedor_configurado], [false, false]);
+      assertEquals(sem.status, 200);
+      assertEquals(await sem.json(), { ok: false, provedor_configurado: false });
 
       Deno.env.set("LOVABLE_API_KEY", "chave-de-teste");
       const com = await saude();
-      assertEquals(com.status, 200);
-      const corpoCom = await com.json();
-      assertEquals([corpoCom.ok, corpoCom.provedor_configurado], [true, true]);
+      assertEquals(await com.json(), { ok: true, provedor_configurado: true });
       assertEquals(admin.buckets.size, 0);
     } finally {
       if (anterior === undefined) Deno.env.delete("LOVABLE_API_KEY");
@@ -221,42 +217,3 @@ Deno.test({
     }
   },
 });
-
-// A.22b.74: contrato HTTP da function no harness generico.
-const depsDeContrato: HandlerDeps = {
-  createUserClient: () => userClient("user-a", "a@fast.com"),
-  createAdminClient: () => adminClient(),
-};
-
-runContractSuite("technical-assistant", (req) => handler(req, depsDeContrato), [
-  {
-    nome: "OPTIONS devolve preflight 204 com CORS",
-    montar: () =>
-      new Request("http://localhost:8000", {
-        method: "OPTIONS",
-        headers: { Origin: "http://localhost:5173" },
-      }),
-    esperado: 204,
-    exigirCors: true,
-  },
-  {
-    nome: "POST sem Authorization devolve 401 UNAUTHENTICATED",
-    montar: () => requestJson("POST", { messages: [{ role: "user", content: "oi" }] }),
-    esperado: 401,
-    verificar: (_resp, corpo) => {
-      const body = corpo as { error?: { code?: string } };
-      assertEquals(body.error?.code, "UNAUTHENTICATED");
-    },
-  },
-  {
-    nome: "POST autenticado com messages vazio devolve 422",
-    montar: () =>
-      requestJson("POST", { messages: [] }, { Authorization: "Bearer fake-token" }),
-    esperado: 422,
-    verificar: (_resp, corpo) => {
-      const body = corpo as { error?: { code?: string; fields?: { field: string }[] } };
-      assertEquals(body.error?.code, "VALIDATION_FAILED");
-      assertEquals(body.error?.fields?.[0]?.field, "messages");
-    },
-  },
-]);

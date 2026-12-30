@@ -15,18 +15,16 @@ export interface ImportColumn {
 }
 
 /** Tipo da coluna de destino no Postgres — decide a conversão da célula. */
-export type ImportColumnType = 'text' | 'numeric' | 'integer' | 'boolean' | 'uuid' | 'date' | 'timestamp';
+export type ImportColumnType = 'text' | 'numeric' | 'integer' | 'uuid' | 'date' | 'timestamp';
 
 export interface ImportColumnSpec {
   name: string;
   type: ImportColumnType;
   /** NOT NULL sem default aproveitável: célula vazia recusa a linha. */
   notNull?: boolean;
-  /** Substitui a conversão por tipo (ex.: nome digitado → id da tabela referenciada). */
-  converter?: (raw: string) => { value: ImportCellValue } | { error: string };
 }
 
-export type ImportCellValue = string | number | boolean;
+export type ImportCellValue = string | number;
 
 export interface ImportPreview {
   headers: string[];
@@ -66,11 +64,9 @@ export const COLUNA_ERRO_REENVIO = 'erro_importacao';
 export function buildFailedRowsCsv(result: ImportResult): string | null {
   if (result.errors.length === 0) return null;
   const d = result.delimiter;
-  // Só vai entre aspas o que a releitura confundiria.
-  const celula = (valor: string) =>
-    valor.includes(d) || /[\r\n]/.test(valor) || valor.startsWith('"')
-      ? `"${valor.replace(/"/g, '""')}"`
-      : valor;
+  // O parser de leitura divide no delimitador sem tratar aspas, então troca o
+  // delimitador que apareça dentro da célula por espaço em vez de citar.
+  const celula = (valor: string) => valor.split(d).join(' ');
   // Linha mais curta que o cabeçalho ganha células vazias, para o motivo cair
   // sempre na última coluna.
   const completa = (cells: string[]) =>
@@ -85,43 +81,16 @@ export function buildFailedRowsCsv(result: ImportResult): string | null {
 }
 
 function parseCSV(text: string): { headers: string[]; rows: string[][]; delimiter: string } {
-  const cabecalho = text.split(/\r?\n/).find(line => line.trim() !== '');
-  if (cabecalho === undefined) return { headers: [], rows: [], delimiter: ';' };
+  const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
+  if (lines.length === 0) return { headers: [], rows: [], delimiter: ';' };
 
-  const delimiter = cabecalho.includes(';') ? ';' : ',';
-  // Campo entre aspas pode conter o delimitador, quebra de linha e "" (aspas
-  // literais). Aspas no meio do campo, ou sem fechamento, são texto comum.
-  const campo = new RegExp(
-    `(?:[ \\t]*"((?:[^"]|"")*)"[ \\t]*(?=${delimiter}|[\\r\\n]|$)|([^${delimiter}\\r\\n]*))(${delimiter}|\\r\\n?|\\n|$)`,
-    'y',
+  const delimiter = lines[0].includes(';') ? ';' : ',';
+  const headers = lines[0].split(delimiter).map(h => h.trim().replace(/^"|"$/g, ''));
+  const rows = lines.slice(1).map(line =>
+    line.split(delimiter).map(cell => cell.trim().replace(/^"|"$/g, ''))
   );
-  const linhas: string[][] = [];
-  let linha: string[] = [];
-  let fim: string;
-  do {
-    // Sempre casa: a alternativa sem aspas aceita inclusive o campo vazio.
-    const [, citado, simples, separador] = campo.exec(text) as RegExpExecArray;
-    linha.push((citado?.replace(/""/g, '"') ?? simples).trim());
-    fim = separador;
-    if (fim !== delimiter) {
-      // Linha em branco não vira registro.
-      if (linha.length > 1 || linha[0] !== '') linhas.push(linha);
-      linha = [];
-    }
-  } while (fim === delimiter || campo.lastIndex < text.length);
 
-  const [headers = [], ...rows] = linhas;
   return { headers, rows, delimiter };
-}
-
-/** O Excel em pt-BR salva CSV em Latin-1: lido como UTF-8, o acento vira "\uFFFD" e vai assim para o banco. */
-async function lerTexto(file: File): Promise<{ text: string; latin1: boolean }> {
-  const bytes = await file.arrayBuffer();
-  try {
-    return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes), latin1: false };
-  } catch {
-    return { text: new TextDecoder('windows-1252').decode(bytes), latin1: true };
-  }
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -147,9 +116,7 @@ function naoEhNumero(raw: string) {
  */
 function erroAmbiguo(raw: string, sep: '.' | ',', corpo: string, sinal: string): { error: string } {
   const comoMilhar = `${sinal}${corpo.split(sep).join('')}`;
-  let comoDecimal = `${sinal}${Number(corpo.replace(sep, '.'))}`;
-  // Três casas voltariam a ser ambíguas: a quarta desfaz a dúvida.
-  if (/^[+-]?\d{1,3}\.\d{3}$/.test(comoDecimal) && !/^[+-]?0/.test(comoDecimal)) comoDecimal += '0';
+  const comoDecimal = `${sinal}${Number(corpo.replace(sep, '.'))}`;
   return {
     error:
       `"${raw}" é ambíguo: "${sep}" pode ser separador de milhar (${comoMilhar}) ou decimal ` +
@@ -187,10 +154,7 @@ function parseDecimal(raw: string): { value: number } | { error: string } {
       const [inteiro, decimal] = corpo.split(sep);
       // "1.000"/"1,000": grupo de 3 depois de 1 a 3 dígitos lê como milhar OU
       // como decimal. Recusa.
-      // Milhar nunca começa em zero: "0,125" só pode ser decimal.
-      if (decimal.length === 3 && inteiro.length <= 3 && !inteiro.startsWith('0')) {
-        return erroAmbiguo(raw, sep, corpo, sinal);
-      }
+      if (decimal.length === 3 && inteiro.length <= 3) return erroAmbiguo(raw, sep, corpo, sinal);
       normalizado = `${inteiro}.${decimal}`;
     } else if (agrupamentoDeMilhar(corpo, sep)) {
       // Dois ou mais separadores iguais só pode ser milhar: decimal é um só.
@@ -264,10 +228,6 @@ function convertCell(raw: string, type: ImportColumnType): { value: ImportCellVa
       if (!Number.isInteger(n.value)) return { error: `"${raw}" não é um número inteiro` };
       return { value: n.value };
     }
-    case 'boolean':
-      if (/^(sim|s|true|verdadeiro|1)$/i.test(raw)) return { value: true };
-      if (/^(não|nao|n|false|falso|0)$/i.test(raw)) return { value: false };
-      return { error: `"${raw}" não é sim nem não` };
     case 'uuid':
       return UUID_RE.test(raw) ? { value: raw } : { error: `"${raw}" não é um UUID` };
     case 'date': {
@@ -310,7 +270,7 @@ export function buildImportRecord(
       continue;
     }
 
-    const convertido = spec?.converter?.(raw) ?? convertCell(raw, spec?.type ?? 'text');
+    const convertido = convertCell(raw, spec?.type ?? 'text');
     if ('error' in convertido) return { error: `coluna "${destino}": ${convertido.error}` };
     record[destino] = convertido.value;
   }
@@ -326,11 +286,8 @@ export function useDataImport(tableName: TableName, columnSpecs: ImportColumnSpe
 
   const parseFile = useCallback(async (inputFile: File): Promise<ImportPreview> => {
     setFile(inputFile);
-    const { text, latin1 } = await lerTexto(inputFile);
+    const text = await inputFile.text();
     const { headers, rows } = parseCSV(text);
-    if (latin1) {
-      toast.warning('O arquivo não está em UTF-8 e foi lido como Latin-1 (Excel). Confira os acentos antes de importar.');
-    }
 
     const columns: ImportColumn[] = headers.map((header, index) => ({
       header,
@@ -362,9 +319,8 @@ export function useDataImport(tableName: TableName, columnSpecs: ImportColumnSpe
     mutationFn: async (columnMappings: ImportColumn[]): Promise<ImportResult> => {
       if (!file) throw new Error('Nenhum arquivo selecionado');
 
-      const { text } = await lerTexto(file);
+      const text = await file.text();
       const { headers, rows, delimiter } = parseCSV(text);
-      if (rows.length === 0) throw new Error('O arquivo não tem linhas de dados além do cabeçalho.');
 
       const mappedColumns = columnMappings.filter(c => c.mappedTo !== null);
       if (mappedColumns.length === 0) throw new Error('Nenhuma coluna mapeada');
@@ -391,8 +347,7 @@ export function useDataImport(tableName: TableName, columnSpecs: ImportColumnSpe
         const batch = validos.slice(i, i + batchSize);
         const { error } = await supabase
           .from(tableName)
-          // Sem isto a chave ausente vira NULL quando outra linha do lote a preenche.
-          .insert(batch.map(v => v.record) as never, { defaultToNull: false });
+          .insert(batch.map(v => v.record) as never);
         if (error) {
           failed += batch.length;
           // Uma entrada por linha, não uma por lote: é o que permite devolver
@@ -438,12 +393,10 @@ export function useDataImport(tableName: TableName, columnSpecs: ImportColumnSpe
     importMutation.mutate(preview.columns);
   }, [preview, importMutation]);
 
-  const { reset: limparResultado } = importMutation;
   const reset = useCallback(() => {
     setPreview(null);
     setFile(null);
-    limparResultado();
-  }, [limparResultado]);
+  }, []);
 
   return {
     preview,

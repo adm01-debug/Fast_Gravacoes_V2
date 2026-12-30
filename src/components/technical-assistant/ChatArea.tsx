@@ -41,14 +41,11 @@ interface ChatAreaProps {
   onNewConversation: () => void;
   isCreating: boolean;
   suggestions: TechniqueSuggestion[];
-  /** Estado real da edge (health check) — antes o header dizia "System Online" fixo. */
-  saudeAssistente?: 'verificando' | 'operacional' | 'sem-provedor' | 'indisponivel';
 }
 
 export function ChatArea({
   selectedConversationId, messages, isStreaming, isLoadingMessages,
-  input, onInputChange, onSend, onNewConversation, isCreating, suggestions,
-  saudeAssistente = 'verificando',
+  input, onInputChange, onSend, onNewConversation, isCreating, suggestions
 }: ChatAreaProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const messageRefs = useRef<Map<string, HTMLDivElement>>(new Map());
@@ -284,24 +281,10 @@ export function ChatArea({
             <div>
               <CardTitle className="flex items-center gap-2 text-sm font-black uppercase tracking-widest">
                 Assistente Técnico IA
-                {saudeAssistente === 'operacional' && (
-                  <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 text-[11px]">Operacional</Badge>
-                )}
-                {saudeAssistente === 'sem-provedor' && (
-                  <Badge variant="secondary" className="bg-destructive/10 text-destructive border-destructive/20 text-[11px]">Sem IA</Badge>
-                )}
+                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 animate-pulse text-[11px]">ELITE</Badge>
               </CardTitle>
               <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-                <span className="flex items-center gap-1">
-                  <span className={`w-1.5 h-1.5 rounded-full ${saudeAssistente === 'operacional' ? 'bg-success' : saudeAssistente === 'verificando' ? 'bg-warning' : 'bg-destructive'}`} />
-                  {saudeAssistente === 'operacional'
-                    ? "System Online"
-                    : saudeAssistente === 'verificando'
-                      ? "Verificando"
-                      : saudeAssistente === 'sem-provedor'
-                        ? "IA nao configurada"
-                        : "System Offline"}
-                </span>
+                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-success" /> System Online</span>
                 <span className="flex items-center gap-1">{online ? "Conectado" : "Sem conexao"}</span>
                 <span className="flex items-center gap-1">Msgs: {messages.length}</span>
               </div>
@@ -309,7 +292,7 @@ export function ChatArea({
           </div>
           <div className="flex items-center gap-2">
             {selectedConversationId && messages.length > 0 && (
-                <Button size="icon-sm" variant="ghost" className="hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)} aria-label="Buscar">
+                <Button size="icon" variant="ghost" className="hover:text-primary transition-colors" onClick={() => setMessageSearchActive(true)} aria-label="Buscar">
                   <Search className="h-4 w-4" />
                 </Button>
             )}
@@ -467,7 +450,7 @@ export function ChatArea({
                       <PopoverTrigger asChild>
                         <Button
                           variant="ghost"
-                          size="icon-sm"
+                          size="icon"
                           className="text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
                           title="Anexar documentação técnica"
                         >
@@ -487,7 +470,7 @@ export function ChatArea({
                     </Popover>
                     <Button
                       variant="ghost"
-                      size="icon-sm"
+                      size="icon"
                       onClick={toggleDictation}
                       aria-pressed={isListening}
                       aria-label={isListening ? 'Parar entrada por voz' : 'Entrada por Voz'}

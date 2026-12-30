@@ -4,7 +4,6 @@ import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
 export type SaudeAssistente = 'verificando' | 'operacional' | 'sem-provedor' | 'indisponivel';
 
 interface RespostaHealth {
-  ok?: boolean;
   provedor_configurado?: boolean;
 }
 
@@ -22,16 +21,10 @@ export function useSaudeAssistente(intervaloMs = 60_000) {
     const semConsulta = document.visibilityState === 'hidden' || !navigator.onLine;
     if (semHealth.current || semConsulta) return;
     try {
-      const resp = await edgeFunctionFetch('technical-assistant?action=health', {}, { respostaCrua: true });
+      const resp = await edgeFunctionFetch('technical-assistant?action=health');
       const corpo = (await resp.json().catch(() => ({}))) as RespostaHealth;
-      // 503 + provedor_configurado=false e o "sem IA" explicito da edge; ok=false
-      // com 200 significa que ela respondeu porem nao esta saudavel.
-      if (corpo.provedor_configurado === false) {
-        setSaude('sem-provedor');
-      } else if (corpo.ok === false) {
-        setSaude('indisponivel');
-      } else if (typeof corpo.provedor_configurado === 'boolean') {
-        setSaude('operacional');
+      if (typeof corpo.provedor_configurado === 'boolean') {
+        setSaude(corpo.provedor_configurado ? 'operacional' : 'sem-provedor');
       } else if (resp.status === 400) {
         semHealth.current = true;
       } else if (resp.status >= 500) {
@@ -45,8 +38,7 @@ export function useSaudeAssistente(intervaloMs = 60_000) {
   useEffect(() => {
     let vivo = true;
     const rodar = () => {
-      // verificar() ja trata erro e nunca rejeita; o catch aqui e so cinto.
-      void verificar().catch(() => {
+      verificar().catch(() => {
         if (vivo) setSaude('indisponivel');
       });
     };
