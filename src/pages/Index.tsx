@@ -1,4 +1,5 @@
-import { Suspense, lazy, useMemo, ComponentType, useState, useEffect } from 'react';
+import { Suspense, lazy, useMemo, ComponentType, useState, useEffect, useCallback } from 'react';
+import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
@@ -6,43 +7,45 @@ import { DateRange } from 'react-day-picker';
 import { startOfDay, endOfDay } from 'date-fns';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { StatsCard } from '@/components/dashboard/StatsCard';
-import { useOperatorDashboardData } from '@/hooks/useOperatorDashboardData';
+import { useOperatorDashboardData } from '@/features/production';
 import { useDashboardLayout, WidgetConfig } from '@/hooks/useDashboardLayout';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { StatsCardSkeleton, ContentTransition } from '@/components/loading';
 import { DraggableWidget } from '@/components/dashboard/DraggableWidget';
 import { DashboardEditControls } from '@/components/dashboard/DashboardEditControls';
 import { SortableWidgetSection } from '@/components/dashboard/SortableWidgetSection';
-import { DailySummaryCard } from '@/components/notifications/DailySummaryCard';
+// ... DailySummaryCard lazy loaded below
 import { Badge } from '@/components/ui/badge';
 import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/FavoritesManager';
 import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
 import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineMode';
 import { GamificationBanner } from '@/components/dashboard/GamificationBanner';
 import { useSmartDelayAlerts } from '@/hooks/useSmartDelayAlerts';
+import { usePerformanceMetrics } from '@/features/production';
 
 import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { ActivityFeedWidget } from '@/components/dashboard/ActivityFeedWidget';
-import { InventoryAlertsWidget } from '@/components/dashboard/InventoryAlertsWidget';
-import { BufferPromotionStatus } from '@/components/dashboard/BufferPromotionStatus';
-import { LiveMachineStatusPanel } from '@/components/dashboard/LiveMachineStatusPanel';
-import { AutoShiftSummary } from '@/components/shift/AutoShiftSummary';
-import { QuickChat } from '@/components/chat/QuickChat';
-import { MaintenanceAlertsWidget } from '@/components/dashboard/MaintenanceAlertsWidget';
-import { EnergyWidget } from '@/components/dashboard/EnergyWidget';
-import { PredictiveAnalyticsWidget } from '@/components/dashboard/PredictiveAnalyticsWidget';
-import { ShiftHandoverWidget } from '@/components/dashboard/ShiftHandoverWidget';
-import { LeaderboardWidget } from '@/components/dashboard/LeaderboardWidget';
-import { OperatorGoalsWidget } from '@/components/dashboard/OperatorGoalsWidget';
+const ActivityFeedWidget = lazy(() => import('@/components/dashboard/ActivityFeedWidget').then(m => ({ default: m.ActivityFeedWidget })));
+const InventoryAlertsWidget = lazy(() => import('@/components/dashboard/InventoryAlertsWidget').then(m => ({ default: m.InventoryAlertsWidget })));
+const BufferPromotionStatus = lazy(() => import('@/components/dashboard/BufferPromotionStatus').then(m => ({ default: m.BufferPromotionStatus })));
+const LiveMachineStatusPanel = lazy(() => import('@/components/dashboard/LiveMachineStatusPanel').then(m => ({ default: m.LiveMachineStatusPanel })));
+const AutoShiftSummary = lazy(() => import('@/components/shift/AutoShiftSummary').then(m => ({ default: m.AutoShiftSummary })));
+const QuickChat = lazy(() => import('@/components/chat/QuickChat').then(m => ({ default: m.QuickChat })));
+const MaintenanceAlertsWidget = lazy(() => import('@/components/dashboard/MaintenanceAlertsWidget').then(m => ({ default: m.MaintenanceAlertsWidget })));
+const EnergyWidget = lazy(() => import('@/components/dashboard/EnergyWidget').then(m => ({ default: m.EnergyWidget })));
+const PredictiveAnalyticsWidget = lazy(() => import('@/components/dashboard/PredictiveAnalyticsWidget').then(m => ({ default: m.PredictiveAnalyticsWidget })));
+const ShiftHandoverWidget = lazy(() => import('@/components/dashboard/ShiftHandoverWidget').then(m => ({ default: m.ShiftHandoverWidget })));
+const LeaderboardWidget = lazy(() => import('@/components/dashboard/LeaderboardWidget').then(m => ({ default: m.LeaderboardWidget })));
+const OperatorGoalsWidget = lazy(() => import('@/components/dashboard/OperatorGoalsWidget').then(m => ({ default: m.OperatorGoalsWidget })));
+const DailySummaryCard = lazy(() => import('@/features/notifications/components/DailySummaryCard').then(m => ({ default: m.DailySummaryCard })));
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { DashboardExport } from '@/components/dashboard/DashboardExport';
 
-import { 
-  Calendar, 
-  CheckCircle2, 
-  AlertTriangle, 
+import {
+  Calendar,
+  CheckCircle2,
+  AlertTriangle,
   Printer,
   User,
   Command,
@@ -112,6 +115,7 @@ const COORDINATOR_ONLY_WIDGETS = ['sequencing', 'loadbalancing', 'bottleneck', '
 
 const Index = () => {
   const { t } = useTranslation();
+  const { metrics } = usePerformanceMetrics('Dashboard');
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
     from: startOfDay(new Date()),
     to: endOfDay(new Date()),
@@ -128,6 +132,18 @@ const Index = () => {
     resetLayout,
     getWidgetsBySection,
   } = useDashboardLayout();
+
+  const handleToggleWidgetVisibility = useCallback((id: string) => {
+    toggleWidgetVisibility(id);
+  }, [toggleWidgetVisibility]);
+
+  const handleResetLayout = useCallback(() => {
+    resetLayout();
+  }, [resetLayout]);
+
+  const handleToggleEditMode = useCallback(() => {
+    setIsEditMode((prev: boolean) => !prev);
+  }, [setIsEditMode]);
 
   // Centralized filter for role-based widget visibility
   const filterWidgetsForRole = useMemo(() => {
@@ -147,7 +163,7 @@ const Index = () => {
   const efficiencyWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('efficiency')), [getWidgetsBySection, filterWidgetsForRole]);
   const bottomWidgets = useMemo(() => filterWidgetsForRole(getWidgetsBySection('bottom')), [getWidgetsBySection, filterWidgetsForRole]);
 
-  const renderWidget = (widgetId: string) => {
+  const renderWidget = useCallback((widgetId: string) => {
     const config = WIDGET_COMPONENTS[widgetId];
     if (!config) return null;
 
@@ -157,14 +173,14 @@ const Index = () => {
         key={widgetId}
         id={widgetId}
         isEditMode={isEditMode}
-        onToggleVisibility={() => toggleWidgetVisibility(widgetId)}
+        onToggleVisibility={() => handleToggleWidgetVisibility(widgetId)}
       >
         <Suspense fallback={<WidgetSkeleton className={config.skeletonHeight} />}>
           <Component />
         </Suspense>
       </DraggableWidget>
     );
-  };
+  }, [isEditMode, handleToggleWidgetVisibility]);
 
   // Activity log for tracking
   const { entries: activityEntries, addEntry: addActivityEntry } = useActivityLog();
@@ -175,9 +191,16 @@ const Index = () => {
 
   return (
     <MainLayout>
+      <Helmet>
+        <title>Dashboard | FAST GRAVAÇÕES</title>
+        <meta name="description" content="Painel de controle principal do sistema FAST GRAVAÇÕES - Gestão de produção e agendamento." />
+        <meta property="og:title" content="FAST GRAVAÇÕES - Dashboard" />
+        <meta property="og:description" content="Sistema Inteligente de Gestão Industrial" />
+        <meta property="og:type" content="website" />
+      </Helmet>
       {/* Offline Banner */}
       <OfflineBanner />
-      
+
       <div className="h-full flex flex-col py-3 lg:py-4">
         {/* Compact Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 px-1 shrink-0">
@@ -186,8 +209,8 @@ const Index = () => {
             <h1 className="text-3xl font-display font-black tracking-tighter">
               <span className="gradient-text">{t('dashboard.title')}</span>
             </h1>
-            <Badge variant="outline" className="hidden sm:flex gap-1.5 px-2.5 border-primary/30 bg-primary/5 text-primary text-[10px] font-black uppercase">
-               <ShieldCheck className="h-3 w-3" /> Orquestrado 13/10 (Hyper)
+            <Badge variant="outline" className="hidden sm:flex gap-1.5 px-2.5 border-primary/30 bg-primary/5 text-primary text-[10px] font-black uppercase shadow-[0_0_15px_rgba(255,90,31,0.1)]">
+               <ShieldCheck className="h-3 w-3" /> Orquestrado 10/10 (Elite)
             </Badge>
             <FavoriteButton path="/" name={t('dashboard.title')} />
             {isOperator && (
@@ -197,15 +220,15 @@ const Index = () => {
               </Badge>
             )}
           </div>
-          
+
           <div className="flex items-center gap-2">
             <DateRangePicker date={dateRange} setDate={setDateRange} className="mr-1" />
             <DashboardExport />
             <ConnectionStatus />
             <VoiceButton className="no-export" />
             <FavoritesDropdown onNavigate={(path) => navigate(path)} className="no-export" />
-            <Badge 
-              variant="outline" 
+            <Badge
+              variant="outline"
               className="hidden md:flex gap-1.5 cursor-pointer hover:bg-primary/8 hover:border-primary/30 transition-all duration-200 no-export"
               onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }))}
             >
@@ -215,16 +238,18 @@ const Index = () => {
             <DashboardEditControls
               isEditMode={isEditMode}
               widgets={filteredWidgetsForControls}
-              onToggleEditMode={() => setIsEditMode(!isEditMode)}
-              onResetLayout={resetLayout}
-              onToggleWidget={toggleWidgetVisibility}
+              onToggleEditMode={handleToggleEditMode}
+              onResetLayout={handleResetLayout}
+              onToggleWidget={handleToggleWidgetVisibility}
               className="no-export"
             />
           </div>
         </div>
 
         <GamificationBanner />
-        <BufferPromotionStatus />
+        <Suspense fallback={<div className="h-10 bg-muted animate-pulse rounded-lg mb-4" />}>
+          <BufferPromotionStatus />
+        </Suspense>
 
         {/* Edit Mode Indicator */}
         {isEditMode && (
@@ -285,37 +310,37 @@ const Index = () => {
           <TabsList className="w-full justify-start glass p-1 h-auto shrink-0 rounded-xl gap-1">
             <TabsTrigger value="overview" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
               <LayoutDashboard className="h-4 w-4" />
-              <span className="hidden sm:inline">Visão Geral</span>
+              <span className="hidden sm:inline">{t('dashboard.overview', 'Visão Geral')}</span>
             </TabsTrigger>
             {!isOperator && (
               <TabsTrigger value="efficiency" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
                 <TrendingUp className="h-4 w-4" />
-                <span className="hidden sm:inline">Eficiência</span>
+                <span className="hidden sm:inline">{t('dashboard.efficiency', 'Eficiência')}</span>
               </TabsTrigger>
             )}
             <TabsTrigger value="timeline" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
               <Clock className="h-4 w-4" />
-              <span className="hidden sm:inline">Timeline</span>
+              <span className="hidden sm:inline">{t('dashboard.timeline', 'Timeline')}</span>
             </TabsTrigger>
             <TabsTrigger value="machines" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
               <Cpu className="h-4 w-4" />
-              <span className="hidden sm:inline">Máquinas</span>
+              <span className="hidden sm:inline">{t('machines.title', 'Máquinas')}</span>
             </TabsTrigger>
             <TabsTrigger value="intelligence" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
               <Brain className="h-4 w-4" />
-              <span className="hidden sm:inline">Inteligência</span>
+              <span className="hidden sm:inline">{t('intelligence.title', 'Inteligência')}</span>
             </TabsTrigger>
             <TabsTrigger value="team" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
               <Users className="h-4 w-4" />
-              <span className="hidden sm:inline">Equipe</span>
+              <span className="hidden sm:inline">{t('team.title', 'Equipe')}</span>
             </TabsTrigger>
             <TabsTrigger value="chat" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
               <MessageCircle className="h-4 w-4" />
-              <span className="hidden sm:inline">Chat</span>
+              <span className="hidden sm:inline">{t('common.chat', 'Chat')}</span>
             </TabsTrigger>
             <TabsTrigger value="jobs" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
               <Table2 className="h-4 w-4" />
-              <span className="hidden sm:inline">Jobs</span>
+              <span className="hidden sm:inline">{t('jobs.title', 'Jobs')}</span>
             </TabsTrigger>
           </TabsList>
 
@@ -343,17 +368,18 @@ const Index = () => {
               <div className="xl:col-span-2 flex flex-col min-h-0">
                 <ScrollArea className="flex-1">
                   <div className="space-y-4 pr-2">
-                    <AutoShiftSummary />
-                    <InventoryAlertsWidget />
-                    <OperatorGoalsWidget />
-                    <ShiftHandoverWidget />
-                    <LeaderboardWidget />
-                    <ActivityFeedWidget />
-
-                    <DailySummaryCard />
-                    <MaintenanceAlertsWidget />
-                    <EnergyWidget />
-                    <PredictiveAnalyticsWidget />
+                    <Suspense fallback={<WidgetSkeleton className="h-40" />}>
+                      <AutoShiftSummary />
+                      <InventoryAlertsWidget />
+                      <OperatorGoalsWidget />
+                      <ShiftHandoverWidget />
+                      <LeaderboardWidget />
+                      <ActivityFeedWidget />
+                      <DailySummaryCard />
+                      <MaintenanceAlertsWidget />
+                      <EnergyWidget />
+                      <PredictiveAnalyticsWidget />
+                    </Suspense>
 
                     <SortableWidgetSection
                       widgets={sidebarWidgets}
@@ -383,11 +409,11 @@ const Index = () => {
                   >
                     {efficiencyWidgets.map(widget => renderWidget(widget.id))}
                   </SortableWidgetSection>
-                  
+
                   {/* Activity Log */}
                   {activityEntries.length > 0 && (
                     <div className="mt-6">
-                      <ActivityLog 
+                      <ActivityLog
                         entries={activityEntries}
                         title="Atividade Recente"
                         maxHeight="300px"
@@ -435,7 +461,9 @@ const Index = () => {
           {/* Chat Tab */}
           <TabsContent value="chat" className="flex-1 mt-4 min-h-0">
             <div className="h-full">
-              <QuickChat />
+              <Suspense fallback={<div className="h-full bg-muted animate-pulse rounded-lg" />}>
+                <QuickChat />
+              </Suspense>
             </div>
           </TabsContent>
 
@@ -458,7 +486,7 @@ const Index = () => {
           </TabsContent>
         </Tabs>
       </div>
-      
+
     </MainLayout>
   );
 };
