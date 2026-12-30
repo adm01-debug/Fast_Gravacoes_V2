@@ -9,7 +9,7 @@ interface PredictiveAlertsProps {
   alerts: {
     machineId: string;
     machineName: string;
-    type: 'performance' | 'quality' | 'availability' | string;
+    type: 'performance' | 'quality' | 'availability';
     severity: 'high' | 'medium' | 'low';
     message: string;
     trend: number;
