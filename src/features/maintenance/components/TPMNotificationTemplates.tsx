@@ -63,10 +63,16 @@ export function TPMNotificationTemplates() {
 
       if (updateError) throw updateError;
 
-      // G12: o upsert com onConflict:'template_id' falhava sempre -- a tabela de
-      // snapshots nao tinha indice unico em template_id (Postgres 42P10). Troca
-      // explicita: apaga o snapshot do template e grava o novo. Funciona igual
-      // com ou sem o indice que a migration 20261206120000 incluiu.
+      // A tela trocou o upsert por apagar-e-inserir porque a tabela de
+      // snapshots nao tinha indice unico em template_id (Postgres 42P10). A G12
+      // criou o indice exatamente para isso -- o proprio COMMENT ON INDEX diz
+      // "suporta o ON CONFLICT (template_id) da publicacao de template TPM"
+      // (20261209030000_g12_publica_template_tpm_de_verdade.sql:32-58, e
+      // `uq_tpm_notification_templates_published_template` consta como unico na
+      // coleta do banco vivo). Com o upsert a publicacao volta a ser uma
+      // operacao so: entre o DELETE e o INSERT, a `tpm-notifications`
+      // (index.ts:148) e a `send-tpm-email` (index.ts:120) liam a tabela e nao
+      // achavam o template publicado.
       const snapshot = {
         template_id: template.id,
         channel: template.channel,
@@ -76,16 +82,9 @@ export function TPMNotificationTemplates() {
         published_at: new Date().toISOString()
       };
 
-      const { error: removeError } = await supabase
-        .from('tpm_notification_templates_published')
-        .delete()
-        .eq('template_id', template.id);
-
-      if (removeError) throw removeError;
-
       const { error: publishError } = await supabase
         .from('tpm_notification_templates_published')
-        .insert(snapshot);
+        .upsert(snapshot, { onConflict: 'template_id' });
 
       if (publishError) throw publishError;
     },

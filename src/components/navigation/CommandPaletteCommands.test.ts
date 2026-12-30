@@ -80,3 +80,17 @@ describe('N63: entrada da paleta que não faz nada não é oferecida', () => {
     expect(args.navigateTo).toHaveBeenCalledWith(destino, id);
   });
 });
+
+// A.18b.16 (continuação): "Criar Nova Ordem" navega para /new-job, rota restrita
+// a coordenação/gestão, mas a entrada não declarava papel — o operador recebia
+// um atalho que a própria rota ia barrar.
+describe('paleta — criar ordem respeita o papel da rota', () => {
+  it('operador não recebe "Criar Nova Ordem"', () => {
+    expect(ids('operator', buildAllCommands(args))).not.toContain('action-new-job');
+  });
+
+  it('coordenação e gestão recebem "Criar Nova Ordem"', () => {
+    expect(ids('coordinator', buildAllCommands(args))).toContain('action-new-job');
+    expect(ids('manager', buildAllCommands(args))).toContain('action-new-job');
+  });
+});
