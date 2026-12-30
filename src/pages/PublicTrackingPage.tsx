@@ -25,6 +25,8 @@ import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SkipLinks } from '@/components/accessibility';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 interface TrackingJob {
   id: string;
@@ -43,6 +45,9 @@ interface TrackingJob {
 
 export default function PublicTrackingPage() {
   const { t, i18n } = useTranslation();
+  // N57: /track nao passa por MainLayout (unico chamador do hook), entao a aba
+  // ficava sem titulo e a troca de tela nao era anunciada ao leitor de tela.
+  usePageTitle();
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [code, setCode] = useState('');
@@ -149,7 +154,10 @@ export default function PublicTrackingPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-primary/30">
-      <div className="max-w-4xl mx-auto px-4 py-8 sm:py-16">
+      {/* A.18b.53: portal aberto por QR/link de fora do app nao tinha atalho
+          nem landmark principal. */}
+      <SkipLinks links={[{ id: "skip-main", label: "Ir para o conteúdo do rastreio", target: "#main-content" }]} />
+      <main id="main-content" tabIndex={-1} className="max-w-4xl mx-auto px-4 py-8 sm:py-16 focus:outline-none">
         {/* A.18.30: o portal abre por QR/link de fora do app; sem uma saida
             visivel o visitante ficava preso na tela de rastreio. */}
         <div className="flex justify-start mb-6">
@@ -265,7 +273,7 @@ export default function PublicTrackingPage() {
                     { key: 'received', icon: Clock, label: t('tracking.steps.received') },
                     { key: 'production', icon: Truck, label: t('tracking.steps.production') },
                     { key: 'finished', icon: CheckCircle2, label: t('tracking.steps.finished') }
-                  ].map((step, index) => {
+                  ].map((step, _index) => {
                     const isCompleted = (step.key === 'received') ||
                                        (step.key === 'production' && ['production', 'finished'].includes(job.status)) ||
                                        (step.key === 'finished' && job.status === 'finished');
@@ -329,7 +337,7 @@ export default function PublicTrackingPage() {
             </div>
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }

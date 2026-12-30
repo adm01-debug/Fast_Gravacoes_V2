@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { deveMostrarBarraMobile } from './mobileNavVisibility';
+import { deveMostrarBarraMobile, deveRenderizarBarraMobile } from './mobileNavVisibility';
 
 // A.18.107: a barra inferior é onde vive o "Voltar" no celular.
 describe('barra inferior mobile — Voltar sempre disponível', () => {
@@ -19,5 +19,13 @@ describe('barra inferior mobile — Voltar sempre disponível', () => {
 
   it('menu "Mais" aberto mantém a barra mesmo na home', () => {
     expect(deveMostrarBarraMobile({ isVisible: false, sheetOpen: true, pathname: '/' })).toBe(true);
+  });
+});
+// A.18.116: no tablet a barra inferior também existe (alcance de uma mão).
+describe('barra inferior no tablet', () => {
+  it('rende no celular e no tablet, não no desktop', () => {
+    expect(deveRenderizarBarraMobile({ isMobile: true, isTablet: false })).toBe(true);
+    expect(deveRenderizarBarraMobile({ isMobile: false, isTablet: true })).toBe(true);
+    expect(deveRenderizarBarraMobile({ isMobile: false, isTablet: false })).toBe(false);
   });
 });

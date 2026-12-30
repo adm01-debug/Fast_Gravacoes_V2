@@ -1,5 +1,5 @@
 import { ReactNode, type ComponentType } from "react";
-import { HelmetProvider } from "react-helmet-async";
+import { MotionConfig } from "framer-motion";
 import { ProviderComposer } from "./ProviderComposer";
 import { ThemeProvider } from "next-themes";
 import { BrowserRouter } from "react-router-dom";
@@ -101,9 +101,13 @@ const APP_PROVIDERS: ComponentType<{ children: ReactNode }>[] = [
 function ComposedProviders({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
-      <ProviderComposer providers={APP_PROVIDERS}>
-        {children}
-      </ProviderComposer>
+      {/* A.18.56: respeita "reduzir movimento" do sistema operacional em todas
+          as animacoes framer-motion, sem desligar animacao por componente. */}
+      <MotionConfig reducedMotion="user">
+        <ProviderComposer providers={APP_PROVIDERS}>
+          {children}
+        </ProviderComposer>
+      </MotionConfig>
     </ThemeProvider>
   );
 }
@@ -135,20 +139,18 @@ function Observers() {
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <HelmetProvider>
-      <ErrorBoundary>
-        <QueryClientProvider client={queryClient}>
-          <BrowserRouter>
-            <DirtyGuardProvider>
-              <ComposedProviders>
-                <HighContrastObserver />
-                <Observers />
-                {children}
-              </ComposedProviders>
-            </DirtyGuardProvider>
-          </BrowserRouter>
-        </QueryClientProvider>
-      </ErrorBoundary>
-    </HelmetProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <DirtyGuardProvider>
+            <ComposedProviders>
+              <HighContrastObserver />
+              <Observers />
+              {children}
+            </ComposedProviders>
+          </DirtyGuardProvider>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
