@@ -34,11 +34,6 @@ BEGIN
     REVOKE EXECUTE ON FUNCTION public.exec_sql(text) FROM anon;
     REVOKE EXECUTE ON FUNCTION public.exec_sql(text) FROM authenticated;
     GRANT  EXECUTE ON FUNCTION public.exec_sql(text) TO service_role;
-
-    -- Trava a regressão: qualquer laço futuro em pg_proc que conceda EXECUTE em
-    -- massa a authenticated precisa excluir os helpers administrativos. Os testes
-    -- de regressão de RLS (rls-regression) consultam has_function_privilege e
-    -- passam a cobrir esta condição.
     COMMENT ON FUNCTION public.exec_sql(text) IS
       'Helper administrativo do Supabase-MCP. SECURITY DEFINER com SQL livre: NUNCA conceder EXECUTE a anon ou authenticated (A.20.97).';
   ELSE
@@ -46,3 +41,8 @@ BEGIN
   END IF;
 END
 $$;
+
+-- Trava a regressão: qualquer laço futuro em pg_proc que conceda EXECUTE em
+-- massa a authenticated precisa excluir os helpers administrativos. Os testes de
+-- regressão de RLS (rls-regression) consultam has_function_privilege e passam a
+-- cobrir esta condição.
