@@ -7,19 +7,20 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
-import { supabase } from '@/integrations/supabase/client';
+import { uploadOwnedFile } from '@/lib/storage';
+import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
-import { DbJob } from '@/features/jobs';
+import { DbJob, jobsService } from '@/features/jobs';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { safeParseInt, safeParseFloat } from '@/lib/utils';
 import {
   Camera,
   Upload,
-  X,
   CheckCircle2,
   AlertTriangle,
   Package,
@@ -28,16 +29,7 @@ import {
 } from 'lucide-react';
 
 // Campos que operadores podem atualizar (conforme RLS policy)
-const ALLOWED_OPERATOR_FIELDS = [
-  'produced_quantity',
-  'lost_pieces',
-  'actual_start_time',
-  'actual_end_time',
-  'production_photos',
-  'notes'
-] as const;
 
-type AllowedField = typeof ALLOWED_OPERATOR_FIELDS[number];
 
 // Tipo para o payload sanitizado
 interface SanitizedPayload {
@@ -157,20 +149,14 @@ export function ProductionRegistrationModal({
         const fileExt = file.name.split('.').pop();
         const fileName = `${job.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
-        const { error: uploadError } = await supabase.storage
-          .from('production-photos')
-          .upload(fileName, file);
-
-        if (uploadError) {
+        try {
+          // Grava o caminho do objeto: a URL assinada expirava em 30 dias (etapa 021).
+          const upload = await uploadOwnedFile('production-photos', fileName, file);
+          uploadedUrls.push(upload.path);
+        } catch (uploadError) {
           toast.error(`Erro ao enviar foto: ${file.name}`);
           continue;
         }
-
-        const { data: { publicUrl } } = supabase.storage
-          .from('production-photos')
-          .getPublicUrl(fileName);
-
-        uploadedUrls.push(publicUrl);
       }
 
       setPhotos(prev => [...prev, ...uploadedUrls]);
@@ -197,6 +183,18 @@ export function ProductionRegistrationModal({
       toast.error('Quantidades não podem ser negativas');
       return;
     }
+    if (producedQuantity > job.quantity * 3) {
+      toast.error(`Quantidade produzida muito alta (máximo ${(job.quantity * 3).toLocaleString()})`);
+      return;
+    }
+    // Build finalNotes first so the length check covers the full string
+    const checklistStr = `[Protocolo Qualidade: ${qualityChecks.color ? 'COR OK, ' : 'COR PENDENTE, '}${qualityChecks.burrs ? 'REBARBA OK, ' : 'REBARBA PENDENTE, '}${qualityChecks.dimensions ? 'DIMENSÕES OK, ' : 'DIMENSÕES PENDENTE, '}${qualityChecks.packaging ? 'EMBALAGEM OK' : 'EMBALAGEM PENDENTE'}]`;
+    const finalNotes = notes ? `${notes}\n\n${checklistStr}` : checklistStr;
+
+    if (finalNotes.length > 2000) {
+      toast.error('Observações excedem o limite de 2000 caracteres');
+      return;
+    }
 
     if (!canTransition(job.status as JobStatus, 'finished')) {
       toast.error(`Job não pode ser finalizado no estado atual: "${job.status}"`);
@@ -206,14 +204,11 @@ export function ProductionRegistrationModal({
     setIsSaving(true);
 
     try {
-      // Append checklist to notes for traceability
-      const checklistStr = `[Protocolo Qualidade: ${qualityChecks.color ? 'COR OK, ' : 'COR PENDENTE, '}${qualityChecks.burrs ? 'REBARBA OK, ' : 'REBARBA PENDENTE, '}${qualityChecks.dimensions ? 'DIMENSÕES OK, ' : 'DIMENSÕES PENDENTE, '}${qualityChecks.packaging ? 'EMBALAGEM OK' : 'EMBALAGEM PENDENTE'}]`;
-      const finalNotes = notes ? `${notes}\n\n${checklistStr}` : checklistStr;
 
       // Montar payload com todos os campos desejados
       const rawPayload = {
-        status: 'finished',
-        actual_end_time: new Date().toISOString(),
+        // Etapa 051: status e carimbo de fim ficam com jobsService.updateStatus;
+        // a copia local recarimbava o fim sem a regra de retorno de embalagem.
         lost_pieces: lostPieces,
         notes: finalNotes,
         produced_quantity: producedQuantity,
@@ -223,12 +218,12 @@ export function ProductionRegistrationModal({
       // SANITIZAR: garantir que apenas campos permitidos sejam enviados
       const sanitizedPayload = sanitizeOperatorPayload(rawPayload);
 
-      const { error } = await supabase
-        .from('jobs')
-        .update(sanitizedPayload)
-        .eq('id', job.id);
-
-      if (error) throw error;
+      // Etapa 048 (RN-01) + 051: a finalizacao vai pelo servico, que valida a
+      // transicao contra o status real do banco e carimba inicio/fim; os campos de
+      // producao vao num update comum, sem mexer em status.
+      const { status: _statusIgnorado, ...semStatus } = sanitizedPayload;
+      await jobsService.updateStatus(job.id, 'finished');
+      await jobsService.update(job.id, semStatus as Parameters<typeof jobsService.update>[1]);
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
@@ -236,8 +231,7 @@ export function ProductionRegistrationModal({
       toast.success('Produção finalizada com sucesso!');
       onOpenChange(false);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Erro desconhecido';
-      toast.error(`Erro ao salvar registro de produção: ${message}`);
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao salvar registro de produção');
     } finally {
       setIsSaving(false);
     }
@@ -283,6 +277,7 @@ export function ProductionRegistrationModal({
                 id="produced"
                 type="number"
                 min={0}
+                max={job.quantity * 3}
                 value={producedQuantity}
                 onChange={(e) => setProducedQuantity(safeParseInt(e.target.value, 0))}
                 className="bg-background"
@@ -372,6 +367,7 @@ export function ProductionRegistrationModal({
                 placeholder="Adicione observações sobre a produção..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
+                maxLength={2000}
                 className="bg-background min-h-[80px]"
               />
             </div>
@@ -416,8 +412,9 @@ export function ProductionRegistrationModal({
                 <div className="grid grid-cols-3 gap-2">
                   {photos.map((photo, index) => (
                     <div key={index} className="relative group aspect-square">
-                      <img
-                        src={photo}
+                      <StoredEvidenceImage
+                        stored={photo}
+                        bucket="production-photos"
                         alt={`Foto ${index + 1}`}
                         className="w-full h-full object-cover rounded-lg border border-border"
                       />
