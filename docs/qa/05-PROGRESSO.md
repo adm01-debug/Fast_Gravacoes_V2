@@ -117,7 +117,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 070 — Calcular a projeção de prazo do BI com dados reais — onda 2 — Alta
 - [ ] 081 — Remover o botão que diz ter enviado parâmetros para a máquina — onda 2 — Alta
 - [ ] 095 — Não expulsar o usuário quando a leitura do papel demora — onda 2 — Alta
-- [x] 096 — Corrigir os dois links que levam a página inexistente — onda 2 — Alta · **entregue nesta PR**: `KanbanFiltersBar.tsx:151` passa a navegar para `/new-job` (rota real em `AppRoutes.tsx:208`) e `useWebPushNotifications.ts:197` para `/security` (`AppRoutes.tsx:262`). Nenhum dos dois caminhos antigos (`/jobs/new`, `/seguranca`) existe no registro de rotas. Verificado: `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos nos dois arquivos.
+- [ ] 096 — Corrigir os dois links que levam a página inexistente — onda 2 — Alta
 - [ ] 113 — Fazer a tela de permissões refletir o que o sistema realmente verifica — onda 2 — Alta · **aprovação do dono**
 - [ ] 123 — Deixar uma única verificação de assinatura no webhook do CRM — onda 2 — Alta
 - [ ] 124 — Parar de registrar sincronização bem-sucedida quando a gravação falhou — onda 2 — Alta
@@ -182,7 +182,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 083 — Ligar ou remover os botões das abas de sequenciamento e balanceamento — onda 4 — Alta
 - [ ] 084 — Varrer e resolver os demais botões sem ação — onda 4 — Média
 - [ ] 085 — Fazer as duas configurações que não têm efeito funcionarem (ou sair da tela) — onda 4 — Média
-- [x] 097 — Resolver os três links que apontam para um detalhe de OS que não existe — onda 4 — Média · **entregue nesta PR**: a rota `/job/:id` não existe em `AppRoutes.tsx` e os três pontos quebravam ao clicar. `LossesTable.tsx` agora chama `onShowDetails?.(job)` (o `FuturisticBI.tsx:347` já passa esse callback e abre o drill-down da OS); `DrillDownDialog.tsx:130` e `DelaysAnalysis.tsx:67` deixaram de navegar e de exibir `cursor-pointer`, porque mostram a própria linha de OS com status, quantidade e perdas — clicar de novo na mesma linha não levava a nada. Não foi criada rota nova. Verificado: `grep "/job/"` em `src` = 0 ocorrências; `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos.
+- [ ] 097 — Resolver os três links que apontam para um detalhe de OS que não existe — onda 4 — Média
 - [ ] 099 — Dar entrada na interface (ou remover) as quatro telas acessíveis só por URL — onda 4 — Média
 - [ ] 132 — Decidir o destino da fila de notificações de manutenção, que não tem quem a alimente — onda 4 — Alta · **aprovação do dono**
 - [ ] 170 — Resolver os dois botões do painel de eficiência — onda 4 — Média
@@ -267,7 +267,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 110 — Dar estado vazio às seis tabelas que hoje mostram só o cabeçalho — onda 7 — Baixa
 - [ ] 111 — Corrigir o botão dentro de link em toda a navegação — onda 7 — Baixa
 - [ ] 112 — Alinhar os títulos de página em português ao rótulo do menu — onda 7 — Baixa
-- [x] 118 — Corrigir o item de menu que não leva a lugar nenhum — onda 7 — Baixa · **entregue nesta PR**: o item com `href: "#"` era o "Voltar" da barra inferior mobile (`MobileNavigation.tsx:377`) — e ali o `href` nem e usado no clique, quem navega e o `onClick` que chama `useSmartBack().goBack()`; o `#` so existia para preencher o tipo. Trocado por `/` e documentado com um comentario. Os outros `href="#"` restantes estao em `design-system/sections/*` (exemplos de vitrine sem acao) e a etapa trata da navegacao real. Verificado: `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos.
+- [ ] 118 — Corrigir o item de menu que não leva a lugar nenhum — onda 7 — Baixa
 - [ ] 145 — Corrigir os endereços de compartilhamento do site — onda 7 — Baixa
 - [ ] 271 — Dar estado vazio às três listas do módulo de inteligência de negócio — onda 7 — Baixa
 - [ ] 272 — Dar estado vazio às três listas restantes (energia e indicadores) — onda 7 — Baixa
@@ -283,7 +283,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 115 — Decidir o destino das dez funções de servidor publicadas e sem uso — onda 8 — Média · **aprovação do dono**
 - [ ] 117 — Limpar do arquivo de tipos as oito tabelas que não existem no banco — onda 8 — Baixa
 - [ ] 119 — Remover os trinta componentes que ninguém usa — onda 8 — Baixa
-- [ ] 120 — Quebrar os nove ciclos de importação — onda 8 — Baixa
+- [x] 120 — Quebrar os nove ciclos de importação — onda 8 — Baixa · `graphify-out/cycle-report.json`: `strongly_connected_components` **6 -> 4** (amostras com valor em tempo de execução). Resolvidos por importação do arquivo específico em vez do índice: auth (`useAuth`/`useRBAC`/`useMFA`/`useRolePermissions` -> `types/auth.types`), inventário (`QRLabelModal` -> `hooks/useInventory`), jobs (`useJobs`/`usePriorityEscalation`/`useSchedulingConflicts`/`useSmartSequencing*`/`useDuplicateJob`/`useAutoBufferPromotion`), ABC (`useABCData` -> `hooks/useTechniques`), produção (`useMachines` -> `services/machinesService`), manutenção (tipos movidos para `features/maintenance/types/execution.ts`) e rotas (mapa de `src/lib/prefetch.ts` extraído para `src/lib/prefetchRoutes.ts`, tirando `MainLayout`/`AppSidebar`/`NavButton` de dentro das páginas). Restam 4, todos deliberados ou só de tipo: `logger.ts` <-> cliente do banco (importação dinâmica, proibido trocar), `use-toast` (funções do mesmo arquivo), `MainLayout` <-> páginas via `lazyWithRetry` (carregamento tardio, não é ciclo de tempo de execução) e barrel de `features/production` (só `export type`). `tsc` = 0, `eslint` nos 24 arquivos = 0, `vitest run` = **115 arquivos / 1222 testes passando**. Mocks de teste (`vi.mock('..\/index')`) migrados para os módulos específicos.
 - [ ] 121 — Corrigir a medição de dívida que engana quem planeja — onda 8 — Média
 - [ ] 122 — Decidir o que fazer com os 28 arquivos acima de 500 linhas — onda 8 — Baixa
 - [ ] 139 — Deixar um único arquivo de travamento de dependências — onda 8 — Alta · **aprovação do dono**
