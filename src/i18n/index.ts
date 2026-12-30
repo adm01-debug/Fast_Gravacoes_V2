@@ -6,11 +6,26 @@ import ptBR from './locales/pt-BR.json';
 import enUS from './locales/en-US.json';
 import esES from './locales/es-ES.json';
 
-export const defaultNS = 'common';
+// Resources estruturados corretamente com namespaces
 export const resources = {
-  'pt-BR': ptBR,
-  'en-US': enUS,
-  'es-ES': esES,
+  'pt': {
+    translation: ptBR,
+  },
+  'pt-BR': {
+    translation: ptBR,
+  },
+  'en': {
+    translation: enUS,
+  },
+  'en-US': {
+    translation: enUS,
+  },
+  'es': {
+    translation: esES,
+  },
+  'es-ES': {
+    translation: esES,
+  },
 } as const;
 
 export const supportedLanguages = [
@@ -24,10 +39,17 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
-    defaultNS,
-    fallbackLng: 'pt-BR',
-    supportedLngs: ['pt-BR', 'en-US', 'es-ES'],
-    
+    lng: 'pt-BR', // Idioma padrão
+    fallbackLng: {
+      'pt': ['pt-BR'],
+      'default': ['pt-BR']
+    },
+    supportedLngs: ['pt-BR', 'pt', 'en-US', 'en', 'es-ES', 'es'],
+    nonExplicitSupportedLngs: true,
+    load: 'currentOnly',
+    ns: ['translation'],
+    defaultNS: 'translation',
+
     detection: {
       order: ['localStorage', 'navigator', 'htmlTag'],
       caches: ['localStorage'],
@@ -41,9 +63,22 @@ i18n
     react: {
       useSuspense: false,
     },
+
+    // Debug em dev — silenciado para não poluir o console
+    debug: false,
   });
 
 export default i18n;
 
-// Type-safe translation keys
-export type TranslationKey = keyof typeof ptBR.common | keyof typeof ptBR.dashboard | keyof typeof ptBR.jobs;
+/**
+ * A.18.89: o atributo lang do <html> precisa acompanhar o idioma escolhido.
+ * Sem isso leitores de tela pronunciam o texto em portugues mesmo com a
+ * interface em outro idioma (e o navegador deixa de sugerir traducao).
+ */
+export function aplicarIdiomaNoHtml(idioma: string) {
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang = idioma || 'pt-BR';
+}
+
+i18n.on('languageChanged', aplicarIdiomaNoHtml);
+aplicarIdiomaNoHtml(i18n.language || 'pt-BR');
