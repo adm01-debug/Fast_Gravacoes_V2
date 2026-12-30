@@ -2,7 +2,7 @@ import { useTechniqueCapacityAlerts, type CapacityMetric } from '@/hooks/useTech
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { BarChart3, TrendingUp, Zap } from 'lucide-react';
+import { AlertTriangle, BarChart3, TrendingUp, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 
@@ -39,7 +39,7 @@ export function CapacityHealthPanel() {
                 <Badge
                   variant="outline"
                   className={cn(
-                    "h-5 text-[11px] uppercase tracking-tighter px-1",
+                    "h-5 text-[9px] uppercase tracking-tighter px-1",
                     cap.status === 'critical' ? "text-destructive border-destructive/40 bg-destructive/10" :
                     cap.status === 'warning' ? "text-warning border-warning/40 bg-warning/10" :
                     "text-success border-success/40 bg-success/10"
@@ -61,7 +61,7 @@ export function CapacityHealthPanel() {
                       <span className="text-[10px] text-muted-foreground font-bold">%</span>
                    </div>
                    <div className="text-right">
-                      <p className="text-[11px] text-muted-foreground font-medium leading-none">Ocupação</p>
+                      <p className="text-[9px] text-muted-foreground font-medium leading-none">Ocupação</p>
                       <p className="text-[10px] font-mono text-foreground">{cap.activeJobs} jobs ativos</p>
                    </div>
                 </div>
