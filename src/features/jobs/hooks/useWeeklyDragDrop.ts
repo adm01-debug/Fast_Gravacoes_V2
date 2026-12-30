@@ -1,9 +1,9 @@
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
-import { DbJob, type JobUpdate } from '@/features/jobs';
+import { type Job as DbJob, type JobUpdate } from '@/features/jobs/services/jobsService';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { findNextAvailableSlot } from '@/features/jobs';
+import { findNextAvailableSlot } from '@/features/jobs/services/scheduling';
 
 interface UseWeeklyDragDropProps {
   onUpdate: () => void;
@@ -76,7 +76,7 @@ export function useWeeklyDragDrop({ onUpdate, allJobs }: UseWeeklyDragDropProps)
       if (error) {
         // Check for the trigger error we just added
         if (error.message?.includes('Conflito de agendamento')) {
-          toast.error(error.message);
+          toast.error('Conflito de agendamento: máquina já possui job neste horário.');
           return;
         }
         throw error;
