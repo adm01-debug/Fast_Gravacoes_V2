@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
-import { requireUserOrCronSecret } from '../_shared/cronAuth.ts';
+import { requireCronSecret, requireUserOrCronSecret } from '../_shared/cronAuth.ts';
 import {
   mensagemLegadaSecurityAlert,
   parseOrError,
@@ -7,6 +7,7 @@ import {
 } from '../_shared/validation.ts';
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { limitarDetalhes, tokenDoBearer } from './detalhes.ts';
 
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
@@ -42,12 +43,11 @@ Deno.serve(async (req) => {
     // can't forge audit records attributed to another user.
     const authHeader = req.headers.get('authorization');
     let jwtIdentity: { id: string; email: string | null } | null = null;
-    if (authHeader?.startsWith('Bearer ')) {
+    const token = tokenDoBearer(authHeader);
+    if (token) {
       const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
       const userClient = createClient(supabaseUrl, anonKey);
-      const { data: { user }, error: authError } = await userClient.auth.getUser(
-        authHeader.replace('Bearer ', '')
-      );
+      const { data: { user }, error: authError } = await userClient.auth.getUser(token);
       // Bearer que não resolve usuário (ex.: service_role do padrão
       // dual-header dos crons) não é rejeitado — a chamada já passou no
       // CRON_SECRET acima; registra sem identidade vinculada.
@@ -106,7 +106,13 @@ Deno.serve(async (req) => {
         user_email: jwtIdentity?.email ?? payload.user_email ?? null,
         ip_address: payload.ip_address ?? null,
         user_agent: payload.user_agent ?? null,
-        details,
+        // `actor_source` diz se o autor veio da sessão ou foi declarado por
+        // quem tem o segredo de cron; fica por último para não ser forjado.
+        // Sessão que passou no gate mas não resolveu aqui não vira `cron`.
+        details: {
+          ...limitarDetalhes(details),
+          actor_source: jwtIdentity ? 'jwt' : requireCronSecret(req, { failClosed: true }) ? 'nao_verificado' : 'cron',
+        },
       })
       .select()
       .single();
