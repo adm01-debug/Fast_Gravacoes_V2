@@ -1,0 +1,1113 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "git": {
+  "commit": "714e72e73ec879fc92d8264da49e5408a88f72fa",
+  "branch": "copilot/etapas-4-261204",
+  "data_commit": "2026-12-04T21:35:23-03:00",
+  "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2.git",
+  "ultimos_commits": [
+   {
+    "sha": "714e72e73",
+    "data": "2026-12-04",
+    "assunto": "fix: sincronizacao do CRM atualiza os campos do pedido (etapa 064)"
+   },
+   {
+    "sha": "62d02032f",
+    "data": "2026-12-04",
+    "assunto": "fix: evita sobrescrita silenciosa de OS e alinha intervalos ao custo (etapas 237 e 178)"
+   },
+   {
+    "sha": "602282c4f",
+    "data": "2026-12-04",
+    "assunto": "feat: liga importacao de dados na auditoria (etapas 199 e 290)"
+   },
+   {
+    "sha": "8d09aa3e4",
+    "data": "2026-12-04",
+    "assunto": "feat: painel de telemetria mostra Web Vitals reais (etapa 075)"
+   },
+   {
+    "sha": "cd04e552a",
+    "data": "2026-12-04",
+    "assunto": "chore: registrar etapas ja entregues no tracker (196, 282, 283, 284, 285, 085, 102, 110, 111, 112, 197)"
+   },
+   {
+    "sha": "46dcbf513",
+    "data": "2026-12-04",
+    "assunto": "feat: estado de erro visivel nas telas de BI, produtividade e TPM (etapas 166, 168, 295)"
+   },
+   {
+    "sha": "88fe3c6ff",
+    "data": "2026-12-04",
+    "assunto": "fix(ui): etapa 084 - ligar os botoes orfaos de OS travada e sugestao de otimizacao"
+   },
+   {
+    "sha": "71116ea69",
+    "data": "2026-12-04",
+    "assunto": "test(bridge): etapa 254 - travar lista de tabelas e escrita admin-only no tunel"
+   },
+   {
+    "sha": "51868016d",
+    "data": "2026-12-04",
+    "assunto": "feat(kpi): etapas 170/172 - configurar meta dos indicadores e historico de eficiencia"
+   },
+   {
+    "sha": "3f6c57dd8",
+    "data": "2026-12-04",
+    "assunto": "chore: sincronizar com a main (index.test.ts do bridge)"
+   },
+   {
+    "sha": "c626be5c4",
+    "data": "2026-12-04",
+    "assunto": "feat(auditoria): etapa 205/108 - consolidar trilhas de auditoria de OS em audit_log"
+   },
+   {
+    "sha": "1c07f6e61",
+    "data": "2026-12-04",
+    "assunto": "feat(bitrix): paginar a importacao e limitar o webhook publico (etapas 125, 126)"
+   },
+   {
+    "sha": "3cd00cbdc",
+    "data": "2026-12-04",
+    "assunto": "test(etapa 209): teste do bridge valida o codigo real, nao uma copia (#478)"
+   },
+   {
+    "sha": "1f7a187e7",
+    "data": "2026-12-04",
+    "assunto": "docs(progresso): fechar etapas 114, 123 e 130 com a verificacao do codigo"
+   },
+   {
+    "sha": "14ecf8654",
+    "data": "2026-12-04",
+    "assunto": "test(tunel): teste do bridge exercita o codigo real e defende o SEG-04 (etapa 209)"
+   },
+   {
+    "sha": "cc61d6f19",
+    "data": "2026-12-04",
+    "assunto": "test(servidor): executar os testes das funcoes na CI (etapa 208)"
+   },
+   {
+    "sha": "8539af5e0",
+    "data": "2026-12-04",
+    "assunto": "docs(progresso): fechar etapas 248 a 251 com a verificacao dos documentos"
+   },
+   {
+    "sha": "14357cd4a",
+    "data": "2026-12-04",
+    "assunto": "feat(qualidade): estender a trava de any as funcoes de servidor (etapa 214)"
+   },
+   {
+    "sha": "230599fa0",
+    "data": "2026-12-04",
+    "assunto": "feat(dashboard): ligar atalhos rapidos e esqueleto do calendario orfaos (etapas 216 e 217)"
+   },
+   {
+    "sha": "3ace28f38",
+    "data": "2026-12-04",
+    "assunto": "Merge branch 'main' into copilot/etapas-4-261204"
+   },
+   {
+    "sha": "f2f4fc162",
+    "data": "2026-12-04",
+    "assunto": "fix(ci): regenerar deno.lock para o Deno 2 aceitar --frozen (#490)"
+   },
+   {
+    "sha": "bda7f8ea7",
+    "data": "2026-12-04",
+    "assunto": "chore(interface): remover ResponsiveTable sem uso e fechar etapa 215"
+   },
+   {
+    "sha": "e1b89ed8f",
+    "data": "2026-12-04",
+    "assunto": "feat(navegacao): travar correspondencia entre rotas e menu no CI (etapa 299)"
+   },
+   {
+    "sha": "600ee663b",
+    "data": "2026-12-04",
+    "assunto": "test(rotinas): travar a cadeia de alerta das rotinas automaticas (etapa 213)"
+   },
+   {
+    "sha": "b1cbc668e",
+    "data": "2026-12-04",
+    "assunto": "fix(a11y): anunciar a troca de tela para leitor de tela (#467)"
+   }
+  ],
+  "janelas_relativas_a": "data do commit HEAD",
+  "arquivos_mudados_7d": 434,
+  "pastas_mais_mudadas_30d": [
+   {
+    "pasta": "src/features/analytics",
+    "mudancas": 87
+   },
+   {
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 80
+   },
+   {
+    "pasta": "src/features/jobs",
+    "mudancas": 69
+   },
+   {
+    "pasta": "src/features/admin",
+    "mudancas": 55
+   },
+   {
+    "pasta": "src/features/maintenance",
+    "mudancas": 49
+   },
+   {
+    "pasta": "src/features/auth",
+    "mudancas": 36
+   },
+   {
+    "pasta": "src/features/notifications",
+    "mudancas": 35
+   },
+   {
+    "pasta": "src/components/dashboard",
+    "mudancas": 34
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 31
+   },
+   {
+    "pasta": "src/features/packaging",
+    "mudancas": 29
+   },
+   {
+    "pasta": "src/components/ui",
+    "mudancas": 26
+   },
+   {
+    "pasta": "src/features/production",
+    "mudancas": 24
+   },
+   {
+    "pasta": "package.json",
+    "mudancas": 21
+   },
+   {
+    "pasta": "src/features/inventory",
+    "mudancas": 21
+   },
+   {
+    "pasta": "src/components/jobs",
+    "mudancas": 20
+   }
+  ],
+  "arquivos_mais_mudados_90d": [
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 80
+   },
+   {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 27
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 26
+   },
+   {
+    "arquivo": "package.json",
+    "mudancas": 26
+   },
+   {
+    "arquivo": "deno.lock",
+    "mudancas": 19
+   },
+   {
+    "arquivo": "AGENTS.md",
+    "mudancas": 11
+   },
+   {
+    "arquivo": ".github/workflows/db-admin.yml",
+    "mudancas": 10
+   },
+   {
+    "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "scripts/audit-gate.mjs",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/functions/erp-api/index.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "index.html",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/features/jobs/hooks/useJobs.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/features/jobs/services/jobsService.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "vercel.json",
+    "mudancas": 8
+   },
+   {
+    "arquivo": ".github/workflows/contexto.yml",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "PENDENCIAS.md",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/components/layout/AppSidebar.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/features/auth/components/AuthProvider.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/InventoryPage.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/OEEDashboard.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/PendingQueue.tsx",
+    "mudancas": 7
+   }
+  ],
+  "autores_30d": [
+   {
+    "autor": "adm01-debug",
+    "commits": 271
+   },
+   {
+    "autor": "Claude",
+    "commits": 103
+   },
+   {
+    "autor": "Joao",
+    "commits": 17
+   },
+   {
+    "autor": "Copilot",
+    "commits": 5
+   },
+   {
+    "autor": "Copilot App",
+    "commits": 4
+   },
+   {
+    "autor": "dependabot[bot]",
+    "commits": 4
+   },
+   {
+    "autor": "copilot",
+    "commits": 3
+   },
+   {
+    "autor": "github-actions[bot]",
+    "commits": 1
+   }
+  ]
+ },
+ "contagens": {
+  "arquivos_total": 1731,
+  "arquivos_codigo": 1237,
+  "linhas_codigo": 208045,
+  "rotas": 57,
+  "rotas_http_backend": 0,
+  "vistas_por_id": 0,
+  "itens_menu": 72,
+  "modulos": 76,
+  "componentes": 610,
+  "hooks": 196,
+  "edge_functions": 33,
+  "tabelas": 133,
+  "migrations": 284,
+  "cron_jobs": 6,
+  "testes": 236,
+  "workflows": 13,
+  "scripts": 43,
+  "docs_md": 110
+ },
+ "por_pasta": {
+  "commitlint.config.js": {
+   "arquivos": 1,
+   "linhas": 4
+  },
+  "eslint.config.js": {
+   "arquivos": 1,
+   "linhas": 130
+  },
+  "playwright.config.ts": {
+   "arquivos": 1,
+   "linhas": 37
+  },
+  "postcss.config.js": {
+   "arquivos": 1,
+   "linhas": 7
+  },
+  "public/sw.js": {
+   "arquivos": 1,
+   "linhas": 197
+  },
+  "scripts/ai-context": {
+   "arquivos": 3,
+   "linhas": 2253
+  },
+  "scripts/audit": {
+   "arquivos": 2,
+   "linhas": 546
+  },
+  "scripts/audit-gate.mjs": {
+   "arquivos": 1,
+   "linhas": 241
+  },
+  "scripts/audit-gate.test.mjs": {
+   "arquivos": 1,
+   "linhas": 116
+  },
+  "scripts/autofix": {
+   "arquivos": 2,
+   "linhas": 470
+  },
+  "scripts/autofix.test.mjs": {
+   "arquivos": 1,
+   "linhas": 459
+  },
+  "scripts/automation.mjs": {
+   "arquivos": 1,
+   "linhas": 1205
+  },
+  "scripts/automation.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 768
+  },
+  "scripts/bundle-diff.mjs": {
+   "arquivos": 1,
+   "linhas": 180
+  },
+  "scripts/bundle-report.mjs": {
+   "arquivos": 1,
+   "linhas": 242
+  },
+  "scripts/bundle.test.mjs": {
+   "arquivos": 1,
+   "linhas": 337
+  },
+  "scripts/check-any-baseline.mjs": {
+   "arquivos": 1,
+   "linhas": 214
+  },
+  "scripts/check-any-baseline.test.mjs": {
+   "arquivos": 1,
+   "linhas": 193
+  },
+  "scripts/check-navigation.mjs": {
+   "arquivos": 1,
+   "linhas": 159
+  },
+  "scripts/check-navigation.test.mjs": {
+   "arquivos": 1,
+   "linhas": 95
+  },
+  "scripts/ci": {
+   "arquivos": 14,
+   "linhas": 2449
+  },
+  "scripts/graphify": {
+   "arquivos": 6,
+   "linhas": 1318
+  },
+  "scripts/graphify-local.mjs": {
+   "arquivos": 1,
+   "linhas": 1297
+  },
+  "scripts/graphify-local.unit.mjs": {
+   "arquivos": 1,
+   "linhas": 710
+  },
+  "scripts/graphify.mjs": {
+   "arquivos": 1,
+   "linhas": 103
+  },
+  "scripts/graphify.test.mjs": {
+   "arquivos": 1,
+   "linhas": 76
+  },
+  "scripts/inventario": {
+   "arquivos": 8,
+   "linhas": 1513
+  },
+  "scripts/maintenance": {
+   "arquivos": 4,
+   "linhas": 3060
+  },
+  "scripts/regras_negocio": {
+   "arquivos": 5,
+   "linhas": 4418
+  },
+  "scripts/rls-regression.mjs": {
+   "arquivos": 1,
+   "linhas": 202
+  },
+  "scripts/rls-regression.test.mjs": {
+   "arquivos": 1,
+   "linhas": 169
+  },
+  "scripts/rotina": {
+   "arquivos": 1,
+   "linhas": 192
+  },
+  "scripts/seed-users.test.mjs": {
+   "arquivos": 1,
+   "linhas": 73
+  },
+  "scripts/supabase_snapshot": {
+   "arquivos": 2,
+   "linhas": 3776
+  },
+  "src/App.tsx": {
+   "arquivos": 1,
+   "linhas": 22
+  },
+  "src/components": {
+   "arquivos": 417,
+   "linhas": 58971
+  },
+  "src/constants": {
+   "arquivos": 3,
+   "linhas": 223
+  },
+  "src/contexts": {
+   "arquivos": 14,
+   "linhas": 1316
+  },
+  "src/features": {
+   "arquivos": 382,
+   "linhas": 54950
+  },
+  "src/hooks": {
+   "arquivos": 64,
+   "linhas": 8709
+  },
+  "src/i18n": {
+   "arquivos": 1,
+   "linhas": 75
+  },
+  "src/integrations": {
+   "arquivos": 3,
+   "linhas": 6506
+  },
+  "src/lib": {
+   "arquivos": 65,
+   "linhas": 7885
+  },
+  "src/main.tsx": {
+   "arquivos": 1,
+   "linhas": 119
+  },
+  "src/pages": {
+   "arquivos": 75,
+   "linhas": 20170
+  },
+  "src/providers": {
+   "arquivos": 2,
+   "linhas": 168
+  },
+  "src/routes": {
+   "arquivos": 1,
+   "linhas": 279
+  },
+  "src/schemas": {
+   "arquivos": 2,
+   "linhas": 23
+  },
+  "src/test": {
+   "arquivos": 40,
+   "linhas": 5638
+  },
+  "src/types": {
+   "arquivos": 2,
+   "linhas": 172
+  },
+  "supabase/functions": {
+   "arquivos": 67,
+   "linhas": 13218
+  },
+  "supabase/seed-users.mjs": {
+   "arquivos": 1,
+   "linhas": 98
+  },
+  "tailwind.config.ts": {
+   "arquivos": 1,
+   "linhas": 300
+  },
+  "tests/e2e": {
+   "arquivos": 22,
+   "linhas": 1766
+  },
+  "vite.config.ts": {
+   "arquivos": 1,
+   "linhas": 156
+  },
+  "vitest.config.ts": {
+   "arquivos": 1,
+   "linhas": 72
+  }
+ },
+ "maiores_arquivos": [
+  {
+   "arquivo": "src/integrations/supabase/types.ts",
+   "linhas": 6386
+  },
+  {
+   "arquivo": "scripts/regras_negocio/generate.py",
+   "linhas": 2802
+  },
+  {
+   "arquivo": "scripts/supabase_snapshot/snapshot.py",
+   "linhas": 2011
+  },
+  {
+   "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+   "linhas": 1358
+  },
+  {
+   "arquivo": "scripts/graphify-local.mjs",
+   "linhas": 1297
+  },
+  {
+   "arquivo": "scripts/automation.mjs",
+   "linhas": 1205
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linhas": 1198
+  },
+  {
+   "arquivo": "scripts/maintenance/lib.mjs",
+   "linhas": 937
+  },
+  {
+   "arquivo": "scripts/maintenance/run.mjs",
+   "linhas": 899
+  },
+  {
+   "arquivo": "src/hooks/useOfflineSync.ts",
+   "linhas": 805
+  },
+  {
+   "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+   "linhas": 667
+  },
+  {
+   "arquivo": "src/pages/OEEDashboard.tsx",
+   "linhas": 665
+  },
+  {
+   "arquivo": "src/pages/PendingQueue.tsx",
+   "linhas": 634
+  },
+  {
+   "arquivo": "scripts/ci/github-settings-guard.mjs",
+   "linhas": 623
+  },
+  {
+   "arquivo": "src/pages/AdminTelemetriaPage.tsx",
+   "linhas": 614
+  },
+  {
+   "arquivo": "supabase/functions/check-login-lockout/index.ts",
+   "linhas": 596
+  },
+  {
+   "arquivo": "supabase/functions/technical-assistant/index.ts",
+   "linhas": 589
+  },
+  {
+   "arquivo": "src/pages/KanbanBoard.tsx",
+   "linhas": 580
+  },
+  {
+   "arquivo": "src/pages/Index.tsx",
+   "linhas": 563
+  },
+  {
+   "arquivo": "src/features/production/hooks/useOEE.ts",
+   "linhas": 540
+  },
+  {
+   "arquivo": "src/components/settings/UserManagement.tsx",
+   "linhas": 531
+  },
+  {
+   "arquivo": "src/components/loading/SkeletonLibrary.tsx",
+   "linhas": 524
+  },
+  {
+   "arquivo": "src/components/knowledge/editor/EditorBasicInfo.tsx",
+   "linhas": 521
+  },
+  {
+   "arquivo": "src/features/auth/components/AuthProvider.tsx",
+   "linhas": 511
+  },
+  {
+   "arquivo": "src/pages/ShiftHandoverPage.tsx",
+   "linhas": 510
+  }
+ ],
+ "qualidade": {
+  "escopo": "arquivo de fonte, sem teste/story e sem o types.ts gerado — o mesmo escopo do portao de any do CI",
+  "any": 75,
+  "any_fonte": ".any-baseline.json (portao scripts/check-any-baseline.mjs: conta `any` em posicao de tipo pela arvore do TypeScript e reprova o CI se divergir)",
+  "console_log": 2,
+  "ts_ignore": 0,
+  "eslint_disable": 111,
+  "todos": 12,
+  "arquivos_acima_500_linhas": 28,
+  "fora_de_src": {
+   "any_regex": 207,
+   "console_log": 184,
+   "ts_ignore": 19,
+   "eslint_disable": 5,
+   "por_pasta": {
+    "commitlint.config.js": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "eslint.config.js": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "playwright.config.ts": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "postcss.config.js": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "public/sw.js": {
+     "any_regex": 0,
+     "console_log": 4,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/ai-context": {
+     "any_regex": 8,
+     "console_log": 10,
+     "ts_ignore": 3,
+     "eslint_disable": 3
+    },
+    "scripts/audit": {
+     "any_regex": 0,
+     "console_log": 4,
+     "ts_ignore": 3,
+     "eslint_disable": 0
+    },
+    "scripts/audit-gate.mjs": {
+     "any_regex": 0,
+     "console_log": 7,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/audit-gate.test.mjs": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/autofix": {
+     "any_regex": 0,
+     "console_log": 2,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/autofix.test.mjs": {
+     "any_regex": 0,
+     "console_log": 12,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/automation.mjs": {
+     "any_regex": 0,
+     "console_log": 3,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/automation.unit.mjs": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/bundle-diff.mjs": {
+     "any_regex": 0,
+     "console_log": 1,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/bundle-report.mjs": {
+     "any_regex": 0,
+     "console_log": 2,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/bundle.test.mjs": {
+     "any_regex": 0,
+     "console_log": 1,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/check-any-baseline.mjs": {
+     "any_regex": 0,
+     "console_log": 4,
+     "ts_ignore": 0,
+     "eslint_disable": 1
+    },
+    "scripts/check-any-baseline.test.mjs": {
+     "any_regex": 30,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/check-navigation.mjs": {
+     "any_regex": 0,
+     "console_log": 1,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/check-navigation.test.mjs": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/ci": {
+     "any_regex": 0,
+     "console_log": 20,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/graphify-local.mjs": {
+     "any_regex": 0,
+     "console_log": 1,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/graphify-local.unit.mjs": {
+     "any_regex": 0,
+     "console_log": 3,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/graphify.mjs": {
+     "any_regex": 0,
+     "console_log": 3,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/graphify.test.mjs": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/inventario": {
+     "any_regex": 0,
+     "console_log": 8,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/maintenance": {
+     "any_regex": 0,
+     "console_log": 10,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/rls-regression.mjs": {
+     "any_regex": 0,
+     "console_log": 1,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/rls-regression.test.mjs": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/rotina": {
+     "any_regex": 0,
+     "console_log": 1,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/seed-users.test.mjs": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/components": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/constants": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/contexts": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/features": {
+     "any_regex": 88,
+     "console_log": 2,
+     "ts_ignore": 8,
+     "eslint_disable": 0
+    },
+    "src/hooks": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/integrations": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/lib": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/pages": {
+     "any_regex": 13,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/test": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 5,
+     "eslint_disable": 0
+    },
+    "supabase/functions": {
+     "any_regex": 68,
+     "console_log": 79,
+     "ts_ignore": 0,
+     "eslint_disable": 1
+    },
+    "supabase/seed-users.mjs": {
+     "any_regex": 0,
+     "console_log": 3,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "tailwind.config.ts": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "tests/e2e": {
+     "any_regex": 0,
+     "console_log": 2,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "vite.config.ts": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "vitest.config.ts": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    }
+   }
+  }
+ },
+ "todos": [
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linha": 223,
+   "tipo": "TODO",
+   "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(line); if (m) todos.push({ linha: ln, tipo: m[1], text"
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linha": 288,
+   "tipo": "TODO",
+   "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(l); return m ? { linha: i + 1, tipo: m[1], texto: m[2]"
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linha": 988,
+   "tipo": "TODO",
+   "texto": "arquivo de codigo do repositorio (inclusive `scripts/`, `supabase/functions/`,"
+  },
+  {
+   "arquivo": "scripts/audit-gate.mjs",
+   "linha": 185,
+   "tipo": "TODO",
+   "texto": "`via` é um advisory conhecido (objeto com"
+  },
+  {
+   "arquivo": "scripts/audit/run.mjs",
+   "linha": 321,
+   "tipo": "TODO",
+   "texto": "/FIXME/\"em breve\"/\"não implementado\" no código', 'Texto de interface \"em breve\" conta como funcional"
+  },
+  {
+   "arquivo": "scripts/audit/run.mjs",
+   "linha": 325,
+   "tipo": "TODO",
+   "texto": "|FIXME|XXX|HACK)\\b/.exec(ln) || /em breve|coming soon|not implemented|n[ãa]o implementad/i.exec(ln);"
+  },
+  {
+   "arquivo": "scripts/check-any-baseline.test.mjs",
+   "linha": 47,
+   "tipo": "TODO",
+   "texto": "any follow-up',"
+  },
+  {
+   "arquivo": "scripts/inventario/gerar-rotas.mjs",
+   "linha": 120,
+   "tipo": "TODO",
+   "texto": "salto, inclusive hooks: neste repo src/hooks, src/lib e src/features"
+  },
+  {
+   "arquivo": "src/components/design-system/sections/modals/SheetExamples.tsx",
+   "linha": 93,
+   "tipo": "XXX",
+   "texto": "\" /></div>"
+  },
+  {
+   "arquivo": "src/lib/schemas/auditLog.ts",
+   "linha": 32,
+   "tipo": "TODO",
+   "texto": "registro"
+  },
+  {
+   "arquivo": "src/test/exportSimulation.test.ts",
+   "linha": 198,
+   "tipo": "TODO",
+   "texto": "quando escapamento for adicionado, validar prefixo \"'\"."
+  },
+  {
+   "arquivo": "scripts/regras_negocio/generate.py",
+   "linha": 697,
+   "tipo": "TODO",
+   "texto": "\", \"http\", \"import\")) and \"://\" not in c:"
+  }
+ ],
+ "alertas": {
+  "rotas_sem_arquivo": [],
+  "rotas_nao_interpretadas": [],
+  "componentes_ambiguos": [],
+  "menu_sem_destino": [],
+  "edges_orfas": [
+   "backup-scheduler",
+   "cleanup-security-logs",
+   "cron-alert-email",
+   "cron-cleanup",
+   "excel-export",
+   "external-db-bridge",
+   "health-monitor",
+   "image-optimizer",
+   "metrics-collector",
+   "security-alert",
+   "tpm-notifications",
+   "validate-login-ip"
+  ],
+  "edges_chamadas_sem_pasta": [],
+  "tabelas_sem_rls": [],
+  "tabelas_usadas_sem_definicao": [
+   "backups"
+  ],
+  "tabelas_so_no_types": [],
+  "tabelas_com_drift_migration_vs_types": [
+   "archived_jobs",
+   "business_config",
+   "jobs",
+   "operator_rankings",
+   "operator_skills",
+   "operator_status_audit",
+   "pre_production_checklists",
+   "technical_sheets",
+   "tpm_execution_supplies"
+  ],
+  "rpcs_sem_definicao": [],
+  "componentes_orfaos": [],
+  "componentes_com_nome_duplicado": [
+   "AdjustmentParameters",
+   "DashboardSkeleton",
+   "JobQuickActions",
+   "StaggeredList",
+   "Toaster"
+  ],
+  "scripts_orfaos": [],
+  "env_usadas_nao_declaradas": [
+   "DEV",
+   "NODE_ENV",
+   "PROD",
+   "SECRET",
+   "TZ",
+   "VITE_E2E_TEST_HOOKS",
+   "VITE_VAPID_PUBLIC_KEY"
+  ],
+  "ciclos_de_import": 5,
+  "possiveis_segredos_no_codigo": []
+ },
+ "erros_do_gerador": [],
+ "avisos_do_gerador": []
+}
