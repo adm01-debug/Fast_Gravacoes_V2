@@ -11,7 +11,6 @@ import { PasswordResetRequests } from '@/components/settings/PasswordResetReques
 import { TwoFactorSetup } from '@/components/settings/TwoFactorSetup';
 import { IPAllowlist } from '@/components/settings/IPAllowlist';
 import { LoginAuditLog } from '@/components/settings/LoginAuditLog';
-import { TechniqueManagement } from '@/components/settings/TechniqueManagement';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import IntegrationHub from '@/components/integrations/IntegrationHub';
 import { SettingsGeneralTab } from '@/components/settings/SettingsGeneralTab';
@@ -34,23 +33,15 @@ function usePersistedSettings() {
 function useAlertThresholds() {
   const [thresholds, setThresholds] = useState(() => {
     const stored = localStorage.getItem('alert-thresholds');
-    return stored ? JSON.parse(stored) : { lowBuffer: 30, criticalBuffer: 10, delayedJobMinutes: 60, oeeWarning: 70, oeeCritical: 50, energyPeakKw: 100, bottleneckRiskMinutes: 480, estimatedLoadLimitPercentage: 90 };
+    return stored ? JSON.parse(stored) : { lowBuffer: 30, criticalBuffer: 10, delayedJobMinutes: 60, oeeWarning: 70, oeeCritical: 50, energyPeakKw: 100 };
   });
-
-  const [entityThresholds, setEntityThresholds] = useState<Record<string, number>>(() => {
-    const stored = localStorage.getItem('entity-thresholds');
-    return stored ? JSON.parse(stored) : {};
-  });
-
   useEffect(() => { localStorage.setItem('alert-thresholds', JSON.stringify(thresholds)); }, [thresholds]);
-  useEffect(() => { localStorage.setItem('entity-thresholds', JSON.stringify(entityThresholds)); }, [entityThresholds]);
-
-  return [thresholds, setThresholds, entityThresholds, setEntityThresholds] as const;
+  return [thresholds, setThresholds] as const;
 }
 
 export default function SettingsPage() {
   const [settings, setSettings] = usePersistedSettings();
-  const [thresholds, setThresholds, entityThresholds, setEntityThresholds] = useAlertThresholds();
+  const [thresholds, setThresholds] = useAlertThresholds();
 
   const handleSettingChange = (key: string, value: boolean) => {
     setSettings((prev: typeof settings) => ({ ...prev, [key]: value }));
@@ -60,10 +51,7 @@ export default function SettingsPage() {
   const handleThresholdChange = (key: string, value: number) => {
     setThresholds((prev: typeof thresholds) => ({ ...prev, [key]: value }));
   };
-  const handleEntityThresholdChange = (entityId: string, value: number) => {
-    setEntityThresholds((prev: Record<string, number>) => ({ ...prev, [entityId]: value }));
-    toast.success('Limite específico aplicado!');
-  };
+
   const handleExportData = async () => {
     toast.loading('Exportando dados...', { id: 'export' });
     try {
@@ -87,9 +75,8 @@ export default function SettingsPage() {
           <p className="text-muted-foreground">Gerencie todas as configurações do sistema</p>
         </div>
         <Tabs defaultValue="general" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-8">
+          <TabsList className="grid w-full grid-cols-7">
             <TabsTrigger value="general">Geral</TabsTrigger>
-            <TabsTrigger value="techniques">Técnicas</TabsTrigger>
             <TabsTrigger value="security">Segurança</TabsTrigger>
             <TabsTrigger value="notifications">Notificações</TabsTrigger>
             <TabsTrigger value="alerts">Alertas</TabsTrigger>
@@ -98,10 +85,9 @@ export default function SettingsPage() {
             <TabsTrigger value="integrations">Integrações</TabsTrigger>
           </TabsList>
           <TabsContent value="general"><SettingsGeneralTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
-          <TabsContent value="techniques"><TechniqueManagement /></TabsContent>
           <TabsContent value="security" className="space-y-4"><TwoFactorSetup /><IPAllowlist /><LoginAuditLog /></TabsContent>
           <TabsContent value="notifications"><SettingsNotificationsTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
-          <TabsContent value="alerts"><SettingsAlertsTab thresholds={thresholds} entityThresholds={entityThresholds} onThresholdChange={handleThresholdChange} onEntityThresholdChange={handleEntityThresholdChange} onSave={() => toast.success('Limites de alerta salvos!')} onReset={() => { setThresholds({ lowBuffer: 30, criticalBuffer: 10, delayedJobMinutes: 60, oeeWarning: 70, oeeCritical: 50, energyPeakKw: 100, bottleneckRiskMinutes: 480, estimatedLoadLimitPercentage: 90 }); setEntityThresholds({}); toast.success('Limites restaurados para padrão'); }} /></TabsContent>
+          <TabsContent value="alerts"><SettingsAlertsTab thresholds={thresholds} onThresholdChange={handleThresholdChange} onSave={() => toast.success('Limites de alerta salvos!')} onReset={() => { setThresholds({ lowBuffer: 30, criticalBuffer: 10, delayedJobMinutes: 60, oeeWarning: 70, oeeCritical: 50, energyPeakKw: 100 }); toast.success('Limites restaurados para padrão'); }} /></TabsContent>
           <TabsContent value="users" className="space-y-4"><UserManagement /><PasswordResetRequests /></TabsContent>
           <TabsContent value="backup"><SettingsBackupTab onExportData={handleExportData} /></TabsContent>
           <TabsContent value="integrations"><IntegrationHub /></TabsContent>

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { renderHook, act, cleanup } from '@testing-library/react';
 import { useDataExport } from '../useDataExport';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -34,51 +34,74 @@ describe('useDataExport', () => {
     vi.clearAllMocks();
   });
 
-  it('should initialize and handle export operations', async () => {
+  afterEach(() => {
+    cleanup();
+  });
+
+  it('should initialize with isExporting as false', () => {
     const { result } = renderHook(() => useDataExport('jobs' as any));
     expect(result.current.isExporting).toBe(false);
+  });
 
-    // 1. Success
-    const mockData = [{ id: '1', name: 'Job 1' }];
-    const mockOrder = vi.fn().mockResolvedValue({ data: mockData, error: null });
+  it('should handle successful CSV export', async () => {
+    const mockData = [
+      { id: '1', name: 'Job 1', quantity: 10 },
+      { id: '2', name: 'Job 2', quantity: 20 },
+    ];
 
     (supabase.from as any).mockReturnValue({
       select: vi.fn().mockReturnThis(),
-      order: mockOrder,
+      order: vi.fn().mockResolvedValue({ data: mockData, error: null }),
     });
 
+    const { result } = renderHook(() => useDataExport('jobs' as any));
+    
     const link = { click: vi.fn(), href: '', download: '', style: {} };
-    const createSpy = vi.spyOn(document, 'createElement').mockReturnValue(link as any);
-    const appendSpy = vi.spyOn(document.body, 'appendChild').mockImplementation(() => null as any);
-    const removeSpy = vi.spyOn(document.body, 'removeChild').mockImplementation(() => null as any);
+    vi.spyOn(document, 'createElement').mockReturnValue(link as any);
+    vi.spyOn(document.body, 'appendChild').mockImplementation(() => null as any);
+    vi.spyOn(document.body, 'removeChild').mockImplementation(() => null as any);
 
     await act(async () => {
       await result.current.exportData();
     });
 
-    expect(toast.success).toHaveBeenCalledWith('1 registros exportados');
+    expect(supabase.from).toHaveBeenCalledWith('jobs');
+    expect(toast.success).toHaveBeenCalledWith('2 registros exportados');
+    expect(link.download).toContain('jobs_export_');
+    expect(link.download).toContain('.csv');
+  });
 
-    // 2. Empty
-    mockOrder.mockResolvedValue({ data: [], error: null });
+  it('should show info toast when no data is found', async () => {
+    (supabase.from as any).mockReturnValue({
+      select: vi.fn().mockReturnThis(),
+      order: vi.fn().mockResolvedValue({ data: [], error: null }),
+    });
 
+    const { result } = renderHook(() => useDataExport('jobs' as any));
+    
     await act(async () => {
       await result.current.exportData();
     });
 
     expect(toast.info).toHaveBeenCalledWith('Nenhum dado para exportar');
+  });
 
-    // 3. Error
-    const mockError = new Error('Connection failed');
-    mockOrder.mockResolvedValue({ data: null, error: mockError });
+  it('should handle export errors', async () => {
+    const mockError = { message: 'Database error' };
+    (supabase.from as any).mockReturnValue({
+      select: vi.fn().mockReturnThis(),
+      order: vi.fn().mockResolvedValue({ data: null, error: mockError }),
+    });
 
+    const { result } = renderHook(() => useDataExport('jobs' as any));
+    
     await act(async () => {
       await result.current.exportData();
     });
 
-    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Connection failed'));
-
-    createSpy.mockRestore();
-    appendSpy.mockRestore();
-    removeSpy.mockRestore();
+    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Database error'));
   });
 });
+
+
+
