@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { validateFileMagicBytes } from '@/lib/file-validation';
+import { compressImage } from '@/lib/imageCompression';
 import type {
   PackagingTask,
   PackagingTaskStatus,
@@ -19,29 +20,6 @@ const DEFECT_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 // foto e grande demais.
 export const MAX_DEFECT_PHOTO_BYTES = 10 * 1024 * 1024;
 
-// Supabase generated types don't include the new packaging tables yet.
-// Access them through a locally-typed handle to preserve type-safety at the call sites
-// without polluting the codebase with `any` casts.
-type PgResult = { data: unknown; error: Error | null };
-type PgBuilder = {
-  select: (cols?: string) => PgBuilder;
-  order: (col: string, opts?: { ascending?: boolean }) => PgBuilder;
-  eq: (col: string, val: unknown) => PgBuilder;
-  in: (col: string, vals: unknown[]) => PgBuilder;
-  or: (filter: string) => PgBuilder;
-  limit: (count: number) => PgBuilder;
-  maybeSingle: () => Promise<PgResult>;
-  single: () => Promise<PgResult>;
-  then: PromiseLike<PgResult>['then'];
-};
-type UntypedSupabase = {
-  from: (table: string) => {
-    select: (cols?: string) => PgBuilder;
-    insert: (values: Record<string, unknown> | Record<string, unknown>[]) => PgBuilder;
-    update: (values: Record<string, unknown>) => PgBuilder;
-  };
-};
-const db = supabase as unknown as UntypedSupabase;
 
 export interface PackagingTaskWithJob extends PackagingTask {
   jobs?: {
@@ -78,7 +56,7 @@ export const PACKAGING_QUEUE_LIMIT = 1000;
 
 export const packagingService = {
   async listTasks(filter?: { status?: PackagingTaskStatus | PackagingTaskStatus[] }): Promise<PackagingTaskWithJob[]> {
-    let query = db
+    let query = supabase
       .from('packaging_tasks')
       .select('*, jobs:job_id (id, order_number, client, product, quantity, technique_id, techniques:technique_id (name, short_name))')
       .order('created_at', { ascending: false });
@@ -108,7 +86,7 @@ export const packagingService = {
   },
 
   async getTask(id: string): Promise<PackagingTaskWithJob | null> {
-    const { data, error } = await db
+    const { data, error } = await supabase
       .from('packaging_tasks')
       .select('*, jobs:job_id (id, order_number, client, product, quantity, technique_id, techniques:technique_id (name, short_name))')
       .eq('id', id)
@@ -131,16 +109,20 @@ export const packagingService = {
    * Bulk-assign multiple packaging tasks to a single user.
    * - Overrides current assignee (used for SLA rescue).
    * - Leaves status untouched (does not force in_triage) so an already-in-progress task keeps its state.
-   * - Returns count of rows affected client-side.
+   * - Returns the real number of rows updated by the database (A.7.9/A.7.19:
+   *   antes devolvia `taskIds.length`, contando tambem as tarefas que a RLS
+   *   ou um id inexistente deixaram de fora — o toast anunciava mais do que
+   *   aconteceu).
    */
   async bulkAssign(taskIds: string[], userId: string): Promise<number> {
     if (taskIds.length === 0) return 0;
-    const { error } = await db
+    const { data, error } = await supabase
       .from('packaging_tasks')
       .update({ assigned_to: userId })
-      .in('id', taskIds);
+      .in('id', taskIds)
+      .select('id');
     if (error) throw error;
-    return taskIds.length;
+    return Array.isArray(data) ? data.length : 0;
   },
 
   async updateStatus(
@@ -148,12 +130,14 @@ export const packagingService = {
     status: PackagingTaskStatus,
     extra?: { delay_reason?: string; delay_category?: string; was_overdue?: boolean },
   ): Promise<void> {
-    const patch: Record<string, unknown> = { status };
-    if (status === 'ready_to_ship') patch.completed_at = new Date().toISOString();
-    if (extra?.delay_reason) patch.delay_reason = extra.delay_reason;
-    if (extra?.delay_category) patch.delay_category = extra.delay_category;
-    if (typeof extra?.was_overdue === 'boolean') patch.was_overdue_on_complete = extra.was_overdue;
-    const { error } = await db
+    const patch = {
+      status,
+      ...(status === 'ready_to_ship' ? { completed_at: new Date().toISOString() } : {}),
+      ...(extra?.delay_reason ? { delay_reason: extra.delay_reason } : {}),
+      ...(extra?.delay_category ? { delay_category: extra.delay_category } : {}),
+      ...(typeof extra?.was_overdue === 'boolean' ? { was_overdue_on_complete: extra.was_overdue } : {}),
+    };
+    const { error } = await supabase
       .from('packaging_tasks')
       .update(patch)
       .eq('id', taskId);
@@ -161,7 +145,7 @@ export const packagingService = {
   },
 
   async registerPackaging(taskId: string, values: PackagingRegisterForm): Promise<void> {
-    const { error } = await db
+    const { error } = await supabase
       .from('packaging_tasks')
       .update({
         package_type: values.package_type,
@@ -176,7 +160,7 @@ export const packagingService = {
   },
 
   async listDefects(taskId: string): Promise<PackagingDefectRow[]> {
-    const { data, error } = await db
+    const { data, error } = await supabase
       .from('packaging_defects')
       .select('*')
       .eq('packaging_task_id', taskId)
@@ -233,9 +217,12 @@ export const packagingService = {
       'image/png': 'png',
       'image/webp': 'webp',
     };
-    const extensao = EXTENSAO_POR_TIPO[file.type] ?? 'jpg';
+    // A.1.11: a foto de celular subia inteira (ate 10 MB) pela rede da fabrica,
+    // como ja acontecia nas evidencias de manutencao (etapa 183).
+    const paraEnviar = await compressImage(file);
+    const extensao = EXTENSAO_POR_TIPO[paraEnviar.type] ?? 'jpg';
     const path = `${user.id}/packaging/${taskId}/${crypto.randomUUID()}.${extensao}`;
-    const { error } = await supabase.storage.from('production-photos').upload(path, file, {
+    const { error } = await supabase.storage.from('production-photos').upload(path, paraEnviar, {
       cacheControl: '3600',
       upsert: false,
     });
