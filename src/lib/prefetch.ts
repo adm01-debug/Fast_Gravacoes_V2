@@ -1,23 +1,7 @@
-// Prefetch utilities for lazy-loaded routes
-// Maps route paths to their dynamic imports
+// Prefetch utilities for lazy-loaded routes.
+// O mapa de rotas vive em `./prefetchRoutes` para nao criar ciclo com as paginas.
 
-const routeModules: Record<string, () => Promise<unknown>> = {
-  '/': () => import('@/pages/Index'),
-  '/calendar/daily': () => import('@/pages/DailyCalendar'),
-  '/calendar/weekly': () => import('@/pages/WeeklyCalendar'),
-  '/kanban': () => import('@/pages/KanbanBoard'),
-  '/pending': () => import('@/pages/PendingQueue'),
-  '/efficiency': () => import('@/pages/EfficiencyDashboard'),
-  '/kpis': () => import('@/pages/KPIDashboard'),
-  '/alerts': () => import('@/pages/AlertsDashboard'),
-  '/knowledge': () => import('@/pages/TechnicalKnowledgeBase'),
-  '/operator': () => import('@/pages/OperatorView'),
-  '/scanner': () => import('@/pages/QRScannerPage'),
-  '/assistant': () => import('@/pages/TechnicalAssistantPage'),
-  '/integrations/bitrix24': () => import('@/pages/Bitrix24ConfigPage'),
-  '/design-system': () => import('@/pages/DesignSystemPage'),
-  '/auth': () => import('@/pages/AuthPage'),
-};
+import { routeModules } from './prefetchRoutes';
 
 // Cache to prevent duplicate prefetches
 const prefetchedRoutes = new Set<string>();
@@ -29,13 +13,13 @@ const prefetchedRoutes = new Set<string>();
 export function prefetchRoute(path: string): void {
   // Normalize path (remove trailing slashes, handle params)
   const normalizedPath = path.split('?')[0].replace(/\/$/, '') || '/';
-  
+
   // Find matching route module
   const moduleLoader = routeModules[normalizedPath];
-  
+
   if (moduleLoader && !prefetchedRoutes.has(normalizedPath)) {
     prefetchedRoutes.add(normalizedPath);
-    
+
     // Use requestIdleCallback for non-critical prefetching
     if ('requestIdleCallback' in window) {
       window.requestIdleCallback(() => {
