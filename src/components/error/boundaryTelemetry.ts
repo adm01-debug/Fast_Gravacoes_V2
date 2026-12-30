@@ -8,6 +8,16 @@ export type EscopoDeBoundary = CrashContext["source"];
 type InfoDeErro = Pick<ErrorInfo, "componentStack"> | null | undefined;
 
 /**
+ * A.18.86: codigo curto exibido ao usuario e gravado em `error_logs.metadata`
+ * para o suporte localizar o crash. Nao carrega dados sensiveis.
+ */
+export function gerarCodigoDeSuporte(agora = Date.now(), aleatorio = Math.random()): string {
+  const base = agora.toString(36).toUpperCase();
+  const sufixo = Math.floor(aleatorio * 36 ** 4).toString(36).toUpperCase().padStart(4, '0');
+  return `FG-${base}-${sufixo}`;
+}
+
+/**
  * A.18b.38: caminho único de telemetria para todos os ErrorBoundary.
  *
  * Antes cada limite mandava o erro por um canal diferente — o global e o de
