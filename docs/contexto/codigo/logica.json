@@ -986,7 +986,7 @@
     "logger"
    ],
    "export_default": null,
-   "linhas": 366,
+   "linhas": 255,
    "tabelas": [
     "error_logs"
    ],
@@ -1594,7 +1594,7 @@
     "stripTags"
    ],
    "export_default": null,
-   "linhas": 101,
+   "linhas": 79,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

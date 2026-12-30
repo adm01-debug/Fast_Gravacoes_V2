@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7e8a0f66805fb4452d22e925bdcb28527ea804f2` (2026-11-20T11:29:49-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bf38560ce0f08e0465212514cee9efbb27b34354` (2026-11-18T20:52:25-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1055), SQL (254), Markdown (83), JavaScript (54), JSON (33), YAML (15), Python (13), Shell (6)
+- linguagens: TypeScript (1055), SQL (254), Markdown (76), JavaScript (54), JSON (30), YAML (15), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1549 |
+| arquivos_total | 1537 |
 | arquivos_codigo | 1119 |
-| linhas_codigo | 188152 |
+| linhas_codigo | 187932 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 123 |
 | workflows | 12 |
 | scripts | 41 |
-| docs_md | 83 |
+| docs_md | 76 |
 
 ## Onde ficam as coisas
 - telas: src/pages (56)
@@ -247,27 +247,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 7462 nós · 21938 arestas · 656 comunidades · grafo do commit `7e8a0f66`
-- comunidades maiores: card.tsx (169), input.tsx (126), jobs/index.ts (116), useAuth (112), snapshot.py (111), utils.ts (104), MainLayout.tsx (102), generate.py (101), recharts.ts (98), badge.tsx (97), gerar.mjs (96), .write (96)
+- 7458 nós · 21924 arestas · 666 comunidades · grafo do commit `bf38560c`
+- comunidades maiores: card.tsx (244), button.tsx (219), client.ts (135), analytics/index.ts (119), snapshot.py (107), errorHandling.ts (106), skeleton.tsx (105), useAuth (103), cn (102), generate.py (101), badge.tsx (101), gerar.mjs (96)
 - símbolos mais chamados: cn() (src/lib/utils.ts), useAuth() (src/features/auth/hooks/useAuth.ts), .write() (scripts/regras_negocio/test_generate.py), showErrorToast() (src/lib/errorHandling.ts), .schema() (scripts/regras_negocio/test_generate.py), useSchedulingData() (src/features/jobs/hooks/useSchedulingData.ts), .collect() (scripts/supabase_snapshot/test_snapshot.py), parseDateOnly() (src/lib/dateUtils.ts), q() (scripts/supabase_snapshot/snapshot.py), createAppError() (src/lib/errorHandling.ts), useRealtimeChannel() (src/lib/realtimeChannel.ts), .cli() (scripts/regras_negocio/test_generate.py)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- .github/workflows/ci.yml (21)
-- package-lock.json (16)
-- package.json (16)
-- deno.lock (15)
+- .github/workflows/ci.yml (20)
+- package-lock.json (15)
+- package.json (15)
+- deno.lock (14)
 - AGENTS.md (10)
 - .github/workflows/db-admin.yml (9)
-- scripts/audit-gate.mjs (9)
 - .github/workflows/deploy.yml (8)
+- scripts/audit-gate.mjs (8)
 - PENDENCIAS.md (7)
 - index.html (7)
-- vercel.json (7)
 - .github/workflows/contexto.yml (6)
 - CLAUDE.md (6)
-- src/components/layout/AppSidebar.tsx (6)
 - tests/e2e/offline.spec.ts (6)
+- .github/workflows/graphify.yml (5)
+- .github/workflows/migration-repair.yml (5)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, push, workflow_dispatch)
@@ -368,21 +368,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
-- 2026-11-20 `7e8a0f6` infra: cache npm no job de contratos do automation-local (#230)
-- 2026-11-20 `3d5df1f` chore: remove interface ReportFilters morta (autofix obsoleto reaproveitado) (#231)
-- 2026-11-20 `7ddd094` chore: remove CSP report-only duplicado apos 48h sem violacoes (#228)
-- 2026-11-19 `a3d0c08` docs: marca chave Stripe como resolvida no progresso da auditoria (#227)
-- 2026-11-19 `7c1df38` docs: fecha pendencia falsa de chave Stripe (sk_live_fast era ficticia) (#226)
-- 2026-11-19 `3d7a497` fix(sw): nao intercepta requisicoes cross-origin (Google Fonts) (#225)
-- 2026-11-19 `95c091b` docs: versiona auditoria de PRs do agente (12 arquivos untracked) (#224)
-- 2026-11-19 `ce97162` fix: elimina ReDoS e sanitizacao incompleta (CodeQL HIGH x3) (#223)
-- 2026-11-19 `248505f` chore: reintroduz rigidez no lint da CI (--max-warnings 0) (#221)
-- 2026-11-19 `9814660` fix: desambigua embed shipment no rastreamento (jobs_shipment_id_fkey) (#222)
-- 2026-11-19 `868b583` chore: preserva lint aplicado pelo agente em 20 componentes (trailing whitespace e alinhamento) (#220)
-- 2026-11-19 `57c332f` fix: alinha script-src da CSP report-only com a enforce (unsafe-eval) (#219)
-- 2026-11-19 `9f33e60` chore: remove vite-plugin-pwa (dependencia morta) (#218)
-- 2026-11-19 `13daf19` chore(analise): mantem chave redigida no historico
 - 2026-11-18 `bf38560` chore: fecha alerta minimatch (medium) com override escopado 11.0.9 (#217)
+- 2026-11-18 `096b2cc` infra: pina Supabase CLI v3.2.0 e migra flags para --remote/--yes (#216)
+- 2026-11-18 `e36c2ab` chore(ci): bump the acoes group with 10 updates (#206)
+- 2026-11-18 `774274a` fix: usa ubuntu-24.04 no gerador de baselines visuais (ubuntu-latest quebrou com playwright 1.60) (#215)
+- 2026-11-18 `0c33cf1` chore(deps)(deps): bump lucide-react from 0.454.0 to 1.73.0 (#210)
+- 2026-11-18 `596579f` chore(deps): bump 43 deps npm (grupo producao-minor-patch) (#213)
+- 2026-11-18 `ed61697` fix: fila offline presa apos reload (race de mount no useOfflineSync) (#214)
+- 2026-11-18 `c14eac6` fix: trigger de conflito travava jobs ja sobrepostos em qualquer update (#212)
+- 2026-11-17 `343ed14` infra: dependabot agrupado + dependency review de CVE em dependencia nova (#205)
+- 2026-11-17 `a334acf` fix(audit): fecha 3 falsos negativos do gate (DISABLE RLS, drop/recreate, acento no nome) (#204)
+- 2026-11-17 `381fe2e` chore: fecha alertas transitivos (vitest 4.1.12 + overrides glob/postcss-selector-parser) (#203)
+- 2026-11-17 `6714971` chore: mermaid 11 -> 12 (traz katex 0.18.10 e fecha GHSA-238p-pmpm-9mq7) (#202)
+- 2026-11-17 `a132a36` fix: zod 3 -> 4.6.7 (alerta de seguranca high, sem patch na linha 3.x) (#201)
+- 2026-11-17 `36befe4` fix: limpa fatores TOTP orfaos no hook useMFA antes do enroll (#200)
+- 2026-11-17 `599203e` fix: limpa fatores TOTP orfaos antes do enroll (422 no 2FA) (#199)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

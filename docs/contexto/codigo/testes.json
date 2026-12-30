@@ -662,11 +662,11 @@
   {
    "arquivo": "src/lib/logger.test.ts",
    "tipo": "unit",
-   "linhas": 135,
+   "linhas": 92,
    "testa": [
     "src/lib/logger.ts"
    ],
-   "casos": 9,
+   "casos": 5,
    "suporte": false
   },
   {
@@ -785,9 +785,9 @@
   {
    "arquivo": "src/test/cspSync.test.ts",
    "tipo": "unit",
-   "linhas": 70,
+   "linhas": 55,
    "testa": [],
-   "casos": 4,
+   "casos": 3,
    "suporte": false
   },
   {
@@ -967,11 +967,11 @@
   {
    "arquivo": "src/test/sanitize.test.ts",
    "tipo": "unit",
-   "linhas": 125,
+   "linhas": 103,
    "testa": [
     "src/lib/sanitize.ts"
    ],
-   "casos": 19,
+   "casos": 16,
    "suporte": false
   },
   {

@@ -5,9 +5,9 @@
   "linguagens": [
    "TypeScript (1055)",
    "SQL (254)",
-   "Markdown (83)",
+   "Markdown (76)",
    "JavaScript (54)",
-   "JSON (33)",
+   "JSON (30)",
    "YAML (15)",
    "Python (13)",
    "Shell (6)"
@@ -105,7 +105,7 @@
    "test:scripts": "node --test scripts/*.test.mjs scripts/ci/*.test.mjs",
    "test:watch": "vitest"
   },
-  "dependencias": 82,
+  "dependencias": 83,
   "dev_dependencias": 35,
   "principais": {
    "@supabase/supabase-js": "^2.119.0",
@@ -131,6 +131,7 @@
    "react-router-dom": "^7.18.5",
    "recharts": "^2.15.4",
    "tailwindcss-animate": "^1.0.7",
+   "vite-plugin-pwa": "^1.3.0",
    "zod": "^4.6.7",
    "zustand": "^5.1.0"
   },

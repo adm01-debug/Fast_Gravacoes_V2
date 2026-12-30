@@ -2984,7 +2984,7 @@
     "MainLayout"
    ],
    "export_default": null,
-   "linhas": 295,
+   "linhas": 294,
    "dominio": "components/layout",
    "hooks_locais": [
     "useDeepLinkFocus",
@@ -3099,7 +3099,7 @@
     "NavItem"
    ],
    "export_default": null,
-   "linhas": 82,
+   "linhas": 81,
    "dominio": "components/layout",
    "hooks_locais": [
     "useHapticFeedback"
@@ -3209,7 +3209,7 @@
     "TimelineSkeleton"
    ],
    "export_default": "(anônimo)",
-   "linhas": 524,
+   "linhas": 523,
    "dominio": "components/loading",
    "hooks_locais": [],
    "tabelas": [],
@@ -3505,7 +3505,7 @@
     "Breadcrumbs"
    ],
    "export_default": null,
-   "linhas": 289,
+   "linhas": 288,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useBreadcrumbContext",
@@ -3945,7 +3945,7 @@
     "EditOperatorModal"
    ],
    "export_default": null,
-   "linhas": 179,
+   "linhas": 178,
    "dominio": "components/operators",
    "hooks_locais": [],
    "tabelas": [],
@@ -9650,7 +9650,7 @@
     "ReportBuilderPage"
    ],
    "export_default": "ReportBuilderPage",
-   "linhas": 309,
+   "linhas": 314,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
