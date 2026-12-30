@@ -3,10 +3,11 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Calendar, ChevronRight } from "lucide-react";
-import { DbJob, StuckJob } from "@/features/jobs";
-import { BottleneckAlert, LoadBalancingSuggestion } from "@/features/analytics";
+import { DbJob } from "@/hooks/useJobs";
+import { BottleneckAlert } from "@/hooks/useBottleneckPrediction";
+import { LoadBalancingSuggestion } from "@/hooks/useLoadBalancing";
+import { StuckJob } from "@/hooks/useStuckJobsDetection";
 import { priorityColors, priorityLabels } from "./AlertJobCard";
-
 
 interface JobsViewAllProps {
   jobs: DbJob[];

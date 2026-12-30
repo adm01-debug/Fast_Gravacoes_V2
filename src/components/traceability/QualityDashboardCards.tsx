@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { CheckCircle, XCircle, AlertTriangle, BarChart3 } from 'lucide-react';
-import { LotQualityInspection } from '@/features/inventory';
+import { LotQualityInspection } from '@/hooks/useTraceability';
 
 interface QualityDashboardCardsProps {
   inspections: LotQualityInspection[];

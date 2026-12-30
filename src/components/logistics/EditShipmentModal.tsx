@@ -1,12 +1,11 @@
 import { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useLogistics, DbShipment } from '@/features/inventory';
-import { Truck } from 'lucide-react';
+import { useLogistics, DbShipment } from '@/hooks/useLogistics';
+import { Truck, AlertCircle, CheckCircle2, Clock } from 'lucide-react';
 
 interface EditShipmentModalProps {
   shipment: DbShipment | null;
@@ -15,14 +14,12 @@ interface EditShipmentModalProps {
 }
 
 export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipmentModalProps) {
-  const { t } = useTranslation();
   const { providers, updateShipment } = useLogistics();
   const [selectedProviderId, setSelectedProviderId] = useState<string>('');
   const [trackingCode, setTrackingCode] = useState('');
   const [destination, setDestination] = useState('');
   const [status, setStatus] = useState<DbShipment['status']>('pending');
   const [estimatedDelivery, setEstimatedDelivery] = useState('');
-  const [freightCost, setFreightCost] = useState('0');
 
   useEffect(() => {
     if (shipment) {
@@ -31,7 +28,6 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
       setDestination(shipment.destination || '');
       setStatus(shipment.status);
       setEstimatedDelivery(shipment.estimated_delivery ? shipment.estimated_delivery.split('T')[0] : '');
-      setFreightCost(shipment.freight_cost?.toString() || '0');
     }
   }, [shipment]);
 
@@ -46,7 +42,6 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
         tracking_code: trackingCode,
         destination: destination,
         status: status,
-        freight_cost: parseFloat(freightCost) || 0,
         estimated_delivery: estimatedDelivery ? new Date(estimatedDelivery).toISOString() : null,
         actual_delivery: status === 'delivered' ? new Date().toISOString() : shipment.actual_delivery
       }
@@ -61,18 +56,16 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Truck className="h-5 w-5 text-primary" />
-            {t('logistics.editShipment')}
+            Editar Envio
           </DialogTitle>
           <DialogDescription>
-            {t('logistics.description')}
+            Atualize as informações de transporte e rastreio para este pedido.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-4">
           <div className="p-3 bg-muted/30 rounded-lg border border-border/50 mb-4">
-            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-1">
-              {t('jobs.orderNumber')}
-            </p>
+            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-1">Pedido Relacionado</p>
             <p className="font-bold text-sm">
               OS {shipment?.job?.order_number} - {shipment?.job?.client}
             </p>
@@ -80,23 +73,23 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>{t('common.status')}</Label>
+              <Label>Status do Envio</Label>
               <Select value={status} onValueChange={(v: any) => setStatus(v)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="pending">{t('logistics.status.pending')}</SelectItem>
-                  <SelectItem value="in_transit">{t('logistics.status.in_transit')}</SelectItem>
-                  <SelectItem value="delivered">{t('logistics.status.delivered')}</SelectItem>
-                  <SelectItem value="returned">{t('logistics.status.returned')}</SelectItem>
-                  <SelectItem value="cancelled">{t('logistics.status.cancelled')}</SelectItem>
+                  <SelectItem value="pending">Pendente</SelectItem>
+                  <SelectItem value="in_transit">Em Trânsito</SelectItem>
+                  <SelectItem value="delivered">Entregue</SelectItem>
+                  <SelectItem value="returned">Devolvido</SelectItem>
+                  <SelectItem value="cancelled">Cancelado</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2">
-              <Label>{t('logistics.provider')}</Label>
+              <Label>Transportadora</Label>
               <Select value={selectedProviderId} onValueChange={setSelectedProviderId}>
                 <SelectTrigger>
                   <SelectValue />
@@ -113,51 +106,40 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="tracking-edit">{t('logistics.trackingCode')}</Label>
-            <Input
-              id="tracking-edit"
-              value={trackingCode}
-              onChange={(e) => setTrackingCode(e.target.value)}
+            <Label htmlFor="tracking-edit">Código de Rastreio</Label>
+            <Input 
+              id="tracking-edit" 
+              value={trackingCode} 
+              onChange={(e) => setTrackingCode(e.target.value)} 
               placeholder="Ex: LOG-123456"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="dest-edit">{t('logistics.destination')}</Label>
-            <Input
-              id="dest-edit"
-              value={destination}
-              onChange={(e) => setDestination(e.target.value)}
+            <Label htmlFor="dest-edit">Destino / Endereço</Label>
+            <Input 
+              id="dest-edit" 
+              value={destination} 
+              onChange={(e) => setDestination(e.target.value)} 
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="delivery-date">{t('logistics.estimatedDelivery')}</Label>
-            <Input
-              id="delivery-date"
+            <Label htmlFor="delivery-date">Previsão de Entrega</Label>
+            <Input 
+              id="delivery-date" 
               type="date"
-              value={estimatedDelivery}
-              onChange={(e) => setEstimatedDelivery(e.target.value)}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="freight-edit">{t('logistics.freightCost')}</Label>
-            <Input
-              id="freight-edit"
-              type="number"
-              step="0.01"
-              value={freightCost}
-              onChange={(e) => setFreightCost(e.target.value)}
+              value={estimatedDelivery} 
+              onChange={(e) => setEstimatedDelivery(e.target.value)} 
             />
           </div>
 
           <div className="flex gap-3 pt-4 border-t border-border mt-6">
             <Button type="button" variant="outline" className="flex-1" onClick={() => onOpenChange(false)}>
-              {t('common.cancel')}
+              Cancelar
             </Button>
             <Button type="submit" className="flex-1 gradient-primary" disabled={updateShipment.isPending}>
-              {updateShipment.isPending ? t('common.loading') : t('common.save')}
+              {updateShipment.isPending ? 'Salvando...' : 'Salvar Alterações'}
             </Button>
           </div>
         </form>
