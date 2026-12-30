@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
@@ -159,16 +159,12 @@ describe('ReportSourcePanel — estados da lista de templates', () => {
 // "envio de teste entregue" / "Primeiro relatorio enviado para <email>".
 // (testes da main, adaptados ao renderPanel daqui)
 describe('ReportSourcePanel ? ativar automacao sem provedor de e-mail', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it('resposta de previa (sem RESEND_API_KEY) vira aviso, nao sucesso', async () => {
     invoke.mockResolvedValue({
       data: { success: true, sent: false, preview: true, message: 'Email nao enviado - RESEND_API_KEY nao configurada' },
       error: null,
     });
-    renderPanel({ userEmail: "gestor@fast.com.br" });
+    renderPanel();
 
     await userEvent.click(screen.getByRole('button', { name: /Ativar Automa/i }));
 
@@ -180,7 +176,7 @@ describe('ReportSourcePanel ? ativar automacao sem provedor de e-mail', () => {
 
   it('entrega confirmada pelo servidor continua anunciando sucesso', async () => {
     invoke.mockResolvedValue({ data: { success: true, sent: 1, failed: 0 }, error: null });
-    renderPanel({ userEmail: "gestor@fast.com.br" });
+    renderPanel();
 
     await userEvent.click(screen.getByRole('button', { name: /Ativar Automa/i }));
 
@@ -191,7 +187,7 @@ describe('ReportSourcePanel ? ativar automacao sem provedor de e-mail', () => {
 
   it('servidor que nao entregou a ninguem nao afirma envio', async () => {
     invoke.mockResolvedValue({ data: { success: true, sent: 0, failed: 1 }, error: null });
-    renderPanel({ userEmail: "gestor@fast.com.br" });
+    renderPanel();
 
     await userEvent.click(screen.getByRole('button', { name: /Ativar Automa/i }));
 
