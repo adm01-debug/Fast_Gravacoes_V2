@@ -12,7 +12,6 @@ import {
   AlertTriangle,
   ExternalLink
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Bitrix24SyncPanel } from "./Bitrix24SyncPanel";
 
@@ -141,10 +140,6 @@ export default function IntegrationHub() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          {/* Webhooks: ESTA entregue. A edge function `webhook-handler` recebe,
-              valida a assinatura HMAC e grava em webhook_logs; a tela de
-              registros e chaves vive em /master-api (MasterAPIPage). O rotulo
-              "Em breve" prometia o que ja existia. */}
           <div className="flex items-center justify-between p-3 border rounded-lg">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-muted">
@@ -153,25 +148,12 @@ export default function IntegrationHub() {
               <div>
                 <p className="font-medium text-sm">Webhooks</p>
                 <p className="text-xs text-muted-foreground">
-                  O ERP/CRM envia para a função <code>webhook-handler</code>, que valida a
-                  assinatura e registra cada entrega
+                  Receba notificações em tempo real
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Badge className="bg-green-500/15 text-green-600 hover:bg-green-500/15">Disponível</Badge>
-              <Button asChild variant="outline" size="sm">
-                <Link to="/master-api">Chaves e registros</Link>
-              </Button>
-            </div>
+            <Badge variant="secondary">Em breve</Badge>
           </div>
-          {/* Sincronizacao automatica: NAO esta entregue, e o rotulo nao promete
-              data. Medido em 09/12/2026 na coleta do banco vivo
-              (docs/contexto/supabase/cron.md, branch `contexto`): nenhum dos 30
-              jobs de pg_cron chama `bitrix24-sync` nem `erp-api`. O sync do
-              Bitrix24 roda por acao do usuario (useBitrix24Sync) e no push da OS
-              (jobsService.ts:291). Quem decide agendar e o dono: e cron no banco,
-              nao codigo de tela. */}
           <div className="flex items-center justify-between p-3 border rounded-lg">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-muted">
@@ -180,12 +162,11 @@ export default function IntegrationHub() {
               <div>
                 <p className="font-medium text-sm">Sincronização Automática</p>
                 <p className="text-xs text-muted-foreground">
-                  Hoje o sync com o Bitrix24 é manual (botão “Configurar” acima) e também sai
-                  junto com a O.S.; não há agendamento no banco
+                  Sync agendado com sistemas externos
                 </p>
               </div>
             </div>
-            <Badge variant="outline" className="text-muted-foreground">Não configurado</Badge>
+            <Badge variant="secondary">Em breve</Badge>
           </div>
         </CardContent>
       </Card>
