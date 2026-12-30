@@ -128,26 +128,24 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
     try {
       // Passa pelo jobsService.updateStatus (não por update direto):
       // ele revalida a transição, carimba actual_start/end_time e
-      // dispara o sync de status para o Bitrix24 — tudo em um só lugar.
-      // A.18.75: a marca nova vem da gravacao, nao do cartao em tela. Guardar
-      // draggedJob.updated_at fazia o Desfazer filtrar por uma marca que o banco
-      // ja tinha trocado e falhar em toda tentativa.
+      // dispara a atualização de status — tudo em um só lugar.
+      // A.18.75: guardamos o retorno para o desfazer usar o updated_at novo.
       const movido = await jobsService.updateStatus(draggedJob.id, targetStatus, undefined, {
         expectedUpdatedAt: draggedJob.updated_at,
       });
-      const marcAposMover = movido?.updated_at ?? null;
       // N61: o sistema tinha um toast "Desfazer" completo (toast.undo em
       // features/notifications/components/ToastWithUndo) sem nenhum emissor.
       // Arrastar a OS entre colunas e a acao mais destrutiva por engano no
       // Kanban: aqui o desfazer volta pelo mesmo jobsService.updateStatus da
       // ida, entao revalida a transicao reversa, reescreve as carimbacoes de
-      // tempo e resincroniza o Bitrix24 - nao e um update cru.
+      // tempo e revalida as telas - nao e um update cru.
       undoToast.undo(`Job movido para "${getStatusLabel(targetStatus)}"`, () => {
         jobsService
           .updateStatus(draggedJob.id, currentStatus, undefined, {
-            expectedUpdatedAt: marcAposMover,
-            // A.18.75: o arrasto tambem devolve cronometro e operador — sem o
-            // restore a OS voltava de coluna carregando actual_start_time.
+            // A.18.75: a marca de versao do desfazer e a que o banco devolveu
+            // no movimento (updated_at novo). Antes ia um update cru sem
+            // carimbos e com expectedUpdatedAt nulo, que nada protegia.
+            expectedUpdatedAt: movido?.updated_at ?? null,
             restore: {
               actual_start_time: draggedJob.actual_start_time ?? null,
               actual_end_time: draggedJob.actual_end_time ?? null,
@@ -200,6 +198,8 @@ function getStatusLabel(status: JobStatus): string {
     'rework': 'Retrabalho',
     'buffer': 'Buffer',
     'packaging': 'Embalagem',
+    'waiting_art': 'Aguardando arte',
+    'waiting_material': 'Aguardando material',
   };
   return labels[status] || status;
 }
