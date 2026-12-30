@@ -1,20 +1,18 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { StoredEvidenceLink } from '@/components/common/StoredEvidenceLink';
-import { RoleGate } from '@/features/auth';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import {
-  FileText,
-  Image,
-  File,
-  Upload,
-  Search,
-  CheckCircle,
-  XCircle,
+import { 
+  FileText, 
+  Image, 
+  File, 
+  Upload, 
+  Search, 
+  CheckCircle, 
+  XCircle, 
   AlertCircle,
   Eye,
   Download,
@@ -26,6 +24,7 @@ import { ptBR } from 'date-fns/locale';
 import { TechnicalDocument, useDocuments } from '@/hooks/useDocuments';
 import { DocumentUploadModal } from './DocumentUploadModal';
 import { DocumentViewer } from './DocumentViewer';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface DocumentsListProps {
   technicalSheetId?: string;
@@ -37,8 +36,12 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [showUpload, setShowUpload] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState<TechnicalDocument | null>(null);
+  
+  const { documents, isLoading, deleteDocument } = useDocuments(technicalSheetId);
+  const { role } = useAuth();
 
-  const { documents, isLoading, error, refetch, deleteDocument } = useDocuments(technicalSheetId);
+  const canManage = role === 'coordinator';
+
   const filteredDocuments = documents.filter(doc => {
     const matchesSearch = doc.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       doc.file_name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -76,24 +79,16 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h4 className="font-medium text-sm">Documentos Anexos</h4>
-          <RoleGate roles={['coordinator']}>
+          {canManage && (
             <Button size="sm" variant="outline" onClick={() => setShowUpload(true)}>
               <Upload className="h-4 w-4 mr-1" />
               Adicionar
             </Button>
-          </RoleGate>
+          )}
         </div>
 
         {isLoading ? (
           <div className="text-center py-4 text-muted-foreground">Carregando...</div>
-        ) : error ? (
-          <div className="text-center py-4 text-sm space-y-2">
-            <p className="text-destructive">Não foi possível carregar os documentos.</p>
-            <Button variant="outline" size="sm" onClick={() => refetch()}>
-              <RefreshCw className="h-3 w-3 mr-1" />
-              Tentar novamente
-            </Button>
-          </div>
         ) : filteredDocuments.length === 0 ? (
           <div className="text-center py-4 text-muted-foreground text-sm">
             Nenhum documento anexado
@@ -103,12 +98,8 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
             {filteredDocuments.slice(0, 5).map((doc) => (
               <div
                 key={doc.id}
-                role="button"
-                tabIndex={0}
-                aria-label={`Abrir documento ${doc.title}`}
-                className="flex items-center gap-2 p-2 rounded-lg border hover:bg-muted/20 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="flex items-center gap-2 p-2 rounded-lg border hover:bg-muted/20 cursor-pointer transition-colors"
                 onClick={() => setSelectedDocument(doc)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDocument(doc); } }}
               >
                 {getFileIcon(doc.file_type)}
                 <div className="flex-1 min-w-0">
@@ -121,9 +112,9 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
           </div>
         )}
 
-        <DocumentUploadModal
-          open={showUpload}
-          onOpenChange={setShowUpload}
+        <DocumentUploadModal 
+          open={showUpload} 
+          onOpenChange={setShowUpload} 
           technicalSheetId={technicalSheetId}
         />
         <DocumentViewer
@@ -143,12 +134,12 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
             <FileText className="h-5 w-5 text-primary" />
             Documentos Técnicos
           </CardTitle>
-          <RoleGate roles={['coordinator']}>
+          {canManage && (
             <Button onClick={() => setShowUpload(true)}>
               <Upload className="h-4 w-4 mr-2" />
               Enviar Documento
             </Button>
-          </RoleGate>
+          )}
         </div>
       </CardHeader>
       <CardContent>
@@ -182,27 +173,15 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
             <RefreshCw className="h-6 w-6 mx-auto mb-2 animate-spin" />
             Carregando documentos...
           </div>
-        ) : error ? (
-          <div className="text-center py-8 space-y-3">
-            <FileText className="h-12 w-12 text-destructive/30 mx-auto" />
-            <p className="text-destructive">Não foi possível carregar os documentos</p>
-            <p className="text-sm text-muted-foreground">
-              A leitura falhou, então esta lista não mostra o que a ficha realmente tem anexado.
-            </p>
-            <Button variant="outline" size="sm" onClick={() => refetch()}>
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Tentar novamente
-            </Button>
-          </div>
         ) : filteredDocuments.length === 0 ? (
           <div className="text-center py-8">
             <FileText className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />
             <p className="text-muted-foreground">Nenhum documento encontrado</p>
-            <RoleGate roles={['coordinator']}>
+            {canManage && (
               <Button variant="link" onClick={() => setShowUpload(true)} className="mt-2">
                 Enviar primeiro documento
               </Button>
-            </RoleGate>
+            )}
           </div>
         ) : (
           <ScrollArea className="h-[400px]">
@@ -213,7 +192,7 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
                   className="flex items-center gap-4 p-4 rounded-lg border hover:bg-muted/20 transition-colors group"
                 >
                   {getFileIcon(doc.file_type)}
-
+                  
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <p className="font-medium truncate">{doc.title}</p>
@@ -236,27 +215,27 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
                   </div>
 
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Button
-                      variant="ghost"
+                    <Button 
+                      variant="ghost" 
                       size="icon"
                       onClick={() => setSelectedDocument(doc)}
                     >
                       <Eye className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="icon" asChild>
-                      <StoredEvidenceLink stored={doc.file_url} bucket="technical-documents" download={doc.file_name}>
+                      <a href={doc.file_url} download={doc.file_name}>
                         <Download className="h-4 w-4" />
-                      </StoredEvidenceLink>
+                      </a>
                     </Button>
-                    <RoleGate roles={['coordinator']}>
-                      <Button
-                        variant="ghost"
+                    {canManage && (
+                      <Button 
+                        variant="ghost" 
                         size="icon"
                         onClick={() => deleteDocument.mutate(doc.id)}
                       >
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
-                    </RoleGate>
+                    )}
                   </div>
                 </div>
               ))}
@@ -265,8 +244,8 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
         )}
       </CardContent>
 
-      <DocumentUploadModal
-        open={showUpload}
+      <DocumentUploadModal 
+        open={showUpload} 
         onOpenChange={setShowUpload}
         technicalSheetId={technicalSheetId}
       />
