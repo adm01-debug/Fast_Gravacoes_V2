@@ -17,8 +17,8 @@ export interface BusinessConfig {
 
 export function useBusinessConfig() {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
-  const isAuthenticated = Boolean(user?.id);
+  const { user, isLoading: authLoading } = useAuth();
+  const isAuthenticated = Boolean(user?.id) && !authLoading;
 
   const configQuery = useQuery({
     queryKey: ['business-config'],
