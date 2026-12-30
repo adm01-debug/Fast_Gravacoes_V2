@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,8 @@ import {
   Pause,
   CheckCircle2,
   Loader2,
-  QrCode
+  QrCode,
+  ExternalLink
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -179,16 +181,19 @@ export const QRScanner = () => {
     if (!scannedJob) return;
     setActionLoading(true);
     try {
-      await updateJobOffline(scannedJob.id, {
+      const { error: updateError } = await updateJobOffline(scannedJob.id, {
         status,
         ...(status === "production" ? { actual_start_time: new Date().toISOString() } : {}),
         ...(status === "finished" ? { actual_end_time: new Date().toISOString() } : {})
       });
+      // Etapa 283 — transicao invalida (ex.: OS ja concluida) volta como erro;
+      // antes o toast de sucesso aparecia de qualquer jeito.
+      if (updateError) throw updateError;
       await recordScan(scannedJob.id, action);
       setScannedJob({ ...scannedJob, status });
       toast.success(status === "production" ? "Produção iniciada!" : status === "paused" ? "Produção pausada!" : "Produção finalizada!");
     } catch (error) {
-      toast.error("Erro ao atualizar status");
+      toast.error(error instanceof Error ? error.message : "Erro ao atualizar status");
     } finally {
       setActionLoading(false);
     }
@@ -227,6 +232,15 @@ export const QRScanner = () => {
               <p className="text-sm text-foreground font-medium">{scannedJob.product}</p>
               <p className="text-sm text-muted-foreground">{scannedJob.client}</p>
               <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t border-border/50"><span>Quantidade: {scannedJob.quantity}</span><span>Produzido: {scannedJob.produced_quantity || 0}</span></div>
+              {/* Deep link: abre o quadro ja filtrado pela OS lida. O leitor
+                  antigo so mostrava o cartao resumido e obrigava o operador a
+                  procurar a mesma OS de novo pelo numero. */}
+              <Button asChild variant="link" size="sm" className="h-auto p-0 text-xs">
+                <Link to={`/kanban?os=${encodeURIComponent(scannedJob.order_number)}`}>
+                  <ExternalLink className="h-3 w-3 mr-1" />
+                  Abrir a OS no quadro
+                </Link>
+              </Button>
             </div>
             <div className="grid grid-cols-2 gap-2">
               {['queue', 'scheduled'].includes(scannedJob.status) ? (

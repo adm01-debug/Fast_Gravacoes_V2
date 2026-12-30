@@ -65,7 +65,7 @@ export default function MachineComparisonPage() {
       const technique = techniques.find(t => t.id === machine.technique_id);
       const machineJobs = jobs.filter(j => j.machine_id === id);
       const finished = machineJobs.filter(j => j.status === 'finished');
-      const totalPieces = finished.reduce((s, j) => s + (j.produced_quantity || j.quantity), 0);
+      const totalPieces = finished.reduce((s, j) => s + (j.produced_quantity ?? 0), 0); // etapa 283: planejada nao e produzida
       const totalLost = finished.reduce((s, j) => s + (j.lost_pieces || 0), 0);
       const avgDuration = finished.length > 0
         ? finished.reduce((s, j) => s + j.estimated_duration, 0) / finished.length
@@ -145,7 +145,7 @@ export default function MachineComparisonPage() {
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Benchmarking Industrial 10/10</span>
+                <span className="gradient-text animate-pulse-glow">Benchmarking Industrial</span>
               </h1>
             </div>
             <p className="text-muted-foreground">Comparativo analítico de performance e eficiência entre ativos</p>
