@@ -1,11 +1,18 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 import { jobSchema } from '../types/job.schema';
+import { PAGINATION } from '@/constants';
+import type { JobListRow } from '../services/jobsService';
 
-type Job = Database['public']['Tables']['jobs']['Row'];
-type JobKey = keyof Job;
+// O corte vai para `filteredJobs`, que e' o que as telas renderizam: precisa
+// carregar as relacoes que a linha lista mostra (`machines(name, code)`), senao
+// o nome da maquina some e a linha validada pelo schema perde campos.
+type Job = JobListRow;
+// Filtro/ordenacao so aceita colunas reais: `machines` vem do join, nao e'
+// coluna, e nao pode virar `.eq('machines', ...)`.
+type JobKey = keyof Database['public']['Tables']['jobs']['Row'];
 
 export interface PaginationOptions {
   page: number;
@@ -28,7 +35,9 @@ export interface PaginatedResult<T> {
 
 const DEFAULT_OPTIONS: PaginationOptions = {
   page: 1,
-  pageSize: 20,
+  // A.2.60: o 20 estava escrito aqui e outra vez em constants.PAGINATION, que
+  // nenhuma tela lia. Agora o tamanho de pagina da listagem sai da constante.
+  pageSize: PAGINATION.DEFAULT_PAGE_SIZE,
   sortBy: 'created_at',
   sortOrder: 'desc',
   search: '',
@@ -50,13 +59,16 @@ export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
 
       let query = supabase
         .from('jobs')
-        .select('*', { count: 'exact' });
+        .select('*, machines(name, code)', { count: 'exact' });
 
-      // Apply search
-      if (search.trim()) {
-        query = query.or(
-          `client.ilike.%${search}%,product.ilike.%${search}%,order_number.ilike.%${search}%`
-        );
+      // Apply search — quote values containing PostgREST structural chars (, ( ) ")
+      // so that e.g. "ACME, Inc" is treated as a literal value, not a filter separator.
+      const term = search.trim();
+      if (term) {
+        const ilikePat = `%${term}%`;
+        const needsQuote = /[,"().:]/.test(term);
+        const v = needsQuote ? `"${ilikePat.replace(/"/g, '""')}"` : ilikePat;
+        query = query.or(`client.ilike.${v},product.ilike.${v},order_number.ilike.${v}`);
       }
 
       // Apply filters
@@ -83,7 +95,9 @@ export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
       const validatedJobs = (jobs || []).map(job => {
         const result = jobSchema.safeParse(job);
         if (!result.success) {
-          console.error('Job validation failed:', result.error, job);
+          import('@/lib/logger').then(({ logger }) => {
+            logger.warn('Job validation failed (Paginated)', { error: result.error, jobId: job.id }, 'usePaginatedJobs');
+          });
           return job as Job;
         }
         return result.data as Job;
