@@ -109,3 +109,39 @@ describe('packagingRegisterFormSchema', () => {
     expect(packagingRegisterFormSchema.safeParse({ ...registroBase, total_weight_kg: -0.1 }).success).toBe(false);
   });
 });
+
+describe('packagingRegisterFormSchema — R5.1/R5.2 (limites do banco no formulário)', () => {
+  const base = {
+    package_type: 'caixa',
+    approved_quantity: 10,
+  };
+
+  it('recusa mais de 500 pacotes antes de chegar ao banco', () => {
+    const r = packagingRegisterFormSchema.safeParse({ ...base, packages_count: 501 });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0].path).toEqual(['packages_count']);
+  });
+
+  it('aceita exatamente 500 pacotes (limite da constraint)', () => {
+    expect(packagingRegisterFormSchema.safeParse({ ...base, packages_count: 500 }).success).toBe(true);
+  });
+
+  it('recusa peso por pacote acima de 30 kg apontando o campo de peso', () => {
+    const r = packagingRegisterFormSchema.safeParse({
+      ...base,
+      packages_count: 2,
+      total_weight_kg: 61,
+    });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0].path).toEqual(['total_weight_kg']);
+  });
+
+  it('aceita exatamente 30 kg por pacote', () => {
+    const r = packagingRegisterFormSchema.safeParse({
+      ...base,
+      packages_count: 2,
+      total_weight_kg: 60,
+    });
+    expect(r.success).toBe(true);
+  });
+});
