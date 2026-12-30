@@ -1,5 +1,19 @@
 import { z, ZodTypeAny } from "npm:zod@4.6.7";
 
+/**
+ * @deprecated Envelope de webhook — o contrato em uso é `WebhookPayloadSchema`
+ * em `_shared/contracts.ts` (fonte de `source`/`event`/`data` no
+ * `webhook-handler`). Mantido só para não perder o histórico de quem importe
+ * daqui; use o de `contracts.ts`.
+ */
+export const webhookPayloadSchema = z.object({
+  source: z.string().min(1, "Source is required"),
+  event: z.string().min(1, "Event is required"),
+  data: z.record(z.string(), z.any()).optional().default({}),
+});
+
+export type WebhookPayload = z.infer<typeof webhookPayloadSchema>;
+
 export const bitrix24DataSchema = z.object({
   id: z.union([z.string(), z.number()]),
   title: z.string().optional(),
@@ -68,7 +82,7 @@ export const lockoutRequestSchema = z.object({
   action: z.enum(["check", "record_success", "record_server_failure"]),
   // A senha so e exigida em `record_server_failure`, onde a funcao confere no
   // Supabase Auth que ela realmente esta errada antes de contar a tentativa.
-  password: z.string().min(1).max(1024).optional(),
+  password: z.string().max(1024).optional(),
 });
 
 export type LockoutRequestPayload = z.infer<typeof lockoutRequestSchema>;
@@ -116,8 +130,6 @@ export const tpmExecutionAlertWebhookSchema = z.object({
   schema: z.string().optional(),
   table: z.string().optional(),
   record: z.object({
-    // `id` da linha em tpm_execution_alerts: chave de idempotencia do aviso.
-    id: z.string().optional().nullable(),
     execution_id: z.string().optional().nullable(),
     parameter_name: z.string().optional().nullable(),
     actual_value: z.string().optional().nullable(),
@@ -146,39 +158,6 @@ export const updateOperatorSchema = z.object({
 });
 
 export type UpdateOperatorPayload = z.infer<typeof updateOperatorSchema>;
-
-/**
- * A.17.46 — corpo aceito por `create-operator`. A funcao desestruturava o JSON
- * e so checava "campo vazio": `email` podia ser objeto (a regex o convertia em
- * "[object Object]"), `password` podia ser numero (`password.length` era
- * undefined e passava pelo `>= 8`), `full_name` ia sem teto para o
- * `user_metadata` e `phone` nao tinha limite. Os tetos seguem o que a tela
- * `CreateOperatorModal` oferece; a senha repete a politica de
- * `src/lib/passwordPolicy.ts` e para em 72 bytes porque o bcrypt do GoTrue
- * trunca acima disso (senha longa viraria senha diferente na hora do login).
- */
-export const createOperatorSchema = z.object({
-  email: z
-    .string({ error: 'Email é obrigatório' })
-    .trim()
-    .max(254, 'Email muito longo')
-    .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Formato de email inválido'),
-  password: z
-    .string({ error: 'Senha é obrigatória' })
-    .min(8, 'A senha deve ter no mínimo 8 caracteres')
-    .max(72, 'A senha deve ter no máximo 72 caracteres')
-    .regex(/[a-z]/, 'A senha deve conter letra minúscula, maiúscula e número')
-    .regex(/[A-Z]/, 'A senha deve conter letra minúscula, maiúscula e número')
-    .regex(/[0-9]/, 'A senha deve conter letra minúscula, maiúscula e número'),
-  full_name: z
-    .string({ error: 'Nome é obrigatório' })
-    .trim()
-    .min(1, 'Nome é obrigatório')
-    .max(120, 'Nome muito longo'),
-  phone: z.string().trim().max(30, 'Telefone muito longo').optional().nullable(),
-});
-
-export type CreateOperatorPayload = z.infer<typeof createOperatorSchema>;
 
 /**
  * A.10.56 — corpo aceito por `send-push-notification`. A funcao desestruturava
