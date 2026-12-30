@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
@@ -12,7 +7,6 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MaintenanceType } from '@/features/maintenance/hooks/useTPM';
-import { formatDateOnly, parseDateOnly } from '@/lib/dateUtils';
 
 interface CreateScheduleModalProps {
   machines: { id: string; name: string; code: string }[];
@@ -51,7 +45,7 @@ export function CreateScheduleModal({
     name: '',
     description: '',
     interval_days: 30,
-    next_due_at: formatDateOnly(new Date()),
+    next_due_at: new Date().toISOString().split('T')[0],
     estimated_duration_minutes: 60,
   });
 
@@ -65,7 +59,7 @@ export function CreateScheduleModal({
     e.preventDefault();
     onSubmit({
       ...formData,
-      next_due_at: (() => { const d = parseDateOnly(formData.next_due_at) ?? new Date(); d.setHours(23, 59, 59, 999); return d.toISOString(); })(),
+      next_due_at: new Date(formData.next_due_at).toISOString(),
     });
     setOpen(false);
     setFormData({
@@ -74,7 +68,7 @@ export function CreateScheduleModal({
       name: '',
       description: '',
       interval_days: 30,
-      next_due_at: formatDateOnly(new Date()),
+      next_due_at: new Date().toISOString().split('T')[0],
       estimated_duration_minutes: 60,
     });
   };
@@ -91,7 +85,7 @@ export function CreateScheduleModal({
       )}
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-title">Nova Manutenção Programada</DialogTitle>
+          <DialogTitle className="font-display">Nova Manutenção Programada</DialogTitle>
           <DialogDescription>
             Configure os detalhes para o agendamento de uma nova manutenção preventiva.
           </DialogDescription>
