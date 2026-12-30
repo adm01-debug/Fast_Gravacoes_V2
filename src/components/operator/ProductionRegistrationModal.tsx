@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
-import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
+import { uploadOwnedFile } from '@/lib/storage';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { useQueryClient } from '@tanstack/react-query';
 import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
@@ -21,7 +21,6 @@ import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { safeParseInt, safeParseFloat } from '@/lib/utils';
-import { atualizarLotesDaOS } from '@/lib/productionLotProgress';
 import {
   Camera,
   Upload,
@@ -103,7 +102,6 @@ export function ProductionRegistrationModal({
   const [notes, setNotes] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [isUploading, setIsUploading] = useState(false);
-  const [removingPhoto, setRemovingPhoto] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   // Checklist de Qualidade (Hyper-Excellence)
@@ -175,7 +173,7 @@ export function ProductionRegistrationModal({
 
       setPhotos(prev => [...prev, ...uploadedUrls]);
       toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
-    } catch {
+    } catch (error) {
       toast.error('Erro ao enviar fotos');
     } finally {
       setIsUploading(false);
@@ -185,20 +183,8 @@ export function ProductionRegistrationModal({
     }
   };
 
-  // Tirar do array nao apagava nada: a foto continuava no balde privado
-  // (production-photos nao tinha policy de DELETE, migration 20261206121500).
-  const handleRemovePhoto = async (photo: string) => {
-    if (!window.confirm('Excluir permanentemente esta foto do servidor?')) return;
-    setRemovingPhoto(photo);
-    try {
-      await removeStoredFile(photo, 'production-photos');
-    } catch {
-      toast.error('Erro ao remover foto do servidor');
-      return;
-    } finally {
-      setRemovingPhoto(null);
-    }
-    setPhotos(prev => prev.filter(p => p !== photo));
+  const handleRemovePhoto = (index: number) => {
+    setPhotos(prev => prev.filter((_, i) => i !== index));
   };
 
   const handleSave = async () => {
@@ -288,11 +274,6 @@ export function ProductionRegistrationModal({
       await jobsService.update(job.id, semStatus as Parameters<typeof jobsService.update>[1], {
         expectedUpdatedAt: comStatus.updated_at,
       });
-
-      // A.6.28/A.6.29: o lote de rastreio da OS recebe o que foi produzido
-      // aqui; sem isso o progresso do lote ficava em zero e o encarregado
-      // digitava a quantidade uma segunda vez.
-      await atualizarLotesDaOS(job.id, producedQuantity);
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
@@ -499,15 +480,9 @@ export function ProductionRegistrationModal({
                         variant="destructive"
                         size="icon"
                         className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => handleRemovePhoto(photo)}
-                        disabled={removingPhoto !== null}
-                        aria-label={`Remover foto ${index + 1}`}
+                        onClick={() => handleRemovePhoto(index)}
                       >
-                        {removingPhoto === photo ? (
-                          <Loader2 className="h-3 w-3 animate-spin" />
-                        ) : (
-                          <Trash2 className="h-3 w-3" />
-                        )}
+                        <Trash2 className="h-3 w-3" />
                       </Button>
                     </div>
                   ))}

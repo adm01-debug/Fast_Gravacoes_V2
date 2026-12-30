@@ -10,9 +10,8 @@ import {
   validateContract,
 } from "../_shared/contracts.ts";
 
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 function jsonResponse(req: Request, data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -136,8 +135,9 @@ const API_DOCS = {
 };
 
 serve(async (req: Request) => {
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: getCorsHeaders(req) });
+  }
 
   const requestId = getOrCreateRequestId(req);
   const url = new URL(req.url);
@@ -160,10 +160,9 @@ serve(async (req: Request) => {
   }
 
   let isAuthorized: boolean;
-  let viaCron = false;
   try {
     const { requireCronSecret } = await import('../_shared/cronAuth.ts');
-    viaCron =
+    const viaCron =
       ENDPOINTS_CRON.includes(`${endpoint}/${apiPath[1] ?? ''}`) &&
       requireCronSecret(req, { failClosed: true, corsHeaders: jsonHeaders }) === null;
     isAuthorized = viaCron || (await validateApiKey(req, supabase));
@@ -174,24 +173,6 @@ serve(async (req: Request) => {
   if (!isAuthorized) {
     log.warn("auth.unauthorized");
     return new Response(JSON.stringify({ error: 'Unauthorized', message: 'Missing or invalid authentication', requestId }), { status: 401, headers: jsonHeaders });
-  }
-
-  // A.16.50/A.16.59: a API do ERP aceitava volume ilimitado. O cron
-  // (`ENDPOINTS_CRON`) fica fora do teto: quem chama e o proprio sistema, no
-  // horario dele. Integrador externo entra identificado pelo IP.
-  if (!viaCron) {
-    const rateLimited = await checkRateLimit(supabase, {
-      endpoint: 'erp-api',
-      identity: { ip: req.headers.get('x-forwarded-for') },
-      max: 600,
-      windowSeconds: 60,
-      corsHeaders: jsonHeaders,
-      requestId,
-    });
-    if (rateLimited) {
-      log.warn('rate_limited');
-      return rateLimited;
-    }
   }
 
   try {
@@ -543,15 +524,6 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
       return jsonResponse(req, { error: validation.error, message: "Invalid patch data", details: validation.details }, 400);
     }
 
-    // R1.2: cancelar exige motivo. Responde 400 claro em vez de deixar o
-    // trigger do banco devolver um 500 generico.
-    if (validation.data.status === 'cancelled' && !validation.data.cancel_reason) {
-      return jsonResponse(req, {
-        error: 'Contract validation failed',
-        message: "cancel_reason e obrigatorio ao cancelar uma OS (status 'cancelled')",
-      }, 400);
-    }
-
     const { data, error } = await supabase
       .from('jobs')
       .update(validation.data)
@@ -657,7 +629,7 @@ async function handleProductionSummary(req: Request, supabase: any, url: URL): P
   return jsonResponse(req, summary);
 }
 
-async function handleKPIs(req: Request, supabase: any, _url: URL): Promise<Response> {
+async function handleKPIs(req: Request, supabase: any, url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
   const today = dataBrasilHoje();
   const [jobsResult, machinesResult, alertsResult] = await Promise.all([
