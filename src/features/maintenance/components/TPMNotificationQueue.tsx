@@ -25,12 +25,11 @@ export function TPMNotificationQueue() {
           *,
           machine:machines(name, code)
         `)
-        .order('created_at', { ascending: false })
-        .limit(50);
+        .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
     },
-    refetchInterval: 30000
+    refetchInterval: 5000
   });
 
   const retryMutation = useMutation({
