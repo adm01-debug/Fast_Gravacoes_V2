@@ -72,14 +72,8 @@ export function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-9 w-9"
-        disabled
-        aria-label="Carregando controle de tema"
-      >
-        <span className="h-4 w-4" aria-hidden="true" />
+      <Button variant="ghost" size="icon" className="h-9 w-9" disabled>
+        <span className="h-4 w-4" />
       </Button>
     );
   }
@@ -107,7 +101,7 @@ export function ThemeToggle() {
               className={`
                 absolute h-4 w-4
                 ${isDark
-                  ? 'rotate-90 scale-0 opacity-0 transition-all duration-500 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)]'
+                  ? 'rotate-90 scale-0 opacity-0 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]'
                   : 'scale-100 opacity-100 animate-[spin_8s_linear_infinite]'
                 }
               `}
@@ -122,7 +116,7 @@ export function ThemeToggle() {
                 absolute h-4 w-4
                 ${isDark
                   ? 'rotate-0 scale-100 opacity-100 animate-[pulse_3s_ease-in-out_infinite]'
-                  : '-rotate-90 scale-0 opacity-0 transition-all duration-500 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)]'
+                  : '-rotate-90 scale-0 opacity-0 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]'
                 }
               `}
               style={{
