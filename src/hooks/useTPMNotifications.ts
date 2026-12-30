@@ -1,11 +1,10 @@
-import { useEffect, useCallback, useRef, useState } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { usePushNotifications } from './usePushNotifications';
 import { useNotificationSounds } from './useNotificationSounds';
 import { supabase } from '@/integrations/supabase/client';
 import { MaintenanceAlert } from './tpm/types';
-import { toast } from 'sonner';
 
-export interface TPMNotificationPreferences {
+interface TPMNotificationPreferences {
   upcomingMaintenance: boolean;
   dueMaintenance: boolean;
   overdueMaintenance: boolean;
@@ -58,7 +57,6 @@ export const useTPMNotifications = () => {
       (alert.alert_type === 'upcoming' && prefs.upcomingMaintenance) ||
       (alert.alert_type === 'due' && prefs.dueMaintenance) ||
       (alert.alert_type === 'overdue' && prefs.overdueMaintenance) ||
-      (alert.alert_type === 'predictive' && prefs.criticalAlerts) ||
       (alert.alert_type === 'critical' && prefs.criticalAlerts);
 
     if (!shouldNotify) return null;
@@ -72,26 +70,24 @@ export const useTPMNotifications = () => {
       playAlertSound();
     }
 
-    const iconMap: Record<string, string> = {
+    const iconMap = {
       upcoming: '📅',
       due: '⚠️',
       overdue: '🔴',
       critical: '🚨',
-      predictive: '🧠',
     };
 
-    const titleMap: Record<string, string> = {
+    const titleMap = {
       upcoming: 'Manutenção Próxima',
       due: 'Manutenção Vencendo',
       overdue: 'Manutenção Atrasada',
       critical: 'ALERTA CRÍTICO',
-      predictive: 'PREDIÇÃO IA: RISCO DE FALHA',
     };
 
     const machineName = alert.machine?.name || 'Máquina desconhecida';
 
     return sendNotification({
-      title: `${iconMap[alert.alert_type as string]} ${titleMap[alert.alert_type as string]}`,
+      title: `${iconMap[alert.alert_type]} ${titleMap[alert.alert_type]}`,
       body: `${machineName}: ${alert.message}`,
       tag: `tpm-alert-${alert.id}`,
       requireInteraction: alert.alert_type === 'critical' || alert.alert_type === 'overdue',
@@ -148,7 +144,7 @@ export const useTPMNotifications = () => {
     });
   }, [sendNotification]);
 
-  // Send upcoming reminder
+  // Send upcoming maintenance reminder
   const sendUpcomingReminder = useCallback((machineName: string, scheduleName: string, daysUntilDue: number) => {
     const prefs = getPreferences();
     if (!prefs.upcomingMaintenance) return null;
@@ -159,75 +155,6 @@ export const useTPMNotifications = () => {
       tag: `tpm-upcoming-${machineName}-${scheduleName}`,
       data: { route: '/tpm', type: 'upcoming' }
     });
-  }, [sendNotification]);
-
-  // Send test notification
-  const sendTestNotification = useCallback(async (machineId: string, channel: 'email' | 'whatsapp' | 'push', forceSend = false): Promise<any> => {
-    try {
-      const { data: settings } = await supabase
-        .from('user_notification_settings')
-        .select('*');
-      
-      const { data: machine } = await supabase
-        .from('machines')
-        .select('name, code')
-        .eq('id', machineId)
-        .single();
-
-      if (!machine) throw new Error('Máquina não encontrada');
-
-      const recipients = settings?.filter(s => {
-        const isChannelEnabled = 
-          (channel === 'email' && s.email_enabled) ||
-          (channel === 'whatsapp' && s.whatsapp_enabled) ||
-          (channel === 'push' && s.push_enabled);
-        
-        const machineFilters = s.machine_filters || [];
-        const isMachineAllowed = machineFilters.length === 0 || machineFilters.includes(machineId);
-        
-        return isChannelEnabled && isMachineAllowed;
-      }) || [];
-
-      if (recipients.length === 0) {
-        toast.warning('Nenhum destinatário configurado para este canal e máquina.');
-        return { success: false, recipients: [] };
-      }
-
-      if (!forceSend) {
-        return { success: true, needsValidation: true, recipients, machine };
-      }
-
-      const { data: user } = await supabase.auth.getUser();
-      
-      const { error: logError } = await supabase
-        .from('tpm_notification_logs')
-        .insert({
-          machine_id: machineId,
-          user_id: user.user?.id,
-          channel,
-          severity: 'critical',
-          status: 'success',
-          recipient: `${recipients.length} destinatários`,
-          payload: { test: true, machine_name: machine.name, recipients: recipients.map(r => r.user_id) }
-        });
-
-      if (logError) throw logError;
-
-      if (channel === 'push') {
-        sendNotification({
-          title: '🚨 Teste de Notificação TPM',
-          body: `Máquina: ${machine.name} - Este é um teste para ${recipients.length} destinatários.`,
-          tag: 'tpm-test',
-        });
-      }
-
-      toast.success(`Notificação de teste enviada via ${channel} para ${recipients.length} usuários.`);
-      return { success: true, recipients };
-    } catch (error: any) {
-      console.error('Error sending test notification:', error);
-      toast.error('Erro ao processar notificação de teste');
-      return { success: false, recipients: [] };
-    }
   }, [sendNotification]);
 
   // Listen to realtime maintenance alerts
@@ -246,6 +173,7 @@ export const useTPMNotifications = () => {
         async (payload) => {
           const newAlert = payload.new as MaintenanceAlert;
           
+          // Fetch machine info
           const { data: machine } = await supabase
             .from('machines')
             .select('id, name, code')
@@ -290,6 +218,5 @@ export const useTPMNotifications = () => {
     sendUpcomingReminder,
     getPreferences,
     savePreferences: saveTPMNotificationPreferences,
-    sendTestNotification,
   };
 };

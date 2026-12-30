@@ -179,7 +179,9 @@ export function useGoalAlerts(config: Partial<GoalAlertConfig> = {}) {
   useEffect(() => {
     const timeout = setTimeout(() => {
       hasInitialized.current = true;
-      showNotifications();
+      if (settings.checkOnMount) {
+        showNotifications();
+      }
     }, 3000);
 
     return () => clearTimeout(timeout);
