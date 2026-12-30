@@ -24,6 +24,7 @@ const GATES: Array<[string, string]> = [
   ['/shift-handover', 'shifts:read'],
   ['/gamification', 'gamification:read'],
   ['/audit', 'audit:read'],
+  ['/crm', 'crm:read'],
   ['/security', 'security:read'],
 ];
 
