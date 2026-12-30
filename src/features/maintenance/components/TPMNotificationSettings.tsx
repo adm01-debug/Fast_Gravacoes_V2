@@ -21,7 +21,6 @@ import { TPMNotificationTemplates } from './TPMNotificationTemplates';
 import { TPMNotificationLogs } from './TPMNotificationLogs';
 import { TPMSeverityConfigs } from './TPMSeverityConfigs';
 import { TPMNotificationQueue } from './TPMNotificationQueue';
-import { ROTULOS_SEVERIDADE_TPM } from '../lib/severidadeTpm';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
@@ -167,7 +166,7 @@ export function TPMNotificationSettings() {
                       <MessageCircle className="h-5 w-5 text-green-500" />
                       <div>
                         <p className="font-medium">WhatsApp</p>
-                        <p className="text-xs text-muted-foreground">Sem provedor de WhatsApp configurado: a preferência fica salva, mas nenhuma mensagem é enviada por este canal.</p>
+                        <p className="text-xs text-muted-foreground">Alertas críticos via WhatsApp Business</p>
                       </div>
                     </div>
                     <Switch
@@ -255,7 +254,6 @@ export function TPMNotificationSettings() {
                   <div className="flex items-center gap-6">
                     <div className="flex items-center gap-2">
                       <Switch
-                        id={`tpm-email-${event.id}`}
                         checked={settings?.event_configs?.[event.id]?.email}
                         onCheckedChange={(checked) => {
                           const currentConfigs = settings?.event_configs || {};
@@ -267,11 +265,10 @@ export function TPMNotificationSettings() {
                           });
                         }}
                       />
-                      <Label htmlFor={`tpm-email-${event.id}`} className="text-xs">E-mail</Label>
+                      <Label className="text-xs">E-mail</Label>
                     </div>
                     <div className="flex items-center gap-2">
                       <Switch
-                        id={`tpm-inapp-${event.id}`}
                         checked={settings?.event_configs?.[event.id]?.in_app}
                         onCheckedChange={(checked) => {
                           const currentConfigs = settings?.event_configs || {};
@@ -283,7 +280,7 @@ export function TPMNotificationSettings() {
                           });
                         }}
                       />
-                      <Label htmlFor={`tpm-inapp-${event.id}`} className="text-xs">In-App</Label>
+                      <Label className="text-xs">In-App</Label>
                     </div>
                   </div>
                 </div>
@@ -301,10 +298,10 @@ export function TPMNotificationSettings() {
                   <h3 className="text-sm font-semibold text-muted-foreground">Tipos de Alerta Habilitados</h3>
                   <div className="grid grid-cols-2 gap-3">
                     {[
-                      { id: 'upcoming', label: ROTULOS_SEVERIDADE_TPM.upcoming, icon: <Calendar className="h-4 w-4 text-blue-400" /> },
-                      { id: 'due', label: ROTULOS_SEVERIDADE_TPM.due, icon: <Clock className="h-4 w-4 text-warning" /> },
-                      { id: 'overdue', label: ROTULOS_SEVERIDADE_TPM.overdue, icon: <AlertTriangle className="h-4 w-4 text-orange-400" /> },
-                      { id: 'critical', label: ROTULOS_SEVERIDADE_TPM.critical, icon: <AlertCircle className="h-4 w-4 text-destructive" /> },
+                      { id: 'upcoming', label: 'Próximas', icon: <Calendar className="h-4 w-4 text-blue-400" /> },
+                      { id: 'due', label: 'Vence Hoje', icon: <Clock className="h-4 w-4 text-warning" /> },
+                      { id: 'overdue', label: 'Atrasadas', icon: <AlertTriangle className="h-4 w-4 text-orange-400" /> },
+                      { id: 'critical', label: 'Críticas', icon: <AlertCircle className="h-4 w-4 text-destructive" /> },
                     ].map(type => (
                       <div
                         key={type.id}
@@ -415,10 +412,10 @@ export function TPMNotificationSettings() {
             </div>
 
             <div className="space-y-2">
-              <h3 className="text-sm font-semibold flex items-center gap-2">
+              <h4 className="text-sm font-semibold flex items-center gap-2">
                 <Users className="h-4 w-4" />
                 Destinatários ({validationData.recipients.length})
-              </h3>
+              </h4>
               <div className="max-h-[200px] overflow-y-auto space-y-2 pr-2">
                 {validationData.recipients.map((r, idx) => (
                   <div key={idx} className="text-xs p-2 border rounded bg-card flex justify-between items-center">

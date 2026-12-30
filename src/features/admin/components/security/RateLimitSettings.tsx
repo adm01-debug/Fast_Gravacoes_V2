@@ -119,7 +119,7 @@ export function RateLimitSettings() {
             <Loader2 className="h-6 w-6 animate-spin" />
           </div>
         ) : (
-          <Table caption="Limites de requisicoes por endpoint">
+          <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Endpoint</TableHead>
@@ -158,7 +158,7 @@ export function RateLimitSettings() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => handleEdit(setting)} aria-label={'Editar limite'}
+                        onClick={() => handleEdit(setting)}
                       >
                         <Pencil className="h-4 w-4" />
                       </Button>
@@ -166,7 +166,7 @@ export function RateLimitSettings() {
                         variant="ghost"
                         size="icon"
                         className="text-destructive"
-                        onClick={() => setDeleteId(setting.id)} aria-label={'Excluir limite'}
+                        onClick={() => setDeleteId(setting.id)}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -255,13 +255,12 @@ export function RateLimitSettings() {
 
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label htmlFor="rate-limit-active">Regra Ativa</Label>
+                <Label>Regra Ativa</Label>
                 <p className="text-sm text-muted-foreground">
                   Ativar esta regra de rate limiting
                 </p>
               </div>
               <Switch
-                id="rate-limit-active"
                 checked={formData.is_active}
                 onCheckedChange={(checked) =>
                   setFormData(prev => ({ ...prev, is_active: checked }))

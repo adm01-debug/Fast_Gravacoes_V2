@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -28,7 +28,6 @@ const LABEL_CONFIGS: Record<LabelSize, { w: number; h: number; qrSize: number; n
 };
 
 export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
-  const campoUid = useId();
   const [labelSize, setLabelSize] = useState<LabelSize>('10x15');
   const [copies, setCopies] = useState(1);
   const [zoom, setZoom] = useState(0.7);
@@ -168,9 +167,9 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
           {/* Settings */}
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor={`${campoUid}-1`} className="text-xs">Tamanho da Etiqueta</Label>
+              <Label className="text-xs">Tamanho da Etiqueta</Label>
               <Select value={labelSize} onValueChange={(v) => setLabelSize(v as LabelSize)}>
-                <SelectTrigger id={`${campoUid}-1`}>
+                <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -181,8 +180,8 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor={`${campoUid}-2`} className="text-xs">Cópias por lote</Label>
-              <Input id={`${campoUid}-2`}
+              <Label className="text-xs">Cópias por lote</Label>
+              <Input
                 type="number"
                 min={1}
                 max={50}
@@ -191,10 +190,9 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
               />
             </div>
             <div className="space-y-1.5">
-              <span className="text-xs font-medium leading-none">Zoom Visualizador</span>
+              <Label className="text-xs">Zoom Visualizador</Label>
               <div className="flex items-center gap-2 pt-1">
                 <Slider
-                  aria-label="Zoom Visualizador"
                   value={[zoom]}
                   min={0.3}
                   max={1.5}
@@ -209,7 +207,7 @@ export function LotLabelPrint({ lots, open, onClose }: LotLabelPrintProps) {
 
           {/* Preview */}
           <div className="border border-border rounded-lg p-6 bg-muted/20 flex flex-col items-center justify-center min-h-[300px] overflow-auto">
-            <span className="text-[10px] uppercase font-bold text-muted-foreground mb-4">Pré-visualização em Tempo Real</span>
+            <Label className="text-[10px] uppercase font-bold text-muted-foreground mb-4">Pré-visualização em Tempo Real</Label>
             {lots.length > 0 ? (
               <div className="p-4 bg-background shadow-2xl rounded-lg border border-primary/20">
                 <div
