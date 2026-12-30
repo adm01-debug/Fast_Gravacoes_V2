@@ -114,9 +114,9 @@ describe('etapa 084 — botoes habilitados sem acao', () => {
   it('o botao "Copiar Tudo" do assistente tecnico ficou ligado numa acao real', () => {
     const src = readFileSync(path.join(root, 'src/components/technical-assistant/ChatArea.tsx'), 'utf8');
     // nao basta ter onClick: o handler precisa mexer na conversa de verdade
-    expect(src).toContain('onClick={handleCopyAll}');
-    expect(src).toMatch(/const handleCopyAll = \(\) => \{[\s\S]*navigator\.clipboard\.writeText\(transcript\)/);
-    expect(src).toContain('.map((msg) =>');
+    expect(src).toContain('onClick={() => void copiarConversa()}');
+    expect(src).toMatch(/const transcricao = \(\) =>[\s\S]*messages/);
+    expect(src).toMatch(/const copiarConversa = async \(\) => \{[\s\S]*navigator\.clipboard\.writeText\(transcricao\(\)\)/);
     // e nao pode ser handler vazio nem console.log
     expect(src).not.toMatch(/onClick=\{\(\)\s*=>\s*\{?\s*\}?\}/);
     expect(src).not.toMatch(/onClick=\{\(\)\s*=>\s*console\.log/);

@@ -9,13 +9,15 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Copy, Paperclip, Activity, ShieldCheck } from "lucide-react";
+import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Mic, Copy, Download, Paperclip, Activity, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FileAnalyzer } from "./FileAnalyzer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
 import { motion, AnimatePresence } from "framer-motion";
+import { useVoiceCommands } from "@/components/voice/VoiceCommands";
+import { escapeHtml } from "@/lib/sanitize";
 import { toast } from "sonner";
 
 interface TechniqueSuggestion {
@@ -48,12 +50,45 @@ export function ChatArea({
   const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
   const [diagnosticMode, setDiagnosticMode] = useState(false);
 
-  const handleCopyAll = () => {
-    const transcript = messages
-      .map((msg) => `${msg.role === 'assistant' ? 'Assistente' : 'Você'}: ${msg.content}`)
-      .join('\n\n');
-    void navigator.clipboard.writeText(transcript);
-    toast.success('Conversa copiada');
+  // Ditado: o texto reconhecido entra no mesmo campo que o botao de enviar le.
+  const { toggleListening, isListening: ouvindo, isSupported: vozSuportada } = useVoiceCommands({
+    commands: [],
+    onTranscript: (texto) => onInputChange(`${input ? `${input} ` : ""}${texto}`.trimStart()),
+  });
+  const transcricao = () =>
+    messages
+      .map((m) => `${m.role === "user" ? "OPERADOR" : "ASSISTENTE"} (${new Date(m.created_at).toLocaleString("pt-BR")}):\n${m.content}`)
+      .join("\n\n");
+
+  const copiarConversa = async () => {
+    if (messages.length === 0) return;
+    await navigator.clipboard.writeText(transcricao());
+    toast.success("Conversa copiada", { description: `${messages.length} mensagem(ns)` });
+  };
+
+  // Relatorio tecnico em janela de impressao: o PDF sai pelo "Salvar como PDF"
+  // do navegador, com o conteudo real da conversa e sem biblioteca de PDF.
+  const gerarPdfTecnico = () => {
+    if (messages.length === 0) return;
+    const corpo = messages
+      .map((m) => `<section><h2>${m.role === "user" ? "Operador" : "Assistente"} \u2014 ${new Date(m.created_at).toLocaleString("pt-BR")}</h2><pre>${escapeHtml(m.content)}</pre></section>`)
+      .join("");
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Conversa t\u00e9cnica</title>
+      <style>body{font-family:system-ui,sans-serif;margin:32px;color:#111}h1{font-size:18px}h2{font-size:12px;margin:16px 0 4px;color:#555;text-transform:uppercase}pre{white-space:pre-wrap;font-family:inherit;font-size:12px;border-left:2px solid #ddd;padding-left:10px;margin:0}</style>
+      </head><body><h1>Relat\u00f3rio t\u00e9cnico \u2014 ${new Date().toLocaleString("pt-BR")}</h1>${corpo}</body></html>`;
+    const janela = window.open("", "_blank");
+    if (!janela) {
+      toast.error("O navegador bloqueou a janela do relat\u00f3rio", { description: "Libere pop-ups para este site." });
+      return;
+    }
+    janela.document.write(html);
+    janela.document.close();
+    janela.focus();
+    janela.print();
+  };
+
+  const alternarVoz = () => {
+    if (vozSuportada) toggleListening();
   };
 
   const matchingMessageIndices = useMemo(() => {
@@ -286,6 +321,23 @@ export function ChatArea({
                         }} />
                       </PopoverContent>
                     </Popover>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className={cn("h-8 w-8 rounded-xl transition-all",
+                        ouvindo
+                          ? "text-destructive bg-destructive/10 animate-pulse"
+                          : "text-muted-foreground hover:text-primary hover:bg-primary/10")}
+                      onClick={alternarVoz}
+                      disabled={!vozSuportada}
+                      aria-pressed={ouvindo}
+                      aria-label={ouvindo ? "Parar ditado por voz" : "Ditar mensagem por voz"}
+                      title={vozSuportada
+                        ? (ouvindo ? "Parar ditado" : "Entrada por Voz (Industrial Mode)")
+                        : "Este navegador não tem reconhecimento de voz"}
+                    >
+                      <Mic className="h-4 w-4" />
+                    </Button>
                   </div>
                 </div>
                 <Button
@@ -324,14 +376,11 @@ export function ChatArea({
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors"
-                    disabled={messages.length === 0}
-                    onClick={handleCopyAll}
-                  >
+                  <Button variant="ghost" size="sm" onClick={() => void copiarConversa()} title="Copiar toda a conversa" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
                     <Copy className="h-3 w-3" /> Copiar Tudo
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => void gerarPdfTecnico()} title="Abrir o relatório da conversa para salvar em PDF" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
+                    <Download className="h-3 w-3" /> Gerar PDF Técnico
                   </Button>
                 </div>
               </div>
