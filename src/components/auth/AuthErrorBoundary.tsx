@@ -1,6 +1,7 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { Component, ErrorInfo, ReactNode } from 'react';
 import { supabase } from "@/integrations/supabase/client";
 import { AlertTriangle, RefreshCw } from "lucide-react";
+import { reportException } from "@/lib/crashReporting";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
@@ -25,7 +26,16 @@ export class AuthErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
 
+    reportException(error, {
+      source: 'auth-error-boundary',
+      componentStack: errorInfo.componentStack,
+    });
     this.logErrorToSupabase(error, errorInfo);
+
+    // Etapa 210 (OBS-01): a tela de login nao chegava a nenhum envio externo.
+    import('@/lib/errorMonitoring').then(({ captureException }) => {
+      captureException(error, { boundary: 'AuthErrorBoundary', componentStack: errorInfo.componentStack });
+    });
   }
 
   private async logErrorToSupabase(error: Error, errorInfo: ErrorInfo) {
@@ -44,8 +54,8 @@ export class AuthErrorBoundary extends Component<Props, State> {
           timestamp: new Date().toISOString()
         }
       });
-    } catch (e) {
-
+    } catch {
+      // Persistir o log de erro é best-effort; nunca deve mascarar o erro original.
     }
   }
 
@@ -69,7 +79,7 @@ export class AuthErrorBoundary extends Component<Props, State> {
 
             <div className="bg-card border rounded-lg p-6 shadow-sm space-y-4 text-center">
               <p className="text-sm text-muted-foreground italic">
-                "{this.state.error?.message || "Erro de renderização desconhecido"}"
+                Ocorreu um erro inesperado na autenticação. Os detalhes foram registrados.
               </p>
 
               <Button
