@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { Printer, CheckCircle2, XCircle, Settings, Activity, Zap } from 'lucide-react';
+import { CheckCircle2, XCircle, Settings, Activity, Zap } from 'lucide-react';
+import { TargetArrowIcon } from '@/components/icons/TargetArrowIcon';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 
@@ -38,7 +39,7 @@ export function MachineCard({ machine, isSelected, onSelect, onOpenSettings, ind
           "w-12 h-12 rounded-xl flex items-center justify-center transition-colors relative",
           isSelected ? "bg-primary/20" : "bg-muted"
         )}>
-          <Printer className={cn(
+          <TargetArrowIcon className={cn(
             "h-6 w-6",
             isSelected ? "text-primary" : "text-muted-foreground"
           )} />
@@ -64,7 +65,7 @@ export function MachineCard({ machine, isSelected, onSelect, onOpenSettings, ind
               <span>OEE {metrics?.oee ? `${metrics.oee}%` : '--'}</span>
             </div>
             <div className="flex items-center gap-1 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-              <Zap className={cn("h-3 w-3", (metrics?.availability || 0) < 80 ? "text-amber-500" : "text-success")} />
+              <Zap className={cn("h-3 w-3", (metrics?.availability || 0) < 80 ? "text-warning" : "text-success")} />
               <span>{metrics?.availability ? `${metrics.availability}%` : '--'} Disponib.</span>
             </div>
           </div>
