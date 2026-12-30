@@ -422,7 +422,6 @@ export function MaintenanceExecutionModal({
               onResponseUpdate={handleResponseUpdate}
               onFileUpload={handleFileUpload}
               isUploading={isUploading}
-              photoBucket="tpm-evidences"
             />
             {/* Alert/Risk Monitoring */}
             <AlertRiskPanel
