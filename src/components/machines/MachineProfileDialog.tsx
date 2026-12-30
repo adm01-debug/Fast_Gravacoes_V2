@@ -41,7 +41,7 @@ export function MachineProfileDialog({ machine, onClose, getTechniqueById, onSta
                   <Button
                     variant="outline"
                     size="sm"
-                    className="ml-auto mr-8 gap-2"
+                    className="ml-auto gap-2"
                     onClick={() => onEdit(machine)}
                   >
                     <Pencil className="h-4 w-4" />
