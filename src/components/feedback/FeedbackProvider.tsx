@@ -2,6 +2,9 @@ import React, { createContext, useContext, useState, useCallback, useEffect, Rea
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, XCircle, AlertTriangle, Info, Loader2, PartyPopper, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+// Recuperado de branch sem PR (claude/fix-limites-baldes-arquivo-261127-0140):
+// showCelebration so mostrava o icone; a animacao pronta agora acompanha o toast.
+import { CelebrationMoment } from './CelebrationMoment';
 
 // ============= FEEDBACK TOAST =============
 
@@ -22,7 +25,7 @@ const colorMap: Record<FeedbackType, string> = {
   warning: 'text-yellow-500',
   info: 'text-blue-500',
   loading: 'text-primary',
-  celebration: 'text-amber-500',
+  celebration: 'text-warning',
 };
 
 interface FeedbackToastProps {
@@ -69,7 +72,7 @@ function FeedbackToast({ type, title, message, isVisible, onClose, duration = 40
                 </button>
               )}
             </div>
-            <button onClick={onClose} className="shrink-0 text-muted-foreground hover:text-foreground">
+            <button onClick={onClose} className="shrink-0 text-muted-foreground hover:text-foreground" aria-label="Fechar aviso">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -169,6 +172,13 @@ export function FeedbackProvider({ children }: FeedbackProviderProps) {
       }}
     >
       {children}
+      <CelebrationMoment
+        type="milestone"
+        isVisible={feedback?.type === 'celebration'}
+        onComplete={hideFeedback}
+        customTitle={feedback?.type === 'celebration' ? feedback.title : undefined}
+        customSubtitle={feedback?.type === 'celebration' ? feedback.message : undefined}
+      />
       {feedback && (
         <FeedbackToast
           type={feedback.type}
