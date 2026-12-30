@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TestTube2, FileCode, TrendingUp, AlertTriangle, CheckCircle2, XCircle, Layers, GitBranch, BarChart3, PieChart, Timer, Package, Zap, Server, Gauge, ShieldCheck } from 'lucide-react';
 import { useCodeQualityMetrics } from '@/features/admin';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, PieChart as RechartsPie, Pie, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, PieChart as RechartsPie, Pie, Cell } from '@/lib/recharts';
 import { CodeQualityTestsTab } from '@/components/design-system/sections/code-quality/CodeQualityTestsTab';
 import { CodeQualityPerformanceTab } from '@/components/design-system/sections/code-quality/CodeQualityPerformanceTab';
 
@@ -40,7 +40,7 @@ export default function CodeQualityDashboard() {
       <div className="space-y-6 animate-fade-in">
         <Breadcrumbs />
         <div className="flex items-center justify-between">
-          <div><h1 className="text-3xl font-display font-bold text-foreground">Qualidade de Código</h1><p className="text-muted-foreground mt-1">Métricas de testes, cobertura e complexidade</p></div>
+          <div><h1 className="text-3xl text-title font-bold text-foreground">Qualidade de Código</h1><p className="text-muted-foreground mt-1">Métricas de testes, cobertura e complexidade</p></div>
           <Badge variant="outline" className="text-sm"><GitBranch className="h-3 w-3 mr-1" />main</Badge>
         </div>
 
@@ -188,10 +188,10 @@ export default function CodeQualityDashboard() {
               <CardContent>
                 <div className="space-y-3">
                   {[
-                    { task: "Refatoração de 'any' em Manutenção e Produção", status: "concluido", desc: "Tipagem forte em useTPMMutations, usePaginatedJobs e useInventory." },
-                    { task: "Validação de dados em runtime (Schema)", status: "concluido", desc: "Zod validation em queries de Jobs e mutações de TPM." },
-                    { task: "Expansão de Suíte E2E (Produção/Logística)", status: "concluido", desc: "Fluxos completos de Kanban, OEE e Rastreamento de Pedidos." },
-                    { task: "Modo Simulação massiva (Webhooks)", status: "concluido", desc: "Teste de stress e integridade em tempo real (veja /simulation)." },
+                    { task: "Deep Fuzzing & Stress Engine", status: "concluido", desc: "Motor de simulação massiva com mutação aleatória de payloads." },
+                    { task: "Suíte de Testes Unitários Expandida", status: "concluido", desc: "Cobertura de testes para Notificações, Jobs e Inventário." },
+                    { task: "Pipeline E2E Completo (Admin/Stress)", status: "concluido", desc: "Testes automatizados cobrindo Telemetria, Configurações e Simulação." },
+                    { task: "Validação em runtime (Schema)", status: "concluido", desc: "Zod validation em queries de Jobs e mutações de TPM." },
                   ].map((item, idx) => (
                     <div key={idx} className="flex items-start gap-3 p-3 rounded-lg bg-muted/30 border border-border/50">
                       {item.status === 'concluido' ? <CheckCircle2 className="h-5 w-5 text-success mt-0.5" /> : <AlertTriangle className="h-5 w-5 text-warning mt-0.5" />}
