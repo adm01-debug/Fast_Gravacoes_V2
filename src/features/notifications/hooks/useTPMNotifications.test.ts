@@ -4,10 +4,12 @@ import { useTPMNotifications } from './useTPMNotifications';
 
 const mocks = vi.hoisted(() => ({
   inserted: [] as Array<Record<string, unknown>>,
+  invoked: [] as Array<{ name: string; body: Record<string, unknown> }>,
   sendNotification: vi.fn(),
   toastError: vi.fn(),
   toastSuccess: vi.fn(),
   toastWarning: vi.fn(),
+  testFunction: vi.fn(),
 }));
 
 vi.mock('sonner', () => ({
@@ -32,6 +34,13 @@ vi.mock('@/lib/realtimeChannel', () => ({ useRealtimeChannel: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null }) },
+    functions: {
+      invoke: vi.fn(async (name: string, opts: { body: Record<string, unknown> }) => {
+        mocks.invoked.push({ name, body: opts.body });
+        if (name === 'tpm-notification-test') return mocks.testFunction(name, opts);
+        return { data: { success: true }, error: null };
+      }),
+    },
     from: vi.fn((table: string) => {
       if (table === 'user_notification_settings') {
         return {
@@ -46,14 +55,6 @@ vi.mock('@/integrations/supabase/client', () => ({
           select: vi.fn().mockReturnThis(),
           eq: vi.fn().mockReturnThis(),
           single: vi.fn().mockResolvedValue({ data: { name: 'Maquina A', code: 'M1' }, error: null }),
-        };
-      }
-      if (table === 'tpm_notification_logs') {
-        return {
-          insert: vi.fn(async (row: Record<string, unknown>) => {
-            mocks.inserted.push(row);
-            return { error: null };
-          }),
         };
       }
       return {};
@@ -77,34 +78,81 @@ const runTest = async (
 
 describe('useTPMNotifications.sendTestNotification', () => {
   beforeEach(() => {
-    mocks.inserted.length = 0;
+    mocks.invoked.length = 0;
+
+    mocks.invoked.length = 0;
+
     mocks.sendNotification.mockReset();
     mocks.toastError.mockClear();
     mocks.toastSuccess.mockClear();
     mocks.toastWarning.mockClear();
+    // Padrão: provedor ausente. Cada teste que valida um caminho diferente
+    // sobrescreve; mockReset zeraria o corpo do push abaixo.
+    if (!mocks.testFunction.getMockImplementation()) {
+      mocks.testFunction.mockResolvedValue({
+        data: { ok: true, data: { success: false, reason: 'provider_not_configured', sent: 0 } },
+        error: null,
+      });
+    }
+    mocks.testFunction.mockClear();
   });
 
-  it('registra canal sem provedor quando o email não tem provedor', async () => {
+  it('pede o envio de teste real pela ponte autenticada, com canal e destinatários', async () => {
     const { result } = renderHook(() => useTPMNotifications());
 
     const res = await runTest(result, 'email', true);
 
-    expect(mocks.inserted[0]).toMatchObject({ channel: 'email', status: 'provider_not_configured' });
-    expect(String(mocks.inserted[0].error_message)).toContain('email');
+
+    expect(mocks.invoked[0].name).toBe('tpm-notification-test');
+    expect(mocks.invoked[0].body).toMatchObject({ channel: 'email', recipient_ids: ['user-2'] });
+
     expect(res.success).toBe(false);
     expect(res.reason).toBe('provider_not_configured');
     expect(mocks.toastError).toHaveBeenCalled();
     expect(mocks.sendNotification).not.toHaveBeenCalled();
+    // A trilha de logs e a fila são escritas pela function, não pelo navegador.
+    expect(mocks.invoked.some(i => i.name === 'security-alert')).toBe(false);
   });
 
-  it('registra canal sem provedor quando o whatsapp não tem provedor', async () => {
+  it('whatsapp sem provedor falha explícito em vez de fingir envio', async () => {
     const { result } = renderHook(() => useTPMNotifications());
 
     const res = await runTest(result, 'whatsapp', true);
 
-    expect(mocks.inserted[0]).toMatchObject({ channel: 'whatsapp', status: 'provider_not_configured' });
+
+    expect(mocks.invoked[0].name).toBe('tpm-notification-test');
+    expect(mocks.invoked[0].body).toMatchObject({ channel: 'whatsapp', recipient_ids: ['user-2'] });
+
     expect(res.success).toBe(false);
     expect(res.reason).toBe('provider_not_configured');
+    expect(mocks.toastError).toHaveBeenCalled();
+  });
+
+  it('sucesso real do provedor marca o teste como entregue', async () => {
+    mocks.testFunction.mockResolvedValue({
+      data: { ok: true, data: { success: true, sent: 1, recipients: ['operador@empresa.com'] } },
+      error: null,
+    });
+    const { result } = renderHook(() => useTPMNotifications());
+
+    const res = await runTest(result, 'email', true);
+
+    expect(res.success).toBe(true);
+    expect(mocks.toastSuccess).toHaveBeenCalled();
+    expect(mocks.toastError).not.toHaveBeenCalled();
+  });
+
+  it('erro da ponte não vira sucesso', async () => {
+    mocks.testFunction.mockResolvedValue({
+      data: { ok: false, error: { code: 'no_recipient', message: 'Nenhum destinatário com e-mail cadastrado.' } },
+      error: null,
+    });
+    const { result } = renderHook(() => useTPMNotifications());
+
+    const res = await runTest(result, 'email', true);
+
+    expect(res.success).toBe(false);
+    expect(mocks.toastError).toHaveBeenCalled();
   });
 
   it('registra sucesso quando o push é entregue ao navegador', async () => {
@@ -113,7 +161,7 @@ describe('useTPMNotifications.sendTestNotification', () => {
 
     const res = await runTest(result, 'push', true);
 
-    expect(mocks.inserted[0]).toMatchObject({ channel: 'push', status: 'success' });
+    expect(mocks.invoked[0].body).toMatchObject({ channel: 'push', status: 'success' });
     expect(res.success).toBe(true);
     expect(mocks.toastSuccess).toHaveBeenCalled();
   });
@@ -124,7 +172,7 @@ describe('useTPMNotifications.sendTestNotification', () => {
 
     const res = await runTest(result, 'push', true);
 
-    expect(mocks.inserted[0]).toMatchObject({ channel: 'push', status: 'failure' });
+    expect(mocks.invoked[0].body).toMatchObject({ channel: 'push', status: 'failure' });
     expect(res.success).toBe(false);
     expect(res.reason).toBe('push_not_delivered');
     expect(mocks.toastError).toHaveBeenCalled();
@@ -136,7 +184,7 @@ describe('useTPMNotifications.sendTestNotification', () => {
     const res = await runTest(result, 'push', false);
 
     expect(res.needsValidation).toBe(true);
-    expect(mocks.inserted).toHaveLength(0);
+    expect(mocks.invoked).toHaveLength(0);
     expect(mocks.sendNotification).not.toHaveBeenCalled();
   });
 });
