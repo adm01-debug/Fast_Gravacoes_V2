@@ -1,28 +1,22 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
-import { useCallback, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { Loader2, Pencil } from 'lucide-react';
-import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { OperatorWithProfile } from '@/features/production';
-import { operatorEditSchema } from '@/features/production/types/operator.schema';
 
 interface EditOperatorModalProps {
   operator: OperatorWithProfile | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+const PHONE_REGEX = /^\(?[0-9]{2}\)?[\s.-]?[0-9]{4,5}[\s.-]?[0-9]{4}$/;
 
 interface FormErrors {
   full_name?: string;
@@ -48,37 +42,21 @@ export function EditOperatorModal({ operator, open, onOpenChange }: EditOperator
     }
   }, [operator]);
 
-  // A.18.43: edicao do cadastro do operador perdia o que foi digitado ao sair
-  // da tela, sem perguntar.
-  const inicial = { full_name: operator?.full_name || '', phone: operator?.phone || '' };
-  const sujo = formData.full_name !== inicial.full_name || formData.phone !== inicial.phone;
-  const descartar = useCallback(() => {
-    setFormData({
-      full_name: operator?.full_name || '',
-      phone: operator?.phone || '',
-    });
-    setErrors({});
-  }, [operator]);
-  useDirtyForm(open && sujo, descartar);
-
-  // As regras ficam em operatorEditSchema, não duplicadas aqui.
   const validateForm = (): boolean => {
-    const resultado = operatorEditSchema.safeParse({
-      full_name: formData.full_name.trim(),
-      phone: formData.phone.replace(/\s/g, ''),
-    });
-    if (resultado.success) {
-      setErrors({});
-      return true;
-    }
     const newErrors: FormErrors = {};
-    for (const problema of resultado.error.issues) {
-      const campo = problema.path[0];
-      if (campo === 'full_name') newErrors.full_name ??= problema.message;
-      if (campo === 'phone') newErrors.phone ??= problema.message;
+
+    if (!formData.full_name.trim()) {
+      newErrors.full_name = 'Nome é obrigatório';
+    } else if (formData.full_name.trim().length < 3) {
+      newErrors.full_name = 'Nome deve ter pelo menos 3 caracteres';
     }
+
+    if (formData.phone && !PHONE_REGEX.test(formData.phone.replace(/\s/g, ''))) {
+      newErrors.phone = 'Formato inválido. Use: (11) 99999-9999';
+    }
+
     setErrors(newErrors);
-    return false;
+    return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -111,7 +89,8 @@ export function EditOperatorModal({ operator, open, onOpenChange }: EditOperator
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.OPERATORS });
       onOpenChange(false);
     } catch (error: unknown) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao atualizar operador');
+      const errorMessage = error instanceof Error ? error.message : 'Erro ao atualizar operador';
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
