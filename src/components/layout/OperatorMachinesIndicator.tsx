@@ -5,6 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useAuth } from '@/features/auth';
 import { useOperatorMachines } from '@/features/production';
 import { useOperatorPresence } from '@/features/production';
+import { useMachineStatusHub, type MachineStatus } from '@/features/production';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -13,6 +14,9 @@ export const OperatorMachinesIndicator = memo(function OperatorMachinesIndicator
   const { isTracking } = useOperatorPresence();
 
   const { assignments, isLoading: assignmentsLoading } = useOperatorMachines(user?.id);
+  // O status vem do hub compartilhado (canal unico de jobs+machines), entao o
+  // selo no topo reflete a maquina em producao sem cada tela abrir o seu canal.
+  const { statuses } = useMachineStatusHub();
 
   const { data: machines } = useQuery({
     queryKey: ['machines-for-indicator'],
@@ -70,14 +74,40 @@ export const OperatorMachinesIndicator = memo(function OperatorMachinesIndicator
           <p className="text-xs font-semibold text-muted-foreground mb-2">Suas máquinas atribuídas:</p>
           <div className="flex flex-wrap gap-1">
             {assignedMachines.map(machine => (
-              <Badge key={machine.id} variant="outline" className="text-xs">
+              <Badge key={machine.id} variant="outline" className="text-xs gap-1">
                 {machine.code} - {machine.name}
+                <MachineStatusDot status={statuses[machine.id]?.status} />
               </Badge>
             ))}
           </div>
         </div>
       </TooltipContent>
     </Tooltip>
+  );
+});
+
+const STATUS_LABEL: Record<MachineStatus['status'], string> = {
+  production: 'Em produção',
+  idle: 'Parada',
+  maintenance: 'Em manutenção',
+  offline: 'Desligada',
+};
+
+const STATUS_COLOR: Record<MachineStatus['status'], string> = {
+  production: 'bg-green-500',
+  idle: 'bg-muted-foreground/50',
+  maintenance: 'bg-amber-500',
+  offline: 'bg-destructive',
+};
+
+/** Bolinha de estado da maquina no tooltip; sem leitura ainda, nao inventa cor. */
+const MachineStatusDot = memo(function MachineStatusDot({ status }: { status?: MachineStatus['status'] }) {
+  if (!status) return null;
+  return (
+    <span className="inline-flex items-center gap-1">
+      <span className={`h-1.5 w-1.5 rounded-full ${STATUS_COLOR[status]}`} />
+      <span className="text-[10px] text-muted-foreground uppercase">{STATUS_LABEL[status]}</span>
+    </span>
   );
 });
 
