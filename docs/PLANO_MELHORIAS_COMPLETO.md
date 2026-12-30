@@ -434,7 +434,7 @@ Buscar e substituir textos hardcoded por chaves i18n:
 ### Sprint 4 (Semana 4) — UX
 | ID | Tarefa | Esforço | Status |
 |----|--------|---------|--------|
-| 7.1 | Card glassmorphism variant | 1h | ✅ DONE |
+| 7.1 | Card glassmorphism variant | 1h | ⬜ TODO |
 | 7.2 | Sidebar hover effects | 2h | ✅ DONE |
 | 7.3 | Table zebra striping | 30min | ✅ DONE |
 | 7.4 | Button feedback | 1h | ✅ DONE |
