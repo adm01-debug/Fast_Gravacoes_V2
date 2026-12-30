@@ -1,4 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
+import { CircuitBreaker, CircuitOpenError } from '@/lib/circuitBreaker';
+import { logger } from '@/lib/logger';
 
 /**
  * fetch() wrapper for calling Supabase Edge Functions directly via their
@@ -9,6 +11,22 @@ import { supabase } from '@/integrations/supabase/client';
  * (role-gated admin actions, etc.) actually receive it instead of running
  * unauthenticated.
  */
+/**
+ * Um breaker por funcao: se `foo` esta fora, `bar` continua funcionando.
+ * Abre apos 5 falhas de servidor/rede e tenta recuperar em 30s.
+ */
+const breakers = new Map<string, CircuitBreaker>();
+
+function breakerFor(path: string): CircuitBreaker {
+  const key = path.split('?')[0];
+  let breaker = breakers.get(key);
+  if (!breaker) {
+    breaker = new CircuitBreaker({ name: key, failureThreshold: 5, resetTimeout: 30_000 });
+    breakers.set(key, breaker);
+  }
+  return breaker;
+}
+
 export async function edgeFunctionFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
   const { data } = await supabase.auth.getSession();
@@ -21,5 +39,27 @@ export async function edgeFunctionFetch(path: string, init: RequestInit = {}): P
     ...(init.headers as Record<string, string> | undefined),
   };
 
-  return fetch(`${supabaseUrl}/functions/v1/${path}`, { ...init, headers });
+  const breaker = breakerFor(path);
+  try {
+    return await breaker.execute(async () => {
+      const response = await fetch(`${supabaseUrl}/functions/v1/${path}`, { ...init, headers });
+      // 5xx = funcao fora do ar: conta para o breaker. 4xx e resposta valida
+      // do servidor (validacao, permissao) e nao deve derrubar o circuito.
+      if (response.status >= 500) {
+        throw new Error(`Edge function ${path} respondeu ${response.status}`);
+      }
+      return response;
+    });
+  } catch (error) {
+    if (error instanceof CircuitOpenError) {
+      // Circuito aberto: devolve 503 sintetico. Quem ja trata `!response.ok`
+      // continua funcionando sem alteracao.
+      logger.warn(`Circuit breaker aberto para ${path}`, undefined, 'edgeFunctionFetch');
+      return new Response(
+        JSON.stringify({ error: 'Servico indisponivel. Tente novamente em instantes.' }),
+        { status: 503, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    throw error;
+  }
 }
