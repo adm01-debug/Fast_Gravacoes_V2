@@ -21,6 +21,7 @@ export interface DbJob {
   quantity: number;
   produced_quantity: number | null;
   technique_id: string;
+  product_category_id: string | null;
   machine_id: string | null;
   scheduled_date: string | null;
   start_time: string | null;
@@ -234,7 +235,7 @@ export function useUpdateJobStatus() {
                 'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
               },
               body: JSON.stringify({ jobId, status })
-            }).catch(console.error);
+            }).catch(() => { /* fire and forget */ });
           }
         } catch (e) {
           if (import.meta.env.DEV) console.error('[useUpdateJobStatus] Bitrix24 sync error:', e);
