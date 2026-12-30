@@ -4,6 +4,11 @@ import { OccupancyChart } from '@/components/dashboard/OccupancyChart';
 import { RecentJobsTable } from '@/components/dashboard/RecentJobsTable';
 import { CompactTimeline } from '@/components/dashboard/CompactTimeline';
 import { AlertsWidget } from '@/components/dashboard/AlertsWidget';
+import { BufferStatusWidget } from '@/components/dashboard/BufferStatusWidget';
+import { ConflictAlertsWidget } from '@/components/dashboard/ConflictAlertsWidget';
+import { SmartSequencingWidget } from '@/components/dashboard/SmartSequencingWidget';
+import { LoadBalancingWidget } from '@/components/dashboard/LoadBalancingWidget';
+import { BottleneckWidget } from '@/components/dashboard/BottleneckWidget';
 import { 
   Calendar, 
   CheckCircle2, 
@@ -32,7 +37,7 @@ const Index = () => {
             value="24"
             subtitle="+3 desde ontem"
             icon={Calendar}
-            variant="primary"
+            variant="blue"
             trend={{ value: 14, isPositive: true }}
             className="stagger-1"
           />
@@ -41,7 +46,7 @@ const Index = () => {
             value="8"
             subtitle="de 52 máquinas"
             icon={Printer}
-            variant="secondary"
+            variant="cyan"
             className="stagger-2"
           />
           <StatsCard
@@ -49,7 +54,7 @@ const Index = () => {
             value="16"
             subtitle="2.450 peças"
             icon={CheckCircle2}
-            variant="success"
+            variant="green"
             className="stagger-3"
           />
           <StatsCard
@@ -57,25 +62,41 @@ const Index = () => {
             value="3"
             subtitle="Atenção necessária"
             icon={AlertTriangle}
-            variant="warning"
+            variant="purple"
             trend={{ value: 25, isPositive: true }}
             className="stagger-4"
           />
         </div>
 
-        {/* Main Content Grid - Ocupação + Timeline lado a lado */}
+        {/* Main Content Grid */}
         <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
           {/* Left - Occupancy Chart */}
           <div className="xl:col-span-3">
             <OccupancyChart />
           </div>
 
-          {/* Right - Timeline + Alerts */}
+          {/* Right - Buffer + Alerts + Conflicts */}
           <div className="xl:col-span-2 space-y-6">
-            <CompactTimeline />
+            <BufferStatusWidget />
+            <ConflictAlertsWidget />
             <AlertsWidget />
           </div>
         </div>
+
+        {/* Operational Efficiency Section */}
+        <div className="space-y-4">
+          <h2 className="text-xl font-display font-semibold text-foreground">
+            Eficiência Operacional
+          </h2>
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <SmartSequencingWidget />
+            <LoadBalancingWidget />
+            <BottleneckWidget />
+          </div>
+        </div>
+
+        {/* Timeline */}
+        <CompactTimeline />
 
         {/* Jobs Table - Full Width */}
         <RecentJobsTable />
