@@ -9,6 +9,7 @@ import { NavGroup } from './NavGroupComponent';
 import { NavItem } from './NavButton';
 import { type AppRole } from '@/features/auth';
 import { ROUTE_PATHS } from '@/routes/routePaths';
+import { ROUTE_LABELS } from '@/lib/routeLabels';
 
 // Define common role sets
 const ALL_ROLES: AppRole[] = ['coordinator', 'manager', 'operator', 'admin'];
@@ -152,4 +153,15 @@ export function itemDoMenuVisivel(
  */
 export function sidebarDeveRecolher(collapsed: boolean, isMobile: boolean, isTablet: boolean): boolean {
   return collapsed && !isMobile && !isTablet;
+}
+
+/**
+ * A.18.93: o nome da tela estava em tres lugares — migalha e titulo da aba leem
+ * `routeLabels.ts`, e o menu tinha o proprio texto. Resultado: `/kpis` dizia
+ * "KPIs" na migalha e "KPIs e Ocupacao" no menu, e o mesmo valia para outras
+ * telas. O menu passa a ler a fonte unica; `item.label` fica so como fallback
+ * para rota ainda nao declarada em `ROUTE_LABELS`.
+ */
+export function rotuloDoMenu(item: Pick<NavItem, 'href' | 'label'>): string {
+  return ROUTE_LABELS[item.href] ?? item.label;
 }
