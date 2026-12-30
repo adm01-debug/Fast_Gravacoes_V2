@@ -23,10 +23,24 @@ export function useOperatorRankings(rankingType: string = 'weekly') {
   const { data: rankings, isLoading } = useQuery({
     queryKey: ['operator-rankings', rankingType],
     queryFn: async () => {
+      // As linhas historicas de cada periodo ficam gravadas na mesma tabela;
+      // sem filtrar period_end o placar somava/exibia rodizio antigo junto do atual.
+      const { data: latest, error: latestError } = await supabase
+        .from('operator_rankings')
+        .select('period_end')
+        .eq('ranking_type', rankingType)
+        .order('period_end', { ascending: false })
+        .limit(1);
+
+      if (latestError) throw latestError;
+      const periodEnd = latest?.[0]?.period_end;
+      if (!periodEnd) return [];
+
       const { data, error } = await supabase
         .from('operator_rankings')
         .select('*')
         .eq('ranking_type', rankingType)
+        .eq('period_end', periodEnd)
         .order('position', { ascending: true });
 
       if (error) throw error;
