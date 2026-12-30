@@ -58,7 +58,7 @@ async function checkPasswordBreach(password: string): Promise<{ breached: boolea
     }
 
     return { breached: false, count: 0 };
-  } catch {
+  } catch (error) {
     return { breached: false, count: 0 };
   }
 }
@@ -267,5 +267,28 @@ export function PasswordStrengthIndicator({
   );
 }
 
-// Etapa 199: usePasswordStrength saiu. Sem consumidor: a tela usa o componente
-// PasswordStrengthIndicator, que faz o calculo internamente.
+// Hook for password validation
+export function usePasswordStrength(password: string) {
+  return useMemo(() => {
+    const hasMinLength = password.length >= 8;
+    const hasUppercase = /[A-Z]/.test(password);
+    const hasLowercase = /[a-z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+    const hasSpecial = /[!@#$%^&*(),.?":{}|<>_\-+=[\]\\;'/`~]/.test(password);
+
+    const criteriaMet = [hasMinLength, hasUppercase, hasLowercase, hasNumber, hasSpecial].filter(Boolean).length;
+    const isStrong = criteriaMet >= 4;
+    const isValid = hasMinLength && criteriaMet >= 3;
+
+    return {
+      hasMinLength,
+      hasUppercase,
+      hasLowercase,
+      hasNumber,
+      hasSpecial,
+      criteriaMet,
+      isStrong,
+      isValid,
+    };
+  }, [password]);
+}
