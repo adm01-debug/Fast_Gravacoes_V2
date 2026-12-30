@@ -184,10 +184,3 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
-<<<<<<< HEAD
-
-// Notification close handler
-self.addEventListener('notificationclose', (event) => {
-});
-=======
->>>>>>> origin/main

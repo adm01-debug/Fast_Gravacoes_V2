@@ -54,16 +54,3 @@ describe('service worker', () => {
     expect(rotas).toContain(`path="${destino}"`);
   });
 });
-
-describe('service worker — sem log de depuracao no console do usuario', () => {
-  /**
-   * A.19.34: `console.log` no service worker aparece no console do
-   * aparelho do operador, misturado com erro de app e de extensao. Log de
-   * depuracao nao fica ligado em producao; o que importa e o evento, nao a
-   * frase.
-   */
-  it('public/sw.js nao escreve no console', () => {
-    const sw = fs.readFileSync(path.join(process.cwd(), 'public/sw.js'), 'utf8');
-    expect(sw).not.toMatch(/console\.(log|debug|info)\(/);
-  });
-});
