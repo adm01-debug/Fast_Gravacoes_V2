@@ -19,8 +19,6 @@ import { AuthLoginForm } from '@/components/auth/AuthLoginForm';
 import { MFALoginVerification } from '@/components/auth/MFALoginVerification';
 import { AuthErrorBoundary } from '@/components/auth/AuthErrorBoundary';
 import { motion, AnimatePresence } from 'framer-motion';
-import { BrandLogo } from '@/components/ui/BrandLogo';
-
 
 const ORANGE = '#FF5A1F';
 
@@ -90,7 +88,7 @@ export default function AuthPage() {
     <AuthErrorBoundary>
       <Helmet>
         <title>{t('auth.login')} | FAST GRAVAÇÕES</title>
-        <meta name="description" content="Acesse o sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO para gerenciar sua produção industrial." />
+        <meta name="description" content="Acesse o sistema FAST GRAVAÇÕES para gerenciar sua produção industrial." />
       </Helmet>
 
       <div className="min-h-screen w-full flex bg-[#050505] text-white font-display selection:bg-[#FF5A1F]/30">
@@ -101,9 +99,15 @@ export default function AuthPage() {
 
           <div className="relative z-10 p-12 xl:p-16 flex flex-col justify-between h-full w-full">
             <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="flex items-center">
-              <BrandLogo size="lg" />
+              <picture>
+                <source srcSet="/logo.webp" type="image/webp" />
+                <img
+                  src="/logo.png"
+                  alt="FAST GRAVAÇÕES — Qualidade + Velocidade"
+                  className="h-16 xl:h-20 w-auto object-contain"
+                />
+              </picture>
             </motion.div>
-
 
             <div className="max-w-2xl space-y-6">
               <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10">
@@ -111,13 +115,13 @@ export default function AuthPage() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF5A1F] opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF5A1F]" />
                 </span>
-                <span className="text-[11px] font-mono uppercase tracking-widest text-zinc-400">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
+                <span className="text-[11px] font-mono uppercase tracking-widest text-zinc-400">52 Estúdios de Gravação</span>
               </motion.div>
               <motion.h2 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }} className="text-5xl xl:text-6xl font-extrabold leading-[1.05] tracking-tight">
-                QUALIDADE + <span className="text-[#FF5A1F]">VELOCIDADE</span><br />em Tempo Real.
+                Excelência <span className="text-[#FF5A1F]">Operacional</span><br />em Tempo Real.
               </motion.h2>
               <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }} className="text-zinc-400 text-lg leading-relaxed max-w-md">
-                FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO: Monitoramento de OEE e KPIs em uma plataforma unificada.
+                Gestão inteligente de agendamentos, monitoramento de OEE e KPIs de produção em uma plataforma unificada.
               </motion.p>
             </div>
 
@@ -140,9 +144,15 @@ export default function AuthPage() {
         <div className="w-full lg:w-[540px] flex flex-col p-6 sm:p-10 lg:p-16 justify-center relative bg-[#050505]">
           {/* Mobile brand */}
           <div className="lg:hidden flex items-center mb-10">
-            <BrandLogo size="md" />
+            <picture>
+              <source srcSet="/logo.webp" type="image/webp" />
+              <img
+                src="/logo.png"
+                alt="FAST GRAVAÇÕES — Qualidade + Velocidade"
+                className="h-12 w-auto object-contain"
+              />
+            </picture>
           </div>
-
 
           {/* Top utility */}
           <div className="absolute top-6 right-6 lg:top-8 lg:right-8 flex items-center gap-3">
@@ -171,7 +181,7 @@ export default function AuthPage() {
                   </div>
 
                   <footer className="mt-16 text-center">
-                    <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-mono">© {new Date().getFullYear()} FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO • Indústria 4.0</p>
+                    <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-mono">© {new Date().getFullYear()} FAST GRAVAÇÕES • Indústria 4.0</p>
                   </footer>
                 </motion.div>
               )}

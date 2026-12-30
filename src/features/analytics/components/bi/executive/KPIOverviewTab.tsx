@@ -14,14 +14,13 @@ import {
   ResponsiveContainer, Legend
 } from 'recharts';
 import { KPITooltip, KPI_DEFINITIONS } from '@/components/ui/kpi-tooltip';
-import { KPIData } from '@/features/analytics/hooks/useKPIs';
 
 interface KPIOverviewTabProps {
-  kpis: KPIData;
-  visibleKPIs: Record<string, boolean>;
+  kpis: any;
+  visibleKPIs: any;
   completionRate: number;
-  statusData: Array<{ name: string; value: number; color: string }>;
-  handleDrillDown: (title: string, segment: "delayed" | "finished" | "lost" | "production" | "queue") => void;
+  statusData: any[];
+  handleDrillDown: (title: string, segment: any) => void;
 }
 
 const KPIOverviewTabComponent = ({

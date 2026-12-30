@@ -55,7 +55,8 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
     );
   }
 
-  if (allowedRoles && role && role !== 'admin' && !allowedRoles.includes(role)) {
+  if (allowedRoles && role && !allowedRoles.includes(role)) {
+
     // Redirect to appropriate page based on role
     if (role === 'operator') {
       return <Navigate to="/operator" replace />;

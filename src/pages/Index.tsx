@@ -182,10 +182,6 @@ const Index = () => {
     );
   }, [isEditMode, handleToggleWidgetVisibility]);
 
-  const handleReorder = useCallback((section: WidgetConfig['section'], activeId: string, overId: string) => {
-    reorderWidgets(section, activeId, overId);
-  }, [reorderWidgets]);
-
   // Activity log for tracking
   const { entries: activityEntries, addEntry: addActivityEntry } = useActivityLog();
   const navigate = useNavigate();
@@ -197,9 +193,9 @@ const Index = () => {
     <MainLayout>
       <Helmet>
         <title>Dashboard | FAST GRAVAÇÕES</title>
-        <meta name="description" content="Painel de controle principal do sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO." />
-        <meta property="og:title" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO" />
-        <meta property="og:description" content="QUALIDADE + VELOCIDADE" />
+        <meta name="description" content="Painel de controle principal do sistema FAST GRAVAÇÕES - Gestão de produção e agendamento." />
+        <meta property="og:title" content="FAST GRAVAÇÕES - Dashboard" />
+        <meta property="og:description" content="Sistema Inteligente de Gestão Industrial" />
         <meta property="og:type" content="website" />
       </Helmet>
       {/* Offline Banner */}
@@ -211,10 +207,10 @@ const Index = () => {
           <div className="flex items-center gap-3">
             <div className="w-1.5 h-8 rounded-full gradient-primary animate-pulse-glow" />
             <h1 className="text-3xl font-display font-black tracking-tighter">
-              <span className="gradient-text">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
+              <span className="gradient-text">{t('dashboard.title')}</span>
             </h1>
             <Badge variant="outline" className="hidden sm:flex gap-1.5 px-2.5 border-primary/30 bg-primary/5 text-primary text-[10px] font-black uppercase shadow-[0_0_15px_rgba(255,90,31,0.1)]">
-               <ShieldCheck className="h-3 w-3" /> QUALIDADE + VELOCIDADE
+               <ShieldCheck className="h-3 w-3" /> Orquestrado 10/10 (Elite)
             </Badge>
             <FavoriteButton path="/" name={t('dashboard.title')} />
             {isOperator && (
@@ -351,91 +347,71 @@ const Index = () => {
 
           {/* Overview Tab - Main Dashboard */}
           <TabsContent value="overview" className="flex-1 mt-4 min-h-0">
-            <ScrollArea className="h-full">
-              <div className="space-y-6 pb-20 pr-2">
-                {/* Main Dashboard Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                  {/* Left Column: Stats & Trends */}
-                  <div className="lg:col-span-8 space-y-6">
+            <div className="grid grid-cols-1 xl:grid-cols-5 gap-4 h-full">
+              {/* Left Panel - Main Chart */}
+              <div className="xl:col-span-3 flex flex-col min-h-0">
+                <ScrollArea className="flex-1">
+                  <div className="space-y-4 pr-2">
                     <SortableWidgetSection
-                      section="main"
                       widgets={mainWidgets}
-                      onReorder={handleReorder}
-                      className="space-y-6"
+                      section="main"
+                      onReorder={reorderWidgets}
+                      className="space-y-4"
                     >
-                      {mainWidgets.map(w => renderWidget(w.id))}
+                      {mainWidgets.map(widget => renderWidget(widget.id))}
                     </SortableWidgetSection>
                   </div>
+                </ScrollArea>
+              </div>
 
-                  {/* Right Column: Alerts & Side Widgets */}
-                  <div className="lg:col-span-4 space-y-6">
+              {/* Right Panel - Sidebar Widgets */}
+              <div className="xl:col-span-2 flex flex-col min-h-0">
+                <ScrollArea className="flex-1">
+                  <div className="space-y-4 pr-2">
                     <Suspense fallback={<WidgetSkeleton className="h-40" />}>
                       <AutoShiftSummary />
                       <InventoryAlertsWidget />
-                    </Suspense>
-
-                    <SortableWidgetSection
-                      section="sidebar"
-                      widgets={sidebarWidgets}
-                      onReorder={handleReorder}
-                      className="space-y-6"
-                    >
-                      {sidebarWidgets.map(w => renderWidget(w.id))}
-                    </SortableWidgetSection>
-
-                    <Suspense fallback={<WidgetSkeleton className="h-40" />}>
+                      <OperatorGoalsWidget />
+                      <ShiftHandoverWidget />
+                      <LeaderboardWidget />
                       <ActivityFeedWidget />
+                      <DailySummaryCard />
+                      <MaintenanceAlertsWidget />
+                      <EnergyWidget />
+                      <PredictiveAnalyticsWidget />
                     </Suspense>
-                  </div>
-                </div>
 
-                {/* Bottom Section: Efficiency Widgets (Manager/Coord Only) */}
-                {!isOperator && (
-                  <div className="space-y-4">
-                    <h3 className="text-sm font-black uppercase tracking-[0.2em] text-muted-foreground/50 px-1">
-                      {t('dashboard.smartLogistics', 'Logística Inteligente')}
-                    </h3>
                     <SortableWidgetSection
-                      section="efficiency"
-                      widgets={efficiencyWidgets}
-                      direction="horizontal"
-                      onReorder={handleReorder}
-                      className="grid grid-cols-1 md:grid-cols-3 gap-6"
+                      widgets={sidebarWidgets}
+                      section="sidebar"
+                      onReorder={reorderWidgets}
+                      className="space-y-4"
                     >
-                      {efficiencyWidgets.map(w => renderWidget(w.id))}
+                      {sidebarWidgets.map(widget => renderWidget(widget.id))}
                     </SortableWidgetSection>
                   </div>
-                )}
-
-                {/* Full Width Footer Widgets */}
-                <div className="space-y-6">
-                  <SortableWidgetSection
-                    section="bottom"
-                    widgets={bottomWidgets}
-                    onReorder={handleReorder}
-                    className="space-y-6"
-                  >
-                    {bottomWidgets.map(w => renderWidget(w.id))}
-                  </SortableWidgetSection>
-                </div>
+                </ScrollArea>
               </div>
-            </ScrollArea>
+            </div>
           </TabsContent>
 
           {/* Efficiency Tab - For Coordinators/Managers */}
           {!isOperator && (
             <TabsContent value="efficiency" className="flex-1 mt-4 min-h-0">
               <ScrollArea className="h-full">
-                <div className="pr-2 space-y-6">
-                   <div className="h-full bg-card/50 rounded-xl border border-dashed border-border flex items-center justify-center p-12 text-center">
-                      <div className="max-w-md space-y-4">
-                        <TrendingUp className="h-12 w-12 text-primary mx-auto opacity-20" />
-                        <h3 className="text-lg font-bold">Módulo de Eficiência Avançada</h3>
-                        <p className="text-muted-foreground text-sm">Este módulo está sendo consolidado com o Dashboard principal para uma experiência integrada.</p>
-                      </div>
-                   </div>
-                   
-                   {activityEntries.length > 0 && (
+                <div className="pr-2">
+                  <SortableWidgetSection
+                    widgets={efficiencyWidgets}
+                    section="efficiency"
+                    direction="horizontal"
+                    onReorder={reorderWidgets}
+                    className="grid grid-cols-1 lg:grid-cols-3 gap-4"
+                  >
+                    {efficiencyWidgets.map(widget => renderWidget(widget.id))}
+                  </SortableWidgetSection>
+
+                  {/* Activity Log */}
+                  {activityEntries.length > 0 && (
                     <div className="mt-6">
                       <ActivityLog
                         entries={activityEntries}
@@ -448,17 +424,6 @@ const Index = () => {
               </ScrollArea>
             </TabsContent>
           )}
-
-          {/* Timeline Tab */}
-          <TabsContent value="timeline" className="flex-1 mt-4 min-h-0">
-            <ScrollArea className="h-full">
-              <div className="pr-2">
-                <Suspense fallback={<WidgetSkeleton className="h-[600px]" />}>
-                  <CompactTimeline />
-                </Suspense>
-              </div>
-            </ScrollArea>
-          </TabsContent>
 
           {/* Machines Tab - Live Status */}
           <TabsContent value="machines" className="flex-1 mt-4 min-h-0">
@@ -486,11 +451,12 @@ const Index = () => {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pr-2">
                 <LeaderboardWidget />
                 <ShiftHandoverWidget />
-                <OperatorGoalsWidget />
+                <ActivityFeedWidget />
                 <DailySummaryCard />
               </div>
             </ScrollArea>
           </TabsContent>
+
 
           {/* Chat Tab */}
           <TabsContent value="chat" className="flex-1 mt-4 min-h-0">
@@ -501,11 +467,20 @@ const Index = () => {
             </div>
           </TabsContent>
 
+          {/* Timeline Tab */}
+          <TabsContent value="timeline" className="flex-1 mt-4 min-h-0">
+            <ScrollArea className="h-full">
+              <div className="pr-2">
+                {bottomWidgets.filter(w => w.id === 'timeline').map(widget => renderWidget(widget.id))}
+              </div>
+            </ScrollArea>
+          </TabsContent>
+
           {/* Jobs Tab */}
           <TabsContent value="jobs" className="flex-1 mt-4 min-h-0">
             <ScrollArea className="h-full">
               <div className="pr-2">
-                <RecentJobsTable />
+                {bottomWidgets.filter(w => w.id === 'jobs').map(widget => renderWidget(widget.id))}
               </div>
             </ScrollArea>
           </TabsContent>

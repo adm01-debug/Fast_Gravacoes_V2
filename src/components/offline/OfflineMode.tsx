@@ -37,13 +37,8 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [isSyncing, setIsSyncing] = useState(false);
   const [pendingActions, setPendingActions] = useState<PendingAction[]>(() => {
-    try {
-      const saved = localStorage.getItem('pending-actions');
-      return saved ? JSON.parse(saved) : [];
-    } catch (e) {
-      console.error('Failed to load pending actions from localStorage:', e);
-      return [];
-    }
+    const saved = localStorage.getItem('pending-actions');
+    return saved ? JSON.parse(saved) : [];
   });
   const { toast } = useToast();
 
@@ -77,11 +72,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
 
   // Persist pending actions
   useEffect(() => {
-    try {
-      localStorage.setItem('pending-actions', JSON.stringify(pendingActions));
-    } catch (e) {
-      console.error('Failed to persist pending actions to localStorage:', e);
-    }
+    localStorage.setItem('pending-actions', JSON.stringify(pendingActions));
   }, [pendingActions]);
 
   // Auto-sync when back online
