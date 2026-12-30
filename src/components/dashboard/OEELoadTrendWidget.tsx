@@ -5,7 +5,7 @@ import { TrendingUp, TrendingDown, Minus, BarChart3, Activity } from 'lucide-rea
 import { useOEE } from '@/features/production';
 import { useSchedulingData } from '@/features/jobs';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, CartesianGrid, LineChart, Line, Legend } from '@/lib/recharts';
+import { AreaChart, Area, XAxis, YAxis, ResponsiveContainer, CartesianGrid, LineChart, Line, Legend } from 'recharts';
 import { format, subDays, startOfDay, endOfDay, eachDayOfInterval } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -62,7 +62,7 @@ export function OEELoadTrendWidget() {
           {comparisonData && (
             <Badge variant="outline" className={cn(
               "text-[10px] py-0 px-2 h-5 flex items-center gap-1",
-              comparisonData.isPositive ? "text-success border-success/30" :
+              comparisonData.isPositive ? "text-emerald-500 border-emerald-500/30" :
               comparisonData.isNegative ? "text-red-500 border-red-500/30" :
               "text-muted-foreground"
             )}>

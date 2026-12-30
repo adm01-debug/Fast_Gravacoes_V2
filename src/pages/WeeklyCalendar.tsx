@@ -1,7 +1,6 @@
 import { useState, useMemo, lazy, Suspense } from 'react';
 import { format, startOfWeek, endOfWeek, addWeeks, subWeeks, addDays, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { parseDateOnly } from '@/lib/dateUtils';
 import { CalendarDays, AlertTriangle, ChevronRight, ChevronDown } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -55,7 +54,7 @@ function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabel
               'border transition-all duration-200 hover:scale-[1.02]',
               'focus:outline-none focus:ring-2 focus:ring-primary/40',
               statusColorsSolid[job.status as JobStatus],
-              isConflict && 'ring-2 ring-destructive/70 motion-safe:animate-pulse'
+              isConflict && 'ring-2 ring-destructive/70 animate-pulse'
             )}
           >
             <span className="text-white/90 inline-flex items-center gap-1">
@@ -159,8 +158,9 @@ export default function WeeklyCalendar() {
   const weekJobs = useMemo(() => {
     const filtered = applyFilters(jobs);
     return filtered.filter((job) => {
-      const jobDate = parseDateOnly(job.scheduled_date);
-      return !!jobDate && jobDate >= weekStart && jobDate <= weekEnd;
+      if (!job.scheduled_date) return false;
+      const jobDate = new Date(job.scheduled_date);
+      return jobDate >= weekStart && jobDate <= weekEnd;
     });
   }, [jobs, weekStart, weekEnd, applyFilters]);
 
@@ -187,10 +187,9 @@ export default function WeeklyCalendar() {
   const jobsByMachineAndDay = useMemo(() => {
     const grouped: Record<string, Record<string, DbJob[]>> = {};
     weekJobs.forEach((job) => {
-      const jobDate = parseDateOnly(job.scheduled_date);
-      if (!job.machine_id || !jobDate) return;
+      if (!job.machine_id || !job.scheduled_date) return;
       if (!grouped[job.machine_id]) grouped[job.machine_id] = {};
-      const dayKey = format(jobDate, 'yyyy-MM-dd');
+      const dayKey = format(new Date(job.scheduled_date), 'yyyy-MM-dd');
       if (!grouped[job.machine_id][dayKey]) grouped[job.machine_id][dayKey] = [];
       grouped[job.machine_id][dayKey].push(job);
     });
