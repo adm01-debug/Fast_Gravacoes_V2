@@ -39,13 +39,12 @@ const rows = [
   },
 ];
 
-// A.18b.8: a tabela usa useInfiniteScroll (.select().order().range()).
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: () => ({
       select: () => ({
         order: () => ({
-          range: async () => ({ data: rows, error: null }),
+          limit: async () => ({ data: rows, error: null }),
         }),
       }),
     }),
@@ -69,13 +68,5 @@ describe('TPMNotificationLogs', () => {
     // Etapa 016: canal sem provedor nao pode aparecer igual a falha de entrega.
     expect(screen.getByText('Sem provedor')).toBeInTheDocument();
     expect(screen.getByText('Falha')).toBeInTheDocument();
-  });
-
-  it('fecha o historico quando a ultima pagina vem incompleta', async () => {
-    renderComponent();
-
-    expect(await screen.findByText('Sucesso')).toBeInTheDocument();
-    // 3 linhas < 50 por pagina => nao existe proxima pagina (A.18b.8).
-    expect(await screen.findByText(/fim do histórico/)).toBeInTheDocument();
   });
 });
