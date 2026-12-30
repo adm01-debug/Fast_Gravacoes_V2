@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,30 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useLogistics } from '@/features/inventory';
 import { useJobs } from '@/features/jobs';
 import { Truck } from 'lucide-react';
+import { toast } from 'sonner';
 import { safeParseFloat } from '@/lib/utils';
+import { useAuth } from '@/features/auth';
+import { useFormDraft } from '@/hooks/useFormDraft';
+
+interface ShipmentDraft {
+  jobId: string;
+  providerId: string;
+  trackingCode: string;
+  destination: string;
+  freightCost: string;
+  insuranceCost: string;
+  taxCost: string;
+}
+
+const VALORES_INICIAIS_EMBARQUE: ShipmentDraft = {
+  jobId: '',
+  providerId: '',
+  trackingCode: '',
+  destination: '',
+  freightCost: '0',
+  insuranceCost: '0',
+  taxCost: '0',
+};
 
 interface CreateShipmentModalProps {
   open: boolean;
@@ -16,26 +39,83 @@ interface CreateShipmentModalProps {
 }
 
 export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalProps) {
+  const campoUid = useId();
   const { t } = useTranslation();
   const { providers, createShipment } = useLogistics();
   const { data: jobs } = useJobs();
-  const [selectedJobId, setSelectedJobId] = useState<string>('');
-  const [selectedProviderId, setSelectedProviderId] = useState<string>('');
-  const [trackingCode, setTrackingCode] = useState('');
-  const [destination, setDestination] = useState('');
-  const [freightCost, setFreightCost] = useState('0');
+  // A.18.122: embarque e digitado depois de conferir o pedido na transportadora;
+  // fechar a aba no meio perdia destino, rastreio e custos.
+  const { user } = useAuth();
+  const { draft, saveDraft, clearDraft } = useFormDraft<ShipmentDraft>({
+    formId: 'create-shipment',
+    userId: user?.id,
+  });
+  const [selectedJobId, setSelectedJobId] = useState<string>(draft?.values.jobId ?? '');
+  const [selectedProviderId, setSelectedProviderId] = useState<string>(draft?.values.providerId ?? '');
+  const [trackingCode, setTrackingCode] = useState(draft?.values.trackingCode ?? '');
+  const [destination, setDestination] = useState(draft?.values.destination ?? '');
+  const [freightCost, setFreightCost] = useState(draft?.values.freightCost ?? '0');
+  const [insuranceCost, setInsuranceCost] = useState(draft?.values.insuranceCost ?? '0');
+  const [taxCost, setTaxCost] = useState(draft?.values.taxCost ?? '0');
+  const rascunhoAvisado = useRef(false);
+  const enviado = useRef(false);
+
+  const valoresDoRascunho = useMemo<ShipmentDraft>(
+    () => ({ jobId: selectedJobId, providerId: selectedProviderId, trackingCode, destination, freightCost, insuranceCost, taxCost }),
+    [selectedJobId, selectedProviderId, trackingCode, destination, freightCost, insuranceCost, taxCost],
+  );
+
+  useEffect(() => {
+    if (!open || enviado.current) return;
+    if (draft && !rascunhoAvisado.current) {
+      rascunhoAvisado.current = true;
+      toast.info('Rascunho restaurado: continue de onde parou.');
+    }
+    const vazio = (Object.keys(VALORES_INICIAIS_EMBARQUE) as Array<keyof ShipmentDraft>).every(
+      (campo) => valoresDoRascunho[campo] === VALORES_INICIAIS_EMBARQUE[campo],
+    );
+    // `draft` vem da gravação anterior: comparar com ele evita reescrever o
+    // rascunho a cada render (saveDraft troca `draft`, que é dependência do
+    // efeito, e o ciclo de gravação só para quando o último valor já está salvo).
+    if (vazio) {
+      if (draft) clearDraft();
+    } else if (
+      !draft ||
+      (Object.keys(VALORES_INICIAIS_EMBARQUE) as Array<keyof ShipmentDraft>).some(
+        (campo) => draft.values[campo] !== valoresDoRascunho[campo],
+      )
+    ) {
+      saveDraft(valoresDoRascunho);
+    }
+  }, [open, valoresDoRascunho, draft, saveDraft, clearDraft]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    enviado.current = true;
+    // O rascunho so e descartado quando o envio realmente passa: se a
+    // mutation falhar, o que foi digitado continua guardado.
     createShipment.mutate({
       job_id: selectedJobId || null,
       provider_id: selectedProviderId || null,
       tracking_code: trackingCode,
       destination: destination,
       freight_cost: safeParseFloat(freightCost, 0),
+      insurance_cost: safeParseFloat(insuranceCost, 0),
+      tax_cost: safeParseFloat(taxCost, 0),
       status: 'pending'
     }, {
-      onSuccess: () => onOpenChange(false)
+      onSuccess: () => {
+        // `onOpenChange` fecha o modal: o pai desmonta. O efeito nao pode
+        // reabrir o rascunho nesse caminho.
+        enviado.current = true;
+        clearDraft();
+        onOpenChange(false);
+      },
+      onError: () => {
+        // Deu erro ao enviar: o rascunho volta a valer para nao perder o que
+        // foi digitado.
+        enviado.current = false;
+      },
     });
   };
 
@@ -56,9 +136,9 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
 
         <form onSubmit={handleSubmit} className="space-y-6 pt-4">
           <div className="space-y-2">
-            <Label>{t('jobs.title')}</Label>
+            <Label htmlFor={`${campoUid}-1`}>{t('jobs.title')}</Label>
             <Select value={selectedJobId} onValueChange={setSelectedJobId}>
-              <SelectTrigger>
+              <SelectTrigger id={`${campoUid}-1`}>
                 <SelectValue placeholder={t('common.search')} />
               </SelectTrigger>
               <SelectContent>
@@ -75,13 +155,14 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
           </div>
 
           <div className="space-y-2">
-            <Label>{t('logistics.provider')}</Label>
+            <Label htmlFor={`${campoUid}-2`}>{t('logistics.provider')}</Label>
             <Select value={selectedProviderId} onValueChange={setSelectedProviderId}>
-              <SelectTrigger>
+              <SelectTrigger id={`${campoUid}-2`}>
                 <SelectValue placeholder={t('common.search')} />
               </SelectTrigger>
               <SelectContent>
-                {providers.data?.map(provider => (
+                {/* F-169: a lista completa alimenta a aba de gestao; aqui so as ativas. */}
+                {providers.data?.filter(provider => provider.is_active).map(provider => (
                   <SelectItem key={provider.id} value={provider.id}>
                     {provider.name}
                   </SelectItem>
@@ -117,6 +198,30 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
               step="0.01"
               value={freightCost}
               onChange={(e) => setFreightCost(e.target.value)}
+              placeholder="0.00"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="insurance">{t('logistics.insuranceCost')}</Label>
+            <Input
+              id="insurance"
+              type="number"
+              step="0.01"
+              value={insuranceCost}
+              onChange={(e) => setInsuranceCost(e.target.value)}
+              placeholder="0.00"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="tax">{t('logistics.taxCost')}</Label>
+            <Input
+              id="tax"
+              type="number"
+              step="0.01"
+              value={taxCost}
+              onChange={(e) => setTaxCost(e.target.value)}
               placeholder="0.00"
             />
           </div>
