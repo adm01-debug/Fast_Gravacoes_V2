@@ -1,12 +1,10 @@
 // Main TPM hook - combines data, mutations, and stats
 // Refactored into smaller modules for maintainability
 
-import { useTPMData } from './useTPMData';
-import { useTPMMutations } from './useTPMMutations';
-import { useTPMStats } from './useTPMStats';
+import { useTPMData, useTPMMutations, useTPMStats } from './tpm';
 
 // Re-export types for backward compatibility
-export * from './types';
+export * from './tpm';
 
 export function useTPM() {
   // Data fetching with realtime subscriptions

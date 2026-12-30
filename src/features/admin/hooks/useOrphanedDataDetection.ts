@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
-import { useJobs, useTechniques, DbJob, DbTechnique, DbMachine } from '@/features/jobs';
-import { useMachines } from '@/features/production';
+import { useJobs, useTechniques, useMachines, DbJob, DbTechnique, DbMachine } from '@/features/jobs';
 
 export interface OrphanedTechnique {
   technique: DbTechnique;
