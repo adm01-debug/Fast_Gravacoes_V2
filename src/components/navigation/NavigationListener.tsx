@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { NAVIGATION_EVENT, isNavigationEvent } from '@/lib/navigation';
 import { trackNavEvent } from '@/lib/navTelemetry';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
-import { useMetricasDeRota } from '@/hooks/useMetricasDeRota';
 
 /**
  * Component that listens for custom navigation events and handles them
@@ -21,9 +20,6 @@ export function NavigationListener() {
   useEffect(() => {
     trackNavEvent('pageview', { path: location.pathname });
   }, [location.pathname]);
-
-  // A.23.20 / A.23.23 — tempo até a primeira ação e rage click.
-  useMetricasDeRota(location.pathname);
 
   useEffect(() => {
     const handleNavigation = (event: Event) => {
