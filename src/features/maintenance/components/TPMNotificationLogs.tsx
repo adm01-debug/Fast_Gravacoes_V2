@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { AlertTriangle, CheckCircle2, XCircle, Search, FileSpreadsheet } from 'lucide-react';
+import { CheckCircle2, XCircle, Clock, Search, Filter, Download, FileJson, FileSpreadsheet } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -27,23 +27,6 @@ export function TPMNotificationLogs() {
       if (error) throw error;
       return data;
     }
-  });
-
-  // Etapa 132: sem destinatario configurado a rotina do banco nao enfileira nada.
-  // Sem este aviso o painel mostrava apenas "nenhum log" e o gestor nao tinha como
-  // saber que faltava configuracao -- a fila parecia quebrada.
-  const { data: destinatarios } = useQuery({
-    queryKey: ['tpm-notification-recipients'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('business_config')
-        .select('value')
-        .eq('key', 'tpm_notification_recipients')
-        .maybeSingle();
-      if (error) throw error;
-      const valor = data?.value;
-      return Array.isArray(valor) ? valor.length : 0;
-    },
   });
 
   const filteredLogs = logs?.filter(log =>
@@ -98,20 +81,6 @@ export function TPMNotificationLogs() {
         </Button>
       </div>
 
-      {destinatarios === 0 && (
-        <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
-          <AlertTriangle className="h-4 w-4 text-warning mt-0.5 shrink-0" />
-          <div>
-            <p className="font-medium">Nenhum destinat?rio de manuten??o configurado</p>
-            <p className="text-muted-foreground">
-              A rotina di?ria n?o enfileira avisos enquanto n?o houver destinat?rio. Configure a chave
-              {' '}<code className="text-xs">tpm_notification_recipients</code> em Configura??es do Neg?cio
-              {' '}com a lista de e-mails/telefones que devem receber os avisos.
-            </p>
-          </div>
-        </div>
-      )}
-
       <div className="rounded-md border">
         <Table>
           <TableHeader>
@@ -145,12 +114,12 @@ export function TPMNotificationLogs() {
                     <div className="flex flex-col">
                       <span className="capitalize">{log.channel}</span>
                       {log.severity === 'correction' && (
-                        <Badge variant="outline" className="text-[11px] h-4 px-1 w-fit bg-warning/10 text-warning border-warning uppercase">
+                        <Badge variant="outline" className="text-[9px] h-4 px-1 w-fit bg-warning/10 text-warning border-warning uppercase">
                           Correção
                         </Badge>
                       )}
                       {log.severity === 'critical_approved' && (
-                        <Badge variant="outline" className="text-[11px] h-4 px-1 w-fit bg-success/10 text-success border-success uppercase">
+                        <Badge variant="outline" className="text-[9px] h-4 px-1 w-fit bg-success/10 text-success border-success uppercase">
                           Crítico Aprovado
                         </Badge>
                       )}
@@ -170,11 +139,6 @@ export function TPMNotificationLogs() {
                       <div className="flex items-center text-success gap-1">
                         <CheckCircle2 className="h-4 w-4" />
                         <span>Sucesso</span>
-                      </div>
-                    ) : log.status === 'provider_not_configured' ? (
-                      <div className="flex items-center text-warning gap-1" title={log.error_message || undefined}>
-                        <AlertTriangle className="h-4 w-4" />
-                        <span>Sem provedor</span>
                       </div>
                     ) : (
                       <div className="flex items-center text-destructive gap-1" title={log.error_message || undefined}>
