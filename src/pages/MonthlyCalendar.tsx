@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   format,
@@ -22,15 +22,16 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { CalendarHeader } from '@/components/calendar/CalendarHeader';
-import { CalendarFilters } from '@/components/calendar/CalendarFilters';
+const CalendarHeader = lazy(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
+const CalendarFilters = lazy(() => import('@/components/calendar/CalendarFilters').then(m => ({ default: m.CalendarFilters })));
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
 import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
+import { useSchedulingData } from '@/features/jobs';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
 import { cn } from '@/lib/utils';
+import { parseDateOnly } from '@/lib/dateUtils';
 import { statusColors, statusLabels } from '@/components/calendar/types';
 import { JobStatus } from '@/types/scheduling';
 
@@ -71,8 +72,9 @@ export default function MonthlyCalendar() {
   const jobsByDay = useMemo(() => {
     const acc: Record<string, any[]> = {};
     filteredJobs.forEach((job) => {
-      if (!job.scheduled_date) return;
-      const k = format(new Date(job.scheduled_date), 'yyyy-MM-dd');
+      const d = parseDateOnly(job.scheduled_date);
+      if (!d) return;
+      const k = format(d, 'yyyy-MM-dd');
       if (!acc[k]) acc[k] = [];
       acc[k].push(job);
     });
@@ -87,9 +89,8 @@ export default function MonthlyCalendar() {
   const monthJobCount = useMemo(
     () =>
       filteredJobs.filter((j) => {
-        if (!j.scheduled_date) return false;
-        const d = new Date(j.scheduled_date);
-        return d >= monthStart && d <= monthEnd;
+        const d = parseDateOnly(j.scheduled_date);
+        return !!d && d >= monthStart && d <= monthEnd;
       }).length,
     [filteredJobs, monthStart, monthEnd]
   );
@@ -103,36 +104,38 @@ export default function MonthlyCalendar() {
       <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up calendar-print-area">
         <Breadcrumbs />
 
-        <CalendarHeader
-          title="Calendário Mensal"
-          subtitle="Visão panorâmica do mês com mapa de carga"
-          selectedDate={selectedDate}
-          onDateChange={setSelectedDate}
-          onPrev={() => setSelectedDate(subMonths(selectedDate, 1))}
-          onNext={() => setSelectedDate(addMonths(selectedDate, 1))}
-          onToday={() => setSelectedDate(new Date())}
-          conflictCount={0}
-          jobCount={monthJobCount}
-          rangeLabel={format(selectedDate, "MMMM 'de' yyyy", { locale: ptBR })}
-          todayLabel="Este Mês"
-          filtersSlot={
-            <CalendarFilters
-              filters={filters}
-              jobs={jobs}
-              techniques={techniques}
-              machines={machines}
-              activeCount={activeCount}
-              onToggle={toggleArrayValue}
-              onUpdate={updateFilter}
-              onClear={clearFilters}
-            />
-          }
-        />
+        <Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
+          <CalendarHeader
+            title="Calendário Mensal"
+            subtitle="Visão panorâmica do mês com mapa de carga"
+            selectedDate={selectedDate}
+            onDateChange={setSelectedDate}
+            onPrev={() => setSelectedDate(subMonths(selectedDate, 1))}
+            onNext={() => setSelectedDate(addMonths(selectedDate, 1))}
+            onToday={() => setSelectedDate(new Date())}
+            conflictCount={0}
+            jobCount={monthJobCount}
+            rangeLabel={format(selectedDate, "MMMM 'de' yyyy", { locale: ptBR })}
+            todayLabel="Este Mês"
+            filtersSlot={
+              <CalendarFilters
+                filters={filters}
+                jobs={jobs}
+                techniques={techniques}
+                machines={machines}
+                activeCount={activeCount}
+                onToggle={toggleArrayValue}
+                onUpdate={updateFilter}
+                onClear={clearFilters}
+              />
+            }
+          />
+        </Suspense>
 
         <Card className="bg-card border border-border/40 rounded-xl overflow-hidden">
           <CardHeader className="border-b border-border/40 pb-3">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-sm sm:text-lg font-display gradient-text flex items-center gap-2">
+              <CardTitle className="text-sm sm:text-lg text-title gradient-text flex items-center gap-2">
                 <CalendarRange className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                 {format(selectedDate, "MMMM 'de' yyyy", { locale: ptBR })}
               </CardTitle>
@@ -199,7 +202,7 @@ export default function MonthlyCalendar() {
                             </div>
                             {dayJobs.length > 0 && (
                               <div className="flex items-baseline gap-1">
-                                <span className="text-lg sm:text-2xl font-display font-bold text-primary leading-none">
+                                <span className="text-lg sm:text-2xl text-title font-bold text-primary leading-none">
                                   {dayJobs.length}
                                 </span>
                                 <span className="text-[10px] text-muted-foreground hidden sm:inline">
