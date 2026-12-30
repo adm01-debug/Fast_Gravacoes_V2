@@ -9,7 +9,7 @@
 //   if (parsed.response) return parsed.response;
 //   const data = parsed.data;
 
-import { z, ZodTypeAny } from "npm:zod@4.6.7";
+import { z, ZodTypeAny } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 export interface ParseContext {
   corsHeaders: Record<string, string>;
@@ -39,11 +39,7 @@ function badRequest(
     JSON.stringify({ error: message, details, requestId: ctx.requestId }),
     {
       status: 400,
-      headers: {
-        ...ctx.corsHeaders,
-        "Content-Type": "application/json",
-        ...(ctx.requestId ? { "x-request-id": ctx.requestId } : {}),
-      },
+      headers: { ...ctx.corsHeaders, "Content-Type": "application/json" },
     },
   );
 }

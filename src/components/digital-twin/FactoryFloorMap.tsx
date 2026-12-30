@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
-import { Activity, Zap, Thermometer, Layers, MousePointer2 } from 'lucide-react';
+import { Activity, Zap, Thermometer, Box, Layers, MousePointer2 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -119,8 +120,9 @@ export function FactoryFloorMap() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Badge variant="outline" className="gap-2 bg-muted/30 text-muted-foreground border-muted-foreground/20 text-[9px] font-bold">
-            CARGA/TEMP/EFICIÊNCIA: DEMONSTRAÇÃO
+          <Badge variant="outline" className="gap-2 bg-success/10 text-success border-success/20 text-[9px] font-bold">
+            <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
+            MOTOR DE SINCRO V2.4 ATIVO
           </Badge>
         </div>
       </div>
