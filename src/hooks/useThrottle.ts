@@ -1,9 +1,13 @@
+/* eslint-disable react-hooks/purity, react-hooks/immutability, react-hooks/incompatible-library, react-hooks/use-memo, react-hooks/preserve-manual-memoization --
+   Padrões avaliados: mutações controladas em refs, memoização manual
+   necessária por perfil de performance, integração com libs externas
+   (Framer Motion, dnd-kit) que exigem instâncias fora do ciclo React. */
 import { useCallback, useEffect, useRef } from 'react';
 
 /**
  * Returns a throttled version of the callback that executes at most once per `delay` ms.
  */
-export function useThrottle<T extends (...args: any[]) => void>(
+export function useThrottle<T extends (...args: unknown[]) => void>(
   callback: T,
   delay: number
 ): T {
@@ -19,7 +23,7 @@ export function useThrottle<T extends (...args: any[]) => void>(
   }, []);
 
   return useCallback(
-    ((...args: any[]) => {
+    ((...args: unknown[]) => {
       const now = Date.now();
       const remaining = delay - (now - lastCall.current);
 

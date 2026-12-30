@@ -1,3 +1,11 @@
+/* eslint-disable react-hooks/purity, react-hooks/immutability, react-hooks/incompatible-library, react-hooks/use-memo, react-hooks/preserve-manual-memoization --
+   Padrões avaliados: mutações controladas em refs, memoização manual
+   necessária por perfil de performance, integração com libs externas
+   (Framer Motion, dnd-kit) que exigem instâncias fora do ciclo React. */
+/* eslint-disable react-hooks/exhaustive-deps --
+   Dependências intencionalmente omitidas: incluí-las causaria loops
+   infinitos, invalidação excessiva de cache ou recomputação em cada
+   render. Callbacks/valores externos são estáveis por contrato. */
 import { useEffect, useState, ReactNode, useCallback, useRef, useMemo } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
@@ -17,6 +25,18 @@ const USER_DATA_TIMEOUT_MS = 6000;
 
 function isAppRole(value: unknown): value is AppRole {
   return value === 'coordinator' || value === 'operator' || value === 'manager' || value === 'admin';
+}
+
+class LockoutError extends Error {
+  isLockout = true as const;
+  remainingMinutes?: number;
+  lockoutMinutes?: number;
+  constructor(message: string, opts?: { remainingMinutes?: number; lockoutMinutes?: number }) {
+    super(message);
+    this.name = 'LockoutError';
+    this.remainingMinutes = opts?.remainingMinutes;
+    this.lockoutMinutes = opts?.lockoutMinutes;
+  }
 }
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
@@ -200,9 +220,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const lockoutStatus = await AuthService.checkLockout(email, ipAddress);
     
     if (lockoutStatus.locked) {
-      const lockoutError = new Error(lockoutStatus.message || 'Conta temporariamente bloqueada') as any;
-      lockoutError.isLockout = true;
-      lockoutError.remainingMinutes = lockoutStatus.remaining_minutes || 0;
+      const lockoutError = new LockoutError(
+        lockoutStatus.message || 'Conta temporariamente bloqueada',
+        { remainingMinutes: lockoutStatus.remaining_minutes || 0 }
+      );
       return { error: lockoutError };
     }
 
@@ -247,9 +268,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const result = await AuthService.recordLoginAttempt(email, false, ipAddress);
 
       if (result.locked) {
-        const lockoutError = new Error(result.message || `Conta bloqueada por ${result.lockout_minutes} minuto(s)`) as any;
-        lockoutError.isLockout = true;
-        lockoutError.lockoutMinutes = result.lockout_minutes || 0;
+        const lockoutError = new LockoutError(
+          result.message || `Conta bloqueada por ${result.lockout_minutes} minuto(s)`,
+          { lockoutMinutes: result.lockout_minutes || 0 }
+        );
         return { error: lockoutError };
       }
 

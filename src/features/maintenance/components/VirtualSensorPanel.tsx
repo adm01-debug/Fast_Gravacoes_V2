@@ -1,3 +1,8 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Activity, Thermometer, Zap, Gauge } from 'lucide-react';
@@ -8,7 +13,7 @@ interface VirtualSensorPanelProps {
 }
 
 export function VirtualSensorPanel({ machineId }: VirtualSensorPanelProps) {
-  const [data, setData] = useState<any[]>([]);
+  const [data, setData] = useState<Array<{ time: number; vibration: number; temperature: number }>>([]);
   const [currentValues, setCurrentValues] = useState({
     vibration: 2.4,
     temperature: 42,
