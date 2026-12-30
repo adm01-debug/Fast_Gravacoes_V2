@@ -10,12 +10,19 @@ Functions. Resumo das regras está em `AGENTS.md` (Serviços).
 | Domínio citado no repo | `fast-gravacoes-v2.vercel.app` (campo `homepage` do repo) e `fastgravacoes.com.br` (fallback de CORS e `CSP_REPORT_ALLOWED_HOSTS` em `db-admin.yml`) |
 | Backend | Supabase `uoujzvpecohinketylud` — migrations e Edge Functions pelo `deploy.yml` (ver `banco.md`) |
 
+O vínculo repo↔projeto está confirmado pelo comportamento observado: o app da Vercel comenta em cada PR
+deste repo com um preview do projeto `fast-gravacoes-v2` (team `juca1`) e publica os checks
+`Vercel Preview Comments` e `Vercel Agent Review`. O preview de PR sai em
+`fast-gravacoes-v2-git-<branch-truncada>-juca1.vercel.app`.
+
 > **NÃO VERIFICADO:** o token do MCP Vercel desta sessão lista projetos e teams, mas devolve 404 em
 > `get_project`/`list_project_domains` e 403 em `list_deployments`/`list_aliases`, e o CLI `vercel` não
-> está instalado. Logo: **não dá para confirmar por API** qual é o alias de produção, se o projeto está
-> ligado a `adm01-debug/Fast_Gravacoes_V2`, nem o estado do último deploy. O vínculo repo↔projeto está
-> documentado em `docs/operacoes/RUNBOOK.md:10` ("Vercel (juca1/fast-gravacoes-v2) | push na main →
-> deploy automático"), não no código. Confirmação de deploy hoje é no dashboard + smoke da página tocada.
+> está instalado. Logo **não dá para confirmar por API** qual é o alias de produção nem o estado do
+> último deploy de produção — só o preview da PR, pelo comentário do bot. Confirmação de deploy de
+> produção hoje é no dashboard + smoke da página tocada (`docs/operacoes/RUNBOOK.md:31`).
+>
+> `Vercel Agent Review` está **desligado** neste repo: todo PR recebe "Review skipped because usage
+> billing is not enabled for this team". Não bloqueia merge — e não espere revisão dele.
 
 ## Deploy
 
@@ -59,7 +66,7 @@ Divergências reais entre templates e código, para não te enganarem:
   fallback hardcoded e **não está em nenhum arquivo de env nem em secret**.
 - Declaradas nos templates e **não lidas** em `src/`: `VITE_SUPABASE_PROJECT_ID`, `VITE_APP_DEBUG`,
   `VITE_GOOGLE_MAPS_API_KEY`, `VITE_GOOGLE_ANALYTICS_ID`.
-- `.gitignore:27-30` ignora `.env.production`/`.env.staging` e manda usar `*.example`, que não existem —
+- `.gitignore:27-30` ignora `.env.production`/`.env.staging`; os modelos versionados são `.env.production.example`/`.env.staging.example` —
   os dois arquivos versionados são templates sem valor real.
 
 ## Headers, CSP e SEO
