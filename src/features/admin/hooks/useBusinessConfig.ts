@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useCallback } from 'react';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 import { useAuth } from '@/features/auth';
 
 export type BusinessConfigValue = string | number | boolean | null | BusinessConfigValue[] | { [key: string]: BusinessConfigValue };
@@ -16,8 +17,8 @@ export interface BusinessConfig {
 
 export function useBusinessConfig() {
   const queryClient = useQueryClient();
-  const { user, isLoading: authLoading } = useAuth();
-  const isAuthenticated = Boolean(user?.id) && !authLoading;
+  const { user } = useAuth();
+  const isAuthenticated = Boolean(user?.id);
 
   const configQuery = useQuery({
     queryKey: ['business-config'],
@@ -54,14 +55,14 @@ export function useBusinessConfig() {
       queryClient.invalidateQueries({ queryKey: ['business-config'] });
       toast.success('Configuração atualizada com sucesso');
     },
-    onError: (error: any) => {
-      toast.error('Erro ao atualizar configuração: ' + (error.message || 'Erro desconhecido'));
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao atualizar configuração');
     }
   });
 
-  const getConfig = useCallback((key: string, defaultValue: any) => {
+  const getConfig = useCallback(<T = BusinessConfigValue>(key: string, defaultValue: T): T => {
     if (!configQuery.data) return defaultValue;
-    return configQuery.data.map.get(key) ?? defaultValue;
+    return (configQuery.data.map.get(key) as T | undefined) ?? defaultValue;
   }, [configQuery.data]);
 
   return {
