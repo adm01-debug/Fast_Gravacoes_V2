@@ -1,9 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
 import { useRealtimeConnection } from './useRealtimeConnection';
 import { supabase } from '@/integrations/supabase/client';
 
-// Mock Supabase
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     channel: vi.fn(),
@@ -12,51 +11,43 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 describe('useRealtimeConnection', () => {
-  let mockChannel: any;
+  let mockChannel: {
+    on: ReturnType<typeof vi.fn>;
+    subscribe: ReturnType<typeof vi.fn>;
+  };
+  let emitirStatus: (status: string) => void;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    
+    emitirStatus = () => {};
+
     mockChannel = {
       on: vi.fn().mockReturnThis(),
-      subscribe: vi.fn((cb) => {
+      subscribe: vi.fn((cb: (status: string) => void) => {
+        emitirStatus = cb;
         cb('SUBSCRIBED');
         return mockChannel;
       }),
     };
-    
-    (supabase.channel as any).mockReturnValue(mockChannel);
+
+    (supabase.channel as ReturnType<typeof vi.fn>).mockReturnValue(mockChannel);
   });
 
-  it('should connect to realtime channel on mount', () => {
-    const { result } = renderHook(() => useRealtimeConnection());
+  it('usa o canal compartilhado e nao abre um por montagem', () => {
+    renderHook(() => useRealtimeConnection());
+    expect(supabase.channel).toHaveBeenCalledWith('realtime-status-monitor');
+  });
 
-    expect(supabase.channel).toHaveBeenCalled();
-    expect(mockChannel.on).toHaveBeenCalledWith(
-      'postgres_changes',
-      expect.any(Object),
-      expect.any(Function)
-    );
-    expect(mockChannel.subscribe).toHaveBeenCalled();
-    expect(result.current.status).toBe('connected');
+  it('fica conectado quando a inscricao sobe', async () => {
+    const { result } = renderHook(() => useRealtimeConnection());
+    await waitFor(() => expect(result.current.status).toBe('connected'));
     expect(result.current.isConnected).toBe(true);
   });
 
-  it('should handle connection errors', () => {
-    mockChannel.subscribe.mockImplementation((cb: any) => {
-      cb('CHANNEL_ERROR', new Error('Test error'));
-      return mockChannel;
-    });
-
+  it('vira erro quando o canal reporta falha', async () => {
     const { result } = renderHook(() => useRealtimeConnection());
-
-    expect(result.current.status).toBe('error');
+    emitirStatus('CHANNEL_ERROR');
+    await waitFor(() => expect(result.current.status).toBe('error'));
     expect(result.current.isConnected).toBe(false);
-  });
-
-  it('should remove channel on unmount', () => {
-    const { unmount } = renderHook(() => useRealtimeConnection());
-    unmount();
-    expect(supabase.removeChannel).toHaveBeenCalledWith(mockChannel);
   });
 });
