@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useMFA } from '@/features/auth';
-import { useReauth } from '@/contexts/ReauthContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -21,28 +20,19 @@ import { MFAEnroll } from './MFAEnroll';
 
 export function MFASettings() {
   const { factors, isLoading, isMFAEnabled, unenroll, refreshFactors } = useMFA();
-    const { requireReauth } = useReauth();
   const [factorToRemove, setFactorToRemove] = useState<string | null>(null);
   const [isRemoving, setIsRemoving] = useState(false);
 
-    const removeFactor = async (factorId: string) => {
+  const handleRemove = async () => {
+    if (!factorToRemove) return;
+
     setIsRemoving(true);
-      const success = await unenroll(factorId);
+    const success = await unenroll(factorToRemove);
     if (success) {
       setFactorToRemove(null);
     }
     setIsRemoving(false);
   };
-
-    const handleRemove = () => {
-      if (!factorToRemove) return;
-      const factorId = factorToRemove;
-      // Remover o autenticador tira uma camada de proteção da conta: exige a senha
-      // do dono, não só a sessão aberta neste computador (AUT-10).
-      requireReauth('disable_mfa', () => {
-        void removeFactor(factorId);
-      });
-    };
 
   if (isLoading) {
     return (
@@ -68,8 +58,8 @@ export function MFASettings() {
                   <ShieldCheck className="h-6 w-6 text-green-500" />
                 </div>
               ) : (
-                <div className="p-2 rounded-full bg-warning/10">
-                  <ShieldOff className="h-6 w-6 text-warning" />
+                <div className="p-2 rounded-full bg-amber-500/10">
+                  <ShieldOff className="h-6 w-6 text-amber-500" />
                 </div>
               )}
               <div>
@@ -121,7 +111,7 @@ export function MFASettings() {
                     size="icon"
                     className="text-destructive hover:text-destructive hover:bg-destructive/10"
                     onClick={() => setFactorToRemove(factor.id)}
-                   aria-label="Excluir">
+                  >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
