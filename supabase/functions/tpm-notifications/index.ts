@@ -4,7 +4,7 @@ import { requireCronSecret } from '../_shared/cronAuth.ts'
 import { processarItemDaFila } from './queueProcessor.ts'
 import { planejarItemTpm, type TemplatePublicado } from './agendamento.ts'
 
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 
 // Teto de tentativas da fila: parametro de negocio, nao numero fixo no meio da
 // consulta (etapa 133). Precedencia: business_config.tpm_notification_max_retries
@@ -109,8 +109,9 @@ export const JANELA_DEDUPE_MS = 24 * 60 * 60 * 1000
 // do módulo não pode abrir socket (etapa 208), por isso o guarda.
 if (import.meta.main) {
   serve(async (req) => {
-    const preflight = handleCorsPreflight(req)
-    if (preflight) return preflight
+    if (req.method === 'OPTIONS') {
+      return new Response('ok', { headers: getCorsHeaders(req) })
+    }
 
     // Internal/cron-only — no frontend caller. Fail closed.
     const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders: getCorsHeaders(req) })
