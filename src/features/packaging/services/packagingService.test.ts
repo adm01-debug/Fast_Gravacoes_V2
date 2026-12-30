@@ -31,7 +31,11 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
+// A.1.11: a foto e recomprimida antes de subir.
+vi.mock('@/lib/imageCompression', () => ({ compressImage: vi.fn(async (f: File) => f) }));
+
 import { packagingService, MAX_DEFECT_PHOTO_BYTES } from './packagingService';
+import { compressImage } from '@/lib/imageCompression';
 
 function fileFromBytes(name: string, bytes: number[], type = 'image/jpeg') {
   return new File([new Uint8Array(bytes)], name, { type });
@@ -250,5 +254,25 @@ describe('packagingService.bulkAssign (A.7.9/A.7.19)', () => {
   it('nao chama o banco quando a lista vem vazia', async () => {
     await expect(packagingService.bulkAssign([], 'user-2')).resolves.toBe(0);
     expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe('A.1.11 ? foto de defeito recomprimida antes do envio', () => {
+  beforeEach(() => {
+    upload.mockReset().mockResolvedValue({ error: null });
+    vi.mocked(compressImage).mockClear();
+  });
+
+  it('comprime o arquivo e sobe a versao comprimida', async () => {
+    const original = fileFromBytes('defeito.png', PNG_HEADER);
+    const comprimida = new File([new Uint8Array(PNG_HEADER)], 'defeito.jpg', { type: 'image/jpeg' });
+    vi.mocked(compressImage).mockResolvedValueOnce(comprimida);
+
+    const path = await packagingService.uploadDefectPhoto('task-1', original);
+
+    expect(vi.mocked(compressImage)).toHaveBeenCalledWith(original);
+    expect(upload.mock.calls[0][1]).toBe(comprimida);
+    // Extensao derivada do tipo da versao comprimida, nao do nome original.
+    expect(path).toMatch(/\.jpg$/);
   });
 });
