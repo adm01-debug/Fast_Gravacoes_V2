@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-12-26",
+  "metrics": {
+    "unresolved_relations": 5333,
+    "parallel_relation_groups": 1614
+  },
+  "exceptions": [],
+  "notes": "Baseline do snapshot all revisado em 2026-12-26 sobre main 08e39e9c mais os testes novos desta revisão: 2.438 arquivos, 48.174 relações brutas, 5.333 endpoints não resolvidos e 1.614 grupos paralelos. A anterior (2026-10-05, 3.415/490) era de 1.277 arquivos e 22.674 relações: o corpus quase dobrou (462 migrations hoje) e a taxa de endpoints não resolvidos caiu de 15% para 11%. A de grupos paralelos subiu de 2,2% para 3,4% das relações brutas e não foi investigada grupo a grupo. O modo report é deliberadamente não bloqueante até haver validação no CI remoto. Para exceção, documente métrica, motivo, responsável e expires_on ISO-8601."
+}
