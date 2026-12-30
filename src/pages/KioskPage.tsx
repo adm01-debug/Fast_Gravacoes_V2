@@ -2,26 +2,24 @@ import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { KioskMode } from "@/components/kiosk/KioskMode";
 import { useSchedulingData } from "@/features/jobs";
-import { useUpdateJobStatus } from "@/features/jobs";
 import { notifyStatusChange } from "@/features/notifications";
 import { logger } from "@/lib/logger";
 import { useAuth } from "@/features/auth";
 import { ProductionRegistrationModal } from "@/components/operator/ProductionRegistrationModal";
-import { useOfflineSync } from "@/hooks/useOfflineSync";
+import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, RefreshCw, CloudOff } from "lucide-react";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
-import { logger } from "@/lib/logger";
 
 export default function KioskPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
   const { jobs, refetchAll, isLoading, getTechniqueById, getMachineById } = useSchedulingData();
-  const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSync();
+  const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSyncContext();
 
-  const [selectedMachineId, setSelectedMachineId] = useState<string | null>(null);
+  const [selectedMachineId] = useState<string | null>(null);
   const [productionJobId, setProductionJobId] = useState<string | null>(null);
   const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
 
