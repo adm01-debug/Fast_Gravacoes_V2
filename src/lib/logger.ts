@@ -251,7 +251,7 @@ function redactString(value: string): string {
   return out;
 }
 
-export function redactUrl(url: string): string {
+function redactUrl(url: string): string {
   try {
     const parsed = new URL(url);
     return `${parsed.origin}${parsed.pathname}`;
