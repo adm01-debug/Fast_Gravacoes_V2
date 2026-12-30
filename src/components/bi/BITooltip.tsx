@@ -2,12 +2,7 @@ import { cn } from '@/lib/utils';
 
 interface BITooltipProps {
   active?: boolean;
-  payload?: Array<{
-    value: number;
-    name: string;
-    color: string;
-    [key: string]: any;
-  }>;
+  payload?: any[];
   label?: string;
   prefix?: string;
   showPercentage?: boolean;

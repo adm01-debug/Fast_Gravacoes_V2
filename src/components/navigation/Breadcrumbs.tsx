@@ -137,7 +137,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
       <nav
         aria-label="Breadcrumb"
         className={cn(
-          "flex items-center gap-2 text-sm text-muted-foreground no-export animate-in fade-in slide-in-from-left-2 duration-500 ease-out",
+          "flex items-center gap-2 text-sm text-muted-foreground no-export animate-in fade-in slide-in-from-left-4 duration-300",
           className
         )}
       >
