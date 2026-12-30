@@ -1,8 +1,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Activity, BarChart2, Plus, Sparkles, TrendingUp, Info, Target } from 'lucide-react';
+import { Activity, BarChart2, Plus, Sparkles, TrendingUp, History, Info, Target } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, ComposedChart } from '@/lib/recharts';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, ComposedChart, Area } from 'recharts';
 import { SPCParameter } from '@/features/analytics/hooks/useSPC';
 import { cn } from '@/lib/utils';
 
@@ -116,30 +116,6 @@ export function SPCControlChart({ selectedParameter, chartData, capability, onCa
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
-        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-            Ver dados em tabela
-          </summary>
-          <div className="overflow-x-auto px-3 pb-3">
-            <table className="w-full text-[10px]">
-              <thead>
-                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Amostra</th><th scope="col" className="py-1 text-right">Média</th><th scope="col" className="py-1 text-right">Amplitude</th><th scope="col" className="py-1 text-right">LSC</th><th scope="col" className="py-1 text-right">LIC</th></tr>
-              </thead>
-              <tbody>
-              {(chartData || []).map((d, i) => (
-                <tr key={`tab-${i}`} className="border-t border-white/5">
-                  <th scope="row" className="py-1 text-left font-bold">{d.sample}</th>
-                <td className="py-1 text-right">{d.mean}</td>
-                <td className="py-1 text-right">{d.range}</td>
-                <td className="py-1 text-right">{d.ucl ?? '-'}</td>
-                <td className="py-1 text-right">{d.lcl ?? '-'}</td>
-                </tr>
-              ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
 
             {capability && (
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -150,7 +126,7 @@ export function SPCControlChart({ selectedParameter, chartData, capability, onCa
                   <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mb-1">Cp (Potencial)</p>
                   <p className={cn(
                     "text-2xl font-black",
-                    capability.cp >= 1.33 ? "text-success" : capability.cp >= 1 ? "text-warning" : "text-red-500"
+                    capability.cp >= 1.33 ? "text-emerald-500" : capability.cp >= 1 ? "text-amber-500" : "text-red-500"
                   )}>{capability.cp.toFixed(2)}</p>
                 </div>
 
@@ -161,14 +137,14 @@ export function SPCControlChart({ selectedParameter, chartData, capability, onCa
                   <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mb-1">Cpk (Capabilidade)</p>
                   <p className={cn(
                     "text-2xl font-black",
-                    capability.cpk >= 1.33 ? "text-success" : capability.cpk >= 1 ? "text-warning" : "text-red-500"
+                    capability.cpk >= 1.33 ? "text-emerald-500" : capability.cpk >= 1 ? "text-amber-500" : "text-red-500"
                   )}>{capability.cpk.toFixed(2)}</p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-muted/30 border border-border/50">
                   <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mb-1">Média do Processo</p>
                   <p className="text-2xl font-black text-foreground">{capability.mean.toFixed(3)}</p>
-                  <p className="text-[11px] text-muted-foreground uppercase font-bold mt-1">Unidade: {selectedParameter.unit}</p>
+                  <p className="text-[9px] text-muted-foreground uppercase font-bold mt-1">Unidade: {selectedParameter.unit}</p>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-muted/30 border border-border/50">
@@ -178,13 +154,13 @@ export function SPCControlChart({ selectedParameter, chartData, capability, onCa
                    </div>
                    <Badge variant="outline" className={cn(
                      "text-[10px] font-black uppercase tracking-tight",
-                     capability.cpk >= 1.33 ? "text-success border-success/20 bg-success/5" :
-                     capability.cpk >= 1 ? "text-warning border-warning/20 bg-warning/5" :
+                     capability.cpk >= 1.33 ? "text-emerald-500 border-emerald-500/20 bg-emerald-500/5" :
+                     capability.cpk >= 1 ? "text-amber-500 border-amber-500/20 bg-amber-500/5" :
                      "text-red-500 border-red-500/20 bg-red-500/5"
                    )}>
                      {capability.performance}
                    </Badge>
-                   <p className="text-[11px] text-muted-foreground mt-2 italic font-medium">StdDev: {capability.stdDev.toFixed(4)}</p>
+                   <p className="text-[9px] text-muted-foreground mt-2 italic font-medium">StdDev: {capability.stdDev.toFixed(4)}</p>
                 </div>
               </div>
             )}
