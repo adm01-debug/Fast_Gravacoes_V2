@@ -213,15 +213,27 @@ export const useTechnicalSheetAudit = (sheetId: string | null) => {
       if (!sheetId) return [];
       const { data, error } = await supabase
         .from('technical_sheet_audit')
-        .select(`
-          *,
-          profiles:user_id (display_name, avatar_url)
-        `)
+        .select('*')
         .eq('technical_sheet_id', sheetId)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      return data;
+
+      const rows = data ?? [];
+      const userIds = [...new Set(rows.map((log) => log.user_id).filter((id): id is string => !!id))];
+      let profileMap = new Map<string, { id: string; full_name: string | null; avatar_url: string | null }>();
+      if (userIds.length > 0) {
+        const { data: profiles } = await supabase
+          .from('profiles')
+          .select('id, full_name, avatar_url')
+          .in('id', userIds);
+        profileMap = new Map(profiles?.map((p) => [p.id, p]) || []);
+      }
+
+      return rows.map((log) => ({
+        ...log,
+        profiles: log.user_id ? profileMap.get(log.user_id) ?? null : null,
+      }));
     },
     enabled: !!sheetId,
     staleTime: STALE_TIMES.DYNAMIC,

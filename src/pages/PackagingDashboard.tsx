@@ -15,7 +15,6 @@ import { PackagingSlaOverridesManager } from '@/features/packaging/components/Pa
 import { PackagingLeaderboard } from '@/features/packaging/components/PackagingLeaderboard';
 import { fetchPackagingManifest } from '@/features/packaging/hooks/usePackagingManifest';
 import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon, FileText as FileTextIcon, Printer as PrinterIcon, RotateCcw as RotateCcwIcon } from 'lucide-react';
-import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Toggle } from '@/components/ui/toggle';
 import { Badge } from '@/components/ui/badge';
@@ -31,8 +30,10 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
 import { packagingService, PACKAGING_QUEUE_LIMIT } from '@/features/packaging/services/packagingService';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function PackagingDashboard() {
+  usePageTitle("Manuseio e Embalagem — Fast Gravações", { "description": "Fila do setor de manuseio e embalagem: triagem de defeitos, registro de embalagem e liberação para expedição." });
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [overdueOnly, setOverdueOnly] = useLocalStorage<boolean>('packaging.filter.overdueOnly', false);
   const [mineOnly, setMineOnly] = useLocalStorage<boolean>('packaging.filter.mineOnly', false);
@@ -117,11 +118,6 @@ export default function PackagingDashboard() {
 
   return (
     <MainLayout>
-      <Helmet>
-        <title>Manuseio e Embalagem — Fast Gravações</title>
-        <meta name="description" content="Fila do setor de manuseio e embalagem: triagem de defeitos, registro de embalagem e liberação para expedição." />
-      </Helmet>
-
       <div className="container mx-auto px-4 py-6 space-y-6">
         <div className="flex items-center gap-3">
           <PackageIcon className="w-6 h-6 text-primary" />
