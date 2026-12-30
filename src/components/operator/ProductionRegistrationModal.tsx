@@ -35,7 +35,6 @@ import {
 import { FirstPieceModal } from '@/components/operator/FirstPieceModal';
 import { useRBAC } from '@/features/auth/hooks/useRBAC';
 import { usePrimeiraPeca } from '@/features/jobs/hooks/useFirstPieceApproval';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 // Campos que operadores podem atualizar (conforme RLS policy)
 
@@ -103,7 +102,6 @@ export function ProductionRegistrationModal({
   open,
   onOpenChange
 }: ProductionRegistrationModalProps) {
-  const { confirm } = useConfirmation();
   const [producedQuantity, setProducedQuantity] = useState<number>(0);
   const [lostPieces, setLostPieces] = useState<number>(0);
   const [notes, setNotes] = useState('');
@@ -205,15 +203,7 @@ export function ProductionRegistrationModal({
   // Tirar do array nao apagava nada: a foto continuava no balde privado
   // (production-photos nao tinha policy de DELETE, migration 20261206121500).
   const handleRemovePhoto = async (photo: string) => {
-    // A.18b.42: `window.confirm` bloqueia a thread e ignora o tema/dialogo do
-    // sistema; a exclusao definitiva no balde usa o mesmo dialogo das outras telas.
-    const ok = await confirm({
-      title: 'Excluir permanentemente esta foto?',
-      description: 'A imagem sai do armazenamento do servidor e do atendimento da OS. Nao ha como recuperar.',
-      confirmLabel: 'Excluir',
-      variant: 'destructive',
-    });
-    if (!ok) return;
+    if (!window.confirm('Excluir permanentemente esta foto do servidor?')) return;
     setRemovingPhoto(photo);
     try {
       await removeStoredFile(photo, 'production-photos');
