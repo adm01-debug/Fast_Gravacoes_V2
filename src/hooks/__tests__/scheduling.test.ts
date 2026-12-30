@@ -9,7 +9,7 @@ describe('Scheduling Conflict Detection Logic', () => {
   function detectConflicts(jobs: Array<{ id: string; machineId: string; date: string; startTime: string; endTime: string; status: string }>) {
     const activeStatuses = ['scheduled', 'ready', 'production'];
     const activeJobs = jobs.filter(j => activeStatuses.includes(j.status) && j.startTime && j.endTime && j.machineId);
-
+    
     const KEY_SEP = '|||';
     const byMachineDate = new Map<string, typeof activeJobs>();
     activeJobs.forEach(j => {
@@ -408,7 +408,7 @@ describe('Smart Sequencing - Color Grouping', () => {
     const optimized = optimizeSequence(jobs);
     // After grouping, same colors should be adjacent
     const colors = optimized.map(j => j.color);
-    expect(countColorChanges(colors.filter((c): c is string => c !== null))).toBeLessThanOrEqual(1);
+    expect(countColorChanges(colors)).toBeLessThanOrEqual(1);
   });
 
   it('preserves priority within color groups', () => {

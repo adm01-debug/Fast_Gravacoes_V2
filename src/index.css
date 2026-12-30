@@ -1,4 +1,5 @@
-/* Fonts loaded via <link> in index.html — do NOT duplicate with @import */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -12,8 +13,8 @@
     --safe-area-left: env(safe-area-inset-left, 0px);
     --safe-area-right: env(safe-area-inset-right, 0px);
 
-    /* ===== FONTS - Premium Typography ===== */
-    --font-sans: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    /* ===== FONTS - Enhanced Typography ===== */
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
@@ -33,33 +34,33 @@
     --pressed-overlay: 0 0% 0% / 0.08;
     --focus-ring-inset: inset 0 0 0 2px hsl(var(--ring));
 
-    /* ===== LIGHT THEME - Warm & Premium ===== */
-    --background: 30 20% 97%;
-    --foreground: 20 25% 12%;
+    /* ===== LIGHT THEME - Clean & Professional ===== */
+    --background: 220 20% 97%;
+    --foreground: 224 30% 15%;
 
     /* ===== CARDS ===== */
     --card: 0 0% 100%;
-    --card-foreground: 20 25% 12%;
-    --card-elevated: 30 15% 99%;
+    --card-foreground: 224 30% 15%;
+    --card-elevated: 0 0% 100%;
 
     /* ===== POPOVER/DIALOG ===== */
     --popover: 0 0% 100%;
-    --popover-foreground: 20 25% 12%;
+    --popover-foreground: 224 30% 15%;
 
-    /* ===== CORES PRIMÁRIAS - Laranja Premium ===== */
-    --primary: 24 95% 53%;
+    /* ===== CORES PRIMÁRIAS - Indigo Profissional ===== */
+    --primary: 234 89% 63%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 24 95% 60%;
+    --primary-glow: 234 89% 70%;
 
     /* ===== CORES SECUNDÁRIAS ===== */
-    --secondary: 30 15% 95%;
-    --secondary-foreground: 20 25% 25%;
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 224 30% 25%;
 
     /* ===== MUTED ===== */
-    --muted: 30 15% 95%;
-    --muted-foreground: 20 10% 50%;
+    --muted: 220 14% 96%;
+    --muted-foreground: 220 10% 50%;
 
-    /* ===== ACCENT - Roxo/Violet ===== */
+    /* ===== ACCENT - Violet suave ===== */
     --accent: 262 83% 96%;
     --accent-foreground: 262 83% 45%;
 
@@ -68,47 +69,26 @@
     --destructive-foreground: 0 0% 100%;
 
     /* ===== BORDAS E INPUTS ===== */
-    --border: 30 15% 90%;
-    --input: 30 15% 90%;
-    --ring: 24 95% 53%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 234 89% 63%;
 
     --radius: 0.75rem;
 
     /* ===== ESTADOS ===== */
     --success: 160 84% 39%;
     --success-foreground: 0 0% 100%;
-    --warning: 45 93% 47%;
-    --warning-foreground: 45 100% 15%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 38 92% 15%;
     --info: 206 100% 50%;
     --info-foreground: 0 0% 100%;
-    --danger: 0 72% 51%;
-    --danger-foreground: 0 0% 100%;
-
-    /* ===== INDICATORS ===== */
-    --indicator-success: 160 84% 39%;
-    --indicator-warning: 38 92% 50%;
-    --indicator-danger: 0 72% 51%;
-    --indicator-info: 206 100% 50%;
-    --indicator-neutral: 220 14% 50%;
-    
-    /* ===== PRIORITIES ===== */
-    --priority-urgent: 0 72% 51%;
-    --priority-high: 24 95% 53%;
-    --priority-medium: 38 92% 50%;
-    --priority-low: 160 84% 39%;
-
-    /* ===== ACCENTS ===== */
-    --accent-cyan: 192 91% 36%;
-    --accent-purple: 262 83% 58%;
-    --accent-orange: 24 95% 53%;
-    --accent-pink: 330 81% 60%;
 
     /* ===== SEMANTIC SURFACES ===== */
     --surface-success: 160 84% 95%;
-    --surface-warning: 45 93% 95%;
+    --surface-warning: 38 92% 95%;
     --surface-destructive: 0 72% 95%;
     --surface-info: 206 100% 95%;
-    --surface-muted: 30 15% 97%;
+    --surface-muted: 220 14% 97%;
 
     /* ===== GAMIFICAÇÃO ===== */
     --xp: 262 83% 58%;
@@ -128,127 +108,103 @@
 
     /* ===== ELEVAÇÃO ===== */
     --elevated: 0 0% 100%;
-    --elevated-hover: 30 15% 98%;
+    --elevated-hover: 220 14% 98%;
 
     /* ===== GLASS ===== */
     --glass-bg: 0 0% 100% / 0.8;
-    --glass-border: 30 15% 90% / 0.5;
+    --glass-border: 220 13% 91% / 0.5;
 
     /* ===== STATUS - Paleta Harmoniosa ===== */
-    --status-queue: 30 15% 95%;
-    --status-queue-foreground: 20 10% 45%;
+    --status-queue: 220 14% 95%;
+    --status-queue-foreground: 220 10% 45%;
     --status-ready: 160 84% 39%;
     --status-ready-foreground: 0 0% 100%;
-    --status-scheduled: 24 95% 53%;
+    --status-scheduled: 234 89% 63%;
     --status-scheduled-foreground: 0 0% 100%;
     --status-production: 262 83% 58%;
     --status-production-foreground: 0 0% 100%;
     --status-finished: 160 84% 39%;
     --status-finished-foreground: 0 0% 100%;
-    --status-paused: 45 93% 47%;
-    --status-paused-foreground: 45 100% 15%;
+    --status-paused: 38 92% 50%;
+    --status-paused-foreground: 38 92% 15%;
     --status-cancelled: 0 72% 51%;
     --status-cancelled-foreground: 0 0% 100%;
-    --status-delayed: 0 72% 55%;
+    --status-delayed: 24 95% 53%;
     --status-delayed-foreground: 0 0% 100%;
     --status-rework: 280 65% 60%;
     --status-rework-foreground: 0 0% 100%;
 
     /* ===== CHART ===== */
-    --chart-1: 24 95% 53%;
+    --chart-1: 234 89% 63%;
     --chart-2: 160 84% 39%;
     --chart-3: 262 83% 58%;
-    --chart-4: 45 93% 47%;
-    --chart-5: 206 100% 50%;
+    --chart-4: 38 92% 50%;
+    --chart-5: 24 95% 53%;
 
     /* ===== SIDEBAR ===== */
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 20 25% 25%;
-    --sidebar-primary: 24 95% 53%;
+    --sidebar-foreground: 224 30% 25%;
+    --sidebar-primary: 234 89% 63%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 262 83% 96%;
     --sidebar-accent-foreground: 262 83% 45%;
-    --sidebar-border: 30 15% 90%;
-    --sidebar-ring: 24 95% 53%;
-    --sidebar-muted: 30 15% 95%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 234 89% 63%;
+    --sidebar-muted: 220 14% 96%;
     --sidebar: 0 0% 100%;
 
     /* ===== GRADIENTS ===== */
-    --gradient-primary: linear-gradient(135deg, hsl(24 95% 53%), hsl(262 83% 58%));
-    --gradient-secondary: linear-gradient(135deg, hsl(30 15% 98%), hsl(30 15% 95%));
+    --gradient-primary: linear-gradient(135deg, hsl(234 89% 63%), hsl(262 83% 58%));
+    --gradient-secondary: linear-gradient(135deg, hsl(220 14% 98%), hsl(220 14% 96%));
     --gradient-success: linear-gradient(135deg, hsl(160 84% 39%), hsl(160 84% 45%));
-    --gradient-xp: linear-gradient(90deg, hsl(262 83% 58%), hsl(24 95% 53%));
+    --gradient-xp: linear-gradient(90deg, hsl(262 83% 58%), hsl(234 89% 63%));
     --gradient-gold: linear-gradient(135deg, hsl(45 93% 47%), hsl(38 92% 50%));
-    --gradient-hero: linear-gradient(135deg, hsl(24 95% 53% / 0.1), hsl(262 83% 58% / 0.1));
+    --gradient-hero: linear-gradient(135deg, hsl(234 89% 63% / 0.1), hsl(262 83% 58% / 0.1));
 
-    /* ===== SHADOWS - Warm & Modern ===== */
-    --shadow-xs: 0 1px 2px 0 hsl(20 25% 12% / 0.05);
-    --shadow-sm: 0 1px 3px 0 hsl(20 25% 12% / 0.08), 0 1px 2px -1px hsl(20 25% 12% / 0.06);
-    --shadow-md: 0 4px 6px -1px hsl(20 25% 12% / 0.08), 0 2px 4px -2px hsl(20 25% 12% / 0.06);
-    --shadow-lg: 0 10px 15px -3px hsl(20 25% 12% / 0.08), 0 4px 6px -4px hsl(20 25% 12% / 0.06);
-    --shadow-xl: 0 20px 25px -5px hsl(20 25% 12% / 0.1), 0 8px 10px -6px hsl(20 25% 12% / 0.08);
-    --shadow-2xl: 0 25px 50px -12px hsl(20 25% 12% / 0.2);
-    --shadow-glow-primary: 0 0 20px hsl(24 95% 53% / 0.3), 0 0 40px hsl(24 95% 53% / 0.1);
+    /* ===== SHADOWS - Soft & Modern ===== */
+    --shadow-xs: 0 1px 2px 0 hsl(224 30% 15% / 0.05);
+    --shadow-sm: 0 1px 3px 0 hsl(224 30% 15% / 0.1), 0 1px 2px -1px hsl(224 30% 15% / 0.1);
+    --shadow-md: 0 4px 6px -1px hsl(224 30% 15% / 0.1), 0 2px 4px -2px hsl(224 30% 15% / 0.1);
+    --shadow-lg: 0 10px 15px -3px hsl(224 30% 15% / 0.1), 0 4px 6px -4px hsl(224 30% 15% / 0.1);
+    --shadow-xl: 0 20px 25px -5px hsl(224 30% 15% / 0.1), 0 8px 10px -6px hsl(224 30% 15% / 0.1);
+    --shadow-2xl: 0 25px 50px -12px hsl(224 30% 15% / 0.25);
+    --shadow-glow-primary: 0 0 20px hsl(234 89% 63% / 0.25);
     --shadow-glow-success: 0 0 20px hsl(160 84% 39% / 0.25);
     --shadow: var(--shadow-md);
-    --shadow-2xs: 0 1px 1px 0 hsl(20 25% 12% / 0.03);
+    --shadow-2xs: 0 1px 1px 0 hsl(224 30% 15% / 0.03);
 
     --spacing: 0.25rem;
-    
-    /* ===== FOCUS VISIBLE ===== */
-    --ring-offset: 2px;
   }
 
   .dark {
-    /* ===== DARK THEME - Luxo Industrial ===== */
-    --background: 220 10% 5%;
-    --foreground: 210 15% 95%;
+    /* ===== DARK THEME - Elegant & Modern ===== */
+    --background: 224 30% 8%;
+    --foreground: 210 20% 98%;
 
     /* ===== CARDS ===== */
-    --card: 220 10% 10%;
-    --card-foreground: 210 15% 95%;
-    --card-elevated: 220 10% 12%;
+    --card: 224 30% 11%;
+    --card-foreground: 210 20% 98%;
+    --card-elevated: 224 30% 13%;
 
     /* ===== POPOVER/DIALOG ===== */
-    --popover: 220 10% 8%;
-    --popover-foreground: 210 15% 95%;
+    --popover: 224 30% 11%;
+    --popover-foreground: 210 20% 98%;
 
-    /* ===== CORES PRIMÁRIAS - Laranja Vibrante ===== */
-    --primary: 24 95% 55%;
+    /* ===== CORES PRIMÁRIAS ===== */
+    --primary: 234 89% 67%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 24 95% 65%;
+    --primary-glow: 234 89% 75%;
 
     /* ===== CORES SECUNDÁRIAS ===== */
-    --secondary: 220 10% 13%;
-    --secondary-foreground: 210 15% 90%;
+    --secondary: 224 30% 16%;
+    --secondary-foreground: 210 20% 90%;
 
     /* ===== MUTED ===== */
-    --muted: 220 10% 13%;
-    --muted-foreground: 220 8% 50%;
-    --danger: 0 72% 51%;
-    --danger-foreground: 0 0% 100%;
-
-    /* ===== INDICATORS (Dark) ===== */
-    --indicator-success: 160 84% 45%;
-    --indicator-warning: 38 92% 55%;
-    --indicator-danger: 0 72% 55%;
-    --indicator-info: 206 100% 60%;
-    --indicator-neutral: 220 10% 40%;
-    
-    /* ===== PRIORITIES (Dark) ===== */
-    --priority-urgent: 0 72% 55%;
-    --priority-high: 24 95% 58%;
-    --priority-medium: 38 92% 55%;
-    --priority-low: 160 84% 45%;
-
-    /* ===== ACCENTS (Dark) ===== */
-    --accent-cyan: 192 91% 45%;
-    --accent-purple: 262 83% 65%;
-    --accent-orange: 24 95% 58%;
-    --accent-pink: 330 81% 65%;
+    --muted: 224 30% 16%;
+    --muted-foreground: 215 15% 55%;
 
     /* ===== ACCENT ===== */
-    --accent: 262 60% 18%;
+    --accent: 262 60% 20%;
     --accent-foreground: 262 83% 75%;
 
     /* ===== DESTRUCTIVE ===== */
@@ -256,24 +212,24 @@
     --destructive-foreground: 0 0% 100%;
 
     /* ===== BORDAS E INPUTS ===== */
-    --border: 220 10% 18%;
-    --input: 220 10% 18%;
-    --ring: 24 95% 55%;
+    --border: 224 20% 20%;
+    --input: 224 20% 20%;
+    --ring: 234 89% 67%;
 
     /* ===== ESTADOS ===== */
     --success: 160 84% 45%;
     --success-foreground: 0 0% 100%;
-    --warning: 45 93% 55%;
-    --warning-foreground: 45 100% 10%;
+    --warning: 38 92% 55%;
+    --warning-foreground: 38 92% 10%;
     --info: 206 100% 60%;
     --info-foreground: 0 0% 100%;
 
     /* ===== SEMANTIC SURFACES (Dark) ===== */
-    --surface-success: 160 84% 12%;
-    --surface-warning: 45 93% 12%;
-    --surface-destructive: 0 72% 12%;
-    --surface-info: 206 100% 12%;
-    --surface-muted: 220 10% 9%;
+    --surface-success: 160 84% 15%;
+    --surface-warning: 38 92% 15%;
+    --surface-destructive: 0 72% 15%;
+    --surface-info: 206 100% 15%;
+    --surface-muted: 224 30% 12%;
 
     /* ===== INTERACTION OVERLAYS (Dark) ===== */
     --hover-overlay: 0 0% 100% / 0.04;
@@ -296,59 +252,59 @@
     --rank-bronze-foreground: 30 60% 95%;
 
     /* ===== ELEVAÇÃO ===== */
-    --elevated: 220 10% 11%;
-    --elevated-hover: 220 10% 15%;
+    --elevated: 224 30% 13%;
+    --elevated-hover: 224 30% 16%;
 
     /* ===== GLASS ===== */
-    --glass-bg: 220 10% 8% / 0.85;
-    --glass-border: 24 95% 55% / 0.12;
+    --glass-bg: 224 30% 11% / 0.9;
+    --glass-border: 224 20% 25% / 0.5;
 
     /* ===== STATUS ===== */
-    --status-queue: 220 10% 13%;
-    --status-queue-foreground: 220 8% 60%;
+    --status-queue: 224 30% 16%;
+    --status-queue-foreground: 215 15% 60%;
     --status-ready: 160 84% 45%;
     --status-ready-foreground: 0 0% 100%;
-    --status-scheduled: 24 95% 55%;
+    --status-scheduled: 234 89% 67%;
     --status-scheduled-foreground: 0 0% 100%;
     --status-production: 262 83% 65%;
     --status-production-foreground: 0 0% 100%;
     --status-finished: 160 84% 45%;
     --status-finished-foreground: 0 0% 100%;
-    --status-paused: 45 93% 55%;
-    --status-paused-foreground: 45 100% 10%;
+    --status-paused: 38 92% 55%;
+    --status-paused-foreground: 38 92% 10%;
     --status-cancelled: 0 72% 55%;
     --status-cancelled-foreground: 0 0% 100%;
-    --status-delayed: 0 72% 58%;
+    --status-delayed: 24 95% 58%;
     --status-delayed-foreground: 0 0% 100%;
     --status-rework: 280 65% 65%;
     --status-rework-foreground: 0 0% 100%;
 
     /* ===== CHART ===== */
-    --chart-1: 24 95% 55%;
+    --chart-1: 234 89% 67%;
     --chart-2: 160 84% 45%;
     --chart-3: 262 83% 65%;
-    --chart-4: 45 93% 55%;
-    --chart-5: 206 100% 60%;
+    --chart-4: 38 92% 55%;
+    --chart-5: 24 95% 58%;
 
     /* ===== SIDEBAR ===== */
-    --sidebar-background: 220 10% 6%;
-    --sidebar-foreground: 210 15% 90%;
-    --sidebar-primary: 24 95% 55%;
+    --sidebar-background: 224 30% 10%;
+    --sidebar-foreground: 210 20% 90%;
+    --sidebar-primary: 234 89% 67%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 262 83% 58% / 0.15;
+    --sidebar-accent: 262 60% 20%;
     --sidebar-accent-foreground: 262 83% 75%;
-    --sidebar-border: 220 10% 13%;
-    --sidebar-ring: 24 95% 55%;
-    --sidebar-muted: 220 10% 11%;
-    --sidebar: 220 10% 5%;
+    --sidebar-border: 224 20% 18%;
+    --sidebar-ring: 234 89% 67%;
+    --sidebar-muted: 224 30% 16%;
+    --sidebar: 224 30% 8%;
 
     /* ===== GRADIENTS ===== */
-    --gradient-primary: linear-gradient(135deg, hsl(24 95% 55%), hsl(262 83% 55%));
-    --gradient-secondary: linear-gradient(135deg, hsl(220 10% 13%), hsl(220 10% 9%));
+    --gradient-primary: linear-gradient(135deg, hsl(234 89% 67%), hsl(262 83% 65%));
+    --gradient-secondary: linear-gradient(135deg, hsl(224 30% 16%), hsl(224 30% 13%));
     --gradient-success: linear-gradient(135deg, hsl(160 84% 45%), hsl(160 84% 50%));
-    --gradient-xp: linear-gradient(90deg, hsl(262 83% 65%), hsl(24 95% 55%));
+    --gradient-xp: linear-gradient(90deg, hsl(262 83% 65%), hsl(234 89% 67%));
     --gradient-gold: linear-gradient(135deg, hsl(45 93% 55%), hsl(38 92% 50%));
-    --gradient-hero: linear-gradient(135deg, hsl(24 95% 55% / 0.12), hsl(262 83% 55% / 0.08));
+    --gradient-hero: linear-gradient(135deg, hsl(234 89% 67% / 0.15), hsl(262 83% 65% / 0.15));
 
     /* ===== SHADOWS ===== */
     --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.3);
@@ -357,7 +313,7 @@
     --shadow-lg: 0 10px 15px -3px hsl(0 0% 0% / 0.4), 0 4px 6px -4px hsl(0 0% 0% / 0.3);
     --shadow-xl: 0 20px 25px -5px hsl(0 0% 0% / 0.4), 0 8px 10px -6px hsl(0 0% 0% / 0.3);
     --shadow-2xl: 0 25px 50px -12px hsl(0 0% 0% / 0.6);
-    --shadow-glow-primary: 0 0 25px hsl(24 95% 55% / 0.35), 0 0 50px hsl(24 95% 55% / 0.1);
+    --shadow-glow-primary: 0 0 25px hsl(234 89% 67% / 0.35);
     --shadow-glow-success: 0 0 25px hsl(160 84% 45% / 0.3);
     --shadow: var(--shadow-md);
     --shadow-2xs: 0 1px 1px 0 hsl(0 0% 0% / 0.2);
@@ -370,7 +326,7 @@
       --foreground: 0 0% 0%;
       --card: 0 0% 100%;
       --card-foreground: 0 0% 0%;
-      --primary: 24 100% 40%;
+      --primary: 234 100% 40%;
       --primary-foreground: 0 0% 100%;
       --secondary: 0 0% 95%;
       --secondary-foreground: 0 0% 0%;
@@ -380,9 +336,9 @@
       --accent-foreground: 0 0% 100%;
       --border: 0 0% 0%;
       --input: 0 0% 0%;
-      --ring: 24 100% 40%;
+      --ring: 234 100% 40%;
       --success: 160 100% 25%;
-      --warning: 45 100% 35%;
+      --warning: 38 100% 35%;
       --destructive: 0 100% 40%;
     }
 
@@ -391,7 +347,7 @@
       --foreground: 0 0% 100%;
       --card: 0 0% 5%;
       --card-foreground: 0 0% 100%;
-      --primary: 24 100% 60%;
+      --primary: 234 100% 70%;
       --primary-foreground: 0 0% 0%;
       --secondary: 0 0% 15%;
       --secondary-foreground: 0 0% 100%;
@@ -401,35 +357,11 @@
       --accent-foreground: 0 0% 0%;
       --border: 0 0% 100%;
       --input: 0 0% 100%;
-      --ring: 24 100% 60%;
+      --ring: 234 100% 70%;
       --success: 160 100% 50%;
-      --warning: 45 100% 55%;
+      --warning: 38 100% 55%;
       --destructive: 0 100% 60%;
     }
-  }
-
-  /* ===== AMOLED BLACK MODE - Pure black for OLED power saving ===== */
-  .dark.amoled {
-    --background: 0 0% 0%;
-    --foreground: 210 15% 95%;
-    --card: 0 0% 3%;
-    --card-foreground: 210 15% 95%;
-    --card-elevated: 0 0% 5%;
-    --popover: 0 0% 3%;
-    --popover-foreground: 210 15% 95%;
-    --secondary: 0 0% 6%;
-    --secondary-foreground: 210 15% 90%;
-    --muted: 0 0% 6%;
-    --muted-foreground: 220 8% 50%;
-    --border: 0 0% 10%;
-    --input: 0 0% 10%;
-    --elevated: 0 0% 5%;
-    --elevated-hover: 0 0% 8%;
-    --surface-muted: 0 0% 3%;
-    --sidebar-background: 0 0% 0%;
-    --sidebar: 0 0% 0%;
-    --sidebar-muted: 0 0% 5%;
-    --sidebar-border: 0 0% 10%;
   }
 }
 
@@ -438,20 +370,6 @@
     @apply border-border;
     /* Disable tap highlight on touch devices */
     -webkit-tap-highlight-color: transparent;
-  }
-
-  *:focus-visible {
-    outline: 3px solid hsl(var(--primary));
-    outline-offset: 3px;
-    box-shadow: 0 0 0 4px hsl(var(--primary) / 0.2);
-  }
-
-  /* Zebra Striping for Tables */
-  .table-zebra tr:nth-child(even) {
-    background-color: hsl(var(--muted) / 0.4);
-  }
-  .dark .table-zebra tr:nth-child(even) {
-    background-color: hsl(var(--muted) / 0.1);
   }
 
   html {
@@ -503,18 +421,17 @@
   }
 
   h1 {
-    font-size: clamp(1.75rem, 1.2rem + 1.5vw, 2.5rem);
-    @apply font-bold;
+    @apply text-3xl md:text-4xl font-bold;
     letter-spacing: -0.025em;
   }
 
   h2 {
-    font-size: clamp(1.5rem, 1rem + 1.2vw, 2rem);
+    @apply text-2xl md:text-3xl;
     letter-spacing: -0.02em;
   }
 
   h3 {
-    font-size: clamp(1.25rem, 0.9rem + 0.8vw, 1.5rem);
+    @apply text-xl md:text-2xl;
   }
 
   h4, h5, h6 {
@@ -564,12 +481,6 @@
   /* ===== GRADIENT BACKGROUNDS ===== */
   .gradient-primary {
     background: var(--gradient-primary);
-    box-shadow: 0 4px 15px hsl(24 95% 53% / 0.3), 0 1px 3px hsl(24 95% 53% / 0.2);
-    transition: box-shadow 0.3s ease, transform 0.2s ease;
-  }
-
-  .gradient-primary:hover {
-    box-shadow: 0 6px 25px hsl(24 95% 53% / 0.45), 0 2px 6px hsl(24 95% 53% / 0.3);
   }
 
   .gradient-secondary {
@@ -622,26 +533,13 @@
 
   /* ===== GLASS MORPHISM ===== */
   .glass {
-    @apply backdrop-blur-xl border;
+    @apply backdrop-blur-xl border border-border/50;
     background: hsl(var(--glass-bg));
-    border-color: hsl(var(--glass-border));
   }
 
   .glass-card {
-    @apply rounded-xl p-6 backdrop-blur-xl border;
+    @apply rounded-xl p-6 backdrop-blur-xl border border-border/50;
     background: hsl(var(--glass-bg));
-    border-color: hsl(var(--glass-border));
-    box-shadow: var(--shadow-sm);
-  }
-
-  .dark .glass-card {
-    border-color: hsl(var(--border) / 0.65);
-    box-shadow: var(--shadow-sm), inset 0 1px 0 0 hsl(0 0% 100% / 0.03);
-  }
-
-  .dark .glass-card:hover {
-    border-color: hsl(var(--border) / 0.9);
-    box-shadow: var(--shadow-md), 0 0 24px hsl(220 30% 8% / 0.18);
   }
 
   /* ===== CARD STYLES ===== */
@@ -666,13 +564,12 @@
 
   .card-interactive:hover {
     @apply border-primary/30 -translate-y-0.5;
-    box-shadow: var(--shadow-lg), 0 0 20px hsl(24 95% 55% / 0.08);
+    box-shadow: var(--shadow-lg);
   }
 
   .card-glass {
-    @apply rounded-xl p-6 backdrop-blur-xl border transition-all duration-200;
+    @apply rounded-xl p-6 backdrop-blur-xl border border-border/50 transition-all duration-200;
     background: hsl(var(--glass-bg));
-    border-color: hsl(var(--glass-border));
     box-shadow: var(--shadow-sm);
   }
 
@@ -686,7 +583,7 @@
     background: linear-gradient(
       90deg,
       transparent,
-      hsl(var(--primary) / 0.08),
+      hsl(var(--primary) / 0.05),
       transparent
     );
   }
@@ -1372,35 +1269,4 @@
     @apply overflow-auto overscroll-contain;
     -webkit-overflow-scrolling: touch;
   }
-}
-
-/* ===== OPERATOR VIEW ANIMATIONS ===== */
-@keyframes pulse-border {
-  0%, 100% { border-color: hsl(var(--status-production) / 0.3); }
-  50% { border-color: hsl(var(--status-production) / 0.7); box-shadow: 0 0 12px hsl(var(--status-production) / 0.15); }
-}
-
-.animate-pulse-border {
-  animation: pulse-border 2s ease-in-out infinite;
-}
-
-/* Custom scrollbar for small containers */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 4px;
-}
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: hsl(var(--primary) / 0.2);
-  border-radius: 10px;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--primary) / 0.4);
-}
-
-*:focus-visible {
-  outline: 2px solid hsl(var(--primary)) !important;
-  outline-offset: 2px !important;
-  box-shadow: 0 0 0 4px hsl(var(--primary) / 0.2) !important;
 }

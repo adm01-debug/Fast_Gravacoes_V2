@@ -1,3 +1,5 @@
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { DbJob } from '@/hooks/useJobs';
@@ -12,9 +14,7 @@ export interface ShiftReportData {
   techniques: DbTechnique[];
 }
 
-export async function exportShiftReportPDF(data: ShiftReportData): Promise<void> {
-  const { default: jsPDF } = await import('jspdf');
-  const { default: autoTable } = await import('jspdf-autotable');
+export function exportShiftReportPDF(data: ShiftReportData): void {
   const { shiftName, shiftStart, shiftEnd, jobs, machines, techniques } = data;
 
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
