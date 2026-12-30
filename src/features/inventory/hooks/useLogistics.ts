@@ -62,11 +62,7 @@ export function useLogistics() {
   });
 
   const createShipment = useMutation({
-    mutationFn: async (input: Partial<DbShipment>) => {
-      // Strip joined relation fields — they are not columns on `shipments`.
-      const { provider, job, ...data } = input;
-      void provider;
-      void job;
+    mutationFn: async (data: Partial<DbShipment>) => {
       const { data: shipment, error } = await supabase
         .from('shipments')
         .insert(data)
@@ -99,11 +95,7 @@ export function useLogistics() {
   });
 
   const updateShipment = useMutation({
-    mutationFn: async ({ id, data: input }: { id: string; data: Partial<DbShipment> }) => {
-      // Strip joined relation fields — they are not columns on `shipments`.
-      const { provider, job, ...data } = input;
-      void provider;
-      void job;
+    mutationFn: async ({ id, data }: { id: string; data: Partial<DbShipment> }) => {
       const { error } = await supabase
         .from('shipments')
         .update(data)
