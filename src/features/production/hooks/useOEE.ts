@@ -2,9 +2,14 @@ import { useMemo } from 'react';
 import { useSchedulingData } from '@/features/jobs';
 import { useBusinessConfig } from '@/features/admin';
 import { startOfDay, endOfDay, subDays, differenceInMinutes, parseISO, isWithinInterval, isValid } from 'date-fns';
+import { toZonedTime } from 'date-fns-tz';
+import { logger } from '@/lib/logger';
+import { calculateRealOEE } from '@/features/production/services/oeeCalculations';
+
+const SP_TIMEZONE = 'America/Sao_Paulo';
 
 // Data validation helpers
-function isValidDate(dateStr: string | null | undefined): boolean {
+function isValidDate(dateStr: string | null | undefined): dateStr is string {
   if (!dateStr) return false;
   try {
     const date = parseISO(dateStr);
@@ -14,10 +19,15 @@ function isValidDate(dateStr: string | null | undefined): boolean {
   }
 }
 
+
 function sanitizeNumber(value: unknown, fallback = 0): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
   return Math.max(0, value);
 }
+
+/** Narrowing helper — invariante já garantida pelo filtro `isValidDate` acima. */
+const asStr = (v: string | null | undefined): string => (v ?? '') as string;
+
 
 export interface MachineOEE {
   machineId: string;
@@ -109,7 +119,7 @@ export interface OEEData {
   maintenanceAlerts: {
     machineId: string;
     machineName: string;
-    type: 'performance' | 'quality' | 'availability';
+    type: 'performance' | 'quality' | 'availability' | string;
     severity: 'high' | 'medium' | 'low';
     message: string;
     trend: number;
@@ -140,6 +150,15 @@ export interface OEEData {
 
 export const WORLD_CLASS_OEE = 85;
 
+// Static studio→technique mapping — module scope keeps it referentially stable.
+const STUDIOS_MAP = [
+  { id: 'serigrafia_textil', name: 'Studio Serigrafia Têxtil', techniques: ['serigrafia'] },
+  { id: 'serigrafia_cilindrica', name: 'Studio Serigrafia Cilíndrica', techniques: ['serigrafia'] },
+  { id: 'serigrafia_vinilica', name: 'Studio Serigrafia Vinílica', techniques: ['serigrafia'] },
+  { id: 'personalizacao_uv', name: 'Studio UV Premium', techniques: ['digital_uv', 'uv'] },
+  { id: 'laser', name: 'Studio Laser Precision', techniques: ['laser'] }
+];
+
 export function classifyOEE(oee: number): MachineOEE['oeeClass'] {
   if (oee >= 85) return 'world-class';
   if (oee >= 75) return 'excellent';
@@ -167,18 +186,10 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     const hours = getConfig('operating_hours', { start: '07:00', end: '18:00' });
     const startParts = (hours.start || '07:00').split(':');
     const endParts = (hours.end || '18:00').split(':');
-    const startMin = parseInt(startParts[0]) * 60 + parseInt(startParts[1]);
-    const endMin = parseInt(endParts[0]) * 60 + parseInt(endParts[1]);
+    const startMin = parseInt(startParts[0], 10) * 60 + parseInt(startParts[1], 10);
+    const endMin = parseInt(endParts[0], 10) * 60 + parseInt(endParts[1], 10);
     return Math.max(60, endMin - startMin);
   }, [getConfig]);
-
-  const STUDIOS_MAP = [
-    { id: 'serigrafia_textil', name: 'Studio Serigrafia Têxtil', techniques: ['serigrafia'] },
-    { id: 'serigrafia_cilindrica', name: 'Studio Serigrafia Cilíndrica', techniques: ['serigrafia'] },
-    { id: 'serigrafia_vinilica', name: 'Studio Serigrafia Vinílica', techniques: ['serigrafia'] },
-    { id: 'personalizacao_uv', name: 'Studio UV Premium', techniques: ['digital_uv', 'uv'] },
-    { id: 'laser', name: 'Studio Laser Precision', techniques: ['laser'] }
-  ];
 
   const data = useMemo<OEEData | null>(() => {
     if (!jobs || !machines || !techniques) return null;
@@ -188,8 +199,8 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     const startDate = filters?.startDate || startOfDay(subDays(now, validDaysBack));
     const endDate = filters?.endDate || endOfDay(now);
 
-    const previousStartDate = startOfDay(subDays(startDate, daysBack));
-    const previousEndDate = startOfDay(startDate);
+    const previousStartDate = startOfDay(subDays(startDate, comparisonDaysBack));
+    const previousEndDate = new Date(startOfDay(startDate).getTime() - 1);
 
     const allRelevantJobs = jobs.filter(job => {
       if (filters?.machineId && job.machine_id !== filters.machineId) return false;
@@ -200,12 +211,12 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     });
 
     const periodJobs = allRelevantJobs.filter(job => {
-      const endTime = parseISO(job.actual_end_time!);
+      const endTime = parseISO(asStr(job.actual_end_time));
       return isWithinInterval(endTime, { start: startDate, end: endDate });
     });
 
     const prevPeriodJobs = allRelevantJobs.filter(job => {
-      const endTime = parseISO(job.actual_end_time!);
+      const endTime = parseISO(asStr(job.actual_end_time));
       return isWithinInterval(endTime, { start: previousStartDate, end: previousEndDate });
     });
 
@@ -214,19 +225,24 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       for (const job of jobList) {
         if (isValidDate(job.actual_start_time) && isValidDate(job.actual_end_time)) {
           try { 
-            const start = parseISO(job.actual_start_time!);
-            const end = parseISO(job.actual_end_time!);
-            actual += differenceInMinutes(end, start); 
-          } catch {}
+            const start = parseISO(asStr(job.actual_start_time));
+            const end = parseISO(asStr(job.actual_end_time));
+            actual += differenceInMinutes(end, start);
+          } catch {
+            // Datas já validadas acima; ignora qualquer falha residual de parse.
+          }
         }
         estimated += sanitizeNumber(job.estimated_duration || 60);
-        produced += sanitizeNumber(job.produced_quantity ?? job.quantity);
+        // Null produced_quantity means "not recorded", not "fully produced as
+        // ordered" — falling back to job.quantity fabricated 100% output with
+        // zero loss for finished jobs whose production was never logged.
+        produced += sanitizeNumber(job.produced_quantity ?? 0);
         lost += sanitizeNumber(job.lost_pieces);
       }
       const planned = Math.max(machineDays * plannedMinPerDay, estimated);
       const avail = planned > 0 ? Math.min(100, (actual / planned) * 100) : 100;
       const perf = actual > 0 ? Math.min(100, (estimated / actual) * 100) : 100;
-      const qual = produced > 0 ? Math.min(100, ((produced - lost) / produced) * 100) : 100;
+      const qual = produced > 0 ? Math.max(0, Math.min(100, ((produced - lost) / produced) * 100)) : 100;
       const oee = (avail / 100) * (perf / 100) * (qual / 100) * 100;
       return { oee, avail, perf, qual, actual, estimated, produced, lost, planned };
     };
@@ -239,8 +255,8 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       const machineJobs = periodJobs.filter(j => j.machine_id === machine.id);
       const prevMachineJobs = prevPeriodJobs.filter(j => j.machine_id === machine.id);
 
-      const daysWithJobs = new Set(machineJobs.map(j => startOfDay(parseISO(j.actual_end_time!)).toISOString())).size || 1;
-      const prevDaysWithJobs = new Set(prevMachineJobs.map(j => startOfDay(parseISO(j.actual_end_time!)).toISOString())).size || 1;
+      const daysWithJobs = new Set(machineJobs.map(j => startOfDay(parseISO(asStr(j.actual_end_time))).toISOString())).size || 1;
+      const prevDaysWithJobs = new Set(prevMachineJobs.map(j => startOfDay(parseISO(asStr(j.actual_end_time))).toISOString())).size || 1;
 
       const current = calculateMetrics(machineJobs, daysWithJobs, PLANNED_MINUTES_PER_DAY);
       const previous = calculateMetrics(prevMachineJobs, prevDaysWithJobs, PLANNED_MINUTES_PER_DAY);
@@ -262,7 +278,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         idealCycleMinutes: current.estimated,
         actualCycleMinutes: current.actual,
         totalPiecesProduced: current.produced,
-        goodPieces: current.produced - current.lost,
+        goodPieces: Math.max(0, current.produced - current.lost),
         lostPieces: current.lost,
         totalJobs: machineJobs.length,
         completedJobs: machineJobs.length,
@@ -278,7 +294,9 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       const shiftJobs = periodJobs.filter(job => {
         const timeToUse = job.actual_start_time || job.start_time;
         if (!timeToUse) return false;
-        let hour = timeToUse.includes('T') ? new Date(timeToUse).getHours() : parseInt(timeToUse.split(':')[0]);
+        const hour = timeToUse.includes('T')
+          ? toZonedTime(new Date(timeToUse), SP_TIMEZONE).getHours()
+          : parseInt(timeToUse.split(':')[0], 10);
         if (sId === '1' && (hour >= 7 && hour < 15)) return true;
         if (sId === '2' && (hour >= 15 && hour < 23)) return true;
         if (sId === '3' && (hour < 7 || hour >= 23)) return true;
@@ -312,37 +330,34 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       };
     }).filter(Boolean) as TechniqueOEE[];
 
+    // Build a map from technique_id → normalized technique name for studio matching
+    const techniqueNameById = new Map(
+      techniques.map(t => [t.id, t.name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')])
+    );
+
     // Group by Studio
     const byStudio: StudioOEE[] = STUDIOS_MAP.map(studio => {
-      const studioJobs = periodJobs.filter(j => studio.techniques.includes(j.technique_id));
-      const m = calculateMetrics(studioJobs, 1, PLANNED_MINUTES_PER_DAY);
-      
-      // Mock health data for studios
-      let healthScore = 95;
-      let maintenanceStatus: StudioOEE['maintenanceStatus'] = 'optimal';
-      let consumables: StudioOEE['consumables'] = [];
+      const studioJobs = periodJobs.filter(j => {
+        const techName = techniqueNameById.get(j.technique_id) || '';
+        return studio.techniques.some(pattern => techName.includes(pattern));
+      });
+      const daysWithStudioJobs = new Set(
+        studioJobs.filter(j => j.actual_end_time).map(j => startOfDay(parseISO(asStr(j.actual_end_time))).toISOString())
+      ).size || 1;
+      const m = calculateMetrics(studioJobs, daysWithStudioJobs, PLANNED_MINUTES_PER_DAY);
 
-      if (studio.id === 'personalizacao_uv') {
-        healthScore = 78;
-        maintenanceStatus = 'warning';
-        consumables = [
-          { name: 'Lâmpada UV', level: 45 },
-          { name: 'Tintas CMYK', level: 68 },
-          { name: 'Verniz High-Gloss', level: 12 }
-        ];
-      } else if (studio.id === 'laser') {
-        healthScore = 92;
-        consumables = [
-          { name: 'Tubo de Laser CO2', level: 85 },
-          { name: 'Ópticas/Lentes', level: 90 }
-        ];
-      } else if (studio.id.includes('serigrafia')) {
-        healthScore = 88;
-        consumables = [
-          { name: 'Emulsão', level: 75 },
-          { name: 'Rodo de Impressão', level: 60 }
-        ];
-      }
+      // Derive health score from actual OEE data. There is no real
+      // consumable/wear-level data source (no sensor/inventory feed for
+      // lamp/ink/optics wear per studio) — previously this was overwritten
+      // with hardcoded per-studio literals presented as live status, which
+      // never changed regardless of actual machine condition. Left empty
+      // rather than fabricated; wire to a real source (inventory_items /
+      // machine_health_metrics) when one exists.
+      const healthScore = Math.round(Math.max(0, Math.min(100, m.oee)));
+      let maintenanceStatus: StudioOEE['maintenanceStatus'] = 'optimal';
+      if (healthScore < 60) maintenanceStatus = 'critical';
+      else if (healthScore < 80) maintenanceStatus = 'warning';
+      const consumables: StudioOEE['consumables'] = [];
 
       return {
         studioId: studio.id,
@@ -360,8 +375,8 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
 
     // Group by Material (Inferred from product name)
     const materialsList = ['Metal', 'Plástico', 'Têxtil', 'Papel', 'Couro', 'Vidro', 'Cerâmica'];
-    const materialOEEMap = new Map<string, MaterialOEE>();
-    
+    const materialJobsMap = new Map<string, typeof periodJobs>();
+
     periodJobs.forEach(job => {
       const product = job.product?.toLowerCase() || '';
       let material = 'Outros';
@@ -371,38 +386,46 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
           break;
         }
       }
-      
-      const existing = materialOEEMap.get(material) || { material, oee: 0, availability: 0, performance: 0, quality: 0, totalPieces: 0 };
-      const m = calculateMetrics([job], 0.1, PLANNED_MINUTES_PER_DAY); // Small weight
-      
-      materialOEEMap.set(material, {
-        material,
-        totalPieces: existing.totalPieces + (job.produced_quantity || job.quantity),
-        oee: (existing.oee + m.oee) / 2, // Simplified avg
-        availability: (existing.availability + m.avail) / 2,
-        performance: (existing.performance + m.perf) / 2,
-        quality: (existing.quality + m.qual) / 2
-      });
+      const existing = materialJobsMap.get(material) || [];
+      existing.push(job);
+      materialJobsMap.set(material, existing);
     });
-    
-    const byMaterial = Array.from(materialOEEMap.values()).map(m => ({
-      ...m,
-      oee: Math.round(m.oee * 10) / 10,
-      availability: Math.round(m.availability * 10) / 10,
-      performance: Math.round(m.performance * 10) / 10,
-      quality: Math.round(m.quality * 10) / 10
-    }));
 
-    const machinesWithData = byMachine.filter(m => m.totalJobs > 0);
-    const overallOEE = machinesWithData.length > 0 ? machinesWithData.reduce((sum, m) => sum + m.oee, 0) / machinesWithData.length : 0;
-    const overallAvailability = machinesWithData.length > 0 ? machinesWithData.reduce((sum, m) => sum + m.availability, 0) / machinesWithData.length : 0;
-    const overallPerformance = machinesWithData.length > 0 ? machinesWithData.reduce((sum, m) => sum + m.performance, 0) / machinesWithData.length : 0;
-    const overallQuality = machinesWithData.length > 0 ? machinesWithData.reduce((sum, m) => sum + m.quality, 0) / machinesWithData.length : 0;
+    const byMaterial = Array.from(materialJobsMap.entries()).map(([material, matJobs]) => {
+      const daysWithMatJobs = new Set(
+        matJobs.filter(j => j.actual_end_time).map(j => startOfDay(parseISO(asStr(j.actual_end_time))).toISOString())
+      ).size || 1;
+      const m = calculateMetrics(matJobs, daysWithMatJobs, PLANNED_MINUTES_PER_DAY);
+      const totalPieces = matJobs.reduce((s, j) => s + sanitizeNumber(j.produced_quantity ?? 0), 0);
+      return {
+        material,
+        oee: Math.round(m.oee * 10) / 10,
+        availability: Math.round(m.avail * 10) / 10,
+        performance: Math.round(m.perf * 10) / 10,
+        quality: Math.round(m.qual * 10) / 10,
+        totalPieces,
+      };
+    });
+
+    // ISO 22400-2: aggregate raw production totals first, then compute ratios.
+    // An arithmetic mean of per-machine OEE ratios is mathematically incorrect
+    // (it weights idle machines equally with busy ones).
+    const globalOEE = calculateRealOEE(periodJobs);
+    const overallOEE = globalOEE.oee;
+    const overallAvailability = globalOEE.availability;
+    const overallPerformance = globalOEE.performance;
+    const overallQuality = globalOEE.quality;
+
+    const prevMetrics = calculateMetrics(prevPeriodJobs, Math.max(1, comparisonDaysBack), PLANNED_MINUTES_PER_DAY);
+    const prevOEE = Math.round(prevMetrics.oee * 10) / 10;
+    const prevAvail = Math.round(prevMetrics.avail * 10) / 10;
+    const prevPerf = Math.round(prevMetrics.perf * 10) / 10;
+    const prevQual = Math.round(prevMetrics.qual * 10) / 10;
 
     // Group periodJobs by date for efficient trend calculation
     const jobsByDate = new Map<string, typeof periodJobs>();
     periodJobs.forEach(job => {
-      const dateKey = startOfDay(parseISO(job.actual_end_time!)).toISOString();
+      const dateKey = startOfDay(parseISO(asStr(job.actual_end_time))).toISOString();
       const existing = jobsByDate.get(dateKey) || [];
       existing.push(job);
       jobsByDate.set(dateKey, existing);
@@ -428,7 +451,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       const machineDateJobs = periodJobs.filter(j => j.machine_id === machine.machineId);
       const mJobsByDate = new Map<string, typeof periodJobs>();
       machineDateJobs.forEach(job => {
-        const dateKey = startOfDay(parseISO(job.actual_end_time!)).toISOString();
+        const dateKey = startOfDay(parseISO(asStr(job.actual_end_time))).toISOString();
         const existing = mJobsByDate.get(dateKey) || [];
         existing.push(job);
         mJobsByDate.set(dateKey, existing);
@@ -465,24 +488,30 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       byStudio,
       trendData,
       heatmapData,
-      maintenanceAlerts: [
-        {
-          machineId: 'uv-01',
-          machineName: 'Mimaki UV-300',
-          type: 'quality',
-          severity: 'high',
-          message: 'Queda na densidade de cor detectada. Calibrar cabeçotes.',
-          trend: -12.5
-        },
-        {
-          machineId: 'laser-02',
-          machineName: 'Laser Precision G5',
-          type: 'performance',
-          severity: 'medium',
-          message: 'Lente com acúmulo de resíduos. Sugerido limpeza preventiva.',
-          trend: -5.2
-        }
-      ],
+      maintenanceAlerts: byMachine
+        .filter(m => m.oee < 65 || m.quality < 90 || m.availability < 80)
+        .map(m => {
+          const isQuality = m.quality < 90;
+          const isAvail = m.availability < 80;
+          const type = isAvail ? 'availability' : isQuality ? 'quality' : 'performance';
+          const val = isAvail ? m.availability : isQuality ? m.quality : m.performance;
+          const trend = m.previousOee !== undefined ? Math.round((m.oee - m.previousOee) * 10) / 10 : 0;
+          const severity: 'high' | 'medium' | 'low' = val < 60 ? 'high' : val < 75 ? 'medium' : 'low';
+          const messages: Record<string, string> = {
+            availability: `Disponibilidade crítica (${m.availability}%). Verificar paradas não planejadas.`,
+            quality: `Taxa de qualidade abaixo do aceitável (${m.quality}%). Revisar processo.`,
+            performance: `Performance reduzida (${m.performance}%). Verificar velocidade de ciclo.`,
+          };
+          return {
+            machineId: m.machineId,
+            machineName: m.machineName,
+            type,
+            severity,
+            message: messages[type],
+            trend,
+          };
+        })
+        .slice(0, 5),
       worldClassBenchmark: WORLD_CLASS_OEE,
       availabilityLosses: 100 - overallAvailability,
       performanceLosses: 100 - overallPerformance,
@@ -490,20 +519,20 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       byShift,
       comparison: {
         currentOEE: overallOEE,
-        previousOEE: overallOEE * 0.95,
+        previousOEE: prevOEE,
         currentAvailability: overallAvailability,
-        previousAvailability: overallAvailability * 0.98,
+        previousAvailability: prevAvail,
         currentPerformance: overallPerformance,
-        previousPerformance: overallPerformance * 0.96,
+        previousPerformance: prevPerf,
         currentQuality: overallQuality,
-        previousQuality: overallQuality * 0.99,
+        previousQuality: prevQual,
       }
     };
-  }, [jobs, machines, techniques, effectiveDaysBack, daysBack, filters, PLANNED_MINUTES_PER_DAY]);
+  }, [jobs, machines, techniques, effectiveDaysBack, daysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY]);
 
   const downloadReport = async (format: 'excel' | 'pdf' | 'csv') => {
     // Basic implementation
-    console.log(`Downloading ${format} report...`);
+    logger.debug(`Downloading ${format} report`, undefined, 'useOEE');
   };
 
   return { data, isLoading, downloadReport };
