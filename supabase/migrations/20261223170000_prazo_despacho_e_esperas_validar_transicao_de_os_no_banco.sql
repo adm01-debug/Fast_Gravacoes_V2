@@ -26,6 +26,8 @@
 -- com esse nome e compara com o mapa do TypeScript.
 
 BEGIN;
+-- Espera no maximo 5 segundos por uma trava em jobs. Passando disso, nada e aplicado.
+SET LOCAL lock_timeout = '5s';
 
 -- 1) Data-limite de despacho ------------------------------------------------
 ALTER TABLE public.jobs
