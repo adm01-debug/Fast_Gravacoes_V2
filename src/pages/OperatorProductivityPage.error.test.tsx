@@ -37,11 +37,13 @@ describe('OperatorProductivityPage — falha de leitura (etapa 168)', () => {
   // o gestor lê como "ninguém produziu" em vez de "o dado não chegou".
   it('mostra o erro em vez de zerar a produtividade quando a leitura falha', () => {
     render(
+      <>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
           <MemoryRouter>
             <OperatorProductivityPage />
           </MemoryRouter>
         </QueryClientProvider>
+      </>
     );
 
     expect(screen.getByText('Não foi possível carregar a produtividade')).toBeInTheDocument();
