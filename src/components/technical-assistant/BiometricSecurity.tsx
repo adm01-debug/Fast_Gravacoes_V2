@@ -1,4 +1,5 @@
-import { Fingerprint } from 'lucide-react';
+import React from 'react';
+import { Fingerprint, ShieldAlert, AlertTriangle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 
