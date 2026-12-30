@@ -9,7 +9,7 @@ import { Upload, File, X } from 'lucide-react';
 import { useDocuments } from '@/hooks/useDocuments';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
-import { formatFileSize, recusaDeArquivoTecnico } from '@/lib/documentFileLimits';
+import { DOCUMENT_EXTENSOES, formatFileSize, recusaDeArquivoTecnico } from '@/lib/documentFileLimits';
 
 
 interface DocumentUploadModalProps {

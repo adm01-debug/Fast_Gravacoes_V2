@@ -119,7 +119,7 @@ export function RateLimitSettings() {
             <Loader2 className="h-6 w-6 animate-spin" />
           </div>
         ) : (
-          <Table caption="Limites de requisicoes por endpoint">
+          <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Endpoint</TableHead>
@@ -255,13 +255,12 @@ export function RateLimitSettings() {
 
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label htmlFor="rate-limit-active">Regra Ativa</Label>
+                <Label>Regra Ativa</Label>
                 <p className="text-sm text-muted-foreground">
                   Ativar esta regra de rate limiting
                 </p>
               </div>
               <Switch
-                id="rate-limit-active"
                 checked={formData.is_active}
                 onCheckedChange={(checked) =>
                   setFormData(prev => ({ ...prev, is_active: checked }))
