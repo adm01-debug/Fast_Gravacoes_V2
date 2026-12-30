@@ -15,8 +15,6 @@
  * immediately when it must be rejected. Any `corsHeaders` provided are attached
  * to that 401 so browser callers receive a proper response instead of a CORS error.
  */
-import { secretEquals } from "./secretEquals.ts";
-
 export function requireCronSecret(
   req: Request,
   options: { failClosed?: boolean; corsHeaders?: Record<string, string> } = {}
@@ -44,13 +42,11 @@ export function requireCronSecret(
     return null;
   }
 
-  const headerSecret = req.headers.get("x-cron-secret") ?? "";
+  const headerSecret = req.headers.get("x-cron-secret");
   const authHeader = req.headers.get("authorization") || "";
   const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
 
-  // Comparação em tempo constante: `===` sai no primeiro byte diferente e o
-  // tempo de resposta conta ao atacante quantos caracteres ele já acertou.
-  if (secretEquals(headerSecret, expected) || secretEquals(bearer, expected)) {
+  if (headerSecret === expected || bearer === expected) {
     return null;
   }
 
@@ -75,7 +71,7 @@ export async function requireUserOrCronSecret(
   const authHeader = req.headers.get("Authorization");
 
   if (authHeader) {
-    const { createClient } = await import("npm:@supabase/supabase-js@2.120.0");
+    const { createClient } = await import("npm:@supabase/supabase-js");
     const userClient = createClient(supabaseUrl, supabaseAnonKey, {
       global: { headers: { Authorization: authHeader } },
     });
