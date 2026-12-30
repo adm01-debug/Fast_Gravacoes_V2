@@ -1,6 +1,1 @@
 * text=auto
-# Scripts shell e hooks DEVEM ficar em LF no working tree. Com `* text=auto`
-# isolado, checkout em Windows com core.autocrlf=true escrevia CRLF e todo
-# `set -euo pipefail` virava "invalid option name" (visto em 25/12/2026).
-*.sh text eol=lf
-*.bash text eol=lf
