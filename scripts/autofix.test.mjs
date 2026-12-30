@@ -23,7 +23,7 @@ function fixture(t, source = 'const unused = 42;\nexport const kept = 1;\n') {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   for (const p of ['src', 'scripts/autofix', 'node_modules/eslint/bin', 'node_modules/vitest']) mkdirSync(join(dir, p), { recursive: true });
   cpSync(join(root, 'scripts/autofix'), join(dir, 'scripts/autofix'), { recursive: true });
-  symlinkSync(tsRoot, join(dir, 'node_modules/typescript'), 'junction');
+  symlinkSync(tsRoot, join(dir, 'node_modules/typescript'), 'dir');
   writeFileSync(join(dir, 'package.json'), '{"type":"module"}\n');
   writeFileSync(join(dir, '.gitignore'), 'node_modules/\n.autofix/\n');
   writeFileSync(join(dir, '.any-baseline.json'), '{"baseline":0}');
@@ -82,6 +82,47 @@ test('incremento, coerção e nome computado não são tratados como puros', (t)
   const result = runUnused({ root: dir, apply: true });
   assert.equal(read(join(dir, 'src/app.ts')), code);
   assert.ok(result.manual.filter((m) => m.kind === 'var').length >= 3);
+});
+
+test('inicializador que é chamada fica na fila manual: a chamada pode ter efeito', (t) => {
+  const code = 'function efeito() { console.log("efeito"); return 1; }\nconst descartado = efeito();\nexport {};\n';
+  const dir = fixture(t, code);
+  const result = runUnused({ root: dir, apply: true });
+  assert.equal(read(join(dir, 'src/app.ts')), code);
+  assert.ok(result.manual.some((m) => m.kind === 'var' && m.name === 'descartado'));
+});
+
+test('let/var sem uso fica na fila manual: atribuição posterior pode ter efeito', (t) => {
+  const code = 'let timer;\ntimer = setInterval(() => {}, 1);\nexport {};\n';
+  const dir = fixture(t, code);
+  const result = runUnused({ root: dir, apply: true });
+  assert.equal(read(join(dir, 'src/app.ts')), code);
+  assert.ok(result.manual.some((m) => m.kind === 'var' && m.name === 'timer'));
+});
+
+test('var sem uso fica na fila manual: atribuição posterior pode ter efeito', (t) => {
+  const code = 'var timer;\ntimer = setInterval(() => {}, 1);\nexport {};\n';
+  const dir = fixture(t, code);
+  const result = runUnused({ root: dir, apply: true });
+  assert.equal(read(join(dir, 'src/app.ts')), code);
+  assert.ok(result.manual.some((m) => m.kind === 'var' && m.name === 'timer'));
+});
+
+test('declaração using fica na fila manual: remover descarta o dispose', (t) => {
+  const code = 'const recurso = { [Symbol.dispose]() {} };\nusing aberto = recurso;\nexport {};\n';
+  const dir = fixture(t, code);
+  const result = runUnused({ root: dir, apply: true });
+  assert.equal(read(join(dir, 'src/app.ts')), code);
+  assert.ok(result.manual.some((m) => m.kind === 'var' && m.name === 'aberto'));
+});
+
+test('declaração await using fica na fila manual: remover descarta o dispose', (t) => {
+  const code =
+    'const recurso = { async [Symbol.asyncDispose]() {} };\nexport async function run() {\n  await using aberto = recurso;\n}\n';
+  const dir = fixture(t, code);
+  const result = runUnused({ root: dir, apply: true });
+  assert.equal(read(join(dir, 'src/app.ts')), code);
+  assert.ok(result.manual.some((m) => m.kind === 'var' && m.name === 'aberto'));
 });
 
 test('import de valor preserva execução do módulo', (t) => {
@@ -328,6 +369,18 @@ for (const kind of ['arquivo', 'pasta local', 'pasta remota', 'nome especial']) 
   });
 }
 
+test('rotina roda de novo no mesmo dia depois que a branch automática foi integrada (nome livre)', (t) => {
+  const { dir, home } = routineFixture(t);
+  const hoje = new Date().toLocaleDateString('sv-SE');
+  git(dir, 'branch', `autofix/auto-${hoje}`);   // integrada: aponta para a própria main
+  const r = run(process.execPath, [join(root, 'scripts/rotina/rotina.mjs')], dir,
+    { FG_HOME: home, ROTINA_SCRIPTS: join(dir, 'scripts') });
+  const report = read(join(home, 'relatorios/fast-gravacoes-v2/ULTIMO.md'));
+  assert.doesNotMatch(r.stdout + r.stderr + report, /reutilização recusada/);
+  assert.doesNotMatch(report, /NÃO aplicado/);
+  assert.equal(r.status, 0, r.stdout + r.stderr + report);
+});
+
 test('rotina respeita FG_REPO fora do caminho padrao', (t) => {
   const { dir, home } = routineFixture(t);
   rmSync(join(home, 'projetos/Fast_Gravacoes_V2'));
@@ -391,15 +444,15 @@ test('symlink para fora da raiz é recusado sem tocar no alvo externo', (t) => {
   writeFileSync(join(extern, 'src/app.ts'), 'const unused = 42;\nexport const kept = 1;\n');
   rmSync(join(dir, 'src'), { recursive: true, force: true });
   symlinkSync(join(extern, 'src'), join(dir, 'src'), 'junction');
-    // commita o symlink: o autofix só opera sobre árvore limpa
-    git(dir, 'add', '-f', 'src');
-    git(dir, 'commit', '-m', 'symlink fixture');
-    assert.equal(git(dir, 'status', '--porcelain'), '');
-    const head = git(dir, 'rev-parse', 'HEAD');
-    const r = cli(dir, ['--apply', '--commit', '--only=unused']);
-    assert.equal(r.status, 1, r.stdout + r.stderr);
-    assert.equal(readFileSync(join(extern, 'src/app.ts'), 'utf8'), 'const unused = 42;\nexport const kept = 1;\n', 'alvo externo nunca pode ser sobrescrito');
-    assert.equal(git(dir, 'rev-parse', 'HEAD'), head);
-    assert.equal(git(dir, 'branch', '--show-current'), 'trabalho');
-    assert.equal(git(dir, 'status', '--porcelain'), '');
-  });
+  // commita o symlink: o autofix só opera sobre árvore limpa
+  git(dir, 'add', '-f', 'src');
+  git(dir, 'commit', '-m', 'symlink fixture');
+  assert.equal(git(dir, 'status', '--porcelain'), '');
+  const head = git(dir, 'rev-parse', 'HEAD');
+  const r = cli(dir, ['--apply', '--commit', '--only=unused']);
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.equal(readFileSync(join(extern, 'src/app.ts'), 'utf8'), 'const unused = 42;\nexport const kept = 1;\n', 'alvo externo nunca pode ser sobrescrito');
+  assert.equal(git(dir, 'rev-parse', 'HEAD'), head);
+  assert.equal(git(dir, 'branch', '--show-current'), 'trabalho');
+  assert.equal(git(dir, 'status', '--porcelain'), '');
+});
