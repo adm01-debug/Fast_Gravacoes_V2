@@ -1,12 +1,12 @@
 import { useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { usePushNotifications } from "@/features/notifications";
-import { useNotificationSounds } from "@/features/notifications";
+import { usePushNotifications } from '@/features/notifications/hooks/usePushNotifications';
+import { useNotificationSounds } from '@/features/notifications/hooks/useNotificationSounds';
 import { useAuth } from "@/features/auth";
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
-import { useGoalAlerts } from "@/features/notifications";
+import { useGoalAlerts } from '@/features/notifications/hooks/useGoalAlerts';
 import { useOEEAlerts } from "@/features/production";
-import { useTPMNotifications } from "@/features/notifications";
+import { useTPMNotifications } from '@/features/notifications/hooks/useTPMNotifications';
 
 interface NotificationPreferences {
   delayedJobs: boolean;
@@ -72,9 +72,13 @@ export const NotificationIntegrator = () => {
   const previousJobsRef = useRef<Map<string, string>>(new Map());
   const notifiedAlertsRef = useRef<Set<string>>(new Set());
   const permissionRef = useRef<string | undefined>(undefined);
-  permissionRef.current = permission;
   const userIdRef = useRef<string | undefined>(undefined);
-  userIdRef.current = user?.id;
+  // Keep the refs mirroring the latest values without mutating them during
+  // render (React refs must only be read/written in effects or handlers).
+  useEffect(() => {
+    permissionRef.current = permission;
+    userIdRef.current = user?.id;
+  }, [permission, user?.id]);
 
   // Listen to job status changes
   useRealtimeChannel('job-notifications', [{ table: 'jobs' }], async (payload) => {
