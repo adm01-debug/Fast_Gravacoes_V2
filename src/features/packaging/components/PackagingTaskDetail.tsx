@@ -14,7 +14,7 @@ import { usePackagingSettings, computeSla } from '../hooks/usePackagingSettings'
 import { usePackagingSlaOverrides } from '../hooks/usePackagingSlaOverrides';
 import { DefectTriageForm } from './DefectTriageForm';
 import { PackagingRegisterForm } from './PackagingRegisterForm';
-import { useToast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import { lerPesoDaBalanca, BalancaError } from '@/lib/balanca';
 import { DEFECT_TYPE_LABELS, DECISION_LABELS, SEVERITY_LABELS, TASK_STATUS_LABELS } from '../types/packaging.schema';
 import { PackagingChecklistPanel } from './PackagingChecklistPanel';
@@ -31,7 +31,6 @@ interface Props {
 export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
   const { task, defects, isLoading, assign, changeStatus, releaseHold, registerPackaging, recordDefect } = usePackagingTask(taskId);
   const { isCoordinator, isManager, isAdmin } = useAuth();
-  const { toast } = useToast();
   const { data: settings } = usePackagingSettings();
   const { data: overrides } = usePackagingSlaOverrides();
   const [showLabel, setShowLabel] = useState(false);
@@ -176,7 +175,6 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
                     <DefectTriageForm
                       taskId={task.id}
                       defectReasons={settings?.defect_reasons}
-                      defectReasons={settings?.defect_reasons}
                       submitting={recordDefect.isPending}
                       onSubmit={async (values) => { await recordDefect.mutateAsync(values); }}
                     />
@@ -201,7 +199,7 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
                       onScaleWeight={async () => {
                         try {
                           const peso = await lerPesoDaBalanca();
-                          toast({ title: 'Peso lido da balança', description: `${peso.toFixed(3)} kg` });
+                          toast('Peso lido da balança', { description: `${peso.toFixed(3)} kg` });
                           return peso;
                         } catch (erro) {
                           // Cancelar o dialogo do navegador nao e' falha: nao avisa nada.
@@ -209,7 +207,7 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
                             throw erro;
                           }
                           const mensagem = erro instanceof Error ? erro.message : 'Falha ao ler a balança.';
-                          toast({ title: 'Não deu para ler a balança', description: mensagem, variant: 'destructive' });
+                          toast.error('Não deu para ler a balança', { description: mensagem });
                           throw erro;
                         }
                       }}
