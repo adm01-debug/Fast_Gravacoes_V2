@@ -6,6 +6,15 @@
 const DB_NAME = 'fastgravacoes_offline';
 const DB_VERSION = 1;
 
+interface OfflineStore {
+  jobs: Record<string, unknown>[];
+  machines: Record<string, unknown>[];
+  techniques: Record<string, unknown>[];
+  operators: Record<string, unknown>[];
+  maintenanceSchedules: Record<string, unknown>[];
+  pendingActions: PendingAction[];
+  syncMetadata: SyncMetadata;
+}
 
 export interface PendingAction {
   id: string;
@@ -272,7 +281,7 @@ export async function registerBackgroundSync(): Promise<boolean> {
         await (registration as ServiceWorkerRegistration & { sync: { register: (tag: string) => Promise<void> } }).sync.register('sync-pending-actions');
         return true;
       }
-    } catch {
+    } catch (error) {
       return false;
     }
   }
