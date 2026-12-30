@@ -7,8 +7,8 @@ import { BrowserRouter } from 'react-router-dom';
 vi.mock('@/hooks/useOperatorProductivity', () => ({
   useOperatorProductivity: vi.fn().mockReturnValue({
     operators: [
-      { operatorId: '1', operatorName: 'Operator A', efficiencyScore: 85, totalJobsCompleted: 10 },
-      { operatorId: '2', operatorName: 'Operator B', efficiencyScore: 92, totalJobsCompleted: 12 },
+      { id: '1', operatorName: 'Operator A', efficiencyScore: 85, totalJobsCompleted: 10 },
+      { id: '2', operatorName: 'Operator B', efficiencyScore: 92, totalJobsCompleted: 12 },
     ],
     overallStats: { totalJobs: 22, avgEfficiency: 88.5 }
   }),
@@ -29,10 +29,6 @@ vi.mock('@/hooks/useDataExport', () => ({
 
 const mockBiMetrics = {
   periodLossRate: 1.5,
-  toDoJobs: 15,
-  periodCompletedJobs: 80,
-  periodCompletedPieces: 1200,
-  periodLostPieces: 18,
   periodJobsList: [
     { id: 'job-1', order_number: 'OS-1001', status: 'completed', quantity: 100, produced_quantity: 100, lost_pieces: 2 },
     { id: 'job-2', order_number: 'OS-1002', status: 'delayed', quantity: 50, produced_quantity: 40, lost_pieces: 0, delay_time: '2h' },
@@ -73,23 +69,23 @@ describe('FuturisticBI', () => {
 
   it('renders critical metrics correctly', () => {
     renderComponent();
-    expect(screen.getByText('Pedidos a Fazer')).toBeInTheDocument();
-    expect(screen.getByText('15')).toBeInTheDocument();
+    expect(screen.getByText('OEE Global')).toBeInTheDocument();
+    expect(screen.getByText('78.5%')).toBeInTheDocument();
     expect(screen.getByText('5')).toBeInTheDocument(); // Jobs em Produção
     expect(screen.getByText('2')).toBeInTheDocument(); // Atrasos Críticos
     expect(screen.getByText('1.50%')).toBeInTheDocument(); // Taxa de Perda
   });
 
-  it('shows drill-down dialog when clicking on a stat card', async () => {
+  it('shows drill-down dialog when clicking on a chart segment', async () => {
     renderComponent();
     
-    // Find the Atrasos Críticos card by its title
-    const delayedCard = screen.getByText('Atrasos Críticos');
-    fireEvent.click(delayedCard);
+    // Find a status distribution item or pie chart cell
+    const completedBadge = screen.getByText('Completed');
+    fireEvent.click(completedBadge);
     
-    // Check if dialog opens
+    // Check if dialog opens (we might need to wait for animation)
     await waitFor(() => {
-      expect(screen.getByText(/PEDIDOS ATRASADOS/i)).toBeInTheDocument();
+      expect(screen.getByText(/PEDIDOS:/i)).toBeInTheDocument();
     });
   });
 
