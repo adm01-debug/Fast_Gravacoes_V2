@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -16,7 +16,6 @@ interface OperatorSkillsModalProps {
 }
 
 export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSkillsModalProps) {
-  const campoUid = useId();
   const { techniques } = useSchedulingData();
   const { skills = [], upsertSkill, isUpserting, deleteSkill, canManageSkills } = useOperatorSkills(operator?.user_id);
   const [selectedTechnique, setSelectedTechnique] = useState<string>('');
@@ -59,9 +58,9 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
           {/* Add Skill Form */}
           <div className="grid grid-cols-1 sm:grid-cols-7 gap-3 items-end bg-accent/5 p-3 rounded-lg border border-border/50">
             <div className="sm:col-span-3 space-y-2">
-              <Label htmlFor={`${campoUid}-1`} className="text-[10px] uppercase font-bold text-muted-foreground">Técnica</Label>
+              <Label className="text-[10px] uppercase font-bold text-muted-foreground">Técnica</Label>
               <Select value={selectedTechnique} onValueChange={setSelectedTechnique}>
-                <SelectTrigger id={`${campoUid}-1`} className="h-9">
+                <SelectTrigger className="h-9">
                   <SelectValue placeholder="Selecione..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -72,9 +71,9 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
               </Select>
             </div>
             <div className="sm:col-span-3 space-y-2">
-              <Label htmlFor={`${campoUid}-2`} className="text-[10px] uppercase font-bold text-muted-foreground">Nível</Label>
+              <Label className="text-[10px] uppercase font-bold text-muted-foreground">Nível</Label>
               <Select value={selectedLevel} onValueChange={(v) => setSelectedLevel(v as SkillLevel)}>
-                <SelectTrigger id={`${campoUid}-2`} className="h-9">
+                <SelectTrigger className="h-9">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -138,7 +137,8 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
                           <Button
                             variant="ghost"
                             size="icon"
-                            aria-label={`Remover competência ${tech?.name || skill.technique_id}`} className="text-muted-foreground hover:text-destructive"
+                            aria-label={`Remover competência ${tech?.name || skill.technique_id}`}
+                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
                             onClick={() => deleteSkill(skill.id)}
                           >
                             <X className="h-4 w-4" />

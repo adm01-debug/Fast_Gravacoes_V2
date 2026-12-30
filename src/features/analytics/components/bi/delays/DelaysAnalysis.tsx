@@ -29,7 +29,8 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
-            size="icon" className="text-muted-foreground hover:text-primary"
+            size="icon"
+            className="h-8 w-8 text-muted-foreground hover:text-primary"
             aria-label="Exportar atrasos em CSV"
             onClick={() => onExport('csv', 'Analise_Atrasos')}
           >
@@ -37,7 +38,8 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
           </Button>
           <Button
             variant="ghost"
-            size="icon" className="text-muted-foreground hover:text-primary"
+            size="icon"
+            className="h-8 w-8 text-muted-foreground hover:text-primary"
             aria-label="Exportar atrasos em PDF"
             onClick={() => onExport('pdf', 'Analise_Atrasos')}
           >
@@ -53,7 +55,7 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
           </TabsList>
           <TabsContent value="list" className="mt-4">
             <ScrollArea className="h-[250px]">
-              <Table caption="Analise de atrasos por pedido">
+              <Table>
                 <TableHeader>
                   <TableRow className="border-white/10 hover:bg-transparent">
                     <TableHead className="text-muted-foreground text-xs">{t('common.order', 'Pedido')}</TableHead>
@@ -112,8 +114,8 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
                     </motion.div>
                   </div>
                   <div className="mt-2 opacity-0 group-hover/cause:opacity-100 transition-opacity flex items-center gap-2">
-                    <span className="text-[11px] text-muted-foreground uppercase">Ação Recomendada:</span>
-                    <span className="text-[11px] text-primary font-bold uppercase">
+                    <span className="text-[9px] text-muted-foreground uppercase">Ação Recomendada:</span>
+                    <span className="text-[9px] text-primary font-bold uppercase">
                       {cause.label.includes('Máquina') ? 'Manutenção Preventiva' :
                        cause.label.includes('Material') ? 'Revisão de Lote' :
                        'Ajuste de Fluxo'}
