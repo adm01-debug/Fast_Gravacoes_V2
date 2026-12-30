@@ -1,3 +1,5 @@
+import { useEffect, useState, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Trophy,
   Star,
@@ -208,7 +210,7 @@ export function CelebrationMoment({
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
               className={cn(
-                'text-display text-foreground',
+                'text-2xl font-display font-bold text-foreground',
                 'text-center'
               )}
             >

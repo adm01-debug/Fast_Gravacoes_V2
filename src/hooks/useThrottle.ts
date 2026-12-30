@@ -1,7 +1,9 @@
+import { useCallback, useEffect, useRef } from 'react';
+
 /**
  * Returns a throttled version of the callback that executes at most once per `delay` ms.
  */
-export function useThrottle<T extends (...args: unknown[]) => void>(
+export function useThrottle<T extends (...args: any[]) => void>(
   callback: T,
   delay: number
 ): T {
@@ -17,7 +19,7 @@ export function useThrottle<T extends (...args: unknown[]) => void>(
   }, []);
 
   return useCallback(
-    ((...args: unknown[]) => {
+    ((...args: any[]) => {
       const now = Date.now();
       const remaining = delay - (now - lastCall.current);
 
