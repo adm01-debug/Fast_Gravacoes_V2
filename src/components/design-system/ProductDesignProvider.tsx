@@ -2,7 +2,7 @@ import * as React from "react";
 import { OnboardingTour, useOnboarding } from "@/components/onboarding/OnboardingTour";
 import { CommandPaletteAdvanced } from "@/components/navigation/CommandPaletteAdvanced";
 import { KeyboardShortcutsProvider } from "@/components/shortcuts/KeyboardShortcuts";
-import { ToastContainer } from "@/features/notifications/components/ToastWithUndo";
+import { ToastContainer } from "@/components/notifications/ToastWithUndo";
 import { FloatingAIAssistant } from "@/components/ai/FloatingAIAssistant";
 
 interface ProductDesignProviderProps {
@@ -16,7 +16,7 @@ interface ProductDesignProviderProps {
 
 /**
  * ProductDesignProvider - Wraps the app with all Product Design improvements
- *
+ * 
  * Features included:
  * - Onboarding Tour (first-time user experience)
  * - Command Palette (Cmd+K for quick navigation)
