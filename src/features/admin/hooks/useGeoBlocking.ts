@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 
 export interface GeoBlockingSettings {
   id: string;
@@ -159,7 +158,7 @@ export function useUpdateGeoSettings() {
       toast.success('Configurações atualizadas');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao atualizar configurações');
+      toast.error('Erro ao atualizar configurações: ' + error.message);
     },
   });
 }
@@ -207,7 +206,7 @@ export function useAddCountryRule() {
       toast.success('País adicionado à lista');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao adicionar país');
+      toast.error('Erro ao adicionar país: ' + error.message);
     },
   });
 }
@@ -229,7 +228,7 @@ export function useRemoveCountryRule() {
       toast.success('País removido da lista');
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao remover país');
+      toast.error('Erro ao remover país: ' + error.message);
     },
   });
 }
@@ -253,7 +252,7 @@ export function useToggleCountryRule() {
       queryClient.invalidateQueries({ queryKey: ['geo-blocking-rules'] });
     },
     onError: (error) => {
-      showErrorToast(error, 'Erro ao atualizar regra');
+      toast.error('Erro ao atualizar regra: ' + error.message);
     },
   });
 }
