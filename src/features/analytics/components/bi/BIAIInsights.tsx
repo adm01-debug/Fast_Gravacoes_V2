@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Sparkles, ArrowUpRight, AlertCircle, CheckCircle2, Clock, ChevronDown, Zap, Target, TrendingUp, Cpu, RefreshCcw, Info, Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -37,6 +37,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
   useOEEAlerts(); // Activate real-time OEE threshold monitoring while viewing BI
   const { averageUnitCost } = useABCCosts();
   const { getConfig } = useBusinessConfig();
+  const navigate = useNavigate();
   const [expandedInsight, setExpandedInsight] = useState<number | null>(null);
   const [isSimulating, setIsSimulating] = useState(false);
   const [simulationResult, setSimulationResult] = useState<{ oee: number; productionCost: number; risk: string } | null>(null);
@@ -55,19 +56,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
   };
 
   const insights = useMemo(() => {
-    // actionHref opcional: o botao de acao do insight so aparece quando ha
-    // destino real (etapa 084).
-    const list: Array<{
-      title: string;
-      description: string;
-      details: string;
-      type: string;
-      icon: typeof Clock;
-      impact: string;
-      action: string;
-      actionHref?: string;
-      remedy: string;
-    }> = [];
+    const list = [];
 
     // Projeção a partir de dados reais: peças ainda pendentes (soma de
     // `quantity` das OS não finalizadas do período) divididas pela cadência
@@ -108,7 +97,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
       icon: Clock,
       impact: "Médio",
       action: "Otimizar Sequenciamento",
-      // Sem actionHref: nao existe tela de sequenciamento para onde mandar.
+      actionTo: "/pending",
       remedy: "Agrupe ordens por material similar para reduzir o tempo de setup em até 22%."
     });
 
@@ -121,9 +110,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
         icon: AlertCircle,
         impact: "Crítico",
         action: "Ver Telemetria",
-        // Etapa 084: o botao de acao so aparece quando ha para onde ir. Este
-        // tem: o painel de telemetria mostra as micro-paradas por maquina.
-        actionHref: "/admin/telemetria",
+        actionTo: "/admin/telemetria",
         remedy: "Inicie auditoria nos sensores de alimentação de material do Studio Alfa para reduzir micro-paradas."
       });
     }
@@ -138,7 +125,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
         icon: Activity,
         impact: "Alto",
         action: "Auditar Qualidade",
-        // Sem actionHref: nao existe tela de auditoria de qualidade.
+        actionTo: "/oee",
         remedy: "Reduza a velocidade nominal em 15% nos lotes críticos para estabilizar a taxa de refugo."
       });
     }
@@ -152,7 +139,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
         icon: CheckCircle2,
         impact: "Máximo",
         action: "Expandir Protocolo",
-        // Sem actionHref: nao ha acao de sistema por tras disso.
+        actionTo: "/oee",
         remedy: "Replique os parâmetros térmicos atuais como padrão mandatório para todos os turnos."
       });
     }
@@ -256,14 +243,15 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                             </div>
                           )}
 
-                          {insight.actionHref && (
-                            <Button asChild size="sm" variant="outline" className="h-8 text-[10px] w-full border-primary/20 hover:bg-primary/20 hover:border-primary/40 group/btn transition-all">
-                              <Link to={insight.actionHref}>
-                                <span>{insight.action}</span>
-                                <ArrowUpRight className="ml-2 h-3 w-3 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
-                              </Link>
-                            </Button>
-                          )}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 text-[10px] w-full border-primary/20 hover:bg-primary/20 hover:border-primary/40 group/btn transition-all"
+                            onClick={() => navigate(insight.actionTo ?? '/bi')}
+                          >
+                            <span>{insight.action}</span>
+                            <ArrowUpRight className="ml-2 h-3 w-3 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
+                          </Button>
                         </div>
                       </motion.div>
                     )}

@@ -407,6 +407,13 @@ export function KioskMode({
   );
 }
 
-// Etapa 084: o antigo KioskModeButton era um botao sem acao, exportado e nunca
-// importado (removido na etapa 084). A entrada real do modo kiosk e inline em
-// OperatorView.tsx:133 e PackagingDashboard.tsx:128, ambas para /kiosk.
+export function KioskModeButton() {
+  return (
+    <Button variant="outline" size="sm" asChild>
+      <Link to="/kiosk">
+        <Maximize className="h-4 w-4 mr-2" />
+        Modo Kiosk
+      </Link>
+    </Button>
+  );
+}
