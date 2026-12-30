@@ -3,10 +3,13 @@ import { Plus, X, Package, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { TechnicalSheetMaterial } from '@/hooks/useTechnicalSheets';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useInventory } from '@/features/inventory';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 interface EditorMaterialsSectionProps {
   materials: TechnicalSheetMaterial[];
@@ -24,16 +27,6 @@ const VAZIO = { name: '', specification: '', quantity: '', notes: '', inventory_
 export function EditorMaterialsSection({ materials, sheetId, onAdd, onUpdate, onDelete, isAdding, isUpdating = false }: EditorMaterialsSectionProps) {
   const [newMaterial, setNewMaterial] = useState(VAZIO);
   const [editing, setEditing] = useState<{ id: string; name: string; specification: string; quantity: string; notes: string; inventory_item_id: string } | null>(null);
-  const { confirm } = useConfirmation();
-
-  const pedirRemocao = async (m: TechnicalSheetMaterial) => {
-    const confirmado = await confirm({
-      title: 'Remover material?',
-      description: `O material "${m.name}" será removido da ficha.`,
-      confirmLabel: 'Remover',
-    });
-    if (confirmado) onDelete(m.id);
-  };
   // F-155: ligar o material a um item de estoque pelo id e o que permite a
   // checagem de disponibilidade da OS funcionar sem depender do nome.
   const { items: inventoryItems } = useInventory();
@@ -91,7 +84,21 @@ export function EditorMaterialsSection({ materials, sheetId, onAdd, onUpdate, on
             >
               <Pencil className="h-3 w-3" />
             </button>
-            <button className="ml-1 hover:text-destructive" aria-label={`Remover material ${m.name}`} onClick={() => void pedirRemocao(m)}><X className="h-3 w-3" /></button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <button className="ml-1 hover:text-destructive" aria-label={`Remover material ${m.name}`}><X className="h-3 w-3" /></button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Remover material?</AlertDialogTitle>
+                  <AlertDialogDescription>O material "{m.name}" será removido da ficha.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => onDelete(m.id)}>Remover</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </Badge>
         ))}
       </div>

@@ -69,7 +69,7 @@ export function FileAnalyzer({ onFileProcessed, onRemove, documento }: FileAnaly
           </p>
         </div>
         {onRemove && (
-          <Button variant="ghost" size="icon-sm" onClick={onRemove} aria-label="Remover documento anexado">
+          <Button variant="ghost" size="icon" onClick={onRemove} aria-label="Remover documento anexado">
             <X className="h-3.5 w-3.5" />
           </Button>
         )}

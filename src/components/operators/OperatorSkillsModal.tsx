@@ -90,7 +90,6 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
                 disabled={!canManageSkills || !selectedTechnique || isUpserting}
                 size="sm"
                 className="w-full h-9"
-                aria-label={isUpserting ? 'Adicionando' : undefined}
               >
                 {isUpserting ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Add'}
               </Button>
@@ -138,7 +137,7 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
                         {canManageSkills && (
                           <Button
                             variant="ghost"
-                            size="icon-sm"
+                            size="icon"
                             aria-label={`Remover competência ${tech?.name || skill.technique_id}`}
                             className="text-muted-foreground hover:text-destructive"
                             onClick={() => deleteSkill(skill.id)}
