@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback } from 'react';
-import { DbMachine, Technique } from '@/features/jobs';
-import type { MaintenanceSchedule, MaintenanceRecord } from '@/features/maintenance/hooks/types';
+import { DbMachine, DbTechnique } from '@/features/jobs';
+import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
+
 
 import { MainLayout } from '@/components/layout/MainLayout';
 import { cn } from '@/lib/utils';
@@ -225,9 +226,9 @@ export default function MachinesPage() {
                   <Activity className="h-5 w-5 text-blue-500" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-2xl font-bold">
+                  <div className="text-2xl font-bold">
                     {isLoadingReliability ? <Skeleton className="h-6 w-12" /> : `${Math.round(reliabilitySummary.averageAvailability)}%`}
-                  </p>
+                  </div>
                   <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider truncate">Disponibilidade</p>
                 </div>
               </div>
@@ -241,9 +242,9 @@ export default function MachinesPage() {
                   <AlertTriangle className="h-5 w-5 text-destructive" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-2xl font-bold">
+                  <div className="text-2xl font-bold">
                     {isLoadingReliability ? <Skeleton className="h-6 w-12" /> : reliabilitySummary.criticalMachines.length}
-                  </p>
+                  </div>
                   <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider truncate">Críticas</p>
                 </div>
               </div>
@@ -487,6 +488,7 @@ export default function MachinesPage() {
           schedule={selectedSchedule}
           recordId={currentRecordId}
           onComplete={handleCompleteMaintenance}
+          isSubmitting={completeMaintenance.isPending}
         />
 
         {/* Create Schedule Modal */}
@@ -512,7 +514,7 @@ function MachineHistoryTab({ machineId }: { machineId: string }) {
     fromDate: period.fromDate,
     toDate: period.toDate,
   });
-  const { exportAuditTrail } = useDataExport('machines' as any);
+  const { exportAuditTrail } = useDataExport('machines');
 
   const handleExport = useCallback((format: 'csv' | 'pdf') => {
     exportAuditTrail({
@@ -558,10 +560,10 @@ function MachineHistoryTab({ machineId }: { machineId: string }) {
   );
 }
 
-function FactoryHeatmap({ machines, techniques }: { machines: any[]; techniques: any[] }) {
+function FactoryHeatmap({ machines, techniques }: { machines: DbMachine[]; techniques: DbTechnique[] }) {
   const { jobs } = useSchedulingData();
 
-  const getHeatColor = (machine: any) => {
+  const getHeatColor = (machine: DbMachine) => {
     if (!machine.is_active) return 'bg-slate-200 dark:bg-slate-800 opacity-40';
 
     // Count jobs in production for this machine
@@ -578,7 +580,8 @@ function FactoryHeatmap({ machines, techniques }: { machines: any[]; techniques:
     return 'bg-success shadow-[0_0_10px_rgba(16,185,129,0.2)]';
   };
 
-  const getMachineStats = (machine: any) => {
+  const getMachineStats = (machine: DbMachine) => {
+
     const machineJobs = jobs.filter(j => j.machine_id === machine.id);
     const productionCount = machineJobs.filter(j => j.status === 'production').length;
     const today = new Date().toISOString().split('T')[0];
