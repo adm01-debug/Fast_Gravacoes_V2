@@ -2,8 +2,15 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { requireUserOrCronSecret } from "../_shared/cronAuth.ts";
 import { validarCorpoDeTelemetria } from "../_shared/queryTelemetryRules.ts";
+import {
+  campo as campoInvalido,
+  resolverVersaoDeContrato,
+  respostaDeContratoInvalido,
+  respostaDeJsonInvalido,
+  respostaDeVersaoNaoSuportada,
+} from "../_shared/contractError.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { decidirAcessoPorVinculo, decidirCorpo, TELEMETRIA_JANELA_SEGUNDOS, TELEMETRIA_MAX_POR_JANELA } from "./acesso.ts";
+import { decidirAcessoPorVinculo, TELEMETRIA_JANELA_SEGUNDOS, TELEMETRIA_MAX_POR_JANELA } from "./acesso.ts";
 
 /**
  * Escritora da trilha `query_telemetry`.
@@ -20,7 +27,7 @@ import { decidirAcessoPorVinculo, decidirCorpo, TELEMETRIA_JANELA_SEGUNDOS, TELE
  * ativo em user_roles) ainda escrevia na trilha, e nao havia teto de volume.
  * Agora exige vinculo ativo e aplica checkRateLimit por usuario.
  */
-export async function handler(req: Request): Promise<Response> {
+Deno.serve(async (req): Promise<Response> => {
   const cors = getCorsHeaders(req);
   if (req.method === "OPTIONS") return handleCorsPreflight(req) ?? new Response(null, { status: 204, headers: cors });
 
@@ -76,16 +83,37 @@ export async function handler(req: Request): Promise<Response> {
     if (rateLimited) return rateLimited;
   }
 
-  const body = await req.json().catch(() => null);
-  const decisao = decidirCorpo(body, userId, validarCorpoDeTelemetria);
-  if (decisao.status === 400) {
-    return new Response(JSON.stringify({ error: decisao.erro }), {
-      status: 400,
-      headers: { ...cors, "Content-Type": "application/json" },
+  // `validarCorpoDeTelemetria` continua sem zod (o mesmo arquivo entra no bundle
+  // do navegador), mas a RESPOSTA agora e a do formato unico: v1 por padrao
+  // (400 + `{error}`, que e o que o instrumentador ja recebia) e v2 por
+  // `x-contract-version: 2` (422 + `{ok:false, error:{code,message,fields}}`).
+  const versao = resolverVersaoDeContrato(req);
+  if (versao.versao === null) {
+    return respostaDeVersaoNaoSuportada(versao.valorRecebido, { corsHeaders: cors });
+  }
+  const ctxContrato = { corsHeaders: cors, contractVersion: versao.versao };
+
+  const bruto = await req.text();
+  let body: unknown = null;
+  if (bruto.trim() !== "") {
+    try {
+      body = JSON.parse(bruto);
+    } catch {
+      return respostaDeJsonInvalido(ctxContrato, "corpo invalido");
+    }
+  }
+
+  const validacao = validarCorpoDeTelemetria(body);
+  if (!validacao.ok || !validacao.valor) {
+    const mensagem = validacao.erro ?? "corpo invalido";
+    return respostaDeContratoInvalido({
+      campos: [campoInvalido(validacao.campo ?? "body", "invalid", mensagem)],
+      ctx: ctxContrato,
+      mensagemLegada: mensagem,
     });
   }
 
-  const registro = decisao.registro;
+  const registro = { ...validacao.valor, user_id: userId };
   const { error } = await supabase.from("query_telemetry").insert(registro);
   if (error) {
     console.error("[query-telemetry] insert falhou:", error.message);
@@ -99,10 +127,4 @@ export async function handler(req: Request): Promise<Response> {
     status: 202,
     headers: { ...cors, "Content-Type": "application/json" },
   });
-}
-
-// So sobe o servidor quando este arquivo e o entrypoint: o teste de contrato
-// importa o modulo e nao pode abrir porta.
-if (import.meta.main) {
-  Deno.serve(handler);
-}
+});

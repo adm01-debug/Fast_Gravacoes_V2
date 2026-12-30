@@ -31,7 +31,20 @@ export const CAMPO_RAIZ = "body";
 
 export const VERSOES_DE_CONTRATO = [1, 2] as const;
 export type ContractVersion = (typeof VERSOES_DE_CONTRATO)[number];
-export const VERSAO_DE_CONTRATO_PADRAO: ContractVersion = 1;
+/**
+ * Versão usada quando o pedido não escolhe nenhuma.
+ *
+ * É 2: toda falha de validação sai em `422` com `code`/`message`/`fields`, sem
+ * o chamador precisar pedir. A v1 (`400` + `{error, details}`) continua
+ * atendida por quem manda `x-contract-version: 1` (ou `?contract_version=1`) —
+ * é a compatibilidade retroativa enquanto ela é descontinuada, e as respostas
+ * dela saem com `Deprecation: true` e, se `CONTRACT_V1_SUNSET` estiver
+ * configurado, com `Sunset`.
+ *
+ * Quem depende do `400` antigo e não pode mudar passa a versão no cabeçalho; é
+ * o que o `erp-api` faz por padrão, porque quem o chama é o ERP do cliente.
+ */
+export const VERSAO_DE_CONTRATO_PADRAO: ContractVersion = 2;
 
 export const CABECALHO_VERSAO = "x-contract-version";
 export const QUERY_VERSAO = "contract_version";
@@ -124,6 +137,31 @@ export function camposDeZod(erro: z.ZodError | { issues: IssueLike[] }, bruto?: 
 /** Um campo avulso, para validação feita à mão (sem zod). */
 export function campo(field: string, code: string, message: string): CampoInvalido {
   return { field, code, message };
+}
+
+/**
+ * Campos a partir de mensagens de um validador que NÃO usa zod — as do kit
+ * `promo-tarefas` (`"payload.cliente: obrigatorio e ausente"`) e as dos
+ * validadores próprios do `query-telemetry` e do `external-db-bridge`.
+ *
+ * Divide no primeiro `": "`: o que vem antes é o campo, o que vem depois é a
+ * mensagem. Sem `": "`, a mensagem inteira fica em `body` — é o caso de uma
+ * recusa que não aponta para campo nenhum.
+ */
+export function camposDeTextos(mensagens: readonly string[], code = "invalid"): CampoInvalido[] {
+  const vistos = new Set<string>();
+  const campos: CampoInvalido[] = [];
+  for (const bruta of mensagens) {
+    const texto = String(bruta);
+    const corte = texto.indexOf(": ");
+    const field = corte > 0 ? texto.slice(0, corte) : CAMPO_RAIZ;
+    const message = corte > 0 ? texto.slice(corte + 2) : texto;
+    const chave = `${field}\u0000${message}`;
+    if (vistos.has(chave)) continue;
+    vistos.add(chave);
+    campos.push({ field, code, message });
+  }
+  return campos;
 }
 
 export type ResolucaoDeVersao =
