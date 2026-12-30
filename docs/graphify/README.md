@@ -1,14 +1,13 @@
 # Graphify no FAST GRAVAÇÕES V2
 
 O Graphify é uma ferramenta de engenharia para consultar a estrutura do repositório.
-A integração usa `graphifyy[sql]==0.9.115`, extração AST local e grafos direcionados.
+A integração usa `graphifyy[sql]==0.9.48`, extração AST local e grafos direcionados.
 Não exige credencial de LLM, Supabase ou acesso ao banco. As consultas retornam
 contexto estrutural; cabe ao desenvolvedor verificar o código e os testes.
 
 ## Instalação e primeiro uso
 
-Requisitos: Node.js 22 e Python 3.11.5 ou mais novo da série 3.11 (a 0.9.115 exige
-`>=3.11.5`). `uv` é recomendado; sem ele, Python precisa
+Requisitos: Node.js 22 e Python 3.11. `uv` é recomendado; sem ele, Python precisa
 do módulo `venv`/`ensurepip`. A plataforma exercitada nesta entrega é Linux.
 
 ```bash
@@ -181,15 +180,5 @@ separadamente para não introduzir processos ou conexões implícitos.
 - **Retirar a integração:** remova os scripts `graph:*`, o workflow dedicado e os
   blocos documentais. Não há migration de banco, pacote frontend ou serviço remoto a desfazer.
 
-## Os três pipelines que mexem no grafo
-
-| Pipeline | Comando / gatilho | Onde deixa a saída |
-|---|---|---|
-| Árvore Python (`graphifyy`) | `npm run graph:build` (e `.github/workflows/graphify.yml` em PR) | `graphify-out/` |
-| Motor local (`scripts/graphify-local.mjs`) | `npm run automation:graph`; estado por `npm run automation:status` | `graphify-local-out/` |
-| Contexto para agentes (`.github/workflows/contexto.yml`, 30 min) | publica a branch `contexto`, não o grafo do desenvolvedor | `docs/contexto/` na branch `contexto` |
-
-Os dois primeiros são independentes e ambos ignorados pelo git (`.gitignore:49-50`). O terceiro não
-reaproveita o grafo do Python: o produtor `scripts/ai-context/gerar.mjs` monta a seção de grafo a partir
-do próprio código. Para o motor local, os limites e o kit de automação estão em
-[`docs/AUTOMACAO_LOCAL.md`](../AUTOMACAO_LOCAL.md).
+Veja [o plano de 50 etapas](../plano-graphify-50-etapas.md) e
+[as evidências desta entrega](VALIDACAO.md).
