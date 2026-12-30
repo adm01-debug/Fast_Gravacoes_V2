@@ -13,10 +13,14 @@ import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Mic, MicOff, Copy
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { FileAnalyzer } from "./FileAnalyzer";
+import type { DocumentoAnalisado } from "./lerDocumento";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
 import { useJobs } from "@/features/jobs/hooks/useJobs";
+import { useTechnicalSheets } from "@/hooks/useTechnicalSheets";
+import { fichasComLimites } from "./parameterLimits";
+import { useMachines } from "@/features/production";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TechniqueSuggestion {
@@ -32,7 +36,7 @@ interface ChatAreaProps {
   isLoadingMessages: boolean;
   input: string;
   onInputChange: (v: string) => void;
-  onSend: (text?: string) => void;
+  onSend: (text?: string, documento?: DocumentoAnalisado | null, diagnostico?: boolean) => void;
   onNewConversation: () => void;
   isCreating: boolean;
   suggestions: TechniqueSuggestion[];
@@ -48,6 +52,10 @@ export function ChatArea({
   const [messageSearchQuery, setMessageSearchQuery] = useState("");
   const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
   const [diagnosticMode, setDiagnosticMode] = useState(false);
+  // A.11.29: o documento anexado vive aqui e vai junto no envio como
+  // conhecimento extra — antes o nome era jogado no texto e o conteudo
+  // nunca chegava ao assistente.
+  const [documento, setDocumento] = useState<DocumentoAnalisado | null>(null);
   // "CPU: 4%" e "LAT: 12ms" eram numeros fixos no codigo: nao mediam nada.
   // O navegador nao expoe CPU; o que da para mostrar de verdade e o estado da
   // conexao e o tamanho da conversa.
@@ -64,15 +72,30 @@ export function ChatArea({
 
   const [isListening, setIsListening] = useState(false);
   const [isDictating, setIsDictating] = useState(false);
-  const recognitionRef = useRef<{ stop: () => void } | null>(null);
+    const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   // OS ainda em producao: so elas aceitam a anotacao de parametros vinda da
   // conversa.
   const { data: allJobs } = useJobs();
+  // A.11.5: a resposta do assistente cita maquina pelo nome/codigo - o chat
+  // precisa da lista para transformar a citacao em link.
+  const { data: allMachines } = useMachines();
+  const machinesDoChat = useMemo(
+    () => (allMachines ?? []).map((m: { id: string; name: string; code?: string | null }) => ({
+      id: m.id,
+      name: m.name,
+      code: m.code ?? null,
+    })),
+    [allMachines],
+  );
   const openJobs = useMemo(
     () => (allJobs ?? []).filter((j: { status: string }) => j.status === 'pending' || j.status === 'in_progress'),
     [allJobs],
   );
+  // Faixas reais das fichas: o alerta de seguranca compara com elas antes de
+  // cair no limite que a propria IA citou no texto (A.11.44).
+  const { sheets } = useTechnicalSheets();
+  const fichasDeLimites = useMemo(() => fichasComLimites(sheets), [sheets]);
 
   // Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando
   // depois que o usuario troca de pagina).
@@ -230,7 +253,7 @@ export function ChatArea({
   }, [messages]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSend(); }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSend(undefined, documento, diagnosticMode); setDocumento(null); }
   };
 
   const highlightText = (text: string) => {
@@ -253,7 +276,7 @@ export function ChatArea({
             <div>
               <CardTitle className="flex items-center gap-2 text-sm font-black uppercase tracking-widest">
                 Assistente Técnico IA
-                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 animate-pulse text-[8px]">ELITE</Badge>
+                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 animate-pulse text-[11px]">ELITE</Badge>
               </CardTitle>
               <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
                 <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-success" /> System Online</span>
@@ -271,7 +294,7 @@ export function ChatArea({
             <div className="h-8 w-px bg-border/50 mx-1" />
             <div className="flex -space-x-2">
               {[1, 2, 3].map(i => (
-                <div key={i} className="w-7 h-7 rounded-full bg-muted border-2 border-card flex items-center justify-center text-[9px] font-black text-muted-foreground">E{i}</div>
+                <div key={i} className="w-7 h-7 rounded-full bg-muted border-2 border-card flex items-center justify-center text-[11px] font-black text-muted-foreground">E{i}</div>
               ))}
             </div>
           </div>
@@ -297,13 +320,13 @@ export function ChatArea({
                       <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center border border-border/50">
                         <Activity className="h-5 w-5" />
                       </div>
-                      <span className="text-[9px] font-bold uppercase">ISO 9001</span>
+                      <span className="text-[11px] font-bold uppercase">ISO 9001</span>
                    </div>
                    <div className="flex flex-col items-center gap-1">
                       <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center border border-border/50">
                         <ShieldCheck className="h-5 w-5" />
                       </div>
-                      <span className="text-[9px] font-bold uppercase">NIST Compliant</span>
+                      <span className="text-[11px] font-bold uppercase">NIST Compliant</span>
                    </div>
                 </div>
               </div>
@@ -334,7 +357,7 @@ export function ChatArea({
                     <Button
                       variant="outline"
                       className="w-full h-auto py-4 px-5 flex flex-col items-start gap-2 text-left hover:bg-primary/5 hover:border-primary/30 group transition-all rounded-2xl border-border/40"
-                      onClick={() => onSend(suggestion.question)}
+                      onClick={() => onSend(suggestion.question, undefined, diagnosticMode)}
                     >
                       <div className="p-2 rounded-xl bg-muted group-hover:bg-primary/10 transition-colors">
                         <suggestion.icon className="h-5 w-5 text-primary" />
@@ -363,6 +386,8 @@ export function ChatArea({
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
                       highlightText={highlightText}
                       jobs={openJobs}
+                      fichas={fichasDeLimites}
+                      machines={machinesDoChat}
                     />
                   );
                 })}
@@ -399,7 +424,7 @@ export function ChatArea({
                 <div className="relative flex-1 group">
                   <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-2 z-10">
                     <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-                    <span className="text-[8px] font-black uppercase text-success/70 tracking-tighter">Secure Link</span>
+                    <span className="text-[11px] font-black uppercase text-success/70 tracking-tighter">Secure Link</span>
                   </div>
                   <Textarea
                     value={input}
@@ -422,9 +447,14 @@ export function ChatArea({
                         </Button>
                       </PopoverTrigger>
                       <PopoverContent className="w-80 p-0 border-primary/20 bg-black/90 backdrop-blur-2xl shadow-2xl" align="end" side="top">
-                        <FileAnalyzer onFileProcessed={(file) => {
-                          onInputChange(`${input} [DOCUMENTO TÉCNICO: ${file.name}]`);
-                        }} />
+                        <FileAnalyzer
+                          documento={documento}
+                          onFileProcessed={(analisado) => {
+                            setDocumento(analisado);
+                            toast.success(`"${analisado.nome}" anexado à próxima mensagem`);
+                          }}
+                          onRemove={() => setDocumento(null)}
+                        />
                       </PopoverContent>
                     </Popover>
                     <Button
@@ -439,14 +469,14 @@ export function ChatArea({
                           ? "text-destructive bg-destructive/10 hover:bg-destructive/20 animate-pulse"
                           : "text-muted-foreground hover:text-primary hover:bg-primary/10"
                       )}
-                      title={isListening ? 'Ouvindo — clique para parar' : 'Entrada por Voz'}
+                      title={isListening ? (isDictating ? 'Transcrevendo — clique para parar' : 'Ouvindo — clique para parar') : 'Entrada por Voz'}
                     >
                       {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                     </Button>
                   </div>
                 </div>
                 <Button
-                  onClick={() => onSend()}
+                  onClick={() => { onSend(undefined, documento, diagnosticMode); setDocumento(null); }}
                   disabled={isStreaming || !input.trim()}
                   className="h-[52px] px-6 rounded-2xl shrink-0 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 transition-all active:scale-95 group overflow-hidden relative"
                 >
@@ -465,23 +495,23 @@ export function ChatArea({
                 <div className="flex items-center gap-5">
                   <div className="flex items-center gap-1.5">
                     <Keyboard className="h-3 w-3 text-muted-foreground/50" />
-                    <span className="text-[9px] font-bold uppercase text-muted-foreground">
-                      <kbd className="bg-muted text-foreground px-1 rounded text-[8px]">ENT</kbd> Enviar
+                    <span className="text-[11px] font-bold uppercase text-muted-foreground">
+                      <kbd className="bg-muted text-foreground px-1 rounded text-[11px]">ENT</kbd> Enviar
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Sparkles className="h-3 w-3 text-primary/50" />
-                    <span className="text-[9px] font-bold uppercase text-primary/70">AI Optimizer On</span>
+                    <span className="text-[11px] font-bold uppercase text-primary/70">AI Optimizer On</span>
                   </div>
                   <div role="button" tabIndex={0} aria-label="Alternar modo diagnóstico" className="flex items-center gap-1.5 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => setDiagnosticMode(!diagnosticMode)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setDiagnosticMode(!diagnosticMode); } }}>
                     <Activity className={cn("h-3 w-3 transition-colors", diagnosticMode ? "text-primary animate-pulse" : "text-muted-foreground/50")} />
-                    <span className={cn("text-[9px] font-black uppercase tracking-widest", diagnosticMode ? "text-primary" : "text-muted-foreground group-hover:text-primary transition-colors")}>
+                    <span className={cn("text-[11px] font-black uppercase tracking-widest", diagnosticMode ? "text-primary" : "text-muted-foreground group-hover:text-primary transition-colors")}>
                       {diagnosticMode ? "Diagnostic Active" : "Diagnostic Mode"}
                     </span>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Button variant="ghost" size="sm" onClick={handleCopyAll} disabled={messages.length === 0} className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
+                  <Button variant="ghost" size="sm" onClick={handleCopyAll} disabled={messages.length === 0} className="h-6 text-[11px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
 
                     <Copy className="h-3 w-3" /> Copiar Tudo
                   </Button>
@@ -490,7 +520,7 @@ export function ChatArea({
                     size="sm"
                     onClick={() => { void handleExportPdf(); }}
                     disabled={isExportingPdf}
-                    className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors"
+                    className="h-6 text-[11px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors"
                   >
                     {isExportingPdf ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />} Gerar PDF Técnico
                   </Button>
