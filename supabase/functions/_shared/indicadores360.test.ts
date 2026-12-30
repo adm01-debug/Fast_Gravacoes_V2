@@ -141,17 +141,7 @@ Deno.test("resposta segue o contrato e so envia o que o Fast calcula", () => {
     gerado_em: "2027-01-20T12:00:00-03:00",
     sinal_de_vida: "2027-01-20T12:00:01-03:00",
     data_de_estreia: "2027-01-05",
-    // O total (sem setor) vem primeiro; o painel so aplica o item com setor depois do cadastro do DP.
     itens: [
-      {
-        codigo: "P07.E.04",
-        recorte: { empresa: null, setor: null, pessoa: null, cliente: null, ramo: null, produto: null },
-        periodo: { tipo: "mes", inicio: "2027-01-05", fim: "2027-01-31" },
-        valor: 97,
-        unidade: "%",
-        n_amostra: 100,
-        referencia_abrir: "https://fast.exemplo/packaging",
-      },
       {
         codigo: "P07.E.04",
         recorte: { empresa: null, setor: "gravacao", pessoa: null, cliente: null, ramo: null, produto: null },
