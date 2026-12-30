@@ -1,9 +1,12 @@
 # Edge Functions — inventário de autenticação
 
-33 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
+39 functions em `supabase/functions/`. Todas rodam com `verify_jwt = true`
 (declarado explicitamente em `supabase/config.toml`, ver o comentário lá para
-o porquê) — exceto `csp-report` (`verify_jwt = false`, justificativa no
-config.toml e na linha dela abaixo). Esta tabela documenta a **camada 2** — a
+o porquê) — exceto quatro: `csp-report` (o report-uri do CSP chega sem Bearer),
+`auth-hooks-password-verification` (o hook de senha é chamado pelo servidor de
+Auth), `eventos-inbox` e `eventos-despachante` (chamadas pelo barramento
+interno). Cada uma se protege no handler — justificativa no config.toml e na
+linha dela abaixo. Esta tabela documenta a **camada 2** — a
 checagem feita pelo próprio código da function, por cima do gate de JWT do
 gateway — para que qualquer decisão futura sobre uma function específica não
 dependa de reler o código do zero.
@@ -31,10 +34,11 @@ Classificação:
 
 | Function | Camada 2 | Notas |
 |---|---|---|
+| admin-reset-mfa | user+role (AAL2) | `authenticate()` + `requireRole('admin'\|'coordinator'\|'manager')` e exige `aal2` no JWT: um admin em `aal1` não se auto-limpa (break-glass de quem perdeu o celular) |
 | approve-password-reset | user+role | `auth.getUser()` + checagem de papel do solicitante |
+| auth-hooks-password-verification | hmac (Standard Webhooks) | sem JWT de usuário: valida a assinatura HMAC com `AUTH_HOOK_SECRET` (`_shared/authHookSignature.ts`), fail-closed quando o segredo falta |
 | auto-promote-jobs | cron | `requireCronSecret` |
 | backup-scheduler | cron | `requireCronSecret({ failClosed: true })`; exporta tabelas completas |
-| bitrix24-sync | user + hmac | `auth.getUser()` para chamadas internas; valida assinatura do webhook Bitrix24 |
 | calculate-inventory-intelligence | user-or-cron | `requireUserOrCronSecret` |
 | calculate-rankings | cron | `requireCronSecret` |
 | check-login-lockout | rate-limit-only | `getUser()` opcional (contexto), fluxo de login pré-sessão |
@@ -49,30 +53,32 @@ Classificação:
 | external-db-bridge | user | `auth.getUser(token)` |
 | health-check | public-stub | agregador de observabilidade, sem segredo próprio; não expõe segredos, só status/latência |
 | health-monitor | cron | `CRON_SECRET` (schedule a cada 5 min via pg_cron); chama outras functions com a service-role key |
-| image-optimizer | public-stub | não implementado — sempre responde 501, sem side effect |
+| image-optimizer | user | `_shared/auth.ts`: `authenticate` (qualquer papel ativo); reduz JPEG/PNG de até 12 MB |
 | metrics-collector | cron | `requireCronSecret({ failClosed: true })` |
 | ml-predictions | user | `auth.getUser(token)` |
 | new-device-alert | user | `auth.getUser()` |
 | pdf-generator | user | `auth.getUser()` |
+| query-telemetry | user-or-cron | `auth.getUser()` para o caminho do usuário; `requireUserOrCronSecret()` aceita service-role + `CRON_SECRET` |
 | security-alert | cron | `requireCronSecret` |
 | send-email-report | user | `auth.getUser()` |
 | send-loss-risk-alert | cron | `requireCronSecret({ failClosed: true })`; aceita adicionalmente service-role key ou `WEBHOOK_API_KEY` |
 | send-push-notification | user + hmac | `auth.getUser(providedKey)`; valida assinatura de push provider |
 | send-tpm-email | cron | `requireCronSecret({ failClosed: true })` |
 | technical-assistant | user | `auth.getUser()` |
+| tpm-notification-test | user+role | `authenticate()` + `requireRole` (admin/manager/coordinator/operator) antes de disparar o teste de canal |
 | tpm-notifications | cron | `requireCronSecret({ failClosed: true })` |
 | update-operator | user+role | `auth.getUser()` + checagem de papel do solicitante |
 | validate-login-ip | rate-limit-only | sem sessão (fluxo de login pré-autenticação); `_shared/rateLimit.ts` |
+| webhook-dispatch | user-or-cron | `requireUserOrCronSecret()`: usuário autenticado ou service-role + `CRON_SECRET`, nunca anônimo |
 | webhook-handler | hmac | valida assinatura do provedor externo |
 
 ## Sobre `verify_jwt = false`
 
-Nenhuma function acima precisa de `verify_jwt = false` hoje: as de `cron`/
-`user-or-cron` são chamadas com a service-role key (um JWT válido) mais o
-`CRON_SECRET` como segundo fator; as de `hmac`/`public-stub` são chamadas
-tipicamente com a anon key (também um JWT válido, é o que o client-side
-`supabase.functions.invoke()` envia por padrão quando não há sessão). Manter
-`true` em todas preserva a camada de gateway como primeiro filtro contra
+Só quatro functions rodam com `verify_jwt = false` (todas na lista de exceções
+do topo). Todas as demais — `user`, `user+role`, `cron` e `user-or-cron` —
+são chamadas com um JWT válido: o da sessão do usuário, ou a service-role key
+acompanhada do `CRON_SECRET` como segundo fator. Manter `true` em todas
+preserva a camada de gateway como primeiro filtro contra
 tráfego sem JWT algum, antes mesmo do código da function rodar — reduz
 superfície de ataque comparado a depender só da camada 2. Uma mudança para
 `false` em qualquer uma exige teste contra o projeto Supabase canônico (não
