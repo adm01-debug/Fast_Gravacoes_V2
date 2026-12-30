@@ -1,10 +1,10 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 84,
+ "total": 87,
  "por_camada": {
   "integrations": 3,
-  "lib": 71,
+  "lib": 74,
   "python": 8,
   "schemas": 2
  },
@@ -453,7 +453,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 221,
+   "usado_por": 226,
    "usado_por_modulos": [
     "components/auth",
     "components/autonomous",
@@ -494,7 +494,7 @@
     "lib/offline",
     "pages"
    ],
-   "coberto_por_testes": 40,
+   "coberto_por_testes": 45,
    "orfao": false
   },
   {
@@ -565,7 +565,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 12,
+   "usado_por": 15,
    "usado_por_modulos": [
     "components/alerts",
     "components/calendar",
@@ -573,9 +573,35 @@
     "components/design-system",
     "components/digital-twin",
     "components/kanban",
+    "components/kiosk",
     "components/knowledge",
     "components/technical-assistant",
     "pages"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/alertThresholds.ts",
+   "camada": "lib",
+   "exports": [
+    "ALERT_THRESHOLDS_KEY",
+    "lerLimitesDeAlerta",
+    "salvarLimitesDeAlerta"
+   ],
+   "export_default": null,
+   "linhas": 34,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "hooks"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -717,7 +743,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_modulos": [
     "lib"
    ],
@@ -729,6 +755,8 @@
    "camada": "lib",
    "exports": [
     "DestinoDeVoz",
+    "acaoDeBusca",
+    "acaoDeCriarOrdem",
     "normalizarFala",
     "podeAcessarRota",
     "resolverDestinoDeVoz",
@@ -736,7 +764,7 @@
     "respostaDeJobsEmProducao"
    ],
    "export_default": null,
-   "linhas": 137,
+   "linhas": 166,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -886,11 +914,12 @@
    "exports": [
     "DOCUMENT_EXTENSOES",
     "DOCUMENT_MAX_BYTES",
+    "DOCUMENT_MIME_TIPOS",
     "formatFileSize",
     "recusaDeArquivoTecnico"
    ],
    "export_default": null,
-   "linhas": 25,
+   "linhas": 36,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -899,9 +928,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
-    "components/documents"
+    "components/documents",
+    "hooks"
    ],
    "coberto_por_testes": 0,
    "orfao": false
@@ -990,6 +1020,7 @@
    "usado_por_modulos": [
     "components/assistant",
     "components/auth",
+    "components/knowledge",
     "components/operator",
     "components/operators",
     "components/reports",
@@ -1124,7 +1155,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 9,
+   "usado_por": 10,
    "usado_por_modulos": [
     "features/admin",
     "features/analytics",
@@ -1155,12 +1186,13 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_modulos": [
     "components/operator",
     "components/shift",
     "components/traceability",
-    "features/packaging"
+    "features/packaging",
+    "hooks"
    ],
    "coberto_por_testes": 0,
    "orfao": false
@@ -1260,62 +1292,23 @@
    "linhas": 127,
    "tabelas": [],
    "rpcs": [],
-   "edges": [],
+   "edges": [
+    "image-optimizer"
+   ],
    "env": [],
    "externos": [],
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 5,
    "usado_por_modulos": [
     "components/operator",
-    "features/maintenance"
+    "components/shift",
+    "components/traceability",
+    "features/maintenance",
+    "features/packaging"
    ],
-   "coberto_por_testes": 1,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/lib/index.ts",
-   "camada": "lib",
-   "exports": [
-    "CircuitBreaker",
-    "CircuitOpenError",
-    "ErrorCodes",
-    "RateLimiter",
-    "apiLimiter",
-    "authLimiter",
-    "categorizeError",
-    "cn",
-    "createAppError",
-    "dateRangeSchema",
-    "escapeHtml",
-    "isNetworkRetryable",
-    "logger",
-    "paginationSchema",
-    "retryWithBackoff",
-    "safeParse",
-    "safeParseArray",
-    "sanitizeInput",
-    "sanitizeText",
-    "sanitizeUrl",
-    "searchLimiter",
-    "stripTags",
-    "trackingLimiter",
-    "uuidSchema"
-   ],
-   "export_default": null,
-   "linhas": 25,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 0,
-   "usado_por_modulos": [],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 3,
    "orfao": false
   },
   {
@@ -1418,7 +1411,7 @@
     "resetarLimiteDeAlertas"
    ],
    "export_default": null,
-   "linhas": 482,
+   "linhas": 558,
    "tabelas": [
     "error_logs"
    ],
@@ -1432,7 +1425,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 80,
+   "usado_por": 82,
    "usado_por_modulos": [
     "components/auth",
     "components/calendar",
@@ -1455,6 +1448,7 @@
     "features/production",
     "hooks",
     "hooks/abc",
+    "hooks/shift-handover",
     "hooks/technical-sheets",
     "integrations/supabase",
     "lib",
@@ -1756,7 +1750,7 @@
     "processPendingAction"
    ],
    "export_default": null,
-   "linhas": 92,
+   "linhas": 95,
    "tabelas": [
     "jobs",
     "qr_scan_history"
@@ -1800,6 +1794,32 @@
     "components/offline",
     "features/auth",
     "hooks"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/paginacaoKeyset.ts",
+   "camada": "lib",
+   "exports": [
+    "CursorDePagina",
+    "cursorDaUltimaPagina",
+    "filtroKeyset",
+    "juntarPaginasSemDuplicata"
+   ],
+   "export_default": null,
+   "linhas": 52,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "features/admin"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -1868,6 +1888,33 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/preferencia-gesto-voltar.ts",
+   "camada": "lib",
+   "exports": [
+    "GESTO_VOLTAR_PADRAO",
+    "assinarPreferenciaGestoVoltar",
+    "lerPreferenciaGestoVoltar",
+    "salvarPreferenciaGestoVoltar"
+   ],
+   "export_default": null,
+   "linhas": 46,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/settings",
+    "hooks"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/prefetch.ts",
    "camada": "lib",
    "exports": [
@@ -1916,6 +1963,32 @@
     "lib"
    ],
    "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/productionLotProgress.ts",
+   "camada": "lib",
+   "exports": [
+    "atualizarLotesDaOS"
+   ],
+   "export_default": null,
+   "linhas": 57,
+   "tabelas": [
+    "production_lots"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/operator",
+    "lib/offline"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -1968,7 +2041,7 @@
     "shouldRetry"
    ],
    "export_default": null,
-   "linhas": 324,
+   "linhas": 326,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1979,7 +2052,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 28,
+   "usado_por": 31,
    "usado_por_modulos": [
     "components/jobs",
     "components/operator",
@@ -1995,7 +2068,7 @@
     "hooks/technical-sheets",
     "providers"
    ],
-   "coberto_por_testes": 5,
+   "coberto_por_testes": 7,
    "orfao": false
   },
   {
@@ -2034,11 +2107,10 @@
     "RateLimiter",
     "apiLimiter",
     "authLimiter",
-    "searchLimiter",
     "trackingLimiter"
    ],
    "export_default": null,
-   "linhas": 77,
+   "linhas": 76,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2047,13 +2119,13 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_modulos": [
     "components/navigation",
-    "lib",
+    "features/auth",
     "pages"
    ],
-   "coberto_por_testes": 4,
+   "coberto_por_testes": 7,
    "orfao": false
   },
   {
@@ -2210,10 +2282,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_modulos": [
-    "features/jobs",
-    "lib"
+    "features/jobs"
    ],
    "coberto_por_testes": 3,
    "orfao": false
@@ -2236,13 +2307,15 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 6,
    "usado_por_modulos": [
     "components/design-system",
+    "components/layout",
     "components/navigation",
-    "hooks"
+    "hooks",
+    "pages"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -2266,7 +2339,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 10,
+   "usado_por": 8,
    "usado_por_modulos": [
     "components/integrations",
     "components/knowledge",
@@ -2274,8 +2347,7 @@
     "components/traceability",
     "features/inventory",
     "features/notifications",
-    "hooks",
-    "lib"
+    "hooks"
    ],
    "coberto_por_testes": 3,
    "orfao": false
@@ -2312,7 +2384,7 @@
     "pages",
     "schemas"
    ],
-   "coberto_por_testes": 4,
+   "coberto_por_testes": 7,
    "orfao": false
   },
   {
@@ -2478,8 +2550,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
+    "components/assistant",
     "pages"
    ],
    "coberto_por_testes": 1,
@@ -2505,8 +2578,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 8,
+   "usado_por": 9,
    "usado_por_modulos": [
+    "components/knowledge",
     "components/operator",
     "components/shift",
     "components/traceability",
@@ -2514,7 +2588,7 @@
     "hooks",
     "lib"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -2626,10 +2700,11 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 6,
    "usado_por_modulos": [
     "components/common",
     "components/documents",
+    "components/knowledge",
     "features/maintenance"
    ],
    "coberto_por_testes": 0,
@@ -2656,7 +2731,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 215,
+   "usado_por": 212,
    "usado_por_modulos": [
     "components/accessibility",
     "components/activity",
@@ -2697,7 +2772,6 @@
     "features/maintenance",
     "features/notifications",
     "hooks",
-    "lib",
     "pages"
    ],
    "coberto_por_testes": 2,
@@ -2727,10 +2801,9 @@
    "zod_schemas": 2,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_modulos": [
-    "features/jobs",
-    "lib"
+    "features/jobs"
    ],
    "coberto_por_testes": 2,
    "orfao": false
@@ -2821,8 +2894,6 @@
     "jobQuantityFromInput",
     "jobSchema",
     "jobStatusSchema",
-    "lotFormSchema",
-    "lotSchema",
     "machineFormSchema",
     "machineSchema",
     "maintenanceFormSchema",
@@ -2832,7 +2903,7 @@
     "settingsSchema"
    ],
    "export_default": null,
-   "linhas": 20,
+   "linhas": 19,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

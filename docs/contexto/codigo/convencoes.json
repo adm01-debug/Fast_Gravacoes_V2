@@ -6,24 +6,24 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (442)",
+   "src/components (437)",
    "src/features (172)",
    "src/pages (57)"
   ],
   "hooks": [
-   "src/features (138)",
-   "src/hooks (83)",
-   "src/components (14)"
+   "src/features (140)",
+   "src/hooks (84)",
+   "src/components (13)"
   ],
   "servicos_logica": [
-   "src/lib (71)",
+   "src/lib (74)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (539)",
+   "co-localizado (*.test) (603)",
    "outro (23)",
-   "tests/ (20)"
+   "tests/ (22)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -41,13 +41,13 @@
  "nomenclatura": {
   "componentes": "PascalCase (92%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (98%)",
+  "servicos": "camelCase (97%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 24,
+ "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (690)"
+  ".tsx (682)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(admin): o link de convite de usuario volta a definir a primeira senha (#681)",
-   "chore: remove 5 dependencias que nenhum codigo importa (#734)",
-   "fix: tela de login rotula os KPIs como metas, nao medicao real (#735)",
-   "chore(auth): remove o cadastro publico do sistema (#738)",
-   "fix: pagina de instalar app ganha landmark main (#736)"
+   "fix(analytics): enviar acao valida ao gerar previsoes de ML (#911)",
+   "fix(tpm): publicar template volta a ser uma operacao so (#909)",
+   "fix(integracoes): sync de cadastros registra a execucao e o botao chama o endpoint certo (#906)",
+   "docs(auditorias): registra a varredura de codigo orfao em src/ (#905)",
+   "feat(historico): timeline de acoes passa a paginar no cliente (#904)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

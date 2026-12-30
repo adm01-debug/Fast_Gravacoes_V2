@@ -51,6 +51,7 @@
 | 33 | `children` | `jsonb` | não | `'{}'::jsonb` |  |  |
 | 34 | `cancel_reason` | `text` | sim |  |  |  |
 | 35 | `external_ref` | `text` | sim |  |  |  |
+| 36 | `technical_sheet_id` | `uuid` | sim |  |  | Ficha tecnica que a OS usou (copia de jobs.technical_sheet_id no arquivamento). |
 
 
 ## Constraints

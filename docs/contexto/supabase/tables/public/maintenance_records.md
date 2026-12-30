@@ -123,6 +123,8 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | tr_maintenance_correction_notification | AFTER | UPDATE | ROW | enabled | public.handle_maintenance_correction_notification |
+| trg_freeze_tpm_execution_on_approval | AFTER | INSERT OR UPDATE | ROW | enabled | public.freeze_tpm_execution_on_approval |
+| trg_notify_tpm_email | AFTER | UPDATE | ROW | enabled | public.notify_tpm_email |
 | trigger_audit_tpm_execution | AFTER | UPDATE | ROW | enabled | public.audit_tpm_execution_changes |
 | trigger_save_checklist_snapshot | BEFORE | UPDATE | ROW | enabled | public.save_tpm_checklist_snapshot |
 

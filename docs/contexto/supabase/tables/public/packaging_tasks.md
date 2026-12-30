@@ -84,8 +84,8 @@
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `app_private.has_role(auth.uid(), 'operator'::app_role)` |
-| WITH CHECK | `app_private.has_role(auth.uid(), 'operator'::app_role)` |
+| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)` |
+| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)` |
 
 ### `Operador le tarefas de embalagem`
 
@@ -94,7 +94,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `app_private.has_role(auth.uid(), 'operator'::app_role)` |
+| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)` |
 | WITH CHECK |  |
 
 ### `Operators update their own packaging tasks`

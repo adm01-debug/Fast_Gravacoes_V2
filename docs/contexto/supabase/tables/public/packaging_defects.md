@@ -74,7 +74,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `app_private.has_role(auth.uid(), 'operator'::app_role)` |
+| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)` |
 | WITH CHECK |  |
 
 ### `Operador registra defeito`
@@ -85,7 +85,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `app_private.has_role(auth.uid(), 'operator'::app_role)` |
+| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)` |
 
 ### `Operators insert defects on their tasks`
 

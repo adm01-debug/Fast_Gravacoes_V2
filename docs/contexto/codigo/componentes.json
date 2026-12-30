@@ -1,13 +1,9 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 690,
- "orfaos": 9,
+ "total": 682,
+ "orfaos": 0,
  "nomes_duplicados": {
-  "AccessibleIconButton": [
-   "src/components/accessibility/AccessibleIconButton.tsx",
-   "src/components/accessibility/index.tsx"
-  ],
   "AdjustmentParameters": [
    "src/features/maintenance/components/execution/AdjustmentParameters.tsx",
    "src/features/maintenance/components/ExecutionAdjustmentParameters.tsx"
@@ -94,7 +90,7 @@
     "ABCCostBreakdownChart"
    ],
    "export_default": null,
-   "linhas": 143,
+   "linhas": 144,
    "dominio": "components/abc",
    "hooks_locais": [],
    "tabelas": [],
@@ -136,7 +132,7 @@
     "ABCTechniqueChart"
    ],
    "export_default": null,
-   "linhas": 119,
+   "linhas": 120,
    "dominio": "components/abc",
    "hooks_locais": [],
    "tabelas": [],
@@ -173,22 +169,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
-   "orfao": false
-  },
-  {
-   "arquivo": "src/components/accessibility/AccessibleIconButton.tsx",
-   "exports": [
-    "AccessibleIconButton",
-    "VisuallyHidden"
-   ],
-   "export_default": null,
-   "linhas": 44,
-   "dominio": "components/accessibility",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -208,14 +189,13 @@
   {
    "arquivo": "src/components/accessibility/index.tsx",
    "exports": [
-    "AccessibleIconButton",
     "FocusTrap",
     "LiveRegion",
     "MainContent",
     "SkipLinks"
    ],
    "export_default": null,
-   "linhas": 98,
+   "linhas": 97,
    "dominio": "components/accessibility",
    "hooks_locais": [],
    "tabelas": [],
@@ -287,20 +267,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/alerts/AlertSummaryStats.tsx",
-   "exports": [
-    "AlertSummaryStats"
-   ],
-   "export_default": null,
-   "linhas": 48,
-   "dominio": "components/alerts",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/components/alerts/AlertViewAllModals.tsx",
    "exports": [
     "BottleneckViewAll",
@@ -339,7 +305,7 @@
     "TechnicalAssistant"
    ],
    "export_default": null,
-   "linhas": 376,
+   "linhas": 365,
    "dominio": "components/assistant",
    "hooks_locais": [
     "useTechnicalConversations",
@@ -407,7 +373,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -552,7 +518,7 @@
     "CalendarTimeline"
    ],
    "export_default": null,
-   "linhas": 430,
+   "linhas": 432,
    "dominio": "components/calendar",
    "hooks_locais": [
     "useDailyDragDrop",
@@ -614,7 +580,7 @@
     "JobBlock"
    ],
    "export_default": null,
-   "linhas": 103,
+   "linhas": 107,
    "dominio": "components/calendar",
    "hooks_locais": [
     "useHapticFeedback"
@@ -659,7 +625,7 @@
     "OptimizationAssistant"
    ],
    "export_default": null,
-   "linhas": 180,
+   "linhas": 191,
    "dominio": "components/calendar",
    "hooks_locais": [
     "useLoadBalancingWithActions"
@@ -675,9 +641,11 @@
     "QuickJobDrawer"
    ],
    "export_default": null,
-   "linhas": 264,
+   "linhas": 291,
    "dominio": "components/calendar",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useDirtyForm"
+   ],
    "tabelas": [
     "jobs"
    ],
@@ -774,9 +742,10 @@
     "AlertsWidget"
    ],
    "export_default": null,
-   "linhas": 187,
+   "linhas": 168,
    "dominio": "components/dashboard",
    "hooks_locais": [
+    "useAlertLimits",
     "useOEE",
     "useSchedulingData",
     "useStuckJobsDetection"
@@ -960,7 +929,7 @@
     "EnergyWidget"
    ],
    "export_default": null,
-   "linhas": 123,
+   "linhas": 124,
    "dominio": "components/dashboard",
    "hooks_locais": [
     "useEnergy"
@@ -1175,7 +1144,7 @@
     "RecentJobsTable"
    ],
    "export_default": null,
-   "linhas": 185,
+   "linhas": 188,
    "dominio": "components/dashboard",
    "hooks_locais": [
     "useHighlightAfterClose",
@@ -1837,7 +1806,7 @@
     "LoadersSection"
    ],
    "export_default": null,
-   "linhas": 124,
+   "linhas": 130,
    "dominio": "components/design-system",
    "hooks_locais": [],
    "tabelas": [],
@@ -2133,7 +2102,7 @@
     "SpacingSection"
    ],
    "export_default": null,
-   "linhas": 300,
+   "linhas": 301,
    "dominio": "components/design-system",
    "hooks_locais": [],
    "tabelas": [],
@@ -2267,7 +2236,7 @@
     "TypographySection"
    ],
    "export_default": null,
-   "linhas": 328,
+   "linhas": 329,
    "dominio": "components/design-system",
    "hooks_locais": [],
    "tabelas": [],
@@ -2297,15 +2266,15 @@
     "FactoryFloorMap"
    ],
    "export_default": null,
-   "linhas": 294,
+   "linhas": 336,
    "dominio": "components/digital-twin",
    "hooks_locais": [
-    "useSensorReadings",
-    "useTPM"
+    "useRegistrarLeitura",
+    "useTPM",
+    "useTelemetriaMaquinas"
    ],
    "tabelas": [
-    "jobs",
-    "machine_health_metrics"
+    "jobs"
    ],
    "edges": [],
    "usado_por": 1,
@@ -2557,7 +2526,7 @@
     "Bitrix24SyncHistory"
    ],
    "export_default": null,
-   "linhas": 421,
+   "linhas": 422,
    "dominio": "components/integrations",
    "hooks_locais": [],
    "tabelas": [],
@@ -2620,7 +2589,7 @@
     "SyncSchedulePanel"
    ],
    "export_default": null,
-   "linhas": 211,
+   "linhas": 212,
    "dominio": "components/integrations",
    "hooks_locais": [],
    "tabelas": [
@@ -2731,7 +2700,7 @@
     "JobCostsTab"
    ],
    "export_default": null,
-   "linhas": 174,
+   "linhas": 175,
    "dominio": "components/jobs",
    "hooks_locais": [
     "useABCCosts"
@@ -2747,9 +2716,10 @@
     "JobDetailsModal"
    ],
    "export_default": null,
-   "linhas": 750,
+   "linhas": 850,
    "dominio": "components/jobs",
    "hooks_locais": [
+    "useAnuncioAcessivel",
     "useArchiveJob",
     "useAuth",
     "useConfirmation",
@@ -2835,7 +2805,7 @@
     "JobQualityTab"
    ],
    "export_default": null,
-   "linhas": 337,
+   "linhas": 387,
    "dominio": "components/jobs",
    "hooks_locais": [
     "usePreProductionChecklist",
@@ -2952,9 +2922,10 @@
     "DroppableColumn"
    ],
    "export_default": null,
-   "linhas": 389,
+   "linhas": 368,
    "dominio": "components/kanban",
    "hooks_locais": [
+    "useAlertLimits",
     "useMTBFMTTR"
    ],
    "tabelas": [],
@@ -2968,9 +2939,10 @@
     "KanbanAIAdvisor"
    ],
    "export_default": null,
-   "linhas": 431,
+   "linhas": 424,
    "dominio": "components/kanban",
    "hooks_locais": [
+    "useAlertLimits",
     "useBottleneckPrediction",
     "useLoadBalancingWithActions",
     "useSmartSequencingWithActions"
@@ -2988,9 +2960,10 @@
     "ViewMode"
    ],
    "export_default": null,
-   "linhas": 202,
+   "linhas": 209,
    "dominio": "components/kanban",
    "hooks_locais": [
+    "useAuth",
     "useSmartSequencing"
    ],
    "tabelas": [],
@@ -3004,9 +2977,10 @@
     "KanbanMetricsBar"
    ],
    "export_default": null,
-   "linhas": 156,
+   "linhas": 141,
    "dominio": "components/kanban",
    "hooks_locais": [
+    "useAlertLimits",
     "useLoadBalancing",
     "useSmartSequencing"
    ],
@@ -3050,7 +3024,7 @@
     "KioskModeButton"
    ],
    "export_default": null,
-   "linhas": 461,
+   "linhas": 473,
    "dominio": "components/kiosk",
    "hooks_locais": [],
    "tabelas": [],
@@ -3065,7 +3039,7 @@
     "EditorFormData"
    ],
    "export_default": null,
-   "linhas": 571,
+   "linhas": 568,
    "dominio": "components/knowledge",
    "hooks_locais": [
     "useAuth"
@@ -3129,6 +3103,22 @@
    "linhas": 128,
    "dominio": "components/knowledge",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/knowledge/editor/ReferenceImageField.tsx",
+   "exports": [
+    "ReferenceImageField"
+   ],
+   "export_default": null,
+   "linhas": 93,
+   "dominio": "components/knowledge",
+   "hooks_locais": [
+    "useStoredFileUrl"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -3416,9 +3406,11 @@
     "VisualReference"
    ],
    "export_default": null,
-   "linhas": 66,
+   "linhas": 72,
    "dominio": "components/knowledge",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useStoredFileUrl"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -3430,7 +3422,7 @@
     "AppSidebar"
    ],
    "export_default": null,
-   "linhas": 352,
+   "linhas": 354,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAlertCount",
@@ -3467,13 +3459,14 @@
     "MainLayout"
    ],
    "export_default": null,
-   "linhas": 333,
+   "linhas": 355,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
     "useBackNavigation",
     "useDeepLinkFocus",
     "useDevice",
+    "useGestoVoltarPreferencia",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotifications",
@@ -3544,11 +3537,12 @@
     "QuickFavoritesBar"
    ],
    "export_default": null,
-   "linhas": 533,
+   "linhas": 540,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAlertCount",
     "useDirtyGuard",
+    "useNavFeedback",
     "useQuickFavorites"
    ],
    "tabelas": [],
@@ -3586,7 +3580,7 @@
     "NavItem"
    ],
    "export_default": null,
-   "linhas": 111,
+   "linhas": 114,
    "dominio": "components/layout",
    "hooks_locais": [
     "useHapticFeedback",
@@ -3714,9 +3708,10 @@
     "CreateShipmentModal"
    ],
    "export_default": null,
-   "linhas": 167,
+   "linhas": 242,
    "dominio": "components/logistics",
    "hooks_locais": [
+    "useAuth",
     "useJobs",
     "useLogistics"
    ],
@@ -3731,9 +3726,10 @@
     "EditShipmentModal"
    ],
    "export_default": null,
-   "linhas": 219,
+   "linhas": 247,
    "dominio": "components/logistics",
    "hooks_locais": [
+    "useDirtyForm",
     "useLogistics"
    ],
    "tabelas": [],
@@ -3859,7 +3855,7 @@
     "MachineFormDialog"
    ],
    "export_default": null,
-   "linhas": 180,
+   "linhas": 187,
    "dominio": "components/machines",
    "hooks_locais": [
     "useDirtyForm"
@@ -3920,7 +3916,7 @@
     "MachineReliabilityTab"
    ],
    "export_default": null,
-   "linhas": 224,
+   "linhas": 225,
    "dominio": "components/machines",
    "hooks_locais": [
     "useMTBFMTTR"
@@ -4023,7 +4019,7 @@
     "MLRiskDistributionChart"
    ],
    "export_default": null,
-   "linhas": 141,
+   "linhas": 142,
    "dominio": "components/ml",
    "hooks_locais": [],
    "tabelas": [],
@@ -4072,7 +4068,7 @@
     "BackButton"
    ],
    "export_default": null,
-   "linhas": 94,
+   "linhas": 100,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useBackNavigation",
@@ -4089,12 +4085,12 @@
     "Breadcrumbs"
    ],
    "export_default": null,
-   "linhas": 238,
+   "linhas": 241,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useBackNavigation",
     "useBreadcrumbContext",
-    "useHapticFeedback"
+    "useNavFeedback"
    ],
    "tabelas": [],
    "edges": [],
@@ -4133,7 +4129,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -4212,7 +4208,7 @@
     "MobileHeaderSpacer"
    ],
    "export_default": "MobileHeader",
-   "linhas": 154,
+   "linhas": 155,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useBackNavigation",
@@ -4230,7 +4226,7 @@
     "MobileNavigation"
    ],
    "export_default": "MobileNavigation",
-   "linhas": 482,
+   "linhas": 487,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useAlertCount",
@@ -4253,7 +4249,7 @@
     "MobileQuickActions"
    ],
    "export_default": "MobileQuickActions",
-   "linhas": 192,
+   "linhas": 193,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useAuth",
@@ -4437,7 +4433,7 @@
     "PreProductionChecklist"
    ],
    "export_default": null,
-   "linhas": 198,
+   "linhas": 199,
    "dominio": "components/operator",
    "hooks_locais": [
     "useAuth"
@@ -4469,7 +4465,7 @@
     "ProductionRegistrationModal"
    ],
    "export_default": null,
-   "linhas": 545,
+   "linhas": 551,
    "dominio": "components/operator",
    "hooks_locais": [
     "useOfflineSyncContext"
@@ -4563,9 +4559,10 @@
     "EditGoalModal"
    ],
    "export_default": null,
-   "linhas": 156,
+   "linhas": 172,
    "dominio": "components/operators",
    "hooks_locais": [
+    "useDirtyForm",
     "useOperatorGoals"
    ],
    "tabelas": [],
@@ -4579,7 +4576,7 @@
     "EditOperatorModal"
    ],
    "export_default": null,
-   "linhas": 193,
+   "linhas": 195,
    "dominio": "components/operators",
    "hooks_locais": [
     "useDirtyForm"
@@ -4597,7 +4594,7 @@
     "EfficiencyChart"
    ],
    "export_default": null,
-   "linhas": 92,
+   "linhas": 93,
    "dominio": "components/operators",
    "hooks_locais": [],
    "tabelas": [],
@@ -4611,7 +4608,7 @@
     "EvolutionChart"
    ],
    "export_default": null,
-   "linhas": 203,
+   "linhas": 204,
    "dominio": "components/operators",
    "hooks_locais": [],
    "tabelas": [],
@@ -4641,7 +4638,7 @@
     "GoalsHistoryCard"
    ],
    "export_default": null,
-   "linhas": 564,
+   "linhas": 565,
    "dominio": "components/operators",
    "hooks_locais": [
     "useOperatorGoals"
@@ -4701,20 +4698,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/operators/OperatorCardDetailed.tsx",
-   "exports": [
-    "OperatorCardDetailed"
-   ],
-   "export_default": null,
-   "linhas": 131,
-   "dominio": "components/operators",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/components/operators/OperatorConfirmDialogs.tsx",
    "exports": [
     "OperatorConfirmDialogs"
@@ -4754,7 +4737,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -4797,7 +4780,7 @@
     "OperatorPerformanceTab"
    ],
    "export_default": null,
-   "linhas": 268,
+   "linhas": 271,
    "dominio": "components/operators",
    "hooks_locais": [
     "useOperatorEvolution"
@@ -4883,26 +4866,12 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/operators/OperatorStatCard.tsx",
-   "exports": [
-    "OperatorStatCard"
-   ],
-   "export_default": null,
-   "linhas": 36,
-   "dominio": "components/operators",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/components/operators/ProductionRadarChart.tsx",
    "exports": [
     "ProductionRadarChart"
    ],
    "export_default": null,
-   "linhas": 62,
+   "linhas": 63,
    "dominio": "components/operators",
    "hooks_locais": [],
    "tabelas": [],
@@ -5098,7 +5067,7 @@
     "QRScanner"
    ],
    "export_default": null,
-   "linhas": 465,
+   "linhas": 467,
    "dominio": "components/qrcode",
    "hooks_locais": [
     "useAuth",
@@ -5143,7 +5112,7 @@
     "ScanHistoryCharts"
    ],
    "export_default": null,
-   "linhas": 117,
+   "linhas": 118,
    "dominio": "components/qrcode",
    "hooks_locais": [],
    "tabelas": [],
@@ -5230,7 +5199,7 @@
     "ReadyReportsPanel"
    ],
    "export_default": null,
-   "linhas": 194,
+   "linhas": 195,
    "dominio": "components/reports",
    "hooks_locais": [],
    "tabelas": [
@@ -5246,7 +5215,7 @@
     "ReportConfigPanel"
    ],
    "export_default": null,
-   "linhas": 110,
+   "linhas": 135,
    "dominio": "components/reports",
    "hooks_locais": [],
    "tabelas": [],
@@ -5260,7 +5229,7 @@
     "ReportSourcePanel"
    ],
    "export_default": null,
-   "linhas": 380,
+   "linhas": 381,
    "dominio": "components/reports",
    "hooks_locais": [],
    "tabelas": [],
@@ -5386,6 +5355,23 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/settings/GestoVoltarSettings.tsx",
+   "exports": [
+    "GestoVoltarSettings"
+   ],
+   "export_default": "GestoVoltarSettings",
+   "linhas": 58,
+   "dominio": "components/settings",
+   "hooks_locais": [
+    "useGestoVoltarPreferencia",
+    "useMediaQuery"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/settings/IPAllowlist.tsx",
    "exports": [
     "IPAllowlist"
@@ -5444,7 +5430,7 @@
     "PasswordResetRequests"
    ],
    "export_default": null,
-   "linhas": 333,
+   "linhas": 343,
    "dominio": "components/settings",
    "hooks_locais": [],
    "tabelas": [
@@ -5492,6 +5478,7 @@
   {
    "arquivo": "src/components/settings/SettingsAlertsTab.tsx",
    "exports": [
+    "AlertThresholds",
     "SettingsAlertsTab"
    ],
    "export_default": null,
@@ -5754,11 +5741,12 @@
     "CreateHandoverModal"
    ],
    "export_default": "CreateHandoverModal",
-   "linhas": 395,
+   "linhas": 420,
    "dominio": "components/shift",
    "hooks_locais": [
     "useAuth",
     "useChecklistTemplates",
+    "useDirtyForm",
     "useShiftHandoverMutations"
    ],
    "tabelas": [],
@@ -5820,7 +5808,7 @@
     "OccurrencesPanel"
    ],
    "export_default": "OccurrencesPanel",
-   "linhas": 336,
+   "linhas": 343,
    "dominio": "components/shift",
    "hooks_locais": [
     "useAuth",
@@ -5858,9 +5846,10 @@
     "KeyboardShortcutsProvider"
    ],
    "export_default": null,
-   "linhas": 382,
+   "linhas": 398,
    "dominio": "components/shortcuts",
    "hooks_locais": [
+    "useAuth",
     "useDirtyGuard",
     "useKeyboardShortcuts",
     "useRegisterShortcut",
@@ -5873,29 +5862,17 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/technical-assistant/BiometricSecurity.tsx",
-   "exports": [
-    "BiometricSecurity"
-   ],
-   "export_default": null,
-   "linhas": 26,
-   "dominio": "components/technical-assistant",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/components/technical-assistant/ChatArea.tsx",
    "exports": [
     "ChatArea"
    ],
    "export_default": null,
-   "linhas": 515,
+   "linhas": 535,
    "dominio": "components/technical-assistant",
    "hooks_locais": [
-    "useJobs"
+    "useJobs",
+    "useMachines",
+    "useTechnicalSheets"
    ],
    "tabelas": [],
    "edges": [],
@@ -5908,7 +5885,7 @@
     "ChatMessage"
    ],
    "export_default": null,
-   "linhas": 357,
+   "linhas": 384,
    "dominio": "components/technical-assistant",
    "hooks_locais": [
     "useUpdateJob"
@@ -5967,7 +5944,7 @@
     "ParameterTable"
    ],
    "export_default": null,
-   "linhas": 167,
+   "linhas": 168,
    "dominio": "components/technical-assistant",
    "hooks_locais": [],
    "tabelas": [],
@@ -5981,11 +5958,11 @@
     "TechnicalTelemetryPanel"
    ],
    "export_default": null,
-   "linhas": 405,
+   "linhas": 287,
    "dominio": "components/technical-assistant",
    "hooks_locais": [
     "useFleetTelemetry",
-    "useSensorReadings"
+    "useSaudeManutencao"
    ],
    "tabelas": [],
    "edges": [],
@@ -6015,9 +5992,11 @@
     "NewLotState"
    ],
    "export_default": null,
-   "linhas": 95,
+   "linhas": 113,
    "dominio": "components/traceability",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useDirtyForm"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -6065,7 +6044,7 @@
     "LotDetailsModal"
    ],
    "export_default": "LotDetailsModal",
-   "linhas": 310,
+   "linhas": 321,
    "dominio": "components/traceability",
    "hooks_locais": [
     "useJobs",
@@ -6101,7 +6080,7 @@
     "LotInspectionsTab"
    ],
    "export_default": null,
-   "linhas": 325,
+   "linhas": 340,
    "dominio": "components/traceability",
    "hooks_locais": [
     "useTraceabilityMutations"
@@ -6251,7 +6230,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 8,
+   "usado_por": 7,
    "orfao": false
   },
   {
@@ -6266,7 +6245,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 306,
+   "usado_por": 304,
    "orfao": false
   },
   {
@@ -6314,14 +6293,14 @@
     "PulseButton"
    ],
    "export_default": null,
-   "linhas": 358,
+   "linhas": 361,
    "dominio": "components/ui",
    "hooks_locais": [
     "useRipple"
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 377,
+   "usado_por": 379,
    "orfao": false
   },
   {
@@ -6356,7 +6335,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 379,
+   "usado_por": 377,
    "orfao": false
   },
   {
@@ -6496,20 +6475,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/ui/demo-data-badge.tsx",
-   "exports": [
-    "DemoDataBadge"
-   ],
-   "export_default": null,
-   "linhas": 16,
-   "dominio": "components/ui",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/components/ui/dialog.tsx",
    "exports": [
     "Dialog",
@@ -6567,12 +6532,12 @@
     "EmptyStates"
    ],
    "export_default": null,
-   "linhas": 488,
+   "linhas": 507,
    "dominio": "components/ui",
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 43,
+   "usado_por": 48,
    "orfao": false
   },
   {
@@ -6638,7 +6603,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 142,
+   "usado_por": 144,
    "orfao": false
   },
   {
@@ -6667,7 +6632,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 131,
+   "usado_por": 133,
    "orfao": false
   },
   {
@@ -6725,7 +6690,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -6791,7 +6756,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 53,
+   "usado_por": 52,
    "orfao": false
   },
   {
@@ -6925,7 +6890,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 99,
+   "usado_por": 98,
    "orfao": false
   },
   {
@@ -6998,7 +6963,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 34,
+   "usado_por": 35,
    "orfao": false
   },
   {
@@ -7069,26 +7034,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/ui/toast.tsx",
-   "exports": [
-    "Toast",
-    "ToastAction",
-    "ToastClose",
-    "ToastDescription",
-    "ToastProvider",
-    "ToastTitle",
-    "ToastViewport"
-   ],
-   "export_default": null,
-   "linhas": 112,
-   "dominio": "components/ui",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/components/ui/toggle.tsx",
    "exports": [
     "Toggle"
@@ -7116,7 +7061,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 44,
+   "usado_por": 43,
    "orfao": false
   },
   {
@@ -7126,7 +7071,7 @@
     "VoiceFeedbackButton"
    ],
    "export_default": "useVoiceCommands",
-   "linhas": 448,
+   "linhas": 466,
    "dominio": "components/voice",
    "hooks_locais": [
     "useAuth",
@@ -7189,7 +7134,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 17,
+   "usado_por": 23,
    "orfao": false
   },
   {
@@ -7246,24 +7191,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/contexts/PermissionsContext.tsx",
-   "exports": [
-    "PermissionsProvider"
-   ],
-   "export_default": null,
-   "linhas": 25,
-   "dominio": "contexts",
-   "hooks_locais": [
-    "useAuth",
-    "usePermissionsContext",
-    "useRolePermissions"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/contexts/ReauthContext.tsx",
    "exports": [
     "ReauthProvider"
@@ -7276,40 +7203,8 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "orfao": false
-  },
-  {
-   "arquivo": "src/contexts/SearchContext.tsx",
-   "exports": [
-    "SearchProvider"
-   ],
-   "export_default": null,
-   "linhas": 39,
-   "dominio": "contexts",
-   "hooks_locais": [
-    "useSearchContext"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
-   "arquivo": "src/contexts/SidebarContext.tsx",
-   "exports": [
-    "SidebarProvider"
-   ],
-   "export_default": null,
-   "linhas": 42,
-   "dominio": "contexts",
-   "hooks_locais": [
-    "useSidebarContext"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
   },
   {
    "arquivo": "src/contexts/ThemeContext.tsx",
@@ -7349,7 +7244,7 @@
     "UserPreferencesProvider"
    ],
    "export_default": null,
-   "linhas": 134,
+   "linhas": 135,
    "dominio": "contexts",
    "hooks_locais": [
     "useUserPreferences"
@@ -7384,7 +7279,7 @@
     "AuditAIAdvisor"
    ],
    "export_default": null,
-   "linhas": 209,
+   "linhas": 99,
    "dominio": "features/admin",
    "hooks_locais": [
     "useAuditChainVerification",
@@ -7934,7 +7829,7 @@
     "RlsTestResultsPanel"
    ],
    "export_default": null,
-   "linhas": 114,
+   "linhas": 115,
    "dominio": "features/admin",
    "hooks_locais": [],
    "tabelas": [
@@ -7968,7 +7863,7 @@
     "SecurityEventsLog"
    ],
    "export_default": null,
-   "linhas": 159,
+   "linhas": 179,
    "dominio": "features/admin",
    "hooks_locais": [
     "useRealtimeSecurityEvents",
@@ -8003,7 +7898,7 @@
     "TelemetryCharts"
    ],
    "export_default": null,
-   "linhas": 269,
+   "linhas": 272,
    "dominio": "features/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -8036,7 +7931,7 @@
     "ComparisonKPICard"
    ],
    "export_default": null,
-   "linhas": 291,
+   "linhas": 294,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8092,7 +7987,7 @@
     "BINormalView"
    ],
    "export_default": null,
-   "linhas": 506,
+   "linhas": 511,
    "dominio": "features/analytics",
    "hooks_locais": [
     "useABCCosts",
@@ -8226,7 +8121,7 @@
     "KPIMachinesTab"
    ],
    "export_default": null,
-   "linhas": 148,
+   "linhas": 149,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8255,7 +8150,7 @@
     "KPIOverviewTabComponentProps"
    ],
    "export_default": null,
-   "linhas": 585,
+   "linhas": 588,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8286,7 +8181,7 @@
     "FuturisticBI"
    ],
    "export_default": null,
-   "linhas": 491,
+   "linhas": 494,
    "dominio": "features/analytics",
    "hooks_locais": [
     "useBIExport"
@@ -8436,7 +8331,7 @@
     "EnergyChartTabs"
    ],
    "export_default": null,
-   "linhas": 215,
+   "linhas": 217,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8450,7 +8345,7 @@
     "ExecutiveChartsRow1"
    ],
    "export_default": null,
-   "linhas": 174,
+   "linhas": 176,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8464,7 +8359,7 @@
     "ExecutiveChartsRow2"
    ],
    "export_default": null,
-   "linhas": 182,
+   "linhas": 183,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8520,7 +8415,7 @@
     "MaterialEfficiencyChart"
    ],
    "export_default": null,
-   "linhas": 154,
+   "linhas": 155,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8590,7 +8485,7 @@
     "OEEHeatmap"
    ],
    "export_default": null,
-   "linhas": 154,
+   "linhas": 155,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8620,7 +8515,7 @@
     "OEELossesChart"
    ],
    "export_default": null,
-   "linhas": 290,
+   "linhas": 292,
    "dominio": "features/analytics",
    "hooks_locais": [
     "useProductionLosses"
@@ -8695,7 +8590,7 @@
     "OEEShiftComparison"
    ],
    "export_default": null,
-   "linhas": 134,
+   "linhas": 135,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8738,7 +8633,7 @@
     "OEETechniqueComparison"
    ],
    "export_default": null,
-   "linhas": 176,
+   "linhas": 177,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8752,7 +8647,7 @@
     "OEETrendChart"
    ],
    "export_default": null,
-   "linhas": 239,
+   "linhas": 240,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8766,7 +8661,7 @@
     "ParetoLossesChart"
    ],
    "export_default": null,
-   "linhas": 148,
+   "linhas": 149,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8822,7 +8717,7 @@
     "QualityHistogram"
    ],
    "export_default": null,
-   "linhas": 94,
+   "linhas": 95,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8836,7 +8731,7 @@
     "SPCControlChart"
    ],
    "export_default": null,
-   "linhas": 205,
+   "linhas": 206,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8879,7 +8774,7 @@
     "AuthProvider"
    ],
    "export_default": null,
-   "linhas": 563,
+   "linhas": 578,
    "dominio": "features/auth",
    "hooks_locais": [
     "useDeviceDetection"
@@ -8946,7 +8841,7 @@
     "CurvaAbcPanel"
    ],
    "export_default": null,
-   "linhas": 181,
+   "linhas": 199,
    "dominio": "features/inventory",
    "hooks_locais": [
     "useInventory",
@@ -8977,7 +8872,7 @@
     "InventoryHistoryTable"
    ],
    "export_default": null,
-   "linhas": 226,
+   "linhas": 241,
    "dominio": "features/inventory",
    "hooks_locais": [
     "useAuth",
@@ -8996,9 +8891,12 @@
     "InventoryItemFormModal"
    ],
    "export_default": null,
-   "linhas": 269,
+   "linhas": 353,
    "dominio": "features/inventory",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useAuth",
+    "useDirtyForm"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -9299,7 +9197,7 @@
     "ExecutionRecordView"
    ],
    "export_default": null,
-   "linhas": 540,
+   "linhas": 543,
    "dominio": "features/maintenance",
    "hooks_locais": [
     "useTPMExecutionAuditLogs"
@@ -9361,7 +9259,7 @@
     "MaintenanceExecutionModal"
    ],
    "export_default": null,
-   "linhas": 660,
+   "linhas": 681,
    "dominio": "features/maintenance",
    "hooks_locais": [
     "useAuth",
@@ -9556,7 +9454,7 @@
     "TPMNotificationTemplates"
    ],
    "export_default": null,
-   "linhas": 213,
+   "linhas": 212,
    "dominio": "features/maintenance",
    "hooks_locais": [],
    "tabelas": [
@@ -9642,7 +9540,7 @@
     "VirtualSensorPanel"
    ],
    "export_default": null,
-   "linhas": 301,
+   "linhas": 302,
    "dominio": "features/maintenance",
    "hooks_locais": [
     "useSensorReadingMutations",
@@ -9691,7 +9589,7 @@
     "NotificationsList"
    ],
    "export_default": null,
-   "linhas": 183,
+   "linhas": 190,
    "dominio": "features/notifications",
    "hooks_locais": [
     "useNotificationPreferences",
@@ -9769,7 +9667,7 @@
     "BulkReassignDialog"
    ],
    "export_default": null,
-   "linhas": 105,
+   "linhas": 116,
    "dominio": "features/packaging",
    "hooks_locais": [
     "usePackagingAssignees"
@@ -9865,7 +9763,7 @@
     "PackagingDelayParetoCard"
    ],
    "export_default": null,
-   "linhas": 106,
+   "linhas": 107,
    "dominio": "features/packaging",
    "hooks_locais": [
     "usePackagingDelayPareto"
@@ -9895,7 +9793,7 @@
     "PackagingQualityDashboard"
    ],
    "export_default": null,
-   "linhas": 170,
+   "linhas": 172,
    "dominio": "features/packaging",
    "hooks_locais": [
     "usePackagingQuality"
@@ -10132,7 +10030,7 @@
     "AdminTelemetriaPage"
    ],
    "export_default": "AdminTelemetriaPage",
-   "linhas": 635,
+   "linhas": 636,
    "dominio": "pages",
    "hooks_locais": [
     "useVirtualRows"
@@ -10197,7 +10095,7 @@
     "AuditTrailPage"
    ],
    "export_default": "AuditTrailPage",
-   "linhas": 232,
+   "linhas": 247,
    "dominio": "pages",
    "hooks_locais": [
     "useAuditTrail",
@@ -10273,16 +10171,18 @@
     "DailyCalendar"
    ],
    "export_default": "DailyCalendar",
-   "linhas": 405,
+   "linhas": 458,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",
     "useCalendarHotkeys",
     "useCalendarPreferences",
     "useDevice",
+    "useJobNavigation",
     "useMachineUtilization",
     "useSchedulingConflicts",
-    "useSchedulingData"
+    "useSchedulingData",
+    "useSmartSequencingWithActions"
    ],
    "tabelas": [],
    "edges": [],
@@ -10309,7 +10209,7 @@
     "DigitalTwin"
    ],
    "export_default": "DigitalTwin",
-   "linhas": 194,
+   "linhas": 196,
    "dominio": "pages",
    "hooks_locais": [
     "useEnergy",
@@ -10342,7 +10242,7 @@
     "EfficiencyDashboard"
    ],
    "export_default": "EfficiencyDashboard",
-   "linhas": 208,
+   "linhas": 213,
    "dominio": "pages",
    "hooks_locais": [
     "useBottleneckPrediction",
@@ -10362,7 +10262,7 @@
     "EnergyDashboard"
    ],
    "export_default": "EnergyDashboard",
-   "linhas": 360,
+   "linhas": 428,
    "dominio": "pages",
    "hooks_locais": [
     "useConfirmation",
@@ -10498,12 +10398,13 @@
     "KioskPage"
    ],
    "export_default": "KioskPage",
-   "linhas": 337,
+   "linhas": 347,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
     "useEnergy",
     "useIdleTimeout",
+    "useJobDeepLink",
     "useKioskClaim",
     "useOEE",
     "useOfflineSyncContext",
@@ -10521,7 +10422,7 @@
     "KPIDashboard"
    ],
    "export_default": "KPIDashboard",
-   "linhas": 490,
+   "linhas": 496,
    "dominio": "pages",
    "hooks_locais": [
     "useBIExport",
@@ -10561,7 +10462,7 @@
     "MachineComparisonPage"
    ],
    "export_default": "MachineComparisonPage",
-   "linhas": 378,
+   "linhas": 380,
    "dominio": "pages",
    "hooks_locais": [
     "useOEE",
@@ -10578,7 +10479,7 @@
     "MachinesPage"
    ],
    "export_default": "MachinesPage",
-   "linhas": 383,
+   "linhas": 387,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -10649,7 +10550,7 @@
     "MLPredictionsDashboard"
    ],
    "export_default": "MLPredictionsDashboard",
-   "linhas": 332,
+   "linhas": 338,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -10687,9 +10588,10 @@
     "ReviewStep"
    ],
    "export_default": "NewJobPage",
-   "linhas": 726,
+   "linhas": 783,
    "dominio": "pages",
    "hooks_locais": [
+    "useAnuncioAcessivel",
     "useAuth",
     "useBreadcrumbLabel",
     "useDirtyForm",
@@ -10777,9 +10679,10 @@
     "OperatorHistoryPage"
    ],
    "export_default": "OperatorHistoryPage",
-   "linhas": 308,
+   "linhas": 327,
    "dominio": "pages",
    "hooks_locais": [
+    "usePagination",
     "useSchedulingData"
    ],
    "tabelas": [],
@@ -10812,7 +10715,7 @@
     "OperatorsPage"
    ],
    "export_default": "OperatorsPage",
-   "linhas": 402,
+   "linhas": 412,
    "dominio": "pages",
    "hooks_locais": [
     "useDebounce",
@@ -10824,6 +10727,7 @@
     "useOperatorPresence",
     "useOperators",
     "usePageTitle",
+    "useReauth",
     "useSchedulingData"
    ],
    "tabelas": [],
@@ -10837,11 +10741,12 @@
     "OperatorView"
    ],
    "export_default": "OperatorView",
-   "linhas": 241,
+   "linhas": 260,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
     "useBreadcrumbLabel",
+    "useJobNavigation",
     "useOfflineSyncContext",
     "useOperatorDashboardData",
     "useUpdateJobStatus"
@@ -10899,15 +10804,16 @@
     "PendingQueue"
    ],
    "export_default": "PendingQueue",
-   "linhas": 716,
+   "linhas": 764,
    "dominio": "pages",
    "hooks_locais": [
     "useAutoBufferPromotion",
     "useDataExport",
+    "useDebounce",
     "useFuseSearch",
     "useIsDesktop",
     "useLoadBalancingWithActions",
-    "usePagination",
+    "usePaginatedJobs",
     "useRecordDuplication",
     "useSchedulingData",
     "useSmartSequencingWithActions",
@@ -10957,7 +10863,7 @@
     "ReportBuilderPage"
    ],
    "export_default": "ReportBuilderPage",
-   "linhas": 357,
+   "linhas": 359,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth"
@@ -10975,7 +10881,7 @@
     "ResetPasswordPage"
    ],
    "export_default": "ResetPasswordPage",
-   "linhas": 273,
+   "linhas": 278,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -11010,9 +10916,10 @@
     "SettingsPage"
    ],
    "export_default": "SettingsPage",
-   "linhas": 155,
+   "linhas": 177,
    "dominio": "pages",
    "hooks_locais": [
+    "useAlertLimits",
     "useAuth"
    ],
    "tabelas": [
@@ -11053,7 +10960,7 @@
     "SimulationDashboard"
    ],
    "export_default": "SimulationDashboard",
-   "linhas": 324,
+   "linhas": 326,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -11089,7 +10996,7 @@
     "SystemMonitoringPage"
    ],
    "export_default": "SystemMonitoringPage",
-   "linhas": 518,
+   "linhas": 523,
    "dominio": "pages",
    "hooks_locais": [
     "useMonitoringData",
@@ -11165,10 +11072,11 @@
     "TPMDashboard"
    ],
    "export_default": "TPMDashboard",
-   "linhas": 484,
+   "linhas": 520,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
+    "useModalParam",
     "usePageTitle",
     "useRBAC",
     "useTPM",
@@ -11185,9 +11093,10 @@
     "TraceabilityPage"
    ],
    "export_default": "TraceabilityPage",
-   "linhas": 530,
+   "linhas": 576,
    "dominio": "pages",
    "hooks_locais": [
+    "useAuth",
     "useDebounce",
     "useFuseSearch",
     "useJobs",
@@ -11209,12 +11118,13 @@
     "WeeklyCalendar"
    ],
    "export_default": "WeeklyCalendar",
-   "linhas": 577,
+   "linhas": 584,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",
     "useCalendarHotkeys",
     "useCalendarPreferences",
+    "useJobNavigation",
     "useSchedulingConflicts",
     "useSchedulingData",
     "useUpdateJobStatus",
