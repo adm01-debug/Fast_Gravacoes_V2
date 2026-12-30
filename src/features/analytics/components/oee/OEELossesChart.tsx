@@ -9,7 +9,7 @@ import {
   Cell,
   PieChart,
   Pie
-} from '@/lib/recharts';
+} from 'recharts';
 import { Clock, Gauge, Target, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -21,8 +21,6 @@ interface OEELossesChartProps {
   performanceLosses: number;
   qualityLosses: number;
   overallOEE: number;
-  /** A.9.11: sem os filtros da tela o grafico somava perdas de todo o historico. */
-  filters?: { shift?: string; startDate?: string; endDate?: string; machineId?: string; techniqueId?: string };
 }
 
 import { memo } from 'react';
@@ -31,24 +29,18 @@ export const OEELossesChart = memo(function OEELossesChart({
   availabilityLosses,
   performanceLosses,
   qualityLosses,
-  overallOEE,
-  filters,
+  overallOEE
 }: OEELossesChartProps) {
   const [showDrilldown, setShowDrilldown] = useState(true);
-  const { losses, isLoading } = useProductionLosses(undefined, filters);
+  const { losses, isLoading } = useProductionLosses();
 
   const lossCategories = useMemo(() => {
     if (!losses) return [];
-    
-    interface GroupedLoss {
-      [key: string]: number;
-    }
-
-    const grouped = losses.reduce((acc: GroupedLoss, loss) => {
+    const grouped = losses.reduce((acc: any, loss: any) => {
       const category = loss.notes?.includes('Qualidade') ? 'Qualidade' : 
                        loss.notes?.includes('Performance') ? 'Performance' : 
                        'Disponibilidade';
-      acc[category] = (acc[category] || 0) + (loss.quantity || 0);
+      acc[category] = (acc[category] || 0) + loss.quantity;
       return acc;
     }, {});
 
@@ -104,7 +96,7 @@ export const OEELossesChart = memo(function OEELossesChart({
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          {data.map((item, _index) => (
+          {data.map((item, index) => (
             <div
               key={item.name}
               className="p-4 rounded-lg border bg-card"
@@ -154,30 +146,6 @@ export const OEELossesChart = memo(function OEELossesChart({
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-          {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-          <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-            <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-              Ver dados em tabela
-            </summary>
-            <div className="overflow-x-auto px-3 pb-3">
-              <table className="w-full text-[10px]">
-                <thead>
-                  <tr className="text-left text-muted-foreground uppercase">
-                    <th scope="col" className="py-1">Etapa</th>
-                    <th scope="col" className="py-1 text-right">Perda</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {waterfallData.map((entry) => (
-                    <tr key={`tab-${entry.name}`} className="border-t border-white/5">
-                      <th scope="row" className="py-1 text-left font-bold uppercase">{entry.name}</th>
-                      <td className="py-1 text-right font-black">{Math.abs(entry.value).toFixed(1)}%</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </details>
         </div>
 
         <div className="mt-4 p-4 rounded-lg bg-muted/50">
@@ -223,9 +191,9 @@ export const OEELossesChart = memo(function OEELossesChart({
                           paddingAngle={5}
                           dataKey="value"
                         >
-                        {lossCategories.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.fill} />
-                        ))}
+                          {lossCategories.map((entry: any, index: number) => (
+                            <Cell key={`cell-${index}`} fill={entry.fill} />
+                          ))}
                         </Pie>
                         <Tooltip 
                           contentStyle={{ 
@@ -236,34 +204,11 @@ export const OEELossesChart = memo(function OEELossesChart({
                         />
                       </PieChart>
                     </ResponsiveContainer>
-                    <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-                      <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-                        Ver dados em tabela
-                      </summary>
-                      <div className="overflow-x-auto px-3 pb-3">
-                        <table className="w-full text-[10px]">
-                          <thead>
-                            <tr className="text-left text-muted-foreground uppercase">
-                              <th scope="col" className="py-1">Categoria</th>
-                              <th scope="col" className="py-1 text-right">Unidades</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {lossCategories.map((cat) => (
-                              <tr key={`tab-${cat.name}`} className="border-t border-white/5">
-                                <th scope="row" className="py-1 text-left font-bold uppercase">{cat.name}</th>
-                                <td className="py-1 text-right font-black">{cat.value}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </details>
                   </div>
                   <div className="space-y-3">
                     <h4 className="text-xs font-bold uppercase text-muted-foreground tracking-wider">Top Causas Identificadas</h4>
                     <div className="space-y-2">
-                      {lossCategories.map((cat) => (
+                      {lossCategories.map((cat: any) => (
                         <div key={cat.name} className="flex items-center justify-between p-2 rounded bg-muted/30 border border-border/50">
                           <div className="flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full" style={{ backgroundColor: cat.fill }} />
