@@ -43,11 +43,35 @@ function escala(largura: number, altura: number, teto: number): { w: number; h: 
   return { w: Math.max(1, Math.round(largura * f)), h: Math.max(1, Math.round(altura * f)) };
 }
 
+/** Tipos que a edge `image-optimizer` sabe decodificar. */
+const OTIMIZAVEL_NO_SERVIDOR = /^image\/(jpeg|png)$/i;
+
+/**
+ * Plano B: o aparelho nao decodificou a foto, entao a edge `image-optimizer`
+ * tenta reduzi-la. Nunca lanca e so troca o arquivo se o resultado for menor.
+ */
+async function comprimirNoServidor(file: File, maxDimension: number, quality: number): Promise<File> {
+  if (!OTIMIZAVEL_NO_SERVIDOR.test(file.type)) return file;
+  try {
+    const { supabase } = await import('@/integrations/supabase/client');
+    const { data, error } = await supabase.functions.invoke(
+      `image-optimizer?maxDimension=${maxDimension}&quality=${Math.round(quality * 100)}`,
+      { body: file, headers: { 'Content-Type': file.type } },
+    );
+    if (error || !(data instanceof Blob) || data.size === 0 || data.size >= file.size) return file;
+    const nome = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+    return new File([data], nome, { type: 'image/jpeg', lastModified: file.lastModified });
+  } catch {
+    return file;
+  }
+}
+
 /**
  * Devolve uma versao menor do arquivo, ou o PROPRIO arquivo quando comprimir
  * nao ajuda (tipo nao comprimivel, navegador sem suporte, falha ao decodificar,
  * ou resultado maior que o original — acontece com imagem ja otimizada).
  *
+ * Se o aparelho nao consegue decodificar a foto, tenta a edge `image-optimizer`.
  * Nunca lanca: upload de evidencia nao pode falhar por causa da compressao.
  */
 export async function compressImage(file: File, options: CompressImageOptions = {}): Promise<File> {
@@ -73,7 +97,7 @@ export async function compressImage(file: File, options: CompressImageOptions = 
     const nome = file.name.replace(/\.[^.]+$/, '') + '.jpg';
     return new File([blob], nome, { type: 'image/jpeg', lastModified: file.lastModified });
   } catch {
-    return file;
+    return comprimirNoServidor(file, maxDimension, quality);
   } finally {
     bitmap?.close?.();
   }
