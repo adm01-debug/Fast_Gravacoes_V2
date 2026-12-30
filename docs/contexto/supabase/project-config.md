@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 2 |
+| branches | 3 |
 
 ```json
 {
@@ -20,10 +20,18 @@
   },
   "branches": [
     {
-      "git_branch": "copilot/chore-consolida-migrations-banco-261216-0541",
-      "id": "4df31df2-593d-41e6-84d3-9c050f20d417",
+      "git_branch": "copilot/fix-at50-cron-http-sem-fila-261219-2200",
+      "id": "feef1805-f07b-46ee-8a53-7bdab62d5727",
       "is_default": false,
-      "name": "copilot/chore-consolida-migrations-banco-261216-0541",
+      "name": "copilot/fix-at50-cron-http-sem-fila-261219-2200",
+      "persistent": false,
+      "status": "FUNCTIONS_DEPLOYED"
+    },
+    {
+      "git_branch": "copilot/fix-exec-sql-authenticated-261221-1340",
+      "id": "1919d25f-542d-4919-8705-5fff5f3e7647",
+      "is_default": false,
+      "name": "copilot/fix-exec-sql-authenticated-261221-1340",
       "persistent": false,
       "status": "FUNCTIONS_DEPLOYED"
     },
@@ -33,7 +41,7 @@
       "is_default": true,
       "name": "main",
       "persistent": false,
-      "status": "FUNCTIONS_DEPLOYED"
+      "status": "FUNCTIONS_FAILED"
     }
   ],
   "custom_hostname": null,

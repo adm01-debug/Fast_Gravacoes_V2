@@ -45,6 +45,6 @@ Policies de `storage.objects`/`storage.buckets` em `policies.md`. Contagens em `
     }
   },
   "fileSizeLimit": 52428800,
-  "migrationVersion": "inline-path-helper-functions"
+  "migrationVersion": "restore-storage-rls"
 }
 ```

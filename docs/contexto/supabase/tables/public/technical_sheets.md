@@ -95,6 +95,7 @@
 | public.technical_documents | technical_documents_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
 | public.technical_sheet_audit | technical_sheet_audit_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
 | public.technical_sheet_audit_logs | technical_sheet_audit_logs_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
+| public.technical_sheet_checklist_progress | technical_sheet_checklist_progress_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
 | public.technical_sheet_favorites | technical_sheet_favorites_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
 | public.technical_sheet_materials | technical_sheet_materials_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
 | public.technical_sheet_steps | technical_sheet_steps_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
@@ -138,8 +139,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | public |
-| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
-| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| USING | `(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| WITH CHECK | `(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 
 ### `Role-based technical sheets visibility`
 

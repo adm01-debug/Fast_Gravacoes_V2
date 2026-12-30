@@ -2,337 +2,329 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "721b5096da4121afb0a92aed24cc4eeedb7dc867",
+  "commit": "d5d4790b7290bf4050387d14f26ee26f4e776bc0",
   "branch": "main",
-  "data_commit": "2026-12-16T09:51:59-03:00",
+  "data_commit": "2026-12-22T15:31:09Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
    {
-    "sha": "721b509",
-    "data": "2026-12-16",
-    "assunto": "fix(ci): lockfile do Deno para o bump de depend?ncias da #762 (#898)"
+    "sha": "d5d4790",
+    "data": "2026-12-22",
+    "assunto": "fix(ui): numeros de tela com separador decimal pt-BR em vez de toFixed (A.18b.73) (#1144)"
    },
    {
-    "sha": "1b9abdf",
-    "data": "2026-12-16",
-    "assunto": "fix(ci): regenera o deno.lock desatualizado pelo bump de sentry e sonner (#896)"
+    "sha": "30792ed",
+    "data": "2026-12-22",
+    "assunto": "fix(tpm): aba preditiva escolhe a máquina em vez de fixar machines[0] (A.4.83) (#1130)"
    },
    {
-    "sha": "5108687",
-    "data": "2026-12-16",
-    "assunto": "chore(deps): consolida bumps de sonner 2.0.8 e @sentry/react 11.24.0 (#581 + #583) (#744)"
+    "sha": "ad98eca",
+    "data": "2026-12-22",
+    "assunto": "docs(graphify): revalida a validacao no HEAD ab46d953c0 com a 0.9.115 (A.24.52, A.25.28) (#1123)"
    },
    {
-    "sha": "dc20f7a",
-    "data": "2026-12-16",
-    "assunto": "feat(erp-api): porta de capacidade da gravacao por tecnica (TAREFA 180) (#887)"
+    "sha": "ab46d95",
+    "data": "2026-12-22",
+    "assunto": "docs: atualiza graphify, automacao local e tabela de scripts (A.24.62, A.24.63, A.24.64, A.24.42, A.24.20) (#1119)"
    },
    {
-    "sha": "885b40a",
-    "data": "2026-12-16",
-    "assunto": "feat(gamificacao): avisa o time quando o ranking fecha e na passagem de turno (A.10.57) (#889)"
+    "sha": "3c2dcab",
+    "data": "2026-12-22",
+    "assunto": "fix(telemetria): sessao sem papel ativo nao escreve na trilha e tem teto de volume (A.20.40) (#1112)"
    },
    {
-    "sha": "27e4564",
-    "data": "2026-12-16",
-    "assunto": "feat(midias): comprimir fotos e enviar em paralelo (A.1.11) (#886)"
+    "sha": "d8f33d6",
+    "data": "2026-12-22",
+    "assunto": "feat(a11y): trava estatica de hierarquia de titulos em todas as telas (A.18.70) (#1105)"
    },
    {
-    "sha": "3435355",
-    "data": "2026-12-16",
-    "assunto": "feat(a11y): leitor de tela anuncia o resultado assincrono (A.18.87) (#890)"
+    "sha": "f1062b7",
+    "data": "2026-12-22",
+    "assunto": "fix(deps): atualiza parse5 e semver para fechar as vulnerabilidades do audit gate (#1098)"
    },
    {
-    "sha": "d74c0ad",
-    "data": "2026-12-16",
-    "assunto": "feat(alertas): limiares de alerta passam a viver em business_config (A.10.30) (#892)"
+    "sha": "7853ba3",
+    "data": "2026-12-21",
+    "assunto": "refactor(ui): tela de maquinas usa o cabecalho padrao (A.18.36) (#996)"
    },
    {
-    "sha": "1c79faa",
-    "data": "2026-12-16",
-    "assunto": "fix(seguranca): login corta a rajada antes de gerar requisicao (A.16.20) (#891)"
+    "sha": "bf31a49",
+    "data": "2026-12-21",
+    "assunto": "refactor(ui): kanban, fila de producao e alertas usam o cabecalho padrao (A.18.36) (#1003)"
    },
    {
-    "sha": "e774b6d",
-    "data": "2026-12-16",
-    "assunto": "fix(agenda): o botao Otimizar Agenda (IA) aplica a sequencia de verdade (A.18b.41) (#893)"
+    "sha": "33fec3c",
+    "data": "2026-12-21",
+    "assunto": "fix(ui): h1 acessivel nos estados de carregamento e erro dos calendarios e do BI (etapa 17) (#1008)"
    },
    {
-    "sha": "247eb5a",
-    "data": "2026-12-16",
-    "assunto": "fix(a11y): ordem de DOM do cabecalho global antes das barras flutuantes (A.18.88) (#894)"
+    "sha": "e3a6935",
+    "data": "2026-12-21",
+    "assunto": "fix(rls): admin passa a gravar nas 41 tabelas que o front já lhe abria (#948)"
    },
    {
-    "sha": "df459a5",
-    "data": "2026-12-16",
-    "assunto": "fix(agenda): anterior/proxima dentro do detalhe da OS (A.18.137) (#885)"
+    "sha": "613324b",
+    "data": "2026-12-21",
+    "assunto": "feat(ui): cadastro de OS usa o Stepper compartilhado (A.18.55) (#984)"
    },
    {
-    "sha": "75f6a83",
-    "data": "2026-12-16",
-    "assunto": "feat(a11y): rascunho automatico no embarque e na criacao de lote (A.18.122) (#882)"
+    "sha": "cf2ba81",
+    "data": "2026-12-18",
+    "assunto": "fix(ui): barra inferior do tablet nao cobre mais o fim do conteudo (A.18.116) (#989)"
    },
    {
-    "sha": "6f42181",
-    "data": "2026-12-16",
-    "assunto": "fix(energia): meta de energia edita, exclui e confirma a gravacao (A.9.10) (#884)"
+    "sha": "5896c1e",
+    "data": "2026-12-18",
+    "assunto": "feat(a11y): cabe?alho global antes das barras de a??es na ordem do DOM (A.18.88) (#983)"
    },
    {
-    "sha": "b04d307",
-    "data": "2026-12-15",
-    "assunto": "fix(a11y): ordem de DOM do cabecalho global antes das barras flutuantes (A.18.88) (#883)"
+    "sha": "4ba363e",
+    "data": "2026-12-18",
+    "assunto": "test(e2e): toda rota da varredura exige titulo de pagina (A.18.38) (#987)"
    },
    {
-    "sha": "f355798",
-    "data": "2026-12-15",
-    "assunto": "feat(a11y): rascunho automatico no cadastro de item de estoque (A.18.122) (#881)"
+    "sha": "b74acb7",
+    "data": "2026-12-18",
+    "assunto": "feat(a11y): botao desabilitado se anuncia como ocupado (A.18.72/A.18.74) (#985)"
    },
    {
-    "sha": "f554dc0",
-    "data": "2026-12-15",
-    "assunto": "feat(ux): resgata guarda de saida (A.18.43) dos formularios restantes (#880)"
+    "sha": "fc7b3bb",
+    "data": "2026-12-18",
+    "assunto": "chore(backlog): itens de menu e de abas na URL conferidos e fechados (#986)"
    },
    {
-    "sha": "8aa946b",
-    "data": "2026-12-15",
-    "assunto": "feat: resgata trabalho das PRs #654/#656/#657/#660 fechadas sem merge (#879)"
+    "sha": "d9b2752",
+    "data": "2026-12-18",
+    "assunto": "feat(a11y): leitor de tela anuncia fim e falha da carga das listas (A.18.87) (#982)"
    },
    {
-    "sha": "002c0c1",
-    "data": "2026-12-15",
-    "assunto": "chore(pendencias): fecha F-009 com promocao real provada em producao (#817)"
+    "sha": "02f8746",
+    "data": "2026-12-18",
+    "assunto": "feat(rls): gate grava o veredito em rls_test_results (#946)"
    },
    {
-    "sha": "f82e4f6",
-    "data": "2026-12-15",
-    "assunto": "fix(ui): alinhar rotulos das telas ao mapa oficial e remover item duplicado do menu (#819)"
+    "sha": "4f7f0a1",
+    "data": "2026-12-17",
+    "assunto": "fix(abc): custo do job trocado em transacao unica (AT.46) (#954)"
    },
    {
-    "sha": "814a809",
-    "data": "2026-12-15",
-    "assunto": "feat(senha): indicador de forca na tela de nova senha (A.15.43) (#824)"
+    "sha": "96caf24",
+    "data": "2026-12-17",
+    "assunto": "fix(seguranca): funcoes com service-role exigem sessao AAL2 (AT.26) (#952)"
    },
    {
-    "sha": "5e81f43",
-    "data": "2026-12-15",
-    "assunto": "fix(operadores): exigir senha de novo ao remover ou desativar operador (A.15.5) (#825)"
+    "sha": "9a621a0",
+    "data": "2026-12-17",
+    "assunto": "fix(operadores): erro do Auth vira 409/502 com mensagem util (#947)"
    },
    {
-    "sha": "263bb07",
-    "data": "2026-12-15",
-    "assunto": "feat(assistente): citacao de maquina na resposta vira link para a tela da maquina (A.11.5) (#826)"
+    "sha": "3056d79",
+    "data": "2026-12-17",
+    "assunto": "docs(runbook): lista de crons reflete as 28 migrations versionadas (#945)"
    },
    {
-    "sha": "6d0691c",
-    "data": "2026-12-15",
-    "assunto": "feat(assistente): prompt pede diagrama mermaid em fluxo de diagnostico (A.11.33/A.11.51) (#828)"
+    "sha": "ddf87e9",
+    "data": "2026-12-17",
+    "assunto": "fix(seguranca): comparacao de segredo em tempo constante passa a ter fonte unica (A.16.94) (#949)"
    },
    {
-    "sha": "e90dda4",
-    "data": "2026-12-15",
-    "assunto": "feat(ficha-tecnica): referencia visual passa a ser imagem enviada ao balde (A.12.12) (#830)"
+    "sha": "e9070cb",
+    "data": "2026-12-17",
+    "assunto": "feat(seguranca): reset de MFA por outro admin, para quando o usuario perde o celular (A.15.27/A.15.29) (#950)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1428,
+  "arquivos_mudados_7d": 539,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 387
+    "mudancas": 221
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 327
+    "mudancas": 178
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 232
+    "mudancas": 170
    },
    {
     "pasta": "src/components/design-system",
-    "mudancas": 229
-   },
-   {
-    "pasta": "src/components/ui",
-    "mudancas": 200
-   },
-   {
-    "pasta": "src/features/jobs",
-    "mudancas": 176
-   },
-   {
-    "pasta": "src/features/packaging",
-    "mudancas": 173
-   },
-   {
-    "pasta": "src/features/production",
-    "mudancas": 150
-   },
-   {
-    "pasta": "src/features/notifications",
-    "mudancas": 146
-   },
-   {
-    "pasta": "src/components/operators",
     "mudancas": 128
    },
    {
-    "pasta": "src/components/dashboard",
-    "mudancas": 127
+    "pasta": "src/features/packaging",
+    "mudancas": 114
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 113
+    "pasta": "src/features/jobs",
+    "mudancas": 103
    },
    {
-    "pasta": "src/components/navigation",
-    "mudancas": 97
+    "pasta": "src/components/ui",
+    "mudancas": 91
    },
    {
-    "pasta": "src/components/knowledge",
-    "mudancas": 90
+    "pasta": "src/features/notifications",
+    "mudancas": 88
+   },
+   {
+    "pasta": "src/components/operators",
+    "mudancas": 81
+   },
+   {
+    "pasta": "src/features/production",
+    "mudancas": 81
    },
    {
     "pasta": "src/components/settings",
-    "mudancas": 87
+    "mudancas": 70
+   },
+   {
+    "pasta": "src/components/technical-assistant",
+    "mudancas": 69
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 67
+   },
+   {
+    "pasta": "src/components/dashboard",
+    "mudancas": 64
+   },
+   {
+    "pasta": "src/components/knowledge",
+    "mudancas": 63
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "mudancas": 14
+   },
+   {
+    "arquivo": "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+    "mudancas": 12
+   },
+   {
     "arquivo": "deno.lock",
-    "mudancas": 18
+    "mudancas": 11
    },
    {
     "arquivo": "package.json",
-    "mudancas": 17
-   },
-   {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 16
-   },
-   {
-    "arquivo": "package-lock.json",
-    "mudancas": 16
-   },
-   {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 13
-   },
-   {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 12
-   },
-   {
-    "arquivo": "supabase/functions/send-push-notification/index.ts",
-    "mudancas": 12
-   },
-   {
-    "arquivo": "src/pages/NewJobPage.tsx",
-    "mudancas": 11
-   },
-   {
-    "arquivo": "supabase/config.toml",
-    "mudancas": 11
-   },
-   {
-    "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 11
-   },
-   {
-    "arquivo": "tests/e2e/jobs.spec.ts",
-    "mudancas": 11
-   },
-   {
-    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "src/components/technical-assistant/ChatArea.tsx",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "supabase/functions/REGISTRY.md",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
     "mudancas": 10
    },
    {
     "arquivo": "src/components/layout/MainLayout.tsx",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/pages/NewJobPage.tsx",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "supabase/functions/send-push-notification/index.ts",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "package-lock.json",
     "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/config.toml",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/functions/REGISTRY.md",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/functions/erp-api/index.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/components/settings/UserManagement.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/components/technical-assistant/ChatArea.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "tests/e2e/jobs.spec.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 7
    },
    {
     "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
-    "mudancas": 9
+    "mudancas": 7
    },
    {
     "arquivo": "src/components/traceability/LotInspectionsTab.tsx",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/features/packaging/services/packagingService.test.ts",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/features/packaging/services/packagingService.ts",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/pages/AuditTrailPage.tsx",
-    "mudancas": 9
+    "mudancas": 7
    },
    {
     "arquivo": "src/pages/KioskPage.tsx",
-    "mudancas": 9
+    "mudancas": 7
    },
    {
-    "arquivo": "src/pages/LogisticsPage.tsx",
-    "mudancas": 9
+    "arquivo": "src/pages/MachinesPage.tsx",
+    "mudancas": 7
    },
    {
     "arquivo": "src/pages/SPCDashboard.tsx",
-    "mudancas": 9
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/check-login-lockout/index.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
+    "mudancas": 7
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 299
-   },
-   {
-    "autor": "Claude",
-    "commits": 30
-   },
-   {
-    "autor": "dependabot[bot]",
-    "commits": 1
+    "commits": 300
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 2570,
-  "arquivos_codigo": 1863,
-  "linhas_codigo": 290751,
+  "arquivos_total": 2669,
+  "arquivos_codigo": 1950,
+  "linhas_codigo": 301345,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 76,
   "modulos": 80,
-  "componentes": 682,
-  "hooks": 250,
-  "edge_functions": 37,
-  "tabelas": 143,
-  "migrations": 443,
+  "componentes": 697,
+  "hooks": 258,
+  "edge_functions": 38,
+  "tabelas": 146,
+  "migrations": 453,
   "cron_jobs": 15,
-  "testes": 644,
+  "testes": 690,
   "workflows": 13,
   "scripts": 53,
-  "docs_md": 135
+  "docs_md": 137
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -477,7 +469,7 @@
   },
   "scripts/rls-regression.mjs": {
    "arquivos": 1,
-   "linhas": 288
+   "linhas": 344
   },
   "scripts/rls-regression.test.mjs": {
    "arquivos": 1,
@@ -500,24 +492,24 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 608,
-   "linhas": 85575
+   "arquivos": 627,
+   "linhas": 88101
   },
   "src/constants": {
    "arquivos": 5,
    "linhas": 339
   },
   "src/contexts": {
-   "arquivos": 16,
-   "linhas": 1599
+   "arquivos": 17,
+   "linhas": 1624
   },
   "src/features": {
-   "arquivos": 533,
-   "linhas": 78085
+   "arquivos": 571,
+   "linhas": 82710
   },
   "src/hooks": {
-   "arquivos": 135,
-   "linhas": 14858
+   "arquivos": 142,
+   "linhas": 15759
   },
   "src/i18n": {
    "arquivos": 1,
@@ -525,19 +517,19 @@
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 6999
+   "linhas": 7123
   },
   "src/lib": {
-   "arquivos": 115,
-   "linhas": 11698
+   "arquivos": 116,
+   "linhas": 12082
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 111
   },
   "src/pages": {
-   "arquivos": 94,
-   "linhas": 26182
+   "arquivos": 98,
+   "linhas": 26887
   },
   "src/providers": {
    "arquivos": 2,
@@ -552,16 +544,16 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 116,
-   "linhas": 11813
+   "arquivos": 126,
+   "linhas": 12395
   },
   "src/types": {
    "arquivos": 2,
    "linhas": 166
   },
   "supabase/functions": {
-   "arquivos": 105,
-   "linhas": 19923
+   "arquivos": 112,
+   "linhas": 20577
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -573,7 +565,7 @@
   },
   "tests/e2e": {
    "arquivos": 25,
-   "linhas": 2110
+   "linhas": 2122
   },
   "vite.config.ts": {
    "arquivos": 1,
@@ -587,7 +579,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 6865
+   "linhas": 6989
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -599,7 +591,7 @@
   },
   {
    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-   "linhas": 1497
+   "linhas": 1516
   },
   {
    "arquivo": "scripts/graphify-local.mjs",
@@ -618,36 +610,36 @@
    "linhas": 937
   },
   {
+   "arquivo": "src/components/settings/UserManagement.tsx",
+   "linhas": 910
+  },
+  {
    "arquivo": "scripts/maintenance/run.mjs",
    "linhas": 899
   },
   {
    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-   "linhas": 850
+   "linhas": 862
   },
   {
    "arquivo": "src/hooks/useOfflineSync.ts",
-   "linhas": 847
+   "linhas": 855
   },
   {
    "arquivo": "src/pages/OEEDashboard.tsx",
    "linhas": 801
   },
   {
-   "arquivo": "src/components/settings/UserManagement.tsx",
+   "arquivo": "supabase/functions/erp-api/index.ts",
    "linhas": 792
   },
   {
-   "arquivo": "supabase/functions/erp-api/index.ts",
-   "linhas": 785
+   "arquivo": "src/pages/PendingQueue.tsx",
+   "linhas": 763
   },
   {
    "arquivo": "src/pages/NewJobPage.tsx",
-   "linhas": 783
-  },
-  {
-   "arquivo": "src/pages/PendingQueue.tsx",
-   "linhas": 764
+   "linhas": 757
   },
   {
    "arquivo": "supabase/functions/check-login-lockout/index.ts",
@@ -655,7 +647,7 @@
   },
   {
    "arquivo": "src/pages/KanbanBoard.tsx",
-   "linhas": 735
+   "linhas": 732
   },
   {
    "arquivo": "supabase/functions/send-push-notification/index.ts",
@@ -682,8 +674,8 @@
    "linhas": 636
   },
   {
-   "arquivo": "scripts/ci/github-settings-guard.mjs",
-   "linhas": 623
+   "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
+   "linhas": 624
   }
  ],
  "qualidade": {
@@ -692,14 +684,14 @@
   "any_fonte": ".any-baseline.json (portao scripts/check-any-baseline.mjs: conta `any` em posicao de tipo pela arvore do TypeScript e reprova o CI se divergir)",
   "console_log": 2,
   "ts_ignore": 0,
-  "eslint_disable": 121,
+  "eslint_disable": 120,
   "todos": 16,
-  "arquivos_acima_500_linhas": 50,
+  "arquivos_acima_500_linhas": 51,
   "fora_de_src": {
    "any_regex": 224,
-   "console_log": 209,
+   "console_log": 212,
    "ts_ignore": 20,
-   "eslint_disable": 10,
+   "eslint_disable": 11,
    "por_pasta": {
     "commitlint.config.js": {
      "any_regex": 0,
@@ -901,7 +893,7 @@
     },
     "scripts/rls-regression.mjs": {
      "any_regex": 0,
-     "console_log": 3,
+     "console_log": 6,
      "ts_ignore": 0,
      "eslint_disable": 0
     },
@@ -927,7 +919,7 @@
      "any_regex": 0,
      "console_log": 0,
      "ts_ignore": 0,
-     "eslint_disable": 5
+     "eslint_disable": 6
     },
     "src/constants": {
      "any_regex": 0,
@@ -1141,14 +1133,15 @@
    "validate-login-ip"
   ],
   "edges_chamadas_sem_pasta": [],
-  "tabelas_sem_rls": [],
+  "tabelas_sem_rls": [
+   "first_piece_approvals"
+  ],
   "tabelas_usadas_sem_definicao": [
    "backups"
   ],
   "tabelas_so_no_types": [],
   "tabelas_com_drift_migration_vs_types": [
    "archived_jobs",
-   "backup_logs",
    "business_config",
    "document_versions",
    "jobs",
@@ -1165,7 +1158,17 @@
   "rpcs_sem_definicao": [
    "verify_audit_chain"
   ],
-  "componentes_orfaos": [],
+  "componentes_orfaos": [
+   "src/components/accessibility/AccessibleIconButton.tsx",
+   "src/components/alerts/AlertSummaryStats.tsx",
+   "src/components/auth/AuthSignupForm.tsx",
+   "src/components/operators/OperatorCardDetailed.tsx",
+   "src/components/operators/OperatorStatCard.tsx",
+   "src/components/settings/SettingsNotificationPreferences.tsx",
+   "src/components/technical-assistant/BiometricSecurity.tsx",
+   "src/contexts/PermissionsContext.tsx",
+   "src/features/notifications/components/NotificationCard.tsx"
+  ],
   "componentes_com_nome_duplicado": [
    "AdjustmentParameters",
    "DashboardSkeleton",

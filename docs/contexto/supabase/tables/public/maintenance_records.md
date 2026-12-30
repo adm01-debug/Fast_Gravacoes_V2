@@ -41,7 +41,7 @@
 | 23 | `adjustment_parameters` | `jsonb` | sim | `'{}'::jsonb` |  |  |
 | 24 | `checklist_version` | `integer` | sim |  |  |  |
 | 25 | `technical_sheet_version` | `integer` | sim |  |  |  |
-| 26 | `quality_responses` | `jsonb` | sim | `'[]'::jsonb` |  |  |
+| 26 | `quality_responses` | `jsonb` | sim | `'[]'::jsonb` |  | Checklist de qualidade da execucao (array de {item,status,notes}) gravado por complete_maintenance_record - A.4.114 |
 | 27 | `justification` | `text` | sim |  |  |  |
 | 28 | `override_justification` | `text` | sim |  |  |  |
 | 29 | `override_by` | `uuid` | sim |  |  |  |

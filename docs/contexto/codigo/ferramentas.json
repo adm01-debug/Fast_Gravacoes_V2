@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1777)",
-   "SQL (450)",
-   "Markdown (135)",
+   "TypeScript (1864)",
+   "SQL (460)",
+   "Markdown (137)",
    "JavaScript (77)",
    "JSON (50)",
    "YAML (16)",
@@ -284,6 +284,7 @@
     "E2E_OPERATOR_PASSWORD",
     "E2E_PASSWORD",
     "E2E_TOTP_SECRET",
+    "SUPABASE_SERVICE_ROLE_KEY",
     "VITE_ALERT_WEBHOOK_URL",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
@@ -724,7 +725,7 @@
   {
    "arquivo": "docs/AUTOMACAO_LOCAL.md",
    "titulo": "Automação local — Fast_Gravacoes_V2",
-   "linhas": 107
+   "linhas": 110
   },
   {
    "arquivo": "docs/ECOSSISTEMA-PROMO.md",
@@ -780,7 +781,7 @@
  "docs_em_subpastas": [
   {
    "pasta": "docs/estado",
-   "arquivos_md": 32
+   "arquivos_md": 33
   },
   {
    "pasta": "docs/pendencias",
@@ -795,12 +796,12 @@
    "arquivos_md": 6
   },
   {
-   "pasta": "docs/qa",
+   "pasta": "docs/auditorias",
    "arquivos_md": 6
   },
   {
-   "pasta": "docs/auditorias",
-   "arquivos_md": 5
+   "pasta": "docs/qa",
+   "arquivos_md": 6
   },
   {
    "pasta": "docs/contexto",
@@ -1070,11 +1071,11 @@
   "papeis_no_codigo": [
    {
     "papel": "coordinator",
-    "ocorrencias": 28
+    "ocorrencias": 29
    },
    {
     "papel": "manager",
-    "ocorrencias": 12
+    "ocorrencias": 13
    },
    {
     "papel": "admin",
@@ -1578,7 +1579,9 @@
     ]
    }
   ],
-  "tabelas_sem_rls": []
+  "tabelas_sem_rls": [
+   "first_piece_approvals"
+  ]
  },
  "feature_flags": {
   "total": 0,

@@ -6,22 +6,22 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (437)",
-   "src/features (172)",
+   "src/components (446)",
+   "src/features (177)",
    "src/pages (57)"
   ],
   "hooks": [
-   "src/features (140)",
-   "src/hooks (84)",
-   "src/components (13)"
+   "src/features (142)",
+   "src/hooks (88)",
+   "src/components (14)"
   ],
   "servicos_logica": [
-   "src/lib (74)",
+   "src/lib (75)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (597)",
+   "co-localizado (*.test) (643)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -45,9 +45,9 @@
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 20,
+ "barrels_index": 23,
  "extensao_componentes": [
-  ".tsx (682)"
+  ".tsx (697)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(ci): lockfile do Deno para o bump de depend?ncias da #762 (#898)",
-   "fix(ci): regenera o deno.lock desatualizado pelo bump de sentry e sonner (#896)",
-   "chore(deps): consolida bumps de sonner 2.0.8 e @sentry/react 11.24.0 (#581 + #583) (#744)",
-   "feat(erp-api): porta de capacidade da gravacao por tecnica (TAREFA 180) (#887)",
-   "feat(gamificacao): avisa o time quando o ranking fecha e na passagem de turno (A.10.57) (#889)"
+   "fix(ui): numeros de tela com separador decimal pt-BR em vez de toFixed (A.18b.73) (#1144)",
+   "fix(tpm): aba preditiva escolhe a máquina em vez de fixar machines[0] (A.4.83) (#1130)",
+   "docs(graphify): revalida a validacao no HEAD ab46d953c0 com a 0.9.115 (A.24.52, A.25.28) (#1123)",
+   "docs: atualiza graphify, automacao local e tabela de scripts (A.24.62, A.24.63, A.24.64, A.24.42, A.24.20) (#1119)",
+   "fix(telemetria): sessao sem papel ativo nao escreve na trilha e tem teto de volume (A.20.40) (#1112)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
