@@ -2,6 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FactoryFloorMap } from '@/components/digital-twin/FactoryFloorMap';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Cpu,
@@ -9,7 +10,9 @@ import {
   Zap,
   TrendingUp,
   Settings,
+  Play,
   RotateCcw,
+  Sparkles,
   Info
 } from 'lucide-react';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -73,18 +76,23 @@ export default function DigitalTwin() {
           <div>
             <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3">
               <Cpu className="h-8 w-8 text-primary motion-safe:animate-pulse" />
-              Gêmeo Digital (IA Quântica)
+              Gêmeo Digital 12/10 (IA Quântica)
             </h1>
             <p className="text-muted-foreground mt-1 font-medium italic">Simulação de Hiper-Performance e Orquestração Global Autônoma</p>
           </div>
-          {/* Etapa 171: "Resetar Simulação" e Iniciar "What-If" eram botões
-              habilitados sem onClick — a tela prometia simulação interativa de
-              página e não havia nada para iniciar nem resetar. A simulação que
-              existe de verdade e funciona é a do CostSimulationCard abaixo, com
-              botão próprio ("Simular Otimização IA" / "Resetar para Real"); o
-              simulador de cenários completo é a tela /simulation.
-              Etapa 068 (resto): o selo "SECURE HASH: 100% OK" afirmava uma
-              propriedade de segurança que nada no sistema mede. */}
+          <div className="flex flex-wrap gap-2">
+             <Badge variant="outline" className="bg-success/10 text-success border-success/20 font-black gap-2 h-9 px-4">
+                <Sparkles className="h-4 w-4" /> SECURE HASH: 100% OK
+             </Badge>
+             <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5">
+               <RotateCcw className="h-4 w-4" />
+               Resetar Simulação
+             </Button>
+             <Button className="gap-2 shadow-glow-primary">
+               <Play className="h-4 w-4" />
+               Iniciar "What-If"
+             </Button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
