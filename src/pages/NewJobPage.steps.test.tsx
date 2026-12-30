@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import NewJobPage from './NewJobPage';
+import { toast } from 'sonner';
 
 vi.mock('@/components/layout/MainLayout', () => ({
   MainLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -97,5 +98,52 @@ describe('NewJobPage - etapas (A.18.131, A.18.132)', () => {
     expect(screen.getByRole('button', { name: /ir para a etapa 2/i })).toBeDisabled();
     expect(screen.getByRole('button', { name: /ir para a etapa 3/i })).toBeDisabled();
     expect(screen.getByRole('button', { name: /ir para a etapa 1/i })).toBeEnabled();
+  });
+});
+
+describe('NewJobPage - rascunho restaurado (A.18.123)', () => {
+  const DRAFT_KEY = 'fg-new-job-draft:u1';
+  const draft = {
+    values: {
+      order_number: 'OS-RASCUNHO',
+      client: 'Cliente Salvo',
+      product: 'Caneca',
+      quantity: '10',
+      technique_id: 't1',
+      machine_id: '',
+      start_time: '',
+      end_time: '',
+      notes: '',
+      priority: 'medium',
+      gravure_color: '',
+    },
+    scheduled_date: '2026-12-20',
+    saved_at: new Date().toISOString(),
+  };
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.clearAllMocks();
+  });
+
+  it('oferece Descartar no aviso e limpa o rascunho ao usar', async () => {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    renderPage();
+
+    const aviso = vi.mocked(toast.info).mock.calls.find(([msg]) =>
+      String(msg).includes('Rascunho restaurado'),
+    );
+    expect(aviso).toBeTruthy();
+    const acao = (aviso?.[1] as { action?: { label: string; onClick: () => void } } | undefined)?.action;
+    expect(acao?.label).toBe('Descartar');
+
+    expect(screen.getByLabelText(/número da os/i)).toHaveValue('OS-RASCUNHO');
+
+    acao?.onClick();
+
+    await waitFor(() => expect(localStorage.getItem(DRAFT_KEY)).toBeNull());
+    expect(screen.getByLabelText(/número da os/i)).toHaveValue('');
+    expect(screen.getByLabelText(/cliente/i)).toHaveValue('');
+    expect(screen.getByText(/etapa 1 de 3/i)).toBeInTheDocument();
   });
 });

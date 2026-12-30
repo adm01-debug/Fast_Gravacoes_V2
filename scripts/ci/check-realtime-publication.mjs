@@ -68,8 +68,16 @@ export function tabelasPublicadasPorMigrations(raiz = RAIZ) {
     // `EXECUTE format('ALTER PUBLICATION ... ADD TABLE public.%I', t)` sobre uma
     // lista `tabelas text[] := ARRAY[...]`.
     const bloco = /tabelas\s+text\[\]\s*:=\s*ARRAY\[([\s\S]*?)\]/i.exec(texto);
-    if (!bloco) continue;
-    for (const m of bloco[1].matchAll(/'([a-z0-9_]+)'/g)) publicadas.add(m[1]);
+    if (bloco) {
+      for (const m of bloco[1].matchAll(/'([a-z0-9_]+)'/g)) publicadas.add(m[1]);
+    }
+
+    // Mesma publicação dinâmica, mas com a lista inline no `FOREACH`
+    // (`FOREACH v_tabela IN ARRAY ARRAY['materials', 'product_categories']`).
+    // Sem isto as tabelas dessas migrations eram contadas como órfãs.
+    for (const m of texto.matchAll(/FOREACH\s+[a-z0-9_]+\s+IN\s+ARRAY\s+ARRAY\[([\s\S]*?)\]/gi)) {
+      for (const t of m[1].matchAll(/'([a-z0-9_]+)'/g)) publicadas.add(t[1]);
+    }
   }
 
   return [...publicadas].sort();

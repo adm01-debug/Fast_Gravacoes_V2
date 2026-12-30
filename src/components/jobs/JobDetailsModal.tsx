@@ -45,10 +45,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { JobCostsTab } from "./JobCostsTab";
 import { JobTraceabilityTab } from "./JobTraceabilityTab";
 import { JobQualityTab } from "./JobQualityTab";
+import { baixarRelatorio, dadosRelatorioOs } from "@/features/jobs/lib/relatorioPdf";
 import { JobLossesTab } from "./JobLossesTab";
 import { JobInstructionsTab } from "./JobInstructionsTab";
+import { JobTechnicalSheetLink } from "./JobTechnicalSheetLink";
 import { JobInfoGrid } from "./JobInfoGrid";
 import { JobQuickActions } from "./JobQuickActions";
+import { PreProductionChecklistModal } from "@/components/operator/PreProductionChecklistModal";
 import { useState, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useDataExport } from "@/features/admin";
@@ -120,6 +123,8 @@ export function JobDetailsModal({
   const updateStatusMutation = useUpdateJobStatus();
   const [isEditing, setIsEditing] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
+  // R1.5: iniciar produção passa pelo checklist pré-produção (só inicia ao completar); retomar OS pausada não repete o checklist.
+  const [checklistAberto, setChecklistAberto] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
 
   // O schema canonico traz `.optional().nullable()` em tres campos; o form
@@ -160,12 +165,30 @@ export function JobDetailsModal({
   });
   const jobView = (freshJob as unknown as DbJob | undefined) ?? job;
 
+  const [baixandoRelatorio, setBaixandoRelatorio] = useState(false);
+  const handleRelatorioOs = useCallback(async () => {
+    if (!jobView) return;
+    setBaixandoRelatorio(true);
+    try {
+      await baixarRelatorio('job-report', dadosRelatorioOs({
+        ...jobView,
+        machine_name: getMachineById(jobView.machine_id)?.name ?? null,
+      }), `relatorio_os_${jobView.order_number}`);
+      toast.success('Relatório da OS baixado');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível gerar o relatório');
+    } finally {
+      setBaixandoRelatorio(false);
+    }
+  }, [jobView, getMachineById]);
+
   if (!jobView) return null;
 
   const technique = getTechniqueById(jobView.technique_id);
   const machine = getMachineById(jobView.machine_id);
   const canDelete = !jobView.produced_quantity && !jobView.lost_pieces && ['queue', 'scheduled', 'cancelled'].includes(jobView.status);
   const canArchive = jobView.status === 'finished' && (isManager || isAdmin);
+
 
   const handleSave = async (data: JobEditOutput) => {
     try {
@@ -208,7 +231,7 @@ export function JobDetailsModal({
         await deleteJobMutation.mutateAsync(jobView.id);
         toast.success(t('jobs.jobDeleted'));
         onOpenChange(false);
-      } catch (error) {
+      } catch {
         // Error handled by mutation
       }
     }
@@ -226,7 +249,7 @@ export function JobDetailsModal({
         await archiveJobMutation.mutateAsync(jobView.id);
         toast.success('OS arquivada.');
         onOpenChange(false);
-      } catch (error) {
+      } catch {
         // Error handled by mutation
       }
     }
@@ -263,6 +286,11 @@ export function JobDetailsModal({
       setIsCancelOpen(true);
       return;
     }
+    if (action === 'start' && onStatusChange && jobView.status !== 'paused') {
+      setChecklistAberto(true);
+      onOpenChange(false);
+      return;
+    }
     if (onStatusChange) {
       switch (action) {
         case 'start':
@@ -284,6 +312,12 @@ export function JobDetailsModal({
 
   return (
     <>
+      <PreProductionChecklistModal
+        jobId={checklistAberto ? jobView.id : null}
+        open={checklistAberto}
+        onOpenChange={setChecklistAberto}
+        onComplete={(id) => onStatusChange?.(id, 'production')}
+      />
       <Dialog open={open} onOpenChange={(val) => { onOpenChange(val); if (!val) { setIsEditing(false); setIsCancelOpen(false); setCancelReason(""); } }}>
       <DialogContent className="max-w-2xl bg-card border-border/50 backdrop-blur-sm" aria-describedby="job-details-description">
         <DialogHeader>
@@ -332,6 +366,17 @@ export function JobDetailsModal({
               )}
               {!isEditing && (
                 <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleRelatorioOs}
+                    disabled={baixandoRelatorio}
+                    title="Baixar o relatório desta OS em texto"
+                    className="border-border/50 text-muted-foreground hover:text-foreground"
+                  >
+                    <FileText className="h-4 w-4 mr-1" />
+                    Relatório
+                  </Button>
                   <Button
                     variant="outline"
                     size="sm"
@@ -597,11 +642,12 @@ export function JobDetailsModal({
           </TabsContent>
 
           <TabsContent value="instructions">
+            <JobTechnicalSheetLink jobId={jobView.id} techniqueId={jobView.technique_id} />
             <JobInstructionsTab techniqueId={jobView.technique_id} productCategoryId={jobView.product_category_id} />
           </TabsContent>
 
           <TabsContent value="quality">
-            <JobQualityTab jobId={jobView.id} techniqueId={jobView.technique_id} machineId={jobView.machine_id} />
+            <JobQualityTab jobId={jobView.id} techniqueId={jobView.technique_id} machineId={jobView.machine_id} job={jobView} />
           </TabsContent>
 
           <TabsContent value="losses">
