@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
+import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
@@ -12,6 +13,9 @@ import { QUERY_KEYS } from '@/lib/queryConfig';
 import { Loader2, UserPlus } from 'lucide-react';
 import { PasswordStrengthIndicator } from '@/components/auth/PasswordStrengthIndicator';
 import { newPasswordSchema } from '@/lib/passwordPolicy';
+import { CorpoInvalidoError, createOperatorSchema, exigirContrato } from '@/contracts/edgeFunctions';
+
+const FORMULARIO_OPERADOR_VAZIO = { full_name: '', email: '', password: '', phone: '' };
 
 interface CreateOperatorModalProps {
   open: boolean;
@@ -38,6 +42,16 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
     phone: '',
   });
   const [errors, setErrors] = useState<FormErrors>({});
+
+  // A.18.43: cadastro de operador digitado pela metade sumia ao sair da tela.
+  const sujo = Object.entries(formData).some(
+    ([chave, valor]) => valor !== FORMULARIO_OPERADOR_VAZIO[chave as keyof typeof FORMULARIO_OPERADOR_VAZIO]
+  );
+  const descartar = useCallback(() => {
+    setFormData(FORMULARIO_OPERADOR_VAZIO);
+    setErrors({});
+  }, []);
+  useDirtyForm(open && sujo, descartar);
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
@@ -81,14 +95,21 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
     setIsLoading(true);
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      exigirContrato(createOperatorSchema, formData);
+      await supabase.auth.getSession();
 
       const response = await supabase.functions.invoke('create-operator', {
         body: formData,
       });
 
       if (response.error) {
-        throw new Error(response.error.message);
+        // A.17.46: functions.invoke() transforma qualquer resposta >= 400 num
+        // FunctionsHttpError cujo .message e sempre "Edge Function returned a
+        // non-2xx status code" ? o texto util (e-mail ja cadastrado, Auth fora
+        // do ar) so existe no corpo. Ler o corpo antes de desistir dele.
+        const contexto = (response.error as { context?: { json?: () => Promise<{ error?: string }> } }).context;
+        const corpo = contexto?.json ? await contexto.json().catch(() => null) : null;
+        throw new Error(corpo?.error ?? response.error.message);
       }
 
       const apiError = response.data?.error;
@@ -102,7 +123,10 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
       onOpenChange(false);
       setFormData({ full_name: '', email: '', password: '', phone: '' });
     } catch (error) {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao criar operador');
+      showErrorToast(
+        error instanceof Error ? error : new Error(String(error)),
+        error instanceof CorpoInvalidoError ? error.message : 'Erro ao criar operador',
+      );
     } finally {
       setIsLoading(false);
     }
