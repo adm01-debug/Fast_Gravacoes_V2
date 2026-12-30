@@ -1,19 +1,19 @@
-import { useMTBFMTTR } from '@/features/production';
-import { Card, CardContent } from '@/components/ui/card';
+import { useMTBFMTTR } from '@/hooks/useMTBFMTTR';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Clock, Activity, AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react';
+import { Clock, Wrench, Activity, AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip as RechartsTooltip,
+import { 
+  BarChart, 
+  Bar, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip as RechartsTooltip, 
   ResponsiveContainer,
   Cell
-} from '@/lib/recharts';
+} from 'recharts';
 
 interface MachineReliabilityTabProps {
   machineId: string;
@@ -21,7 +21,7 @@ interface MachineReliabilityTabProps {
 
 export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps) {
   const { metrics, isLoading } = useMTBFMTTR(90); // Last 90 days
-
+  
   const machineMetrics = metrics.find(m => m.machineId === machineId);
 
   if (isLoading) {
@@ -171,7 +171,7 @@ export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps)
                   <span className="text-sm">Última Falha</span>
                 </div>
                 <span className="text-xs text-muted-foreground">
-                  {new Date(machineMetrics.lastFailure).toLocaleDateString('pt-BR')}
+                  {new Date(machineMetrics.lastFailure).toLocaleDateString()}
                 </span>
               </div>
             )}
@@ -184,7 +184,7 @@ export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps)
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.1)" />
               <XAxis dataKey="name" fontSize={10} axisLine={false} tickLine={false} />
               <YAxis fontSize={10} axisLine={false} tickLine={false} />
-              <RechartsTooltip
+              <RechartsTooltip 
                 contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px', fontSize: '12px' }}
                 cursor={{ fill: 'rgba(255,255,255,0.05)' }}
               />
@@ -196,28 +196,6 @@ export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps)
             </BarChart>
           </ResponsiveContainer>
         </div>
-        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-            Ver dados em tabela
-          </summary>
-          <div className="overflow-x-auto px-3 pb-3">
-            <table className="w-full text-[10px]">
-              <caption className="sr-only">Indicadores de confiabilidade da maquina</caption>
-              <thead>
-                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Indicador</th><th scope="col" className="py-1 text-right">Valor</th></tr>
-              </thead>
-              <tbody>
-          {(chartData || []).map((d, i) => (
-            <tr key={`tab-${i}`} className="border-t border-white/5">
-              <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
-            <td className="py-1 text-right">{d.value}</td>
-            </tr>
-          ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
       </div>
     </div>
   );
