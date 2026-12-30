@@ -98,62 +98,45 @@ let isFlushing = false;
 let currentUserId: string | null = null;
 let userIdLoaded = false;
 
-type AuthComSessao = {
-  auth: {
-    getSession: () => Promise<{
-      data: { session: { user: { id: string } } | null };
-    }>;
-    onAuthStateChange?: (
-      callback: (event: string, session: { user?: { id?: string } } | null) => void
-    ) => unknown;
-  };
+type AuthLike = {
+  getSession: () => Promise<{
+    data: { session: { user: { id: string } } | null };
+  }>;
+  onAuthStateChange?: (
+    cb: (event: string, session: { user: { id: string } } | null) => void
+  ) => unknown;
 };
 
-// A.20.61: o id era lido uma vez e nunca mais atualizado. Depois de um logout ou
-// de uma troca de conta, as linhas seguintes iam com o dono antigo (ou sem dono) e
-// sumiam do painel de erros, que filtra por `user_id`. O listener de auth reabre o
-// cache a cada mudanca de sessao.
-const authComListener = new WeakSet<object>();
+// A.20.61: a sessao pode trocar durante a vida da aba (login depois do boot,
+// troca de usuario, logout). O id carimbado nas linhas e o que a policy de
+// leitura de `error_logs` filtra, entao o cache precisa seguir a sessao atual;
+// antes, o id da primeira sessao ficava preso e o erro seguinte ia com o dono
+// errado. A assinatura e feita uma unica vez (o logger e um modulo).
+let authListenerReady = false;
 
-function acompanharSessao(supabase: AuthComSessao): void {
-  const auth = supabase.auth;
-  if (typeof auth.onAuthStateChange !== 'function' || authComListener.has(auth)) return;
-  authComListener.add(auth);
+function ensureAuthListener(auth: AuthLike): void {
+  if (authListenerReady || typeof auth.onAuthStateChange !== 'function') return;
+  authListenerReady = true;
   try {
-    auth.onAuthStateChange((event, session) => {
+    auth.onAuthStateChange((_event, session) => {
       const userId = session?.user?.id ?? null;
-      if (event === 'SIGNED_OUT' || !userId) {
-        currentUserId = null;
-        userIdLoaded = false;
-        return;
-      }
       currentUserId = userId;
-      userIdLoaded = true;
+      // Logout nao marca `userIdLoaded`: senao o proximo login ficaria preso em null.
+      userIdLoaded = Boolean(userId);
     });
   } catch {
-    // Sem listener: volta ao carregamento sob demanda em `loadCurrentUserId`.
+    authListenerReady = false;
   }
 }
 
-/** @internal — zera o usuario em cache entre testes. */
-export function resetarUsuarioEmCache(): void {
-  currentUserId = null;
-  userIdLoaded = false;
-}
-
-async function loadCurrentUserId(supabase: AuthComSessao): Promise<string | null> {
+async function loadCurrentUserId(supabase: { auth: AuthLike }): Promise<string | null> {
+  ensureAuthListener(supabase.auth);
   if (userIdLoaded) return currentUserId;
   try {
     const { data } = await supabase.auth.getSession();
     const userId = data.session?.user?.id ?? null;
-    // Só considera resolvido quando existe sessão. Antes marcava `userIdLoaded`
-    // mesmo sem usuário: um evento registrado no boot (fora da sessão) prendia o
-    // carimbo em null e toda linha seguinte ia sem `user_id`, ficando invisível
-    // no painel de erros, que filtra por dono.
-    if (userId) {
-      currentUserId = userId;
-      userIdLoaded = true;
-    }
+    currentUserId = userId;
+    userIdLoaded = Boolean(userId);
   } catch {
     // Sem sessão legível: a linha é gravada sem dono, como antes.
   }
@@ -168,44 +151,10 @@ async function loadCurrentUserId(supabase: AuthComSessao): Promise<string | null
 // em que aconteceu; o que importa para o diagnostico continua la, sem o volume.
 const DEDUP_WINDOW_MS = 60_000;
 const DEDUP_MAX_KEYS = 200;
-
-interface DedupEntry {
-  row: ErrorLogRow;
-  /** Total de ocorrencias na janela de 60s, inclusive as ja gravadas. */
-  occurrences: number;
-  /** Quantas ocorrencias ja foram entregues ao insert na primeira descarga. */
-  emitted: number;
-  flushed: boolean;
-  lastSeen: string;
-}
-
-const dedupWindow = new Map<string, DedupEntry>();
-const dedupByRow = new WeakMap<ErrorLogRow, DedupEntry>();
-
-// A.23.4: fechar a janela. Se a primeira linha ja foi descarregada e ainda
-// chegaram repeticoes, grava UMA linha-resumo com o total de ocorrencias da
-// janela — antes cada repeticao apos o flush de 2s abria uma linha nova.
-function finalizeDedup(key: string, entry: DedupEntry): void {
-  if (dedupWindow.get(key) !== entry) return;
-  dedupWindow.delete(key);
-  if (entry.flushed && entry.occurrences > entry.emitted) {
-    const meta = (entry.row.metadata ?? {}) as Record<string, unknown>;
-    const resumo: ErrorLogRow = {
-      ...entry.row,
-      metadata: {
-        ...meta,
-        occurrences: entry.occurrences,
-        last_seen: entry.lastSeen,
-        resumo: true,
-      } as never,
-    };
-    persistQueue.push(resumo);
-    if (persistQueue.length > MAX_QUEUE) {
-      persistQueue.splice(0, persistQueue.length - MAX_QUEUE);
-    }
-    scheduleFlush();
-  }
-}
+const dedupWindow = new Map<
+  string,
+  { row: ErrorLogRow; occurrences: number }
+>();
 
 function normalizeMessage(message: string): string {
   return message
@@ -228,48 +177,37 @@ function enqueue(
   const key = `${context || 'global'}|${level}|${normalizeMessage(message)}`;
   const now = new Date().toISOString();
   const seen = dedupWindow.get(key);
-  if (seen) {
+  // A fila ainda contem a linha? Se a descarga ja a levou, a ocorrencia seguinte
+  // precisa de uma linha nova para nao se perder a contagem.
+  if (
+    seen &&
+    persistQueue.some(
+      (r) =>
+        r.message === seen.row.message &&
+        r.component_name === seen.row.component_name
+    )
+  ) {
     seen.occurrences += 1;
-    seen.lastSeen = now;
-    // Ainda na fila: atualiza a propria linha antes do flush. Se ja foi
-    // descarregada, a contagem fica para a linha-resumo no fim da janela.
-    if (!seen.flushed) {
-      const meta = (seen.row.metadata ?? {}) as Record<string, unknown>;
-      seen.row.metadata = {
-        ...meta,
-        occurrences: seen.occurrences,
-        last_seen: now,
-      } as never;
-      scheduleFlush();
-    }
+    const meta = (seen.row.metadata ?? {}) as Record<string, unknown>;
+    seen.row.metadata = {
+      ...meta,
+      occurrences: seen.occurrences,
+      last_seen: now,
+    } as never;
+    scheduleFlush();
     return;
   }
-  if (dedupWindow.size >= DEDUP_MAX_KEYS) {
+  if (dedupWindow.size >= DEDUP_MAX_KEYS && !dedupWindow.has(key)) {
     const oldest = dedupWindow.keys().next().value;
-    if (oldest !== undefined) {
-      const entry = dedupWindow.get(oldest);
-      if (entry) finalizeDedup(oldest, entry);
-    }
+    if (oldest !== undefined) dedupWindow.delete(oldest);
   }
-  const entry: DedupEntry = {
-    row,
-    occurrences: 1,
-    emitted: 0,
-    flushed: false,
-    lastSeen: now,
-  };
-  const metaInicial = (row.metadata ?? {}) as Record<string, unknown>;
-  row.metadata = {
-    ...metaInicial,
-    occurrences: 1,
-    last_seen: now,
-  } as never;
   persistQueue.push(row);
-  dedupWindow.set(key, entry);
-  dedupByRow.set(row, entry);
-  // Janela expirada: emite o resumo (se houve repeticao apos o flush) e a
-  // proxima ocorrencia abre linha nova em vez de somar.
-  setTimeout(() => finalizeDedup(key, entry), DEDUP_WINDOW_MS);
+  dedupWindow.set(key, { row, occurrences: 1 });
+  // Janela expirada: a proxima ocorrencia abre linha nova em vez de somar.
+  setTimeout(() => {
+    const atual = dedupWindow.get(key);
+    if (atual && atual.row === row) dedupWindow.delete(key);
+  }, DEDUP_WINDOW_MS);
   if (persistQueue.length > MAX_QUEUE) {
     persistQueue.splice(0, persistQueue.length - MAX_QUEUE);
   }
@@ -286,21 +224,11 @@ async function flushLogs(): Promise<void> {
   // Drain the queue up front so events logged during the await are not lost
   // and are not double-sent.
   const batch = persistQueue.splice(0, persistQueue.length);
-  // A.23.4: marca o que saiu nesta descarga para a janela saber que ainda ha
-  // repeticoes nao contabilizadas no banco e precisara emitir o resumo.
-  for (const row of batch) {
-    const entry = dedupByRow.get(row);
-    if (entry && entry.row === row) {
-      entry.flushed = true;
-      entry.emitted = entry.occurrences;
-    }
-  }
   try {
     // Import dinâmico quebra o ciclo estático client → logger → client:
     // o client instrumenta fetch via logger, então o logger não pode
     // depender do client no grafo de imports.
     const { supabase } = await import('@/integrations/supabase/client');
-    acompanharSessao(supabase);
     const userId = await loadCurrentUserId(supabase);
     if (userId) {
       for (const row of batch) {
