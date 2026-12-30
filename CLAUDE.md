@@ -11,10 +11,10 @@ The app is large: 50+ lazy-loaded pages, a deeply nested provider tree, ~30 Supa
 ## Commands
 
 ```bash
-npm run dev            # Vite dev server on http://localhost:8080
+npm run dev            # Vite dev server on http://localhost:8090
 npm run build          # Production build
 npm run build:dev      # Build in development mode
-npm run preview        # Serve the production build (port 8080; used by e2e)
+npm run preview        # Serve the production build (port 8090; used by e2e)
 npm run lint           # ESLint over the repo
 
 npm run test           # Vitest unit tests (single run)
@@ -36,12 +36,12 @@ npx playwright test tests/e2e/auth.spec.ts
 npx playwright test --project=chromium        # or --project=mobile-chrome
 ```
 
-Package manager: both `bun.lockb`/`bun.lock` and `package-lock.json` are committed. npm scripts work; `bun install` also works. Pick one and stay consistent.
+Package manager: both `bun.lockb`/`bun.lock` and `package-lock.json` are committed. npm scripts work; `bun install` also works (requires Bun ≥1.3 — `bun.lock` is lockfileVersion 3). Pick one and stay consistent.
 
 ## Test layout
 
 - **Unit/integration (Vitest, jsdom):** colocated `*.test.ts(x)` next to source, plus `src/test/*.test.ts`. Setup is `src/test/setup.ts`. Vitest excludes `tests/e2e/**` and `supabase/functions/**`. Coverage thresholds are intentionally low (lines/statements 15%, functions/branches 10%).
-- **E2E (Playwright):** `tests/e2e/*.spec.ts`, baseURL `http://localhost:8080`, projects `chromium` and `mobile-chrome`, includes accessibility (`@axe-core/playwright`) and visual-regression specs.
+- **E2E (Playwright):** `tests/e2e/*.spec.ts`, baseURL `http://localhost:8090`, projects `chromium` and `mobile-chrome`, includes accessibility (`@axe-core/playwright`) and visual-regression specs.
 
 ## Architecture
 
@@ -81,7 +81,25 @@ Reusable resilience/IO utilities tested in `src/test/`: `circuitBreaker.ts`, `ra
 - **TypeScript:** strict-ish (`noImplicitAny`, `strictNullChecks`, `noUnusedLocals/Parameters` on). Note ESLint downgrades many rules to warnings for this large pre-existing codebase, but keeps `react-hooks/rules-of-hooks` and `no-debugger` as errors.
 - **Monitoring:** Sentry is initialized in `main.tsx`; Web Vitals are forwarded to Sentry.
 
-## Git hooks
+## Graphify — architecture evidence
+
+Use `npm run graph:doctor` to validate tooling, `npm run graph:build` to generate
+the structural graph, and `npm run graph:check` to check freshness and integrity.
+Before cross-file architecture changes, query with `npm run graph:query --
+"actualSymbol actualModule" --budget 1500`; verify cited source lines before editing.
+Use `graph:affected`, `graph:path` or `graph:explain` for focused investigation.
+After source changes run `graph:build` again (cached AST, full reconstruction).
+For smaller scopes append `--profile security|frontend|backend` to both build and query.
+
+Read `graphify-out/health.json` and `GRAPH_REPORT.md` before interpreting missing
+edges as dead code. The current upstream projection collapses some parallel edges;
+`extraction.json` retains raw evidence. SQL extraction describes versioned history,
+not the deployed schema or effective RLS. No graph metric certifies runtime security.
+Graph artifacts and the Python environment are local/ignored, never Vite assets.
+Do not install native hooks over Husky automatically. See `docs/graphify/README.md`
+and `docs/plano-graphify-50-etapas.md` for limits and the rollout plan.
+
+## Git hooks (Husky)
 
 Husky is configured: `pre-commit` runs `lint-staged`; `commit-msg` runs `commitlint`. Follow Conventional Commits or the commit-msg hook will reject the message.
 
