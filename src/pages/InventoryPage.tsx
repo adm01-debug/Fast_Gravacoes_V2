@@ -1,17 +1,18 @@
 import { useState, useMemo, useRef } from 'react';
-import { useRBAC, PermissionGate } from '@/hooks/useRBAC';
+import { Helmet } from 'react-helmet';
+import { useRBAC, PermissionGate } from '@/features/auth';
 import { subDays, isAfter, parseISO, addDays } from 'date-fns';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { 
-  Package, 
-  Plus, 
-  ArrowUpRight, 
-  ArrowDownRight, 
-  History, 
+import {
+  Package,
+  Plus,
+  ArrowUpRight,
+  ArrowDownRight,
+  History,
   AlertTriangle,
   Search,
   Filter,
@@ -33,8 +34,12 @@ import {
   TrendingUp
 } from 'lucide-react';
 
-import { useInventory, useInventoryMovements, InventoryItem } from '@/hooks/useInventory';
+import { useInventory, useInventoryMovements, InventoryItem, InventoryMovement } from '@/features/inventory';
+import { useDebounce } from '@/hooks/useDebounce';
 import { WarehouseMap } from '@/components/inventory/WarehouseMap';
+import { InventoryStats } from '@/components/inventory/InventoryStats';
+import { ProductGridSkeleton } from '@/components/inventory/ProductGridSkeleton';
+import { QRLabelModal } from '@/components/inventory/QRLabelModal';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
@@ -63,12 +68,15 @@ export default function InventoryPage() {
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
   const [isBatchQRModalOpen, setIsBatchQRModalOpen] = useState(false);
   const [isAIPredictionModalOpen, setIsAIPredictionModalOpen] = useState(false);
+  const debouncedSearch = useDebounce(searchTerm, 300);
+  const isSearching = searchTerm !== debouncedSearch;
+
 
 
   const filteredItems = useMemo(() => {
     return items.filter(item => {
-      const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                           item.specification?.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = item.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+                           item.specification?.toLowerCase().includes(debouncedSearch.toLowerCase());
       const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
       return matchesSearch && matchesCategory;
     });
@@ -79,6 +87,10 @@ export default function InventoryPage() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in">
+        <Helmet>
+          <title>Gestão de Materiais | Inventory Intelligence</title>
+          <meta name="description" content="Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." />
+        </Helmet>
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="text-2xl sm:text-3xl font-display font-bold flex items-center gap-3">
@@ -104,57 +116,8 @@ export default function InventoryPage() {
         </div>
 
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card className="glass-card hover:shadow-glow-primary transition-all duration-300">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="p-2 bg-primary/10 rounded-lg">
-                  <Package className="h-5 w-5 text-primary" />
-                </div>
-                <Badge variant="outline" className="text-[10px]">TOTAL</Badge>
-              </div>
-              <p className="text-3xl font-bold">{items.length}</p>
-              <p className="text-xs text-muted-foreground uppercase font-semibold tracking-tighter">Itens em Catálogo</p>
-            </CardContent>
-          </Card>
-
-          <Card className={cn("glass-card border-red-500/20", lowStockItems.length > 0 && "bg-red-500/5 shadow-glow-destructive")}>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="p-2 bg-red-500/10 rounded-lg">
-                  <AlertTriangle className="h-5 w-5 text-red-500" />
-                </div>
-                {lowStockItems.length > 0 && <Badge variant="destructive" className="animate-pulse">CRÍTICO</Badge>}
-              </div>
-              <p className="text-3xl font-bold text-red-500">{lowStockItems.length}</p>
-              <p className="text-xs text-muted-foreground uppercase font-semibold tracking-tighter">Estoque Baixo</p>
-            </CardContent>
-          </Card>
-
-          <Card className="glass-card">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="p-2 bg-blue-500/10 rounded-lg">
-                  <ArrowLeftRight className="h-5 w-5 text-blue-500" />
-                </div>
-              </div>
-              <p className="text-3xl font-bold">{stats?.movementsCount24h || 0}</p>
-              <p className="text-xs text-muted-foreground uppercase font-semibold tracking-tighter">Movimentações (24h)</p>
-            </CardContent>
-          </Card>
-
-          <Card className="glass-card">
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="p-2 bg-amber-500/10 rounded-lg">
-                  <TrendingDown className="h-5 w-5 text-amber-500" />
-                </div>
-              </div>
-              <p className="text-3xl font-bold">R$ {((stats?.inventoryValue || 0) / 1000).toFixed(1)}k</p>
-              <p className="text-xs text-muted-foreground uppercase font-semibold tracking-tighter">Valor em Estoque</p>
-            </CardContent>
-          </Card>
-        </div>
+        {/* Inventory Stats */}
+        <InventoryStats items={items} lowStockItems={lowStockItems} stats={stats} />
 
         <Tabs defaultValue="inventory" className="space-y-6">
           <TabsList className="bg-muted/50 p-1">
@@ -176,9 +139,9 @@ export default function InventoryPage() {
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input 
-                  placeholder="Buscar material por nome, especificação ou localização..." 
-                  className="pl-10" 
+                <Input
+                  placeholder="Buscar material por nome, especificação ou localização..."
+                  className="pl-10"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -199,22 +162,32 @@ export default function InventoryPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {isLoading ? (
-                [1,2,3].map(i => <Skeleton key={i} className="h-48 w-full rounded-xl" />)
-              ) : filteredItems.map((item) => (
-                <InventoryCard 
-                  key={item.id} 
-                  item={item} 
-                  onMovement={recordMovement}
-                  isSelected={selectedItems.has(item.id)}
-                  onSelect={(id: string, checked: boolean) => {
-                    const next = new Set(selectedItems);
-                    if (checked) next.add(id);
-                    else next.delete(id);
-                    setSelectedItems(next);
-                  }}
-                />
-              ))}
+              {(isLoading || isSearching) ? (
+                <div className="col-span-full">
+                  <ProductGridSkeleton />
+                </div>
+              ) : filteredItems.length === 0 ? (
+                <div className="col-span-full py-12 flex flex-col items-center justify-center text-muted-foreground bg-muted/10 rounded-xl border border-dashed border-border/50">
+                  <Package className="h-12 w-12 mb-4 opacity-20" />
+                  <p className="text-lg font-medium">Nenhum material encontrado</p>
+                  <p className="text-sm">Tente ajustar sua busca ou categoria</p>
+                </div>
+              ) : (
+                filteredItems.map((item) => (
+                  <InventoryCard
+                    key={item.id}
+                    item={item}
+                    onMovement={recordMovement}
+                    isSelected={selectedItems.has(item.id)}
+                    onSelect={(id: string, checked: boolean) => {
+                      const next = new Set(selectedItems);
+                      if (checked) next.add(id);
+                      else next.delete(id);
+                      setSelectedItems(next);
+                    }}
+                  />
+                ))
+              )}
             </div>
           </TabsContent>
 
@@ -257,7 +230,7 @@ export default function InventoryPage() {
         </Tabs>
       </div>
 
-      <BatchQRLabelModal 
+      <BatchQRLabelModal
         open={isBatchQRModalOpen}
         onOpenChange={setIsBatchQRModalOpen}
         items={items.filter(i => selectedItems.has(i.id))}
@@ -273,14 +246,14 @@ export default function InventoryPage() {
   );
 }
 
-function InventoryCard({ 
-  item, 
-  onMovement, 
-  isSelected, 
-  onSelect 
-}: { 
-  item: InventoryItem, 
-  onMovement: any,
+function InventoryCard({
+  item,
+  onMovement,
+  isSelected,
+  onSelect
+}: {
+  item: InventoryItem,
+  onMovement: (data: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => Promise<any>,
   isSelected: boolean,
   onSelect: (id: string, checked: boolean) => void
 }) {
@@ -302,6 +275,9 @@ function InventoryCard({
       type: movementType,
       quantity: Number(quantity),
       reason: movementType === 'IN' ? 'Reposição' : 'Saída para produção',
+      from_location: null,
+      to_location: null,
+      job_id: null,
     });
     setIsModalOpen(false);
   };
@@ -318,9 +294,9 @@ function InventoryCard({
     )}>
       <CardHeader className="pb-3 border-b border-border/50 bg-muted/20 relative">
         <div className="absolute top-3 left-3 z-10" onClick={(e) => e.stopPropagation()}>
-          <Checkbox 
-            checked={isSelected} 
-            onCheckedChange={(checked) => onSelect(item.id, !!checked)} 
+          <Checkbox
+            checked={isSelected}
+            onCheckedChange={(checked) => onSelect(item.id, !!checked)}
             className="h-4 w-4 bg-background data-[state=checked]:bg-primary"
           />
         </div>
@@ -383,11 +359,11 @@ function InventoryCard({
         </div>
 
         <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-          <div 
+          <div
             className={cn(
               "h-full transition-all",
               isLowStock ? "bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]" : "bg-primary shadow-glow-primary"
-            )} 
+            )}
             style={{ width: `${Math.min(100, (item.current_stock / (item.min_stock_level * 3)) * 100)}%` }}
           />
         </div>
@@ -406,7 +382,7 @@ function InventoryCard({
               <div className="grid gap-4 py-4">
                 <div className="space-y-2">
                   <Label>Tipo</Label>
-                  <Select value={movementType} onValueChange={(v: any) => setMovementType(v)}>
+                  <Select value={movementType} onValueChange={(v: 'IN' | 'OUT') => setMovementType(v)}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -433,77 +409,16 @@ function InventoryCard({
         </div>
       </CardContent>
 
-      <QRLabelModal 
-        open={isQRModalOpen} 
-        onOpenChange={setIsQRModalOpen} 
-        item={item} 
+      <QRLabelModal
+        open={isQRModalOpen}
+        onOpenChange={setIsQRModalOpen}
+        item={item}
       />
     </Card>
   );
 }
 
-function QRLabelModal({ open, onOpenChange, item }: { open: boolean, onOpenChange: (o: boolean) => void, item: InventoryItem }) {
-  const printRef = useRef<HTMLDivElement>(null);
-
-  const handlePrint = () => {
-    const printContent = printRef.current;
-    if (!printContent) return;
-
-    const win = window.open('', '_blank');
-    if (!win) return;
-
-    win.document.write('<html><head><title>Imprimir Etiqueta</title>');
-    win.document.write('<style>body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; } .label { border: 2px solid #000; padding: 20px; text-align: center; width: 300px; }</style>');
-    win.document.write('</head><body>');
-    win.document.write('<div class="label">');
-    win.document.write(printContent.innerHTML);
-    win.document.write('</div>');
-    win.document.write('</body></html>');
-    win.document.close();
-    win.focus();
-    setTimeout(() => {
-      win.print();
-      win.close();
-    }, 500);
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[400px]">
-        <DialogHeader>
-          <DialogTitle>Gerar Etiqueta QR</DialogTitle>
-          <DialogDescription>
-            Etiqueta oficial para identificação de materiais e rastreabilidade via scanner.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col items-center justify-center p-8 space-y-4">
-          <div ref={printRef} className="p-6 bg-white rounded-xl border-2 border-black flex flex-col items-center">
-            <p className="text-[10px] font-black uppercase tracking-tighter mb-2 text-black">Propriedade: INDÚSTRIA 4.0</p>
-            <QRCodeSVG 
-              value={JSON.stringify({ id: item.id, type: 'inventory', name: item.name })}
-              size={180}
-              level="H"
-              includeMargin={true}
-            />
-            <div className="mt-4 text-center">
-              <p className="text-lg font-black text-black leading-none uppercase">{item.name}</p>
-              <p className="text-[10px] text-black/60 font-bold mt-1">ID: {item.id.substring(0, 8).toUpperCase()}</p>
-              <p className="text-[9px] font-black bg-black text-white px-2 py-0.5 rounded mt-2 inline-block">
-                LOC: {item.location || 'N/A'}
-              </p>
-            </div>
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" className="w-full gap-2" onClick={handlePrint}>
-            <Printer className="h-4 w-4" />
-            Imprimir Etiqueta
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
+// Extracted to @/components/inventory/QRLabelModal
 
 
 function InventoryHistoryTable() {
@@ -631,9 +546,9 @@ function InventoryHistoryTable() {
                   {m.profiles?.display_name || 'Sistema'}
                 </td>
                 <td className="p-4 text-right">
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     className="h-8 w-8 text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
                     onClick={() => setRollbackId(m.id)}
                   >
@@ -773,7 +688,7 @@ function AIPredictionValidationModal({ open, onOpenChange, items, movements }: {
           </DialogTitle>
           <DialogDescription>Monitoramento de acurácia e calibração do modelo de estoque preditivo.</DialogDescription>
         </DialogHeader>
-        
+
         <div className="space-y-6 py-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card className="bg-primary/5 border-primary/20">
@@ -818,7 +733,7 @@ function AIPredictionValidationModal({ open, onOpenChange, items, movements }: {
                     {isCalculatingAI ? "Processando..." : "Recalcular Acurácia"}
                   </Button>
                </div>
-               
+
                <div className="space-y-2">
                   <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
                     <span>Acurácia de Predição</span>
