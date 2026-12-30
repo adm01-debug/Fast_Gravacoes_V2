@@ -524,6 +524,15 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
       return jsonResponse(req, { error: validation.error, message: "Invalid patch data", details: validation.details }, 400);
     }
 
+    // R1.2: cancelar exige motivo. Responde 400 claro em vez de deixar o
+    // trigger do banco devolver um 500 generico.
+    if (validation.data.status === 'cancelled' && !validation.data.cancel_reason) {
+      return jsonResponse(req, {
+        error: 'Contract validation failed',
+        message: "cancel_reason e obrigatorio ao cancelar uma OS (status 'cancelled')",
+      }, 400);
+    }
+
     const { data, error } = await supabase
       .from('jobs')
       .update(validation.data)
@@ -629,7 +638,7 @@ async function handleProductionSummary(req: Request, supabase: any, url: URL): P
   return jsonResponse(req, summary);
 }
 
-async function handleKPIs(req: Request, supabase: any, url: URL): Promise<Response> {
+async function handleKPIs(req: Request, supabase: any, _url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
   const today = dataBrasilHoje();
   const [jobsResult, machinesResult, alertsResult] = await Promise.all([

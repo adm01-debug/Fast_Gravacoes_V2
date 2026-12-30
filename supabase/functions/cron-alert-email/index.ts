@@ -43,7 +43,7 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
 // A.22.11: regras de decisao separadas para terem teste Deno proprio.
-import { FAILURE_THRESHOLD, isProblem, latestPerJob, type HealthRow } from "./rotinas.ts";
+import { isProblem, latestPerJob, type HealthRow } from "./rotinas.ts";
 
 const DEDUPE_HOURS = 6;
 /** `snapshot_cron_health()` usa 12h para rotina silenciosa; espelha a janela. */

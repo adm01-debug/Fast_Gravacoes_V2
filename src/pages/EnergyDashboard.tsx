@@ -34,10 +34,12 @@ export default function EnergyDashboard() {
   const [isAddingConsumption, setIsAddingConsumption] = useState(false);
   const [newConsumption, setNewConsumption] = useState({ machine_id: '', consumption_kwh: '', power_factor: '', peak_demand_kw: '' });
 
-  const { consumption, targets, stats, isLoading, hasError, addConsumption, updateConsumption, deleteConsumption, createTarget, alerts, resolveAlert } = useEnergy(dateRange);
+  const { consumption, targets, stats, isLoading, hasError, addConsumption, updateConsumption, deleteConsumption, createTarget, updateTarget, deleteTarget, alerts, resolveAlert } = useEnergy(dateRange);
   // A.9.10/A.9.57: leitura e meta agora são editáveis pela tela.
   const [leituraEmEdicao, setLeituraEmEdicao] = useState<{ id: string; consumption_kwh: string; power_factor: string; peak_demand_kw: string; notes: string } | null>(null);
   const [isMetaAberta, setIsMetaAberta] = useState(false);
+  // A.9.10: guarda qual meta esta no formulario - null = cadastrando.
+  const [metaEmEdicao, setMetaEmEdicao] = useState<EnergyTarget | null>(null);
   const [novaMeta, setNovaMeta] = useState({ machine_id: 'all', target_type: 'consumption', target_value: '', period_start: format(startOfMonth(new Date()), 'yyyy-MM-dd'), period_end: format(endOfMonth(new Date()), 'yyyy-MM-dd') });
 
   const { data: machines } = useQuery({
@@ -93,10 +95,29 @@ export default function EnergyDashboard() {
     toast.success('Leitura excluída');
   };
 
+  const abrirNovaMeta = () => {
+    setMetaEmEdicao(null);
+    setNovaMeta((prev) => ({ ...prev, target_value: '' }));
+    setIsMetaAberta(true);
+  };
+
+  const abrirEdicaoMeta = (meta: EnergyTarget) => {
+    setMetaEmEdicao(meta);
+    setNovaMeta({
+      machine_id: meta.machine_id ?? 'all',
+      target_type: meta.target_type,
+      target_value: String(meta.target_value),
+      period_start: meta.period_start,
+      period_end: meta.period_end,
+    });
+    setIsMetaAberta(true);
+  };
+
   const salvarMeta = async () => {
     const valor = parseFloat(novaMeta.target_value);
     if (!Number.isFinite(valor) || valor <= 0) { toast.error('Informe o valor da meta'); return; }
-    await createTarget.mutateAsync({
+    if (novaMeta.period_end < novaMeta.period_start) { toast.error('O fim do per?odo n?o pode ser antes do in?cio'); return; }
+    const dados = {
       machine_id: novaMeta.machine_id === 'all' ? null : novaMeta.machine_id,
       technique_id: null,
       target_type: novaMeta.target_type,
@@ -104,10 +125,43 @@ export default function EnergyDashboard() {
       period_start: novaMeta.period_start,
       period_end: novaMeta.period_end,
       is_active: true,
+    };
+    try {
+      if (metaEmEdicao) {
+        await updateTarget.mutateAsync({ id: metaEmEdicao.id, ...dados });
+        toast.success('Meta de energia alterada');
+      } else {
+        await createTarget.mutateAsync(dados);
+        toast.success('Meta de energia cadastrada');
+      }
+      setIsMetaAberta(false);
+      setMetaEmEdicao(null);
+      setNovaMeta((prev) => ({ ...prev, target_value: '' }));
+    } catch {
+      // O proprio hook mostra o erro (permissao/RLS). Aqui so mantemos o
+      // formulario aberto com o que foi digitado, para nao perder a digitacao.
+    }
+  };
+
+  const excluirMeta = async (meta: EnergyTarget) => {
+    const descricao = `${meta.target_type === 'cost' ? 'Custo (R$)' : meta.target_type === 'power_factor' ? 'Fator de pot?ncia' : 'Consumo (kWh)'} de ${meta.target_value}`;
+    const ok = await confirm({
+      title: 'Excluir esta meta de energia?',
+      description: `A meta de ${descricao} deixa de valer para ${format(new Date(meta.period_start), 'dd/MM/yy')} a ${format(new Date(meta.period_end), 'dd/MM/yy')}. O consumo j? registrado no per?odo n?o muda.`,
+      confirmLabel: 'Excluir meta',
+      variant: 'destructive',
     });
-    toast.success('Meta de energia cadastrada');
-    setIsMetaAberta(false);
-    setNovaMeta((prev) => ({ ...prev, target_value: '' }));
+    if (!ok) return;
+    try {
+      await deleteTarget.mutateAsync(meta.id);
+      toast.success('Meta de energia exclu?da');
+      if (metaEmEdicao?.id === meta.id) {
+        setMetaEmEdicao(null);
+        setIsMetaAberta(false);
+      }
+    } catch {
+      // erro ja exibido pelo hook
+    }
   };
 
   if (isLoading) {

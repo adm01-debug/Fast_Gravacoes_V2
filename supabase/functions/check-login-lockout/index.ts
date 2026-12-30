@@ -8,7 +8,6 @@ import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { lockoutRequestSchema } from "../_shared/validation.ts";
 
 const MAX_FAILED_ATTEMPTS = 5;
-const BASE_LOCKOUT_MINUTES = 1; // First lockout: 1 minute
 
 function getClientIp(req: Request): string | null {
   const forwardedFor = req.headers.get('x-forwarded-for');
@@ -28,11 +27,6 @@ interface LockoutRecord {
 }
 
 // Calculate lockout duration with exponential backoff
-function calculateLockoutMinutes(lockoutCount: number): number {
-  // 1, 2, 4, 8, 16, 32... minutes (max 24 hours)
-  const minutes = BASE_LOCKOUT_MINUTES * Math.pow(2, lockoutCount);
-  return Math.min(minutes, 24 * 60); // Max 24 hours
-}
 
 // IPv4-only general-prefix CIDR match (any /0-/32) — mesma semântica da
 // allowlist original em validate-login-ip, agora enforçada no gate real.
@@ -92,6 +86,58 @@ interface GeoIpResponse {
 // F-006: resolve o país do IP em runtime. ipwho.is como primário (sem chave);
 // ipapi.co como fallback. Fail-open: qualquer erro de infra retorna null e o
 // gate decide pelo block_unknown_countries (ou libera por padrão).
+/** Regra de geobloqueio do painel. Ver decidirGeobloqueio.test.ts. */
+export interface GeoRule {
+  is_blocked: boolean;
+  block_type: string | null;
+  reason: string | null;
+}
+
+export interface EntradaGeobloqueio {
+  /** `mode` do painel: 'allowlist' abre so o que esta cadastrado; 'blocklist' fecha so o marcado. */
+  modoListaBranca: boolean;
+  bloquearPaisDesconhecido: boolean;
+  pais: { country_code: string } | null;
+  regra: GeoRule | null;
+  falhouLeituraDaRegra: boolean;
+}
+
+export interface DecisaoGeobloqueio {
+  bloqueado: boolean;
+  motivo: string | null;
+}
+
+/**
+ * Decide se o login cai por geobloqueio.
+ *
+ * Antes o `mode` era lido e ignorado: pais sem regra caia em qualquer modo,
+ * entao a lista negra se comportava como lista branca e derrubava o login de
+ * todo pais nao cadastrado.
+ */
+export function decidirGeobloqueio(entrada: EntradaGeobloqueio): DecisaoGeobloqueio {
+  const { modoListaBranca, bloquearPaisDesconhecido, pais, regra, falhouLeituraDaRegra } = entrada;
+
+  // Sem resolucao de pais, sem IP ou falha ao ler a regra: vale a politica de
+  // pais desconhecido do painel, nos dois modos.
+  if (!pais || falhouLeituraDaRegra) {
+    return bloquearPaisDesconhecido
+      ? { bloqueado: true, motivo: 'Pais desconhecido nao permitido' }
+      : { bloqueado: false, motivo: null };
+  }
+
+  if (!regra) {
+    return modoListaBranca
+      ? { bloqueado: true, motivo: 'Pais nao esta na lista de paises permitidos' }
+      : { bloqueado: false, motivo: null };
+  }
+
+  if (regra.is_blocked) {
+    return { bloqueado: true, motivo: regra.reason || `Acesso bloqueado para ${pais.country_code}` };
+  }
+
+  return { bloqueado: false, motivo: null };
+}
+
 async function resolveCountry(ip: string): Promise<{ country_code: string; country_name: string } | null> {
   // Teto total entre os dois providers: um provedor fora do ar não pode
   // estender a espera além do teto (antes, 15s x 2 = até 30s de latência por
@@ -137,7 +183,11 @@ async function resolveCountry(ip: string): Promise<{ country_code: string; count
   return null;
 }
 
-serve(async (req) => {
+// `import.meta.main` evita abrir o listener quando o modulo e importado por
+// teste: decidirGeobloqueio.test.ts importa este arquivo e, sem a guarda, o
+// `serve` do topo abria a porta 8000 e o teste morria em NotCapable.
+if (import.meta.main) {
+  serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
@@ -302,35 +352,31 @@ serve(async (req) => {
         console.error('Error fetching geo settings:', geoSettingsError);
       } else if (geoSettings?.is_enabled) {
         const geo = ip_address ? await resolveCountry(ip_address) : null;
-        let geoBlocked = false;
-        let geoReason: string | null = null;
 
-        if (!geo) {
-          // Sem resolução de país OU sem IP disponível: aplica a política de
-          // país desconhecido do painel.
-          geoBlocked = geoSettings.block_unknown_countries === true;
-          geoReason = geoBlocked ? 'País desconhecido não permitido' : null;
-        } else {
-          const { data: rule, error: ruleError } = await supabase
+        let rule: GeoRule | null = null;
+        let ruleError: unknown = null;
+        if (geo) {
+          const resposta = await supabase
             .from('geo_blocking_rules')
             .select('is_blocked, block_type, reason')
             .eq('country_code', geo.country_code)
             .maybeSingle();
-
+          rule = resposta.data;
+          ruleError = resposta.error;
           if (ruleError) {
             console.error('Error fetching geo rule:', ruleError);
-            geoBlocked = geoSettings.block_unknown_countries === true;
-            geoReason = geoBlocked ? 'País desconhecido não permitido' : null;
-          } else if (!rule) {
-            geoBlocked = true;
-            geoReason = 'País não está na lista de países permitidos';
-          } else if (rule.is_blocked) {
-            geoBlocked = true;
-            geoReason = rule.reason || `Acesso bloqueado para ${geo.country_name}`;
-          } else {
-            geoBlocked = false;
           }
         }
+
+        const decisao = decidirGeobloqueio({
+          modoListaBranca: geoSettings.mode === 'allowlist',
+          bloquearPaisDesconhecido: geoSettings.block_unknown_countries === true,
+          pais: geo,
+          regra: rule,
+          falhouLeituraDaRegra: ruleError !== null,
+        });
+        const geoBlocked = decisao.bloqueado;
+        const geoReason = decisao.motivo;
 
         if (geoBlocked) {
           console.log(`IP ${ip_address ?? '(none)'} geo-blocked (${geo?.country_code || 'unknown'})`);
@@ -694,5 +740,6 @@ serve(async (req) => {
       { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
     );
   }
-});
+  });
+}
 
