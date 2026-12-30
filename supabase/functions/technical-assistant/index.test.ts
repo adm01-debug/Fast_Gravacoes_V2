@@ -1,0 +1,102 @@
+import { assertEquals } from "https://deno.land/std@0.224.0/testing/asserts.ts";
+import { handler, type HandlerDeps } from "./index.ts";
+import type { UserClient } from "../_shared/auth.ts";
+
+// Cliente de usuário mínimo para `authenticate`: usuário válido, sem papéis
+// (o contrato da function é "qualquer autenticado", sem role gate).
+function userClient(userId: string, email: string): UserClient {
+  return {
+    auth: { getUser: () => Promise.resolve({ data: { user: { id: userId, email } } }) },
+    from: () => ({
+      select: () => ({
+        eq: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }),
+      }),
+    }),
+  } as unknown as UserClient;
+}
+
+// Reproduz o caminho atômico de `rate_limit_logs` (RPC
+// rate_limit_check_and_record): devolve o nº de requisições já gravadas na
+// janela, ou -1 quando o bucket está saturado.
+function adminClient() {
+  const buckets = new Map<string, number>();
+  return {
+    buckets,
+    // deno-lint-ignore no-explicit-any
+    rpc(name: string, args: any) {
+      if (name !== "rate_limit_check_and_record") {
+        return Promise.resolve({ data: null, error: { message: "unknown rpc" } });
+      }
+      const key = `${args.p_endpoint}|${args.p_user_id ?? args.p_user_email ?? args.p_ip}`;
+      const used = buckets.get(key) ?? 0;
+      if (used >= args.p_max) return Promise.resolve({ data: -1, error: null });
+      buckets.set(key, used + 1);
+      return Promise.resolve({ data: used, error: null });
+    },
+  };
+}
+
+function ask(userId: string, email: string, admin: ReturnType<typeof adminClient>) {
+  const deps: HandlerDeps = {
+    createUserClient: () => userClient(userId, email),
+    createAdminClient: () => admin,
+  };
+  const req = new Request("http://localhost:8000", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer fake-token" },
+    body: JSON.stringify({ messages: [{ role: "user", content: "como calibrar o foco?" }] }),
+  });
+  return handler(req, deps);
+}
+
+Deno.test({
+  name: "technical-assistant: mesma conta acima do teto recebe 429",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    const admin = adminClient();
+
+    // As 30 primeiras perguntas da hora passam do teto e seguem o fluxo
+    // (sem LOVABLE_API_KEY o handler termina em 500 — o que importa aqui é
+    // que NÃO é 429: o teto não cortou).
+    for (let i = 1; i <= 30; i++) {
+      const resp = await ask("user-a", "a@fast.com", admin);
+      await resp.body?.cancel();
+      assertEquals(resp.status === 429, false, `pergunta ${i} não deveria ser barrada`);
+    }
+
+    // A 31ª é barrada ANTES de qualquer chamada paga ao gateway de IA.
+    const blocked = await ask("user-a", "a@fast.com", admin);
+    assertEquals(blocked.status, 429);
+    assertEquals(blocked.headers.get("Retry-After"), "3600");
+    assertEquals(blocked.headers.get("X-RateLimit-Limit"), "30");
+    const body = await blocked.json();
+    assertEquals(body.error, "Too Many Requests");
+
+    // O bucket é por usuário: 31 chamadas de user-a gravaram 30 (a 31ª só leu).
+    assertEquals(admin.buckets.get("technical-assistant|user-a"), 30);
+  },
+});
+
+Deno.test({
+  name: "technical-assistant: teto é por usuário — outra conta não é barrada",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    const admin = adminClient();
+
+    for (let i = 1; i <= 30; i++) {
+      const resp = await ask("user-a", "a@fast.com", admin);
+      await resp.body?.cancel();
+    }
+    const blockedA = await ask("user-a", "a@fast.com", admin);
+    await blockedA.body?.cancel();
+    assertEquals(blockedA.status, 429);
+
+    // Mesma fábrica, mesmo IP, conta diferente: segue atendida.
+    const otherUser = await ask("user-b", "b@fast.com", admin);
+    await otherUser.body?.cancel();
+    assertEquals(otherUser.status === 429, false, "outra conta não deve herdar o bloqueio");
+    assertEquals(admin.buckets.get("technical-assistant|user-b"), 1);
+  },
+});
