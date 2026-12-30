@@ -1,11 +1,23 @@
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
+import { validateFileMagicBytes } from '@/lib/file-validation';
 import type {
   PackagingTask,
   PackagingTaskStatus,
   DefectTriageForm,
   PackagingRegisterForm,
 } from '../types/packaging.schema';
+
+// Fotos de defeito de embalagem: mesma lista do accept do formulario, sem
+// HEIC porque o navegador nao entrega o tipo real dele em file-type.
+const DEFECT_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+// Teto de tamanho da foto de defeito. E o mesmo limite do balde
+// `production-photos` (10 MB, migration 20261129260000_etapa023_limites_dos_buckets.sql:18):
+// sem esta checagem a foto subia inteira pela rede da fabrica para o storage
+// recusar no fim, e o operador via um erro do Supabase em vez de saber que a
+// foto e grande demais.
+export const MAX_DEFECT_PHOTO_BYTES = 10 * 1024 * 1024;
 
 // Supabase generated types don't include the new packaging tables yet.
 // Access them through a locally-typed handle to preserve type-safety at the call sites
@@ -172,10 +184,10 @@ export const packagingService = {
       p_defect_type: form.defect_type,
       p_severity: form.severity,
       p_decision: form.decision,
-      p_photo_url: form.photo_url || null,
-      p_notes: form.notes ?? null,
-      p_loss_reason: form.loss_reason || null,
-      p_request_id: form.requestId || null,
+      p_photo_url: form.photo_url || undefined,
+      p_notes: form.notes ?? undefined,
+      p_loss_reason: form.loss_reason || undefined,
+      p_request_id: form.requestId || undefined,
     });
     if (error) throw error;
   },
@@ -184,15 +196,26 @@ export const packagingService = {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('Não autenticado');
 
+    // Validacao no cliente e conveniencia: quem manda e a restricao do balde.
+    // O envio ia direito para o storage, entao um .exe renomeado para .jpg
+    // passava (SEG-06).
+    const validation = await validateFileMagicBytes(file, DEFECT_PHOTO_TYPES);
+    if (!validation.isValid) {
+      throw new Error(validation.error ?? 'Arquivo inválido.');
+    }
+
+    if (file.size > MAX_DEFECT_PHOTO_BYTES) {
+      throw new Error('Foto muito grande (máximo 10 MB). Tire outra com menos resolução.');
+    }
+
     const path = `${user.id}/packaging/${taskId}/${crypto.randomUUID()}-${file.name}`;
     const { error } = await supabase.storage.from('production-photos').upload(path, file, {
       cacheControl: '3600',
       upsert: false,
     });
     if (error) throw error;
-    const { data } = await supabase.storage
-      .from('production-photos')
-      .createSignedUrl(path, 60 * 60 * 24 * 30);
-    return data?.signedUrl ?? '';
+    // Devolve o caminho do objeto, nao a URL assinada: a assinatura expirava
+    // e a evidencia deixava de abrir (etapa 021).
+    return path;
   },
 };
