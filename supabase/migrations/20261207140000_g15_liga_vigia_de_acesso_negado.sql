@@ -4,12 +4,18 @@
 -- log_security_violation()`. A tela de eventos de seguranca ficava sem a fonte
 -- mais importante dela — tentativa de acesso negado pelo RLS.
 --
--- `public.notify_tpm_email()` continua sem uso: ela nunca fazia nada (o corpo
--- so tem `RETURN NEW`) e o envio real de e-mail de TPM foi feito na edge
--- `tpm-notifications` (etapa N41 + G13). Removida para nao sobrar funcao de
--- trigger vazia exposta ao `authenticated`.
+-- `public.notify_tpm_email()` continua sem chamador: o corpo so tem `RETURN NEW`
+-- e o envio real de e-mail de TPM foi feito na edge `tpm-notifications` (N41 +
+-- G13). Regra do dono: funcao orfa recebe uso, nao e apagada — por isso nao ha
+-- DROP aqui. Funcao de trigger nao e chamavel via RPC; so se tira o EXECUTE
+-- que `authenticated`/`anon`/PUBLIC nao precisam ter.
 
-DROP FUNCTION IF EXISTS public.notify_tpm_email();
+DO $$
+BEGIN
+  IF to_regprocedure('public.notify_tpm_email()') IS NOT NULL THEN
+    REVOKE ALL ON FUNCTION public.notify_tpm_email() FROM PUBLIC, anon, authenticated;
+  END IF;
+END $$;
 
 -- O vigia grava um evento a cada comando que altera tabela de trilha (papel de
 -- usuario e log de auditoria) — ninguem, nem gestor, deveria reescrever essas

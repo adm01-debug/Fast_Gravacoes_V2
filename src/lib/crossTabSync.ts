@@ -44,8 +44,47 @@ export function assinarAtualizacoes(ouvinte: (escopos: EscopoDeDados[]) => void)
   return () => c.removeEventListener('message', tratar);
 }
 
-/** Fecha o canal — usado nos testes para nao deixar porta aberta. */
+// A.15.9: canal separado para o ciclo de vida da sessao. O canal de dados
+// carrega escopos de cache; misturar logout ali obrigaria todo consumidor de
+// `assinarAtualizacoes` a filtrar mensagem sem escopo.
+const NOME_DO_CANAL_SESSAO = 'fastgrava-sessao';
+
+type MensagemDeSessao = { origem: string; motivo: 'logout' };
+
+let canalSessao: BroadcastChannel | null = null;
+
+function obterCanalSessao(): BroadcastChannel | null {
+  if (typeof BroadcastChannel === 'undefined') return null;
+  if (!canalSessao) canalSessao = new BroadcastChannel(NOME_DO_CANAL_SESSAO);
+  return canalSessao;
+}
+
+/**
+ * Avisa as outras abas de que a sessao foi encerrada nesta. O Supabase ja
+ * derruba as outras abas pelo localStorage compartilhado; o aviso existe para
+ * elas poderem explicar o motivo em vez de sumir a tela sem contexto.
+ */
+export function publicarSaidaDeSessao() {
+  obterCanalSessao()?.postMessage({ origem: ID_DA_ABA, motivo: 'logout' } satisfies MensagemDeSessao);
+}
+
+/** Escuta a saida de sessao publicada por outra aba. Devolve o cancelamento. */
+export function assinarSaidaDeSessao(ouvinte: () => void): () => void {
+  const c = obterCanalSessao();
+  if (!c) return () => {};
+  const tratar = (evento: MessageEvent<MensagemDeSessao>) => {
+    const dados = evento.data;
+    if (dados?.motivo !== 'logout' || dados.origem === ID_DA_ABA) return;
+    ouvinte();
+  };
+  c.addEventListener('message', tratar);
+  return () => c.removeEventListener('message', tratar);
+}
+
+/** Fecha os canais — usado nos testes para nao deixar porta aberta. */
 export function resetarCanalDeAbas() {
   canal?.close();
   canal = null;
+  canalSessao?.close();
+  canalSessao = null;
 }
