@@ -6,11 +6,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { toast } from 'sonner';
-import { showErrorToast, motivoDeRegraDoBanco } from '@/lib/errorHandling';
+import { showErrorToast } from '@/lib/errorHandling';
 import { subDays, isAfter, parseISO } from 'date-fns';
 import { useMemo } from 'react';
 import { useAuth, useRBAC } from '@/features/auth';
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { toInventoryItemRow, type InventoryItemFormData } from '../types/inventory.schema';
 
 
@@ -30,10 +29,6 @@ export interface InventoryItem {
   updated_at: string;
   daily_usage_avg?: number;
   days_of_supply?: number;
-  /** Etapa 281: item desativado sai de linha sem perder o historico. */
-  is_active?: boolean;
-  deactivated_at?: string | null;
-  deactivated_by?: string | null;
 }
 
 export interface InventoryMovement {
@@ -51,26 +46,13 @@ export interface InventoryMovement {
 
 export function useInventory() {
   const queryClient = useQueryClient();
-  // A.5.24: entrada/saida lancada por outra pessoa invalida a lista, senao o
-  // chao de fabrica pede material que ja chegou.
-  useRealtimeChannel('inventory-items-changes', [{ table: 'inventory_items' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
-  });
-  useRealtimeChannel('inventory-movements-changes', [{ table: 'inventory_movements' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
-    queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
-  });
   const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
   // A policy `Inventory items managed by managers/coordinators` so permite
   // escrever com admin, manager ou coordinator. Oferecer o formulario a quem
   // nao pode produziria erro de RLS no envio.
-  const { isAdmin, isManager, isCoordinator, hasPermission } = useRBAC();
-  // O cargo libera o formulario; a permissao `inventory:delete` (que na pratica
-  // cobre desativar/reativar, porque apagar quebraria o historico) pode ser
-  // retirada de um coordenador sem tirar dele a edicao do catalogo.
+  const { isAdmin, isManager, isCoordinator } = useRBAC();
   const canManageItems = isAdmin || isManager || isCoordinator;
-  const canDeactivateItems = canManageItems && hasPermission('inventory:delete');
 
   const itemsQuery = useQuery({
     queryKey: ['inventory-items'],
@@ -163,43 +145,8 @@ export function useInventory() {
     },
   });
 
-  // Etapa 281 -- desativar em vez de excluir. inventory_movements aponta para
-  // o item; apagar a linha quebraria o historico de consumo. A trilha
-  // (quem desativou e quando) fica na propria linha para a auditoria.
-  const setItemActiveMutation = useMutation({
-    mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
-      const { data, error } = await supabase
-        .from('inventory_items')
-        .update({
-          is_active: active,
-          deactivated_at: active ? null : new Date().toISOString(),
-          deactivated_by: active ? null : (user?.id ?? null),
-        })
-        .eq('id', id)
-        .select('id')
-        .maybeSingle();
-      if (error) throw error;
-      if (!data) {
-        throw new Error('Nenhum item foi alterado. Verifique sua permissão (admin, gestor ou coordenador).');
-      }
-      return data.id as string;
-    },
-    onSuccess: (_id, variaveis) => {
-      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
-      toast.success(variaveis.active ? 'Item reativado.' : 'Item desativado.');
-    },
-    onError: (error: unknown) => {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao alterar o item');
-    },
-  });
-
   const createMovementMutation = useMutation({
     mutationFn: async (movement: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => {
-      // Quantidade não positiva inverteria o sinal do saldo.
-      if (!Number.isFinite(movement.quantity) || movement.quantity <= 0) {
-        throw new Error('A quantidade do movimento precisa ser maior que zero.');
-      }
-
       // Validação de segurança: estoque insuficiente
       if (movement.type === 'OUT') {
         const { data: item, error: itemError } = await supabase
@@ -230,26 +177,17 @@ export function useInventory() {
       toast.success('Movimentação registrada');
     },
     onError: (error: unknown) => {
-      // O banco recusa a movimentação com o motivo pronto (item, quantidade e
-      // saldo); o rótulo genérico só entra quando não há motivo de negócio.
-      showErrorToast(error, motivoDeRegraDoBanco(error) ?? 'Erro ao registrar movimentação');
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao registrar movimentação');
     },
   });
 
   const deleteMovementMutation = useMutation({
     mutationFn: async (movementId: string) => {
-      // Sem devolver as linhas apagadas, DELETE barrado por RLS (ou id de
-      // outro usuario) tambem responde sem erro: a tela dizia "desfeita" e o
-      // saldo continuava com o movimento aplicado.
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('inventory_movements')
         .delete()
-        .eq('id', movementId)
-        .select('id');
+        .eq('id', movementId);
       if (error) throw error;
-      if (!data || data.length === 0) {
-        throw new Error('Nenhuma movimentação foi desfeita. Verifique sua permissão (admin, gestor ou coordenador).');
-      }
       return movementId;
     },
     onSuccess: () => {
@@ -258,9 +196,7 @@ export function useInventory() {
       toast.success('Movimentação desfeita');
     },
     onError: (error: unknown) => {
-      // O banco recusa a movimentação com o motivo pronto (item, quantidade e
-      // saldo); o rótulo genérico só entra quando não há motivo de negócio.
-      showErrorToast(error, motivoDeRegraDoBanco(error) ?? 'Erro ao desfazer movimentação');
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao desfazer movimentação');
     },
   });
 
@@ -269,17 +205,27 @@ export function useInventory() {
       if (!user?.id) throw new Error('Sessão expirada. Faça login novamente.');
       if (itemIds.length === 0) return [];
 
-      // F-150: UPDATE do item e INSERT da movimentacao na mesma transacao.
-      // Antes, uma falha na segunda escrita deixava o item no local novo sem
-      // registro de auditoria.
-      const { data: transferidos, error: transferError } = await supabase.rpc('transfer_inventory_items', {
-        p_item_ids: itemIds,
-        p_from_location: fromLocation,
-        p_to_location: toLocation,
-      });
-      if (transferError) throw transferError;
+      // Bulk UPDATE: single query instead of N individual updates
+      const { error: updateError } = await supabase
+        .from('inventory_items')
+        .update({ location: toLocation })
+        .in('id', itemIds);
+      if (updateError) throw updateError;
 
-      return typeof transferidos === 'number' ? transferidos : itemIds.length;
+      // Bulk INSERT: single query instead of N individual inserts
+      const movements = itemIds.map(itemId => ({
+        item_id: itemId,
+        user_id: user.id,
+        type: 'TRANSFER' as const,
+        quantity: 0,
+        from_location: fromLocation,
+        to_location: toLocation,
+        reason: `Transferência de ${fromLocation} para ${toLocation}`,
+      }));
+      const { error: movError } = await supabase.from('inventory_movements').insert(movements);
+      if (movError) throw movError;
+
+      return itemIds;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
@@ -287,11 +233,6 @@ export function useInventory() {
       toast.success('Transferência concluída');
     },
     onError: (error: unknown) => {
-      // A.5.32: a RPC roda em transacao, mas a tela ja podia ter sido desenhada
-      // com estado antigo; sem invalidar, o operador via o item no local que a
-      // transferencia NAO aplicou.
-      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
-      queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao transferir itens');
     },
   });
@@ -299,18 +240,14 @@ export function useInventory() {
   return {
     items: itemsQuery.data || [],
     isLoading: itemsQuery.isLoading,
-    // Sem expor o erro, quem consome nao distingue "leitura falhou" de
-    // "estoque vazio" e acaba afirmando que nao existe material.
     error: itemsQuery.error,
+    // Estava escondido: a busca global usa para reoferecer a leitura que falhou.
     refetch: itemsQuery.refetch,
     canManageItems,
-    canDeactivateItems,
     createItem: createItemMutation.mutateAsync,
     isCreatingItem: createItemMutation.isPending,
     updateItem: updateItemMutation.mutateAsync,
     isUpdatingItem: updateItemMutation.isPending,
-    setItemActive: setItemActiveMutation.mutateAsync,
-    isTogglingActive: setItemActiveMutation.isPending,
     recordMovement: createMovementMutation.mutateAsync,
     deleteMovement: deleteMovementMutation.mutateAsync,
     transferItems: transferItemsMutation.mutateAsync,
@@ -330,18 +267,15 @@ export function useInventoryMovements(itemId?: string) {
       let query = supabase
         .from('inventory_movements')
         .select('*, profiles:user_id (full_name), inventory_items:item_id (name)')
-        .order('created_at', { ascending: false })
-        .order('id', { ascending: false });
+        .order('created_at', { ascending: false });
       
       if (itemId) {
         query = query.eq('item_id', itemId);
       }
       
-      // N31: sem paginacao o PostgREST corta em max-rows (1000) e o resto do
-      // historico sumia sem erro. A saida do ledger tem que ser completa —
-      // conferencia de estoque com registro faltando e pior que sem registro.
-      const rows = await fetchAllRows((o, l) => query.range(o, o + l - 1));
-      return rows;
+      const { data, error } = await query;
+      if (error) throw error;
+      return data;
     },
     enabled: Boolean(user?.id),
   });
