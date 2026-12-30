@@ -13,12 +13,16 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Keyboard } from "lucide-react";
 import { ROUTE_PATHS } from '@/routes/routePaths';
+import { useAuth } from '@/features/auth';
+import { getRouteRoles } from '@/components/navigation/CommandPaletteCommands';
 
 interface Shortcut {
   keys: string[];
   description: string;
   action: () => void;
   category: "navigation" | "actions" | "view" | "help";
+  /** Rota de destino, quando o atalho navega. O papel vem dela (A.18.92). */
+  href?: string;
 }
 
 interface KeyboardShortcutsContextValue {
@@ -85,16 +89,16 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
   const defaultShortcuts: Shortcut[] = React.useMemo(
     () => [
       // Navigation
-      { keys: ["g", "h"], description: "Ir para Dashboard", action: () => navigate("/"), category: "navigation" },
-      { keys: ["g", "k"], description: "Ir para Kanban", action: () => navigate("/kanban"), category: "navigation" },
-      { keys: ["g", "c"], description: "Ir para Calendário", action: () => navigate("/calendar/daily"), category: "navigation" },
-      { keys: ["g", "o"], description: "Ir para Operadores", action: () => navigate("/operators"), category: "navigation" },
-      { keys: ["g", "m"], description: "Ir para Máquinas", action: () => navigate("/machines"), category: "navigation" },
-      { keys: ["g", "s"], description: "Ir para Configurações", action: () => navigate("/settings"), category: "navigation" },
+      { keys: ["g", "h"], description: "Ir para Dashboard", action: () => navigate("/"), category: "navigation", href: "/" },
+      { keys: ["g", "k"], description: "Ir para Kanban", action: () => navigate("/kanban"), category: "navigation", href: "/kanban" },
+      { keys: ["g", "c"], description: "Ir para Calendário", action: () => navigate("/calendar/daily"), category: "navigation", href: "/calendar/daily" },
+      { keys: ["g", "o"], description: "Ir para Operadores", action: () => navigate("/operators"), category: "navigation", href: "/operators" },
+      { keys: ["g", "m"], description: "Ir para Máquinas", action: () => navigate("/machines"), category: "navigation", href: "/machines" },
+      { keys: ["g", "s"], description: "Ir para Configurações", action: () => navigate("/settings"), category: "navigation", href: "/settings" },
 
       // Actions
-      { keys: ["n"], description: "Nova Ordem", action: () => navigate(ROUTE_PATHS.newJob), category: "actions" },
-      { keys: ["s"], description: "Abrir Scanner", action: () => navigate("/scanner"), category: "actions" },
+      { keys: ["n"], description: "Nova Ordem", action: () => navigate(ROUTE_PATHS.newJob), category: "actions", href: ROUTE_PATHS.newJob },
+      { keys: ["s"], description: "Abrir Scanner", action: () => navigate("/scanner"), category: "actions", href: "/scanner" },
 
       // View
       { keys: ["t"], description: "Alternar Tema", action: () => setTheme(theme === "dark" ? "light" : "dark"), category: "view" },
@@ -110,9 +114,20 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
     [navigate, theme, setTheme]
   );
 
+  // A.18.92/A.3.17: o atalho que navega só existe para quem pode abrir a rota.
+  // O papel vem do mapa do menu lateral (getRouteRoles), não de uma lista
+  // paralela que envelhece — antes o operador via "g o", "g m", "g s" e "n"
+  // (Nova Ordem) e caía numa tela proibida. Sem papel carregado a lista não é
+  // truncada: a rota continua sendo a autoridade.
+  const { role } = useAuth();
   const allShortcuts = React.useMemo(
-    () => [...defaultShortcuts, ...shortcuts],
-    [defaultShortcuts, shortcuts]
+    () =>
+      [...defaultShortcuts, ...shortcuts].filter((s) => {
+        if (!role || !s.href) return true;
+        const papeis = getRouteRoles(s.href);
+        return !papeis || papeis.includes(role);
+      }),
+    [defaultShortcuts, shortcuts, role]
   );
 
   // A.18.109: com os atalhos desligados nas preferências, só a ajuda "?"
@@ -242,8 +257,9 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       {children}
 
       {/* Key sequence indicator */}
+      {/* A.14.8: o indicador de sequencia de atalhos nao pode sair na impressao. */}
       {keySequence.length > 0 && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-2 px-4 py-2 rounded-lg bg-card border shadow-lg">
+        <div className="print-hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-2 px-4 py-2 rounded-lg bg-card border shadow-lg">
           <Keyboard className="h-4 w-4 text-muted-foreground" />
           {keySequence.map((key, i) => (
             <Badge key={i} variant="secondary">

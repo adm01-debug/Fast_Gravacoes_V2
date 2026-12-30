@@ -198,6 +198,9 @@ export function TPMNotificationTemplates() {
         </TabsContent>
 
         <TabsContent value="whatsapp" className="mt-4">
+          <p role="note" className="mb-3 text-xs text-muted-foreground">
+            Sem provedor de WhatsApp configurado: estes modelos ficam salvos, mas nenhuma mensagem é enviada por este canal.
+          </p>
           {renderTemplateEditor('upcoming')}
           {renderTemplateEditor('due')}
           {renderTemplateEditor('overdue')}
