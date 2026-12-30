@@ -53,9 +53,9 @@ export function useUpdateJobStatus() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ jobId, status, cancelReason }: { jobId: string; status: JobStatus; cancelReason?: string }) => {
+    mutationFn: async ({ jobId, status }: { jobId: string; status: JobStatus }) => {
       try {
-        return await jobsService.updateStatus(jobId, status, cancelReason);
+        return await jobsService.updateStatus(jobId, status);
       } catch (error) {
         throw createAppError(error, JOBS_ERROR_CONTEXT.hooks.updateStatus);
       }
