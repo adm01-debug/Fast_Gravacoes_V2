@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import {
@@ -9,10 +9,19 @@ import {
   type AuditChainVerification,
   type AuditFilters,
 } from '@/lib/schemas/auditLog';
+import {
+  cursorDaUltimaPagina,
+  filtroKeyset,
+  juntarPaginasSemDuplicata,
+  type CursorDePagina,
+} from '@/lib/paginacaoKeyset';
 
 const CONTEXT = 'useAuditTrail';
 
-async function fetchAuditEntries(filters: AuditFilters): Promise<AuditLogEntry[]> {
+async function fetchAuditEntries(
+  filters: AuditFilters,
+  cursor?: CursorDePagina,
+): Promise<AuditLogEntry[]> {
   // audit_log table isn't in generated Database types; cast client narrowly.
   const client = supabase as unknown as {
     from: (t: string) => ReturnType<typeof supabase.from>;
@@ -21,6 +30,11 @@ async function fetchAuditEntries(filters: AuditFilters): Promise<AuditLogEntry[]
     .from('audit_log')
     .select('*, actor_email')
     .order('created_at', { ascending: false });
+
+  // A.16.11: cursor composto (created_at, id) evita pular/duplicar registros
+  // quando novos eventos entram entre a pagina atual e a proxima.
+  const keyset = filtroKeyset(cursor);
+  if (keyset) query = query.or(keyset);
 
   if (filters.limit) query = query.limit(filters.limit);
   if (filters.entityType) query = query.eq('entity_type', filters.entityType);
@@ -61,11 +75,21 @@ async function fetchAuditEntries(filters: AuditFilters): Promise<AuditLogEntry[]
 }
 
 export function useAuditTrail(filters: AuditFilters) {
-  return useQuery({
+  const limite = filters.limit ?? 100;
+  const consulta = useInfiniteQuery({
     queryKey: ['audit-trail', filters],
-    queryFn: () => fetchAuditEntries(filters),
+    queryFn: ({ pageParam }) => fetchAuditEntries(filters, pageParam),
+    initialPageParam: undefined as CursorDePagina | undefined,
+    getNextPageParam: (ultima) => cursorDaUltimaPagina(ultima, limite),
     staleTime: 30_000,
   });
+
+  // Mantem o contrato antigo (`data` como lista) para os consumidores que ja
+  // existiam (ActivityLog, AuditAIAdvisor) e expoe o "carregar mais" por cima.
+  return {
+    ...consulta,
+    data: consulta.data ? juntarPaginasSemDuplicata(consulta.data.pages) : undefined,
+  };
 }
 
 export function useEntityAuditTrail(
