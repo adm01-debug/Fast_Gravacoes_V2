@@ -318,7 +318,7 @@ export function CalendarTimeline({
             <Button
               variant="ghost"
               size="icon"
-              className="h-6 w-6 mt-1 text-primary hover:bg-primary/10"
+              className="mt-1 text-primary hover:bg-primary/10"
               title="Otimizar Agenda (IA)"
               aria-label="Otimizar a sequencia de hoje com IA"
               disabled={optimizing}
