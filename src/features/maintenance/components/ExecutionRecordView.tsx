@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { AdjustmentParameters } from '@/features/maintenance/components/ExecutionAdjustmentParameters';
 import { ExecutionSupplies } from '@/features/maintenance/components/ExecutionSupplies';
-import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/components/ExecutionDetailsModal';
+import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/types/execution';
 
 interface ExecutionRecordViewProps {
   record: ExecutionRecord;
