@@ -17,7 +17,6 @@ import { SettingsGeneralTab } from '@/components/settings/SettingsGeneralTab';
 import { SettingsNotificationsTab } from '@/components/settings/SettingsNotificationsTab';
 import { SettingsAlertsTab } from '@/components/settings/SettingsAlertsTab';
 import { SettingsBackupTab } from '@/components/settings/SettingsBackupTab';
-import { SettingsImportTab } from '@/components/settings/SettingsImportTab';
 import { TransitionsSettings } from '@/components/settings/TransitionsSettings';
 import { APP_SETTINGS_CHANGED_EVENT } from '@/lib/visualNotifications';
 
@@ -112,7 +111,7 @@ export default function SettingsPage() {
           <p className="text-muted-foreground">Gerencie todas as configurações do sistema</p>
         </div>
         <Tabs defaultValue="general" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-10">
+          <TabsList className="grid w-full grid-cols-9">
             <TabsTrigger value="general">Geral</TabsTrigger>
             <TabsTrigger value="appearance">Aparência</TabsTrigger>
             <TabsTrigger value="techniques">Técnicas</TabsTrigger>
@@ -121,7 +120,6 @@ export default function SettingsPage() {
             <TabsTrigger value="alerts">Alertas</TabsTrigger>
             <TabsTrigger value="users">Usuários</TabsTrigger>
             <TabsTrigger value="backup">Backup</TabsTrigger>
-            <TabsTrigger value="import">Importar</TabsTrigger>
             <TabsTrigger value="integrations">Integrações</TabsTrigger>
           </TabsList>
           <TabsContent value="general"><SettingsGeneralTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
@@ -132,7 +130,6 @@ export default function SettingsPage() {
           <TabsContent value="alerts"><SettingsAlertsTab thresholds={thresholds} entityThresholds={entityThresholds} onThresholdChange={handleThresholdChange} onEntityThresholdChange={handleEntityThresholdChange} onSave={() => toast.success('Limites de alerta salvos!')} onReset={() => { setThresholds({ lowBuffer: 30, criticalBuffer: 10, delayedJobMinutes: 60, oeeWarning: 70, oeeCritical: 50, energyPeakKw: 100, bottleneckRiskMinutes: 480, estimatedLoadLimitPercentage: 90 }); setEntityThresholds({}); toast.success('Limites restaurados para padrão'); }} /></TabsContent>
           <TabsContent value="users" className="space-y-4"><UserManagement /><PasswordResetRequests /></TabsContent>
           <TabsContent value="backup"><SettingsBackupTab onExportData={handleExportData} /></TabsContent>
-          <TabsContent value="import"><SettingsImportTab /></TabsContent>
           <TabsContent value="integrations"><IntegrationHub /></TabsContent>
         </Tabs>
       </div>
