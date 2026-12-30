@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
@@ -61,8 +61,8 @@ serve(async (req) => {
     }
     const { table, filters, columns } = body as Record<string, unknown>;
 
-    // Validate table name against allowlist (narrow unknown -> string)
-    if (typeof table !== "string" || !ALLOWED_TABLES.includes(table)) {
+    // Validate table name against allowlist
+    if (!table || !ALLOWED_TABLES.includes(table)) {
       return new Response(JSON.stringify({ error: "Tabela não permitida para exportação" }), {
         status: 400,
         headers: { ...cors, "Content-Type": "application/json" },
@@ -87,10 +87,7 @@ serve(async (req) => {
     // function timeout/OOM; exports beyond this size should be paginated by
     // the caller instead of one giant response.
     const EXPORT_ROW_LIMIT = 20000;
-    // `table` foi validado contra a allowlist acima — o nome é literalmente um
-    // dos valores permitidos; o alias tipado evita propagar `unknown` ao builder.
-    const tableName: string = table;
-    let query = adminClient.from(tableName).select(columns?.join(",") || "*").limit(EXPORT_ROW_LIMIT);
+    let query = adminClient.from(table).select(columns?.join(",") || "*").limit(EXPORT_ROW_LIMIT);
 
     if (filters) {
       const filterEntries = Object.entries(filters);
@@ -114,7 +111,7 @@ serve(async (req) => {
         headers: {
           ...cors,
           "Content-Type": "text/csv",
-          "Content-Disposition": `attachment; filename="${tableName}-export-${Date.now()}.csv"`,
+          "Content-Disposition": `attachment; filename="${table}-export-${Date.now()}.csv"`,
         },
       });
     }
@@ -125,10 +122,7 @@ serve(async (req) => {
     const headers = columns || Object.keys(data[0] || {});
     const csvContent = [
       headers.join(","),
-      // `data` chega tipado como GenericStringError[] (peculiaridade do
-      // supabase-js com from()/select() dinamicos) — o cast explicita a
-      // forma real das linhas retornadas.
-      ...(data as unknown as Record<string, unknown>[]).map((row) =>
+      ...data.map((row: Record<string, unknown>) =>
         headers.map((h: string) => {
           const raw = String(row[h] ?? "");
           const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
