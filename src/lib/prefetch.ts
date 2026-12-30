@@ -1,29 +1,7 @@
-// Prefetch utilities for lazy-loaded routes
-// Maps route paths to their dynamic imports
+// Prefetch utilities for lazy-loaded routes.
+// O mapa de rotas vive em `./prefetchRoutes` para nao criar ciclo com as paginas.
 
-const routeModules: Record<string, () => Promise<unknown>> = {
-  '/': () => import('@/pages/Index'),
-  '/calendar/daily': () => import('@/pages/DailyCalendar'),
-  '/calendar/weekly': () => import('@/pages/WeeklyCalendar'),
-  '/kanban': () => import('@/pages/KanbanBoard'),
-  '/pending': () => import('@/pages/PendingQueue'),
-  '/efficiency': () => import('@/pages/EfficiencyDashboard'),
-  '/kpis': () => import('@/pages/KPIDashboard'),
-  '/alerts': () => import('@/pages/AlertsDashboard'),
-  '/knowledge': () => import('@/pages/TechnicalKnowledgeBase'),
-  '/operator': () => import('@/pages/OperatorView'),
-  '/scanner': () => import('@/pages/QRScannerPage'),
-  '/assistant': () => import('@/pages/TechnicalAssistantPage'),
-  '/integrations/bitrix24': () => import('@/pages/Bitrix24ConfigPage'),
-  '/design-system': () => import('@/pages/DesignSystemPage'),
-  '/auth': () => import('@/pages/AuthPage'),
-  '/operator-productivity': () => import('@/pages/OperatorProductivityPage'),
-  '/operator-history': () => import('@/pages/OperatorHistoryPage'),
-  '/machines': () => import('@/pages/MachinesPage'),
-  '/inventory': () => import('@/pages/InventoryPage'),
-  '/tpm': () => import('@/pages/TPMDashboard'),
-  '/settings': () => import('@/pages/SettingsPage'),
-};
+import { routeModules } from './prefetchRoutes';
 
 // Cache to prevent duplicate prefetches
 const prefetchedRoutes = new Set<string>();
