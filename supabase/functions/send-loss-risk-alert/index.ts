@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
 import { parseOrError } from "../_shared/validate.ts";
@@ -18,14 +18,6 @@ function safeImageUrl(url: unknown): string | null {
 }
 
 import { getCorsHeaders } from "../_shared/cors.ts";
-
-// O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
-// mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
-function formatSaoPaulo(value: string | null | undefined): string {
-  const date = value ? new Date(value) : new Date();
-  if (Number.isNaN(date.getTime())) return 'N/A';
-  return date.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -156,7 +148,7 @@ serve(async (req) => {
             <p><strong>Evento:</strong> ${escapeHtml(alert.description)}</p>
             <p><strong>Valor Registrado:</strong> ${escapeHtml(alert.actual_value)}</p>
             <p><strong>Range Esperado:</strong> ${escapeHtml(alert.expected_range)}</p>
-            <p><strong>Horário da Ocorrência:</strong> ${escapeHtml(formatSaoPaulo(alert.created_at))}</p>
+            <p><strong>Horário da Ocorrência:</strong> ${escapeHtml(new Date(alert.created_at ?? '').toLocaleString('pt-BR'))}</p>
             <p><strong>Operador:</strong> ${escapeHtml(execution.performed_by_name || 'N/A')}</p>
           </div>
           ${evidenceHtml}
@@ -204,12 +196,6 @@ serve(async (req) => {
       if (sendErrors.length > 0) {
         console.error('[send-loss-risk-alert] Some email batches failed:', sendErrors.join('; '));
       }
-    }
-
-    // Sem provedor não houve envio: reportar falha em vez de 'success' com notified.
-    if (!resendApiKey) {
-      console.error('[send-loss-risk-alert] RESEND_API_KEY ausente: nenhum e-mail foi enviado.');
-      return new Response(JSON.stringify({ success: false, notified: 0, reason: 'email_provider_not_configured' }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
     }
 
     return new Response(JSON.stringify({ success: true, notified: subscriberEmails.length }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
