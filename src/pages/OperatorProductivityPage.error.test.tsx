@@ -47,7 +47,7 @@ describe('OperatorProductivityPage — falha de leitura (etapa 168)', () => {
       </HelmetProvider>
     );
 
-    expect(screen.getByText('Não foi possível carregar a produtividade')).toBeInTheDocument();
+    expect(screen.getByText('Não foi possível carregar a produtividade dos operadores')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /tentar novamente/i })).toBeInTheDocument();
   });
 });
