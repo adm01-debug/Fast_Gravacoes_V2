@@ -125,7 +125,7 @@ export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
     ...initialOptions,
   });
 
-  const { data, isLoading, error, refetch } = useQuery({
+  const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ['paginated-jobs', options],
     queryFn: async () => {
       const { page, pageSize, sortBy, sortOrder, search, filters } = options;
@@ -153,7 +153,8 @@ export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
 
       const { data: jobs, error, count } = await query;
 
-      if (error) throw error;
+      // Offset além do total (a fila encolheu) volta 416/PGRST103: vira página vazia, desfeita logo abaixo.
+      if (error && !(page > 1 && error.code === 'PGRST103')) throw error;
 
       // Runtime validation. `priority_rank` e' coluna gerada so para ordenar:
       // sai da linha para nao voltar num insert/update (o banco recusa valor
@@ -190,6 +191,12 @@ export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
   const goToPage = useCallback((page: number) => {
     setOptions(prev => ({ ...prev, page }));
   }, []);
+
+  // Página vazia depois da primeira: a fila encolheu, volta para a última que existe.
+  // No render (não em efeito), para a tela de fila vazia nem chegar a aparecer.
+  if (!isFetching && data && data.data.length === 0 && data.currentPage > 1) {
+    goToPage(Math.max(1, Math.min(data.totalPages || data.currentPage, data.currentPage - 1)));
+  }
 
   const nextPage = useCallback(() => {
     setOptions(prev => ({ ...prev, page: prev.page + 1 }));
