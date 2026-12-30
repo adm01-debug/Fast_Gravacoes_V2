@@ -3,10 +3,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { useAuth } from '@/features/auth';
-import { logger } from '@/lib/logger';
 import type { ShiftHandover, ShiftPendingTask, ShiftOccurrence } from './shiftHandoverTypes';
-import { getCurrentShiftType } from './shiftHandoverTypes';
-import { DEFAULT_SHIFT_SCHEDULE, shiftLabels } from './shiftSchedule';
+import { getCurrentShiftType, SHIFT_TYPE_LABELS } from './shiftHandoverTypes';
 
 /**
  * A.10.57 (A0573): a passagem de turno acontecia em silencio ? o turno que sai
@@ -27,14 +25,14 @@ async function avisarTurno(
     const { error } = await supabase.functions.invoke('send-push-notification', {
       body: { broadcast: true, title: titulo, body: corpo, data: dados },
     });
-    if (error) logger.warn('Nao foi possivel avisar o turno', { error: String(error) }, 'useShiftHandoverMutations');
+    if (error) console.error('Erro ao avisar o turno:', error);
   } catch (err) {
-    logger.warn('Nao foi possivel avisar o turno', { error: String(err) }, 'useShiftHandoverMutations');
+    console.error('Erro ao avisar o turno:', err);
   }
 }
 
 function nomeDoTurno(tipo: string | null | undefined): string {
-  const rotulo = tipo ? shiftLabels(DEFAULT_SHIFT_SCHEDULE)[tipo as 'morning' | 'afternoon' | 'night'] : undefined;
+  const rotulo = tipo ? (SHIFT_TYPE_LABELS as Record<string, string>)[tipo] : undefined;
   return rotulo ?? 'turno';
 }
 
