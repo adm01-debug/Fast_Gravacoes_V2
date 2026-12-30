@@ -67,7 +67,7 @@ const ErrorMessages: Record<ErrorCode, string> = {
 /**
  * Parses an error and returns a categorized ErrorCode
  */
-export function categorizeError(error: unknown): ErrorCode {
+export function categorizeError(error: any): ErrorCode {
   if (!error) return ErrorCodes.UNKNOWN_ERROR;
 
   const message = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
@@ -129,10 +129,9 @@ export function categorizeError(error: unknown): ErrorCode {
  * Creates a standardized AppError from any error
  */
 export function createAppError(
-  error: unknown,
+  error: any,
   context?: Record<string, unknown>
 ): AppError {
-
   const code = categorizeError(error);
   const message = ErrorMessages[code];
 
@@ -167,11 +166,10 @@ export function createAppError(
  * Shows an error toast with appropriate styling
  */
 export function showErrorToast(
-  error: unknown,
+  error: any,
   customMessage?: string,
   context?: Record<string, unknown>
 ): void {
-
   const appError = createAppError(error, context);
   const message = customMessage || appError.message;
 
@@ -207,11 +205,8 @@ export function showErrorToast(
       timestamp: appError.timestamp
     });
   }).catch(() => {
-    // Fallback if logger fails: emit a single line to stderr via a safe channel.
-    // We intentionally do not re-enter the logger to avoid recursion.
-    if (typeof globalThis !== 'undefined' && typeof (globalThis as { reportError?: (e: unknown) => void }).reportError === 'function') {
-      (globalThis as { reportError: (e: unknown) => void }).reportError(new Error(`AppError [${appError.code}]: ${message}`));
-    }
+    // Fallback if logger fails
+    console.error(`AppError [${appError.code}]: ${message}`, error);
   });
 }
 
@@ -263,7 +258,7 @@ export function createMutationErrorHandler(
   customMessage?: string,
   context?: Record<string, unknown>
 ) {
-  return (error: unknown) => {
+  return (error: any) => {
     showErrorToast(error, customMessage, context);
   };
 }
@@ -271,14 +266,14 @@ export function createMutationErrorHandler(
 /**
  * Checks if an error is a specific type
  */
-export function isErrorCode(error: unknown, code: ErrorCode): boolean {
+export function isErrorCode(error: any, code: ErrorCode): boolean {
   return categorizeError(error) === code;
 }
 
 /**
  * Checks if the error is network-related
  */
-export function isNetworkError(error: unknown): boolean {
+export function isNetworkError(error: any): boolean {
   const code = categorizeError(error);
   return code === ErrorCodes.NETWORK_ERROR || code === ErrorCodes.TIMEOUT;
 }
@@ -286,10 +281,9 @@ export function isNetworkError(error: unknown): boolean {
 /**
  * Checks if the error is auth-related
  */
-export function isAuthError(error: unknown): boolean {
+export function isAuthError(error: any): boolean {
   const code = categorizeError(error);
   return code === ErrorCodes.UNAUTHORIZED ||
          code === ErrorCodes.FORBIDDEN ||
          code === ErrorCodes.SESSION_EXPIRED;
 }
-
