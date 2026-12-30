@@ -37,8 +37,7 @@ import { JobCostsTab } from "./JobCostsTab";
 import { JobTraceabilityTab } from "./JobTraceabilityTab";
 import { JobQualityTab } from "./JobQualityTab";
 import { JobInstructionsTab } from "./JobInstructionsTab";
-import { useState, useCallback } from "react";
-import { useDataExport } from "@/hooks/useDataExport";
+import { useState } from "react";
 
 interface JobDetailsModalProps {
   job: DbJob | null;
@@ -356,25 +355,10 @@ function JobHistoryTab({ jobId }: { jobId: string }) {
     fromDate: period.fromDate,
     toDate: period.toDate,
   });
-  const { exportAuditTrail } = useDataExport('jobs' as any);
-
-  const handleExport = useCallback((format: 'csv' | 'pdf') => {
-    exportAuditTrail({
-      entityType: 'jobs',
-      entityId: jobId,
-      fromDate: period.fromDate,
-      toDate: period.toDate,
-    }, `auditoria_job_${jobId.slice(0, 8)}`, format);
-  }, [jobId, period, exportAuditTrail]);
 
   return (
     <div className="mt-4">
-      <HistoryPeriodFilter 
-        value={period} 
-        onChange={setPeriod} 
-        onExport={handleExport}
-        resultCount={data?.length} 
-      />
+      <HistoryPeriodFilter value={period} onChange={setPeriod} resultCount={data?.length} />
       {isLoading ? (
         <div className="space-y-3">
           <Skeleton className="h-24 w-full" />

@@ -26,8 +26,6 @@ export interface SequencingSuggestion {
   currentChanges: number;
   optimizedChanges: number;
   totalQuantity: number;
-  aiPriorityScore: number;
-  setupComplexity: 'low' | 'medium' | 'high';
 }
 
 export interface ColorGroup {
@@ -199,6 +197,7 @@ export function useSmartSequencingWithActions() {
     const result: SequencingSuggestion[] = [];
     const today = new Date();
     
+    // Validate date before using
     if (!today || isNaN(today.getTime())) {
       if (import.meta.env.DEV) console.warn('[useSmartSequencingWithActions] Invalid current date');
       return [];
@@ -209,14 +208,16 @@ export function useSmartSequencingWithActions() {
     tomorrow.setDate(tomorrow.getDate() + 1);
     let suggestionId = 0;
 
+    // Group scheduled jobs by machine for today and tomorrow
     const jobsByMachine = new Map<string, DbJob[]>();
     
     jobs.forEach(job => {
       if (!job.machine_id || !job.scheduled_date) return;
       if (!['scheduled', 'ready', 'queue'].includes(job.status)) return;
       
+      // Validate job scheduled_date
       const jobDate = new Date(job.scheduled_date);
-      if (isNaN(jobDate.getTime())) return;
+      if (isNaN(jobDate.getTime())) return; // Skip jobs with invalid dates
       
       jobDate.setHours(0, 0, 0, 0);
       
@@ -227,6 +228,7 @@ export function useSmartSequencingWithActions() {
       jobsByMachine.set(job.machine_id, existing);
     });
 
+    // Analyze each machine
     jobsByMachine.forEach((machineJobs, machineId) => {
       if (machineJobs.length < 2) return;
 
@@ -236,10 +238,12 @@ export function useSmartSequencingWithActions() {
       const technique = techniques.find(t => t.id === machine.technique_id);
       if (!technique) return;
 
+      // Current sequence (by start time)
       const currentSequence = [...machineJobs].sort((a, b) => 
         (a.start_time || '').localeCompare(b.start_time || '')
       );
 
+      // Group by color
       const colorGroups = new Map<string, DbJob[]>();
       machineJobs.forEach(job => {
         const color = normalizeColor(job.gravure_color);
@@ -248,9 +252,10 @@ export function useSmartSequencingWithActions() {
         colorGroups.set(color, group);
       });
 
+      // Create optimized sequence (grouped by color, maintaining priority within groups)
       const optimizedSequence: DbJob[] = [];
       const sortedColorGroups = Array.from(colorGroups.entries())
-        .sort((a, b) => b[1].length - a[1].length);
+        .sort((a, b) => b[1].length - a[1].length); // Larger groups first
 
       sortedColorGroups.forEach(([_, groupJobs]) => {
         const sortedGroup = groupJobs.sort((a, b) => {
@@ -262,26 +267,12 @@ export function useSmartSequencingWithActions() {
         optimizedSequence.push(...sortedGroup);
       });
 
-      // Calculate complexity and priority score
-      const colorComplexity = colorGroups.size;
-      const setupComplexity = colorComplexity > 5 ? 'high' : colorComplexity > 3 ? 'medium' : 'low';
-      
-      const urgentJobsCount = machineJobs.filter(j => j.priority === 'urgent').length;
-      const highPriorityJobsCount = machineJobs.filter(j => j.priority === 'high').length;
-      const aiPriorityScore = Math.min(100, (urgentJobsCount * 30) + (highPriorityJobsCount * 15) + (machineJobs.length * 5));
-
       const currentChanges = countSequenceChanges(currentSequence);
       const optimizedChanges = countSequenceChanges(optimizedSequence);
       const estimatedSavings = calculateSetupSavings(currentChanges, optimizedChanges, technique.setup_time);
       const totalMinutes = optimizedSequence.reduce((acc, job) => acc + (job.estimated_duration || 0), 0);
       const totalQuantity = optimizedSequence.reduce((acc, job) => acc + (job.quantity || 0), 0);
-      
-      // Use dynamic thresholds from technique
-      const lowT = technique.low_threshold || 300;
-      const medT = technique.medium_threshold || 480;
-      const highT = technique.high_threshold || 600;
-      
-      const bottleneckRisk = totalMinutes > medT ? 'high' : totalMinutes > lowT ? 'medium' : 'low';
+      const bottleneckRisk = totalMinutes > 480 ? 'high' : totalMinutes > 300 ? 'medium' : 'low';
 
       if (estimatedSavings > 0) {
         result.push({
@@ -299,8 +290,6 @@ export function useSmartSequencingWithActions() {
           totalQuantity,
           bottleneckRisk,
           totalMinutes,
-          aiPriorityScore,
-          setupComplexity,
           colorGroups: Array.from(colorGroups.entries()).map(([color, jobs]) => ({
             color,
             jobs,
