@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,7 +37,6 @@ export function TwoFactorSetup() {
       if (error) throw error;
       setMfaFactors(data?.totp || []);
     } catch (error) {
-      console.error('Error fetching MFA factors:', error);
     } finally {
       setIsLoading(false);
     }
@@ -61,9 +60,9 @@ export function TwoFactorSetup() {
         });
         setShowEnrollDialog(true);
       }
-    } catch (error: any) {
-      console.error('Error enrolling TOTP:', error);
-      toast.error(error.message || 'Erro ao configurar 2FA');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Erro ao configurar 2FA';
+      toast.error(message);
     } finally {
       setIsEnrolling(false);
     }
@@ -93,7 +92,7 @@ export function TwoFactorSetup() {
 
       // Save to user_mfa_settings
       await supabase.from('user_mfa_settings').upsert({
-        user_id: user?.id,
+        user_id: user!.id,
         totp_enabled: true,
         totp_verified_at: new Date().toISOString(),
       });
@@ -103,9 +102,9 @@ export function TwoFactorSetup() {
       setEnrollData(null);
       setVerifyCode('');
       fetchMfaFactors();
-    } catch (error: any) {
-      console.error('Error verifying TOTP:', error);
-      toast.error(error.message || 'Código inválido');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Código inválido';
+      toast.error(message);
     } finally {
       setIsEnrolling(false);
     }
@@ -144,7 +143,7 @@ export function TwoFactorSetup() {
 
       // Update user_mfa_settings
       await supabase.from('user_mfa_settings').upsert({
-        user_id: user?.id,
+        user_id: user!.id,
         totp_enabled: false,
         totp_verified_at: null,
       });
@@ -153,9 +152,9 @@ export function TwoFactorSetup() {
       setShowDisableDialog(false);
       setDisableCode('');
       fetchMfaFactors();
-    } catch (error: any) {
-      console.error('Error disabling 2FA:', error);
-      toast.error(error.message || 'Código inválido');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Código inválido';
+      toast.error(message);
     } finally {
       setIsDisabling(false);
     }
@@ -212,16 +211,16 @@ export function TwoFactorSetup() {
                 {is2FAEnabled ? 'Ativado' : 'Desativado'}
               </Badge>
               {is2FAEnabled ? (
-                <Button 
-                  variant="destructive" 
+                <Button
+                  variant="destructive"
                   size="sm"
                   onClick={() => setShowDisableDialog(true)}
                 >
                   Desativar
                 </Button>
               ) : (
-                <Button 
-                  variant="default" 
+                <Button
+                  variant="default"
                   size="sm"
                   onClick={handleStartEnroll}
                   disabled={isEnrolling}
