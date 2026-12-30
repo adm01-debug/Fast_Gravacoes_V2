@@ -1,5 +1,21 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useState, useCallback } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '@/features/auth';
+import { supabase } from '@/integrations/supabase/client';
+import { Json } from '@/integrations/supabase/types';
+import { toast } from 'sonner';
+import { z } from 'zod';
+import { logger } from '@/lib/logger';
+
+const widgetConfigSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  section: z.enum(['main', 'sidebar', 'efficiency', 'bottom']),
+  visible: z.boolean(),
+  order: z.number(),
+});
+
+const layoutSchema = z.array(widgetConfigSchema);
 
 export interface WidgetConfig {
   id: string;
@@ -24,36 +40,94 @@ const DEFAULT_WIDGETS: WidgetConfig[] = [
 
 const STORAGE_KEY = 'dashboard-layout';
 
-export function useDashboardLayout() {
-  const { user } = useAuth();
-  const [widgets, setWidgets] = useState<WidgetConfig[]>(DEFAULT_WIDGETS);
-  const [isEditMode, setIsEditMode] = useState(false);
+// Merge with defaults to handle any new widgets added in code
+function mergeWithDefaults(saved: WidgetConfig[]): WidgetConfig[] {
+  return DEFAULT_WIDGETS.map(defaultWidget => {
+    const savedWidget = saved.find(w => w.id === defaultWidget.id);
+    return savedWidget ? { ...defaultWidget, ...savedWidget } : defaultWidget;
+  });
+}
 
-  // Load layout from localStorage on mount
-  useEffect(() => {
-    const storageKey = user ? `${STORAGE_KEY}-${user.id}` : STORAGE_KEY;
-    const saved = localStorage.getItem(storageKey);
-    
+async function loadLayout(userId: string): Promise<WidgetConfig[]> {
+  try {
+    // 1. Try Loading from Supabase
+    const { data, error } = await supabase
+      .from('dashboard_layouts')
+      .select('layout')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (data?.layout) {
+      const result = layoutSchema.safeParse(data.layout);
+      if (result.success) return mergeWithDefaults(result.data as WidgetConfig[]);
+      logger.warn('Layout de dashboard inválido no banco', result.error, 'useDashboardLayout');
+    }
+
+    // 2. Fallback to localStorage
+    const saved = localStorage.getItem(`${STORAGE_KEY}-${userId}`);
     if (saved) {
       try {
-        const parsed = JSON.parse(saved) as WidgetConfig[];
-        // Merge with defaults to handle new widgets
-        const merged = DEFAULT_WIDGETS.map(defaultWidget => {
-          const savedWidget = parsed.find(w => w.id === defaultWidget.id);
-          return savedWidget ? { ...defaultWidget, ...savedWidget } : defaultWidget;
-        });
-        setWidgets(merged);
-      } catch {
-        setWidgets(DEFAULT_WIDGETS);
+        return mergeWithDefaults(JSON.parse(saved) as WidgetConfig[]);
+      } catch (e) {
+        logger.warn('Layout local do dashboard ilegivel', e, 'useDashboardLayout');
       }
     }
-  }, [user]);
+  } catch (err) {
+    logger.warn('Falha ao carregar layout do dashboard', err, 'useDashboardLayout');
+  }
+  return DEFAULT_WIDGETS;
+}
 
-  // Save layout to localStorage
-  const saveLayout = useCallback((newWidgets: WidgetConfig[]) => {
-    const storageKey = user ? `${STORAGE_KEY}-${user.id}` : STORAGE_KEY;
-    localStorage.setItem(storageKey, JSON.stringify(newWidgets));
-    setWidgets(newWidgets);
+export function useDashboardLayout() {
+  const { user } = useAuth();
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  // O que a pessoa alterou nesta tela vence a leitura, mesmo que ela chegue depois.
+  const [edited, setEdited] = useState<{ userId?: string; widgets: WidgetConfig[] } | null>(null);
+
+  // Load layout on mount or user change
+  const { data: loaded } = useQuery({
+    queryKey: ['dashboard-layout', user?.id],
+    enabled: !!user,
+    queryFn: () => loadLayout(user?.id as string),
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+    // Offline a leitura roda e falha na hora, em vez de ficar pausada ate reconectar.
+    networkMode: 'always',
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  const widgets = edited && edited.userId === user?.id ? edited.widgets : loaded ?? DEFAULT_WIDGETS;
+
+  // Save layout to both DB and LocalStorage
+  const saveLayout = useCallback(async (newWidgets: WidgetConfig[]) => {
+    setEdited({ userId: user?.id, widgets: newWidgets });
+    if (!user) return;
+
+    setIsSaving(true);
+    const storageKey = `${STORAGE_KEY}-${user.id}`;
+    try { localStorage.setItem(storageKey, JSON.stringify(newWidgets)); } catch { /* quota exceeded */ }
+
+    try {
+      const { error } = await supabase
+        .from('dashboard_layouts')
+        .upsert({
+          user_id: user.id,
+          layout: newWidgets as unknown as Json,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id' });
+
+      if (error) throw error;
+    } catch (error) {
+      toast.error("Erro ao salvar layout na nuvem. Mantido localmente.", {
+        description: error instanceof Error ? error.message : undefined
+      });
+    } finally {
+      setTimeout(() => setIsSaving(false), 500);
+    }
   }, [user]);
 
   // Reorder widgets within a section
@@ -80,7 +154,7 @@ export function useDashboardLayout() {
 
   // Toggle widget visibility
   const toggleWidgetVisibility = useCallback((widgetId: string) => {
-    const newWidgets = widgets.map(w => 
+    const newWidgets = widgets.map(w =>
       w.id === widgetId ? { ...w, visible: !w.visible } : w
     );
     saveLayout(newWidgets);
@@ -89,6 +163,7 @@ export function useDashboardLayout() {
   // Reset to default layout
   const resetLayout = useCallback(() => {
     saveLayout(DEFAULT_WIDGETS);
+    toast.success("Layout resetado para o padrão.");
   }, [saveLayout]);
 
   // Get widgets for a specific section, sorted by order
@@ -102,6 +177,7 @@ export function useDashboardLayout() {
     widgets,
     isEditMode,
     setIsEditMode,
+    isSaving,
     reorderWidgets,
     toggleWidgetVisibility,
     resetLayout,
