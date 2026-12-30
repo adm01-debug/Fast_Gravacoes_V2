@@ -51,5 +51,5 @@ export const buildStudioOptions = (techniques: TechLike[] | null | undefined): S
 /** Ids de técnica correspondentes ao segmento escolhido. */
 export const getStudioTechniqueIds = (
   segment: string,
-  techniques: TechLike[] | null | undefined,
+  _techniques: TechLike[] | null | undefined,
 ): string[] => (segment === 'all' ? [] : [segment]);
