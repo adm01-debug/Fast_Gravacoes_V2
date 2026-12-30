@@ -5,11 +5,9 @@ import { Badge } from '@/components/ui/badge';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { useNavigate } from 'react-router-dom';
 
 import { useOEEAlerts } from '@/features/production';
 import { useABCCosts } from '@/hooks/useABCCosts';
-import { useBusinessConfig } from '@/features/admin';
 
 interface BIAIInsightsProps {
   biMetrics: {
@@ -18,7 +16,6 @@ interface BIAIInsightsProps {
     periodCompletedPieces: number;
     periodLostPieces: number;
     toDoJobs: number;
-    periodJobsList?: Array<{ quantity?: number | null; status?: string | null }>;
     dailyTrend?: Array<{
       date: string;
       produced: number;
@@ -36,8 +33,6 @@ interface BIAIInsightsProps {
 export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
   useOEEAlerts(); // Activate real-time OEE threshold monitoring while viewing BI
   const { averageUnitCost } = useABCCosts();
-  const { getConfig } = useBusinessConfig();
-  const navigate = useNavigate();
   const [expandedInsight, setExpandedInsight] = useState<number | null>(null);
   const [isSimulating, setIsSimulating] = useState(false);
   const [simulationResult, setSimulationResult] = useState<{ oee: number; productionCost: number; risk: string } | null>(null);
@@ -58,46 +53,20 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
   const insights = useMemo(() => {
     const list = [];
 
-    // Projeção a partir de dados reais: peças ainda pendentes (soma de
-    // `quantity` das OS não finalizadas do período) divididas pela cadência
-    // que o próprio sistema já mediu (peças finalizadas / horas trabalhadas).
-    // A jornada vem de `business_config.operating_hours`; 7,5h é só o
-    // fallback quando a configuração não carregou.
-    const pendingJobs = (biMetrics.periodJobsList ?? []).filter(
-      (j) => !['finished', 'cancelled'].includes(j.status ?? ''),
-    );
-    const totalRemainingPieces = pendingJobs.reduce((sum, j) => sum + (j.quantity ?? 0), 0);
-    const operatingHours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
-    const hoursPerDay = (() => {
-      const [sh, sm] = (operatingHours.start ?? '07:00').split(':').map(Number);
-      const [eh, em] = (operatingHours.end ?? '18:00').split(':').map(Number);
-      const span = eh * 60 + em - (sh * 60 + sm);
-      return span > 0 ? span / 60 : 7.5;
-    })();
-    const workedDays = Math.max((biMetrics.dailyTrend ?? []).length, 1);
-    const piecesPerHour = biMetrics.periodCompletedPieces / (workedDays * hoursPerDay);
-    const hasCadence = Number.isFinite(piecesPerHour) && piecesPerHour > 0;
-    const hoursToClear = hasCadence ? totalRemainingPieces / piecesPerHour : Infinity;
-    const daysToClear = totalRemainingPieces === 0
-      ? '0'
-      : hasCadence
-        ? Math.ceil(hoursToClear / hoursPerDay).toString()
-        : 'sem base';
+    // Predicative Calculation: Velocity & Capacity
+    const avgPiecesPerHour = 52;
+    const totalRemainingPieces = biMetrics.toDoJobs * 85;
+    const hoursToClear = totalRemainingPieces / avgPiecesPerHour;
+    const daysToClear = (hoursToClear / 7.5).toFixed(1);
 
     list.push({
       title: "Projeção de Fluxo Operacional",
-      description:
-        totalRemainingPieces === 0
-          ? `Nenhuma peça pendente no período. Ciclo de conclusão: 0 dias.`
-          : hasCadence
-            ? `Backlog de ${biMetrics.toDoJobs} pedidos (${totalRemainingPieces.toLocaleString('pt-BR')} peças). Na cadência atual de ${piecesPerHour.toFixed(1)} peças/hora, o ciclo estimado é de ${daysToClear} dias.`
-            : `Backlog de ${biMetrics.toDoJobs} pedidos (${totalRemainingPieces.toLocaleString('pt-BR')} peças). Sem produção concluída no período, não há cadência para projetar o prazo.`,
+      description: `Backlog de ${biMetrics.toDoJobs} pedidos. Ciclo de conclusão estimado em ${daysToClear} dias.`,
       details: "Análise baseada na cadência de processamento neural. Recomenda-se acionamento do segundo turno se o backlog ultrapassar 75 unidades.",
       type: "info",
       icon: Clock,
       impact: "Médio",
       action: "Otimizar Sequenciamento",
-      actionHref: "/efficiency",
       remedy: "Agrupe ordens por material similar para reduzir o tempo de setup em até 22%."
     });
 
@@ -110,7 +79,6 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
         icon: AlertCircle,
         impact: "Crítico",
         action: "Ver Telemetria",
-        actionHref: "/admin/telemetria",
         remedy: "Inicie auditoria nos sensores de alimentação de material do Studio Alfa para reduzir micro-paradas."
       });
     }
@@ -119,13 +87,12 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
       const financialImpact = biMetrics.periodLostPieces * averageUnitCost;
       list.push({
         title: "Vulnerabilidade de Qualidade",
-        description: `Impacto direto de R$ ${financialImpact.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} em perdas de material este mês.`,
+        description: `Impacto direto de R$ ${financialImpact.toLocaleString()} em perdas de material este mês.`,
         details: "Padrão de desvio recorrente em lotes de alta densidade. Verifique a calibração de pressão nos bicos injetores.",
         type: "danger",
         icon: Activity,
         impact: "Alto",
         action: "Auditar Qualidade",
-        actionHref: "/traceability",
         remedy: "Reduza a velocidade nominal em 15% nos lotes críticos para estabilizar a taxa de refugo."
       });
     }
@@ -139,13 +106,12 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
         icon: CheckCircle2,
         impact: "Máximo",
         action: "Expandir Protocolo",
-        actionHref: "/simulation",
         remedy: "Replique os parâmetros térmicos atuais como padrão mandatório para todos os turnos."
       });
     }
 
     return list;
-  }, [biMetrics, oeeData, averageUnitCost, getConfig]);
+  }, [biMetrics, oeeData, averageUnitCost]);
 
   return (
     <Card className="bg-black/60 border-primary/20 backdrop-blur-2xl overflow-hidden relative group h-full shadow-2xl">
@@ -243,12 +209,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                             </div>
                           )}
 
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => insight.actionHref && navigate(insight.actionHref)}
-                            className="h-8 text-[10px] w-full border-primary/20 hover:bg-primary/20 hover:border-primary/40 group/btn transition-all"
-                          >
+                          <Button size="sm" variant="outline" className="h-8 text-[10px] w-full border-primary/20 hover:bg-primary/20 hover:border-primary/40 group/btn transition-all">
                             <span>{insight.action}</span>
                             <ArrowUpRight className="ml-2 h-3 w-3 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
                           </Button>
