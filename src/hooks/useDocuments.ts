@@ -125,85 +125,10 @@ export const useDocuments = (technicalSheetId?: string) => {
     },
   });
 
-  // Create new version
-  const createVersion = useMutation({
-    mutationFn: async ({
-      documentId,
-      file,
-      changeNotes,
-    }: {
-      documentId: string;
-      file: File;
-      changeNotes?: string;
-    }) => {
-      const { data: userData } = await supabase.auth.getUser();
-
-      // Get current document
-      const { data: currentDoc, error: fetchError } = await supabase
-        .from('technical_documents')
-        .select('*')
-        .eq('id', documentId)
-        .single();
-
-      if (fetchError) throw fetchError;
-
-      // Save old version to history
-      const { error: historyError } = await supabase
-        .from('document_versions')
-        .insert([{
-          document_id: documentId,
-          version: currentDoc.version,
-          file_url: currentDoc.file_url,
-          file_name: currentDoc.file_name,
-          file_size: currentDoc.file_size,
-          change_notes: changeNotes || null,
-          uploaded_by: currentDoc.uploaded_by,
-        }]);
-
-      if (historyError) throw historyError;
-
-      // Upload new file
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-      const filePath = `documents/${fileName}`;
-
-      // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
-      const upload = await uploadOwnedFile('technical-documents', filePath, file);
-
-      // Update document with new version
-      const { data, error } = await supabase
-        .from('technical_documents')
-        .update({
-          file_url: upload.path,
-          file_name: file.name,
-          file_size: file.size,
-          file_type: file.type,
-          version: currentDoc.version + 1,
-          status: 'pending',
-          uploaded_by: userData.user?.id,
-          approved_by: null,
-          approved_at: null,
-        })
-        .eq('id', documentId)
-        .select()
-        .single();
-
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
-      queryClient.invalidateQueries({ queryKey: ['document-versions'] });
-      toast({ title: 'Nova versão criada!' });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: 'Erro ao criar versão',
-        description: createAppError(error).message,
-        variant: 'destructive'
-      });
-    },
-  });
+  // A.12.5 — a troca de versao existia so aqui dentro: nenhuma tela oferecia
+  // o botao, entao o documento aprovado ficava preso na versao enviada. O
+  // mutation passou para useCreateDocumentVersion, consumido pelo modal.
+  const createVersion = useCreateDocumentVersion();
 
   // Approve document
   const approveDocument = useMutation({
@@ -290,6 +215,95 @@ export const useDocuments = (technicalSheetId?: string) => {
     rejectDocument,
     deleteDocument,
   };
+};
+
+/**
+ * Envia uma nova versao de um documento tecnico: a versao vigente vai para o
+ * historico (`document_versions`) e o documento passa a apontar para o arquivo
+ * novo, voltando para "pendente" de aprovacao.
+ */
+export const useCreateDocumentVersion = () => {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      documentId,
+      file,
+      changeNotes,
+    }: {
+      documentId: string;
+      file: File;
+      changeNotes?: string;
+    }) => {
+      const { data: userData } = await supabase.auth.getUser();
+
+      // Get current document
+      const { data: currentDoc, error: fetchError } = await supabase
+        .from('technical_documents')
+        .select('*')
+        .eq('id', documentId)
+        .single();
+
+      if (fetchError) throw fetchError;
+
+      // Save old version to history
+      const { error: historyError } = await supabase
+        .from('document_versions')
+        .insert([{
+          document_id: documentId,
+          version: currentDoc.version,
+          file_url: currentDoc.file_url,
+          file_name: currentDoc.file_name,
+          file_size: currentDoc.file_size,
+          change_notes: changeNotes || null,
+          uploaded_by: currentDoc.uploaded_by,
+        }]);
+
+      if (historyError) throw historyError;
+
+      // Upload new file
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+      const filePath = `documents/${fileName}`;
+
+      // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
+      const upload = await uploadOwnedFile('technical-documents', filePath, file);
+
+      // Update document with new version
+      const { data, error } = await supabase
+        .from('technical_documents')
+        .update({
+          file_url: upload.path,
+          file_name: file.name,
+          file_size: file.size,
+          file_type: file.type,
+          version: currentDoc.version + 1,
+          status: 'pending',
+          uploaded_by: userData.user?.id,
+          approved_by: null,
+          approved_at: null,
+        })
+        .eq('id', documentId)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
+      queryClient.invalidateQueries({ queryKey: ['document-versions'] });
+      toast({ title: 'Nova versão criada!' });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Erro ao criar versão',
+        description: createAppError(error).message,
+        variant: 'destructive'
+      });
+    },
+  });
 };
 
 export const useDocumentVersions = (documentId: string | null) => {

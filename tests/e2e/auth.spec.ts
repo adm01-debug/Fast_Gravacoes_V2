@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { login } from './helpers/e2e-setup';
 import { E2E_OPERATOR_EMAIL, E2E_OPERATOR_PASSWORD } from './helpers/credentials';
+import { expectDenied } from './helpers/e2e-setup';
 
 test.describe('Auth Flow - Login/Logout', () => {
   test.beforeEach(async ({ page }) => {
@@ -78,10 +79,14 @@ test.describe('Protected Routes', () => {
 
     await page.goto('/settings');
 
-    // ProtectedRoute redireciona e mostra o toast "Acesso restrito" quando
-    // o papel não está em allowedRoles (['coordinator', 'manager']).
-    await expect(page).not.toHaveURL('/settings', { timeout: 10_000 });
-    await expect(page.getByText(/acesso restrito|acesso negado|sem permiss[ãa]o/i).first()).toBeVisible({ timeout: 10_000 });
+    // ProtectedRoute renderiza a tela "Sem acesso a esta área" (etapa 161)
+    // quando o papel não está em allowedRoles (['coordinator', 'manager']).
+    // A negação é renderizada NA PRÓPRIA rota (AccessDeniedScreen) — desde a
+    // etapa 161 não há redirecionamento, então `not.toHaveURL` nunca poderia
+    // passar. A prova de negação é a tela de acesso negado aparecer.
+    await expectDenied(page);
+    // A tela de negação ocupa a área de conteúdo: nada de /settings vaza.
+    await expect(page.getByRole('heading', { name: /Configurações Avançadas/ })).toHaveCount(0);
   });
 });
 
@@ -94,7 +99,9 @@ test.describe('Navigation', () => {
   test('should navigate between main sections', async ({ page }) => {
     // A conta E2E tem coordinator ativo — Kanban é visível para
     // coordinator/manager/operator.
-    await page.getByRole('link', { name: 'Kanban' }).click();
+    // Escopo no <aside> e exact: `name` do Playwright casa por substring, entao
+    // o atalho "Ir para Kanban" do dashboard tambem aparecia neste locator.
+    await page.locator('aside').getByRole('link', { name: 'Kanban', exact: true }).click();
     await expect(page).toHaveURL(/kanban/, { timeout: 10000 });
 
     // Navigate back to Dashboard using Brand Logo
@@ -120,3 +127,27 @@ test.describe('Navigation', () => {
   });
 });
 
+
+// Etapa 211 — a negação por papel tem caso dedicado (acima, com a conta
+// somente-operator) em vez de ser tolerada nos specs de conteúdo. Aqui a
+// asserção é estrita: rotas coordinator/manager NÃO podem exibir negativa
+// para a conta principal (que tem coordinator) nem podem ser servidas
+// parcialmente. Um regressão em ProtectedRoute/permissões quebra este caso.
+test.describe('Acesso por papel — estrito', () => {
+  const rotasCoordinator = ['/settings', '/admin/telemetria'];
+
+  test.beforeEach(async ({ page }) => {
+    await login(page);
+    await expect(page.locator('main')).toBeVisible({ timeout: 15_000 });
+  });
+
+  for (const rota of rotasCoordinator) {
+    test(`conta com coordinator acessa ${rota} sem negativa`, async ({ page }) => {
+      await page.goto(rota);
+      await expect(page).toHaveURL((url) => new URL(url).pathname === rota, { timeout: 15_000 });
+      await expect(
+        page.getByText(/acesso negado|sem permiss[ãa]o|forbidden|acesso restrito/i),
+      ).toHaveCount(0);
+    });
+  }
+});
