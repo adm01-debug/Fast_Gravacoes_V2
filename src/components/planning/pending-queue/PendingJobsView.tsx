@@ -92,6 +92,7 @@ export function PendingJobsView({
                           type="checkbox"
                           checked={selectedJobs.size === filteredJobs.length && filteredJobs.length > 0}
                           onChange={onSelectAll}
+                          aria-label="Selecionar todos os jobs pendentes"
                           className="rounded border-border accent-primary"
                         />
                       </TableHead>
@@ -153,7 +154,7 @@ export function PendingJobsView({
                                 style={{ position: "absolute", top: 0, left: 0, width: "100%", height: `${virtualRow.size}px`, transform: `translateY(${virtualRow.start}px)` }}
                               >
                                 <TableCell className="w-[40px]" onClick={(e) => e.stopPropagation()}>
-                                  <input type="checkbox" checked={selectedJobs.has(job.id)} onChange={() => onSelectJob(job.id)} className="rounded border-border accent-primary" />
+                                  <input type="checkbox" checked={selectedJobs.has(job.id)} onChange={() => onSelectJob(job.id)} aria-label={`Selecionar job ${job.order_number}`} className="rounded border-border accent-primary" />
                                 </TableCell>
                                 <TableCell className="font-medium text-foreground text-xs sm:text-sm w-[100px] flex items-center gap-1.5">
                                   {job.order_number}
@@ -214,7 +215,7 @@ export function PendingJobsView({
                             <CardHeader className="p-4 pb-2">
                               <div className="flex justify-between items-start gap-2">
                                 <div className="flex flex-col"><span className="text-xs text-muted-foreground font-mono">OS {job.order_number}</span><CardTitle className="text-sm font-bold line-clamp-1 mt-0.5">{job.client}</CardTitle></div>
-                                <input type="checkbox" checked={isSelected} onChange={(e) => { e.stopPropagation(); onSelectJob(job.id); }} className="rounded border-border accent-primary h-4 w-4" />
+                                <input type="checkbox" checked={isSelected} onChange={(e) => { e.stopPropagation(); onSelectJob(job.id); }} aria-label={`Selecionar job ${job.order_number}`} className="rounded border-border accent-primary h-4 w-4" />
                               </div>
                             </CardHeader>
                             <CardContent className="p-4 pt-2 space-y-3">

@@ -82,7 +82,7 @@ export const lockoutRequestSchema = z.object({
   action: z.enum(["check", "record_success", "record_server_failure"]),
   // A senha so e exigida em `record_server_failure`, onde a funcao confere no
   // Supabase Auth que ela realmente esta errada antes de contar a tentativa.
-  password: z.string().max(1024).optional(),
+  password: z.string().min(1).max(1024).optional(),
 });
 
 export type LockoutRequestPayload = z.infer<typeof lockoutRequestSchema>;

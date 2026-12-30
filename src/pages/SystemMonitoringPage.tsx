@@ -365,7 +365,7 @@ export default function SystemMonitoringPage() {
                       </tr>
                     </thead>
                     <tbody style={rlsBodyStyle}>
-                      {rlsRows.map(({ item: r, key, ...row }) => (
+                      {rlsRows.map(({ item: r, ...row }) => (
                         <tr key={r.id} style={rlsRowStyle(row)} className="border-b hover:bg-muted/40 bg-card">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">
                             {format(new Date(r.created_at), "dd/MM HH:mm:ss")}
@@ -405,7 +405,7 @@ export default function SystemMonitoringPage() {
                       </tr>
                     </thead>
                     <tbody style={apiBodyStyle}>
-                      {apiRows.map(({ item: r, key, ...row }) => (
+                      {apiRows.map(({ item: r, ...row }) => (
                         <tr key={r.id} style={apiRowStyle(row)} className="border-b hover:bg-muted/40 bg-card">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">
                             {format(new Date(r.created_at), "dd/MM HH:mm:ss")}
@@ -446,7 +446,7 @@ export default function SystemMonitoringPage() {
                       </tr>
                     </thead>
                     <tbody style={slowBodyStyle}>
-                      {slowRows.map(({ item: r, key, ...row }) => (
+                      {slowRows.map(({ item: r, ...row }) => (
                         <tr key={r.id} style={slowRowStyle(row)} className="border-b hover:bg-muted/40 bg-card">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">
                             {format(new Date(r.created_at), "dd/MM HH:mm:ss")}
@@ -486,7 +486,7 @@ export default function SystemMonitoringPage() {
                       </tr>
                     </thead>
                     <tbody style={failedBodyStyle}>
-                      {failedRows.map(({ item: r, key, ...row }) => (
+                      {failedRows.map(({ item: r, ...row }) => (
                         <tr key={r.id} style={failedRowStyle(row)} className="border-b hover:bg-muted/40 bg-card">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">
                             {format(new Date(r.created_at), "dd/MM HH:mm:ss")}

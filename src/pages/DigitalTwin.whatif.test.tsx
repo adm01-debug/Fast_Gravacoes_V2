@@ -21,6 +21,7 @@ vi.mock('@/components/navigation/Breadcrumbs', () => ({ Breadcrumbs: () => null 
 vi.mock('@/components/digital-twin/FactoryFloorMap', () => ({ FactoryFloorMap: () => null }));
 vi.mock('@/components/digital-twin/SupplyChainPanel', () => ({ SupplyChainPanel: () => null }));
 vi.mock('@/components/digital-twin/CostSimulationCard', () => ({ CostSimulationCard: () => null }));
+vi.mock('@/components/digital-twin/MaintenanceAlertsPanel', () => ({ MaintenanceAlertsPanel: () => null }));
 vi.mock('@/features/analytics/hooks/useKPIs', () => ({ useKPIs: () => ({ data: kpi.value, error: null }) }));
 vi.mock('@/features/analytics/hooks/useEnergy', () => ({ useEnergy: () => ({ stats: null, hasError: false }) }));
 vi.mock('@/features/auth', () => ({ useRBAC: () => ({ hasPermission: () => true }) }));

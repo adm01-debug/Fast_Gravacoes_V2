@@ -44,7 +44,9 @@ export default function ResetPasswordPage() {
       const accessToken = hashParams.get('access_token');
       const type = hashParams.get('type');
 
-      if (type === 'recovery' && accessToken) {
+      // `invite` e o tipo do link do convite de usuario (painel de Auth do
+      // Supabase): o convidado define a primeira senha nesta mesma tela.
+      if ((type === 'recovery' || type === 'invite') && accessToken) {
         // Set the session from the recovery token
         const { error } = await supabase.auth.setSession({
           access_token: accessToken,
