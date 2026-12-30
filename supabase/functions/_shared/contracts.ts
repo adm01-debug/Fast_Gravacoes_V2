@@ -1,4 +1,4 @@
-import { z } from "npm:zod@4.6.7";
+import { z } from "npm:zod";
 
 // --- Shared Types ---
 export const ErrorResponseSchema = z.object({
@@ -65,15 +65,11 @@ export const ERPJobPatchSchema = z.object({
 }).strict();
 
 // Production Lots
-// `production_lots.product_name` e NOT NULL e sem default, e o schema descarta
-// campo desconhecido: sem `product_name` aqui todo POST /lots era recusado pelo
-// banco. `operator_id` saiu porque a tabela nao tem essa coluna — aceitar o
-// campo so criava a impressao de que o lote guardaria o operador.
 export const ERPLotRequestSchema = z.object({
   job_id: z.string().uuid(),
   lot_number: z.string().min(1),
   quantity: z.number().positive(),
-  product_name: z.string().min(1).optional(),
+  operator_id: z.string().uuid().optional(),
   notes: z.string().optional(),
 });
 
