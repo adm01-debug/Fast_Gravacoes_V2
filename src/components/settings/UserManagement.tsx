@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { QUERY_KEYS } from '@/lib/queryConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -58,7 +57,7 @@ export function UserManagement() {
 
   // Fetch users
   const { data: users = [], isLoading } = useQuery({
-    queryKey: QUERY_KEYS.USERS_MANAGEMENT,
+    queryKey: ['users-management'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
@@ -71,7 +70,7 @@ export function UserManagement() {
 
   // Fetch user roles
   const { data: userRoles = [] } = useQuery({
-    queryKey: QUERY_KEYS.USER_ROLES_MANAGEMENT,
+    queryKey: ['user-roles-management'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('user_roles')
@@ -106,8 +105,8 @@ export function UserManagement() {
     },
     onSuccess: () => {
       toast.success('Usuário atualizado com sucesso!');
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS_MANAGEMENT });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER_ROLES_MANAGEMENT });
+      queryClient.invalidateQueries({ queryKey: ['users-management'] });
+      queryClient.invalidateQueries({ queryKey: ['user-roles-management'] });
       setShowEditModal(false);
       setSelectedUser(null);
     },
@@ -129,8 +128,8 @@ export function UserManagement() {
     },
     onSuccess: () => {
       toast.success('Usuário removido com sucesso!');
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS_MANAGEMENT });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER_ROLES_MANAGEMENT });
+      queryClient.invalidateQueries({ queryKey: ['users-management'] });
+      queryClient.invalidateQueries({ queryKey: ['user-roles-management'] });
       setShowDeleteDialog(false);
       setSelectedUser(null);
     },
