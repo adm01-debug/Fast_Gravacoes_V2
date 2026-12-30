@@ -16,6 +16,10 @@ import {
   tooManyRequests,
 } from "../_shared/rateLimit.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
+// A.16.63: os erros desta function respondiam {error:"..."} — sem codigo e sem
+// requestId para cruzar com o log. jsonError e o envelope canonico do repo:
+// { ok:false, error:{code,message}, meta:{requestId} } (ver _shared/auth.ts:61).
+import { jsonError } from "../_shared/auth.ts";
 
 const cspReportSchema = z.object({
   "csp-report": z.object({
@@ -153,10 +157,7 @@ Deno.serve(async (req) => {
   const requestId = getOrCreateRequestId(req);
 
   if (req.method !== "POST") {
-    return new Response(JSON.stringify({ error: "Method not allowed" }), {
-      status: 405,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonError("METHOD_NOT_ALLOWED", "Use POST.", { requestId, corsHeaders, status: 405 });
   }
 
   const supabase = createClient(
@@ -165,9 +166,10 @@ Deno.serve(async (req) => {
   );
 
   const tooLarge = () =>
-    new Response(JSON.stringify({ error: "Payload too large" }), {
+    jsonError("PAYLOAD_TOO_LARGE", `Relatorio maior que ${MAX_BODY_BYTES} bytes.`, {
+      requestId,
+      corsHeaders,
       status: 413,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
 
   // Rejeição precoce quando o cliente declara o tamanho — evita bufferizar
@@ -213,17 +215,15 @@ Deno.serve(async (req) => {
     }
     body = JSON.parse(new TextDecoder().decode(merged));
   } catch {
-    return new Response(JSON.stringify({ error: "Invalid JSON" }), {
-      status: 400,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonError("INVALID_JSON", "Corpo nao e JSON valido.", { requestId, corsHeaders, status: 400 });
   }
 
   const parsed = cspReportSchema.safeParse(body);
   if (!parsed.success) {
-    return new Response(JSON.stringify({ error: "Invalid CSP report" }), {
+    return jsonError("INVALID_CSP_REPORT", "Relatorio de CSP fora do schema esperado.", {
+      requestId,
+      corsHeaders,
       status: 400,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 
@@ -313,9 +313,12 @@ Deno.serve(async (req) => {
 
   if (error) {
     console.error("[csp-report] insert failed", requestId, error.message);
-    return new Response(JSON.stringify({ error: "Failed to store report" }), {
+    // A mensagem crua do banco nao sai na resposta: este endpoint e publico
+    // (verify_jwt = false) e o detalhe fica so no log, pelo requestId.
+    return jsonError("STORE_FAILED", "Nao foi possivel gravar o relatorio.", {
+      requestId,
+      corsHeaders,
       status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 
