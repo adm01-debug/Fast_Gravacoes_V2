@@ -8,9 +8,9 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId } from "../_shared/logger.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
-import type { SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 import { toCheckStatus } from "../_shared/checkStatus.ts";
 import { eventoDoMonitor } from "./persistencia.ts";
+import { limparEvento } from "../_shared/sentry-mascara.ts";
 
 /**
  * Etapa 213: grava a degradacao em `security_events` com o contrato real da
@@ -39,7 +39,7 @@ interface HealthResponse {
   checks?: Record<string, { status: string; observedValue?: unknown; output?: string }>;
 }
 
-async function forwardToSentry(dsn: string, payload: HealthResponse, requestId: string) {
+export async function forwardToSentry(dsn: string, payload: HealthResponse, requestId: string) {
   // Parse DSN: https://<key>@<host>/<project_id>
   const match = dsn.match(/^https:\/\/([^@]+)@([^/]+)\/(\d+)$/);
   if (!match) return;
@@ -66,7 +66,7 @@ async function forwardToSentry(dsn: string, payload: HealthResponse, requestId: 
     await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Sentry-Auth": auth },
-      body: JSON.stringify(event),
+      body: JSON.stringify(limparEvento(event)),
       signal: AbortSignal.timeout(5_000),
     });
   } catch {
@@ -102,8 +102,18 @@ if (import.meta.main) Deno.serve(async (req) => {
   const startedAt = Date.now();
   let latencyMs: number;
   try {
+    // Bearer service-role passa o gateway (verify_jwt = true); o
+    // x-cron-secret e o que identifica a chamada como interna e libera o corpo
+    // completo do health-check (latencia, fila, saida de erro) — sem ele vem o
+    // resumo publico e `checks` chegaria sem observedValue para gravar em
+    // edge_health_history. Com CRON_SECRET ausente, a chamada acima
+    // (requireCronSecret failClosed) ja barrou este monitor antes de chegar
+    // aqui, entao o header nunca sai vazio por acidente.
     const res = await fetch(`${supabaseUrl}/functions/v1/health-check`, {
-      headers: { Authorization: `Bearer ${serviceRoleKey}` },
+      headers: {
+        Authorization: `Bearer ${serviceRoleKey}`,
+        "x-cron-secret": Deno.env.get("CRON_SECRET") ?? "",
+      },
       // O monitor mede latencia: sem teto, ele mesmo trava sem reportar.
       signal: AbortSignal.timeout(15_000),
     });
