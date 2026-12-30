@@ -28,6 +28,84 @@ export function pickJobsToPromote<T extends { priority: string; created_at: stri
 
 // Deno Deploy chama `serve` no topo do módulo; sob `deno test` o import
 // do módulo não pode abrir socket (etapa 208), por isso o guarda.
+export interface StuckJobRef {
+  order_number: string
+}
+
+interface StuckJobQuery extends PromiseLike<{ data: unknown[] | null; error: unknown }> {
+  eq(column: string, value: unknown): StuckJobQuery
+  in(column: string, values: unknown[]): StuckJobQuery
+  gte(column: string, value: string): StuckJobQuery
+}
+
+// Forma minima do client que a notificacao usa — permite testar sem subir
+// uma conexao real com o Supabase.
+export interface StuckJobNotifier {
+  from(table: string): {
+    select(columns?: string): StuckJobQuery
+    insert(rows: unknown[]): PromiseLike<{ error: unknown }>
+  }
+}
+
+const STUCK_DEDUPE_HOURS = 6
+const STUCK_NOTIFY_ROLES = ['coordinator', 'manager']
+
+/**
+ * Avisa a gestao, na central de notificacoes, que existem OS paradas em
+ * `ready` ha mais de 4h. Antes disto o `auto-promote-jobs` so escrevia um
+ * `console.warn`: o problema existia, ninguem via.
+ *
+ * Deduplicacao: uma gravacao a cada STUCK_DEDUPE_HOURS, mesmo criterio de
+ * `snapshot_cron_health()` para `cron_failure`. Falha aqui nao derruba a
+ * promocao — devolve 0 e o chamador segue.
+ */
+export async function notifyStuckJobs(
+  client: StuckJobNotifier,
+  stuckJobs: StuckJobRef[],
+  now: Date = new Date(),
+): Promise<number> {
+  if (stuckJobs.length === 0) return 0
+
+  try {
+    const since = new Date(now.getTime() - STUCK_DEDUPE_HOURS * 60 * 60 * 1000).toISOString()
+    const { data: jaAvisado, error: dedupeError } = await client
+      .from('push_notifications')
+      .select('id')
+      .eq('data->>type', 'stuck_jobs')
+      .gte('created_at', since)
+    if (dedupeError) return 0
+    if (jaAvisado && jaAvisado.length > 0) return 0
+
+    const { data: destinatarios, error: roleError } = await client
+      .from('user_roles')
+      .select('user_id')
+      .in('role', STUCK_NOTIFY_ROLES)
+      .eq('is_active', true)
+    if (roleError || !destinatarios || destinatarios.length === 0) return 0
+
+    const ordens = stuckJobs.map((j) => j.order_number).filter(Boolean)
+    const linhas = destinatarios.map((d) => ({
+      user_id: (d as { user_id: string }).user_id,
+      title: 'OS paradas na fila de producao',
+      body: `${ordens.length} OS estao em 'ready' ha mais de 4h sem avancar: ${ordens.slice(0, 10).join(', ')}${ordens.length > 10 ? '...' : ''}`,
+      status: 'pending',
+      data: {
+        type: 'stuck_jobs',
+        count: ordens.length,
+        order_numbers: ordens,
+        route: '/producao',
+        severity: 'warning',
+      },
+    }))
+
+    const { error: insertError } = await client.from('push_notifications').insert(linhas)
+    if (insertError) return 0
+    return linhas.length
+  } catch {
+    return 0
+  }
+}
+
 if (import.meta.main) {
   serve(async (req) => {
     if (req.method === 'OPTIONS') {
@@ -142,6 +220,7 @@ if (import.meta.main) {
           }
 
       const results = []
+      let stuckNotified = 0
 
           const targetTechniques = (techniques || []).filter((t: { id: string }) =>
             requestedTechniqueId ? t.id === requestedTechniqueId : true
@@ -248,14 +327,18 @@ if (import.meta.main) {
         console.error('Error checking for stuck jobs:', stuckError)
       } else if (stuckJobs && stuckJobs.length > 0) {
         console.warn(`Detected ${stuckJobs.length} stuck jobs in buffer:`, stuckJobs.map(j => j.order_number))
-        // In a real scenario, we might want to alert someone or tag them
-        // For now, we'll just log it as excellence in monitoring
+        // Antes isto terminava num console.warn e ninguem ficava sabendo. O
+        // aviso vai para a central (`push_notifications`), que e onde a
+        // gestao le cron_failure/cron_stale, com a mesma deduplicacao de 6h
+        // por conjunto de OS para nao encher a central a cada rodada.
+        stuckNotified = await notifyStuckJobs(supabaseClient as unknown as StuckJobNotifier, stuckJobs)
       }
 
       return new Response(JSON.stringify({ 
         success: true, 
         promoted: results,
-        stuckDetected: stuckJobs?.length || 0
+        stuckDetected: stuckJobs?.length || 0,
+        stuckNotified
       }), {
         headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
         status: 200,
