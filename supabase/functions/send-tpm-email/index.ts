@@ -8,6 +8,14 @@ import { tpmAlertWebhookSchema } from "../_shared/validation.ts";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 
+// O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
+// mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
+function formatSaoPaulo(value: string | null | undefined): string {
+  const date = value ? new Date(value) : new Date();
+  if (Number.isNaN(date.getTime())) return 'N/A';
+  return date.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
@@ -116,7 +124,7 @@ serve(async (req) => {
           <div style="background: #f9fafb; padding: 15px; border-radius: 6px; margin: 20px 0;">
             <p><strong>Máquina:</strong> ${escapeHtml(machine?.name)} (${escapeHtml(machine?.code)})</p>
             <p><strong>Mensagem:</strong> ${escapeHtml(alert.message ?? '')}</p>
-            <p><strong>Data/Hora:</strong> ${escapeHtml(new Date(alert.created_at ?? '').toLocaleString('pt-BR'))}</p>
+            <p><strong>Data/Hora:</strong> ${escapeHtml(formatSaoPaulo(alert.created_at))}</p>
           </div>
           <p>Para mais detalhes e execução da manutenção, acesse o painel TPM:</p>
           <a href="${Deno.env.get('PUBLIC_URL') || '#'}/tpm" style="display: inline-block; padding: 10px 20px; background: #f97316; color: white; text-decoration: none; border-radius: 6px;">Ver Painel TPM</a>
