@@ -1,12 +1,12 @@
-import { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { KioskMode } from "@/components/kiosk/KioskMode";
-import { useSchedulingData } from "@/features/jobs";
-import { notifyStatusChange } from "@/features/notifications";
-import { logger } from "@/lib/logger";
-import { useAuth } from "@/features/auth";
+import { useSchedulingData } from "@/hooks/useSchedulingData";
+import { useUpdateJobStatus } from "@/hooks/useJobs";
+import { notifyStatusChange } from "@/hooks/useNotifications";
+import { useAuth } from "@/contexts/AuthContext";
 import { ProductionRegistrationModal } from "@/components/operator/ProductionRegistrationModal";
-import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
+import { useOfflineSync } from "@/hooks/useOfflineSync";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, RefreshCw, CloudOff } from "lucide-react";
 import { toast } from "sonner";
@@ -17,53 +17,32 @@ export default function KioskPage() {
   const navigate = useNavigate();
   const { profile } = useAuth();
   const { jobs, refetchAll, isLoading, getTechniqueById, getMachineById } = useSchedulingData();
-  const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSyncContext();
+  const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSync();
 
-  const [selectedMachineId] = useState<string | null>(null);
+  const [selectedMachineId, setSelectedMachineId] = useState<string | null>(null);
   const [productionJobId, setProductionJobId] = useState<string | null>(null);
   const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
 
-  const handleRefresh = useCallback(async () => {
-    if (isSyncing || !isOnline) return;
-    try {
-      await refetchAll();
-      await cacheData();
-    } catch (err) {
-      logger.error("KioskPage refresh failed", err, "KioskPage");
-      toast.error("Falha ao atualizar dados do kiosk");
-    }
-  }, [isSyncing, isOnline, refetchAll, cacheData]);
-
-  const handleRefreshRef = useRef(handleRefresh);
-  useEffect(() => {
-    handleRefreshRef.current = handleRefresh;
-  }, [handleRefresh]);
-
   useEffect(() => {
     const autoRefresh = setInterval(() => {
-      if (isOnline) handleRefreshRef.current();
+      if (isOnline) handleRefresh();
     }, 120000);
     cacheData();
     return () => clearInterval(autoRefresh);
   }, [isOnline, cacheData]);
 
+  const handleRefresh = async () => {
+    if (isSyncing || !isOnline) return;
+    try {
+      await refetchAll();
+      await cacheData();
+    } catch (err) {}
+  };
+
   const kioskJobs = useMemo(() => {
     if (!jobs) return [];
-    const statusMap: Record<string, "ready" | "production" | "paused" | "completed"> = {
-      ready: "ready",
-      scheduled: "ready",
-      production: "production",
-      paused: "paused",
-      finished: "completed",
-    };
-    const priorityMap: Record<string, "normal" | "high" | "urgent"> = {
-      low: "normal",
-      medium: "normal",
-      high: "high",
-      urgent: "urgent",
-    };
     return jobs
-      .filter(job => statusMap[job.status] !== undefined)
+      .filter(job => ["ready", "scheduled", "production", "paused", "finished"].includes(job.status))
       .filter(job => !selectedMachineId || job.machine_id === selectedMachineId)
       .map(job => {
         const technique = getTechniqueById(job.technique_id);
@@ -75,8 +54,8 @@ export default function KioskPage() {
           orderNumber: job.order_number,
           quantity: job.quantity,
           produced: job.produced_quantity || undefined,
-          status: statusMap[job.status],
-          priority: priorityMap[job.priority] ?? "normal",
+          status: job.status as any,
+          priority: job.priority as any,
           technique: technique?.name,
           techniqueColor: technique?.color,
           machine: machine?.name,
@@ -90,24 +69,18 @@ export default function KioskPage() {
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
-      await updateJobOffline(jobId, { status: "production", actual_start_time: new Date().toISOString(), operator_id: profile?.id });
+      await updateJobOffline(jobId, { status: "production", actual_start_time: new Date().toISOString() });
       notifyStatusChange(job.client, job.status, "production");
-    } catch (error) {
-      logger.error('Falha ao iniciar produção no quiosque', error, 'KioskPage');
-      toast.error('Não foi possível iniciar a produção');
-    }
+    } catch (error) {}
   };
 
   const handlePauseProduction = async (jobId: string) => {
     const job = jobs?.find(j => j.id === jobId);
     if (!job) return;
     try {
-      await updateJobOffline(jobId, { status: "paused", operator_id: profile?.id });
+      await updateJobOffline(jobId, { status: "paused" });
       notifyStatusChange(job.client, job.status, "paused");
-    } catch (error) {
-      logger.error('Falha ao pausar produção no quiosque', error, 'KioskPage');
-      toast.error('Não foi possível pausar a produção');
-    }
+    } catch (error) {}
   };
 
   const handleCompleteProduction = (jobId: string) => {
