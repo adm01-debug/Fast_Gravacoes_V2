@@ -20,12 +20,13 @@ interface NavGroupComponentProps {
   isActive: (href: string) => boolean;
   alertCount: number;
   notificationCount: number;
+  packagingOverdueCount?: number;
   openGroups: string[];
   toggleGroup: (id: string) => void;
 }
 
 export const NavGroupComponent = memo(function NavGroupComponent({
-  group, collapsed, isMobile, isActive, alertCount, notificationCount, openGroups, toggleGroup,
+  group, collapsed, isMobile, isActive, alertCount, notificationCount, packagingOverdueCount = 0, openGroups, toggleGroup,
 }: NavGroupComponentProps) {
   const Icon = group.icon;
   const isOpen = openGroups.includes(group.id);
@@ -35,7 +36,8 @@ export const NavGroupComponent = memo(function NavGroupComponent({
     let badgeCount: number | undefined = undefined;
     if (item.href === '/alerts') badgeCount = alertCount;
     if (item.href === '/notifications') badgeCount = notificationCount;
-    
+    if (item.href === '/packaging') badgeCount = packagingOverdueCount;
+
     return {
       ...item,
       badge: (badgeCount !== undefined && badgeCount > 0) ? badgeCount : undefined
@@ -56,17 +58,17 @@ export const NavGroupComponent = memo(function NavGroupComponent({
         variant="ghost"
         onClick={() => toggleGroup(group.id)}
         className={cn(
-          "w-full justify-between gap-3 h-10 px-3 transition-all duration-300 group/btn",
-          "hover:bg-sidebar-accent/50 hover:text-sidebar-foreground hover:pl-4",
-          "text-sidebar-foreground/70",
-          hasActiveItem && "text-sidebar-foreground font-medium bg-sidebar-accent/80 shadow-sm"
+          "w-full justify-between gap-3 h-10 px-3 transition-all duration-500 group/btn",
+          "hover:bg-sidebar-accent hover:text-sidebar-foreground hover:pl-4 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1",
+          "text-sidebar-foreground/70 font-black tracking-[0.2em] uppercase text-[10px] leading-none",
+          hasActiveItem && "text-sidebar-foreground bg-sidebar-accent/50 shadow-sm border-l-2 border-primary/30"
         )}
         aria-expanded={isOpen}
         aria-controls={`nav-group-${group.id}`}
       >
         <div className="flex items-center gap-3">
-          <Icon className={cn("h-4 w-4 shrink-0 transition-transform duration-300 group-hover/btn:scale-110", hasActiveItem && "text-primary drop-shadow-[0_0_8px_hsl(var(--primary)/0.5)]")} />
-          <span className="text-sm">{group.label}</span>
+          <Icon className={cn("h-4 w-4 shrink-0 transition-all duration-500 group-hover/btn:scale-125 group-hover/btn:rotate-6 group-hover/btn:text-primary", hasActiveItem && "text-primary drop-shadow-[0_0_8px_rgba(var(--primary-rgb),0.5)]")} />
+          <span className="text-[10px] font-black tracking-[0.2em] uppercase leading-none">{group.label}</span>
         </div>
         <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
           <ChevronDown className="h-4 w-4 opacity-50" />
