@@ -1,93 +1,35 @@
 // Sound feedback utility for operator interactions
 // Uses Web Audio API for lightweight, no-file-needed sounds
 
-type BrowserAudioWindow = Window & {
-  AudioContext?: typeof AudioContext;
-  webkitAudioContext?: typeof AudioContext;
-};
-
-let audioContext: AudioContext | null = null;
-
-function getAudioContext(): AudioContext | null {
-  if (audioContext) return audioContext;
-  const audioWindow = window as BrowserAudioWindow;
-  const AudioContextClass = audioWindow.AudioContext ?? audioWindow.webkitAudioContext;
-  if (!AudioContextClass) return null;
-  try {
-    const ctx = new AudioContextClass();
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-    audioContext = ctx;
-    return ctx;
-  } catch {
-    return null;
-  }
-}
-
-function currentUserId(): string | null {
-  // O client Supabase persiste a sessão em sessionStorage
-  // (src/integrations/supabase/client.ts) — checa ele PRIMEIRO: um
-  // auth-token velho no localStorage (setup anterior) não pode
-  // sequestrar o userId da sessão ativa.
-  for (const storage of [sessionStorage, localStorage]) {
-    try {
-      for (let i = 0; i < storage.length; i++) {
-        const key = storage.key(i);
-        if (key && /^sb-.*-auth-token$/.test(key)) {
-          const session = JSON.parse(storage.getItem(key) ?? '{}');
-          const id = session?.user?.id ?? session?.currentSession?.user?.id;
-          if (id) return id;
-        }
-      }
-    } catch {
-      // storage indisponível — tenta o próximo
-    }
-  }
-  return null;
-}
-
-/**
- * Respeita o opt-out de sons: lê `soundEnabled` em `user-preferences`
- * (UserPreferencesContext) e `sounds` em `app-settings-<uid>`
- * (SettingsPage). Qualquer um desligado silencia tudo.
- */
-export function isSoundEnabled(): boolean {
-  try {
-    const userId = currentUserId();
-    // 'user-preferences' é chave GLOBAL do navegador — aplicá-la com sessão
-    // ativa vazaria o opt-out de uma conta para outra. Com usuário
-    // identificado vale só `app-settings-<uid>`; a global só vale para
-    // uso anônimo.
-    const prefs = localStorage.getItem('user-preferences');
-    if (!userId && prefs && JSON.parse(prefs).soundEnabled === false) return false;
-    if (userId) {
-      const settings = JSON.parse(localStorage.getItem(`app-settings-${userId}`) ?? '{}');
-      if (settings.sounds === false) return false;
-    }
-  } catch {
-    // storage indisponível — mantém som ligado
-  }
-  return true;
-}
+const AudioContextClass = typeof window !== 'undefined' ? (window.AudioContext || (window as any).webkitAudioContext) : null;
+const audioContext = AudioContextClass ? new AudioContextClass() : null;
 
 function playTone(frequency: number, duration: number, type: OscillatorType = 'sine', volume = 0.15) {
-  if (!isSoundEnabled()) return;
-  const ctx = getAudioContext();
-  if (!ctx) return;
+  if (!audioContext) return;
 
-  const oscillator = ctx.createOscillator();
-  const gainNode = ctx.createGain();
+  try {
+    // Resume context if suspended (browser autoplay policy)
+    if (audioContext.state === 'suspended') {
+      audioContext.resume();
+    }
 
-  oscillator.connect(gainNode);
-  gainNode.connect(ctx.destination);
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
 
-  oscillator.type = type;
-  oscillator.frequency.setValueAtTime(frequency, ctx.currentTime);
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
 
-  gainNode.gain.setValueAtTime(volume, ctx.currentTime);
-  gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
 
-  oscillator.start(ctx.currentTime);
-  oscillator.stop(ctx.currentTime + duration);
+    gainNode.gain.setValueAtTime(volume, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + duration);
+  } catch {
+    // Silently fail if audio is not available
+  }
 }
 
 export const SoundFeedback = {
