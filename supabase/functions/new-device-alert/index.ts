@@ -283,7 +283,7 @@ Deno.serve(async (req) => {
           title: '🔐 Novo Dispositivo Detectado',
           body: `Login detectado de ${browserInfo} em ${osInfo}. IP: ${deviceInfo.ip_address || 'desconhecido'}`,
           data: { 
-            url: '/security',
+            url: '/seguranca',
             type: 'new_device',
             device_id: deviceId
           }
