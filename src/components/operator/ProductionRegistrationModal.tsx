@@ -7,11 +7,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
-import { supabase } from '@/integrations/supabase/client';
 import { uploadOwnedFile } from '@/lib/storage';
+import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
-import { DbJob } from '@/features/jobs';
+import { DbJob, jobsService, JobConflictError } from '@/features/jobs';
+import { compressImage, mapComLimite } from '@/lib/imageCompression';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
@@ -136,27 +137,36 @@ export function ProductionRegistrationModal({
     setIsUploading(true);
 
     try {
-      const uploadedUrls: string[] = [];
-
-      for (const file of Array.from(files)) {
-        // Validação por Magic Bytes (Segurança 10/10)
+      // Etapa 183 (PERF-07): a validacao por magic bytes roda no arquivo ORIGINAL
+      // (e o conteudo que o operador escolheu); so depois a imagem e redimensionada
+      // e recomprimida. E os envios passam a ser simultaneos com teto de 3: eram
+      // em serie, um `await` por foto, e com cinco fotos na rede da fabrica o
+      // operador esperava cinco vezes.
+      const escolhidos = Array.from(files);
+      const validados: File[] = [];
+      for (const file of escolhidos) {
         const validation = await validateFileMagicBytes(file);
         if (!validation.isValid) {
           toast.error(`Arquivo inválido: ${file.name}. ${validation.error}`);
           continue;
         }
-
-        const fileExt = file.name.split('.').pop();
-        const fileName = `${job.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-
-        try {
-          const signedUrl = await uploadOwnedFile('production-photos', fileName, file);
-          uploadedUrls.push(signedUrl);
-        } catch (uploadError) {
-          toast.error(`Erro ao enviar foto: ${file.name}`);
-          continue;
-        }
+        validados.push(file);
       }
+
+      const enviados = await mapComLimite(validados, 3, async (original) => {
+        const paraEnviar = await compressImage(original);
+        const fileExt = paraEnviar.name.split('.').pop();
+        const fileName = `${job.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+        try {
+          // Grava o caminho do objeto: a URL assinada expirava em 30 dias (etapa 021).
+          const upload = await uploadOwnedFile('production-photos', fileName, paraEnviar);
+          return upload.path;
+        } catch {
+          toast.error(`Erro ao enviar foto: ${original.name}`);
+          return null;
+        }
+      });
+      const uploadedUrls = enviados.filter((p): p is string => p !== null);
 
       setPhotos(prev => [...prev, ...uploadedUrls]);
       toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
@@ -206,8 +216,8 @@ export function ProductionRegistrationModal({
 
       // Montar payload com todos os campos desejados
       const rawPayload = {
-        status: 'finished',
-        actual_end_time: new Date().toISOString(),
+        // Etapa 051: status e carimbo de fim ficam com jobsService.updateStatus;
+        // a copia local recarimbava o fim sem a regra de retorno de embalagem.
         lost_pieces: lostPieces,
         notes: finalNotes,
         produced_quantity: producedQuantity,
@@ -217,12 +227,21 @@ export function ProductionRegistrationModal({
       // SANITIZAR: garantir que apenas campos permitidos sejam enviados
       const sanitizedPayload = sanitizeOperatorPayload(rawPayload);
 
-      const { error } = await supabase
-        .from('jobs')
-        .update(sanitizedPayload)
-        .eq('id', job.id);
-
-      if (error) throw error;
+      // Etapa 048 (RN-01) + 051: a finalizacao vai pelo servico, que valida a
+      // transicao contra o status real do banco e carimba inicio/fim; os campos de
+      // producao vao num update comum, sem mexer em status.
+      const { status: _statusIgnorado, ...semStatus } = sanitizedPayload;
+      // Etapa 237 (RN-03): a marca de versao lida com a OS vai na gravacao. Se
+      // outra pessoa (outra aba, o quiosque, o Kanban) concluiu esta OS antes,
+      // a gravacao e recusada em vez de sobrescrever a quantidade e a perda
+      // dela. `updateStatus` carimba a marca nova, por isso a segunda gravacao
+      // usa a marca que ele devolveu, nao a lida no inicio.
+      const comStatus = await jobsService.updateStatus(job.id, 'finished', undefined, {
+        expectedUpdatedAt: job.updated_at,
+      });
+      await jobsService.update(job.id, semStatus as Parameters<typeof jobsService.update>[1], {
+        expectedUpdatedAt: comStatus.updated_at,
+      });
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
@@ -230,6 +249,13 @@ export function ProductionRegistrationModal({
       toast.success('Produção finalizada com sucesso!');
       onOpenChange(false);
     } catch (error) {
+      // Etapa 237: em conflito, recarrega as listas antes de avisar — o operador
+      // ve o numero que a outra pessoa gravou e decide com ele na tela.
+      if (error instanceof JobConflictError) {
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SCHEDULING_DATA });
+      }
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao salvar registro de produção');
     } finally {
       setIsSaving(false);
@@ -411,8 +437,9 @@ export function ProductionRegistrationModal({
                 <div className="grid grid-cols-3 gap-2">
                   {photos.map((photo, index) => (
                     <div key={index} className="relative group aspect-square">
-                      <img
-                        src={photo}
+                      <StoredEvidenceImage
+                        stored={photo}
+                        bucket="production-photos"
                         alt={`Foto ${index + 1}`}
                         className="w-full h-full object-cover rounded-lg border border-border"
                       />
