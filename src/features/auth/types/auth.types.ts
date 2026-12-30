@@ -15,6 +15,11 @@ export interface AuthContextType {
   session: Session | null;
   profile: Profile | null;
   role: AppRole | null;
+  // true quando a leitura do papel falhou/estourou o tempo (rede lenta). E
+  // diferente de "usuário sem papel": o acesso deve oferecer tentar de novo,
+  // não rebaixar a pessoa.
+  roleLoadFailed: boolean;
+  refetchUserData: () => Promise<void>;
   isLoading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null }>;
