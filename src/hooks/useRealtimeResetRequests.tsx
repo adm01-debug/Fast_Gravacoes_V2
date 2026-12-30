@@ -10,9 +10,7 @@ export function useRealtimeResetRequests() {
   const navigate = useNavigate();
   const { confirmIfDirty } = useDirtyGuard();
 
-  // A.10.63: so a criacao de um pedido e "nova solicitacao"; UPDATE/DELETE
-  // (gestor aprovando, expirando) nao podem disparar o aviso de novo pedido.
-  useRealtimeChannel('password-reset-notifications', [{ table: 'password_reset_requests', event: 'INSERT' }], (payload) => {
+  useRealtimeChannel('password-reset-notifications', [{ table: 'password_reset_requests' }], (payload) => {
     if (!isCoordinator && !isManager) return;
     if (!user) return;
     const newRequest = payload.new as {
