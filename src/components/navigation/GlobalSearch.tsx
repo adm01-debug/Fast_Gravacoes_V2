@@ -177,7 +177,7 @@ export function GlobalSearch({
               variant="ghost"
               size="icon"
               aria-label="Limpar busca"
-              className="absolute right-1 top-1/2 -translate-y-1/2"
+              className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7"
               onClick={() => {
                 setQuery("");
                 setResults([]);
@@ -359,7 +359,7 @@ export function CompactSearch({
           size="icon"
           onClick={() => setIsExpanded(false)}
           className="md:hidden"
-         aria-label="Ação">
+        >
           <X className="h-5 w-5" />
         </Button>
       </div>

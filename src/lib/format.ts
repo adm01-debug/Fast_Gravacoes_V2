@@ -20,19 +20,6 @@ export function formatarMoeda(valor: number | null | undefined, opcoes: OpcoesMo
   }).format(numero);
 }
 
-/** Para cartões de resumo: "R$ 850,50", "R$ 1,5 mil", "R$ 2,3 mi". */
-export function formatarMoedaCompacta(valor: number | null | undefined): string {
-  const numero = Number(valor ?? 0);
-  if (!Number.isFinite(numero) || Math.abs(numero) < 1000) return formatarMoeda(numero);
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-    notation: "compact",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 1,
-  }).format(numero);
-}
-
 export function formatarNumero(valor: number | null | undefined, casasDecimais?: number): string {
   const numero = Number(valor ?? 0);
   if (!Number.isFinite(numero)) return "0";
