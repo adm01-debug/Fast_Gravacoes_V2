@@ -35,25 +35,6 @@ interface PathItem {
   type: 'category' | 'reason' | 'job';
 }
 
-interface LossRecord {
-  id: string;
-  quantity: number;
-  loss_type?: string | null;
-  notes?: string | null;
-  job_id: string;
-  job?: { order_number?: string | null; client?: string | null } | null;
-}
-
-interface DrilldownItem {
-  id: string;
-  label: string;
-  sublabel?: string;
-  value: number;
-  type: 'category' | 'reason' | 'job';
-  color: string;
-  icon: React.ComponentType<{ className?: string }>;
-}
-
 export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEELossDrilldownProps) {
   const [path, setPath] = useState<PathItem[]>([]);
   const { losses, isLoading } = useProductionLosses(undefined, filters);
@@ -78,7 +59,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
         label: id === 'quality' ? 'Qualidade' : id === 'performance' ? 'Performance' : 'Disponibilidade',
         value,
         type: 'category' as const,
-        color: id === 'quality' ? 'text-warning' : id === 'performance' ? 'text-blue-500' : 'text-red-500',
+        color: id === 'quality' ? 'text-amber-500' : id === 'performance' ? 'text-blue-500' : 'text-red-500',
         icon: id === 'quality' ? Target : id === 'performance' ? Gauge : Clock
       }));
     }
