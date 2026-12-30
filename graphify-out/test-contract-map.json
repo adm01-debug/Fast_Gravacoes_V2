@@ -1,0 +1,3059 @@
+{
+  "tests": [
+    {
+      "file": "scripts/graphify/tests/test_integration.py",
+      "imports": [
+        {
+          "line": 33,
+          "module": "./math"
+        },
+        {
+          "line": 159,
+          "module": "./schema"
+        },
+        {
+          "line": 160,
+          "module": "../_shared/auth.ts"
+        },
+        {
+          "line": 392,
+          "module": "../math"
+        }
+      ],
+      "contract_mentions": [
+        {
+          "line": 159,
+          "text": "self.write('src/client.test.ts', \"import { schema } from './schema'; import { z } from 'zod';\\n\")"
+        }
+      ]
+    },
+    {
+      "file": "src/components/a11y/ScrollableRegionFocusGuard.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./ScrollableRegionFocusGuard"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/components/calendar/CalendarTimeline.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "@/components/ui/tooltip"
+        },
+        {
+          "line": 5,
+          "module": "./CalendarTimeline"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/components/dashboard/AlertScheduleModal.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "react"
+        },
+        {
+          "line": 4,
+          "module": "./AlertScheduleModal"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/components/error/StackTrace.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./StackTrace"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/components/jobs/JobDetailsModal.cancel.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "react"
+        },
+        {
+          "line": 94,
+          "module": "./JobDetailsModal"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/components/logistics/EditShipmentModal.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "react"
+        },
+        {
+          "line": 41,
+          "module": "./EditShipmentModal"
+        },
+        {
+          "line": 42,
+          "module": "@/features/inventory"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/components/settings/TwoFactorSetup.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@testing-library/user-event"
+        },
+        {
+          "line": 41,
+          "module": "./TwoFactorSetup"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/components/ui/micro-interactions.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./micro-interactions"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/components/ui/resizable.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./resizable"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/components/ui/scroll-area.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./scroll-area"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/contexts/ReauthContext.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@testing-library/user-event"
+        },
+        {
+          "line": 4,
+          "module": "./ReauthContext"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/admin/components/audit/AuditEntryCard.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./AuditEntryCard"
+        },
+        {
+          "line": 4,
+          "module": "@/lib/schemas/auditLog"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./EdgeHealthCard"
+        },
+        {
+          "line": 4,
+          "module": "@/features/admin/hooks/useEdgeHealthHistory"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/admin/components/monitoring/SystemMetricsCard.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./SystemMetricsCard"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/admin/components/security/CspViolationsPanel.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./CspViolationsPanel"
+        },
+        {
+          "line": 7,
+          "module": "@/features/admin/hooks/useCspViolationReports"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/admin/components/security/LoginLockoutsPanel.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./LoginLockoutsPanel"
+        },
+        {
+          "line": 4,
+          "module": "@/features/admin/hooks/useLoginLockouts"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/admin/components/security/MFASettings.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./MFASettings"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/admin/components/security/SecurityOverviewCard.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./SecurityOverviewCard"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/admin/hooks/useCronHealthHistory.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@/features/admin/hooks/useCronHealthHistory"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/admin/hooks/useCronP95Daily.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "./useCronP95Daily"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 10,
+          "module": "./useCspViolationReports"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 9,
+          "module": "@/features/admin/hooks/useEdgeHealthHistory"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/admin/hooks/useLoginLockouts.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 5,
+          "module": "./useLoginLockouts"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/admin/hooks/useSystemMetrics.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 5,
+          "module": "./useSystemMetrics"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/admin/hooks/useSystemStatusSummary.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 7,
+          "module": "./useSystemStatusSummary"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/analytics/components/bi/BIStatCard.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./BIStatCard"
+        },
+        {
+          "line": 4,
+          "module": "lucide-react"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/analytics/components/efficiency/SequencingTab.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./SequencingTab"
+        },
+        {
+          "line": 4,
+          "module": "@/features/jobs"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/analytics/hooks/useEnergy.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 5,
+          "module": "./useEnergy"
+        },
+        {
+          "line": 6,
+          "module": "@/integrations/supabase/client"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/analytics/hooks/useExecutiveDashboard.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "./useExecutiveDashboard"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/analytics/hooks/useKPIAlerts.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 5,
+          "module": "./useKPIAlerts"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/analytics/hooks/useKPIs.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 5,
+          "module": "./useKPIs"
+        },
+        {
+          "line": 6,
+          "module": "@/lib/dateUtils"
+        },
+        {
+          "line": 7,
+          "module": "@/features/jobs"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/analytics/hooks/useOEE.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@/features/production"
+        },
+        {
+          "line": 4,
+          "module": "@/features/jobs"
+        },
+        {
+          "line": 5,
+          "module": "@/features/admin"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/analytics/hooks/useRealtimeConnection.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./useRealtimeConnection"
+        },
+        {
+          "line": 4,
+          "module": "@/integrations/supabase/client"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/auth/components/AuthProvider.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "./AuthProvider"
+        },
+        {
+          "line": 5,
+          "module": "../hooks/useAuth"
+        },
+        {
+          "line": 6,
+          "module": "@/integrations/supabase/client"
+        },
+        {
+          "line": 7,
+          "module": "react"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/auth/hooks/useAuthenticatorAssuranceLevel.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./useAuthenticatorAssuranceLevel"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/auth/hooks/useMFA.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 24,
+          "module": "./useMFA"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/auth/hooks/useRBAC.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "react"
+        },
+        {
+          "line": 4,
+          "module": "./useRBAC"
+        },
+        {
+          "line": 5,
+          "module": "@/integrations/supabase/client"
+        },
+        {
+          "line": 43,
+          "module": "../index"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/auth/services/authService.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 13,
+          "module": "./authService"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/auth/types/admin_bypass.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "./auth.types"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/inventory/hooks/useInventory.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 21,
+          "module": "./useInventory"
+        },
+        {
+          "line": 22,
+          "module": "@/integrations/supabase/client"
+        },
+        {
+          "line": 23,
+          "module": "@/features/auth"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/inventory/hooks/useLogistics.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 14,
+          "module": "./useLogistics"
+        },
+        {
+          "line": 15,
+          "module": "@/integrations/supabase/client"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/inventory/hooks/useTraceability.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 23,
+          "module": "./useTraceability"
+        },
+        {
+          "line": 24,
+          "module": "@/integrations/supabase/client"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/inventory/services/traceabilityService.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 7,
+          "module": "./traceabilityService"
+        },
+        {
+          "line": 8,
+          "module": "@/integrations/supabase/client"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/jobs/hooks/useDragDrop.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@dnd-kit/core"
+        },
+        {
+          "line": 4,
+          "module": "./useDailyDragDrop"
+        },
+        {
+          "line": 5,
+          "module": "./useWeeklyDragDrop"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/jobs/hooks/useJobs.realtime.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 5,
+          "module": "@/test/realtimeMock"
+        },
+        {
+          "line": 6,
+          "module": "@/test/assertNonNull"
+        },
+        {
+          "line": 32,
+          "module": "./useJobs"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/jobs/hooks/useSchedulingConflicts.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 15,
+          "module": "./useSchedulingConflicts"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/jobs/hooks/useSchedulingData.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 46,
+          "module": "./useSchedulingData"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/jobs/hooks/useSmartSequencingWithActions.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 42,
+          "module": "./useSmartSequencingWithActions"
+        },
+        {
+          "line": 43,
+          "module": "@/lib/dateUtils"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/jobs/hooks/useTechniques.realtime.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 5,
+          "module": "@/test/realtimeMock"
+        },
+        {
+          "line": 6,
+          "module": "@/test/assertNonNull"
+        },
+        {
+          "line": 23,
+          "module": "./useTechniques"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/jobs/hooks/useTechniques.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 22,
+          "module": "./useTechniques"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/jobs/services/jobsService.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "./jobsService"
+        },
+        {
+          "line": 3,
+          "module": "@/integrations/supabase/client"
+        },
+        {
+          "line": 4,
+          "module": "./jobsService"
+        },
+        {
+          "line": 5,
+          "module": "@/lib/logger"
+        }
+      ],
+      "contract_mentions": [
+        {
+          "line": 127,
+          "text": "it('mantém produced_quantity e lost_pieces depois da validação do schema', async () => {"
+        }
+      ]
+    },
+    {
+      "file": "src/features/jobs/services/jobStateMachine.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 6,
+          "module": "./jobStateMachine"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/jobs/services/scheduling.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "./scheduling"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/jobs/types/job.schema.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "./job.schema"
+        }
+      ],
+      "contract_mentions": [
+        {
+          "line": 2,
+          "text": "import { jobSchema, jobFormSchema } from './job.schema';"
+        },
+        {
+          "line": 56,
+          "text": "it('o schema do formulario segue descartando os campos fora do contrato', () => {"
+        }
+      ]
+    },
+    {
+      "file": "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "./TPMNotificationLogs"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/notifications/hooks/useNotifications.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./useNotifications"
+        },
+        {
+          "line": 4,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 5,
+          "module": "react"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/notifications/hooks/useTPMNotifications.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./useTPMNotifications"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/production/hooks/useMachines.realtime.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 5,
+          "module": "@/test/realtimeMock"
+        },
+        {
+          "line": 6,
+          "module": "@/test/assertNonNull"
+        },
+        {
+          "line": 23,
+          "module": "./useMachines"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/production/hooks/useMachines.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 22,
+          "module": "./useMachines"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/production/hooks/useOperatorProductivity.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./useOperatorProductivity"
+        },
+        {
+          "line": 4,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 5,
+          "module": "react"
+        },
+        {
+          "line": 6,
+          "module": "@/features/jobs"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/features/production/services/oeeCalculations.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "./oeeCalculations"
+        },
+        {
+          "line": 3,
+          "module": "@/features/jobs"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/hooks/technical-sheets/useRegisterSheetView.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./useRegisterSheetView"
+        },
+        {
+          "line": 4,
+          "module": "@/integrations/supabase/client"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/hooks/use-modal-param.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "react-router-dom"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 5,
+          "module": "./use-modal-param"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/hooks/use-overflowing.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./use-overflowing"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/hooks/use-smart-back.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "react-router-dom"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 5,
+          "module": "./use-smart-back"
+        },
+        {
+          "line": 6,
+          "module": "@/lib/navHistory"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/hooks/useOfflineSync.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./useOfflineSync"
+        },
+        {
+          "line": 4,
+          "module": "@/integrations/supabase/client"
+        },
+        {
+          "line": 5,
+          "module": "@/lib/offline/offlineQueue"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/lib/calendarExports.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@/features/jobs"
+        },
+        {
+          "line": 27,
+          "module": "./calendarExports"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/lib/csvSafety.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "./csvSafety"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/lib/dateUtils.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "./dateUtils"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/lib/excel.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 6,
+          "module": "./excel"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/lib/excelExport.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@/features/analytics/hooks/useExecutiveDashboard"
+        },
+        {
+          "line": 3,
+          "module": "@/lib/excel"
+        },
+        {
+          "line": 8,
+          "module": "./excelExport"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/lib/logger.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 13,
+          "module": "./logger"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/lib/oeeExport.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 24,
+          "module": "./oeeExport"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/lib/offlineStorage.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "./offlineStorage"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/lib/pdfExport.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@/features/analytics/hooks/useExecutiveDashboard"
+        },
+        {
+          "line": 40,
+          "module": "./pdfExport"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/lib/queryConfig.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "./queryConfig"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/lib/schemas/auditLog.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "./auditLog"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/lib/spcExport.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@/features/analytics/hooks/useSPC"
+        },
+        {
+          "line": 29,
+          "module": "./spcExport"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/lib/utils.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "./utils"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/pages/AdminTelemetriaPage.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./AdminTelemetriaPage"
+        },
+        {
+          "line": 4,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 5,
+          "module": "react-router-dom"
+        },
+        {
+          "line": 6,
+          "module": "react"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/pages/AuthPage.mfaBlocked.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "react-router-dom"
+        },
+        {
+          "line": 4,
+          "module": "react-helmet-async"
+        },
+        {
+          "line": 5,
+          "module": "react"
+        },
+        {
+          "line": 6,
+          "module": "./AuthPage"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/pages/InventoryPage.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "./InventoryPage"
+        },
+        {
+          "line": 4,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 5,
+          "module": "react-router-dom"
+        },
+        {
+          "line": 6,
+          "module": "react-helmet-async"
+        },
+        {
+          "line": 7,
+          "module": "react"
+        },
+        {
+          "line": 8,
+          "module": "@/features/inventory"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/pages/KanbanBoard.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 103,
+          "module": "./KanbanBoard"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/pages/LogisticsPage.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "react"
+        },
+        {
+          "line": 4,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 5,
+          "module": "react-router-dom"
+        },
+        {
+          "line": 6,
+          "module": "react-helmet-async"
+        },
+        {
+          "line": 63,
+          "module": "./LogisticsPage"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/pages/NotificationsPage.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "react"
+        },
+        {
+          "line": 4,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 110,
+          "module": "./NotificationsPage"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/pages/PendingQueue.test.tsx",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 3,
+          "module": "@tanstack/react-query"
+        },
+        {
+          "line": 4,
+          "module": "react"
+        },
+        {
+          "line": 5,
+          "module": "./PendingQueue"
+        },
+        {
+          "line": 6,
+          "module": "@/features/jobs/lib/pending-queue"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/assertNonNull.ts",
+      "imports": [],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/authFlow.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 52,
+          "module": "@/features/auth/services/authService"
+        },
+        {
+          "line": 108,
+          "module": "@/lib/rateLimiter"
+        },
+        {
+          "line": 109,
+          "module": "@/lib/rateLimiter"
+        },
+        {
+          "line": 129,
+          "module": "@/lib/validation"
+        }
+      ],
+      "contract_mentions": [
+        {
+          "line": 127,
+          "text": "// ── Validation — Zod schemas ───────────────────────────────"
+        }
+      ]
+    },
+    {
+      "file": "src/test/circuitBreaker.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@/lib/circuitBreaker"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/circuitBreakerAdvanced.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@/lib/circuitBreaker"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/cspSync.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "fs"
+        },
+        {
+          "line": 3,
+          "module": "path"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/dateUtils.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@/lib/dateUtils"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/deno-modules.d.ts",
+      "imports": [
+        {
+          "line": 5,
+          "module": "zod"
+        }
+      ],
+      "contract_mentions": [
+        {
+          "line": 4,
+          "text": "declare module 'npm:zod' {"
+        },
+        {
+          "line": 5,
+          "text": "export * from 'zod';"
+        }
+      ]
+    },
+    {
+      "file": "src/test/erpApiContracts.test.ts",
+      "imports": [
+        {
+          "line": 6,
+          "module": "vitest"
+        },
+        {
+          "line": 15,
+          "module": "../../supabase/functions/_shared/contracts"
+        }
+      ],
+      "contract_mentions": [
+        {
+          "line": 207,
+          "text": "// ── Response schema validation ────────────────────────────────────────────"
+        },
+        {
+          "line": 208,
+          "text": "describe('ERP Job Response — schema compliance', () => {"
+        },
+        {
+          "line": 227,
+          "text": "describe('ERP List Response — schema compliance', () => {"
+        }
+      ]
+    },
+    {
+      "file": "src/test/errorHandling.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 12,
+          "module": "@/lib/errorHandling"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/exportRegression.test.ts",
+      "imports": [
+        {
+          "line": 6,
+          "module": "vitest"
+        },
+        {
+          "line": 10,
+          "module": "@/hooks/utils/inventoryExport"
+        },
+        {
+          "line": 11,
+          "module": "@/lib/oeeExport"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/exportSimulation.test.ts",
+      "imports": [
+        {
+          "line": 6,
+          "module": "vitest"
+        },
+        {
+          "line": 10,
+          "module": "@/hooks/utils/inventoryExport"
+        },
+        {
+          "line": 11,
+          "module": "@/lib/oeeExport"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/i18nRuntime.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "react"
+        },
+        {
+          "line": 3,
+          "module": "@testing-library/react"
+        },
+        {
+          "line": 4,
+          "module": "react-i18next"
+        },
+        {
+          "line": 5,
+          "module": "@/i18n"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/internalRoutinesContracts.test.ts",
+      "imports": [
+        {
+          "line": 10,
+          "module": "vitest"
+        },
+        {
+          "line": 12,
+          "module": "../../supabase/functions/_shared/checkStatus"
+        },
+        {
+          "line": 16,
+          "module": "../../supabase/functions/_shared/operationalDay"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/jobsService.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@/features/jobs/services/jobsService"
+        },
+        {
+          "line": 59,
+          "module": "@/integrations/supabase/client"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/jobStateMachine.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 6,
+          "module": "@/features/jobs/services/jobStateMachine"
+        },
+        {
+          "line": 7,
+          "module": "@/features/jobs/services/jobsService"
+        }
+      ],
+      "contract_mentions": [
+        {
+          "line": 141,
+          "text": "// No JobStatus in the current schema is fully terminal anymore (`finished`"
+        }
+      ]
+    },
+    {
+      "file": "src/test/loadStress.test.ts",
+      "imports": [
+        {
+          "line": 7,
+          "module": "vitest"
+        },
+        {
+          "line": 8,
+          "module": "@/lib/rateLimiter"
+        },
+        {
+          "line": 9,
+          "module": "@/lib/circuitBreaker"
+        },
+        {
+          "line": 10,
+          "module": "@/lib/sanitize"
+        },
+        {
+          "line": 15,
+          "module": "@/lib/retryWithBackoff"
+        },
+        {
+          "line": 16,
+          "module": "zod"
+        }
+      ],
+      "contract_mentions": [
+        {
+          "line": 16,
+          "text": "import { z } from 'zod';"
+        },
+        {
+          "line": 18,
+          "text": "// ── WebhookPayload schema (inline) ────────────────────────────────────────"
+        },
+        {
+          "line": 19,
+          "text": "const WebhookPayloadSchema = z.object({"
+        },
+        {
+          "line": 20,
+          "text": "source: z.enum(['bitrix24', 'stripe', 'external_system']),"
+        },
+        {
+          "line": 21,
+          "text": "event: z.string().min(1),"
+        },
+        {
+          "line": 22,
+          "text": "data: z.record(z.string(), z.any()),"
+        },
+        {
+          "line": 23,
+          "text": "timestamp: z.string().datetime().optional(),"
+        },
+        {
+          "line": 160,
+          "text": "// ── Webhook schema validation under load ─────────────────────────────────"
+        },
+        {
+          "line": 161,
+          "text": "describe('Load — webhook schema 5000 validations', () => {"
+        }
+      ]
+    },
+    {
+      "file": "src/test/oeeCalculations.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@/features/production/services/oeeCalculations"
+        },
+        {
+          "line": 3,
+          "module": "@/features/jobs"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/offlineStorage.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 49,
+          "module": "@/lib/sanitize"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/queryConfig.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 12,
+          "module": "@/lib/queryConfig"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/rateLimiter.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@/lib/rateLimiter"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/rateLimiterAdvanced.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@/lib/rateLimiter"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/realtimeMock.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "./realtimeMock"
+        }
+      ],
+      "contract_mentions": [
+        {
+          "line": 5,
+          "text": "on: (event: string, filter: { event?: string; schema?: string; table?: string }, cb: (p: unknown) => void) => RealtimeChannel;"
+        },
+        {
+          "line": 14,
+          "text": ".on('postgres_changes', { event: '*', schema: 'public', table: 'jobs' }, () => {})"
+        },
+        {
+          "line": 27,
+          "text": ".on('postgres_changes', { event: '*', schema: 'public', table: 'jobs' }, jobsCb)"
+        }
+      ]
+    },
+    {
+      "file": "src/test/realtimeMock.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        }
+      ],
+      "contract_mentions": [
+        {
+          "line": 4,
+          "text": "type Filter = { event?: string; schema?: string; table?: string };"
+        }
+      ]
+    },
+    {
+      "file": "src/test/retryBackoffAdvanced.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@/lib/retryWithBackoff"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/retryWithBackoff.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@/lib/retryWithBackoff"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/sanitize.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 8,
+          "module": "@/lib/sanitize"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/setup.ts",
+      "imports": [],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/simulationAggregation.test.ts",
+      "imports": [
+        {
+          "line": 5,
+          "module": "vitest"
+        },
+        {
+          "line": 11,
+          "module": "@/lib/simulation"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/utils.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@/lib/utils"
+        },
+        {
+          "line": 3,
+          "module": "@/lib/dateUtils"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "src/test/validation.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "zod"
+        },
+        {
+          "line": 3,
+          "module": "@/lib/validation"
+        }
+      ],
+      "contract_mentions": [
+        {
+          "line": 2,
+          "text": "import { z } from 'zod';"
+        },
+        {
+          "line": 5,
+          "text": "const UserSchema = z.object({"
+        },
+        {
+          "line": 6,
+          "text": "id: z.string().uuid(),"
+        },
+        {
+          "line": 7,
+          "text": "name: z.string().min(1),"
+        },
+        {
+          "line": 8,
+          "text": "age: z.number().positive().int(),"
+        },
+        {
+          "line": 9,
+          "text": "email: z.string().email(),"
+        }
+      ]
+    },
+    {
+      "file": "src/test/webhookFuzz.test.ts",
+      "imports": [
+        {
+          "line": 6,
+          "module": "vitest"
+        },
+        {
+          "line": 13,
+          "module": "../../supabase/functions/_shared/contracts"
+        }
+      ],
+      "contract_mentions": [
+        {
+          "line": 109,
+          "text": "// ── ERP PATCH: strict schema rejects unknown keys ─────────────────────────"
+        },
+        {
+          "line": 110,
+          "text": "describe('Fuzz — ERP PATCH strict schema (mass assignment protection)', () => {"
+        }
+      ]
+    },
+    {
+      "file": "src/test/webhookSimulation.test.ts",
+      "imports": [
+        {
+          "line": 6,
+          "module": "vitest"
+        },
+        {
+          "line": 7,
+          "module": "zod"
+        },
+        {
+          "line": 10,
+          "module": "../../supabase/functions/_shared/contracts"
+        }
+      ],
+      "contract_mentions": [
+        {
+          "line": 7,
+          "text": "import { z } from 'zod';"
+        },
+        {
+          "line": 12,
+          "text": "type WebhookPayload = z.infer<typeof WebhookPayloadSchema>;"
+        },
+        {
+          "line": 245,
+          "text": "it('successful response conforms to response schema', () => {"
+        }
+      ]
+    },
+    {
+      "file": "src/test/zodResolver.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "vitest"
+        },
+        {
+          "line": 2,
+          "module": "@hookform/resolvers/zod"
+        },
+        {
+          "line": 3,
+          "module": "zod"
+        }
+      ],
+      "contract_mentions": [
+        {
+          "line": 2,
+          "text": "import { zodResolver } from '@hookform/resolvers/zod';"
+        },
+        {
+          "line": 3,
+          "text": "import { z } from 'zod';"
+        },
+        {
+          "line": 6,
+          "text": "// zod v4 — o resolver deixava de popular `errors` e TODA mensagem de"
+        },
+        {
+          "line": 8,
+          "text": "// avisar). Este teste falha se o par resolver/zod voltar a ficar incompativel."
+        },
+        {
+          "line": 9,
+          "text": "const schema = z.object({"
+        },
+        {
+          "line": 10,
+          "text": "order_number: z.string().min(1, 'Numero da OS e obrigatorio').trim(),"
+        },
+        {
+          "line": 11,
+          "text": "priority: z.string().default('medium'),"
+        },
+        {
+          "line": 12,
+          "text": "quantity: z.coerce.number().int().positive('Quantidade deve ser positiva'),"
+        },
+        {
+          "line": 15,
+          "text": "describe('zodResolver + zod v4', () => {"
+        },
+        {
+          "line": 17,
+          "text": "const resolver = zodResolver(schema);"
+        },
+        {
+          "line": 28,
+          "text": "const resolver = zodResolver(schema);"
+        }
+      ]
+    },
+    {
+      "file": "supabase/functions/_shared/auth.test.ts",
+      "imports": [
+        {
+          "line": 3,
+          "module": "https://deno.land/std@0.224.0/assert/mod.ts"
+        },
+        {
+          "line": 12,
+          "module": "./auth.ts"
+        },
+        {
+          "line": 112,
+          "module": "./auth.ts"
+        },
+        {
+          "line": 160,
+          "module": "./auth.ts"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "supabase/functions/_shared/contracts.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "https://deno.land/std@0.224.0/testing/asserts.ts"
+        },
+        {
+          "line": 6,
+          "module": "./contracts.ts"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "supabase/functions/_shared/cors.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "https://deno.land/std@0.224.0/assert/mod.ts"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "supabase/functions/_shared/cronAuth.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "https://deno.land/std@0.224.0/assert/mod.ts"
+        },
+        {
+          "line": 2,
+          "module": "./cronAuth.ts"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "supabase/functions/_shared/emailDelivery.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "https://deno.land/std@0.224.0/assert/mod.ts"
+        },
+        {
+          "line": 10,
+          "module": "./emailDelivery.ts"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "supabase/functions/_shared/logger.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "https://deno.land/std@0.224.0/assert/mod.ts"
+        },
+        {
+          "line": 2,
+          "module": "./logger.ts"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "supabase/functions/_shared/rateLimit.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "https://deno.land/std@0.224.0/assert/mod.ts"
+        },
+        {
+          "line": 2,
+          "module": "./rateLimit.ts"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "supabase/functions/_shared/webpushEncrypt.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "./webpushEncrypt.ts"
+        },
+        {
+          "line": 2,
+          "module": "https://deno.land/std@0.224.0/assert/mod.ts"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "supabase/functions/external-db-bridge/index.test.ts",
+      "imports": [
+        {
+          "line": 12,
+          "module": "https://deno.land/std@0.224.0/assert/mod.ts"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "supabase/functions/webhook-handler/index.test.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "https://deno.land/std@0.224.0/testing/asserts.ts"
+        },
+        {
+          "line": 2,
+          "module": "./index.ts"
+        },
+        {
+          "line": 3,
+          "module": "../_shared/test-utils.ts"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/accessibility.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "@axe-core/playwright"
+        },
+        {
+          "line": 3,
+          "module": "./helpers/e2e-setup"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/admin.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "./helpers/e2e-setup"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/auth.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "./helpers/e2e-setup"
+        },
+        {
+          "line": 3,
+          "module": "./helpers/credentials"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/critical-flows.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "./helpers/e2e-setup"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/dashboard.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "./helpers/e2e-setup"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/error-states.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/inventory-intelligence.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "./helpers/e2e-setup"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/inventory-stability.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "./helpers/e2e-setup"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/jobs.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "./helpers/e2e-setup"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/logistics.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "./helpers/e2e-setup"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/maintenance.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "./helpers/e2e-setup"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/navigation.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "./helpers/e2e-setup"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/offline.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "./helpers/e2e-setup"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/packaging.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "./helpers/e2e-setup"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/production.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "./helpers/e2e-setup"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/rotas-protegidas.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/simulation.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "./helpers/e2e-setup"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/system-status.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "./helpers/e2e-setup"
+        }
+      ],
+      "contract_mentions": []
+    },
+    {
+      "file": "tests/e2e/visual-regression.spec.ts",
+      "imports": [
+        {
+          "line": 1,
+          "module": "@playwright/test"
+        },
+        {
+          "line": 2,
+          "module": "./helpers/e2e-setup"
+        }
+      ],
+      "contract_mentions": []
+    }
+  ],
+  "limitation": "Somente imports e referências explícitas. Não calcula cobertura, não prova execução e não associa import relativo a módulo sem resolução AST."
+}

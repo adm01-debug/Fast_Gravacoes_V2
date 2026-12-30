@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_supabase_migrations_20260719200000_scope_sensitive_reads_to_active_roles_sql", "label": "20260719200000_scope_sensitive_reads_to_active_roles.sql", "file_type": "code", "source_file": "supabase/migrations/20260719200000_scope_sensitive_reads_to_active_roles.sql", "source_location": null}], "edges": []}
