@@ -3,7 +3,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Calendar, GripVertical, AlertCircle, ArrowUp, ArrowDown, Minus, Clock, Play, Pause, CheckCircle2, MessageSquare, ChevronRight } from 'lucide-react';
+import { Calendar, GripVertical, AlertCircle, ArrowUp, ArrowDown, Minus, Play, Pause, CheckCircle2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { parseDateOnly } from '@/lib/dateUtils';
 import { DbJob, DbTechnique, DbMachine } from '@/features/jobs';
@@ -51,7 +51,7 @@ function getDeadlineInfo(job: DbJob): { label: string; isOverdue: boolean; color
 }
 
 export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 'expanded', isSelected, onSelect, onQuickAction }: DraggableJobCardProps) {
-  const { isAvailable, lowStockItems, outOfStockItems } = useJobInventoryCheck(job.technique_id);
+  const { lowStockItems, outOfStockItems } = useJobInventoryCheck(job.technique_id);
 
   const {
     attributes,
@@ -86,6 +86,8 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         ref={setNodeRef}
         role="button"
         tabIndex={0}
+        // Deep-link `?focus=<jobId>` (busca global) precisa deste atributo.
+        data-focus-id={job.id}
         aria-label={`Abrir job ${job.order_number} - ${job.client}`}
         className={cn(
           "flex items-center gap-2 px-2 py-1.5 rounded-md border border-l-2 cursor-pointer transition-all",
@@ -152,6 +154,7 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
       ref={setNodeRef}
       role="button"
       tabIndex={0}
+      data-focus-id={job.id}
       aria-label={`Abrir job ${job.order_number} - ${job.client}`}
       style={{
         ...style,
@@ -176,7 +179,7 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
       }}
     >
       {/* Background Glow Effect */}
-      <div 
+      <div
         className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none"
         style={{ background: `radial-gradient(circle at 50% 0%, ${technique?.color || 'var(--primary)'}, transparent 70%)` }}
       />
