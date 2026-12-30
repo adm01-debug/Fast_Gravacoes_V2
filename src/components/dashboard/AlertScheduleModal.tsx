@@ -74,14 +74,11 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
   const machineOccupancy = useMemo(() => {
     if (!scheduleDate) return {};
     const WORK_DAY_MINUTES = 13 * 60;
-    const occupancy: Record<string, { occupiedMinutes: number; jobCount: number; plannedOnlyCount: number; percentage: number }> = {};
+    const occupancy: Record<string, { occupiedMinutes: number; jobCount: number; percentage: number }> = {};
     availableMachines.forEach(machine => {
       const machineJobs = jobs.filter(job => job.machine_id === machine.id && job.scheduled_date === scheduleDate && MACHINE_BLOCKING_STATUSES.includes(job.status));
-      // Só o que tem hora de início reserva tempo na máquina; OS sem início entram
-      // como carga planejada e não podem inflar o percentual de ocupação.
-      const reservedJobs = machineJobs.filter(job => job.start_time);
-      const occupiedMinutes = reservedJobs.reduce((total, job) => total + job.estimated_duration, 0);
-      occupancy[machine.id] = { occupiedMinutes, jobCount: reservedJobs.length, plannedOnlyCount: machineJobs.length - reservedJobs.length, percentage: Math.min(100, Math.round((occupiedMinutes / WORK_DAY_MINUTES) * 100)) };
+      const occupiedMinutes = machineJobs.reduce((total, job) => total + job.estimated_duration, 0);
+      occupancy[machine.id] = { occupiedMinutes, jobCount: machineJobs.length, percentage: Math.min(100, Math.round((occupiedMinutes / WORK_DAY_MINUTES) * 100)) };
     });
     return occupancy;
   }, [availableMachines, jobs, scheduleDate]);
@@ -104,7 +101,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
 
   const machineScheduledJobs = useMemo(() => {
     if (!selectedMachineId || !scheduleDate) return [];
-    return jobs.filter(job => job.machine_id === selectedMachineId && job.scheduled_date === scheduleDate && job.start_time && MACHINE_BLOCKING_STATUSES.includes(job.status))
+    return jobs.filter(job => job.machine_id === selectedMachineId && job.scheduled_date === scheduleDate && MACHINE_BLOCKING_STATUSES.includes(job.status))
       .map(job => { const startMinutes = timeToMinutes(job.start_time); const endMinutes = jobEndMinutes(job); return { ...job, endTime: minutesToTime(endMinutes), endMinutes, startMinutes }; })
       .sort((a, b) => a.startMinutes - b.startMinutes);
   }, [selectedMachineId, scheduleDate, jobs]);
@@ -138,20 +135,15 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
 
   const handleSubmit = async () => {
     if (!selectedJob || !scheduleDate) { toast.error('Selecione uma data'); return; }
-    const endMinutes = timeToMinutes(startTime) + selectedJob.estimated_duration;
-    if (endMinutes >= 24 * 60) {
-      toast.error('A OS passaria da meia-noite; escolha um inicio mais cedo ou divida a producao');
-      return;
-    }
     setIsSubmitting(true);
     try {
-      const endTime = minutesToTime(endMinutes);
+      const endTime = minutesToTime(timeToMinutes(startTime) + selectedJob.estimated_duration);
       const { error } = await supabase.from('jobs').update({ scheduled_date: scheduleDate, start_time: startTime, end_time: endTime, status: 'scheduled', machine_id: selectedMachineId || null }).eq('id', selectedJob.id);
       if (error) throw error;
       toast.success('Job agendado com sucesso!');
       onOpenChange(false);
       onScheduled();
-    } catch (err) { const message = (err as { message?: string } | null)?.message; toast.error(message || 'Erro ao agendar job'); } finally { setIsSubmitting(false); }
+    } catch (err) { toast.error(err instanceof Error && err.message ? err.message : 'Erro ao agendar job'); } finally { setIsSubmitting(false); }
   };
 
   const handleOpenOptimization = () => {
@@ -197,7 +189,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                           availableMachines.map(machine => {
                             const occ = machineOccupancy[machine.id] || { percentage: 0 };
                             const occColor = occ.percentage >= 80 ? 'bg-destructive' : occ.percentage >= 50 ? 'bg-status-delayed' : 'bg-status-ready';
-                            return (<SelectItem key={machine.id} value={machine.id}><div className="flex items-center justify-between gap-3 w-full"><div className="flex items-center gap-2"><Settings2 className="w-3 h-3 text-muted-foreground" /><span>{machine.code} - {machine.name}</span></div><div className="flex items-center gap-2"><div className="w-16 h-2 bg-secondary rounded-full overflow-hidden"><div className={cn("h-full rounded-full transition-all", occColor)} style={{ width: `${occ.percentage}%` }} /></div><span className="text-xs text-muted-foreground min-w-[3ch]" title={occ.plannedOnlyCount > 0 ? `${occ.plannedOnlyCount} OS sem horario de inicio (carga planejada, nao reservada)` : undefined}>{occ.percentage}%</span>{occ.plannedOnlyCount > 0 && <span className="text-[10px] text-muted-foreground" aria-label={`${occ.plannedOnlyCount} OS sem horario`}>+{occ.plannedOnlyCount}</span>}</div></div></SelectItem>);
+                            return (<SelectItem key={machine.id} value={machine.id}><div className="flex items-center justify-between gap-3 w-full"><div className="flex items-center gap-2"><Settings2 className="w-3 h-3 text-muted-foreground" /><span>{machine.code} - {machine.name}</span></div><div className="flex items-center gap-2"><div className="w-16 h-2 bg-secondary rounded-full overflow-hidden"><div className={cn("h-full rounded-full transition-all", occColor)} style={{ width: `${occ.percentage}%` }} /></div><span className="text-xs text-muted-foreground min-w-[3ch]">{occ.percentage}%</span></div></div></SelectItem>);
                           })
                         )}
                       </SelectContent>
@@ -215,7 +207,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                         {machineScheduledJobs.map(job => {
                           const selStart = startTime ? parseInt(startTime.split(':')[0], 10) * 60 + parseInt(startTime.split(':')[1], 10) : 0;
                           const selEnd = selStart + (selectedJob?.estimated_duration || 0);
-                          const isConflicting = startTime && selStart < job.endMinutes && selEnd > job.startMinutes;
+                          const isConflicting = startTime && selStart < job.startMinutes + job.estimated_duration && selEnd > job.startMinutes;
                           return (<div key={job.id} className={cn("flex items-center gap-2 p-2 rounded-md text-xs transition-colors", isConflicting ? "bg-destructive/15 border border-destructive/40" : "bg-secondary/50 border border-border/20")}>
                             <Clock className={cn("w-3.5 h-3.5 shrink-0", isConflicting ? "text-destructive" : "text-muted-foreground")} />
                             <span className={cn("font-mono font-medium", isConflicting ? "text-destructive" : "text-foreground")}>{job.start_time || '--:--'} - {job.endTime}</span>
@@ -244,7 +236,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
               {conflicts.length > 0 && (
                 <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg">
                   <div className="flex items-center gap-2 text-destructive mb-2"><AlertCircle className="w-4 h-4" /><span className="font-medium text-sm">{conflicts.length} conflito{conflicts.length > 1 ? 's' : ''}</span></div>
-                  <div className="space-y-2">{conflicts.map(c => (<div key={c.id} className="text-xs text-muted-foreground"><span className="font-medium text-foreground">{c.order_number}</span>{' - '}{c.client}{c.start_time && (<span className="text-destructive/80">{' '}({c.start_time} - {minutesToTime(jobEndMinutes(c))})</span>)}</div>))}</div>
+                  <div className="space-y-2">{conflicts.map(c => (<div key={c.id} className="text-xs text-muted-foreground"><span className="font-medium text-foreground">{c.order_number}</span>{' - '}{c.client}{c.start_time && (<span className="text-destructive/80">{' '}({c.start_time} - {(() => { const [h, m] = (c.start_time ?? "00:00").split(':').map(Number); const endMin = h * 60 + m + c.estimated_duration; return `${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`; })()})</span>)}</div>))}</div>
                 </div>
               )}
             </div>
