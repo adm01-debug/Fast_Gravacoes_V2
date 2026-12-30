@@ -4,7 +4,7 @@
  */
 
 // Error handling
-export { ErrorCodes, categorizeError, createAppError, isRetryableError } from './errorHandling';
+export { ErrorCodes, categorizeError, createAppError } from './errorHandling';
 
 // Validation
 export { safeParse, safeParseArray, uuidSchema, paginationSchema, dateRangeSchema } from './validation';
@@ -13,10 +13,6 @@ export { safeParse, safeParseArray, uuidSchema, paginationSchema, dateRangeSchem
 export { CircuitBreaker, CircuitOpenError } from './circuitBreaker';
 export { retryWithBackoff, isNetworkRetryable } from './retryWithBackoff';
 export { RateLimiter, apiLimiter, searchLimiter, authLimiter } from './rateLimiter';
-
-// State machines
-export { canTransition, getValidTransitions, assertTransition } from './jobStateMachine';
-export type { JobStatus } from './jobStateMachine';
 
 // Security
 export { escapeHtml, stripTags, sanitizeText, sanitizeUrl, sanitizeInput } from './sanitize';
