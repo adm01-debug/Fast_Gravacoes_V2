@@ -18,18 +18,6 @@
 -- a sessao com set_config('app.archiving_job', 'on', true) e o trigger a
 -- respeita. Nenhum outro caminho de escrita define essa marcacao.
 --
--- A marcacao e feita em runtime pela propria rotina de arquivamento:
--- ALTER FUNCTION ... SET app.archiving_job = 'on' e' recusado pelo servidor
--- (42501: permission denied to set parameter, e o role de migration do Supabase
--- nao e' superuser). A etapa 038 (migration 20261128130000) reescreve
--- archive_finished_jobs como wrapper que chama archive_jobs, e archive_jobs faz
--- set_config('app.archiving_job', 'on', true) antes do DELETE.
---
--- Consequencia da ordem: esta migration (036) nao pode ser aplicada sozinha com
--- a rotina de arquivamento antiga (20261029002000), que nao marca a sessao — o
--- gatilho barraria o DELETE dela. As duas entram na mesma janela, 036 antes de
--- 038, e o cron roda as 04:07.
---
 -- ERRCODE estavel 'FG001' para o aplicativo reconhecer a recusa sem depender do
 -- texto da mensagem (o PostgREST devolve o code no corpo do erro).
 
