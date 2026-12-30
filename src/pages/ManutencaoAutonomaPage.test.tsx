@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 import React from 'react';
 
@@ -69,13 +70,13 @@ import ManutencaoAutonomaPage from './ManutencaoAutonomaPage';
 function montar() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
-    <>
+    <HelmetProvider>
       <MemoryRouter>
         <QueryClientProvider client={client}>
           <ManutencaoAutonomaPage />
         </QueryClientProvider>
       </MemoryRouter>
-    </>,
+    </HelmetProvider>,
   );
 }
 
