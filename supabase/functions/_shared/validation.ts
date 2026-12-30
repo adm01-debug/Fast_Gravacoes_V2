@@ -1,12 +1,4 @@
 import { z, ZodTypeAny } from "npm:zod@4.6.7";
-import {
-  camposDeZod,
-  type ContractVersion,
-  resolverVersaoDeContrato,
-  respostaDeContratoInvalido,
-  respostaDeJsonInvalido,
-  respostaDeVersaoNaoSuportada,
-} from "./contractError.ts";
 
 export const stripeDataSchema = z.object({
   id: z.string(),
@@ -215,12 +207,6 @@ export type PushNotificationPayload = z.infer<typeof pushNotificationPayloadSche
 export interface ParseContext {
   corsHeaders: Record<string, string>;
   requestId?: string;
-  /**
-   * Versão do contrato de erro. Ausente com um `Request` na entrada: lida do
-   * `x-contract-version`/`?contract_version` do próprio pedido. Ausente sem
-   * `Request`: v1, o legado (400 + `{error, details, requestId}`).
-   */
-  contractVersion?: ContractVersion;
 }
 
 export type ParseResult<T> =
@@ -237,28 +223,35 @@ async function readJson(req: Request): Promise<unknown | { __parseError: true }>
   }
 }
 
+function badRequest(
+  message: string,
+  details: unknown,
+  ctx: ParseContext,
+): Response {
+  return new Response(
+    JSON.stringify({ error: message, details, requestId: ctx.requestId }),
+    {
+      status: 400,
+      headers: {
+        ...ctx.corsHeaders,
+        "Content-Type": "application/json",
+        ...(ctx.requestId ? { "x-request-id": ctx.requestId } : {}),
+      },
+    },
+  );
+}
+
 export async function parseOrError<S extends ZodTypeAny>(
   schema: S,
   input: Request | unknown,
   ctx: ParseContext,
 ): Promise<ParseResult<z.infer<S>>> {
   let raw: unknown = input;
-  let contractVersion: ContractVersion | undefined = ctx.contractVersion;
 
   if (input instanceof Request) {
-    if (contractVersion === undefined) {
-      const resolucao = resolverVersaoDeContrato(input);
-      if (resolucao.versao === null) {
-        return {
-          data: null,
-          response: respostaDeVersaoNaoSuportada(resolucao.valorRecebido, ctx),
-        };
-      }
-      contractVersion = resolucao.versao;
-    }
     raw = await readJson(input);
     if (raw && typeof raw === "object" && "__parseError" in (raw as Record<string, unknown>)) {
-      return { data: null, response: respostaDeJsonInvalido({ ...ctx, contractVersion }) };
+      return { data: null, response: badRequest("Invalid JSON payload", null, ctx) };
     }
   }
 
@@ -266,14 +259,7 @@ export async function parseOrError<S extends ZodTypeAny>(
   if (!result.success) {
     return {
       data: null,
-      response: respostaDeContratoInvalido({
-        campos: camposDeZod(result.error, raw),
-        ctx: { ...ctx, contractVersion },
-        // v1 continua devolvendo exatamente o que devolvia: "Validation failed"
-        // e o `format()` do zod em `details`.
-        mensagemLegada: "Validation failed",
-        detailsLegado: result.error.format(),
-      }),
+      response: badRequest("Validation failed", result.error.format(), ctx),
     };
   }
   return { data: result.data, response: null };
