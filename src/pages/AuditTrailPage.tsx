@@ -13,6 +13,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { AuditAIAdvisor } from '@/features/admin/components/audit/AuditAIAdvisor';
 import { AuditTrailDrawer } from '@/features/admin/components/audit/AuditTrailDrawer';
 import { AuditDataImportTab } from '@/features/admin/components/audit/AuditDataImportTab';
+import { AuditDataImportPanel } from '@/features/admin/components/audit/AuditDataImportPanel';
 import { TechnicalSheetAuditSection } from '@/features/admin/components/audit/TechnicalSheetAuditSection';
 import { AuditModuleBreakdown } from '@/features/admin/components/audit/AuditModuleBreakdown';
 import { ArchivedJobsTab } from '@/components/jobs/ArchivedJobsTab';
@@ -207,6 +208,7 @@ export default function AuditTrailPage() {
 
           <TabsContent value="import" className="space-y-6">
             <AuditDataImportTab />
+            <AuditDataImportPanel />
           </TabsContent>
 
           {podeVerArquivadas && (
