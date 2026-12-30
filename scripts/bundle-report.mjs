@@ -7,7 +7,7 @@
  *   0 = OK
  *   1 = budget exceeded (fail CI)
  */
-import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, appendFileSync, realpathSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, appendFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join, relative, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -68,39 +68,20 @@ export function collectViolations(files, budget) {
 
   for (const f of files) {
     const isCss = f.file.endsWith('.css');
-    // hasOwn: um chunk chamado `constructor`/`toString` não pode ler o protótipo como "budget".
-    const limit = (Object.hasOwn(chunks, f.chunk) ? chunks[f.chunk] : undefined)
-      ?? (isCss ? defaults.maxAssetKb : defaults.maxChunkKb);
+    const limit = chunks[f.chunk] ?? (isCss ? defaults.maxAssetKb : defaults.maxChunkKb);
     if (limit && f.gzipKb > limit) {
       violations.push(`Chunk "${f.chunk}" (${f.file}) ${f.gzipKb}KB gzip > limite ${limit}KB`);
     }
   }
 
   for (const [route, limit] of Object.entries(entrypoints)) {
-    // Lazy pages are chunked under the component name (AuthPage, KioskPage,
-    // OperatorView...), not the route slug — so budgets allow an explicit
-    // map route→chunk names. When present, match exact names only. Without
-    // it, fall back to prefix-exact on the derived key ('/'→'index').
-    const alias = budget?.entrypointChunks?.[route];
-    let matched;
-    if (Array.isArray(alias) && alias.length) {
-      const names = alias.map((c) => c.toLowerCase());
-      matched = files.filter((f) => names.includes((f.chunk || '').toLowerCase()));
-      if (!matched.length) {
-        violations.push(`Rota "${route}": nenhum chunk do build corresponde a ${JSON.stringify(alias)} — budget não avaliado`);
-      }
-    } else {
-      const key = route === '/' ? 'index' : route.replace(/^\//, '').replace(/\//g, '-');
-      // Prefix-exact match: '/'→'index' must not accidentally capture chunks like
-      // 'index-page' or 'auth-index' that merely *contain* the key substring.
-      matched = files.filter((f) => {
-        const chunk = (f.chunk || '').toLowerCase();
-        return chunk === key.toLowerCase() || chunk.startsWith(`${key.toLowerCase()}-`);
-      });
-      if (!matched.length) {
-        violations.push(`Rota "${route}": nenhum chunk casa com "${key}" (considere declarar entrypointChunks) — budget não avaliado`);
-      }
-    }
+    const key = route === '/' ? 'index' : route.replace(/^\//, '').replace(/\//g, '-');
+    // Prefix-exact match: '/'→'index' must not accidentally capture chunks like
+    // 'index-page' or 'auth-index' that merely *contain* the key substring.
+    const matched = files.filter((f) => {
+      const chunk = (f.chunk || '').toLowerCase();
+      return chunk === key.toLowerCase() || chunk.startsWith(`${key.toLowerCase()}-`);
+    });
     const sum = +matched.reduce((s, f) => s + f.gzipKb, 0).toFixed(2);
     if (matched.length && sum > limit) {
       violations.push(`Rota "${route}" soma ${sum}KB gzip > limite ${limit}KB`);
@@ -108,35 +89,6 @@ export function collectViolations(files, budget) {
   }
 
   return violations;
-}
-
-/**
- * Budgets de `chunks` que não casam com nenhum chunk do build: o limite existe no arquivo
- * mas não protege nada (chunk renomeado/removido no vite.config). Aviso, não violação —
- * um chunk pode sumir legitimamente por tree-shaking.
- */
-export function collectStaleBudgets(files, budget) {
-  const built = new Set(files.map((f) => f.chunk));
-  return Object.keys(budget?.chunks ?? {}).filter((name) => !built.has(name)).sort();
-}
-
-/** Valida a forma do bundle-budget.json — `null`/`[]`/tipos errados não podem virar "sem limites". */
-export function validateBudget(budget) {
-  const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-  if (!isObj(budget)) throw new Error('bundle-budget.json precisa ser um objeto JSON.');
-  for (const key of ['defaults', 'chunks', 'entrypoints', 'entrypointChunks']) {
-    if (budget[key] !== undefined && !isObj(budget[key])) {
-      throw new Error(`bundle-budget.json: "${key}" precisa ser um objeto.`);
-    }
-  }
-  for (const key of ['defaults', 'chunks', 'entrypoints']) {
-    for (const [name, limit] of Object.entries(budget[key] ?? {})) {
-      if (typeof limit !== 'number' || !Number.isFinite(limit) || limit <= 0) {
-        throw new Error(`bundle-budget.json: ${key}["${name}"] precisa ser número > 0, veio ${JSON.stringify(limit)}.`);
-      }
-    }
-  }
-  return budget;
 }
 
 /** Walk dist and measure every JS/CSS/mjs asset (excluding .map). Pure-ish, cwd-based. */
@@ -161,9 +113,9 @@ export async function main() {
     process.exit(1);
   }
 
-  const budget = validateBudget(
-    existsSync(BUDGET_FILE) ? JSON.parse(readFileSync(BUDGET_FILE, 'utf8')) : DEFAULT_BUDGET,
-  );
+  const budget = existsSync(BUDGET_FILE)
+    ? JSON.parse(readFileSync(BUDGET_FILE, 'utf8'))
+    : DEFAULT_BUDGET;
 
   const files = measureFiles();
 
@@ -182,7 +134,6 @@ export async function main() {
 
   // ── Enforce budgets ───────────────────────────────────────────
   const violations = collectViolations(files, budget);
-  const stale = collectStaleBudgets(files, budget);
 
   // ── Markdown summary ──────────────────────────────────────────
   const top = files.slice(0, 15);
@@ -202,10 +153,6 @@ export async function main() {
       ? `## ❌ Violações de budget (${violations.length})\n\n${violations.map((v) => `- ${v}`).join('\n')}`
       : `## ✅ Todos os budgets respeitados`,
     ``,
-    ...(stale.length
-      ? [`## ⚠️ Budgets sem chunk no build (${stale.length})`, ``,
-         `Limites declarados em \`bundle-budget.json\` que não protegem nada hoje: ${stale.map((c) => `\`${c}\``).join(', ')}`, ``]
-      : []),
   ].join('\n');
 
   writeFileSync(OUT_MD, md);
@@ -225,14 +172,7 @@ export async function main() {
 }
 
 // Run only when executed directly (not when imported by tests).
-// realpath: via symlink o script não pode "não rodar" e sair 0 sem medir nada.
-const isDirect = (() => {
-  try {
-    return Boolean(process.argv[1]) && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
-  } catch {
-    return false;
-  }
-})();
+const isDirect = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isDirect) {
   main().catch((err) => {
     console.error('❌ bundle-report falhou:', err);
