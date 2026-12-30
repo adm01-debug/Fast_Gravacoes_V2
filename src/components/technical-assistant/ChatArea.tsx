@@ -5,7 +5,7 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useRef, useMemo, useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
@@ -18,10 +18,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
 import { useJobs } from "@/features/jobs/hooks/useJobs";
+import { useTechnicalMessageFeedback } from "@/hooks/useTechnicalMessageFeedback";
 import { useTechnicalSheets } from "@/hooks/useTechnicalSheets";
 import { fichasComLimites } from "./parameterLimits";
 import { useMachines } from "@/features/production";
-import { useTechnicalMessageFeedback } from "@/hooks/useTechnicalMessageFeedback";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TechniqueSuggestion {
@@ -41,14 +41,11 @@ interface ChatAreaProps {
   onNewConversation: () => void;
   isCreating: boolean;
   suggestions: TechniqueSuggestion[];
-  /** Estado real da edge (health check) — antes o header dizia "System Online" fixo. */
-  saudeAssistente?: 'verificando' | 'operacional' | 'sem-provedor' | 'indisponivel';
 }
 
 export function ChatArea({
   selectedConversationId, messages, isStreaming, isLoadingMessages,
-  input, onInputChange, onSend, onNewConversation, isCreating, suggestions,
-  saudeAssistente = 'verificando',
+  input, onInputChange, onSend, onNewConversation, isCreating, suggestions
 }: ChatAreaProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const messageRefs = useRef<Map<string, HTMLDivElement>>(new Map());
@@ -284,24 +281,10 @@ export function ChatArea({
             <div>
               <CardTitle className="flex items-center gap-2 text-sm font-black uppercase tracking-widest">
                 Assistente Técnico IA
-                {saudeAssistente === 'operacional' && (
-                  <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 text-[11px]">Operacional</Badge>
-                )}
-                {saudeAssistente === 'sem-provedor' && (
-                  <Badge variant="secondary" className="bg-destructive/10 text-destructive border-destructive/20 text-[11px]">Sem IA</Badge>
-                )}
+                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 animate-pulse text-[11px]">ELITE</Badge>
               </CardTitle>
               <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-                <span className="flex items-center gap-1">
-                  <span className={`w-1.5 h-1.5 rounded-full ${saudeAssistente === 'operacional' ? 'bg-success' : saudeAssistente === 'verificando' ? 'bg-warning' : 'bg-destructive'}`} />
-                  {saudeAssistente === 'operacional'
-                    ? "System Online"
-                    : saudeAssistente === 'verificando'
-                      ? "Verificando"
-                      : saudeAssistente === 'sem-provedor'
-                        ? "IA nao configurada"
-                        : "System Offline"}
-                </span>
+                <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-success" /> System Online</span>
                 <span className="flex items-center gap-1">{online ? "Conectado" : "Sem conexao"}</span>
                 <span className="flex items-center gap-1">Msgs: {messages.length}</span>
               </div>
@@ -333,10 +316,10 @@ export function ChatArea({
                 </div>
                 <h3 className="text-xl font-medium text-foreground">Selecione ou crie uma conversa</h3>
                 <p className="text-sm text-muted-foreground max-w-md">Use o painel lateral para criar uma nova conversa ou retomar uma conversa anterior.</p>
-                <LoadingButton onClick={onNewConversation} isLoading={isCreating}>
+                <Button onClick={onNewConversation} disabled={isCreating}>
                   <Plus className="h-4 w-4 mr-2" />
                   Iniciar Nova Conversa
-                </LoadingButton>
+                </Button>
                 <div className="flex justify-center gap-4 mt-8 opacity-50 grayscale hover:grayscale-0 transition-all">
                    <div className="flex flex-col items-center gap-1">
                       <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center border border-border/50">
@@ -408,14 +391,14 @@ export function ChatArea({
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
                       highlightText={highlightText}
                       jobs={openJobs}
-                      fichas={fichasDeLimites}
-                      machines={machinesDoChat}
                       rating={message.id ? (votos.get(message.id) ?? null) : null}
                       onAvaliar={
                         message.id
                           ? (nota) => votar.mutate({ messageId: message.id, rating: nota })
                           : undefined
                       }
+                      fichas={fichasDeLimites}
+                      machines={machinesDoChat}
                     />
                   );
                 })}
