@@ -2,9 +2,11 @@ import { describe, it, expect } from 'vitest';
 import {
   avaliarMedida,
   lerItensDoTemplate,
+  montarItensDoModelo,
   montarRespostas,
   resumoRespostas,
   statusDoRegistro,
+  validarModelo,
   validarRespostas,
   type ItemChecklist,
   type RespostaItem,
@@ -153,5 +155,76 @@ describe('resumoRespostas', () => {
       ({ item_id: id, label: id, status, valor: null, unidade: null });
     expect(resumoRespostas([r('ok', 'a'), r('ok', 'b'), r('nao_ok', 'c'), r('na', 'd')]))
       .toEqual({ ok: 2, nao_ok: 1, na: 1 });
+  });
+});
+
+const RASCUNHO_EM_BRANCO = {
+  id: '', label: '', obrigatorio: true,
+  tipo: 'ok_nao_ok' as const, unidade: '', min: '', max: '',
+};
+
+describe('montarItensDoModelo', () => {
+  it('item novo ganha identificador derivado do rótulo', () => {
+    const itens = montarItensDoModelo([
+      { ...RASCUNHO_EM_BRANCO, label: 'Nível de óleo dentro da marca' },
+    ]);
+    expect(itens).toEqual([{
+      id: 'nivel_de_oleo_dentro_da_marca', label: 'Nível de óleo dentro da marca',
+      obrigatorio: true, tipo: 'ok_nao_ok', unidade: null, min: null, max: null,
+    }]);
+  });
+
+  it('item que já existia conserva o id mesmo com o rótulo reescrito, para não soltar o histórico', () => {
+    const itens = montarItensDoModelo([
+      { ...RASCUNHO_EM_BRANCO, id: 'pressao', label: 'Pressão da linha de ar' },
+    ]);
+    expect(itens[0].id).toBe('pressao');
+  });
+
+  it('descarta a linha sem rótulo, que é a linha em branco do formulário', () => {
+    const itens = montarItensDoModelo([
+      { ...RASCUNHO_EM_BRANCO, label: 'Limpeza' },
+      { ...RASCUNHO_EM_BRANCO, label: '   ' },
+    ]);
+    expect(itens.map((i) => i.label)).toEqual(['Limpeza']);
+  });
+
+  it('dois itens com o mesmo rótulo recebem ids distintos', () => {
+    const itens = montarItensDoModelo([
+      { ...RASCUNHO_EM_BRANCO, label: 'Ruído' },
+      { ...RASCUNHO_EM_BRANCO, label: 'Ruído' },
+    ]);
+    expect(itens.map((i) => i.id)).toEqual(['ruido', 'ruido_2']);
+  });
+
+  it('faixa e unidade só valem para medida; item OK/Não OK sai limpo', () => {
+    const itens = montarItensDoModelo([
+      { id: '', label: 'Pressão', obrigatorio: false, tipo: 'medida', unidade: 'bar', min: '4', max: '6' },
+      { id: '', label: 'Limpeza', obrigatorio: true, tipo: 'ok_nao_ok', unidade: 'bar', min: '4', max: '6' },
+    ]);
+    expect(itens[0]).toMatchObject({ obrigatorio: false, unidade: 'bar', min: 4, max: 6 });
+    expect(itens[1]).toMatchObject({ unidade: null, min: null, max: null });
+  });
+});
+
+describe('validarModelo', () => {
+  it('modelo sem nome e sem item não pode ser gravado', () => {
+    expect(validarModelo('  ', [RASCUNHO_EM_BRANCO])).toEqual([
+      'Dê um nome ao modelo de checklist.',
+      'Inclua pelo menos um item com descrição.',
+    ]);
+  });
+
+  it('faixa invertida trava: senão toda medida viraria abnormalidade falsa', () => {
+    const erros = validarModelo('Início de turno', [
+      { id: '', label: 'Pressão', obrigatorio: true, tipo: 'medida', unidade: 'bar', min: '6', max: '4' },
+    ]);
+    expect(erros).toEqual(['A faixa de "Pressão" está invertida: o mínimo é maior que o máximo.']);
+  });
+
+  it('modelo completo não tem impedimento', () => {
+    expect(validarModelo('Início de turno', [
+      { ...RASCUNHO_EM_BRANCO, label: 'Limpeza' },
+    ])).toEqual([]);
   });
 });
