@@ -4,7 +4,6 @@ import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
 import { escapeHtml } from '../_shared/htmlEscape.ts';
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts';
 import { authenticate } from '../_shared/auth.ts';
-import { newDeviceAlertSchema, parseOrError } from '../_shared/validation.ts';
 import { classifyResendSend, MOTIVO_SEM_CREDENCIAL } from '../_shared/emailDelivery.ts';
 import { enviarAvisoAColaboradores, type ConsultaDePerfis } from '../_shared/zapp-send.ts';
 
@@ -54,12 +53,14 @@ Deno.serve(async (req) => {
 
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const corpoDispositivo = await parseOrError(newDeviceAlertSchema, req, {
-      corsHeaders: cors,
-      mensagemLegada: 'Corpo da requisição inválido',
-    });
-    if (corpoDispositivo.response) return corpoDispositivo.response;
-    const deviceInfo: DeviceInfo = { ...corpoDispositivo.data } as DeviceInfo;
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+      return new Response(JSON.stringify({ error: 'Corpo da requisição inválido' }), {
+        status: 400,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+    const deviceInfo: DeviceInfo = rawBody as DeviceInfo;
     // Trust the already-verified JWT principal, not the body, for identity
     // fields — a caller must not be able to forge device records or trigger
     // alert emails for arbitrary users/addresses.
@@ -282,9 +283,7 @@ Deno.serve(async (req) => {
           title: '🔐 Novo Dispositivo Detectado',
           body: `Login detectado de ${browserInfo} em ${osInfo}. IP: ${deviceInfo.ip_address || 'desconhecido'}`,
           data: { 
-            // A.10.61: '/seguranca' nao e rota do app (a tela e /security);
-            // o push abria o 404.
-            url: '/security',
+            url: '/seguranca',
             type: 'new_device',
             device_id: deviceId
           }
