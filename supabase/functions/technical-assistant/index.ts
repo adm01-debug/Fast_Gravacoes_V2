@@ -1,9 +1,15 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import {
+  mensagemLegadaTechnicalAssistant,
+  parseOrError,
+  technicalAssistantSchema,
+} from "../_shared/validation.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
+import { authenticate, type UserClient } from "../_shared/auth.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 // Conhecimento técnico por técnica
 const techniqueKnowledge: Record<string, string> = {
@@ -368,9 +374,29 @@ DIRETRIZES:
 FORMATO DE RESPOSTA:
 - Use tópicos e listas quando apropriado
 - Destaque valores numéricos importantes
-- Organize em seções se a resposta for longa`;
+- Organize em seções se a resposta for longa
+- A.11.33/A.11.51: quando a explicação for um fluxo (sintoma -> causa ->
+  verificação -> correção) ou uma sequência de passos com decisão, desenhe o
+  fluxo em um bloco \`\`\`mermaid (graph TD ou flowchart LR), com no máximo 8 nós
+  e rótulos curtos. O aplicativo renderiza esse bloco como diagrama; não use
+  mermaid para respostas curtas nem para listas simples.`;
 
 // Detecta a técnica mencionada na mensagem
+// A.11.31: o chat tem um toggle "Diagnostic Mode" que no front so trocava
+// className. Com `modo: 'diagnostico'` a resposta passa a seguir um roteiro de
+// diagnostico (sintoma -> causa provavel -> verificacao -> correcao) em vez da
+// resposta tecnica generica.
+const MODO_DIAGNOSTICO = `
+
+MODO DIAGNOSTICO ATIVO. O operador esta procurando a causa de um problema.
+Responda SEMPRE nesta ordem, em secoes curtas:
+1. SINTOMA - repita o que foi relatado em uma frase.
+2. CAUSAS PROVAVEIS - liste de 2 a 4, da mais para a menos provavel, com o porque.
+3. COMO VERIFICAR - o teste ou a leitura de parametro que confirma ou elimina cada causa.
+4. CORRECAO - o ajuste recomendado, com parametro e unidade.
+5. SE PERSISTIR - quando parar de tentar e chamar a manutencao.
+Nao invente medicao: se faltar dado, peca o valor exato antes de concluir.`;
+
 function detectTechnique(message: string): string[] {
   const techniques: string[] = [];
   const lowerMessage = message.toLowerCase();
@@ -405,22 +431,116 @@ function detectTechnique(message: string): string[] {
   return techniques;
 }
 
-serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+
+// Teto de custo: cada pergunta vira uma chamada paga ao gateway de IA, e
+// autenticar sozinho não limita nada (um usuário logado podia fazer milhares
+// de perguntas). Janela fixa por USUÁRIO — nunca por IP: na fábrica vários
+// operadores saem pelo mesmo endereço e um limite por IP puniria o turno todo.
+const RATE_LIMIT_MAX = 30;
+const RATE_LIMIT_WINDOW_SECONDS = 3600;
+
+export interface HandlerDeps {
+  /** Injeção para teste: cliente de usuário usado por `authenticate`. */
+  createUserClient?: (url: string, anonKey: string, authHeader: string) => UserClient;
+  /** Injeção para teste: cliente service_role que conta em `rate_limit_logs`. */
+  // deno-lint-ignore no-explicit-any
+  createAdminClient?: () => any;
+}
+
+const ROLES_DO_CLIENTE: ReadonlySet<string> = new Set(["user", "assistant"]);
+
+/** Filtra o histórico recebido: só `user`/`assistant` com `content` string
+ * seguem para o gateway. Qualquer outro papel (system, tool, developer) ou
+ * formato inválido é descartado em silêncio. */
+export function normalizarMensagens(
+  messages: unknown[],
+): { role: "user" | "assistant"; content: string }[] {
+  const saida: { role: "user" | "assistant"; content: string }[] = [];
+  for (const bruta of messages) {
+    if (!bruta || typeof bruta !== "object") continue;
+    const { role, content } = bruta as { role?: unknown; content?: unknown };
+    if (typeof role !== "string" || !ROLES_DO_CLIENTE.has(role)) continue;
+    if (typeof content !== "string") continue;
+    saida.push({ role: role as "user" | "assistant", content });
   }
+  return saida;
+}
+
+export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Response> => {
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+
+  const requestId = getOrCreateRequestId(req);
+  const log = createLogger({ fn: "technical-assistant", requestId });
+  const cors = withRequestId(getCorsHeaders(req), requestId);
 
   try {
-    const { messages, customKnowledge } = await req.json();
+    // Every call fans out to a paid AI gateway request — require a real,
+    // signed-in user so this can't be hit anonymously for unbounded cost.
+    // Etapas 26-27 do plano-50: authenticate() substitui a verificação manual.
+    // Contrato preservado: qualquer usuário autenticado (sem role gate).
+    const auth = await authenticate(req, {
+      supabaseUrl: Deno.env.get("SUPABASE_URL")!,
+      supabaseAnonKey: Deno.env.get("SUPABASE_ANON_KEY")!,
+      requestId,
+      corsHeaders: cors,
+    }, { createUserClient: deps.createUserClient });
+    if (!auth.ok) {
+      log.warn("auth.rejected");
+      return auth.response;
+    }
+
+    // Teto por usuário, logo após a autenticação e ANTES de qualquer chamada
+    // paga: 30 perguntas/hora por pessoa.
+    const supabaseAdmin = deps.createAdminClient
+      ? deps.createAdminClient()
+      : createClient(
+        Deno.env.get("SUPABASE_URL") ?? "",
+        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      );
+    const rateLimited = await checkRateLimit(supabaseAdmin, {
+      endpoint: "technical-assistant",
+      identity: { userId: auth.ctx.userId, email: auth.ctx.email },
+      max: RATE_LIMIT_MAX,
+      windowSeconds: RATE_LIMIT_WINDOW_SECONDS,
+      corsHeaders: cors,
+      requestId,
+    });
+    if (rateLimited) {
+      log.warn("rate_limited", { userId: auth.ctx.userId });
+      return rateLimited;
+    }
+
+    // Os quatro `if` que conferiam tamanho e formato à mão viraram
+    // `technicalAssistantSchema`: mesmos limites, mesma mensagem na v1, mas a
+    // recusa agora sai no formato único (422 + code/message/fields) e a regra
+    // ficou testável fora do handler. `mensagemLegada` preserva campo a campo o
+    // texto que o painel já lia.
+    const validado = await parseOrError(technicalAssistantSchema, req, {
+      corsHeaders: cors,
+      requestId,
+      mensagemLegada: mensagemLegadaTechnicalAssistant,
+    });
+    if (validado.response) return validado.response;
+    const { messages, customKnowledge, modo } = validado.data;
+
+    // O cliente fala como user/assistant e nada mais: um `role: "system"` no
+    // corpo entra DEPOIS do prompt do sistema e passa a mandar no modelo, e um
+    // `role: "tool"` injeta resultado de ferramenta que nunca rodou. O schema já
+    // recusa esses papéis; `normalizarMensagens` continua como rede de baixo.
+    const mensagensDoCliente = normalizarMensagens(messages);
+
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    
+
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
     // Detectar técnica na última mensagem do usuário
-    const lastUserMessage = messages.filter((m: any) => m.role === 'user').pop();
-    const detectedTechniques = lastUserMessage ? detectTechnique(lastUserMessage.content) : [];
+    const lastUserMessage = mensagensDoCliente.filter((m) => m.role === "user").pop();
+    const detectedTechniques = lastUserMessage
+      ? detectTechnique(lastUserMessage.content)
+      : [];
 
     // Montar conhecimento contextual
     let contextualKnowledge = "";
@@ -438,8 +558,13 @@ serve(async (req) => {
       contextualKnowledge += "\n\n## CONHECIMENTO ADICIONAL:\n" + customKnowledge;
     }
 
+    if (modo === "diagnostico") {
+      contextualKnowledge += MODO_DIAGNOSTICO;
+    }
+
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
+      signal: AbortSignal.timeout(25_000),
       headers: {
         Authorization: `Bearer ${LOVABLE_API_KEY}`,
         "Content-Type": "application/json",
@@ -447,11 +572,11 @@ serve(async (req) => {
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
         messages: [
-          { 
-            role: "system", 
-            content: systemPrompt + contextualKnowledge 
+          {
+            role: "system",
+            content: systemPrompt + contextualKnowledge
           },
-          ...messages,
+          ...mensagensDoCliente,
         ],
         stream: true,
       }),
@@ -461,31 +586,34 @@ serve(async (req) => {
       if (response.status === 429) {
         return new Response(JSON.stringify({ error: "Limite de requisições excedido. Tente novamente em alguns segundos." }), {
           status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          headers: { ...cors, "Content-Type": "application/json" },
         });
       }
       if (response.status === 402) {
         return new Response(JSON.stringify({ error: "Créditos esgotados. Adicione créditos ao workspace." }), {
           status: 402,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+          headers: { ...cors, "Content-Type": "application/json" },
         });
       }
       const t = await response.text();
       console.error("AI gateway error:", response.status, t);
       return new Response(JSON.stringify({ error: "Erro no gateway de IA" }), {
         status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        headers: { ...cors, "Content-Type": "application/json" },
       });
     }
 
     return new Response(response.body, {
-      headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
+      headers: { ...cors, "Content-Type": "text/event-stream" },
     });
   } catch (e) {
-    console.error("technical-assistant error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Erro desconhecido" }), {
+    console.error("technical-assistant error:", e instanceof Error ? e.message : String(e));
+    return new Response(JSON.stringify({ error: "Erro interno do servidor" }), {
       status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      headers: { ...cors, "Content-Type": "application/json" },
     });
   }
-});
+};
+
+// Lambda em volta: `serve` passa ConnInfo no 2º argumento, que não é HandlerDeps.
+if (import.meta.main) serve((req) => handler(req));
