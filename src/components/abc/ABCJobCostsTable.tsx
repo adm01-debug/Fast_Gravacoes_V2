@@ -12,11 +12,11 @@ interface ABCJobCostsTableProps {
   isRecalculating: boolean;
 }
 
-export function ABCJobCostsTable({
-  jobSummaries,
-  onRecalculate,
+export function ABCJobCostsTable({ 
+  jobSummaries, 
+  onRecalculate, 
   onRecalculateAll,
-  isRecalculating
+  isRecalculating 
 }: ABCJobCostsTableProps) {
   const sortedSummaries = [...jobSummaries].sort((a, b) => b.total_cost - a.total_cost);
 
@@ -24,12 +24,12 @@ export function ABCJobCostsTable({
     <Card className="card-glass">
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2 text-title">
+          <CardTitle className="flex items-center gap-2 text-lg font-display">
             <Calculator className="h-5 w-5 text-primary" />
             Custos por Job
           </CardTitle>
-          <Button
-            variant="outline"
+          <Button 
+            variant="outline" 
             size="sm"
             onClick={onRecalculateAll}
             disabled={isRecalculating}
@@ -42,7 +42,7 @@ export function ABCJobCostsTable({
       <CardContent>
         {sortedSummaries.length > 0 ? (
           <div className="rounded-md border border-border/50 overflow-hidden">
-            <Table caption="Custos por pedido (curva ABC)">
+            <Table>
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <TableHead>Pedido</TableHead>
@@ -70,14 +70,14 @@ export function ABCJobCostsTable({
                       {summary.quantity.toLocaleString()}
                     </TableCell>
                     <TableCell className="text-right font-mono font-semibold text-primary">
-                      {summary.total_cost.toLocaleString('pt-BR', {
-                        style: 'currency',
-                        currency: 'BRL'
+                      {summary.total_cost.toLocaleString('pt-BR', { 
+                        style: 'currency', 
+                        currency: 'BRL' 
                       })}
                     </TableCell>
                     <TableCell className="text-right font-mono">
-                      {summary.unit_cost.toLocaleString('pt-BR', {
-                        style: 'currency',
+                      {summary.unit_cost.toLocaleString('pt-BR', { 
+                        style: 'currency', 
                         currency: 'BRL',
                         minimumFractionDigits: 4,
                       })}
@@ -85,7 +85,8 @@ export function ABCJobCostsTable({
                     <TableCell className="text-center">
                       <Button
                         variant="ghost"
-                        size="icon-sm"
+                        size="icon"
+                        className="h-8 w-8"
                         onClick={() => onRecalculate(summary.job_id)}
                       >
                         <RefreshCw className="h-4 w-4" />
