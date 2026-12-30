@@ -13,7 +13,8 @@ const enviarFoto = vi.fn();
 vi.mock('../services/packagingService', () => ({
   packagingService: { uploadDefectPhoto: (...a: unknown[]) => enviarFoto(...a) },
 }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/features/auth', () => ({ useAuth: () => ({ user: { id: 'usuario-de-teste' } }) }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
 // O upload devolve o caminho do objeto (packagingService.uploadDefectPhoto),
 // nao uma URL. O esquema compartilhado ainda exige URL no photo_url, entao o
