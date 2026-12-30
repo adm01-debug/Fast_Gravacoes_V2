@@ -5,17 +5,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
 import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { AlertTriangle, Clock, AlertCircle, RotateCcw, Zap, RefreshCw } from "lucide-react";
-import { useSchedulingData, DbJob, StuckJob, useJobNavigation } from "@/features/jobs";
+import { AlertTriangle, Clock, AlertCircle, RotateCcw, Zap, Bell, RefreshCw } from "lucide-react";
+import { useSchedulingData, DbJob, StuckJob } from "@/features/jobs";
 import { useBottleneckPrediction, useLoadBalancing, BottleneckAlert, LoadBalancingSuggestion } from "@/features/analytics";
 
 import { useEfficiencyNotifications } from "@/features/notifications";
 import { useStuckJobsDetection } from "@/features/jobs";
 
 import { useOrphanedDataDetection } from "@/features/admin";
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { AlertJobCard } from "@/components/alerts/AlertJobCard";
 import { AlertStatsGrid } from "@/components/alerts/AlertStatsGrid";
 import { JobsViewAll, BottleneckViewAll, LoadBalancingViewAll, StuckJobsViewAll } from "@/components/alerts/AlertViewAllModals";
@@ -72,9 +72,6 @@ export default function AlertsDashboard() {
     setIsModalOpen(true);
   };
 
-  // A.18.137: anterior/proximo percorrem as OS carregadas pelo painel.
-  const jobNavigation = useJobNavigation(jobs, activeJob, handleJobClick);
-
   const { alerts: bottleneckAlerts, criticalCount, warningCount } = useBottleneckPrediction();
   const { suggestions: loadBalancingSuggestions } = useLoadBalancing();
   const { checkBottleneckAlerts, checkLoadBalancingAlerts } = useEfficiencyNotifications();
@@ -112,6 +109,7 @@ export default function AlertsDashboard() {
   return (
     <MainLayout>
     <div className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6">
+      <Breadcrumbs />
       <JobDetailsModal
         job={activeJob}
         open={isJobModalOpen}
@@ -119,7 +117,6 @@ export default function AlertsDashboard() {
           setIsModalOpen(open);
           if (!open) clearDeepLink();
         }}
-        {...jobNavigation}
       />
 
       <Dialog open={viewAllModal !== null} onOpenChange={(open) => !open && setViewAllModal(null)}>
@@ -147,24 +144,26 @@ export default function AlertsDashboard() {
       </Dialog>
 
       {/* Header */}
-      <PageHeader
-        showBreadcrumbs={false}
-        title="Dashboard de Alertas"
-        description="Monitoramento de jobs atrasados e produções em risco"
-        actions={
-          <>
-            <Button variant="outline" size="sm" onClick={checkBottleneckAlerts} className="border-pink-500/30 text-pink-400 hover:bg-pink-500/10 text-xs sm:text-sm">
-              <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" /><span className="hidden xs:inline">Verificar</span> Gargalos
-            </Button>
-            <Button variant="outline" size="sm" onClick={checkLoadBalancingAlerts} className="border-teal-500/30 text-teal-400 hover:bg-teal-500/10 text-xs sm:text-sm">
-              <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" /><span className="hidden xs:inline">Verificar</span> Balanc.
-            </Button>
-            <Badge className={`${totalAlerts > 0 ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-green-500/20 text-green-400 border-green-500/30'} border px-2 sm:px-4 py-1 sm:py-2 text-xs sm:text-sm`}>
-              <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" />{totalAlerts} alertas
-            </Badge>
-          </>
-        }
-      />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground flex items-center gap-2 sm:gap-3">
+            <div className="p-1.5 sm:p-2 rounded-xl bg-red-500/20"><Bell className="h-5 w-5 sm:h-6 sm:w-6 lg:h-7 lg:w-7 text-red-400" /></div>
+            Dashboard de Alertas
+          </h1>
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">Monitoramento de jobs atrasados e produções em risco</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <Button variant="outline" size="sm" onClick={checkBottleneckAlerts} className="border-pink-500/30 text-pink-400 hover:bg-pink-500/10 text-xs sm:text-sm">
+            <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" /><span className="hidden xs:inline">Verificar</span> Gargalos
+          </Button>
+          <Button variant="outline" size="sm" onClick={checkLoadBalancingAlerts} className="border-teal-500/30 text-teal-400 hover:bg-teal-500/10 text-xs sm:text-sm">
+            <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" /><span className="hidden xs:inline">Verificar</span> Balanc.
+          </Button>
+          <Badge className={`${totalAlerts > 0 ? 'bg-red-500/20 text-red-400 border-red-500/30' : 'bg-green-500/20 text-green-400 border-green-500/30'} border px-2 sm:px-4 py-1 sm:py-2 text-xs sm:text-sm`}>
+            <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-2" />{totalAlerts} alertas
+          </Badge>
+        </div>
+      </div>
 
       <AlertStatsGrid
         delayed={alertData.delayed.length} overdue={alertData.overdue.length}
