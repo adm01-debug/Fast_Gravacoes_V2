@@ -41,6 +41,6 @@ describe('A.10.57 ? aviso de ranking e de turno', () => {
   });
 
   it('o aviso de turno nunca desfaz a passagem j? gravada', () => {
-    expect(mutations).toMatch(/catch \(err\) \{\s*console\.error\('Erro ao avisar o turno:'/);
+    expect(mutations).toMatch(/catch \(err\) \{\s*logger\.warn\('Nao foi possivel avisar o turno'/);
   });
 });
