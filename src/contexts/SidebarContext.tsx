@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 
 interface SidebarContextType {
   isCollapsed: boolean;
@@ -22,13 +22,8 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
   const openMobile = useCallback(() => setIsMobileOpen(true), []);
   const closeMobile = useCallback(() => setIsMobileOpen(false), []);
 
-  const value = useMemo(
-    () => ({ isCollapsed, isMobileOpen, toggle, collapse, expand, openMobile, closeMobile }),
-    [isCollapsed, isMobileOpen, toggle, collapse, expand, openMobile, closeMobile],
-  );
-
   return (
-    <SidebarContext.Provider value={value}>
+    <SidebarContext.Provider value={{ isCollapsed, isMobileOpen, toggle, collapse, expand, openMobile, closeMobile }}>
       {children}
     </SidebarContext.Provider>
   );
