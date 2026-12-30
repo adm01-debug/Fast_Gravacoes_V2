@@ -59,7 +59,7 @@ export function OEELoadTrendWidget() {
           </div>
           {comparisonData && (
             <Badge variant="outline" className={cn(
-              "text-xs py-0 px-2 h-5 flex items-center gap-1",
+              "text-[10px] py-0 px-2 h-5 flex items-center gap-1",
               comparisonData.isPositive ? "text-success border-success/30" :
               comparisonData.isNegative ? "text-red-500 border-red-500/30" :
               "text-muted-foreground"

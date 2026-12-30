@@ -40,7 +40,7 @@ export function AIWorkforceAdvisor({ operators, goals = [] }: AIWorkforceAdvisor
             <BrainCircuit className="h-5 w-5 text-primary" aria-hidden="true" />
             Leitura da equipe
           </CardTitle>
-          <Badge variant="outline" className="text-xs uppercase font-bold border-primary/30 text-primary">
+          <Badge variant="outline" className="text-[10px] uppercase font-bold border-primary/30 text-primary">
             {comProducao.length} operador{comProducao.length === 1 ? '' : 'es'}
           </Badge>
         </div>
@@ -79,7 +79,7 @@ export function AIWorkforceAdvisor({ operators, goals = [] }: AIWorkforceAdvisor
                 Efici\u00eancia m\u00e9dia: {pct(media)}
               </span>
             </div>
-            <span className="text-xs uppercase font-bold text-primary">Ver metas</span>
+            <span className="text-[10px] uppercase font-bold text-primary">Ver metas</span>
           </Link>
         </div>
       </CardContent>

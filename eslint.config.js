@@ -5,53 +5,6 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 
-// Catraca de `no-restricted-syntax`. A regra só aceita UMA configuração por
-// arquivo (a última vence e apaga as anteriores), então todo seletor novo entra
-// aqui, com a lista dos arquivos já limpos, e a união é montada abaixo.
-const CATRACAS = [
-  {
-    // A.20.135: `select('*')` traz coluna que ninguém lê e esconde a dependência.
-    selector: "CallExpression[callee.property.name='select'][arguments.0.value='*']",
-    message: "Liste as colunas em vez de select('*').",
-    files: [
-      "src/features/analytics/hooks/useExecutiveDashboard.ts",
-      "src/features/inventory/services/traceabilityService.ts",
-      "src/features/maintenance/hooks/useTPMData.ts",
-      "src/features/production/services/machinesService.ts",
-      "src/features/production/services/operatorsService.ts",
-      "src/hooks/abc/useABCData.ts",
-      "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts",
-      "src/hooks/useGamification.ts",
-    ],
-  },
-];
-
-const seletoresPorArquivo = new Map();
-for (const { selector, message, files } of CATRACAS) {
-  for (const file of files) {
-    const seletores = seletoresPorArquivo.get(file) ?? [];
-    seletoresPorArquivo.set(file, [...seletores, { selector, message }]);
-  }
-}
-const catracas = [...seletoresPorArquivo].map(([file, seletores]) => ({
-  files: [file],
-  rules: { "no-restricted-syntax": ["error", ...seletores] },
-}));
-
-// A.18b.97: features fechadas. Fora delas, só o barril `@/features/<nome>`.
-const FEATURES_FECHADAS = ["inventory", "crm"];
-const fronteiras = (dona) => ({
-  "no-restricted-imports": [
-    "error",
-    {
-      patterns: FEATURES_FECHADAS.filter((f) => f !== dona).map((f) => ({
-        group: [`**/features/${f}/*`],
-        message: `Importe de @/features/${f}.`,
-      })),
-    },
-  ],
-});
-
 export default tseslint.config(
   { ignores: ["dist", "coverage", "scripts"] },
   {
@@ -188,8 +141,5 @@ export default tseslint.config(
       "react-refresh/only-export-components": "off",
     },
   },
-  { files: ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"], rules: fronteiras() },
-  ...FEATURES_FECHADAS.map((f) => ({ files: [`src/features/${f}/**/*.{ts,tsx}`], rules: fronteiras(f) })),
-  ...catracas,
 );
 

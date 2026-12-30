@@ -21,7 +21,6 @@ import { ptBR } from 'date-fns/locale';
 import { Stepper, type StepperStep } from '@/components/ui/stepper';
 import { cn } from '@/lib/utils';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { FlowOnboarding } from '@/components/onboarding/FlowOnboarding';
 import { MachineSuggestionPanel } from '@/components/scheduling/MachineSuggestionPanel';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -469,8 +468,6 @@ export default function NewJobPage() {
           description="Cadastre um novo job de produção"
           showBreadcrumbs={false}
         />
-
-        <FlowOnboarding flow="new-job" />
 
         {/* Stepper de progresso */}
         {/* A.18.121: leitor de tela não tinha noção de progresso — o stepper

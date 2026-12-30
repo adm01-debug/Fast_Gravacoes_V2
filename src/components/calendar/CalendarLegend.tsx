@@ -19,12 +19,12 @@ export function CalendarLegend() {
                   statusColors[status as JobStatus]
                 )}
               />
-              <span className="text-xs text-muted-foreground">{label}</span>
+              <span className="text-[10px] sm:text-xs text-muted-foreground">{label}</span>
             </div>
           ))}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-sm border-2 border-destructive bg-destructive/10 animate-pulse" />
-            <span className="text-xs text-muted-foreground">Conflito</span>
+            <span className="text-[10px] sm:text-xs text-muted-foreground">Conflito</span>
           </div>
         </div>
       </CardContent>

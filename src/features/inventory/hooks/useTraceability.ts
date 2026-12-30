@@ -3,7 +3,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
-import { queryKeys } from '@/lib/queryKeys';
 
 export interface ProductionLot {
   id: string;
@@ -80,12 +79,12 @@ export function useProductionLots() {
 
   // A.5.24: lote produzido em outra tela entra na lista sem recarregar.
   useRealtimeChannel('production-lots-changes', [{ table: 'production_lots' }], () => {
-    queryClient.invalidateQueries({ queryKey: queryKeys.lots.all });
-    queryClient.invalidateQueries({ queryKey: queryKeys.lots.genealogy });
+    queryClient.invalidateQueries({ queryKey: ['production-lots'] });
+    queryClient.invalidateQueries({ queryKey: ['lot-genealogy'] });
   });
 
   return useQuery({
-    queryKey: queryKeys.lots.all,
+    queryKey: ['production-lots'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('production_lots')
@@ -103,7 +102,7 @@ export function useProductionLots() {
 
 export function useLotComponents(lotId: string | null) {
   return useQuery({
-    queryKey: queryKeys.lots.components(lotId),
+    queryKey: ['lot-components', lotId],
     queryFn: async () => {
       if (!lotId) return [];
       const { data, error } = await supabase
@@ -120,7 +119,7 @@ export function useLotComponents(lotId: string | null) {
 
 export function useLotMovements(lotId: string | null) {
   return useQuery({
-    queryKey: queryKeys.lots.movementsOf(lotId),
+    queryKey: ['lot-movements', lotId],
     queryFn: async () => {
       if (!lotId) return [];
       // A.6.26: o autor (performed_by/performed_by_name) e carimbado por
@@ -139,7 +138,7 @@ export function useLotMovements(lotId: string | null) {
 
 export function useLotInspections(lotId: string | null) {
   return useQuery({
-    queryKey: queryKeys.lots.inspections(lotId),
+    queryKey: ['lot-inspections', lotId],
     queryFn: async () => {
       if (!lotId) return [];
       const { data, error } = await supabase
@@ -156,7 +155,7 @@ export function useLotInspections(lotId: string | null) {
 
 export function useLotGenealogy(lotId: string | null) {
   return useQuery({
-    queryKey: queryKeys.lots.genealogyOf(lotId),
+    queryKey: ['lot-genealogy', lotId],
     queryFn: async () => {
       if (!lotId) return { parents: [], children: [] };
 
@@ -196,8 +195,8 @@ export function useTraceabilityMutations() {
 
   // A.5.24: movimento de lote lancado por outra pessoa atualiza a lista.
   useRealtimeChannel('lot-movements-changes', [{ table: 'lot_movements' }], () => {
-    queryClient.invalidateQueries({ queryKey: queryKeys.lots.movements });
-    queryClient.invalidateQueries({ queryKey: queryKeys.lots.all });
+    queryClient.invalidateQueries({ queryKey: ['lot-movements'] });
+    queryClient.invalidateQueries({ queryKey: ['production-lots'] });
   });
 
   const createLot = useMutation({
@@ -216,7 +215,7 @@ export function useTraceabilityMutations() {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.lots.all });
+      queryClient.invalidateQueries({ queryKey: ['production-lots'] });
       toast.success('Lote criado com sucesso');
     },
     onError: (error) => {
@@ -245,7 +244,7 @@ export function useTraceabilityMutations() {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.lots.all });
+      queryClient.invalidateQueries({ queryKey: ['production-lots'] });
       toast.success('Lote atualizado');
     },
     onError: (error) => {
@@ -265,7 +264,7 @@ export function useTraceabilityMutations() {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.lots.all });
+      queryClient.invalidateQueries({ queryKey: ['production-lots'] });
       toast.success('Lote excluído (o histórico de rastreio foi preservado)');
     },
     onError: (error) => {
@@ -282,7 +281,7 @@ export function useTraceabilityMutations() {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.lots.all });
+      queryClient.invalidateQueries({ queryKey: ['production-lots'] });
       toast.success('Lote restaurado');
     },
     onError: (error) => {
@@ -311,8 +310,8 @@ export function useTraceabilityMutations() {
       if (error) throw error;
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.lots.components(variables.lot_id) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.lots.genealogy });
+      queryClient.invalidateQueries({ queryKey: ['lot-components', variables.lot_id] });
+      queryClient.invalidateQueries({ queryKey: ['lot-genealogy'] });
       toast.success('Componente adicionado');
     },
     onError: (error) => {
@@ -350,8 +349,8 @@ export function useTraceabilityMutations() {
       }
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.lots.components(variables.lot_id) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.lots.genealogy });
+      queryClient.invalidateQueries({ queryKey: ['lot-components', variables.lot_id] });
+      queryClient.invalidateQueries({ queryKey: ['lot-genealogy'] });
       toast.success('Componente atualizado');
     },
     onError: (error) => {
@@ -374,8 +373,8 @@ export function useTraceabilityMutations() {
       }
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.lots.components(variables.lot_id) });
-      queryClient.invalidateQueries({ queryKey: queryKeys.lots.genealogy });
+      queryClient.invalidateQueries({ queryKey: ['lot-components', variables.lot_id] });
+      queryClient.invalidateQueries({ queryKey: ['lot-genealogy'] });
       toast.success('Componente excluído');
     },
     onError: (error) => {
@@ -401,7 +400,7 @@ export function useTraceabilityMutations() {
       if (error) throw error;
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.lots.movementsOf(variables.lot_id) });
+      queryClient.invalidateQueries({ queryKey: ['lot-movements', variables.lot_id] });
       toast.success('Movimentação registrada');
     },
     onError: (error) => {
@@ -426,7 +425,7 @@ export function useTraceabilityMutations() {
       if (error) throw error;
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.lots.inspections(variables.lot_id) });
+      queryClient.invalidateQueries({ queryKey: ['lot-inspections', variables.lot_id] });
       toast.success('Inspeção registrada');
     },
     onError: (error) => {
@@ -461,7 +460,7 @@ export function useTraceabilityMutations() {
       }
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.lots.inspections(variables.lot_id) });
+      queryClient.invalidateQueries({ queryKey: ['lot-inspections', variables.lot_id] });
       toast.success('Inspeção atualizada');
     },
     onError: (error) => {
@@ -483,7 +482,7 @@ export function useTraceabilityMutations() {
       }
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.lots.inspections(variables.lot_id) });
+      queryClient.invalidateQueries({ queryKey: ['lot-inspections', variables.lot_id] });
       toast.success('Inspeção excluída');
     },
     onError: (error) => {

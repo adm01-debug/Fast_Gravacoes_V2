@@ -63,17 +63,17 @@ export function QualityHistogram({ parameter, measurements }: QualityHistogramPr
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <div className="mt-2 flex justify-center gap-4 text-xs font-medium uppercase text-muted-foreground">
+        <div className="mt-2 flex justify-center gap-4 text-[10px] font-medium uppercase text-muted-foreground">
           <div className="flex items-center gap-1"><div className="h-2 w-2 rounded-full bg-primary/60" /> Em Especificação</div>
           <div className="flex items-center gap-1"><div className="h-2 w-2 rounded-full bg-destructive/60" /> Fora de Especificação</div>
         </div>
         {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
         <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-          <summary className="cursor-pointer px-3 py-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
+          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
             Ver dados em tabela
           </summary>
           <div className="overflow-x-auto px-3 pb-3">
-            <table className="w-full text-xs">
+            <table className="w-full text-[10px]">
               <caption className="sr-only">Amostras por faixa</caption>
               <thead>
                 <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Faixa</th><th scope="col" className="py-1 text-right">Amostras</th></tr>

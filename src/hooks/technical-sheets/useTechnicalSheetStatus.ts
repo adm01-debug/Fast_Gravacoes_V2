@@ -1,9 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/use-toast';
 import { createAppError } from '@/lib/errorHandling';
 import { TechnicalSheet } from './technicalSheetsTypes';
-import { queryKeys } from '@/lib/queryKeys';
 
 export type TechnicalSheetStatus = TechnicalSheet['status'];
 
@@ -25,6 +24,7 @@ const TITULO_SUCESSO: Record<TechnicalSheetStatus, string> = {
  * sheets"); a UI esconde a ação para os outros papéis.
  */
 export const useTechnicalSheetStatus = () => {
+  const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const setStatus = useMutation({
@@ -42,13 +42,13 @@ export const useTechnicalSheetStatus = () => {
       if (!data?.length) throw new Error('Forbidden: nenhuma linha alterada pela policy.');
     },
     onSuccess: (_, { status }) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.details });
-      queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.audit });
-      toast(TITULO_SUCESSO[status]);
+      queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheet'] });
+      queryClient.invalidateQueries({ queryKey: ['technical-sheet-audit'] });
+      toast({ title: TITULO_SUCESSO[status] });
     },
     onError: (error: Error) => {
-      toast.error('Erro ao alterar status', { description: createAppError(error).message });
+      toast({ title: 'Erro ao alterar status', description: createAppError(error).message, variant: 'destructive' });
     },
   });
 
