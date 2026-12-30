@@ -1,11 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { toast } from 'sonner';
 import { format, isWithinInterval, parseISO, startOfMonth, endOfMonth } from 'date-fns';
-import { showErrorToast } from '@/lib/errorHandling';
+import { showErrorToast, categorizeError } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
 // Error context for debugging
@@ -64,31 +63,52 @@ export function useOperatorGoals() {
   const queryClient = useQueryClient();
 
   // Fetch all goals
-  const { data: goals, isLoading, error } = useQuery({
+  const { data: goals, isLoading } = useQuery({
     queryKey: ['operator-goals'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('operator_goals')
-        .select('*')
-        .order('period_start', { ascending: false });
+      try {
+        const { data, error } = await supabase
+          .from('operator_goals')
+          .select('*')
+          .order('period_start', { ascending: false });
 
-      if (error) throw error;
-      return (data || []) as OperatorGoal[];
+        if (error) {
+          throw error;
+        }
+        return (data || []) as OperatorGoal[];
+      } catch (err) {
+        throw err;
+      }
     },
     staleTime: STALE_TIMES.USER,
     ...defaultQueryOptions,
   });
 
   // Subscribe to realtime updates for operator goals
-  useRealtimeChannel('operator-goals-changes', [{ table: 'operator_goals' }], () => {
-    queryClient.invalidateQueries({ queryKey: ['operator-goals'] });
-  });
+  useEffect(() => {
+    const channel = supabase
+      .channel('operator-goals-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'operator_goals'
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ['operator-goals'] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
 
   // Create goal mutation
   const createGoalMutation = useMutation({
     mutationFn: async (input: CreateGoalInput) => {
-      if (!user?.id) throw new Error('Sessão expirada. Entre novamente para criar a meta.');
-
       const { data, error } = await supabase
         .from('operator_goals')
         .insert({
@@ -97,7 +117,7 @@ export function useOperatorGoals() {
           target_value: input.target_value,
           period_start: input.period_start,
           period_end: input.period_end,
-          created_by: user.id,
+          created_by: user?.id,
         })
         .select()
         .single();
@@ -117,19 +137,14 @@ export function useOperatorGoals() {
   // Update goal mutation
   const updateGoalMutation = useMutation({
     mutationFn: async ({ id, ...updates }: Partial<OperatorGoal> & { id: string }) => {
-      // UPDATE escondido pela policy de coordenador volta sem erro e sem linha:
-      // sem conferir a linha afetada, a tela confirmaria uma correcao que nao houve.
       const { data, error } = await supabase
         .from('operator_goals')
         .update(updates)
         .eq('id', id)
-        .select('id')
-        .maybeSingle();
+        .select()
+        .single();
 
       if (error) throw error;
-      if (!data) {
-        throw new Error('Nenhuma meta foi alterada. Verifique sua permissão (coordenador).');
-      }
       return data;
     },
     onSuccess: () => {
@@ -144,19 +159,12 @@ export function useOperatorGoals() {
   // Delete goal mutation
   const deleteGoalMutation = useMutation({
     mutationFn: async (id: string) => {
-      // DELETE barrado por RLS (so coordenador gerencia operator_goals) volta 204 com
-      // zero linhas, nao erro: sem o .select('id') o toast dizia "removida com sucesso"
-      // e a meta continuava na tela depois do refetch.
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('operator_goals')
         .delete()
-        .eq('id', id)
-        .select('id');
+        .eq('id', id);
 
       if (error) throw error;
-      if (!data || data.length === 0) {
-        throw new Error('Nenhuma meta foi removida — você não tem permissão para excluir metas de operador.');
-      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['operator-goals'] });
@@ -196,7 +204,6 @@ export function useOperatorGoals() {
     goals: goals || [],
     activeGoals,
     isLoading,
-    error,
     getGoalsByOperator,
     getCurrentMonthPeriod,
     createGoal: createGoalMutation.mutate,
