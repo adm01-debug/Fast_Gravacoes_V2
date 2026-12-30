@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
+import type { AppRole } from '@/features/auth';
 import { useReauth } from '@/contexts/ReauthContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,9 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
-import { Users, UserPlus, Mail, Shield, Trash2, Edit, Loader2, Search, UserX, FileDown } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
-import { convidarUsuario } from '@/features/admin/services/userAdminService';
+import { Users, UserPlus, Mail, Shield, ShieldOff, Trash2, Edit, Loader2, Search, UserX, FileDown } from 'lucide-react';
 
 interface Profile {
   id: string;
@@ -29,21 +28,24 @@ interface Profile {
 interface UserRole {
   id: string;
   user_id: string;
-  role: 'operator' | 'coordinator' | 'manager';
+  role: AppRole;
 }
 
-type AppRole = 'operator' | 'coordinator' | 'manager';
-
+// Os quatro valores do enum app_role. 'admin' existe em producao e precisa
+// aparecer com rotulo e cor, senao o cracha fica mudo e o seletor em branco
+// convida a rebaixar o administrador sem querer.
 const roleLabels: Record<AppRole, string> = {
   operator: 'Operador',
   coordinator: 'Coordenador',
   manager: 'Gerente',
+  admin: 'Administrador',
 };
 
 const roleColors: Record<AppRole, string> = {
   operator: 'bg-blue-500/10 text-blue-500',
   coordinator: 'bg-purple-500/10 text-purple-500',
   manager: 'bg-warning/10 text-warning',
+  admin: 'bg-red-500/10 text-red-500',
 };
 
 export function UserManagement() {
@@ -61,6 +63,11 @@ export function UserManagement() {
   // A.17.42 (LGPD): anonimizar e separado e irreversivel -- dialogo proprio,
   // com confirmacao escrita, para nao ser confundido com "desativar acesso".
   const [showAnonymizeDialog, setShowAnonymizeDialog] = useState(false);
+  // A.15.27/A.15.29: break-glass de MFA - admin que perdeu o celular fica em
+  // aal1 e nao consegue escrever em lugar nenhum. Outro admin em aal2 limpa
+  // os fatores dele daqui (edge `admin-reset-mfa` faz a checagem no servidor).
+  const [showResetMfaDialog, setShowResetMfaDialog] = useState(false);
+  const [resetMfaConfirmacao, setResetMfaConfirmacao] = useState('');
   const [anonymizeConfirmacao, setAnonymizeConfirmacao] = useState('');
   const [showInviteModal, setShowInviteModal] = useState(false);
 
@@ -70,9 +77,6 @@ export function UserManagement() {
   const [inviteFullName, setInviteFullName] = useState('');
   const [invitePhone, setInvitePhone] = useState('');
   const [inviteRole, setInviteRole] = useState<AppRole>('operator');
-  // G-11: o convite por email nao tem senha -- a pessoa define a propria pelo
-  // link, que cai em /reset-password (type=invite).
-  const [invitePorEmail, setInvitePorEmail] = useState(false);
 
   // Fetch users
   const { data: users = [], isLoading } = useQuery({
@@ -255,6 +259,37 @@ export function UserManagement() {
     },
   });
 
+  // A.15.27/A.15.29: break-glass. A autorizacao (papel + aal2 + nao-ser-voce)
+  // fica na edge; aqui so tratamos a resposta. O erro vem no corpo, nao em
+  // error.message, porque functions.invoke() sempre devolve o texto generico.
+  const resetMfaMutation = useMutation({
+    mutationFn: async (user: Profile) => {
+      const { data, error } = await supabase.functions.invoke('admin-reset-mfa', {
+        body: { userId: user.id },
+      });
+      if (error) {
+        let corpo: { error?: string; codigo?: string } | null = null;
+        try {
+          corpo = await (error as { context?: { json: () => Promise<typeof corpo> } })
+            .context?.json?.() ?? null;
+        } catch {
+          corpo = null;
+        }
+        throw new Error(corpo?.error || error.message);
+      }
+      return data as { fatoresRemovidos: number; mensagem: string };
+    },
+    onSuccess: (data) => {
+      toast.success(data.mensagem);
+      setShowResetMfaDialog(false);
+      setResetMfaConfirmacao('');
+      setSelectedUser(null);
+    },
+    onError: (error: Error) => {
+      toast.error(`Erro ao redefinir MFA: ${error.message}`);
+    },
+  });
+
   // N60 (LGPD art. 18 II/V): acesso e portabilidade do titular. Gera um JSON so
   // com os dados da pessoa; o export de Configuracoes -> Backup leva a base inteira.
   const exportUserDataMutation = useMutation({
@@ -292,12 +327,11 @@ export function UserManagement() {
       phone,
       role,
     }: { email: string; password: string; full_name: string; phone: string; role: AppRole }) => {
-      // #184-187: a API administrativa do Auth (inviteUserByEmail) nao existe
-      // no navegador -- exige a service_role, que nunca vai para o cliente. A
-      // chamada falhava sempre e o onError mostrava "sucesso". A criacao com
-      // senha acontece na edge function create-operator, que exige AAL2 + papel
-      // elevado, aplica rate limit e cria Auth + perfil + papel. O convite por
-      // email (sem senha) vai pela invite-user, logo abaixo.
+      // #184-187: supabase.auth.admin.inviteUserByEmail nao existe no navegador
+      // (admin API exige a service_role, que nunca vai para o cliente). A
+      // chamada falhava sempre e o onError mostrava "sucesso". A criacao real
+      // acontece na edge function create-operator, que exige AAL2 + papel
+      // elevado, aplica rate limit e cria Auth + perfil + papel.
       const { data, error } = await supabase.functions.invoke('create-operator', {
         body: { email, password, full_name, phone: phone || undefined },
       });
@@ -357,30 +391,6 @@ export function UserManagement() {
     },
   });
 
-  // G-11: convite por email. A criacao com senha continua em inviteUserMutation;
-  // esta aqui vai pela edge function invite-user (service_role no servidor).
-  const convitePorEmailMutation = useMutation({
-    mutationFn: async ({ email, role, full_name }: { email: string; role: AppRole; full_name: string }) =>
-      convidarUsuario({ email, role, full_name }),
-    onSuccess: (convidado) => {
-      toast.success(
-        `Convite enviado para ${convidado.email ?? inviteEmail.trim()}. A pessoa define a senha pelo link do email.`,
-      );
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS_MANAGEMENT });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER_ROLES_MANAGEMENT });
-      setShowInviteModal(false);
-      setInviteEmail('');
-      setInvitePassword('');
-      setInviteFullName('');
-      setInvitePhone('');
-      setInviteRole('operator');
-      setInvitePorEmail(false);
-    },
-    onError: (error: Error) => {
-      toast.error(`Não foi possível enviar o convite: ${error.message}`);
-    },
-  });
-
   const handleEditUser = (user: Profile) => {
       if (!rolesReady) return; // roles ainda pendentes: nao abre edicao com vinculo desconhecido
     setSelectedUser(user);
@@ -401,6 +411,23 @@ export function UserManagement() {
     setSelectedUser(user);
     setAnonymizeConfirmacao('');
     setShowAnonymizeDialog(true);
+  };
+
+  const handleResetMfa = (user: Profile) => {
+    setSelectedUser(user);
+    setResetMfaConfirmacao('');
+    setShowResetMfaDialog(true);
+  };
+
+  const handleConfirmResetMfa = () => {
+    if (!selectedUser) return;
+    if (resetMfaConfirmacao.trim().toUpperCase() !== 'REDEFINIR') {
+      toast.error('Digite REDEFINIR para confirmar.');
+      return;
+    }
+    const user = selectedUser;
+    setShowResetMfaDialog(false);
+    requireReauth('manage_users', () => resetMfaMutation.mutate(user));
   };
 
   const handleConfirmAnonymize = () => {
@@ -462,16 +489,6 @@ export function UserManagement() {
     }
     if (!inviteFullName.trim()) {
       toast.error('Por favor, insira o nome do novo usuário');
-      return;
-    }
-    if (invitePorEmail) {
-      requireReauth('manage_users', () =>
-        convitePorEmailMutation.mutate({
-          email: inviteEmail.trim(),
-          role: inviteRole,
-          full_name: inviteFullName.trim(),
-        }),
-      );
       return;
     }
     // Mesma politica da create-operator e de src/lib/passwordPolicy.ts. Validar
@@ -557,9 +574,9 @@ export function UserManagement() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge className={roleColors[role]}>
+                    <Badge className={roleColors[role] ?? 'bg-muted text-muted-foreground'}>
                       <Shield className="h-3 w-3 mr-1" />
-                      {roleLabels[role]}
+                      {roleLabels[role] ?? role}
                     </Badge>
                     <Button
                       variant="ghost"
@@ -581,6 +598,22 @@ export function UserManagement() {
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
+                    {isAdminViewer ? (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleResetMfa(user)}
+                        disabled={resetMfaMutation.isPending}
+                        title="Redefinir segundo fator (usuario perdeu o celular)"
+                        aria-label={`Redefinir segundo fator de ${user.full_name || user.id}`}
+                      >
+                        {resetMfaMutation.isPending && resetMfaMutation.variables?.id === user.id ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <ShieldOff className="h-4 w-4" />
+                        )}
+                      </Button>
+                    ) : null}
                     {isAdminViewer ? (
                       <Button
                         variant="ghost"
@@ -657,6 +690,7 @@ export function UserManagement() {
                   <SelectItem value="operator">Operador</SelectItem>
                   <SelectItem value="coordinator">Coordenador</SelectItem>
                   <SelectItem value="manager">Gerente</SelectItem>
+                  <SelectItem value="admin">Administrador</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -747,6 +781,49 @@ export function UserManagement() {
         </AlertDialogContent>
       </AlertDialog>
 
+      {/* A.15.27/A.15.29: break-glass de MFA */}
+      <AlertDialog open={showResetMfaDialog} onOpenChange={setShowResetMfaDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Redefinir segundo fator</AlertDialogTitle>
+            <AlertDialogDescription>
+              Remove o aplicativo autenticador de{' '}
+              <strong>{selectedUser?.full_name || selectedUser?.id.slice(0, 8)}</strong>. A pessoa
+              volta a entrar so com a senha e cadastra um autenticador novo em Configuracoes
+              &gt; Seguranca. Use apenas quando ela perdeu o celular ou trocou de aparelho.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="reset-mfa-confirmar">
+              Digite REDEFINIR para confirmar
+            </Label>
+            <Input
+              id="reset-mfa-confirmar"
+              value={resetMfaConfirmacao}
+              onChange={(e) => setResetMfaConfirmacao(e.target.value)}
+              placeholder="REDEFINIR"
+              autoComplete="off"
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleConfirmResetMfa();
+              }}
+              disabled={resetMfaMutation.isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {resetMfaMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              ) : null}
+              Redefinir segundo fator
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {/* Invite Modal */}
       <Dialog open={showInviteModal} onOpenChange={setShowInviteModal}>
         <DialogContent>
@@ -756,28 +833,11 @@ export function UserManagement() {
               Criar Acesso
             </DialogTitle>
             <DialogDescription>
-              {invitePorEmail
-                ? 'Envia o link de convite por email. A pessoa define a própria senha ao abrir o link.'
-                : 'Cria o login com a senha definida abaixo. Entregue a senha à pessoa por um canal seguro — ela pode ser trocada depois.'}
+              Cria o login com a senha definida abaixo. Entregue a senha à pessoa por um
+              canal seguro — ela pode ser trocada depois.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
-              <div className="space-y-0.5">
-                <Label htmlFor={`${campoUid}-invite`}>Convidar por email</Label>
-                <p className="text-xs text-muted-foreground">
-                  Envia o link e a pessoa cria a própria senha.
-                </p>
-              </div>
-              <Switch
-                id={`${campoUid}-invite`}
-                checked={invitePorEmail}
-                onCheckedChange={(v) => {
-                  setInvitePorEmail(v);
-                  if (v) setInvitePassword('');
-                }}
-              />
-            </div>
             <div className="space-y-2">
               <Label htmlFor={`${campoUid}-4`}>{t('auth.email')}</Label>
               <Input id={`${campoUid}-4`}
@@ -795,28 +855,24 @@ export function UserManagement() {
                 onChange={(e) => setInviteFullName(e.target.value)}
               />
             </div>
-            {!invitePorEmail && (
-              <div className="space-y-2">
-                <Label htmlFor={`${campoUid}-6`}>Telefone (opcional)</Label>
-                <Input id={`${campoUid}-6`}
-                  placeholder="(11) 99999-9999"
-                  value={invitePhone}
-                  onChange={(e) => setInvitePhone(e.target.value)}
-                />
-              </div>
-            )}
-            {!invitePorEmail && (
-              <div className="space-y-2">
-                <Label htmlFor={`${campoUid}-7`}>Senha inicial</Label>
-                <Input id={`${campoUid}-7`}
-                  type="password"
-                  placeholder="Mín. 8 caracteres, com maiúscula, minúscula e número"
-                  value={invitePassword}
-                  onChange={(e) => setInvitePassword(e.target.value)}
-                  autoComplete="new-password"
-                />
-              </div>
-            )}
+            <div className="space-y-2">
+              <Label htmlFor={`${campoUid}-6`}>Telefone (opcional)</Label>
+              <Input id={`${campoUid}-6`}
+                placeholder="(11) 99999-9999"
+                value={invitePhone}
+                onChange={(e) => setInvitePhone(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={`${campoUid}-7`}>Senha inicial</Label>
+              <Input id={`${campoUid}-7`}
+                type="password"
+                placeholder="Mín. 8 caracteres, com maiúscula, minúscula e número"
+                value={invitePassword}
+                onChange={(e) => setInvitePassword(e.target.value)}
+                autoComplete="new-password"
+              />
+            </div>
             <div className="space-y-2">
               <Label htmlFor={`${campoUid}-8`}>Papel Inicial</Label>
               <Select
@@ -830,6 +886,7 @@ export function UserManagement() {
                   <SelectItem value="operator">Operador</SelectItem>
                   <SelectItem value="coordinator">Coordenador</SelectItem>
                   <SelectItem value="manager">Gerente</SelectItem>
+                  <SelectItem value="admin">Administrador</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -838,14 +895,11 @@ export function UserManagement() {
             <Button variant="outline" onClick={() => setShowInviteModal(false)}>
               {t('common.cancel')}
             </Button>
-            <Button
-              onClick={handleInvite}
-              disabled={inviteUserMutation.isPending || convitePorEmailMutation.isPending}
-            >
-              {inviteUserMutation.isPending || convitePorEmailMutation.isPending ? (
+            <Button onClick={handleInvite} disabled={inviteUserMutation.isPending}>
+              {inviteUserMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : null}
-              {invitePorEmail ? 'Enviar convite' : 'Criar acesso'}
+              Criar acesso
             </Button>
           </DialogFooter>
         </DialogContent>
