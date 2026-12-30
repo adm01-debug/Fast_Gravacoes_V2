@@ -3,12 +3,22 @@ import { toast } from 'sonner';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FactoryFloorMap } from '@/components/digital-twin/FactoryFloorMap';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Cpu, Activity, Zap, TrendingUp, Settings, Play, RotateCcw, Info } from 'lucide-react';
+import {
+  Cpu,
+  Activity,
+  Zap,
+  TrendingUp,
+  Settings,
+  Play,
+  RotateCcw,
+  Sparkles,
+  Info
+} from 'lucide-react';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SupplyChainPanel } from '@/components/digital-twin/SupplyChainPanel';
-import { MaintenanceAlertsPanel } from '@/components/digital-twin/MaintenanceAlertsPanel';
 import { CostSimulationCard } from '@/components/digital-twin/CostSimulationCard';
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 import { useEnergy } from '@/features/analytics/hooks/useEnergy';
@@ -173,18 +183,15 @@ export default function DigitalTwin() {
 
           <div className="space-y-6">
             <SupplyChainPanel />
-            <MaintenanceAlertsPanel />
             <div ref={simulationRef}>
               <CostSimulationCard />
             </div>
 
-            {/* Etapa 069 (UI-11): o card "Insight Espacial IA" (movimentacao de
-                Almoxarifado de Tintas com ganho de 12%) era maquete: texto escrito
-                no codigo, sem origem no banco. A sugestao de re-alocacao existe de
-                verdade no Mapa WMS de /inventory, calculada pelo giro real.
-                Etapa 171 (UI-21): "Alertas de Espelhamento" (variacao termica em
-                maquina fixa) tambem era maquete e sai; o painel de alertas volta
-                em `MaintenanceAlertsPanel`, lendo `maintenance_alerts` de verdade. */}
+            {/* Etapa 069 (UI-11): os cards "Insight Espacial IA" (movimentacao de
+                Almoxarifado de Tintas com ganho de 12%) e "Alertas de Espelhamento"
+                (variacao termica em maquina fixa) eram maquete: texto escrito no codigo,
+                sem origem no banco. Removidos para a tela nao apresentar alerta que nunca
+                aconteceu. Religar so quando houver alerta real de maintenance_alerts. */}
           </div>
         </div>
       </div>
