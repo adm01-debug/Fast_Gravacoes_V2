@@ -1,7 +1,7 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useNavigate } from 'react-router-dom';
-import { 
+import {
   DndContext, DragOverlay, closestCorners,
   KeyboardSensor, PointerSensor, useSensor, useSensors,
 } from '@dnd-kit/core';
@@ -12,36 +12,42 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { DroppableColumn } from '@/components/kanban/DroppableColumn';
 import { DragOverlayCard } from '@/components/kanban/DragOverlayCard';
 import { KanbanMetricsBar } from '@/components/kanban/KanbanMetricsBar';
 import { KanbanFiltersBar, ViewMode, SwimlanesMode } from '@/components/kanban/KanbanFiltersBar';
-import { useKanbanDragDrop } from '@/hooks/useKanbanDragDrop';
+import { KanbanAIAdvisor } from '@/components/kanban/KanbanAIAdvisor';
+import { SmartSequencingPanel } from '@/components/planning/SmartSequencingPanel';
+import { LoadBalancingPanel } from '@/components/planning/LoadBalancingPanel';
+import { PlanningEfficiencyDashboard } from '@/components/planning/PlanningEfficiencyDashboard';
+import { StuckJobsPanel } from '@/components/scheduling/StuckJobsPanel';
+import { CapacityHealthPanel } from '@/components/scheduling/CapacityHealthPanel';
+import { useKanbanDragDrop } from '@/features/jobs';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { 
+// Breadcrumbs removed - handled by MainLayout
+import {
   Clock, Package, Calendar, Play, CheckCircle2,
-  AlertTriangle, RotateCcw, Pause, Command, Trash2, ArrowRight
-} from 'lucide-react';
-import { useSchedulingData } from '@/hooks/useSchedulingData';
-import { DbJob } from '@/hooks/useJobs';
-import { JobStatus } from '@/types/scheduling';
+  AlertTriangle, RotateCcw, Pause, Command, Trash2} from 'lucide-react';
+import { useSchedulingData } from '@/features/jobs';
+import { DbJob } from '@/features/jobs';
+import { JobStatus, assertTransition, canTransition, jobsService } from '@/features/jobs';
 import { useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { motion } from 'framer-motion';
 
-const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
-  { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-blue-400' },
-  { status: 'ready', label: 'No Jeito', icon: Package, color: 'text-amber-400' },
-  { status: 'scheduled', label: 'Agendado', icon: Calendar, color: 'text-purple-400' },
-  { status: 'production', label: 'Em Produção', icon: Play, color: 'text-cyan-400' },
-  { status: 'finished', label: 'Finalizado', icon: CheckCircle2, color: 'text-green-400' },
+const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string; wipLimit?: number }[] = [
+  { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info', wipLimit: 25 },
+  { status: 'ready', label: 'No Jeito', icon: Package, color: 'text-indicator-warning', wipLimit: 12 },
+  { status: 'scheduled', label: 'Agendado', icon: Calendar, color: 'text-accent-purple', wipLimit: 15 },
+  { status: 'production', label: 'Em Produção', icon: Play, color: 'text-accent-cyan', wipLimit: 10 },
+  { status: 'finished', label: 'Finalizado', icon: CheckCircle2, color: 'text-indicator-success', wipLimit: 100 },
 ];
 
-const exceptionStatuses: { status: JobStatus; label: string; icon: React.ElementType; color: string }[] = [
-  { status: 'paused', label: 'Pausado', icon: Pause, color: 'text-orange-400' },
-  { status: 'delayed', label: 'Atrasado', icon: AlertTriangle, color: 'text-red-400' },
-  { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-pink-400' },
+const exceptionStatuses: { status: JobStatus; label: string; icon: React.ElementType; color: string; wipLimit?: number }[] = [
+  { status: 'paused', label: 'Pausado', icon: Pause, color: 'text-indicator-warning', wipLimit: 8 },
+  { status: 'delayed', label: 'Atrasado', icon: AlertTriangle, color: 'text-indicator-danger', wipLimit: 8 },
+  { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink', wipLimit: 5 },
 ];
 
 const quickActionMap: Record<string, { status: JobStatus; label: string }> = {
@@ -54,25 +60,40 @@ const quickActionMap: Record<string, { status: JobStatus; label: string }> = {
 export default function KanbanBoard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  
-  // Filters
+
+  // Filters (initialized from localStorage)
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedTechnique, setSelectedTechnique] = useState('all');
-  const [selectedPriority, setSelectedPriority] = useState('all');
-  const [selectedMachine, setSelectedMachine] = useState('all');
-  const [viewMode, setViewMode] = useState<ViewMode>('expanded');
-  const [swimlanesMode, setSwimlanesMode] = useState<SwimlanesMode>('none');
-  
+  const safeGetItem = (key: string, fallback: string): string => {
+    try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
+  };
+  const [selectedTechnique, setSelectedTechnique] = useState(() => safeGetItem('kanban-filter-technique', 'all'));
+  const [selectedPriority, setSelectedPriority] = useState(() => safeGetItem('kanban-filter-priority', 'all'));
+  const [selectedMachine, setSelectedMachine] = useState(() => safeGetItem('kanban-filter-machine', 'all'));
+  const [viewMode, setViewMode] = useState<ViewMode>(() => safeGetItem('kanban-view-mode', 'expanded') as ViewMode);
+  const [swimlanesMode, setSwimlanesMode] = useState<SwimlanesMode>(() => safeGetItem('kanban-swimlanes-mode', 'none') as SwimlanesMode);
+
+  // Persist filters on change
+  useEffect(() => {
+    try {
+      localStorage.setItem('kanban-filter-technique', selectedTechnique);
+      localStorage.setItem('kanban-filter-priority', selectedPriority);
+      localStorage.setItem('kanban-filter-machine', selectedMachine);
+      localStorage.setItem('kanban-view-mode', viewMode);
+      localStorage.setItem('kanban-swimlanes-mode', swimlanesMode);
+    } catch { /* quota exceeded or private browsing */ }
+  }, [selectedTechnique, selectedPriority, selectedMachine, viewMode, swimlanesMode]);
+
   // Selection
   const [selectedJobs, setSelectedJobs] = useState<Set<string>>(new Set());
-  
+
   // Modal
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { 
+  const {
     jobs, techniques, machines,
     isLoading: isLoadingJobs, isLoadingTechniques,
+    error: schedulingError, refetchAll,
     getTechniqueById, getMachineById
   } = useSchedulingData();
 
@@ -80,7 +101,7 @@ export default function KanbanBoard() {
     queryClient.invalidateQueries({ queryKey: ['jobs'] });
   }, [queryClient]);
 
-  const { activeJob, isUpdating, handleDragStart, handleDragOver, handleDragEnd, handleDragCancel } = 
+  const { activeJob, isUpdating, handleDragStart, handleDragOver, handleDragEnd, handleDragCancel } =
     useKanbanDragDrop({ jobs, onJobsUpdate: handleJobsUpdate });
 
   const sensors = useSensors(
@@ -137,91 +158,149 @@ export default function KanbanBoard() {
     const mapping = quickActionMap[action];
     if (!mapping) return;
 
-    const updateData: Record<string, string> = {
-      status: mapping.status,
-      updated_at: new Date().toISOString(),
-    };
-
     const job = jobs.find(j => j.id === jobId);
-    if (mapping.status === 'production' && job && !job.actual_start_time) {
-      updateData.actual_start_time = new Date().toISOString();
-    }
-    if (mapping.status === 'finished' && job && !job.actual_end_time) {
-      updateData.actual_end_time = new Date().toISOString();
+    if (!job) return;
+
+    try {
+      assertTransition(job.status as JobStatus, mapping.status);
+    } catch (err) {
+      toast.error('Transição não permitida', {
+        description: err instanceof Error ? err.message : 'Estado inválido'
+      });
+      return;
     }
 
-    const { error } = await supabase.from('jobs').update(updateData).eq('id', jobId);
-    if (error) {
+    // Etapa 051: inicio, fim, operador e validacao de transicao sao
+    // carimbados por jobsService.updateStatus - as copias locais nao
+    // respeitavam a retomada nem atribuiam o operador.
+
+    try {
+      await jobsService.updateStatus(jobId, mapping.status);
+    } catch {
       toast.error('Erro ao atualizar status');
-    } else {
-      toast.success(`Job movido para "${mapping.label}"`, {
-        action: {
-          label: 'Desfazer',
-          onClick: async () => {
-            if (job) {
-              await supabase.from('jobs').update({ 
-                status: job.status, 
-                updated_at: new Date().toISOString() 
-              }).eq('id', jobId);
-              handleJobsUpdate();
-            }
+      return;
+    }
+    toast.success(`Job movido para "${mapping.label}"`, {
+      action: {
+        label: 'Desfazer',
+        onClick: async () => {
+          if (job) {
+            await jobsService.update(jobId, {
+              status: job.status,
+              updated_at: new Date().toISOString()
+            });
+            handleJobsUpdate();
           }
         }
-      });
-      handleJobsUpdate();
-    }
+      }
+    });
+    handleJobsUpdate();
   }, [jobs, handleJobsUpdate]);
 
   // Bulk actions
-  const handleBulkAction = useCallback(async (action: 'delete' | 'move', targetStatus?: JobStatus) => {
+  const handleBulkAction = useCallback(async (action: 'delete' | 'move' | 'rework' | 'pause', targetStatus?: JobStatus) => {
     if (selectedJobs.size === 0) return;
-    
+
+    const selectedJobsList = jobs.filter(j => selectedJobs.has(j.id));
+
     if (action === 'move' && targetStatus) {
-      const updates = Array.from(selectedJobs).map(id =>
-        supabase.from('jobs').update({ status: targetStatus, updated_at: new Date().toISOString() }).eq('id', id)
-      );
-      await Promise.all(updates);
-      toast.success(`${selectedJobs.size} jobs movidos para "${targetStatus}"`);
+      // Validate all transitions before updating any
+      const invalid = selectedJobsList.filter(j => !canTransition(j.status as JobStatus, targetStatus as JobStatus));
+      if (invalid.length > 0) {
+        toast.error(`${invalid.length} job(s) não podem ser movidos para "${targetStatus}" a partir do estado atual`);
+        return;
+      }
+
+      // Etapa 051: uma unica implementacao de carimbo (updateStatus).
+
+      const results = await Promise.allSettled(selectedJobsList.map(j => jobsService.updateStatus(j.id, targetStatus as JobStatus)));
+      const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
+      if (errors.length > 0) {
+        toast.error(`Erro ao mover jobs: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
+        return;
+      }
+      const allColumns = [...statusColumns, ...exceptionStatuses];
+      const statusLabel = allColumns.find(c => c.status === targetStatus)?.label ?? targetStatus;
+      toast.success(`${selectedJobs.size} jobs movidos para "${statusLabel}"`);
       setSelectedJobs(new Set());
       handleJobsUpdate();
+    } else if (action === 'rework') {
+      const invalid = selectedJobsList.filter(j => !canTransition(j.status as JobStatus, 'rework' as JobStatus));
+      if (invalid.length > 0) {
+        toast.error(`${invalid.length} job(s) não podem ser enviados para Retrabalho a partir do estado atual`);
+        return;
+      }
+      const results = await Promise.allSettled(selectedJobsList.map(j => jobsService.update(j.id, { status: 'rework', updated_at: new Date().toISOString() })));
+      const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
+      if (errors.length > 0) {
+        toast.error(`Erro ao marcar retrabalho: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
+        return;
+      }
+      toast.success(`${selectedJobs.size} jobs marcados como Retrabalho`);
+      setSelectedJobs(new Set());
+      handleJobsUpdate();
+    } else if (action === 'delete') {
+      const ids = Array.from(selectedJobs);
+      try {
+        // Uma unica operacao para o lote: o banco revalida status/contadores no
+        // proprio DELETE e devolve as linhas que realmente sairam, entao a tela
+        // nao anuncia exclusao que a policy ou a promocao automatica impediram.
+        const { deleted, refused } = await jobsService.deleteMany(ids);
+
+        if (deleted.length > 0) {
+          toast.success(`${deleted.length} jobs excluídos permanentemente`);
+          setSelectedJobs(new Set(refused.map(item => item.id)));
+          handleJobsUpdate();
+        }
+        if (refused.length > 0) {
+          toast.error(
+            `${refused.length} job(s) não foram excluídos: ` +
+              refused.map(item => `${item.id.slice(0, 8)} — ${item.reason}`).join('; ')
+          );
+        }
+      } catch (error) {
+        // A recusa do banco chega em `refused`; este catch cobre a falha da API
+        // (rede/edge), que antes sumia como promessa rejeitada sem nenhum aviso.
+        toast.error(`Erro ao excluir jobs: ${error instanceof Error ? error.message : String(error)}`);
+      }
     }
-  }, [selectedJobs, handleJobsUpdate]);
+  }, [selectedJobs, jobs, handleJobsUpdate]);
 
   // Swimlane grouping
   const swimlaneGroups = useMemo(() => {
     if (swimlanesMode === 'none') return null;
-    
+
     if (swimlanesMode === 'technique') {
       const groups = new Map<string, { label: string; color: string; jobs: DbJob[] }>();
       techniques.forEach(t => groups.set(t.id, { label: t.name, color: t.color, jobs: [] }));
       groups.set('unknown', { label: 'Sem técnica', color: '#888', jobs: [] });
-      
+
       filteredJobs.forEach(job => {
-        const group = groups.get(job.technique_id) || groups.get('unknown')!;
+        const group = groups.get(job.technique_id) || (groups.get('unknown') ?? { label: '', color: '', jobs: [] });
         group.jobs.push(job);
       });
-      
+
       return Array.from(groups.entries())
         .filter(([_, g]) => g.jobs.length > 0)
         .map(([id, g]) => ({ id, ...g }));
     }
-    
+
     if (swimlanesMode === 'machine') {
       const groups = new Map<string, { label: string; color: string; jobs: DbJob[] }>();
       (machines || []).forEach(m => groups.set(m.id, { label: m.name, color: '#888', jobs: [] }));
       groups.set('unassigned', { label: 'Sem máquina', color: '#888', jobs: [] });
-      
+
       filteredJobs.forEach(job => {
         const key = job.machine_id || 'unassigned';
-        const group = groups.get(key) || groups.get('unassigned')!;
+        const group = groups.get(key) || (groups.get('unassigned') ?? { label: '', color: '', jobs: [] });
         group.jobs.push(job);
       });
-      
+
       return Array.from(groups.entries())
         .filter(([_, g]) => g.jobs.length > 0)
         .map(([id, g]) => ({ id, ...g }));
     }
-    
+
     return null;
   }, [swimlanesMode, filteredJobs, techniques, machines]);
 
@@ -241,11 +320,27 @@ export default function KanbanBoard() {
     );
   }
 
+  // Etapa 259: falha de leitura deixava o quadro vazio, indistinguivel de "nenhuma OS".
+  if (schedulingError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o quadro"
+            description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então o quadro não representa a produção real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   const renderColumns = (jobsForColumns: DbJob[], getJobsByStatusFn: (s: JobStatus) => DbJob[]) => (
     <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-thin">
-      {statusColumns.map((column) => (
-        <DroppableColumn 
-          key={column.status} 
+      {[...statusColumns, ...exceptionStatuses].map((column) => (
+        <DroppableColumn
+          key={column.status}
           {...column}
           jobs={getJobsByStatusFn(column.status)}
           getTechniqueById={getTechniqueById}
@@ -263,7 +358,7 @@ export default function KanbanBoard() {
   return (
     <MainLayout>
       <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
-      
+
       <DndContext
         sensors={sensors}
         collisionDetection={closestCorners}
@@ -273,13 +368,13 @@ export default function KanbanBoard() {
         onDragCancel={handleDragCancel}
       >
         <div className="p-4 sm:p-6 lg:p-8 space-y-4 animate-fade-in-up">
-          <Breadcrumbs />
-          
+          {/* Breadcrumbs removed - handled by MainLayout */}
+
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-3">
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-bold">
+                <h1 className="text-xl sm:text-2xl lg:text-3xl text-title font-bold">
                   <span className="gradient-text">Kanban</span>
                 </h1>
                 <FavoriteButton path="/kanban" name="Kanban" />
@@ -296,8 +391,41 @@ export default function KanbanBoard() {
             </div>
           </div>
 
+          {/* Planning Efficiency Dashboard */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <PlanningEfficiencyDashboard />
+          </motion.div>
+
+          <CapacityHealthPanel />
+
+          {/* Smart Panels */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <SmartSequencingPanel />
+            <LoadBalancingPanel />
+            <StuckJobsPanel />
+          </div>
+
+          {/* AI Advisor */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+          >
+            <KanbanAIAdvisor />
+          </motion.div>
+
           {/* Metrics Bar */}
-          <KanbanMetricsBar jobs={jobs} />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.4 }}
+          >
+            <KanbanMetricsBar jobs={jobs} />
+          </motion.div>
 
           {/* Filters Bar */}
           <KanbanFiltersBar
@@ -321,15 +449,24 @@ export default function KanbanBoard() {
 
           {/* Bulk actions bar */}
           {selectedJobs.size > 0 && (
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-primary/5 border border-primary/20">
-              <Badge variant="secondary">{selectedJobs.size} selecionados</Badge>
-              <Button size="sm" variant="outline" className="h-7 text-xs gap-1" onClick={() => handleBulkAction('move', 'production')}>
-                <ArrowRight className="h-3 w-3" /> Mover p/ Produção
+            <div className="flex flex-wrap items-center gap-3 p-3 rounded-lg bg-primary/5 border border-primary/20 sticky top-2 z-30 backdrop-blur-md shadow-lg animate-in slide-in-from-top-4 duration-300">
+              <Badge variant="secondary" className="font-bold">{selectedJobs.size} selecionados</Badge>
+              <div className="h-4 w-px bg-border/50 mx-1 hidden sm:block" />
+              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-indicator-info/30 text-indicator-info hover:bg-indicator-info/10" onClick={() => handleBulkAction('move', 'production')}>
+                <Play className="h-3 w-3" /> Iniciar Produção
               </Button>
-              <Button size="sm" variant="outline" className="h-7 text-xs gap-1" onClick={() => handleBulkAction('move', 'finished')}>
+              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-indicator-success/30 text-indicator-success hover:bg-indicator-success/10" onClick={() => handleBulkAction('move', 'finished')}>
                 <CheckCircle2 className="h-3 w-3" /> Finalizar
               </Button>
-              <Button size="sm" variant="ghost" className="h-7 text-xs ml-auto" onClick={() => setSelectedJobs(new Set())}>
+              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-accent-pink/30 text-accent-pink hover:bg-accent-pink/10" onClick={() => handleBulkAction('rework')}>
+                <RotateCcw className="h-3 w-3" /> Retrabalho
+              </Button>
+              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-indicator-danger/30 text-indicator-danger hover:bg-indicator-danger/10" onClick={() => {
+                if (window.confirm('Excluir permanentemente estes jobs?')) handleBulkAction('delete');
+              }}>
+                <Trash2 className="h-3 w-3" /> Excluir
+              </Button>
+              <Button size="sm" variant="ghost" className="h-7 text-[10px] uppercase font-bold tracking-wider ml-auto text-muted-foreground" onClick={() => setSelectedJobs(new Set())}>
                 Limpar seleção
               </Button>
             </div>
@@ -353,7 +490,7 @@ export default function KanbanBoard() {
                       {statusColumns.map((column) => {
                         const columnJobs = group.jobs.filter(j => j.status === column.status);
                         return (
-                          <DroppableColumn 
+                          <DroppableColumn
                             key={`${group.id}-${column.status}`}
                             {...column}
                             jobs={columnJobs}
@@ -387,32 +524,44 @@ export default function KanbanBoard() {
           )}
 
           {/* Exception Statuses */}
-          <Card className="glass-card border-orange-500/20">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 text-orange-400" />
-                Status de Exceção
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-thin">
-                {exceptionStatuses.map((column) => (
-                  <DroppableColumn 
-                    key={column.status} 
-                    {...column}
-                    jobs={getJobsByStatus(column.status)}
-                    getTechniqueById={getTechniqueById}
-                    getMachineById={getMachineById}
-                    onJobClick={handleJobClick}
-                    viewMode={viewMode}
-                    selectedJobs={selectedJobs}
-                    onSelectJob={handleSelectJob}
-                    onQuickAction={handleQuickAction}
-                  />
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
+            <Card className="glass-card border-orange-500/20">
+              <CardHeader className="pb-3 px-4 sm:px-6">
+                <CardTitle className="text-base flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="h-4 w-4 text-orange-400" />
+                    Status de Exceção
+                  </div>
+                  <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest text-orange-400 border-orange-500/30">
+                    Ação Requerida
+                  </Badge>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="px-4 sm:px-6 pb-6">
+                <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-thin">
+                  {exceptionStatuses.map((column) => (
+                    <DroppableColumn
+                      key={column.status}
+                      {...column}
+                      jobs={getJobsByStatus(column.status)}
+                      getTechniqueById={getTechniqueById}
+                      getMachineById={getMachineById}
+                      onJobClick={handleJobClick}
+                      viewMode={viewMode}
+                      wipLimit={column.wipLimit}
+                      selectedJobs={selectedJobs}
+                      onSelectJob={handleSelectJob}
+                      onQuickAction={handleQuickAction}
+                    />
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
         </div>
 
         <DragOverlay>
@@ -420,7 +569,7 @@ export default function KanbanBoard() {
             <DragOverlayCard
               job={activeJob}
               technique={getTechniqueById(activeJob.technique_id)}
-              machine={activeJob.machine_id ? getMachineById(activeJob.machine_id) : null}
+              machine={activeJob.machine_id ? getMachineById(activeJob.machine_id) ?? null : null}
             />
           ) : null}
         </DragOverlay>
