@@ -84,6 +84,13 @@ jobs:
         # aconteceu no #723 -> deploy da main vermelho).
         run: npm run quality:unused
 
+      - name: Tela nao fala direto com o banco — ratchet do client na UI
+        # AT.13: src/components e src/pages importando @/integrations/supabase/client
+        # fazem .from()/.rpc() inline - schema ou policy muda e a quebra aparece na
+        # tela, nao num hook testavel. Sao 48 arquivos herdados; o baseline
+        # (.ui-db-imports-baseline.json) impede que o numero cresca.
+        run: npm run quality:ui-db
+
       - name: Navigation gate — rota sem menu e link sem rota
         # Etapa 299: rotas existiam sem entrada na interface e links apontavam
         # para rotas inexistentes. Exceções ficam em scripts/check-navigation.mjs.
@@ -107,6 +114,14 @@ jobs:
 
       - name: Testes das ferramentas de CI
         run: npm run ci:test
+
+      - name: Testes dos scripts de automação
+        # AT.38: `ci:test` acima só cobre `scripts/ci/*.test.mjs`. Os 8 arquivos
+        # de `scripts/*.test.mjs` (rls-regression, seed-users, check-any-baseline,
+        # check-navigation, check-unused-baseline, check-trail-writes, graphify,
+        # bundle) nunca rodavam no CI — um deles quebrar só aparecia depois do
+        # merge, travando o deploy. São 174 testes, todos offline (mockam o Auth).
+        run: npm run test:scripts
 
       - name: AGENTS.md integrity guard
         run: |
@@ -279,10 +294,15 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: test-service-role-key
           CRON_SECRET: test-cron-secret
           RESEND_API_KEY: test-resend-key
+        # Etapa 302: o glob era só `*/index.test.ts` — 28 arquivos de teste por
+        # function (cadeiaDeAlerta, persistencia, schemas, rotinas, policy…) nunca
+        # rodavam no CI, então quebra neles passava despercebida até virar
+        # incidente. O glob abaixo pega todo *.test.ts de primeiro nível em
+        # supabase/functions/<function>/.
         run: |
           deno test --frozen --allow-env --allow-read=supabase/functions \
             --allow-net=0.0.0.0:8000 \
-            supabase/functions/*/index.test.ts
+            supabase/functions/*/*.test.ts
 
       - name: Run webhook simulation suite
         run: npx vitest run src/test/webhookSimulation.test.ts --reporter=verbose
@@ -338,6 +358,13 @@ jobs:
           # hook (OfflineSyncContext.tsx) only here; real prod builds never
           # set this var, so the hook is compiled out of what ships.
           VITE_E2E_TEST_HOOKS: 'true'
+          # O repositorio virou privado em 25/12 e o runner passou a ter 8 GB
+          # (contra os 16 GB de antes). O `vite build` estourava com
+          # "Ineffective mark-compacts near heap limit / exit 134" no run
+          # 51850186476. Limitar V8 a 2 threads e fixar o heap reduz o pico;
+          # 6144 deixa folga operacional dentro dos 8 GB da maquina.
+          NODE_OPTIONS: --max-old-space-size=6144
+          UV_THREADPOOL_SIZE: '2'
         run: npm run build
 
       - name: Generate bundle report & enforce budgets
@@ -416,6 +443,11 @@ jobs:
     name: E2E reuse guard
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    # So faz sentido em push na main: o `if` do proprio passo exige
+    # GITHUB_EVENT_NAME=push e ref=main; em PR o lookup nunca consulta nada.
+    # Sem esta guarda ele gastava runner em toda PR (11 jobs por run em vez de
+    # 10) e so segurava a fila de 110 PRs.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     # Falha aqui (checkout, rate limit da API) nao pode pular a suite: o job
     # fica verde e o output vazio mantem skip=false, entao o E2E roda.
     continue-on-error: true
@@ -469,6 +501,10 @@ jobs:
     timeout-minutes: 60
     needs: [build, e2e-guard]
     # !cancelled() + needs.build.result mantem o mesmo comportamento de antes
+    # Rodava em toda PR como `skipped` (o `if` abaixo exige main) e, mesmo
+    # pulado, ocupava slot de runner na fila. O guarda no nivel do job evita o
+    # agendamento; o `if` de baixo continua igual para nao mudar o comportamento
+    # em main.
     # (build quebrado ou run cancelada => E2E nao roda) e garante que uma falha
     # do job de consulta (opcional) nao transforme o E2E em job pulado: sem
     # skip=true o output fica vazio e a suite roda.
@@ -709,6 +745,28 @@ jobs:
     needs: [lint, security, tests, build, rls-regression]
     if: always()
     steps:
+      # GUARD: cancelar a run NAO pode virar gate verde. So existe "sucessora
+      # legitima" se um run MAIS NOVO do mesmo ref existir de fato. Sem isso,
+      # um cancelamento (concorrencia, priorizacao de fila, cancelamento manual)
+      # produzia `Quality Gate ✅ = success` com os jobs todos `cancelled` —
+      # check obrigatorio verde sem nenhum teste ter rodado. Medido em
+      # 24/12/2026: 35 dos 40 runs concluidos nesse dia estavam nesse estado.
+      - name: Detectar run sucessora
+        id: sucessora
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          atual=${{ github.run_id }}
+          mais_novo=$(gh run list --workflow ci.yml --branch "${{ github.ref_name }}" \
+            --limit 40 --json databaseId --jq "[.[].databaseId|select(. > $atual)]|length" 2>/dev/null || echo 0)
+          if [ "${mais_novo:-0}" -gt 0 ]; then
+            echo "sucessora=true" >> "$GITHUB_OUTPUT"
+            echo "Existe run mais nova ($mais_novo) neste ref — cancelamento legitimo."
+          else
+            echo "sucessora=false" >> "$GITHUB_OUTPUT"
+            echo "NAO existe run mais nova neste ref — cancelamento NAO e sucessao."
+          fi
+
       - name: Check all gates
         run: |
           echo "## Quality Gate Results" >> $GITHUB_STEP_SUMMARY
@@ -743,9 +801,16 @@ jobs:
               echo "✅ $gate: $status" >> $GITHUB_STEP_SUMMARY
             elif [ "$status" = "skipped" ] || [ "$status" = "cancelled" ] || [ "$status" = "abandoned" ]; then
               # "abandoned" é o resultado que o GitHub atribui a jobs que nunca
-              # iniciaram quando a run é cancelada/substituída por concorrência —
-              # mesmo tratamento de "cancelled": a run nova é quem decide.
-              echo "⏭️ $gate: $status (superseded by newer push)" >> $GITHUB_STEP_SUMMARY
+              # iniciaram quando a run é cancelada/substituída por concorrência.
+              # Mas isso só vale como "sucessora decide" se uma sucessora EXISTE
+              # (passo anterior). Sem sucessora, cancelado = NAO VERIFICADO =
+              # gate vermelho: o check obrigatorio nao pode dar passe livre.
+              if [ "${{ steps.sucessora.outputs.sucessora }}" = "true" ]; then
+                echo "⏭️ $gate: $status (superseded by newer push)" >> $GITHUB_STEP_SUMMARY
+              else
+                echo "❌ $gate: $status — o gate nao rodou e nao ha run sucessora; NAO VERIFICADO" >> $GITHUB_STEP_SUMMARY
+                FAILED=1
+              fi
             else
               echo "❌ $gate: $status" >> $GITHUB_STEP_SUMMARY
               FAILED=1
