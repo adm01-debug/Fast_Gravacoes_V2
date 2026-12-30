@@ -120,7 +120,6 @@ export function useUpdateJobStatus() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGINATED_JOBS });
     },
     onError: createMutationErrorHandler('Erro ao atualizar status do job'),
@@ -140,7 +139,6 @@ export function useUpdateJob() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGINATED_JOBS });
     },
     onError: createMutationErrorHandler('Erro ao atualizar job'),
@@ -160,7 +158,6 @@ export function useDeleteJob() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGINATED_JOBS });
     },
     onError: createMutationErrorHandler('Erro ao excluir job'),
@@ -183,7 +180,6 @@ export function useArchiveJob() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGINATED_JOBS });
     },
         onError: (error) => {
@@ -253,4 +249,12 @@ export function useBufferStatus() {
 
     return { bufferByTechnique, isLoading: false };
   }, [jobs, techniques]);
+}
+
+export function useArchivedJobs(opts?: { limit?: number; search?: string }) {
+  return useQuery({
+    queryKey: ['jobs', 'archived', opts?.limit ?? 200, opts?.search ?? ''],
+    queryFn: () => jobsService.listArchived(opts),
+    staleTime: 60_000,
+  });
 }
