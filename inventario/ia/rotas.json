@@ -6,8 +6,8 @@
   "urls": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
-  "itens_menu": 74,
-  "lazy": 118
+  "itens_menu": 72,
+  "lazy": 117
  },
  "urls": [
   {
@@ -1166,7 +1166,7 @@
     "operator",
     "user"
    ],
-   "arquivos_puxados": 96,
+   "arquivos_puxados": 99,
    "diretos": {
     "tabelas": [
      "technical_conversations",
@@ -1238,6 +1238,7 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
+    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
@@ -1288,6 +1289,7 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
+    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
@@ -1311,6 +1313,7 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
+    "role_permissions",
     "techniques"
    ],
    "rpcs": [
@@ -1328,7 +1331,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 108,
+   "arquivos_puxados": 111,
    "diretos": {
     "tabelas": [
      "audit_log"
@@ -1381,7 +1384,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 29,
+   "arquivos_puxados": 30,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -1861,7 +1864,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 178,
+   "arquivos_puxados": 177,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -2268,7 +2271,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 157,
+   "arquivos_puxados": 156,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -4618,9 +4621,9 @@
     "abc_activity_rates",
     "abc_cost_pools",
     "abc_job_costs",
+    "audit_log",
     "business_config",
     "error_logs",
-    "job_status_audit",
     "jobs",
     "kpi_alerts",
     "machine_event_audit",
@@ -5878,6 +5881,7 @@
     "useNavigationHotkeys",
     "useNavigationType",
     "useNetworkStatus",
+    "useNotificationPreferences",
     "useNotificationSounds",
     "useNotifications",
     "useOfflineSync",
@@ -5930,6 +5934,7 @@
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
+    "useNotificationPreferences",
     "useNotificationSounds",
     "useNotifications",
     "useOfflineSync",
@@ -5987,7 +5992,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 96,
+   "arquivos_puxados": 99,
    "diretos": {
     "tabelas": [
      "daily_summaries",
@@ -6043,6 +6048,7 @@
     "useNavigationHotkeys",
     "useNavigationType",
     "useNetworkStatus",
+    "useNotificationPreferences",
     "useNotificationSounds",
     "useNotifications",
     "useOEE",
@@ -6107,6 +6113,7 @@
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
+    "useNotificationPreferences",
     "useNotificationSounds",
     "useNotifications",
     "useOEE",
@@ -6189,7 +6196,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 127,
+   "arquivos_puxados": 129,
    "diretos": {
     "tabelas": [
      "dashboard_presets",
@@ -6507,6 +6514,7 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
+    "usePullToRefresh",
     "useQueries",
     "useQuery",
     "useQueryClient",
@@ -6555,6 +6563,7 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
+    "usePullToRefresh",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
@@ -6593,7 +6602,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 86,
+   "arquivos_puxados": 88,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -7645,7 +7654,8 @@
     "archive_jobs"
    ],
    "edges": [
-    "bitrix24-sync"
+    "bitrix24-sync",
+    "send-email-report"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -7661,7 +7671,9 @@
      "report_templates"
     ],
     "rpcs": [],
-    "edges": []
+    "edges": [
+     "send-email-report"
+    ]
    }
   },
   {
@@ -8269,7 +8281,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 132,
+   "arquivos_puxados": 133,
    "diretos": {
     "tabelas": [
      "ip_allowlist",
@@ -8760,7 +8772,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 95,
+   "arquivos_puxados": 94,
    "diretos": {
     "tabelas": [
      "spc_alerts",
@@ -9176,6 +9188,7 @@
     "useIsTablet",
     "useIsTouch",
     "useJobs",
+    "useJobsTruncated",
     "useLayoutEffect",
     "useLiveAnnounce",
     "useLocation",
@@ -9253,6 +9266,7 @@
     "useIsTablet",
     "useIsTouch",
     "useJobs",
+    "useJobsTruncated",
     "useLiveAnnounce",
     "useLotComponents",
     "useLotGenealogy",
@@ -9325,7 +9339,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 124,
+   "arquivos_puxados": 127,
    "diretos": {
     "tabelas": [
      "lot_components",
@@ -9528,15 +9542,6 @@
    "resolve_para": "src/pages/EfficiencyDashboard.tsx"
   },
   {
-   "rotulo": "Estoque indisponível",
-   "destino": "aviso-estoque",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/navigation/GlobalSearchBar.tsx",
-   "resolve_para": null
-  },
-  {
    "rotulo": "Fila de Espera",
    "destino": "/pending",
    "grupo": null,
@@ -9690,15 +9695,6 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/OEEDashboard.tsx"
-  },
-  {
-   "rotulo": "Ordens e máquinas indisponíveis",
-   "destino": "aviso-producao",
-   "grupo": null,
-   "papeis": [],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/navigation/GlobalSearchBar.tsx",
-   "resolve_para": null
   },
   {
    "rotulo": "Passagem de Turno",
@@ -9871,7 +9867,7 @@
   },
   {
    "rotulo": "Custeio ABC",
-   "destino": "/abc",
+   "destino": "/abc-costing",
    "grupo": "Analytics",
    "papeis": [
     "admin",
@@ -9880,7 +9876,7 @@
    ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
-   "resolve_para": null
+   "resolve_para": "src/pages/ABCCostingDashboard.tsx"
   },
   {
    "rotulo": "Eficiência",
@@ -9920,6 +9916,19 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
    "resolve_para": "src/pages/ExecutiveDashboard.tsx"
+  },
+  {
+   "rotulo": "Simulação",
+   "destino": "/simulation",
+   "grupo": "Analytics",
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
+   "resolve_para": "src/pages/SimulationDashboard.tsx"
   },
   {
    "rotulo": "SPC Qualidade",
@@ -10002,6 +10011,19 @@
    "resolve_para": "src/pages/TechnicalAssistantPage.tsx"
   },
   {
+   "rotulo": "Digital Twin",
+   "destino": "/digital-twin",
+   "grupo": "Inteligência",
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
+   "resolve_para": "src/pages/DigitalTwin.tsx"
+  },
+  {
    "rotulo": "Documentos",
    "destino": "/documents",
    "grupo": "Inteligência",
@@ -10015,19 +10037,6 @@
    "resolve_para": "src/pages/DocumentsPage.tsx"
   },
   {
-   "rotulo": "Gêmeo Digital",
-   "destino": "/digital-twin",
-   "grupo": "Inteligência",
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
-   "resolve_para": "src/pages/DigitalTwin.tsx"
-  },
-  {
    "rotulo": "ML Preditivo",
    "destino": "/ml-predictions",
    "grupo": "Inteligência",
@@ -10039,19 +10048,6 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
    "resolve_para": "src/pages/MLPredictionsDashboard.tsx"
-  },
-  {
-   "rotulo": "Simulador de Stress e Webhooks",
-   "destino": "/simulation",
-   "grupo": "Inteligência",
-   "papeis": [
-    "admin",
-    "coordinator",
-    "manager"
-   ],
-   "papeis_nao_resolvidos": null,
-   "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
-   "resolve_para": "src/pages/SimulationDashboard.tsx"
   },
   {
    "rotulo": "Comparativo Máquinas",
@@ -10243,8 +10239,7 @@
    "papeis": [
     "admin",
     "coordinator",
-    "manager",
-    "operator"
+    "manager"
    ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
@@ -10301,7 +10296,6 @@
   "EnergyWidget": "src/components/dashboard/EnergyWidget.tsx",
   "ExecutiveDashboard": "src/pages/ExecutiveDashboard.tsx",
   "GamificationPage": "src/pages/GamificationPage.tsx",
-  "GlobalSearchBar": "src/components/navigation/GlobalSearchBar.tsx",
   "HyperInsights": "src/features/analytics/components/oee/HyperInsights.tsx",
   "Index": "src/pages/Index.tsx",
   "InstallAppPage": "src/pages/InstallAppPage.tsx",
