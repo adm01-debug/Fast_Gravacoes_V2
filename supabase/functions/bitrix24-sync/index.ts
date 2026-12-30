@@ -3,13 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { verifyBitrixWebhookSecret } from "../_shared/bitrixWebhookAuth.ts";
-import { createInboundThrottle, guardPublicRequest } from "../_shared/publicRateGuard.ts";
-
-// Teto por IP da function (ver guardPublicRequest no handler). O contador em
-// memória vive no isolate e é a barreira que impede que um flood anônimo
-// vire volume de escrita em rate_limit_logs.
-const RATE_PER_IP_MAX = 120;
-const inboundThrottle = createInboundThrottle();
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 // OAuth credentials from environment (initial values)
 const BITRIX24_WEBHOOK_URL = Deno.env.get('BITRIX24_WEBHOOK_URL');
@@ -598,12 +592,37 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
     filter['CATEGORY_ID'] = categoryId;
   }
 
-  const result = await callBitrix('crm.deal.list', {
-    filter,
-    select: ['ID', 'TITLE', 'STAGE_ID', 'UF_*']
-  }, supabase);
+  // A API devolve no maximo 50 negocios por pagina e sinaliza a proxima em
+  // `next`. Sem o laco, tudo alem da primeira pagina era descartado em
+  // silencio (INT-05). O teto de paginas evita estourar o tempo da funcao.
+  const MAX_PAGES = 40;
+  // deno-lint-ignore no-explicit-any
+  const deals: any[] = [];
+  let start: number | undefined;
+  let apiTotal = 0;
+  let pages = 0;
+  let truncated = false;
 
-  const deals = result.result || [];
+  while (pages < MAX_PAGES) {
+    const result = await callBitrix('crm.deal.list', {
+      filter,
+      select: ['ID', 'TITLE', 'STAGE_ID', 'UF_*'],
+      ...(start === undefined ? {} : { start }),
+    }, supabase);
+
+    const page = Array.isArray(result.result) ? result.result : [];
+    deals.push(...page);
+    apiTotal = typeof result.total === 'number' ? result.total : deals.length;
+    pages++;
+
+    const next = result.next;
+    if (next === undefined || next === null || page.length === 0) break;
+    start = Number(next);
+    if (!Number.isFinite(start)) break;
+  }
+
+  if (pages >= MAX_PAGES) truncated = true;
+
   const synced: string[] = [];
   const errors: string[] = [];
 
@@ -664,7 +683,9 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
     }
   }
 
-  return { synced, errors, total: deals.length };
+  // `total` = negocios devolvidos pela API (nao so os desta execucao), para o
+  // historico mostrar se a importacao foi completa.
+  return { synced, errors, total: apiTotal, pages, truncated };
 }
 
 // Push status update to Bitrix24
@@ -894,47 +915,25 @@ serve(async (req) => {
     SUPABASE_SERVICE_ROLE_KEY!
   );
 
-  // Teto de volume antes de qualquer trabalho: esta é a única function
-  // pública (verify_jwt desligado) que usa a chave de serviço, então um flood
-  // anônimo chegaria às consultas de papel e à API do Bitrix24. Mesmo padrão
-  // do csp-report, a outra function anônima: último IP do XFF (o primeiro é
-  // forjável), teto em memória antes do banco e par durável per-IP + global.
-  // 120/min por IP é folgado para a sincronização legítima e para o retorno
-  // do OAuth, que vem do navegador do usuário.
-  const guard = await guardPublicRequest(supabase, req, {
-    endpoint: 'bitrix24-sync',
-    globalEndpoint: 'bitrix24-sync-global',
-    perIpMax: RATE_PER_IP_MAX,
-    globalMax: 240,
-    // Igual ao per-IP durável: a partir da 121ª requisição do mesmo IP neste
-    // isolate a recusa sai sem nenhuma ida ao banco. O global em memória é o
-    // piso contra flood distribuído.
-    memoryIpMax: RATE_PER_IP_MAX,
-    memoryGlobalMax: 600,
-    throttle: inboundThrottle,
-    corsHeaders: getCorsHeaders(req),
-  });
-  if (guard.kind === 'limited') {
-    console.warn(`[bitrix24-sync] rate limit excedido (bucket ${guard.bucket}) — recusada com 429`);
-    return guard.response;
-  }
-  if (guard.kind === 'unavailable') {
-    // Decisão explícita: fail CLOSED. Numa function anônima com a chave de
-    // serviço, seguir sem teto é pior que ficar indisponível — e o sinal fica
-    // no log em vez de a recusa desaparecer em silêncio.
-    console.error(`[bitrix24-sync] teto de volume indisponível (${guard.reason}) — recusando com 503`);
-    return new Response(
-      JSON.stringify({ error: 'Serviço temporariamente indisponível' }),
-      {
-        status: 503,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json', 'Retry-After': '60' },
-      },
-    );
-  }
-
   const url = new URL(req.url);
   const action = url.searchParams.get('action');
   const triggeredBy = url.searchParams.get('triggered_by') || 'manual';
+
+  // INT-04: `bitrix24-sync` e publica (verify_jwt=false) e roda com a chave de
+  // servico, mas nao tinha contencao de volume. Limite por IP, folgado para
+  // nao derrubar sincronizacao legitima (o Bitrix manda em rajada).
+  const rateLimited = await checkRateLimit(supabase, {
+    endpoint: 'bitrix24-sync',
+    identity: { ip: req.headers.get('x-forwarded-for') ?? req.headers.get('x-real-ip') },
+    max: 300,
+    windowSeconds: 60,
+    corsHeaders: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+    requestId: req.headers.get('x-request-id') ?? undefined,
+  });
+  if (rateLimited) {
+    console.warn(`bitrix24-sync: limite de requisicoes excedido (action=${action ?? '-'})`);
+    return rateLimited;
+  }
 
   // Auth gate — every action except the OAuth browser-redirect callback
   // (which cannot carry a Supabase session) requires either a signed-in user
@@ -986,8 +985,11 @@ serve(async (req) => {
           pullStatus,
           result.synced?.length || 0,
           result.errors?.length || 0,
-          result.errors?.join('; ') || null,
-          { total: result.total, synced: result.synced },
+          [
+            result.errors?.join('; ') || null,
+            result.truncated ? `teto de paginas atingido (${result.pages} paginas): importacao incompleta` : null,
+          ].filter(Boolean).join(' | ') || null,
+          { total: result.total, synced: result.synced, pages: result.pages, truncated: result.truncated },
           triggeredBy
         );
         break;
