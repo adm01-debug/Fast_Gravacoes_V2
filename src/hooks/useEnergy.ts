@@ -60,8 +60,6 @@ export function useEnergy(dateRange?: { start: Date; end: Date }) {
   const now = new Date();
   const start = dateRange?.start || startOfMonth(now);
   const end = dateRange?.end || endOfMonth(now);
-  const prevStart = startOfMonth(subMonths(start, 1));
-  const prevEnd = endOfMonth(subMonths(start, 1));
 
   // Fetch consumption data
   const consumptionQuery = useQuery({
@@ -78,22 +76,6 @@ export function useEnergy(dateRange?: { start: Date; end: Date }) {
       return data as EnergyConsumption[];
     },
     staleTime: 60000,
-  });
-
-  // Fetch previous month consumption for trend comparison
-  const prevConsumptionQuery = useQuery({
-    queryKey: ['energy-consumption-prev', prevStart.toISOString(), prevEnd.toISOString()],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('energy_consumption')
-        .select('total_cost')
-        .gte('recorded_at', prevStart.toISOString())
-        .lte('recorded_at', prevEnd.toISOString());
-
-      if (error) throw error;
-      return data as { total_cost: number }[];
-    },
-    staleTime: 300000, // 5 min - previous month rarely changes
   });
 
   // Fetch alerts
@@ -135,17 +117,19 @@ export function useEnergy(dateRange?: { start: Date; end: Date }) {
     const totalConsumption = consumption.reduce((sum, c) => sum + Number(c.consumption_kwh), 0);
     const totalCost = consumption.reduce((sum, c) => sum + Number(c.total_cost), 0);
     const peakDemand = Math.max(...consumption.map(c => Number(c.peak_demand_kw) || 0), 0);
-    const powerFactorEntries = consumption.filter(c => c.power_factor != null);
-    const avgPowerFactor = powerFactorEntries.length > 0
-      ? powerFactorEntries.reduce((sum, c) => sum + (Number(c.power_factor) || 0), 0) / powerFactorEntries.length
+    const avgPowerFactor = consumption.length > 0
+      ? consumption.reduce((sum, c) => sum + (Number(c.power_factor) || 0), 0) / consumption.filter(c => c.power_factor).length
       : 0;
 
     // Days in range
     const days = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)));
     const avgDailyConsumption = totalConsumption / days;
 
-    // Compare with previous month using separate query
-    const prevData = prevConsumptionQuery.data || [];
+    // Compare with previous month
+    const prevStart = subMonths(start, 1);
+    const prevData = consumption.filter(c => 
+      new Date(c.recorded_at) >= prevStart && new Date(c.recorded_at) < start
+    );
     const prevTotal = prevData.reduce((sum, c) => sum + Number(c.total_cost), 0);
     const costTrend = prevTotal > 0 ? ((totalCost - prevTotal) / prevTotal) * 100 : 0;
 
