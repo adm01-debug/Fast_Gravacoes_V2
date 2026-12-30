@@ -21,7 +21,11 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Na main a CI gateia o deploy (deploy.yml roda por workflow_run exigindo
+  # conclusion == 'success'), entao cancelar a execucao em andamento impede o
+  # deploy de nascer: nos 20 ultimos pushes na main foram 17 cancelled, 2
+  # failure e nenhum success. Fora da main cancelar continua certo.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 1: Lint + type-check
@@ -664,6 +668,9 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           E2E_OPERATOR_EMAIL: ${{ secrets.E2E_OPERATOR_EMAIL }}
           E2E_OPERATOR_PASSWORD: ${{ secrets.E2E_OPERATOR_PASSWORD }}
+          # Alimenta public.rls_test_results, lida pelo painel de testes de RLS.
+          # Sem o secret o gate continua valido, so nao grava o veredito.
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/rls-regression.mjs 2>&1 | tee rls-regression.out
 
       # O job de resumo roda em outro workspace, então o arquivo acima nunca
