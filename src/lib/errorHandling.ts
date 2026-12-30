@@ -65,10 +65,54 @@ const ErrorMessages: Record<ErrorCode, string> = {
 };
 
 /**
+ * A.18b.40: causas que o banco/PostgREST devolvem em `error.code`. Sem isso o
+ * usuario via sempre "erro inesperado" e o suporte nao sabia se era
+ * permissao, dado duplicado ou campo obrigatorio.
+ */
+const PostgresCodeMessages: Record<string, string> = {
+  '23505': 'Ja existe um registro com esses dados. Confira duplicidade antes de salvar.',
+  '23503': 'Este registro esta ligado a outro e nao pode ser alterado ou excluido assim.',
+  '23502': 'Faltou preencher um campo obrigatorio.',
+  '23514': 'Um dos valores nao passou na regra de negocio do banco.',
+  '42501': 'Seu perfil nao tem permissao para esta acao.',
+  '42P01': 'A tabela consultada nao existe neste ambiente (versao do sistema desatualizada).',
+  '57014': 'A consulta demorou demais e foi cancelada. Tente novamente.',
+  '22001': 'Um dos textos passou do limite de tamanho do campo.',
+  '22P02': 'Um dos campos esta em formato invalido.',
+  'PGRST116': 'Registro nao encontrado.',
+  'PGRST301': 'Sua sessao expirou. Faca login novamente.',
+};
+const PostgresCodeToErrorCode: Record<string, ErrorCode> = {
+  '23505': ErrorCodes.CONFLICT,
+  '23503': ErrorCodes.CONFLICT,
+  '23502': ErrorCodes.VALIDATION_ERROR,
+  '23514': ErrorCodes.VALIDATION_ERROR,
+  '42501': ErrorCodes.FORBIDDEN,
+  '42P01': ErrorCodes.SERVER_ERROR,
+  '57014': ErrorCodes.TIMEOUT,
+  '22001': ErrorCodes.VALIDATION_ERROR,
+  '22P02': ErrorCodes.VALIDATION_ERROR,
+  'PGRST116': ErrorCodes.NOT_FOUND,
+  'PGRST301': ErrorCodes.SESSION_EXPIRED,
+};
+
+function obterCodigoPostgres(error: unknown): string | null {
+  if (!error || typeof error !== 'object') return null;
+  const code = (error as { code?: unknown }).code;
+  if (typeof code === 'string' && code.trim().length > 0) return code.trim().toUpperCase();
+  return null;
+}
+
+/**
  * Parses an error and returns a categorized ErrorCode
  */
 export function categorizeError(error: unknown): ErrorCode {
   if (!error) return ErrorCodes.UNKNOWN_ERROR;
+
+  const codigoPostgres = obterCodigoPostgres(error);
+  if (codigoPostgres && PostgresCodeToErrorCode[codigoPostgres]) {
+    return PostgresCodeToErrorCode[codigoPostgres];
+  }
 
   const message = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
 
@@ -128,13 +172,38 @@ export function categorizeError(error: unknown): ErrorCode {
 /**
  * Creates a standardized AppError from any error
  */
+
+/**
+ * Traduz o erro do banco/servidor para a mensagem em portugues mantendo o
+ * objeto original (code, originalError, contexto) para quem captura acima —
+ * o toast da mutation usa o code original, nao a mensagem traduzida.
+ */
+export function traduzirErroParaUsuario(error: unknown, context?: Record<string, unknown>): Error {
+  // Mensagem de regra de negocio ja nasce pronta para o usuario: traduzir
+  // trocaria "Nenhuma maquina foi removida" por "erro inesperado".
+  const erro = error instanceof Error ? error : new Error(String(error));
+  if (categorizeError(error) === ErrorCodes.UNKNOWN_ERROR) return erro;
+  const traduzido = createAppError(error, context);
+  const causa = error as { code?: unknown; details?: unknown; hint?: unknown } | null;
+  return Object.assign(new Error(traduzido.message), {
+    code: causa?.code,
+    details: causa?.details,
+    hint: causa?.hint,
+    severity: traduzido.severity,
+    retryable: traduzido.retryable,
+    originalError: error,
+    context,
+  });
+}
 export function createAppError(
   error: unknown,
   context?: Record<string, unknown>
 ): AppError {
 
   const code = categorizeError(error);
-  const message = ErrorMessages[code];
+  const codigoPostgres = obterCodigoPostgres(error);
+  const message =
+    (codigoPostgres ? PostgresCodeMessages[codigoPostgres] : undefined) ?? ErrorMessages[code];
 
   const severity: ErrorSeverity =
     code === ErrorCodes.UNAUTHORIZED || code === ErrorCodes.SESSION_EXPIRED ? 'warning' :
@@ -207,8 +276,11 @@ export function showErrorToast(
       timestamp: appError.timestamp
     });
   }).catch(() => {
-    // Fallback if logger fails
-    console.error(`AppError [${appError.code}]: ${message}`, error);
+    // Fallback if logger fails: emit a single line to stderr via a safe channel.
+    // We intentionally do not re-enter the logger to avoid recursion.
+    if (typeof globalThis !== 'undefined' && typeof (globalThis as { reportError?: (e: unknown) => void }).reportError === 'function') {
+      (globalThis as { reportError: (e: unknown) => void }).reportError(new Error(`AppError [${appError.code}]: ${message}`));
+    }
   });
 }
 
