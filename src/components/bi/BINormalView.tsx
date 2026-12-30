@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { 
   TrendingUp, Activity, AlertTriangle, Gauge, Package, Target, 
-  CheckCircle, Clock, BarChart3, PieChart, LineChart, Printer, Download
+  CheckCircle, Clock, BarChart3, PieChart, LineChart, Printer, Download, ArrowUp, ArrowDown, Minus
 } from 'lucide-react';
 import { 
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
@@ -12,6 +12,10 @@ import {
 } from 'recharts';
 import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
+import { BITooltip } from './BITooltip';
+import { BIEmptyState } from './BIEmptyState';
+import { cn } from '@/lib/utils';
+
 
 const CHART_COLORS = {
   primary: 'hsl(var(--primary))',
@@ -31,7 +35,7 @@ interface StatCardProps {
   onClick?: () => void;
 }
 
-function StatCard({ title, value, subtitle, icon: Icon, trend, trendValue, variant = 'default' }: StatCardProps) {
+function StatCard({ title, value, subtitle, icon: Icon, trend, trendValue, variant = 'default', onClick }: StatCardProps) {
   const variantStyles = {
     default: 'border-border/50 hover:border-primary/30',
     success: 'border-success/30 bg-success/5 hover:shadow-glow-success',
@@ -39,13 +43,18 @@ function StatCard({ title, value, subtitle, icon: Icon, trend, trendValue, varia
     danger: 'border-primary/30 bg-primary/5 hover:shadow-glow-primary',
   };
 
-  const { ArrowUp, ArrowDown, Minus } = require('lucide-react');
   const TrendIcon = trend === 'up' ? ArrowUp : trend === 'down' ? ArrowDown : Minus;
   const trendColor = trend === 'up' ? 'text-success' : trend === 'down' ? 'text-primary' : 'text-muted-foreground';
-  const { cn } = require('@/lib/utils');
 
   return (
-    <Card className={cn(variantStyles[variant], "card-interactive group transition-all duration-300 hover:shadow-lg hover:-translate-y-1")}>
+    <Card 
+      onClick={onClick}
+      className={cn(
+        variantStyles[variant], 
+        "card-interactive group transition-all duration-300 hover:shadow-lg hover:-translate-y-1",
+        onClick && "cursor-pointer"
+      )}
+    >
       <CardContent className="pt-6">
         <div className="flex items-start justify-between">
           <div className="space-y-2">
@@ -68,6 +77,7 @@ function StatCard({ title, value, subtitle, icon: Icon, trend, trendValue, varia
   );
 }
 
+
 interface BINormalViewProps {
   biMetrics: any;
   kpis: any;
@@ -77,14 +87,24 @@ interface BINormalViewProps {
 }
 
 export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrillDown }: BINormalViewProps) {
+  if (!biMetrics.periodJobsList || biMetrics.periodJobsList.length === 0) {
+    return (
+      <div className="py-12">
+        <BIEmptyState />
+      </div>
+    );
+  }
+
   return (
+
     <>
       {/* Primary KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard onClick={() => onDrillDown('VISÃO OEE', 'all')} title="OEE Geral" value={`${oeeData.overallOEE.toFixed(1)}%`} subtitle="Eficiência Global dos Equipamentos" icon={Gauge} variant={oeeData.overallOEE >= 85 ? 'success' : oeeData.overallOEE >= 65 ? 'warning' : 'danger'} />
-        <StatCard onClick={() => onDrillDown('PEDIDOS COM PERDAS', 'lost')} title="Taxa de Qualidade" value={`${oeeData.overallQuality.toFixed(1)}%`} subtitle={`${biMetrics.periodLostPieces.toLocaleString()} peças perdidas`} icon={Target} variant={oeeData.overallQuality >= 95 ? 'success' : oeeData.overallQuality >= 85 ? 'warning' : 'danger'} />
-        <StatCard onClick={() => onDrillDown('JOBS CONCLUÍDOS', 'finished')} title="Jobs Concluídos" value={biMetrics.periodCompletedJobs} subtitle={`de ${biMetrics.periodJobs} no período`} icon={CheckCircle} trend={biMetrics.productionTrend} trendValue={`${biMetrics.trendPercentage}% vs período anterior`} />
-        <StatCard onClick={() => onDrillDown('PEDIDOS PRODUZIDOS', 'finished')} title="Peças Produzidas" value={biMetrics.periodCompletedPieces.toLocaleString()} subtitle={`Taxa de perda: ${biMetrics.periodLossRate.toFixed(2)}%`} icon={Package} variant={biMetrics.periodLossRate > 5 ? 'warning' : 'success'} />
+        <StatCard onClick={() => onDrillDown('TAXA DE PERDA', 'lost')} title="Taxa de Perda" value={`${biMetrics.periodLossRate.toFixed(2)}%`} subtitle={`${biMetrics.periodLostPieces.toLocaleString()} peças perdidas`} icon={Target} variant={biMetrics.periodLossRate <= 5 ? 'success' : biMetrics.periodLossRate <= 10 ? 'warning' : 'danger'} />
+        <StatCard onClick={() => onDrillDown('RECEITA ESTIMADA', 'revenue')} title="Receita Estimada" value={`R$ ${(biMetrics.periodCompletedPieces * 2.5).toLocaleString()}`} subtitle="Projeção baseada na produção" icon={TrendingUp} variant="success" />
+        <StatCard onClick={() => onDrillDown('PEDIDOS PRODUZIDOS', 'finished')} title="Peças Produzidas" value={biMetrics.periodCompletedPieces.toLocaleString()} subtitle="Volume total finalizado" icon={Package} variant="success" />
+
       </div>
 
       {/* Secondary KPIs */}
