@@ -29,17 +29,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 const MAX_BYTES = 12 * 1024 * 1024;
 const TIPOS = new Set(["image/jpeg", "image/png"]);
 
-// A.16.50/A.16.59: decodificar e recomprimir imagem é caro em CPU e a função
-// ficava sem limite algum. 40 por minuto cobre o uso real (plano B da
-// compressão do navegador, um arquivo por foto que falhou no aparelho) e trava
-// quem tenta transformar a função em serviço de processamento de imagem.
+// A.16.50/A.16.59: decodificar e recomprimir imagem e caro em CPU e a funcao
+// ficava sem limite algum. 40 por minuto cobre o uso real e trava quem tenta
+// transformar a funcao em servico de processamento de imagem.
 const RATE_LIMIT_MAX = 40;
 const RATE_LIMIT_WINDOW_SECONDS = 60;
-
-function inteiroEntre(valor: string | null, min: number, max: number, padrao: number): number {
-  const n = Number(valor);
-  return Number.isFinite(n) && valor !== null && valor !== "" ? Math.min(max, Math.max(min, Math.round(n))) : padrao;
-}
 
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
@@ -61,8 +55,8 @@ Deno.serve(async (req) => {
   });
   if (!auth.ok) return auth.response;
 
-  // A.16.50/A.16.59: limite por usuário autenticado — a CPU é gasta por
-  // requisição, então o teto é sobre quem consome, não sobre o IP do NAT.
+  // A.16.50/A.16.59: limite por usuario autenticado - a CPU e gasta por
+  // requisicao, entao o teto e sobre quem consome, nao sobre o IP do NAT.
   const rateClient = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
