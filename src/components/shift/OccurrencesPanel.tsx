@@ -3,7 +3,6 @@ import { format, subDays } from 'date-fns';
 import { AlertTriangle, Filter, Plus, CheckCircle2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -150,14 +149,14 @@ export default function OccurrencesPanel() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>Tipo</Label>
-                      <Select value={newOccurrence.occurrence_type} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, occurrence_type: v as any }))}>
+                      <Select value={newOccurrence.occurrence_type} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, occurrence_type: v as ShiftOccurrence['occurrence_type'] }))}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>{Object.entries(OCCURRENCE_TYPES).map(([key, config]) => (<SelectItem key={key} value={key}>{config.label}</SelectItem>))}</SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
                       <Label>Severidade</Label>
-                      <Select value={newOccurrence.severity} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, severity: v as any }))}>
+                      <Select value={newOccurrence.severity} onValueChange={(v) => setNewOccurrence(prev => ({ ...prev, severity: v as ShiftOccurrence['severity'] }))}>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                         <SelectContent>{Object.entries(SEVERITY_CONFIG).map(([key, config]) => (<SelectItem key={key} value={key}>{config.label}</SelectItem>))}</SelectContent>
                       </Select>
