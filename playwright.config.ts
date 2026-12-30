@@ -12,6 +12,13 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'on',
     video: 'on-first-retry',
+    // A suíte roda com movimento reduzido: `animations: 'disabled'` do
+    // toHaveScreenshot só neutraliza transições CSS e não impede o
+    // framer-motion (AnimatePresence/StaggeredList) de animar via JS, o que
+    // fazia snapshots capturarem frames intermediários de forma
+    // não-determinística. App.tsx passa `reducedMotion="user"` ao MotionConfig,
+    // então este emulado é respeitado também pela árvore React.
+    reducedMotion: 'reduce',
   },
   projects: [
     {

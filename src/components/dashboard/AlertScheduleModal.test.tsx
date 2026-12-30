@@ -184,3 +184,66 @@ describe('AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053)'
       expect(screen.getByText('0%')).toBeInTheDocument();
     });
 });
+
+describe('AlertScheduleModal - o botao "Analisar Otimizacao" nao e inerte', () => {
+  const machines = [{ id: 'm1', code: 'M1', name: 'Maquina Um', technique_id: 't1', is_active: true }];
+
+  // `noPai` e uma sonda de propagacao: o Dialog vai para um portal, mas evento
+  // sintetico do React sobe pela arvore de componentes, nao pela do DOM — entao
+  // este onClick ve tudo que o cartao deixar passar.
+  const renderComSugestao = (noPai: () => void = () => {}) => {
+    render(
+      // eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- sonda de propagacao do teste, nao interface
+      <div onClick={noPai}>
+        <AlertScheduleModal
+          open
+          onOpenChange={() => {}}
+          selectedJob={selectedJob}
+          jobs={[] as never}
+          machines={machines as never}
+          onScheduled={() => {}}
+        />
+      </div>
+    );
+    fireEvent.change(document.querySelector('input[type="date"]')!, { target: { value: DATE } });
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    dbError.current = null;
+  });
+
+  it('o botao existe e abre a analise de otimizacao por conta propria', () => {
+    renderComSugestao();
+    const botao = screen.getByRole('button', { name: 'Analisar Otimização' });
+    expect(botao).toHaveAttribute('type', 'button');
+    expect(screen.queryByText(/Encaixe Sugerido na Agenda/)).not.toBeInTheDocument();
+
+    fireEvent.click(botao);
+
+    expect(screen.getByText(/Encaixe Sugerido na Agenda/)).toBeInTheDocument();
+  });
+
+  it('o clique no botao para de subir ali (nao chega em quem envolve o cartao)', () => {
+    const noPai = vi.fn();
+    renderComSugestao(noPai);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Analisar Otimização' }));
+    expect(noPai).not.toHaveBeenCalled();
+    expect(screen.getByText(/Encaixe Sugerido na Agenda/)).toBeInTheDocument();
+
+    // Contraste: o clique no cartao (fora do botao) nao e barrado e chega ao pai —
+    // prova que a sonda funciona e que so o botao chama stopPropagation.
+    fireEvent.click(screen.getByLabelText('Analisar otimização'));
+    expect(noPai).toHaveBeenCalledTimes(1);
+  });
+
+  it('aplicar a sugestao a partir da analise preenche maquina e horario', async () => {
+    renderComSugestao();
+    fireEvent.click(screen.getByRole('button', { name: 'Analisar Otimização' }));
+    fireEvent.click(screen.getByRole('button', { name: /Aplicar Sugestão/ }));
+
+    await waitFor(() => expect(screen.queryByText(/Encaixe Sugerido na Agenda/)).not.toBeInTheDocument());
+    expect((document.querySelector('input[type="time"]') as HTMLInputElement).value).toBe('07:00');
+  });
+});
