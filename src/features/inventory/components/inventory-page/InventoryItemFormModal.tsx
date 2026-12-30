@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -34,15 +33,12 @@ import {
   type InventoryItemFormData,
   type InventoryItemFormInput,
 } from '../../types/inventory.schema';
-import type { InventoryItem } from '../../hooks/useInventory';
 
 interface InventoryItemFormModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: InventoryItemFormData) => Promise<unknown>;
   isSubmitting?: boolean;
-  /** Item a corrigir; ausente = cadastro novo (etapa 281). */
-  item?: InventoryItem | null;
 }
 
 const VALORES_INICIAIS: InventoryItemFormInput = {
@@ -67,30 +63,11 @@ export function InventoryItemFormModal({
   onOpenChange,
   onSubmit,
   isSubmitting = false,
-  item = null,
 }: InventoryItemFormModalProps) {
-  const emEdicao = Boolean(item);
   const form = useForm<InventoryItemFormInput, unknown, InventoryItemFormData>({
     resolver: zodResolver(inventoryItemFormSchema),
     defaultValues: VALORES_INICIAIS,
   });
-
-  // O modal e um so para cadastro e edicao: sem este reset, abrir o segundo
-  // item mostraria os dados do primeiro.
-  useEffect(() => {
-    if (!open) return;
-    form.reset(item
-      ? {
-          name: item.name,
-          category: item.category as InventoryItemFormInput['category'],
-          unit: item.unit,
-          min_stock_level: item.min_stock_level,
-          price_per_unit: item.price_per_unit ?? 0,
-          location: item.location ?? '',
-          specification: item.specification ?? '',
-        }
-      : VALORES_INICIAIS);
-  }, [open, item, form]);
 
   const enviar = async (data: InventoryItemFormData) => {
     await onSubmit(data);
@@ -108,11 +85,9 @@ export function InventoryItemFormModal({
     >
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{emEdicao ? 'Editar item de estoque' : 'Novo item de estoque'}</DialogTitle>
+          <DialogTitle>Novo item de estoque</DialogTitle>
           <DialogDescription>
-            {emEdicao
-              ? 'O saldo não muda aqui: ele vem das movimentações registradas.'
-              : 'O saldo não é informado aqui: começa em zero e sobe pelas movimentações de entrada.'}
+            O saldo não é informado aqui: começa em zero e sobe pelas movimentações de entrada.
           </DialogDescription>
         </DialogHeader>
 
@@ -255,9 +230,7 @@ export function InventoryItemFormModal({
                 Cancelar
               </Button>
               <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting
-                  ? (emEdicao ? 'Salvando…' : 'Cadastrando…')
-                  : (emEdicao ? 'Salvar alterações' : 'Cadastrar item')}
+                {isSubmitting ? 'Cadastrando…' : 'Cadastrar item'}
               </Button>
             </DialogFooter>
           </form>

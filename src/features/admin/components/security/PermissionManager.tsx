@@ -16,8 +16,7 @@ import {
   Loader2,
   RefreshCw,
   CheckCircle2,
-  XCircle,
-  AlertTriangle
+  XCircle
 } from 'lucide-react';
 import {
   useRolePermissions,
@@ -75,18 +74,13 @@ const RESOURCE_ICONS: Record<string, React.ReactNode> = {
 };
 
 export function PermissionManager() {
-  // A policy "Coordinators can manage permissions" usa app_private.has_role,
-  // que é estrito: admin não satisfaz 'coordinator'. O isCoordinator do
-  // contexto inclui admin, então a trava desta tela olha o papel real.
-  const { role } = useAuth();
-  const isCoordinator = role === 'coordinator';
+  const { isCoordinator } = useAuth();
   const [selectedRole, setSelectedRole] = useState<AppRole>('coordinator');
   
   const {
     permissions,
     isLoading,
     isSaving,
-    isStale,
     fetchPermissions,
     togglePermission  } = useRolePermissions(selectedRole);
 
@@ -107,7 +101,7 @@ export function PermissionManager() {
   }, {} as Record<string, typeof AVAILABLE_PERMISSIONS>);
 
   const handleToggle = async (permissionStr: string) => {
-    if (!isCoordinator || isStale) return;
+    if (!isCoordinator) return;
 
     setTogglingPerm(permissionStr);
     await togglePermission(selectedRole, permissionStr);
@@ -181,17 +175,6 @@ export function PermissionManager() {
                 </div>
               </div>
 
-              {isStale && (
-                <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/20">
-                  <p className="text-sm text-destructive">
-                    <AlertTriangle className="h-4 w-4 inline mr-2" />
-                    Dados não vindos do banco: a lista abaixo é o mapa estático de
-                    permissões, exibido porque a consulta ao banco falhou. A edição
-                    está bloqueada — use Atualizar para tentar novamente.
-                  </p>
-                </div>
-              )}
-
               {/* Permission Groups */}
               <div className="space-y-4">
                 {Object.entries(groupedPermissions).map(([resource, perms]) => (
@@ -231,16 +214,14 @@ export function PermissionManager() {
                                     <Switch
                                       checked={isGranted}
                                       onCheckedChange={() => handleToggle(perm.permission)}
-                                      disabled={!isCoordinator || isStale || isSaving || isToggling}
+                                      disabled={!isCoordinator || isSaving || isToggling}
                                     />
                                   </div>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  {isStale
-                                    ? 'Dados não vindos do banco: edição bloqueada'
-                                    : isCoordinator
-                                      ? `Clique para ${isGranted ? 'revogar' : 'conceder'} permissão`
-                                      : 'Apenas coordenadores podem alterar permissões'
+                                  {isCoordinator
+                                    ? `Clique para ${isGranted ? 'revogar' : 'conceder'} permissão`
+                                    : 'Apenas coordenadores podem alterar permissões'
                                   }
                                 </TooltipContent>
                               </Tooltip>
