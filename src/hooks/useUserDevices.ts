@@ -36,7 +36,6 @@ export function useUserDevices() {
         .order('last_seen_at', { ascending: false });
 
       if (error) {
-        console.error('Error fetching devices:', error);
         throw error;
       }
 
