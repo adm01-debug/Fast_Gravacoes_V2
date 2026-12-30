@@ -15,7 +15,8 @@ import {
   isSameDay,
 } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { CalendarRange, Info, Clock, User } from 'lucide-react';
+import { CalendarRange, Info, Clock, User, RefreshCw } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +24,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { CalendarSkeleton } from '@/components/calendar/CalendarSkeleton';
 const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
 const CalendarFilters = lazyWithRetry(() => import('@/components/calendar/CalendarFilters').then(m => ({ default: m.CalendarFilters })));
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
@@ -42,7 +44,7 @@ const WEEKDAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 export default function MonthlyCalendar() {
   const navigate = useNavigate();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const { jobs, techniques, machines } = useSchedulingData();
+  const { jobs, techniques, machines, isLoadingJobs, error: schedulingError, refetchAll } = useSchedulingData();
   const {
     filters,
     updateFilter,
@@ -101,10 +103,26 @@ export default function MonthlyCalendar() {
     navigate(`/calendar/daily?date=${format(day, 'yyyy-MM-dd')}`);
   };
 
+  // Etapa 264: falha de leitura deixava a tela vazia, indistinguivel de "sem OS no periodo".
+  if (schedulingError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o calendário mensal"
+            description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então o mapa de carga não representa a produção real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up calendar-print-area">
         <Breadcrumbs />
+        {isLoadingJobs && <CalendarSkeleton />}
 
         <SectionErrorBoundary compact><Suspense fallback={<div className="h-20 bg-muted animate-pulse rounded-lg" />}>
           <CalendarHeader

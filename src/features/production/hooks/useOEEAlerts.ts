@@ -5,6 +5,7 @@ import { useEffect, useRef, useCallback } from 'react';
 import { startOfDay, endOfDay } from 'date-fns';
 import { logger } from '@/lib/logger';
 import { usePushNotifications, useNotificationSounds } from '@/features/notifications';
+import { isRealtimeAlertEnabled } from '@/features/notifications/lib/notificationPreferencesStore';
 import { toast } from 'sonner';
 import { createAppError } from '@/lib/errorHandling';
 
@@ -19,9 +20,9 @@ export function useOEEAlerts() {
   const { playBottleneckAlert } = useNotificationSounds();
 
   const checkMetric = useCallback(async (machine: MachineOEE, name: string, value: number, warningThreshold: number, criticalThreshold?: number) => {
-    const prefs = localStorage.getItem('notification-preferences');
-    const oeeAlertsEnabled = prefs ? JSON.parse(prefs).oeeAlerts !== false : true;
-    if (!oeeAlertsEnabled) return;
+    // Etapa 198 — a preferência vem da fonte única; antes o hook lia uma chave
+    // de localStorage em formato paralelo, que a tela nunca gravava.
+    if (!isRealtimeAlertEnabled('oeeAlerts')) return;
     // Logic to prevent alert spam: only alert once every 4 hours per metric/machine
     const now = Date.now();
     const throttleMs = 4 * 60 * 60 * 1000;
