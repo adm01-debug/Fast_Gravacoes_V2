@@ -391,5 +391,12 @@
       "title": "Agendamientos",
       "content": "Crea nuevos trabajos y agenda producciones directamente aquí."
     }
+  },
+  "tracking": {
+    "description": "Ingrese el número de pedido y el código de verificación impreso en él para seguir el estado en tiempo real.",
+    "placeholder": "Ej: ORD-1791726972006",
+    "codePlaceholder": "Código de verificación (4 caracteres)",
+    "codeHint": "El código de 4 caracteres está impreso en el pedido/etiqueta junto al número. Si tiene el código de seguimiento de la transportadora, también sirve.",
+    "missingCode": "Ingrese también el código de verificación impreso en el pedido."
   }
 }
