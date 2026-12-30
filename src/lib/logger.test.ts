@@ -10,7 +10,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-import { logger } from './logger';
+import { logger, redactUrl } from './logger';
 
 describe('logger persistence', () => {
   beforeEach(() => {
@@ -87,5 +87,56 @@ describe('logger persistence', () => {
     expect(row.url).not.toContain('token=');
 
     Object.defineProperty(window, 'location', { value: new URL(originalLocation), writable: true });
+  });
+
+  it('redacts email inside pathological input in linear time (ReDoS guard)', async () => {
+    const hostile = '%'.repeat(50000) + ' user@empresa.com.br ' + '%'.repeat(50000);
+    logger.error(hostile);
+    await vi.advanceTimersByTimeAsync(2100);
+
+    const calls = insertMock.mock.calls;
+    const row = calls[calls.length - 1][0][0];
+    expect(row.message).toContain('[REDACTED_EMAIL]');
+    expect(row.message).not.toContain('user@empresa.com.br');
+  });
+
+  it('redacts JWT-shaped token inside long plain text', async () => {
+    const fakeJwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U';
+    logger.error(`${'A'.repeat(20000)}: ${fakeJwt}`);
+    await vi.advanceTimersByTimeAsync(2100);
+
+    const calls = insertMock.mock.calls;
+    const row = calls[calls.length - 1][0][0];
+    expect(row.message).not.toContain(fakeJwt);
+    expect(row.message).toContain('[REDACTED_TOKEN]');
+  });
+
+  it('redacts JWT-shaped token preceded by plain text', async () => {
+    const fakeJwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U';
+    logger.error(`token_${fakeJwt}`);
+    await vi.advanceTimersByTimeAsync(2100);
+
+    const calls = insertMock.mock.calls;
+    const row = calls[calls.length - 1][0][0];
+    expect(row.message).not.toContain(fakeJwt);
+    expect(row.message).toContain('[REDACTED_TOKEN]');
+  });
+
+  it('redacts email followed by sentence punctuation', async () => {
+    logger.error('Falha ao processar usuario@empresa.com. Tente novamente.');
+    await vi.advanceTimersByTimeAsync(2100);
+
+    const calls = insertMock.mock.calls;
+    const row = calls[calls.length - 1][0][0];
+    expect(row.message).toContain('[REDACTED_EMAIL]');
+    expect(row.message).not.toContain('usuario@empresa.com');
+  });
+
+  // Etapa 149: o valor dos filtros das consultas não pode ir para `error_logs`.
+  it('redactUrl keeps origin + path and drops the query string and hash', () => {
+    expect(redactUrl('https://x.supabase.co/rest/v1/profiles?email=eq.a%40b.com&select=*#frag')).toBe(
+      'https://x.supabase.co/rest/v1/profiles',
+    );
+    expect(redactUrl('/rest/v1/orders?status=eq.pending')).toBe('/rest/v1/orders');
   });
 });
