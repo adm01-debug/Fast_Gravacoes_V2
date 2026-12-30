@@ -9,13 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Mic, Copy, Download, Paperclip, Activity, ShieldCheck } from "lucide-react";
+import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Copy, Paperclip, Activity, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FileAnalyzer } from "./FileAnalyzer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 
 interface TechniqueSuggestion {
   label: string;
@@ -46,6 +47,14 @@ export function ChatArea({
   const [messageSearchQuery, setMessageSearchQuery] = useState("");
   const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
   const [diagnosticMode, setDiagnosticMode] = useState(false);
+
+  const handleCopyAll = () => {
+    const transcript = messages
+      .map((msg) => `${msg.role === 'assistant' ? 'Assistente' : 'Você'}: ${msg.content}`)
+      .join('\n\n');
+    void navigator.clipboard.writeText(transcript);
+    toast.success('Conversa copiada');
+  };
 
   const matchingMessageIndices = useMemo(() => {
     if (!messageSearchQuery.trim()) return [];
@@ -277,14 +286,6 @@ export function ChatArea({
                         }} />
                       </PopoverContent>
                     </Popover>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
-                      title="Entrada por Voz (Industrial Mode)"
-                    >
-                      <Mic className="h-4 w-4" />
-                    </Button>
                   </div>
                 </div>
                 <Button
@@ -323,11 +324,14 @@ export function ChatArea({
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Button variant="ghost" size="sm" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors"
+                    disabled={messages.length === 0}
+                    onClick={handleCopyAll}
+                  >
                     <Copy className="h-3 w-3" /> Copiar Tudo
-                  </Button>
-                  <Button variant="ghost" size="sm" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
-                    <Download className="h-3 w-3" /> Gerar PDF Técnico
                   </Button>
                 </div>
               </div>
