@@ -13,7 +13,7 @@ import {
 import { Clock, Gauge, Target, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { useProductionLosses } from '@/features/production';
+import { useProductionLosses } from '@/hooks/useProductionLosses';
 import { Skeleton } from '@/components/ui/skeleton';
 
 interface OEELossesChartProps {
@@ -31,7 +31,7 @@ export const OEELossesChart = memo(function OEELossesChart({
   qualityLosses,
   overallOEE
 }: OEELossesChartProps) {
-  const [showDrilldown, setShowDrilldown] = useState(true);
+  const [showDrilldown, setShowDrilldown] = useState(false);
   const { losses, isLoading } = useProductionLosses();
 
   const lossCategories = useMemo(() => {

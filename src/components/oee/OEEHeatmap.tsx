@@ -11,7 +11,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { getOEEColor } from '@/features/production';
+import { getOEEColor } from '@/hooks/useOEE';
 
 interface OEEHeatmapProps {
   data: {
@@ -20,9 +20,6 @@ interface OEEHeatmapProps {
     data: {
       date: string;
       oee: number;
-      availability: number;
-      performance: number;
-      quality: number;
     }[];
   }[];
 }
@@ -60,7 +57,7 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
-          <table className="w-full border-separate border-spacing-x-1 border-spacing-y-2">
+          <table className="w-full border-separate border-spacing-1">
             <thead>
               <tr>
                 <th className="text-left text-[10px] font-bold text-muted-foreground uppercase p-1 sticky left-0 bg-background/80 backdrop-blur-sm z-10 w-24">
@@ -99,13 +96,8 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
                             <div className="text-[10px] space-y-1">
                               <p className="font-bold text-primary">{machine.machineName}</p>
                               <p className="text-muted-foreground">{format(parseISO(day.date), 'PPPP', { locale: ptBR })}</p>
-                              <div className="grid grid-cols-2 gap-x-4 gap-y-1 mt-2">
-                                <p className="text-white font-black text-xs">OEE: {day.oee}%</p>
-                                <p className="text-indicator-info font-bold text-[10px]">Disp: {day.availability}%</p>
-                                <p className="text-indicator-warning font-bold text-[10px]">Perf: {day.performance}%</p>
-                                <p className="text-accent-purple font-bold text-[10px]">Qual: {day.quality}%</p>
-                              </div>
-                              <p className="text-[9px] italic opacity-70 mt-2">
+                              <p className="text-white font-black text-xs">Eficiência: {day.oee}%</p>
+                              <p className="text-[9px] italic opacity-70">
                                 {day.oee >= 85 ? 'Desempenho de classe mundial' : 
                                  day.oee >= 65 ? 'Dentro da faixa operacional' : 
                                  day.oee > 0 ? 'Necessita investigação de perdas' : 'Sem produção registrada'}
@@ -120,9 +112,6 @@ export const OEEHeatmap = memo(function OEEHeatmap({ data }: OEEHeatmapProps) {
               ))}
             </tbody>
           </table>
-          <div className="mt-4 flex justify-end">
-             <p className="text-[9px] text-muted-foreground uppercase font-black">Scroll horizontal para ver histórico completo →</p>
-          </div>
         </div>
       </CardContent>
     </Card>

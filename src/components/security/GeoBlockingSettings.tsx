@@ -31,8 +31,8 @@ import {
   useAddCountryRule,
   useRemoveCountryRule,
   COMMON_COUNTRIES
-} from '@/features/admin';
-import { useAuth } from '@/features/auth';
+} from '@/hooks/useGeoBlocking';
+import { useAuth } from '@/contexts/AuthContext';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
