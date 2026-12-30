@@ -12,6 +12,7 @@ import { useSmartSequencingWithActions as useSmartSequencing } from '@/features/
 import { toast } from 'sonner';
 import { ROUTE_PATHS } from '@/routes/routePaths';
 import { SMART_SEQUENCING_PANEL_ID } from '@/components/planning/SmartSequencingPanel';
+import { useAuth } from '@/features/auth';
 
 export type ViewMode = 'expanded' | 'compact';
 export type SwimlanesMode = 'none' | 'technique' | 'machine';
@@ -46,7 +47,11 @@ export function KanbanFiltersBar({
   activeFiltersCount, onClearFilters,
 }: KanbanFiltersBarProps) {
   const navigate = useNavigate();
+  const { role } = useAuth();
   const { hasSuggestions, suggestions, totalSavings } = useSmartSequencing();
+  // `/new-job` e restrita a coordenador/gestor (AppRoutes.tsx:218). O operador
+  // entra no Kanban, via este botao para uma rota proibida e volta ao inicio.
+  const podeCriarJob = role === 'coordinator' || role === 'manager';
 
   const handleSmartOptimization = () => {
     if (!hasSuggestions) {
@@ -155,10 +160,12 @@ export function KanbanFiltersBar({
             )}
           </Button>
 
-          <Button className="gap-2 h-9" onClick={() => navigate(ROUTE_PATHS.newJob)}>
-            <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">Novo Job</span>
-          </Button>
+          {podeCriarJob && (
+            <Button className="gap-2 h-9" onClick={() => navigate(ROUTE_PATHS.newJob)}>
+              <Plus className="h-4 w-4" />
+              <span className="hidden sm:inline">Novo Job</span>
+            </Button>
+          )}
         </div>
 
         {/* Swimlanes */}
