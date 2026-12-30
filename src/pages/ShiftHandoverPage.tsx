@@ -1,13 +1,11 @@
-/* eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { format } from 'date-fns';
 import { useState, useEffect, useMemo } from 'react';
+import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { parseDateOnly } from '@/lib/dateUtils';
-import {
-  ArrowRightLeft,
-  Plus,
-  Clock,
-  CheckCircle2,
+import { 
+  ArrowRightLeft, 
+  Plus, 
+  Clock, 
+  CheckCircle2, 
   AlertTriangle,
   ClipboardList,
   ListTodo,
@@ -23,10 +21,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MainLayout } from '@/components/layout/MainLayout';
-import { useAuth } from '@/features/auth';
-import {
-  useShiftHandovers,
+import { useAuth } from '@/contexts/AuthContext';
+import { 
+  useShiftHandovers, 
   useShiftPendingTasks,
   useShiftOccurrences,
   useShiftHandoverMutations,
@@ -89,10 +86,10 @@ export default function ShiftHandoverPage() {
   });
 
   // Fetch all pending tasks
-  const { data: pendingTasks } = useShiftPendingTasks(undefined, false);
+  const { data: pendingTasks, isLoading: loadingTasks } = useShiftPendingTasks(undefined, false);
 
   // Fetch recent occurrences
-  const { data: occurrences } = useShiftOccurrences(undefined, {
+  const { data: occurrences, isLoading: loadingOccurrences } = useShiftOccurrences(undefined, {
     startDate: format(new Date(Date.now() - 7 * 24 * 60 * 60 * 1000), 'yyyy-MM-dd')
   });
 
@@ -134,10 +131,9 @@ export default function ShiftHandoverPage() {
   const currentShift = getCurrentShiftType();
 
   return (
-    <MainLayout>
     <div className="container mx-auto p-4 md:p-6 lg:p-8 space-y-6 animate-fade-in-up">
       <Breadcrumbs />
-
+      
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -167,7 +163,7 @@ export default function ShiftHandoverPage() {
         </div>
         <CardContent className="py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-2 h-2 rounded-full bg-success animate-ping" />
+            <div className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
             <span className="text-xs font-black uppercase tracking-tighter">Sincronização em tempo real ativa</span>
           </div>
           <p className="text-[10px] text-muted-foreground font-medium italic">
@@ -194,8 +190,8 @@ export default function ShiftHandoverPage() {
         <Card>
           <CardContent className="pt-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-warning/10">
-                <ListTodo className="h-5 w-5 text-warning" />
+              <div className="p-2 rounded-lg bg-amber-500/10">
+                <ListTodo className="h-5 w-5 text-amber-500" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{stats.pendingTasks}</p>
@@ -313,8 +309,8 @@ export default function ShiftHandoverPage() {
               ))
             ) : handovers && handovers.length > 0 ? (
               handovers.map((handover) => (
-                <Card
-                  key={handover.id}
+                <Card 
+                  key={handover.id} 
                   className="cursor-pointer hover:bg-accent/50 transition-colors"
                   onClick={() => setSelectedHandover(handover)}
                 >
@@ -323,12 +319,12 @@ export default function ShiftHandoverPage() {
                       <div className="flex items-start gap-4">
                         <div className={`p-3 rounded-lg ${
                           handover.status === 'open' ? 'bg-primary/10' :
-                          handover.status === 'pending_acceptance' ? 'bg-warning/10' :
+                          handover.status === 'pending_acceptance' ? 'bg-amber-500/10' :
                           'bg-muted'
                         }`}>
                           <ArrowRightLeft className={`h-5 w-5 ${
                             handover.status === 'open' ? 'text-primary' :
-                            handover.status === 'pending_acceptance' ? 'text-warning' :
+                            handover.status === 'pending_acceptance' ? 'text-amber-500' :
                             'text-muted-foreground'
                           }`} />
                         </div>
@@ -342,7 +338,7 @@ export default function ShiftHandoverPage() {
                             </Badge>
                           </div>
                           <p className="text-sm text-muted-foreground">
-                            {handover.machine?.name || 'Sem máquina'} •
+                            {handover.machine?.name || 'Sem máquina'} • 
                             {format(new Date(handover.started_at), " dd/MM/yyyy 'às' HH:mm")}
                           </p>
                           <div className="flex items-center gap-4 mt-2 text-sm">
@@ -360,7 +356,7 @@ export default function ShiftHandoverPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        {handover.status === 'pending_acceptance' &&
+                        {handover.status === 'pending_acceptance' && 
                          handover.outgoing_operator_id !== user?.id && (
                           <Button
                             size="sm"
@@ -438,14 +434,10 @@ export default function ShiftHandoverPage() {
                   ))
                 ) : handovers && handovers.length > 0 ? (
                   handovers.map((handover) => (
-                    <div
+                    <div 
                       key={handover.id}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Ver passagem de turno ${handover.shift_date}`}
-                      className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent/50 cursor-pointer"
                       onClick={() => setSelectedHandover(handover)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedHandover(handover); } }}
                     >
                       <div className="flex items-center gap-3">
                         <Badge variant={STATUS_LABELS[handover.status]?.variant || 'default'}>
@@ -453,7 +445,7 @@ export default function ShiftHandoverPage() {
                         </Badge>
                         <div>
                           <p className="font-medium">
-                            {format(parseDateOnly(handover.shift_date) ?? new Date(), 'dd/MM/yyyy')}
+                            {format(new Date(handover.shift_date), 'dd/MM/yyyy')}
                           </p>
                           <p className="text-sm text-muted-foreground">
                             {handover.machine?.name || 'Geral'}
@@ -495,6 +487,5 @@ export default function ShiftHandoverPage() {
         onClose={() => setSelectedHandover(null)}
       />
     </div>
-    </MainLayout>
   );
 }
