@@ -13,9 +13,11 @@ function setSetting(uid: string, notifications: boolean) {
   localStorage.setItem(`app-settings-${uid}`, JSON.stringify({ notifications, sounds: true, autoRefresh: true }));
 }
 
-/** A.18.54: um único container de avisos — o Toaster do sonner. */
+/** Os dois containers que de fato pintam os toasts na tela. */
 function toastRegions() {
   return [
+    // ToastViewport do shadcn (src/components/ui/toaster.tsx)
+    document.querySelector('[role="region"][aria-label*="Notifications"]'),
     // Toaster do sonner (src/components/ui/sonner.tsx)
     document.querySelector('section[aria-live]'),
   ];
@@ -23,7 +25,7 @@ function toastRegions() {
 
 function expectToastsVisible(visible: boolean) {
   const regions = toastRegions();
-  expect(regions.filter(Boolean)).toHaveLength(1);
+  expect(regions.filter(Boolean)).toHaveLength(2);
   for (const region of regions) {
     if (visible) expect(region).toBeVisible();
     else expect(region).not.toBeVisible();
