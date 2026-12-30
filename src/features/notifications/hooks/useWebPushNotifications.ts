@@ -143,7 +143,7 @@ export function useWebPushNotifications() {
       toast.success('Notificações push ativadas!');
       return true;
 
-    } catch {
+    } catch (error) {
       toast.error('Erro ao ativar notificações push');
       return false;
     } finally {
@@ -187,7 +187,7 @@ export function useWebPushNotifications() {
       toast.success('Notificações push desativadas');
       return true;
 
-    } catch {
+    } catch (error) {
       toast.error('Erro ao desativar notificações');
       return false;
     } finally {
@@ -221,15 +221,9 @@ export function useWebPushNotifications() {
         );
       }
 
-      // Sem nenhuma inscricao a funcao responde 200 com `sent: 0`; o mesmo vale
-      // quando todas as entregas falharam. Nenhum aparelho recebeu o teste.
-      if (data && typeof data.sent === 'number' && data.sent === 0) {
-        throw new Error('Nenhum aparelho recebeu o teste: sem inscrição ativa ou todas as entregas falharam.');
-      }
-
       toast.success('Notificação de teste enviada!');
       return true;
-    } catch {
+    } catch (error) {
       toast.error('Erro ao enviar notificação de teste');
       return false;
     }

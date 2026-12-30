@@ -1,7 +1,7 @@
 import React, { useCallback, memo, forwardRef } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { usePrefetchRoute } from '@/hooks/useRoutePrefetch';
+import { prefetchRoute } from '@/lib/prefetch';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { SoundFeedback } from '@/lib/soundFeedback';
@@ -24,7 +24,7 @@ interface NavButtonProps {
   isActive: boolean;
 }
 
-export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(function NavButton({ item, collapsed, isMobile, isActive }, _ref) {
+export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(function NavButton({ item, collapsed, isMobile, isActive }, ref) {
   const Icon = item.icon;
   const { trigger } = useHapticFeedback();
 
@@ -40,12 +40,9 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
     SoundFeedback.navForward();
   }, [trigger]);
 
-  // A.18b.107: o hook existia sem consumidor; o botao da sidebar e o consumidor
-  // natural do prefetch sob demanda (hover/focus).
-  const prefetchRoute = usePrefetchRoute();
   const handlePrefetch = useCallback(() => {
     prefetchRoute(item.href);
-  }, [item.href, prefetchRoute]);
+  }, [item.href]);
 
   // Etapas 111/273 (UI-24): era <Link><Button>, que gera <a><button> no HTML —
   // estrutura invalida e rotulo anunciado duas vezes pelo leitor de tela. Com

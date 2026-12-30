@@ -372,21 +372,6 @@ FORMATO DE RESPOSTA:
 - Organize em seções se a resposta for longa`;
 
 // Detecta a técnica mencionada na mensagem
-// A.11.31: o chat tem um toggle "Diagnostic Mode" que no front so trocava
-// className. Com `modo: 'diagnostico'` a resposta passa a seguir um roteiro de
-// diagnostico (sintoma -> causa provavel -> verificacao -> correcao) em vez da
-// resposta tecnica generica.
-const MODO_DIAGNOSTICO = `
-
-MODO DIAGNOSTICO ATIVO. O operador esta procurando a causa de um problema.
-Responda SEMPRE nesta ordem, em secoes curtas:
-1. SINTOMA - repita o que foi relatado em uma frase.
-2. CAUSAS PROVAVEIS - liste de 2 a 4, da mais para a menos provavel, com o porque.
-3. COMO VERIFICAR - o teste ou a leitura de parametro que confirma ou elimina cada causa.
-4. CORRECAO - o ajuste recomendado, com parametro e unidade.
-5. SE PERSISTIR - quando parar de tentar e chamar a manutencao.
-Nao invente medicao: se faltar dado, peca o valor exato antes de concluir.`;
-
 function detectTechnique(message: string): string[] {
   const techniques: string[] = [];
   const lowerMessage = message.toLowerCase();
@@ -440,25 +425,6 @@ export interface HandlerDeps {
   createAdminClient?: () => any;
 }
 
-const ROLES_DO_CLIENTE: ReadonlySet<string> = new Set(["user", "assistant"]);
-
-/** Filtra o histórico recebido: só `user`/`assistant` com `content` string
- * seguem para o gateway. Qualquer outro papel (system, tool, developer) ou
- * formato inválido é descartado em silêncio. */
-export function normalizarMensagens(
-  messages: unknown[],
-): { role: "user" | "assistant"; content: string }[] {
-  const saida: { role: "user" | "assistant"; content: string }[] = [];
-  for (const bruta of messages) {
-    if (!bruta || typeof bruta !== "object") continue;
-    const { role, content } = bruta as { role?: unknown; content?: unknown };
-    if (typeof role !== "string" || !ROLES_DO_CLIENTE.has(role)) continue;
-    if (typeof content !== "string") continue;
-    saida.push({ role: role as "user" | "assistant", content });
-  }
-  return saida;
-}
-
 export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
@@ -506,7 +472,7 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
     }
 
     const body = await req.json().catch(() => null);
-    const { messages, customKnowledge, modo } = body ?? {};
+    const { messages, customKnowledge } = body ?? {};
 
     // Validate the request body up front so malformed input returns 400, not 500.
     if (!Array.isArray(messages) || messages.length === 0) {
@@ -537,17 +503,6 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
       );
     }
 
-    // O cliente fala como user/assistant e nada mais: um `role: "system"` no
-    // corpo entra DEPOIS do prompt do sistema e passa a mandar no modelo, e um
-    // `role: "tool"` injeta resultado de ferramenta que nunca rodou.
-    const mensagensDoCliente = normalizarMensagens(messages);
-    if (!mensagensDoCliente.some((m) => m.role === "user")) {
-      return new Response(
-        JSON.stringify({ error: "'messages' must contain at least one user message" }),
-        { status: 400, headers: { ...cors, "Content-Type": "application/json" } }
-      );
-    }
-
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
     if (!LOVABLE_API_KEY) {
@@ -555,8 +510,8 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
     }
 
     // Detectar técnica na última mensagem do usuário
-    const lastUserMessage = mensagensDoCliente.filter((m) => m.role === "user").pop();
-    const detectedTechniques = lastUserMessage
+    const lastUserMessage = messages.filter((m: any) => m && m.role === 'user').pop();
+    const detectedTechniques = lastUserMessage && typeof lastUserMessage.content === 'string'
       ? detectTechnique(lastUserMessage.content)
       : [];
 
@@ -576,10 +531,6 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
       contextualKnowledge += "\n\n## CONHECIMENTO ADICIONAL:\n" + customKnowledge;
     }
 
-    if (modo === "diagnostico") {
-      contextualKnowledge += MODO_DIAGNOSTICO;
-    }
-
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       signal: AbortSignal.timeout(25_000),
@@ -594,7 +545,7 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
             role: "system",
             content: systemPrompt + contextualKnowledge
           },
-          ...mensagensDoCliente,
+          ...messages,
         ],
         stream: true,
       }),

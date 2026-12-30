@@ -244,7 +244,7 @@ function ToastItem({
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => window.open(sanitizeUrl(link.href), "_blank", "noopener,noreferrer")}
+                onClick={() => window.open(sanitizeUrl(link.href), "_blank")}
                 className="h-7 px-2"
               >
                 <ExternalLink className="h-3.5 w-3.5 mr-1" />

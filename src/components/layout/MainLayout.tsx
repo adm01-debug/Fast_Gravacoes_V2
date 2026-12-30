@@ -5,14 +5,12 @@ import { Bell } from 'lucide-react';
 import { AppSidebar } from './AppSidebar';
 import { ThemeToggle } from './ThemeToggle';
 import { OfflineStatusBanner } from '../offline/OfflineStatusBanner';
-import { UpdateAvailableBanner } from '../pwa/UpdateAvailableBanner';
 import { SkipLinks, MainContent } from '../accessibility';
 import { NetworkStatusIndicator, NetworkStatusIcon, useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { SessionProvider, useAuth } from '@/features/auth';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useNotifications } from '@/features/notifications';
-import { useSincronizacaoEntreAbas } from '@/hooks/useSincronizacaoEntreAbas';
 import { InAppNotificationBell } from '@/features/notifications/components/InAppNotificationBell';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -59,17 +57,6 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { isMobile } = useDevice();
   const location = useLocation();
   const { unreadCount } = useNotifications();
-
-  // A.10.13: o sino, os alertas de manutencao e o SLA de embalagem mostram
-  // numeros que mudam em outra aba; aqui a tela avisa quais escopos exibe para
-  // receber o aviso e descartar o cache velho.
-  useSincronizacaoEntreAbas([
-    'notifications',
-    'maintenance-alerts-history',
-    'ml-predictions-history',
-    'push-notifications-history',
-    'packaging-overdue',
-  ]);
   const { user } = useAuth();
   const { isOnline } = useNetworkStatus();
   // A.18.26: mesma sequencia do BackButton (sentinela -> formulario sujo ->
@@ -169,7 +156,6 @@ export function MainLayout({ children }: MainLayoutProps) {
         >
 
           <OfflineStatusBanner />
-          <UpdateAvailableBanner />
           <Suspense fallback={null}>
             <SwipeIndicator
               swiping={swipingBack}
@@ -179,7 +165,7 @@ export function MainLayout({ children }: MainLayoutProps) {
           </Suspense>
 
           {/* Desktop top bar */}
-          <div className="print-hidden fixed top-4 right-4 z-40 hidden md:flex items-center gap-2" role="toolbar" aria-label="Ações rápidas">
+          <div className="fixed top-4 right-4 z-40 hidden md:flex items-center gap-2" role="toolbar" aria-label="Ações rápidas">
             <SectionErrorBoundary section="Favoritos" compact>
               <Suspense fallback={EmptyFallback}>
                 <QuickFavoritesBar />

@@ -1,4 +1,5 @@
 import { useState, useMemo, useId } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { format } from 'date-fns';
 import { Activity, Plus, AlertTriangle, CheckCircle, TrendingUp, Target, Settings, BrainCircuit, Sparkles, ArrowRightLeft, FileSpreadsheet, History, Save, Pencil, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -20,11 +21,8 @@ import { QualityHistogram } from '@/features/analytics/components/spc/QualityHis
 import { exportSPCReport } from '@/lib/spcExport';
 import { formatDateOnly } from '@/lib/dateUtils';
 import { toast } from 'sonner';
-import { usePageTitle } from '@/hooks/usePageTitle';
-import { useVirtualRows } from '@/hooks/useVirtualRows';
 
 export default function SPCDashboard() {
-  usePageTitle("SPC - Controle Estatístico | Qualidade + Velocidade");
   const campoUid = useId();
   const [selectedParameter, setSelectedParameter] = useState<SPCParameter | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -37,9 +35,6 @@ export default function SPCDashboard() {
 
   const { data: parameters, isLoading: loadingParams, error: parametersError, refetch: refetchParameters } = useSPCParameters();
   const { data: measurements, error: measurementsError } = useSPCMeasurements(selectedParameter?.id || null, 50);
-  const amostrasVirtual = useVirtualRows(measurements ?? [], 41);
-  const { scrollRef: amostrasScrollRef, bodyStyle: amostrasBodyStyle, rowStyle: amostrasRowStyle, rows: amostrasRows } = amostrasVirtual;
-
   const { data: alerts, error: alertsError } = useSPCAlerts(true);
   const {
     data: lastCapability,
@@ -110,7 +105,7 @@ export default function SPCDashboard() {
     try {
       await exportSPCReport(selectedParameter, measurements, capability);
       toast.success('Relatório SPC gerado com sucesso!');
-    } catch {
+    } catch (err) {
 
       toast.error('Erro ao gerar relatório PDF.');
     }
@@ -187,6 +182,7 @@ export default function SPCDashboard() {
 
   return (
     <MainLayout>
+      <Helmet><title>SPC - Controle Estatístico | Qualidade + Velocidade</title></Helmet>
       <div className="space-y-6">
         <Breadcrumbs />
         <div className="flex items-center justify-between">
@@ -436,10 +432,8 @@ export default function SPCDashboard() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {/* Etapa 154 (A.19.41): 200+ amostras por parametro; so as visiveis viram DOM. */}
-                  <div ref={amostrasScrollRef} className="h-[420px] overflow-auto rounded-md">
                   <Table>
-                    <TableHeader className="sticky top-0 z-10 bg-card">
+                    <TableHeader>
                       <TableRow>
                         <TableHead>Amostra</TableHead>
                         <TableHead>Média</TableHead>
@@ -449,9 +443,9 @@ export default function SPCDashboard() {
                         <TableHead className="text-right">Ações</TableHead>
                       </TableRow>
                     </TableHeader>
-                    <TableBody style={amostrasBodyStyle}>
-                      {amostrasRows.map(({ item: m, key: _key, ...row }) => (
-                        <TableRow key={m.id} style={amostrasRowStyle(row)} className="bg-card">
+                    <TableBody>
+                      {measurements.map((m) => (
+                        <TableRow key={m.id}>
                           <TableCell>#{m.sample_number}</TableCell>
                           <TableCell>{m.mean_value} {selectedParameter.unit}</TableCell>
                           <TableCell>{m.range_value}</TableCell>
@@ -476,7 +470,6 @@ export default function SPCDashboard() {
                       ))}
                     </TableBody>
                   </Table>
-                  </div>
                 </CardContent>
               </Card>
             )}
