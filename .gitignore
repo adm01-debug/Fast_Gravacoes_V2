@@ -46,7 +46,6 @@ test-results/
 
 # Local architecture graphs and Python tooling (never ship in Vite/public).
 graphify-out/
-graphify-local-out/
 .graphify-cache/
 .graphify_cache/
 .venv-graphify/
@@ -60,13 +59,5 @@ supabase/.temp/cli-latest
 # Claude Code agent worktree checkouts (local scratch, never part of the repo).
 .claude/worktrees/
 
-# gerado pelo contexto.yml na branch contexto (nunca em main); manual/ é texto humano e fica em main
-docs/contexto/*
-!docs/contexto/regras/
-docs/contexto/regras/*
-!docs/contexto/regras/manual/
-
-# Relatórios gerados pelos scripts autofix/audit
+# Relatórios do autofix (gerados)
 .autofix/
-.audit/
-.impeccable/
