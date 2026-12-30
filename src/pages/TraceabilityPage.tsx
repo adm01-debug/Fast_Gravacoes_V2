@@ -1,17 +1,14 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useRef, useMemo, useCallback } from 'react';
-import { useUrlState } from '@/hooks/useUrlState';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useOverflowing } from '@/hooks/use-overflowing';
 import { useNavigate } from 'react-router-dom';
-import { EmptyState } from '@/components/ui/empty-state';
 import { Helmet } from 'react-helmet-async';
 import { format, differenceInDays } from 'date-fns';
 import { parseDateOnly } from '@/lib/dateUtils';
-import { sanitizeCsvCell } from '@/lib/csvSafety';
 import {
   Package, Search, Plus, Eye, GitBranch, 
   FileText, QrCode, Download, CheckSquare,
@@ -25,10 +22,13 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { JobsTruncationAlert } from '@/features/jobs/components/JobsTruncationAlert';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
+import {
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
@@ -42,7 +42,6 @@ import LotGenealogyView from '@/components/traceability/LotGenealogyView';
 import { TraceabilityStatsCards } from '@/components/traceability/TraceabilityStatsCards';
 import { LotQRCode } from '@/components/traceability/LotQRCode';
 import { LotLabelPrint } from '@/components/traceability/LotLabelPrint';
-import { CreateLotModal, type NewLotState } from '@/components/traceability/CreateLotModal';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { BlockchainIntegrityCard } from '@/components/traceability/BlockchainIntegrityCard';
 import { ElectronicSignatureDialog } from '@/components/traceability/ElectronicSignatureDialog';
@@ -70,14 +69,10 @@ type SortDir = 'asc' | 'desc';
 
 export default function TraceabilityPage() {
   const navigate = useNavigate();
-  // A.18.49: filtros na URL (recarregar/Voltar/colar link preserva o filtro).
-  const [searchTerm, setSearchTerm] = useUrlState('q');
-  const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
-  // A.6.34: os dois estados existiam sem setter, entao o filtro de periodo
-  // nunca podia ser preenchido — as linhas 111-112 testavam string vazia para
-  // sempre. Agora a barra de filtros tem os dois campos de data.
-  const [dateFrom, setDateFrom] = useUrlState('de');
-  const [dateTo, setDateTo] = useUrlState('ate');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [dateFrom] = useState('');
+  const [dateTo] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedLot, setSelectedLot] = useState<ProductionLot | null>(null);
   const [showGenealogyView, setShowGenealogyView] = useState(false);
@@ -94,13 +89,13 @@ export default function TraceabilityPage() {
   // e fixar `tabIndex` sempre criaria parada de Tab quando tudo cabe na tela.
   const { overflowing: listaRolavel } = useOverflowing<HTMLDivElement>(parentRef);
 
-  const [newLot, setNewLot] = useState<NewLotState>({
+  const [newLot, setNewLot] = useState({
     lot_number: '', product_name: '', quantity: 0, job_id: '',
     production_date: format(new Date(), 'yyyy-MM-dd'), expiration_date: '', notes: ''
   });
 
 
-  const { data: lots, isError: lotsError, refetch: refetchLots } = useProductionLots();
+  const { data: lots } = useProductionLots();
   const { data: jobs } = useJobs();
   const { createLot } = useTraceabilityMutations();
     const queryClient = useQueryClient();
@@ -141,6 +136,12 @@ export default function TraceabilityPage() {
     overscan: 10,
   });
 
+
+  const generateLotNumber = () => {
+    const date = format(new Date(), 'yyyyMMdd');
+    const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+    return `LOT-${date}-${random}`;
+  };
 
   const handleCreateLot = () => {
     if (!newLot.lot_number || !newLot.product_name || newLot.quantity <= 0) {
@@ -231,14 +232,6 @@ export default function TraceabilityPage() {
 
   const handleExportCSV = () => {
     const headers = ['Lote', 'Produto', 'Quantidade', 'Produzido', 'Status', 'Data Produção', 'Validade', 'Job'];
-    // A.6.24: `r.join(';')` cru quebrava a planilha quando o nome do produto
-    // tinha ponto e virgula, aspas ou quebra de linha — e nada barrava
-    // formula (nome com "=" virava formula no Excel). Mesmo escape do
-    // manifesto de embalagem (PackagingDashboard.tsx).
-    const escape = (v: unknown) => {
-      const str = sanitizeCsvCell(v === null || v === undefined ? '' : String(v));
-      return /[",;\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
-    };
     const rows = filteredAndSortedLots.map(l => [
       l.lot_number, l.product_name, l.quantity, l.produced_quantity,
       STATUS_CONFIG[l.status]?.label || l.status,
@@ -246,7 +239,7 @@ export default function TraceabilityPage() {
       l.expiration_date ? format(parseDateOnly(l.expiration_date) ?? new Date(), 'dd/MM/yyyy') : '',
       l.job?.order_number || ''
     ]);
-    const csv = [headers, ...rows].map(r => r.map(escape).join(';')).join('\n');
+    const csv = [headers, ...rows].map(r => r.join(';')).join('\n');
     const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -300,17 +293,6 @@ export default function TraceabilityPage() {
       <div className="space-y-6 pb-20">
         <Breadcrumbs />
 
-        {/* A.18.4: sem isto, leitura de lote falha aparecia como "nenhum lote
-            encontrado" — o rastreio parecia limpo quando estava sem dado. */}
-        {lotsError && (
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar os lotes"
-            description="A rastreabilidade está vazia porque a leitura falhou, não porque não há lote. Tente novamente."
-            action={{ label: 'Tentar novamente', onClick: () => void refetchLots() }}
-          />
-        )}
-
         <ElectronicSignatureDialog
           open={signatureModal.open}
           onOpenChange={(open) => setSignatureModal(prev => ({ ...prev, open }))}
@@ -331,7 +313,7 @@ export default function TraceabilityPage() {
             <div className="flex items-center gap-3">
               <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3">
                 <Package className="h-8 w-8 text-primary animate-float" />
-                Rastreabilidade
+                Hyper-Traceability Ultra
               </h1>
               <FavoriteButton path="/traceability" name="Rastreabilidade" />
             </div>
@@ -352,14 +334,60 @@ export default function TraceabilityPage() {
             }}>
               <Tag className="h-4 w-4 mr-1" /> QR Lote
             </Button>
-            <Button className="font-bold" onClick={() => setShowCreateModal(true)}>
-              <Plus className="h-4 w-4 mr-2" /> Novo Lote
-            </Button>
+            <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
+              <DialogTrigger asChild>
+                <Button className="font-bold">
+                  <Plus className="h-4 w-4 mr-2" /> Novo Lote
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-lg">
+                <DialogHeader>
+                  <DialogTitle>Criar Novo Lote Industrial</DialogTitle>
+                  <DialogDescription>Registre um novo lote de produção com vínculo de job.</DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 pt-4">
+                  <div className="flex gap-2">
+                    <div className="flex-1 space-y-2">
+                      <Label>Número do Lote *</Label>
+                      <Input value={newLot.lot_number} onChange={(e) => setNewLot(prev => ({ ...prev, lot_number: e.target.value }))} placeholder="LOT-XXXX" />
+                    </div>
+                    <Button variant="outline" className="mt-8" onClick={() => setNewLot(prev => ({ ...prev, lot_number: generateLotNumber() }))}>Gerar</Button>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Nome do Produto *</Label>
+                    <Input value={newLot.product_name} onChange={(e) => setNewLot(prev => ({ ...prev, product_name: e.target.value }))} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Quantidade *</Label>
+                      <Input type="number" value={newLot.quantity} onChange={(e) => setNewLot(prev => ({ ...prev, quantity: parseInt(e.target.value, 10) || 0 }))} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Data de Produção</Label>
+                      <Input type="date" value={newLot.production_date} onChange={(e) => setNewLot(prev => ({ ...prev, production_date: e.target.value }))} />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Job Relacionado</Label>
+                    <Select value={newLot.job_id} onValueChange={(v) => setNewLot(prev => ({ ...prev, job_id: v }))}>
+                      <SelectTrigger><SelectValue placeholder="Selecione um job" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">Nenhum</SelectItem>
+                        {jobs?.map(job => (
+                          <SelectItem key={job.id} value={job.id}>{job.order_number} - {job.client}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex justify-end gap-2 pt-4">
+                    <Button variant="outline" onClick={() => setShowCreateModal(false)}>Cancelar</Button>
+                    <Button onClick={handleCreateLot} disabled={createLot.isPending}>Criar Lote</Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
-
-        {/* Etapa 180 — a página lista os lotes das OS carregadas em conjunto. */}
-        <JobsTruncationAlert />
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           <div className="lg:col-span-3">
@@ -411,29 +439,6 @@ export default function TraceabilityPage() {
                     <SelectItem value="blocked">Bloqueados</SelectItem>
                   </SelectContent>
                 </Select>
-                <Input
-                  type="date"
-                  aria-label="Produzido a partir de"
-                  title="Produzido a partir de"
-                  className="w-[145px]"
-                  value={dateFrom}
-                  max={dateTo || undefined}
-                  onChange={(e) => setDateFrom(e.target.value)}
-                />
-                <Input
-                  type="date"
-                  aria-label="Produzido até"
-                  title="Produzido até"
-                  className="w-[145px]"
-                  value={dateTo}
-                  min={dateFrom || undefined}
-                  onChange={(e) => setDateTo(e.target.value)}
-                />
-                {(dateFrom || dateTo) && (
-                  <Button variant="ghost" size="sm" onClick={() => { setDateFrom(''); setDateTo(''); }}>
-                    Limpar período
-                  </Button>
-                )}
               </div>
             </div>
           </CardHeader>
@@ -483,7 +488,6 @@ export default function TraceabilityPage() {
                              <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Ver detalhes do lote ${lot.lot_number}`} onClick={() => setSelectedLot(lot)}><Eye className="h-4 w-4" /></Button>
                              <Button variant="ghost" size="icon" className="h-8 w-8 text-primary" aria-label={`Ver genealogia do lote ${lot.lot_number}`} onClick={() => { setSelectedLot(lot); setShowGenealogyView(true); }}><GitBranch className="h-4 w-4" /></Button>
                              <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Abrir QR code do lote ${lot.lot_number}`} onClick={() => setQrLot(lot)}><QrCode className="h-4 w-4" /></Button>
-                             <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Imprimir etiqueta do lote ${lot.lot_number}`} onClick={() => setLabelLots([lot])}><Tag className="h-4 w-4" /></Button>
                            </div>
                         </TableCell>
                       </TableRow>
@@ -500,15 +504,6 @@ export default function TraceabilityPage() {
       {selectedLot && showGenealogyView && <LotGenealogyView lot={selectedLot} open={showGenealogyView} onClose={() => { setShowGenealogyView(false); setSelectedLot(null); }} />}
       {qrLot && <LotQRCode lot={qrLot} open={!!qrLot} onClose={() => setQrLot(null)} />}
       <LotLabelPrint lots={labelLots} open={labelLots.length > 0} onClose={() => setLabelLots([])} />
-      <CreateLotModal
-        open={showCreateModal}
-        onOpenChange={setShowCreateModal}
-        newLot={newLot}
-        setNewLot={setNewLot}
-        jobs={jobs}
-        onCreateLot={handleCreateLot}
-        isPending={createLot.isPending}
-      />
     </MainLayout>
   );
 }
