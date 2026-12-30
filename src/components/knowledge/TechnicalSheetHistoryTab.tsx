@@ -1,27 +1,19 @@
 import { format } from 'date-fns';
-import { AlertCircle, History } from 'lucide-react';
+import { History } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { TechnicalSheetVersionsPanel } from '@/components/knowledge/TechnicalSheetVersionsPanel';
-import type { TechnicalSheetAuditEntry } from '@/hooks/technical-sheets/useTechnicalSheetsQueries';
+import type { useTechnicalSheetAudit } from '@/hooks/technical-sheets/useTechnicalSheetsQueries';
+
+type AuditLogs = Exclude<ReturnType<typeof useTechnicalSheetAudit>['data'], undefined>;
 
 interface TechnicalSheetHistoryTabProps {
-  sheetId: string | null;
-  auditLogs: TechnicalSheetAuditEntry[];
+  auditLogs: AuditLogs;
   isLoading: boolean;
-  isError?: boolean;
 }
 
-export function TechnicalSheetHistoryTab({
-  sheetId,
-  auditLogs,
-  isLoading: isLoadingAudit,
-  isError: isAuditError = false,
-}: TechnicalSheetHistoryTabProps) {
+export function TechnicalSheetHistoryTab({ auditLogs, isLoading: isLoadingAudit }: TechnicalSheetHistoryTabProps) {
   return (
                   <ScrollArea className="h-full">
                 <div className="p-6">
-                  <TechnicalSheetVersionsPanel sheetId={sheetId} />
-
                   <div className="flex items-center justify-between mb-6">
                     <div>
                       <h3 className="text-lg font-semibold">Log de Alterações</h3>
@@ -32,13 +24,9 @@ export function TechnicalSheetHistoryTab({
                   <div className="space-y-4">
                     {isLoadingAudit ? (
                       <div className="text-center py-4 text-xs text-muted-foreground">Carregando histórico...</div>
-                    ) : isAuditError ? (
-                      <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm font-medium flex items-center gap-2">
-                        <AlertCircle className="h-4 w-4 text-destructive" aria-hidden="true" />
-                        Não foi possível carregar o log de alterações desta ficha.
-                      </div>
                     ) : auditLogs.length > 0 ? (
                       auditLogs.map((log) => {
+                        const profiles = (log.profiles ?? null) as { avatar_url?: string | null; display_name?: string | null } | null;
                         return (
                         <div key={log.id} className="relative pl-8 pb-8 border-l last:border-l-0">
                           <div className={`absolute -left-1.5 top-0 w-3 h-3 rounded-full ${
@@ -60,14 +48,14 @@ export function TechnicalSheetHistoryTab({
                               {log.change_summary || (log.action === 'CREATE' ? 'Ficha técnica criada.' : 'Alterações realizadas nos parâmetros.')}
                             </p>
                             <div className="flex items-center gap-2 mt-3">
-                              {log.authorAvatarUrl ? (
-                                <img src={log.authorAvatarUrl} alt={log.authorName ?? ''} className="h-6 w-6 rounded-full" />
+                              {profiles?.avatar_url ? (
+                                <img src={profiles.avatar_url} alt={profiles.display_name ?? ''} className="h-6 w-6 rounded-full" />
                               ) : (
                                 <div className="h-6 w-6 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold">
-                                  {log.authorName?.substring(0, 2).toUpperCase() || '??'}
+                                  {profiles?.display_name?.substring(0, 2).toUpperCase() || '??'}
                                 </div>
                               )}
-                              <span className="text-xs font-medium">{log.authorName || 'Sistema'}</span>
+                              <span className="text-xs font-medium">{profiles?.display_name || 'Sistema'}</span>
                             </div>
                           </div>
                         </div>
