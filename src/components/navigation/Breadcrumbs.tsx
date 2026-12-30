@@ -87,17 +87,8 @@ export function Breadcrumbs({ className }: { className?: string }) {
   const { trigger } = useHapticFeedback();
   const pathnames = location.pathname.split('/').filter(Boolean);
 
-  const handleBack = useCallback(() => {
-    trigger('light');
-    if (window.history.length > 1) {
-      navigate(-1);
-    } else {
-      navigate('/');
-    }
-  }, [navigate, trigger]);
-
-  // Don't show breadcrumbs on home page or specific utility pages
-  if (pathnames.length === 0 || ['/auth', '/reset-password', '/install', '/track'].includes(location.pathname)) {
+  // Don't show breadcrumbs on home page or auth pages
+  if (pathnames.length === 0 || location.pathname === '/auth') {
     return null;
   }
 
@@ -115,6 +106,15 @@ export function Breadcrumbs({ className }: { className?: string }) {
       href: isLast ? undefined : currentPath,
     });
   });
+
+  const handleBack = useCallback(() => {
+    trigger('light');
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  }, [navigate, trigger]);
 
   // Truncamento inteligente: se a trilha for muito longa, colapsamos os itens
   // intermediários em um botão "..." que abre um menu com o caminho completo.
@@ -137,7 +137,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
       <nav
         aria-label="Breadcrumb"
         className={cn(
-          "flex items-center gap-2 text-sm text-muted-foreground no-export animate-in fade-in slide-in-from-left-2 duration-500 ease-out",
+          "flex items-center gap-2 text-sm text-muted-foreground no-export animate-in fade-in slide-in-from-left-4 duration-300",
           className
         )}
       >
@@ -242,5 +242,6 @@ export function Breadcrumbs({ className }: { className?: string }) {
         </div>
       </nav>
     </TooltipProvider>
+  );
   );
 }
