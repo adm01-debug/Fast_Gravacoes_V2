@@ -1,4 +1,3 @@
-import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { Clock, Lightbulb, ShieldCheck, Target, TrendingUp, Zap } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,8 +7,6 @@ import { tecladoDeAcao } from '@/lib/tecladoDeAcao';
 
 export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
   const navigate = useNavigate();
-  // A.18.73: o toque que troca de tela responde antes da rota montar.
-  const { avancar: avancarImediato } = useNavFeedback();
   // A.9.64/A.9.84: os dois primeiros cartões traziam números fixos (15% acima
   // da média, ganho de até 4,2%, pico em 48h) sem cálculo nenhum. Agora leem
   // só o que o período mediu; sem máquina medida, o cartão não aparece.
@@ -26,7 +23,7 @@ export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
           <div className="lg:col-span-1 h-full overflow-hidden">
              <AutonomousEventLog />
           </div>
-          <Card className="glass-card lg:col-span-1 border-primary/20 bg-gradient-to-br from-primary/5 to-transparent h-full flex flex-col cursor-pointer hover:border-primary/40 transition-all" onPointerDown={avancarImediato} onClick={() => navigate('/oee')} {...tecladoDeAcao(() => navigate('/oee'))} aria-label="Abrir o OEE (North Star Metric)">
+          <Card className="glass-card lg:col-span-1 border-primary/20 bg-gradient-to-br from-primary/5 to-transparent h-full flex flex-col cursor-pointer hover:border-primary/40 transition-all" onClick={() => navigate('/oee')} {...tecladoDeAcao(() => navigate('/oee'))} aria-label="Abrir o OEE (North Star Metric)">
             <CardHeader className="pb-0">
               <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                 <Target className="h-4 w-4 text-primary" />
