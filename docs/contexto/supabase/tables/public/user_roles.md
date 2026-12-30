@@ -52,7 +52,7 @@
 | comando | DELETE |
 | tipo | RESTRICTIVE |
 | roles | authenticated |
-| USING | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |
+| USING | `(COALESCE((( SELECT auth.jwt() AS jwt) ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |
 | WITH CHECK |  |
 
 ### `AAL2 required for user_roles inserts`
@@ -63,7 +63,7 @@
 | tipo | RESTRICTIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |
+| WITH CHECK | `(COALESCE((( SELECT auth.jwt() AS jwt) ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |
 
 ### `AAL2 required for user_roles updates`
 
@@ -72,8 +72,8 @@
 | comando | UPDATE |
 | tipo | RESTRICTIVE |
 | roles | authenticated |
-| USING | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |
-| WITH CHECK | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |
+| USING | `(COALESCE((( SELECT auth.jwt() AS jwt) ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |
+| WITH CHECK | `(COALESCE((( SELECT auth.jwt() AS jwt) ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |
 
 ### `Admins can manage all user roles`
 
@@ -132,8 +132,8 @@
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR ((app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role]))))` |
-| WITH CHECK | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR ((app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role]))))` |
+| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR ((app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role]))))` |
+| WITH CHECK | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR ((app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role]))))` |
 
 ### `Staff can view all user_roles`
 
@@ -142,7 +142,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `((user_id = auth.uid()) OR is_staff())` |
+| USING | `((user_id = ( SELECT auth.uid() AS uid)) OR is_staff())` |
 | WITH CHECK |  |
 
 ### `Users can view their own roles`
@@ -161,12 +161,13 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | tr_audit_role_changes | AFTER | INSERT OR UPDATE | ROW | enabled | public.log_role_changes |
+| trg_log_security_violation | AFTER | INSERT OR DELETE OR UPDATE | STATEMENT | enabled | public.log_security_violation |
 
 
 ## Grants
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

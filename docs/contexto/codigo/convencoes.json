@@ -6,48 +6,48 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (402)",
-   "src/features (144)",
-   "src/pages (56)"
+   "src/components (435)",
+   "src/features (172)",
+   "src/pages (57)"
   ],
   "hooks": [
-   "src/features (113)",
-   "src/hooks (53)",
-   "src/components (15)"
+   "src/features (137)",
+   "src/hooks (81)",
+   "src/components (13)"
   ],
   "servicos_logica": [
-   "src/lib (41)",
+   "src/lib (71)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (75)",
-   "tests/ (21)",
-   "outro (7)"
+   "co-localizado (*.test) (558)",
+   "outro (23)",
+   "tests/ (22)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
+   "scripts/ci (13)",
    "scripts/graphify (5)",
-   "scripts/regras_negocio (3)",
-   "scripts/ai-context (2)"
+   "scripts/inventario (5)"
   ],
   "docs": [
+   "docs (12)",
    "(raiz) (10)",
-   "docs (7)",
    ".github (1)"
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (90%)",
+  "componentes": "PascalCase (92%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
-  "tabelas": "snake_case (94%)"
+  "tabelas": "snake_case (95%)"
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (621)"
+  ".tsx (680)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(contexto): grants por coluna pelo catálogo, sem estourar o timeout (#138)",
-   "fix(contexto): guard de segredos por ocorrência (#137)",
-   "feat(contexto): contexto autônomo para agentes de IA (#136)",
-   "fix: reordena verify RLS reforcada para depois do drop da policy permissiva (#135)",
-   "fix: renomeia migration fix_permissive_insert_policies para timestamp posterior ao remoto (#134)"
+   "fix(embalagem): contagem real de tarefas reatribuidas em massa (A.7.9/A.7.19) (#818)",
+   "fix(zapp): cliente WhatsApp aponta para a porta unica external-send-message (#813)",
+   "fix(rotas): \"Criar outro igual\" aponta para a rota real da nova OS (#812)",
+   "feat(aviso): grupos de trabalho no Zapp e alertas de risco/seguranca no WhatsApp (#810)",
+   "feat(aviso): entrega aviso ao colaborador pelo WhatsApp do Zapp (contato e grupo) (#809)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

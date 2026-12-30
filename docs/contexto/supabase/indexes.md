@@ -34,8 +34,12 @@ Uso e tamanho em `stats.md`.
 | public.audit_log | audit_log_created_idx | btree | created_at | não | sim |  |
 | public.audit_log | audit_log_entity_idx | btree | entity_type, entity_id, created_at | não | sim |  |
 | public.audit_log | audit_log_pkey | btree | id | sim | sim |  |
-| public.audit_log | idx_audit_log_entity | btree | entity_type, entity_id, created_at | não | sim |  |
-| public.audit_log | idx_audit_log_entity_created | btree | entity_type, entity_id, created_at | não | sim |  |
+| public.autonomous_checklist_templates | autonomous_checklist_templates_pkey | btree | id | sim | sim |  |
+| public.autonomous_checklist_templates | idx_autonomous_templates_machine | btree | machine_id | não | sim | `is_active` |
+| public.autonomous_maintenance_checks | autonomous_maintenance_checks_pkey | btree | id | sim | sim |  |
+| public.autonomous_maintenance_checks | idx_autonomous_checks_abnormality | btree | machine_id | não | sim | `abnormality_found` |
+| public.autonomous_maintenance_checks | idx_autonomous_checks_machine_completed | btree | machine_id, completed_at | não | sim |  |
+| public.autonomous_maintenance_checks | idx_autonomous_checks_operator_completed | btree | operator_id, completed_at | não | sim |  |
 | public.backup_logs | backup_logs_pkey | btree | id | sim | sim |  |
 | public.bitrix24_field_mappings | bitrix24_field_mappings_mapping_type_source_key_target_key_key | btree | mapping_type, source_key, target_key | sim | sim |  |
 | public.bitrix24_field_mappings | bitrix24_field_mappings_pkey | btree | id | sim | sim |  |
@@ -51,6 +55,12 @@ Uso e tamanho em `stats.md`.
 | public.blocked_ips | idx_blocked_ips_unblocked_by | btree | unblocked_by | não | sim |  |
 | public.business_config | business_config_pkey | btree | key | sim | sim |  |
 | public.business_config | idx_business_config_updated_by | btree | updated_by | não | sim |  |
+| public.cadastros_espelho | cadastros_espelho_id_origem_uk | btree | origem, id_origem | sim | sim |  |
+| public.cadastros_espelho | cadastros_espelho_pkey | btree | id | sim | sim |  |
+| public.cadastros_espelho | idx_cadastros_espelho_documento | btree | documento | não | sim |  |
+| public.cadastros_espelho | idx_cadastros_espelho_origem_nome | btree | origem, nome | não | sim |  |
+| public.cadastros_espelho | idx_cadastros_espelho_papeis | gin | papeis | não | sim |  |
+| public.cadastros_espelho_fontes | cadastros_espelho_fontes_pkey | btree | origem | sim | sim |  |
 | public.chat_messages | chat_messages_pkey | btree | id | sim | sim |  |
 | public.cron_health_history | cron_health_history_pkey | btree | id | sim | sim |  |
 | public.cron_health_history | idx_cron_health_history_captured_at | btree | captured_at | não | sim |  |
@@ -84,8 +94,12 @@ Uso e tamanho em `stats.md`.
 | public.energy_consumption | idx_energy_consumption_recorded_at | btree | recorded_at | não | sim |  |
 | public.energy_targets | energy_targets_pkey | btree | id | sim | sim |  |
 | public.energy_targets | idx_energy_targets_machine_id | btree | machine_id | não | sim |  |
+| public.erp_api_keys | erp_api_keys_key_hash_key | btree | key_hash | sim | sim |  |
+| public.erp_api_keys | erp_api_keys_pkey | btree | id | sim | sim |  |
+| public.erp_api_keys | idx_erp_api_keys_created_by | btree | created_by | não | sim |  |
 | public.error_logs | error_logs_pkey | btree | id | sim | sim |  |
 | public.error_logs | idx_error_logs_created_at_desc | btree | created_at | não | sim |  |
+| public.error_logs | idx_error_logs_user_id | btree | user_id | não | sim |  |
 | public.feature_flags | feature_flags_name_key | btree | name | sim | sim |  |
 | public.feature_flags | feature_flags_pkey | btree | id | sim | sim |  |
 | public.gamification_rewards | gamification_rewards_pkey | btree | id | sim | sim |  |
@@ -98,6 +112,7 @@ Uso e tamanho em `stats.md`.
 | public.geo_blocking_settings | geo_blocking_settings_pkey | btree | id | sim | sim |  |
 | public.geo_blocking_settings | geo_blocking_settings_singleton | btree |  | sim | sim |  |
 | public.geo_blocking_settings | idx_geo_blocking_settings_updated_by | btree | updated_by | não | sim |  |
+| public.inventory_items | idx_inventory_items_active | btree | category, name | não | sim | `is_active` |
 | public.inventory_items | inventory_items_pkey | btree | id | sim | sim |  |
 | public.inventory_movements | idx_inventory_movements_item_id | btree | item_id | não | sim |  |
 | public.inventory_movements | idx_inventory_movements_job_id | btree | job_id | não | sim |  |
@@ -113,6 +128,7 @@ Uso e tamanho em `stats.md`.
 | public.job_status_history | idx_job_status_history_job_id | btree | job_id | não | sim |  |
 | public.job_status_history | job_status_history_pkey | btree | id | sim | sim |  |
 | public.jobs | idx_jobs_created_at_desc | btree | created_at | não | sim |  |
+| public.jobs | idx_jobs_external_ref | btree | external_ref | sim | sim | `(external_ref IS NOT NULL)` |
 | public.jobs | idx_jobs_machine_id | btree | machine_id | não | sim |  |
 | public.jobs | idx_jobs_operator_id | btree | operator_id | não | sim |  |
 | public.jobs | idx_jobs_parent_job_id | btree | parent_job_id | não | sim |  |
@@ -120,10 +136,12 @@ Uso e tamanho em `stats.md`.
 | public.jobs | idx_jobs_scheduled_date_status | btree | scheduled_date, status | não | sim |  |
 | public.jobs | idx_jobs_shipment_id | btree | shipment_id | não | sim |  |
 | public.jobs | idx_jobs_status_machine | btree | status, machine_id | não | sim |  |
+| public.jobs | idx_jobs_status_priority_rank | btree | status, priority_rank, created_at | não | sim |  |
 | public.jobs | idx_jobs_status_scheduled | btree | status, scheduled_date | não | sim |  |
 | public.jobs | idx_jobs_status_sort_order | btree | status, sort_order | não | sim |  |
 | public.jobs | idx_jobs_status_technique_priority | btree | status, technique_id, priority, created_at | não | sim |  |
 | public.jobs | idx_jobs_status_updated_at | btree | status, updated_at | não | sim |  |
+| public.jobs | idx_jobs_technical_sheet_id | btree | technical_sheet_id | não | sim |  |
 | public.jobs | idx_jobs_technique_id | btree | technique_id | não | sim |  |
 | public.jobs | jobs_order_number_key | btree | order_number | sim | sim |  |
 | public.jobs | jobs_pkey | btree | id | sim | sim |  |
@@ -136,6 +154,7 @@ Uso e tamanho em `stats.md`.
 | public.login_lockouts | login_lockouts_identifier_identifier_type_key | btree | identifier, identifier_type | sim | sim |  |
 | public.login_lockouts | login_lockouts_pkey | btree | id | sim | sim |  |
 | public.lot_components | idx_lot_components_component_lot_id | btree | component_lot_id | não | sim |  |
+| public.lot_components | idx_lot_components_id_origem_fornecedor | btree | id_origem_fornecedor | não | sim |  |
 | public.lot_components | idx_lot_components_lot_id | btree | lot_id | não | sim |  |
 | public.lot_components | idx_lot_components_material_id | btree | material_id | não | sim |  |
 | public.lot_components | lot_components_pkey | btree | id | sim | sim |  |
@@ -156,6 +175,10 @@ Uso e tamanho em `stats.md`.
 | public.machine_health_metrics | machine_health_metrics_pkey | btree | id | sim | sim |  |
 | public.machine_predictions | idx_machine_predictions_machine_id | btree | machine_id | não | sim |  |
 | public.machine_predictions | machine_predictions_pkey | btree | id | sim | sim |  |
+| public.machine_setting_profiles | idx_machine_setting_profiles_created_by | btree | created_by | não | sim |  |
+| public.machine_setting_profiles | idx_machine_setting_profiles_machine_id | btree | machine_id | não | sim |  |
+| public.machine_setting_profiles | idx_machine_setting_profiles_technique_id | btree | technique_id | não | sim |  |
+| public.machine_setting_profiles | machine_setting_profiles_pkey | btree | id | sim | sim |  |
 | public.machines | idx_machines_technique_id | btree | technique_id | não | sim |  |
 | public.machines | machines_code_key | btree | code | sim | sim |  |
 | public.machines | machines_pkey | btree | id | sim | sim |  |
@@ -180,6 +203,8 @@ Uso e tamanho em `stats.md`.
 | public.maintenance_schedules | idx_maintenance_schedules_machine_id | btree | machine_id | não | sim |  |
 | public.maintenance_schedules | idx_maintenance_schedules_maintenance_type_id | btree | maintenance_type_id | não | sim |  |
 | public.maintenance_schedules | maintenance_schedules_pkey | btree | id | sim | sim |  |
+| public.maintenance_sensor_readings | idx_maintenance_sensor_readings_machine_time | btree | machine_id, recorded_at | não | sim |  |
+| public.maintenance_sensor_readings | maintenance_sensor_readings_pkey | btree | id | sim | sim |  |
 | public.maintenance_types | maintenance_types_pkey | btree | id | sim | sim |  |
 | public.materials | materials_pkey | btree | id | sim | sim |  |
 | public.new_device_alerts | idx_new_device_alerts_device_id | btree | device_id | não | sim |  |
@@ -192,6 +217,7 @@ Uso e tamanho em `stats.md`.
 | public.operator_machines | operator_machines_operator_id_machine_id_key | btree | operator_id, machine_id | sim | sim |  |
 | public.operator_machines | operator_machines_pkey | btree | id | sim | sim |  |
 | public.operator_rankings | operator_rankings_operator_id_ranking_type_period_start_per_key | btree | operator_id, ranking_type, period_start, period_end | sim | sim |  |
+| public.operator_rankings | operator_rankings_operator_periodo_key | btree | operator_id, ranking_type, period_start, period_end | sim | sim |  |
 | public.operator_rankings | operator_rankings_pkey | btree | id | sim | sim |  |
 | public.operator_skills | operator_skills_operator_id_technique_id_key | btree | operator_id, technique_id | sim | sim |  |
 | public.operator_skills | operator_skills_pkey | btree | id | sim | sim |  |
@@ -200,13 +226,17 @@ Uso e tamanho em `stats.md`.
 | public.operator_status_audit | operator_status_audit_pkey | btree | id | sim | sim |  |
 | public.packaging_checklist_items | packaging_checklist_items_pkey | btree | id | sim | sim |  |
 | public.packaging_defects | idx_packaging_defects_created_at | btree | created_at | não | sim |  |
+| public.packaging_defects | idx_packaging_defects_reported_by | btree | reported_by | não | sim |  |
 | public.packaging_defects | idx_packaging_defects_task | btree | packaging_task_id | não | sim |  |
 | public.packaging_defects | packaging_defects_pkey | btree | id | sim | sim |  |
+| public.packaging_defects | packaging_defects_request_id_key | btree | request_id | sim | sim | `(request_id IS NOT NULL)` |
 | public.packaging_settings | packaging_settings_pkey | btree | id | sim | sim |  |
 | public.packaging_sla_overrides | packaging_sla_overrides_client_idx | btree |  | não | sim |  |
 | public.packaging_sla_overrides | packaging_sla_overrides_pkey | btree | id | sim | sim |  |
 | public.packaging_sla_overrides | packaging_sla_overrides_scope_uidx | btree |  | sim | sim |  |
 | public.packaging_sla_overrides | packaging_sla_overrides_technique_idx | btree | technique_id | não | sim |  |
+| public.packaging_task_checklist | idx_packaging_task_checklist_checked_by | btree | checked_by | não | sim |  |
+| public.packaging_task_checklist | idx_packaging_task_checklist_item_id | btree | item_id | não | sim |  |
 | public.packaging_task_checklist | idx_pkg_task_checklist_task | btree | packaging_task_id | não | sim |  |
 | public.packaging_task_checklist | packaging_task_checklist_packaging_task_id_item_id_key | btree | packaging_task_id, item_id | sim | sim |  |
 | public.packaging_task_checklist | packaging_task_checklist_pkey | btree | id | sim | sim |  |
@@ -217,18 +247,23 @@ Uso e tamanho em `stats.md`.
 | public.packaging_tasks | packaging_tasks_job_id_key | btree | job_id | sim | sim |  |
 | public.packaging_tasks | packaging_tasks_pkey | btree | id | sim | sim |  |
 | public.password_reset_requests | idx_password_reset_requests_email | btree | user_email | não | sim |  |
+| public.password_reset_requests | idx_password_reset_requests_one_pending_per_email | btree | user_email | sim | sim | `(status = 'pending'::text)` |
 | public.password_reset_requests | idx_password_reset_requests_reviewed_by | btree | reviewed_by | não | sim |  |
 | public.password_reset_requests | idx_password_reset_requests_status | btree | status | não | sim |  |
 | public.password_reset_requests | password_reset_requests_pkey | btree | id | sim | sim |  |
 | public.pre_production_checklists | idx_pre_production_checklists_job_id | btree | job_id | não | sim |  |
 | public.pre_production_checklists | pre_production_checklists_pkey | btree | id | sim | sim |  |
+| public.pre_production_checklists | uq_pre_production_checklists_job | btree | job_id | sim | sim |  |
 | public.prediction_history | idx_prediction_history_machine_id | btree | machine_id | não | sim |  |
 | public.prediction_history | idx_prediction_history_prediction_id | btree | prediction_id | não | sim |  |
 | public.prediction_history | prediction_history_pkey | btree | id | sim | sim |  |
 | public.product_categories | product_categories_pkey | btree | id | sim | sim |  |
+| public.production_inks | idx_production_inks_created_by | btree | created_by | não | sim |  |
+| public.production_inks | production_inks_pkey | btree | id | sim | sim |  |
 | public.production_losses | idx_production_losses_job_id | btree | job_id | não | sim |  |
 | public.production_losses | idx_production_losses_operator_id | btree | operator_id | não | sim |  |
 | public.production_losses | production_losses_pkey | btree | id | sim | sim |  |
+| public.production_lots | idx_production_lots_ativos | btree | created_at | não | sim | `(deleted_at IS NULL)` |
 | public.production_lots | idx_production_lots_job_id | btree | job_id | não | sim |  |
 | public.production_lots | production_lots_lot_number_key | btree | lot_number | sim | sim |  |
 | public.production_lots | production_lots_pkey | btree | id | sim | sim |  |
@@ -286,7 +321,10 @@ Uso e tamanho em `stats.md`.
 | public.shift_pending_tasks | shift_pending_tasks_pkey | btree | id | sim | sim |  |
 | public.shipments | idx_shipments_job_id | btree | job_id | não | sim |  |
 | public.shipments | idx_shipments_provider_id | btree | provider_id | não | sim |  |
+| public.shipments | shipments_active_created_idx | btree | created_at | não | sim | `(archived_at IS NULL)` |
+| public.shipments | shipments_job_id_ativa_key | btree | job_id | sim | sim | `(status <> 'cancelled'::text)` |
 | public.shipments | shipments_pkey | btree | id | sim | sim |  |
+| public.shipping_providers | idx_shipping_providers_id_origem | btree | id_origem | não | sim |  |
 | public.shipping_providers | shipping_providers_pkey | btree | id | sim | sim |  |
 | public.spc_alerts | idx_spc_alerts_measurement_id | btree | measurement_id | não | sim |  |
 | public.spc_alerts | idx_spc_alerts_parameter_id | btree | parameter_id | não | sim |  |
@@ -299,6 +337,8 @@ Uso e tamanho em `stats.md`.
 | public.spc_measurements | idx_spc_measurements_lot_id | btree | lot_id | não | sim |  |
 | public.spc_measurements | idx_spc_measurements_parameter_id | btree | parameter_id | não | sim |  |
 | public.spc_measurements | spc_measurements_pkey | btree | id | sim | sim |  |
+| public.sync_agendamentos | sync_agendamentos_integracao_key | btree | integracao | sim | sim |  |
+| public.sync_agendamentos | sync_agendamentos_pkey | btree | id | sim | sim |  |
 | public.system_metrics | system_metrics_pkey | btree | id | sim | sim |  |
 | public.technical_conversations | idx_technical_conversations_user | btree | user_id | não | sim |  |
 | public.technical_conversations | technical_conversations_pkey | btree | id | sim | sim |  |
@@ -326,6 +366,9 @@ Uso e tamanho em `stats.md`.
 | public.technical_sheet_versions | idx_technical_sheet_versions_sheet_id | btree | sheet_id | não | sim |  |
 | public.technical_sheet_versions | technical_sheet_versions_pkey | btree | id | sim | sim |  |
 | public.technical_sheets | idx_technical_sheets_created_by | btree | created_by | não | sim |  |
+| public.technical_sheets | idx_technical_sheets_gifts_product_technique | btree | gifts_product_id, technique_id | não | sim | `(gifts_product_id IS NOT NULL)` |
+| public.technical_sheets | idx_technical_sheets_ink_id | btree | ink_id | não | sim |  |
+| public.technical_sheets | idx_technical_sheets_machine_setting_profile_id | btree | machine_setting_profile_id | não | sim |  |
 | public.technical_sheets | idx_technical_sheets_material_id | btree | material_id | não | sim |  |
 | public.technical_sheets | idx_technical_sheets_product_category_id | btree | product_category_id | não | sim |  |
 | public.technical_sheets | idx_technical_sheets_recommended_machine_id | btree | recommended_machine_id | não | sim |  |
@@ -358,9 +401,11 @@ Uso e tamanho em `stats.md`.
 | public.tpm_notification_queue | idx_tpm_notification_queue_template_id | btree | template_id | não | sim |  |
 | public.tpm_notification_queue | idx_tpm_queue_pending | btree | status, next_retry_at | não | sim | `((status = ANY (ARRAY['pending'::text, 'failed'::text])) AND (retry_count < max_retries))` |
 | public.tpm_notification_queue | tpm_notification_queue_pkey | btree | id | sim | sim |  |
+| public.tpm_notification_queue | ux_tpm_queue_idempotency_key | btree | idempotency_key | sim | sim | `(idempotency_key IS NOT NULL)` |
 | public.tpm_notification_templates | tpm_notification_templates_pkey | btree | id | sim | sim |  |
 | public.tpm_notification_templates_published | idx_tpm_notification_templates_published_template_id | btree | template_id | não | sim |  |
 | public.tpm_notification_templates_published | tpm_notification_templates_published_pkey | btree | id | sim | sim |  |
+| public.tpm_notification_templates_published | uq_tpm_notification_templates_published_template | btree | template_id | sim | sim |  |
 | public.tpm_parameter_alerts | idx_tpm_parameter_alerts_execution_id | btree | execution_id | não | sim |  |
 | public.tpm_parameter_alerts | tpm_parameter_alerts_pkey | btree | id | sim | sim |  |
 | public.tpm_severity_configs | tpm_severity_configs_machine_id_severity_key | btree | machine_id, severity | sim | sim |  |
@@ -379,6 +424,10 @@ Uso e tamanho em `stats.md`.
 | public.user_roles | idx_user_roles_user_id | btree | user_id | não | sim |  |
 | public.user_roles | user_roles_pkey | btree | id | sim | sim |  |
 | public.user_roles | user_roles_user_id_role_key | btree | user_id, role | sim | sim |  |
+| public.webhook_deliveries | idx_webhook_deliveries_endpoint | btree | endpoint_id, created_at | não | sim |  |
+| public.webhook_deliveries | idx_webhook_deliveries_pendentes | btree | proxima_tentativa | não | sim | `(status = ANY (ARRAY['pendente'::text, 'tentando'::text, 'falhou'::text]))` |
+| public.webhook_deliveries | webhook_deliveries_pkey | btree | id | sim | sim |  |
+| public.webhook_endpoints | webhook_endpoints_pkey | btree | id | sim | sim |  |
 | public.webhook_logs | idx_webhook_logs_created_at | btree | created_at | não | sim |  |
 | public.webhook_logs | idx_webhook_logs_source | btree | source | não | sim |  |
 | public.webhook_logs | webhook_logs_pkey | btree | id | sim | sim |  |
