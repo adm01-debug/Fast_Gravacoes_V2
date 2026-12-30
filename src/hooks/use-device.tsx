@@ -174,8 +174,7 @@ export function useDevice(): DeviceInfo {
   return device;
 }
 
-// A.18b.131: restaram apenas as conveniencias com consumidor real
-// (AgendaView usa useIsMobile, PendingQueue usa useIsDesktop).
+// Convenience hooks
 export function useIsMobile(): boolean {
   const { isMobile } = useDevice();
   return isMobile;
