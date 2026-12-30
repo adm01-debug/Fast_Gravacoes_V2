@@ -41,7 +41,7 @@ export function useFavorites() {
 
   const saveFavorites = (items: FavoriteItem[]) => {
     setFavorites(items);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch { /* quota exceeded */ }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   };
 
   const addFavorite = (item: Omit<FavoriteItem, "id">) => {
