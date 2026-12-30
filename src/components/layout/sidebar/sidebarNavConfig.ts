@@ -1,9 +1,9 @@
 import {
-  Calendar, CalendarDays, CalendarRange, LayoutGrid, List, AlertTriangle, Users, Home,
-  BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode,
+  Calendar, CalendarDays, CalendarRange, LayoutGrid, List, AlertTriangle, Settings, Users, Home,
+  BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode, RefreshCw,
   BookOpen, Palette, Download, Bell, ArrowRightLeft, Package, Activity,
   Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck, Archive,
-  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck, Settings, Handshake
+  Factory, PackageCheck, FlaskConical, Truck, Plus, Shield, ClipboardCheck
 } from 'lucide-react';
 import { NavGroup } from './NavGroupComponent';
 import { NavItem } from './NavButton';
@@ -36,8 +36,7 @@ export const navGroups: NavGroup[] = [
       { icon: CalendarRange, label: ROUTE_LABELS['/calendar/monthly'], href: '/calendar/monthly', allowedRoles: STAFF_ONLY },
       { icon: LayoutGrid, label: ROUTE_LABELS['/kanban'], href: '/kanban', allowedRoles: ALL_ROLES },
       { icon: List, label: ROUTE_LABELS['/pending'], href: '/pending', allowedRoles: COORD_ONLY },
-      { icon: Plus, label: ROUTE_LABELS[ROUTE_PATHS.newJob], href: ROUTE_PATHS.newJob, allowedRoles: STAFF_ONLY },
-      { icon: Handshake, label: ROUTE_LABELS['/crm'], href: '/crm', allowedRoles: STAFF_ONLY },
+      { icon: Plus, label: 'Novo Job', href: ROUTE_PATHS.newJob, allowedRoles: STAFF_ONLY },
     ]
   },
   {
@@ -62,7 +61,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { icon: Wrench, label: ROUTE_LABELS['/tpm'], href: '/tpm', allowedRoles: STAFF_ONLY },
       // A.4.62: tela do checklist autonomo aceita operador, ao contrario de /tpm.
-      { icon: ClipboardCheck, label: ROUTE_LABELS['/manutencao-autonoma'], href: '/manutencao-autonoma', allowedRoles: ALL_ROLES },
+      { icon: ClipboardCheck, label: 'Manutenção Autônoma', href: '/manutencao-autonoma', allowedRoles: ALL_ROLES },
       { icon: Cpu, label: ROUTE_LABELS['/machines'], href: '/machines', allowedRoles: STAFF_ONLY },
       { icon: ArrowRightLeft, label: ROUTE_LABELS['/machines/compare'], href: '/machines/compare', allowedRoles: STAFF_ONLY },
       { icon: BatteryCharging, label: ROUTE_LABELS['/energy'], href: '/energy', allowedRoles: STAFF_ONLY, flag: 'energyDashboard' },
@@ -78,7 +77,7 @@ export const navGroups: NavGroup[] = [
     label: 'Equipe',
     items: [
       { icon: Users, label: ROUTE_LABELS['/operators'], href: '/operators', allowedRoles: STAFF_ONLY },
-      { icon: TrendingUp, label: ROUTE_LABELS['/operators/productivity'], href: '/operators/productivity', allowedRoles: STAFF_ONLY },
+      { icon: TrendingUp, label: 'Produtividade', href: '/operators/productivity', allowedRoles: STAFF_ONLY },
       { icon: Activity, label: ROUTE_LABELS['/operator-history'], href: '/operator-history', allowedRoles: STAFF_ONLY },
       { icon: Trophy, label: ROUTE_LABELS['/gamification'], href: '/gamification', allowedRoles: ALL_ROLES, flag: 'gamification' },
       { icon: ArrowRightLeft, label: ROUTE_LABELS['/shift-handover'], href: '/shift-handover', allowedRoles: ALL_ROLES },
@@ -110,7 +109,7 @@ export const navGroups: NavGroup[] = [
       { icon: Archive, label: ROUTE_LABELS['/archived-jobs'], href: '/archived-jobs', allowedRoles: STAFF_ONLY },
       { icon: Shield, label: ROUTE_LABELS['/security'], href: '/security', allowedRoles: STAFF_ONLY },
       { icon: QrCode, label: ROUTE_LABELS['/scanner'], href: '/scanner', allowedRoles: ALL_ROLES, flag: 'qrScanner' },
-      { icon: Code2, label: ROUTE_LABELS['/master-api'], href: '/master-api', allowedRoles: STAFF_ONLY },
+      { icon: Code2, label: 'Master API Hub', href: '/master-api', allowedRoles: STAFF_ONLY },
       // Etapa 099: a rota /status nao restringe papel, entao entra para todos.
       // Mostra so agregados; o detalhe fica em /admin/monitoring, ja no menu.
       { icon: Activity, label: ROUTE_LABELS['/status'], href: '/status', allowedRoles: ALL_ROLES },
@@ -125,6 +124,7 @@ export const adminNavItems: NavItem[] = [
   // Dispara milhares de chamadas reais à edge function webhook-handler (que não
   // tem modo de simulação), por isso fica restrito ao coordenador.
   { icon: FlaskConical, label: ROUTE_LABELS['/simulation'], href: '/simulation', allowedRoles: STAFF_ONLY },
+  { icon: RefreshCw, label: ROUTE_LABELS['/integrations/bitrix24'], href: '/integrations/bitrix24', allowedRoles: COORD_ONLY },
   { icon: Palette, label: ROUTE_LABELS['/design-system'], href: '/design-system', allowedRoles: ALL_ROLES },
   { icon: Download, label: ROUTE_LABELS['/install'], href: '/install', allowedRoles: ALL_ROLES },
 ];
