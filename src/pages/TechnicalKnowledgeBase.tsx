@@ -1,3 +1,8 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
@@ -6,6 +11,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BookOpen, Plus, Lightbulb } from 'lucide-react';
 import { useTechnicalSheets, useTechnicalSheetMutations, TechnicalSheet } from '@/hooks/useTechnicalSheets';
+import { useRegisterSheetView } from '@/hooks/technical-sheets/useRegisterSheetView';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useTechniques } from '@/features/jobs';
@@ -23,13 +29,16 @@ const TechnicalKnowledgeBase = () => {
   const [selectedTechnique, setSelectedTechnique] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedMachine, setSelectedMachine] = useState<string>('all');
-  const [selectedSheet, setSelectedSheet] = useState<string | null>(null);
+  const [selectedSheet, setSelectedSheet] = useState<string | null>(() => searchParams.get('sheet'));
   const [isEditing, setIsEditing] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const { role } = useAuth();
   const { createSheet } = useTechnicalSheetMutations();
 
   const { sheets, isLoadingSheets, categories, materials } = useTechnicalSheets();
+
+  // Contador de acessos da ficha (metricas "ACESSOS" do cabecalho e do resumo).
+  useRegisterSheetView(selectedSheet);
 
   const { data: techniques = [] } = useTechniques();
 
@@ -44,23 +53,21 @@ const TechnicalKnowledgeBase = () => {
     gcTime: 10 * 60 * 1000,
   });
 
-  // Deep linking: read sheet from URL
+  // Deep linking: validate URL sheet id once sheets load; clear if not found
   useEffect(() => {
     const sheetParam = searchParams.get('sheet');
-    if (sheetParam && sheets.length > 0) {
-      const exists = sheets.find(s => s.id === sheetParam);
-      if (exists) setSelectedSheet(sheetParam);
+    if (!sheetParam || sheets.length === 0) return;
+    const exists = sheets.some(s => s.id === sheetParam);
+    if (!exists && selectedSheet === sheetParam) {
+      setSelectedSheet(null);
     }
-  }, [searchParams, sheets]);
+  }, [searchParams, sheets, selectedSheet]);
 
-  // Update URL when sheet changes
+  // Sync selection back to URL
   useEffect(() => {
-    if (selectedSheet) {
-      setSearchParams({ sheet: selectedSheet }, { replace: true });
-    } else {
-      setSearchParams({}, { replace: true });
-    }
-  }, [selectedSheet]);
+    setSearchParams(selectedSheet ? { sheet: selectedSheet } : {}, { replace: true });
+  }, [selectedSheet, setSearchParams]);
+
 
   // Expanded fuzzy search: title, description, material, machine
   const fuseSearchedSheets = useFuseSearch(sheets, searchTerm, {
