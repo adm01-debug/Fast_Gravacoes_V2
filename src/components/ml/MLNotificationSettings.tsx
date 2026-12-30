@@ -1,12 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps --
-   Dependências intencionalmente omitidas: incluí-las causaria loops
-   infinitos, invalidação excessiva de cache ou recomputação em cada
-   render. Callbacks/valores externos são estáveis por contrato. */
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from 'react';
 import { Bell, BellOff, Volume2, VolumeX, AlertTriangle, AlertCircle, Zap, Wrench } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -108,7 +99,7 @@ export function MLNotificationSettings() {
 
         {/* Risk Level Settings */}
         <div className="space-y-4">
-          <h3 className="font-medium text-sm text-muted-foreground">Por Nível de Risco</h3>
+          <h4 className="font-medium text-sm text-muted-foreground">Por Nível de Risco</h4>
 
           <NotificationToggle
             icon={<AlertCircle className="h-5 w-5 text-destructive" />}
@@ -142,7 +133,7 @@ export function MLNotificationSettings() {
 
         {/* Prediction Type Settings */}
         <div className="space-y-4 pt-4 border-t border-border">
-          <h3 className="font-medium text-sm text-muted-foreground">Por Tipo de Predição</h3>
+          <h4 className="font-medium text-sm text-muted-foreground">Por Tipo de Predição</h4>
 
           <NotificationToggle
             icon={<AlertCircle className="h-5 w-5 text-destructive" />}
