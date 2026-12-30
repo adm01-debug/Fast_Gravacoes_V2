@@ -18,8 +18,8 @@ import {
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { SupplyChainPanel } from '@/components/digital-twin/SupplyChainPanel';
 import { CostSimulationCard } from '@/components/digital-twin/CostSimulationCard';
-import { useKPIs } from '@/features/analytics/hooks/useKPIs';
-import { useEnergy } from '@/features/analytics/hooks/useEnergy';
+import { useKPIs } from '@/hooks/useKPIs';
+import { useEnergy } from '@/hooks/useEnergy';
 
 export default function DigitalTwin() {
   const { data: kpiData } = useKPIs('day');
@@ -32,7 +32,7 @@ export default function DigitalTwin() {
   return (
     <MainLayout>
       <Helmet>
-        <title>Digital Twin - Gêmeo Digital | Qualidade + Velocidade</title>
+        <title>Digital Twin - Gêmeo Digital | Sistema de Produção</title>
       </Helmet>
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-8 animate-fade-in">
@@ -41,7 +41,7 @@ export default function DigitalTwin() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3">
-              <Cpu className="h-8 w-8 text-primary motion-safe:animate-pulse" />
+              <Cpu className="h-8 w-8 text-primary animate-pulse" />
               Gêmeo Digital 12/10 (IA Quântica)
             </h1>
             <p className="text-muted-foreground mt-1 font-medium italic">Simulação de Hiper-Performance e Orquestração Global Autônoma</p>
