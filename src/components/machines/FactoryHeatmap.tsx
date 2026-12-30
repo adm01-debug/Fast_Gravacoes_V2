@@ -2,11 +2,16 @@ import { motion } from 'framer-motion';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { formatDateOnly } from '@/lib/dateUtils';
 import { Map as MapIcon } from 'lucide-react';
 import { useSchedulingData, type DbMachine, type DbTechnique } from '@/features/jobs';
+import { useOverflowing } from '@/hooks/use-overflowing';
 
 export function FactoryHeatmap({ machines }: { machines: DbMachine[]; techniques: DbTechnique[] }) {
   const { jobs } = useSchedulingData();
+  // O mapa tem largura minima de 800px; a rolagem horizontal fica no CardContent,
+  // que so deve virar parada de Tab quando transbordar.
+  const { ref: mapScrollRef, overflowing: mapOverflowing } = useOverflowing<HTMLDivElement>();
 
   const getHeatColor = (machine: DbMachine) => {
     if (!machine.is_active) return 'bg-slate-200 dark:bg-slate-800 opacity-40';
@@ -17,7 +22,7 @@ export function FactoryHeatmap({ machines }: { machines: DbMachine[]; techniques
     if (productionJobs > 0) return 'bg-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.5)]';
 
     // Check if machine is scheduled for today
-    const today = new Date().toISOString().split('T')[0];
+    const today = formatDateOnly(new Date());
     const scheduledToday = jobs.filter(j => j.machine_id === machine.id && j.scheduled_date === today).length;
 
     if (scheduledToday > 0) return 'bg-warning shadow-[0_0_10px_rgba(251,191,36,0.3)]';
@@ -29,7 +34,7 @@ export function FactoryHeatmap({ machines }: { machines: DbMachine[]; techniques
 
     const machineJobs = jobs.filter(j => j.machine_id === machine.id);
     const productionCount = machineJobs.filter(j => j.status === 'production').length;
-    const today = new Date().toISOString().split('T')[0];
+    const today = formatDateOnly(new Date());
     const todayCount = machineJobs.filter(j => j.scheduled_date === today).length;
     const completedCount = machineJobs.filter(j => j.status === 'finished').length;
 
@@ -60,7 +65,11 @@ export function FactoryHeatmap({ machines }: { machines: DbMachine[]; techniques
             </div>
           </div>
         </CardHeader>
-        <CardContent className="p-8 overflow-auto">
+        <CardContent
+          ref={mapScrollRef}
+          tabIndex={mapOverflowing ? 0 : undefined}
+          className="p-8 overflow-auto"
+        >
           <div className="min-w-[800px] relative aspect-[21/9] bg-muted/20 rounded-2xl border-4 border-dashed border-border/40 p-12 overflow-hidden">
              {/* Grid background */}
              <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)', backgroundSize: '24px 24px' }} />
