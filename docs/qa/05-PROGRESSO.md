@@ -45,10 +45,10 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 034 — Impedir que o operador altere campos comerciais da OS — onda 1 — Média · **aprovação do dono**
 - [ ] 035 — Fazer o portão de qualidade falhar fechado — onda 1 — Média · **aprovação do dono**
 - [ ] 036 — Bloquear no banco a exclusão de OS que já teve produção — onda 1 — Crítica · **aprovação do dono**
-- [ ] 037 — Dizer ao usuário o que a exclusão em massa vai apagar junto — onda 1 — Alta
-- [A] 038 — Usar o arquivamento que já existe em vez de apagar OS concluída — onda 1 — Média · **aprovação do dono** · PR #305: `archive_jobs(p_older_than, p_job_id)` casa colunas por nome (`jsonb_populate_record`) — o `archive_finished_jobs` inseria 35 valores em 33 colunas desde que `jobs` ganhou `cancel_reason`/`external_ref`, estourava e caía em `skipped`, por isso `archived_jobs` está com 0 linhas em produção (erro 42601 reproduzido em Postgres descartável) · Também bloqueia arquivamento com remessa pendente/em trânsito (`FG003`) para a logística não perder a entrega que está na rua, relança o motivo na chamada individual (embalagem `FG002`, remessa `FG003`) em vez de devolver `skipped` sem explicação, e expõe `get_finished_jobs_for_evolution` (jobs + arquivo, paginado, gerente/admin/coordenador) para o indicador de produtividade não cair conforme o cron arquiva
+- [x] 037 — Dizer ao usuário o que a exclusão em massa vai apagar junto — onda 1 — Alta · implementada na #306
+- [ ] 038 — Usar o arquivamento que já existe em vez de apagar OS concluída — onda 1 — Média · **aprovação do dono**
 - [ ] 039 — Revisar as exclusões em cascata que levam embora expedição e perdas — onda 1 — Alta · **aprovação do dono**
-- [ ] 040 — Fazer a regra de bloqueio de exclusão valer no serviço do aplicativo — onda 1 — Crítica
+- [ ] 040 — Fazer a regra de bloqueio de exclusão valer no serviço do aplicativo — onda 1 — Crítica · implementada na #306
 - [ ] 056 — Tirar `user_roles` e a trilha de auditoria da lista de tabelas do túnel de banco — onda 1 — Crítica · **aprovação do dono**
 - [ ] 057 — Decidir se o túnel genérico de banco deve continuar existindo — onda 1 — Alta · **aprovação do dono**
 - [ ] 058 — Impedir que qualquer pessoa bloqueie a conta de um operador — onda 1 — Crítica · **aprovação do dono**
@@ -228,7 +228,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 169 — Estado de erro em QRScannerPage, SystemMonitoringPage, DigitalTwin — onda 5 — Baixa
 - [ ] 237 — Impedir que duas pessoas sobrescrevam a mesma OS sem aviso — onda 5 — Média
 - [ ] 259 — Estado de erro em o quadro de produção — onda 5 — Alta
-- [ ] 260 — Estado de erro em a fila de pendentes — onda 5 — Alta
+- [x] 260 — Estado de erro em a fila de pendentes — onda 5 — Alta · PendingQueue.tsx lê o `error` de useSchedulingData (hooks expõem, nenhum consumidor usava) e mostra EmptyState de erro com "Tentar novamente" via refetchAll; estado vazio legítimo preservado; teste src/pages/PendingQueue.test.tsx 3/3; PR #301
 - [ ] 261 — Estado de erro em a tela do operador — onda 5 — Alta
 - [ ] 262 — Estado de erro em o calendário diário — onda 5 — Alta
 - [ ] 263 — Estado de erro em o calendário semanal — onda 5 — Alta
@@ -363,11 +363,6 @@ PR: arquivo já mergeado em `main` · estado: mergeada
 Comando/consulta: `gh run view 45452172254 --json jobs` (último `Deploy` da `main`).
 Resultado: `Security Scan`, `Unit Tests`, `Validate Supabase Target (dry-run)`, `Build`, `Apply DB Migrations` e `Deploy Edge Functions` — todos em `success`. Os quatro deploys anteriores da `main` (45441618237, 45447223260, 45450690205, 45452172254) também concluíram em `success`.
 PR: (verificação, sem mudança de código) · estado: concluída
-### 038 — 2026-11-25
-Comando/consulta: banco descartável `d305` (Postgres 16, container `fgtest036`) com stub de `jobs`, `archived_jobs` **sem** `cancel_reason`/`external_ref`, `shipments`, `packaging_tasks`, `auth.uid()` e `app_private.has_role`; `psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261128130000_f038_arquivar_os_concluida.sql` e a bateria abaixo.
-Resultado: migration aplica sem erro e o bloco de sincronização adiciona `cancel_reason` e `external_ref` a `archived_jobs`. `archive_jobs(p_job_id)` numa OS `finished` devolveu `{"archived":1,"skipped":0}` e o arquivo ficou com `cancel_reason='cliente desistiu'`, `external_ref='ERP-B'`, `quantity=100`, `produced_quantity=98`, `lost_pieces=2`; a OS saiu de `jobs`. OS com remessa `in_transit` → `FG003 OS com remessa em andamento nao pode ser arquivada.`, com OS e remessa intactas; com a remessa em `delivered` → `{"archived":1}` e `children->'shipments'->0->>'tracking_code' = BR123`. OS com `packaging_tasks` pendente → `FG002` na chamada individual (antes virava `{archived:0,skipped:1}`, sem motivo); no lote `archive_jobs(p_older_than => now())` não levanta, devolve `{"skipped":2,"archived":3}` e registra `WARNING` nomeando cada motivo. `get_finished_jobs_for_evolution` devolveu 6 OS (jobs + arquivo); páginas de 2 em `offset 0` e `offset 2` sem id repetido; `operator` recebeu `42501` e `coordinator` leu as 6. `tsc` sem erro fora do baseline (`resizable`), `eslint` limpo nos arquivos tocados, `vitest src/features/jobs/services/jobsService.test.ts` 7/7.
-PR: #305 · estado: aguardando o dono (DDL)
-
 ### 046 — 2026-11-24
 Comando/consulta: `GET /v1/projects/uoujzvpecohinketylud/types/typescript` (Management API) gravado em `src/integrations/supabase/types.ts`, comparado com `git show HEAD:src/integrations/supabase/types.ts` por conjunto de nomes de tabela.
 Resultado: 133 tabelas no arquivo antigo, 131 no banco. Só no arquivo antigo: `email_verification_tokens`, `gamification_settings`, `packaging_equipment`, `packaging_waste`, `shipment_costs`, `tpm_execution_checklist`, `webauthn_challenges`, `webauthn_credentials`. Só no banco: `archived_jobs`, `backup_logs`, `bitrix24_oauth_states`, `csp_violation_reports`, `erp_api_keys`, `system_metrics`. `cancel_reason` passou a existir em `jobs` (linhas 1567/1602/1637). Diff de 713 linhas; `npx tsc --noEmit` em 0 erros depois de trocar `null` por `undefined` nos argumentos RPC de `src/features/packaging/services/packagingService.ts:175-178` e `src/pages/PublicTrackingPage.tsx:80,86,92`.
@@ -416,3 +411,8 @@ Efeito: correção exige DDL (policy de UPDATE para `admin`) — não entra nest
 - **Etapa 122** — lista dos 28 arquivos acima de 500 linhas e a regra combinada.
 - **Etapa 296** — decisão do dono sobre a API do ERP.
 - **Etapa 300** — tabela antes / depois / pendente dos alertas do contexto gerado.
+
+### 037 / 040 — 2026-11-28
+Comando/consulta: `npx tsc --noEmit -p tsconfig.app.json` **e** `npx tsc --noEmit -p tsconfig.node.json` — o `--noEmit` sem `-p` não é equivalente: o repositório tem dois projetos e o comando solto deixa de checar o app; `npx vitest run src/pages/PendingQueue.test.tsx src/pages/KanbanBoard.test.tsx src/features/jobs/services/jobsService.test.ts src/test/jobsService.test.ts`; `npx eslint --max-warnings=0` nos 8 arquivos tocados. Tudo no worktree da branch da #306.
+Resultado: **40/40** (PendingQueue 11 + KanbanBoard 2 + jobsService 7 + legado 20); `tsc -p tsconfig.app.json` só com os 7 erros de baseline em `src/components/ui/resizable.tsx` e `resizable.test.tsx`; `tsc -p tsconfig.node.json` exit 0; `eslint --max-warnings=0` exit 0. A regra de exclusão passou a viver em `deleteJobsByIds` (`src/features/jobs/services/jobsService.ts`), que lê `status`, `produced_quantity` e `lost_pieces` antes de apagar, **reaparece os mesmos filtros no próprio `DELETE`** — a promoção automática (`auto-promote-jobs`) pode levar a OS de `queue` para `ready` entre a leitura e o `DELETE` — e faz **uma única mutação** para o lote, para não quebrar a cadeia do `process_audit_log_hashing`, com `select('id')` no fim, que é o que distingue "apagou" de "a policy de DELETE filtrou sem erro". `deleteMany` devolve `{ deleted, refused }`; `PendingQueue.handleBulkDelete` (`src/pages/PendingQueue.tsx`) e a ação de exclusão do Kanban (`src/pages/KanbanBoard.tsx`) mantêm selecionadas apenas as recusadas, invalidam `['jobs']` quando alguma linha saiu e informam o motivo real no toast. `selectHiddenDeleteTargets` (`src/features/jobs/lib/pending-queue.ts`) lista, no diálogo de confirmação, as OS selecionadas que o filtro esconde. O texto completo dos 8 arquivos tocados está na PR #306.
+PR: [#306](https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/306) · estado: aguardando CI
