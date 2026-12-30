@@ -160,7 +160,12 @@ const DEFAULT_TARGETS: KPITargets = {
   avgDuration: 45,
 };
 
-export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITargets>): { data: KPIData | null; isLoading: boolean } {
+export function useKPIs(period: KPIPeriod = "all", customTargets?: Partial<KPITargets>): {
+  data: KPIData | null;
+  /** OS do período corrente — as mesmas que alimentam os números, usadas na exportação. */
+  periodJobs: DbJob[];
+  isLoading: boolean;
+} {
   const { jobs, techniques, machines, isLoading } = useSchedulingData();
   const { averageUnitCost } = useABCCosts();
   const { getConfig } = useBusinessConfig();
@@ -406,7 +411,20 @@ export function useKPIs(period: KPIPeriod = 'all', customTargets?: Partial<KPITa
     };
   }, [jobs, techniques, machines, period, customTargets, averageUnitCost, pricePerPiece]);
 
-  return { data, isLoading };
+  const periodJobs = useMemo(() => {
+    if (!jobs) return [];
+    if (period === "all") return jobs.filter(isValidJob);
+    const now = new Date();
+    const days = { day: 1, week: 7, month: 30, year: 365 }[period];
+    return jobs.filter((job) => {
+      if (!isValidJob(job)) return false;
+      const jobDate = parseDateOnly(job.scheduled_date || job.created_at) ?? now;
+      const diffDays = (now.getTime() - jobDate.getTime()) / (1000 * 60 * 60 * 24);
+      return diffDays >= 0 && diffDays <= days;
+    });
+  }, [jobs, period]);
+
+  return { data, periodJobs, isLoading };
 }
 
 export function calculateEstimatedTime(params: {

@@ -49,12 +49,12 @@ export default function KPIDashboard() {
   const [period, setPeriod] = useState<KPIPeriod>('all');
   const [customTargets, setCustomTargets] = useState<Partial<KPITargets>>({});
 
-  const { data: kpis, isLoading: isLoadingKPIs } = useKPIs(period, customTargets);
+  const { data: kpis, periodJobs, isLoading: isLoadingKPIs } = useKPIs(period, customTargets);
   const { operators, isLoading: isLoadingOperators } = useOperatorProductivity('all');
   const { jobs, isLoading: isLoadingJobs } = useSchedulingData();
 
   const { goalAlerts } = useGoalAlerts({ enableNotifications: false });
-  const { handleExport } = useBIExport({ periodJobsList: [] });
+  const { handleExport } = useBIExport({ periodJobsList: periodJobs });
   const [searchTerm, setSearchTerm] = useState('');
   const [drillDownOpen, setDrillDownOpen] = useState(false);
   const [drillDownTitle, setDrillDownTitle] = useState('');
