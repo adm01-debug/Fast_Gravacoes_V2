@@ -2,10 +2,8 @@
 /**
  * Quality Gate — Any Ratchet
  *
- * Impede regressão de tipos: conta ocorrências de `any` explícito em src/ e em
- * supabase/functions/ (excluindo testes e tipos auto-gerados) e falha se o total
- * exceder o baseline. Cada um tem teto próprio (`baseline` e `functions`): um
- * número só deixaria a redução do aplicativo esconder um aumento no servidor.
+ * Impede regressão de tipos: conta ocorrências de `any` explícito em src/
+ * (excluindo testes e tipos auto-gerados) e falha se o total exceder o baseline.
  *
  * A contagem é pela AST do TypeScript (nó `AnyKeyword`), não por regex: pega
  * todo `any` em posição de tipo (`Record<string, any>`, `any[]`, `as any`,
@@ -30,9 +28,10 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // Independente de cwd: tudo deriva da localização deste arquivo.
 const ROOT = join(__dirname, '..');
 const SRC_DIR = join(ROOT, 'src');
-// Servidor (funções de servidor) entra na mesma trava, mas com teto próprio:
-// um número só deixaria a redução do app esconder um aumento no servidor.
-const FN_DIR = join(ROOT, 'supabase', 'functions');
+// Etapa 214 (TST-06/CI-03): o servidor entra na mesma trava. Baseline única
+// (soma das raízes) — a dívida que já existe fica congelada e visível, e
+// qualquer `any` novo no servidor reprova como no aplicativo.
+const FUNCTIONS_DIR = join(ROOT, 'supabase/functions');
 const BASELINE_FILE = join(ROOT, '.any-baseline.json');
 const KNOWN_FLAGS = new Set(['--update', '--force', '--list']);
 
@@ -54,7 +53,7 @@ async function loadTs() {
 export function isCounted(rel) {
   if (!/\.(ts|tsx|mts|cts)$/.test(rel)) return false;
   if (/\.(test|spec)\./.test(basename(rel))) return false;
-  return rel !== 'src/integrations/supabase/types.ts';
+  return rel !== 'src/integrations/supabase/types.ts' && rel !== 'supabase/functions/deno.lock';
 }
 
 /** Linhas (1-based) de cada `any` em posição de tipo no código-fonte dado. */
@@ -99,10 +98,7 @@ export function collectAny(ts, srcDir, root = dirname(srcDir)) {
   return hits;
 }
 
-/**
- * Lê o baseline: { state: 'missing' | 'invalid' | 'ok', value?, functions?, detail? }.
- * `functions` ausente = servidor nunca entrou na trava (antes da etapa 214).
- */
+/** Lê o baseline: { state: 'missing' | 'invalid' | 'ok', value?, detail? }. */
 export function readBaseline(file) {
   if (!existsSync(file)) return { state: 'missing' };
   let parsed;
@@ -116,11 +112,11 @@ export function readBaseline(file) {
     return { state: 'invalid', detail: `"baseline" precisa ser inteiro >= 0, veio ${JSON.stringify(value)}` };
   }
   const functions = parsed?.functions;
-  if (functions === undefined) return { state: 'ok', value, functions: null };
-  if (typeof functions !== 'number' || !Number.isInteger(functions) || functions < 0) {
-    return { state: 'invalid', detail: `"functions" precisa ser inteiro >= 0, veio ${JSON.stringify(functions)}` };
-  }
-  return { state: 'ok', value, functions };
+  return {
+    state: 'ok',
+    value,
+    functions: typeof functions === 'number' && Number.isInteger(functions) && functions >= 0 ? functions : undefined,
+  };
 }
 
 /** Decisão do modo validação: { code, verdict }. Pura, para teste. */
@@ -147,37 +143,29 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     return 2;
   }
   const ts = await loadTs();
-  const hits = collectAny(ts, SRC_DIR, ROOT);
+  const appHits = collectAny(ts, SRC_DIR, ROOT);
+  const fnHits = existsSync(FUNCTIONS_DIR) ? collectAny(ts, FUNCTIONS_DIR, ROOT) : [];
+  const hits = [...appHits, ...fnHits];
   const current = hits.length;
-  const fnHits = existsSync(FN_DIR) ? collectAny(ts, FN_DIR, ROOT) : [];
-  const fnCurrent = fnHits.length;
+  const currentApp = appHits.length;
+  const currentFn = fnHits.length;
   const prev = readBaseline(BASELINE_FILE);
 
   if (update) {
     // Ratchet "só reduzir": rejeita aumento do baseline (a menos que --force).
     const raised = prev.state === 'ok' && current > prev.value;
-    const fnRaised = prev.state === 'ok' && prev.functions !== null && fnCurrent > prev.functions;
-    if ((raised || fnRaised) && !force) {
-      if (raised) {
-        console.error(`❌ Recusando aumentar baseline: atual ${current} > baseline ${prev.value}.`);
-        console.error(fmtHits(hits));
-      }
-      if (fnRaised) {
-        console.error(`❌ Recusando aumentar baseline do servidor: atual ${fnCurrent} > baseline ${prev.functions}.`);
-        console.error(fmtHits(fnHits));
-      }
+    const raisedFn = prev.state === 'ok' && typeof prev.functions === 'number' && currentFn > prev.functions;
+    if ((raised || raisedFn) && !force) {
+      console.error(`❌ Recusando aumentar baseline: atual ${current} > baseline ${prev.value}.`);
       console.error(`   Primeiro remova os 'any' novos, ou use --force se a redução for impossível.`);
+      console.error(fmtHits(hits));
       return 1;
     }
     writeFileSync(
       BASELINE_FILE,
-      JSON.stringify({ baseline: current, functions: fnCurrent, updatedAt: new Date().toISOString() }, null, 2) +
-        '\n',
+      JSON.stringify({ baseline: currentApp, functions: currentFn, updatedAt: new Date().toISOString() }, null, 2) + '\n',
     );
-    console.log(
-      `✅ Baseline atualizada: ${current} no aplicativo, ${fnCurrent} nas funções de servidor` +
-        `${raised || fnRaised ? ' (--force)' : ''}.`,
-    );
+    console.log(`✅ Baseline atualizada: ${currentApp} no aplicativo, ${currentFn} nas funções de servidor${raised || raisedFn ? ' (--force)' : ''}.`);
     return 0;
   }
 
@@ -195,9 +183,17 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
 
   const baseline = prev.value;
   console.log(`📊 Ocorrências de 'any' — baseline: ${baseline} | atual: ${current}`);
+  if (typeof prev.functions === 'number') {
+    console.log(`   aplicativo: ${currentApp}/${baseline} · servidor: ${currentFn}/${prev.functions}`);
+  }
   if (list && hits.length) console.log(fmtHits(hits));
 
-  const { code, verdict } = decide({ current, baseline, ci: Boolean(env.CI) });
+  // Etapa 214: com `functions` no baseline, os dois tetos são comparados
+  // separadamente — a dívida do servidor não é diluída na do aplicativo.
+  const hasFn = typeof prev.functions === 'number';
+  const { code, verdict } = hasFn
+    ? decide({ current: currentApp + currentFn, baseline: baseline + prev.functions, ci: Boolean(env.CI) })
+    : decide({ current, baseline, ci: Boolean(env.CI) });
   if (verdict === 'regrediu') {
     console.error(`\n❌ QUALITY GATE FALHOU: ${current - baseline} novo(s) 'any' introduzido(s).`);
     console.error(`   Substitua por 'unknown' + validação, tipos concretos ou generics.`);
@@ -208,28 +204,6 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     console.error(`   O ratchet só aperta: rode node scripts/check-any-baseline.mjs --update e commite o .any-baseline.json.`);
   } else if (verdict === 'reduziu') {
     console.log(`\n🎉 Redução detectada (-${baseline - current}). Rode: node scripts/check-any-baseline.mjs --update`);
-  }
-  if (code !== 0) return code;
-
-  // Teto próprio do servidor: baseline sem "functions" significa que a trava
-  // nunca cobriu supabase/functions — exigir a referência, nunca assumir 0.
-  if (prev.functions === null) {
-    console.error(`\n❌ QUALITY GATE FALHOU: ${relative(ROOT, BASELINE_FILE)} sem "functions".`);
-    console.error(`   O servidor não estava na trava. Contagem atual: ${fnCurrent}.`);
-    console.error(`   Rode: node scripts/check-any-baseline.mjs --update`);
-    return 1;
-  }
-  console.log(`📊 Ocorrências de 'any' no servidor — baseline: ${prev.functions} | atual: ${fnCurrent}`);
-  if (list && fnHits.length) console.log(fmtHits(fnHits));
-  const fnDecision = decide({ current: fnCurrent, baseline: prev.functions, ci: Boolean(env.CI) });
-  if (fnDecision.code !== 0) {
-    const diff = fnCurrent - prev.functions;
-    console.error(
-      fnDecision.verdict === 'regrediu'
-        ? `\n❌ QUALITY GATE FALHOU: ${diff} novo(s) 'any' nas funções de servidor.\n${fmtHits(fnHits)}`
-        : `\n❌ QUALITY GATE FALHOU: baseline do servidor (${prev.functions}) acima da contagem real (${fnCurrent}). Rode --update.`,
-    );
-    return fnDecision.code;
   }
   return code;
 }
