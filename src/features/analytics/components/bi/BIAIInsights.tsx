@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { useOEEAlerts } from '@/features/production';
 import { useABCCosts } from '@/hooks/useABCCosts';
 import { useBusinessConfig } from '@/features/admin';
+import { operatingWindowMinutes } from '@/lib/businessHours';
 
 interface BIAIInsightsProps {
   biMetrics: {
@@ -79,12 +80,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
     );
     const totalRemainingPieces = pendingJobs.reduce((sum, j) => sum + (j.quantity ?? 0), 0);
     const operatingHours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
-    const hoursPerDay = (() => {
-      const [sh, sm] = (operatingHours.start ?? '07:00').split(':').map(Number);
-      const [eh, em] = (operatingHours.end ?? '18:00').split(':').map(Number);
-      const span = eh * 60 + em - (sh * 60 + sm);
-      return span > 0 ? span / 60 : 7.5;
-    })();
+    const hoursPerDay = operatingWindowMinutes(operatingHours) / 60;
     const workedDays = Math.max((biMetrics.dailyTrend ?? []).length, 1);
     const piecesPerHour = biMetrics.periodCompletedPieces / (workedDays * hoursPerDay);
     const hasCadence = Number.isFinite(piecesPerHour) && piecesPerHour > 0;
@@ -116,7 +112,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
       list.push({
         title: "Déficit de Eficiência (OEE)",
         description: `OEE em ${oeeData.overallOEE.toFixed(1)}%. Perda de capacidade produtiva detectada.`,
-        details: "O principal limitador é a disponibilidade técnica. Falhas de micro-paradas não reportadas estão drenando 12% da performance.",
+        details: "O principal limitador é a disponibilidade técnica. Abra a telemetria por máquina para ver onde as micro-paradas se concentram antes de culpar a performance.",
         type: "warning",
         icon: AlertCircle,
         impact: "Crítico",
@@ -124,7 +120,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
         // Etapa 084: o botao de acao so aparece quando ha para onde ir. Este
         // tem: o painel de telemetria mostra as micro-paradas por maquina.
         actionHref: "/admin/telemetria",
-        remedy: "Inicie auditoria nos sensores de alimentação de material do Studio Alfa para reduzir micro-paradas."
+        remedy: "Audite os sensores de alimentação de material das máquinas com pior disponibilidade no período para reduzir micro-paradas."
       });
     }
 
@@ -133,7 +129,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
       list.push({
         title: "Vulnerabilidade de Qualidade",
         description: `Impacto direto de R$ ${financialImpact.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} em perdas de material este mês.`,
-        details: "Padrão de desvio recorrente em lotes de alta densidade. Verifique a calibração de pressão nos bicos injetores.",
+        details: "Padrão de desvio recorrente em lotes de alta densidade. Revise a calibração dos parâmetros de gravação (pressão, potência, velocidade) da técnica com mais perdas.",
         type: "danger",
         icon: Activity,
         impact: "Alto",
@@ -213,7 +209,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                     <h4 className="font-bold text-sm tracking-tight group-hover/item:text-primary transition-colors">{insight.title}</h4>
                     <div className="flex items-center gap-3">
                       <span className={cn(
-                        "text-[9px] uppercase font-bold px-2.5 py-0.5 rounded-md border backdrop-blur-md",
+                        "text-[11px] uppercase font-bold px-2.5 py-0.5 rounded-md border backdrop-blur-md",
                         insight.impact === 'Crítico' ? "border-rose-500/30 text-rose-500 bg-rose-500/5" :
                         insight.impact === 'Alto' ? "border-warning/30 text-warning bg-warning/5" :
                         "border-primary/30 text-primary bg-primary/5"
@@ -284,7 +280,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                 </div>
                 <div className="flex flex-col">
                   <span className="text-[10px] text-primary font-bold uppercase tracking-[0.1em]">Simulador Preditivo</span>
-                  <span className="text-[8px] text-muted-foreground uppercase">Projeção heurística — estimativa</span>
+                  <span className="text-[11px] text-muted-foreground uppercase">Projeção heurística — estimativa</span>
                 </div>
               </div>
               {!simulationResult && (
@@ -302,7 +298,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
 
             {isSimulating && (
               <div className="space-y-3 p-2">
-                <div className="flex justify-between text-[9px] text-primary/80 font-mono tracking-widest">
+                <div className="flex justify-between text-[11px] text-primary/80 font-mono tracking-widest">
                   <span className="animate-pulse">CALCULANDO PROJEÇÃO...</span>
                 </div>
                 <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden p-[1px]">
@@ -329,7 +325,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-[9px] text-primary/70 font-bold uppercase">
+                  <div className="flex items-center gap-2 text-[11px] text-primary/70 font-bold uppercase">
                     <Target className="h-3.5 w-3.5" /> Potencial OEE
                   </div>
                   <div className="flex items-baseline gap-2">
@@ -342,7 +338,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                 </div>
 
                 <div className="space-y-2 border-l border-white/10 pl-4">
-                  <div className="flex items-center gap-2 text-[9px] text-primary/70 font-bold uppercase">
+                  <div className="flex items-center gap-2 text-[11px] text-primary/70 font-bold uppercase">
                     <TrendingUp className="h-3.5 w-3.5" /> Custo Produzido (estimado)
                   </div>
                   <div className="flex items-baseline gap-2">
@@ -359,16 +355,16 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                 <div className="col-span-2 mt-2 pt-3 border-t border-white/5 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Info className="h-3 w-3 text-muted-foreground" />
-                    <span className="text-[8px] text-muted-foreground uppercase font-mono">Estimativa, não medição: OEE = atual × 1,12 · custo = peças × custo médio</span>
+                    <span className="text-[11px] text-muted-foreground uppercase font-mono">Estimativa, não medição: OEE = atual × 1,12 · custo = peças × custo médio</span>
                   </div>
-                  <Badge variant="outline" className="text-[8px] border-primary/30 text-primary py-0 px-2 h-4">
+                  <Badge variant="outline" className="text-[11px] border-primary/30 text-primary py-0 px-2 h-4">
                     ESTRATÉGIA AGRESSIVA
                   </Badge>
                 </div>
               </motion.div>
             )}
 
-            <div className="flex items-center justify-between gap-2 text-[9px] text-white/30 font-mono uppercase tracking-[0.2em] pt-2 border-t border-white/5">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-white/30 font-mono uppercase tracking-[0.2em] pt-2 border-t border-white/5">
               <div className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
                 <span>AI Agent Monitoring</span>
