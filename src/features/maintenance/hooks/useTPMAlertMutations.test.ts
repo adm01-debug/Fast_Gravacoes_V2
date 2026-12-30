@@ -1,0 +1,146 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { useTPMAlertMutations } from './useTPMAlertMutations';
+
+const invoke = vi.fn();
+const insert = vi.fn();
+const alertsLimit = vi.fn();
+const schedulesLimit = vi.fn();
+const toastInfo = vi.fn();
+const toastWarning = vi.fn();
+const toastSuccess = vi.fn();
+const warn = vi.fn();
+
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    from: (table: string) => {
+      if (table === 'maintenance_schedules') {
+        return { select: () => ({ eq: () => ({ order: () => ({ limit: schedulesLimit }) }) }) };
+      }
+      return {
+        select: () => ({ eq: () => ({ limit: alertsLimit }) }),
+        insert: (payload: unknown) => insert(payload),
+        update: () => ({ eq: () => ({ eq: () => ({ error: null }) }) }),
+      };
+    },
+    functions: { invoke: (...a: unknown[]) => invoke(...a) },
+  },
+}));
+
+vi.mock('sonner', () => ({
+  toast: {
+    info: (...a: unknown[]) => toastInfo(...a),
+    warning: (...a: unknown[]) => toastWarning(...a),
+    success: (...a: unknown[]) => toastSuccess(...a),
+  },
+}));
+
+vi.mock('@/lib/logger', () => ({
+  logger: { warn: (...a: unknown[]) => warn(...a), error: vi.fn(), info: vi.fn() },
+}));
+vi.mock('@/lib/errorHandling', () => ({ showErrorToast: vi.fn() }));
+
+vi.mock('@tanstack/react-query', () => ({
+  useMutation: (options: Record<string, unknown>) => options,
+  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+}));
+
+type AlertMutations = {
+  checkAndGenerateAlerts: {
+    mutationFn: () => Promise<{ created: number; predictiveFailed: boolean }>;
+    onSuccess: (r: { created: number; predictiveFailed: boolean }) => void;
+  };
+};
+
+function comAgendamentos(schedules: unknown[] = []) {
+  schedulesLimit.mockResolvedValue({ data: schedules, error: null });
+}
+
+const atrasado = [
+  {
+    id: 'sched-1',
+    machine_id: 'maq-1',
+    name: 'Lubrificação semanal',
+    is_active: true,
+    next_due_at: '2020-01-01T00:00:00Z',
+  },
+];
+
+describe('useTPMAlertMutations — diagnóstico preditivo', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    alertsLimit.mockResolvedValue({ data: [], error: null });
+    schedulesLimit.mockResolvedValue({ data: [], error: null });
+    insert.mockResolvedValue({ error: null });
+  });
+
+  it('marca a análise por IA como não avaliada quando a edge function devolve erro', async () => {
+    invoke.mockResolvedValue({ data: null, error: { message: 'LOVABLE_API_KEY not configured' } });
+    comAgendamentos();
+    const hook = useTPMAlertMutations({ schedules: [], alerts: [] } as unknown as Parameters<typeof useTPMAlertMutations>[0]) as unknown as AlertMutations;
+
+    const result = await hook.checkAndGenerateAlerts.mutationFn();
+
+    expect(result).toEqual({ created: 0, predictiveFailed: true });
+    expect(warn).toHaveBeenCalledWith(
+      'ml-predictions nao respondeu (TPM)',
+      { message: 'LOVABLE_API_KEY not configured' },
+      'useTPMAlertMutations',
+    );
+  });
+
+  it('não diz "nenhum novo risco detectado" quando a IA não respondeu', async () => {
+    comAgendamentos();
+    const hook = useTPMAlertMutations({ schedules: [], alerts: [] } as unknown as Parameters<typeof useTPMAlertMutations>[0]) as unknown as AlertMutations;
+
+    hook.checkAndGenerateAlerts.onSuccess({ created: 0, predictiveFailed: true });
+
+    expect(toastSuccess).not.toHaveBeenCalled();
+    expect(toastWarning).toHaveBeenCalledTimes(1);
+    expect(toastWarning.mock.calls[0][0]).toContain('risco preditivo das máquinas não foi avaliado');
+  });
+
+  it('avisa que a IA ficou de fora mesmo quando alertas por prazo foram gerados', async () => {
+    comAgendamentos();
+    const hook = useTPMAlertMutations({ schedules: [], alerts: [] } as unknown as Parameters<typeof useTPMAlertMutations>[0]) as unknown as AlertMutations;
+
+    hook.checkAndGenerateAlerts.onSuccess({ created: 3, predictiveFailed: true });
+
+    expect(toastInfo).toHaveBeenCalledTimes(1);
+    expect(toastInfo.mock.calls[0][0]).toContain('análise por IA não respondeu');
+  });
+
+  it('mantém a mensagem de sucesso quando a IA respondeu', async () => {
+    invoke.mockResolvedValue({ data: { predictions: [] }, error: null });
+    comAgendamentos();
+    const hook = useTPMAlertMutations({ schedules: [], alerts: [] } as unknown as Parameters<typeof useTPMAlertMutations>[0]) as unknown as AlertMutations;
+
+    const result = await hook.checkAndGenerateAlerts.mutationFn();
+    hook.checkAndGenerateAlerts.onSuccess(result);
+
+    expect(result.predictiveFailed).toBe(false);
+    expect(toastSuccess).toHaveBeenCalledWith('Diagnóstico concluído: Nenhum novo risco detectado.');
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('trata resposta sem predições como análise não avaliada', async () => {
+    invoke.mockResolvedValue({ data: {}, error: null });
+    comAgendamentos();
+    const hook = useTPMAlertMutations({ schedules: [], alerts: [] } as unknown as Parameters<typeof useTPMAlertMutations>[0]) as unknown as AlertMutations;
+
+    const result = await hook.checkAndGenerateAlerts.mutationFn();
+
+    expect(result.predictiveFailed).toBe(true);
+    expect(warn).toHaveBeenCalledWith('ml-predictions respondeu sem predicoes (TPM)', {}, 'useTPMAlertMutations');
+  });
+
+  it('conta os alertas por prazo criados mesmo com a IA fora', async () => {
+    invoke.mockResolvedValue({ data: null, error: { message: 'boom' } });
+    comAgendamentos(atrasado);
+    const hook = useTPMAlertMutations({ schedules: [], alerts: [] } as unknown as Parameters<typeof useTPMAlertMutations>[0]) as unknown as AlertMutations;
+
+    const result = await hook.checkAndGenerateAlerts.mutationFn();
+
+    expect(insert).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({ created: 1, predictiveFailed: true });
+  });
+});
