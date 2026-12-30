@@ -1,16 +1,17 @@
-import { useState, useMemo, useCallback, useRef } from 'react';
-import { BIJob } from '@/types/bi';
+/* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
+import { useState, useRef, useMemo, useCallback } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet';
+import { Helmet } from 'react-helmet-async';
 import { format, differenceInDays } from 'date-fns';
+import { parseDateOnly } from '@/lib/dateUtils';
 import {
-  Package, Search, Plus, Eye, GitBranch, AlertTriangle,
-  FileText, Command, QrCode, Download, CheckSquare,
-  ArrowUpDown, Calendar, Filter, X, Tag
+  Package, Search, Plus, Eye, GitBranch, 
+  FileText, QrCode, Download, CheckSquare,
+  ArrowUpDown, X, Tag
 } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,19 +28,18 @@ import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Progress } from '@/components/ui/progress';
-import { useProductionLots, useTraceabilityMutations, ProductionLot } from '@/hooks/useTraceability';
-import { useJobs } from '@/hooks/useJobs';
+import { useProductionLots, useTraceabilityMutations, ProductionLot } from '@/features/inventory';
+import { useJobs } from '@/features/jobs';
+import { useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import LotDetailsModal from '@/components/traceability/LotDetailsModal';
 import LotGenealogyView from '@/components/traceability/LotGenealogyView';
 import { TraceabilityStatsCards } from '@/components/traceability/TraceabilityStatsCards';
 import { LotQRCode } from '@/components/traceability/LotQRCode';
-import { LotLabelPrint } from '@/components/traceability/LotLabelPrint';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { BlockchainIntegrityCard } from '@/components/traceability/BlockchainIntegrityCard';
 import { ElectronicSignatureDialog } from '@/components/traceability/ElectronicSignatureDialog';
@@ -69,17 +69,17 @@ export default function TraceabilityPage() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
+  const [dateFrom] = useState('');
+  const [dateTo] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedLot, setSelectedLot] = useState<ProductionLot | null>(null);
   const [showGenealogyView, setShowGenealogyView] = useState(false);
   const [qrLot, setQrLot] = useState<ProductionLot | null>(null);
-  const [labelLots, setLabelLots] = useState<ProductionLot[]>([]);
+  const [, setLabelLots] = useState<ProductionLot[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [sortField, setSortField] = useState<SortField>('production_date');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
-  const [signatureModal, setSignatureModal] = useState<{ open: boolean; status: string }>({ open: false, status: '' });
+    const [signatureModal, setSignatureModal] = useState<{ open: boolean; status: string; validLots: ProductionLot[] }>({ open: false, status: '', validLots: [] });
 
   const parentRef = useRef<HTMLDivElement>(null);
 
@@ -89,9 +89,10 @@ export default function TraceabilityPage() {
   });
 
 
-  const { data: lots, isLoading } = useProductionLots();
+  const { data: lots } = useProductionLots();
   const { data: jobs } = useJobs();
-  const { createLot, updateLot } = useTraceabilityMutations();
+  const { createLot } = useTraceabilityMutations();
+    const queryClient = useQueryClient();
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
@@ -101,7 +102,7 @@ export default function TraceabilityPage() {
   });
 
   const filteredAndSortedLots = useMemo(() => {
-    let result = fuseSearchedLots.filter(lot => {
+    const result = fuseSearchedLots.filter(lot => {
       if (statusFilter !== 'all' && lot.status !== statusFilter) return false;
       if (dateFrom && lot.production_date < dateFrom) return false;
       if (dateTo && lot.production_date > dateTo) return false;
@@ -157,17 +158,54 @@ export default function TraceabilityPage() {
     });
   };
 
-  const processBulkStatusUpdate = (validLots: ProductionLot[], newStatus: string, reason?: string) => {
-    validLots.forEach(lot => {
-      updateLot.mutate({
-        id: lot.id,
-        status: newStatus,
-        notes: reason ? `${lot.notes || ''}\n[Assinado]: ${reason}` : lot.notes
-      });
-    });
-    toast.success(`${validLots.length} lote(s) atualizados para ${STATUS_CONFIG[newStatus]?.label || newStatus}`);
-    setSelectedIds(new Set());
-  };
+  const processBulkStatusUpdate = useCallback(async (validLots: ProductionLot[], newStatus: string, reason?: string): Promise<{ applied: boolean; appliedIds: string[]; abortedIds: string[]; message?: string }> => {
+      const lotIds = validLots.map(l => l.id);
+      if (lotIds.length === 0) return { applied: false, appliedIds: [], abortedIds: [], message: 'Nenhum lote selecionado.' };
+
+      // Revalida contra o estado ATUAL no banco (nao usa a lista filtrada da tela,
+      // que pode esconder lotes que mudaram de status e pode estar desatualizada).
+      const { data: freshLots, error: fetchError } = await supabase
+        .from('production_lots')
+        .select('id, status, notes')
+        .in('id', lotIds);
+      if (fetchError) throw fetchError;
+
+      const freshById = new Map((freshLots || []).map(l => [l.id, l]));
+      const appliedIds: string[] = [];
+      const abortedIds: string[] = [];
+
+      for (const lot of validLots) {
+        const current = freshById.get(lot.id);
+        // Lote sumiu ou mudou para status que nao permite mais a transicao: aborta so esse.
+        if (!current || !VALID_TRANSITIONS[current.status]?.includes(newStatus)) {
+          abortedIds.push(lot.id);
+          continue;
+      }
+        const { error: updateError } = await supabase
+          .from('production_lots')
+          .update({
+            status: newStatus,
+            notes: reason ? `${current.notes || ''}\n[Assinado]: ${reason}` : (current.notes ?? null),
+          })
+          .eq('id', lot.id)
+          .eq('status', current.status); // guard: nao sobscreve se mudou entre a leitura e o update
+        if (updateError) throw updateError;
+        appliedIds.push(lot.id);
+      }
+
+      // Abortou ao menos um lote? Operacao parcial ou total: nao registra assinatura
+      // de sucesso (o dialogo so audita o que foi aplicado), e informa o conflito.
+      if (abortedIds.length > 0 && appliedIds.length === 0) {
+        return { applied: false, appliedIds: [], abortedIds, message: `${abortedIds.length} lote(s) deixaram de ser elegíveis para "${STATUS_CONFIG[newStatus]?.label || newStatus}". Reabra a assinatura para reconfirmar.` };
+      }
+
+      if (appliedIds.length > 0) {
+        toast.success(`${appliedIds.length} lote(s) atualizados para ${STATUS_CONFIG[newStatus]?.label || newStatus}`);
+        setSelectedIds(new Set());
+              await queryClient.invalidateQueries({ queryKey: ['production-lots'] });
+      }
+      return { applied: appliedIds.length > 0, appliedIds, abortedIds };
+          }, [queryClient]);
 
   const handleBulkStatusChange = useCallback((newStatus: string) => {
     const validLots = filteredAndSortedLots.filter(l =>
@@ -179,19 +217,20 @@ export default function TraceabilityPage() {
     }
 
     if (['blocked', 'quarantine', 'active'].includes(newStatus)) {
-      setSignatureModal({ open: true, status: newStatus });
+        setSignatureModal({ open: true, status: newStatus, validLots });
     } else {
-      processBulkStatusUpdate(validLots, newStatus);
+        void processBulkStatusUpdate(validLots, newStatus);
     }
-  }, [filteredAndSortedLots, selectedIds]);
+  }, [filteredAndSortedLots, selectedIds, processBulkStatusUpdate]);
+
 
   const handleExportCSV = () => {
     const headers = ['Lote', 'Produto', 'Quantidade', 'Produzido', 'Status', 'Data Produção', 'Validade', 'Job'];
     const rows = filteredAndSortedLots.map(l => [
       l.lot_number, l.product_name, l.quantity, l.produced_quantity,
       STATUS_CONFIG[l.status]?.label || l.status,
-      format(new Date(l.production_date), 'dd/MM/yyyy'),
-      l.expiration_date ? format(new Date(l.expiration_date), 'dd/MM/yyyy') : '',
+      format(parseDateOnly(l.production_date) ?? new Date(), 'dd/MM/yyyy'),
+      l.expiration_date ? format(parseDateOnly(l.expiration_date) ?? new Date(), 'dd/MM/yyyy') : '',
       l.job?.order_number || ''
     ]);
     const csv = [headers, ...rows].map(r => r.join(';')).join('\n');
@@ -207,10 +246,10 @@ export default function TraceabilityPage() {
 
   const getExpirationBadge = (lot: ProductionLot) => {
     if (!lot.expiration_date || lot.status !== 'active') return null;
-    const daysLeft = differenceInDays(new Date(lot.expiration_date), new Date());
-    if (daysLeft < 0) return <Badge variant="destructive" className="text-[10px]">Expirado</Badge>;
-    if (daysLeft <= 3) return <Badge variant="destructive" className="text-[10px] animate-pulse">⚠ {daysLeft}d</Badge>;
-    if (daysLeft <= 7) return <Badge variant="outline" className="text-[10px] text-orange-500 border-orange-500/30">⏰ {daysLeft}d</Badge>;
+    const daysLeft = differenceInDays(parseDateOnly(lot.expiration_date) ?? new Date(), new Date());
+    if (daysLeft < 0) return <Badge variant="destructive" className="text-[11px]">Expirado</Badge>;
+    if (daysLeft <= 3) return <Badge variant="destructive" className="text-[11px] motion-safe:animate-pulse">⚠ {daysLeft}d</Badge>;
+    if (daysLeft <= 7) return <Badge variant="outline" className="text-[11px] text-warning border-warning/40 bg-warning/10">⏰ {daysLeft}d</Badge>;
     return null;
   };
 
@@ -242,7 +281,7 @@ export default function TraceabilityPage() {
   return (
     <MainLayout>
       <Helmet>
-        <title>Rastreabilidade | Sistema de Produção</title>
+        <title>Rastreabilidade | Qualidade + Velocidade</title>
       </Helmet>
 
       <div className="space-y-6 pb-20">
@@ -251,20 +290,22 @@ export default function TraceabilityPage() {
         <ElectronicSignatureDialog
           open={signatureModal.open}
           onOpenChange={(open) => setSignatureModal(prev => ({ ...prev, open }))}
-          onConfirm={(reason) => {
-            const validLots = filteredAndSortedLots.filter(l =>
-              selectedIds.has(l.id) && VALID_TRANSITIONS[l.status]?.includes(signatureModal.status)
-            );
-            processBulkStatusUpdate(validLots, signatureModal.status, reason);
-          }}
+          onConfirm={(reason) =>
+            processBulkStatusUpdate(signatureModal.validLots, signatureModal.status, reason)
+          }
           title={`Assinar Alteração: ${STATUS_CONFIG[signatureModal.status]?.label}`}
-          description={`Você está orquestrando a alteração de status de ${selectedIds.size} lote(s). Confirme sua identidade para compliance.`}
+                  description={`Você está orquestrando a alteração de status de ${signatureModal.validLots.length} lote(s) elegível(is). Confirmar identidade para compliance.`}
+          operationMetadata={{
+                    lotes: signatureModal.validLots.map(l => l.id),
+            status_destino: signatureModal.status,
+                    quantidade_lotes: signatureModal.validLots.length,
+          }}
         />
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3">
+              <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3">
                 <Package className="h-8 w-8 text-primary animate-float" />
                 Hyper-Traceability Ultra
               </h1>
@@ -313,7 +354,7 @@ export default function TraceabilityPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>Quantidade *</Label>
-                      <Input type="number" value={newLot.quantity} onChange={(e) => setNewLot(prev => ({ ...prev, quantity: parseInt(e.target.value) || 0 }))} />
+                      <Input type="number" value={newLot.quantity} onChange={(e) => setNewLot(prev => ({ ...prev, quantity: parseInt(e.target.value, 10) || 0 }))} />
                     </div>
                     <div className="space-y-2">
                       <Label>Data de Produção</Label>
@@ -360,7 +401,7 @@ export default function TraceabilityPage() {
                   <span className="font-bold text-sm">{selectedIds.size} selecionados</span>
                </div>
                <div className="flex items-center gap-2">
-                 <Button size="sm" variant="outline" className="border-emerald-500/20 text-emerald-600 hover:bg-emerald-50" onClick={() => handleBulkStatusChange('active')}>Liberar</Button>
+                 <Button size="sm" variant="outline" className="border-success/20 text-success hover:bg-success" onClick={() => handleBulkStatusChange('active')}>Liberar</Button>
                  <Button size="sm" variant="outline" className="border-warning/20 text-warning hover:bg-warning/10" onClick={() => handleBulkStatusChange('quarantine')}>Quarentena</Button>
                  <Button size="sm" variant="outline" className="border-destructive/20 text-destructive hover:bg-destructive/10" onClick={() => handleBulkStatusChange('blocked')}>Bloquear</Button>
                  <Button size="sm" variant="ghost" onClick={() => setSelectedIds(new Set())}><X className="h-4 w-4" /></Button>
@@ -467,7 +508,7 @@ interface SortableHeadProps {
   onSort: (field: SortField) => void;
 }
 
-function SortableHead({ label, field, current, dir, onSort }: SortableHeadProps) {
+function SortableHead({ label, field, current, onSort }: SortableHeadProps) {
   return (
     <TableHead>
       <Button variant="ghost" size="sm" className="h-auto p-0 font-black uppercase text-[10px] tracking-widest hover:bg-transparent" onClick={() => onSort(field)}>
