@@ -181,15 +181,5 @@ separadamente para não introduzir processos ou conexões implícitos.
 - **Retirar a integração:** remova os scripts `graph:*`, o workflow dedicado e os
   blocos documentais. Não há migration de banco, pacote frontend ou serviço remoto a desfazer.
 
-## Os três pipelines que mexem no grafo
-
-| Pipeline | Comando / gatilho | Onde deixa a saída |
-|---|---|---|
-| Árvore Python (`graphifyy`) | `npm run graph:build` (e `.github/workflows/graphify.yml` em PR) | `graphify-out/` |
-| Motor local (`scripts/graphify-local.mjs`) | `npm run automation:graph`; estado por `npm run automation:status` | `graphify-local-out/` |
-| Contexto para agentes (`.github/workflows/contexto.yml`, 30 min) | publica a branch `contexto`, não o grafo do desenvolvedor | `docs/contexto/` na branch `contexto` |
-
-Os dois primeiros são independentes e ambos ignorados pelo git (`.gitignore:49-50`). O terceiro não
-reaproveita o grafo do Python: o produtor `scripts/ai-context/gerar.mjs` monta a seção de grafo a partir
-do próprio código. Para o motor local, os limites e o kit de automação estão em
-[`docs/AUTOMACAO_LOCAL.md`](../AUTOMACAO_LOCAL.md).
+Veja [o plano de 50 etapas](../plano-graphify-50-etapas.md) e
+[as evidências desta entrega](VALIDACAO.md).
