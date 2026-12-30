@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import path from 'path';
 import { navGroups } from '@/components/layout/sidebar/sidebarNavConfig';
 
@@ -47,5 +47,30 @@ describe('titulos de pagina (Etapa 112)', () => {
 
   it('DigitalTwin.tsx mantem o titulo em portugues', () => {
     expect(h1Text('DigitalTwin.tsx')).toContain('Gêmeo Digital');
+  });
+
+  // Demais telas que carregavam a nota interna na cara do usuario. Nao usam o
+  // rotulo do menu como titulo, entao a checagem e so do sufixo.
+  it.each([
+    ['LogisticsPage.tsx'],
+    ['SecurityDashboard.tsx'],
+    ['MachineComparisonPage.tsx'],
+    ['OEEDashboard.tsx'],
+  ])('%s nao mostra sufixo interno no titulo', (file) => {
+    expect(h1Text(file)).not.toMatch(/\d+\/\d+/);
+  });
+
+  it('nenhuma pagina ou componente rotula a tela com nota interna N/10', () => {
+    const arquivos: string[] = [];
+    const varrer = (dir: string) => {
+      for (const entrada of readdirSync(dir, { withFileTypes: true })) {
+        const completo = path.join(dir, entrada.name);
+        if (entrada.isDirectory()) varrer(completo);
+        else if (/\.tsx$/.test(entrada.name)) arquivos.push(completo);
+      }
+    };
+    varrer(path.join(root, 'src'));
+    const culpados = arquivos.filter((f) => /\d+\/10</.test(readFileSync(f, 'utf8')));
+    expect(culpados).toEqual([]);
   });
 });
