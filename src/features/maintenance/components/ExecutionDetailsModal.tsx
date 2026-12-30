@@ -16,7 +16,7 @@ import { saveAs } from 'file-saver';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { ExecutionRecordView } from '@/features/maintenance/components/ExecutionRecordView';
-import { ExecutionAuditTrail } from './ExecutionAuditTrail';
+import { TPMFrozenExecutionNote } from '@/features/maintenance/components/TPMFrozenExecutionNote';
 
 interface ExecutionDetailsModalProps {
   isOpen: boolean;
@@ -282,6 +282,12 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
           </div>
         </DialogHeader>
 
+        {record?.status === 'approved' && (
+          <div className="px-6 pt-2">
+            <TPMFrozenExecutionNote recordId={record.id} currentNotes={record.notes} />
+          </div>
+        )}
+
         <Separator className="mt-4" />
 
         <ScrollArea className="flex-1 p-6">
@@ -290,11 +296,7 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
             </div>
           ) : record ? (
-          <div className="space-y-6">
-            <ExecutionRecordView record={record} validationErrors={validationErrors} onApprove={handleApprove} onSendCorrection={handleRequestCorrection} />
-            <Separator />
-            <ExecutionAuditTrail recordId={record.id} />
-          </div>
+          <ExecutionRecordView record={record} validationErrors={validationErrors} onApprove={handleApprove} onSendCorrection={handleRequestCorrection} />
           ) : (
             <div className="text-center py-20 text-muted-foreground">
               Nenhum dado encontrado para este registro.

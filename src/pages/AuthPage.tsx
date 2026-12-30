@@ -165,22 +165,19 @@ export default function AuthPage() {
     }
 
     setIsSendingReset(true);
-    const { data: resultado, error } = await supabase.rpc('request_password_reset', {
-      p_email: forgotEmail.trim().toLowerCase(),
+    const { error } = await supabase.from('password_reset_requests').insert({
+      user_email: forgotEmail.trim().toLowerCase(),
+      requested_by_name: null,
+      status: 'pending',
     });
 
     if (error) {
-      toast.error('Erro ao enviar solicitação. Tente novamente.');
-      setIsSendingReset(false);
-      return;
-    }
-
-    const resposta = (resultado ?? {}) as { ok?: boolean; motivo?: string };
-    if (resposta.ok !== true) {
-      if (resposta.motivo === 'pendente') {
+      // Postgres unique-violation code 23505 means a pending request already exists
+      // (enforced by the partial unique index on user_email WHERE status='pending')
+      if ((error as { code?: string }).code === '23505') {
         toast.info('Já existe uma solicitação pendente para este e-mail. Aguarde a aprovação do gestor.');
       } else {
-        toast.error('Informe um e-mail válido.');
+        toast.error('Erro ao enviar solicitação. Tente novamente.');
       }
       setIsSendingReset(false);
       return;

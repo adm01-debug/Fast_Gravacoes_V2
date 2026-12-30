@@ -345,8 +345,15 @@ paths:
       responses: { '200': { description: text/csv (.csv) } }
   /functions/v1/image-optimizer:
     post:
-      summary: STUB — retorna 501 JSON em toda chamada (não implementado)
-      responses: { '501': { description: Não implementado } }
+      summary: >-
+        Reduz imagem JPEG/PNG (plano B quando o aparelho não decodifica);
+        exige login, aceita até 12 MB e devolve application/octet-stream
+      responses:
+        '200': { description: Imagem reduzida (JPEG) }
+        '401': { description: Sem login }
+        '413': { description: Imagem acima de 12 MB }
+        '415': { description: Tipo não suportado }
+        '422': { description: Imagem ilegível ou animada }
   /functions/v1/calculate-inventory-intelligence:
     post:
       summary: >-
