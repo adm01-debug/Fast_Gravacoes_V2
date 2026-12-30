@@ -3,7 +3,6 @@ import { toast } from 'sonner';
 import { useBottleneckPrediction } from './useBottleneckPrediction';
 import { useLoadBalancing } from './useLoadBalancing';
 import { useEfficiencyAlertHistory } from './useEfficiencyAlertHistory';
-import { navigateTo } from '@/lib/navigation';
 
 interface EfficiencyNotificationConfig {
   enableBottleneckAlerts: boolean;
@@ -35,9 +34,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
   const autoResolveAlerts = useCallback(() => {
     if (!hasInitialized.current) return;
 
-    const currentBottleneckKeys = new Set(bottleneckAlerts.map(a => 
-      `${a.techniqueId}-${a.date.toISOString().split('T')[0]}`
-    ));
+    const currentBottleneckKeys = new Set(bottleneckAlerts.map(a => `${a.techniqueId}-${a.date}`));
     const currentSuggestionKeys = new Set(loadBalancingSuggestions.map(s => 
       `${s.jobId}-${s.currentMachineId}-${s.suggestedMachineId}`
     ));
@@ -46,17 +43,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
       const metadata = alert.metadata as Record<string, unknown> | null;
       
       if (alert.alert_type === 'bottleneck') {
-        // Extract date from metadata (could be ISO string or Date object)
-        let dateStr = '';
-        if (metadata?.date) {
-          const dateValue = metadata.date;
-          if (typeof dateValue === 'string') {
-            dateStr = dateValue.split('T')[0];
-          } else if (dateValue instanceof Date) {
-            dateStr = dateValue.toISOString().split('T')[0];
-          }
-        }
-        const alertKey = `${alert.technique_id}-${dateStr}`;
+        const alertKey = `${alert.technique_id}-${metadata?.date || ''}`;
         if (!currentBottleneckKeys.has(alertKey)) {
           // Alert no longer exists in current analysis, resolve it
           resolveAlert.mutate({
@@ -81,14 +68,12 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
     if (!settings.enableBottleneckAlerts) return;
     
     const currentCount = criticalCount + warningCount;
-    const currentIds = new Set(bottleneckAlerts.map(a => 
-      `${a.techniqueId}-${a.date.toISOString().split('T')[0]}`
-    ));
+    const currentIds = new Set(bottleneckAlerts.map(a => `${a.techniqueId}-${a.date}`));
     
     // Find new alerts that weren't in the previous set
     if (hasInitialized.current) {
       bottleneckAlerts.forEach(alert => {
-        const alertId = `${alert.techniqueId}-${alert.date.toISOString().split('T')[0]}`;
+        const alertId = `${alert.techniqueId}-${alert.date}`;
         if (!prevBottleneckIds.current.has(alertId)) {
           // Record new alert to history
           recordAlert.mutate({
@@ -98,11 +83,10 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
             description: alert.message,
             technique_id: alert.techniqueId,
             metadata: {
-              date: alert.date.toISOString(),
-              currentCapacity: alert.currentCapacity,
-              projectedCapacity: alert.projectedCapacity,
+              date: alert.date,
+              occupancy: alert.occupancy,
+              projectedOccupancy: alert.projectedOccupancy,
               jobCount: alert.jobCount,
-              pendingJobCount: alert.pendingJobCount,
               machineCount: alert.machineCount
             }
           });
@@ -119,7 +103,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
             description: criticalAlerts[0]?.message || 'Técnica próxima da saturação',
             action: {
               label: 'Ver Alertas',
-              onClick: () => navigateTo('/alerts'),
+              onClick: () => window.location.href = '/alerts',
             },
             duration: 8000,
           });
@@ -128,7 +112,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
             description: bottleneckAlerts[0]?.message || 'Atenção à capacidade',
             action: {
               label: 'Ver Alertas',
-              onClick: () => navigateTo('/alerts'),
+              onClick: () => window.location.href = '/alerts',
             },
             duration: 6000,
           });
@@ -181,7 +165,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
             : 'Carga desbalanceada detectada',
           action: {
             label: 'Ver Sugestões',
-            onClick: () => navigateTo('/alerts'),
+            onClick: () => window.location.href = '/alerts',
           },
           duration: 6000,
         });
@@ -197,7 +181,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
     // Set initial values without triggering notifications
     prevBottleneckCount.current = criticalCount + warningCount;
     prevLoadBalancingCount.current = loadBalancingSuggestions.length;
-    prevBottleneckIds.current = new Set(bottleneckAlerts.map(a => `${a.techniqueId}-${a.date.toISOString().split('T')[0]}`));
+    prevBottleneckIds.current = new Set(bottleneckAlerts.map(a => `${a.techniqueId}-${a.date}`));
     prevSuggestionIds.current = new Set(loadBalancingSuggestions.map(s => `${s.jobId}-${s.currentMachineId}-${s.suggestedMachineId}`));
     
     const initTimeout = setTimeout(() => {
@@ -223,7 +207,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
         description: bottleneckAlerts.find(a => a.severity === 'critical')?.message,
         action: {
           label: 'Ver Alertas',
-          onClick: () => navigateTo('/alerts'),
+          onClick: () => window.location.href = '/alerts',
         },
       });
     } else if (warningCount > 0) {
@@ -231,7 +215,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
         description: bottleneckAlerts[0]?.message,
         action: {
           label: 'Ver Alertas',
-          onClick: () => navigateTo('/alerts'),
+          onClick: () => window.location.href = '/alerts',
         },
       });
     } else {
@@ -247,7 +231,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
         description: 'Redistribuição pode otimizar a produção',
         action: {
           label: 'Ver Sugestões',
-          onClick: () => navigateTo('/alerts'),
+          onClick: () => window.location.href = '/alerts',
         },
       });
     } else {

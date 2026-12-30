@@ -1,4 +1,3 @@
-import { memo } from 'react';
 import { AlertTriangle, Clock, AlertOctagon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -7,7 +6,7 @@ import { useSchedulingConflicts, SchedulingConflict } from '@/hooks/useSchedulin
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
-const ConflictCard = memo(function ConflictCard({ conflict }: { conflict: SchedulingConflict }) {
+const ConflictCard = ({ conflict }: { conflict: SchedulingConflict }) => {
   const isError = conflict.severity === 'error';
   
   return (
@@ -53,25 +52,24 @@ const ConflictCard = memo(function ConflictCard({ conflict }: { conflict: Schedu
       </div>
     </div>
   );
-});
-ConflictCard.displayName = 'ConflictCard';
+};
 
-function ConflictAlertsWidgetComponent() {
+export const ConflictAlertsWidget = () => {
   const { conflicts, hasConflicts, errorCount, warningCount } = useSchedulingConflicts();
 
   return (
     <Card className="bg-card/50 backdrop-blur border-border/50">
       <CardHeader className="pb-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <CardTitle className="text-sm sm:text-base font-semibold flex items-center gap-2">
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-base font-semibold flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 text-yellow-500" />
-            <span className="text-xs sm:text-sm">Conflitos de Agendamento</span>
+            Conflitos de Agendamento
           </CardTitle>
           {hasConflicts && (
-            <div className="flex gap-1 flex-wrap">
+            <div className="flex gap-1">
               {errorCount > 0 && (
                 <Badge variant="destructive" className="text-xs">
-                  {errorCount} crít.
+                  {errorCount} crítico{errorCount > 1 ? 's' : ''}
                 </Badge>
               )}
               {warningCount > 0 && (
@@ -102,7 +100,4 @@ function ConflictAlertsWidgetComponent() {
       </CardContent>
     </Card>
   );
-}
-
-export const ConflictAlertsWidget = memo(ConflictAlertsWidgetComponent);
-ConflictAlertsWidget.displayName = 'ConflictAlertsWidget';
+};
