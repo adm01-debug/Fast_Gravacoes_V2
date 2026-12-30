@@ -1,7 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CodeBlock } from '@/components/ui/code-block';
-import { Trophy, Check, X, Target, Star, Plus, Trash2, Zap } from 'lucide-react';
+import { Trophy, Check, X, Target, Star, Plus, Trash2, Sparkles, Zap } from 'lucide-react';
 
 export function ButtonsSection() {
   return (
@@ -150,7 +150,7 @@ className="gradient-primary-subtle"`}
                       <span className="text-[10px] text-muted-foreground/60">32×32px</span>
                     </div>
                     <div className="flex flex-col items-center gap-2">
-                      <Button size="icon" variant="outline" aria-label={'Exemplo de botão de ícone'}><Star /></Button>
+                      <Button size="icon" variant="outline"><Star /></Button>
                       <span className="text-xs text-muted-foreground">icon</span>
                       <span className="text-[10px] text-muted-foreground/60">40×40px</span>
                     </div>
@@ -164,10 +164,10 @@ className="gradient-primary-subtle"`}
                   {/* Examples with variants */}
                   <div className="flex flex-wrap items-center gap-3">
                     <Button size="icon-sm" variant="gradient"><Plus /></Button>
-                    <Button size="icon" variant="gradient" aria-label={'Adicionar'}><Plus /></Button>
+                    <Button size="icon" variant="gradient"><Plus /></Button>
                     <Button size="icon-lg" variant="gradient"><Plus /></Button>
                     <Button size="icon-sm" variant="destructive"><Trash2 /></Button>
-                    <Button size="icon" variant="destructive" aria-label={'Excluir'}><Trash2 /></Button>
+                    <Button size="icon" variant="destructive"><Trash2 /></Button>
                     <Button size="icon-lg" variant="destructive"><Trash2 /></Button>
                   </div>
 
