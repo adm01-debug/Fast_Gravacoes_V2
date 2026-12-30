@@ -6,8 +6,6 @@ import {
   Plus, Star, Settings2, X, RotateCcw, RefreshCw, GripVertical, Volume2, VolumeX
 } from 'lucide-react';
 import { arrayMove } from '@dnd-kit/sortable';
-import { getPrefetchHandler } from '@/lib/prefetch';
-import { useNavFeedback } from '@/hooks/useNavFeedback';
 import {
   DndContext,
   closestCenter,
@@ -65,8 +63,6 @@ interface SortableFavoriteProps {
   alertCount: number;
   index: number;
   isTriggered: boolean;
-  /** A.18.73: vibra/som no pointerdown, antes da troca de rota. */
-  onNavigate: () => void;
 }
 
 const SortableFavorite = memo(function SortableFavorite({
@@ -75,8 +71,7 @@ const SortableFavorite = memo(function SortableFavorite({
   showBadge,
   alertCount,
   index,
-  isTriggered,
-  onNavigate
+  isTriggered
 }: SortableFavoriteProps) {
   const {
     attributes,
@@ -119,9 +114,9 @@ const SortableFavorite = memo(function SortableFavorite({
           <Button
             asChild
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             className={cn(
-              'rounded-lg relative transition-all duration-500 cursor-grab active:cursor-grabbing',
+              'h-9 w-9 rounded-lg relative transition-all duration-500 cursor-grab active:cursor-grabbing',
               'hover:scale-110 active:scale-90',
               isActive && 'bg-primary/20 text-primary shadow-lg shadow-primary/10 border border-primary/20',
               !isActive && 'hover:bg-muted text-muted-foreground hover:text-foreground'
@@ -129,13 +124,7 @@ const SortableFavorite = memo(function SortableFavorite({
             {...attributes}
             {...listeners}
           >
-            <Link
-              to={fav.href}
-              aria-label={fav.label}
-              onMouseEnter={getPrefetchHandler(fav.href)}
-              onFocus={getPrefetchHandler(fav.href)}
-              onPointerDown={onNavigate}
-            >
+            <Link to={fav.href} aria-label={fav.label}>
               <Icon className="h-4 w-4" />
               {showBadge && (
                 <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-[10px] flex items-center justify-center font-medium">
@@ -179,7 +168,6 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { confirmIfDirty } = useDirtyGuard();
-  const { avancar } = useNavFeedback();
   const [isEditing, setIsEditing] = useState(false);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [triggeredFavId, setTriggeredFavId] = useState<string | null>(null);
@@ -197,9 +185,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
     reorderFavorites,
     maxFavorites,
     isSyncing,
-    isLoading,
-    error: favoritesError,
-    retryLoad: retryFavorites
+    isLoading
   } = useQuickFavorites();
   const alertCount = useAlertCount();
 
@@ -240,8 +226,8 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
 
       oscillator.start(ctx.currentTime);
       oscillator.stop(ctx.currentTime + 0.08);
-    } catch {
-      // Audio indisponivel neste navegador: o atalho segue navegando.
+    } catch (error) {
+      // Silently fail if audio is not available
     }
   }, [soundEnabled]);
 
@@ -351,28 +337,6 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
           </TooltipContent>
         </Tooltip>
       )}
-      {favoritesError ? (
-        // A.18.147: sem leitura nao existe favorito confiavel. Mostrar a lista
-        // padrao aqui fingia que os atalhos da pessoa eram os de fabrica.
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => retryFavorites()}
-              aria-label="Recarregar atalhos"
-              className="h-8 gap-1.5 px-2 text-destructive hover:text-destructive"
-            >
-              <AlertTriangle className="h-3.5 w-3.5" />
-              <span className="text-xs font-medium">Atalhos não carregaram</span>
-              <RefreshCw className="h-3 w-3" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" className="text-xs max-w-56">
-            Falha ao ler seus atalhos. Recarregue antes de editar para não sobrescrever o que está salvo.
-          </TooltipContent>
-        </Tooltip>
-      ) : (
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
@@ -392,7 +356,6 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
               alertCount={alertCount}
               index={index}
               isTriggered={triggeredFavId === fav.id}
-              onNavigate={avancar}
             />
           ))}
         </SortableContext>
@@ -403,7 +366,6 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
           {activeDragFav ? <DragOverlayItem fav={activeDragFav} /> : null}
         </DragOverlay>
       </DndContext>
-      )}
 
       <div className="w-px h-5 bg-border/50 mx-1" />
 
@@ -411,9 +373,9 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
         <PopoverTrigger asChild>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             aria-label="Editar favoritos"
-            className="text-muted-foreground hover:text-foreground"
+            className="h-8 w-8 text-muted-foreground hover:text-foreground"
           >
             <Settings2 className="h-4 w-4" />
           </Button>
@@ -421,7 +383,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
         <PopoverContent align="end" className="w-72 p-3 bg-popover border-border">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="font-medium text-sm">Editar Favoritos</h2>
+              <h4 className="font-medium text-sm">Editar Favoritos</h4>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button
