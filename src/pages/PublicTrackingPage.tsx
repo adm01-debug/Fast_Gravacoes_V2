@@ -22,6 +22,7 @@ import {
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
+import { ProductionPhotos } from '@/components/production/ProductionPhotos';
 import { Skeleton } from '@/components/ui/skeleton';
 
 interface TrackingJob {
@@ -30,6 +31,7 @@ interface TrackingJob {
   status: string;
   product: string | null;
   scheduled_date: string | null;
+  production_photos?: string[] | null;
   shipment?: {
     tracking_code?: string | null;
     status?: string | null;
@@ -287,7 +289,16 @@ export default function PublicTrackingPage() {
                   </div>
                 </div>
 
-
+                {/* Production Photos Evidence */}
+                {job.production_photos && job.production_photos.length > 0 && (
+                  <div className="pt-8 border-t border-border/50">
+                    <ProductionPhotos
+                      photos={job.production_photos}
+                      className="border-none bg-transparent p-0"
+                      emptyMessage={t('tracking.productionEvidence') + ' ' + t('common.none')}
+                    />
+                  </div>
+                )}
               </CardContent>
             </Card>
 
