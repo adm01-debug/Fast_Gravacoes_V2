@@ -1,8 +1,8 @@
 import * as React from "react";
 import { OnboardingTour, useOnboarding } from "@/components/onboarding/OnboardingTour";
-import { CommandPalette } from "@/components/navigation/CommandPalette";
+import { CommandPaletteAdvanced } from "@/components/navigation/CommandPaletteAdvanced";
 import { KeyboardShortcutsProvider } from "@/components/shortcuts/KeyboardShortcuts";
-import { ToastContainer } from "@/components/notifications/ToastWithUndo";
+import { ToastContainer } from "@/features/notifications/components/ToastWithUndo";
 
 interface ProductDesignProviderProps {
   children: React.ReactNode;
@@ -14,12 +14,14 @@ interface ProductDesignProviderProps {
 
 /**
  * ProductDesignProvider - Wraps the app with all Product Design improvements
- * 
+ *
  * Features included:
  * - Onboarding Tour (first-time user experience)
  * - Command Palette (Cmd+K for quick navigation)
  * - Keyboard Shortcuts (vim-like navigation)
  * - Toast with Undo (undoable notifications)
+ *
+ * Note: the floating AI assistant button lives in MainLayout (AssistantButton).
  */
 export function ProductDesignProvider({
   children,
@@ -44,10 +46,11 @@ export function ProductDesignProvider({
       )}
 
       {/* Command Palette (Cmd+K) */}
-      {enableCommandPalette && <CommandPalette />}
+      {enableCommandPalette && <CommandPaletteAdvanced />}
 
       {/* Toast Container for undoable notifications */}
       {enableToastWithUndo && <ToastContainer />}
+
     </>
   );
 
@@ -58,31 +61,3 @@ export function ProductDesignProvider({
 
   return content;
 }
-
-// Export all design improvement components for individual use
-export { OnboardingTour, useOnboarding } from "@/components/onboarding/OnboardingTour";
-export { CommandPalette, CommandPaletteTrigger } from "@/components/navigation/CommandPalette";
-export { FavoriteButton, FavoritesDropdown, useFavorites } from "@/components/navigation/FavoritesManager";
-export { GlobalSearch, CompactSearch } from "@/components/navigation/GlobalSearch";
-export { SwipeActions, SwipeActionPresets } from "@/components/mobile/SwipeActions";
-export { PullToRefresh, MobilePullToRefresh } from "@/components/mobile/PullToRefresh";
-export { EmptyState, EmptyStates } from "@/components/ui/empty-state";
-export { Skeleton, SkeletonCard, SkeletonList, SkeletonTable, SkeletonDashboard, SkeletonChart, SkeletonForm } from "@/components/ui/skeleton-screens";
-export { ToastContainer, toast as toastWithUndo } from "@/components/notifications/ToastWithUndo";
-export { NotificationCenter } from "@/components/notifications/NotificationCenter";
-export { CelebrationOverlay, AnimatedXPBar, MiniCelebration } from "@/components/gamification/CelebrationAnimations";
-export { KeyboardShortcutsProvider, useKeyboardShortcuts, useRegisterShortcut } from "@/components/shortcuts/KeyboardShortcuts";
-export { SessionManagement, ConfirmationDialog } from "@/components/security/SessionManagement";
-export { MultiStepForm, ValidatedInput } from "@/components/forms/MultiStepForm";
-export { EnhancedTable } from "@/components/tables/EnhancedTable";
-export { DashboardCustomizer, useDashboardConfig, AnimatedWidget, DashboardGrid } from "@/components/dashboard/DashboardCustomizer";
-export { useBreakpoint, useDeviceCapabilities, ResponsiveContainer, Show, TouchOptimized, AdaptiveText, AdaptiveGrid, ResponsiveStack, SafeArea, ScrollContainer } from "@/components/responsive/AdaptiveContent";
-export { AIAssistantWidget, AISuggestions } from "@/components/ai/AIAssistantWidget";
-export { LivePresence, CursorPresence, ActivityIndicator, WhosHereBanner, useLivePresence } from "@/components/collaboration/LivePresence";
-export { WorkflowAutomation, AutomationTrigger } from "@/components/automation/WorkflowAutomation";
-export { AutomationBuilder } from "@/components/automation/AutomationBuilder";
-export { ActivityLog, useActivityLog } from "@/components/activity/ActivityLog";
-export { useFocusTrap, SkipToContent, useLiveRegion, AccessibleIconButton, useReducedMotion, useKeyboardNavigation, VisuallyHidden, FocusRing } from "@/components/accessibility/AccessibilityUtils";
-export { useLocale, useNumberFormat, useDateFormat, useListFormat, usePlural, useFileSizeFormat, useDurationFormat, formatPhoneNumber, formatDocument } from "@/lib/formatters";
-export { useOptimisticUpdate } from "@/hooks/useOptimisticUpdates";
-export { default as confetti } from "@/lib/confetti";
