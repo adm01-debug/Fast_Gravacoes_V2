@@ -20,7 +20,10 @@ export const JobQRCode = forwardRef<HTMLDivElement, JobQRCodeProps>(({
   client,
   size = 150
 }, ref) => {
-  const qrValue = `${window.location.origin}/track?q=${orderNumber}`;
+  // `j=` leva o id do job: order_number pode ser compartilhado por vários
+  // jobs, então a etiqueta precisa identificar o job exato. `q=` permanece
+  // para a página pública /track e para QRs antigos já impressos.
+  const qrValue = `${window.location.origin}/track?q=${encodeURIComponent(orderNumber)}&j=${encodeURIComponent(jobId)}`;
 
   const handleDownload = () => {
     const svg = document.getElementById(`qr-${jobId}`);
@@ -93,11 +96,16 @@ export const JobQRCode = forwardRef<HTMLDivElement, JobQRCodeProps>(({
             ${svgData}
             <p style="font-size: 12px; color: #999;">Escaneie para iniciar produção</p>
           </div>
-          <script>window.onload = () => { window.print(); window.close(); }</script>
         </body>
       </html>
     `);
     printWindow.document.close();
+    // A janela herda o CSP do opener, que bloqueia <script> inline —
+    // o print() é disparado daqui, como em LotLabelPrint.
+    setTimeout(() => {
+      printWindow.addEventListener("afterprint", () => printWindow.close(), { once: true });
+      printWindow.print();
+    }, 500);
   };
 
   return (
