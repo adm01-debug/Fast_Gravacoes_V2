@@ -2,7 +2,6 @@ import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { RefreshCw, Check, AlertCircle } from "lucide-react";
 import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
-import { useDevice } from "@/hooks/use-device";
 
 interface PullToRefreshProps {
   onRefresh: () => Promise<void> | void;
@@ -23,8 +22,18 @@ export function PullToRefresh({
     hapticFeedback: true,
   });
 
-  const [refreshState] = React.useState<"idle" | "success" | "error">("idle");
+  const [refreshState, setRefreshState] = React.useState<"idle" | "success" | "error">("idle");
 
+  const handleRefresh = async () => {
+    try {
+      await onRefresh();
+      setRefreshState("success");
+    } catch {
+      setRefreshState("error");
+    } finally {
+      setTimeout(() => setRefreshState("idle"), 1500);
+    }
+  };
 
   const showIndicator = pulling || refreshing || pullDistance > 0;
 
@@ -143,9 +152,23 @@ export function MobilePullToRefresh({
   enableOnDesktop = false,
   ...props
 }: MobilePullToRefreshProps) {
-  const { isTouch, isMobile } = useDevice();
+  const [isMobile, setIsMobile] = React.useState(false);
 
-  if (!(isTouch || isMobile) && !enableOnDesktop) {
+  React.useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(
+        "ontouchstart" in window ||
+          navigator.maxTouchPoints > 0 ||
+          window.innerWidth < 768
+      );
+    };
+
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  if (!isMobile && !enableOnDesktop) {
     return <>{props.children}</>;
   }
 
