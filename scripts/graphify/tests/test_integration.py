@@ -25,7 +25,7 @@ class GraphifyIntegrationTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory(prefix='fast-graphify-test-')
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        self.config = {'version': '0.9.48', 'maxWorkers': 1, 'warnFiles': 500,
+        self.config = {'version': '0.9.115', 'maxWorkers': 1, 'warnFiles': 500,
                        'extensions': ['.ts', '.sql'], 'profiles': {'all': ['src', 'supabase']}}
         self.write('graphify.config.json', json.dumps(self.config))
         self.write('.graphifyignore', '.env*\ngraphify-out/\nnode_modules/\n')
@@ -448,6 +448,14 @@ class GraphifyCliTests(unittest.TestCase):
         code, out = self.run_cli('ratchet', '--profile', 'security')
         self.assertEqual(code, 1, out)
         self.assertIn('perfil all', out)
+
+    def test_ratchet_profile_is_rejected_before_reading_the_snapshot(self):
+        # A.25.25: sem snapshot construido, o perfil errado ainda é o erro que aparece
+        # (antes inventory/check_snapshot rodavam primeiro e o usuário via 'rode graph:build').
+        code, out = self.run_cli('ratchet', '--profile', 'security')
+        self.assertEqual(code, 1, out)
+        self.assertIn('perfil all', out)
+        self.assertNotIn('graph:build', out)
 
     def test_missing_or_malformed_snapshot_gives_actionable_error(self):
         code, out = self.run_cli('check')

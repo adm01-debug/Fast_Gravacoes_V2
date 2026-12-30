@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { CheckCircle2, RefreshCw, Box } from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
 import { cn } from '@/lib/utils';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 
 export function BufferPromotionStatus() {
@@ -40,24 +40,22 @@ export function BufferPromotionStatus() {
               const isHealthy = readyCount >= bufferTarget;
 
               return (
-                <TooltipProvider key={tech.id}>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <div className={cn(
-                        "flex items-center gap-1.5 px-2 py-1 rounded-full border text-[10px] font-bold transition-all",
-                        isHealthy ? "bg-green-500/10 border-green-500/20 text-green-400" : "bg-blue-500/10 border-blue-500/20 text-blue-300"
-                      )}>
-                        <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: tech.color }} />
-                        {tech.short_name}: {readyCount}/{bufferTarget}
-                        {isHealthy ? <CheckCircle2 className="h-2.5 w-2.5" /> : <RefreshCw className={cn("h-2.5 w-2.5", isPromoting && "animate-spin")} />}
-                      </div>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p className="text-xs">{tech.name}</p>
-                      <p className="text-[10px] text-muted-foreground">Status do Buffer: {isHealthy ? 'Saudável' : 'Reabastecendo...'}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                <Tooltip key={tech.id}>
+                  <TooltipTrigger asChild>
+                    <div className={cn(
+                      "flex items-center gap-1.5 px-2 py-1 rounded-full border text-[10px] font-bold transition-all",
+                      isHealthy ? "bg-green-500/10 border-green-500/20 text-green-400" : "bg-blue-500/10 border-blue-500/20 text-blue-300"
+                    )}>
+                      <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: tech.color }} />
+                      {tech.short_name}: {readyCount}/{bufferTarget}
+                      {isHealthy ? <CheckCircle2 className="h-2.5 w-2.5" /> : <RefreshCw className={cn("h-2.5 w-2.5", isPromoting && "animate-spin")} />}
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="text-xs">{tech.name}</p>
+                    <p className="text-[10px] text-muted-foreground">Status do Buffer: {isHealthy ? 'Saudável' : 'Reabastecendo...'}</p>
+                  </TooltipContent>
+                </Tooltip>
               );
             })}
           </div>

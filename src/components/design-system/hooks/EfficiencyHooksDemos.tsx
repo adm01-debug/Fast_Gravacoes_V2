@@ -57,6 +57,7 @@ await applySuggestion(suggestion);`}
               variant={applied.includes(s.job) ? "ghost" : "outline"}
               onClick={() => apply(s.job)}
               disabled={applying === s.job || applied.includes(s.job)}
+              aria-label={applying === s.job ? 'Aplicando' : applied.includes(s.job) ? 'Aplicado' : undefined}
             >
               {applying === s.job ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
