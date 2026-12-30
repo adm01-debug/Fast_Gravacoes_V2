@@ -4,11 +4,30 @@ import { MemoryRouter } from 'react-router-dom';
 import { ChatArea } from './ChatArea';
 import type { TechnicalMessage } from '@/hooks/useTechnicalConversations';
 
+// O ChatArea alimenta o apply de parametros com as OS abertas (useJobs).
+vi.mock('@/features/jobs/hooks/useJobs', () => ({
+  useJobs: () => ({ data: [], isLoading: false, error: null }),
+}));
 vi.mock('./FileAnalyzer', () => ({ FileAnalyzer: () => <div /> }));
 vi.mock('./ChatMessage', () => ({
   ChatMessage: ({ content }: { content: string }) => <div>{content}</div>,
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+// jsPDF real depende de canvas/medidas que o jsdom não tem; o teste verifica
+// que o clique chega até ele, não o layout do PDF.
+vi.mock('jspdf', () => ({
+  default: vi.fn(function () {
+    return {
+      setFontSize: vi.fn(),
+      setTextColor: vi.fn(),
+      setFont: vi.fn(),
+      text: vi.fn(),
+      addPage: vi.fn(),
+      save: vi.fn(),
+      splitTextToSize: vi.fn((t: string) => [t]),
+    };
+  }),
+}));
 
 const MENSAGENS: TechnicalMessage[] = [
   { id: 'm1', conversation_id: 'c1', role: 'user', content: 'Qual a potência para aço?', created_at: '2026-01-01T00:00:00Z' },
@@ -53,9 +72,13 @@ describe('ChatArea — barra de ações (etapa 084)', () => {
     fireEvent.click(screen.getByRole('button', { name: /copiar tudo/i }));
 
     await waitFor(() => expect(escrever).toHaveBeenCalledTimes(1));
-    expect(escrever.mock.calls[0][0]).toBe(
-      'Você: Qual a potência para aço?\n\nAssistente: Comece com 70% e ajuste.',
-    );
+    // Cada parte sai com quem falou e a data, que e como o time cola o
+    // historico num chamado.
+    const copiado = escrever.mock.calls[0][0] as string;
+    expect(copiado).toContain('Comece com 70% e ajuste.');
+    expect(copiado).toMatch(/^USU.*RIO \(/);
+    expect(copiado).toContain('ASSISTENTE (');
+    expect(copiado).toContain('---');
   });
 
   it('sem mensagens, o botão de copiar fica desabilitado', () => {
@@ -65,10 +88,44 @@ describe('ChatArea — barra de ações (etapa 084)', () => {
     if (botao) expect(botao).toBeDisabled();
   });
 
-  it('os botões que não faziam nada saíram da tela', () => {
-    renderChat();
+  it('o microfone e o "Gerar PDF Técnico" existem e têm ação real', async () => {
+    const { default: jsPDF } = await import('jspdf');
+    // jsdom não tem Web Speech API: declaramos suporte para conferir que o
+    // microfone aparece quando o navegador pode de fato ouvir.
+    vi.stubGlobal(
+      'SpeechRecognition',
+      class {
+        continuous = false;
+        interimResults = false;
+        lang = '';
+        onresult = null;
+        onerror = null;
+        onend = null;
+        start() {}
+        stop() {}
+      },
+    );
+    try {
+      renderChat();
 
-    expect(screen.queryByRole('button', { name: /gerar pdf/i })).toBeNull();
-    expect(screen.queryByTitle(/entrada por voz/i)).toBeNull();
+      const pdf = screen.getByRole('button', { name: /gerar pdf/i });
+      expect(pdf).toBeEnabled();
+      fireEvent.click(pdf);
+      await waitFor(() => expect(vi.mocked(jsPDF)).toHaveBeenCalled());
+
+      expect(screen.queryByLabelText(/entrada por voz/i)).not.toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('sem suporte do navegador, o microfone avisa em vez de sumir', async () => {
+    const { toast } = await import('sonner');
+    renderChat();
+    const mic = screen.getByLabelText(/entrada por voz/i);
+    fireEvent.click(mic);
+    // O botao continua visivel: sumir sem explicacao fazia o operador achar
+    // que o recurso nao existia. O clique diz o que falta.
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/n.o tem reconhecimento de voz/i)));
   });
 });

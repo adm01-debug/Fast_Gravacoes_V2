@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { MobileHeader, MobileHeaderSpacer } from "@/components/navigation/MobileHeader";
 import { cn } from "@/lib/utils";
 import { useSmartBack } from "@/hooks/use-smart-back";
+import { trackNav404 } from "@/lib/navTelemetry";
+import { SkipLinks } from "@/components/accessibility";
 
 // Popular pages for suggestions
 const popularPages = [
@@ -56,6 +58,9 @@ const NotFound = () => {
   useEffect(() => {
     // Update document title
     document.title = 'Página não encontrada | FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO';
+    // A.23.21: link quebrado/e-mail antigo tem de aparecer no Sentry, não só
+    // no console de quem abriu.
+    trackNav404(location.pathname);
   }, [location.pathname]);
 
   const { goBack } = useSmartBack();
@@ -73,6 +78,8 @@ const NotFound = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* A.18.90: 404 tambem fica fora do MainLayout (rota publica). */}
+      <SkipLinks links={[{ id: 'skip-main', label: 'Ir para o conteúdo da página', target: '#main-content' }]} />
       {/* Mobile Header */}
       <MobileHeader
         title="Página não encontrada"
@@ -81,7 +88,7 @@ const NotFound = () => {
       />
       <MobileHeaderSpacer />
 
-      <div className="flex min-h-[calc(100vh-56px)] items-center justify-center p-4">
+      <div id="main-content" tabIndex={-1} className="flex min-h-[calc(100vh-56px)] items-center justify-center p-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

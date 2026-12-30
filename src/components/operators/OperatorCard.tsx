@@ -41,7 +41,7 @@ interface OperatorCardProps {
 export function OperatorCard({ operator, index, assignedMachines, isOnline, lastSeen, mfa, onOpenDetails, onOpenSkills, onOpenEdit, onOpenAssignment, onShowQR, onToggle, onRemove }: OperatorCardProps) {
   return (
     <div
-
+                    data-focus-id={operator.user_id}
                     className={`flex items-center gap-4 p-4 rounded-lg border border-border/50 bg-card/50 hover:bg-accent/5 transition-colors animate-fade-in ${
                       !operator.is_active ? 'opacity-60' : ''
                     }`}
