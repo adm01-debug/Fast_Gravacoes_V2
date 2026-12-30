@@ -145,30 +145,17 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, shimmer, asChild = false, children, ...props }, ref) => {
-    const { triggerRipple, RippleContainer } = useRipple({
-      color: variant === 'default' ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.1)'
-    });
     const Comp = asChild ? Slot : "button";
-
-    const handleMouseDown = (e: React.MouseEvent<HTMLButtonElement>) => {
-      triggerRipple(e);
-      props.onMouseDown?.(e);
-    };
-
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size, shimmer, className }), "relative overflow-hidden")}
+        className={cn(buttonVariants({ variant, size, shimmer, className }))}
         ref={ref}
-        onMouseDown={handleMouseDown}
         {...props}
       >
-        <span className="relative z-10 flex items-center justify-center gap-2">
-          {children}
-        </span>
-        <RippleContainer />
+        {children}
         {shimmer && (
           <span
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full animate-[shimmer-btn_2s_infinite] z-0"
+            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full animate-[shimmer-btn_2s_infinite]"
             aria-hidden="true"
           />
         )}

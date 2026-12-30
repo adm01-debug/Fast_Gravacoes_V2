@@ -18,15 +18,13 @@ import {
   ArrowRightLeft,
   Download,
   X,
-  ChevronRight,
-  ArrowLeft
+  ChevronRight
 } from 'lucide-react';
-import { SoundFeedback } from '@/lib/soundFeedback';
 import { cn } from '@/lib/utils';
 import { useDevice } from '@/hooks/use-device';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import { useAlertCount } from '@/hooks/useAlertCount';
-import { useNotifications } from '@/features/notifications';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -107,7 +105,6 @@ const MobileNavButton = memo(function MobileNavButton({
 
   const handleClick = useCallback(() => {
     onHaptic();
-    SoundFeedback.navForward();
     onClick();
   }, [onHaptic, onClick]);
 
@@ -354,28 +351,6 @@ export function MobileNavigation() {
       aria-label="Navegação principal mobile"
     >
       <div className="flex items-stretch justify-around max-w-md mx-auto h-16">
-        {/* Dynamic Back Button for Mobile Nav Bar */}
-        <AnimatePresence>
-          {location.pathname !== '/' && location.pathname !== '/operator' && location.pathname !== '/auth' && (
-            <motion.div
-              initial={{ width: 0, opacity: 0 }}
-              animate={{ width: 'auto', opacity: 1 }}
-              exit={{ width: 0, opacity: 0 }}
-              className="flex-1 flex overflow-hidden"
-            >
-              <MobileNavButton
-                item={{ id: 'back', icon: ArrowLeft, label: 'Voltar', href: '#' }}
-                isActive={false}
-                onClick={() => {
-                  SoundFeedback.navBack();
-                  navigate(-1);
-                }}
-                onHaptic={() => trigger('light')}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
         {primaryItems.map((item) => {
           let badge = undefined;
           if (item.id === 'alerts') badge = alertCount;

@@ -7,16 +7,16 @@ import { ThemeToggle } from './ThemeToggle';
 import { OfflineStatusBanner } from '../offline/OfflineStatusBanner';
 import { SkipLinks, MainContent } from '../accessibility';
 import { NetworkStatusIndicator } from '@/hooks/useNetworkStatus';
-import { SessionProvider } from '@/features/auth';
+import { SessionProvider } from '@/hooks/useSessionTimeout';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { useNotifications } from '@/features/notifications';
+import { useNotifications } from '@/hooks/useNotifications';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 
 // Lazy-load non-critical layout components
 const AssistantButton = lazy(() => import('../assistant/AssistantButton').then(m => ({ default: m.AssistantButton })));
-const NotificationIntegrator = lazy(() => import('@/features/notifications').then(m => ({ default: m.NotificationIntegrator })));
+const NotificationIntegrator = lazy(() => import('../notifications/NotificationIntegrator').then(m => ({ default: m.NotificationIntegrator })));
 const RealtimeIndicator = lazy(() => import('../dashboard/RealtimeIndicator').then(m => ({ default: m.RealtimeIndicator })));
 const OperatorMachinesIndicator = lazy(() => import('./OperatorMachinesIndicator').then(m => ({ default: m.OperatorMachinesIndicator })));
 const QuickFavoritesBar = lazy(() => import('./QuickFavoritesBar').then(m => ({ default: m.QuickFavoritesBar })));
@@ -27,8 +27,6 @@ const CommandPaletteAdvanced = lazy(() => import('../navigation/CommandPaletteAd
 const SystemOnboarding = lazy(() => import('../onboarding/SystemOnboarding').then(m => ({ default: m.SystemOnboarding })));
 const Breadcrumbs = lazy(() => import('../navigation/Breadcrumbs').then(m => ({ default: m.Breadcrumbs })));
 const BackButton = lazy(() => import('../navigation/BackButton').then(m => ({ default: m.BackButton })));
-const SwipeIndicator = lazy(() => import('../navigation/SwipeIndicator').then(m => ({ default: m.SwipeIndicator })));
-const TopProgressBar = lazy(() => import('../navigation/TopProgressBar').then(m => ({ default: m.TopProgressBar })));
 
 
 
@@ -80,9 +78,6 @@ export function MainLayout({ children }: MainLayoutProps) {
       <div className="flex h-screen w-full bg-background overflow-hidden">
         {/* Skip Links for Accessibility */}
         <SkipLinks />
-        <Suspense fallback={null}>
-          <TopProgressBar />
-        </Suspense>
 
         {/* Sidebar - hidden on mobile, shown on tablet+ */}
         <AppSidebar />
@@ -91,15 +86,11 @@ export function MainLayout({ children }: MainLayoutProps) {
           ref={swipeRef as React.RefObject<HTMLDivElement>}
           className={cn(
             "flex-1 flex flex-col overflow-y-auto overflow-x-hidden relative",
-            "h-full scrollbar-thin outline-none"
+            "h-full scrollbar-thin"
           )}
-          id="main-content-scroll"
         >
 
           <OfflineStatusBanner />
-          <Suspense fallback={null}>
-            <SwipeIndicator />
-          </Suspense>
 
           {/* Desktop top bar */}
           <div className="fixed top-4 right-4 z-40 hidden md:flex items-center gap-2" role="toolbar" aria-label="Ações rápidas">
@@ -170,9 +161,8 @@ export function MainLayout({ children }: MainLayoutProps) {
             "transition-all duration-300"
           )}>
 
-            {/* Global Navigation Header - Only show when not on home page or auth pages */}
-            {!['/', '/auth', '/reset-password', '/install', '/track'].includes(location.pathname) && (
-              <header className="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 no-export border-b border-border/10 pb-6">
+            {/* Global Navigation Header - Only show when not on home page or root-level dashboard */}
+            <header className="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 no-export border-b border-border/10 pb-6">
               <div className="flex items-center gap-4">
                 <Suspense fallback={null}>
                   <BackButton className="shadow-sm" />
@@ -198,7 +188,6 @@ export function MainLayout({ children }: MainLayoutProps) {
                 </Suspense>
               </div>
             </header>
-            )}
 
 
             {/* Render direct children as PageTransition is handled in AppRoutes for better SPA experience */}
