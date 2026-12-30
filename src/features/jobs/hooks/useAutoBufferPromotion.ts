@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useBusinessConfig } from '@/features/admin';
+import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
 import { toast } from 'sonner';
 
 export interface BufferPromotionResult {
