@@ -1,19 +1,19 @@
-import { useMTBFMTTR } from '@/features/production';
-import { Card, CardContent } from '@/components/ui/card';
+import { useMTBFMTTR } from '@/hooks/useMTBFMTTR';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Clock, Activity, AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react';
+import { Clock, Wrench, Activity, AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip as RechartsTooltip,
+import { 
+  BarChart, 
+  Bar, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip as RechartsTooltip, 
   ResponsiveContainer,
   Cell
-} from '@/lib/recharts';
+} from 'recharts';
 
 interface MachineReliabilityTabProps {
   machineId: string;
@@ -21,7 +21,7 @@ interface MachineReliabilityTabProps {
 
 export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps) {
   const { metrics, isLoading } = useMTBFMTTR(90); // Last 90 days
-
+  
   const machineMetrics = metrics.find(m => m.machineId === machineId);
 
   if (isLoading) {
@@ -52,11 +52,11 @@ export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps)
 
   const getScoreColor = (score: string) => {
     switch (score) {
-      case 'excellent': return 'text-indicator-success bg-indicator-success/10';
-      case 'good': return 'text-indicator-info bg-indicator-info/10';
-      case 'moderate': return 'text-indicator-warning bg-indicator-warning/10';
-      case 'poor': return 'text-priority-high bg-priority-high/10';
-      case 'critical': return 'text-indicator-danger bg-indicator-danger/10';
+      case 'excellent': return 'text-success bg-success/10';
+      case 'good': return 'text-blue-500 bg-blue-500/10';
+      case 'moderate': return 'text-yellow-500 bg-yellow-500/10';
+      case 'poor': return 'text-orange-500 bg-orange-500/10';
+      case 'critical': return 'text-destructive bg-destructive/10';
       default: return 'text-muted-foreground bg-muted';
     }
   };
@@ -95,7 +95,7 @@ export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps)
         <Card className="bg-secondary/20 border-none shadow-none">
           <CardContent className="pt-6">
             <div className="flex flex-col items-center text-center space-y-2">
-              <div className="p-2 rounded-full bg-indicator-info/10 text-indicator-info">
+              <div className="p-2 rounded-full bg-blue-500/10 text-blue-500">
                 <Clock className="h-5 w-5" />
               </div>
               <div className="space-y-0.5">
@@ -110,7 +110,7 @@ export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps)
         <Card className="bg-secondary/20 border-none shadow-none">
           <CardContent className="pt-6">
             <div className="flex flex-col items-center text-center space-y-2">
-              <div className="p-2 rounded-full bg-indicator-danger/10 text-indicator-danger">
+              <div className="p-2 rounded-full bg-red-500/10 text-red-500">
                 <TrendingUp className="h-5 w-5" />
               </div>
               <div className="space-y-0.5">
@@ -152,14 +152,14 @@ export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps)
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3 rounded-lg bg-secondary/30 border border-border/30">
               <div className="flex items-center gap-3">
-                <AlertTriangle className="h-4 w-4 text-indicator-warning" />
+                <AlertTriangle className="h-4 w-4 text-yellow-500" />
                 <span className="text-sm">Total de Falhas</span>
               </div>
               <span className="font-bold">{machineMetrics.totalFailures}</span>
             </div>
             <div className="flex items-center justify-between p-3 rounded-lg bg-secondary/30 border border-border/30">
               <div className="flex items-center gap-3">
-                <Clock className="h-4 w-4 text-indicator-info" />
+                <Clock className="h-4 w-4 text-blue-500" />
                 <span className="text-sm">Tempo Total em Reparo</span>
               </div>
               <span className="font-bold">{machineMetrics.totalRepairTime} min</span>
@@ -171,7 +171,7 @@ export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps)
                   <span className="text-sm">Última Falha</span>
                 </div>
                 <span className="text-xs text-muted-foreground">
-                  {new Date(machineMetrics.lastFailure).toLocaleDateString('pt-BR')}
+                  {new Date(machineMetrics.lastFailure).toLocaleDateString()}
                 </span>
               </div>
             )}
@@ -184,7 +184,7 @@ export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps)
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.1)" />
               <XAxis dataKey="name" fontSize={10} axisLine={false} tickLine={false} />
               <YAxis fontSize={10} axisLine={false} tickLine={false} />
-              <RechartsTooltip
+              <RechartsTooltip 
                 contentStyle={{ backgroundColor: '#1f2937', border: 'none', borderRadius: '8px', fontSize: '12px' }}
                 cursor={{ fill: 'rgba(255,255,255,0.05)' }}
               />
@@ -196,28 +196,6 @@ export function MachineReliabilityTab({ machineId }: MachineReliabilityTabProps)
             </BarChart>
           </ResponsiveContainer>
         </div>
-        {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
-        <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-          <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-            Ver dados em tabela
-          </summary>
-          <div className="overflow-x-auto px-3 pb-3">
-            <table className="w-full text-[10px]">
-              <caption className="sr-only">Indicadores de confiabilidade da maquina</caption>
-              <thead>
-                <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Indicador</th><th scope="col" className="py-1 text-right">Valor</th></tr>
-              </thead>
-              <tbody>
-          {(chartData || []).map((d, i) => (
-            <tr key={`tab-${i}`} className="border-t border-white/5">
-              <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
-            <td className="py-1 text-right">{d.value}</td>
-            </tr>
-          ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
       </div>
     </div>
   );
