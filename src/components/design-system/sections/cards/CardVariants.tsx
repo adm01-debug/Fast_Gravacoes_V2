@@ -36,7 +36,7 @@ export function CardVariants() {
           </Card>
         </div>
         <div className="space-y-3 pt-4 border-t border-border">
-          <h5 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h5>
+          <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Exemplos de Código</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             <CodeBlock code={'<Card variant="default">...</Card>'} label="Default" />
             <CodeBlock code={'<Card variant="elevated">...</Card>'} label="Elevated" />
