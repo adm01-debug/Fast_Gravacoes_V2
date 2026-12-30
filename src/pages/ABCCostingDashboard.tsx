@@ -1,3 +1,4 @@
+import { Helmet } from 'react-helmet-async';
 import { useState } from 'react';
 import { Calculator, DollarSign, TrendingUp, Package, RotateCcw, Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -11,20 +12,14 @@ import { ABCTechniqueChart } from '@/components/abc/ABCTechniqueChart';
 import { ABCCostBreakdownChart } from '@/components/abc/ABCCostBreakdownChart';
 import { ABCJobCostsTable } from '@/components/abc/ABCJobCostsTable';
 import { ABCActivityRatesCard } from '@/components/abc/ABCActivityRatesCard';
-// Conflito aditivo: o diálogo de catálogo (atividades + pools) vem da #540 e o
-// card de atividades na aba Configuração, da #568. Os dois ficam — só o diálogo
-// gerencia pool de custo, e o card é o que o teste da #568 exige na aba.
 import { ABCCatalogManagerDialog } from '@/components/abc/ABCCatalogManagerDialog';
-import { ABCActivitiesCard } from '@/components/abc/ABCActivitiesCard';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { AIFinancialAdvisor } from '@/components/abc/AIFinancialAdvisor';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { EmptyState } from '@/components/ui/empty-state';
-import { usePageTitle } from '@/hooks/usePageTitle';
 
 
 export default function ABCCostingDashboard() {
-  usePageTitle("FAST GRAVAÇÕES | Financial Intelligence");
   const {
     activities,
     costPools,
@@ -94,6 +89,10 @@ export default function ABCCostingDashboard() {
 
   return (
     <MainLayout>
+      <Helmet>
+        <title>FAST GRAVAÇÕES | Financial Intelligence</title>
+      </Helmet>
+
       <div className="space-y-6">
         <Breadcrumbs />
 
@@ -228,14 +227,6 @@ export default function ABCCostingDashboard() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <ABCActivitiesCard
-                activities={activities}
-                techniques={techniques}
-                onCreate={(input) => createActivity.mutate(input)}
-                onUpdate={(input) => updateActivity.mutate(input)}
-                onDeactivate={(id) => deactivateActivity.mutate(id)}
-                isSaving={createActivity.isPending || updateActivity.isPending}
-              />
               <ABCActivityRatesCard
                 activities={activities}
                 costPools={costPools}

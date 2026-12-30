@@ -115,19 +115,14 @@ export function useOperatorGoals() {
   // Update goal mutation
   const updateGoalMutation = useMutation({
     mutationFn: async ({ id, ...updates }: Partial<OperatorGoal> & { id: string }) => {
-      // UPDATE escondido pela policy de coordenador volta sem erro e sem linha:
-      // sem conferir a linha afetada, a tela confirmaria uma correcao que nao houve.
       const { data, error } = await supabase
         .from('operator_goals')
         .update(updates)
         .eq('id', id)
-        .select('id')
-        .maybeSingle();
+        .select()
+        .single();
 
       if (error) throw error;
-      if (!data) {
-        throw new Error('Nenhuma meta foi alterada. Verifique sua permissão (coordenador).');
-      }
       return data;
     },
     onSuccess: () => {
@@ -142,19 +137,12 @@ export function useOperatorGoals() {
   // Delete goal mutation
   const deleteGoalMutation = useMutation({
     mutationFn: async (id: string) => {
-      // DELETE barrado por RLS (so coordenador gerencia operator_goals) volta 204 com
-      // zero linhas, nao erro: sem o .select('id') o toast dizia "removida com sucesso"
-      // e a meta continuava na tela depois do refetch.
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('operator_goals')
         .delete()
-        .eq('id', id)
-        .select('id');
+        .eq('id', id);
 
       if (error) throw error;
-      if (!data || data.length === 0) {
-        throw new Error('Nenhuma meta foi removida — você não tem permissão para excluir metas de operador.');
-      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['operator-goals'] });
