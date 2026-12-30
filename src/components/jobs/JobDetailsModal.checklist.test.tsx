@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 
 vi.mock('react-i18next', () => ({
@@ -125,9 +126,11 @@ function renderModal(job: Record<string, unknown>, onStatusChange = vi.fn()) {
   const linha = { ...baseJob, ...job };
   client.setQueryData([QUERY_KEYS.JOBS, 'byId', linha.id], linha);
   const { rerender } = render(
-    <QueryClientProvider client={client}>
+    <MemoryRouter>
+      <QueryClientProvider client={client}>
       <JobDetailsModal job={linha as never} open onOpenChange={vi.fn()} onStatusChange={onStatusChange} />
-    </QueryClientProvider>,
+    </QueryClientProvider>
+    </MemoryRouter>,
   );
   return { onStatusChange, rerender };
 }

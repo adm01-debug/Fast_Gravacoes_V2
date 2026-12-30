@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { intervaloAuto } from '@/lib/queryConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -7,7 +8,7 @@ import { ptBR } from 'date-fns/locale';
 import { Clock, Search, RefreshCw, AlertCircle, PlayCircle, BarChart3, BellRing } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -31,7 +32,7 @@ export function TPMNotificationQueue() {
       if (error) throw error;
       return data;
     },
-    refetchInterval: 30000
+    refetchInterval: () => intervaloAuto(30_000)
   });
 
   const retryMutation = useMutation({
@@ -148,20 +149,20 @@ export function TPMNotificationQueue() {
         <Button variant="outline" size="sm" onClick={() => queryClient.invalidateQueries({ queryKey: ['tpm-notification-queue'] })}>
           <RefreshCw className="h-4 w-4 mr-2" /> Atualizar
         </Button>
-        <Button
+        <LoadingButton
           variant="default"
           size="sm"
           onClick={() => checkNowMutation.mutate()}
-          disabled={checkNowMutation.isPending}
+          isLoading={checkNowMutation.isPending}
           title="Verifica agora os prazos de manutenção e enfileira os avisos (o agendador faz isso de hora em hora)"
         >
           <BellRing className="h-4 w-4 mr-2" />
           {checkNowMutation.isPending ? 'Verificando...' : 'Verificar prazos agora'}
-        </Button>
+        </LoadingButton>
       </div>
 
       <div className="rounded-md border bg-card">
-        <Table>
+        <Table caption="Fila de notificacoes TPM">
           <TableHeader>
             <TableRow>
               <TableHead>Criação</TableHead>
