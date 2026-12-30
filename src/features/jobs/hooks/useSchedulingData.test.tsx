@@ -166,6 +166,7 @@ describe('useSchedulingData', () => {
       { id: 'j6', status: 'scheduled', scheduled_date: yesterday, quantity: 1, lost_pieces: 0 },
       { id: 'j7', status: 'paused', scheduled_date: yesterday, quantity: 1, lost_pieces: 0 },
       { id: 'j8', status: 'rework', scheduled_date: yesterday, quantity: 1, lost_pieces: 0 },
+      // Etapa 109: 'buffer' saiu dos contadores — a OS legada entra só no total.
       { id: 'j9', status: 'buffer', scheduled_date: yesterday, quantity: 1, lost_pieces: 0 },
     ]);
     const { result } = renderScheduling();
@@ -181,7 +182,7 @@ describe('useSchedulingData', () => {
     expect(stats.scheduled).toBe(1);
     expect(stats.paused).toBe(1);
     expect(stats.rework).toBe(1);
-    expect(stats.buffer).toBe(1);
+    expect(stats).not.toHaveProperty('buffer');
     expect(stats.totalPieces).toBe(25);
     expect(stats.completedPieces).toBe(10);
     expect(stats.lostPieces).toBe(3);
