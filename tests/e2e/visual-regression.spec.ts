@@ -32,6 +32,9 @@ test.describe('Regressão Visual', () => {
     // resultado diferente a cada run. .catch() é tolerante a esse toast não
     // aparecer (login sem MFA, cópia mudar) — nesse caso o locator já
     // resolve "hidden" de imediato.
+    await page.waitForTimeout(18000);
+    const _t = await page.locator('[data-sonner-toast]').count();
+    console.log('DIAG toasts no momento do snapshot:', _t);
     await page.getByText('Autenticação confirmada!').waitFor({ state: 'hidden', timeout: 6_000 }).catch(() => {});
 
     // Esperar carregamento de dados assíncronos (React Query) antes do
