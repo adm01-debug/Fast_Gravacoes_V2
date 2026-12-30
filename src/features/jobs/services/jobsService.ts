@@ -1,9 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
-import { logger } from '@/lib/logger';
 import { jobSchema, JobStatus, JobPriority } from '../types/job.schema';
-import { assertTransition } from './jobStateMachine';
-import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
 
 export type { JobStatus, JobPriority };
 
@@ -34,16 +31,16 @@ export const jobsService = {
     }
     
     const { data, error } = await query.order('created_at', { ascending: false });
-    // Propagate the error instead of silently returning an empty list. Swallowing
-    // it here made connectivity/RLS failures indistinguishable from "no jobs" in
-    // the UI; callers (React Query) already handle thrown errors and surface them.
-    if (error) throw error;
-
+    if (error) {
+      console.error('Failed to fetch jobs:', error);
+      return [];
+    }
+    
     // Runtime validation with Schema fallback
     return (data || []).map(row => {
       const result = jobSchema.safeParse(row);
       if (!result.success) {
-        logger.warn(`Job validation failed for ID ${row.id}`, result.error.format(), 'jobsService');
+        console.warn(`Job validation failed for ID ${row.id}:`, result.error.format());
         return row as unknown as JobWithRelations;
       }
       return result.data as unknown as JobWithRelations;
@@ -68,44 +65,18 @@ export const jobsService = {
     return data as unknown as Job;
   },
 
-  async updateStatus(id: string, status: JobStatus, cancelReason?: string): Promise<Job> {
-    const [{ data: { user } }, { data: current, error: fetchErr }] = await Promise.all([
-      supabase.auth.getUser(),
-      supabase.from('jobs').select('status, actual_start_time, actual_end_time, operator_id').eq('id', id).single(),
-    ]);
-    if (fetchErr) throw fetchErr;
-
-    assertTransition(current.status as JobStatus, status);
-
-    const updateData: JobUpdate = {
-      status,
-      updated_at: new Date().toISOString()
+  async updateStatus(id: string, status: JobStatus): Promise<Job> {
+    const { data: { user } } = await supabase.auth.getUser();
+    const updateData: JobUpdate = { 
+      status, 
+      updated_at: new Date().toISOString() 
     };
 
-    if (status === 'cancelled') {
-      // O trigger trg_validate_job_cancel_reason recusa cancelamento sem
-      // motivo; a tela precisa barrar antes de chegar no banco.
-      const reason = cancelReason?.trim();
-      if (!reason) throw new Error('Informe o motivo do cancelamento.');
-      if (reason.length > 2000) throw new Error('O motivo do cancelamento deve ter no máximo 2000 caracteres.');
-      updateData.cancel_reason = reason;
-    }
-
     if (status === 'production') {
-      // Retomada (paused/delayed/rework → production) preserva o início
-      // original — só carimba quando o job nunca iniciou.
-      if (!current.actual_start_time) updateData.actual_start_time = new Date().toISOString();
-      // Só atribui operador no primeiro início — retomada por
-      // coordenador/manager não pode roubar a produção do operador
-      // que executou o job.
-      if (user && !current.operator_id) updateData.operator_id = user.id;
+      updateData.actual_start_time = new Date().toISOString();
+      if (user) updateData.operator_id = user.id;
     } else if (status === 'finished') {
-      // Retorno direto packaging → finished preserva o fim real de produção
-      // (a embalagem não reabre o ciclo). Retrabalho (rework → production →
-      // finished) é conclusão nova: carimba o horário atual.
-      if (!(current.status === 'packaging' && current.actual_end_time)) {
-        updateData.actual_end_time = new Date().toISOString();
-      }
+      updateData.actual_end_time = new Date().toISOString();
     }
 
     const job = await this.update(id, updateData);
@@ -117,12 +88,21 @@ export const jobsService = {
   },
 
   async syncToBitrix24(jobId: string, status: JobStatus) {
-    edgeFunctionFetch('bitrix24-sync?action=push', {
-      method: 'POST',
-      body: JSON.stringify({ jobId, status }),
-    }).catch((err: unknown) => {
-      logger.warn('Bitrix24 sync failed (non-critical)', { jobId, status, error: String(err) }, 'jobsService');
-    });
+    try {
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+      if (projectId) {
+        fetch(`https://${projectId}.supabase.co/functions/v1/bitrix24-sync?action=push`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          },
+          body: JSON.stringify({ jobId, status })
+        }).catch(() => { /* fire and forget */ });
+      }
+    } catch (e) {
+      // Ignore errors in fire-and-forget sync
+    }
   },
 
   async delete(id: string): Promise<void> {
