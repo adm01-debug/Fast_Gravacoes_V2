@@ -9,7 +9,6 @@ import { logger } from '@/lib/logger';
 import { downloadWorkbook, type Cell } from '@/lib/excel';
 import { calculateRealOEE } from '@/features/production/services/oeeCalculations';
 import { operatingWindowMinutes } from '@/lib/businessHours';
-import { fetchAllRows } from '@/lib/fetchAllRows';
 import {
   extrairConsumiveis,
   niveisDeConsumiveis,
@@ -17,29 +16,9 @@ import {
   type StockItemLike,
 } from '@/features/production/lib/studioConsumables';
 import { STUDIOS } from '@/features/analytics/constants/oee';
-import { shiftOfHour } from '@/hooks/shift-handover/shiftSchedule';
-import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
+import { normalizeShiftSchedule, shiftOfHour } from '@/hooks/shift-handover/shiftSchedule';
 
 const SP_TIMEZONE = 'America/Sao_Paulo';
-
-/**
- * A.4.52 - heuristica de saude: sem falha corretiva a maquina e 100% saudavel;
- * cada falha no periodo custa 15 pontos; uma hora de reparo custa 5 pontos
- * (MTTR >= 20h zera). O OEE continua sendo OEE - antes o cartao repetia o OEE
- * chamando de saude, o que escondia maquina que falha mas produz.
- */
-const PENALIDADE_POR_FALHA = 15;
-const PENALIDADE_POR_HORA_REPARO = 5;
-
-export function saudeDaMaquina(
-  m: Pick<StudioHealthMetrics, 'falhasCorretivas' | 'mttrHoras'>,
-): number {
-  const bruto =
-    100 -
-    m.falhasCorretivas * PENALIDADE_POR_FALHA -
-    (m.mttrHoras ?? 0) * PENALIDADE_POR_HORA_REPARO;
-  return Math.round(Math.max(0, Math.min(100, bruto)));
-}
 
 // Data validation helpers
 function isValidDate(dateStr: string | null | undefined): dateStr is string {
@@ -52,61 +31,6 @@ function isValidDate(dateStr: string | null | undefined): dateStr is string {
   }
 }
 
-
-export interface LinhaSaudeMaquina {
-  machine_id: string;
-  period_start: string;
-  period_end: string;
-  calculated_at: string;
-  maintenance_count: number | null;
-  corrective_maintenance_count: number | null;
-  avg_time_between_failures: number | null;
-  avg_repair_time: number | null;
-}
-
-/**
- * Consolida o retrato mais recente de cada maquina do estudio. Devolve `null`
- * quando nenhuma maquina tem metrica - a tela mostra "sem leitura" em vez de
- * um numero inventado.
- */
-export function saudeDoEstudio(
-  linhas: LinhaSaudeMaquina[],
-): { score: number; metrics: StudioHealthMetrics } | null {
-  if (linhas.length === 0) return null;
-  const notas: number[] = [];
-  let falhas = 0;
-  let manutencoes = 0;
-  const mtbfs: number[] = [];
-  const mttrs: number[] = [];
-  for (const l of linhas) {
-    const falhasCorretivas = sanitizeNumber(l.corrective_maintenance_count ?? 0);
-    const mttrHoras =
-      typeof l.avg_repair_time === 'number' && Number.isFinite(l.avg_repair_time)
-        ? Math.max(0, l.avg_repair_time)
-        : null;
-    notas.push(saudeDaMaquina({ falhasCorretivas, mttrHoras }));
-    falhas += falhasCorretivas;
-    manutencoes += sanitizeNumber(l.maintenance_count ?? 0);
-    if (typeof l.avg_time_between_failures === 'number' && Number.isFinite(l.avg_time_between_failures)) {
-      mtbfs.push(Math.max(0, l.avg_time_between_failures));
-    }
-    if (mttrHoras !== null) mttrs.push(mttrHoras);
-  }
-  const media = (valores: number[]) =>
-    valores.length === 0
-      ? null
-      : Math.round((valores.reduce((soma, v) => soma + v, 0) / valores.length) * 10) / 10;
-  return {
-    score: Math.round(notas.reduce((soma, n) => soma + n, 0) / notas.length),
-    metrics: {
-      equipamentos: linhas.length,
-      falhasCorretivas: falhas,
-      mtbfHoras: media(mtbfs),
-      mttrHoras: media(mttrs),
-      manutencoes,
-    },
-  };
-}
 
 function sanitizeNumber(value: unknown, fallback = 0): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
@@ -169,30 +93,12 @@ export interface StudioOEE {
   performance: number;
   quality: number;
   techniqueIds: string[];
-  /**
-   * Saude das maquinas do estudio (0-100) vinda de `machine_health_metrics`:
-   * falhas corretivas (MTBF) e tempo medio de reparo (MTTR). `null` quando o
-   * estudio ainda nao tem metrica calculada.
-   */
-  healthScore: number | null;
+  healthScore: number;
   maintenanceStatus: 'optimal' | 'warning' | 'critical';
-  /** Detalhe que sustenta o healthScore, para a tela nao mostrar numero sem lastro. */
-  healthMetrics: StudioHealthMetrics | null;
   consumables: {
     name: string;
     level: number;
   }[];
-}
-
-export interface StudioHealthMetrics {
-  /** Maquinas do estudio com metrica calculada. */
-  equipamentos: number;
-  falhasCorretivas: number;
-  /** Horas de operacao por falha corretiva (MTBF). */
-  mtbfHoras: number | null;
-  /** Horas medias para reparar uma falha corretiva (MTTR). */
-  mttrHoras: number | null;
-  manutencoes: number;
 }
 
 export interface OEEData {
@@ -287,7 +193,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
   const { jobs, machines, techniques, isLoading: schedulingLoading, error } = useSchedulingData();
   const { getConfig, isLoading: configLoading } = useBusinessConfig();
   // A.8.72: turnos vêm de business_config.shift_schedule (fallback 06/14/22).
-  const { schedule: scheduleTurnos } = useShiftSchedule();
+  const scheduleTurnos = normalizeShiftSchedule(getConfig<unknown>('shift_schedule', null));
   
   // A.4.21 — fonte real dos consumíveis por estúdio: a ficha técnica de cada
   // máquina diz o insumo recomendado e o estoque diz quanto resta. Antes daqui
@@ -321,38 +227,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     },
   });
 
-  // A.4.52 - saude real das maquinas: falhas corretivas, MTBF e MTTR calculados
-  // por refresh_machine_health_metrics. Antes o cartao de estudio repetia o OEE
-  // como se fosse saude fisica. Pega o retrato mais recente de cada maquina.
-  const { data: saudeMaquinas, isLoading: saudeLoading } = useQuery({
-    queryKey: ['oee-machine-health'],
-    staleTime: 5 * 60 * 1000,
-    queryFn: async () => {
-      const corte = subDays(new Date(), 60).toISOString().slice(0, 10);
-      const linhas = await fetchAllRows<LinhaSaudeMaquina>((o, l) =>
-        supabase
-          .from('machine_health_metrics')
-          .select(
-            'machine_id, period_start, period_end, calculated_at, maintenance_count, corrective_maintenance_count, avg_time_between_failures, avg_repair_time',
-          )
-          .gte('period_end', corte)
-          .order('machine_id')
-          .order('period_start')
-          .order('id')
-          .range(o, o + l - 1),
-      );
-      const porMaquina = new Map<string, LinhaSaudeMaquina>();
-      for (const linha of linhas) {
-        const atual = porMaquina.get(linha.machine_id);
-        if (!atual || linha.calculated_at > atual.calculated_at) {
-          porMaquina.set(linha.machine_id, linha);
-        }
-      }
-      return porMaquina;
-    },
-  });
-
-  const isLoading = schedulingLoading || configLoading || consumiveisLoading || saudeLoading;
+  const isLoading = schedulingLoading || configLoading || consumiveisLoading;
 
   const PLANNED_MINUTES_PER_DAY = useMemo(() => {
     const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
@@ -517,26 +392,21 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       ).size || 1;
       const m = calculateMetrics(studioJobs, daysWithStudioJobs, PLANNED_MINUTES_PER_DAY);
 
-      // A.4.52 - saude das maquinas do estudio a partir de machine_health_metrics
-      // (falhas corretivas / MTBF / MTTR). Sem metrica calculada o estudio fica
-      // sem leitura de saude, em vez de repetir o OEE.
-      const maquinasDoEstudio = machines.filter((machine) => {
-        const techName = techniqueNameById.get(machine.technique_id ?? '') || '';
-        return studio.techniques.some((pattern) => techName.includes(pattern));
-      });
-      const linhasSaude = maquinasDoEstudio
-        .map((machine) => saudeMaquinas?.get(machine.id))
-        .filter((linha): linha is LinhaSaudeMaquina => Boolean(linha));
-      const saude = saudeDoEstudio(linhasSaude);
-      const healthScore = saude ? saude.score : null;
-      const healthMetrics = saude ? saude.metrics : null;
+      // Health score = OEE real. Nao existe fonte de saude fisica por estudio
+      // (sem sensor nem nivel de desgaste de lampada/tinta/otica): antes era
+      // numero fixo por estudio; hoje e OEE, e a tela diz "OEE real" para nao
+      // vender ocupacao/tempo como saude da maquina. Consumiveis seguem vazios
+      // ate existir fonte real (inventory_items / machine_health_metrics).
+      const healthScore = Math.round(Math.max(0, Math.min(100, m.oee)));
       let maintenanceStatus: StudioOEE['maintenanceStatus'] = 'optimal';
-      if (healthScore !== null && healthScore < 60) maintenanceStatus = 'critical';
-      else if (healthScore !== null && healthScore < 80) maintenanceStatus = 'warning';
+      if (healthScore < 60) maintenanceStatus = 'critical';
+      else if (healthScore < 80) maintenanceStatus = 'warning';
       // Insumos das máquinas do estúdio, com nível calculado pelo estoque.
       const consumables: StudioOEE['consumables'] = (() => {
         const consumiveisDoEstudio: ConsumableLike[] = [];
-        for (const machine of maquinasDoEstudio) {
+        for (const machine of machines) {
+          const techName = techniqueNameById.get(machine.technique_id ?? '') || '';
+          if (!studio.techniques.some((pattern) => techName.includes(pattern))) continue;
           consumiveisDoEstudio.push(
             ...(estoqueConsumiveis?.porMaquina.get(machine.id) ?? []),
             ...(estoqueConsumiveis?.porTecnica.get(machine.technique_id ?? '') ?? []),
@@ -557,7 +427,6 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         quality: Math.round(m.qual * 10) / 10,
         techniqueIds: studio.techniques,
         healthScore,
-        healthMetrics,
         maintenanceStatus,
         consumables
       };
@@ -722,7 +591,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         previousQuality: prevQual,
       }
     };
-  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY, estoqueConsumiveis, saudeMaquinas, scheduleTurnos]);
+  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY, estoqueConsumiveis, scheduleTurnos]);
 
   // A.14.22: a opcao "Excel" do botao de exportacao so escrevia no console e a
   // tela exibia "Relatorio exportado com sucesso" sem baixar nada. Agora monta
@@ -767,7 +636,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     const estudios: Cell[][] = [
       ['Estudio', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE (%)', 'Saude (%)'],
       ...data.byStudio.map(e => [
-        e.studioName, pct(e.availability), pct(e.performance), pct(e.quality), pct(e.oee), e.healthScore === null ? '-' : pct(e.healthScore),
+        e.studioName, pct(e.availability), pct(e.performance), pct(e.quality), pct(e.oee), pct(e.healthScore),
       ]),
     ];
     const tendencia: Cell[][] = [

@@ -1,14 +1,13 @@
 import { useState } from 'react';
-import { useTabParam } from '@/hooks/use-tab-param';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { KPITooltip } from '@/components/ui/kpi-tooltip';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users, RefreshCw, Loader2 } from 'lucide-react';
@@ -28,9 +27,6 @@ import { useOEE } from '@/features/production';
 import { OperatorGoalsWidget } from '@/components/dashboard/OperatorGoalsWidget';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 
-const EFFICIENCY_TABS = ['sequencing', 'balancing', 'bottlenecks', 'performance', 'history'] as const;
-type EfficiencyTab = (typeof EFFICIENCY_TABS)[number];
-
 export default function EfficiencyDashboard() {
   const navigate = useNavigate();
   const { suggestions: sequencingSuggestions, totalSavings, applySequencing, isApplying: isApplyingSequencing } = useSmartSequencingWithActions();
@@ -38,8 +34,7 @@ export default function EfficiencyDashboard() {
   const { alerts, capacityByDate, criticalCount } = useBottleneckPrediction();
   const { alerts: allAlertHistory, resolvedAlerts, isLoading: historyLoading, error: historyError, refetch: refetchHistory } = useEfficiencyAlertHistory();
   const { data: oeeData, error: oeeError } = useOEE(30);
-  // A.18.45: a aba vai para a URL - link enviado por outra pessoa abre direto nela.
-  const [activeTab, setActiveTab] = useTabParam<EfficiencyTab>('sequencing', EFFICIENCY_TABS);
+  const [activeTab, setActiveTab] = useState('sequencing');
   const [isOptimizing, setIsOptimizing] = useState(false);
 
   /**
@@ -109,39 +104,40 @@ export default function EfficiencyDashboard() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in">
-        {/* A.18.35: titulo e acoes no PageHeader (o breadcrumb vem do MainLayout). */}
-        <PageHeader
-          showBreadcrumbs={false}
-          title="Eficiência Operacional"
-          description="Análises e otimizações para maximizar produtividade"
-          actions={
-            <>
+        <Breadcrumbs />
+        <div className="flex flex-col sm:flex-row justify-between gap-3 sm:gap-4">
+          <div>
+            <div className="flex items-center gap-3">
+              <h1 className="text-xl sm:text-2xl text-title font-bold text-foreground">Eficiência Operacional</h1>
               <FavoriteButton path="/efficiency" name="Eficiência Operacional" />
-              <FavoritesDropdown onNavigate={(url) => navigate(url)} />
-              <Badge
-                variant="outline"
-                className="gap-1 text-xs hidden sm:flex cursor-pointer hover:bg-accent"
-                onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }))}
-              >
-                <Command className="h-3 w-3" />K para buscar
-              </Badge>
-              <Button variant="outline" size="sm" onClick={() => setActiveTab('history')} className="gap-1.5 sm:gap-2 text-xs sm:text-sm"><History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />Histórico</Button>
-              <VoiceButton className="no-export" />
-              <Button
-                size="sm"
-                onClick={() => { void handleOptimizeAll(); }}
-                disabled={isOptimizing || isApplyingSequencing}
-                className="gap-1.5 sm:gap-2 gradient-primary text-xs sm:text-sm"
-              >
-                {isOptimizing ? <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" /> : <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
-                Otimizar
-              </Button>
-            </>
-          }
-        />
+            </div>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">Análises e otimizações para maximizar produtividade</p>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <FavoritesDropdown onNavigate={(url) => navigate(url)} />
+            <Badge
+              variant="outline"
+              className="gap-1 text-xs hidden sm:flex cursor-pointer hover:bg-accent"
+              onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }))}
+            >
+              <Command className="h-3 w-3" />K para buscar
+            </Badge>
+            <Button variant="outline" size="sm" onClick={() => setActiveTab('history')} className="gap-1.5 sm:gap-2 text-xs sm:text-sm"><History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />Histórico</Button>
+            <VoiceButton className="no-export" />
+            <Button
+              size="sm"
+              onClick={() => { void handleOptimizeAll(); }}
+              disabled={isOptimizing || isApplyingSequencing}
+              className="gap-1.5 sm:gap-2 gradient-primary text-xs sm:text-sm"
+            >
+              {isOptimizing ? <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" /> : <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
+              Otimizar
+            </Button>
+          </div>
+        </div>
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <KPITooltip title="Setup Economizado" description="Tempo total economizado através de sequenciamento inteligente de jobs por cor." formula="Soma de (tempo setup normal - tempo setup otimizado)" target="Maximizar" trend={totalSetupSaved > 0 ? 'up' : 'stable'} trendValue={`${totalSetupSaved}min`}>
             <Card className="glass-card border-border/50"><CardContent className="p-3 sm:p-4"><div className="flex items-center gap-2 sm:gap-3"><div className="p-2 sm:p-2.5 rounded-xl bg-primary/10"><Timer className="h-4 w-4 sm:h-5 sm:w-5 text-primary" /></div><div className="min-w-0"><p className="text-lg sm:text-2xl font-bold text-foreground truncate">{totalSetupSaved}min</p><p className="text-[10px] sm:text-xs text-muted-foreground">Setup Economizado</p></div></div></CardContent></Card>
           </KPITooltip>
@@ -149,9 +145,6 @@ export default function EfficiencyDashboard() {
             <Card className="glass-card border-border/50"><CardContent className="p-3 sm:p-4"><div className="flex items-center gap-2 sm:gap-3"><div className="p-2 sm:p-2.5 rounded-xl bg-success/10"><Scale className="h-4 w-4 sm:h-5 sm:w-5 text-success" /></div><div className="min-w-0"><p className="text-lg sm:text-2xl font-bold text-foreground">{balancedMachines}/{totalMachines}</p><p className="text-[10px] sm:text-xs text-muted-foreground">Balanceadas</p></div></div></CardContent></Card>
           </KPITooltip>
           <KPITooltip title="Gargalos Críticos" description="Técnicas ou máquinas operando acima de 90%." formula="Count(ocupação > 90%)" target="0" trend={criticalBottlenecks > 0 ? 'down' : 'stable'} trendValue={criticalBottlenecks > 0 ? 'Atenção necessária' : 'OK'}>
-          <KPITooltip title="Ocupação média" description="Média de ocupação de todas as máquinas no período." formula="Média(ocupação das máquinas)" target="30-80%" trend={avgOccupancy >= 30 && avgOccupancy <= 80 ? 'stable' : 'down'} trendValue={`${avgOccupancy}%`}>
-            <Card className="glass-card border-border/50"><CardContent className="p-3 sm:p-4"><div className="flex items-center gap-2 sm:gap-3"><div className="p-2 sm:p-2.5 rounded-xl bg-primary/10"><TrendingUp className="h-4 w-4 sm:h-5 sm:w-5 text-primary" /></div><div className="min-w-0"><p className="text-lg sm:text-2xl font-bold text-foreground">{avgOccupancy}%</p><p className="text-[10px] sm:text-xs text-muted-foreground">Ocupação média</p></div></div></CardContent></Card>
-          </KPITooltip>
             <Card className="glass-card border-border/50"><CardContent className="p-3 sm:p-4"><div className="flex items-center gap-2 sm:gap-3"><div className="p-2 sm:p-2.5 rounded-xl bg-warning/10"><AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-warning" /></div><div className="min-w-0"><p className="text-lg sm:text-2xl font-bold text-foreground">{criticalBottlenecks}</p><p className="text-[10px] sm:text-xs text-muted-foreground">Gargalos</p></div></div></CardContent></Card>
           </KPITooltip>
           <KPITooltip title="OEE Global" description="Eficácia Geral do Equipamento considerando Disponibilidade, Performance e Qualidade." formula="Disponibilidade x Performance x Qualidade" target="85%" trend={!hasOEEData ? 'stable' : overallOEE >= 85 ? 'up' : overallOEE >= 65 ? 'stable' : 'down'} trendValue={hasOEEData ? `${overallOEE}%` : '—'}>
