@@ -345,9 +345,9 @@ export default function ShiftHandoverPage() {
                         </div>
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h2 className="font-semibold">
+                            <h3 className="font-semibold">
                               Turno {SHIFT_LABELS[handover.shift_type]}
-                            </h2>
+                            </h3>
                             <Badge variant={STATUS_LABELS[handover.status]?.variant || 'default'}>
                               {STATUS_LABELS[handover.status]?.label}
                             </Badge>
@@ -406,7 +406,7 @@ export default function ShiftHandoverPage() {
               <Card>
                 <CardContent className="py-12 text-center">
                   <ArrowRightLeft className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <h2 className="font-semibold text-lg">Nenhuma passagem encontrada</h2>
+                  <h3 className="font-semibold text-lg">Nenhuma passagem encontrada</h3>
                   <p className="text-muted-foreground">
                     Não há passagens de turno para os filtros selecionados
                   </p>
