@@ -293,6 +293,116 @@ export type Database = {
         }
         Relationships: []
       }
+      blocked_ips: {
+        Row: {
+          blocked_at: string
+          blocked_by: string | null
+          created_at: string
+          expires_at: string | null
+          id: string
+          ip_address: unknown
+          is_permanent: boolean
+          reason: string
+          request_count_at_block: number | null
+          unblocked_at: string | null
+          unblocked_by: string | null
+        }
+        Insert: {
+          blocked_at?: string
+          blocked_by?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          ip_address: unknown
+          is_permanent?: boolean
+          reason: string
+          request_count_at_block?: number | null
+          unblocked_at?: string | null
+          unblocked_by?: string | null
+        }
+        Update: {
+          blocked_at?: string
+          blocked_by?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          ip_address?: unknown
+          is_permanent?: boolean
+          reason?: string
+          request_count_at_block?: number | null
+          unblocked_at?: string | null
+          unblocked_by?: string | null
+        }
+        Relationships: []
+      }
+      daily_summaries: {
+        Row: {
+          created_at: string
+          data: Json
+          date: string
+          id: string
+          summary_type: string
+        }
+        Insert: {
+          created_at?: string
+          data?: Json
+          date: string
+          id?: string
+          summary_type: string
+        }
+        Update: {
+          created_at?: string
+          data?: Json
+          date?: string
+          id?: string
+          summary_type?: string
+        }
+        Relationships: []
+      }
+      document_versions: {
+        Row: {
+          change_notes: string | null
+          created_at: string
+          document_id: string
+          file_name: string
+          file_size: number
+          file_url: string
+          id: string
+          uploaded_by: string | null
+          version: number
+        }
+        Insert: {
+          change_notes?: string | null
+          created_at?: string
+          document_id: string
+          file_name: string
+          file_size?: number
+          file_url: string
+          id?: string
+          uploaded_by?: string | null
+          version: number
+        }
+        Update: {
+          change_notes?: string | null
+          created_at?: string
+          document_id?: string
+          file_name?: string
+          file_size?: number
+          file_url?: string
+          id?: string
+          uploaded_by?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_versions_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "technical_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       efficiency_alert_history: {
         Row: {
           alert_type: string
@@ -348,6 +458,357 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      email_verification_tokens: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          token: string
+          user_id: string
+          verified_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          token: string
+          user_id: string
+          verified_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          token?: string
+          user_id?: string
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
+      energy_alerts: {
+        Row: {
+          alert_type: string
+          created_at: string
+          current_value: number
+          id: string
+          is_resolved: boolean
+          machine_id: string | null
+          message: string
+          resolved_at: string | null
+          resolved_by: string | null
+          severity: string
+          threshold_value: number
+        }
+        Insert: {
+          alert_type: string
+          created_at?: string
+          current_value: number
+          id?: string
+          is_resolved?: boolean
+          machine_id?: string | null
+          message: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: string
+          threshold_value: number
+        }
+        Update: {
+          alert_type?: string
+          created_at?: string
+          current_value?: number
+          id?: string
+          is_resolved?: boolean
+          machine_id?: string | null
+          message?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: string
+          threshold_value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "energy_alerts_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      energy_consumption: {
+        Row: {
+          consumption_kwh: number
+          cost_per_kwh: number | null
+          created_at: string
+          current_amps: number | null
+          id: string
+          machine_id: string | null
+          notes: string | null
+          peak_demand_kw: number | null
+          power_factor: number | null
+          reading_type: string
+          recorded_at: string
+          total_cost: number | null
+          voltage: number | null
+        }
+        Insert: {
+          consumption_kwh?: number
+          cost_per_kwh?: number | null
+          created_at?: string
+          current_amps?: number | null
+          id?: string
+          machine_id?: string | null
+          notes?: string | null
+          peak_demand_kw?: number | null
+          power_factor?: number | null
+          reading_type?: string
+          recorded_at?: string
+          total_cost?: number | null
+          voltage?: number | null
+        }
+        Update: {
+          consumption_kwh?: number
+          cost_per_kwh?: number | null
+          created_at?: string
+          current_amps?: number | null
+          id?: string
+          machine_id?: string | null
+          notes?: string | null
+          peak_demand_kw?: number | null
+          power_factor?: number | null
+          reading_type?: string
+          recorded_at?: string
+          total_cost?: number | null
+          voltage?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "energy_consumption_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      energy_targets: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          machine_id: string | null
+          period_end: string
+          period_start: string
+          target_type: string
+          target_value: number
+          technique_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          machine_id?: string | null
+          period_end: string
+          period_start: string
+          target_type: string
+          target_value: number
+          technique_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          machine_id?: string | null
+          period_end?: string
+          period_start?: string
+          target_type?: string
+          target_value?: number
+          technique_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "energy_targets_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gamification_settings: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          setting_key: string
+          setting_value: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          setting_key: string
+          setting_value?: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          setting_key?: string
+          setting_value?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      geo_blocking_logs: {
+        Row: {
+          action: string
+          country_code: string | null
+          country_name: string | null
+          created_at: string
+          id: string
+          ip_address: unknown
+          request_path: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          country_code?: string | null
+          country_name?: string | null
+          created_at?: string
+          id?: string
+          ip_address: unknown
+          request_path?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          country_code?: string | null
+          country_name?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: unknown
+          request_path?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      geo_blocking_rules: {
+        Row: {
+          block_type: string
+          country_code: string
+          country_name: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_blocked: boolean
+          reason: string | null
+          updated_at: string
+        }
+        Insert: {
+          block_type?: string
+          country_code: string
+          country_name: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_blocked?: boolean
+          reason?: string | null
+          updated_at?: string
+        }
+        Update: {
+          block_type?: string
+          country_code?: string
+          country_name?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_blocked?: boolean
+          reason?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      geo_blocking_settings: {
+        Row: {
+          block_unknown_countries: boolean
+          id: string
+          is_enabled: boolean
+          log_blocked_attempts: boolean
+          mode: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          block_unknown_countries?: boolean
+          id?: string
+          is_enabled?: boolean
+          log_blocked_attempts?: boolean
+          mode?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          block_unknown_countries?: boolean
+          id?: string
+          is_enabled?: boolean
+          log_blocked_attempts?: boolean
+          mode?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ip_allowlist: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          expires_at: string | null
+          id: string
+          ip_address: unknown
+          is_active: boolean
+          is_global: boolean
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          ip_address: unknown
+          is_active?: boolean
+          is_global?: boolean
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          ip_address?: unknown
+          is_active?: boolean
+          is_global?: boolean
+          user_id?: string | null
+        }
+        Relationships: []
       }
       jobs: {
         Row: {
@@ -435,6 +896,249 @@ export type Database = {
             columns: ["technique_id"]
             isOneToOne: false
             referencedRelation: "techniques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      login_audit: {
+        Row: {
+          created_at: string
+          failure_reason: string | null
+          id: string
+          ip_address: unknown
+          login_status: string
+          user_agent: string | null
+          user_email: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          failure_reason?: string | null
+          id?: string
+          ip_address?: unknown
+          login_status: string
+          user_agent?: string | null
+          user_email: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          failure_reason?: string | null
+          id?: string
+          ip_address?: unknown
+          login_status?: string
+          user_agent?: string | null
+          user_email?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      login_lockouts: {
+        Row: {
+          created_at: string
+          failed_attempts: number
+          id: string
+          identifier: string
+          identifier_type: string
+          last_failed_at: string | null
+          locked_until: string | null
+          lockout_count: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          failed_attempts?: number
+          id?: string
+          identifier: string
+          identifier_type: string
+          last_failed_at?: string | null
+          locked_until?: string | null
+          lockout_count?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          failed_attempts?: number
+          id?: string
+          identifier?: string
+          identifier_type?: string
+          last_failed_at?: string | null
+          locked_until?: string | null
+          lockout_count?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      lot_components: {
+        Row: {
+          batch_number: string | null
+          component_lot_id: string | null
+          component_name: string
+          created_at: string
+          id: string
+          lot_id: string
+          material_id: string | null
+          notes: string | null
+          quantity_used: number
+          supplier: string | null
+          unit: string | null
+        }
+        Insert: {
+          batch_number?: string | null
+          component_lot_id?: string | null
+          component_name: string
+          created_at?: string
+          id?: string
+          lot_id: string
+          material_id?: string | null
+          notes?: string | null
+          quantity_used?: number
+          supplier?: string | null
+          unit?: string | null
+        }
+        Update: {
+          batch_number?: string | null
+          component_lot_id?: string | null
+          component_name?: string
+          created_at?: string
+          id?: string
+          lot_id?: string
+          material_id?: string | null
+          notes?: string | null
+          quantity_used?: number
+          supplier?: string | null
+          unit?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lot_components_component_lot_id_fkey"
+            columns: ["component_lot_id"]
+            isOneToOne: false
+            referencedRelation: "production_lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_components_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "production_lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_components_material_id_fkey"
+            columns: ["material_id"]
+            isOneToOne: false
+            referencedRelation: "materials"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lot_movements: {
+        Row: {
+          created_at: string
+          from_location: string | null
+          id: string
+          job_id: string | null
+          lot_id: string
+          movement_type: string
+          performed_by: string | null
+          performed_by_name: string | null
+          quantity: number
+          reason: string | null
+          to_location: string | null
+        }
+        Insert: {
+          created_at?: string
+          from_location?: string | null
+          id?: string
+          job_id?: string | null
+          lot_id: string
+          movement_type: string
+          performed_by?: string | null
+          performed_by_name?: string | null
+          quantity: number
+          reason?: string | null
+          to_location?: string | null
+        }
+        Update: {
+          created_at?: string
+          from_location?: string | null
+          id?: string
+          job_id?: string | null
+          lot_id?: string
+          movement_type?: string
+          performed_by?: string | null
+          performed_by_name?: string | null
+          quantity?: number
+          reason?: string | null
+          to_location?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lot_movements_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lot_movements_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "production_lots"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lot_quality_inspections: {
+        Row: {
+          created_at: string
+          defects_found: number | null
+          id: string
+          inspected_at: string
+          inspection_type: string
+          inspector_id: string | null
+          inspector_name: string | null
+          lot_id: string
+          notes: string | null
+          photos: string[] | null
+          result: string
+          sample_size: number | null
+        }
+        Insert: {
+          created_at?: string
+          defects_found?: number | null
+          id?: string
+          inspected_at?: string
+          inspection_type: string
+          inspector_id?: string | null
+          inspector_name?: string | null
+          lot_id: string
+          notes?: string | null
+          photos?: string[] | null
+          result: string
+          sample_size?: number | null
+        }
+        Update: {
+          created_at?: string
+          defects_found?: number | null
+          id?: string
+          inspected_at?: string
+          inspection_type?: string
+          inspector_id?: string | null
+          inspector_name?: string | null
+          lot_id?: string
+          notes?: string | null
+          photos?: string[] | null
+          result?: string
+          sample_size?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lot_quality_inspections_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "production_lots"
             referencedColumns: ["id"]
           },
         ]
@@ -969,6 +1673,98 @@ export type Database = {
         }
         Relationships: []
       }
+      new_device_alerts: {
+        Row: {
+          acknowledged: boolean
+          acknowledged_at: string | null
+          created_at: string
+          device_id: string | null
+          email_sent: boolean
+          email_sent_at: string | null
+          id: string
+          ip_address: unknown
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          acknowledged?: boolean
+          acknowledged_at?: string | null
+          created_at?: string
+          device_id?: string | null
+          email_sent?: boolean
+          email_sent_at?: string | null
+          id?: string
+          ip_address?: unknown
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          acknowledged?: boolean
+          acknowledged_at?: string | null
+          created_at?: string
+          device_id?: string | null
+          email_sent?: boolean
+          email_sent_at?: string | null
+          id?: string
+          ip_address?: unknown
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "new_device_alerts_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "user_devices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      operator_achievements: {
+        Row: {
+          achieved_at: string
+          achievement_name: string
+          achievement_type: string
+          created_at: string
+          description: string | null
+          icon: string
+          id: string
+          metadata: Json | null
+          operator_id: string
+          period_end: string | null
+          period_start: string | null
+          points: number
+        }
+        Insert: {
+          achieved_at?: string
+          achievement_name: string
+          achievement_type: string
+          created_at?: string
+          description?: string | null
+          icon?: string
+          id?: string
+          metadata?: Json | null
+          operator_id: string
+          period_end?: string | null
+          period_start?: string | null
+          points?: number
+        }
+        Update: {
+          achieved_at?: string
+          achievement_name?: string
+          achievement_type?: string
+          created_at?: string
+          description?: string | null
+          icon?: string
+          id?: string
+          metadata?: Json | null
+          operator_id?: string
+          period_end?: string | null
+          period_start?: string | null
+          points?: number
+        }
+        Relationships: []
+      }
       operator_goals: {
         Row: {
           created_at: string
@@ -1037,6 +1833,48 @@ export type Database = {
           },
         ]
       }
+      operator_rankings: {
+        Row: {
+          calculated_at: string
+          efficiency_rate: number | null
+          id: string
+          operator_id: string
+          period_end: string
+          period_start: string
+          position: number
+          quality_rate: number | null
+          ranking_type: string
+          total_points: number
+          total_produced: number
+        }
+        Insert: {
+          calculated_at?: string
+          efficiency_rate?: number | null
+          id?: string
+          operator_id: string
+          period_end: string
+          period_start: string
+          position: number
+          quality_rate?: number | null
+          ranking_type: string
+          total_points?: number
+          total_produced?: number
+        }
+        Update: {
+          calculated_at?: string
+          efficiency_rate?: number | null
+          id?: string
+          operator_id?: string
+          period_end?: string
+          period_start?: string
+          position?: number
+          quality_rate?: number | null
+          ranking_type?: string
+          total_points?: number
+          total_produced?: number
+        }
+        Relationships: []
+      }
       operator_status_audit: {
         Row: {
           action: string
@@ -1067,6 +1905,45 @@ export type Database = {
           performed_by?: string
           performed_by_name?: string | null
           reason?: string | null
+        }
+        Relationships: []
+      }
+      password_reset_requests: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          rejection_reason: string | null
+          requested_by_name: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          reviewed_by_name: string | null
+          status: string
+          user_email: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          rejection_reason?: string | null
+          requested_by_name?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewed_by_name?: string | null
+          status?: string
+          user_email: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          rejection_reason?: string | null
+          requested_by_name?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewed_by_name?: string | null
+          status?: string
+          user_email?: string
         }
         Relationships: []
       }
@@ -1148,6 +2025,59 @@ export type Database = {
         }
         Relationships: []
       }
+      production_lots: {
+        Row: {
+          created_at: string
+          expiration_date: string | null
+          id: string
+          job_id: string | null
+          lot_number: string
+          notes: string | null
+          produced_quantity: number
+          product_name: string
+          production_date: string
+          quantity: number
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          expiration_date?: string | null
+          id?: string
+          job_id?: string | null
+          lot_number: string
+          notes?: string | null
+          produced_quantity?: number
+          product_name: string
+          production_date?: string
+          quantity?: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          expiration_date?: string | null
+          id?: string
+          job_id?: string | null
+          lot_number?: string
+          notes?: string | null
+          produced_quantity?: number
+          product_name?: string
+          production_date?: string
+          quantity?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "production_lots_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -1172,6 +2102,75 @@ export type Database = {
           id?: string
           phone?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      push_notifications: {
+        Row: {
+          body: string
+          created_at: string
+          data: Json | null
+          error_message: string | null
+          icon: string | null
+          id: string
+          sent_at: string | null
+          status: string
+          title: string
+          user_id: string | null
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          data?: Json | null
+          error_message?: string | null
+          icon?: string | null
+          id?: string
+          sent_at?: string | null
+          status?: string
+          title: string
+          user_id?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          data?: Json | null
+          error_message?: string | null
+          icon?: string | null
+          id?: string
+          sent_at?: string | null
+          status?: string
+          title?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -1213,6 +2212,706 @@ export type Database = {
           },
         ]
       }
+      rate_limit_logs: {
+        Row: {
+          created_at: string
+          endpoint: string
+          id: string
+          ip_address: unknown
+          is_blocked: boolean
+          request_count: number
+          user_email: string | null
+          user_id: string | null
+          window_end: string
+          window_start: string
+        }
+        Insert: {
+          created_at?: string
+          endpoint: string
+          id?: string
+          ip_address: unknown
+          is_blocked?: boolean
+          request_count?: number
+          user_email?: string | null
+          user_id?: string | null
+          window_end?: string
+          window_start?: string
+        }
+        Update: {
+          created_at?: string
+          endpoint?: string
+          id?: string
+          ip_address?: unknown
+          is_blocked?: boolean
+          request_count?: number
+          user_email?: string | null
+          user_id?: string | null
+          window_end?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
+      rate_limit_settings: {
+        Row: {
+          block_duration_minutes: number
+          created_at: string
+          created_by: string | null
+          endpoint_pattern: string
+          id: string
+          is_active: boolean
+          max_requests: number
+          updated_at: string
+          window_seconds: number
+        }
+        Insert: {
+          block_duration_minutes?: number
+          created_at?: string
+          created_by?: string | null
+          endpoint_pattern: string
+          id?: string
+          is_active?: boolean
+          max_requests?: number
+          updated_at?: string
+          window_seconds?: number
+        }
+        Update: {
+          block_duration_minutes?: number
+          created_at?: string
+          created_by?: string | null
+          endpoint_pattern?: string
+          id?: string
+          is_active?: boolean
+          max_requests?: number
+          updated_at?: string
+          window_seconds?: number
+        }
+        Relationships: []
+      }
+      role_permissions: {
+        Row: {
+          action: string
+          created_at: string
+          created_by: string | null
+          id: string
+          is_granted: boolean
+          permission: string
+          resource: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_granted?: boolean
+          permission: string
+          resource: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_granted?: boolean
+          permission?: string
+          resource?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      security_events: {
+        Row: {
+          created_at: string
+          details: Json | null
+          event_type: string
+          id: string
+          ip_address: unknown
+          severity: string
+          user_agent: string | null
+          user_email: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          details?: Json | null
+          event_type: string
+          id?: string
+          ip_address?: unknown
+          severity?: string
+          user_agent?: string | null
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          details?: Json | null
+          event_type?: string
+          id?: string
+          ip_address?: unknown
+          severity?: string
+          user_agent?: string | null
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      shift_checklist_templates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          is_active: boolean
+          items: Json
+          machine_id: string | null
+          name: string
+          technique_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          items?: Json
+          machine_id?: string | null
+          name: string
+          technique_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          items?: Json
+          machine_id?: string | null
+          name?: string
+          technique_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_checklist_templates_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shift_handover_checklist: {
+        Row: {
+          checked_at: string | null
+          created_at: string
+          handover_id: string
+          id: string
+          is_checked: boolean
+          item_description: string
+          item_order: number
+          notes: string | null
+        }
+        Insert: {
+          checked_at?: string | null
+          created_at?: string
+          handover_id: string
+          id?: string
+          is_checked?: boolean
+          item_description: string
+          item_order?: number
+          notes?: string | null
+        }
+        Update: {
+          checked_at?: string | null
+          created_at?: string
+          handover_id?: string
+          id?: string
+          is_checked?: boolean
+          item_description?: string
+          item_order?: number
+          notes?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_handover_checklist_handover_id_fkey"
+            columns: ["handover_id"]
+            isOneToOne: false
+            referencedRelation: "shift_handovers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shift_handovers: {
+        Row: {
+          accepted_at: string | null
+          completed_at: string | null
+          created_at: string
+          general_notes: string | null
+          id: string
+          incoming_operator_id: string | null
+          machine_id: string | null
+          outgoing_operator_id: string
+          shift_date: string
+          shift_type: string
+          started_at: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          completed_at?: string | null
+          created_at?: string
+          general_notes?: string | null
+          id?: string
+          incoming_operator_id?: string | null
+          machine_id?: string | null
+          outgoing_operator_id: string
+          shift_date?: string
+          shift_type: string
+          started_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          completed_at?: string | null
+          created_at?: string
+          general_notes?: string | null
+          id?: string
+          incoming_operator_id?: string | null
+          machine_id?: string | null
+          outgoing_operator_id?: string
+          shift_date?: string
+          shift_type?: string
+          started_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_handovers_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shift_occurrences: {
+        Row: {
+          created_at: string
+          description: string
+          handover_id: string
+          id: string
+          job_id: string | null
+          machine_id: string | null
+          occurred_at: string
+          occurrence_type: string
+          photos: string[] | null
+          resolution: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          severity: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          handover_id: string
+          id?: string
+          job_id?: string | null
+          machine_id?: string | null
+          occurred_at?: string
+          occurrence_type: string
+          photos?: string[] | null
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          handover_id?: string
+          id?: string
+          job_id?: string | null
+          machine_id?: string | null
+          occurred_at?: string
+          occurrence_type?: string
+          photos?: string[] | null
+          resolution?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_occurrences_handover_id_fkey"
+            columns: ["handover_id"]
+            isOneToOne: false
+            referencedRelation: "shift_handovers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_occurrences_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_occurrences_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shift_pending_tasks: {
+        Row: {
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          handover_id: string
+          id: string
+          job_id: string | null
+          machine_id: string | null
+          priority: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          handover_id: string
+          id?: string
+          job_id?: string | null
+          machine_id?: string | null
+          priority?: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          handover_id?: string
+          id?: string
+          job_id?: string | null
+          machine_id?: string | null
+          priority?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_pending_tasks_handover_id_fkey"
+            columns: ["handover_id"]
+            isOneToOne: false
+            referencedRelation: "shift_handovers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_pending_tasks_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_pending_tasks_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spc_alerts: {
+        Row: {
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          alert_type: string
+          created_at: string
+          description: string
+          id: string
+          is_acknowledged: boolean
+          measurement_id: string | null
+          parameter_id: string
+          resolution: string | null
+          resolved_at: string | null
+          severity: string
+          title: string
+          value: number | null
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type: string
+          created_at?: string
+          description: string
+          id?: string
+          is_acknowledged?: boolean
+          measurement_id?: string | null
+          parameter_id: string
+          resolution?: string | null
+          resolved_at?: string | null
+          severity?: string
+          title: string
+          value?: number | null
+        }
+        Update: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type?: string
+          created_at?: string
+          description?: string
+          id?: string
+          is_acknowledged?: boolean
+          measurement_id?: string | null
+          parameter_id?: string
+          resolution?: string | null
+          resolved_at?: string | null
+          severity?: string
+          title?: string
+          value?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spc_alerts_measurement_id_fkey"
+            columns: ["measurement_id"]
+            isOneToOne: false
+            referencedRelation: "spc_measurements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spc_alerts_parameter_id_fkey"
+            columns: ["parameter_id"]
+            isOneToOne: false
+            referencedRelation: "spc_control_parameters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spc_capability_history: {
+        Row: {
+          calculated_at: string
+          cp: number | null
+          cpk: number | null
+          id: string
+          mean: number
+          parameter_id: string
+          period_end: string
+          period_start: string
+          pp: number | null
+          ppk: number | null
+          sample_count: number
+          std_deviation: number
+        }
+        Insert: {
+          calculated_at?: string
+          cp?: number | null
+          cpk?: number | null
+          id?: string
+          mean: number
+          parameter_id: string
+          period_end: string
+          period_start: string
+          pp?: number | null
+          ppk?: number | null
+          sample_count: number
+          std_deviation: number
+        }
+        Update: {
+          calculated_at?: string
+          cp?: number | null
+          cpk?: number | null
+          id?: string
+          mean?: number
+          parameter_id?: string
+          period_end?: string
+          period_start?: string
+          pp?: number | null
+          ppk?: number | null
+          sample_count?: number
+          std_deviation?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spc_capability_history_parameter_id_fkey"
+            columns: ["parameter_id"]
+            isOneToOne: false
+            referencedRelation: "spc_control_parameters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spc_control_parameters: {
+        Row: {
+          created_at: string
+          frequency_minutes: number
+          id: string
+          is_active: boolean
+          lower_control_limit: number | null
+          lower_spec_limit: number
+          machine_id: string | null
+          measurement_type: string
+          name: string
+          product_name: string | null
+          sample_size: number
+          target_value: number
+          technique_id: string | null
+          unit: string
+          updated_at: string
+          upper_control_limit: number | null
+          upper_spec_limit: number
+        }
+        Insert: {
+          created_at?: string
+          frequency_minutes?: number
+          id?: string
+          is_active?: boolean
+          lower_control_limit?: number | null
+          lower_spec_limit: number
+          machine_id?: string | null
+          measurement_type: string
+          name: string
+          product_name?: string | null
+          sample_size?: number
+          target_value: number
+          technique_id?: string | null
+          unit?: string
+          updated_at?: string
+          upper_control_limit?: number | null
+          upper_spec_limit: number
+        }
+        Update: {
+          created_at?: string
+          frequency_minutes?: number
+          id?: string
+          is_active?: boolean
+          lower_control_limit?: number | null
+          lower_spec_limit?: number
+          machine_id?: string | null
+          measurement_type?: string
+          name?: string
+          product_name?: string | null
+          sample_size?: number
+          target_value?: number
+          technique_id?: string | null
+          unit?: string
+          updated_at?: string
+          upper_control_limit?: number | null
+          upper_spec_limit?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spc_control_parameters_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spc_measurements: {
+        Row: {
+          created_at: string
+          id: string
+          is_in_control: boolean
+          job_id: string | null
+          lot_id: string | null
+          mean_value: number
+          measured_at: string
+          notes: string | null
+          operator_id: string | null
+          operator_name: string | null
+          out_of_control_type: string | null
+          parameter_id: string
+          range_value: number
+          sample_number: number
+          std_deviation: number | null
+          values: number[]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_in_control?: boolean
+          job_id?: string | null
+          lot_id?: string | null
+          mean_value: number
+          measured_at?: string
+          notes?: string | null
+          operator_id?: string | null
+          operator_name?: string | null
+          out_of_control_type?: string | null
+          parameter_id: string
+          range_value: number
+          sample_number: number
+          std_deviation?: number | null
+          values: number[]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_in_control?: boolean
+          job_id?: string | null
+          lot_id?: string | null
+          mean_value?: number
+          measured_at?: string
+          notes?: string | null
+          operator_id?: string | null
+          operator_name?: string | null
+          out_of_control_type?: string | null
+          parameter_id?: string
+          range_value?: number
+          sample_number?: number
+          std_deviation?: number | null
+          values?: number[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spc_measurements_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spc_measurements_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "production_lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "spc_measurements_parameter_id_fkey"
+            columns: ["parameter_id"]
+            isOneToOne: false
+            referencedRelation: "spc_control_parameters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       technical_conversations: {
         Row: {
           created_at: string
@@ -1236,6 +2935,74 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      technical_documents: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          description: string | null
+          file_name: string
+          file_size: number
+          file_type: string
+          file_url: string
+          id: string
+          is_current: boolean
+          rejection_reason: string | null
+          status: string
+          technical_sheet_id: string | null
+          title: string
+          updated_at: string
+          uploaded_by: string | null
+          version: number
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          description?: string | null
+          file_name: string
+          file_size?: number
+          file_type?: string
+          file_url: string
+          id?: string
+          is_current?: boolean
+          rejection_reason?: string | null
+          status?: string
+          technical_sheet_id?: string | null
+          title: string
+          updated_at?: string
+          uploaded_by?: string | null
+          version?: number
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          description?: string | null
+          file_name?: string
+          file_size?: number
+          file_type?: string
+          file_url?: string
+          id?: string
+          is_current?: boolean
+          rejection_reason?: string | null
+          status?: string
+          technical_sheet_id?: string | null
+          title?: string
+          updated_at?: string
+          uploaded_by?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_documents_technical_sheet_id_fkey"
+            columns: ["technical_sheet_id"]
+            isOneToOne: false
+            referencedRelation: "technical_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       technical_messages: {
         Row: {
@@ -1484,6 +3251,57 @@ export type Database = {
         }
         Relationships: []
       }
+      user_devices: {
+        Row: {
+          browser_name: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          device_fingerprint: string
+          device_type: string | null
+          first_seen_at: string
+          id: string
+          ip_address: unknown
+          is_trusted: boolean
+          last_seen_at: string
+          os_name: string | null
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          browser_name?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          device_fingerprint: string
+          device_type?: string | null
+          first_seen_at?: string
+          id?: string
+          ip_address?: unknown
+          is_trusted?: boolean
+          last_seen_at?: string
+          os_name?: string | null
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          browser_name?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          device_fingerprint?: string
+          device_type?: string | null
+          first_seen_at?: string
+          id?: string
+          ip_address?: unknown
+          is_trusted?: boolean
+          last_seen_at?: string
+          os_name?: string | null
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_favorites: {
         Row: {
           created_at: string
@@ -1503,6 +3321,36 @@ export type Database = {
           created_at?: string
           favorites?: Json
           id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_mfa_settings: {
+        Row: {
+          backup_codes_generated_at: string | null
+          created_at: string
+          id: string
+          totp_enabled: boolean
+          totp_verified_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          backup_codes_generated_at?: string | null
+          created_at?: string
+          id?: string
+          totp_enabled?: boolean
+          totp_verified_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          backup_codes_generated_at?: string | null
+          created_at?: string
+          id?: string
+          totp_enabled?: boolean
+          totp_verified_at?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -1528,6 +3376,72 @@ export type Database = {
           id?: string
           is_active?: boolean
           role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      webauthn_challenges: {
+        Row: {
+          challenge: string
+          created_at: string
+          expires_at: string
+          id: string
+          type: string
+          user_email: string | null
+          user_id: string | null
+        }
+        Insert: {
+          challenge: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          type: string
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          challenge?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          type?: string
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      webauthn_credentials: {
+        Row: {
+          counter: number
+          created_at: string
+          credential_id: string
+          device_name: string | null
+          id: string
+          last_used_at: string | null
+          public_key: string
+          transports: string[] | null
+          user_id: string
+        }
+        Insert: {
+          counter?: number
+          created_at?: string
+          credential_id: string
+          device_name?: string | null
+          id?: string
+          last_used_at?: string | null
+          public_key: string
+          transports?: string[] | null
+          user_id: string
+        }
+        Update: {
+          counter?: number
+          created_at?: string
+          credential_id?: string
+          device_name?: string | null
+          id?: string
+          last_used_at?: string | null
+          public_key?: string
+          transports?: string[] | null
           user_id?: string
         }
         Relationships: []

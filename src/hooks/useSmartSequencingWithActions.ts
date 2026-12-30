@@ -3,6 +3,12 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useJobs, useMachines, useTechniques, DbJob, DbMachine, DbTechnique } from './useJobs';
 import { toast } from 'sonner';
+import { showErrorToast, createAppError } from '@/lib/errorHandling';
+
+const SEQUENCING_ERROR_CONTEXT = {
+  applySequencing: { entity: 'jobs', operation: 'apply_sequencing' },
+  applyAllSequencing: { entity: 'jobs', operation: 'apply_all_sequencing' },
+};
 
 export interface SequencingSuggestion {
   id: string;
@@ -79,53 +85,15 @@ export function useSmartSequencingWithActions() {
   const { data: techniques } = useTechniques();
   const queryClient = useQueryClient();
 
-  // Mutation to apply sequencing for a machine
+  // Mutation to apply sequencing for a machine (parallel execution)
   const applySequencingMutation = useMutation({
     mutationFn: async (suggestion: SequencingSuggestion): Promise<ApplySequencingResult> => {
-      const timeSlots = generateTimeSlots(7, suggestion.optimizedSequence); // Start at 07:00
-      
-      for (const slot of timeSlots) {
-        const { error } = await supabase
-          .from('jobs')
-          .update({ 
-            start_time: slot.startTime,
-            end_time: slot.endTime 
-          })
-          .eq('id', slot.jobId);
+      try {
+        const timeSlots = generateTimeSlots(7, suggestion.optimizedSequence); // Start at 07:00
         
-        if (error) throw error;
-      }
-      
-      return {
-        machineId: suggestion.machineId,
-        machineName: suggestion.machineName,
-        appliedJobs: timeSlots.length,
-        estimatedSavings: suggestion.estimatedSavings,
-      };
-    },
-    onSuccess: (result) => {
-      queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      toast.success(`Sequência otimizada aplicada`, {
-        description: `${result.machineName}: ${result.appliedJobs} jobs reordenados, ~${result.estimatedSavings}min economizados`,
-      });
-    },
-    onError: (error, suggestion) => {
-      toast.error(`Erro ao aplicar sequência para ${suggestion.machineName}`, {
-        description: error instanceof Error ? error.message : 'Erro desconhecido',
-      });
-    },
-  });
-
-  // Mutation to apply all sequencing suggestions
-  const applyAllSequencingMutation = useMutation({
-    mutationFn: async (suggestions: SequencingSuggestion[]): Promise<ApplySequencingResult[]> => {
-      const results: ApplySequencingResult[] = [];
-      
-      for (const suggestion of suggestions) {
-        try {
-          const timeSlots = generateTimeSlots(7, suggestion.optimizedSequence);
-          
-          for (const slot of timeSlots) {
+        // Execute all updates in parallel
+        const results = await Promise.all(
+          timeSlots.map(async (slot) => {
             const { error } = await supabase
               .from('jobs')
               .update({ 
@@ -135,20 +103,73 @@ export function useSmartSequencingWithActions() {
               .eq('id', slot.jobId);
             
             if (error) throw error;
-          }
-          
-          results.push({
-            machineId: suggestion.machineId,
-            machineName: suggestion.machineName,
-            appliedJobs: timeSlots.length,
-            estimatedSavings: suggestion.estimatedSavings,
-          });
-        } catch (error) {
-          console.error(`Failed to apply sequencing for ${suggestion.machineName}:`, error);
-        }
+            return slot;
+          })
+        );
+        
+        return {
+          machineId: suggestion.machineId,
+          machineName: suggestion.machineName,
+          appliedJobs: results.length,
+          estimatedSavings: suggestion.estimatedSavings,
+        };
+      } catch (error) {
+        const appError = createAppError(error, SEQUENCING_ERROR_CONTEXT.applySequencing);
+        if (import.meta.env.DEV) console.error('[applySequencing]', appError);
+        throw error;
       }
+    },
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      toast.success(`Sequência otimizada aplicada`, {
+        description: `${result.machineName}: ${result.appliedJobs} jobs reordenados, ~${result.estimatedSavings}min economizados`,
+      });
+    },
+    onError: (error, suggestion) => {
+      showErrorToast(error, `Erro ao aplicar sequência para ${suggestion.machineName}`);
+    },
+  });
+
+  // Mutation to apply all sequencing suggestions (parallel execution)
+  const applyAllSequencingMutation = useMutation({
+    mutationFn: async (suggestions: SequencingSuggestion[]): Promise<ApplySequencingResult[]> => {
+      // Process all suggestions in parallel
+      const results = await Promise.all(
+        suggestions.map(async (suggestion): Promise<ApplySequencingResult | null> => {
+          try {
+            const timeSlots = generateTimeSlots(7, suggestion.optimizedSequence);
+            
+            // Execute all slot updates in parallel for this suggestion
+            await Promise.all(
+              timeSlots.map(async (slot) => {
+                const { error } = await supabase
+                  .from('jobs')
+                  .update({ 
+                    start_time: slot.startTime,
+                    end_time: slot.endTime 
+                  })
+                  .eq('id', slot.jobId);
+                
+                if (error) throw error;
+              })
+            );
+            
+            return {
+              machineId: suggestion.machineId,
+              machineName: suggestion.machineName,
+              appliedJobs: timeSlots.length,
+              estimatedSavings: suggestion.estimatedSavings,
+            };
+          } catch (error) {
+            const appError = createAppError(error, SEQUENCING_ERROR_CONTEXT.applyAllSequencing);
+            if (import.meta.env.DEV) console.error(`[applyAllSequencing] Failed for ${suggestion.machineName}:`, appError);
+            return null;
+          }
+        })
+      );
       
-      return results;
+      // Filter out failed results
+      return results.filter((r): r is ApplySequencingResult => r !== null);
     },
     onSuccess: (results) => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
@@ -163,6 +184,9 @@ export function useSmartSequencingWithActions() {
         toast.error('Nenhuma máquina foi otimizada');
       }
     },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao otimizar sequências');
+    },
   });
 
   const suggestions = useMemo(() => {
@@ -170,6 +194,13 @@ export function useSmartSequencingWithActions() {
 
     const result: SequencingSuggestion[] = [];
     const today = new Date();
+    
+    // Validate date before using
+    if (!today || isNaN(today.getTime())) {
+      console.warn('[useSmartSequencingWithActions] Invalid current date');
+      return [];
+    }
+    
     today.setHours(0, 0, 0, 0);
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -182,7 +213,10 @@ export function useSmartSequencingWithActions() {
       if (!job.machine_id || !job.scheduled_date) return;
       if (!['scheduled', 'ready', 'queue'].includes(job.status)) return;
       
+      // Validate job scheduled_date
       const jobDate = new Date(job.scheduled_date);
+      if (isNaN(jobDate.getTime())) return; // Skip jobs with invalid dates
+      
       jobDate.setHours(0, 0, 0, 0);
       
       if (jobDate < today || jobDate > tomorrow) return;
