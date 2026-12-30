@@ -16,6 +16,8 @@ export const STALE_TIMES = {
 // Shared Query Keys to avoid duplication
 export const QUERY_KEYS = {
   JOBS: ['jobs'],
+  // FAST[17]: historico da primeira peca de cada OS e a fila de aprovacao.
+  FIRST_PIECE: ['first-piece-approvals'],
   // Distinct from JOBS: jobsService.getAll({ recentOnly: true }) returns a
   // different result set (unfinished + last 30 days only) than the plain
   // JOBS key's full history. They must never share a cache entry — whichever
@@ -25,11 +27,13 @@ export const QUERY_KEYS = {
   // Duas leituras diferentes dividiam esta chave: machinesService.getAll() (todas
   // as maquinas, tela de agendamento) e machinesService.getActive() (so ativas).
   // O react-query identifica a consulta so pela chave, entao qual funcao rodava
-  // dependia de quem abriu a tela primeiro. As duas chaves compartilham o prefixo
-  // ['machines'], entao invalidateQueries({ queryKey: QUERY_KEYS.MACHINES })
-  // continua atingindo as duas.
+  // dependia de quem abriu a tela primeiro. Por isso existem duas chaves.
   MACHINES: ['machines', 'active'],
   MACHINES_ALL: ['machines', 'all'],
+  // A.2.3: invalidar so `MACHINES` ('active') NAO atinge 'all' — a tela de
+  // agendamento (MACHINES_ALL) ficava com a lista velha quando o realtime
+  // avisava de maquina nova/alterada. Invalide pelo prefixo comum.
+  MACHINES_ROOT: ['machines'],
   TECHNIQUES: ['techniques'],
   PROFILES: ['profiles'],
   OPERATOR_PROFILES: ['operator-profiles'],
@@ -149,6 +153,69 @@ export function shouldRetry(error: unknown): boolean {
   return true;
 }
 
+// ============================================
+// Preferência "Atualização Automática" (SettingsPage)
+// ============================================
+
+/**
+ * Intervalo padrão da atualização automática. NÃO é aplicado no QueryClient:
+ * um `refetchInterval` no default punha TODA consulta do app em poll de 60s
+ * (incluindo cadastro, relatório e tela de consulta). Cada consulta que precisa
+ * de atualização automática declara a sua com
+ * `refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS)`; as telas de
+ * admin já tinham cadência própria (ex.: `useMonitoringData` 30s).
+ */
+export const AUTO_REFRESH_INTERVAL_MS = 60 * 1000;
+
+function currentUserId(): string | null {
+  // O client Supabase persiste a sessão em sessionStorage
+  // (src/integrations/supabase/client.ts) — checa ele PRIMEIRO: um
+  // auth-token velho no localStorage (setup anterior) não pode
+  // sequestrar o userId da sessão ativa.
+  for (const storage of [sessionStorage, localStorage]) {
+    try {
+      for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
+        if (key && /^sb-.*-auth-token$/.test(key)) {
+          const session = JSON.parse(storage.getItem(key) ?? '{}');
+          const id = session?.user?.id ?? session?.currentSession?.user?.id;
+          if (id) return id;
+        }
+      }
+    } catch {
+      // storage indisponível — tenta o próximo
+    }
+  }
+  return null;
+}
+
+/**
+ * A preferência 'Atualização Automática' era gravada e nunca lida: desligá-la
+ * não mudava nada (UI-22). Lê `autoRefresh` em `app-settings-<uid>` — a mesma
+ * chave por usuário que `SettingsPage` grava, com o mesmo fallback 'guest'.
+ * Ligado quando ausente: é o default de `usePersistedSettings`.
+ */
+export function isAutoRefreshEnabled(): boolean {
+  try {
+    const key = `app-settings-${currentUserId() ?? 'guest'}`;
+    const settings = JSON.parse(localStorage.getItem(key) ?? '{}');
+    return settings.autoRefresh !== false;
+  } catch {
+    // storage indisponível — mantém a atualização ligada
+    return true;
+  }
+}
+
+/**
+ * A.17.2: intervalo de atualizacao que respeita o switch 'Atualizacao
+ * Automatica'. Hooks que querem cadencia propria passavam um numero fixo e
+ * continuavam consultando com o switch desligado — o texto da tela prometia
+ * algo que 12 consultas ignoravam. Use sempre este helper no lugar do numero.
+ */
+export function intervaloAuto(ms: number): number | false {
+  return isAutoRefreshEnabled() ? ms : false;
+}
+
 /**
  * Default query options with retry configuration
  */
@@ -158,7 +225,10 @@ export const defaultQueryOptions = {
     return shouldRetry(error);
   },
   retryDelay: calculateRetryDelay,
-  refetchOnWindowFocus: false,
+  // Função, não valor: o QueryClient é único e criado no boot
+  // (src/providers/AppProviders.tsx:46), então ler a preferência uma vez
+  // congelaria o valor até o reload da página.
+  refetchOnWindowFocus: () => isAutoRefreshEnabled(),
   refetchOnReconnect: true,
 } as const;
 
