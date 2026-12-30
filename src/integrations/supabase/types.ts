@@ -488,48 +488,6 @@ export type Database = {
         }
         Relationships: []
       }
-      cron_p95_daily: {
-        Row: {
-          avg_ms: number | null
-          created_at: string
-          day: string
-          failure_rate_pct: number
-          id: string
-          jobid: number
-          jobname: string | null
-          max_ms: number | null
-          p95_ms: number | null
-          samples: number
-          updated_at: string
-        }
-        Insert: {
-          avg_ms?: number | null
-          created_at?: string
-          day: string
-          failure_rate_pct?: number
-          id?: string
-          jobid: number
-          jobname?: string | null
-          max_ms?: number | null
-          p95_ms?: number | null
-          samples?: number
-          updated_at?: string
-        }
-        Update: {
-          avg_ms?: number | null
-          created_at?: string
-          day?: string
-          failure_rate_pct?: number
-          id?: string
-          jobid?: number
-          jobname?: string | null
-          max_ms?: number | null
-          p95_ms?: number | null
-          samples?: number
-          updated_at?: string
-        }
-        Relationships: []
-      }
       daily_summaries: {
         Row: {
           created_at: string
@@ -654,36 +612,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      edge_health_history: {
-        Row: {
-          captured_at: string
-          checks: Json
-          created_at: string
-          id: string
-          latency_ms: number | null
-          source: string
-          status: string
-        }
-        Insert: {
-          captured_at?: string
-          checks?: Json
-          created_at?: string
-          id?: string
-          latency_ms?: number | null
-          source?: string
-          status: string
-        }
-        Update: {
-          captured_at?: string
-          checks?: Json
-          created_at?: string
-          id?: string
-          latency_ms?: number | null
-          source?: string
-          status?: string
-        }
-        Relationships: []
       }
       efficiency_alert_history: {
         Row: {
@@ -5959,18 +5887,6 @@ export type Database = {
           schedule: string
         }[]
       }
-      get_system_status_summary: {
-        Args: never
-        Returns: {
-          edge_last_check: string
-          edge_status: string
-          failing_jobs: number
-          healthy_jobs: number
-          last_capture: string
-          stale_jobs: number
-          total_jobs: number
-        }[]
-      }
       get_user_role: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
@@ -6016,7 +5932,6 @@ export type Database = {
         Args: { p_type: string }
         Returns: undefined
       }
-      rollup_cron_p95_daily: { Args: { _days?: number }; Returns: number }
       snapshot_cron_health: { Args: never; Returns: number }
       test_rls_policies: {
         Args: { p_role: string; p_table_name: string; p_test_user_id: string }
