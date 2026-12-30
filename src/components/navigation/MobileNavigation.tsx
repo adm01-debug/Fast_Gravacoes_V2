@@ -1,5 +1,6 @@
 import { memo, useMemo, useState, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Home,
@@ -22,13 +23,11 @@ import {
 } from 'lucide-react';
 import { SoundFeedback } from '@/lib/soundFeedback';
 import { cn } from '@/lib/utils';
-import { useTranslation } from 'react-i18next';
 import { useDevice } from '@/hooks/use-device';
 import { useAuth } from '@/features/auth';
 import { useAlertCount } from '@/hooks/useAlertCount';
 import { useNotifications } from '@/features/notifications';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
-import { usePrefetchAoToque } from '@/hooks/useRoutePrefetch';
 import { useBackNavigation } from '@/hooks/use-back-navigation';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
@@ -98,7 +97,6 @@ interface MobileNavButtonProps {
   badge?: number;
   onClick: () => void;
   onHaptic: () => void;
-  onPrefetch: (href: string) => void;
 }
 
 const MobileNavButton = memo(function MobileNavButton({
@@ -107,18 +105,14 @@ const MobileNavButton = memo(function MobileNavButton({
   badge,
   onClick,
   onHaptic,
-  onPrefetch,
 }: MobileNavButtonProps) {
   const Icon = item.icon;
 
   // A.18.73: o retorno sai no toque (onPointerDown), antes da troca de tela.
-  // A.19.4: o mesmo toque dispara o prefetch — no celular nao existe hover,
-  // entao a sidebar (hover/focus) nunca aquecia a rota vizinha.
   const handlePressStart = useCallback(() => {
     onHaptic();
-    onPrefetch(item.href);
     SoundFeedback.navForward();
-  }, [onHaptic, onPrefetch, item.href]);
+  }, [onHaptic]);
 
   const handleClick = useCallback(() => {
     onClick();
@@ -197,8 +191,7 @@ function MoreMenuContent({
   alertCount,
   notificationCount,
   onNavigate,
-  onClose,
-  onPrefetch,
+  onClose
 }: {
   items: NavItem[];
   currentPath: string;
@@ -206,7 +199,6 @@ function MoreMenuContent({
   notificationCount: number;
   onNavigate: (href: string) => void;
   onClose: () => void;
-  onPrefetch: (href: string) => void;
 }) {
   const { trigger } = useHapticFeedback();
 
@@ -256,8 +248,6 @@ function MoreMenuContent({
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: index * 0.03, duration: 0.2 }}
                 whileTap={{ scale: 0.98 }}
-                // A.19.4: o toque no item do menu "Mais" tambem aquece a rota.
-                onPointerDown={() => onPrefetch(item.href)}
                 onClick={() => handleNavigate(item.href)}
                 className={cn(
                   'w-full flex items-center gap-3 px-4 py-3.5 rounded-xl',
@@ -294,6 +284,7 @@ function MoreMenuContent({
 }
 
 export function MobileNavigation() {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   // A.18.116: no tablet a barra inferior também aparece (modo de uma mão).
@@ -303,8 +294,6 @@ export function MobileNavigation() {
   const { unreadCount: notificationCount } = useNotifications();
   const [sheetOpen, setSheetOpen] = useState(false);
   const { trigger } = useHapticFeedback();
-  // A.19.4: no toque a rota de destino ja comeca a baixar (limite de 2).
-  const prefetchToque = usePrefetchAoToque();
   const { isVisible } = useScrollDirection({ threshold: 20 });
   // Sem destino fixo para onde voltar: `href` do item so existe porque o
   // tipo exige, e quem executa a acao e o `onClick` do botao.
@@ -350,9 +339,6 @@ export function MobileNavigation() {
     setSheetOpen(false);
   }, [navigate, confirmIfDirty]);
 
-  // A.18.114: o rotulo "Voltar" da barra mobile vinha em portugues fixo.
-  const { t } = useTranslation();
-
   const handleMoreClick = useCallback(() => {
     trigger('light');
     setSheetOpen(true);
@@ -381,8 +367,7 @@ export function MobileNavigation() {
         ease: 'easeOut'
       }}
       className={cn(
-        // A.14.8: a barra de navegacao inferior nao pode sair na impressao.
-        'print-hidden fixed bottom-0 left-0 right-0 z-50 transition-all duration-300',
+        'fixed bottom-0 left-0 right-0 z-50 transition-all duration-300',
         'bg-background/80 backdrop-blur-2xl border-t border-border/50',
         'shadow-[0_-8px_30px_rgb(0,0,0,0.12)] dark:shadow-[0_-8px_30px_rgb(0,0,0,0.3)]',
         'pb-safe px-2',
@@ -407,11 +392,10 @@ export function MobileNavigation() {
                   abaixo (history/fallback). O href mentia: para o leitor de tela
                   e para qualquer leitura do codigo, "Voltar" apontava para a home. */}
               <MobileNavButton
-                item={{ id: 'back', icon: ArrowLeft, label: t('common.back', 'Voltar'), href: '#' }}
+                item={{ id: 'back', icon: ArrowLeft, label: 'Voltar', href: '#' }}
                 isActive={false}
                 onClick={voltar}
                 onHaptic={() => trigger('light')}
-                onPrefetch={prefetchToque}
               />
             </motion.div>
           )}
@@ -430,7 +414,6 @@ export function MobileNavigation() {
               badge={badge}
               onClick={() => handleNavigate(item.href)}
               onHaptic={() => trigger('light')}
-              onPrefetch={prefetchToque}
             />
           );
         })}
@@ -489,7 +472,6 @@ export function MobileNavigation() {
               notificationCount={notificationCount}
               onNavigate={handleNavigate}
               onClose={() => setSheetOpen(false)}
-              onPrefetch={prefetchToque}
             />
           </SheetContent>
         </Sheet>

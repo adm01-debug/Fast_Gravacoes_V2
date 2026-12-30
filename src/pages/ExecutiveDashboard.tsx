@@ -9,7 +9,6 @@ import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import { Switch } from '@/components/ui/switch';
 import { useExecutiveDashboard, getDateRangePresets, DateRange } from '@/features/analytics/hooks/useExecutiveDashboard';
 import { exportExecutiveDashboardPDF } from '@/lib/pdfExport';
-import { logger } from '@/lib/logger';
 import { exportExecutiveDashboardExcel } from '@/lib/excelExport';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -92,9 +91,8 @@ export default function ExecutiveDashboard() {
         kpis,
       });
       toast.success('Relatório PDF exportado com sucesso!');
-    } catch (error) {
+    } catch {
       toast.error('Erro ao exportar PDF');
-    logger.warn('Falha na exportacao do dashboard executivo', error, 'ExecutiveDashboard');
     }
   };
 
@@ -107,9 +105,8 @@ export default function ExecutiveDashboard() {
         kpis,
       });
       toast.success('Relatório Excel exportado com sucesso!');
-    } catch (error) {
+    } catch {
       toast.error('Erro ao exportar Excel');
-    logger.warn('Falha na exportacao do dashboard executivo', error, 'ExecutiveDashboard');
     }
   };
 
@@ -137,7 +134,6 @@ export default function ExecutiveDashboard() {
     return (
       <MainLayout>
         <div className="p-4 sm:p-6 lg:p-8 space-y-8">
-          <h1 className="sr-only">Painel Executivo</h1>
           <div className="flex justify-between items-center mb-6">
             <div className="space-y-2">
               <Skeleton className="h-10 w-64" />
@@ -161,7 +157,6 @@ export default function ExecutiveDashboard() {
         <div className="p-6">
           <EmptyState
             variant="error"
-            titleAs="h1"
             title="Erro ao carregar o painel executivo"
             description="A leitura dos indicadores falhou, então os números não representam a produção real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetch(), icon: <RefreshCw className="h-4 w-4" /> }}
