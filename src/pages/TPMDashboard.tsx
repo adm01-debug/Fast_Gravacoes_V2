@@ -7,29 +7,29 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { useTPM } from '@/hooks/useTPM';
-import { useTPMNotifications } from '@/hooks/useTPMNotifications';
-import { useAuth } from '@/contexts/AuthContext';
-import { TPMAlertsPanel } from '@/components/tpm/TPMAlertsPanel';
-import { TPMParameterAlerts } from '@/components/tpm/TPMParameterAlerts';
-import { TPMCalendar } from '@/components/tpm/TPMCalendar';
-import { TPMScheduleList } from '@/components/tpm/TPMScheduleList';
-import { CreateScheduleModal } from '@/components/tpm/CreateScheduleModal';
-import { TPMNotificationSettings } from '@/components/tpm/TPMNotificationSettings';
-import { ChecklistManager } from '@/components/tpm/ChecklistManager';
-import { MTBFMTTRWidget } from '@/components/reliability/MTBFMTTRWidget';
-import { MaintenanceExecutionModal } from '@/components/tpm/MaintenanceExecutionModal';
-import { TPMReports } from '@/components/tpm/TPMReports';
-import { TPMExecutionHistory } from '@/components/tpm/TPMExecutionHistory';
+import { useTPM } from '@/features/maintenance/hooks/useTPM';
+import { useTPMNotifications } from '@/features/notifications';
+import { useAuth } from '@/features/auth';
+import { TPMAlertsPanel } from '@/features/maintenance/components/TPMAlertsPanel';
+import { TPMParameterAlerts } from '@/features/maintenance/components/TPMParameterAlerts';
+import { TPMCalendar } from '@/features/maintenance/components/TPMCalendar';
+import { TPMScheduleList } from '@/features/maintenance/components/TPMScheduleList';
+import { CreateScheduleModal } from '@/features/maintenance/components/CreateScheduleModal';
+import { TPMNotificationSettings } from '@/features/maintenance/components/TPMNotificationSettings';
+import { ChecklistManager } from '@/features/maintenance/components/ChecklistManager';
+import { MTBFMTTRWidget } from '@/features/maintenance/components/MTBFMTTRWidget';
+import { MaintenanceExecutionModal } from '@/features/maintenance/components/MaintenanceExecutionModal';
+import { TPMReports } from '@/features/maintenance/components/TPMReports';
+import { TPMExecutionHistory } from '@/features/maintenance/components/TPMExecutionHistory';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
-import { PredictiveHealthCard } from '@/components/tpm/PredictiveHealthCard';
-import { VirtualSensorPanel } from '@/components/tpm/VirtualSensorPanel';
-import { HolographicReliabilityWidget } from '@/components/tpm/HolographicReliabilityWidget';
+import { PredictiveHealthCard } from '@/features/maintenance/components/PredictiveHealthCard';
+import { VirtualSensorPanel } from '@/features/maintenance/components/VirtualSensorPanel';
+import { HolographicReliabilityWidget } from '@/features/maintenance/components/HolographicReliabilityWidget';
 
 export default function TPMDashboard() {
   const navigate = useNavigate();
@@ -108,7 +108,7 @@ export default function TPMDashboard() {
   return (
     <MainLayout>
       <Helmet>
-        <title>TPM - Manutenção Preventiva | Sistema de Gravação</title>
+        <title>TPM - Manutenção Preventiva | FAST GRAVAÇÕES</title>
       </Helmet>
 
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
