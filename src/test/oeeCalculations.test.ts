@@ -1,17 +1,38 @@
 import { describe, it, expect } from 'vitest';
 import { calculateRealOEE } from '@/features/production/services/oeeCalculations';
 import type { DbJob } from '@/features/jobs';
-import { makeJob as makeBaseJob } from './factories';
 
-/** OS finalizada de uma hora com as 100 peças produzidas. */
-const makeJob = (overrides: Partial<DbJob> = {}): DbJob =>
-  makeBaseJob({
-    status: 'finished',
+function makeJob(overrides: Partial<DbJob> = {}): DbJob {
+  return {
+    id: 'j1',
+    order_number: 'OS-001',
+    client: 'Test',
+    product: 'Widget',
+    quantity: 100,
     produced_quantity: 100,
+    lost_pieces: 0,
+    status: 'finished',
+    priority: 'normal',
+    technique_id: null,
+    machine_id: null,
+    scheduled_date: null,
     actual_start_time: '2024-01-15T08:00:00.000Z',
     actual_end_time: '2024-01-15T09:00:00.000Z',
+    estimated_duration: 60,
+    start_time: null,
+    end_time: null,
+    operator_id: null,
+    created_at: '2024-01-15T07:00:00.000Z',
+    updated_at: '2024-01-15T09:00:00.000Z',
+    notes: null,
+    description: null,
+    tags: null,
+    is_buffer: false,
+    buffer_priority: null,
+    requested_date: null,
     ...overrides,
-  });
+  } as DbJob;
+}
 
 describe('calculateRealOEE', () => {
   it('returns 100% quality when no jobs', () => {
