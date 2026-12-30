@@ -9,8 +9,6 @@ vi.mock('react-router-dom', () => ({
 
 vi.mock('@/features/auth', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  // A.18.130: o layout registra a ultima tela visitada por usuario.
-  useAuth: () => ({ user: null }),
 }));
 
 vi.mock('@/features/notifications', () => ({
@@ -21,11 +19,7 @@ vi.mock('@/features/notifications', () => ({
 vi.mock('./AppSidebar', () => ({ AppSidebar: () => null }));
 vi.mock('./ThemeToggle', () => ({ ThemeToggle: () => null }));
 vi.mock('../offline/OfflineStatusBanner', () => ({ OfflineStatusBanner: () => null }));
-vi.mock('@/hooks/useNetworkStatus', () => ({
-  NetworkStatusIndicator: () => null,
-  NetworkStatusIcon: () => null,
-  useNetworkStatus: () => ({ isOnline: true, isSlowConnection: false }),
-}));
+vi.mock('@/hooks/useNetworkStatus', () => ({ NetworkStatusIndicator: () => null }));
 vi.mock('@/hooks/usePageTitle', () => ({ usePageTitle: vi.fn() }));
 vi.mock('@/hooks/use-navigation-hotkeys', () => ({ useNavigationHotkeys: vi.fn() }));
 vi.mock('@/hooks/use-swipe-gesture', () => ({ useSwipeGesture: () => ({ ref: { current: null } }) }));
@@ -51,12 +45,7 @@ vi.mock('./QuickFavoritesBar', () => ({ QuickFavoritesBar: () => null }));
 vi.mock('../offline/OfflineReadyIndicator', () => ({ OfflineReadyIndicator: () => null }));
 vi.mock('../onboarding/SystemOnboarding', () => ({ SystemOnboarding: () => null }));
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MainLayout } from './MainLayout';
-
-// A.10.13: o layout assina o canal entre abas via React Query, entao o teste
-// precisa do provider como a aplicacao fornece.
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
 describe('MainLayout — busca global no cabeçalho', () => {
   beforeAll(() => {
@@ -76,18 +65,13 @@ describe('MainLayout — busca global no cabeçalho', () => {
 
   it('monta a barra de busca dentro do cabeçalho de navegação', async () => {
     render(
-      <QueryClientProvider client={queryClient}>
-        <MainLayout>
-          <div>conteudo</div>
-        </MainLayout>
-      </QueryClientProvider>
+      <MainLayout>
+        <div>conteudo</div>
+      </MainLayout>
     );
 
-    // A busca existe em duas apresentações (celular e desktop), ambas no cabeçalho.
-    const barras = await screen.findAllByTestId('global-search-bar');
-    expect(barras.length).toBe(2);
-    for (const bar of barras) {
-      expect(bar.closest('header')).not.toBeNull();
-    }
+    const bar = await screen.findByTestId('global-search-bar');
+    expect(bar).toBeInTheDocument();
+    expect(bar.closest('header')).not.toBeNull();
   });
 });
