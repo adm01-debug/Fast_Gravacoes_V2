@@ -66,24 +66,19 @@ export default function KanbanBoard() {
 
   // Filters (initialized from localStorage)
   const [searchTerm, setSearchTerm] = useState('');
-  const safeGetItem = (key: string, fallback: string): string => {
-    try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
-  };
-  const [selectedTechnique, setSelectedTechnique] = useState(() => safeGetItem('kanban-filter-technique', 'all'));
-  const [selectedPriority, setSelectedPriority] = useState(() => safeGetItem('kanban-filter-priority', 'all'));
-  const [selectedMachine, setSelectedMachine] = useState(() => safeGetItem('kanban-filter-machine', 'all'));
-  const [viewMode, setViewMode] = useState<ViewMode>(() => safeGetItem('kanban-view-mode', 'expanded') as ViewMode);
-  const [swimlanesMode, setSwimlanesMode] = useState<SwimlanesMode>(() => safeGetItem('kanban-swimlanes-mode', 'none') as SwimlanesMode);
+  const [selectedTechnique, setSelectedTechnique] = useState(() => localStorage.getItem('kanban-filter-technique') || 'all');
+  const [selectedPriority, setSelectedPriority] = useState(() => localStorage.getItem('kanban-filter-priority') || 'all');
+  const [selectedMachine, setSelectedMachine] = useState(() => localStorage.getItem('kanban-filter-machine') || 'all');
+  const [viewMode, setViewMode] = useState<ViewMode>(() => (localStorage.getItem('kanban-view-mode') as ViewMode) || 'expanded');
+  const [swimlanesMode, setSwimlanesMode] = useState<SwimlanesMode>(() => (localStorage.getItem('kanban-swimlanes-mode') as SwimlanesMode) || 'none');
 
   // Persist filters on change
   useEffect(() => {
-    try {
-      localStorage.setItem('kanban-filter-technique', selectedTechnique);
-      localStorage.setItem('kanban-filter-priority', selectedPriority);
-      localStorage.setItem('kanban-filter-machine', selectedMachine);
-      localStorage.setItem('kanban-view-mode', viewMode);
-      localStorage.setItem('kanban-swimlanes-mode', swimlanesMode);
-    } catch { /* quota exceeded or private browsing */ }
+    localStorage.setItem('kanban-filter-technique', selectedTechnique);
+    localStorage.setItem('kanban-filter-priority', selectedPriority);
+    localStorage.setItem('kanban-filter-machine', selectedMachine);
+    localStorage.setItem('kanban-view-mode', viewMode);
+    localStorage.setItem('kanban-swimlanes-mode', swimlanesMode);
   }, [selectedTechnique, selectedPriority, selectedMachine, viewMode, swimlanesMode]);
 
   // Selection
@@ -214,7 +209,7 @@ export default function KanbanBoard() {
 
     if (action === 'move' && targetStatus) {
       // Validate all transitions before updating any
-      const invalid = selectedJobsList.filter(j => !canTransition(j.status as JobStatus, targetStatus as JobStatus));
+      const invalid = selectedJobsList.filter(j => !(canTransition as any)(j.status as JobStatus, targetStatus));
       if (invalid.length > 0) {
         toast.error(`${invalid.length} job(s) não podem ser movidos para "${targetStatus}" a partir do estado atual`);
         return;
@@ -238,7 +233,7 @@ export default function KanbanBoard() {
       setSelectedJobs(new Set());
       handleJobsUpdate();
     } else if (action === 'rework') {
-      const invalid = selectedJobsList.filter(j => !canTransition(j.status as JobStatus, 'rework' as JobStatus));
+      const invalid = selectedJobsList.filter(j => !(canTransition as any)(j.status as JobStatus, 'rework'));
       if (invalid.length > 0) {
         toast.error(`${invalid.length} job(s) não podem ser enviados para Retrabalho a partir do estado atual`);
         return;
@@ -277,7 +272,7 @@ export default function KanbanBoard() {
       groups.set('unknown', { label: 'Sem técnica', color: '#888', jobs: [] });
 
       filteredJobs.forEach(job => {
-        const group = groups.get(job.technique_id) || (groups.get('unknown') ?? { label: '', color: '', jobs: [] });
+        const group = groups.get(job.technique_id) || groups.get('unknown')!;
         group.jobs.push(job);
       });
 
@@ -293,7 +288,7 @@ export default function KanbanBoard() {
 
       filteredJobs.forEach(job => {
         const key = job.machine_id || 'unassigned';
-        const group = groups.get(key) || (groups.get('unassigned') ?? { label: '', color: '', jobs: [] });
+        const group = groups.get(key) || groups.get('unassigned')!;
         group.jobs.push(job);
       });
 
