@@ -1,4 +1,4 @@
-import { useMTBFMTTR } from '@/hooks/useMTBFMTTR';
+import { useMTBFMTTR } from '@/features/production';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -13,7 +13,7 @@ import {
   Tooltip as RechartsTooltip,
   ResponsiveContainer,
   Cell
-} from 'recharts';
+} from '@/lib/recharts';
 
 interface MachineReliabilityTabProps {
   machineId: string;
