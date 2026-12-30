@@ -5,7 +5,10 @@ import React from 'react';
 
 // Registra a cadeia de chamadas da consulta para conferir filtro, ordem e faixa.
 const calls: Array<[string, unknown[]]> = [];
-let resposta: { data: unknown[]; error: unknown; count: number } = { data: [], error: null, count: 0 };
+type Resposta = { data: unknown[] | null; error: unknown; count: number | null };
+let resposta: Resposta = { data: [], error: null, count: 0 };
+// Quando definido, a resposta depende do offset pedido (fila que encolheu).
+let responder: ((de: number) => Resposta) | null = null;
 
 vi.mock('@/integrations/supabase/client', () => {
   const builder: Record<string, unknown> = {};
@@ -15,7 +18,10 @@ vi.mock('@/integrations/supabase/client', () => {
       return builder;
     };
   }
-  builder.then = (resolve: (v: unknown) => unknown) => resolve(resposta);
+  builder.then = (resolve: (v: unknown) => unknown) => {
+    const faixa = calls.filter(([m]) => m === 'range').at(-1)?.[1] as [number, number] | undefined;
+    return resolve(responder ? responder(faixa?.[0] ?? 0) : resposta);
+  };
   return { supabase: { from: () => builder } };
 });
 
@@ -40,6 +46,7 @@ const jobBase = {
 describe('usePaginatedJobs (fila paginada no servidor, etapa 180)', () => {
   beforeEach(() => {
     calls.length = 0;
+    responder = null;
     resposta = { data: [{ ...jobBase, priority_rank: 0 }], error: null, count: 41 };
   });
 
@@ -80,11 +87,40 @@ describe('usePaginatedJobs (fila paginada no servidor, etapa 180)', () => {
     await waitFor(() => expect(result.current.error).toBeTruthy());
     expect(result.current.data).toBeUndefined();
   });
+
+  it('pagina que ficou depois do fim volta para a ultima que existe', async () => {
+    // 41 OS, pagina 3, a unica dela foi excluida: o banco devolve vazio com count 40.
+    responder = (de) => ({ data: de < 40 ? [jobBase] : [], error: null, count: 40 });
+    const { result } = renderHook(() => usePaginatedJobs({ page: 3 }), { wrapper });
+
+    await waitFor(() => expect(result.current.options.page).toBe(2));
+    await waitFor(() => expect(result.current.data).toHaveLength(1));
+  });
+
+  it('offset alem do total (416 PGRST103) recua ate achar linhas, sem virar erro', async () => {
+    const foraDaFaixa = { code: 'PGRST103', message: 'Requested range not satisfiable' };
+    responder = (de) =>
+      de === 0 ? { data: [jobBase], error: null, count: 5 } : { data: null, error: foraDaFaixa, count: null };
+    const { result } = renderHook(() => usePaginatedJobs({ page: 3 }), { wrapper });
+
+    await waitFor(() => expect(result.current.options.page).toBe(1));
+    await waitFor(() => expect(result.current.data).toHaveLength(1));
+    expect(result.current.error).toBeNull();
+  });
+
+  it('outra falha numa pagina alem da primeira continua erro, sem trocar de pagina', async () => {
+    resposta = { data: null, error: new Error('falhou'), count: null };
+    const { result } = renderHook(() => usePaginatedJobs({ page: 3 }), { wrapper });
+
+    await waitFor(() => expect(result.current.error).toBeTruthy());
+    expect(result.current.options.page).toBe(3);
+  });
 });
 
 describe('useQueueCounts (cartoes da fila contados no banco)', () => {
   beforeEach(() => {
     calls.length = 0;
+    responder = null;
     resposta = { data: [], error: null, count: 3 };
   });
 
