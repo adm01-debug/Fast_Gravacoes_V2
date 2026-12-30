@@ -114,6 +114,22 @@ Deno.test({
 });
 
 Deno.test({
+  name: "webhook-handler: Dados da fonte invalidos",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    // `bitrix24` exige `id` no `data`; payload sem id era aceito e só logado.
+    const payload = {
+      source: "bitrix24",
+      event: "ONCRMDEALUPDATE",
+      data: { title: "Sem id" }
+    };
+    const { body } = await testSignedContract(payload, 400, "Should reject data without id");
+    assertEquals(body.error, "Invalid data payload for source");
+  }
+});
+
+Deno.test({
   name: "webhook-handler: Missing required fields",
   sanitizeOps: false,
   sanitizeResources: false,

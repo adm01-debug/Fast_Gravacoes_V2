@@ -5,8 +5,8 @@ import React from 'react';
 
 const goBack = vi.fn();
 let canGoBack = false;
-vi.mock('@/hooks/use-smart-back', () => ({
-  useSmartBack: () => ({ canGoBack, goBack }),
+vi.mock('@/hooks/use-back-navigation', () => ({
+  useBackNavigation: () => ({ canGoBack, voltar: goBack, destino: '/' }),
 }));
 
 vi.mock('@/components/layout/MainLayout', () => ({
@@ -43,7 +43,8 @@ describe('QRScannerPage - voltar pos-QR (A.6.7)', () => {
     canGoBack = false;
     renderPage();
     const link = screen.getByLabelText('Ir para o painel');
-    expect(link).toHaveAttribute('href', '/dashboard');
+    // A rota "/dashboard" não existe; o painel do sistema é "/".
+    expect(link).toHaveAttribute('href', '/');
     expect(screen.queryByLabelText('Voltar')).toBeNull();
   });
 });

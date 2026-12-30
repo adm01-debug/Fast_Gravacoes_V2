@@ -16,7 +16,8 @@ import {
   type StockItemLike,
 } from '@/features/production/lib/studioConsumables';
 import { STUDIOS } from '@/features/analytics/constants/oee';
-import { shiftTypeOfHour } from '@/hooks/shift-handover/shiftHandoverTypes';
+import { shiftOfHour } from '@/hooks/shift-handover/shiftSchedule';
+import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
 
 const SP_TIMEZONE = 'America/Sao_Paulo';
 
@@ -102,6 +103,8 @@ export interface StudioOEE {
 }
 
 export interface OEEData {
+  /** true quando há ao menos um job com status 'finished' no período; false = sem dados reais */
+  hasOEEData: boolean;
   overallOEE: number;
   overallAvailability: number;
   overallPerformance: number;
@@ -190,6 +193,8 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
   const effectiveDaysBack = Math.max(daysBack + comparisonDaysBack, 60);
   const { jobs, machines, techniques, isLoading: schedulingLoading, error } = useSchedulingData();
   const { getConfig, isLoading: configLoading } = useBusinessConfig();
+  // A.8.72: turnos vêm de business_config.shift_schedule (fallback 06/14/22).
+  const { schedule: scheduleTurnos } = useShiftSchedule();
   
   // A.4.21 — fonte real dos consumíveis por estúdio: a ficha técnica de cada
   // máquina diz o insumo recomendado e o estoque diz quanto resta. Antes daqui
@@ -341,7 +346,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         const hour = timeToUse.includes('T')
           ? toZonedTime(new Date(timeToUse), SP_TIMEZONE).getHours()
           : parseInt(timeToUse.split(':')[0], 10);
-        return shiftTypeOfHour(hour) === shiftKey;
+        return shiftOfHour(hour, scheduleTurnos) === shiftKey;
       });
       const sId = shiftLabels[shiftKey].id;
       const m = calculateMetrics(shiftJobs, 1, PLANNED_MINUTES_PER_DAY);
@@ -466,10 +471,13 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     // An arithmetic mean of per-machine OEE ratios is mathematically incorrect
     // (it weights idle machines equally with busy ones).
     const globalOEE = calculateRealOEE(periodJobs);
-    const overallOEE = globalOEE.oee;
-    const overallAvailability = globalOEE.availability;
-    const overallPerformance = globalOEE.performance;
-    const overallQuality = globalOEE.quality;
+    // hasData=false quando não há job finalizado no período: retorna 0 em vez de 100
+    // para não enganar o dashboard (100% OEE sem dados é falso positivo crítico).
+    const hasOEEData = globalOEE.hasData;
+    const overallOEE = hasOEEData ? globalOEE.oee : 0;
+    const overallAvailability = hasOEEData ? globalOEE.availability : 0;
+    const overallPerformance = hasOEEData ? globalOEE.performance : 0;
+    const overallQuality = hasOEEData ? globalOEE.quality : 0;
 
     const prevMetrics = calculateMetrics(prevPeriodJobs, Math.max(1, comparisonDaysBack), PLANNED_MINUTES_PER_DAY);
     const prevOEE = Math.round(prevMetrics.oee * 10) / 10;
@@ -533,6 +541,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     });
 
     return {
+      hasOEEData,
       overallOEE: Math.round(overallOEE * 10) / 10,
       overallAvailability: Math.round(overallAvailability * 10) / 10,
       overallPerformance: Math.round(overallPerformance * 10) / 10,
@@ -568,9 +577,9 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         })
         .slice(0, 5),
       worldClassBenchmark: WORLD_CLASS_OEE,
-      availabilityLosses: 100 - overallAvailability,
-      performanceLosses: 100 - overallPerformance,
-      qualityLosses: 100 - overallQuality,
+      availabilityLosses: hasOEEData ? 100 - overallAvailability : 0,
+      performanceLosses: hasOEEData ? 100 - overallPerformance : 0,
+      qualityLosses: hasOEEData ? 100 - overallQuality : 0,
       byShift,
       comparison: {
         currentOEE: overallOEE,
@@ -583,7 +592,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         previousQuality: prevQual,
       }
     };
-  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY, estoqueConsumiveis]);
+  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY, estoqueConsumiveis, scheduleTurnos]);
 
   // A.14.22: a opcao "Excel" do botao de exportacao so escrevia no console e a
   // tela exibia "Relatorio exportado com sucesso" sem baixar nada. Agora monta

@@ -109,8 +109,13 @@ export function SyncSchedulePanel() {
       recarregar();
     },
     onError: (e: unknown) => {
+      // `supabase.functions.invoke` devolve "Edge Function returned a non-2xx
+      // status code" em qualquer 5xx: texto técnico, em inglês e sem causa. O
+      // título fica em PT-BR e a mensagem crua vira detalhe, para diagnóstico.
       const msg = e instanceof Error ? e.message : "";
-      toast.error(msg || "Falha ao disparar a sincronização.");
+      toast.error("Não foi possível disparar a sincronização.", {
+        description: msg || undefined,
+      });
     },
   });
 

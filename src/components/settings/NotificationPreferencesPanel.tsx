@@ -55,7 +55,7 @@ export function NotificationPreferencesPanel() {
           <span />
           <span className="text-center col-span-3">Canais</span>
         </div>
-        <div className="grid grid-cols-[1fr_repeat(3,3.5rem)] items-center gap-2 text-[9px] font-bold uppercase tracking-tighter text-muted-foreground/70">
+        <div className="grid grid-cols-[1fr_repeat(3,3.5rem)] items-center gap-2 text-[11px] font-bold uppercase tracking-tighter text-muted-foreground/70">
           <span />
           <span className="text-center">App</span>
           <span className="text-center">Push</span>

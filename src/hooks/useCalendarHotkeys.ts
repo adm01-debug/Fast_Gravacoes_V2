@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { addDays, subDays, addWeeks, subWeeks } from 'date-fns';
 import { useRegisterShortcutList } from '@/components/shortcuts/KeyboardShortcuts';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
 interface CalendarHotkeysOptions {
   selectedDate: Date;
@@ -92,7 +93,7 @@ export function useCalendarHotkeys({
           keys: ['n'],
           description: 'Nova ordem de servico',
           category: 'actions' as const,
-          action: () => cbs().onNewJob?.() ?? navigate('/new-job'),
+          action: () => cbs().onNewJob?.() ?? navigate(ROUTE_PATHS.newJob),
         },
         {
           keys: ['1'],

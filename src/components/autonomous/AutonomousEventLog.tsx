@@ -112,7 +112,7 @@ export function AutonomousEventLog() {
             <Brain className="h-4 w-4" />
             Pendências Abertas do Sistema
           </CardTitle>
-          <Badge variant="outline" className="text-[9px] font-bold border-primary/30 text-primary bg-primary/5">
+          <Badge variant="outline" className="text-[11px] font-bold border-primary/30 text-primary bg-primary/5">
             {carregando ? 'CARREGANDO' : `${eventos.length} EM ABERTO`}
           </Badge>
         </div>
@@ -143,10 +143,10 @@ export function AutonomousEventLog() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex justify-between items-center mb-1">
-                        <Badge variant="secondary" className="text-[8px] font-black uppercase py-0 px-1.5 h-4 bg-background/50 border-primary/10 text-muted-foreground group-hover:text-primary transition-colors">
+                        <Badge variant="secondary" className="text-[11px] font-black uppercase py-0 px-1.5 h-4 bg-background/50 border-primary/10 text-muted-foreground group-hover:text-primary transition-colors">
                           {evento.tipo}
                         </Badge>
-                        <span className="text-[8px] text-muted-foreground font-mono flex items-center gap-1 bg-background/30 px-1 rounded">
+                        <span className="text-[11px] text-muted-foreground font-mono flex items-center gap-1 bg-background/30 px-1 rounded">
                           <Activity className="h-2 w-2 opacity-50" />
                           {evento.time.toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                         </span>
@@ -163,7 +163,7 @@ export function AutonomousEventLog() {
         )}
       </CardContent>
       <div className="p-3 border-t border-primary/10 bg-primary/5 flex items-center justify-between shrink-0">
-        <span className="text-[9px] font-bold text-primary/60 uppercase tracking-tighter flex items-center gap-1.5">
+        <span className="text-[11px] font-bold text-primary/60 uppercase tracking-tighter flex items-center gap-1.5">
           <Inbox className="h-3 w-3" />
           {atualizadoEm
             ? `Atualizado às ${atualizadoEm.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
@@ -172,7 +172,7 @@ export function AutonomousEventLog() {
         <button
           type="button"
           onClick={() => { setCarregando(true); carregar(); }}
-          className="text-[9px] font-bold text-primary/60 uppercase flex items-center gap-1 hover:text-primary"
+          className="text-[11px] font-bold text-primary/60 uppercase flex items-center gap-1 hover:text-primary"
         >
           <RefreshCw className="h-3 w-3" />
           Atualizar
