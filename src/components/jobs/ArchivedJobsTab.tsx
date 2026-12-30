@@ -115,7 +115,7 @@ export function ArchivedJobsTab() {
 
       {!isLoading && !error && (data?.length ?? 0) > 0 && (
         <div className="rounded-md border border-border overflow-x-auto">
-          <Table>
+          <Table caption="Ordens de servico arquivadas">
             <TableHeader>
               <TableRow>
                 <TableHead>OS</TableHead>
