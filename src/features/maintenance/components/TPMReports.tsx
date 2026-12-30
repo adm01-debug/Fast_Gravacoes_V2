@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -16,7 +16,6 @@ import { resolveStoredFileUrl } from '@/lib/storage';
 import { logger } from '@/lib/logger';
 
 export function TPMReports() {
-  const campoUid = useId();
   const { machines, records, maintenanceTypes } = useTPM();
   const [selectedMachineId, setSelectedMachineId] = useState<string>('all');
   const [period, setPeriod] = useState<string>('30');
@@ -106,7 +105,7 @@ export function TPMReports() {
 
       doc.save(`relatorio-tpm-${format(new Date(), 'yyyy-MM-dd')}.pdf`);
       toast.success('Relatório PDF gerado com sucesso');
-    } catch {
+    } catch (error) {
 
       toast.error('Erro ao gerar PDF');
     } finally {
@@ -164,7 +163,7 @@ export function TPMReports() {
       );
 
       toast.success('Relatório Excel gerado com sucesso');
-    } catch {
+    } catch (error) {
 
       toast.error('Erro ao gerar Excel');
     } finally {
@@ -288,7 +287,7 @@ export function TPMReports() {
       } else {
         toast.success(`Arquivo ZIP gerado com ${downloaded} evidência(s) fotográfica(s)!`);
       }
-    } catch {
+    } catch (error) {
 
       toast.error('Erro ao gerar arquivo ZIP');
     } finally {
@@ -310,11 +309,11 @@ export function TPMReports() {
       <CardContent className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-1`} className="flex items-center gap-2">
+            <Label className="flex items-center gap-2">
               <Filter className="h-4 w-4" /> Máquina
             </Label>
             <Select value={selectedMachineId} onValueChange={setSelectedMachineId}>
-              <SelectTrigger id={`${campoUid}-1`}>
+              <SelectTrigger>
                 <SelectValue placeholder="Todas as máquinas" />
               </SelectTrigger>
               <SelectContent>
@@ -327,11 +326,11 @@ export function TPMReports() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-2`} className="flex items-center gap-2">
+            <Label className="flex items-center gap-2">
               <Calendar className="h-4 w-4" /> Período
             </Label>
             <Select value={period} onValueChange={setPeriod}>
-              <SelectTrigger id={`${campoUid}-2`}>
+              <SelectTrigger>
                 <SelectValue placeholder="Selecione o período" />
               </SelectTrigger>
               <SelectContent>
