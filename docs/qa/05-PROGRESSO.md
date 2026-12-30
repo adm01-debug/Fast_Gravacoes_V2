@@ -141,7 +141,7 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 064 — Fazer a sincronização do CRM atualizar os campos do pedido, não só o status — onda 3 — Média
 - [ ] 065 — Validar o alvo e limitar o uso na alteração de operador — onda 3 — Média
 - [ ] 071 — Tirar a eficiência fixa de 95% dos dados do BI e do arquivo exportado — onda 3 — Média
-- [ ] 072 — Corrigir o filtro por Studio do BI, que aponta para técnicas inexistentes — onda 3 — Alta
+- [x] 072 — Corrigir o filtro por Studio do BI, que aponta para técnicas inexistentes — onda 3 — Alta · O negócio não tem cadastro de "Studio": `public.techniques` tem 13 linhas e todas são técnica (`laser`, `uv`, `bordado`…). O de-para antigo (`laser-co2`, `uv-print`, `pad-printing`…) não casava com **nenhum** dos `jobs.technique_id` reais (`bordado` 655, `serigrafia` 5, `sublimacao` 3, `laser` 3, `flexo` 3, `uv` 2, `tampografia` 1, `tamposec` 1) — o filtro zerava a tela sempre. Agora um único lugar (`biConstants.ts`) deriva os segmentos do próprio cadastro (`buildStudioOptions`) e o filtro compara com o id da técnica; `BIPeriodFilters` mostra o rótulo e filtra pelo id; `FuturisticBI` deixou de comparar `'Laser'`/`'UV'` com maiúscula (nunca casava) e agrupa pelo nome real. Teste novo com os 13 ids reais. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 120 arquivos / 1245 testes passando
 - [ ] 092 — Completar as permissões de arquivo dos baldes de fotos e documentos — onda 3 — Média · **aprovação do dono**
 - [ ] 093 — Transformar as policies de bloqueio em restritivas de verdade — onda 3 — Baixa · **aprovação do dono**
 - [x] 098 — Filtrar a busca rápida (Ctrl+K) pelo papel do usuário — onda 3 — Média · Já implementado no `main`: CommandPaletteAdvanced.tsx:86 filtra por papel (CommandPaletteCommands.tsx:24); item oculto quando a rota barra. Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
@@ -175,7 +175,7 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 ## Onda 4 — Funcionalidades incompletas (34 etapas)
 
 - [x] 069 — Remover os alertas fixos do Gêmeo Digital — onda 4 — Média · Dois cards de `src/pages/DigitalTwin.tsx` eram maquete e saíram: **"Insight Espacial IA"** ("a IA identificou que mover o Almoxarifado de Tintas 5 metros reduz o deslocamento em 12%", com botão "Ver Detalhes do Estudo" sem ação) e **"Alertas de Espelhamento"** (`[1,2].map` fixo → "MÁQUINA 3/4 · Variação térmica detectada · SINCRO OK"). No lugar ficou um comentário de 5 linhas marcando a etapa e dizendo para religar só com alerta real de `maintenance_alerts`. Mantidos os indicadores que já vinham do banco (`useKPIs`, `useEnergy`, `FactoryFloorMap`, `SupplyChainPanel`, `CostSimulationCard`) e também o card de OEE, que passou a dizer "Sem leitura de ocupacao" quando não há medição. `tsc -p tsconfig.app.json` e `eslint` limpos. **Achado novo, não corrigido aqui**: o card de OEE mostra `occupancyRate` (ocupação) rotulado de OEE — são coisas diferentes; precisa de decisão de qual métrica a tela deve mostrar
-- [ ] 073 — Resolver o painel de "IA" que inventa diagnósticos com nome de operador — onda 4 — Alta
+- [x] 073 — Resolver o painel de "IA" que inventa diagnósticos com nome de operador — onda 4 — Alta · Opção (a) do plano — remover a maquete. `AIWorkforceAdvisor` apagado (tinha um único uso, `OperatorProductivityPage.tsx:137`) e o cartão retirado da página, junto do import. Na `LogisticsPage` saíram os 3 cartões da aba Custos sem origem: "Margem Logística 8.4%", "troque a transportadora pela Expresso Veloz e economize 15%" e "CT-e 100% / Divergências: Zero". O dado real que fica na mesma página (`topPerformer` de `overallStats`, `shipments.data`) não foi tocado. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 119 arquivos / 1241 testes passando
 - [ ] 074 — Decidir o destino do painel de Qualidade de Código, hoje inteiramente fixo — onda 4 — Média
 - [ ] 075 — Tirar os indicadores de desempenho fixos do painel de telemetria — onda 4 — Média
 - [x] 076 — Corrigir o gráfico do simulador, que mostra zero em todos os cenários — onda 4 — Média · agrupado por cenário base (scenarioBaseId em src/lib/simulation.ts:22,134,145 + aggregateScenarioResults em src/lib/simulation.ts:184; chartData em src/pages/SimulationDashboard.tsx:44); teste src/test/simulationAggregation.test.ts 4/4; PR #289
@@ -195,14 +195,14 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 176 — Resolver os botões de logística e da página Master API — onda 4 — Média
 - [ ] 191 — Mostrar as notificações reais na central de notificações — onda 4 — Alta
 - [ ] 193 — Fazer a exportação do painel de indicadores entregar os dados — onda 4 — Alta
-- [ ] 194 — Permitir cadastrar e editar itens de estoque — onda 4 — Alta
+- [x] 194 — Permitir cadastrar e editar itens de estoque — onda 4 — Alta · `useInventory` tinha movimentacao, transferencia e IA, mas nenhuma mutation de `inventory_items`, e o botao "Novo Item" tinha sido removido de `InventoryPage.tsx:130` com o comentario "nao havia acao/modal de criacao implementado". Agora: `createItem`/`updateItem` no hook, `InventoryItemFormModal` (Zod + RHF, 8 campos), botao "Novo Item" de volta e lapis de edicao no cartao, ambos atras de `inventory:adjust` (mesmo conjunto que a RLS de `inventory_items` libera: admin, manager, coordinator). 4 testes novos em `InventoryPage.test.tsx`: com o codigo da `main` os 4 falham, com o conserto os 7 passam. Desativar item fica fora: a tabela nao tem `is_active` (ver 281).
 - [x] 195 — Fazer o botão de etiqueta de lote abrir a etiqueta — onda 4 — Alta · O estado era descartado (`const [, setLabelLots]`) e `LotLabelPrint` — componente completo de impressao de etiquetas — nunca era renderizado, entao o botao QR Lote nao fazia nada alem de validar a selecao. Estado restaurado e o componente montado com os lotes selecionados.
 - [ ] 196 — Permitir editar e desativar um agendamento de manutenção — onda 4 — Alta
 - [ ] 197 — Guardar a meta do painel executivo — onda 4 — Média
 - [ ] 198 — Escolher um único mecanismo de preferências de notificação — onda 4 — Média
 - [ ] 257 — Verificar, em produção, que os painéis param de mostrar número inventado — onda 4 — Alta
-- [ ] 280 — Permitir criar item de estoque — onda 4 — Alta
-- [ ] 281 — Permitir editar e desativar item de estoque — onda 4 — Alta
+- [x] 280 — Permitir criar item de estoque — onda 4 — Alta · Coberto pela 194: `createItem` + `InventoryItemFormModal` + botao "Novo Item".
+- [~] 281 — Permitir editar e desativar item de estoque — onda 4 — Alta · Editar entregue na 194 (`updateItem` + lapis no cartao). Desativar **nao**: `inventory_items` nao tem coluna `is_active` (conferido em `src/integrations/supabase/types.ts:1335-1350`), entao precisa de DDL em producao — item 8 do Fluxo Git, aguardando o dono.
 - [ ] 282 — Permitir editar um agendamento de manutenção — onda 4 — Alta
 - [ ] 283 — Permitir desativar um agendamento de manutenção — onda 4 — Média
 - [ ] 284 — Ligar a preferência de avisos visuais — onda 4 — Média
