@@ -168,7 +168,7 @@ export function FactoryFloorMap() {
 
             return (
               <div key={machine.id} className="relative group">
-                <Tooltip>
+                  <Tooltip>
                     <TooltipTrigger asChild>
                       <div
                         {...clickableProps(() => setSelectedMachine(selectedMachine === machine.id ? null : machine.id), { label: `Selecionar máquina ${machine.id}` })}
