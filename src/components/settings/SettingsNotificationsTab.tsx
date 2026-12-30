@@ -8,8 +8,7 @@ import { Bell, Loader2, Send, Volume2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { usePushSubscription } from '@/features/notifications';
 import { mensagemDoResultado, useTpmNotificationTest } from '@/features/notifications/hooks/useTpmNotificationTest';
-import { NotificationPreferencesPanel } from './NotificationPreferencesPanel';
-import { TPMNotificationPreferencesCard } from './TPMNotificationPreferencesCard';
+import { SettingsNotificationPreferences } from './SettingsNotificationPreferences';
 
 interface SettingsNotificationsTabProps {
   settings: { notifications: boolean; sounds: boolean };
@@ -58,9 +57,6 @@ export function SettingsNotificationsTab({ settings, onSettingChange }: Settings
         </CardContent>
       </Card>
 
-      <NotificationPreferencesPanel />
-      <TPMNotificationPreferencesCard />
-
       <Card className="glass-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Volume2 className="h-5 w-5 text-primary" />Sons</CardTitle>
@@ -100,6 +96,8 @@ export function SettingsNotificationsTab({ settings, onSettingChange }: Settings
           )}
         </CardContent>
       </Card>
+
+      <SettingsNotificationPreferences />
     </div>
   );
 }

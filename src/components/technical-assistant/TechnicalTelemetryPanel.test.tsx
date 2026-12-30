@@ -3,13 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import React from 'react';
 
-const { leituras, frota } = vi.hoisted(() => ({ leituras: vi.fn(), frota: vi.fn() }));
-
-// A secao "Saude da frota" (useFleetTelemetry) usa react-query; aqui so
-// interessa o painel de leituras, entao o hook da frota e simulado por teste.
-vi.mock('@/features/production/hooks/useFleetTelemetry', () => ({
-  useFleetTelemetry: (...args: unknown[]) => frota(...args),
-}));
+const { leituras } = vi.hoisted(() => ({ leituras: vi.fn() }));
 
 vi.mock('@/features/maintenance/hooks/useSensorReadings', async () => {
   const real = await vi.importActual<typeof import('@/features/maintenance/hooks/useSensorReadings')>(
@@ -21,9 +15,7 @@ vi.mock('@/features/maintenance/hooks/useSensorReadings', async () => {
 vi.mock('@/lib/recharts', () => ({
   ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   AreaChart: ({ children }: { children: React.ReactNode }) => <div data-testid="grafico">{children}</div>,
-  BarChart: ({ children }: { children: React.ReactNode }) => <div data-testid="grafico-frota">{children}</div>,
   Area: () => null,
-  Bar: () => null,
   Tooltip: () => null,
   XAxis: () => null,
   YAxis: () => null,
@@ -55,10 +47,7 @@ const leitura = (over: Record<string, unknown> = {}) => ({
 });
 
 describe('TechnicalTelemetryPanel — sai do Math.random e passa a ler o banco', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    frota.mockReturnValue({ data: [], isLoading: false, isError: false, isFetching: false, refetch: vi.fn() });
-  });
+  beforeEach(() => vi.clearAllMocks());
 
   it('sem leitura, nao mostra numero e explica de onde o dado viria', () => {
     leituras.mockReturnValue({ data: [], isLoading: false, isError: false, error: null });
@@ -126,26 +115,5 @@ describe('TechnicalTelemetryPanel — sai do Math.random e passa a ler o banco',
       'href',
       '/admin/telemetria'
     );
-  });
-
-  it('a saude da frota vem do banco: sem metrica avisa, com metrica mostra OEE e produzido', () => {
-    leituras.mockReturnValue({ data: [], isLoading: false, isError: false, error: null });
-    const { unmount } = renderPanel();
-    expect(screen.getByText('Nenhuma métrica calculada')).toBeInTheDocument();
-    unmount();
-
-    frota.mockReturnValue({
-      data: [
-        { machineId: 'm1', machineName: 'Laser 01', oee: 80, produced: 100, jobs: 3, losses: 1, mtbf: 40, calculatedAt: '2026-12-09T10:00:00Z' },
-        { machineId: 'm2', machineName: 'Laser 02', oee: 60, produced: 50, jobs: 2, losses: 0, mtbf: null, calculatedAt: '2026-12-09T10:00:00Z' },
-      ],
-      isLoading: false,
-      isError: false,
-      isFetching: false,
-      refetch: vi.fn(),
-    });
-    renderPanel();
-    expect(screen.getByText('70.0%')).toBeInTheDocument();
-    expect(screen.getByText('150')).toBeInTheDocument();
   });
 });

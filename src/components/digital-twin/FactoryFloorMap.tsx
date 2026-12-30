@@ -150,16 +150,16 @@ export function FactoryFloorMap() {
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
               <Switch id="heatmap-progress" checked={heatmapType === 'progress'} onCheckedChange={(val) => setHeatmapType(val ? 'progress' : 'none')} />
-              <Label htmlFor="heatmap-progress" className="text-[11px] font-bold uppercase cursor-pointer">Avanço da O.S.</Label>
+              <Label htmlFor="heatmap-progress" className="text-[9px] font-bold uppercase cursor-pointer">Avanço da O.S.</Label>
             </div>
             <div className="flex items-center gap-2">
               <Switch id="heatmap-temp" checked={heatmapType === 'temp'} onCheckedChange={(val) => setHeatmapType(val ? 'temp' : 'none')} />
-              <Label htmlFor="heatmap-temp" className="text-[11px] font-bold uppercase cursor-pointer">Stress Térmico</Label>
+              <Label htmlFor="heatmap-temp" className="text-[9px] font-bold uppercase cursor-pointer">Stress Térmico</Label>
             </div>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Badge variant="outline" className="gap-2 bg-muted/30 text-muted-foreground border-muted-foreground/20 text-[11px] font-bold">
+          <Badge variant="outline" className="gap-2 bg-muted/30 text-muted-foreground border-muted-foreground/20 text-[9px] font-bold">
             AVANÇO: O.S. · TEMP: SENSOR · OEE: MÉTRICA DIÁRIA
           </Badge>
         </div>
@@ -225,7 +225,7 @@ export function FactoryFloorMap() {
                         <span className="text-[10px] font-black uppercase text-center truncate w-full">
                           {machine.name}
                         </span>
-                        <Badge variant={isWorking ? "default" : "secondary"} className="mt-2 text-[10px] h-4 px-1">
+                        <Badge variant={isWorking ? "default" : "secondary"} className="mt-2 text-[7px] h-3 px-1">
                           {isWorking ? 'ATIVO' : 'IDLE'}
                         </Badge>
 

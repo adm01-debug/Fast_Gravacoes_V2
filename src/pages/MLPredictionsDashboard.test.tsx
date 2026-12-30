@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import React from 'react';
 import MLPredictionsDashboard from './MLPredictionsDashboard';
 
@@ -34,7 +34,7 @@ vi.mock('@/components/ml/MLPredictionCard', () => ({ MLPredictionCard: () => nul
 vi.mock('@/components/ml/MLRiskDistributionChart', () => ({ MLRiskDistributionChart: () => <div data-testid="ml-risk-chart" /> }));
 vi.mock('@/components/ml/MLNotificationSettings', () => ({ MLNotificationSettings: () => null }));
 
-const renderPage = () => render(<MemoryRouter><MLPredictionsDashboard /></MemoryRouter>);
+const renderPage = () => render(<HelmetProvider><MLPredictionsDashboard /></HelmetProvider>);
 
 describe('MLPredictionsDashboard — estado de erro (etapa 167)', () => {
   beforeEach(() => {

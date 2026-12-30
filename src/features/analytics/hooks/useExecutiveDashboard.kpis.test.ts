@@ -15,7 +15,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: (tabela: string) => {
       const builder: Record<string, unknown> = {};
-      for (const metodo of ['select', 'gte', 'lte', 'eq', 'in', 'order', 'range']) {
+      for (const metodo of ['select', 'gte', 'lte', 'eq', 'order', 'range']) {
         builder[metodo] = () => builder;
       }
       builder.then = (resolver: (resposta: unknown) => unknown) =>
