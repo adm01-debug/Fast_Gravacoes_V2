@@ -56,7 +56,7 @@ export function MachineSuggestionPanel({ techniqueId, onSelectMachine }: Machine
                       <span className="text-sm font-medium">{bestMachine.machineName}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] uppercase font-bold text-violet-400 tracking-wider">Score</span>
+                      <span className="text-xs uppercase font-bold text-violet-400 tracking-wider">Score</span>
                       <Badge className="bg-violet-500 text-white border-none h-5 px-1.5">
                         {Math.round(bestMachine.score)}%
                       </Badge>
@@ -89,7 +89,7 @@ export function MachineSuggestionPanel({ techniqueId, onSelectMachine }: Machine
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="h-7 text-[10px] uppercase font-bold hover:bg-violet-500/20 hover:text-violet-300 gap-1"
+                        className="h-7 text-xs uppercase font-bold hover:bg-violet-500/20 hover:text-violet-300 gap-1"
                         onClick={() => onSelectMachine(bestMachine.machineId)}
                       >
                         Selecionar <CheckCircle2 className="h-3 w-3" />
@@ -102,7 +102,7 @@ export function MachineSuggestionPanel({ techniqueId, onSelectMachine }: Machine
 
             {suggestions.length > 1 && (
               <div className="space-y-2">
-                <p className="text-[10px] uppercase font-bold text-muted-foreground tracking-widest px-1">Alternativas</p>
+                <p className="text-xs uppercase font-bold text-muted-foreground tracking-widest px-1">Alternativas</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {suggestions.slice(1, 3).map((s) => (
                     <div
@@ -116,9 +116,9 @@ export function MachineSuggestionPanel({ techniqueId, onSelectMachine }: Machine
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-medium group-hover:text-primary transition-colors">{s.machineCode}</span>
-                        <span className="text-[10px] text-muted-foreground">{Math.round(s.score)}%</span>
+                        <span className="text-xs text-muted-foreground">{Math.round(s.score)}%</span>
                       </div>
-                      <p className="text-[10px] text-muted-foreground truncate">{s.reason}</p>
+                      <p className="text-xs text-muted-foreground truncate">{s.reason}</p>
                     </div>
                   ))}
                 </div>

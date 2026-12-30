@@ -375,12 +375,12 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
                   onClick={() => {
                     const newList = formData.quality_checklist.filter((_, i) => i !== index);
                     setFormData({ ...formData, quality_checklist: newList });
                   }}
-                >
+                 aria-label="Excluir">
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
@@ -420,7 +420,7 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
               <div key={item.id} className="flex items-start gap-3 p-3 bg-secondary/10 rounded-lg border border-border/50">
                 <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-2">
                   <div className="space-y-1">
-                    <Label htmlFor={`${campoUid}-1`} className="text-[10px] uppercase">Nome</Label>
+                    <Label htmlFor={`${campoUid}-1`} className="text-xs uppercase">Nome</Label>
                     <Input id={`${campoUid}-1`}
                       value={item.name}
                       onChange={(e) => {
@@ -433,7 +433,7 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor={`${campoUid}-2`} className="text-[10px] uppercase">Quantidade Sugerida</Label>
+                    <Label htmlFor={`${campoUid}-2`} className="text-xs uppercase">Quantidade Sugerida</Label>
                     <Input id={`${campoUid}-2`}
                       value={item.quantity}
                       onChange={(e) => {
@@ -446,7 +446,7 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor={`${campoUid}-3`} className="text-[10px] uppercase">Alternativa Compatível</Label>
+                    <Label htmlFor={`${campoUid}-3`} className="text-xs uppercase">Alternativa Compatível</Label>
                     <Input id={`${campoUid}-3`}
                       value={item.alternative}
                       onChange={(e) => {
@@ -463,12 +463,12 @@ export function EditorBasicInfo({ formData, setFormData, techniques, categories,
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10 self-end"
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10 self-end"
                   onClick={() => {
                     const newList = formData.consumables.filter((_, i) => i !== index);
                     setFormData({ ...formData, consumables: newList });
                   }}
-                >
+                 aria-label="Excluir">
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>

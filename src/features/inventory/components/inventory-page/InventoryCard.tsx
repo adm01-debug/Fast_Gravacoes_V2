@@ -149,7 +149,7 @@ export function InventoryCard({
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
+                className="text-muted-foreground hover:text-primary"
                 aria-label={`Editar ${item.name}`}
                 onClick={() => onEdit(item)}
               >
@@ -160,7 +160,7 @@ export function InventoryCard({
               <Button
                 variant="ghost"
                 size="icon"
-                className={`h-8 w-8 ${item.is_active ? 'text-muted-foreground hover:text-destructive' : 'text-muted-foreground hover:text-success'}`}
+                className={`${item.is_active ? 'text-muted-foreground hover:text-destructive' : 'text-muted-foreground hover:text-success'}`}
                 aria-label={item.is_active ? `Desativar ${item.name}` : `Reativar ${item.name}`}
                 title={item.is_active
                   ? 'Desativar: some das listas de reposi\u00e7\u00e3o e mant\u00e9m o hist\u00f3rico de movimenta\u00e7\u00f5es'
@@ -170,7 +170,7 @@ export function InventoryCard({
                 <Power className="h-4 w-4" />
               </Button>
             )}
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary" aria-label={`Etiqueta de ${item.name}`} onClick={() => setIsQRModalOpen(true)}>
+            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary" aria-label={`Etiqueta de ${item.name}`} onClick={() => setIsQRModalOpen(true)}>
               <QrCode className="h-4 w-4" />
             </Button>
           </div>
@@ -180,13 +180,13 @@ export function InventoryCard({
       <CardContent className="pt-4 space-y-4">
         <div className="flex justify-between items-end">
           <div>
-            <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Saldo Atual</p>
+            <p className="text-xs text-muted-foreground font-black uppercase tracking-widest">Saldo Atual</p>
             <p className="text-3xl font-black text-foreground">
               {item.current_stock} <span className="text-sm font-bold text-muted-foreground uppercase">{item.unit}</span>
             </p>
           </div>
           <div className="text-right">
-            <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Previsão AI</p>
+            <p className="text-xs text-muted-foreground font-black uppercase tracking-widest">Previsão AI</p>
             {diasDeEstoque !== null ? (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -199,7 +199,7 @@ export function InventoryCard({
                   </div>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p className="text-[10px]">Esgotamento previsto para:</p>
+                  <p className="text-xs">Esgotamento previsto para:</p>
                   <p className="font-bold">{depletionDate ? format(depletionDate, "dd 'de' MMMM", { locale: ptBR }) : '---'}</p>
                 </TooltipContent>
               </Tooltip>

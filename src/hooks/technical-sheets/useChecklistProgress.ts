@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { queryKeys } from '@/lib/queryKeys';
 
 const TABELA = 'technical_sheet_checklist_progress';
 
@@ -42,7 +43,7 @@ export function useChecklistProgress(sheetId: string) {
   }, []);
 
   const { data: doBanco, isSuccess } = useQuery({
-    queryKey: ['technical-sheet-checklist', sheetId, userId],
+    queryKey: queryKeys.technicalSheets.checklistOfUser(sheetId, userId),
     enabled: Boolean(userId),
     staleTime: 30_000,
     queryFn: async (): Promise<string[] | null> => {
@@ -95,7 +96,7 @@ export function useChecklistProgress(sheetId: string) {
         return;
       }
       setErroDeGravacao(null);
-      void queryClient.invalidateQueries({ queryKey: ['technical-sheet-checklist', sheetId] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.checklistOf(sheetId) });
     },
     [sheetId, userId, setCache, queryClient],
   );
@@ -113,7 +114,7 @@ export function useChecklistProgress(sheetId: string) {
       logger.warn('checklist_progress_limpar_falhou', { code: error.code }, 'useChecklistProgress');
       return;
     }
-    void queryClient.invalidateQueries({ queryKey: ['technical-sheet-checklist', sheetId] });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.technicalSheets.checklistOf(sheetId) });
   }, [sheetId, userId, setCache, queryClient]);
 
   return {
