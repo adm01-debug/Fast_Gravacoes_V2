@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-webhook-signature",
 };
 
 serve(async (req) => {
@@ -15,16 +15,76 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    const payload = await req.json();
+    const signature = req.headers.get("x-webhook-signature");
+    const bodyText = await req.text();
+    let payload;
+    try {
+      payload = JSON.parse(bodyText);
+    } catch (e) {
+      return new Response(JSON.stringify({ error: "Invalid JSON payload" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { source, event, data } = payload;
 
+    if (!source || !event) {
+      return new Response(JSON.stringify({ error: "Source and event are required" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // HMAC verification for security
+    const secret = Deno.env.get(`WEBHOOK_SECRET_${source.toUpperCase()}`);
+    if (secret) {
+      const encoder = new TextEncoder();
+      const key = await crypto.subtle.importKey(
+        "raw",
+        encoder.encode(secret),
+        { name: "HMAC", hash: "SHA-256" },
+        false,
+        ["verify"]
+      );
+      
+      const sigBuffer = new Uint8Array(
+        signature?.match(/.{1,2}/g)?.map(byte => parseInt(byte, 16)) || []
+      );
+      
+      const isValid = await crypto.subtle.verify(
+        "HMAC",
+        key,
+        sigBuffer,
+        encoder.encode(bodyText)
+      );
+
+      if (!isValid) {
+        console.error(`Invalid signature for source: ${source}`);
+        return new Response(JSON.stringify({ error: "Invalid signature" }), {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    } else if (Deno.env.get("ENFORCE_WEBHOOK_SIGNATURES") === "true") {
+       console.error(`Missing secret for source: ${source}`);
+       return new Response(JSON.stringify({ error: "Security enforcement active: missing secret" }), {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+    }
+
     // Log webhook
-    await supabase.from("webhook_logs").insert({
+    const { error: logError } = await supabase.from("webhook_logs").insert({
       source,
       event,
       payload: data,
       received_at: new Date().toISOString(),
     });
+
+    if (logError) {
+      console.error("Error logging webhook:", logError);
+    }
 
     // Process based on source
     let result = { processed: true };
@@ -45,6 +105,7 @@ serve(async (req) => {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
+    console.error("Webhook Error:", error);
     return new Response(JSON.stringify({ error: message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -54,10 +115,12 @@ serve(async (req) => {
 
 async function processBitrix24Webhook(supabase: any, event: string, data: any) {
   console.log(`Processing Bitrix24 event: ${event}`);
+  // Adicionar lógica de processamento real aqui
   return { source: "bitrix24", event, processed: true };
 }
 
 async function processStripeWebhook(supabase: any, event: string, data: any) {
   console.log(`Processing Stripe event: ${event}`);
+  // Adicionar lógica de processamento real aqui
   return { source: "stripe", event, processed: true };
 }
