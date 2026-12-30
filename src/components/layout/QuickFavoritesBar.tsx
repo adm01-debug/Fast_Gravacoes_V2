@@ -110,28 +110,29 @@ const SortableFavorite = memo(function SortableFavorite({
       )}
       <Tooltip>
         <TooltipTrigger asChild>
-          <Link to={fav.href}>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={fav.label}
-              className={cn(
-                'h-9 w-9 rounded-lg relative transition-all duration-500 cursor-grab active:cursor-grabbing',
-                'hover:scale-110 active:scale-90',
-                isActive && 'bg-primary/20 text-primary shadow-lg shadow-primary/10 border border-primary/20',
-                !isActive && 'hover:bg-muted text-muted-foreground hover:text-foreground'
-              )}
-              {...attributes}
-              {...listeners}
-            >
+          {/* Etapa 274 (UI-24): asChild deixa um unico <a> e um unico rotulo. */}
+          <Button
+            asChild
+            variant="ghost"
+            size="icon"
+            className={cn(
+              'h-9 w-9 rounded-lg relative transition-all duration-500 cursor-grab active:cursor-grabbing',
+              'hover:scale-110 active:scale-90',
+              isActive && 'bg-primary/20 text-primary shadow-lg shadow-primary/10 border border-primary/20',
+              !isActive && 'hover:bg-muted text-muted-foreground hover:text-foreground'
+            )}
+            {...attributes}
+            {...listeners}
+          >
+            <Link to={fav.href} aria-label={fav.label}>
               <Icon className="h-4 w-4" />
               {showBadge && (
                 <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-[10px] flex items-center justify-center font-medium">
                   {alertCount > 9 ? '9+' : alertCount}
                 </span>
               )}
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </TooltipTrigger>
         <TooltipContent side="bottom" className="text-xs flex items-center gap-2">
           <span>{fav.label}</span>
