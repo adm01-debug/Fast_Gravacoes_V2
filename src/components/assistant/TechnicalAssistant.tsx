@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import { showErrorToast } from "@/lib/errorHandling";
 import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
+import { useTechnicalConversations, useTechnicalMessages } from "@/hooks/useTechnicalConversations";
+import { Trash2, History, Plus } from "lucide-react";
 
 interface Message {
   role: "user" | "assistant";
@@ -46,6 +48,28 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  // A.11.9: o chat flutuante vivia em estado local — fechar a janela ou
+  // recarregar a pagina apagava a conversa inteira. As conversas e mensagens
+  // agora ficam nas tabelas technical_conversations / technical_messages, as
+  // mesmas que a pagina do assistente usa.
+  // `null` = ainda nao escolheu: usa a conversa mais recente salva. Assim o
+  // painel reabre com o historico e nao com a tela de boas-vindas.
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  // "Nova conversa" precisa zerar a tela sem cair de volta na mais recente.
+  const [novaConversa, setNovaConversa] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const { conversations, createConversation, deleteConversation } = useTechnicalConversations();
+
+  const conversaAtiva = novaConversa ? conversationId : (conversationId ?? conversations[0]?.id ?? null);
+  const { messages: mensagensSalvas, addMessage } = useTechnicalMessages(conversaAtiva);
+
+  // As mensagens da conversa carregada substituem a tela local assim que
+  // chegam (ajuste no render, nao em efeito).
+  const [salvasAplicadas, setSalvasAplicadas] = useState(mensagensSalvas);
+  if (salvasAplicadas !== mensagensSalvas) {
+    setSalvasAplicadas(mensagensSalvas);
+    setMessages(mensagensSalvas.map((m) => ({ role: m.role, content: m.content })));
+  }
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -53,7 +77,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
     }
   }, [messages]);
 
-  const streamChat = async (userMessages: Message[]) => {
+  const streamChat = async (userMessages: Message[]): Promise<string> => {
     const resp = await edgeFunctionFetch("technical-assistant", {
       method: "POST",
       body: JSON.stringify({ messages: userMessages }),
@@ -116,6 +140,7 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
         }
       }
     }
+    return contentChunks.join("");
   };
 
   const sendMessage = async (text?: string) => {
@@ -129,7 +154,21 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
     setIsLoading(true);
 
     try {
-      await streamChat(updatedMessages);
+      // Grava antes de chamar a IA: se a resposta falhar, a pergunta do usuario
+      // nao se perde ao fechar o painel.
+      let idConversa = conversaAtiva;
+      if (!idConversa) {
+        const criada = await createConversation.mutateAsync(messageText.slice(0, 30));
+        idConversa = criada.id;
+        setNovaConversa(true);
+        setConversationId(criada.id);
+      }
+      await addMessage.mutateAsync({ role: 'user', content: messageText });
+
+      const resposta = await streamChat(updatedMessages);
+      if (resposta && idConversa) {
+        await addMessage.mutateAsync({ role: 'assistant', content: resposta });
+      }
     } catch (error) {
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao processar mensagem');
       // Remove the failed assistant message if any
@@ -165,13 +204,70 @@ export const TechnicalAssistant = ({ isOpen, onClose }: TechnicalAssistantProps)
               Assistente Técnico IA
               <Badge variant="secondary" className="ml-2">Beta</Badge>
             </CardTitle>
-            <Button variant="ghost" size="icon" onClick={onClose}>
-              <X className="h-4 w-4" />
-            </Button>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setShowHistory((v) => !v)}
+                title="Conversas anteriores"
+                aria-label="Conversas anteriores"
+              >
+                <History className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => { setNovaConversa(true); setConversationId(null); setMessages([]); }}
+                title="Nova conversa"
+                aria-label="Nova conversa"
+              >
+                <Plus className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="icon" onClick={onClose}>
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
           <p className="text-sm text-muted-foreground">
             Tire dúvidas sobre técnicas de gravação, máquinas, insumos e processos
           </p>
+          {showHistory && (
+            <div className="mt-3 max-h-48 overflow-y-auto rounded-lg border border-border/50 divide-y divide-border/40">
+              {conversations.length === 0 ? (
+                <p className="p-3 text-xs text-muted-foreground">Nenhuma conversa salva ainda.</p>
+              ) : (
+                conversations.map((c) => (
+                  <div
+                    key={c.id}
+                    className={`flex items-center gap-2 px-3 py-2 text-sm ${c.id === conversaAtiva ? 'bg-primary/10' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      className="flex-1 truncate text-left hover:underline"
+                      onClick={() => { setNovaConversa(true); setConversationId(c.id); setShowHistory(false); }}
+                    >
+                      {c.title}
+                      <span className="ml-2 text-[10px] text-muted-foreground">
+                        {new Date(c.updated_at).toLocaleDateString('pt-BR')}
+                      </span>
+                    </button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                      aria-label={`Excluir conversa ${c.title}`}
+                      onClick={async () => {
+                        await deleteConversation.mutateAsync(c.id);
+                        if (c.id === conversaAtiva) { setNovaConversa(true); setConversationId(null); setMessages([]); }
+                      }}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
         </CardHeader>
 
         <CardContent className="flex-1 flex flex-col p-0 overflow-hidden">
