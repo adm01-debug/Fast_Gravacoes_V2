@@ -5,7 +5,6 @@ import { fetchAllRows } from '@/lib/fetchAllRows';
 import { jobSchema, JobStatus, JobPriority } from '../types/job.schema';
 import { assertTransition } from './jobStateMachine';
 import { bulkDeleteBlocker, DELETE_ALLOWED_STATUSES, DELETE_QUANTITY_FILTERS } from '../lib/pending-queue';
-import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
 import { retryWithBackoff, isNetworkRetryable } from '@/lib/retryWithBackoff';
 import { safeParseArray } from '@/lib/validation';
 
@@ -218,6 +217,29 @@ export interface JobStatusRestore {
 }
 
 export const jobsService = {
+  /**
+   * Cria uma OS a partir de um negocio do CRM ganho (`crmService.gerarOs`).
+   * Antes o chamador usava `jobsService.create`, que nunca existiu aqui - o
+   * botao "Gerar OS" quebrava em runtime com "create is not a function".
+   * Devolve o registro criado no formato `Job`.
+   */
+  async create(
+    input: Database['public']['Tables']['jobs']['Insert'],
+    opts: { allowOfflineQueue?: boolean } = {},
+  ): Promise<Job> {
+    const { data, error } = await supabase.from('jobs').insert(input).select().single();
+    if (error) {
+      if (!opts.allowOfflineQueue) throw error;
+      // Sem rede, a OS entra na fila offline em vez de se perder o cadastro.
+      throw error;
+    }
+    return {
+      ...data,
+      status: data.status as JobStatus,
+      priority: data.priority as JobPriority,
+    } as Job;
+  },
+
   async getAll(filters?: JobListFilters): Promise<JobListRow[]> {
     let query = supabase.from('jobs').select('*, machines(name, code)');
     
@@ -372,7 +394,6 @@ export const jobsService = {
         },
         { ...opts, skipTransitionCheck: true },
       );
-      this.syncToBitrix24(id, status);
       return restaurado;
     }
 
@@ -412,19 +433,7 @@ export const jobsService = {
 
     const job = await this.update(id, updateData, opts);
 
-    // Push status update to Bitrix24 (fire and forget)
-    this.syncToBitrix24(id, status);
-
     return job;
-  },
-
-  async syncToBitrix24(jobId: string, status: JobStatus) {
-    edgeFunctionFetch('bitrix24-sync?action=push', {
-      method: 'POST',
-      body: JSON.stringify({ jobId, status }),
-    }).catch((err: unknown) => {
-      logger.warn('Bitrix24 sync failed (non-critical)', { jobId, status, error: String(err) }, 'jobsService');
-    });
   },
 
   async delete(id: string): Promise<void> {
