@@ -6,7 +6,7 @@ interface BITooltipProps {
     value: number;
     name: string;
     color: string;
-    [key: string]: unknown;
+    [key: string]: any;
   }>;
   label?: string;
   prefix?: string;
