@@ -135,6 +135,8 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly string[]> = {
     'inventory:transfer',
     'inventory:adjust',
     'inventory:delete',
+    'security:read',
+    'security:manage',
   ],
   manager: [
     'jobs:read',
@@ -174,6 +176,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly string[]> = {
     'inventory:read',
     'inventory:transfer',
     'inventory:adjust',
+    'security:read',
   ],
   operator: [
     'jobs:read',
@@ -206,6 +209,7 @@ export const RESOURCE_LABELS: Record<string, string> = {
   'operators': 'Operadores',
   'quality': 'Qualidade',
   'reports': 'Relatórios',
+  'security': 'Segurança',
   'settings': 'Configurações',
   'shifts': 'Turnos',
   'spc': 'Controle Estatístico (CEP)',
