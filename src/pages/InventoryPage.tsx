@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import {
   Package,
+  Plus,
   History,
   Search,
   Filter,
@@ -39,7 +40,7 @@ import { toast } from 'sonner';
 import { useModalParam } from '@/hooks/use-modal-param';
 
 export default function InventoryPage() {
-  const { items, isLoading, recordMovement, stats } = useInventory();
+  const { items, isLoading, recordMovement, stats, transferItems, deleteMovement, calculateAI, isCalculatingAI } = useInventory();
   const { data: movements } = useInventoryMovements();
   const { hasPermission } = useRBAC();
   // Filtros persistidos na URL: sobrevivem a voltar/recarregar/compartilhar.
@@ -61,28 +62,10 @@ export default function InventoryPage() {
     }, { replace: true });
   };
   // `?items=id1,id2` compartilha a seleção junto com ?modal=batch-qr.
-  const itemsParam = searchParams.get('items');
   const [selectedItems, setSelectedItems] = useState<Set<string>>(() => {
-    return new Set(itemsParam ? itemsParam.split(',').filter(Boolean) : []);
+    const ids = searchParams.get('items');
+    return new Set(ids ? ids.split(',').filter(Boolean) : []);
   });
-  // Voltar/Avançar do browser reabrindo a entrada com ?items=... precisa
-  // ressincronizar a seleção — sem isso o modal mostraria etiquetas de
-  // itens diferentes dos compartilhados na URL. Ajuste durante o render
-  // (padrão React) em vez de effect.
-  // Só ressincroniza quando a entrada é a do modal compartilhado
-  // (?modal=...&items=...). A base normalizada do deep-link guarda o
-  // items antigo SEM modal — voltar até ela não pode restaurar a
-  // seleção velha por cima da seleção atual do usuário. E ao fechar o
-  // modal (param some) a seleção local é preservada.
-  const modalParam = searchParams.get('modal');
-  // Acompanha o par (items, modal): revisitar a entrada do modal por
-  // Avançar muda só o `modal` (o items na base é igual) — e ainda assim
-  // precisa ressincronizar com a seleção codificada na URL.
-  const [prevNavEntry, setPrevNavEntry] = useState({ items: itemsParam, modal: modalParam });
-  if (itemsParam !== prevNavEntry.items || modalParam !== prevNavEntry.modal) {
-    setPrevNavEntry({ items: itemsParam, modal: modalParam });
-    if (itemsParam && modalParam) setSelectedItems(new Set(itemsParam.split(',').filter(Boolean)));
-  }
   // Modais compartilháveis via URL (?modal=batch-qr | ai-prediction).
   const [isBatchQRModalOpen, setIsBatchQRModalOpen] = useModalParam('batch-qr');
   const [isAIPredictionModalOpen, setIsAIPredictionModalOpen] = useModalParam('ai-prediction');
@@ -126,8 +109,10 @@ export default function InventoryPage() {
                <QrCode className="h-4 w-4" />
                Etiquetas em Lote ({selectedItems.size})
              </Button>
-             {/* Botão "Novo Item" removido: não havia ação/modal de criação
-                 implementado — reintroduzir quando o formulário existir. */}
+             <Button className="gap-2">
+               <Plus className="h-4 w-4" />
+               Novo Item
+             </Button>
           </div>
         </div>
 

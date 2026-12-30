@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge';
 
 interface SupplyUsed {
   name: string;

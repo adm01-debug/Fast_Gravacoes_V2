@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CalendarIcon, Plus, ArrowRight, ArrowLeft, Check } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSchedulingData } from '@/features/jobs';
 import { supabase } from '@/integrations/supabase/client';
@@ -44,9 +44,6 @@ const jobSchema = z.object({
 });
 
 type JobFormValues = z.infer<typeof jobSchema>;
-// zod v4 separa input (antes do .default()/.trim()) de output; o
-// react-hook-form precisa dos dois para tipar resolver e handleSubmit.
-type JobFormInput = z.input<typeof jobSchema>;
 
 const DRAFT_KEY_BASE = 'fg-new-job-draft';
 
@@ -57,7 +54,7 @@ function draftKeyFor(userId: string | undefined): string {
 }
 
 interface JobDraft {
-  values: JobFormInput;
+  values: JobFormValues;
   scheduled_date?: string;
   saved_at: string;
 }
@@ -113,7 +110,7 @@ export default function NewJobPage() {
   const draftKey = draftKeyFor(user?.id);
   const draft = useMemo(() => readDraft(draftKey), [draftKey]);
 
-  const { control, handleSubmit, watch, setValue, trigger, getValues, formState: { errors, isDirty } } =   useForm<JobFormInput, unknown, JobFormValues>({
+  const { control, handleSubmit, watch, setValue, trigger, formState: { errors, isDirty } } = useForm<JobFormValues>({
     resolver: zodResolver(jobSchema),
     defaultValues: draft?.values ?? defaultValues,
   });
@@ -123,12 +120,10 @@ export default function NewJobPage() {
   // rascunho restaurado ainda não enviado.
   const restoredDate = draft?.scheduled_date ?? '';
   const currentDate = date ? format(date, 'yyyy-MM-dd') : '';
-  const [draftPending, setDraftPending] = useState(() => Boolean(draft));
   const clearDraft = useCallback(() => {
-    setDraftPending(false);
     try { localStorage.removeItem(draftKey); } catch { /* opcional */ }
   }, [draftKey]);
-  useDirtyForm(isDirty || currentDate !== restoredDate || draftPending, clearDraft);
+  useDirtyForm(isDirty || currentDate !== restoredDate, clearDraft);
 
   // Restaura rascunho salvo (data fica fora do react-hook-form).
   useEffect(() => {
@@ -141,44 +136,26 @@ export default function NewJobPage() {
   }, []);
 
   // Persiste rascunho a cada alteração — permite retomar depois.
-  const persistDraft = useCallback((values: JobFormInput) => {
-    // A data mora fora do form — um rascunho "só com data" também vale
-    // guardar, senão ela some num reload.
-    const hasContent = Boolean(date) || Object.values(values).some(v => typeof v === 'string' && v.trim() !== '' && v !== 'medium');
-    if (hasContent) {
-      const payload: JobDraft = {
-        values,
-        scheduled_date: date ? format(date, 'yyyy-MM-dd') : undefined,
-        saved_at: new Date().toISOString(),
-      };
-      try {
-        localStorage.setItem(draftKey, JSON.stringify(payload));
-      } catch {
-        // storage cheio/indisponível — rascunho opcional
+  useEffect(() => {
+    const subscription = watch((values) => {
+      const hasContent = Object.values(values).some(v => typeof v === 'string' && v.trim() !== '' && v !== 'medium');
+      if (hasContent) {
+        const payload: JobDraft = {
+          values: values as JobFormValues,
+          scheduled_date: date ? format(date, 'yyyy-MM-dd') : undefined,
+          saved_at: new Date().toISOString(),
+        };
+        try {
+          localStorage.setItem(draftKey, JSON.stringify(payload));
+        } catch {
+          // storage cheio/indisponível — rascunho opcional
+        }
+      } else {
+        clearDraft();
       }
-    } else {
-      clearDraft();
-    }
-  }, [date, draftKey, clearDraft]);
-
-  useEffect(() => {
-    const subscription = watch((values) => persistDraft(values as JobFormInput));
+    });
     return () => subscription.unsubscribe();
-  }, [watch, persistDraft]);
-
-  // A data vive fora do react-hook-form — o watch não dispara quando só
-  // ela muda; repersiste o rascunho com a nova data.
-  // Com rascunho restaurado, a primeira execução roda antes do setDate
-  // da restauração aplicar — pular evita o persistDraft ler valores
-  // vazios e apagar o rascunho que acabou de ser lido.
-  const skipFirstDatePersistRef = useRef(Boolean(draft));
-  useEffect(() => {
-    if (skipFirstDatePersistRef.current) {
-      skipFirstDatePersistRef.current = false;
-      return;
-    }
-    persistDraft(getValues());
-  }, [date, getValues, persistDraft]);
+  }, [watch, date, draftKey, clearDraft]);
 
   const techniqueId = watch('technique_id');
   const availableMachines = techniqueId ? getMachinesByTechnique(techniqueId) : [];

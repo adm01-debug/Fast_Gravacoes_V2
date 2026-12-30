@@ -1,12 +1,12 @@
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ChevronRight, Home, MoreHorizontal } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Home, MoreHorizontal } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { useCallback } from 'react';
 import { useSmartBack } from '@/hooks/use-smart-back';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
-import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
 import { useBreadcrumbContext } from '@/contexts/BreadcrumbContext';
 import { trackNavBack } from '@/lib/navTelemetry';
 import {
@@ -30,8 +30,6 @@ const LABEL_MAX_CHARS = 22;
 interface BreadcrumbItem {
   label: string;
   href?: string;
-  /** Segmento-pai sem rota própria — renderiza como texto apagado, não como página atual. */
-  nonNavigable?: boolean;
 }
 
 // Route to breadcrumb mapping
@@ -112,7 +110,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
   const handleBack = useCallback(() => {
     trigger('light');
     trackNavBack('breadcrumb', hasInternalEntry ? 'history' : 'fallback');
-    if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
+    confirmIfDirty(goBack);
   }, [trigger, goBack, hasInternalEntry, confirmIfDirty]);
 
   // Don't show breadcrumbs on home page or specific utility pages
@@ -124,10 +122,6 @@ export function Breadcrumbs({ className }: { className?: string }) {
     { label: 'Início', href: '/' },
   ];
 
-  // Prefixos de rota que EXISTEM em AppRoutes e podem ser pai de outra
-  // rota — atualizar quando uma rota-pai ganhar página própria.
-  const NAVIGABLE_PARENT_PATHS = new Set(['/machines', '/operators', '/packaging']);
-
   let currentPath = '';
   pathnames.forEach((segment, index) => {
     currentPath += `/${segment}`;
@@ -135,10 +129,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
 
     breadcrumbs.push({
       label: routeLabels[segment] || segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' '),
-      // Segmento-pai só vira link quando é uma rota REAL — '/calendar',
-      // '/integrations' e '/admin' não existem em AppRoutes e caíam no 404.
-      href: isLast || !NAVIGABLE_PARENT_PATHS.has(currentPath) ? undefined : currentPath,
-      nonNavigable: !isLast && !NAVIGABLE_PARENT_PATHS.has(currentPath),
+      href: isLast ? undefined : currentPath,
     });
   });
 
@@ -254,15 +245,6 @@ export function Breadcrumbs({ className }: { className?: string }) {
                   </TooltipTrigger>
                   <TooltipContent side="bottom">{item.label}</TooltipContent>
                 </Tooltip>
-              ) : item.nonNavigable ? (
-                // Pai sem rota própria: texto apagado — não pode parecer
-                // clicável nem o crumb da página atual.
-                <span
-                  className="px-2.5 py-1 text-muted-foreground/60 max-w-[180px] truncate inline-block"
-                  title={item.label}
-                >
-                  {truncateLabel(item.label)}
-                </span>
               ) : (
                 <Tooltip>
                   <TooltipTrigger asChild>
