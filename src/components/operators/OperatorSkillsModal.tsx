@@ -138,8 +138,7 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
                           <Button
                             variant="ghost"
                             size="icon"
-                            aria-label={`Remover competência ${tech?.name || skill.technique_id}`}
-                            className="text-muted-foreground hover:text-destructive"
+                            aria-label={`Remover competência ${tech?.name || skill.technique_id}`} className="text-muted-foreground hover:text-destructive"
                             onClick={() => deleteSkill(skill.id)}
                           >
                             <X className="h-4 w-4" />

@@ -145,7 +145,14 @@ export function ABCActivityRatesCard({
                     />
                     <span className="text-sm text-muted-foreground">/unidade</span>
                   </div>
-                  <Button size="icon" variant="ghost" aria-label="Salvar taxa" title={!editData.cost_pool_id ? 'Selecione o pool de custo para salvar' : undefined} disabled={!editData.cost_pool_id} onClick={() => handleSave(activity.id)}>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label="Salvar taxa"
+                    title={!editData.cost_pool_id ? 'Selecione o pool de custo para salvar' : undefined}
+                    disabled={!editData.cost_pool_id}
+                    onClick={() => handleSave(activity.id)}
+                  >
                     <Save className="h-4 w-4 text-green-500" />
                   </Button>
                   <Button size="icon" variant="ghost" aria-label="Cancelar edição" onClick={handleCancel}>

@@ -78,10 +78,9 @@ export function FuturisticStatCard({
                   <PopoverTrigger asChild>
                     <Button
                       variant="ghost"
-                      size="icon"
-                      className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-white"
-                      onClick={(e) => e.stopPropagation()}
-                     aria-label="Baixar">
+                      size="icon" className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-white"
+                      onClick={(e) = aria-label="Baixar"> e.stopPropagation()}
+                    >
                       <Download className="h-3 w-3" />
                     </Button>
                   </PopoverTrigger>

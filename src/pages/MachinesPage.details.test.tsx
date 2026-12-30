@@ -153,22 +153,24 @@ describe('MachinesPage → MachineDetailsModal', () => {
       const arbitrary = raw.match(/^\[(.+)rem\]$/);
       return arbitrary ? Number(arbitrary[1]) * REM : Number(raw) * 0.25 * REM;
     };
-    // A.18.66: o alvo de toque e 44px (h-11 w-11), mas a pastilha visivel dentro
-    // dele continua w-7 (28px) — e o que encosta na faixa de controles do cartao.
+    const width = (el: Element) => {
+      const cls = [...el.classList].find(c => /^w-\d/.test(c));
+      if (!cls) throw new Error(`sem classe w-: ${el.className}`);
+      return Number(cls.slice('w-'.length)) * 0.25 * REM;
+    };
+
     const details = screen.getByRole('button', { name: 'Ver detalhes da máquina MQ-01' });
     const qr = screen.getByRole('button', { name: 'Gerar QR Code da máquina MQ-01' });
 
-    // A faixa de controles do cartão termina a 76px da borda: padding p-4 (16px)
-    // + ícone de status w-5 (20px) + gap-1 (4px) + botão de settings w-9 (36px).
-    // A.18.66: o alvo de toque e h-11 w-11 (44px), mas a pastilha que o usuario
-    // ve continua w-7 (28px), centrada: 8px de folga de cada lado. O fim visual
-    // do QR (right + 8 + 28) e o que precisa encostar na faixa do cartao.
-    expect(offset(qr) + 8 + 28).toBe(76);
-    // E o botão de detalhes fica logo à esquerda do QR, com o mesmo gap de 4px
-    // usado dentro da faixa — sem buraco entre os dois.
-    // Os alvos de toque ficam a 48px um do outro com 44px de largura: 4px de gap,
-    // sem buraco entre os dois botoes.
-    expect(offset(details) - (offset(qr) + 44)).toBe(4);
+    // A.18.66: a variante `icon` do Button tem 44px (h-11 w-11) e o card não
+    // sobrescreve mais a largura — os botões ficam ancorados pelos offsets
+    // right-* (right-12 para o QR, right-20 para os detalhes).
+    expect(width(qr)).toBe(44);
+    expect(width(details)).toBe(44);
+    // O botão de detalhes fica à esquerda do QR sem sobrepor: right-24 (96px)
+    // menos right-12 + 44px de alvo deixa 4px de gap entre os dois.
+    expect(offset(details)).toBe(96);
+    expect(offset(details) - (offset(qr) + width(qr))).toBe(4);
   });
 
   it('fecha o detalhe quando o diálogo pede o fechamento', () => {
