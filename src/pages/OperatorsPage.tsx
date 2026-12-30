@@ -46,7 +46,6 @@ const FILTROS_OPERADORES = { q: '', maquina: 'all', status: 'all' } as const;
 export default function OperatorsPage() {
   // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
   const { propriedadesAbas } = useTabDefault('list', ['list', 'matrix', 'ranking']);
-
   usePageTitle("FAST GRAVAÇÕES | Gestão de Operadores", { "description": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Gestão de operadores e presença em tempo real" });
   const navigate = useNavigate();
   const { requireReauth } = useReauth();

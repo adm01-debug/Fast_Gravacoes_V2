@@ -41,8 +41,7 @@ import { useModalParam } from '@/hooks/use-modal-param';
 
 export default function TPMDashboard() {
   // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('calendar', ['alerts', 'autonoma', 'autonomous', 'calendar', 'config', 'history', 'list', 'predictive', 'reliability', 'reports']);
-
+  const { propriedadesAbas } = useTabDefault('calendar', ['calendar', 'autonomous', 'predictive', 'reliability', 'list', 'history']);
   usePageTitle("FAST GRAVAÇÕES | TPM - Manutenção");
   const navigate = useNavigate();
   const { user, profile } = useAuth();
@@ -247,7 +246,7 @@ export default function TPMDashboard() {
               </Badge>
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300">
+                <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300" aria-label="Configurações">
                   <Settings className="h-4 w-4" />
                 </Button>
               </SheetTrigger>

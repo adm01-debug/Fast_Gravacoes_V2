@@ -1,7 +1,6 @@
 import { useAuth } from '@/features/auth';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { useTabDefault } from '@/hooks/use-tab-default';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -46,12 +45,12 @@ import { useUserDevices } from '@/hooks/useUserDevices';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { useTabDefault } from '@/hooks/use-tab-default';
 
 
 export default function SecurityDashboard() {
   // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
-  const { propriedadesAbas } = useTabDefault('overview', ['alerts', 'audit', 'blocked', 'csp', 'devices', 'events', 'geo', 'mfa', 'overview', 'password', 'permissions', 'ratelimit', 'rls']);
-
+  const { propriedadesAbas } = useTabDefault('overview', ['overview', 'devices', 'mfa', 'password', 'alerts', 'events']);
   const navigate = useNavigate();
   const { isCoordinator, isManager } = useAuth();
   const { data: blockedIPs, isError: blockedIPsError, refetch: refetchBlockedIPs } = useBlockedIPs();
