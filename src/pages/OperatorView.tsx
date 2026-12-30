@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { KioskModeButton } from '@/components/kiosk/KioskMode';
 import { useOperatorDashboardData } from '@/features/production';
+import { useJobNavigation } from '@/features/jobs';
 import { useUpdateJobStatus, DbJob } from '@/features/jobs';
 import { notifyStatusChange } from '@/features/notifications';
 import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
@@ -110,6 +111,8 @@ export default function OperatorView() {
   // A.18.124: `?modal=job&id=` e `?modal=checklist&id=` reabrem o modal do
   // operador a partir de um link (aviso, notificacao, QR).
   const { deepLinkJob, modalKind, clearDeepLink } = useJobDeepLink<DbJob>(jobs ?? []);
+  // A.18.137: anterior/proxima dentro do detalhe, sobre as OS da maquina filtrada.
+  const jobNavigation = useJobNavigation(filteredJobs, selectedJob, handleJobClick);
 
   if (isLoading || selectedMachine === '_default') {
     return (<MainLayout><div className="p-8 space-y-6"><Skeleton className="h-10 w-64" /><Skeleton className="h-24 w-full" /><div className="grid grid-cols-1 md:grid-cols-2 gap-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-48" />)}</div></div></MainLayout>);
@@ -140,6 +143,7 @@ export default function OperatorView() {
         job={selectedJob ?? (modalKind === 'job' ? deepLinkJob : null)}
         open={isModalOpen || (modalKind === 'job' && deepLinkJob !== null)}
         onOpenChange={(aberto) => { setIsModalOpen(aberto); if (!aberto && modalKind === 'job') clearDeepLink(); }}
+        {...jobNavigation}
       />
       <ProductionRegistrationModal job={productionJob} open={isProductionModalOpen} onOpenChange={setIsProductionModalOpen} />
       <PreProductionChecklistModal

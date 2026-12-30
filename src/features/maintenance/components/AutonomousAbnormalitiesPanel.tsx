@@ -7,7 +7,10 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { useAbnormalidadesAutonomas } from '@/hooks/useManutencaoAutonoma';
+import { Button } from '@/components/ui/button';
+import { useAbnormalidadesAutonomas, type AbnormalidadeAutonoma } from '@/hooks/useManutencaoAutonoma';
+import { useRBAC } from '@/features/auth';
+import { EncerrarAbnormalidadeDialog } from './EncerrarAbnormalidadeDialog';
 
 const JANELAS = [
   { valor: '7', rotulo: 'Últimos 7 dias' },
@@ -31,9 +34,16 @@ function dataHora(iso: string): string {
  * subsistema e existia em produção sem porta de entrada. A RPC é
  * SECURITY INVOKER: a RLS da tabela continua valendo, então a gestão vê todas
  * as ocorrências e o operador vê as próprias.
+ *
+ * O encerramento só aparece para gestor e admin: a policy de UPDATE
+ * ("Autor ou gestao atualiza registro autonomo") não inclui o coordenador, que
+ * vê o painel mas não pode salvar.
  */
 export function AutonomousAbnormalitiesPanel() {
   const [dias, setDias] = useState('7');
+  const [emEncerramento, setEmEncerramento] = useState<AbnormalidadeAutonoma | null>(null);
+  const { isManager, isAdmin } = useRBAC();
+  const podeEncerrar = isManager || isAdmin;
   const { data, isLoading, error } = useAbnormalidadesAutonomas(Number(dias));
 
   return (
@@ -103,6 +113,7 @@ export function AutonomousAbnormalitiesPanel() {
                     <TableHead>Quando</TableHead>
                     <TableHead>Máquina</TableHead>
                     <TableHead>Observação do operador</TableHead>
+                    {podeEncerrar && <TableHead className="text-right">Ação</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -113,6 +124,13 @@ export function AutonomousAbnormalitiesPanel() {
                       <TableCell className="text-muted-foreground">
                         {linha.notes?.trim() ? linha.notes : 'sem observação'}
                       </TableCell>
+                      {podeEncerrar && (
+                        <TableCell className="text-right">
+                          <Button size="sm" variant="outline" onClick={() => setEmEncerramento(linha)}>
+                            Encerrar
+                          </Button>
+                        </TableCell>
+                      )}
                     </TableRow>
                   ))}
                 </TableBody>
@@ -121,6 +139,14 @@ export function AutonomousAbnormalitiesPanel() {
           </>
         )}
       </CardContent>
+
+      {emEncerramento && (
+        <EncerrarAbnormalidadeDialog
+          key={emEncerramento.check_id}
+          abnormalidade={emEncerramento}
+          aoFechar={() => setEmEncerramento(null)}
+        />
+      )}
     </Card>
   );
 }
