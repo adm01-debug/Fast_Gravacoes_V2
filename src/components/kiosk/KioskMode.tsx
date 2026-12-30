@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { Link } from "react-router-dom";
 import {
   Play,
   Pause,
@@ -406,5 +407,13 @@ export function KioskMode({
   );
 }
 
-// Etapa 084: KioskModeButton era um <Button> sem acao, exportado e nunca
-// importado por ninguem. A entrada real do modo kiosk e a rota /kiosk.
+export function KioskModeButton() {
+  return (
+    <Button variant="outline" size="sm" asChild>
+      <Link to="/kiosk">
+        <Maximize className="h-4 w-4 mr-2" />
+        Modo Kiosk
+      </Link>
+    </Button>
+  );
+}
