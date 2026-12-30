@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { createAppError, showErrorToast } from '@/lib/errorHandling';
+import { createAppError } from '@/lib/errorHandling';
 
 export interface DashboardPreset {
   id: string;
@@ -40,7 +40,7 @@ export function useDashboardPresets(dashboardId: string) {
         .insert({
           name,
           dashboard_id: dashboardId,
-          filters: filters as never,
+          filters,
           user_id: user.id,
           is_default: isDefault
         })
@@ -54,9 +54,9 @@ export function useDashboardPresets(dashboardId: string) {
       queryClient.invalidateQueries({ queryKey: ['dashboard-presets', dashboardId] });
       toast.success('Filtro salvo com sucesso');
     },
-    onError: (error: unknown) => {
+    onError: (error: any) => {
       const appError = createAppError(error, { dashboardId, operation: 'savePreset' });
-      showErrorToast(appError, 'Erro ao salvar filtro');
+      toast.error('Erro ao salvar filtro: ' + appError.message);
     }
   });
 
@@ -72,9 +72,6 @@ export function useDashboardPresets(dashboardId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dashboard-presets', dashboardId] });
       toast.success('Filtro excluído');
-    },
-    onError: (error: Error) => {
-      showErrorToast(error, 'Erro ao excluir filtro');
     }
   });
 
