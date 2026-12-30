@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { autoRefreshInterval } from "@/lib/queryConfig";
 import { supabase } from "@/integrations/supabase/client";
 import { subHours, startOfHour, format } from "date-fns";
 
@@ -29,7 +28,7 @@ export interface MonitoringSnapshot {
 export function useMonitoringData(windowKey: MonitoringWindow) {
   return useQuery<MonitoringSnapshot>({
     queryKey: ["monitoring", windowKey],
-    refetchInterval: autoRefreshInterval(30_000),
+    refetchInterval: 30_000,
     queryFn: async () => {
       const since = subHours(new Date(), windowToHours[windowKey]).toISOString();
 
@@ -67,12 +66,6 @@ export function useMonitoringData(windowKey: MonitoringWindow) {
           .gte("created_at", since)
           .limit(1000),
       ]);
-
-      // O erro das consultas era ignorado e o painel caía em zeros, que se leem como
-      // "sistema saudável" justamente quando nada foi medido. Falha em qualquer uma
-      // das cinco leituras precisa rejeitar para a página mostrar o estado de erro.
-      const falha = [rlsRes, errorsRes, slowRes, loginRes, avgRes].find((res) => res.error)?.error;
-      if (falha) throw new Error(falha.message);
 
       const rls = (rlsRes.data ?? []).map((r) => ({
         ...r,
