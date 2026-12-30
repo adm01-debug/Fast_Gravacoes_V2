@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { DroppableColumn } from '@/components/kanban/DroppableColumn';
 import { DragOverlayCard } from '@/components/kanban/DragOverlayCard';
 import { KanbanMetricsBar } from '@/components/kanban/KanbanMetricsBar';
@@ -92,6 +93,7 @@ export default function KanbanBoard() {
   const {
     jobs, techniques, machines,
     isLoading: isLoadingJobs, isLoadingTechniques,
+    error: schedulingError, refetchAll,
     getTechniqueById, getMachineById
   } = useSchedulingData();
 
@@ -313,6 +315,22 @@ export default function KanbanBoard() {
           <div className="flex gap-4">
             {[1,2,3,4,5].map(i => <Skeleton key={i} className="h-[400px] w-[280px]" />)}
           </div>
+        </div>
+      </MainLayout>
+    );
+  }
+
+  // Etapa 259: falha de leitura deixava o quadro vazio, indistinguivel de "nenhuma OS".
+  if (schedulingError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o quadro"
+            description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então o quadro não representa a produção real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
+          />
         </div>
       </MainLayout>
     );
