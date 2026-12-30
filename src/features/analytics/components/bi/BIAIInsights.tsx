@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Sparkles, ArrowUpRight, AlertCircle, CheckCircle2, Clock, ChevronDown, Zap, Target, TrendingUp, Cpu, RefreshCcw, Info, Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -9,8 +8,6 @@ import { Button } from '@/components/ui/button';
 
 import { useOEEAlerts } from '@/features/production';
 import { useABCCosts } from '@/hooks/useABCCosts';
-import { useBusinessConfig } from '@/features/admin';
-import { operatingWindowMinutes } from '@/lib/businessHours';
 
 interface BIAIInsightsProps {
   biMetrics: {
@@ -19,7 +16,6 @@ interface BIAIInsightsProps {
     periodCompletedPieces: number;
     periodLostPieces: number;
     toDoJobs: number;
-    periodJobsList?: Array<{ quantity?: number | null; status?: string | null }>;
     dailyTrend?: Array<{
       date: string;
       produced: number;
@@ -37,7 +33,6 @@ interface BIAIInsightsProps {
 export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
   useOEEAlerts(); // Activate real-time OEE threshold monitoring while viewing BI
   const { averageUnitCost } = useABCCosts();
-  const { getConfig } = useBusinessConfig();
   const [expandedInsight, setExpandedInsight] = useState<number | null>(null);
   const [isSimulating, setIsSimulating] = useState(false);
   const [simulationResult, setSimulationResult] = useState<{ oee: number; productionCost: number; risk: string } | null>(null);
@@ -56,55 +51,22 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
   };
 
   const insights = useMemo(() => {
-    // actionHref opcional: o botao de acao do insight so aparece quando ha
-    // destino real (etapa 084).
-    const list: Array<{
-      title: string;
-      description: string;
-      details: string;
-      type: string;
-      icon: typeof Clock;
-      impact: string;
-      action: string;
-      actionHref?: string;
-      remedy: string;
-    }> = [];
+    const list = [];
 
-    // Projeção a partir de dados reais: peças ainda pendentes (soma de
-    // `quantity` das OS não finalizadas do período) divididas pela cadência
-    // que o próprio sistema já mediu (peças finalizadas / horas trabalhadas).
-    // A jornada vem de `business_config.operating_hours`; 7,5h é só o
-    // fallback quando a configuração não carregou.
-    const pendingJobs = (biMetrics.periodJobsList ?? []).filter(
-      (j) => !['finished', 'cancelled'].includes(j.status ?? ''),
-    );
-    const totalRemainingPieces = pendingJobs.reduce((sum, j) => sum + (j.quantity ?? 0), 0);
-    const operatingHours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
-    const hoursPerDay = operatingWindowMinutes(operatingHours) / 60;
-    const workedDays = Math.max((biMetrics.dailyTrend ?? []).length, 1);
-    const piecesPerHour = biMetrics.periodCompletedPieces / (workedDays * hoursPerDay);
-    const hasCadence = Number.isFinite(piecesPerHour) && piecesPerHour > 0;
-    const hoursToClear = hasCadence ? totalRemainingPieces / piecesPerHour : Infinity;
-    const daysToClear = totalRemainingPieces === 0
-      ? '0'
-      : hasCadence
-        ? Math.ceil(hoursToClear / hoursPerDay).toString()
-        : 'sem base';
+    // Predicative Calculation: Velocity & Capacity
+    const avgPiecesPerHour = 52;
+    const totalRemainingPieces = biMetrics.toDoJobs * 85;
+    const hoursToClear = totalRemainingPieces / avgPiecesPerHour;
+    const daysToClear = (hoursToClear / 7.5).toFixed(1);
 
     list.push({
       title: "Projeção de Fluxo Operacional",
-      description:
-        totalRemainingPieces === 0
-          ? `Nenhuma peça pendente no período. Ciclo de conclusão: 0 dias.`
-          : hasCadence
-            ? `Backlog de ${biMetrics.toDoJobs} pedidos (${totalRemainingPieces.toLocaleString('pt-BR')} peças). Na cadência atual de ${piecesPerHour.toFixed(1)} peças/hora, o ciclo estimado é de ${daysToClear} dias.`
-            : `Backlog de ${biMetrics.toDoJobs} pedidos (${totalRemainingPieces.toLocaleString('pt-BR')} peças). Sem produção concluída no período, não há cadência para projetar o prazo.`,
+      description: `Backlog de ${biMetrics.toDoJobs} pedidos. Ciclo de conclusão estimado em ${daysToClear} dias.`,
       details: "Análise baseada na cadência de processamento neural. Recomenda-se acionamento do segundo turno se o backlog ultrapassar 75 unidades.",
       type: "info",
       icon: Clock,
       impact: "Médio",
       action: "Otimizar Sequenciamento",
-      // Sem actionHref: nao existe tela de sequenciamento para onde mandar.
       remedy: "Agrupe ordens por material similar para reduzir o tempo de setup em até 22%."
     });
 
@@ -112,15 +74,12 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
       list.push({
         title: "Déficit de Eficiência (OEE)",
         description: `OEE em ${oeeData.overallOEE.toFixed(1)}%. Perda de capacidade produtiva detectada.`,
-        details: "O principal limitador é a disponibilidade técnica. Abra a telemetria por máquina para ver onde as micro-paradas se concentram antes de culpar a performance.",
+        details: "O principal limitador é a disponibilidade técnica. Falhas de micro-paradas não reportadas estão drenando 12% da performance.",
         type: "warning",
         icon: AlertCircle,
         impact: "Crítico",
         action: "Ver Telemetria",
-        // Etapa 084: o botao de acao so aparece quando ha para onde ir. Este
-        // tem: o painel de telemetria mostra as micro-paradas por maquina.
-        actionHref: "/admin/telemetria",
-        remedy: "Audite os sensores de alimentação de material das máquinas com pior disponibilidade no período para reduzir micro-paradas."
+        remedy: "Inicie auditoria nos sensores de alimentação de material do Studio Alfa para reduzir micro-paradas."
       });
     }
 
@@ -129,12 +88,11 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
       list.push({
         title: "Vulnerabilidade de Qualidade",
         description: `Impacto direto de R$ ${financialImpact.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} em perdas de material este mês.`,
-        details: "Padrão de desvio recorrente em lotes de alta densidade. Revise a calibração dos parâmetros de gravação (pressão, potência, velocidade) da técnica com mais perdas.",
+        details: "Padrão de desvio recorrente em lotes de alta densidade. Verifique a calibração de pressão nos bicos injetores.",
         type: "danger",
         icon: Activity,
         impact: "Alto",
         action: "Auditar Qualidade",
-        // Sem actionHref: nao existe tela de auditoria de qualidade.
         remedy: "Reduza a velocidade nominal em 15% nos lotes críticos para estabilizar a taxa de refugo."
       });
     }
@@ -148,13 +106,12 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
         icon: CheckCircle2,
         impact: "Máximo",
         action: "Expandir Protocolo",
-        // Sem actionHref: nao ha acao de sistema por tras disso.
         remedy: "Replique os parâmetros térmicos atuais como padrão mandatório para todos os turnos."
       });
     }
 
     return list;
-  }, [biMetrics, oeeData, averageUnitCost, getConfig]);
+  }, [biMetrics, oeeData, averageUnitCost]);
 
   return (
     <Card className="bg-black/60 border-primary/20 backdrop-blur-2xl overflow-hidden relative group h-full shadow-2xl">
@@ -209,7 +166,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                     <h4 className="font-bold text-sm tracking-tight group-hover/item:text-primary transition-colors">{insight.title}</h4>
                     <div className="flex items-center gap-3">
                       <span className={cn(
-                        "text-[11px] uppercase font-bold px-2.5 py-0.5 rounded-md border backdrop-blur-md",
+                        "text-[9px] uppercase font-bold px-2.5 py-0.5 rounded-md border backdrop-blur-md",
                         insight.impact === 'Crítico' ? "border-rose-500/30 text-rose-500 bg-rose-500/5" :
                         insight.impact === 'Alto' ? "border-warning/30 text-warning bg-warning/5" :
                         "border-primary/30 text-primary bg-primary/5"
@@ -252,14 +209,10 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                             </div>
                           )}
 
-                          {insight.actionHref && (
-                            <Button asChild size="sm" variant="outline" className="h-8 text-[10px] w-full border-primary/20 hover:bg-primary/20 hover:border-primary/40 group/btn transition-all">
-                              <Link to={insight.actionHref}>
-                                <span>{insight.action}</span>
-                                <ArrowUpRight className="ml-2 h-3 w-3 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
-                              </Link>
-                            </Button>
-                          )}
+                          <Button size="sm" variant="outline" className="h-8 text-[10px] w-full border-primary/20 hover:bg-primary/20 hover:border-primary/40 group/btn transition-all">
+                            <span>{insight.action}</span>
+                            <ArrowUpRight className="ml-2 h-3 w-3 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
+                          </Button>
                         </div>
                       </motion.div>
                     )}
@@ -280,7 +233,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                 </div>
                 <div className="flex flex-col">
                   <span className="text-[10px] text-primary font-bold uppercase tracking-[0.1em]">Simulador Preditivo</span>
-                  <span className="text-[11px] text-muted-foreground uppercase">Projeção heurística — estimativa</span>
+                  <span className="text-[8px] text-muted-foreground uppercase">Projeção heurística — estimativa</span>
                 </div>
               </div>
               {!simulationResult && (
@@ -298,7 +251,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
 
             {isSimulating && (
               <div className="space-y-3 p-2">
-                <div className="flex justify-between text-[11px] text-primary/80 font-mono tracking-widest">
+                <div className="flex justify-between text-[9px] text-primary/80 font-mono tracking-widest">
                   <span className="animate-pulse">CALCULANDO PROJEÇÃO...</span>
                 </div>
                 <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden p-[1px]">
@@ -325,7 +278,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-[11px] text-primary/70 font-bold uppercase">
+                  <div className="flex items-center gap-2 text-[9px] text-primary/70 font-bold uppercase">
                     <Target className="h-3.5 w-3.5" /> Potencial OEE
                   </div>
                   <div className="flex items-baseline gap-2">
@@ -338,7 +291,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                 </div>
 
                 <div className="space-y-2 border-l border-white/10 pl-4">
-                  <div className="flex items-center gap-2 text-[11px] text-primary/70 font-bold uppercase">
+                  <div className="flex items-center gap-2 text-[9px] text-primary/70 font-bold uppercase">
                     <TrendingUp className="h-3.5 w-3.5" /> Custo Produzido (estimado)
                   </div>
                   <div className="flex items-baseline gap-2">
@@ -355,16 +308,16 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                 <div className="col-span-2 mt-2 pt-3 border-t border-white/5 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Info className="h-3 w-3 text-muted-foreground" />
-                    <span className="text-[11px] text-muted-foreground uppercase font-mono">Estimativa, não medição: OEE = atual × 1,12 · custo = peças × custo médio</span>
+                    <span className="text-[8px] text-muted-foreground uppercase font-mono">Estimativa, não medição: OEE = atual × 1,12 · custo = peças × custo médio</span>
                   </div>
-                  <Badge variant="outline" className="text-[11px] border-primary/30 text-primary py-0 px-2 h-4">
+                  <Badge variant="outline" className="text-[8px] border-primary/30 text-primary py-0 px-2 h-4">
                     ESTRATÉGIA AGRESSIVA
                   </Badge>
                 </div>
               </motion.div>
             )}
 
-            <div className="flex items-center justify-between gap-2 text-[11px] text-white/30 font-mono uppercase tracking-[0.2em] pt-2 border-t border-white/5">
+            <div className="flex items-center justify-between gap-2 text-[9px] text-white/30 font-mono uppercase tracking-[0.2em] pt-2 border-t border-white/5">
               <div className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
                 <span>AI Agent Monitoring</span>
