@@ -6,7 +6,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Activity as ActivityIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCronHealthHistory } from "@/features/admin/hooks/useCronHealthHistory";
-import { useDocumentVisible } from "@/hooks/useDocumentVisible";
 
 const PERIODS = [7, 30, 90] as const;
 
@@ -32,8 +31,7 @@ function Sparkbars({ values }: { values: number[] }) {
 
 export function CronHealthHistoryCard() {
   const [days, setDays] = useState<(typeof PERIODS)[number]>(7);
-  const documentVisible = useDocumentVisible();
-  const { data, isLoading, error } = useCronHealthHistory(days, documentVisible);
+  const { data, isLoading, error } = useCronHealthHistory(days);
   const trends = data ?? [];
 
   return (
@@ -49,8 +47,6 @@ export function CronHealthHistoryCard() {
               size="sm"
               variant={days === p ? "default" : "outline"}
               className="h-7 px-2 text-xs"
-              aria-label={`Período de ${p} dias`}
-              aria-pressed={days === p}
               onClick={() => setDays(p)}
             >
               {p}d
@@ -77,45 +73,28 @@ export function CronHealthHistoryCard() {
           <div key={t.jobid} className="rounded-md border p-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-medium truncate">{t.jobname}</p>
-              <div className="flex flex-wrap items-center gap-2">
-                {t.isStale && <Badge variant="destructive">silenciosa</Badge>}
+              <div className="flex items-center gap-2">
+                {t.isStale && (
+                  <Badge variant="destructive" title="Sem execução no intervalo esperado">
+                    silenciosa
+                  </Badge>
+                )}
                 {t.expectedIntervalMinutes != null && (
                   <Badge variant="outline">a cada {t.expectedIntervalMinutes}min</Badge>
                 )}
                 {t.avgDurationMs != null && (
-                  <Badge variant="outline">média ~{t.avgDurationMs}ms</Badge>
-                )}
-                {t.p95DurationMs != null && (
-                  <Badge
-                    variant="outline"
-                    className={cn(
-                      t.avgDurationMs != null && t.p95DurationMs > t.avgDurationMs * 3
-                        ? "border-warning text-warning"
-                        : undefined,
-                    )}
-                  >
-                    p95 {t.p95DurationMs}ms
-                  </Badge>
-                )}
-                {t.p95DegradationPct != null && t.p95DegradationPct >= 50 && (
-                  <Badge variant="destructive">
-                    p95 +{t.p95DegradationPct}% vs. base
-                  </Badge>
+                  <Badge variant="outline">~{t.avgDurationMs}ms</Badge>
                 )}
                 <Badge variant={t.failureRatePct > 0 ? "destructive" : "outline"}>
                   {t.failureRatePct.toFixed(0)}% amostras com falha
                 </Badge>
               </div>
+
             </div>
             <Sparkbars values={t.points.map((p) => p.failures)} />
             <p className="text-xs text-muted-foreground">
               {t.points.length} coleta(s) · pior sequência: {t.worstFailures} falha(s)
-              {t.maxDurationMs != null ? ` · pico ${t.maxDurationMs}ms` : ""}
-              {t.p95BaselineMs != null && t.p95RecentMs != null
-                ? ` · p95 24h ${t.p95RecentMs}ms vs. base ${t.p95BaselineMs}ms`
-                : ""}
             </p>
-
           </div>
         ))}
       </CardContent>

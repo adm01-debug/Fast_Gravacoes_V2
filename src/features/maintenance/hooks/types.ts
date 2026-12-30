@@ -20,10 +20,6 @@ export interface MaintenanceSchedule {
   next_due_at: string;
   estimated_duration_minutes: number;
   is_active: boolean;
-  /** E496: preenchido quando o servico foi cancelado (nao desativado). */
-  cancelled_at?: string | null;
-  cancelled_by?: string | null;
-  cancellation_reason?: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;
