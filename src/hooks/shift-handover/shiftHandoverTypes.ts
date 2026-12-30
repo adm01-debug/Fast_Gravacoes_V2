@@ -7,8 +7,6 @@ export interface ShiftHandover {
   machine_id: string | null;
   status: 'open' | 'pending_acceptance' | 'completed' | 'cancelled';
   general_notes: string | null;
-  /** A.8.4: caminhos internos do app anexados a passagem. */
-  context_links: string[];
   started_at: string;
   completed_at: string | null;
   accepted_at: string | null;
@@ -84,17 +82,6 @@ export const SHIFT_TYPE_LABELS = {
   afternoon: 'Tarde (14:00 - 22:00)',
   night: 'Noite (22:00 - 06:00)'
 };
-
-// Limites das três jornadas em horas cheias. Fonte única: o OEE agrupa os
-// jobs por turno com estes mesmos limites (A.9.109).
-export const SHIFT_HOUR_BOUNDS = { morningStart: 6, afternoonStart: 14, nightStart: 22 } as const;
-
-export function shiftTypeOfHour(hour: number): 'morning' | 'afternoon' | 'night' {
-  const { morningStart, afternoonStart, nightStart } = SHIFT_HOUR_BOUNDS;
-  if (hour >= morningStart && hour < afternoonStart) return 'morning';
-  if (hour >= afternoonStart && hour < nightStart) return 'afternoon';
-  return 'night';
-}
 
 export function getCurrentShiftType(): 'morning' | 'afternoon' | 'night' {
   const hour = new Date().getHours();

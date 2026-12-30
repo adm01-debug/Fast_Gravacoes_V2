@@ -7,7 +7,6 @@ import { useDeviceDetection } from '@/hooks/useDeviceDetection';
 import { toast } from 'sonner';
 import { AuthService } from '../services/authService';
 import { logger } from '@/lib/logger';
-import { logSecurityEvent } from '@/features/admin/hooks/useSecurityEvents';
 import { offlineStorage } from '@/lib/offlineStorage';
 import {
   AuthContext,
@@ -83,7 +82,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [role, setRole] = useState<AppRole | null>(null);
-  const [roleLoadFailed, setRoleLoadFailed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const queryClient = useQueryClient();
   const { checkDevice } = useDeviceDetection();
@@ -91,7 +89,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const lastActivityRef = useRef<Date>(new Date());
   const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const authRequestSeqRef = useRef(0);
-  const currentUserIdRef = useRef<string | null>(null);
   // Último usuário autenticado — o evento SIGNED_OUT chega sem session,
   // então o id precisa vir daqui para limpar só o rascunho dele.
   const lastUserIdRef = useRef<string | null>(null);
@@ -144,14 +141,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (authRequestSeqRef.current !== requestSeq) return;
 
-      // Falha de rede/permite ler o papel não é "sem papel": mantém o papel
-      // anterior e sinaliza carregamento falho para a rota oferecer nova
-      // tentativa (etapa 095).
-      const roleFailed =
-        roleResult.status !== 'fulfilled' ||
-        Boolean((roleResult as PromiseFulfilledResult<{ error?: unknown }>).value?.error);
-      setRoleLoadFailed(roleFailed);
-
       if (profileData) {
         setProfile(profileData as Profile);
       } else {
@@ -166,9 +155,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     } catch (error) {
       if (authRequestSeqRef.current !== requestSeq) return;
-      // Não zera o papel: sem papel o ProtectedRoute manda para a home e o
-      // usuário perde acesso por lentidão de rede. Só sinaliza a falha.
-      setRoleLoadFailed(true);
+      setRole(null);
       logger.warn('Não foi possível carregar todos os dados do usuário', error, 'AuthProvider');
     }
   };
@@ -348,16 +335,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         // Fire-and-forget: nunca await dentro de onAuthStateChange. O loading
         // só cai quando perfil + re-gate (se houver) terminaram.
-        currentUserIdRef.current = nextSession.user.id;
         const dataPromise = fetchUserData(nextSession.user.id, requestSeq);
         Promise.allSettled([dataPromise, gatePromise]).then(() => {
           if (!cancelled && authRequestSeqRef.current === requestSeq) setIsLoading(false);
         });
       } else {
-        currentUserIdRef.current = null;
         setProfile(null);
         setRole(null);
-        setRoleLoadFailed(false);
         setIsLoading(false);
       }
     });
@@ -406,11 +390,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const data = await AuthService.signIn(email, password);
       await AuthService.recordLoginAttempt(email, true);
 
-      // A.16.75: o helper logSecurityEvent existia sem nenhum chamador, entao
-      // login bem-sucedido nunca aparecia no painel de seguranca. Nao bloqueia
-      // o entrar: a trilha e' best-effort.
-      void logSecurityEvent('login_success', 'info', { origem: 'senha' }).catch(() => {});
-
       if (data.user) {
         // NÃO chamamos setSession/setUser/fetchUserData aqui — onAuthStateChange
         // dispara SIGNED_IN logo após signIn e é a única fonte de verdade.
@@ -448,17 +427,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // XP_W: falha no login com senha deixa o marker 'true' e um OAuth
           // posterior pularia o gate. Limpa para o gate valer na proxima sessao.
           passwordSignInRef.current = false;
-      // Etapa 058: manda a senha que falhou para a funcao conferir no Supabase
-      // Auth que ela e mesmo invalida antes de contar a tentativa.
-      const result = await AuthService.recordLoginAttempt(email, false, password);
-
-      // A.16.75: falha de login vira evento de seguranca com a contagem de
-      // tentativas restantes — e' o sinal de forca bruta no painel.
-      void logSecurityEvent(
-        'login_failed',
-        result.locked ? 'error' : 'warning',
-        { origem: 'senha', bloqueada: !!result.locked, tentativas_restantes: result.attempts_remaining ?? null },
-      ).catch(() => {});
+      const result = await AuthService.recordLoginAttempt(email, false);
 
       if (result.locked) {
         const lockoutError = new LockoutError(
@@ -497,21 +466,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Memoizado: evita re-render em cascata de todos os consumidores quando
   // o AuthProvider re-renderiza sem mudança real de estado relevante.
-  // Releitura sob demanda: a rota chama isto quando a falha de papel é
-  // exibida, em vez de derrubar a pessoa para a home (etapa 095).
-  const refetchUserData = useCallback(async () => {
-    if (!currentUserIdRef.current) return;
-    setRoleLoadFailed(false);
-    await fetchUserData(currentUserIdRef.current, ++authRequestSeqRef.current);
-  }, []);
-
   const value = useMemo<AuthContextType>(() => ({
     user,
     session,
     profile,
     role,
-    roleLoadFailed,
-    refetchUserData,
     isLoading,
     signIn,
     signUp,
@@ -520,7 +479,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isOperator: role === 'operator',
     isManager: role === 'manager',
     isAdmin: role === 'admin',
-  }), [user, session, profile, role, roleLoadFailed, refetchUserData, isLoading]);
+  }), [user, session, profile, role, isLoading]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
