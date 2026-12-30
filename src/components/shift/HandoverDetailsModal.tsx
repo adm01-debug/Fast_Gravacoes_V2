@@ -80,7 +80,7 @@ interface Props {
 }
 
 export default function HandoverDetailsModal({ handover, onClose }: Props) {
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const [activeTab, setActiveTab] = useState('checklist');
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskPriority, setNewTaskPriority] = useState<'low' | 'medium' | 'high' | 'critical'>('medium');
@@ -101,8 +101,12 @@ export default function HandoverDetailsModal({ handover, onClose }: Props) {
   if (!handover) return null;
 
   const isOwner = handover.outgoing_operator_id === user?.id;
+  // Espelha a policy de UPDATE de `shift_handovers`: quem não é o operador que
+  // sai só consegue gravar sendo coordenador ativo (`app_private.has_role` é
+  // estrito — admin não herda coordinator) ou já marcado como operador entrando.
+  const canWriteAsIncoming = role === 'coordinator' || (!!user?.id && handover.incoming_operator_id === user.id);
   const canEdit = isOwner && handover.status === 'open';
-  const canAccept = !isOwner && handover.status === 'pending_acceptance';
+  const canAccept = !isOwner && handover.status === 'pending_acceptance' && canWriteAsIncoming;
   const canComplete = isOwner && handover.status === 'open';
 
   const checklistProgress = checklist ? {
@@ -282,7 +286,7 @@ export default function HandoverDetailsModal({ handover, onClose }: Props) {
                       <SelectItem value="critical">Crítica</SelectItem>
                     </SelectContent>
                   </Select>
-                  <Button onClick={handleAddTask} disabled={!newTaskTitle.trim()}>
+                  <Button onClick={handleAddTask} disabled={!newTaskTitle.trim()} aria-label="Adicionar tarefa">
                     <Plus className="h-4 w-4" />
                   </Button>
                 </div>

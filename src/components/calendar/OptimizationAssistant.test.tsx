@@ -66,3 +66,25 @@ describe('OptimizationAssistant', () => {
     expect(screen.queryByRole('button', { name: /rebalanceamento/i })).toBeNull();
   });
 });
+
+// A.3.23: o card dizia "SUGESTAO DE IA" e prometia 15%/25 min fixos sem calcular.
+describe('OptimizationAssistant — numeros calculados', () => {
+  beforeEach(() => {
+    hookState.current = { suggestions: [], isLoading: false, isApplying: false };
+  });
+
+  it('calcula o percentual de carga a redistribuir a partir da ocupacao real', () => {
+    abrirPainel();
+
+    // Maquina a 92%: tirar o excedente acima de 85% equivale a 8% da carga dela.
+    expect(screen.getByText(/Distribua 8% da carga dos gargalos/)).toBeTruthy();
+  });
+
+  it('nao anuncia percentual nem minutos inventados', () => {
+    abrirPainel();
+
+    expect(screen.queryByText(/15% da carga/)).toBeNull();
+    expect(screen.queryByText(/25 minutos/)).toBeNull();
+    expect(screen.queryByText('SUGESTÃO DE IA')).toBeNull();
+  });
+});

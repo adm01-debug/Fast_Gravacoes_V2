@@ -7,7 +7,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
+import { Button, LoadingButton } from "@/components/ui/button";
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Stepper } from '@/components/ui/stepper';
 import { Wrench, CheckCircle2, XCircle, ClipboardList, SlidersHorizontal, FileText, Save } from 'lucide-react';
@@ -16,9 +16,8 @@ import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
-import { supabase } from '@/integrations/supabase/client';
 import { uploadOwnedFile } from '@/lib/storage';
-import { compressImage } from '@/lib/imageCompression';
+import { prepararEvidenciaDeManutencao } from '@/features/maintenance/lib/evidenceValidation';
 import { AlertRiskPanel } from './execution/AlertRiskPanel';
 import { ChecklistSection } from '@/features/maintenance/components/execution/ChecklistSection';
 import { RegulagemSection } from '@/features/maintenance/components/execution/RegulagemSection';
@@ -30,9 +29,20 @@ import {
   saveExecutionDraft,
 } from '@/features/maintenance/lib/executionDraft';
 
+import { maintenanceSchema } from '@/features/production/types/maintenance.schema';
+
 import type { ExecutionAlert } from '@/features/maintenance/types/execution';
 
 export type { ExecutionAlert };
+
+// Os campos do registro que a execução grava em maintenance_records. Os inputs
+// de parada e custo são type=number sem limite: dava para concluir com -500
+// minutos de parada, e isso entra no MTBF/MTTR e no custo de manutenção.
+const registroExecucaoSchema = maintenanceSchema.pick({
+  notes: true,
+  downtime_minutes: true,
+  total_cost: true,
+});
 
 interface MaintenanceExecutionModalProps {
   isOpen: boolean;
@@ -360,9 +370,15 @@ export function MaintenanceExecutionModal({
   const handleFileUpload = async (itemId: string, file: File) => {
     try {
       setIsUploading(true);
+      // A.1.44: valida os magic bytes antes de comprimir/subir.
       // Etapa 183 (PERF-07): foto de celular ia inteira para o balde. Redimensiona
       // e recomprime antes de subir; o tipo que nao e imagem passa intacto.
-      const paraEnviar = await compressImage(file);
+      const preparo = await prepararEvidenciaDeManutencao(file);
+      if (!preparo.ok) {
+        toast.error(preparo.erro);
+        return;
+      }
+      const paraEnviar = preparo.arquivo;
       const fileExt = paraEnviar.name.split('.').pop();
       const fileName = `${evidenceFileBaseName()}.${fileExt}`;
       const filePath = `execution-evidences/${fileName}`;
@@ -372,7 +388,7 @@ export function MaintenanceExecutionModal({
 
       handleResponseUpdate(itemId, { photo_url: upload.path });
       toast.success('Foto enviada com sucesso');
-    } catch (error) {
+    } catch {
       toast.error('Erro ao enviar foto');
     } finally {
       setIsUploading(false);
@@ -382,8 +398,14 @@ export function MaintenanceExecutionModal({
   const handleAlertEvidenceUpload = async (alertIndex: number, file: File) => {
     try {
       setIsUploading(true);
+      // A.1.44: mesma conferencia de magic bytes da evidencia de checklist.
       // Etapa 183 (PERF-07): mesma compressao da evidencia de checklist.
-      const paraEnviar = await compressImage(file);
+      const preparo = await prepararEvidenciaDeManutencao(file);
+      if (!preparo.ok) {
+        toast.error(preparo.erro);
+        return;
+      }
+      const paraEnviar = preparo.arquivo;
       const fileExt = paraEnviar.name.split('.').pop();
       const fileName = `${evidenceFileBaseName()}.${fileExt}`;
       const filePath = `execution-alerts/${fileName}`;
@@ -396,7 +418,7 @@ export function MaintenanceExecutionModal({
       setActiveAlerts(newAlerts);
 
       toast.success('Evidência anexada com sucesso');
-    } catch (error) {
+    } catch {
 
       toast.error('Erro ao enviar evidência');
     } finally {
@@ -453,6 +475,16 @@ export function MaintenanceExecutionModal({
       toast.warning("Riscos críticos detectados. Por favor, preencha as Observações/Justificativa final antes de concluir.", {
         description: "Você anexou as evidências, mas uma explicação textual é necessária para o override."
       });
+      return;
+    }
+
+    const registro = registroExecucaoSchema.safeParse({
+      notes,
+      downtime_minutes: downtime,
+      total_cost: totalCost,
+    });
+    if (!registro.success) {
+      toast.error(registro.error.issues[0].message);
       return;
     }
 
@@ -627,28 +659,28 @@ export function MaintenanceExecutionModal({
               Cancelar execução
             </Button>
           )}
-          <Button
+          <LoadingButton
             type="button"
             variant="ghost"
             onClick={salvarRascunho}
-            disabled={isSubmitting}
+            isLoading={isSubmitting}
             className="gap-2"
           >
             <Save className="h-4 w-4" />
             Salvar e sair depois
-          </Button>
-          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>Cancelar</Button>
+          </LoadingButton>
+          <LoadingButton variant="outline" onClick={onClose} isLoading={isSubmitting}>Cancelar</LoadingButton>
           {step > 1 && (
-            <Button type="button" variant="outline" onClick={() => setStep((s) => s - 1)} disabled={isSubmitting}>
+            <LoadingButton type="button" variant="outline" onClick={() => setStep((s) => s - 1)} isLoading={isSubmitting}>
               Voltar
-            </Button>
+            </LoadingButton>
           )}
           {step < PASSOS_EXECUCAO.length ? (
-            <Button type="button" onClick={() => setStep((s) => s + 1)} disabled={isSubmitting} className="gap-2">
+            <LoadingButton type="button" onClick={() => setStep((s) => s + 1)} isLoading={isSubmitting} className="gap-2">
               Próxima etapa
-            </Button>
+            </LoadingButton>
           ) : (
-            <Button onClick={handleComplete} disabled={isSubmitting} className="gap-2">
+            <Button onClick={handleComplete} disabled={isSubmitting} aria-busy={isSubmitting || undefined} className="gap-2">
               <CheckCircle2 className="h-4 w-4" />
               {isSubmitting ? 'Salvando...' : 'Concluir Manutenção'}
             </Button>

@@ -19,3 +19,10 @@ export function deveMostrarBarraMobile(opcoes: {
 export function rotaTemVoltarMobile(pathname: string): boolean {
   return !ROTAS_SEM_VOLTAR_MOBILE.includes(pathname);
 }
+/**
+ * A.18.116: a barra inferior aparece no celular e no tablet (modo de uma mão).
+ * No desktop ela nao rende.
+ */
+export function deveRenderizarBarraMobile(dispositivo: { isMobile: boolean; isTablet: boolean }): boolean {
+  return dispositivo.isMobile || dispositivo.isTablet;
+}
