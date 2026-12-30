@@ -4,14 +4,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts";
-import { BarChart3, PieChart as PieChartIcon, Users, Activity } from "lucide-react";
-import { format, subDays, startOfDay, endOfDay } from "date-fns";
+import { BarChart, Bar, XAxis, YAxis, PieChart, Pie, Cell, Legend } from "@/lib/recharts";
+import { BarChart3, PieChart as PieChartIcon, Users, Activity, RotateCcw } from "lucide-react";
+import { format, subDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 const actionColors: Record<string, string> = {
@@ -33,10 +34,10 @@ const actionLabels: Record<string, string> = {
 export const ScanStatsChart = () => {
   const [period, setPeriod] = useState<"7" | "14" | "30">("7");
 
-  const { data: scans, isLoading } = useQuery({
+  const { data: scans, isLoading, error, refetch } = useQuery({
     queryKey: ["scan-stats", period],
     queryFn: async () => {
-      const startDate = subDays(new Date(), parseInt(period));
+      const startDate = subDays(new Date(), parseInt(period, 10));
 
       const { data, error } = await supabase
         .from("qr_scan_history")
@@ -104,7 +105,7 @@ export const ScanStatsChart = () => {
     const stats = new Map<string, { date: string; scans: number }>();
 
     // Initialize all days in period
-    for (let i = parseInt(period) - 1; i >= 0; i--) {
+    for (let i = parseInt(period, 10) - 1; i >= 0; i--) {
       const date = format(subDays(new Date(), i), "dd/MM", { locale: ptBR });
       stats.set(date, { date, scans: 0 });
     }
@@ -138,6 +139,28 @@ export const ScanStatsChart = () => {
         </CardHeader>
         <CardContent>
           <Skeleton className="h-[300px] w-full" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Etapa 169: falha de leitura exibia "Nenhum dado disponivel" nos tres graficos.
+  if (error) {
+    return (
+      <Card className="glass-card border-border/50">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <BarChart3 className="h-5 w-5 text-primary" />
+            Estatísticas de Scans
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar as estatísticas"
+            description="A leitura dos scans do período falhou, então os gráficos mostrariam zero sem significar que não houve leitura. Nada foi alterado: tente novamente."
+            action={{ label: "Tentar novamente", onClick: () => { void refetch(); }, icon: <RotateCcw className="h-4 w-4" /> }}
+          />
         </CardContent>
       </Card>
     );
@@ -276,8 +299,8 @@ export const ScanStatsChart = () => {
                     cx="50%"
                     cy="50%"
                     outerRadius={80}
-                    label={({ label, percent }) =>
-                      `${label}: ${(percent * 100).toFixed(0)}%`
+                    label={({ name, percent }) =>
+                      `${name}: ${((percent ?? 0) * 100).toFixed(0)}%`
                     }
                     labelLine={false}
                   >
