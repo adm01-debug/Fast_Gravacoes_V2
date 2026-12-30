@@ -1,14 +1,12 @@
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useLogistics } from '@/features/inventory';
-import { useJobs } from '@/features/jobs';
-import { Truck } from 'lucide-react';
-import { safeParseFloat } from '@/lib/utils';
+import { useLogistics, DbShippingProvider } from '@/hooks/useLogistics';
+import { useJobs } from '@/hooks/useJobs';
+import { Truck, Package, Search } from 'lucide-react';
 
 interface CreateShipmentModalProps {
   open: boolean;
@@ -16,14 +14,12 @@ interface CreateShipmentModalProps {
 }
 
 export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalProps) {
-  const { t } = useTranslation();
   const { providers, createShipment } = useLogistics();
   const { data: jobs } = useJobs();
   const [selectedJobId, setSelectedJobId] = useState<string>('');
   const [selectedProviderId, setSelectedProviderId] = useState<string>('');
   const [trackingCode, setTrackingCode] = useState('');
   const [destination, setDestination] = useState('');
-  const [freightCost, setFreightCost] = useState('0');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,7 +28,6 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
       provider_id: selectedProviderId || null,
       tracking_code: trackingCode,
       destination: destination,
-      freight_cost: safeParseFloat(freightCost, 0),
       status: 'pending'
     }, {
       onSuccess: () => onOpenChange(false)
@@ -47,19 +42,19 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Truck className="h-5 w-5 text-primary" />
-            {t('logistics.newShipment')}
+            Novo Envio / Frete
           </DialogTitle>
           <DialogDescription>
-            {t('logistics.description')}
+            Vincule um job finalizado a uma transportadora para iniciar o trâmite logístico.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6 pt-4">
           <div className="space-y-2">
-            <Label>{t('jobs.title')}</Label>
+            <Label>Job / Ordem de Produção</Label>
             <Select value={selectedJobId} onValueChange={setSelectedJobId}>
               <SelectTrigger>
-                <SelectValue placeholder={t('common.search')} />
+                <SelectValue placeholder="Selecione um job finalizado" />
               </SelectTrigger>
               <SelectContent>
                 {availableJobs?.map(job => (
@@ -68,17 +63,17 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
                   </SelectItem>
                 ))}
                 {availableJobs?.length === 0 && (
-                  <SelectItem value="none" disabled>{t('common.none')}</SelectItem>
+                  <SelectItem value="none" disabled>Nenhum job finalizado disponível</SelectItem>
                 )}
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-2">
-            <Label>{t('logistics.provider')}</Label>
+            <Label>Transportadora / Método</Label>
             <Select value={selectedProviderId} onValueChange={setSelectedProviderId}>
               <SelectTrigger>
-                <SelectValue placeholder={t('common.search')} />
+                <SelectValue placeholder="Selecione o provedor" />
               </SelectTrigger>
               <SelectContent>
                 {providers.data?.map(provider => (
@@ -91,42 +86,31 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="tracking">{t('logistics.trackingCode')} ({t('common.optional')})</Label>
-            <Input
-              id="tracking"
-              value={trackingCode}
-              onChange={(e) => setTrackingCode(e.target.value)}
+            <Label htmlFor="tracking">Código de Rastreio (Opcional)</Label>
+            <Input 
+              id="tracking" 
+              value={trackingCode} 
+              onChange={(e) => setTrackingCode(e.target.value)} 
               placeholder="Ex: LOG-123456"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="dest">{t('logistics.destination')}</Label>
-            <Input
-              id="dest"
-              value={destination}
-              onChange={(e) => setDestination(e.target.value)}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="freight">{t('logistics.freightCost')}</Label>
-            <Input
-              id="freight"
-              type="number"
-              step="0.01"
-              value={freightCost}
-              onChange={(e) => setFreightCost(e.target.value)}
-              placeholder="0.00"
+            <Label htmlFor="dest">Destino / Endereço</Label>
+            <Input 
+              id="dest" 
+              value={destination} 
+              onChange={(e) => setDestination(e.target.value)} 
+              placeholder="Cidade, Estado ou Endereço Completo"
             />
           </div>
 
           <div className="flex gap-3 pt-2">
             <Button type="button" variant="outline" className="flex-1" onClick={() => onOpenChange(false)}>
-              {t('common.cancel')}
+              Cancelar
             </Button>
             <Button type="submit" className="flex-1 gradient-primary" disabled={createShipment.isPending}>
-              {createShipment.isPending ? t('common.loading') : t('logistics.newShipment')}
+              {createShipment.isPending ? 'Criando...' : 'Criar Envio'}
             </Button>
           </div>
         </form>

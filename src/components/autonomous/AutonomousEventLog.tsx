@@ -1,13 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps --
-   Dependências intencionalmente omitidas: incluí-las causaria loops
-   infinitos, invalidação excessiva de cache ou recomputação em cada
-   render. Callbacks/valores externos são estáveis por contrato. */
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
-import * as React from 'react';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -15,25 +5,15 @@ import { Brain, Cpu, Zap, RefreshCw, AlertCircle, CheckCircle2, Target, ShieldCh
 import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 
-interface AutonomousEvent {
-  id: number;
-  type: string;
-  message: string;
-  icon: React.ComponentType<{ className?: string }>;
-  color: string;
-  bg: string;
-  time: Date;
-}
-
 export function AutonomousEventLog() {
-  const [logs, setLogs] = useState<AutonomousEvent[]>([]);
-
+  const [logs, setLogs] = useState<any[]>([]);
+  
   const events = [
     { type: 'optimization', message: 'Re-otimizando cronograma: Detectado atraso de 15m na Máquina 2.', icon: RefreshCw, color: 'text-blue-500', bg: 'bg-blue-500/10' },
     { type: 'maintenance', message: 'Ordem de serviço automática gerada para Máquina 4 (Fator de Risco > 85%).', icon: Brain, color: 'text-purple-500', bg: 'bg-purple-500/10' },
-    { type: 'logistics', message: 'Solicitação de reposição de Tinta Azul enviada ao almoxarifado.', icon: Zap, color: 'text-warning', bg: 'bg-warning/10' },
+    { type: 'logistics', message: 'Solicitação de reposição de Tinta Azul enviada ao almoxarifado.', icon: Zap, color: 'text-amber-500', bg: 'bg-amber-500/10' },
     { type: 'quality', message: 'Alerta SPC: Processo da Máquina 1 está tendendo ao limite superior. Ajuste sugerido.', icon: AlertCircle, color: 'text-destructive', bg: 'bg-destructive/10' },
-    { type: 'sync', message: 'Sincronização Bitrix24 concluída: 12 novas ordens processadas.', icon: CheckCircle2, color: 'text-success', bg: 'bg-success/10' },
+    { type: 'sync', message: 'Sincronização Bitrix24 concluída: 12 novas ordens processadas.', icon: CheckCircle2, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
     { type: 'quantum', message: 'Simulação Quântica: Detectada economia de R$ 1.250 em novo cenário de lote.', icon: Target, color: 'text-primary', bg: 'bg-primary/10' },
     { type: 'orchestration', message: 'Orquestração 12/10: Sincronia global entre Fábrica e Supply Chain.', icon: ShieldCheck, color: 'text-blue-600', bg: 'bg-blue-600/10' }
   ];
@@ -41,10 +21,10 @@ export function AutonomousEventLog() {
   useEffect(() => {
     // Add initial logs with staggered timestamps
     const now = new Date();
-    setLogs(events.slice(0, 4).map((e, i) => ({
-      ...e,
-      id: i,
-      time: new Date(now.getTime() - i * 120000)
+    setLogs(events.slice(0, 4).map((e, i) => ({ 
+      ...e, 
+      id: i, 
+      time: new Date(now.getTime() - i * 120000) 
     })));
 
     const interval = setInterval(() => {
@@ -65,7 +45,7 @@ export function AutonomousEventLog() {
           <CardTitle className="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-2">
             <div className="relative">
               <Brain className="h-4 w-4 animate-pulse" />
-              <div className="absolute -top-1 -right-1 w-1.5 h-1.5 bg-success rounded-full animate-ping" />
+              <div className="absolute -top-1 -right-1 w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping" />
             </div>
             Orquestração Autônoma (IA)
           </CardTitle>
@@ -78,8 +58,8 @@ export function AutonomousEventLog() {
         <div className="divide-y divide-primary/10">
           <AnimatePresence initial={false}>
             {logs.map((log) => (
-              <motion.div
-                key={log.id}
+              <motion.div 
+                key={log.id} 
                 initial={{ opacity: 0, x: -20, height: 0 }}
                 animate={{ opacity: 1, x: 0, height: 'auto' }}
                 exit={{ opacity: 0, scale: 0.95, height: 0 }}
@@ -106,7 +86,7 @@ export function AutonomousEventLog() {
                     {log.message}
                   </p>
                 </div>
-
+                
                 {/* Decorative hover elements */}
                 <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-primary transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300" />
               </motion.div>
@@ -125,7 +105,7 @@ export function AutonomousEventLog() {
            </span>
          </div>
          <div className="h-1 w-full bg-primary/10 rounded-full overflow-hidden">
-            <motion.div
+            <motion.div 
               className="h-full bg-primary"
               animate={{ width: ["20%", "60%", "45%", "90%", "30%"] }}
               transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
