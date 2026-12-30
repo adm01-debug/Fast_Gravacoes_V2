@@ -76,6 +76,7 @@ export function RlsTestResultsPanel() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
+              <caption className="sr-only">Resultados dos testes de RLS</caption>
               <thead>
                 <tr className="text-left uppercase text-muted-foreground">
                   <th scope="col" className="py-2">Tabela</th>

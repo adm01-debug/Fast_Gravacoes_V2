@@ -31,7 +31,6 @@ export function UpdateAvailableBanner() {
         <Button
           size="icon"
           variant="ghost"
-          className="h-7 w-7"
           aria-label="Ocultar aviso de nova versao"
           onClick={() => setDismissed(true)}
         >

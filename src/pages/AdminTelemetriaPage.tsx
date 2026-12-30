@@ -293,14 +293,14 @@ export default function AdminTelemetriaPage() {
             <Button 
               variant={realtimeEnabled ? "default" : "outline"} 
               size="icon" 
-              className={cn("h-9 w-9", realtimeEnabled && "bg-green-500 hover:bg-green-600")} 
+              className={cn(realtimeEnabled && "bg-green-500 hover:bg-green-600")} 
               onClick={() => setRealtimeEnabled(!realtimeEnabled)}
               title={realtimeEnabled ? "Desativar Realtime" : "Ativar Realtime"}
             >
               <Zap className={cn("h-4 w-4", realtimeEnabled && "fill-current")} />
             </Button>
 
-            <Button variant="outline" size="icon" className="h-9 w-9" onClick={() => {
+            <Button variant="outline" size="icon" onClick={() => {
               refetchQueries();
               refetchPerf();
               refetchErrors();
@@ -403,6 +403,7 @@ export default function AdminTelemetriaPage() {
                 <TableScroll>
                   <div ref={queryScrollRef} className="h-[400px] overflow-auto">
                   <table className="w-full text-xs">
+                    <caption className="sr-only">Operacoes registradas por hora</caption>
                     <thead className="bg-muted sticky top-0 z-10">
                       <tr>
                         <th className="p-3 text-left">Hora</th>
@@ -584,7 +585,7 @@ export default function AdminTelemetriaPage() {
                                 <AlertTriangle className="h-4 w-4" />
                               </div>
                               <div className="space-y-1">
-                                <h3 className="text-sm font-bold tracking-tight">{err.message}</h3>
+                                <h2 className="text-sm font-bold tracking-tight">{err.message}</h2>
                                 <p className="text-[10px] text-muted-foreground flex items-center gap-2">
                                   <Monitor className="h-3 w-3" />
                                   {err.component_name || 'Componente Global'} 

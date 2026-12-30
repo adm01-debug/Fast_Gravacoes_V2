@@ -29,8 +29,7 @@ export const JobQuickActions = memo(function JobQuickActions({
         <Button
           key={action.status}
           size="icon"
-          variant="ghost"
-          className="h-7 w-7 bg-background/50 backdrop-blur-sm hover:bg-background/80"
+          variant="ghost" className="bg-background/50 backdrop-blur-sm hover:bg-background/80"
           onClick={(e) => {
             e.stopPropagation();
             onStatusChange(jobId, action.status);
