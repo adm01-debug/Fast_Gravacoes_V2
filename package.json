@@ -23,6 +23,7 @@
     "quality:any:update": "node scripts/check-any-baseline.mjs --update",
     "quality:auth-reset": "node scripts/ci/check-auth-reset-config.mjs",
     "quality:realtime": "node scripts/ci/check-realtime-publication.mjs",
+    "quality:edge-contract": "node scripts/ci/check-edge-functions-contract.mjs",
     "quality:npm-pins": "node scripts/ci/check-npm-pins.mjs",
     "ci:tracker": "node scripts/ci/check-tracker.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
@@ -124,7 +125,7 @@
     "jspdf-autotable": "^5.0.9",
     "jszip": "^3.10.2",
     "lucide-react": "1.91.0",
-    "mermaid": "^13.0.0",
+    "mermaid": "^12.4.1",
     "next-themes": "^0.4.6",
     "qrcode.react": "^4.2.0",
     "react": "^18.3.1",
@@ -141,7 +142,7 @@
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
     "tailwindcss-animate": "^1.0.7",
-    "web-vitals": "^4.2.4",
+    "web-vitals": "^6.2.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
