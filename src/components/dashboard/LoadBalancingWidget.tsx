@@ -1,4 +1,3 @@
-import { memo, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -16,7 +15,14 @@ interface TechniqueLoadCardProps {
   summary: TechniqueLoadSummary;
 }
 
-const TechniqueLoadCard = memo(function TechniqueLoadCard({ summary }: TechniqueLoadCardProps) {
+function TechniqueLoadCard({ summary }: TechniqueLoadCardProps) {
+  const getOccupancyColor = (rate: number) => {
+    if (rate >= 90) return 'bg-red-500';
+    if (rate >= 75) return 'bg-orange-500';
+    if (rate >= 50) return 'bg-yellow-500';
+    return 'bg-green-500';
+  };
+
   return (
     <div className="p-4 rounded-lg bg-muted/30 border border-border/30 space-y-3">
       <div className="flex items-center justify-between">
@@ -86,21 +92,12 @@ const TechniqueLoadCard = memo(function TechniqueLoadCard({ summary }: Technique
       )}
     </div>
   );
-});
-TechniqueLoadCard.displayName = 'TechniqueLoadCard';
+}
 
-function LoadBalancingWidgetComponent() {
+export function LoadBalancingWidget() {
   const { byTechnique, suggestions, isLoading } = useLoadBalancing();
 
-  const unbalancedCount = useMemo(() => 
-    byTechnique.filter(t => t.isUnbalanced).length,
-    [byTechnique]
-  );
-
-  const filteredTechniques = useMemo(() => 
-    byTechnique.filter(t => t.machines.some(m => m.jobCount > 0)).slice(0, 6),
-    [byTechnique]
-  );
+  const unbalancedCount = byTechnique.filter(t => t.isUnbalanced).length;
 
   if (isLoading) {
     return (
@@ -145,9 +142,12 @@ function LoadBalancingWidgetComponent() {
         ) : (
           <ScrollArea className="h-[320px] pr-2">
             <div className="space-y-3">
-              {filteredTechniques.map((summary) => (
-                <TechniqueLoadCard key={summary.technique.id} summary={summary} />
-              ))}
+              {byTechnique
+                .filter(t => t.machines.some(m => m.jobCount > 0))
+                .slice(0, 6)
+                .map((summary) => (
+                  <TechniqueLoadCard key={summary.technique.id} summary={summary} />
+                ))}
             </div>
           </ScrollArea>
         )}
@@ -155,6 +155,3 @@ function LoadBalancingWidgetComponent() {
     </Card>
   );
 }
-
-export const LoadBalancingWidget = memo(LoadBalancingWidgetComponent);
-LoadBalancingWidget.displayName = 'LoadBalancingWidget';
