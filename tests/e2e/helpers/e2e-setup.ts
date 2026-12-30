@@ -31,11 +31,42 @@ export async function login(page: Page): Promise<void> {
   const mfaInput = page.locator('#mfa-code');
   let isMfaChallenge = false;
   let navigated = false;
-  await expect.poll(async () => {
-    isMfaChallenge = await mfaInput.isVisible();
-    navigated = !page.url().includes('/auth');
-    return isMfaChallenge || navigated;
-  }, { timeout: 15_000 }).toBe(true);
+
+  const waitForAuthSignal = async (timeout: number): Promise<boolean> => {
+    try {
+      await expect.poll(async () => {
+        isMfaChallenge = await mfaInput.isVisible();
+        navigated = !page.url().includes('/auth');
+        return isMfaChallenge || navigated;
+      }, { timeout }).toBe(true);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  if (!(await waitForAuthSignal(15_000))) {
+    // Latência do Auth (ou limite de tentativas do endpoint de token) pode
+    // engolir o primeiro envio: nenhum dos dois sinais aparece. Reenviar as
+    // credenciais com o formulário ainda na tela resolve a lentidão transitória;
+    // se falhar de novo, o erro mostra o que a UI exibiu em vez de um timeout
+    // opaco.
+    if (page.url().includes('/auth')) {
+      await page.fill('#login-email', E2E_EMAIL).catch(() => undefined);
+      await page.fill('#login-password', E2E_PASSWORD).catch(() => undefined);
+      await page.click('button[type="submit"]').catch(() => undefined);
+    }
+    if (!(await waitForAuthSignal(20_000))) {
+      const uiError = await page
+        .locator('[role="alert"], .text-destructive')
+        .first()
+        .textContent({ timeout: 1_000 })
+        .catch(() => null);
+      throw new Error(
+        `Login E2E não concluiu: MFA não apareceu e a URL continuou em /auth. UI mostrou: ${uiError?.trim() || 'nada'}`,
+      );
+    }
+  }
 
   if (isMfaChallenge) {
     if (!E2E_TOTP_SECRET) {
@@ -73,22 +104,39 @@ export async function dismissOverlays(page: Page): Promise<void> {
   }
 }
 
+/** Sinais de negação de acesso que a aplicação mostra. */
+const PADRAO_NEGACAO = /acesso negado|sem permiss[ãa]o|sem acesso a esta [áa]rea|forbidden|acesso restrito/i;
+
 /**
- * Assert que aceita EITHER o conteúdo esperado OR "acesso negado".
- * Retorna true se o conteúdo foi encontrado (não bloqueado).
+ * Etapa 211 — o conteúdo TEM de aparecer, e a negação NÃO.
+ *
+ * Antes existia `expectContentOrDenied`, que aceitava os dois resultados e
+ * devolvia `true/false` para o spec decidir se seguia. Com isso, se a conta de
+ * teste perdesse a permissão — ou se uma regra de acesso quebrasse — a suíte
+ * continuava verde, exatamente o cenário que ela deveria denunciar.
+ *
+ * Aqui a negação é falha. A conta padrão da suíte tem os papéis operator E
+ * coordinator (ver cabeçalho deste arquivo e `credentials.ts`), e coordinator
+ * alcança toda rota protegida da aplicação: sob este login, "acesso negado" não
+ * é um resultado legítimo em nenhuma das telas exercitadas.
+ *
+ * Escopado a <main> (id="main-content-scroll" em MainLayout.tsx) porque a
+ * sidebar sempre visível traz os mesmos rótulos das rotas (ex.: "Kanban",
+ * "Operadores") e faria o match passar com a página real quebrada.
  */
-export async function expectContentOrDenied(
-  page: Page,
-  contentPattern: RegExp,
-): Promise<boolean> {
-  // Escopado a <main> (id="main-content-scroll" em MainLayout.tsx) — a
-  // sidebar sempre visível traz os mesmos rótulos das rotas (ex.: "Kanban",
-  // "Operadores") e faria o match passar mesmo com a página real quebrada.
+export async function expectContent(page: Page, contentPattern: RegExp): Promise<void> {
   const content = page.locator('main').getByText(contentPattern).first();
-  // "Acesso restrito" é o toast real de ProtectedRoute quando o papel não
-  // tem allowedRoles — ele redireciona (não mostra "acesso negado" na
-  // própria rota), então o toast é o único sinal de negação nesse caso.
-  const denied = page.getByText(/acesso negado|sem permiss[ãa]o|forbidden|acesso restrito/i).first();
-  await expect(content.or(denied).first()).toBeVisible({ timeout: 15000 });
-  return await content.isVisible();
+  await expect(content).toBeVisible({ timeout: 15000 });
+  // "Acesso restrito" é o toast de ProtectedRoute quando o papel não tem
+  // allowedRoles; ele redireciona em vez de renderizar a rota, então o toast é
+  // o único sinal nesse caso — e sua presença aqui significa teste inválido.
+  await expect(page.getByText(PADRAO_NEGACAO).first()).toBeHidden();
+}
+
+/**
+ * O oposto: a negação TEM de aparecer. Para o caso em que a conta usada não
+ * deve alcançar a tela (etapa 211). Não existe variante que aceite os dois.
+ */
+export async function expectDenied(page: Page): Promise<void> {
+  await expect(page.getByText(PADRAO_NEGACAO).first()).toBeVisible({ timeout: 15000 });
 }
