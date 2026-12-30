@@ -9,12 +9,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
-import { useExecutiveDashboard, getDateRangePresets, DateRange } from '@/features/analytics/hooks/useExecutiveDashboard';
+import { useExecutiveDashboard, getDateRangePresets, DateRange } from '@/hooks/useExecutiveDashboard';
 import { exportExecutiveDashboardPDF } from '@/lib/pdfExport';
 import { exportExecutiveDashboardExcel } from '@/lib/excelExport';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useTechniques } from '@/features/jobs';
 import {
   XAxis,
   YAxis,
@@ -28,7 +27,7 @@ import {
   Cell,
   AreaChart,
   Area
-} from '@/lib/recharts';
+} from 'recharts';
 import {
   FileDown,
   TrendingUp,
@@ -58,7 +57,7 @@ import { cn } from '@/lib/utils';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { AutonomousEventLog } from '@/components/autonomous/AutonomousEventLog';
-import { ExecutiveKPICardsGrid } from '@/features/analytics/components/bi/executive/ExecutiveKPICards';
+import { ExecutiveKPICardsGrid } from '@/components/bi/executive/ExecutiveKPICards';
 import {
   Dialog,
   DialogContent,
@@ -85,12 +84,16 @@ export default function ExecutiveDashboard() {
     queryFn: async () => {
       const { data } = await supabase.from('machines').select('id, name, code');
       return data || [];
-    },
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    }
   });
 
-  const { data: techniques } = useTechniques();
+  const { data: techniques } = useQuery({
+    queryKey: ['techniques-list'],
+    queryFn: async () => {
+      const { data } = await supabase.from('techniques').select('id, name, short_name');
+      return data || [];
+    }
+  });
 
   const { data: kpis, isLoading, error } = useExecutiveDashboard(
     selectedRange,
@@ -211,8 +214,8 @@ export default function ExecutiveDashboard() {
       icon: Factory,
       trend: kpis.trends.utilization >= 0 ? 'up' : 'down',
       trendValue: kpis.trends.utilization,
-      color: 'text-warning',
-      bgColor: 'bg-warning/10',
+      color: 'text-amber-500',
+      bgColor: 'bg-amber-500/10',
     },
     {
       title: 'Ciber-Resiliência',
@@ -230,10 +233,10 @@ export default function ExecutiveDashboard() {
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-10 animate-fade-in-up">
         <Helmet>
-          <title>FAST GRAVAÇÕES | Dashboard Executivo</title>
-          <meta name="description" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - QUALIDADE + VELOCIDADE" />
-          <meta property="og:title" content="Dashboard Executivo - FAST GRAVAÇÕES" />
-          <meta property="og:description" content="QUALIDADE + VELOCIDADE" />
+          <title>Fábrica Autônoma 360 | Dashboard Executivo</title>
+          <meta name="description" content="Orquestração Inteligente & Governança de Dados Industrial de Alta Performance. Visualize KPIs de produção, eficiência e qualidade em tempo real." />
+          <meta property="og:title" content="Dashboard Executivo - 52 STÚDIOS DE GRAVAÇÃO" />
+          <meta property="og:description" content="Monitoramento autônomo e orquestrado da performance industrial." />
         </Helmet>
         <Breadcrumbs className="mb-0" />
 
@@ -245,22 +248,22 @@ export default function ExecutiveDashboard() {
                 <ShieldCheck className="h-6 w-6 text-white" />
               </div>
               <div>
-                <h1 className="text-3xl sm:text-4xl text-title font-black tracking-tighter">
-                  <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
+                <h1 className="text-3xl sm:text-4xl font-display font-black tracking-tighter">
+                  <span className="gradient-text animate-pulse-glow">Fábrica Autônoma 360</span>
                 </h1>
                 <div className="flex flex-wrap items-center gap-2 mt-1">
                   <Badge variant="outline" className="gap-1.5 px-2.5 py-0.5 border-primary/30 bg-primary/5 text-primary text-[10px] font-black uppercase tracking-widest">
                     <div className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                    QUALIDADE + VELOCIDADE
+                    Status: Hyper-Quantum 13/10
                   </Badge>
-                  <Badge variant="secondary" className="text-[10px] font-bold uppercase tracking-wider bg-success/10 text-success dark:text-success border-emerald-500/20">
+                  <Badge variant="secondary" className="text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-500 border-emerald-500/20">
                     Governança Total Ativa
                   </Badge>
                 </div>
               </div>
             </div>
-            <p className="text-muted-foreground text-sm font-black uppercase tracking-widest opacity-70">
-              FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
+            <p className="text-muted-foreground text-sm font-medium italic pl-1">
+              Orquestração Inteligente & Governança de Dados Industrial de Alta Performance
             </p>
           </div>
 
@@ -396,19 +399,19 @@ export default function ExecutiveDashboard() {
 
           <Card className="glass-card lg:col-span-2 border-amber-500/20 bg-gradient-to-br from-amber-500/5 to-transparent relative overflow-hidden group h-full flex flex-col">
             <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
-              <Zap className="h-32 w-32 text-warning" />
+              <Zap className="h-32 w-32 text-amber-500" />
             </div>
             <CardHeader>
-              <CardTitle className="text-sm font-semibold uppercase tracking-wider text-warning flex items-center gap-2">
+              <CardTitle className="text-sm font-semibold uppercase tracking-wider text-amber-600 flex items-center gap-2">
                 <Lightbulb className="h-4 w-4" />
                 AI Operational Insights
               </CardTitle>
               <CardDescription>Análise inteligente de performance do período</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 flex-1 overflow-y-auto pr-2 custom-scrollbar">
-              <div className="p-4 rounded-xl bg-warning/10 border border-amber-500/20 flex items-start gap-4 hover:bg-warning/15 transition-all duration-300">
-                <div className="h-10 w-10 rounded-full bg-warning/20 flex items-center justify-center flex-shrink-0">
-                  <TrendingUp className="h-5 w-5 text-warning" />
+              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-start gap-4 hover:bg-amber-500/15 transition-all duration-300">
+                <div className="h-10 w-10 rounded-full bg-amber-500/20 flex items-center justify-center flex-shrink-0">
+                  <TrendingUp className="h-5 w-5 text-amber-600" />
                 </div>
                 <div>
                   <h4 className="font-bold text-sm">Oportunidade de Ganho de Eficiência</h4>
@@ -652,7 +655,7 @@ export default function ExecutiveDashboard() {
           <Card className="glass-card">
             <CardHeader className="pb-2">
               <CardTitle className="text-lg flex items-center gap-2">
-                <Factory className="h-5 w-5 text-warning" />
+                <Factory className="h-5 w-5 text-amber-500" />
                 Performance Máquinas
               </CardTitle>
             </CardHeader>
