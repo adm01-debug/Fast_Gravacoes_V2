@@ -29,10 +29,7 @@ begin
 
   case p_integracao
     when 'bitrix24' then v_path := '/bitrix24-sync?action=pull';
-    -- Espelho de cadastros (G20): o unico sync de entrada do lado do ERP.
-    -- 'erp' e o nome legado do mesmo agendamento.
-    when 'cadastros' then v_path := '/erp-api/cadastros/snapshot';
-    when 'erp' then v_path := '/erp-api/cadastros/snapshot';
+    when 'erp' then v_path := '/erp-api?action=jobs';
     else
       raise exception 'Integracao invalida: %', p_integracao using errcode = '22023';
   end case;

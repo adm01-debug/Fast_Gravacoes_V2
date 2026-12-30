@@ -66,7 +66,7 @@
 | campo | valor |
 |---|---|
 | comando | ALL |
-| tipo | RESTRICTIVE |
+| tipo | PERMISSIVE |
 | roles | public |
 | USING | `false` |
 | WITH CHECK | `false` |
@@ -99,6 +99,7 @@
 | audit_log_no_delete | BEFORE | DELETE | ROW | enabled | public.audit_log_immutable |
 | audit_log_no_update | BEFORE | UPDATE | ROW | enabled | public.audit_log_immutable |
 | tr_audit_log_hashing | BEFORE | INSERT | ROW | enabled | public.process_audit_log_hashing |
+| trg_log_security_violation | AFTER | INSERT OR DELETE OR UPDATE | STATEMENT | enabled | public.log_security_violation |
 
 
 ## Grants
