@@ -1,8 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { TablesUpdate } from '@/integrations/supabase/types';
-import { assertTransition } from '@/features/jobs/services/jobStateMachine';
-import type { JobStatus } from '@/types/scheduling';
 import { logger } from '@/lib/logger';
 import { registerBackgroundSync } from '@/lib/offlineStorage';
 import { toast } from 'sonner';
@@ -308,17 +306,12 @@ export function useOfflineSync() {
   }, []);
 
   // Add a pending action
-  // E417: quem chama pode informar o id (carimbo unico). A leitura de QR de
-  // cracha nao tem chave natural no servidor; com id gerado aqui, cada
-  // tentativa offline virava uma linha nova. O id estavel deixa o replay
-  // repetir sem duplicar.
   const addPendingAction = useCallback((
     type: PendingAction['type'],
-    payload: Record<string, unknown>,
-    id?: string,
+    payload: Record<string, unknown>
   ) => {
     const action: PendingAction = {
-      id: id ?? crypto.randomUUID(),
+      id: crypto.randomUUID(),
       type,
       payload,
       createdAt: new Date().toISOString(),
@@ -631,57 +624,14 @@ export function useOfflineSync() {
     }
   }, [syncPendingActions]);
 
-  /**
-   * A.2.26/A.2.27/A.2.28 — escrita online de `jobs` com a mesma marca de versão
-   * que a fila offline já usa (`baseUpdatedAt`). Antes, quiosque, QR e registro
-   * de produção gravavam direto: duas abas na mesma máquina (ou o supervisor
-   * editando a OS) sobrescreviam um ao outro e o app mostrava sucesso. Agora a
-   * linha só é alterada se o `updated_at` do servidor ainda for o que estava em
-   * cache; se mudou, volta erro para a tela em vez de perder a alteração alheia.
-   */
-  const gravarJobOnline = useCallback((
-    jobId: string,
-    updates: TablesUpdate<'jobs'>
-  ) => {
-    const baseUpdatedAt = (cachedData?.jobs.find((j) => j.id === jobId) as { updated_at?: string } | undefined)?.updated_at;
-    let query = supabase.from('jobs').update(updates).eq('id', jobId);
-    if (baseUpdatedAt) query = query.eq('updated_at', baseUpdatedAt);
-    return query.select('id').then((result: { data: unknown[] | null; error: Error | null }) => {
-      if (!result.error && baseUpdatedAt && (!result.data || result.data.length === 0)) {
-        return {
-          data: null,
-          error: new Error(
-            'Esta OS mudou enquanto você a usava (outra pessoa ou outra aba salvou antes). Recarregue e tente de novo.',
-          ),
-        };
-      }
-      return result;
-    });
-  }, [cachedData]);
-
   // Update job offline (for operators)
   const updateJobOffline = useCallback((
     jobId: string,
     updates: TablesUpdate<'jobs'>
   ) => {
-    // Etapa 283 — quem chama com `status` (QR, quiosque, tabela do painel)
-    // gravava direto em `jobs`, sem passar pela maquina de estados: uma OS ja
-    // concluida ou cancelada voltava para "Em producao" por qualquer leitor.
-    // Aqui a transicao e validada antes de sair da tela, usando o status do
-    // cache offline como origem.
-    if (updates.status) {
-      const atual = cachedData?.jobs.find((j) => j.id === jobId)?.status;
-      if (atual && atual !== updates.status) {
-        try {
-          assertTransition(atual as JobStatus, updates.status as JobStatus);
-        } catch (err) {
-          return { error: err as Error, data: null };
-        }
-      }
-    }
-
     if (isOnline) {
-      return gravarJobOnline(jobId, updates);
+      // If online, update directly
+      return supabase.from('jobs').update(updates).eq('id', jobId);
     } else {
       // Capture the job's updated_at as it was last cached, so replay can be
       // conditioned on it (see processPendingAction) instead of blindly
@@ -697,7 +647,7 @@ export function useOfflineSync() {
 
       return { error: null, data: null };
     }
-  }, [isOnline, cachedData, addPendingAction, gravarJobOnline]);
+  }, [isOnline, cachedData, addPendingAction]);
 
   // Register production offline
   const registerProductionOffline = useCallback((
@@ -705,24 +655,20 @@ export function useOfflineSync() {
     producedQuantity: number,
     lostPieces: number,
     notes?: string,
-    photos?: string[],
-    // FAST[17]: o banco recusa `status = 'finished'` sem a primeira peca
-    // aprovada. Sem rede nao ha como registrar nem aprovar a peca, entao a
-    // acao guarda o que foi produzido e mantem a OS em producao; o chamador
-    // pede o fechamento (`finalizar`) so quando a peca ja esta aprovada.
-    opcoes?: { finalizar?: boolean },
+    photos?: string[]
   ) => {
-    const finalizar = opcoes?.finalizar !== false;
     if (isOnline) {
-      return gravarJobOnline(jobId, {
-        produced_quantity: producedQuantity,
-        lost_pieces: lostPieces,
-        notes,
-        production_photos: photos,
-        ...(finalizar
-          ? { status: 'finished', actual_end_time: new Date().toISOString() }
-          : {}),
-      });
+      return supabase
+        .from('jobs')
+        .update({
+          produced_quantity: producedQuantity,
+          lost_pieces: lostPieces,
+          notes,
+          production_photos: photos,
+          status: 'finished',
+          actual_end_time: new Date().toISOString(),
+        })
+        .eq('id', jobId);
     } else {
       const baseUpdatedAt = (cachedData?.jobs.find((j) => j.id === jobId) as { updated_at?: string } | undefined)?.updated_at;
       addPendingAction('register_production', {
@@ -732,7 +678,6 @@ export function useOfflineSync() {
         notes,
         photos,
         baseUpdatedAt,
-        finalizar,
       });
 
       const newCachedData = mergeJobIntoCache(cachedData, jobId, {
@@ -740,7 +685,7 @@ export function useOfflineSync() {
         lost_pieces: lostPieces,
         notes,
         production_photos: photos,
-        ...(finalizar ? { status: 'finished' } : {}),
+        status: 'finished',
       });
       if (newCachedData) {
         setCachedData(newCachedData);
@@ -749,34 +694,26 @@ export function useOfflineSync() {
 
       return { error: null, data: null };
     }
-  }, [isOnline, cachedData, addPendingAction, gravarJobOnline]);
+  }, [isOnline, cachedData, addPendingAction]);
 
   // Record QR scan offline
   const recordQRScanOffline = useCallback((
-    // A.8.60: null em leituras sem OS (cracha do operador).
-    jobId: string | null,
+    jobId: string,
     operatorId: string,
     action: string,
     deviceInfo?: string,
-    notes?: string,
-    // E417: carimbo unico da leitura. Reenviar a MESMA leitura (resposta
-    // perdida, fila repetida, dois toques) nao pode virar duas linhas.
-    // Sem carimbo, um id novo e gerado, como antes.
-    scanId?: string,
+    notes?: string
   ) => {
-    const id = scanId ?? crypto.randomUUID();
     if (isOnline) {
-      // `.upsert` na chave: se esta leitura ja foi gravada, repetir e no-op.
       return supabase
         .from('qr_scan_history')
-        .upsert({
-          id,
+        .insert({
           job_id: jobId,
           operator_id: operatorId,
           action,
           device_info: deviceInfo,
           notes,
-        }, { onConflict: 'id' });
+        });
     } else {
       addPendingAction('qr_scan', {
         jobId,
@@ -784,7 +721,7 @@ export function useOfflineSync() {
         action,
         deviceInfo,
         notes,
-      }, id);
+      });
 
       return { error: null, data: null };
     }
@@ -811,42 +748,10 @@ export function useOfflineSync() {
     localStorage.removeItem(STORAGE_KEYS.PENDING_ACTIONS);
   }, []);
 
-  // A.19.10: devolve uma rejeição para a fila ativa, zerando o contador de
-  // tentativas — quem clicou em "Tentar de novo" quer uma nova rodada completa.
-  // Usado pela lista item a item; sai do dead-letter para não duplicar.
-  const retryFailedAction = useCallback((id: string): boolean => {
-    const alvo = failedActionsRef.current.find((a) => a.id === id);
-    if (!alvo) return false;
-    const acao: PendingAction = {
-      id: alvo.id,
-      type: alvo.type,
-      payload: alvo.payload,
-      createdAt: alvo.createdAt,
-      retryCount: 0,
-    };
-    setFailedActions((prev) => prev.filter((a) => a.id !== id));
-    // Reenfileira pelo mesmo caminho de `addPendingAction` (lê a fila do
-    // storage): a próxima persistência reconcilia com o storage, e uma ação só
-    // em memória seria descartada por ela. Se o storage não puder ser lido,
-    // marca como não persistida para a memória sobreviver à reconciliação.
-    const proxima = [...readQueueFromStorage().filter((a) => a.id !== id), acao];
-    if (!safeLocalStorageSet(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify(proxima))) {
-      unpersistedIdsRef.current.add(acao.id);
-    }
-    pendingActionsRef.current = proxima;
-    setPendingActions(proxima);
-    return true;
-  }, []);
-
   // Clear the dead-letter store (actions that conflicted or exhausted
   // retries) — use only after the underlying data has been reviewed/manually
   // reconciled; this does not retry or apply them.
-  // Com um id, descarta só aquela rejeição (usado item a item na fila).
-  const clearFailedActions = useCallback((id?: string) => {
-    if (id) {
-      setFailedActions((prev) => prev.filter((a) => a.id !== id));
-      return;
-    }
+  const clearFailedActions = useCallback(() => {
     setFailedActions([]);
     localStorage.removeItem(STORAGE_KEYS.FAILED_ACTIONS);
   }, []);
@@ -885,7 +790,6 @@ export function useOfflineSync() {
     forceSync,
     clearPendingActions,
     clearFailedActions,
-    retryFailedAction,
 
     // Offline operations
     updateJobOffline,
