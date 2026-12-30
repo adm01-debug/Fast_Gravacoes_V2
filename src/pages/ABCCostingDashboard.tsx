@@ -1,4 +1,6 @@
-import { Calculator, DollarSign, TrendingUp, Package, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { Calculator, DollarSign, TrendingUp, Package, RotateCcw, Settings2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -9,6 +11,11 @@ import { ABCTechniqueChart } from '@/components/abc/ABCTechniqueChart';
 import { ABCCostBreakdownChart } from '@/components/abc/ABCCostBreakdownChart';
 import { ABCJobCostsTable } from '@/components/abc/ABCJobCostsTable';
 import { ABCActivityRatesCard } from '@/components/abc/ABCActivityRatesCard';
+// Conflito aditivo: o diálogo de catálogo (atividades + pools) vem da #540 e o
+// card de atividades na aba Configuração, da #568. Os dois ficam — só o diálogo
+// gerencia pool de custo, e o card é o que o teste da #568 exige na aba.
+import { ABCCatalogManagerDialog } from '@/components/abc/ABCCatalogManagerDialog';
+import { ABCActivitiesCard } from '@/components/abc/ABCActivitiesCard';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { AIFinancialAdvisor } from '@/components/abc/AIFinancialAdvisor';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -24,6 +31,7 @@ export default function ABCCostingDashboard() {
     activityRates,
     jobCosts,
     jobs,
+    techniques,
     isLoading,
     error,
     refetchAll,
@@ -36,7 +44,17 @@ export default function ABCCostingDashboard() {
     calculateAllJobsCosts,
     updateActivityRate,
     updateCostPoolBudget,
+    podeGerenciarCatalogo,
+    isSavingCatalog,
+    createActivity,
+    updateActivity,
+    deactivateActivity,
+    createCostPool,
+    updateCostPool,
+    deactivateCostPool,
   } = useABCCosts();
+
+  const [catalogoAberto, setCatalogoAberto] = useState(false);
 
   const jobSummaries = jobs
     .map(job => getJobCostSummary(job.id))
@@ -202,7 +220,22 @@ export default function ABCCostingDashboard() {
           </TabsContent>
 
           <TabsContent value="config" className="space-y-6">
+            <div className="flex items-center justify-end">
+              <Button variant="outline" onClick={() => setCatalogoAberto(true)}>
+                <Settings2 className="h-4 w-4 mr-2" />
+                Gerenciar catálogo
+              </Button>
+            </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <ABCActivitiesCard
+                activities={activities}
+                techniques={techniques}
+                onCreate={(input) => createActivity.mutate(input)}
+                onUpdate={(input) => updateActivity.mutate(input)}
+                onDeactivate={(id) => deactivateActivity.mutate(id)}
+                isSaving={createActivity.isPending || updateActivity.isPending}
+              />
               <ABCActivityRatesCard
                 activities={activities}
                 costPools={costPools}
@@ -213,8 +246,27 @@ export default function ABCCostingDashboard() {
                 costPools={costPools}
                 totalAllocated={totalAllocatedCost}
                 onUpdateBudget={(id, budget) => updateCostPoolBudget.mutate({ id, monthly_budget: budget })}
+                onNewPool={podeGerenciarCatalogo ? () => setCatalogoAberto(true) : undefined}
+                onDeactivatePool={podeGerenciarCatalogo ? (id) => deactivateCostPool.mutate(id) : undefined}
+                isSaving={isSavingCatalog}
               />
             </div>
+
+            <ABCCatalogManagerDialog
+              open={catalogoAberto}
+              onOpenChange={setCatalogoAberto}
+              activities={activities}
+              costPools={costPools}
+              techniques={techniques}
+              canManage={podeGerenciarCatalogo}
+              isSaving={isSavingCatalog}
+              onCreateActivity={(input) => createActivity.mutate(input)}
+              onUpdateActivity={(input) => updateActivity.mutate(input)}
+              onDeactivateActivity={(id) => deactivateActivity.mutate(id)}
+              onCreateCostPool={(input) => createCostPool.mutate(input)}
+              onUpdateCostPool={(input) => updateCostPool.mutate(input)}
+              onDeactivateCostPool={(id) => deactivateCostPool.mutate(id)}
+            />
           </TabsContent>
         </Tabs>
       </div>

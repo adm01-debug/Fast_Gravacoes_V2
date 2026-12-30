@@ -15,11 +15,17 @@ type TechnicalSheetsUpdate = Database['public']['Tables']['technical_sheets']['U
  * materiais (`technical_sheet_materials`) NAO estao no snapshot e nao podem ser
  * comparados nem restaurados por aqui. Identificadores, contadores,
  * `version`/`view_count` e `status` ficam de fora de proposito: restaurar
- * conteudo nao deve publicar nem despublicar a ficha.
+ * conteudo nao deve publicar nem despublicar a ficha. Ja as referencias de
+ * conteudo (`technique_id`, `material_id`, `recommended_machine_id`) e as
+ * imagens de referencia entram: voltar a versao antiga inclui voltar a tecnica.
  */
 export const VERSION_FIELDS = [
   { key: 'title', label: 'Título' },
   { key: 'description', label: 'Descrição' },
+  { key: 'technique_id', label: 'Técnica' },
+  { key: 'product_category_id', label: 'Categoria do produto' },
+  { key: 'material_id', label: 'Material' },
+  { key: 'recommended_machine_id', label: 'Máquina recomendada' },
   { key: 'estimated_time_minutes', label: 'Tempo estimado (min)' },
   { key: 'machine_settings', label: 'Parâmetros da máquina' },
   { key: 'settings_ranges', label: 'Faixas dos parâmetros' },
@@ -32,6 +38,8 @@ export const VERSION_FIELDS = [
   { key: 'setup_instructions', label: 'Instruções de setup' },
   { key: 'challenges_notes', label: 'Dificuldades e notas' },
   { key: 'failure_scenarios', label: 'Cenários de falha' },
+  { key: 'gold_standard_image_url', label: 'Imagem padrão-ouro' },
+  { key: 'failure_standard_image_url', label: 'Imagem de falha' },
 ] as const;
 
 export interface TechnicalSheetVersionAuthor {

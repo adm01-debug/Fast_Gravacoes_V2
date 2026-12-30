@@ -10,7 +10,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CalendarIcon, Plus, ArrowRight, ArrowLeft, Check, AlertCircle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useSchedulingData } from '@/features/jobs';
 import { jobFormFieldsSchema } from '@/schemas';
 import { supabase } from '@/integrations/supabase/client';
@@ -25,12 +25,14 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useSmartBack } from '@/hooks/use-smart-back';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 import { useDirtyForm, useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useAuth } from '@/features/auth';
 import { priorityLabels } from '@/features/jobs/lib/pending-queue';
 import { flowStepLabel } from '@/features/jobs/lib/flow-step-label';
 import { useBreadcrumbLabel } from '@/contexts/BreadcrumbContext';
 import { trackFlowStep } from '@/lib/navTelemetry';
+import { mensagemErroAoCriarJob } from '@/features/jobs/lib/job-criacao-erros';
 // Etapa 055: a lista de campos e as regras vem do schema canonico da OS
 // (jobFormFieldsSchema); antes esta tela mantinha um recorte proprio, sem os
 // limites de tamanho que a leitura ja cobrava.
@@ -176,6 +178,7 @@ export function ReviewStep({
 
 export default function NewJobPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { techniques, getMachinesByTechnique, refetchJobs } = useSchedulingData();
   const { user } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -201,7 +204,7 @@ export default function NewJobPage() {
   const draftKey = draftKeyFor(user?.id);
   const draft = useMemo(() => readDraft(draftKey), [draftKey]);
 
-  const { control, handleSubmit, watch, setValue, trigger, getValues, reset, getFieldState, formState: { errors, isDirty } } =   useForm<JobFormInput, unknown, JobFormValues>({
+  const { control, handleSubmit, watch, setValue, setError, trigger, getValues, reset, getFieldState, formState: { errors, isDirty } } =   useForm<JobFormInput, unknown, JobFormValues>({
     resolver: zodResolver(jobSchema),
     defaultValues: draft?.values ?? defaultValues,
   });
@@ -213,8 +216,16 @@ export default function NewJobPage() {
   const [restoredDate, setRestoredDate] = useState(draftDate);
   const currentDate = date ? format(date, 'yyyy-MM-dd') : '';
   // A.2.17: "Criar outro igual" reabre o formulário com o mesmo conteúdo e
-  // sugere um nº de OS livre — sem isso o operador redigita tudo.
-  const [repeatValues, setRepeatValues] = useState<JobFormInput | null>(null);
+  // sugere um nº de OS livre — sem isso o operador redigita tudo. O pedido de
+  // repetição chega pela navegação (`state.repetir`): o toast do envio normal
+  // aparece depois que a página já foi para o Kanban, então guardar o conteúdo
+  // em estado local não sobrevivia à navegação.
+  const repetirState = (location.state as { repetir?: JobFormInput } | null)?.repetir;
+  const [repeatValues, setRepeatValues] = useState<JobFormInput | null>(repetirState ?? null);
+  useEffect(() => {
+    // Consome a instrução uma única vez: sem isso um F5 reaplicaria -COPIA.
+    if (repetirState) window.history.replaceState(null, '');
+  }, [repetirState]);
   useEffect(() => {
     if (!repeatValues) return;
     const previous = String(repeatValues.order_number ?? '');
@@ -231,6 +242,15 @@ export default function NewJobPage() {
     setDraftPending(false);
     try { localStorage.removeItem(draftKey); } catch { /* opcional */ }
   }, [draftKey]);
+  // A.18.123: o aviso de rascunho restaurado oferece "Descartar" — antes a
+  // única saída era limpar campo por campo para começar outra OS.
+  const descartarRascunho = useCallback(() => {
+    clearDraft();
+    reset(defaultValues);
+    setDate(undefined);
+    setRestoredDate('');
+    setStep(0);
+  }, [clearDraft, reset]);
   // A.18.129: o diálogo de saída passa a oferecer "Salvar e sair" — a OS é
   // criada antes de a pessoa sair, em vez de só perder o formulário.
   const salvarESairRef = useRef<() => Promise<boolean>>(async () => false);
@@ -243,7 +263,11 @@ export default function NewJobPage() {
       const parsed = new Date(`${draft.scheduled_date}T00:00:00`);
       if (!isNaN(parsed.getTime())) setDate(parsed);
     }
-    if (draft) toast.info('Rascunho restaurado — continue de onde parou.');
+    if (draft) {
+      toast.info('Rascunho restaurado — continue de onde parou.', {
+        action: { label: 'Descartar', onClick: descartarRascunho },
+      });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -368,15 +392,26 @@ export default function NewJobPage() {
         action: {
           label: 'Criar outro igual',
           onClick: () => {
+            // A.2.17 (continuação): com redirecionamento este toast sobrevive
+            // ao unmount da tela, então o conteúdo precisa ir pela navegação —
+            // setRepeatValues aqui não teria para onde aplicar.
             setRestoredDate(currentDate);
             setRepeatValues(repeatValuesInput);
+            navigate(ROUTE_PATHS.newJob, { state: { repetir: repeatValuesInput } });
           },
         },
       });
       if (redirecionar) navigate(criado?.id ? `/kanban?os=${encodeURIComponent(data.order_number)}` : '/', { replace: true });
       return true;
-    } catch {
-      toast.error('Erro ao criar job');
+    } catch (error) {
+      const numeroEmUso = (error as { code?: string } | null)?.code === '23505';
+      toast.error(
+        mensagemErroAoCriarJob(error),
+        numeroEmUso
+          ? { description: 'Já existe uma OS com este número — ajuste o campo Número da OS.' }
+          : undefined,
+      );
+      if (numeroEmUso) setError('order_number', { type: 'manual', message: 'Nº de OS já em uso' });
       return false;
     } finally {
       enviandoRef.current = false;
