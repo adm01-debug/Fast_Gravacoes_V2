@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -92,9 +93,10 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
       queryClient.invalidateQueries({ queryKey: ['operators'] });
       onOpenChange(false);
       setFormData({ full_name: '', email: '', password: '', phone: '' });
-    } catch (error: any) {
-      console.error('Error creating operator:', error);
-      toast.error(error.message || 'Erro ao criar operador');
+    } catch (error) {
+      if (import.meta.env.DEV) console.error('Error creating operator:', error);
+      const message = error instanceof Error ? error.message : 'Erro ao criar operador';
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }
@@ -150,9 +152,8 @@ export function CreateOperatorModal({ open, onOpenChange }: CreateOperatorModalP
 
           <div className="space-y-2">
             <Label htmlFor="password">Senha *</Label>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
               value={formData.password}
               onChange={(e) => {
                 setFormData({ ...formData, password: e.target.value });

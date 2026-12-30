@@ -80,7 +80,7 @@ export function useWebAuthn() {
       if (error) throw error;
       setCredentials(data || []);
     } catch (error) {
-      console.error('Error fetching credentials:', error);
+      if (import.meta.env.DEV) console.error('Error fetching credentials:', error);
     } finally {
       setIsLoading(false);
     }
@@ -173,11 +173,12 @@ export function useWebAuthn() {
       toast.success('Passkey registrada com sucesso!');
       await fetchCredentials();
       return true;
-    } catch (error: any) {
-      console.error('Error registering passkey:', error);
-      if (error.name === 'NotAllowedError') {
+    } catch (error) {
+      if (import.meta.env.DEV) console.error('Error registering passkey:', error);
+      const err = error as { name?: string };
+      if (err.name === 'NotAllowedError') {
         toast.error('Registro cancelado pelo usuário');
-      } else if (error.name === 'InvalidStateError') {
+      } else if (err.name === 'InvalidStateError') {
         toast.error('Este dispositivo já está registrado');
       } else {
         toast.error('Erro ao registrar passkey');
@@ -261,9 +262,10 @@ export function useWebAuthn() {
 
       toast.success('Autenticação bem-sucedida!');
       return { success: true, userId: credData.user_id };
-    } catch (error: any) {
-      console.error('Error authenticating:', error);
-      if (error.name === 'NotAllowedError') {
+    } catch (error) {
+      if (import.meta.env.DEV) console.error('Error authenticating:', error);
+      const err = error as { name?: string };
+      if (err.name === 'NotAllowedError') {
         toast.error('Autenticação cancelada');
       } else {
         toast.error('Erro na autenticação biométrica');
@@ -291,7 +293,7 @@ export function useWebAuthn() {
       await fetchCredentials();
       return true;
     } catch (error) {
-      console.error('Error removing passkey:', error);
+      if (import.meta.env.DEV) console.error('Error removing passkey:', error);
       toast.error('Erro ao remover passkey');
       return false;
     }
