@@ -89,8 +89,10 @@ export const QRScanner = () => {
 
   const onScanSuccess = async (decodedText: string) => {
     try {
-      // JobQRCode emite a URL pública `${origin}/track?q=<orderNumber>`;
+      // JobQRCode emite a URL `${origin}/track?q=<orderNumber>&j=<jobId>`;
       // o formato legado é JSON {"type":"job","id":...}.
+      // `j=` tem prioridade: identifica o job exato. `q=` (QRs antigos) cai
+      // na busca por order_number, que pode casar com mais de um job.
       let jobId: string | null = null;
       let orderNumber: string | null = null;
       try {
@@ -101,12 +103,17 @@ export const QRScanner = () => {
         }
         jobId = data.id;
       } catch {
-        const match = decodedText.match(/[?&]q=([^&]+)/);
-        if (!match) {
-          toast.error("QR Code inválido");
-          return;
+        const jMatch = decodedText.match(/[?&]j=([^&]+)/);
+        if (jMatch) {
+          jobId = decodeURIComponent(jMatch[1]);
+        } else {
+          const match = decodedText.match(/[?&]q=([^&]+)/);
+          if (!match) {
+            toast.error("QR Code inválido");
+            return;
+          }
+          orderNumber = decodeURIComponent(match[1]);
         }
-        orderNumber = decodeURIComponent(match[1]);
       }
 
       await stopScanner();
@@ -114,17 +121,42 @@ export const QRScanner = () => {
 
       let job;
       if (isOnline) {
-        const query = jobId
-          ? supabase.from("jobs").select("*").eq("id", jobId).maybeSingle()
-          : supabase.from("jobs").select("*").eq("order_number", orderNumber ?? "").maybeSingle();
-        const { data: res, error } = await query;
-        if (error) throw error;
-        job = res;
+        if (jobId) {
+          const { data: res, error } = await supabase.from("jobs").select("*").eq("id", jobId).maybeSingle();
+          if (error) throw error;
+          job = res;
+        } else {
+          // order_number não é único: dois jobs podem dividir o mesmo
+          // pedido. QR legado ambíguo é rejeitado em vez de escolher um.
+          const { data: res, error } = await supabase
+            .from("jobs")
+            .select("*")
+            .eq("order_number", orderNumber ?? "")
+            .order("created_at", { ascending: false })
+            .limit(2);
+          if (error) throw error;
+          if (res && res.length > 1) {
+            // QR legado sem `j=` é ambíguo: escolher um job arbitrário
+            // poderia levar o operador a iniciar/pausar o job errado.
+            toast.error(`Pedido ${orderNumber} tem ${res.length}+ jobs — escaneie a etiqueta da máquina (com j=) ou selecione o job manualmente`);
+            setIsLoading(false);
+            return;
+          }
+          job = res?.[0] ?? null;
+        }
       } else {
         const cached = getCachedJobs() as unknown as ScannedJob[];
-        job = jobId
-          ? cached.find(j => j.id === jobId)
-          : cached.find(j => j.order_number === orderNumber);
+        if (jobId) {
+          job = cached.find(j => j.id === jobId);
+        } else {
+          const matches = cached.filter(j => j.order_number === orderNumber);
+          if (matches.length > 1) {
+            toast.error(`Pedido ${orderNumber} tem ${matches.length}+ jobs — sem desambiguação offline; selecione o job manualmente`);
+            setIsLoading(false);
+            return;
+          }
+          job = matches[0] ?? null;
+        }
       }
 
       if (!job) {
