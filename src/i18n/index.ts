@@ -8,20 +8,11 @@ import esES from './locales/es-ES.json';
 
 // Resources estruturados corretamente com namespaces
 export const resources = {
-  'pt': {
-    translation: ptBR,
-  },
   'pt-BR': {
     translation: ptBR,
   },
-  'en': {
-    translation: enUS,
-  },
   'en-US': {
     translation: enUS,
-  },
-  'es': {
-    translation: esES,
   },
   'es-ES': {
     translation: esES,
@@ -40,16 +31,11 @@ i18n
   .init({
     resources,
     lng: 'pt-BR', // Idioma padrão
-    fallbackLng: {
-      'pt': ['pt-BR'],
-      'default': ['pt-BR']
-    },
-    supportedLngs: ['pt-BR', 'pt', 'en-US', 'en', 'es-ES', 'es'],
-    nonExplicitSupportedLngs: true,
-    load: 'currentOnly',
+    fallbackLng: 'pt-BR',
+    supportedLngs: ['pt-BR', 'en-US', 'es-ES'],
     ns: ['translation'],
     defaultNS: 'translation',
-
+    
     detection: {
       order: ['localStorage', 'navigator', 'htmlTag'],
       caches: ['localStorage'],
@@ -63,22 +49,12 @@ i18n
     react: {
       useSuspense: false,
     },
-
-    // Debug em dev — silenciado para não poluir o console
-    debug: false,
+    
+    // Debug em dev
+    debug: import.meta.env.DEV,
   });
 
 export default i18n;
 
-/**
- * A.18.89: o atributo lang do <html> precisa acompanhar o idioma escolhido.
- * Sem isso leitores de tela pronunciam o texto em portugues mesmo com a
- * interface em outro idioma (e o navegador deixa de sugerir traducao).
- */
-export function aplicarIdiomaNoHtml(idioma: string) {
-  if (typeof document === 'undefined') return;
-  document.documentElement.lang = idioma || 'pt-BR';
-}
-
-i18n.on('languageChanged', aplicarIdiomaNoHtml);
-aplicarIdiomaNoHtml(i18n.language || 'pt-BR');
+// Type-safe translation keys
+export type TranslationKey = keyof typeof ptBR.common | keyof typeof ptBR.dashboard | keyof typeof ptBR.jobs;
