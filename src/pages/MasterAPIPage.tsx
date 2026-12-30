@@ -14,6 +14,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ErpApiKeysPanel } from '@/features/admin/components/integrations/ErpApiKeysPanel';
 import { useErpApiKeys } from '@/features/admin/hooks/useErpApiKeys';
+import { WebhookLogsPanel } from '@/features/admin/components/integrations/WebhookLogsPanel';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
@@ -65,7 +66,7 @@ export default function MasterAPIPage() {
           <div>
             <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-3">
               <Code2 className="h-8 w-8 text-primary" />
-              Master API Hub
+              API Mestre
             </h1>
             <p className="text-muted-foreground mt-1">Conecte sua fábrica a qualquer ERP, CRM ou BI Externo</p>
           </div>
@@ -98,7 +99,7 @@ export default function MasterAPIPage() {
                          <Globe className="h-6 w-6" />
                       </div>
                       <div>
-                         <h4 className="font-bold text-sm">Webhooks de Eventos</h4>
+                         <h2 className="font-bold text-sm">Webhooks de Eventos</h2>
                          <p className="text-xs text-muted-foreground mt-1">Configure URLs para receber notificações em tempo real de fim de produção.</p>
                       </div>
                    </div>
@@ -111,7 +112,7 @@ export default function MasterAPIPage() {
                          <Database className="h-6 w-6" />
                       </div>
                       <div>
-                         <h4 className="font-bold text-sm">Data Warehouse Sync</h4>
+                         <h2 className="font-bold text-sm">Data Warehouse Sync</h2>
                          <p className="text-xs text-muted-foreground mt-1">Exportação bruta diária via SFTP ou Azure Blob Storage.</p>
                       </div>
                    </div>
@@ -231,13 +232,13 @@ const data = await response.json();
              </Card>
           </TabsContent>
 
-          <TabsContent value="logs">
+          <TabsContent value="logs" className="space-y-6">
              <Card className="glass-card">
                 <CardHeader className="pb-3">
                    <CardTitle className="text-sm font-black uppercase tracking-widest">Uso das chaves da API</CardTitle>
                    <CardDescription>
-                      Último acesso registrado por chave (public.erp_api_keys.last_used_at). A API não guarda
-                      histórico por requisição.
+                      Último acesso registrado por chave (public.erp_api_keys.last_used_at). O histórico
+                      por requisição recebida do ERP/CRM está no painel de webhooks abaixo.
                    </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -270,6 +271,8 @@ const data = await response.json();
                    )}
                 </CardContent>
              </Card>
+
+             <WebhookLogsPanel />
           </TabsContent>
         </Tabs>
       </div>

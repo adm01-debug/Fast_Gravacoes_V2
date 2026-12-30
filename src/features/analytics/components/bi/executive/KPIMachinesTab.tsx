@@ -72,6 +72,7 @@ const KPIMachinesTabComponent = ({
           <CardContent>
             <div className="overflow-x-auto">
               <table className="w-full">
+                <caption className="sr-only">Indicadores por maquina</caption>
                 <thead>
                   <tr className="border-b border-border/50">
                     <th className="text-left py-4 px-4 text-sm font-medium text-muted-foreground">Máquina</th>

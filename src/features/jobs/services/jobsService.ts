@@ -5,7 +5,6 @@ import { fetchAllRows } from '@/lib/fetchAllRows';
 import { jobSchema, JobStatus, JobPriority } from '../types/job.schema';
 import { assertTransition } from './jobStateMachine';
 import { bulkDeleteBlocker, DELETE_ALLOWED_STATUSES, DELETE_QUANTITY_FILTERS } from '../lib/pending-queue';
-import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
 import { retryWithBackoff, isNetworkRetryable } from '@/lib/retryWithBackoff';
 import { safeParseArray } from '@/lib/validation';
 
@@ -76,6 +75,9 @@ export interface JobListResult {
   /** true quando o resultado bateu no teto — a tela avisa que há mais OS. */
   truncated: boolean;
 }
+
+/** SQLSTATE de violacao de chave estrangeira. */
+const PG_FOREIGN_KEY_VIOLATION = '23503';
 
 export interface JobDeleteRefusal {
   id: string;
@@ -164,21 +166,41 @@ async function deleteJobsByIds(ids: string[]): Promise<JobDeleteResult> {
   if (allowed.length > 0) {
     // Um unico DELETE para o lote inteiro: uma transacao, o que preserva a
     // cadeia de auditoria (entradas concorrentes gravariam o mesmo antecessor).
-    const { data: deletedRows, error: deleteError } = await supabase
-      .from('jobs')
-      .delete()
-      .in('id', allowed)
-      .in('status', [...DELETE_ALLOWED_STATUSES])
-      .or(DELETE_QUANTITY_FILTERS.produced)
-      .or(DELETE_QUANTITY_FILTERS.lost)
-      .select('id');
-    if (deleteError) throw deleteError;
+    const apagaLote = (lote: string[]) =>
+      supabase
+        .from('jobs')
+        .delete()
+        .in('id', lote)
+        .in('status', [...DELETE_ALLOWED_STATUSES])
+        .or(DELETE_QUANTITY_FILTERS.produced)
+        .or(DELETE_QUANTITY_FILTERS.lost)
+        .select('id');
 
-    deleted.push(...(deletedRows ?? []).map(row => row.id));
+    const { data: deletedRows, error: deleteError } = await apagaLote(allowed);
+    if (deleteError && deleteError.code !== PG_FOREIGN_KEY_VIOLATION) throw deleteError;
+
+    if (deleteError) {
+      // 23503: alguma OS do lote tem filho que a checagem antecipada nao cobre
+      // (machine_downtime, shift_occurrences, shift_pending_tasks: FKs NO ACTION).
+      // O Postgres desfez o lote inteiro; repete OS por OS para recusar so a que
+      // tem vinculo, com o motivo, em vez de perder o lote com erro generico.
+      for (const id of allowed) {
+        const { data: unitRows, error: unitError } = await apagaLote([id]);
+        if (unitError) {
+          if (unitError.code !== PG_FOREIGN_KEY_VIOLATION) throw unitError;
+          refused.push({ id, reason: 'tem registro vinculado (parada de maquina, ocorrencia ou pendencia de turno) e o banco recusa excluir' });
+        } else {
+          deleted.push(...(unitRows ?? []).map(row => row.id));
+        }
+      }
+    } else {
+      deleted.push(...(deletedRows ?? []).map(row => row.id));
+    }
 
     const deletedIds = new Set(deleted);
+    const jaRecusadas = new Set(refused.map(r => r.id));
     for (const id of allowed) {
-      if (!deletedIds.has(id)) {
+      if (!deletedIds.has(id) && !jaRecusadas.has(id)) {
         refused.push({ id, reason: 'a OS mudou de situação ou o usuário não tem permissão de exclusão' });
       }
     }
@@ -349,7 +371,6 @@ export const jobsService = {
         },
         { ...opts, skipTransitionCheck: true },
       );
-      this.syncToBitrix24(id, status);
       return restaurado;
     }
 
@@ -389,19 +410,7 @@ export const jobsService = {
 
     const job = await this.update(id, updateData, opts);
 
-    // Push status update to Bitrix24 (fire and forget)
-    this.syncToBitrix24(id, status);
-
     return job;
-  },
-
-  async syncToBitrix24(jobId: string, status: JobStatus) {
-    edgeFunctionFetch('bitrix24-sync?action=push', {
-      method: 'POST',
-      body: JSON.stringify({ jobId, status }),
-    }).catch((err: unknown) => {
-      logger.warn('Bitrix24 sync failed (non-critical)', { jobId, status, error: String(err) }, 'jobsService');
-    });
   },
 
   async delete(id: string): Promise<void> {
