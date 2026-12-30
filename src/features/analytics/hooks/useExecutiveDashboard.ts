@@ -15,7 +15,6 @@ import type { Database } from '@/integrations/supabase/types';
 
 type Job = Database['public']['Tables']['jobs']['Row'];
 type Profile = Database['public']['Tables']['profiles']['Row'];
-export type MetricaSaudeMaquina = Database['public']['Tables']['machine_health_metrics']['Row'];
 
 export interface ExecutiveKPIs {
   // Production KPIs
@@ -52,9 +51,7 @@ export interface ExecutiveKPIs {
   efficiencyTrend: { date: string; efficiency: number; prevEfficiency?: number }[];
   techniqueDistribution: { technique: string; count: number; color: string }[];
   topOperators: { name: string; produced: number; efficiency: number }[];
-  // `oee` e null quando a maquina nao teve producao medida no periodo: o banco
-  // grava NULL justamente para nao confundir ausencia de dado com 0% real.
-  machinePerformance: { machine: string; utilization: number; oee: number | null; mtbf?: number | null; mttr?: number | null }[];
+  machinePerformance: { machine: string; utilization: number; oee: number }[];
 }
 
 export interface DateRange {
@@ -82,25 +79,6 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
 
       const { jobs, machines, techniques, healthMetrics, profiles } = currentData;
       const prevJobs = prevData.jobs;
-      const { maintenance, maintenancePendentes } = currentData;
-
-      // A.9.67/A.9.69: os três cartões de manutenção devolviam 0 fixo. Agora
-      // saem de maintenance_records do período; os pendentes são os que ainda
-      // não foram concluídos (qualquer data), para não esconder atraso antigo.
-      const manutencoesConcluidas = maintenance.filter(r => Boolean(r.completed_at));
-
-      // A.9.66: tempo médio de ciclo = (fim - início reais) dos jobs que
-      // realmente rodaram. Duração dividida pelas peças boas dá minutos/peça,
-      // que é o que o PDF do executivo imprime. Antes era 0 fixo.
-      const jobsCronometrados = jobs.filter(j => j.actual_start_time && j.actual_end_time);
-      const minutosTotaisCiclo = jobsCronometrados.reduce(
-        (soma, j) => soma + Math.max(0, differenceInMinutes(new Date(j.actual_end_time ?? ''), new Date(j.actual_start_time ?? ''))),
-        0,
-      );
-      const pecasCronometradas = jobsCronometrados.reduce((soma, j) => soma + (j.produced_quantity || 0), 0);
-      const tempoMedioCiclo = pecasCronometradas > 0
-        ? minutosTotaisCiclo / pecasCronometradas
-        : (jobsCronometrados.length > 0 ? minutosTotaisCiclo / jobsCronometrados.length : 0);
 
       // Calculate Current KPIs
       const completedJobs = jobs.filter(j => j.status === 'finished');
@@ -166,7 +144,7 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
         .slice(0, 10)
         .map(m => {
           const machineJobs = jobs.filter(j => j.machine_id === m.id);
-          const machineMetrics = healthMetrics.get(m.id);
+          const machineMetrics = healthMetrics.find(h => h.machine_id === m.id);
           // Sum actual run-time for jobs that have both timestamps; fall back to
           // estimated_duration for jobs missing real timestamps.
           const runTimeMinutes = machineJobs.reduce((sum, j) => {
@@ -178,9 +156,7 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
           return {
             machine: m.code || m.name,
             utilization: Math.min(100, (runTimeMinutes / periodMinutes) * 100),
-            oee: machineMetrics?.oee_score ?? null,
-                      mtbf: machineMetrics?.avg_time_between_failures ?? null,
-                      mttr: machineMetrics?.avg_repair_time ?? null,
+            oee: machineMetrics?.oee_score || 0,
           };
         });
 
@@ -190,15 +166,13 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
         totalPiecesProduced,
         totalPiecesLost,
         productionEfficiency,
-        averageCycleTime: tempoMedioCiclo,
+        averageCycleTime: 0, // Placeholder
         totalMachines: machines.length,
         activeMachines,
         machineUtilization,
-        maintenanceCompleted: manutencoesConcluidas.length,
-        maintenancePending: maintenancePendentes.length,
-        averageDowntime: manutencoesConcluidas.length > 0
-          ? manutencoesConcluidas.reduce((soma, r) => soma + (r.downtime_minutes ?? 0), 0) / manutencoesConcluidas.length
-          : 0,
+        maintenanceCompleted: 0, // Placeholder
+        maintenancePending: 0, // Placeholder
+        averageDowntime: 0, // Placeholder
         qualityRate,
         defectRate: 100 - qualityRate,
         trends,
@@ -219,27 +193,6 @@ async function fetchPeriodData(startDate: string, endDate: string, filters?: { m
   if (filters?.techniqueId) jobsQuery = jobsQuery.eq('technique_id', filters.techniqueId);
 
   const maintenanceQuery = supabase.from('maintenance_records').select('*').gte('created_at', startDate).lte('created_at', endDate).order('id');
-  // Pendentes não têm janela: uma manutenção atrasada de três meses continua
-  // pendente hoje. Filtra no banco para não paginar o histórico inteiro.
-  const maintenancePendingQuery = supabase
-    .from('maintenance_records')
-    .select('id, machine_id, started_at, status, completed_at')
-    .is('completed_at', null)
-    .order('id');
-
-  // refresh_machine_health_metrics grava uma janela móvel (30 dias por padrão),
-  // então cada máquina acumula um retrato por execução do cron. Antes vinha
-  // sempre o mais recente (independente do período) e só 500 linhas, o que
-  // mostrava o OEE do mês corrente em "Mês Passado" e podia omitir máquinas.
-  // Agora o filtro é a janela que cruza o período pedido, paginado sem teto.
-  const metricsQuery = supabase
-    .from('machine_health_metrics')
-    .select('*')
-    .gte('period_end', startDate.slice(0, 10))
-    .lte('period_start', endDate.slice(0, 10))
-    .order('calculated_at', { ascending: false })
-    .order('machine_id')
-    .order('period_start');
 
   const [
     jobs,
@@ -247,20 +200,18 @@ async function fetchPeriodData(startDate: string, endDate: string, filters?: { m
     techniquesRes,
     maintenance,
     healthMetricsRes,
-    profilesRes,
-    maintenancePendentes
+    profilesRes
   ] = await Promise.all([
     // jobs e maintenance_records crescem sem teto: paginados para não
     // truncar em 1000 linhas (cap do PostgREST) e distorcer os KPIs.
     fetchAllRows((o, l) => jobsQuery.range(o, o + l - 1)),
     supabase.from('machines').select('*'),
     supabase.from('techniques').select('*'),
-    // maintenance alimenta os KPIs de manutenção: isola a falha para não
+    // maintenance não alimenta os KPIs do painel: isola a falha para não
     // derrubar a carga inteira (comportamento anterior era `data || []`).
     fetchAllRows((o, l) => maintenanceQuery.range(o, o + l - 1)).catch(() => []),
-    fetchAllRows((o, l) => metricsQuery.range(o, o + l - 1)).catch(() => [] as MetricaSaudeMaquina[]),
+    supabase.from('machine_health_metrics').select('*'),
     supabase.from('profiles').select('*'),
-    fetchAllRows((o, l) => maintenancePendingQuery.range(o, o + l - 1)).catch(() => []),
   ]);
 
   return {
@@ -268,37 +219,9 @@ async function fetchPeriodData(startDate: string, endDate: string, filters?: { m
     machines: machinesRes.data || [],
     techniques: techniquesRes.data || [],
     maintenance,
-    maintenancePendentes,
-    healthMetrics: escolherRetratoDoPeriodo(healthMetricsRes, endDate),
+    healthMetrics: healthMetricsRes.data || [],
     profiles: profilesRes.data || [],
   };
-}
-
-/**
- * Um retrato por máquina, o mais aderente ao período consultado: prioriza a
- * janela que contém o fim do período e, entre elas, a de fim mais próximo (e a
- * mais recente como desempate).
- */
-export function escolherRetratoDoPeriodo(
-  metricas: MetricaSaudeMaquina[],
-  fimPeriodo: string,
-): Map<string, MetricaSaudeMaquina> {
-  const alvo = new Date(fimPeriodo).getTime();
-  const cobre = (m: MetricaSaudeMaquina) =>
-    new Date(m.period_start).getTime() <= alvo && new Date(m.period_end).getTime() >= alvo;
-  const distancia = (m: MetricaSaudeMaquina) => Math.abs(new Date(m.period_end).getTime() - alvo);
-  const maisAderente = (candidata: MetricaSaudeMaquina, atual: MetricaSaudeMaquina) => {
-    if (cobre(candidata) !== cobre(atual)) return cobre(candidata);
-    if (distancia(candidata) !== distancia(atual)) return distancia(candidata) < distancia(atual);
-    return new Date(candidata.calculated_at).getTime() > new Date(atual.calculated_at).getTime();
-  };
-
-  const escolhidas = new Map<string, MetricaSaudeMaquina>();
-  for (const metrica of metricas) {
-    const atual = escolhidas.get(metrica.machine_id);
-    if (!atual || maisAderente(metrica, atual)) escolhidas.set(metrica.machine_id, metrica);
-  }
-  return escolhidas;
 }
 
 function calculateDailyTrend(jobs: Job[], prevJobs: Job[], dateRange: DateRange) {
@@ -371,18 +294,14 @@ function calculateEfficiencyTrend(jobs: Job[], prevJobs: Job[], dateRange: DateR
 }
 
 function calculateTopOperators(completedJobs: Job[], profiles: Profile[]) {
-  // A.9.66: a eficiência do operador era `produced / (jobs * 100)`, ou seja as
-  // 100 peças por job eram um divisor inventado (todo mundo aparecia perto de
-  // 0%). Agora é peças boas / peças previstas dos jobs concluídos do operador.
-  const operatorStats: Record<string, { produced: number; jobs: number; planned: number }> = {};
+  const operatorStats: Record<string, { produced: number; jobs: number }> = {};
   completedJobs.forEach(job => {
     // Group by operator_id; jobs without one (legacy data) cannot be reliably
     // attributed and are skipped to avoid incorrect rankings.
     const key = job.operator_id;
     if (!key) return;
-    if (!operatorStats[key]) operatorStats[key] = { produced: 0, jobs: 0, planned: 0 };
+    if (!operatorStats[key]) operatorStats[key] = { produced: 0, jobs: 0 };
     operatorStats[key].produced += job.produced_quantity || 0;
-    operatorStats[key].planned += job.quantity || 0;
     operatorStats[key].jobs += 1;
   });
 
@@ -394,7 +313,7 @@ function calculateTopOperators(completedJobs: Job[], profiles: Profile[]) {
       return {
         name: profile?.full_name || `Operador ${index + 1}`,
         produced: stats.produced,
-        efficiency: stats.planned > 0 ? Math.min(100, (stats.produced / stats.planned) * 100) : 0,
+        efficiency: stats.jobs > 0 ? Math.min(100, (stats.produced / (stats.jobs * 100)) * 100) : 0,
       };
     });
 }
