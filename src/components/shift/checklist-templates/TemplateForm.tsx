@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { Plus, X, GripVertical, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,7 +34,6 @@ interface TemplateFormProps {
 }
 
 export function TemplateForm({ formData, setFormData, techniques, isEditing, isPending, onSubmit, onCancel }: TemplateFormProps) {
-  const campoUid = useId();
   const [newItemText, setNewItemText] = useState('');
 
   const handleAddItem = () => {
@@ -58,13 +57,13 @@ export function TemplateForm({ formData, setFormData, techniques, isEditing, isP
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label htmlFor={`${campoUid}-1`}>Nome do Template *</Label>
-          <Input id={`${campoUid}-1`} value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} placeholder="Ex: Checklist Serigrafia" />
+          <Label>Nome do Template *</Label>
+          <Input value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} placeholder="Ex: Checklist Serigrafia" />
         </div>
         <div className="space-y-2">
-          <Label htmlFor={`${campoUid}-2`}>Técnica (opcional)</Label>
+          <Label>Técnica (opcional)</Label>
           <Select value={formData.technique_id || SELECT_SEM_OPCAO} onValueChange={(v) => setFormData(prev => ({ ...prev, technique_id: v === SELECT_SEM_OPCAO ? '' : v }))}>
-            <SelectTrigger id={`${campoUid}-2`}><SelectValue placeholder="Selecione a técnica" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder="Selecione a técnica" /></SelectTrigger>
             <SelectContent>
               <SelectItem value={SELECT_SEM_OPCAO}>Nenhuma (Geral)</SelectItem>
               {techniques?.map((t) => (<SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>))}
@@ -73,8 +72,8 @@ export function TemplateForm({ formData, setFormData, techniques, isEditing, isP
         </div>
       </div>
       <div className="space-y-2">
-        <Label htmlFor={`${campoUid}-3`}>Descrição</Label>
-        <Textarea id={`${campoUid}-3`} value={formData.description} onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))} placeholder="Descrição do template..." rows={2} />
+        <Label>Descrição</Label>
+        <Textarea value={formData.description} onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))} placeholder="Descrição do template..." rows={2} />
       </div>
       <div className="space-y-2">
         <Label>Itens do Checklist</Label>
