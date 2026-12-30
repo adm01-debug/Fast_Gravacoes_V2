@@ -45,13 +45,7 @@ export function InventoryCard({
         return;
       }
 
-    const quantidade = Number(quantity);
-    if (!Number.isFinite(quantidade) || quantidade <= 0) {
-      toast.error('Informe uma quantidade maior que zero');
-      return;
-    }
-
-    if (movementType === 'OUT' && quantidade > item.current_stock) {
+    if (movementType === 'OUT' && Number(quantity) > item.current_stock) {
       toast.error('Saldo insuficiente para realizar a saída');
       return;
     }
@@ -59,7 +53,7 @@ export function InventoryCard({
     await onMovement({
       item_id: item.id,
       type: movementType,
-      quantity: quantidade,
+      quantity: Number(quantity),
       reason: movementType === 'IN' ? 'Reposição' : 'Saída para produção',
       from_location: null,
       to_location: null,
@@ -195,7 +189,7 @@ export function InventoryCard({
                 </div>
                 <div className="space-y-2">
                   <Label>Quantidade ({item.unit})</Label>
-                  <Input type="number" min={1} step={1} value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+                  <Input type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
                 </div>
               </div>
               <Button onClick={handleRecord} className="w-full">Confirmar Movimentação</Button>
