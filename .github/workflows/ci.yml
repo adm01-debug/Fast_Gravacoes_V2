@@ -11,7 +11,7 @@ name: CI — Quality Gates
 # pós-merge. Nenhuma cobertura é perdida, e o custo de CI cai pela metade.
 on:
   push:
-    branches: [main, 'claude/prova-executor-*']
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
