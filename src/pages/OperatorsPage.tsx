@@ -7,21 +7,39 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Users, UserCheck, Phone, Calendar, Settings2, Search, X, UserPlus, Pencil } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Users, UserCheck, Phone, Calendar, Settings2, Search, X, UserPlus, Pencil, Clock, Trash2, UserX, Power } from 'lucide-react';
 import { useOperators, OperatorWithProfile } from '@/hooks/useOperators';
+import { useOperatorPresence } from '@/hooks/useOperatorPresence';
 import { useOperatorMachines } from '@/hooks/useOperatorMachines';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { MachineAssignmentModal } from '@/components/operators/MachineAssignmentModal';
 import { CreateOperatorModal } from '@/components/operators/CreateOperatorModal';
 import { EditOperatorModal } from '@/components/operators/EditOperatorModal';
+import { OperatorAuditHistory } from '@/components/operators/OperatorAuditHistory';
 import { Skeleton } from '@/components/ui/skeleton';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
+const formatLastSeen = (date: Date | undefined) => {
+  if (!date) return null;
+  return formatDistanceToNow(date, { addSuffix: true, locale: ptBR });
+};
+
 export default function OperatorsPage() {
-  const { data: operators = [], isLoading } = useOperators();
+  const { data: operators = [], isLoading, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
   const { assignments } = useOperatorMachines();
   const { machines } = useSchedulingData();
+  const { isOnline, onlineCount, getLastSeen } = useOperatorPresence();
   const [selectedOperator, setSelectedOperator] = useState<OperatorWithProfile | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -29,8 +47,14 @@ export default function OperatorsPage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [machineFilter, setMachineFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [operatorToRemove, setOperatorToRemove] = useState<OperatorWithProfile | null>(null);
+  const [operatorToToggle, setOperatorToToggle] = useState<OperatorWithProfile | null>(null);
 
-  const activeOperators = operators.length;
+  const activeOperators = operators.filter(op => op.is_active);
+  const inactiveOperators = operators.filter(op => !op.is_active);
+
+  
 
   const getAssignedMachineIds = (operatorId: string) => {
     return (assignments || []).filter(a => a.operator_id === operatorId).map(a => a.machine_id);
@@ -51,9 +75,14 @@ export default function OperatorsPage() {
       const machineMatch = machineFilter === 'all' || 
         getAssignedMachineIds(operator.user_id).includes(machineFilter);
       
-      return nameMatch && machineMatch;
+      // Filter by active status
+      const statusMatch = statusFilter === 'all' ||
+        (statusFilter === 'active' && operator.is_active) ||
+        (statusFilter === 'inactive' && !operator.is_active);
+      
+      return nameMatch && machineMatch && statusMatch;
     });
-  }, [operators, searchQuery, machineFilter, assignments]);
+  }, [operators, searchQuery, machineFilter, statusFilter, assignments, isOnline]);
 
   const handleOpenAssignment = (operator: OperatorWithProfile) => {
     setSelectedOperator(operator);
@@ -68,9 +97,10 @@ export default function OperatorsPage() {
   const clearFilters = () => {
     setSearchQuery('');
     setMachineFilter('all');
+    setStatusFilter('all');
   };
 
-  const hasActiveFilters = searchQuery || machineFilter !== 'all';
+  const hasActiveFilters = searchQuery || machineFilter !== 'all' || statusFilter !== 'all';
 
   return (
     <MainLayout>
@@ -86,7 +116,7 @@ export default function OperatorsPage() {
           </Button>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-3">
           <Card className="glass-card">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
@@ -112,12 +142,30 @@ export default function OperatorsPage() {
                   <UserCheck className="h-6 w-6 text-success" />
                 </div>
                 <div>
-                  {isLoading ? (
+                {isLoading ? (
                     <Skeleton className="h-9 w-16" />
                   ) : (
-                    <p className="text-3xl font-bold">{activeOperators}</p>
+                    <p className="text-3xl font-bold">{activeOperators.length}</p>
                   )}
-                  <p className="text-sm text-muted-foreground">Operadores Ativos</p>
+                  <p className="text-sm text-muted-foreground">Ativos</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="glass-card">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-xl bg-warning/20 flex items-center justify-center">
+                  <UserX className="h-6 w-6 text-warning" />
+                </div>
+                <div>
+                {isLoading ? (
+                    <Skeleton className="h-9 w-16" />
+                  ) : (
+                    <p className="text-3xl font-bold">{inactiveOperators.length}</p>
+                  )}
+                  <p className="text-sm text-muted-foreground">Inativos</p>
                 </div>
               </div>
             </CardContent>
@@ -154,6 +202,26 @@ export default function OperatorsPage() {
                       {machine.name}
                     </SelectItem>
                   ))}
+                </SelectContent>
+              </Select>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-full sm:w-[160px]">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os status</SelectItem>
+                  <SelectItem value="active">
+                    <span className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-success" />
+                      Ativos
+                    </span>
+                  </SelectItem>
+                  <SelectItem value="inactive">
+                    <span className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-warning" />
+                      Inativos
+                    </span>
+                  </SelectItem>
                 </SelectContent>
               </Select>
               {hasActiveFilters && (
@@ -199,23 +267,53 @@ export default function OperatorsPage() {
                 {filteredOperators.map((operator, index) => (
                   <div
                     key={operator.id}
-                    className="flex items-center gap-4 p-4 rounded-lg border border-border/50 bg-card/50 hover:bg-accent/5 transition-colors animate-fade-in"
+                    className={`flex items-center gap-4 p-4 rounded-lg border border-border/50 bg-card/50 hover:bg-accent/5 transition-colors animate-fade-in ${
+                      !operator.is_active ? 'opacity-60' : ''
+                    }`}
                     style={{ animationDelay: `${index * 50}ms` }}
                   >
-                    <Avatar className="h-12 w-12">
-                      <AvatarImage src={operator.avatar_url || undefined} />
-                      <AvatarFallback className="bg-primary/10 text-primary">
-                        {operator.full_name
-                          ? operator.full_name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
-                          : 'OP'}
-                      </AvatarFallback>
-                    </Avatar>
+                    <div className="relative">
+                      <Avatar className="h-12 w-12">
+                        <AvatarImage src={operator.avatar_url || undefined} />
+                        <AvatarFallback className="bg-primary/10 text-primary">
+                          {operator.full_name
+                            ? operator.full_name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()
+                            : 'OP'}
+                        </AvatarFallback>
+                      </Avatar>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span 
+                              className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-background cursor-default ${
+                                isOnline(operator.user_id) ? 'bg-success' : 'bg-muted-foreground/50'
+                              }`}
+                            />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {isOnline(operator.user_id) 
+                              ? 'Online agora' 
+                              : getLastSeen(operator.user_id)
+                                ? `Visto ${formatLastSeen(getLastSeen(operator.user_id))}`
+                                : 'Offline'
+                            }
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
                     
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium truncate">
-                        {operator.full_name || 'Nome não informado'}
-                      </p>
-                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                      <div className="flex items-center gap-2">
+                        <p className="font-medium truncate">
+                          {operator.full_name || 'Nome não informado'}
+                        </p>
+                        {!operator.is_active && (
+                          <Badge variant="outline" className="text-warning border-warning/50 text-xs">
+                            Inativo
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
                         {operator.phone && (
                           <span className="flex items-center gap-1">
                             <Phone className="h-3 w-3" />
@@ -226,6 +324,12 @@ export default function OperatorsPage() {
                           <Calendar className="h-3 w-3" />
                           Desde {format(new Date(operator.created_at), "MMM yyyy", { locale: ptBR })}
                         </span>
+                        {!isOnline(operator.user_id) && getLastSeen(operator.user_id) && (
+                          <span className="flex items-center gap-1 text-muted-foreground/70">
+                            <Clock className="h-3 w-3" />
+                            Visto {formatLastSeen(getLastSeen(operator.user_id))}
+                          </span>
+                        )}
                       </div>
                     </div>
 
@@ -271,6 +375,42 @@ export default function OperatorsPage() {
                           Sem máquinas
                         </Badge>
                       )}
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => setOperatorToToggle(operator)}
+                              className={`h-8 w-8 ${
+                                operator.is_active 
+                                  ? 'text-muted-foreground hover:text-warning hover:bg-warning/10' 
+                                  : 'text-success hover:text-success hover:bg-success/10'
+                              }`}
+                            >
+                              <Power className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {operator.is_active ? 'Desativar operador' : 'Reativar operador'}
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => setOperatorToRemove(operator)}
+                              className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>Remover operador</TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
                       <Button
                         size="icon"
                         variant="ghost"
@@ -295,6 +435,8 @@ export default function OperatorsPage() {
           </CardContent>
         </Card>
 
+        <OperatorAuditHistory />
+
         <MachineAssignmentModal
           operator={selectedOperator}
           open={isModalOpen}
@@ -311,6 +453,96 @@ export default function OperatorsPage() {
           open={isEditModalOpen}
           onOpenChange={setIsEditModalOpen}
         />
+
+        <AlertDialog open={!!operatorToRemove} onOpenChange={(open) => !open && setOperatorToRemove(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Remover operador</AlertDialogTitle>
+              <AlertDialogDescription>
+                Tem certeza que deseja remover <strong>{operatorToRemove?.full_name || 'este operador'}</strong> do sistema?
+                <br /><br />
+                Esta ação irá:
+                <ul className="list-disc list-inside mt-2 space-y-1">
+                  <li>Remover todas as atribuições de máquinas</li>
+                  <li>Remover o papel de operador do usuário</li>
+                </ul>
+                <br />
+                O usuário ainda poderá acessar o sistema se tiver outras funções atribuídas.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={isRemoving}>Cancelar</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  if (operatorToRemove) {
+                    removeOperator({
+                      operatorId: operatorToRemove.user_id,
+                      operatorName: operatorToRemove.full_name,
+                    });
+                    setOperatorToRemove(null);
+                  }
+                }}
+                disabled={isRemoving}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                {isRemoving ? 'Removendo...' : 'Remover operador'}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        <AlertDialog open={!!operatorToToggle} onOpenChange={(open) => !open && setOperatorToToggle(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                {operatorToToggle?.is_active ? 'Desativar operador' : 'Reativar operador'}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {operatorToToggle?.is_active ? (
+                  <>
+                    Tem certeza que deseja desativar <strong>{operatorToToggle?.full_name || 'este operador'}</strong>?
+                    <br /><br />
+                    O operador não poderá acessar as funcionalidades de operador enquanto estiver inativo.
+                    As atribuições de máquinas serão mantidas.
+                  </>
+                ) : (
+                  <>
+                    Deseja reativar <strong>{operatorToToggle?.full_name || 'este operador'}</strong>?
+                    <br /><br />
+                    O operador poderá acessar novamente as funcionalidades e suas máquinas atribuídas.
+                  </>
+                )}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={isToggling}>Cancelar</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  if (operatorToToggle) {
+                    toggleActive({ 
+                      operatorId: operatorToToggle.user_id, 
+                      operatorName: operatorToToggle.full_name,
+                      isActive: !operatorToToggle.is_active 
+                    });
+                    setOperatorToToggle(null);
+                  }
+                }}
+                disabled={isToggling}
+                className={operatorToToggle?.is_active 
+                  ? 'bg-warning text-warning-foreground hover:bg-warning/90' 
+                  : 'bg-success text-success-foreground hover:bg-success/90'
+                }
+              >
+                {isToggling 
+                  ? 'Processando...' 
+                  : operatorToToggle?.is_active 
+                    ? 'Desativar' 
+                    : 'Reativar'
+                }
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </MainLayout>
   );

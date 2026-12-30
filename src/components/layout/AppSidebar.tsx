@@ -14,6 +14,11 @@ import {
   Home,
   Plus,
   BarChart3,
+  Gauge,
+  Coins,
+  Wrench,
+  Brain,
+  Code2,
   UserCircle,
   LogOut,
   Zap,
@@ -23,7 +28,16 @@ import {
   BookOpen,
   Palette,
   Menu,
-  X
+  X,
+  Download,
+  Bell,
+  ArrowRightLeft,
+  Package,
+  Activity,
+  FileDown,
+  Trophy,
+  BatteryCharging,
+  FileText
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { prefetchRoute } from '@/lib/prefetch';
@@ -42,14 +56,27 @@ interface NavItem {
 
 const baseMainNavItems: Omit<NavItem, 'badge'>[] = [
   { icon: Home, label: 'Dashboard', href: '/' },
+  { icon: BarChart3, label: 'BI Executivo', href: '/bi' },
+  { icon: FileDown, label: 'Dashboard Executivo', href: '/executive' },
+  { icon: Trophy, label: 'Gamificação', href: '/gamification' },
   { icon: Calendar, label: 'Calendário Diário', href: '/calendar/daily' },
   { icon: CalendarDays, label: 'Calendário Semanal', href: '/calendar/weekly' },
   { icon: LayoutGrid, label: 'Kanban', href: '/kanban' },
   { icon: List, label: 'Lista de Pendências', href: '/pending' },
   { icon: Zap, label: 'Eficiência', href: '/efficiency' },
+  { icon: Gauge, label: 'OEE', href: '/oee' },
+  { icon: Coins, label: 'Custeio ABC', href: '/abc' },
+  { icon: Package, label: 'Rastreabilidade', href: '/traceability' },
+  { icon: Activity, label: 'SPC Qualidade', href: '/spc' },
+  { icon: Wrench, label: 'TPM', href: '/tpm' },
+  { icon: Brain, label: 'ML Preditivo', href: '/ml-predictions' },
+  { icon: BatteryCharging, label: 'Energia', href: '/energy' },
   { icon: BarChart3, label: 'KPIs e Ocupação', href: '/kpis' },
   { icon: AlertTriangle, label: 'Alertas', href: '/alerts' },
+  { icon: Bell, label: 'Notificações', href: '/notifications' },
+  { icon: ArrowRightLeft, label: 'Passagem de Turno', href: '/shift-handover' },
   { icon: BookOpen, label: 'Base de Conhecimento', href: '/knowledge' },
+  { icon: FileText, label: 'Documentos', href: '/documents' },
   { icon: UserCircle, label: 'Visão Operador', href: '/operator' },
   { icon: QrCode, label: 'Scanner QR', href: '/scanner' },
   { icon: Bot, label: 'Assistente IA', href: '/assistant' },
@@ -58,8 +85,11 @@ const baseMainNavItems: Omit<NavItem, 'badge'>[] = [
 const secondaryNavItems: NavItem[] = [
   { icon: Printer, label: 'Máquinas', href: '/machines' },
   { icon: Users, label: 'Operadores', href: '/operators' },
+  { icon: BarChart3, label: 'Produtividade', href: '/operators/productivity' },
+  { icon: Code2, label: 'Qualidade de Código', href: '/code-quality' },
   { icon: RefreshCw, label: 'Bitrix24', href: '/integrations/bitrix24' },
   { icon: Palette, label: 'Design System', href: '/design-system' },
+  { icon: Download, label: 'Instalar App', href: '/install' },
   { icon: Settings, label: 'Configurações', href: '/settings' },
 ];
 
@@ -165,10 +195,10 @@ export function AppSidebar() {
   // Filter nav items based on role
   const filteredMainNavItems = mainNavItems.filter(item => {
     if (role === 'operator') {
-      return ['/operator', '/alerts', '/assistant', '/scanner', '/knowledge'].includes(item.href);
+      return ['/operator', '/alerts', '/assistant', '/scanner', '/knowledge', '/shift-handover'].includes(item.href);
     }
     if (role === 'manager') {
-      return ['/', '/calendar/daily', '/calendar/weekly', '/kpis', '/alerts', '/efficiency', '/assistant', '/knowledge'].includes(item.href);
+      return ['/', '/bi', '/calendar/daily', '/calendar/weekly', '/kpis', '/oee', '/abc', '/tpm', '/ml-predictions', '/alerts', '/notifications', '/efficiency', '/assistant', '/knowledge', '/shift-handover'].includes(item.href);
     }
     return true; // coordinator sees all
   });
