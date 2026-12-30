@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { fetchAllRows } from '@/lib/fetchAllRows';
 import {
   startOfMonth,
   endOfMonth,
@@ -10,7 +9,9 @@ import {
   format,
   differenceInMinutes,
   subDays,
-  differenceInDays} from 'date-fns';
+  differenceInDays,
+  isSameDay
+} from 'date-fns';
 import type { Database } from '@/integrations/supabase/types';
 
 type Job = Database['public']['Tables']['jobs']['Row'];
@@ -77,7 +78,7 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
       // Fetch previous period data for comparison
       const prevData = await fetchPeriodData(prevStartDate, prevEndDate, filters);
 
-      const { jobs, machines, techniques, healthMetrics, profiles } = currentData;
+      const { jobs, machines, techniques, maintenance, healthMetrics, profiles } = currentData;
       const prevJobs = prevData.jobs;
 
       // Calculate Current KPIs
@@ -188,37 +189,31 @@ export function useExecutiveDashboard(dateRange: DateRange, filters?: { machineI
 }
 
 async function fetchPeriodData(startDate: string, endDate: string, filters?: { machineId?: string; techniqueId?: string }) {
-  let jobsQuery = supabase.from('jobs').select('*').gte('created_at', startDate).lte('created_at', endDate).order('id');
+  let jobsQuery = supabase.from('jobs').select('*').gte('created_at', startDate).lte('created_at', endDate);
   if (filters?.machineId) jobsQuery = jobsQuery.eq('machine_id', filters.machineId);
   if (filters?.techniqueId) jobsQuery = jobsQuery.eq('technique_id', filters.techniqueId);
 
-  const maintenanceQuery = supabase.from('maintenance_records').select('*').gte('created_at', startDate).lte('created_at', endDate).order('id');
-
   const [
-    jobs,
+    jobsRes,
     machinesRes,
     techniquesRes,
-    maintenance,
+    maintenanceRes,
     healthMetricsRes,
     profilesRes
   ] = await Promise.all([
-    // jobs e maintenance_records crescem sem teto: paginados para não
-    // truncar em 1000 linhas (cap do PostgREST) e distorcer os KPIs.
-    fetchAllRows((o, l) => jobsQuery.range(o, o + l - 1)),
+    jobsQuery,
     supabase.from('machines').select('*'),
     supabase.from('techniques').select('*'),
-    // maintenance não alimenta os KPIs do painel: isola a falha para não
-    // derrubar a carga inteira (comportamento anterior era `data || []`).
-    fetchAllRows((o, l) => maintenanceQuery.range(o, o + l - 1)).catch(() => []),
+    supabase.from('maintenance_records').select('*').gte('created_at', startDate).lte('created_at', endDate),
     supabase.from('machine_health_metrics').select('*'),
     supabase.from('profiles').select('*'),
   ]);
 
   return {
-    jobs,
+    jobs: jobsRes.data || [],
     machines: machinesRes.data || [],
     techniques: techniquesRes.data || [],
-    maintenance,
+    maintenance: maintenanceRes.data || [],
     healthMetrics: healthMetricsRes.data || [],
     profiles: profilesRes.data || [],
   };
