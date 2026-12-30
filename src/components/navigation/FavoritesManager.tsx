@@ -1,3 +1,8 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import * as React from "react";
 import { Star, StarOff, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,8 +33,8 @@ export function useFavorites() {
     if (saved) {
       try {
         setFavorites(JSON.parse(saved));
-      } catch (e) {
-        if (import.meta.env.DEV) console.error("Failed to parse favorites", e);
+      } catch {
+        // Favoritos corrompidos no localStorage: ignora e mantém a lista vazia.
       }
     }
   }, []);
@@ -104,20 +109,23 @@ interface FavoriteButtonProps {
   variant?: "icon" | "text";
 }
 
-export function FavoriteButton({ path, name, icon, variant = "icon" }: FavoriteButtonProps) {
+export function FavoriteButton({ path, name, icon, variant = "icon", className }: FavoriteButtonProps & { className?: string }) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const isStarred = isFavorite(path);
 
   return (
     <Button
       variant="ghost"
-      size={variant === "icon" ? "icon" : "sm"}
+      className={cn(
+        "transition-colors h-9 w-9",
+        isStarred ? "text-warning hover:text-warning" : "text-muted-foreground hover:text-warning",
+        className
+      )}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
         toggleFavorite({ path, name, icon });
       }}
-      className={`transition-colors ${isStarred ? "text-warning" : "text-muted-foreground hover:text-warning"}`}
     >
       <motion.div
         initial={false}
