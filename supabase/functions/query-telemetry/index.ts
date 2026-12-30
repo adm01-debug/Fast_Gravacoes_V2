@@ -2,7 +2,6 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { requireUserOrCronSecret } from "../_shared/cronAuth.ts";
 import { validarCorpoDeTelemetria } from "../_shared/queryTelemetryRules.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
 import {
   campo as campoInvalido,
   resolverVersaoDeContrato,
@@ -10,6 +9,7 @@ import {
   respostaDeJsonInvalido,
   respostaDeVersaoNaoSuportada,
 } from "../_shared/contractError.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { decidirAcessoPorVinculo, TELEMETRIA_JANELA_SEGUNDOS, TELEMETRIA_MAX_POR_JANELA } from "./acesso.ts";
 
 /**
@@ -128,7 +128,6 @@ export async function handler(req: Request): Promise<Response> {
     headers: { ...cors, "Content-Type": "application/json" },
   });
 }
-
 // So sobe o servidor quando este arquivo e o entrypoint: o teste de contrato
 // importa o modulo e nao pode abrir porta.
 if (import.meta.main) {

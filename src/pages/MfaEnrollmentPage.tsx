@@ -11,7 +11,7 @@ import { ShieldCheck } from 'lucide-react';
 export default function MfaEnrollmentPage() {
   return (
     <MainLayout>
-      <main className="mx-auto max-w-2xl space-y-6 p-4 sm:p-6">
+      <div className="mx-auto max-w-2xl space-y-6 p-4 sm:p-6">
         <Card className="border-primary/40">
           <CardHeader>
             {/* A.18.38: a tela nao tinha h1 — leitor de tela nao anunciava o
@@ -28,7 +28,7 @@ export default function MfaEnrollmentPage() {
             <TwoFactorSetup />
           </CardContent>
         </Card>
-      </main>
+      </div>
     </MainLayout>
   );
 }

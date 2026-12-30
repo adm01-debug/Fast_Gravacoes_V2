@@ -41,15 +41,23 @@ test.describe('Status do sistema', () => {
     await expect(page.locator('h1, h2, h3').first()).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(/acesso negado|sem permiss/i).first()).toBeHidden();
 
+    // A.22b.17: antes tudo ficava dentro de `if (periodButtons.first().isVisible())`
+    // e não havia `else` — se o seletor de período sumisse o teste passava sem
+    // validar nada. Os dois cards (CronHealthHistoryCard `PERIODS=[7,30,90]` e
+    // CronP95TrendCard `PERIODS=[30,90,365]`) sempre renderizam os botões, então
+    // a ausência é falha.
+    //
+    // 2 seletores independentes: cada um tem seu "30d" — sem .first() o locator
+    // resolve 2 elementos e estoura "strict mode violation".
     const periodButtons = page.getByRole('button').filter({ hasText: /\d+d/ });
-    if (await periodButtons.first().isVisible({ timeout: 3000 }).catch(() => false)) {
-      // /admin/monitoring tem 2 seletores de período independentes
-      // (CronHealthHistoryCard e CronP95TrendCard), cada um com seu botão
-      // "30d" — sem .first() o locator resolve a 2 elementos e
-      // isVisible()/click() estouram "strict mode violation".
-      const btn30 = periodButtons.filter({ hasText: '30d' }).first();
-      if (await btn30.isVisible()) await btn30.click();
-      await expect(periodButtons.first()).toBeVisible();
-    }
+    await expect(periodButtons.first()).toBeVisible({ timeout: 10_000 });
+
+    const btn30 = periodButtons.filter({ hasText: '30d' }).first();
+    await expect(btn30).toBeVisible({ timeout: 5_000 });
+    await btn30.click();
+    // O clique tem de mudar o período ativo: o botão "30d" fica marcado como
+    // pressionado/selecionado. Antes não se verificava nada após o clique.
+    await expect(periodButtons.first()).toBeVisible();
+    await expect(btn30).toHaveAttribute('aria-pressed', /true/i);
   });
 });
