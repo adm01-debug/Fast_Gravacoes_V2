@@ -15,11 +15,8 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: { rpc: (...args: unknown[]) => rpcMock(...args) },
 }));
 
-vi.mock('./useJobs', () => ({
+vi.mock('../index', () => ({
   useJobs: () => ({ data: fx.jobs }),
-}));
-
-vi.mock('./useTechniques', () => ({
   useTechniques: () => ({ data: fx.techniques }),
 }));
 
