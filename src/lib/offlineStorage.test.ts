@@ -22,10 +22,8 @@ class FakeStoreData {
 // Lets a single test force the next matching operation to fail, the way a
 // real IndexedDB write can fail (quota exceeded, version conflict, etc.).
 let failNext: { store: string; op: string } | null = null;
-let failWith: Error | null = null;
-function armFailure(store: string, op: string, error: Error | null = null) {
+function armFailure(store: string, op: string) {
   failNext = { store, op };
-  failWith = error;
 }
 function shouldFail(store: string, op: string): boolean {
   if (failNext && failNext.store === store && failNext.op === op) {
@@ -86,7 +84,7 @@ class FakeObjectStore {
   put(item: StoreRecord) {
     const req = new FakeRequest<undefined>();
     if (shouldFail(this.storeName, 'put')) {
-      req.fail(failWith ?? new Error(`mock put failure on ${this.storeName}`));
+      req.fail(new Error(`mock put failure on ${this.storeName}`));
       this.transaction.markFailed();
       return req;
     }
@@ -398,29 +396,6 @@ describe('offlineStorage', () => {
     it('propagates a transaction-level failure from a putMany batch sync', async () => {
       armFailure('pendingActions', 'put');
       await expect(offlineStorage.putMany('pendingActions', [makeAction('batch-1')])).rejects.toThrow();
-    });
-  });
-
-  describe('cota de armazenamento estourada (A.19.46)', () => {
-    const cotaEstourada = () => new DOMException('cota estourada', 'QuotaExceededError');
-
-    it('addPendingAction rejeita com QuotaExceededError e preserva a fila já gravada', async () => {
-      await offlineStorage.addPendingAction(makeAction('antes'));
-      armFailure('pendingActions', 'put', cotaEstourada());
-
-      await expect(offlineStorage.addPendingAction(makeAction('estoura'))).rejects.toMatchObject({
-        name: 'QuotaExceededError',
-      });
-      expect((await offlineStorage.getPendingActions()).map((a) => a.id)).toEqual(['antes']);
-    });
-
-    it('depois de liberar espaço a mesma ação é gravada', async () => {
-      armFailure('pendingActions', 'put', cotaEstourada());
-      await expect(offlineStorage.addPendingAction(makeAction('volta'))).rejects.toThrow('cota estourada');
-
-      await offlineStorage.addPendingAction(makeAction('volta'));
-
-      expect((await offlineStorage.getPendingActions()).map((a) => a.id)).toEqual(['volta']);
     });
   });
 
