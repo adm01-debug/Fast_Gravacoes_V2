@@ -125,36 +125,6 @@ export function useDebouncedCallback<T extends (...args: unknown[]) => unknown>(
 // Note: useThrottle hooks are exported from src/hooks/useThrottle.ts
 // Use the canonical import: import { useThrottle, useThrottleCallback } from '@/hooks/useThrottle';
 
-/** Internal: debounces and exposes whether the value is still settling. */
-function useDebounceWithLoading<T>(
-  value: T,
-  delay: number
-): { debouncedValue: T; isDebouncing: boolean } {
-  const [debouncedValue, setDebouncedValue] = useState<T>(value);
-  const [isDebouncing, setIsDebouncing] = useState(false);
-  const isFirstRender = useRef(true);
-
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-
-    setIsDebouncing(true);
-
-    const timer = setTimeout(() => {
-      setDebouncedValue(value);
-      setIsDebouncing(false);
-    }, delay);
-
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [value, delay]);
-
-  return { debouncedValue, isDebouncing };
-}
-
 /**
  * useSearchDebounce - Specialized debounce for search inputs
  * Includes minimum character requirement and loading state
@@ -189,10 +159,24 @@ export function useSearchDebounce(
     [value, trimValue]
   );
 
-  const { debouncedValue, isDebouncing } = useDebounceWithLoading(
-    processedValue,
-    delay
-  );
+  const [debouncedValue, setDebouncedValue] = useState(processedValue);
+  const [isDebouncing, setIsDebouncing] = useState(false);
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
+    setIsDebouncing(true);
+    const timer = setTimeout(() => {
+      setDebouncedValue(processedValue);
+      setIsDebouncing(false);
+    }, delay);
+
+    return () => clearTimeout(timer);
+  }, [processedValue, delay]);
 
   const isValid = processedValue.length >= minLength;
   const isEmpty = processedValue.length === 0;
