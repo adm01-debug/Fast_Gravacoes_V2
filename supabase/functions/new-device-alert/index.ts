@@ -1,21 +1,10 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { Resend } from 'https://esm.sh/resend@2.0.0';
 
-const ALLOWED_ORIGINS = [
-  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
-  'https://xxroejpvloldkmqdydar.lovableproject.com',
-].filter(Boolean);
-
-function getCorsHeaders(req: Request): Record<string, string> {
-  const origin = req.headers.get('origin') || '';
-  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key, x-webhook-signature, x-forwarded-for, x-real-ip',
-    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
-    'Vary': 'Origin',
-  };
-}
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
 
 interface DeviceInfo {
   user_id: string;
@@ -31,54 +20,26 @@ interface DeviceInfo {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: getCorsHeaders(req) });
+    return new Response(null, { headers: corsHeaders });
   }
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-
-    const authHeader = req.headers.get('authorization');
-    if (!authHeader?.startsWith('Bearer ')) {
-      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-    const userClient = createClient(supabaseUrl, anonKey);
-    const { data: { user }, error: authError } = await userClient.auth.getUser(
-      authHeader.replace('Bearer ', '')
-    );
-    if (authError || !user) {
-      return new Response(JSON.stringify({ error: 'Token inválido' }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-
     const resendApiKey = Deno.env.get('RESEND_API_KEY');
-
+    
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const deviceInfo: DeviceInfo = await req.json();
-
-    // Reject if body claims a different user than the authenticated principal
-    if (deviceInfo.user_id !== user.id) {
-      return new Response(JSON.stringify({ error: 'Forbidden' }), {
-        status: 403,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
-    }
-
-    console.log('Checking device for user:', user.id);
+    
+    console.log('Checking device for user:', deviceInfo.user_id);
     console.log('Device fingerprint:', deviceInfo.device_fingerprint);
 
     // Verificar se o dispositivo já existe
     const { data: existingDevice, error: deviceError } = await supabase
       .from('user_devices')
       .select('*')
-      .eq('user_id', user.id)
+      .eq('user_id', deviceInfo.user_id)
       .eq('device_fingerprint', deviceInfo.device_fingerprint)
       .maybeSingle();
 
@@ -117,7 +78,7 @@ Deno.serve(async (req) => {
       const { data: newDevice, error: insertError } = await supabase
         .from('user_devices')
         .insert({
-          user_id: user.id,
+          user_id: deviceInfo.user_id,
           device_fingerprint: deviceInfo.device_fingerprint,
           ip_address: deviceInfo.ip_address,
           user_agent: deviceInfo.user_agent,
@@ -140,7 +101,7 @@ Deno.serve(async (req) => {
       const { error: alertError } = await supabase
         .from('new_device_alerts')
         .insert({
-          user_id: user.id,
+          user_id: deviceInfo.user_id,
           device_id: deviceId,
           ip_address: deviceInfo.ip_address,
           user_agent: deviceInfo.user_agent
@@ -151,14 +112,14 @@ Deno.serve(async (req) => {
       }
 
       // Enviar email de alerta
-      if (resendApiKey && user.email) {
+      if (resendApiKey && deviceInfo.user_email) {
         try {
           const resend = new Resend(resendApiKey);
-
+          
           const browserInfo = deviceInfo.browser_name || 'Navegador desconhecido';
           const osInfo = deviceInfo.os_name || 'Sistema operacional desconhecido';
           const deviceTypeInfo = deviceInfo.device_type || 'desktop';
-          const loginTime = new Date().toLocaleString('pt-BR', {
+          const loginTime = new Date().toLocaleString('pt-BR', { 
             timeZone: 'America/Sao_Paulo',
             dateStyle: 'full',
             timeStyle: 'medium'
@@ -166,7 +127,7 @@ Deno.serve(async (req) => {
 
           const emailResponse = await resend.emails.send({
             from: 'Segurança <onboarding@resend.dev>',
-            to: [user.email],
+            to: [deviceInfo.user_email],
             subject: '⚠️ Novo dispositivo detectado na sua conta',
             html: `
               <!DOCTYPE html>
@@ -249,12 +210,12 @@ Deno.serve(async (req) => {
           // Atualizar alerta com status do email
           await supabase
             .from('new_device_alerts')
-            .update({
-              email_sent: true,
-              email_sent_at: now
+            .update({ 
+              email_sent: true, 
+              email_sent_at: now 
             })
             .eq('device_id', deviceId)
-            .eq('user_id', user.id);
+            .eq('user_id', deviceInfo.user_id);
 
         } catch (emailError) {
           console.error('Error sending alert email:', emailError);
@@ -267,7 +228,7 @@ Deno.serve(async (req) => {
         const osInfo = deviceInfo.os_name || 'Sistema desconhecido';
         
         const pushPayload = {
-          user_id: user.id,
+          user_id: deviceInfo.user_id,
           title: '🔐 Novo Dispositivo Detectado',
           body: `Login detectado de ${browserInfo} em ${osInfo}. IP: ${deviceInfo.ip_address || 'desconhecido'}`,
           data: { 
@@ -304,7 +265,7 @@ Deno.serve(async (req) => {
         device_id: deviceId
       }),
       { 
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, 
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, 
         status: 200 
       }
     );
@@ -315,7 +276,7 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify({ error: message }),
       { 
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }, 
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }, 
         status: 500 
       }
     );

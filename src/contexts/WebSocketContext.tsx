@@ -1,22 +1,12 @@
-import { createContext, useContext, useEffect, useState, useCallback, useMemo, ReactNode, useRef } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
 type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'error';
 
-interface SubscribeOptions {
-  table: string;
-  event?: 'INSERT' | 'UPDATE' | 'DELETE' | '*';
-  filter?: string;
-}
-
 interface WebSocketContextType {
   status: ConnectionStatus;
-  subscribe: (
-    channelName: string,
-    options: SubscribeOptions,
-    callback: (payload: Record<string, unknown>) => void,
-  ) => () => void;
+  subscribe: (channelName: string, callback: (payload: Record<string, unknown>) => void) => () => void;
 }
 
 const WebSocketContext = createContext<WebSocketContextType | undefined>(undefined);
@@ -40,28 +30,12 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Requires an explicit table to avoid wildcard subscriptions that flood the
-  // client with unrelated changes (and would otherwise leak data from any
-  // public table the RLS allows the user to read).
-  const subscribe = useCallback((
-    channelName: string,
-    options: SubscribeOptions,
-    callback: (payload: Record<string, unknown>) => void,
-  ) => {
+  const subscribe = useCallback((channelName: string, callback: (payload: Record<string, unknown>) => void) => {
     const channel = supabase
       .channel(channelName)
-      .on(
-        'postgres_changes',
-        {
-          event: options.event ?? '*',
-          schema: 'public',
-          table: options.table,
-          ...(options.filter ? { filter: options.filter } : {}),
-        },
-        (payload: Record<string, unknown>) => {
-          callback(payload);
-        },
-      )
+      .on('postgres_changes', { event: '*', schema: 'public' }, (payload) => {
+        callback(payload as unknown as Record<string, unknown>);
+      })
       .subscribe();
 
     channelsRef.current.set(channelName, channel);
@@ -72,10 +46,8 @@ export function WebSocketProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const value = useMemo(() => ({ status, subscribe }), [status, subscribe]);
-
   return (
-    <WebSocketContext.Provider value={value}>
+    <WebSocketContext.Provider value={{ status, subscribe }}>
       {children}
     </WebSocketContext.Provider>
   );
