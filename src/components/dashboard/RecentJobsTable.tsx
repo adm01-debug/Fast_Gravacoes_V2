@@ -96,7 +96,10 @@ function RecentJobsTableComponent() {
 
       await jobsService.updateStatus(jobId, newStatus as JobStatus, motivo);
 
-      toast.success(t('jobs.statusUpdated', { status: newStatus }));
+      // Traduzir aqui: com o codigo cru (production), o usuario lia o status
+      // em ingles tecnico mesmo com o app em portugues.
+      const statusLabel = t(`jobs.statuses.${newStatus}`, { defaultValue: newStatus });
+      toast.success(t('jobs.statusUpdated', { status: statusLabel }));
       refetchAll();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t('common.error'));

@@ -12,11 +12,38 @@ vi.mock('@/integrations/supabase/client', () => ({
 const mockFrom = supabase.from as ReturnType<typeof vi.fn>;
 
 function mockSupabaseResult(data: Array<{ permission: string }> | string[] | null, error: unknown = null) {
+  // A.17.3: a consulta encadeia dois eq (role e is_granted); o mock precisa
+  // devolver a propria cadeia e resolver no await, como o PostgREST.
   const chainMock = {
     select: vi.fn().mockReturnThis(),
-    eq: vi.fn().mockResolvedValue({ data, error }),
+    eq: vi.fn().mockReturnThis(),
+    then: (resolve: (value: { data: unknown; error: unknown }) => unknown) =>
+      Promise.resolve({ data, error }).then(resolve),
   };
   mockFrom.mockReturnValue(chainMock as never);
+}
+
+/**
+ * Cliente falso que respeita o filtro is_granted, como o PostgREST: linha com
+ * is_granted=false nao volta na consulta.
+ */
+function mockSupabaseRespeitandoGrant(rows: Array<{ permission: string; is_granted?: boolean }>) {
+  const filtros: Record<string, unknown> = {};
+  const chain: Record<string, unknown> = {
+    select: () => chain,
+    eq: (coluna: string, valor: unknown) => {
+      filtros[coluna] = valor;
+      return chain;
+    },
+    then: (resolve: (value: unknown) => unknown) => {
+      const data = rows
+        .filter((linha) => filtros.is_granted === undefined || (linha.is_granted ?? true) === filtros.is_granted)
+        .map((linha) => ({ permission: linha.permission }));
+      return Promise.resolve({ data, error: null }).then(resolve);
+    },
+  };
+  mockFrom.mockReturnValue(chain as never);
+  return filtros;
 }
 
 function mockUseAuth(overrides: Record<string, unknown> = {}) {
@@ -116,6 +143,28 @@ describe('useRBAC - permissoes do banco (F-007)', () => {
   });
 });
 
+describe('useRBAC - permissao revogada (A.17.3)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('permissao com is_granted=false nao vale, mesmo presente no banco', async () => {
+    (useAuth as ReturnType<typeof vi.fn>).mockReturnValue(mockUseAuth());
+    mockSupabaseRespeitandoGrant([
+      { permission: 'jobs:read', is_granted: false },
+      { permission: 'jobs:create', is_granted: true },
+    ]);
+
+    const { result } = renderHook(() => useRBAC());
+
+    await waitFor(() => {
+      expect(result.current.isPermissionLoading).toBe(false);
+    });
+    expect(result.current.hasPermission('jobs:read')).toBe(false);
+    expect(result.current.hasPermission('jobs:create')).toBe(true);
+  });
+});
+
 describe('useRBAC - fetch condicional (F-007 threads rodada 2)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -139,9 +188,10 @@ describe('useRBAC - fetch condicional (F-007 threads rodada 2)', () => {
     const pending = new Promise((resolve) => {
       resolveFetch = resolve;
     });
+    // Dois eq encadeados (role e is_granted) antes de resolver.
     const chainMock = {
       select: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockReturnValue(pending),
+      eq: vi.fn(() => ({ eq: () => pending })),
     };
     (mockFrom as ReturnType<typeof vi.fn>).mockReturnValue(chainMock as never);
 
