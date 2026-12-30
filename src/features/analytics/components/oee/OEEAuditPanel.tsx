@@ -1,5 +1,4 @@
-import { Suspense } from 'react';
-import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { lazy, Suspense } from 'react';
 import { Calculator, Award, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,7 +14,7 @@ import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import { INDUSTRY_BENCHMARKS, type BenchmarkConfig } from '@/features/analytics/constants/oee';
 import type { OEEData } from '@/features/production/hooks/useOEE';
 
-const OEECalculationAudit = lazyWithRetry(() => import('@/features/analytics/components/oee/OEECalculationAudit').then(m => ({ default: m.OEECalculationAudit })));
+const OEECalculationAudit = lazy(() => import('@/features/analytics/components/oee/OEECalculationAudit').then(m => ({ default: m.OEECalculationAudit })));
 
 interface OEEAuditPanelProps {
   data: OEEData;
@@ -130,7 +129,7 @@ export function OEEAuditPanel({ data, machineId, industryBenchmark, onBenchmarkC
                     )}>
                       {(data.overallOEE - currentBenchmark.target).toFixed(1)}%
                     </p>
-                    <p className="text-[11px] font-bold uppercase text-muted-foreground">{data.overallOEE >= currentBenchmark.target ? 'Acima da Média' : 'Abaixo da Média'}</p>
+                    <p className="text-[9px] font-bold uppercase text-muted-foreground">{data.overallOEE >= currentBenchmark.target ? 'Acima da Média' : 'Abaixo da Média'}</p>
                   </div>
                 </div>
               </div>
