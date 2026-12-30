@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
+import type { TablesUpdate } from '@/integrations/supabase/types';
 import { logger } from '@/lib/logger';
+import { toast } from 'sonner';
 
 interface PendingAction {
   id: string;
@@ -11,10 +12,14 @@ interface PendingAction {
   retryCount: number;
 }
 
+type CachedJob = Record<string, unknown> & { id: string };
+type CachedMachine = Record<string, unknown> & { id: string };
+type CachedTechnique = Record<string, unknown> & { id: string };
+
 interface CachedData {
-  jobs: any[];
-  machines: any[];
-  techniques: any[];
+  jobs: CachedJob[];
+  machines: CachedMachine[];
+  techniques: CachedTechnique[];
   lastSyncedAt: string | null;
 }
 
@@ -40,7 +45,7 @@ export function useOfflineSync() {
         setPendingActions(JSON.parse(stored));
       }
     } catch (error) {
-      logger.warn('Failed to parse pending actions from localStorage', error, 'useOfflineSync');
+      logger.warn('Falha ao carregar ações offline do localStorage', error, 'useOfflineSync');
       localStorage.removeItem(STORAGE_KEYS.PENDING_ACTIONS);
     }
   }, []);
@@ -57,7 +62,7 @@ export function useOfflineSync() {
         }
       }
     } catch (error) {
-      logger.warn('Failed to parse cached data from localStorage', error, 'useOfflineSync');
+      logger.warn('Falha ao carregar dados em cache do localStorage', error, 'useOfflineSync');
       localStorage.removeItem(STORAGE_KEYS.CACHED_DATA);
     }
   }, []);
@@ -67,7 +72,7 @@ export function useOfflineSync() {
     try {
       localStorage.setItem(STORAGE_KEYS.PENDING_ACTIONS, JSON.stringify(pendingActions));
     } catch (error) {
-      logger.error('Failed to persist pending actions (quota exceeded?)', error, 'useOfflineSync');
+      logger.error('Falha ao salvar ações offline (quota excedida?)', error, 'useOfflineSync');
     }
   }, [pendingActions]);
 
@@ -128,7 +133,7 @@ export function useOfflineSync() {
       localStorage.setItem(STORAGE_KEYS.CACHED_DATA, JSON.stringify(newCachedData));
 
     } catch (error) {
-      logger.error('Failed to cache data for offline use', error, 'useOfflineSync');
+      logger.error('Falha ao armazenar dados em cache offline', error, 'useOfflineSync');
     }
   }, [isOnline]);
 
@@ -159,7 +164,7 @@ export function useOfflineSync() {
     try {
       switch (action.type) {
         case 'update_job': {
-          const { jobId, updates } = action.payload as { jobId: string; updates: Record<string, unknown> };
+          const { jobId, updates } = action.payload as { jobId: string; updates: TablesUpdate<'jobs'> };
           const { error } = await supabase
             .from('jobs')
             .update(updates)
@@ -269,7 +274,7 @@ export function useOfflineSync() {
   // Update job offline (for operators)
   const updateJobOffline = useCallback((
     jobId: string,
-    updates: Record<string, unknown>
+    updates: TablesUpdate<'jobs'>
   ) => {
     if (isOnline) {
       // If online, update directly
@@ -280,7 +285,7 @@ export function useOfflineSync() {
 
       // Update local cache
       if (cachedData) {
-        const updatedJobs = cachedData.jobs.map((job: any) => {
+        const updatedJobs = cachedData.jobs.map((job) => {
           const jobObj = job as { id: string };
           if (jobObj.id === jobId) {
             return { ...jobObj, ...updates };
@@ -328,7 +333,7 @@ export function useOfflineSync() {
 
       // Update local cache
       if (cachedData) {
-        const updatedJobs = cachedData.jobs.map((job: any) => {
+        const updatedJobs = cachedData.jobs.map((job) => {
           const jobObj = job as { id: string };
           if (jobObj.id === jobId) {
             return {
