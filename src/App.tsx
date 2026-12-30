@@ -16,8 +16,11 @@ import { PageTransition } from "@/components/layout/PageTransition";
 import { NavigationListener } from "@/components/navigation/NavigationListener";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
 import { ProductDesignProvider } from "@/components/design-system/ProductDesignProvider";
+import { CelebrationProvider } from "@/components/ui/celebration";
+import { FeedbackProvider } from "@/components/feedback/FeedbackProvider";
 import { PushNotificationPrompt } from "@/components/notifications/PushNotificationPrompt";
 import { useRoutePrefetch } from "@/hooks/useRoutePrefetch";
+import { NetworkStatusProvider } from "@/hooks/useNetworkStatus";
 import {
   DashboardPageSkeleton,
   CalendarPageSkeleton,
@@ -67,6 +70,7 @@ const SecurityDashboard = lazy(() => import("./pages/SecurityDashboard"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
 const ResetPasswordPage = lazy(() => import("./pages/ResetPasswordPage"));
 const InstallAppPage = lazy(() => import("./pages/InstallAppPage"));
+const KioskPage = lazy(() => import("./pages/KioskPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -405,6 +409,13 @@ function AnimatedRoutes() {
             </Suspense>
           </PageTransition>
         } />
+        <Route path="/kiosk" element={
+          <ProtectedRoute>
+            <Suspense fallback={<DashboardPageSkeleton />}>
+              <KioskPage />
+            </Suspense>
+          </ProtectedRoute>
+        } />
         <Route path="*" element={
           <PageTransition>
             <Suspense fallback={<AuthPageSkeleton />}>
@@ -429,20 +440,25 @@ const App = () => (
             <ReauthProvider>
               <SessionManager>
                 <OfflineSyncProvider>
-                  <EfficiencyNotificationProvider>
-                    <RealtimeNotificationsProvider>
-                      <ProductDesignProvider
-                        enableOnboarding={true}
-                        enableCommandPalette={true}
-                        enableKeyboardShortcuts={true}
-                        enableToastWithUndo={true}
-                      >
-                        <AnimatedRoutes />
-                        <PushNotificationPrompt delay={15000} />
-                        <AnimatedRoutes />
-                      </ProductDesignProvider>
-                    </RealtimeNotificationsProvider>
-                  </EfficiencyNotificationProvider>
+                  <NetworkStatusProvider>
+                    <EfficiencyNotificationProvider>
+                      <RealtimeNotificationsProvider>
+                        <ProductDesignProvider
+                          enableOnboarding={true}
+                          enableCommandPalette={true}
+                          enableKeyboardShortcuts={true}
+                          enableToastWithUndo={true}
+                        >
+                          <CelebrationProvider>
+                            <FeedbackProvider>
+                              <AnimatedRoutes />
+                              <PushNotificationPrompt delay={15000} />
+                            </FeedbackProvider>
+                          </CelebrationProvider>
+                        </ProductDesignProvider>
+                      </RealtimeNotificationsProvider>
+                    </EfficiencyNotificationProvider>
+                  </NetworkStatusProvider>
                 </OfflineSyncProvider>
               </SessionManager>
             </ReauthProvider>

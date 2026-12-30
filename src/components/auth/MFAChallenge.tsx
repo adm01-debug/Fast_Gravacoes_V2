@@ -44,9 +44,10 @@ export function MFAChallenge({ factorId, onSuccess, onCancel }: MFAChallengeProp
       if (verifyError) throw verifyError;
 
       onSuccess();
-    } catch (error: any) {
-      console.error('MFA verification error:', error);
-      toast.error(error.message || 'Código inválido');
+    } catch (error) {
+      if (import.meta.env.DEV) console.error('MFA verification error:', error);
+      const message = error instanceof Error ? error.message : 'Código inválido';
+      toast.error(message);
     } finally {
       setIsVerifying(false);
     }
