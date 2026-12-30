@@ -34,7 +34,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | check-login-lockout | frontend (pré-login) | `authService.ts` | `lockoutRequestSchema` |
 | cleanup-security-logs | pg_cron **(painel — não versionado)** | — | própria |
 | create-operator | frontend (admin, AAL2) | `src/` | zod via `_shared` |
-| cron-alert-email | pg_cron (`20261126120000` → `cron-alert-email-every-30min`) | — | própria |
+| cron-alert-email | pg_cron **(painel — não versionado)** | — | própria |
 | cron-cleanup | pg_cron **(painel — não versionado)** | — | própria |
 | csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | zod própria (strip) |
 | daily-maintenance-summary | frontend + pg_cron (painel) | `src/` | própria |
@@ -42,9 +42,9 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | excel-export | **órfã** — frontend usa `src/lib/excelExport.ts` (geração client-side); esta function não tem chamador | — | própria |
 | external-db-bridge | **órfã** — ponte SQL genérica, sem chamador em `src/`; provável uso por ERP/script externo. Confirmar antes de remover. | — | `_shared` |
 | health-check | interno (`health-monitor`) + monitoramento externo | `health-monitor/index.ts` | n/a (GET stub) |
-| health-monitor | pg_cron versionado `health-monitor-every-5min` (`20261126120000`) — a cada 5 min | — | própria |
+| health-monitor | pg_cron **(painel — não versionado; README histórico diz */5min)** | — | própria |
 | image-optimizer | nenhum — stub 501 por design | — | n/a |
-| metrics-collector | pg_cron versionado `metrics-collector-every-5min` (`20261126120000`) — a cada 5 min; tela em `SystemMetricsCard` | `src/features/admin/hooks/useSystemMetrics.ts` | própria |
+| metrics-collector | pg_cron **(painel — não versionado)** | — | própria |
 | ml-predictions | frontend | `src/` | `_shared` |
 | new-device-alert | frontend (pós-login) | `src/` | própria |
 | pdf-generator | frontend | `src/` | própria |
@@ -65,15 +65,11 @@ Versionados em `supabase/migrations/`:
 - `rollup-cron-p95-daily` (`20260726161334`) — SQL interno, sem function.
 - `auto-promote-jobs-fallback` (`20260512110942`, reagendado com URL corrigida
   em `20261001143100`) — */5min → `auto-promote-jobs`.
-- `health-monitor-every-5min`, `metrics-collector-every-5min` e
-  `cron-alert-email-every-30min` (`20261126120000`) — o comando do job chama
-  `app_private.functions_base_url()` e o secret é lido de
-  `app_private.runtime_config` **na execução**, não no agendamento: nem a
-  rotação de `CRON_SECRET` nem a troca de host exigem reagendar.
 - `purge-old-logs-daily` (`20261002130000`) — diário → `purge_old_logs()` (SQL).
 
-**Os demais crons (backup-scheduler, cron-cleanup, cleanup-security-logs,
-security-alert, send-email-report, tpm-notifications, daily-maintenance-summary,
+**Todos os demais crons (backup-scheduler, health-monitor, metrics-collector,
+cron-alert-email, cron-cleanup, cleanup-security-logs, security-alert,
+send-email-report, tpm-notifications, daily-maintenance-summary,
 calculate-rankings, calculate-inventory-intelligence) vivem só no painel do
 Supabase.** Não há fonte de verdade versionada — documentar schedules aqui ou
 migrá-los para `cron.schedule` em migrations futuras.
@@ -89,9 +85,7 @@ migrá-los para `cron.schedule` em migrations futuras.
 
 Além dos triggers, pode haver db-webhooks equivalentes configurados no painel
 (deduplicar se houver envio duplo). Chamadas exigem header `x-cron-secret`
-**em todas** — `WEBHOOK_API_KEY` e `CRON_API_KEY` não existem no projeto e
-foram removidas do código (etapa 019): quem as lia recusava o próprio
-chamador. `validate-login-ip` idem: só o `CRON_SECRET`.
+(ou service-role/`WEBHOOK_API_KEY` no caso de `send-loss-risk-alert`).
 
 ## Órfãs — decisão documentada
 

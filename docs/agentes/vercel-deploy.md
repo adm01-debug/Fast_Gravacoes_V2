@@ -57,7 +57,7 @@ O código do front lê exatamente dois nomes obrigatórios (`src/integrations/su
   `createClient(url, undefined)` em silêncio (comentários em `ci.yml` e `deploy.yml`).
 
 Também lidas pelo código: `VITE_APP_ENV`, `VITE_SENTRY_DSN`, `VITE_ALERT_WEBHOOK_URL`,
-`VITE_VAPID_PUBLIC_KEY`, `VITE_E2E_TEST_HOOKS` (esta só no CI).
+`VITE_MASTER_API_DISPLAY_KEY`, `VITE_VAPID_PUBLIC_KEY`, `VITE_E2E_TEST_HOOKS` (esta só no CI).
 Server/edge (nunca `VITE_*`): `BITRIX24_*`, `RESEND_API_KEY`, `TWILIO_*`.
 
 Divergências reais entre templates e código, para não te enganarem:
@@ -66,7 +66,7 @@ Divergências reais entre templates e código, para não te enganarem:
   fallback hardcoded e **não está em nenhum arquivo de env nem em secret**.
 - Declaradas nos templates e **não lidas** em `src/`: `VITE_SUPABASE_PROJECT_ID`, `VITE_APP_DEBUG`,
   `VITE_GOOGLE_MAPS_API_KEY`, `VITE_GOOGLE_ANALYTICS_ID`.
-- `.gitignore:27-30` ignora `.env.production`/`.env.staging`; os modelos versionados são `.env.production.example`/`.env.staging.example` —
+- `.gitignore:27-30` ignora `.env.production`/`.env.staging` e manda usar `*.example`, que não existem —
   os dois arquivos versionados são templates sem valor real.
 
 ## Headers, CSP e SEO
