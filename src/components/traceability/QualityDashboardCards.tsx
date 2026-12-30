@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { CheckCircle, XCircle, AlertTriangle, BarChart3 } from 'lucide-react';
-import { LotQualityInspection } from '@/hooks/useTraceability';
+import { LotQualityInspection } from '@/features/inventory';
 
 interface QualityDashboardCardsProps {
   inspections: LotQualityInspection[];
@@ -36,13 +36,13 @@ export function QualityDashboardCards({ inspections }: QualityDashboardCardsProp
       <CardContent>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="text-center">
-            <div className="text-2xl font-bold text-emerald-500">{stats.approvalRate.toFixed(0)}%</div>
+            <div className="text-2xl font-bold text-success">{stats.approvalRate.toFixed(0)}%</div>
             <p className="text-xs text-muted-foreground">Taxa Aprovação</p>
             <Progress value={stats.approvalRate} className="mt-1 h-1.5" />
           </div>
           <div className="text-center">
             <div className="flex items-center justify-center gap-1">
-              <CheckCircle className="h-4 w-4 text-emerald-500" />
+              <CheckCircle className="h-4 w-4 text-success" />
               <span className="text-2xl font-bold">{stats.approved}</span>
             </div>
             <p className="text-xs text-muted-foreground">Aprovadas</p>
@@ -58,7 +58,7 @@ export function QualityDashboardCards({ inspections }: QualityDashboardCardsProp
             <div className="text-2xl font-bold text-orange-500">{stats.defectRate.toFixed(1)}%</div>
             <p className="text-xs text-muted-foreground">Taxa Defeitos</p>
             {stats.defectRate > 5 && (
-              <Badge variant="destructive" className="text-[9px] mt-1">
+              <Badge variant="destructive" className="text-[11px] mt-1">
                 <AlertTriangle className="h-2.5 w-2.5 mr-0.5" />
                 Alto
               </Badge>
