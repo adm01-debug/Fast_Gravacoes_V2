@@ -102,9 +102,6 @@ Uso e tamanho em `stats.md`.
 | public.error_logs | idx_error_logs_user_id | btree | user_id | não | sim |  |
 | public.feature_flags | feature_flags_name_key | btree | name | sim | sim |  |
 | public.feature_flags | feature_flags_pkey | btree | id | sim | sim |  |
-| public.first_piece_approvals | first_piece_approvals_job_idx | btree | job_id, registrado_em | não | sim |  |
-| public.first_piece_approvals | first_piece_approvals_pkey | btree | id | sim | sim |  |
-| public.first_piece_approvals | first_piece_approvals_uma_aprovada_por_job | btree | job_id | sim | sim | `(status = 'aprovada'::text)` |
 | public.gamification_rewards | gamification_rewards_pkey | btree | id | sim | sim |  |
 | public.geo_blocking_logs | geo_blocking_logs_pkey | btree | id | sim | sim |  |
 | public.geo_blocking_logs | idx_geo_blocking_logs_country | btree | country_code | não | sim |  |
@@ -139,12 +136,10 @@ Uso e tamanho em `stats.md`.
 | public.jobs | idx_jobs_scheduled_date_status | btree | scheduled_date, status | não | sim |  |
 | public.jobs | idx_jobs_shipment_id | btree | shipment_id | não | sim |  |
 | public.jobs | idx_jobs_status_machine | btree | status, machine_id | não | sim |  |
-| public.jobs | idx_jobs_status_priority_rank | btree | status, priority_rank, created_at | não | sim |  |
 | public.jobs | idx_jobs_status_scheduled | btree | status, scheduled_date | não | sim |  |
 | public.jobs | idx_jobs_status_sort_order | btree | status, sort_order | não | sim |  |
 | public.jobs | idx_jobs_status_technique_priority | btree | status, technique_id, priority, created_at | não | sim |  |
 | public.jobs | idx_jobs_status_updated_at | btree | status, updated_at | não | sim |  |
-| public.jobs | idx_jobs_technical_sheet_id | btree | technical_sheet_id | não | sim |  |
 | public.jobs | idx_jobs_technique_id | btree | technique_id | não | sim |  |
 | public.jobs | jobs_order_number_key | btree | order_number | sim | sim |  |
 | public.jobs | jobs_pkey | btree | id | sim | sim |  |
@@ -178,10 +173,6 @@ Uso e tamanho em `stats.md`.
 | public.machine_health_metrics | machine_health_metrics_pkey | btree | id | sim | sim |  |
 | public.machine_predictions | idx_machine_predictions_machine_id | btree | machine_id | não | sim |  |
 | public.machine_predictions | machine_predictions_pkey | btree | id | sim | sim |  |
-| public.machine_setting_profiles | idx_machine_setting_profiles_created_by | btree | created_by | não | sim |  |
-| public.machine_setting_profiles | idx_machine_setting_profiles_machine_id | btree | machine_id | não | sim |  |
-| public.machine_setting_profiles | idx_machine_setting_profiles_technique_id | btree | technique_id | não | sim |  |
-| public.machine_setting_profiles | machine_setting_profiles_pkey | btree | id | sim | sim |  |
 | public.machines | idx_machines_technique_id | btree | technique_id | não | sim |  |
 | public.machines | machines_code_key | btree | code | sim | sim |  |
 | public.machines | machines_pkey | btree | id | sim | sim |  |
@@ -261,8 +252,6 @@ Uso e tamanho em `stats.md`.
 | public.prediction_history | idx_prediction_history_prediction_id | btree | prediction_id | não | sim |  |
 | public.prediction_history | prediction_history_pkey | btree | id | sim | sim |  |
 | public.product_categories | product_categories_pkey | btree | id | sim | sim |  |
-| public.production_inks | idx_production_inks_created_by | btree | created_by | não | sim |  |
-| public.production_inks | production_inks_pkey | btree | id | sim | sim |  |
 | public.production_losses | idx_production_losses_job_id | btree | job_id | não | sim |  |
 | public.production_losses | idx_production_losses_operator_id | btree | operator_id | não | sim |  |
 | public.production_losses | production_losses_pkey | btree | id | sim | sim |  |
@@ -347,10 +336,6 @@ Uso e tamanho em `stats.md`.
 | public.technical_conversations | technical_conversations_pkey | btree | id | sim | sim |  |
 | public.technical_documents | idx_technical_documents_technical_sheet_id | btree | technical_sheet_id | não | sim |  |
 | public.technical_documents | technical_documents_pkey | btree | id | sim | sim |  |
-| public.technical_message_feedback | idx_technical_message_feedback_message | btree | message_id | não | sim |  |
-| public.technical_message_feedback | idx_technical_message_feedback_rating | btree | rating, created_at | não | sim |  |
-| public.technical_message_feedback | technical_message_feedback_pkey | btree | id | sim | sim |  |
-| public.technical_message_feedback | technical_message_feedback_um_voto_por_usuario | btree | message_id, user_id | sim | sim |  |
 | public.technical_messages | idx_technical_messages_conversation | btree | conversation_id | não | sim |  |
 | public.technical_messages | technical_messages_pkey | btree | id | sim | sim |  |
 | public.technical_sheet_audit | idx_technical_sheet_audit_technical_sheet_id | btree | technical_sheet_id | não | sim |  |
@@ -359,7 +344,6 @@ Uso e tamanho em `stats.md`.
 | public.technical_sheet_audit_logs | idx_technical_sheet_audit_logs_technical_sheet_id | btree | technical_sheet_id | não | sim |  |
 | public.technical_sheet_audit_logs | idx_technical_sheet_audit_logs_user_id | btree | user_id | não | sim |  |
 | public.technical_sheet_audit_logs | technical_sheet_audit_logs_pkey | btree | id | sim | sim |  |
-| public.technical_sheet_checklist_progress | technical_sheet_checklist_progress_pkey | btree | technical_sheet_id, user_id | sim | sim |  |
 | public.technical_sheet_favorites | idx_technical_sheet_favorites_technical_sheet_id | btree | technical_sheet_id | não | sim |  |
 | public.technical_sheet_favorites | technical_sheet_favorites_pkey | btree | id | sim | sim |  |
 | public.technical_sheet_favorites | technical_sheet_favorites_user_id_technical_sheet_id_key | btree | user_id, technical_sheet_id | sim | sim |  |
@@ -374,9 +358,6 @@ Uso e tamanho em `stats.md`.
 | public.technical_sheet_versions | idx_technical_sheet_versions_sheet_id | btree | sheet_id | não | sim |  |
 | public.technical_sheet_versions | technical_sheet_versions_pkey | btree | id | sim | sim |  |
 | public.technical_sheets | idx_technical_sheets_created_by | btree | created_by | não | sim |  |
-| public.technical_sheets | idx_technical_sheets_gifts_product_technique | btree | gifts_product_id, technique_id | não | sim | `(gifts_product_id IS NOT NULL)` |
-| public.technical_sheets | idx_technical_sheets_ink_id | btree | ink_id | não | sim |  |
-| public.technical_sheets | idx_technical_sheets_machine_setting_profile_id | btree | machine_setting_profile_id | não | sim |  |
 | public.technical_sheets | idx_technical_sheets_material_id | btree | material_id | não | sim |  |
 | public.technical_sheets | idx_technical_sheets_product_category_id | btree | product_category_id | não | sim |  |
 | public.technical_sheets | idx_technical_sheets_recommended_machine_id | btree | recommended_machine_id | não | sim |  |
@@ -397,11 +378,6 @@ Uso e tamanho em `stats.md`.
 | public.tpm_execution_parts | tpm_execution_parts_pkey | btree | id | sim | sim |  |
 | public.tpm_execution_supplies | idx_tpm_execution_supplies_execution_id | btree | execution_id | não | sim |  |
 | public.tpm_execution_supplies | tpm_execution_supplies_pkey | btree | id | sim | sim |  |
-| public.tpm_executions | idx_tpm_executions_machine_id | btree | machine_id | não | sim |  |
-| public.tpm_executions | idx_tpm_executions_schedule_id | btree | schedule_id | não | sim |  |
-| public.tpm_executions | idx_tpm_executions_technical_sheet_id | btree | technical_sheet_id | não | sim |  |
-| public.tpm_executions | idx_tpm_executions_technician_id | btree | technician_id | não | sim |  |
-| public.tpm_executions | tpm_executions_pkey | btree | id | sim | sim |  |
 | public.tpm_notification_logs | idx_tpm_notification_logs_machine_id | btree | machine_id | não | sim |  |
 | public.tpm_notification_logs | idx_tpm_notification_logs_user_id | btree | user_id | não | sim |  |
 | public.tpm_notification_logs | tpm_notification_logs_pkey | btree | id | sim | sim |  |

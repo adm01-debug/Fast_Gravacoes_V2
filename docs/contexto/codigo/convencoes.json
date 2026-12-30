@@ -6,24 +6,24 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (446)",
-   "src/features (177)",
+   "src/components (442)",
+   "src/features (174)",
    "src/pages (57)"
   ],
   "hooks": [
-   "src/features (142)",
-   "src/hooks (88)",
+   "src/features (140)",
+   "src/hooks (83)",
    "src/components (14)"
   ],
   "servicos_logica": [
-   "src/lib (75)",
+   "src/lib (69)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (639)",
+   "co-localizado (*.test) (532)",
    "outro (23)",
-   "tests/ (22)"
+   "tests/ (20)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -41,13 +41,13 @@
  "nomenclatura": {
   "componentes": "PascalCase (92%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (97%)",
+  "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
  "barrels_index": 23,
  "extensao_componentes": [
-  ".tsx (697)"
+  ".tsx (692)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(ui): barra inferior do tablet nao cobre mais o fim do conteudo (A.18.116) (#989)",
-   "feat(a11y): cabe?alho global antes das barras de a??es na ordem do DOM (A.18.88) (#983)",
-   "test(e2e): toda rota da varredura exige titulo de pagina (A.18.38) (#987)",
-   "feat(a11y): botao desabilitado se anuncia como ocupado (A.18.72/A.18.74) (#985)",
-   "chore(backlog): itens de menu e de abas na URL conferidos e fechados (#986)"
+   "test(seguranca): recupera as 2 guardas do realtime de IP bloqueado (#680)",
+   "fix(deps): npm e deno voltam a resolver o mesmo supabase-js e destravam o CI (#678)",
+   "fix(producao): checklist pre-producao restaura o rascunho ao reabrir a OS (#677)",
+   "fix(ci): deploy deixa de reprovar testes verdes por log pendente no teardown (#671)",
+   "fix(auth): redefinição de senha aceita prévias da equipe Vercel promo-brindes-2027 (#673)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

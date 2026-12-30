@@ -6,7 +6,7 @@
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
    "descricao": "Simulação de cenários do gerador: monta centenas de repositórios sintéticos (variantes de SQL, rotas, menus, edges, workflows, monorepo, Python, arquivos corrompidos, fuzz) e confere:",
-   "linhas": 174,
+   "linhas": 173,
    "env": [
     "A",
     "K",
@@ -26,7 +26,7 @@
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
    "descricao": "Gera o contexto de projeto para agentes de IA (padrão: inventario/ia/*). Zero dependências. Node >= 18. Genérico: funciona em qualquer repositório.",
-   "linhas": 1212,
+   "linhas": 1198,
    "env": [
     "AI_CONTEXT_DIR",
     "AI_CONTEXT_PUBLICACAO",
@@ -166,9 +166,7 @@
    "descricao": "* Gate de navegacao (etapa 299, achados NAV-01/NAV-03).",
    "linhas": 162,
    "env": [],
-   "npm_scripts": [
-    "quality:navigation"
-   ],
+   "npm_scripts": [],
    "workflows": [],
    "orfao": false
   },
@@ -238,9 +236,7 @@
    "descricao": "* Etapa 297 (AUT-01): trava a configuracao do link de recuperacao de senha.",
    "linhas": 108,
    "env": [],
-   "npm_scripts": [
-    "quality:auth-reset"
-   ],
+   "npm_scripts": [],
    "workflows": [],
    "orfao": false
   },
@@ -260,36 +256,30 @@
   {
    "arquivo": "scripts/ci/check-npm-pins.mjs",
    "descricao": "* Etapa 299: os imports `npm:` das Edge Functions apontavam para uma versao",
-   "linhas": 162,
+   "linhas": 159,
    "env": [],
-   "npm_scripts": [
-    "quality:npm-pins"
-   ],
+   "npm_scripts": [],
    "workflows": [],
    "orfao": false
   },
   {
    "arquivo": "scripts/ci/check-realtime-publication.mjs",
    "descricao": "* Etapa 298 (EST-01): trava a publicacao de tempo real.",
-   "linhas": 170,
+   "linhas": 162,
    "env": [
     "PG_URL",
     "SUPABASE_DB_URL"
    ],
-   "npm_scripts": [
-    "quality:realtime"
-   ],
+   "npm_scripts": [],
    "workflows": [],
    "orfao": false
   },
   {
    "arquivo": "scripts/ci/check-tracker.mjs",
    "descricao": "* Portão do tracker de execução (`docs/qa/05-PROGRESSO.md`).",
-   "linhas": 134,
+   "linhas": 126,
    "env": [],
-   "npm_scripts": [
-    "ci:tracker"
-   ],
+   "npm_scripts": [],
    "workflows": [],
    "orfao": false
   },
@@ -598,14 +588,13 @@
   {
    "arquivo": "scripts/rls-regression.mjs",
    "descricao": "* RLS regression gate — verifica, contra o Supabase de produção, que a",
-   "linhas": 344,
+   "linhas": 288,
    "env": [
     "RLS_AUDITOR_EMAIL",
     "RLS_AUDITOR_PASSWORD",
     "RLS_FOREIGN_USER_ID",
     "RLS_LOGIN_MAX_RETRY_DELAY_MS",
-    "RLS_LOGIN_RETRY_DELAY_MS",
-    "SUPABASE_SERVICE_ROLE_KEY"
+    "RLS_LOGIN_RETRY_DELAY_MS"
    ],
    "npm_scripts": [],
    "workflows": [

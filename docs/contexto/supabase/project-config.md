@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 3 |
+| branches | 1 |
 
 ```json
 {
@@ -20,28 +20,12 @@
   },
   "branches": [
     {
-      "git_branch": "copilot/fix-admin-policies-escrita-261217-1858",
-      "id": "42088f00-c9a5-426b-a82e-6fb094831feb",
-      "is_default": false,
-      "name": "copilot/fix-admin-policies-escrita-261217-1858",
-      "persistent": false,
-      "status": "FUNCTIONS_DEPLOYED"
-    },
-    {
-      "git_branch": "copilot/fix-at50-cron-http-sem-fila-261219-2200",
-      "id": "feef1805-f07b-46ee-8a53-7bdab62d5727",
-      "is_default": false,
-      "name": "copilot/fix-at50-cron-http-sem-fila-261219-2200",
-      "persistent": false,
-      "status": "FUNCTIONS_DEPLOYED"
-    },
-    {
       "git_branch": "main",
       "id": "3aca952e-8da7-4573-ba07-1d22e00b0772",
       "is_default": true,
       "name": "main",
       "persistent": false,
-      "status": "FUNCTIONS_DEPLOYED"
+      "status": "FUNCTIONS_FAILED"
     }
   ],
   "custom_hostname": null,
@@ -88,7 +72,7 @@
     "created_at": "2026-08-01T06:46:48.336957Z",
     "id": "uoujzvpecohinketylud",
     "name": "Fast_Gravacoes_V2",
-    "organization_id": "xrrhvlfxuodojrxnebjr",
+    "organization_id": "ociubxjrvookukkejdfm",
     "region": "ca-central-1",
     "status": "ACTIVE_HEALTHY"
   },
