@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
+import type { TablesUpdate } from '@/integrations/supabase/types';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   DndContext, DragOverlay, closestCorners,
   KeyboardSensor, PointerSensor, useSensor, useSensors,
@@ -12,7 +13,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/empty-state';
 import { DroppableColumn } from '@/components/kanban/DroppableColumn';
 import { DragOverlayCard } from '@/components/kanban/DragOverlayCard';
 import { KanbanMetricsBar } from '@/components/kanban/KanbanMetricsBar';
@@ -28,14 +28,14 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 // Breadcrumbs removed - handled by MainLayout
 import {
   Clock, Package, Calendar, Play, CheckCircle2,
-  AlertTriangle, RotateCcw, Pause, Command, Trash2} from 'lucide-react';
+  AlertTriangle, RotateCcw, Pause, Command, Trash2, ArrowRight,
+  Sparkles
+} from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
-// Etapa 180: a leitura em conjunto para em JOBS_LIST_LIMIT. Sem este aviso o
-// Kanban escondia OS excedentes como se fossem todas.
-import { JobsTruncationAlert } from '@/features/jobs/components/JobsTruncationAlert';
 import { DbJob } from '@/features/jobs';
-import { JobStatus, assertTransition, canTransition, jobsService } from '@/features/jobs';
+import { JobStatus, assertTransition, canTransition } from '@/features/jobs';
 import { useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 
@@ -64,40 +64,21 @@ export default function KanbanBoard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  // Deep link: /kanban?os=OS-123 abre o quadro ja filtrado pela OS lida no
-  // QR. Sem isso o operador que escaneia a etiqueta tinha que redigitar o
-  // numero no campo de busca para achar a mesma OS.
-  const [searchParams] = useSearchParams();
-  const orderFromUrl = searchParams.get('os') ?? '';
-
   // Filters (initialized from localStorage)
-  const [searchTerm, setSearchTerm] = useState(orderFromUrl);
-
-  // O parametro pode chegar depois de o componente montar (navegacao interna):
-  // ajusta no render, sem efeito, para nao piscar a lista inteira antes.
-  const [orderAplicada, setOrderAplicada] = useState(orderFromUrl);
-  if (orderFromUrl && orderFromUrl !== orderAplicada) {
-    setOrderAplicada(orderFromUrl);
-    setSearchTerm(orderFromUrl);
-  }
-  const safeGetItem = (key: string, fallback: string): string => {
-    try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
-  };
-  const [selectedTechnique, setSelectedTechnique] = useState(() => safeGetItem('kanban-filter-technique', 'all'));
-  const [selectedPriority, setSelectedPriority] = useState(() => safeGetItem('kanban-filter-priority', 'all'));
-  const [selectedMachine, setSelectedMachine] = useState(() => safeGetItem('kanban-filter-machine', 'all'));
-  const [viewMode, setViewMode] = useState<ViewMode>(() => safeGetItem('kanban-view-mode', 'expanded') as ViewMode);
-  const [swimlanesMode, setSwimlanesMode] = useState<SwimlanesMode>(() => safeGetItem('kanban-swimlanes-mode', 'none') as SwimlanesMode);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedTechnique, setSelectedTechnique] = useState(() => localStorage.getItem('kanban-filter-technique') || 'all');
+  const [selectedPriority, setSelectedPriority] = useState(() => localStorage.getItem('kanban-filter-priority') || 'all');
+  const [selectedMachine, setSelectedMachine] = useState(() => localStorage.getItem('kanban-filter-machine') || 'all');
+  const [viewMode, setViewMode] = useState<ViewMode>(() => (localStorage.getItem('kanban-view-mode') as ViewMode) || 'expanded');
+  const [swimlanesMode, setSwimlanesMode] = useState<SwimlanesMode>(() => (localStorage.getItem('kanban-swimlanes-mode') as SwimlanesMode) || 'none');
 
   // Persist filters on change
   useEffect(() => {
-    try {
-      localStorage.setItem('kanban-filter-technique', selectedTechnique);
-      localStorage.setItem('kanban-filter-priority', selectedPriority);
-      localStorage.setItem('kanban-filter-machine', selectedMachine);
-      localStorage.setItem('kanban-view-mode', viewMode);
-      localStorage.setItem('kanban-swimlanes-mode', swimlanesMode);
-    } catch { /* quota exceeded or private browsing */ }
+    localStorage.setItem('kanban-filter-technique', selectedTechnique);
+    localStorage.setItem('kanban-filter-priority', selectedPriority);
+    localStorage.setItem('kanban-filter-machine', selectedMachine);
+    localStorage.setItem('kanban-view-mode', viewMode);
+    localStorage.setItem('kanban-swimlanes-mode', swimlanesMode);
   }, [selectedTechnique, selectedPriority, selectedMachine, viewMode, swimlanesMode]);
 
   // Selection
@@ -110,7 +91,6 @@ export default function KanbanBoard() {
   const {
     jobs, techniques, machines,
     isLoading: isLoadingJobs, isLoadingTechniques,
-    error: schedulingError, refetchAll,
     getTechniqueById, getMachineById
   } = useSchedulingData();
 
@@ -175,6 +155,11 @@ export default function KanbanBoard() {
     const mapping = quickActionMap[action];
     if (!mapping) return;
 
+    const updateData: TablesUpdate<'jobs'> = {
+      status: mapping.status,
+      updated_at: new Date().toISOString(),
+    };
+
     const job = jobs.find(j => j.id === jobId);
     if (!job) return;
 
@@ -187,36 +172,33 @@ export default function KanbanBoard() {
       return;
     }
 
-    // Etapa 051: inicio, fim, operador e validacao de transicao sao
-    // carimbados por jobsService.updateStatus - as copias locais nao
-    // respeitavam a retomada nem atribuiam o operador.
-
-    try {
-      await jobsService.updateStatus(jobId, mapping.status, undefined, {
-        expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
-      });
-    } catch {
-      toast.error('Erro ao atualizar status');
-      return;
+    if (mapping.status === 'production' && !job.actual_start_time) {
+      updateData.actual_start_time = new Date().toISOString();
     }
-    toast.success(`Job movido para "${mapping.label}"`, {
-      action: {
-        label: 'Desfazer',
-        onClick: async () => {
-          if (!job) return;
-          try {
-            await jobsService.updateStatus(jobId, job.status as JobStatus, undefined, {
-              expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
-            });
-          } catch {
-            toast.error('Nao foi possivel desfazer: o job ja avancou');
-            return;
+    if (mapping.status === 'finished' && !job.actual_end_time) {
+      updateData.actual_end_time = new Date().toISOString();
+    }
+
+    const { error } = await supabase.from('jobs').update(updateData).eq('id', jobId);
+    if (error) {
+      toast.error('Erro ao atualizar status');
+    } else {
+      toast.success(`Job movido para "${mapping.label}"`, {
+        action: {
+          label: 'Desfazer',
+          onClick: async () => {
+            if (job) {
+              await supabase.from('jobs').update({
+                status: job.status,
+                updated_at: new Date().toISOString()
+              }).eq('id', jobId);
+              handleJobsUpdate();
+            }
           }
-          handleJobsUpdate();
         }
-      }
-    });
-    handleJobsUpdate();
+      });
+      handleJobsUpdate();
+    }
   }, [jobs, handleJobsUpdate]);
 
   // Bulk actions
@@ -227,66 +209,56 @@ export default function KanbanBoard() {
 
     if (action === 'move' && targetStatus) {
       // Validate all transitions before updating any
-      const invalid = selectedJobsList.filter(j => !canTransition(j.status as JobStatus, targetStatus as JobStatus));
+      const invalid = selectedJobsList.filter(j => !(canTransition as any)(j.status as JobStatus, targetStatus));
       if (invalid.length > 0) {
         toast.error(`${invalid.length} job(s) não podem ser movidos para "${targetStatus}" a partir do estado atual`);
         return;
       }
 
-      // Etapa 051: uma unica implementacao de carimbo (updateStatus).
+      const updateData: TablesUpdate<'jobs'> = {
+        status: targetStatus,
+        updated_at: new Date().toISOString()
+      };
+      if (targetStatus === 'production') updateData.actual_start_time = new Date().toISOString();
+      if (targetStatus === 'finished') updateData.actual_end_time = new Date().toISOString();
 
-      const results = await Promise.allSettled(selectedJobsList.map(j =>
-        jobsService.updateStatus(j.id, targetStatus as JobStatus, undefined, { expectedUpdatedAt: j.updated_at })));
-      const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
-      if (errors.length > 0) {
-        toast.error(`Erro ao mover jobs: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
+      try {
+        const updates = selectedJobsList.map(j => supabase.from('jobs').update(updateData).eq('id', j.id));
+        await Promise.all(updates);
+        toast.success(`${selectedJobs.size} jobs movidos para "${targetStatus}"`);
+      } catch {
+        toast.error('Erro ao mover jobs');
         return;
       }
-      const allColumns = [...statusColumns, ...exceptionStatuses];
-      const statusLabel = allColumns.find(c => c.status === targetStatus)?.label ?? targetStatus;
-      toast.success(`${selectedJobs.size} jobs movidos para "${statusLabel}"`);
       setSelectedJobs(new Set());
       handleJobsUpdate();
     } else if (action === 'rework') {
-      const invalid = selectedJobsList.filter(j => !canTransition(j.status as JobStatus, 'rework' as JobStatus));
+      const invalid = selectedJobsList.filter(j => !(canTransition as any)(j.status as JobStatus, 'rework'));
       if (invalid.length > 0) {
         toast.error(`${invalid.length} job(s) não podem ser enviados para Retrabalho a partir do estado atual`);
         return;
       }
-      const results = await Promise.allSettled(selectedJobsList.map(j =>
-        jobsService.updateStatus(j.id, 'rework' as JobStatus, undefined, { expectedUpdatedAt: j.updated_at })));
-      const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
-      if (errors.length > 0) {
-        toast.error(`Erro ao marcar retrabalho: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
+      try {
+        await Promise.all(selectedJobsList.map(j =>
+          supabase.from('jobs').update({ status: 'rework', updated_at: new Date().toISOString() }).eq('id', j.id)
+        ));
+        toast.success(`${selectedJobs.size} jobs marcados como Retrabalho`);
+      } catch {
+        toast.error('Erro ao mover jobs para retrabalho');
         return;
       }
-      toast.success(`${selectedJobs.size} jobs marcados como Retrabalho`);
       setSelectedJobs(new Set());
       handleJobsUpdate();
     } else if (action === 'delete') {
-      const ids = Array.from(selectedJobs);
       try {
-        // Uma unica operacao para o lote: o banco revalida status/contadores no
-        // proprio DELETE e devolve as linhas que realmente sairam, entao a tela
-        // nao anuncia exclusao que a policy ou a promocao automatica impediram.
-        const { deleted, refused } = await jobsService.deleteMany(ids);
-
-        if (deleted.length > 0) {
-          toast.success(`${deleted.length} jobs excluídos permanentemente`);
-          setSelectedJobs(new Set(refused.map(item => item.id)));
-          handleJobsUpdate();
-        }
-        if (refused.length > 0) {
-          toast.error(
-            `${refused.length} job(s) não foram excluídos: ` +
-              refused.map(item => `${item.id.slice(0, 8)} — ${item.reason}`).join('; ')
-          );
-        }
-      } catch (error) {
-        // A recusa do banco chega em `refused`; este catch cobre a falha da API
-        // (rede/edge), que antes sumia como promessa rejeitada sem nenhum aviso.
-        toast.error(`Erro ao excluir jobs: ${error instanceof Error ? error.message : String(error)}`);
+        await Promise.all(Array.from(selectedJobs).map(id => supabase.from('jobs').delete().eq('id', id)));
+        toast.success(`${selectedJobs.size} jobs excluídos permanentemente`);
+      } catch {
+        toast.error('Erro ao excluir jobs');
+        return;
       }
+      setSelectedJobs(new Set());
+      handleJobsUpdate();
     }
   }, [selectedJobs, jobs, handleJobsUpdate]);
 
@@ -300,7 +272,7 @@ export default function KanbanBoard() {
       groups.set('unknown', { label: 'Sem técnica', color: '#888', jobs: [] });
 
       filteredJobs.forEach(job => {
-        const group = groups.get(job.technique_id) || (groups.get('unknown') ?? { label: '', color: '', jobs: [] });
+        const group = groups.get(job.technique_id) || groups.get('unknown')!;
         group.jobs.push(job);
       });
 
@@ -316,7 +288,7 @@ export default function KanbanBoard() {
 
       filteredJobs.forEach(job => {
         const key = job.machine_id || 'unassigned';
-        const group = groups.get(key) || (groups.get('unassigned') ?? { label: '', color: '', jobs: [] });
+        const group = groups.get(key) || groups.get('unassigned')!;
         group.jobs.push(job);
       });
 
@@ -339,22 +311,6 @@ export default function KanbanBoard() {
           <div className="flex gap-4">
             {[1,2,3,4,5].map(i => <Skeleton key={i} className="h-[400px] w-[280px]" />)}
           </div>
-        </div>
-      </MainLayout>
-    );
-  }
-
-  // Etapa 259: falha de leitura deixava o quadro vazio, indistinguivel de "nenhuma OS".
-  if (schedulingError) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6 lg:p-8">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar o quadro"
-            description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então o quadro não representa a produção real. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
-          />
         </div>
       </MainLayout>
     );
@@ -414,8 +370,6 @@ export default function KanbanBoard() {
               </Badge>
             </div>
           </div>
-
-          <JobsTruncationAlert filters={{ recentOnly: true }} />
 
           {/* Planning Efficiency Dashboard */}
           <motion.div
