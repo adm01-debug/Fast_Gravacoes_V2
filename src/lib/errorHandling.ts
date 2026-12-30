@@ -337,6 +337,37 @@ export function showSuccessToast(message: string, description?: string): void {
 }
 
 /**
+ * Wraps an async function with error handling
+ */
+export async function withErrorHandling<T>(
+  fn: () => Promise<T>,
+  options?: {
+    showToast?: boolean;
+    customMessage?: string;
+    context?: Record<string, unknown>;
+    onError?: (error: AppError) => void;
+  }
+): Promise<T | null> {
+  const { showToast = true, customMessage, context, onError } = options || {};
+
+  try {
+    return await fn();
+  } catch (error) {
+    const appError = createAppError(error, context);
+
+    if (showToast) {
+      showErrorToast(error, customMessage, context);
+    }
+
+    if (onError) {
+      onError(appError);
+    }
+
+    return null;
+  }
+}
+
+/**
  * Creates a mutation error handler for React Query
  */
 export function createMutationErrorHandler(
@@ -347,3 +378,29 @@ export function createMutationErrorHandler(
     showErrorToast(error, customMessage, context);
   };
 }
+
+/**
+ * Checks if an error is a specific type
+ */
+export function isErrorCode(error: unknown, code: ErrorCode): boolean {
+  return categorizeError(error) === code;
+}
+
+/**
+ * Checks if the error is network-related
+ */
+export function isNetworkError(error: unknown): boolean {
+  const code = categorizeError(error);
+  return code === ErrorCodes.NETWORK_ERROR || code === ErrorCodes.TIMEOUT;
+}
+
+/**
+ * Checks if the error is auth-related
+ */
+export function isAuthError(error: unknown): boolean {
+  const code = categorizeError(error);
+  return code === ErrorCodes.UNAUTHORIZED ||
+         code === ErrorCodes.FORBIDDEN ||
+         code === ErrorCodes.SESSION_EXPIRED;
+}
+

@@ -126,18 +126,11 @@ export const usePushNotifications = () => {
   }, [isSupported, toast, user]);
 
   const sendNotification = useCallback((options: NotificationOptions) => {
-    // `isSupported`/`permission` são estado lido na montagem. Quem libera o
-    // aviso no pop-up do navegador depois de a tela abrir só passaria a
-    // receber notificação no próximo carregamento; por isso o envio confere o
-    // valor atual em vez do que foi capturado.
-    const suportadoAgora =
-      typeof Notification !== 'undefined' && typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
-    if (!suportadoAgora) {
+    if (!isSupported) {
       return null;
     }
 
-    const permitidoAgora = typeof Notification !== 'undefined' ? Notification.permission : permission;
-    if (permitidoAgora !== 'granted') {
+    if (permission !== 'granted') {
       return null;
     }
 
