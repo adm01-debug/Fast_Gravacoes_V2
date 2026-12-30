@@ -8,13 +8,6 @@ export default defineConfig(({ mode }) => ({
     host: "::",
     port: 8080,
   },
-  // `vite preview` (used by the Playwright e2e webServer) defaults to port 4173
-  // and inherits server.host ("::"); pin it to 127.0.0.1:8080 so it matches the
-  // e2e baseURL (http://localhost:8080) and the webServer port readiness check.
-  preview: {
-    host: "127.0.0.1",
-    port: 8080,
-  },
   plugins: [
     react(),
     mode === 'development' &&
@@ -34,8 +27,7 @@ export default defineConfig(({ mode }) => ({
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom', 'react-router-dom', '@tanstack/react-query'],
-          ui: ['@radix-ui/react-dialog', '@radix-ui/react-slot', 'lucide-react', 'recharts', 'framer-motion'],
-          utils: ['date-fns', 'zod', 'clsx', 'tailwind-merge'],
+          ui: ['@radix-ui/react-dialog', '@radix-ui/react-slot', 'lucide-react', 'recharts'],
           supabase: ['@supabase/supabase-js'],
         },
       },
