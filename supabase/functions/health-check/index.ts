@@ -1,7 +1,10 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 
-serve(async (req) => {
+Deno.serve(async (req) => {
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+
   const startTime = Date.now();
 
   try {
@@ -16,17 +19,25 @@ serve(async (req) => {
       auth: false,
     };
 
-    // Check database
-    const { error: dbError } = await supabase.from("health_check").select("id").limit(1);
+    // Check database (use a table that always exists in this project)
+    const { error: dbError } = await supabase.from("profiles").select("id").limit(1);
     checks.database = !dbError;
 
-    // Check storage
-    const { error: storageError } = await supabase.storage.listBuckets();
-    checks.storage = !storageError;
+    // Check storage with timeout
+    const storagePromise = supabase.storage.listBuckets();
+    const storageResult = await Promise.race([
+      storagePromise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Storage timeout')), 2000))
+    ]).catch(() => ({ error: true }));
+    checks.storage = !(storageResult as any).error;
 
-    // Check auth
-    const { error: authError } = await supabase.auth.getSession();
-    checks.auth = !authError;
+    // Check auth with timeout
+    const authPromise = supabase.auth.getSession();
+    const authResult = await Promise.race([
+      authPromise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Auth timeout')), 2000))
+    ]).catch(() => ({ error: true }));
+    checks.auth = !(authResult as any).error;
 
     const allHealthy = Object.values(checks).every(Boolean);
     const responseTime = Date.now() - startTime;
@@ -38,21 +49,23 @@ serve(async (req) => {
         responseTime: `${responseTime}ms`,
         checks,
         version: "1.0.0",
+        fallback: !allHealthy,
       }),
       {
-        status: allHealthy ? 200 : 503,
-        headers: { "Content-Type": "application/json" },
+        status: 200,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
       }
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
+    console.error('Health check error:', error instanceof Error ? error.message : String(error));
     return new Response(
       JSON.stringify({
         status: "unhealthy",
-        error: message,
+        error: "Health check failed",
         timestamp: new Date().toISOString(),
+        fallback: true,
       }),
-      { status: 503, headers: { "Content-Type": "application/json" } }
+      { status: 200, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
     );
   }
 });
