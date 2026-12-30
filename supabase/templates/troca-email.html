@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Confirme seu novo e-mail | Fast Gravações</title>
+  <style>
+    body { margin:0; padding:0; background:#f4f4f5; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; }
+    .wrapper { padding:32px 16px; }
+    .card { max-width:520px; margin:0 auto; background:#ffffff; border-radius:12px; padding:32px;
+            box-shadow:0 1px 3px rgba(0,0,0,.08); color:#18181b; line-height:1.55; }
+    .brand { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:#71717a; margin-bottom:20px; }
+    h1 { font-size:20px; margin:0 0 12px; }
+    p { font-size:15px; margin:0 0 16px; }
+    .button { display:inline-block; background:#18181b; color:#ffffff !important; text-decoration:none;
+              padding:12px 22px; border-radius:8px; font-weight:600; font-size:15px; }
+    .code { font-size:26px; letter-spacing:.3em; font-weight:700; background:#f4f4f5;
+            padding:14px 18px; border-radius:8px; text-align:center; }
+    .muted { font-size:12px; color:#71717a; }
+    hr { border:none; border-top:1px solid #e4e4e7; margin:24px 0; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="card">
+      <div class="brand">Fast Gravações</div>
+      <h1>Confirme seu novo e-mail</h1>
+      <p>Pedido de alteração de endereço nesta conta. Clique abaixo para confirmar o novo e-mail <strong>{{ .NewEmail }}</strong>.</p>
+        <p><a class="button" href="{{ .ConfirmationURL }}">Confirmar novo e-mail</a></p>
+      <p class="muted">Se o botão não funcionar, copie e cole este endereço no navegador:</p>
+      <p class="muted" style="word-break:break-all">{{ .ConfirmationURL }}</p>
+      <hr />
+      <p class="muted">Se você não pediu a alteração, ignore esta mensagem — o endereço atual continua valendo.</p>
+    </div>
+  </div>
+</body>
+</html>
