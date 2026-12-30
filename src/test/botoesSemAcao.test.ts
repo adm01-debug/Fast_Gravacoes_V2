@@ -65,7 +65,11 @@ function varrer(): string[] {
     // <Button> abre e fecha na primeira tag, entao o corpo pode ser [^>]*.
     const bruto = readFileSync(path.join(root, arq), 'utf8');
     const txt = semComentario(bruto);
-    const re = /<(Button|button)\b([^>]*?)(\/?)>/gs;
+    // Atribuicao inline (onClick={() => ...}) fecha com `}` antes do `>`, e o
+    // `[^>]` aceita `}` mas nao pode ser preguicoso a ponto de parar antes dele:
+    // com (?![^{]*\}) o corpo era cortado em `<Button{` e um botao que funciona
+    // era acusado como morto (RewardsShop.tsx:44, resgatado na #1404).
+    const re = /<(Button|button)\b((?:[^>{}]|\{[^}]*\})*)(\/?)>/gs;
 
     let m: RegExpExecArray | null;
     while ((m = re.exec(txt)) !== null) {
