@@ -1,12 +1,15 @@
 import { useState, useMemo } from 'react';
+import { useUrlState } from '@/hooks/useUrlState';
 import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useLogisticsAuditTrail, LOGISTICS_AUDIT_LIMIT } from '@/features/logistics/hooks/useLogisticsAuditTrail';
 import {
   Truck,
   Search,
@@ -19,13 +22,17 @@ import {
   RotateCcw,
   DollarSign,
   History,
-  ShieldCheck,
+  AlertCircle,
   TrendingUp,
   Globe,
   BarChart3,
-  Activity
+  Activity,
+  Archive,
+  Pencil,
+  PlusCircle
 } from 'lucide-react';
-import { useLogistics, DbShipment } from '@/features/inventory';
+import { useLogistics, DbShipment, DbShippingProvider } from '@/features/inventory';
+import { useAuth } from '@/features/auth';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -35,12 +42,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
+
 import { CreateShipmentModal } from '@/components/logistics/CreateShipmentModal';
 import { EditShipmentModal } from '@/components/logistics/EditShipmentModal';
+import { ShippingProviderModal } from '@/components/logistics/ShippingProviderModal';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 
 const getStatusConfig = (t: (key: string) => string) => ({
   pending: { label: t('logistics.status.pending'), color: 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20', icon: Clock },
@@ -55,22 +67,57 @@ export default function LogisticsPage() {
   const statusMap = getStatusConfig(t);
   const dateLocale = i18n.language === 'en-US' ? enUS : i18n.language === 'es-ES' ? es : ptBR;
 
-  const { shipments, updateShipment } = useLogistics();
-  const [searchTerm, setSearchTerm] = useState('');
+  const { providers, shipments, updateShipment, archiveShipment } = useLogistics();
+  const { role } = useAuth();
+  const canManageProviders = role === 'admin' || role === 'manager';
+  // A.18.49: busca e arquivados na URL, como no InventoryPage.
+  const [searchTerm, setSearchTerm] = useUrlState('q');
+  const [showArchivedUrl, setShowArchivedUrl] = useUrlState('arquivados');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingShipment, setEditingShipment] = useState<DbShipment | null>(null);
+  // F-123: cancelar/devolver exige motivo. Guarda o envio em confirmacao.
+  const [cancellingShipment, setCancellingShipment] = useState<DbShipment | null>(null);
+  const [cancelReason, setCancelReason] = useState('');
+  // F-159: envios arquivados ficam fora da lista e das somas; o usuario pode
+  // reve-los para restaurar um arquivamento feito por engano.
+  const showArchived = showArchivedUrl === 'true';
+  const setShowArchived = (v: boolean) => setShowArchivedUrl(v ? 'true' : '');
+  // F-169: gestao de transportadoras (antes a tabela so era lida).
+  const [providerModalOpen, setProviderModalOpen] = useState(false);
+  const [editingProvider, setEditingProvider] = useState<DbShippingProvider | null>(null);
 
   const isLoading = shipments.isLoading;
 
-  const filteredShipments = shipments.data?.filter(s =>
+  const visibleShipments = useMemo(
+    () => shipments.data?.filter(s => (showArchived ? true : !s.archived_at)) ?? [],
+    [shipments.data, showArchived],
+  );
+  const archivedCount = useMemo(
+    () => shipments.data?.filter(s => s.archived_at).length ?? 0,
+    [shipments.data],
+  );
+
+  // A.5.38: era o literal "94.2%". Agora sai dos proprios envios: entregues
+  // sobre o total que nao foi cancelado.
+  const logisticEfficiency = useMemo(() => {
+    const validos = visibleShipments.filter((s) => s.status !== 'cancelled');
+    if (validos.length === 0) return null;
+    const entregues = validos.filter((s) => s.status === 'delivered').length;
+    return (entregues / validos.length) * 100;
+  }, [visibleShipments]);
+
+  const auditTrail = useLogisticsAuditTrail();
+  const auditEntries = auditTrail.data ?? [];
+
+  const filteredShipments = visibleShipments.filter(s =>
     s.tracking_code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     s.job?.order_number?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     s.job?.client?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const totalFreightCost = useMemo(() => {
-    return shipments.data?.reduce((acc, s) => acc + (s.freight_cost || 0), 0) || 0;
-  }, [shipments.data]);
+    return visibleShipments.reduce((acc, s) => acc + (s.freight_cost || 0), 0);
+  }, [visibleShipments]);
 
   // Single source for the tracking URL — URLSearchParams encodes order
   // numbers with reserved characters (e.g. "A&B") for both copy and open.
@@ -94,7 +141,23 @@ export default function LogisticsPage() {
       updateShipment.mutate({
         id,
         data: isDelivering ? { status, actual_delivery: new Date().toISOString() } : { status },
+        // F-123: so o cancelamento/devolucao carrega motivo; os outros
+        // atalhos nao podem herdar um texto deixado no campo.
+        reason: status === 'cancelled' || status === 'returned'
+          ? cancelReason.trim() || undefined
+          : undefined,
       });
+  };
+
+  const handleConfirmCancel = () => {
+    if (!cancellingShipment) return;
+    if (!cancelReason.trim()) {
+      toast.error('Informe o motivo do cancelamento');
+      return;
+    }
+    handleStatusUpdate(cancellingShipment.id, 'cancelled', cancellingShipment.status);
+    setCancellingShipment(null);
+    setCancelReason('');
   };
 
   // Etapa 168: falha na leitura dos envios deixava a tela com zero em todos os
@@ -124,12 +187,12 @@ export default function LogisticsPage() {
           <div>
             <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-2">
               <Truck className="h-8 w-8 text-primary" />
-              <span className="gradient-text">Logística</span>
+              <span className="gradient-text">Logística Inteligente</span>
             </h1>
             <p className="text-muted-foreground mt-1">Orquestração de fretes, rastreamento e auditoria de custos</p>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="outline" onClick={() => window.open('/track', '_blank')}>
+            <Button variant="outline" onClick={() => window.open('/track', '_blank', 'noopener,noreferrer')}>
               <Globe className="h-4 w-4 mr-2" />
               Portal Público
             </Button>
@@ -187,7 +250,10 @@ export default function LogisticsPage() {
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-primary/70">Eficiência Logística</p>
                   <p className="text-2xl font-black mt-1">
-                    94.2%
+                    {logisticEfficiency === null ? '—' : `${logisticEfficiency.toFixed(1)}%`}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground mt-1">
+                    {logisticEfficiency === null ? 'Sem envios registrados' : 'Entregues sobre o total do período'}
                   </p>
                 </div>
                 <div className="p-2 bg-primary/20 rounded-lg">
@@ -228,6 +294,10 @@ export default function LogisticsPage() {
               <History className="h-4 w-4" />
               Auditoria
             </TabsTrigger>
+            <TabsTrigger value="providers" className="gap-2">
+              <Truck className="h-4 w-4" />
+              Transportadoras
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="list" className="space-y-6 outline-none">
@@ -243,6 +313,15 @@ export default function LogisticsPage() {
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
                 </div>
+                <Button
+                  type="button"
+                  variant={showArchived ? 'default' : 'outline'}
+                  onClick={() => setShowArchived(!showArchived)}
+                  className="shrink-0"
+                >
+                  <Archive className="h-4 w-4 mr-2" />
+                  {showArchived ? 'Ocultar arquivados' : `Mostrar arquivados (${archivedCount})`}
+                </Button>
               </CardContent>
             </Card>
 
@@ -310,7 +389,7 @@ export default function LogisticsPage() {
                               variant="ghost"
                               size="icon"
                               className="group-hover:text-primary"
-                              onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank')}
+                              onClick={() => window.open(buildTrackingLink(shipment.job?.order_number, shipment.job_id ?? shipment.job?.id), '_blank', 'noopener,noreferrer')}
                             >
                               <ExternalLink className="h-4 w-4" />
                             </Button>
@@ -332,8 +411,13 @@ export default function LogisticsPage() {
                                                                     Marcar como Entregue
                                                                   </DropdownMenuItem>
                                                                 )}
-                                <DropdownMenuItem className="text-destructive" onClick={() => handleStatusUpdate(shipment.id, 'cancelled')}>
+                                <DropdownMenuItem className="text-destructive" onClick={() => { setCancellingShipment(shipment); setCancelReason(''); }}>
                                   Cancelar Envio
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => archiveShipment.mutate({ id: shipment.id, archived: !shipment.archived_at })}
+                                >
+                                  {shipment.archived_at ? 'Restaurar envio' : 'Arquivar envio'}
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
@@ -380,6 +464,13 @@ export default function LogisticsPage() {
                               {(s.freight_cost || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                             </p>
                             {s.insurance_cost !== null && s.insurance_cost > 0 && <p className="text-[10px] text-muted-foreground">Seguro: {s.insurance_cost.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>}
+                            {/* F-141: imposto era gravado pelo modal mas nao aparecia aqui. */}
+                            {s.tax_cost !== null && s.tax_cost > 0 && <p className="text-[10px] text-muted-foreground">Impostos: {s.tax_cost.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>}
+                            {((s.insurance_cost || 0) + (s.tax_cost || 0)) > 0 && (
+                              <p className="text-[10px] text-muted-foreground">
+                                Total: {((s.freight_cost || 0) + (s.insurance_cost || 0) + (s.tax_cost || 0)).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                              </p>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -401,16 +492,175 @@ export default function LogisticsPage() {
                 <CardDescription>Rastreabilidade imutável de todas as movimentações e alterações de status</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-center py-12">
-                  <ShieldCheck className="h-12 w-12 text-primary/20 mx-auto mb-4" />
-                  <p className="text-muted-foreground font-medium italic">Sincronizado com Hyper-Audit Hash Chain SHA-256</p>
-                  <p className="text-[10px] text-muted-foreground uppercase mt-2">Padrão 21 CFR Part 11 de Integridade</p>
+                {auditTrail.isLoading ? (
+                  <p className="text-sm text-muted-foreground">Carregando trilha…</p>
+                ) : auditTrail.isError ? (
+                  <Alert variant="destructive">
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertTitle>Trilha indisponível</AlertTitle>
+                    <AlertDescription>
+                      Não foi possível carregar o registro de auditoria dos envios agora. Tente novamente em instantes.
+                    </AlertDescription>
+                  </Alert>
+                ) : auditEntries.length === 0 ? (
+                  <div className="text-center py-12">
+                    <History className="h-12 w-12 text-primary/20 mx-auto mb-4" />
+                    <p className="text-muted-foreground font-medium">Nenhuma alteração registrada nos envios</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Edições, mudanças de status e cancelamentos aparecem aqui com autor, horário e hash de integridade.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="divide-y">
+                    {auditEntries.map((entry) => (
+                      <div key={entry.id} className="py-3 flex flex-col gap-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Badge variant="outline" className="shrink-0">{entry.action}</Badge>
+                            <span className="text-sm font-medium truncate">{entry.entity_type}</span>
+                          </div>
+                          <span className="text-xs text-muted-foreground shrink-0">
+                            {format(new Date(entry.created_at), 'dd/MM/yyyy HH:mm')}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                          <span>{entry.actor_email ?? 'Sistema'}</span>
+                          {entry.changed_fields && entry.changed_fields.length > 0 && (
+                            <span>campos: {entry.changed_fields.join(', ')}</span>
+                          )}
+                          {entry.hash && (
+                            <span className="font-mono" title={`Hash: ${entry.hash}\nAnterior: ${entry.previous_hash ?? '—'}`}>
+                              hash {entry.hash.slice(0, 12)}…
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                    {auditEntries.length >= LOGISTICS_AUDIT_LIMIT && (
+                      <p className="py-3 text-xs text-muted-foreground" role="status">
+                        Mostrando os {LOGISTICS_AUDIT_LIMIT} eventos mais recentes.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+          <TabsContent value="providers" className="space-y-4 outline-none">
+            <Card className="glass-card border-none bg-muted/30">
+              <CardHeader className="flex flex-row items-center justify-between gap-4">
+                <div>
+                  <CardTitle>Transportadoras cadastradas</CardTitle>
+                  <CardDescription>
+                    Inativar mantém o histórico; a transportadora só deixa de aparecer ao criar um envio.
+                  </CardDescription>
                 </div>
+                {canManageProviders && (
+                <Button
+                  type="button"
+                  className="shrink-0"
+                  onClick={() => { setEditingProvider(null); setProviderModalOpen(true); }}
+                >
+                  <PlusCircle className="h-4 w-4 mr-2" />
+                  Nova transportadora
+                </Button>
+                )}
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {providers.isLoading && <Skeleton className="h-14 w-full" />}
+                {!providers.isLoading && (providers.data?.length ?? 0) === 0 && (
+                  <EmptyState
+                    icon={<Truck className="h-12 w-12" />}
+                    title="Nenhuma transportadora cadastrada"
+                    description="Cadastre a primeira para vinculá-la aos envios."
+                  />
+                )}
+                {providers.data?.map((provider) => (
+                  <div
+                    key={provider.id}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-background/60 p-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium truncate">{provider.name}</span>
+                        {provider.is_active ? (
+                          <Badge variant="outline" className="border-green-500/30 text-green-500">Ativa</Badge>
+                        ) : (
+                          <Badge variant="outline" className="border-muted-foreground/30 text-muted-foreground">Inativa</Badge>
+                        )}
+                      </div>
+                      {provider.contact_info && (
+                        <p className="text-xs text-muted-foreground truncate">{provider.contact_info}</p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {canManageProviders && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => { setEditingProvider(provider); setProviderModalOpen(true); }}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
               </CardContent>
             </Card>
           </TabsContent>
         </Tabs>
       </div>
+
+      <Dialog
+        open={!!cancellingShipment}
+        onOpenChange={(open) => { if (!open) { setCancellingShipment(null); setCancelReason(''); } }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Cancelar envio</DialogTitle>
+            <DialogDescription>
+              O motivo fica registrado no envio e aparece na transportadora e no
+              financeiro. O cancelamento não pode ser desfeito pela tela.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Label htmlFor="cancel-reason">Motivo do cancelamento</Label>
+            <Textarea
+              id="cancel-reason"
+              value={cancelReason}
+              onChange={(e) => setCancelReason(e.target.value)}
+              placeholder="Ex: cliente desistiu do pedido antes do despacho"
+              rows={3}
+            />
+            <div className="flex gap-3 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1"
+                onClick={() => { setCancellingShipment(null); setCancelReason(''); }}
+              >
+                {t('common.cancel')}
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                className="flex-1"
+                onClick={handleConfirmCancel}
+                disabled={updateShipment.isPending || !cancelReason.trim()}
+              >
+                Cancelar envio
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <ShippingProviderModal
+        open={providerModalOpen}
+        onOpenChange={setProviderModalOpen}
+        provider={editingProvider}
+      />
     </MainLayout>
   );
 }
