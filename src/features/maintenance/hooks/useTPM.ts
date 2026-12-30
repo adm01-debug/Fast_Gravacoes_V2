@@ -18,14 +18,22 @@ export function useTPM() {
     alerts,
     machines,
     isLoading,
+    error,
+    refetchAll,
     fetchRecordDetails,
   } = useTPMData();
 
   // Mutations for CRUD operations
   const {
     createSchedule,
+    updateSchedule,
+    deactivateSchedule,
+    cancelSchedule,
+    reactivateSchedule,
     startMaintenance,
     completeMaintenance,
+    cancelExecution,
+    reopenExecution,
     approveMaintenance,
     approveBatch,
     requestCorrection,
@@ -48,6 +56,8 @@ export function useTPM() {
 
     // Loading
     isLoading,
+    error,
+    refetchAll,
     fetchRecordDetails,
 
     // Helpers
@@ -55,6 +65,10 @@ export function useTPM() {
 
     // Mutations
     createSchedule,
+    updateSchedule,
+    deactivateSchedule,
+    cancelSchedule,
+    reactivateSchedule,
     startMaintenance,
     completeMaintenance,
     approveMaintenance,
@@ -62,5 +76,7 @@ export function useTPM() {
     requestCorrection,
     checkAndGenerateAlerts,
     resolveAlert,
+    cancelExecution,
+    reopenExecution,
   };
 }
