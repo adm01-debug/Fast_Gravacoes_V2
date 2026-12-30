@@ -1,14 +1,17 @@
-import { createClient } from 'npm:@supabase/supabase-js';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
-import { parseOrError } from "../_shared/validate.ts";
-import { getOrCreateRequestId } from "../_shared/logger.ts";
-import { lockoutRequestSchema } from "../_shared/validation.ts";
+
 
 const MAX_FAILED_ATTEMPTS = 5;
 const BASE_LOCKOUT_MINUTES = 1; // First lockout: 1 minute
+
+interface LockoutRequest {
+  email: string;
+  action: 'check' | 'record_failure' | 'record_success';
+}
 
 function getClientIp(req: Request): string | null {
   const forwardedFor = req.headers.get('x-forwarded-for');
@@ -44,16 +47,13 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const parsed = await parseOrError(lockoutRequestSchema, req, { corsHeaders: getCorsHeaders(req), requestId: getOrCreateRequestId(req) });
-    if (parsed.response) return parsed.response;
-    const { email, action } = parsed.data;
+    const { email, action }: LockoutRequest = await req.json();
     // Server-derived — a client-supplied IP would let an attacker spoof/rotate
     // to evade IP-based lockout, or frame another IP as the failing source.
     const ip_address = getClientIp(req);
 
-    // Endpoint com verify_jwt = true no gateway (config.toml) — o JWT do
-    // gateway já barra chamadas sem credencial; este bucket limita
-    // enumeração de e-mails e flood de tentativas a partir do mesmo IP.
+    // Endpoint público (verify_jwt = false): limita enumeração de e-mails e
+    // flood de tentativas a partir de um mesmo IP.
     const limited = await checkRateLimit(supabase, {
       endpoint: 'check-login-lockout',
       identity: { ip: ip_address },
@@ -65,14 +65,14 @@ serve(async (req) => {
 
 
 
-    const normalizedEmail = email.toLowerCase().trim();
-    // Reject malformed email addresses to prevent abuse
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail.length > 254) {
-      return new Response(JSON.stringify({ error: 'Invalid email' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
+    if (!email || !action) {
+      return new Response(
+        JSON.stringify({ error: 'Email and action are required' }),
+        { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+      );
     }
+
+    const normalizedEmail = email.toLowerCase().trim();
 
     // record_success must prove the caller actually holds a session for this
     // email — otherwise anyone could call action=record_success for any
@@ -130,38 +130,6 @@ serve(async (req) => {
     // to unauthenticated callers — that would allow user enumeration (attacker
     // can probe any email and learn its failed-attempt count).
     if (action === 'check') {
-          // Hard block: IP listado em blocked_ips (configurado no painel admin e
-          // pela automação de rate limit) nunca chega a tentar o login. Replica o
-          // critério de rate-limit-check: bloco permanente ou não expirado.
-          if (ip_address) {
-            const { data: blockedIP, error: blockedError } = await supabase
-              .from('blocked_ips')
-              .select('id, expires_at, is_permanent, reason')
-              .eq('ip_address', ip_address)
-              .is('unblocked_at', null)
-              .order('is_permanent', { ascending: false })
-              .order('expires_at', { ascending: false, nullsFirst: false })
-              .limit(1)
-              .maybeSingle();
-
-            if (blockedError) {
-              console.error('Error fetching blocked IP:', blockedError);
-            } else if (blockedIP) {
-              const ipIsBlocked = blockedIP.is_permanent
-                || (blockedIP.expires_at && new Date(blockedIP.expires_at) > now);
-              if (ipIsBlocked) {
-                console.log(`IP ${ip_address} blocked (${blockedIP.reason || 'sem motivo'})`);
-                return new Response(
-                  JSON.stringify({
-                    blocked_by_ip: true,
-                    block_reason: blockedIP.reason || null,
-                  }),
-                  { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
-                );
-              }
-            }
-          }
-
       // Check email lockout
       if (emailLockout?.locked_until) {
         const lockedUntil = new Date(emailLockout.locked_until);
@@ -214,16 +182,25 @@ serve(async (req) => {
     }
 
     // RECORD_FAILURE action - increment failed attempts.
-    // Anti-flood: a linha do IP é UNIQUE(identifier, identifier_type) —
-    // o contador failed_attempts dela acumula as falhas do IP na janela
-    // de lockout. >20 já indica abuso antes do lock duro (que dispara em
-    // MAX_FAILED_ATTEMPTS*2); o guard anterior contava LINHAS e era
-    // código morto (a UNIQUE impede >1 linha por IP).
-    if (action === 'record_failure' && ip_address && (ipLockout?.failed_attempts ?? 0) > 20) {
-      return new Response(
-        JSON.stringify({ error: 'Too many requests from this IP' }),
-        { status: 429, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
-      );
+    // Guard: limit how fast a single IP can call this action to prevent
+    // account-lockout DoS (attacker flooding record_failure for victim email).
+    // 20 calls per minute per IP is generous for legitimate auth flows.
+    if (action === 'record_failure') {
+      if (ip_address) {
+        const oneMinuteAgo = new Date(now.getTime() - 60_000).toISOString();
+        const { count: recentCalls } = await supabase
+          .from('login_lockouts')
+          .select('*', { count: 'exact', head: true })
+          .eq('identifier', ip_address)
+          .eq('identifier_type', 'ip')
+          .gte('last_failed_at', oneMinuteAgo);
+        if ((recentCalls ?? 0) > 20) {
+          return new Response(
+            JSON.stringify({ error: 'Too many requests from this IP' }),
+            { status: 429, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+          );
+        }
+      }
     }
     if (action === 'record_failure') {
       const currentAttempts = (emailLockout?.failed_attempts || 0) + 1;
