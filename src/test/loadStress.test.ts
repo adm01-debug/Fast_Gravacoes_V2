@@ -13,15 +13,10 @@ vi.mock('@/lib/logger', () => ({
   logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(), critical: vi.fn() },
 }));
 import { retryWithBackoff } from '@/lib/retryWithBackoff';
-import { z } from 'zod';
-
-// ── WebhookPayload schema (inline) ────────────────────────────────────────
-const WebhookPayloadSchema = z.object({
-  source: z.enum(['bitrix24', 'stripe', 'external_system']),
-  event: z.string().min(1),
-  data: z.record(z.string(), z.any()),
-  timestamp: z.string().datetime().optional(),
-});
+// A.22b.88: o schema era uma copia inline — `event: z.string().min(1)` divergia
+// do contrato real (`z.string()`), entao o teste de carga media uma regra que
+// a edge function nao aplica. Usa o mesmo contrato do runtime.
+import { WebhookPayloadSchema } from '../../supabase/functions/_shared/contracts';
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 function concurrently<T>(count: number, fn: (i: number) => T): T[] {
