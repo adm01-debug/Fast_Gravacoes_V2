@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   TrendingUp, Activity, AlertTriangle, Gauge, Package, Target,
-  CheckCircle, Clock, BarChart3, PieChart, LineChart, Printer, Download, ArrowUp, ArrowDown, Minus
+  Clock, BarChart3, PieChart, LineChart, Printer, Download, ArrowUp, ArrowDown, Minus
 } from 'lucide-react';
 import {
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
@@ -13,7 +13,6 @@ import {
 } from '@/lib/recharts';
 import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
-import { BITooltip } from './BITooltip';
 import { BIEmptyState } from './BIEmptyState';
 import { cn } from '@/lib/utils';
 
@@ -358,15 +357,24 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                       <div className="flex items-center justify-end gap-2">
                         <div className="w-24 h-2.5 bg-muted rounded-full overflow-hidden">
                           <div className="h-full rounded-full transition-all duration-500" style={{
-                            width: `${machine.utilization}%`,
-                            background: machine.utilization >= 80 ? 'linear-gradient(90deg, hsl(var(--success)), hsl(var(--success) / 0.8))' : machine.utilization >= 50 ? 'linear-gradient(90deg, hsl(var(--warning)), hsl(var(--warning) / 0.8))' : 'linear-gradient(90deg, hsl(var(--destructive)), hsl(var(--destructive) / 0.8))'
+                            width: `${machine.utilization ?? 0}%`,
+                            background: (machine.utilization ?? 0) >= 80 ? 'linear-gradient(90deg, hsl(var(--success)), hsl(var(--success) / 0.8))' : (machine.utilization ?? 0) >= 50 ? 'linear-gradient(90deg, hsl(var(--warning)), hsl(var(--warning) / 0.8))' : 'linear-gradient(90deg, hsl(var(--destructive)), hsl(var(--destructive) / 0.8))'
                           }} />
                         </div>
-                        <span className="text-sm font-bold w-12 text-right">{machine.utilization.toFixed(0)}%</span>
+                        <span className="text-sm font-bold w-12 text-right">{(machine.utilization ?? 0).toFixed(0)}%</span>
                       </div>
                     </td>
                   </tr>
                 ))}
+                {/* Etapas 110/271 (UI-23): sem OS no periodo a tabela mostrava
+                    so o cabecalho, sem dizer o que faltava. */}
+                {(biMetrics.machineUtilization || []).length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="py-8 px-4 text-center text-muted-foreground">
+                      Nenhuma OS no período selecionado.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
