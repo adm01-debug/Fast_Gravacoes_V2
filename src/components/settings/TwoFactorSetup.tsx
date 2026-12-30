@@ -219,7 +219,7 @@ export function TwoFactorSetup() {
     <>
       <Card className="glass-card">
         <CardHeader>
-          <CardTitle as="h2" className="flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2">
             <Shield className="h-5 w-5 text-primary" />
             Autenticação de Dois Fatores (2FA)
           </CardTitle>
