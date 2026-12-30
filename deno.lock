@@ -162,6 +162,7 @@
         },
         "glob": "^14.0.2",
         "postcss-selector-parser": "^6.1.5",
+        "cross-spawn": "^7.1.2",
         "editorconfig": {
           "minimatch": "^11.0.9"
         },

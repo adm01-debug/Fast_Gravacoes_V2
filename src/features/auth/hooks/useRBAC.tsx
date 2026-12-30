@@ -4,35 +4,11 @@ import { supabase } from '@/integrations/supabase/client';
 import type { AppRole } from '../types/auth.types';
 import { ROLE_PERMISSIONS } from '../permissions';
 
-// Route permissions mapping
-const ROUTE_PERMISSIONS: Record<string, string[]> = {
-  '/': ['jobs:read'],
-  '/jobs': ['jobs:read'],
-  '/machines': ['machines:read'],
-  '/operators': ['operators:read'],
-  '/reports': ['reports:read'],
-  '/settings': ['settings:read'],
-  '/maintenance': ['maintenance:read'],
-  '/quality': ['quality:read'],
-  '/traceability': ['traceability:read'],
-  '/technical-sheets': ['technical_sheets:read'],
-  '/operator': ['jobs:read'],
-  '/gamification': ['gamification:read'],
-  '/energy': ['energy:read'],
-  '/spc': ['spc:read'],
-  '/shifts': ['shifts:read'],
-  '/bitrix': ['bitrix:read'],
-  '/inventory': ['inventory:read'],
-};
-
 export interface RBACResult {
   // Permission checks
   hasPermission: (permission: string) => boolean;
   hasAnyPermission: (permissions: string[]) => boolean;
   hasAllPermissions: (permissions: string[]) => boolean;
-
-  // Route access
-  canAccessRoute: (path: string) => boolean;
 
   // Role checks
   role: AppRole | null;
@@ -149,24 +125,10 @@ export function useRBAC(options?: { enabled?: boolean }): RBACResult {
     };
   }, [role, permissions, resourceMatch]);
 
-  const canAccessRoute = useMemo(() => {
-    return (path: string): boolean => {
-      if (!role) return false;
-      if (role === 'admin') return true;
-
-      // Find matching route
-      const requiredPermissions = ROUTE_PERMISSIONS[path];
-      if (!requiredPermissions) return true; // No restrictions defined
-
-      return requiredPermissions.some(p => permissions.includes(p) || resourceMatch(p));
-    };
-  }, [role, permissions, resourceMatch]);
-
   return {
     hasPermission,
     hasAnyPermission,
     hasAllPermissions,
-    canAccessRoute,
     role,
     isCoordinator,
     isManager,

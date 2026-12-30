@@ -29,11 +29,24 @@ interface MachineDetailsModalProps {
 }
 
 export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDetailsModalProps) {
-  const { getTechniqueById } = useSchedulingData();
+  const { getTechniqueById, isLoadingTechniques } = useSchedulingData();
 
   if (!machine) return null;
 
   const technique = machine.technique_id ? getTechniqueById(machine.technique_id) : null;
+  // Técnica não resolvida não é "Não vinculada": pode estar carregando ou a
+  // consulta ter falhado. Afirmar o vínculo nesse estado é dado inventado.
+  const techniqueUnresolved = !!machine.technique_id && !technique;
+  const techniqueLabel = technique
+    ? technique.name
+    : techniqueUnresolved
+      ? (isLoadingTechniques ? 'Carregando…' : 'Indisponível')
+      : 'Não vinculada';
+  const setupLabel = technique
+    ? `${technique.setup_time} min`
+    : techniqueUnresolved && isLoadingTechniques
+      ? 'Carregando…'
+      : '—';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -81,7 +94,7 @@ export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDeta
                       <Zap className="h-3 w-3" /> Setup Médio
                     </span>
                     <span className="text-sm font-medium">
-                      {technique ? `${technique.setup_time} min` : '—'}
+                      {setupLabel}
                     </span>
                   </div>
                 </div>
@@ -97,7 +110,7 @@ export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDeta
                         className="w-2 h-2 rounded-full"
                         style={{ backgroundColor: technique?.color || '#888' }}
                       />
-                      <span className="text-sm font-medium">{technique?.name || 'Não vinculada'}</span>
+                      <span className="text-sm font-medium">{techniqueLabel}</span>
                     </div>
                   </div>
                 </div>
@@ -123,9 +136,21 @@ export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDeta
 }
 
 function MachineRealOEESection({ machineId }: { machineId: string }) {
-  const { jobs } = useSchedulingData();
+  const { jobs, isLoadingJobs, error } = useSchedulingData();
   const machineJobs = jobs.filter(j => j.machine_id === machineId);
-  const metrics = calculateRealOEE(machineJobs);
+  // calculateRealOEE devolve 100% em tudo quando não há job finalizado (é o
+  // contrato dele, consumido por outras telas). Aqui só se mede com base real:
+  // sem job 'finished' o painel mostra "--", como o cartão da lista.
+  const hasFinishedJob = machineJobs.some(j => j.status === 'finished');
+  const metrics = hasFinishedJob ? calculateRealOEE(machineJobs) : null;
+
+  const noDataReason = isLoadingJobs
+    ? 'Carregando apontamentos…'
+    : error
+      ? 'Não foi possível carregar os apontamentos desta máquina.'
+      : 'Sem job finalizado nesta máquina — nada a medir.';
+
+  const value = (n: number | undefined) => (metrics ? `${n}%` : '--');
 
   return (
     <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
@@ -135,26 +160,32 @@ function MachineRealOEESection({ machineId }: { machineId: string }) {
           Saúde em Tempo Real (OEE Real)
         </div>
         <Badge variant="outline" className="text-[10px] font-bold">
-          {metrics.oee}%
+          {value(metrics?.oee)}
         </Badge>
       </h4>
       <div className="grid grid-cols-3 gap-4">
         <div className="text-center">
           <p className="text-[9px] text-muted-foreground uppercase mb-1">Disponibilidade</p>
-          <p className="text-lg font-bold">{metrics.availability}%</p>
+          <p className="text-lg font-bold">{value(metrics?.availability)}</p>
         </div>
         <div className="text-center">
           <p className="text-[9px] text-muted-foreground uppercase mb-1">Performance</p>
-          <p className="text-lg font-bold">{metrics.performance}%</p>
+          <p className="text-lg font-bold">{value(metrics?.performance)}</p>
         </div>
         <div className="text-center">
           <p className="text-[9px] text-muted-foreground uppercase mb-1">Qualidade</p>
-          <p className="text-lg font-bold">{metrics.quality}%</p>
+          <p className="text-lg font-bold">{value(metrics?.quality)}</p>
         </div>
       </div>
       <div className="mt-3 pt-3 border-t border-primary/10 flex justify-between text-[10px] text-muted-foreground">
-        <span>Produção: {metrics.goodPieces} pçs</span>
-        <span>Perdas: {metrics.lostPieces} pçs</span>
+        {metrics ? (
+          <>
+            <span>Produção: {metrics.goodPieces} pçs</span>
+            <span>Perdas: {metrics.lostPieces} pçs</span>
+          </>
+        ) : (
+          <span role="status">{noDataReason}</span>
+        )}
       </div>
     </div>
   );
