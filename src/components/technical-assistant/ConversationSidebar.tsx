@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, LoadingButton } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -47,10 +47,10 @@ export function ConversationSidebar({
             <MessageSquare className="h-5 w-5 text-primary" />
             Conversas
           </CardTitle>
-          <Button size="sm" onClick={onNew} disabled={isCreating}>
+          <LoadingButton size="sm" onClick={onNew} isLoading={isCreating}>
             <Plus className="h-4 w-4 mr-1" />
             Nova
-          </Button>
+          </LoadingButton>
         </div>
       </CardHeader>
       <CardContent className="flex-1 p-0 overflow-hidden flex flex-col">
@@ -117,7 +117,7 @@ export function ConversationSidebar({
 
                 return Object.entries(groups).map(([label, items]) => items.length > 0 ? (
                   <div key={label} className="space-y-2">
-                    <h4 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-2">{label}</h4>
+                    <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-2">{label}</h3>
                     {items.map((conv) => (
                       <div
                         key={conv.id}
@@ -137,10 +137,10 @@ export function ConversationSidebar({
                             {/* eslint-disable-next-line jsx-a11y/no-autofocus -- foco imediato no input de edição inline é UX esperada */}
                             <Input value={editTitle} onChange={(e) => onEditTitleChange(e.target.value)} className="h-7 text-sm" onClick={(e) => e.stopPropagation()} autoFocus />
                             <div className="flex items-center gap-1">
-                              <Button size="icon" variant="ghost" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); onSaveEdit(conv.id); }}>
+                              <Button size="icon" variant="ghost" aria-label="Salvar título" title="Salvar título" onClick={(e) => { e.stopPropagation(); onSaveEdit(conv.id); }}>
                                 <Check className="h-3 w-3" />
                               </Button>
-                              <Button size="icon" variant="ghost" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); onCancelEdit(); }}>
+                              <Button size="icon" variant="ghost" aria-label="Cancelar edição" title="Cancelar edição" onClick={(e) => { e.stopPropagation(); onCancelEdit(); }}>
                                 <X className="h-3 w-3" />
                               </Button>
                             </div>
@@ -150,10 +150,10 @@ export function ConversationSidebar({
                             <div className="flex items-start justify-between gap-2">
                               <p className="text-sm font-medium truncate flex-1 leading-none">{conv.title}</p>
                               <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <Button size="icon" variant="ghost" className="h-6 w-6" onClick={(e) => onStartEdit(conv.id, conv.title, e)}>
+                                <Button size="icon" variant="ghost" aria-label="Renomear conversa" title="Renomear conversa" onClick={(e) => onStartEdit(conv.id, conv.title, e)}>
                                   <Edit2 className="h-3 w-3" />
                                 </Button>
-                                <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive/70 hover:text-destructive" onClick={(e) => onDelete(conv.id, e)}>
+                                <Button size="icon" variant="ghost" className="text-destructive/70 hover:text-destructive" aria-label="Excluir conversa" title="Excluir conversa" onClick={(e) => onDelete(conv.id, e)}>
                                   <Trash2 className="h-3 w-3" />
                                 </Button>
                               </div>
