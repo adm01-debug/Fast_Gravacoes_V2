@@ -2,35 +2,37 @@
   "alertas": [
     {
       "detalhe": [
-        "auto-reassign-packaging-30min (12.3% em 7d)",
-        "cron-alert-email-every-30min (9.5% em 7d)",
-        "health-monitor-every-5min (9.7% em 7d)",
-        "purge-old-logs-daily (14.3% em 7d)",
-        "rollup-cron-p95-daily (14.3% em 7d)",
-        "snapshot-cron-health-15min (11% em 7d)"
+        "cadastros_espelho_fontes"
+      ],
+      "tipo": "rls_sem_policy"
+    },
+    {
+      "detalhe": [
+        "refresh-operator-rankings-daily (100% em 7d)",
+        "refresh-operator-rankings-monthly (100% em 7d)",
+        "refresh-operator-rankings-weekly (100% em 7d)"
       ],
       "tipo": "cron_falhando"
     },
     {
       "detalhe": [
-        "2026-11-11T01:00Z",
-        "2026-11-11T02:00Z",
-        "2026-11-11T03:00Z",
-        "2026-11-11T04:00Z",
-        "2026-11-11T05:00Z",
-        "2026-11-11T06:00Z",
-        "2026-11-11T07:00Z",
-        "2026-11-11T08:00Z",
-        "2026-11-11T09:00Z",
-        "2026-11-11T10:00Z",
-        "2026-11-11T11:00Z",
-        "2026-11-11T12:00Z",
-        "2026-11-11T14:00Z",
-        "2026-11-11T15:00Z",
-        "2026-11-11T16:00Z",
-        "2026-11-11T17:00Z"
+        "purge-cron-run-details-daily"
+      ],
+      "tipo": "cron_sem_execucao"
+    },
+    {
+      "detalhe": [
+        "2026-12-09T11:00Z"
       ],
       "tipo": "cron_parado"
+    },
+    {
+      "detalhe": [
+        "backup-retention-weekly",
+        "purge-cron-run-details-daily",
+        "send-email-report-monthly"
+      ],
+      "tipo": "cron_marcado_parado_no_banco"
     }
   ],
   "cron": {
@@ -40,106 +42,31 @@
       "max_worker_processes": "6"
     },
     "historico": {
-      "bytes": 29736960,
-      "linhas": 55881,
-      "mais_antigo": "2026-08-31T09:00:00Z",
-      "mais_de_7_dias": 49229
+      "bytes": 40820736,
+      "linhas": 27232,
+      "mais_antigo": "2026-11-14T20:45:00Z",
+      "mais_de_7_dias": 22220
     },
     "horas_paradas_7d": [
       {
-        "execucoes": 42,
-        "falhas": 42,
-        "hora": "2026-11-11T01:00Z"
-      },
-      {
-        "execucoes": 39,
-        "falhas": 39,
-        "hora": "2026-11-11T02:00Z"
-      },
-      {
-        "execucoes": 44,
-        "falhas": 44,
-        "hora": "2026-11-11T03:00Z"
-      },
-      {
-        "execucoes": 42,
-        "falhas": 42,
-        "hora": "2026-11-11T04:00Z"
-      },
-      {
-        "execucoes": 42,
-        "falhas": 42,
-        "hora": "2026-11-11T05:00Z"
-      },
-      {
-        "execucoes": 42,
-        "falhas": 24,
-        "hora": "2026-11-11T06:00Z"
-      },
-      {
-        "execucoes": 42,
-        "falhas": 42,
-        "hora": "2026-11-11T07:00Z"
-      },
-      {
-        "execucoes": 42,
-        "falhas": 42,
-        "hora": "2026-11-11T08:00Z"
-      },
-      {
-        "execucoes": 42,
-        "falhas": 39,
-        "hora": "2026-11-11T09:00Z"
-      },
-      {
-        "execucoes": 42,
-        "falhas": 39,
-        "hora": "2026-11-11T10:00Z"
-      },
-      {
-        "execucoes": 42,
-        "falhas": 42,
-        "hora": "2026-11-11T11:00Z"
-      },
-      {
-        "execucoes": 42,
-        "falhas": 39,
-        "hora": "2026-11-11T12:00Z"
-      },
-      {
-        "execucoes": 42,
-        "falhas": 42,
-        "hora": "2026-11-11T14:00Z"
-      },
-      {
-        "execucoes": 42,
-        "falhas": 42,
-        "hora": "2026-11-11T15:00Z"
-      },
-      {
-        "execucoes": 42,
-        "falhas": 42,
-        "hora": "2026-11-11T16:00Z"
-      },
-      {
-        "execucoes": 42,
-        "falhas": 42,
-        "hora": "2026-11-11T17:00Z"
+        "execucoes": 55,
+        "falhas": 55,
+        "hora": "2026-12-09T11:00Z"
       }
     ],
     "jobs": [
       {
-        "agenda": "*/5 * * * *",
+        "agenda": "7 4 * * *",
         "ativo": true,
         "chama": [
-          "net.http_post"
+          "public.archive_finished_jobs"
         ],
         "duracao_max_s_7d": 0,
-        "execucoes_24h": 185,
-        "execucoes_7d": 185,
+        "execucoes_24h": 1,
+        "execucoes_7d": 3,
         "falhas_24h": 0,
         "falhas_7d": 0,
-        "nome": "auto-promote-jobs-fallback",
+        "nome": "archive-finished-jobs-daily",
         "startup_timeout_7d": 0,
         "taxa_falha_7d_pct": 0,
         "ultima_falha": null
@@ -148,17 +75,111 @@
         "agenda": "*/5 * * * *",
         "ativo": true,
         "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 2,
+        "execucoes_24h": 288,
+        "execucoes_7d": 767,
+        "falhas_24h": 0,
+        "falhas_7d": 16,
+        "nome": "auto-promote-jobs-fallback",
+        "startup_timeout_7d": 16,
+        "taxa_falha_7d_pct": 2.1,
+        "ultima_falha": "2026-12-09T11:55:00Z"
+      },
+      {
+        "agenda": "*/5 * * * *",
+        "ativo": true,
+        "chama": [
           "public.auto_reassign_stale_packaging_tasks"
         ],
-        "duracao_max_s_7d": 4,
+        "duracao_max_s_7d": 1,
         "execucoes_24h": 288,
-        "execucoes_7d": 1600,
+        "execucoes_7d": 767,
         "falhas_24h": 0,
-        "falhas_7d": 196,
+        "falhas_7d": 16,
         "nome": "auto-reassign-packaging-30min",
-        "startup_timeout_7d": 196,
-        "taxa_falha_7d_pct": 12.3,
-        "ultima_falha": "2026-11-11T18:20:00Z"
+        "startup_timeout_7d": 16,
+        "taxa_falha_7d_pct": 2.1,
+        "ultima_falha": "2026-12-09T11:55:00Z"
+      },
+      {
+        "agenda": "45 6 * * 0",
+        "ativo": true,
+        "chama": [],
+        "duracao_max_s_7d": null,
+        "execucoes_24h": 0,
+        "execucoes_7d": 0,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "backup-retention-weekly",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "30 6 * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 3,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "backup-scheduler-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "20 6 * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 2,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "calculate-inventory-intelligence-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "10 6 * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 2,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "calculate-rankings-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "0 6 * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 2,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "cleanup-security-logs-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "*/30 * * * *",
@@ -166,15 +187,63 @@
         "chama": [
           "net.http_post"
         ],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 0,
         "execucoes_24h": 48,
-        "execucoes_7d": 336,
+        "execucoes_7d": 127,
         "falhas_24h": 0,
-        "falhas_7d": 32,
+        "falhas_7d": 2,
         "nome": "cron-alert-email-every-30min",
-        "startup_timeout_7d": 32,
-        "taxa_falha_7d_pct": 9.5,
-        "ultima_falha": "2026-11-11T18:00:00Z"
+        "startup_timeout_7d": 2,
+        "taxa_falha_7d_pct": 1.6,
+        "ultima_falha": "2026-12-09T11:30:00Z"
+      },
+      {
+        "agenda": "50 6 * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 2,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "cron-cleanup-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "35 6 * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 2,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "daily-maintenance-summary-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "* * * * *",
+        "ativo": true,
+        "chama": [
+          "public.dispatch_pending_push"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1440,
+        "execucoes_7d": 1487,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "dispatch-pending-push-every-minute",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "*/5 * * * *",
@@ -182,15 +251,77 @@
         "chama": [
           "net.http_post"
         ],
-        "duracao_max_s_7d": 3,
+        "duracao_max_s_7d": 2,
         "execucoes_24h": 288,
-        "execucoes_7d": 2015,
+        "execucoes_7d": 767,
         "falhas_24h": 0,
-        "falhas_7d": 196,
+        "falhas_7d": 16,
         "nome": "health-monitor-every-5min",
-        "startup_timeout_7d": 196,
-        "taxa_falha_7d_pct": 9.7,
-        "ultima_falha": "2026-11-11T18:20:00Z"
+        "startup_timeout_7d": 16,
+        "taxa_falha_7d_pct": 2.1,
+        "ultima_falha": "2026-12-09T11:55:00Z"
+      },
+      {
+        "agenda": "15 4 * * *",
+        "ativo": true,
+        "chama": [],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 2,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "manutencao-poda-leituras-simuladas",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "*/5 * * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 2,
+        "execucoes_24h": 288,
+        "execucoes_7d": 767,
+        "falhas_24h": 0,
+        "falhas_7d": 16,
+        "nome": "metrics-collector-every-5min",
+        "startup_timeout_7d": 16,
+        "taxa_falha_7d_pct": 2.1,
+        "ultima_falha": "2026-12-09T11:55:00Z"
+      },
+      {
+        "agenda": "45 2 * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 2,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "operator-achievements-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "15 7 * * *",
+        "ativo": true,
+        "chama": [
+          "public.purge_cron_run_details"
+        ],
+        "duracao_max_s_7d": null,
+        "execucoes_24h": 0,
+        "execucoes_7d": 0,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "purge-cron-run-details-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "15 3 * * *",
@@ -198,15 +329,79 @@
         "chama": [
           "public.purge_old_logs"
         ],
-        "duracao_max_s_7d": 5,
+        "duracao_max_s_7d": 90,
         "execucoes_24h": 1,
-        "execucoes_7d": 7,
+        "execucoes_7d": 3,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "purge-old-logs-daily",
-        "startup_timeout_7d": 1,
-        "taxa_falha_7d_pct": 14.3,
-        "ultima_falha": "2026-11-11T03:15:00Z"
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "10 4 * * *",
+        "ativo": true,
+        "chama": [
+          "public.refresh_machine_health_metrics"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 3,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "refresh-machine-health-metrics",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "5 2 * * *",
+        "ativo": true,
+        "chama": [
+          "public.refresh_operator_rankings"
+        ],
+        "duracao_max_s_7d": null,
+        "execucoes_24h": 1,
+        "execucoes_7d": 1,
+        "falhas_24h": 1,
+        "falhas_7d": 1,
+        "nome": "refresh-operator-rankings-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 100,
+        "ultima_falha": "2026-12-14T02:05:00Z"
+      },
+      {
+        "agenda": "25 2 * * *",
+        "ativo": true,
+        "chama": [
+          "public.refresh_operator_rankings"
+        ],
+        "duracao_max_s_7d": null,
+        "execucoes_24h": 1,
+        "execucoes_7d": 1,
+        "falhas_24h": 1,
+        "falhas_7d": 1,
+        "nome": "refresh-operator-rankings-monthly",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 100,
+        "ultima_falha": "2026-12-14T02:25:00Z"
+      },
+      {
+        "agenda": "15 2 * * *",
+        "ativo": true,
+        "chama": [
+          "public.refresh_operator_rankings"
+        ],
+        "duracao_max_s_7d": null,
+        "execucoes_24h": 1,
+        "execucoes_7d": 1,
+        "falhas_24h": 1,
+        "falhas_7d": 1,
+        "nome": "refresh-operator-rankings-weekly",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 100,
+        "ultima_falha": "2026-12-14T02:15:00Z"
       },
       {
         "agenda": "20 3 * * *",
@@ -216,13 +411,77 @@
         ],
         "duracao_max_s_7d": 0,
         "execucoes_24h": 1,
-        "execucoes_7d": 7,
+        "execucoes_7d": 3,
         "falhas_24h": 0,
-        "falhas_7d": 1,
+        "falhas_7d": 0,
         "nome": "rollup-cron-p95-daily",
-        "startup_timeout_7d": 1,
-        "taxa_falha_7d_pct": 14.3,
-        "ultima_falha": "2026-11-11T03:20:00Z"
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "15 7 * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 2,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "security-alert-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "20 7 * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 2,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "send-email-report-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "40 7 1 * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": null,
+        "execucoes_24h": 0,
+        "execucoes_7d": 0,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "send-email-report-monthly",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "30 7 * * 1",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 1,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "send-email-report-weekly",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       },
       {
         "agenda": "*/15 * * * *",
@@ -230,18 +489,108 @@
         "chama": [
           "public.snapshot_cron_health"
         ],
-        "duracao_max_s_7d": 118,
+        "duracao_max_s_7d": 26,
         "execucoes_24h": 96,
-        "execucoes_7d": 672,
+        "execucoes_7d": 255,
         "falhas_24h": 0,
-        "falhas_7d": 74,
+        "falhas_7d": 6,
         "nome": "snapshot-cron-health-15min",
-        "startup_timeout_7d": 67,
-        "taxa_falha_7d_pct": 11,
-        "ultima_falha": "2026-11-11T18:15:00Z"
+        "startup_timeout_7d": 5,
+        "taxa_falha_7d_pct": 2.4,
+        "ultima_falha": "2026-12-09T11:45:00Z"
+      },
+      {
+        "agenda": "5 8 * * *",
+        "ativo": true,
+        "chama": [
+          "public.enqueue_tpm_maintenance_notifications"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 2,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "tpm-maintenance-notifications-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "10 8 * * *",
+        "ativo": true,
+        "chama": [
+          "net.http_post"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 1,
+        "execucoes_7d": 2,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "tpm-notifications-daily",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
+      },
+      {
+        "agenda": "5 * * * *",
+        "ativo": true,
+        "chama": [
+          "public.process_tpm_notifications_cron"
+        ],
+        "duracao_max_s_7d": 0,
+        "execucoes_24h": 24,
+        "execucoes_7d": 25,
+        "falhas_24h": 0,
+        "falhas_7d": 0,
+        "nome": "tpm-notifications-every-hour",
+        "startup_timeout_7d": 0,
+        "taxa_falha_7d_pct": 0,
+        "ultima_falha": null
       }
     ],
     "saude_gravada": [
+      {
+        "ativo": true,
+        "falhas_em_sequencia": 0,
+        "nome": "backup-retention-weekly",
+        "parado": true,
+        "ultimo_status": null
+      },
+      {
+        "ativo": true,
+        "falhas_em_sequencia": 0,
+        "nome": "purge-cron-run-details-daily",
+        "parado": true,
+        "ultimo_status": null
+      },
+      {
+        "ativo": true,
+        "falhas_em_sequencia": 1,
+        "nome": "refresh-operator-rankings-daily",
+        "parado": false,
+        "ultimo_status": "failed"
+      },
+      {
+        "ativo": true,
+        "falhas_em_sequencia": 1,
+        "nome": "refresh-operator-rankings-monthly",
+        "parado": false,
+        "ultimo_status": "failed"
+      },
+      {
+        "ativo": true,
+        "falhas_em_sequencia": 1,
+        "nome": "refresh-operator-rankings-weekly",
+        "parado": false,
+        "ultimo_status": "failed"
+      },
+      {
+        "ativo": true,
+        "falhas_em_sequencia": 0,
+        "nome": "send-email-report-monthly",
+        "parado": true,
+        "ultimo_status": null
+      },
       {
         "ativo": true,
         "falhas_em_sequencia": 1,
@@ -259,276 +608,309 @@
     ]
   },
   "edge_functions": {
-    "no_repo": 34,
+    "no_repo": 37,
     "no_repo_sem_deploy": [],
     "publicadas": [
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:51Z",
         "slug": "approve-password-reset",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 414
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:51Z",
+        "slug": "auth-hooks-password-verification",
+        "status": "ACTIVE",
+        "verify_jwt": false,
+        "versao": 37
+      },
+      {
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "auto-promote-jobs",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 410
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "backup-scheduler",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 409
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:51Z",
         "slug": "bitrix24-sync",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 27
+        "versao": 406
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "calculate-inventory-intelligence",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 408
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "calculate-rankings",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 27
+        "versao": 412
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:51Z",
         "slug": "check-login-lockout",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 415
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "cleanup-security-logs",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 411
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:51Z",
         "slug": "create-operator",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 412
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "cron-alert-email",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 407
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "cron-cleanup",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 27
+        "versao": 405
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:51Z",
         "slug": "csp-report",
         "status": "ACTIVE",
         "verify_jwt": false,
-        "versao": 27
+        "versao": 414
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "daily-maintenance-summary",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 407
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "erp-api",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 402
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:51Z",
         "slug": "excel-export",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 27
+        "versao": 406
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:51Z",
         "slug": "external-db-bridge",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 25
+        "versao": 406
       },
       {
-        "atualizada_em": "2026-11-14T12:41Z",
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "health-check",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 27
+        "versao": 410
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "health-monitor",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 412
       },
       {
-        "atualizada_em": "2026-11-06T19:36Z",
+        "atualizada_em": "2026-12-14T19:51Z",
         "slug": "image-optimizer",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 23
+        "versao": 388
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "metrics-collector",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 409
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:51Z",
         "slug": "ml-predictions",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 27
+        "versao": 411
       },
       {
-        "atualizada_em": "2026-11-14T11:25Z",
+        "atualizada_em": "2026-12-14T19:51Z",
         "slug": "new-device-alert",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 34
+        "versao": 415
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:51Z",
         "slug": "pdf-generator",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 25
+        "versao": 404
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
-        "slug": "rate-limit-check",
+        "atualizada_em": "2026-12-14T19:54Z",
+        "slug": "query-telemetry",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 44
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "security-alert",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 403
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "send-email-report",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 28
+        "versao": 408
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "send-loss-risk-alert",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 409
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:51Z",
         "slug": "send-push-notification",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 27
+        "versao": 405
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "send-tpm-email",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 409
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:51Z",
         "slug": "technical-assistant",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 27
+        "versao": 411
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:51Z",
+        "slug": "tpm-notification-test",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 43
+      },
+      {
+        "atualizada_em": "2026-12-14T19:54Z",
         "slug": "tpm-notifications",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 26
+        "versao": 404
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:51Z",
         "slug": "update-operator",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 25
+        "versao": 413
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:51Z",
         "slug": "validate-login-ip",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 27
+        "versao": 410
       },
       {
-        "atualizada_em": "2026-11-11T22:54Z",
+        "atualizada_em": "2026-12-14T19:54Z",
+        "slug": "webhook-dispatch",
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "versao": 45
+      },
+      {
+        "atualizada_em": "2026-12-14T19:51Z",
         "slug": "webhook-handler",
         "status": "ACTIVE",
         "verify_jwt": true,
-        "versao": 27
+        "versao": 414
       }
     ],
     "publicadas_sem_codigo_no_repo": []
   },
   "fonte": "scripts/inventario/banco.sql + GET /functions + .from() em src/ e supabase/functions/ (scripts/inventario/gerar-banco.mjs)",
   "format_version": 1,
-  "medido_em": "2026-11-14T13:13:45Z",
+  "medido_em": "2026-12-14T20:48:48Z",
   "operacao": {
-    "jobs_7d": 124,
+    "jobs_7d": 60,
     "jobs_por_status": {
+      "delayed": 4,
       "finished": 6,
-      "production": 4,
-      "queue": 192,
-      "scheduled": 4
+      "production": 1,
+      "queue": 788,
+      "ready": 10,
+      "scheduled": 3
     },
-    "saude_edges": []
+    "saude_edges": [
+      {
+        "avisos_7d": 15,
+        "falhas_7d": 5,
+        "latencia_ms": 2241,
+        "leituras_7d": 751,
+        "medido_em": "2026-12-14T20:45:08Z",
+        "origem": "health-monitor",
+        "status": "pass"
+      }
+    ]
   },
   "resumo": {
-    "cron_ativos": 7,
-    "cron_jobs": 7,
-    "funcoes_public": 73,
-    "ledger_registros": 245,
-    "ledger_versao_max": "20261109000001",
+    "cron_ativos": 31,
+    "cron_jobs": 31,
+    "funcoes_public": 128,
+    "ledger_registros": 443,
+    "ledger_versao_max": "20261214160000",
     "max_connections": 60,
-    "policies": 309,
+    "policies": 389,
     "postgres": "17.6",
-    "tabelas_public": 130,
+    "tabelas_public": 141,
     "tabelas_sem_rls": 0,
-    "tamanho_bytes": 681856147,
-    "triggers_public": 86,
+    "tamanho_bytes": 1542605971,
+    "triggers_public": 107,
     "views_public": 0
   },
   "tabelas": [
@@ -544,7 +926,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 1
+        "src": 7
       }
     },
     {
@@ -574,7 +956,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 2
+        "src": 5
       }
     },
     {
@@ -593,48 +975,78 @@
       }
     },
     {
-      "bytes": 131072,
+      "bytes": 262144,
       "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "archived_jobs",
-      "policies": 1,
+      "policies": 3,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 0,
-        "src": 0
+        "edges": 1,
+        "src": 4
       }
     },
     {
-      "bytes": 991232,
+      "bytes": 2121728,
       "citada_no_banco": true,
-      "linhas": 223,
+      "linhas": 931,
       "linhas_exatas": true,
       "nome": "audit_log",
-      "policies": 2,
+      "policies": 4,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 3,
+      "triggers": 4,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 5
+      }
+    },
+    {
+      "bytes": 24576,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "autonomous_checklist_templates",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 2
+      }
+    },
+    {
+      "bytes": 40960,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "autonomous_maintenance_checks",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
         "src": 4
       }
     },
     {
-      "bytes": 16384,
-      "citada_no_banco": false,
-      "linhas": 0,
+      "bytes": 32768,
+      "citada_no_banco": true,
+      "linhas": 5,
       "linhas_exatas": true,
       "nome": "backup_logs",
-      "policies": 1,
+      "policies": 3,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 1,
-        "src": 0
+        "src": 1
       }
     },
     {
@@ -649,13 +1061,13 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 4,
-        "src": 1
+        "src": 0
       }
     },
     {
-      "bytes": 16384,
+      "bytes": 32768,
       "citada_no_banco": false,
-      "linhas": 0,
+      "linhas": 1,
       "linhas_exatas": true,
       "nome": "bitrix24_oauth_states",
       "policies": 1,
@@ -679,7 +1091,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 6,
-        "src": 0
+        "src": 1
       }
     },
     {
@@ -693,12 +1105,12 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 3,
-        "src": 1
+        "edges": 4,
+        "src": 0
       }
     },
     {
-      "bytes": 49152,
+      "bytes": 98304,
       "citada_no_banco": false,
       "linhas": 0,
       "linhas_exatas": true,
@@ -708,14 +1120,14 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 3,
+        "edges": 2,
         "src": 4
       }
     },
     {
       "bytes": 49152,
-      "citada_no_banco": false,
-      "linhas": 11,
+      "citada_no_banco": true,
+      "linhas": 12,
       "linhas_exatas": true,
       "nome": "business_config",
       "policies": 3,
@@ -723,8 +1135,38 @@
       "rls_forcado": false,
       "triggers": 1,
       "uso_no_codigo": {
+        "edges": 2,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 57344,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "cadastros_espelho",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 2,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": true,
+      "linhas": 4,
+      "linhas_exatas": true,
+      "nome": "cadastros_espelho_fontes",
+      "policies": 0,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
         "edges": 0,
-        "src": 3
+        "src": 0
       }
     },
     {
@@ -739,16 +1181,16 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 2
+        "src": 3
       }
     },
     {
-      "bytes": 11362304,
+      "bytes": 17162240,
       "citada_no_banco": true,
-      "linhas": 40451,
+      "linhas": 52814,
       "linhas_exatas": true,
       "nome": "cron_health_history",
-      "policies": 1,
+      "policies": 3,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -758,12 +1200,12 @@
       }
     },
     {
-      "bytes": 221184,
+      "bytes": 294912,
       "citada_no_banco": true,
-      "linhas": 480,
+      "linhas": 772,
       "linhas_exatas": true,
       "nome": "cron_p95_daily",
-      "policies": 1,
+      "policies": 3,
       "rls": true,
       "rls_forcado": false,
       "triggers": 1,
@@ -773,9 +1215,9 @@
       }
     },
     {
-      "bytes": 32768,
+      "bytes": 139264,
       "citada_no_banco": true,
-      "linhas": 0,
+      "linhas": 5,
       "linhas_exatas": true,
       "nome": "csp_violation_reports",
       "policies": 1,
@@ -784,13 +1226,13 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 0
+        "src": 1
       }
     },
     {
       "bytes": 49152,
       "citada_no_banco": false,
-      "linhas": 23,
+      "linhas": 25,
       "linhas_exatas": true,
       "nome": "daily_summaries",
       "policies": 2,
@@ -829,7 +1271,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 3
+        "src": 4
       }
     },
     {
@@ -848,18 +1290,18 @@
       }
     },
     {
-      "bytes": 24576,
+      "bytes": 2703360,
       "citada_no_banco": true,
-      "linhas": 0,
+      "linhas": 2891,
       "linhas_exatas": true,
       "nome": "edge_health_history",
-      "policies": 1,
+      "policies": 3,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 1,
-        "src": 0
+        "src": 1
       }
     },
     {
@@ -883,13 +1325,13 @@
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "energy_alerts",
-      "policies": 2,
+      "policies": 6,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 2
+        "src": 4
       }
     },
     {
@@ -898,13 +1340,13 @@
       "linhas": 22,
       "linhas_exatas": true,
       "nome": "energy_consumption",
-      "policies": 2,
+      "policies": 5,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 3
+        "src": 5
       }
     },
     {
@@ -913,7 +1355,7 @@
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "energy_targets",
-      "policies": 2,
+      "policies": 5,
       "rls": true,
       "rls_forcado": false,
       "triggers": 1,
@@ -923,12 +1365,27 @@
       }
     },
     {
-      "bytes": 607518720,
+      "bytes": 65536,
+      "citada_no_banco": false,
+      "linhas": 1,
+      "linhas_exatas": true,
+      "nome": "erp_api_keys",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 2,
+        "src": 3
+      }
+    },
+    {
+      "bytes": 1418698752,
       "citada_no_banco": true,
-      "linhas": 1256521,
+      "linhas": 1365647,
       "linhas_exatas": false,
       "nome": "error_logs",
-      "policies": 2,
+      "policies": 3,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -949,12 +1406,12 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 1
+        "src": 4
       }
     },
     {
       "bytes": 32768,
-      "citada_no_banco": false,
+      "citada_no_banco": true,
       "linhas": 5,
       "linhas_exatas": true,
       "nome": "gamification_rewards",
@@ -968,12 +1425,12 @@
       }
     },
     {
-      "bytes": 32768,
+      "bytes": 65536,
       "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "geo_blocking_logs",
-      "policies": 2,
+      "policies": 1,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -983,7 +1440,7 @@
       }
     },
     {
-      "bytes": 32768,
+      "bytes": 65536,
       "citada_no_banco": false,
       "linhas": 0,
       "linhas_exatas": true,
@@ -993,12 +1450,12 @@
       "rls_forcado": false,
       "triggers": 1,
       "uso_no_codigo": {
-        "edges": 0,
+        "edges": 1,
         "src": 5
       }
     },
     {
-      "bytes": 32768,
+      "bytes": 65536,
       "citada_no_banco": false,
       "linhas": 0,
       "linhas_exatas": true,
@@ -1008,12 +1465,12 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 0,
+        "edges": 1,
         "src": 5
       }
     },
     {
-      "bytes": 65536,
+      "bytes": 81920,
       "citada_no_banco": true,
       "linhas": 12,
       "linhas_exatas": true,
@@ -1024,26 +1481,26 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 2,
-        "src": 4
+        "src": 8
       }
     },
     {
       "bytes": 81920,
-      "citada_no_banco": false,
+      "citada_no_banco": true,
       "linhas": 10,
       "linhas_exatas": true,
       "nome": "inventory_movements",
-      "policies": 1,
+      "policies": 3,
       "rls": true,
       "rls_forcado": false,
       "triggers": 4,
       "uso_no_codigo": {
         "edges": 1,
-        "src": 4
+        "src": 3
       }
     },
     {
-      "bytes": 32768,
+      "bytes": 57344,
       "citada_no_banco": false,
       "linhas": 0,
       "linhas_exatas": true,
@@ -1053,14 +1510,14 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 1,
+        "edges": 2,
         "src": 4
       }
     },
     {
-      "bytes": 73728,
+      "bytes": 98304,
       "citada_no_banco": true,
-      "linhas": 0,
+      "linhas": 15,
       "linhas_exatas": true,
       "nome": "job_status_audit",
       "policies": 2,
@@ -1074,8 +1531,8 @@
     },
     {
       "bytes": 65536,
-      "citada_no_banco": false,
-      "linhas": 7,
+      "citada_no_banco": true,
+      "linhas": 22,
       "linhas_exatas": true,
       "nome": "job_status_history",
       "policies": 1,
@@ -1084,22 +1541,22 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 1
+        "src": 2
       }
     },
     {
-      "bytes": 442368,
+      "bytes": 753664,
       "citada_no_banco": true,
-      "linhas": 206,
+      "linhas": 812,
       "linhas_exatas": true,
       "nome": "jobs",
       "policies": 5,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 11,
+      "triggers": 15,
       "uso_no_codigo": {
-        "edges": 23,
-        "src": 57
+        "edges": 27,
+        "src": 47
       }
     },
     {
@@ -1114,28 +1571,28 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 0
+        "src": 1
       }
     },
     {
-      "bytes": 32768,
+      "bytes": 1785856,
       "citada_no_banco": true,
-      "linhas": 0,
+      "linhas": 2439,
       "linhas_exatas": true,
       "nome": "login_audit",
-      "policies": 3,
+      "policies": 2,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 2,
+        "edges": 3,
         "src": 2
       }
     },
     {
-      "bytes": 65536,
-      "citada_no_banco": false,
-      "linhas": 2,
+      "bytes": 106496,
+      "citada_no_banco": true,
+      "linhas": 80,
       "linhas_exatas": true,
       "nome": "login_lockouts",
       "policies": 1,
@@ -1143,13 +1600,13 @@
       "rls_forcado": false,
       "triggers": 1,
       "uso_no_codigo": {
-        "edges": 6,
+        "edges": 4,
         "src": 0
       }
     },
     {
-      "bytes": 40960,
-      "citada_no_banco": false,
+      "bytes": 49152,
+      "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "lot_components",
@@ -1159,7 +1616,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 5
+        "src": 7
       }
     },
     {
@@ -1171,7 +1628,7 @@
       "policies": 2,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 0,
+      "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
         "src": 3
@@ -1183,13 +1640,13 @@
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "lot_quality_inspections",
-      "policies": 3,
+      "policies": 4,
       "rls": true,
       "rls_forcado": false,
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 3
+        "src": 5
       }
     },
     {
@@ -1198,7 +1655,7 @@
       "linhas": 2,
       "linhas_exatas": true,
       "nome": "machine_downtime",
-      "policies": 2,
+      "policies": 4,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -1219,13 +1676,13 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 1
+        "src": 2
       }
     },
     {
-      "bytes": 24576,
-      "citada_no_banco": false,
-      "linhas": 0,
+      "bytes": 57344,
+      "citada_no_banco": true,
+      "linhas": 55,
       "linhas_exatas": true,
       "nome": "machine_health_metrics",
       "policies": 2,
@@ -1234,7 +1691,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 3
+        "src": 6
       }
     },
     {
@@ -1249,7 +1706,22 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 3,
-        "src": 5
+        "src": 9
+      }
+    },
+    {
+      "bytes": 40960,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "machine_setting_profiles",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
       }
     },
     {
@@ -1264,7 +1736,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 5,
-        "src": 21
+        "src": 26
       }
     },
     {
@@ -1279,7 +1751,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 6
+        "src": 13
       }
     },
     {
@@ -1294,7 +1766,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 4
+        "src": 5
       }
     },
     {
@@ -1318,7 +1790,52 @@
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "maintenance_item_responses",
-      "policies": 2,
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 131072,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "maintenance_records",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 5,
+      "uso_no_codigo": {
+        "edges": 3,
+        "src": 13
+      }
+    },
+    {
+      "bytes": 65536,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "maintenance_schedules",
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 2,
+      "uso_no_codigo": {
+        "edges": 5,
+        "src": 7
+      }
+    },
+    {
+      "bytes": 24576,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "maintenance_sensor_readings",
+      "policies": 4,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -1328,38 +1845,8 @@
       }
     },
     {
-      "bytes": 65536,
-      "citada_no_banco": true,
-      "linhas": 0,
-      "linhas_exatas": true,
-      "nome": "maintenance_records",
-      "policies": 3,
-      "rls": true,
-      "rls_forcado": false,
-      "triggers": 3,
-      "uso_no_codigo": {
-        "edges": 3,
-        "src": 10
-      }
-    },
-    {
       "bytes": 32768,
       "citada_no_banco": true,
-      "linhas": 0,
-      "linhas_exatas": true,
-      "nome": "maintenance_schedules",
-      "policies": 4,
-      "rls": true,
-      "rls_forcado": false,
-      "triggers": 1,
-      "uso_no_codigo": {
-        "edges": 5,
-        "src": 4
-      }
-    },
-    {
-      "bytes": 16384,
-      "citada_no_banco": false,
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "maintenance_types",
@@ -1369,7 +1856,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 1
+        "src": 4
       }
     },
     {
@@ -1384,13 +1871,13 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 1
+        "src": 6
       }
     },
     {
-      "bytes": 24576,
+      "bytes": 49152,
       "citada_no_banco": false,
-      "linhas": 0,
+      "linhas": 6,
       "linhas_exatas": true,
       "nome": "new_device_alerts",
       "policies": 3,
@@ -1404,7 +1891,7 @@
     },
     {
       "bytes": 16384,
-      "citada_no_banco": false,
+      "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "operator_achievements",
@@ -1414,7 +1901,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 3,
-        "src": 3
+        "src": 2
       }
     },
     {
@@ -1429,12 +1916,12 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 5
+        "src": 4
       }
     },
     {
       "bytes": 73728,
-      "citada_no_banco": false,
+      "citada_no_banco": true,
       "linhas": 4,
       "linhas_exatas": true,
       "nome": "operator_machines",
@@ -1444,12 +1931,12 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 1,
-        "src": 7
+        "src": 6
       }
     },
     {
-      "bytes": 24576,
-      "citada_no_banco": false,
+      "bytes": 57344,
+      "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "operator_rankings",
@@ -1459,7 +1946,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 2,
-        "src": 3
+        "src": 2
       }
     },
     {
@@ -1479,7 +1966,7 @@
     },
     {
       "bytes": 32768,
-      "citada_no_banco": true,
+      "citada_no_banco": false,
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "operator_status_audit",
@@ -1504,22 +1991,22 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 1
+        "src": 5
       }
     },
     {
-      "bytes": 32768,
-      "citada_no_banco": false,
+      "bytes": 90112,
+      "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "packaging_defects",
-      "policies": 5,
+      "policies": 8,
       "rls": true,
       "rls_forcado": false,
       "triggers": 4,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 4
+        "src": 3
       }
     },
     {
@@ -1553,7 +2040,7 @@
       }
     },
     {
-      "bytes": 32768,
+      "bytes": 49152,
       "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
@@ -1568,37 +2055,37 @@
       }
     },
     {
-      "bytes": 57344,
+      "bytes": 114688,
       "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "packaging_tasks",
-      "policies": 3,
+      "policies": 7,
       "rls": true,
       "rls_forcado": false,
       "triggers": 6,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 13
+        "src": 11
       }
     },
     {
-      "bytes": 40960,
-      "citada_no_banco": false,
+      "bytes": 98304,
+      "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "password_reset_requests",
-      "policies": 4,
+      "policies": 3,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 2,
-        "src": 2
+        "src": 1
       }
     },
     {
-      "bytes": 24576,
+      "bytes": 32768,
       "citada_no_banco": false,
       "linhas": 0,
       "linhas_exatas": true,
@@ -1609,7 +2096,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 2
+        "src": 3
       }
     },
     {
@@ -1623,8 +2110,8 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 0,
-        "src": 1
+        "edges": 1,
+        "src": 4
       }
     },
     {
@@ -1639,11 +2126,26 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 1
+        "src": 5
       }
     },
     {
-      "bytes": 32768,
+      "bytes": 24576,
+      "citada_no_banco": false,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "production_inks",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 1,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 65536,
       "citada_no_banco": false,
       "linhas": 0,
       "linhas_exatas": true,
@@ -1651,46 +2153,46 @@
       "policies": 2,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 0,
+      "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 2
+        "src": 3
       }
     },
     {
-      "bytes": 65536,
-      "citada_no_banco": false,
+      "bytes": 81920,
+      "citada_no_banco": true,
       "linhas": 3,
       "linhas_exatas": true,
       "nome": "production_lots",
       "policies": 2,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 1,
+      "triggers": 2,
       "uso_no_codigo": {
         "edges": 3,
-        "src": 6
+        "src": 9
       }
     },
     {
       "bytes": 32768,
       "citada_no_banco": true,
-      "linhas": 13,
+      "linhas": 14,
       "linhas_exatas": true,
       "nome": "profiles",
-      "policies": 7,
+      "policies": 8,
       "rls": true,
       "rls_forcado": false,
       "triggers": 2,
       "uso_no_codigo": {
-        "edges": 6,
-        "src": 25
+        "edges": 5,
+        "src": 31
       }
     },
     {
-      "bytes": 983040,
+      "bytes": 1490944,
       "citada_no_banco": true,
-      "linhas": 1424,
+      "linhas": 2295,
       "linhas_exatas": true,
       "nome": "push_notifications",
       "policies": 4,
@@ -1698,12 +2200,12 @@
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 4,
-        "src": 6
+        "edges": 13,
+        "src": 9
       }
     },
     {
-      "bytes": 32768,
+      "bytes": 65536,
       "citada_no_banco": false,
       "linhas": 0,
       "linhas_exatas": true,
@@ -1713,13 +2215,13 @@
       "rls_forcado": false,
       "triggers": 1,
       "uso_no_codigo": {
-        "edges": 2,
-        "src": 7
+        "edges": 4,
+        "src": 8
       }
     },
     {
       "bytes": 81920,
-      "citada_no_banco": false,
+      "citada_no_banco": true,
       "linhas": 4,
       "linhas_exatas": true,
       "nome": "qr_scan_history",
@@ -1733,32 +2235,32 @@
       }
     },
     {
-      "bytes": 32768,
+      "bytes": 98304,
       "citada_no_banco": true,
-      "linhas": 0,
+      "linhas": 72,
       "linhas_exatas": true,
       "nome": "query_telemetry",
-      "policies": 3,
-      "rls": true,
-      "rls_forcado": false,
-      "triggers": 0,
-      "uso_no_codigo": {
-        "edges": 1,
-        "src": 4
-      }
-    },
-    {
-      "bytes": 40960,
-      "citada_no_banco": true,
-      "linhas": 0,
-      "linhas_exatas": true,
-      "nome": "rate_limit_logs",
       "policies": 2,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 6,
+        "edges": 2,
+        "src": 4
+      }
+    },
+    {
+      "bytes": 7168000,
+      "citada_no_banco": true,
+      "linhas": 16384,
+      "linhas_exatas": true,
+      "nome": "rate_limit_logs",
+      "policies": 1,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 4,
         "src": 1
       }
     },
@@ -1789,16 +2291,16 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 2
+        "src": 4
       }
     },
     {
       "bytes": 32768,
-      "citada_no_banco": false,
+      "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "reward_redemptions",
-      "policies": 2,
+      "policies": 4,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -1819,13 +2321,13 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 0
+        "src": 1
       }
     },
     {
-      "bytes": 98304,
-      "citada_no_banco": false,
-      "linhas": 7,
+      "bytes": 139264,
+      "citada_no_banco": true,
+      "linhas": 168,
       "linhas_exatas": true,
       "nome": "role_permissions",
       "policies": 2,
@@ -1834,22 +2336,22 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 3
+        "src": 5
       }
     },
     {
-      "bytes": 114688,
+      "bytes": 1458176,
       "citada_no_banco": true,
-      "linhas": 1,
+      "linhas": 1729,
       "linhas_exatas": true,
       "nome": "security_events",
-      "policies": 2,
+      "policies": 1,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 0,
+      "triggers": 1,
       "uso_no_codigo": {
-        "edges": 5,
-        "src": 5
+        "edges": 4,
+        "src": 2
       }
     },
     {
@@ -1873,7 +2375,7 @@
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "shift_handover_checklist",
-      "policies": 3,
+      "policies": 4,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -1891,7 +2393,7 @@
       "policies": 3,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 1,
+      "triggers": 2,
       "uso_no_codigo": {
         "edges": 0,
         "src": 8
@@ -1903,7 +2405,7 @@
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "shift_occurrences",
-      "policies": 6,
+      "policies": 5,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -1918,7 +2420,7 @@
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "shift_pending_tasks",
-      "policies": 7,
+      "policies": 6,
       "rls": true,
       "rls_forcado": false,
       "triggers": 1,
@@ -1928,7 +2430,7 @@
       }
     },
     {
-      "bytes": 32768,
+      "bytes": 81920,
       "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
@@ -1936,15 +2438,15 @@
       "policies": 2,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 2,
+      "triggers": 3,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 4
+        "src": 6
       }
     },
     {
-      "bytes": 32768,
-      "citada_no_banco": false,
+      "bytes": 49152,
+      "citada_no_banco": true,
       "linhas": 4,
       "linhas_exatas": true,
       "nome": "shipping_providers",
@@ -1954,7 +2456,7 @@
       "triggers": 2,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 1
+        "src": 3
       }
     },
     {
@@ -1969,7 +2471,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 1,
-        "src": 3
+        "src": 4
       }
     },
     {
@@ -1984,7 +2486,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 1
+        "src": 2
       }
     },
     {
@@ -1999,7 +2501,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 5
+        "src": 6
       }
     },
     {
@@ -2014,22 +2516,37 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 4
+        "src": 5
       }
     },
     {
-      "bytes": 16384,
-      "citada_no_banco": false,
+      "bytes": 24576,
+      "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
+      "nome": "sync_agendamentos",
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 0,
+        "src": 1
+      }
+    },
+    {
+      "bytes": 1064960,
+      "citada_no_banco": false,
+      "linhas": 2960,
+      "linhas_exatas": true,
       "nome": "system_metrics",
-      "policies": 1,
+      "policies": 3,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 1,
-        "src": 0
+        "src": 1
       }
     },
     {
@@ -2059,7 +2576,7 @@
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 7
+        "src": 8
       }
     },
     {
@@ -2089,7 +2606,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 1
+        "src": 2
       }
     },
     {
@@ -2098,13 +2615,13 @@
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "technical_sheet_audit_logs",
-      "policies": 1,
+      "policies": 3,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 0
+        "src": 1
       }
     },
     {
@@ -2134,7 +2651,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 4
+        "src": 5
       }
     },
     {
@@ -2164,7 +2681,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 3
+        "src": 4
       }
     },
     {
@@ -2179,11 +2696,11 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 0
+        "src": 2
       }
     },
     {
-      "bytes": 65536,
+      "bytes": 90112,
       "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
@@ -2191,16 +2708,16 @@
       "policies": 3,
       "rls": true,
       "rls_forcado": false,
-      "triggers": 5,
+      "triggers": 4,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 7
+        "src": 11
       }
     },
     {
       "bytes": 65536,
-      "citada_no_banco": false,
-      "linhas": 9,
+      "citada_no_banco": true,
+      "linhas": 24,
       "linhas_exatas": true,
       "nome": "techniques",
       "policies": 2,
@@ -2213,9 +2730,9 @@
       }
     },
     {
-      "bytes": 1269760,
+      "bytes": 5595136,
       "citada_no_banco": true,
-      "linhas": 1386,
+      "linhas": 6243,
       "linhas_exatas": true,
       "nome": "telemetry_traces",
       "policies": 2,
@@ -2224,22 +2741,22 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 3
+        "src": 4
       }
     },
     {
-      "bytes": 24576,
+      "bytes": 49152,
       "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "tpm_execution_alerts",
-      "policies": 2,
+      "policies": 4,
       "rls": true,
       "rls_forcado": false,
       "triggers": 1,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 1
+        "src": 2
       }
     },
     {
@@ -2254,7 +2771,7 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 0
+        "src": 2
       }
     },
     {
@@ -2263,7 +2780,7 @@
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "tpm_execution_parts",
-      "policies": 2,
+      "policies": 4,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -2278,7 +2795,7 @@
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "tpm_execution_supplies",
-      "policies": 3,
+      "policies": 4,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -2289,7 +2806,7 @@
     },
     {
       "bytes": 49152,
-      "citada_no_banco": false,
+      "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "tpm_executions",
@@ -2298,37 +2815,37 @@
       "rls_forcado": false,
       "triggers": 1,
       "uso_no_codigo": {
-        "edges": 1,
-        "src": 0
+        "edges": 0,
+        "src": 1
       }
     },
     {
-      "bytes": 32768,
-      "citada_no_banco": false,
-      "linhas": 0,
-      "linhas_exatas": true,
-      "nome": "tpm_notification_logs",
-      "policies": 2,
-      "rls": true,
-      "rls_forcado": false,
-      "triggers": 0,
-      "uso_no_codigo": {
-        "edges": 1,
-        "src": 2
-      }
-    },
-    {
-      "bytes": 40960,
+      "bytes": 65536,
       "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
-      "nome": "tpm_notification_queue",
+      "nome": "tpm_notification_logs",
       "policies": 1,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 4,
+        "edges": 2,
+        "src": 0
+      }
+    },
+    {
+      "bytes": 90112,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "tpm_notification_queue",
+      "policies": 4,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 7,
         "src": 2
       }
     },
@@ -2344,22 +2861,22 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 0,
-        "src": 3
+        "src": 4
       }
     },
     {
-      "bytes": 24576,
-      "citada_no_banco": false,
+      "bytes": 32768,
+      "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "tpm_notification_templates_published",
-      "policies": 1,
+      "policies": 2,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
       "uso_no_codigo": {
-        "edges": 0,
-        "src": 1
+        "edges": 2,
+        "src": 2
       }
     },
     {
@@ -2379,11 +2896,11 @@
     },
     {
       "bytes": 24576,
-      "citada_no_banco": false,
+      "citada_no_banco": true,
       "linhas": 0,
       "linhas_exatas": true,
       "nome": "tpm_severity_configs",
-      "policies": 2,
+      "policies": 4,
       "rls": true,
       "rls_forcado": false,
       "triggers": 0,
@@ -2393,9 +2910,9 @@
       }
     },
     {
-      "bytes": 32768,
+      "bytes": 65536,
       "citada_no_banco": false,
-      "linhas": 0,
+      "linhas": 6,
       "linhas_exatas": true,
       "nome": "user_devices",
       "policies": 4,
@@ -2423,9 +2940,9 @@
       }
     },
     {
-      "bytes": 16384,
+      "bytes": 40960,
       "citada_no_banco": false,
-      "linhas": 0,
+      "linhas": 1,
       "linhas_exatas": true,
       "nome": "user_mfa_settings",
       "policies": 4,
@@ -2440,7 +2957,7 @@
     {
       "bytes": 49152,
       "citada_no_banco": true,
-      "linhas": 2,
+      "linhas": 3,
       "linhas_exatas": true,
       "nome": "user_notification_settings",
       "policies": 3,
@@ -2448,23 +2965,53 @@
       "rls_forcado": false,
       "triggers": 1,
       "uso_no_codigo": {
-        "edges": 3,
+        "edges": 5,
         "src": 4
       }
     },
     {
       "bytes": 90112,
       "citada_no_banco": true,
-      "linhas": 19,
+      "linhas": 20,
       "linhas_exatas": true,
       "nome": "user_roles",
       "policies": 11,
       "rls": true,
       "rls_forcado": false,
+      "triggers": 2,
+      "uso_no_codigo": {
+        "edges": 11,
+        "src": 12
+      }
+    },
+    {
+      "bytes": 32768,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "webhook_deliveries",
+      "policies": 3,
+      "rls": true,
+      "rls_forcado": false,
+      "triggers": 0,
+      "uso_no_codigo": {
+        "edges": 1,
+        "src": 1
+      }
+    },
+    {
+      "bytes": 16384,
+      "citada_no_banco": true,
+      "linhas": 0,
+      "linhas_exatas": true,
+      "nome": "webhook_endpoints",
+      "policies": 6,
+      "rls": true,
+      "rls_forcado": false,
       "triggers": 1,
       "uso_no_codigo": {
-        "edges": 10,
-        "src": 9
+        "edges": 1,
+        "src": 4
       }
     },
     {
@@ -2479,14 +3026,15 @@
       "triggers": 0,
       "uso_no_codigo": {
         "edges": 1,
-        "src": 0
+        "src": 2
       }
     }
   ],
   "tabelas_orfas": {
     "criterio": "0 linhas + nao citada em funcao/view do banco + nenhum .from() em src/ ou supabase/functions/",
     "lista": [
-      "rls_test_results"
+      "machine_setting_profiles",
+      "production_inks"
     ]
   }
 }

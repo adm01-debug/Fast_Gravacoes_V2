@@ -1,11 +1,12 @@
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Play, Pause, CheckCircle2, Eye, RotateCcw, User, Clock } from "lucide-react";
+import { Play, Pause, CheckCircle2, Eye, RotateCcw, User, Clock, ScanFace } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
 const actionConfig: Record<string, { label: string; icon: typeof Play; color: string }> = {
+  badge_checkin: { label: "Crachá lido", icon: ScanFace, color: "text-orange-400 bg-orange-500/20" },
   view: { label: "Visualizou", icon: Eye, color: "text-blue-400 bg-blue-500/20" },
   start: { label: "Iniciou", icon: Play, color: "text-green-400 bg-green-500/20" },
   pause: { label: "Pausou", icon: Pause, color: "text-yellow-400 bg-yellow-500/20" },

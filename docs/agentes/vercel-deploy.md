@@ -57,7 +57,7 @@ O código do front lê exatamente dois nomes obrigatórios (`src/integrations/su
   `createClient(url, undefined)` em silêncio (comentários em `ci.yml` e `deploy.yml`).
 
 Também lidas pelo código: `VITE_APP_ENV`, `VITE_SENTRY_DSN`, `VITE_ALERT_WEBHOOK_URL`,
-`VITE_MASTER_API_DISPLAY_KEY`, `VITE_VAPID_PUBLIC_KEY`, `VITE_E2E_TEST_HOOKS` (esta só no CI).
+`VITE_VAPID_PUBLIC_KEY`, `VITE_E2E_TEST_HOOKS` (esta só no CI).
 Server/edge (nunca `VITE_*`): `BITRIX24_*`, `RESEND_API_KEY`, `VAPID_*` (não há canal SMS:
 nenhuma Edge Function lê `TWILIO_*`).
 
@@ -78,7 +78,7 @@ Divergências reais entre templates e código, para não te enganarem:
 `vercel.json` é quem define, em produção: rewrite SPA `/(.*) → /index.html`, `Cache-Control: immutable`
 em `/assets/(.*)`, headers de segurança e a CSP real (o `<meta>` do `index.html` é só para o dev server).
 `connect-src` libera `https://*.supabase.co`, `https://*.supabase.in` (e os `wss://` equivalentes),
-`https://*.ingest.sentry.io`, `https://*.ingest.us.sentry.io`, `https://api.ipify.org`,
+`https://*.ingest.sentry.io`, `https://*.ingest.us.sentry.io`, `https://*.ingest.de.sentry.io`, `https://api.ipify.org`,
 `https://api.pwnedpasswords.com` e os hosts de fonte do Google; `report-uri` aponta
 para a edge `csp-report`.
 
