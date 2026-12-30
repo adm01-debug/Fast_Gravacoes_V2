@@ -1,8 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useEffect, useMemo, useState } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -43,9 +38,6 @@ import {
   type AlertThresholds,
   type MonitoringWindow,
 } from "@/features/admin/hooks/useMonitoringData";
-import { CronHealthCard } from "@/features/admin/components/monitoring/CronHealthCard";
-import { CronHealthHistoryCard } from "@/features/admin/components/monitoring/CronHealthHistoryCard";
-import { CronEmailPreferenceCard } from "@/features/admin/components/monitoring/CronEmailPreferenceCard";
 
 function StatCard({
   title,
@@ -213,12 +205,6 @@ export default function SystemMonitoringPage() {
             Icon={GaugeIcon}
           />
         </div>
-
-        <CronHealthCard />
-
-        <CronHealthHistoryCard />
-        <CronEmailPreferenceCard />
-
 
         <Card>
           <CardHeader>
