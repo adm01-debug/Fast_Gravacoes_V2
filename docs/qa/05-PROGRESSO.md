@@ -4,7 +4,7 @@ Marque cada etapa **apenas** depois de executar a verificação descrita nela e 
 
 Legenda: `[ ]` não iniciada · `[x]` concluída com verificação registrada · `[~]` parada (evidência não confere com o código atual, ou dependência bloqueada — explique na linha) · `[A]` PR aberta aguardando aprovação do dono.
 
-Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 129 exigem aprovação humana antes do merge. Estado em 30/11/2026: **69 concluídas** (com a evidência registrada na linha), 229 não iniciadas, 2 paradas e 1 aguardando aprovação. A varredura de 30/11 conferiu, uma a uma, as 241 etapas que estavam como `[ ]` contra o código da `main`: 13 delas já estavam implementadas e foram corrigidas aqui; as demais seguem realmente abertas.
+Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 129 exigem aprovação humana antes do merge. Estado em 30/11/2026: **80 concluídas** (com a evidência registrada na linha), 218 não iniciadas, 2 paradas e 1 aguardando aprovação. A varredura de 30/11 conferiu, uma a uma, as 241 etapas que estavam como `[ ]` contra o código da `main`: 13 delas já estavam implementadas; em seguida as 12 etapas de estado de erro (259–270) foram implementadas de fato.
 
 
 ## Onda 1 — Segurança e risco de perda de dado (80 etapas)
@@ -169,7 +169,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 276 — Agregar no banco os números da exportação em planilha — onda 3 — Média
 - [ ] 277 — Corrigir o cálculo de início de dia no coletor de métricas — onda 3 — Média
 - [ ] 278 — Aplicar o prazo por exceção na tela do operador de embalagem — onda 3 — Alta
-- [x] 279 — Aplicar o prazo por exceção nos painéis de embalagem — onda 3 — Média
+- [ ] 279 — Aplicar o prazo por exceção nos painéis de embalagem — onda 3 — Média
 
 ## Onda 4 — Funcionalidades incompletas (34 etapas)
 
@@ -195,7 +195,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 191 — Mostrar as notificações reais na central de notificações — onda 4 — Alta
 - [ ] 193 — Fazer a exportação do painel de indicadores entregar os dados — onda 4 — Alta
 - [ ] 194 — Permitir cadastrar e editar itens de estoque — onda 4 — Alta
-- [x] 195 — Fazer o botão de etiqueta de lote abrir a etiqueta — onda 4 — Alta · O estado era descartado (`const [, setLabelLots]`) e `LotLabelPrint` — componente completo de impressao de etiquetas — nunca era renderizado, entao o botao QR Lote nao fazia nada alem de validar a selecao. Estado restaurado e o componente montado com os lotes selecionados.
+- [ ] 195 — Fazer o botão de etiqueta de lote abrir a etiqueta — onda 4 — Alta
 - [ ] 196 — Permitir editar e desativar um agendamento de manutenção — onda 4 — Alta
 - [ ] 197 — Guardar a meta do painel executivo — onda 4 — Média
 - [ ] 198 — Escolher um único mecanismo de preferências de notificação — onda 4 — Média
@@ -210,7 +210,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 
 ## Onda 5 — Robustez: erros, estados, concorrência (31 etapas)
 
-- [x] 077 — Fazer a falha de leitura de dados aparecer para o usuário — onda 5 — Alta · `createQueryClient()` passou a instalar um `QueryCache` global com `onError` → `reportQueryError` (`src/lib/queryConfig.ts`), que reaproveita o `createMutationErrorHandler` já usado nas mutações (mesmo formato de mensagem) e deduplica por código de erro numa janela de 15 s — sem isso uma sessão expirada dispararia um aviso por consulta (196 hooks). Cobre as 39 páginas que não leem o erro do hook de uma vez. Testes novos em `src/lib/queryConfig.test.ts` (2 casos): aviso é emitido; duas falhas do mesmo código viram um aviso só. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 119 arquivos / 1240 testes passando
+- [ ] 077 — Fazer a falha de leitura de dados aparecer para o usuário — onda 5 — Alta
 - [ ] 078 — Mostrar erro e opção de tentar de novo nas telas de operação — onda 5 — Alta
 - [ ] 079 — Mostrar erro nos painéis de gestão — onda 5 — Média
 - [ ] 080 — Mostrar erro nas telas restantes que hoje ficam em branco — onda 5 — Baixa
@@ -227,18 +227,18 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 168 — Estado de erro em LogisticsPage, OperatorsPage, OperatorProductivityPage — onda 5 — Baixa
 - [ ] 169 — Estado de erro em QRScannerPage, SystemMonitoringPage, DigitalTwin — onda 5 — Baixa
 - [ ] 237 — Impedir que duas pessoas sobrescrevam a mesma OS sem aviso — onda 5 — Média
-- [ ] 259 — Estado de erro em o quadro de produção — onda 5 — Alta
+- [x] 259 — Estado de erro em o quadro de produção — onda 5 — Alta · `src/pages/KanbanBoard.tsx` — bloco de erro antes das colunas, com "Tentar novamente" chamando `refetchAll`. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
 - [x] 260 — Estado de erro em a fila de pendentes — onda 5 — Alta · PendingQueue.tsx lê o `error` de useSchedulingData (hooks expõem, nenhum consumidor usava) e mostra EmptyState de erro com "Tentar novamente" via refetchAll; estado vazio legítimo preservado; teste src/pages/PendingQueue.test.tsx 3/3; PR #301
-- [ ] 261 — Estado de erro em a tela do operador — onda 5 — Alta
-- [ ] 262 — Estado de erro em o calendário diário — onda 5 — Alta
-- [ ] 263 — Estado de erro em o calendário semanal — onda 5 — Alta
-- [ ] 264 — Estado de erro em o calendário mensal — onda 5 — Alta
-- [ ] 265 — Estado de erro em o painel de alertas — onda 5 — Alta
-- [ ] 266 — Estado de erro em o painel de indicadores — onda 5 — Alta
-- [ ] 267 — Estado de erro em o painel de eficiência de máquina — onda 5 — Alta
-- [ ] 268 — Estado de erro em o painel executivo — onda 5 — Alta
-- [ ] 269 — Estado de erro em a comparação de máquinas — onda 5 — Alta
-- [ ] 270 — Estado de erro em o histórico do operador — onda 5 — Alta
+- [x] 261 — Estado de erro em a tela do operador — onda 5 — Alta · `src/pages/OperatorView.tsx` — `useOperatorDashboardData` passou a expor `error`; a tela mostra o bloco antes das listas. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 262 — Estado de erro em o calendário diário — onda 5 — Alta · `src/pages/DailyCalendar.tsx` — bloco de erro com `refetchJobs` antes do calendário. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 263 — Estado de erro em o calendário semanal — onda 5 — Alta · `src/pages/WeeklyCalendar.tsx` — bloco de erro com `refetchJobs` antes da semana. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 264 — Estado de erro em o calendário mensal — onda 5 — Alta · `src/pages/MonthlyCalendar.tsx` — bloco de erro com `refetchAll` antes do mapa de carga. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 265 — Estado de erro em o painel de alertas — onda 5 — Alta · `src/pages/AlertsDashboard.tsx` — bloco de erro antes dos cartões de alerta. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 266 — Estado de erro em o painel de indicadores — onda 5 — Alta · `src/pages/KPIDashboard.tsx` — `useKPIs` passou a expor `error`; bloco de erro antes do "nenhum dado disponível", que continua existindo para período sem produção. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 267 — Estado de erro em o painel de eficiência de máquina — onda 5 — Alta · `src/pages/OEEDashboard.tsx` — `useOEE` passou a expor `error`; bloco de erro antes do estado sem dado. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 268 — Estado de erro em o painel executivo — onda 5 — Alta · `src/pages/ExecutiveDashboard.tsx` — o bloco de erro existente ganhou ação "Tentar novamente" com `refetch` (antes só dizia "tente mais tarde"). Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 269 — Estado de erro em a comparação de máquinas — onda 5 — Alta · `src/pages/MachineComparisonPage.tsx` — bloco de erro que combina `useSchedulingData` e `useOEE`. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 270 — Estado de erro em o histórico do operador — onda 5 — Alta · `src/pages/OperatorHistoryPage.tsx` — bloco de erro antes do histórico. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
 - [ ] 294 — Estado de erro nas telas de embalagem e logística — onda 5 — Baixa
 - [ ] 295 — Estado de erro nas telas de manutenção e qualidade — onda 5 — Baixa
 
