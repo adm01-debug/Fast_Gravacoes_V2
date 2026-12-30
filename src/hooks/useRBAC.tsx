@@ -24,7 +24,6 @@ export const ROLE_PERMISSIONS: Record<AppRole, string[]> = {
     'shifts:read', 'shifts:manage',
     'bitrix:read', 'bitrix:sync',
     'audit:read',
-    'inventory:read', 'inventory:transfer', 'inventory:adjust', 'inventory:delete',
   ],
   manager: [
     // Most access except user management and some sensitive operations
@@ -46,7 +45,6 @@ export const ROLE_PERMISSIONS: Record<AppRole, string[]> = {
     'shifts:read', 'shifts:manage',
     'bitrix:read',
     'audit:read',
-    'inventory:read', 'inventory:transfer', 'inventory:adjust',
   ],
   operator: [
     // Limited access - only their own data and assigned machines
@@ -59,7 +57,6 @@ export const ROLE_PERMISSIONS: Record<AppRole, string[]> = {
     'alerts:read',
     'shifts:read',
     'maintenance:read', // Can view maintenance schedules
-    'inventory:read',
   ],
 };
 
@@ -81,7 +78,6 @@ const ROUTE_PERMISSIONS: Record<string, string[]> = {
   '/spc': ['spc:read'],
   '/shifts': ['shifts:read'],
   '/bitrix': ['bitrix:read'],
-  '/inventory': ['inventory:read'],
 };
 
 export interface RBACResult {
@@ -89,19 +85,19 @@ export interface RBACResult {
   hasPermission: (permission: string) => boolean;
   hasAnyPermission: (permissions: string[]) => boolean;
   hasAllPermissions: (permissions: string[]) => boolean;
-
+  
   // Route access
   canAccessRoute: (path: string) => boolean;
-
+  
   // Role checks
   role: AppRole | null;
   isCoordinator: boolean;
   isManager: boolean;
   isOperator: boolean;
-
+  
   // All permissions for current role
   permissions: string[];
-
+  
   // Loading state
   isLoading: boolean;
 }
@@ -110,15 +106,9 @@ export function useRBAC(): RBACResult {
   const { role, isCoordinator, isManager, isOperator, isLoading } = useAuth();
 
   const permissions = useMemo(() => {
-    if (isLoading || !role) return [];
-    
-    const perms = ROLE_PERMISSIONS[role] || [];
-    // Merge dot-notated and legacy colon-notated permissions
-    const legacyPerms = perms.map(p => p.includes(':') ? p.replace(':', '.') : p);
-    const modernPerms = perms.map(p => p.includes('.') ? p.replace('.', ':') : p);
-    
-    return Array.from(new Set([...perms, ...legacyPerms, ...modernPerms]));
-  }, [role, isLoading]);
+    if (!role) return [];
+    return ROLE_PERMISSIONS[role] || [];
+  }, [role]);
 
   const hasPermission = useMemo(() => {
     return (permission: string): boolean => {
@@ -144,11 +134,11 @@ export function useRBAC(): RBACResult {
   const canAccessRoute = useMemo(() => {
     return (path: string): boolean => {
       if (!role) return false;
-
+      
       // Find matching route
       const requiredPermissions = ROUTE_PERMISSIONS[path];
       if (!requiredPermissions) return true; // No restrictions defined
-
+      
       return requiredPermissions.some(p => permissions.includes(p));
     };
   }, [role, permissions]);
