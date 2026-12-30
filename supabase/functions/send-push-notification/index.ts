@@ -6,7 +6,6 @@ import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { pushNotificationPayloadSchema } from "../_shared/validation.ts";
 import {
   destinoPorGrupo,
-  gruposConfigurados,
   destinoPorTelefone,
   enviarPorZapp,
   textoDoAviso,
@@ -215,14 +214,6 @@ async function despacharPendentes(
   // ZAPP_API_URL/ZAPP_API_KEY nada muda: o caminho antigo segue inteiro.
   const zappLigado = zappConfigurado((nome) => Deno.env.get(nome));
 
-  // Grupos de trabalho fixos (`ZAPP_GROUP_IDS`): usados quando o aviso não
-  // aponta um grupo próprio em `data.zapp_group`.
-  const zappGruposPadrao = zappLigado
-    ? gruposConfigurados((nome) => Deno.env.get(nome))
-      .map((chave) => destinoPorGrupo(chave))
-      .filter((destino): destino is { kind: "grupo"; chave: string } => destino !== null)
-    : [];
-
   // Recupera o que ficou preso em 'sending' por uma execucao interrompida.
   const { error: recuperaError } = await supabase
     .from("push_notifications")
@@ -307,9 +298,7 @@ async function despacharPendentes(
     const textoAviso = textoDoAviso(n.title, n.body);
     const numero = telefonePorUsuario.get(n.user_id);
     if (numero) {
-      const envio = await enviarPorZapp({ kind: "telefone", numero }, textoAviso, {
-        requestId: `fast-push-${n.id}`,
-      });
+      const envio = await enviarPorZapp({ kind: "telefone", numero }, textoAviso);
       if (envio.ok) zappEnviados++;
       else {
         zappFalhas++;
@@ -324,18 +313,14 @@ async function despacharPendentes(
     // (<digitos>@g.us). Uma mensagem por grupo e por execução, para o mesmo
     // assunto repetido em várias linhas não virar rajada no grupo.
     const dados = (n.data ?? {}) as Record<string, unknown>;
-    const grupoDoAviso = destinoPorGrupo(dados.zapp_group);
-    const gruposDoAviso = grupoDoAviso ? [grupoDoAviso] : zappGruposPadrao;
-    for (const grupo of gruposDoAviso) {
-      if (zappGrupos.has(grupo.chave)) continue;
-      zappGrupos.add(grupo.chave);
-      const envio = await enviarPorZapp(grupo, textoAviso, {
-        requestId: `fast-push-grupo-${n.id}`,
-      });
+    const grupo = destinoPorGrupo(dados.zapp_group);
+    if (grupo && !zappGrupos.has(grupo.jid)) {
+      zappGrupos.add(grupo.jid);
+      const envio = await enviarPorZapp(grupo, textoAviso);
       if (envio.ok) zappEnviados++;
       else {
         zappFalhas++;
-        console.error(`Zapp falhou para o grupo ${grupo.chave}: ${envio.motivo}`);
+        console.error(`Zapp falhou para o grupo ${grupo.jid}: ${envio.motivo}`);
       }
     }
 
