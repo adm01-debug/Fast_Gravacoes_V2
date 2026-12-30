@@ -27,7 +27,7 @@ export function useTPMData() {
   });
 
   // Fetch maintenance types
-  const { data: maintenanceTypes = [], isLoading: loadingTypes } = useQuery({
+  const { data: maintenanceTypes = [], isLoading: loadingTypes, error: typesError } = useQuery({
     queryKey: ['maintenance-types'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -42,7 +42,7 @@ export function useTPMData() {
   });
 
   // Fetch schedules with machine info
-  const { data: schedules = [], isLoading: loadingSchedules } = useQuery({
+  const { data: schedules = [], isLoading: loadingSchedules, error: schedulesError } = useQuery({
     queryKey: ['maintenance-schedules'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -65,7 +65,7 @@ export function useTPMData() {
   });
 
   // Fetch checklists
-  const { data: checklists = [], isLoading: loadingChecklists } = useQuery({
+  const { data: checklists = [], isLoading: loadingChecklists, error: checklistsError } = useQuery({
     queryKey: ['maintenance-checklists'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -87,7 +87,7 @@ export function useTPMData() {
   });
 
   // Fetch maintenance records
-  const { data: records = [], isLoading: loadingRecords } = useQuery({
+  const { data: records = [], isLoading: loadingRecords, error: recordsError } = useQuery({
     queryKey: ['maintenance-records'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -166,7 +166,7 @@ export function useTPMData() {
   };
 
   // Fetch alerts
-  const { data: alerts = [], isLoading: loadingAlerts } = useQuery({
+  const { data: alerts = [], isLoading: loadingAlerts, error: alertsError } = useQuery({
     queryKey: ['maintenance-alerts'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -200,6 +200,11 @@ export function useTPMData() {
     ...defaultQueryOptions,
   });
 
+  // Etapa 295: sem expor a falha, a tela de manutencao ficava vazia e o
+  // gestor lia "nenhum agendamento" quando a leitura tinha falhado.
+  const error = typesError ?? schedulesError ?? checklistsError ?? recordsError ?? alertsError ?? null;
+  const refetchAll = () => queryClient.invalidateQueries();
+
   return {
     maintenanceTypes,
     schedules,
@@ -207,6 +212,8 @@ export function useTPMData() {
     records,
     alerts,
     machines,
+    error,
+    refetchAll,
     isLoading: loadingTypes || loadingSchedules || loadingChecklists || loadingRecords || loadingAlerts,
     fetchRecordDetails,
   };
