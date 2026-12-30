@@ -189,7 +189,7 @@ export function MLPredictionAccuracyPanel({
             Nenhuma previsão foi fechada no período selecionado, então ainda não há taxa de acerto para o modelo.
           </p>
         ) : (
-          <Table>
+          <Table caption="Acuracia das previsoes por maquina">
             <TableHeader>
               <TableRow>
                 <TableHead>Máquina</TableHead>
@@ -333,8 +333,8 @@ export function MLPredictionAccuracyPanel({
             )}
 
             <div className="space-y-2">
-              <Label>A previsão acertou?</Label>
-              <RadioGroup value={accurate} onValueChange={setAccurate} className="flex gap-6">
+              <span id="accurate-label" className="text-sm font-medium leading-none">A previsão acertou?</span>
+              <RadioGroup aria-labelledby="accurate-label" value={accurate} onValueChange={setAccurate} className="flex gap-6">
                 <div className="flex items-center gap-2">
                   <RadioGroupItem value="sim" id="accurate-sim" />
                   <Label htmlFor="accurate-sim">Acertou</Label>

@@ -145,7 +145,7 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
           <Separator />
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label className="flex items-center gap-2"><HelpCircle className="h-4 w-4" />Tour de boas-vindas</Label>
+              <span className="text-sm font-medium leading-none flex items-center gap-2"><HelpCircle className="h-4 w-4" />Tour de boas-vindas</span>
               <p className="text-sm text-muted-foreground">Refaça o tour guiado pelas principais funcionalidades</p>
             </div>
             <Button

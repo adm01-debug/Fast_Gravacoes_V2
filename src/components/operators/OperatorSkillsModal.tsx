@@ -104,7 +104,7 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
 
           {/* Skills List */}
           <div className="space-y-3">
-            <Label className="text-[10px] uppercase font-bold text-muted-foreground">Competências Atuais</Label>
+            <span className="text-[10px] uppercase font-bold text-muted-foreground">Competências Atuais</span>
             <ScrollArea className="h-[200px] pr-4">
               {skills.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground text-sm italic">
