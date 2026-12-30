@@ -16,7 +16,7 @@ describe("Button - aria-busy automatico (A.18.74)", () => {
   });
 
   it("respeita aria-busy explicito de quem chamou", () => {
-    render(<Button disabled aria-busy={undefined} data-testid="explicito">Salvar</Button>);
+    render(<Button disabled aria-busy data-testid="explicito">Salvar</Button>);
     expect(screen.getByTestId("explicito")).toHaveAttribute("aria-busy", "true");
   });
 
