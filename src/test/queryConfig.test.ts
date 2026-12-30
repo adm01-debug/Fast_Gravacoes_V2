@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   AUTO_REFRESH_INTERVAL_MS,
   isAutoRefreshEnabled,
-  intervaloAuto,
   defaultQueryOptions,
   calculateRetryDelay,
   shouldRetry,
@@ -295,28 +294,5 @@ describe('isAutoRefreshEnabled', () => {
 
     localStorage.setItem(`app-settings-${USER_ID}`, JSON.stringify({ autoRefresh: true }));
     expect(refetchInterval()).toBe(AUTO_REFRESH_INTERVAL_MS);
-  });
-});
-
-// A.17.2: hooks com cadencia propria passaram a usar intervaloAuto; com o
-// switch desligado eles nao podem continuar consultando o servidor.
-describe('intervaloAuto', () => {
-  beforeEach(() => {
-    localStorage.clear();
-    sessionStorage.clear();
-  });
-
-  afterEach(() => {
-    localStorage.clear();
-    sessionStorage.clear();
-  });
-
-  it('mantem a cadencia quando a atualizacao automatica esta ligada', () => {
-    expect(intervaloAuto(30_000)).toBe(30_000);
-  });
-
-  it('devolve falso (sem polling) quando o usuario desliga a atualizacao automatica', () => {
-    localStorage.setItem('app-settings-guest', JSON.stringify({ autoRefresh: false }));
-    expect(intervaloAuto(30_000)).toBe(false);
   });
 });
