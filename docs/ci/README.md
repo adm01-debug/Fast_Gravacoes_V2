@@ -4,7 +4,7 @@
 > `--check` e falha se este arquivo divergir do bloco `# docs:` de cada workflow.
 > Para mudar o que está aqui, mude o bloco no YAML.
 
-**6 de 12 workflows se descrevem.**
+**6 de 13 workflows se descrevem.**
 
 | Workflow | Arquivo | Gatilho | O que prova | Quando falha | Quem é avisado | Custo/sem (min) | Falha (7 d) |
 |---|---|---|---|---|---|---|---|
@@ -67,6 +67,7 @@
 
 - [`ci.yml`](../../.github/workflows/ci.yml)
 - [`db-admin.yml`](../../.github/workflows/db-admin.yml)
+- [`db-backup.yml`](../../.github/workflows/db-backup.yml)
 - [`deploy.yml`](../../.github/workflows/deploy.yml)
 - [`graphify.yml`](../../.github/workflows/graphify.yml)
 - [`migration-repair.yml`](../../.github/workflows/migration-repair.yml)
