@@ -25,7 +25,6 @@
 | 7 | `change_notes` | `text` | sim |  |  |  |
 | 8 | `uploaded_by` | `uuid` | sim |  |  |  |
 | 9 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
-| 10 | `file_path` | `text` | sim |  |  | Caminho no balde technical-documents (<uid>/...). file_url guarda o link legado. |
 
 
 ## Constraints
@@ -63,8 +62,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | public |
-| USING | `(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
-| WITH CHECK | `(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 
 
 ## Triggers
@@ -76,6 +75,6 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, SELECT, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
