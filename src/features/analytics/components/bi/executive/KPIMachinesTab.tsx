@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -104,7 +104,7 @@ const KPIMachinesTabComponent = ({
                       <td className="text-center py-4 px-4">
                         <span className={cn(
                           "text-sm font-medium",
-                          machine.lossRate > 5 ? "text-primary" : machine.lossRate > 0 ? "text-amber-400" : "text-green-400"
+                          machine.lossRate > 5 ? "text-primary" : machine.lossRate > 0 ? "text-warning" : "text-green-400"
                         )}>
                           {machine.lossRate.toFixed(1)}%
                         </span>
@@ -123,6 +123,17 @@ const KPIMachinesTabComponent = ({
                       </td>
                     </tr>
                   ))}
+                  {/* Etapas 110/271 (UI-23): a tabela mostrava so o cabecalho —
+                      e busca sem resultado e diferente de periodo sem OS. */}
+                  {kpis.productivityByMachine.filter((m) => m.machineName.toLowerCase().includes(searchTerm.toLowerCase())).length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="py-8 px-4 text-center text-muted-foreground">
+                        {kpis.productivityByMachine.length === 0
+                          ? 'Nenhuma OS no período selecionado.'
+                          : `Nenhuma máquina encontrada para "${searchTerm}".`}
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
