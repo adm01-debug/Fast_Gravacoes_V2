@@ -21,6 +21,10 @@ interface OAuthStatus {
   needsReauthorization: boolean;
   reauthorizationReason: string;
   hasClientCredentials: boolean;
+  // Opcional: entre o deploy do front (Vercel, no merge) e o da Edge Function
+  // (deploy.yml) a versão antiga responde sem o campo. Por isso a tela só age
+  // em `=== false`, nunca em falsy — ausente significa "não sei".
+  providerConfigured?: boolean;
   authorizationUrl: string;
 }
 
