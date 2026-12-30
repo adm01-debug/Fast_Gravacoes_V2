@@ -42,11 +42,14 @@ test.describe('Acessibilidade - Sweep axe-core WCAG 2.2 AA', () => {
       // heading-order sai como 'moderate' no axe e ficaria fora do filtro
       // abaixo; por isso e conferida a parte (h1 -> h2 -> h3 sem pulos).
       const headingOrder = results.violations.filter((v) => v.id === 'heading-order');
-      // A.18.38: toda rota exige um titulo de pagina (h1). A rota e servida
-      // inteira, entao `region` e `heading-order` podem passar sem que exista
-      // titulo nenhum. As 15 rotas da varredura tem h1: PageHeader em 6 telas,
-      // CalendarHeader em 2 e o proprio <h1> das demais.
-      const pageHasH1 = results.violations.filter((v) => v.id === 'page-has-heading-one');
+      // A.18.38: `page-has-heading-one` e best-practice (nao vem nas tags
+      // wcag), entao roda em analise propria. Toda rota precisa de um h1 -- e o
+      // que o leitor de tela usa para anunciar em que tela a pessoa esta.
+      const semH1 = await new AxeBuilder({ page }).withRules(['page-has-heading-one']).analyze();
+      expect(
+        semH1.violations.map((v) => v.id),
+        `rota ${route} sem titulo h1 na tela`,
+      ).toEqual([]);
 
       const critical = results.violations.filter(
         (v) => v.impact === 'critical' || v.impact === 'serious',
@@ -75,7 +78,6 @@ test.describe('Acessibilidade - Sweep axe-core WCAG 2.2 AA', () => {
 
       expect(critical).toEqual([]);
       expect(headingOrder.map((v) => v.nodes.map((n) => n.target))).toEqual([]);
-      expect(pageHasH1.map((v) => v.nodes.map((n) => n.target))).toEqual([]);
     });
   }
 });
