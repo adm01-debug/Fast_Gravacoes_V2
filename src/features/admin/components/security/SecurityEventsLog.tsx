@@ -107,7 +107,7 @@ export function SecurityEventsLog() {
           </div>
         ) : (
           <ScrollArea className="h-[500px]">
-            <Table caption="Eventos de seguranca">
+            <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[50px]">Nível</TableHead>

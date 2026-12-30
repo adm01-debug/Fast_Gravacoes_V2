@@ -17,9 +17,6 @@ vi.mock('@/hooks/useTechnicalSheets', () => ({
 vi.mock('@/features/production', () => ({
   useMachines: () => ({ data: [], isLoading: false, error: null }),
 }));
-vi.mock('@/hooks/useTechnicalMessageFeedback', () => ({
-  useTechnicalMessageFeedback: () => ({ votos: new Map(), votar: { mutate: vi.fn() } }),
-}));
 vi.mock('./FileAnalyzer', () => ({ FileAnalyzer: () => <div /> }));
 vi.mock('./ChatMessage', () => ({
   ChatMessage: ({ content }: { content: string }) => <div>{content}</div>,
