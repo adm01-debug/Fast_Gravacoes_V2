@@ -2,14 +2,14 @@ import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
-import { 
-  LineChart, 
-  Line, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  Legend, 
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
   ResponsiveContainer,
   ReferenceLine
 } from 'recharts';
@@ -40,7 +40,10 @@ interface OEETrendChartProps {
   };
 }
 
-export function OEETrendChart({ data, worldClassBenchmark, comparison }: OEETrendChartProps) {
+import { memo } from 'react';
+
+export const OEETrendChart = memo(function OEETrendChart({ data, worldClassBenchmark, comparison }: OEETrendChartProps) {
+
   const chartData = useMemo(() => {
     // Show data points based on the comparison requirement
     // If we have comparison data, we show the full trend to visualize the periods
@@ -54,7 +57,7 @@ export function OEETrendChart({ data, worldClassBenchmark, comparison }: OEETren
   const availabilityDiff = comparison ? comparison.currentAvailability - comparison.previousAvailability : 0;
   const performanceDiff = comparison ? comparison.currentPerformance - comparison.previousPerformance : 0;
   const qualityDiff = comparison ? comparison.currentQuality - comparison.previousQuality : 0;
-  
+
   const isPositive = oeeDiff > 0;
   const isNegative = oeeDiff < 0;
 
@@ -67,25 +70,25 @@ export function OEETrendChart({ data, worldClassBenchmark, comparison }: OEETren
             <div className="flex flex-wrap gap-2">
               <Badge variant="outline" className={cn(
                 "flex items-center gap-1 px-2 py-1",
-                oeeDiff > 0 ? "text-emerald-500 border-emerald-500/30 bg-emerald-500/10" : 
-                oeeDiff < 0 ? "text-red-500 border-red-500/30 bg-red-500/10" : 
+                oeeDiff > 0 ? "text-emerald-500 border-emerald-500/30 bg-emerald-500/10" :
+                oeeDiff < 0 ? "text-red-500 border-red-500/30 bg-red-500/10" :
                 "text-muted-foreground border-border bg-muted/20"
               )}>
-                {oeeDiff > 0 ? <TrendingUp className="h-3 w-3" /> : 
-                 oeeDiff < 0 ? <TrendingDown className="h-3 w-3" /> : 
+                {oeeDiff > 0 ? <TrendingUp className="h-3 w-3" /> :
+                 oeeDiff < 0 ? <TrendingDown className="h-3 w-3" /> :
                  <Minus className="h-3 w-3" />}
                 <span className="text-xs font-bold">
                   OEE: {oeeDiff > 0 ? '+' : ''}{oeeDiff.toFixed(1)}%
                 </span>
               </Badge>
-              
+
               <Badge variant="outline" className={cn(
                 "flex items-center gap-1 px-2 py-1 text-[10px]",
                 availabilityDiff >= 0 ? "text-emerald-500/80" : "text-red-500/80"
               )}>
                 Disponibilidade: {availabilityDiff > 0 ? '+' : ''}{availabilityDiff.toFixed(1)}%
               </Badge>
-              
+
               <Badge variant="outline" className={cn(
                 "flex items-center gap-1 px-2 py-1 text-[10px]",
                 performanceDiff >= 0 ? "text-emerald-500/80" : "text-red-500/80"
@@ -101,12 +104,12 @@ export function OEETrendChart({ data, worldClassBenchmark, comparison }: OEETren
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-              <XAxis 
-                dataKey="dateLabel" 
+              <XAxis
+                dataKey="dateLabel"
                 tick={{ fontSize: 12 }}
                 className="text-muted-foreground"
               />
-              <YAxis 
+              <YAxis
                 domain={[0, 100]}
                 tick={{ fontSize: 12 }}
                 tickFormatter={v => `${v}%`}
@@ -129,7 +132,7 @@ export function OEETrendChart({ data, worldClassBenchmark, comparison }: OEETren
                 }}
                 labelFormatter={(label) => `Data: ${label}`}
               />
-              <Legend 
+              <Legend
                 formatter={(value) => {
                   const labels: Record<string, string> = {
                     oee: 'OEE',
@@ -140,48 +143,55 @@ export function OEETrendChart({ data, worldClassBenchmark, comparison }: OEETren
                   return labels[value] || value;
                 }}
               />
-              
+
               {/* World-class benchmark line */}
-              <ReferenceLine 
-                y={worldClassBenchmark} 
+              <ReferenceLine
+                y={worldClassBenchmark}
                 stroke="hsl(var(--primary))"
                 strokeDasharray="5 5"
-                label={{ 
-                  value: 'World Class', 
+                label={{
+                  value: 'World Class',
                   position: 'right',
                   fontSize: 10,
                   fill: 'hsl(var(--primary))'
                 }}
               />
-              
+
               <Line
                 type="monotone"
                 dataKey="oee"
                 stroke="hsl(var(--primary))"
-                strokeWidth={3}
-                dot={{ fill: 'hsl(var(--primary))', strokeWidth: 2, r: 4 }}
-                activeDot={{ r: 6 }}
+                strokeWidth={4}
+                dot={{ fill: 'hsl(var(--primary))', strokeWidth: 2, r: 5 }}
+                activeDot={{ r: 8, strokeWidth: 0, fill: 'hsl(var(--primary))' }}
+                animationDuration={2000}
               />
               <Line
                 type="monotone"
                 dataKey="availability"
                 stroke="hsl(142 76% 36%)"
                 strokeWidth={2}
+                strokeDasharray="5 5"
                 dot={{ fill: 'hsl(142 76% 36%)', strokeWidth: 1, r: 3 }}
+                animationDuration={2500}
               />
               <Line
                 type="monotone"
                 dataKey="performance"
                 stroke="hsl(221 83% 53%)"
                 strokeWidth={2}
+                strokeDasharray="5 5"
                 dot={{ fill: 'hsl(221 83% 53%)', strokeWidth: 1, r: 3 }}
+                animationDuration={3000}
               />
               <Line
                 type="monotone"
                 dataKey="quality"
                 stroke="hsl(262 83% 58%)"
                 strokeWidth={2}
+                strokeDasharray="5 5"
                 dot={{ fill: 'hsl(262 83% 58%)', strokeWidth: 1, r: 3 }}
+                animationDuration={3500}
               />
             </LineChart>
           </ResponsiveContainer>
@@ -189,4 +199,4 @@ export function OEETrendChart({ data, worldClassBenchmark, comparison }: OEETren
       </CardContent>
     </Card>
   );
-}
+});
