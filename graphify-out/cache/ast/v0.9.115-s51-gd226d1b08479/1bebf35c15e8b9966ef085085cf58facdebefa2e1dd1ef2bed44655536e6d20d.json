@@ -1,1 +1,0 @@
-{"nodes": [{"id": "$graphify-root$_supabase_migrations_20260905120000_revoke_exec_sql_public_access_sql", "label": "20260905120000_revoke_exec_sql_public_access.sql", "file_type": "code", "source_file": "supabase/migrations/20260905120000_revoke_exec_sql_public_access.sql", "source_location": null}], "edges": []}
