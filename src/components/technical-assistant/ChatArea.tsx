@@ -16,6 +16,7 @@ import { FileAnalyzer } from "./FileAnalyzer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
+import { useJobs } from "@/features/jobs/hooks/useJobs";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TechniqueSuggestion {
@@ -52,6 +53,13 @@ export function ChatArea({
   const [isDictating, setIsDictating] = useState(false);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+  // OS ainda em producao: so elas aceitam a anotacao de parametros vinda da
+  // conversa.
+  const { data: allJobs } = useJobs();
+  const openJobs = useMemo(
+    () => (allJobs ?? []).filter((j: { status: string }) => j.status === 'pending' || j.status === 'in_progress'),
+    [allJobs],
+  );
 
   // Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando
   // depois que o usuario troca de pagina).
@@ -232,7 +240,7 @@ export function ChatArea({
             <div>
               <CardTitle className="flex items-center gap-2 text-sm font-black uppercase tracking-widest">
                 Assistente Técnico IA
-                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 animate-pulse text-[8px]">ELITE 10/10</Badge>
+                <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20 animate-pulse text-[8px]">ELITE</Badge>
               </CardTitle>
               <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
                 <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-success" /> System Online</span>
@@ -341,6 +349,7 @@ export function ChatArea({
                       content={message.content}
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
                       highlightText={highlightText}
+                      jobs={openJobs}
                     />
                   );
                 })}

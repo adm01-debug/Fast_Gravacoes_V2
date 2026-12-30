@@ -407,12 +407,16 @@ export function KioskMode({
   );
 }
 
+/**
+ * Etapa 067: entrada do modo quiosque pela tela de producao. Antes existia so
+ * como rota; este botao leva o operador ate /kiosk no celular e no desktop.
+ */
 export function KioskModeButton() {
   return (
-    <Button variant="outline" size="sm" asChild>
-      <Link to="/kiosk">
-        <Maximize className="h-4 w-4 mr-2" />
-        Modo Kiosk
+    <Button variant="outline" size="sm" asChild className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-primary/30">
+      <Link to="/kiosk" aria-label="Abrir modo quiosque">
+        <Maximize className="h-4 w-4" />
+        <span className="hidden sm:inline">Modo Kiosk</span>
       </Link>
     </Button>
   );
