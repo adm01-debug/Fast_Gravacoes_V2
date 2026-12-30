@@ -44,6 +44,7 @@ import { useModalParam } from '@/hooks/use-modal-param';
 import { useSchedulingData } from '@/features/jobs';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useAnuncioDeCarga } from '@/hooks/useLiveAnnounce';
 
 export default function InventoryPage() {
   usePageTitle("Gestão de Materiais | Inventory Intelligence", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
@@ -52,6 +53,12 @@ export default function InventoryPage() {
     createItem, isCreatingItem, updateItem, isUpdatingItem,
     setItemActive,
   } = useInventory();
+  useAnuncioDeCarga({
+    carregando: isLoading,
+    erro: Boolean(inventoryError),
+    rotulo: 'Estoque',
+    quantidade: items.length,
+  });
   const { data: movements } = useInventoryMovements();
   // OS em producao: opcoes para vincular a saida de material ao lote que a
   // consumiu (inventory_movements.job_id).
@@ -122,6 +129,15 @@ export default function InventoryPage() {
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   const abrirCadastro = () => { setEditingItem(null); setIsNewItemModalOpen(true); };
   const abrirEdicao = (item: InventoryItem) => { setEditingItem(item); setIsNewItemModalOpen(true); };
+  // A.18.144: `?focus=<id>` vindo da busca abre o formulario do material.
+  const focusItemId = searchParams.get('focus');
+  const itemFocado = focusItemId ? items.find(i => i.id === focusItemId) ?? null : null;
+  const [itemAbertoPorLink, setItemAbertoPorLink] = useState<string | null>(null);
+  if (itemFocado && itemFocado.id !== itemAbertoPorLink) {
+    setItemAbertoPorLink(itemFocado.id);
+    setEditingItem(itemFocado);
+    setIsNewItemModalOpen(true);
+  }
   const debouncedSearch = useDebounce(searchTerm, 300);
   const isSearching = searchTerm !== debouncedSearch;
 
