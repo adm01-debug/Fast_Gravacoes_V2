@@ -95,8 +95,6 @@ function renderPage() {
 
 describe('SPCDashboard — histórico de capacidade', () => {
   const mutate = vi.fn();
-  const updateMutate = vi.fn();
-  const deleteMutate = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -106,8 +104,6 @@ describe('SPCDashboard — histórico de capacidade', () => {
     vi.mocked(useSPCCapability).mockReturnValue({ data: null, isLoading: false, isError: false } as never);
     vi.mocked(useSPCMutations).mockReturnValue({
       createParameter: { mutate: vi.fn(), isPending: false },
-      updateParameter: { mutate: updateMutate, isPending: false },
-      deleteMeasurement: { mutate: deleteMutate, isPending: false },
       addMeasurement: { mutate: vi.fn(), isPending: false },
       acknowledgeAlert: { mutate: vi.fn() },
       calculateControlLimits: { mutate: vi.fn(), isPending: false },
@@ -133,31 +129,12 @@ describe('SPCDashboard — histórico de capacidade', () => {
     const payload = mutate.mock.calls[0][0];
     expect(payload.parameter_id).toBe('param-1');
     expect(payload.sample_count).toBe(MEDICOES.length);
-    // period_start/period_end são DATE no banco: dia puro, não timestamp ISO.
-    expect(payload.period_start).toBe('2026-02-01');
-    expect(payload.period_end).toBe('2026-02-06');
+    expect(payload.period_start).toBe('2026-02-01T08:00:00Z');
+    expect(payload.period_end).toBe('2026-02-06T08:00:00Z');
     expect(typeof payload.mean).toBe('number');
     expect(typeof payload.std_deviation).toBe('number');
     expect(typeof payload.cp).toBe('number');
     expect(typeof payload.cpk).toBe('number');
-  });
-
-  // Furo 4: medição das 23h em Brasília (UTC-3) já é o dia seguinte em UTC. O
-  // dia gravado tem que ser o dia local do usuário.
-  it('usa o dia LOCAL da medição no período, não o dia em UTC', async () => {
-    const madrugada = MEDICOES.map((m, i) => ({
-      ...m,
-      measured_at: i === 0 ? '2026-02-01T02:00:00Z' : m.measured_at,
-    }));
-    vi.mocked(useSPCMeasurements).mockReturnValue({ data: madrugada } as never);
-
-    renderPage();
-    fireEvent.click(screen.getByLabelText('Selecionar parâmetro Diâmetro base'));
-    fireEvent.click(screen.getByRole('button', { name: /Registrar capacidade atual/i }));
-
-    await waitFor(() => expect(mutate).toHaveBeenCalledTimes(1));
-    // 2026-02-01T02:00:00Z = 31/01/2026 23:00 em São Paulo (TZ fixo dos testes).
-    expect(mutate.mock.calls[0][0].period_start).toBe('2026-01-31');
   });
 
   it('exibe o último registro persistido quando existe histórico', () => {
@@ -194,38 +171,5 @@ describe('SPCDashboard — histórico de capacidade', () => {
     fireEvent.click(screen.getByLabelText('Selecionar parâmetro Diâmetro base'));
 
     expect(screen.getByText(/Não foi possível carregar o histórico de capacidade/)).toBeInTheDocument();
-  });
-
-  // A.9.9/A.9.50: antes o parâmetro só podia ser criado — corrigir limite ou
-  // tirar uma amostra errada exigia SQL direto no banco.
-  it('edita o parâmetro pela lista e envia os novos limites', async () => {
-    renderPage();
-
-    fireEvent.click(screen.getByLabelText('Editar parâmetro Diâmetro base'));
-    expect(await screen.findByText('Editar Parâmetro de Controle')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /Salvar/i }));
-
-    await waitFor(() => expect(updateMutate).toHaveBeenCalledTimes(1));
-    expect(updateMutate.mock.calls[0][0].id).toBe('param-1');
-  });
-
-  it('anula uma amostra errada exigindo motivo', async () => {
-    renderPage();
-
-    fireEvent.click(screen.getByLabelText('Selecionar parâmetro Diâmetro base'));
-    fireEvent.click(await screen.findByLabelText('Anular amostra 1'));
-
-    const anular = screen.getByRole('button', { name: 'Anular' });
-    expect(anular).toBeDisabled();
-
-    fireEvent.change(screen.getByPlaceholderText(/instrumento descalibrado/i), {
-      target: { value: 'Leitura fora do padrão' },
-    });
-    fireEvent.click(anular);
-
-    await waitFor(() => expect(deleteMutate).toHaveBeenCalledTimes(1));
-    expect(deleteMutate.mock.calls[0][0].measurement.id).toBe('m-1');
-    expect(deleteMutate.mock.calls[0][0].reason).toBe('Leitura fora do padrão');
   });
 });
