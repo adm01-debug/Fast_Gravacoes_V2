@@ -56,14 +56,7 @@ serve(async (req: Request): Promise<Response> => {
     }
 
     const body = await req.json().catch(() => ({}));
-    const rankingType: string = body.ranking_type || "weekly";
-    const ALLOWED_RANKING_TYPES = ["daily", "weekly", "monthly"];
-    if (!ALLOWED_RANKING_TYPES.includes(rankingType)) {
-      return new Response(JSON.stringify({ error: "ranking_type inválido. Use: daily, weekly ou monthly" }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
+    const rankingType = body.ranking_type || "weekly";
 
     console.log(`Calculating ${rankingType} rankings...`);
 
@@ -97,7 +90,6 @@ serve(async (req: Request): Promise<Response> => {
         quantity,
         lost_pieces,
         machine_id,
-        operator_id,
         actual_end_time
       `)
       .eq("status", "finished")
@@ -129,9 +121,9 @@ serve(async (req: Request): Promise<Response> => {
     const operatorStats: Record<string, RankingResult> = {};
 
     (jobs || []).forEach((job) => {
-      // Prefer the job's own operator_id; fall back to the machine-assignment
-      // map for legacy jobs recorded before operator_id was captured directly.
-      const operatorId = job.operator_id || machineToOperator[job.machine_id];
+      // Only attribute production to a real operator. Falling back to the
+      // machine id would fabricate phantom "operators" in the rankings.
+      const operatorId = machineToOperator[job.machine_id];
       if (!operatorId) return;
 
       if (!operatorStats[operatorId]) {

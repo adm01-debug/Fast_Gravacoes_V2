@@ -1,15 +1,10 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { mlPredictionPayloadSchema } from "../_shared/validation.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
-import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { parseOrError } from "../_shared/validate.ts";
 
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
-
-  const requestId = getOrCreateRequestId(req);
-  const log = createLogger({ fn: "ml-predictions", requestId });
 
   try {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
@@ -59,12 +54,20 @@ Deno.serve(async (req) => {
       });
     }
 
-    const cors = withRequestId(getCorsHeaders(req), requestId);
-    const parsed = await parseOrError(mlPredictionPayloadSchema, req, { corsHeaders: cors, requestId });
-    if (parsed.response) return parsed.response;
+    const body = await req.json().catch(() => ({}));
+    const validationResult = mlPredictionPayloadSchema.safeParse(body);
 
-    const { action, machine_id } = parsed.data;
+    if (!validationResult.success) {
+      return new Response(JSON.stringify({ 
+        error: "Validation failed", 
+        details: validationResult.error.format() 
+      }), {
+        status: 400,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
 
+    const { action, machine_id } = validationResult.data;
 
     console.log(`ML Predictions: action=${action}, machine_id=${machine_id || 'all'}`);
 
@@ -84,15 +87,10 @@ Deno.serve(async (req) => {
     const maintenanceSchedules = maintenanceRes.data || [];
     const maintenanceRecords = recordsRes.data || [];
 
-    // Filter to specific machine if provided. Cap batch size so serial AI calls
-    // (each up to 25 s) don't exceed the edge function timeout. Callers should
-    // paginate by passing machine_id for large deployments.
-    const MAX_BATCH_SIZE = 10;
-    const filteredMachines = machine_id
-      ? machines.filter(m => m.id === machine_id)
+    // Filter to specific machine if provided
+    const targetMachines = machine_id 
+      ? machines.filter(m => m.id === machine_id) 
       : machines;
-    const targetMachines = filteredMachines.slice(0, MAX_BATCH_SIZE);
-    const batchTruncated = filteredMachines.length > MAX_BATCH_SIZE;
 
     const predictions = [];
 
@@ -272,14 +270,10 @@ Responda APENAS com JSON no formato:
 
     console.log(`Generated ${predictions.length} predictions`);
 
-    return new Response(JSON.stringify({
-      success: true,
+    return new Response(JSON.stringify({ 
+      success: true, 
       predictions_generated: predictions.length,
-      predictions,
-      ...(batchTruncated && {
-        warning: `Batch limited to ${MAX_BATCH_SIZE} machines. Pass machine_id to target a specific machine.`,
-        total_machines: filteredMachines.length,
-      }),
+      predictions 
     }), {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });

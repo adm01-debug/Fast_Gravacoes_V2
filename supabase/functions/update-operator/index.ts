@@ -61,14 +61,7 @@ Deno.serve(async (req) => {
       })
     }
 
-    const rawBody = await req.json().catch(() => null)
-    if (!rawBody || typeof rawBody !== 'object') {
-      return new Response(JSON.stringify({ error: 'Corpo da requisição inválido' }), {
-        status: 400,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      })
-    }
-    const { operator_id, full_name, phone } = rawBody
+    const { operator_id, full_name, phone } = await req.json()
 
     if (!operator_id) {
       return new Response(JSON.stringify({ error: 'ID do operador é obrigatório' }), {
@@ -84,7 +77,7 @@ Deno.serve(async (req) => {
       })
     }
 
-    console.log('Updating operator:', operator_id)
+    console.log('Updating operator:', operator_id, { full_name, phone })
 
     // Update profile
     const { error: updateError } = await supabaseAdmin
