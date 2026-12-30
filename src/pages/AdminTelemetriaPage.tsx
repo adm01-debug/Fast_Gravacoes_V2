@@ -20,7 +20,6 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { TableScroll } from "@/components/ui/table-scroll";
 
 interface TelemetryRow {
   id: string;
@@ -390,7 +389,6 @@ export default function AdminTelemetriaPage() {
               </CardHeader>
               <CardContent>
                 <ScrollArea className="h-[400px]">
-                  <TableScroll>
                   <table className="w-full text-xs">
                     <thead className="bg-muted sticky top-0 z-10">
                       <tr>
@@ -426,7 +424,6 @@ export default function AdminTelemetriaPage() {
                       ))}
                     </tbody>
                   </table>
-                  </TableScroll>
                 </ScrollArea>
               </CardContent>
             </Card>
@@ -468,7 +465,7 @@ export default function AdminTelemetriaPage() {
                                 <div className="space-y-1">
                                   <div className="flex items-center gap-2">
                                     <span className="font-bold text-sm">{p.name}</span>
-                                    <Badge variant="outline" className="text-[11px] uppercase tracking-tighter">
+                                    <Badge variant="outline" className="text-[9px] uppercase tracking-tighter">
                                       {attrStr(p.attributes, 'type', 'trace')}
                                     </Badge>
                                   </div>
@@ -582,7 +579,7 @@ export default function AdminTelemetriaPage() {
                                 </p>
                               </div>
                             </div>
-                            <Badge variant="outline" className="text-[11px] bg-background">
+                            <Badge variant="outline" className="text-[9px] bg-background">
                               {attrStr(err.metadata, 'level', 'error')}
                             </Badge>
                           </div>

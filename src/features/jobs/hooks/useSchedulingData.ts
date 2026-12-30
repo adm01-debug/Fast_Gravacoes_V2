@@ -202,7 +202,7 @@ export function useSchedulingData() {
   // OEE History (14 dias) — extraído do return para respeitar Rules of Hooks
   const oeeTrend = useMemo(() => {
     const jobs = jobsQuery.data || [];
-    const trend: Array<{ date: string; oee: number | null }> = [];
+    const trend: Array<{ date: string; oee: number }> = [];
     const now = new Date();
     const days = 14;
 
@@ -237,13 +237,7 @@ export function useSchedulingData() {
         totalEstimated += Number(job.estimated_duration) || 60;
       }
 
-      // A.9.89: dia sem tempo apurado nao vira 100% de eficiencia. O dia continua
-      // na serie (com oee nulo) para os 14 dias nao encolherem no grafico.
-      if (totalActual <= 0) {
-        trend.push({ date: dateStr, oee: null });
-        continue;
-      }
-      const oee = Math.min(100, (totalEstimated / totalActual) * 100);
+      const oee = totalActual > 0 ? Math.min(100, (totalEstimated / totalActual) * 100) : 100;
       trend.push({ date: dateStr, oee: Math.round(oee) });
     }
     return trend;
@@ -299,10 +293,6 @@ export function useSchedulingData() {
     // Error states
     error: jobsQuery.error || techniquesQuery.error || machinesQuery.error,
 
-    // A.18.82: carimbo "Atualizado às" das telas de operacao
-    jobsUpdatedAt: jobsQuery.dataUpdatedAt,
-    isFetchingJobs: jobsQuery.isFetching,
-
     // Helper functions
     getOperatorById,
     getTechniqueById,
@@ -329,10 +319,19 @@ export function useSchedulingData() {
   };
 }
 
-// Etapa 199: useJobsData e useMachinesData sairam — eram "selectors for backward
-// compatibility" sem nenhum consumidor. useTechniquesData FICA: e usado por
-// PackagingSlaOverridesManager.tsx:18.
+// Export individual hook selectors for backward compatibility
+// These use the shared query cache, so there's no duplicate fetching
+export function useJobsData() {
+  const { jobs, isLoadingJobs, refetchJobs } = useSchedulingData();
+  return { data: jobs, isLoading: isLoadingJobs, refetch: refetchJobs };
+}
+
 export function useTechniquesData() {
   const { techniques, isLoadingTechniques } = useSchedulingData();
   return { data: techniques, isLoading: isLoadingTechniques };
+}
+
+export function useMachinesData() {
+  const { machines, isLoadingMachines } = useSchedulingData();
+  return { data: machines, isLoading: isLoadingMachines };
 }
