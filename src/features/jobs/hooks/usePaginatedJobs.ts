@@ -52,11 +52,10 @@ export function usePaginatedJobs(initialOptions?: Partial<PaginationOptions>) {
         .from('jobs')
         .select('*', { count: 'exact' });
 
-      // Apply search — strip PostgREST filter meta-characters to prevent filter injection
-      const safeSearch = search.trim().replace(/[,()%.\\]/g, '');
-      if (safeSearch) {
+      // Apply search
+      if (search.trim()) {
         query = query.or(
-          `client.ilike.%${safeSearch}%,product.ilike.%${safeSearch}%,order_number.ilike.%${safeSearch}%`
+          `client.ilike.%${search}%,product.ilike.%${search}%,order_number.ilike.%${search}%`
         );
       }
 
