@@ -233,7 +233,9 @@ describe('PendingQueue - estado de erro da fila (etapa 260)', () => {
         fireEvent.click(screen.getByRole('button', { name: /^Excluir$/i }));
 
         expect(await screen.findByText('Excluir 1 OS permanentemente?')).toBeInTheDocument();
-        expect(screen.getByText(/perdas de produção, expedições, tarefas de embalagem/i)).toBeInTheDocument();
+        // As FKs production_losses/shipments sao RESTRICT: a OS com perda ou
+        // expedicao registrada nao e apagada (o texto antigo prometia apagar).
+        expect(screen.getByText(/Perdas de produ\u00e7\u00e3o e expedi\u00e7\u00f5es N\u00c3O s\u00e3o apagadas/i)).toBeInTheDocument();
         expect(screen.getByText(/PED-2 — 40 peça\(s\) produzida\(s\) e 2 perdida\(s\)/)).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: /^Excluir 1 OS$/i }));
