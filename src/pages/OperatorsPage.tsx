@@ -10,15 +10,13 @@ import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { OperatorConfirmDialogs } from '@/components/operators/OperatorConfirmDialogs';
 import { OperatorsStats } from '@/components/operators/OperatorsStats';
-import { Users, UserCheck, Phone, Calendar, Settings2, Search, X, UserPlus, Pencil, Clock, Trash2, UserX, Power, Command, Eye, TrendingUp, Trophy, QrCode as QrCodeIcon, Printer } from 'lucide-react';
-import { QRCodeSVG } from 'qrcode.react';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Users, Search, X, UserPlus, Command, RotateCcw } from 'lucide-react';
 import { useOperators, OperatorWithProfile } from '@/features/production';
 import { useOperatorPresence } from '@/features/production';
 import { useOperatorMachines } from '@/features/production';
@@ -30,26 +28,30 @@ import { OperatorAuditHistory } from '@/components/operators/OperatorAuditHistor
 import { Skeleton } from '@/components/ui/skeleton';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { format, formatDistanceToNow } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-import { OperatorPerformanceTab } from '@/components/operators/OperatorPerformanceTab';
-import { OperatorGoalsTab } from '@/components/operators/OperatorGoalsTab';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SkillsMatrix } from '@/components/operators/SkillsMatrix';
 import { OperatorSkillsModal } from '@/components/operators/OperatorSkillsModal';
 import { OperatorCard } from '@/components/operators/OperatorCard';
 import { OperatorQRBadgeDialog } from '@/components/operators/OperatorQRBadgeDialog';
 import { OperatorDetailsDialog } from '@/components/operators/OperatorDetailsDialog';
-import { ShieldCheck, Trophy as TrophyIcon } from 'lucide-react';
 import { OperatorLeaderboard } from '@/components/operators/OperatorLeaderboard';
+import { useMfaStatus } from '@/features/admin/hooks/useMfaStatus';
 
 export default function OperatorsPage() {
   const navigate = useNavigate();
-  const { data: operators = [], isLoading, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
+  const { data: operators = [], isLoading, error: operatorsError, refetch: refetchOperators, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
   const { assignments } = useOperatorMachines();
-  const { machines } = useSchedulingData();
-  const { isOnline, onlineCount, getLastSeen } = useOperatorPresence();
+  const { machines, error: schedulingError, refetchAll: refetchScheduling } = useSchedulingData();
+  const { isOnline, getLastSeen } = useOperatorPresence();
+  const operatorUserIds = useMemo(() => operators.map(op => op.user_id), [operators]);
+  // Espelho de 2FA por operador: so coordenador/gestor leem (policy), e quem
+  // nao tem linha vale como "nao ativado/desconhecido", nunca como erro.
+  const {
+    canRead: canReadMfa,
+    statusByUser: mfaStatusByUser,
+    isLoading: isLoadingMfa,
+    error: mfaError,
+  } = useMfaStatus(operatorUserIds);
   const [selectedOperator, setSelectedOperator] = useState<OperatorWithProfile | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -119,6 +121,26 @@ export default function OperatorsPage() {
   };
 
   const hasActiveFilters = searchQuery || machineFilter !== 'all' || statusFilter !== 'all';
+
+  // Etapa 168: falha de leitura deixava a lista vazia, igual a "nenhum operador cadastrado".
+  if (operatorsError || schedulingError) {
+    return (
+      <MainLayout>
+        <div className="space-y-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os operadores"
+            description="A leitura dos operadores ou das máquinas falhou, então a lista e a matriz de polivalência ficariam vazias sem representar o quadro real. Nada foi alterado: tente novamente para recarregar."
+            action={{
+              label: "Tentar novamente",
+              onClick: () => { void refetchOperators(); void refetchScheduling(); },
+              icon: <RotateCcw className="h-4 w-4" />,
+            }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
@@ -272,6 +294,11 @@ export default function OperatorsPage() {
                     assignedMachines={getAssignedMachines(operator.user_id)}
                     isOnline={isOnline(operator.user_id)}
                     lastSeen={getLastSeen(operator.user_id)}
+                    mfa={canReadMfa ? {
+                      isLoading: isLoadingMfa,
+                      unavailable: Boolean(mfaError),
+                      status: mfaStatusByUser.get(operator.user_id),
+                    } : undefined}
                     onOpenDetails={() => { setOperatorToShowDetails(operator); setDetailsModalOpen(true); }}
                     onOpenSkills={() => { setOperatorForSkills(operator); setIsSkillsModalOpen(true); }}
                     onOpenEdit={() => handleOpenEdit(operator)}
