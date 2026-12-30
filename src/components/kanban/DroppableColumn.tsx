@@ -46,6 +46,7 @@ const statusOrder: Record<JobStatus, number> = {
   'production': 6,
   'finished': 7,
   'cancelled': 8,
+  'buffer': 9,
 };
 
 const WIP_LIMITS: Record<string, number> = {
@@ -111,15 +112,21 @@ export function DroppableColumn({
 
   const sortedJobs = useMemo(() => {
     return [...jobs].sort((a, b) => {
-      // 1. Status severity (exceptions first if in the same column, though status columns are usually distinct)
+      // 1. Status severity (exceptions first if in the same column)
       const statusDiff = (statusOrder[a.status] || 0) - (statusOrder[b.status] || 0);
       if (statusDiff !== 0) return statusDiff;
 
-      // 2. Priority (High to Low)
+      // 2. Manual Sort Order (if available)
+      if (a.sort_order !== null && b.sort_order !== null) {
+        const manualDiff = a.sort_order - b.sort_order;
+        if (manualDiff !== 0) return manualDiff;
+      }
+
+      // 3. Priority (High to Low) - Fallback if manual order is same or null
       const priorityDiff = (priorityOrder[b.priority] || 0) - (priorityOrder[a.priority] || 0);
       if (priorityDiff !== 0) return priorityDiff;
 
-      // 3. Date (Ascending - closer first)
+      // 4. Date (Ascending - closer first)
       if (a.scheduled_date && b.scheduled_date) {
         const dateDiff = new Date(a.scheduled_date).getTime() - new Date(b.scheduled_date).getTime();
         if (dateDiff !== 0) return dateDiff;
@@ -127,7 +134,7 @@ export function DroppableColumn({
       if (a.scheduled_date) return -1;
       if (b.scheduled_date) return 1;
 
-      // 4. Creation (Newest first)
+      // 5. Creation (Newest first)
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     });
   }, [jobs]);

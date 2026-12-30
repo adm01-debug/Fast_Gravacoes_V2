@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { TrendingUp, TrendingDown } from 'lucide-react';
@@ -11,17 +11,20 @@ interface OEEGaugeCardProps {
   benchmark?: number;
   size?: 'sm' | 'md' | 'lg';
   trend?: number;
+  className?: string;
 }
 
-export function OEEGaugeCard({ 
+export const OEEGaugeCard = memo(function OEEGaugeCard({ 
   title, 
   value, 
   icon, 
   description,
   benchmark = 85,
   size = 'md',
-  trend
+  trend,
+  className
 }: OEEGaugeCardProps) {
+
   const gaugeData = useMemo(() => {
     const percentage = Math.min(100, Math.max(0, value));
     const rotation = (percentage / 100) * 180;
@@ -47,7 +50,7 @@ export function OEEGaugeCard({
   const progress = (gaugeData.percentage / 100) * circumference;
 
   return (
-    <Card className="relative overflow-hidden">
+    <Card className={cn("relative overflow-hidden", className)}>
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
           {icon}
@@ -136,4 +139,4 @@ export function OEEGaugeCard({
       />
     </Card>
   );
-}
+});
