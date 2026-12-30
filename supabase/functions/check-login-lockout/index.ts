@@ -9,15 +9,9 @@ import { authenticate } from "../_shared/auth.ts";
 import { lockoutRequestSchema } from "../_shared/validation.ts";
 // Casa IP com entrada de allowlist/blocklist (IP solto ou CIDR), IPv4 e IPv6.
 import { ipMatchesCidr } from "../_shared/ipCidr.ts";
+import { getClientIp } from "../_shared/publicRateGuard.ts";
 
 const MAX_FAILED_ATTEMPTS = 5;
-
-function getClientIp(req: Request): string | null {
-  const forwardedFor = req.headers.get('x-forwarded-for');
-  if (forwardedFor) return forwardedFor.split(',')[0].trim();
-  const realIp = req.headers.get('x-real-ip');
-  return realIp ? realIp.trim() : null;
-}
 
 interface LockoutRecord {
   id: string;

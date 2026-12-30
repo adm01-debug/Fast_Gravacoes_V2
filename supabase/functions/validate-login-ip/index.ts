@@ -8,17 +8,12 @@ import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { parseOrError, validateIPRequestSchema } from "../_shared/validation.ts";
 // Casa IP com entrada de allowlist/blocklist (IP solto ou CIDR), IPv4 e IPv6.
 import { ipMatchesCidr } from "../_shared/ipCidr.ts";
+import { getClientIp } from "../_shared/publicRateGuard.ts";
 
 // IPv4-only general-prefix CIDR match (any /0-/32, not just /8, /16, /24).
 // The client cannot be trusted to report its own IP — that defeats the whole
 // point of an allowlist. Derive it from the platform-set forwarding header.
-function getClientIp(req: Request): string | null {
-  const forwardedFor = req.headers.get('x-forwarded-for');
-  if (forwardedFor) return forwardedFor.split(',')[0].trim();
-  const realIp = req.headers.get('x-real-ip');
-  if (realIp) return realIp.trim();
-  return null;
-}
+// Endereco do visitante: ultimo IP do X-Forwarded-For, o que o ingress anexou.
 
 serve(async (req) => {
   // Handle CORS preflight requests
