@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import { memo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
@@ -8,6 +8,7 @@ import { useDetailedAuditTrail } from '@/features/admin';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { KPIData } from '@/features/analytics/hooks/useKPIs';
+import { PersistedKPIAlerts } from './PersistedKPIAlerts';
 
 interface KPIAlertsTabProps {
   goalAlerts: Array<{
@@ -23,10 +24,12 @@ interface KPIAlertsTabProps {
 const KPIAlertsTabComponent = ({
   goalAlerts, kpis
 }: KPIAlertsTabProps) => {
-  const { jobAudits, machineAudits, isLoading: isLoadingAudit } = useDetailedAuditTrail();
+  const { jobAudits, machineAudits } = useDetailedAuditTrail();
 
   return (
     <div className="space-y-6">
+      <PersistedKPIAlerts />
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Goals Alerts */}
         <div className="space-y-6">
