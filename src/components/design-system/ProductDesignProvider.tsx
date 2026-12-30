@@ -2,8 +2,7 @@ import * as React from "react";
 import { OnboardingTour, useOnboarding } from "@/components/onboarding/OnboardingTour";
 import { CommandPaletteAdvanced } from "@/components/navigation/CommandPaletteAdvanced";
 import { KeyboardShortcutsProvider } from "@/components/shortcuts/KeyboardShortcuts";
-import { ToastContainer } from "@/components/notifications/ToastWithUndo";
-import { FloatingAIAssistant } from "@/components/ai/FloatingAIAssistant";
+import { ToastContainer } from "@/features/notifications/components/ToastWithUndo";
 
 interface ProductDesignProviderProps {
   children: React.ReactNode;
@@ -11,18 +10,18 @@ interface ProductDesignProviderProps {
   enableCommandPalette?: boolean;
   enableKeyboardShortcuts?: boolean;
   enableToastWithUndo?: boolean;
-  enableAIAssistant?: boolean;
 }
 
 /**
  * ProductDesignProvider - Wraps the app with all Product Design improvements
- * 
+ *
  * Features included:
  * - Onboarding Tour (first-time user experience)
  * - Command Palette (Cmd+K for quick navigation)
  * - Keyboard Shortcuts (vim-like navigation)
  * - Toast with Undo (undoable notifications)
- * - AI Assistant (floating chat widget)
+ *
+ * Note: the floating AI assistant button lives in MainLayout (AssistantButton).
  */
 export function ProductDesignProvider({
   children,
@@ -30,7 +29,6 @@ export function ProductDesignProvider({
   enableCommandPalette = true,
   enableKeyboardShortcuts = true,
   enableToastWithUndo = true,
-  enableAIAssistant = true,
 }: ProductDesignProviderProps) {
   const { showTour, setShowTour } = useOnboarding();
 
@@ -53,8 +51,6 @@ export function ProductDesignProvider({
       {/* Toast Container for undoable notifications */}
       {enableToastWithUndo && <ToastContainer />}
 
-      {/* Floating AI Assistant */}
-      {enableAIAssistant && <FloatingAIAssistant />}
     </>
   );
 
