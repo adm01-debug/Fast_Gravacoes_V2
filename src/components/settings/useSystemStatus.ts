@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { autoRefreshInterval } from '@/lib/queryConfig';
 import { supabase } from '@/integrations/supabase/client';
 
 // #189/#214/#215: as abas Geral e Backup mostravam "Conectado", "Ativa e
@@ -35,7 +36,7 @@ export function useSystemHealth() {
       return data as HealthReport;
     },
     staleTime: 60_000,
-    refetchInterval: 120_000,
+    refetchInterval: autoRefreshInterval(120_000),
     retry: 1,
   });
 }

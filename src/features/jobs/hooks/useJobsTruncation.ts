@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { autoRefreshInterval } from '@/lib/queryConfig';
 import { jobsService, type JobListFilters } from '../services/jobsService';
 
 /** Chave própria: a checagem não pode compartilhar cache com `useJobs`. */
@@ -16,7 +17,7 @@ export function useJobsTruncated(filters?: JobListFilters) {
     // Chave inclui o filtro: o Kanban le so o conjunto recente, e checar o
     // conjunto inteiro diria "cortado" onde a tela nao cortou (e vice-versa).
     queryKey: [...JOBS_TRUNCATION_QUERY_KEY, filters ?? null],
-    refetchInterval: 300_000,
+    refetchInterval: autoRefreshInterval(300_000),
     staleTime: 120_000,
     retry: false,
     queryFn: () => jobsService.getAllWithMeta(filters),

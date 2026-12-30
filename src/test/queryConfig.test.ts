@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   AUTO_REFRESH_INTERVAL_MS,
   isAutoRefreshEnabled,
+  autoRefreshInterval,
   defaultQueryOptions,
   calculateRetryDelay,
   shouldRetry,
@@ -294,5 +295,36 @@ describe('isAutoRefreshEnabled', () => {
 
     localStorage.setItem(`app-settings-${USER_ID}`, JSON.stringify({ autoRefresh: true }));
     expect(refetchInterval()).toBe(AUTO_REFRESH_INTERVAL_MS);
+  });
+});
+
+// A.17.2: consultas com refetchInterval proprio tambem obedecem a preferencia.
+describe('autoRefreshInterval', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  it('devolve o intervalo quando a atualizacao automatica esta ligada', () => {
+    expect(autoRefreshInterval(30_000)()).toBe(30_000);
+  });
+
+  it('devolve false quando o usuario desligou a atualizacao automatica', () => {
+    localStorage.setItem('app-settings-guest', JSON.stringify({ autoRefresh: false }));
+    expect(autoRefreshInterval(30_000)()).toBe(false);
+  });
+
+  it('le a preferencia a cada chamada, sem congelar o valor', () => {
+    const intervalo = autoRefreshInterval(60_000);
+    expect(intervalo()).toBe(60_000);
+    localStorage.setItem('app-settings-guest', JSON.stringify({ autoRefresh: false }));
+    expect(intervalo()).toBe(false);
+    localStorage.setItem('app-settings-guest', JSON.stringify({ autoRefresh: true }));
+    expect(intervalo()).toBe(60_000);
   });
 });
