@@ -7,16 +7,16 @@ import { ThemeToggle } from './ThemeToggle';
 import { OfflineStatusBanner } from '../offline/OfflineStatusBanner';
 import { SkipLinks, MainContent } from '../accessibility';
 import { NetworkStatusIndicator } from '@/hooks/useNetworkStatus';
-import { SessionProvider } from '@/hooks/useSessionTimeout';
+import { SessionProvider } from '@/features/auth';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { useNotifications } from '@/hooks/useNotifications';
+import { useNotifications } from '@/features/notifications';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 
 // Lazy-load non-critical layout components
 const AssistantButton = lazy(() => import('../assistant/AssistantButton').then(m => ({ default: m.AssistantButton })));
-const NotificationIntegrator = lazy(() => import('../notifications/NotificationIntegrator').then(m => ({ default: m.NotificationIntegrator })));
+const NotificationIntegrator = lazy(() => import('@/features/notifications').then(m => ({ default: m.NotificationIntegrator })));
 const RealtimeIndicator = lazy(() => import('../dashboard/RealtimeIndicator').then(m => ({ default: m.RealtimeIndicator })));
 const OperatorMachinesIndicator = lazy(() => import('./OperatorMachinesIndicator').then(m => ({ default: m.OperatorMachinesIndicator })));
 const QuickFavoritesBar = lazy(() => import('./QuickFavoritesBar').then(m => ({ default: m.QuickFavoritesBar })));
@@ -91,8 +91,9 @@ export function MainLayout({ children }: MainLayoutProps) {
           ref={swipeRef as React.RefObject<HTMLDivElement>}
           className={cn(
             "flex-1 flex flex-col overflow-y-auto overflow-x-hidden relative",
-            "h-full scrollbar-thin"
+            "h-full scrollbar-thin outline-none"
           )}
+          id="main-content-scroll"
         >
 
           <OfflineStatusBanner />
@@ -169,8 +170,9 @@ export function MainLayout({ children }: MainLayoutProps) {
             "transition-all duration-300"
           )}>
 
-            {/* Global Navigation Header - Only show when not on home page or root-level dashboard */}
-            <header className="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 no-export border-b border-border/10 pb-6">
+            {/* Global Navigation Header - Only show when not on home page or auth pages */}
+            {!['/', '/auth', '/reset-password', '/install', '/track'].includes(location.pathname) && (
+              <header className="flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 no-export border-b border-border/10 pb-6">
               <div className="flex items-center gap-4">
                 <Suspense fallback={null}>
                   <BackButton className="shadow-sm" />
@@ -196,6 +198,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                 </Suspense>
               </div>
             </header>
+            )}
 
 
             {/* Render direct children as PageTransition is handled in AppRoutes for better SPA experience */}
