@@ -9,22 +9,19 @@ export function useABCData() {
   const { data: activities = [], isLoading: loadingActivities } = useQuery({
     queryKey: ['abc-activities'],
     queryFn: async () => {
-      try {
-        const { data, error } = await supabase
-          .from('abc_activities')
-          .select('*')
-          .eq('is_active', true)
-          .order('name');
-        
-        if (error) {
+      const { data, error } = await supabase
+        .from('abc_activities')
+        .select('*')
+        .eq('is_active', true)
+        .order('name');
+      
+      if (error) {
+        if (import.meta.env.DEV) {
           console.error('[useABCCosts] activities fetch failed:', categorizeError(error), error);
-          throw error;
         }
-        return data as ABCActivity[];
-      } catch (err) {
-        console.error('[useABCCosts] activities error:', err);
-        throw err;
+        throw error;
       }
+      return data as ABCActivity[];
     },
     staleTime: STALE_TIMES.STATIC,
     ...defaultQueryOptions,
@@ -34,22 +31,19 @@ export function useABCData() {
   const { data: costPools = [], isLoading: loadingPools } = useQuery({
     queryKey: ['abc-cost-pools'],
     queryFn: async () => {
-      try {
-        const { data, error } = await supabase
-          .from('abc_cost_pools')
-          .select('*')
-          .eq('is_active', true)
-          .order('name');
-        
-        if (error) {
+      const { data, error } = await supabase
+        .from('abc_cost_pools')
+        .select('*')
+        .eq('is_active', true)
+        .order('name');
+      
+      if (error) {
+        if (import.meta.env.DEV) {
           console.error('[useABCCosts] pools fetch failed:', categorizeError(error), error);
-          throw error;
         }
-        return data as ABCCostPool[];
-      } catch (err) {
-        console.error('[useABCCosts] pools error:', err);
-        throw err;
+        throw error;
       }
+      return data as ABCCostPool[];
     },
     staleTime: STALE_TIMES.STATIC,
     ...defaultQueryOptions,
@@ -59,21 +53,18 @@ export function useABCData() {
   const { data: activityRates = [], isLoading: loadingRates } = useQuery({
     queryKey: ['abc-activity-rates'],
     queryFn: async () => {
-      try {
-        const { data, error } = await supabase
-          .from('abc_activity_rates')
-          .select('*')
-          .order('period_start', { ascending: false });
-        
-        if (error) {
+      const { data, error } = await supabase
+        .from('abc_activity_rates')
+        .select('*')
+        .order('period_start', { ascending: false });
+      
+      if (error) {
+        if (import.meta.env.DEV) {
           console.error('[useABCCosts] rates fetch failed:', categorizeError(error), error);
-          throw error;
         }
-        return data as ABCActivityRate[];
-      } catch (err) {
-        console.error('[useABCCosts] rates error:', err);
-        throw err;
+        throw error;
       }
+      return data as ABCActivityRate[];
     },
     staleTime: STALE_TIMES.STATIC,
     ...defaultQueryOptions,
@@ -88,7 +79,12 @@ export function useABCData() {
         .select('*')
         .order('calculated_at', { ascending: false });
       
-      if (error) throw error;
+      if (error) {
+        if (import.meta.env.DEV) {
+          console.error('[useABCCosts] jobCosts fetch failed:', categorizeError(error), error);
+        }
+        throw error;
+      }
       return data as ABCJobCost[];
     },
     staleTime: STALE_TIMES.DYNAMIC,
@@ -104,11 +100,18 @@ export function useABCData() {
         .select('*')
         .in('status', ['finished', 'production'])
         .order('updated_at', { ascending: false })
-        .limit(100);
+        .limit(200);
       
-      if (error) throw error;
+      if (error) {
+        if (import.meta.env.DEV) {
+          console.error('[useABCCosts] jobs fetch failed:', categorizeError(error), error);
+        }
+        throw error;
+      }
       return data;
     },
+    staleTime: STALE_TIMES.DYNAMIC,
+    ...defaultQueryOptions,
   });
 
   // Fetch techniques
@@ -119,9 +122,16 @@ export function useABCData() {
         .from('techniques')
         .select('*');
       
-      if (error) throw error;
+      if (error) {
+        if (import.meta.env.DEV) {
+          console.error('[useABCCosts] techniques fetch failed:', categorizeError(error), error);
+        }
+        throw error;
+      }
       return data;
     },
+    staleTime: STALE_TIMES.STATIC,
+    ...defaultQueryOptions,
   });
 
   return {
