@@ -112,16 +112,16 @@ BEGIN
   SELECT count(*) INTO v_n
     FROM public.jobs j
    WHERE j.status = 'finished'
-     AND j.end_time IS NOT NULL
-     AND (j.end_time AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN v_ini AND v_fim
+     AND j.actual_end_time IS NOT NULL
+     AND (j.actual_end_time AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN v_ini AND v_fim
      AND j.scheduled_date IS NOT NULL
-     AND (j.end_time AT TIME ZONE 'America/Sao_Paulo')::date <= j.scheduled_date::date;
+     AND (j.actual_end_time AT TIME ZONE 'America/Sao_Paulo')::date <= j.scheduled_date::date;
   IF v_n > 0 THEN
     SELECT round(100.0 * v_n / NULLIF(count(*), 0), 1) INTO v_valor
       FROM public.jobs j
      WHERE j.status = 'finished'
-       AND j.end_time IS NOT NULL
-       AND (j.end_time AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN v_ini AND v_fim;
+       AND j.actual_end_time IS NOT NULL
+       AND (j.actual_end_time AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN v_ini AND v_fim;
     v_itens := v_itens || jsonb_build_object(
       'codigo', 'P07.F1.I02',
       'recorte', jsonb_build_object('empresa', v_empresa, 'setor', 'gravacao', 'pessoa', NULL,
@@ -130,8 +130,8 @@ BEGIN
       'valor', v_valor,
       'unidade', '%',
       'n_amostra', (SELECT count(*) FROM public.jobs j
-                     WHERE j.status = 'finished' AND j.end_time IS NOT NULL
-                       AND (j.end_time AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN v_ini AND v_fim),
+                     WHERE j.status = 'finished' AND j.actual_end_time IS NOT NULL
+                       AND (j.actual_end_time AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN v_ini AND v_fim),
       'referencia_abrir', '/producao?filtro=concluidas'
     );
   END IF;
@@ -175,12 +175,12 @@ BEGIN
   END IF;
 
   -- ---- 6. P07.F1.I05 tempo de ciclo da ordem (horas, mes corrente) ----
-  SELECT count(*), round(avg(EXTRACT(EPOCH FROM (j.end_time - j.start_time)) / 3600.0)::numeric, 2)
+  SELECT count(*), round(avg(EXTRACT(EPOCH FROM (j.actual_end_time - j.actual_start_time)) / 3600.0)::numeric, 2)
     INTO v_n, v_valor
     FROM public.jobs j
    WHERE j.status = 'finished'
-     AND j.start_time IS NOT NULL AND j.end_time IS NOT NULL
-     AND (j.end_time AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN v_ini AND v_fim;
+     AND j.actual_start_time IS NOT NULL AND j.actual_end_time IS NOT NULL
+     AND (j.actual_end_time AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN v_ini AND v_fim;
   IF v_n > 0 THEN
     v_itens := v_itens || jsonb_build_object(
       'codigo', 'P07.F1.I05',
@@ -270,13 +270,13 @@ BEGIN
   END IF;
 
   -- ---- 11. P07.F3.I04 tempo de preparo (troca de servico, semana corrente) ----
-  SELECT count(*), round(avg(EXTRACT(EPOCH FROM (j.actual_start_time - j.start_time)) / 60.0)::numeric, 1)
+  SELECT count(*), round(avg(EXTRACT(EPOCH FROM (j.actual_start_time - j.actual_start_time)) / 60.0)::numeric, 1)
     INTO v_n, v_valor
     FROM public.jobs j
-   WHERE j.start_time IS NOT NULL
+   WHERE j.actual_start_time IS NOT NULL
      AND j.actual_start_time IS NOT NULL
-     AND j.actual_start_time >= j.start_time
-     AND (j.start_time AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_sem_ini, c_estreia) AND v_hoje;
+     AND j.actual_start_time >= j.actual_start_time
+     AND (j.actual_start_time AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_sem_ini, c_estreia) AND v_hoje;
   IF v_n > 0 THEN
     v_itens := v_itens || jsonb_build_object(
       'codigo', 'P07.F3.I04',
