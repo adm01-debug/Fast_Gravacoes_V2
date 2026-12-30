@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { useSchedulingData } from '@/features/jobs';
-import { formatDateOnly } from '@/lib/dateUtils';
 
 export function useAlertCount() {
   const { jobs } = useSchedulingData();
@@ -8,7 +7,7 @@ export function useAlertCount() {
   const alertCount = useMemo(() => {
     const now = new Date();
     const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const today = formatDateOnly(now);
+    const today = now.toISOString().split('T')[0];
 
     let count = 0;
 
