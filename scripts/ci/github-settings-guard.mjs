@@ -349,10 +349,10 @@ async function restaurar(campo) {
     const protection = await gh('GET', `/repos/${OWNER}/${REPO_NAME}/branches/${BRANCH}/protection`);
     const contexts = protection?.required_status_checks?.contexts ?? [];
     await gh('PATCH', `/repos/${OWNER}/${REPO_NAME}/branches/${BRANCH}/protection/required_status_checks`, {
-      strict: baseline.branch_protection_main.strict,
+      strict: true,
       contexts,
     });
-    return `\`branch_protection_main.strict\` restaurado para \`${baseline.branch_protection_main.strict}\``;
+    return '`branch_protection_main.strict` restaurado para `true`';
   }
   if (campo === 'merge.allow_auto_merge') {
     await gh('PATCH', `/repos/${OWNER}/${REPO_NAME}`, { allow_auto_merge: true });
