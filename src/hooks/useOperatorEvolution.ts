@@ -24,6 +24,7 @@ interface FinishedJob {
   id: string;
   machine_id: string | null;
   quantity: number;
+  produced_quantity: number | null;
   lost_pieces: number | null;
   estimated_duration: number;
   actual_start_time: string | null;
@@ -42,7 +43,7 @@ interface OperatorProfile {
 
 export function useOperatorEvolution(days: number = 30) {
   const startDate = useMemo(() => subDays(new Date(), days), [days]);
-  const dateRange = useMemo(() => 
+  const dateRange = useMemo(() =>
     eachDayOfInterval({ start: startDate, end: new Date() }),
     [startDate]
   );
@@ -53,7 +54,7 @@ export function useOperatorEvolution(days: number = 30) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('jobs')
-        .select('id, machine_id, quantity, lost_pieces, estimated_duration, actual_start_time, actual_end_time')
+        .select('id, machine_id, quantity, produced_quantity, lost_pieces, estimated_duration, actual_start_time, actual_end_time')
         .eq('status', 'finished')
         .gte('actual_end_time', startDate.toISOString());
 
@@ -84,8 +85,7 @@ export function useOperatorEvolution(days: number = 30) {
       const { data: roles, error: rolesError } = await supabase
         .from('user_roles')
         .select('user_id')
-        .eq('role', 'operator')
-        .eq('is_active', true);
+        .eq('role', 'operator');
 
       if (rolesError) throw rolesError;
       if (!roles || roles.length === 0) return [];
@@ -116,7 +116,7 @@ export function useOperatorEvolution(days: number = 30) {
         .map(ma => ma.machine_id);
 
       // Get jobs for this operator's machines
-      const operatorJobs = finishedJobs.filter(j => 
+      const operatorJobs = finishedJobs.filter(j =>
         j.machine_id && operatorMachineIds.includes(j.machine_id)
       );
 
@@ -134,7 +134,7 @@ export function useOperatorEvolution(days: number = 30) {
         });
 
         const jobsCompleted = dayJobs.length;
-        const piecesProduced = dayJobs.reduce((sum, j) => sum + (j.quantity - (j.lost_pieces || 0)), 0);
+        const piecesProduced = dayJobs.reduce((sum, j) => sum + (j.produced_quantity ?? (j.quantity - (j.lost_pieces || 0))), 0);
         const piecesLost = dayJobs.reduce((sum, j) => sum + (j.lost_pieces || 0), 0);
         const totalPieces = piecesProduced + piecesLost;
         const lossRate = totalPieces > 0 ? (piecesLost / totalPieces) * 100 : 0;
@@ -154,8 +154,8 @@ export function useOperatorEvolution(days: number = 30) {
 
         // Calculate efficiency score for the day
         const lossScore = Math.max(0, 100 - lossRate * 5);
-        const timeRatio = totalEstimated > 0 && productionTimeMinutes > 0 
-          ? productionTimeMinutes / totalEstimated 
+        const timeRatio = totalEstimated > 0 && productionTimeMinutes > 0
+          ? productionTimeMinutes / totalEstimated
           : 1;
         const timeScore = Math.max(0, Math.min(100, 100 - Math.abs(1 - timeRatio) * 50));
         const efficiencyScore = jobsCompleted > 0 ? (lossScore * 0.6 + timeScore * 0.4) : 0;

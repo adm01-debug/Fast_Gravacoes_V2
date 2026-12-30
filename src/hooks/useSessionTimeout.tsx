@@ -26,18 +26,18 @@ interface SessionTimeoutConfig {
    * @default 25
    */
   warningTimeout?: number;
-  
+
   /**
    * Tempo após warning antes do logout (em minutos)
    * @default 5
    */
   logoutTimeout?: number;
-  
+
   /**
    * Callback quando a sessão expirar
    */
   onSessionExpired?: () => void;
-  
+
   /**
    * Callback quando a sessão for renovada
    */
@@ -63,9 +63,9 @@ export function useSessionTimeout({
     isActive: true,
   });
 
-  const warningTimerRef = React.useRef<NodeJS.Timeout | null>(null);
-  const logoutTimerRef = React.useRef<NodeJS.Timeout | null>(null);
-  const countdownRef = React.useRef<NodeJS.Timeout | null>(null);
+  const warningTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const logoutTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const countdownRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
   const lastActivityRef = React.useRef<number>(Date.now());
 
   // Reset all timers
@@ -124,7 +124,6 @@ export function useSessionTimeout({
       });
       navigate("/auth");
     } catch (error) {
-      console.error("Logout error:", error);
     }
   }, [navigate, onSessionExpired]);
 
