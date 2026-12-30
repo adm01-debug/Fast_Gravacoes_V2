@@ -39,7 +39,6 @@ const TopProgressBar = lazyWithRetry(() => import('../navigation/TopProgressBar'
 
 
 import { useDevice } from '@/hooks/use-device';
-import { deveRenderizarBarraMobile } from '@/components/navigation/mobileNavVisibility';
 import { cn } from '@/lib/utils';
 import { useNavigationHotkeys } from '@/hooks/use-navigation-hotkeys';
 import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
@@ -60,7 +59,7 @@ interface MainLayoutProps {
 const EmptyFallback = null;
 
 export function MainLayout({ children }: MainLayoutProps) {
-  const { isMobile, isTablet } = useDevice();
+  const { isMobile } = useDevice();
   const location = useLocation();
   const { unreadCount } = useNotifications();
 
@@ -203,10 +202,7 @@ export function MainLayout({ children }: MainLayoutProps) {
           {/* Content with proper padding and safe-area insets */}
           <MainContent className={cn(
             "pt-12 md:pt-4",
-            // A.18.116: a barra inferior rende no celular E no tablet
-            // (deveRenderizarBarraMobile, ate 1023px). Com `md:pb-4` o respiro
-            // sumia em 768-1023px e a barra fixa cobria o fim do conteudo.
-            "pb-24 lg:pb-4",
+            "pb-24 md:pb-4",
             "px-4 sm:px-6 lg:px-8",
             "min-h-0",
             "transition-all duration-300"
@@ -331,10 +327,8 @@ export function MainLayout({ children }: MainLayoutProps) {
 
           </MainContent>
 
-          {/* Mobile navigation spacer - mesma regra da barra (celular e tablet) */}
-          {deveRenderizarBarraMobile({ isMobile, isTablet }) && (
-            <div className="h-20 shrink-0" aria-hidden="true" />
-          )}
+          {/* Mobile navigation spacer */}
+          {isMobile && <div className="h-20 shrink-0" aria-hidden="true" />}
         </main>
 
         {/* Mobile navigation */}

@@ -228,17 +228,16 @@ export default function MachinesPage() {
           description="Orquestração e monitoramento de equipamentos industriais"
           actions={
             <>
-              {podeGerenciarMaquinas && (
-                <Button size="sm" className="gap-2" onClick={handleAbrirNovaMaquina}>
-                  <Plus className="h-4 w-4" />
-                  Nova máquina
-                </Button>
-              )}
-              <Button variant="outline" size="sm" className="gap-2" onClick={() => exportData()}>
-                <FileDown className="h-4 w-4" />
-                Exportar
-              </Button>
-              <VoiceButton />
+{podeGerenciarMaquinas && (
+               <Button size="sm" className="gap-2" onClick={handleAbrirNovaMaquina}>
+                 <Plus className="h-4 w-4" />
+                 Nova máquina
+               </Button>
+             )}
+             <Button variant="outline" size="sm" className="gap-2" onClick={() => exportData()}>
+               <FileDown className="h-4 w-4" />
+               Exportar
+             </Button>
             </>
           }
         />
