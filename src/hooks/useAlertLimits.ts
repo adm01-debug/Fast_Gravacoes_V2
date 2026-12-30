@@ -6,6 +6,7 @@
 import { useCallback, useMemo } from 'react';
 import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
 import { lerLimitesDeAlerta } from '@/lib/alertThresholds';
+import { BUFFER_CRITICO_PADRAO, BUFFER_PERCENT_KEY } from '@/lib/bufferCritico';
 
 export const ALERT_LIMITS_KEY = 'alert_thresholds';
 export const ENTITY_LIMITS_KEY = 'entity_limits';
@@ -20,6 +21,9 @@ export const LIMITES_PADRAO: Record<string, number> = {
   bottleneckRiskMinutes: 480,
   bottleneckHigh: 480,
   estimatedLoadLimitPercentage: 90,
+  // A.9.108: limite de buffer critico em porcentagem de ocupacao, separado do
+  // risco de gargalo (minutos). Padrao 100% = so critico quando estourar.
+  [BUFFER_PERCENT_KEY]: BUFFER_CRITICO_PADRAO,
 };
 
 /** Mantem apenas entradas numericas: config antiga pode ter texto ou nulo. */

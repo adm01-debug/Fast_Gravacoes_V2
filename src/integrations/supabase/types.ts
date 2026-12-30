@@ -649,6 +649,136 @@ export type Database = {
         }
         Relationships: []
       }
+      crm_negocio_historico: {
+        Row: {
+          criado_em: string
+          detalhes: Json
+          estagio_anterior: string | null
+          estagio_novo: string | null
+          id: string
+          negocio_id: string
+          tipo: string
+          usuario_id: string | null
+        }
+        Insert: {
+          criado_em?: string
+          detalhes?: Json
+          estagio_anterior?: string | null
+          estagio_novo?: string | null
+          id?: string
+          negocio_id?: string
+          tipo?: string
+          usuario_id?: string | null
+        }
+        Update: {
+          criado_em?: string
+          detalhes?: Json
+          estagio_anterior?: string | null
+          estagio_novo?: string | null
+          id?: string
+          negocio_id?: string
+          tipo?: string
+          usuario_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_negocio_historico_negocio_id_fkey"
+            columns: ["negocio_id"]
+            isOneToOne: false
+            referencedRelation: "crm_negocios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_negocios: {
+        Row: {
+          cliente: string
+          contato: string | null
+          cor_gravura: string | null
+          created_at: string
+          created_by: string | null
+          data_prevista: string | null
+          duracao_estimada_min: number
+          estagio: string
+          fechado_em: string | null
+          id: string
+          job_id: string | null
+          legado_bitrix_deal_id: string | null
+          motivo_perda: string | null
+          numero: string
+          observacoes: string | null
+          origem: string
+          prioridade: string
+          produto: string
+          quantidade: number
+          responsavel_id: string | null
+          tecnica_id: string | null
+          titulo: string
+          updated_at: string
+          valor_estimado: number | null
+        }
+        Insert: {
+          cliente?: string
+          contato?: string | null
+          cor_gravura?: string | null
+          created_at?: string
+          created_by?: string | null
+          data_prevista?: string | null
+          duracao_estimada_min?: number
+          estagio?: string
+          fechado_em?: string | null
+          id?: string
+          job_id?: string | null
+          legado_bitrix_deal_id?: string | null
+          motivo_perda?: string | null
+          numero?: string
+          observacoes?: string | null
+          origem?: string
+          prioridade?: string
+          produto?: string
+          quantidade?: number
+          responsavel_id?: string | null
+          tecnica_id?: string | null
+          titulo?: string
+          updated_at?: string
+          valor_estimado?: number | null
+        }
+        Update: {
+          cliente?: string
+          contato?: string | null
+          cor_gravura?: string | null
+          created_at?: string
+          created_by?: string | null
+          data_prevista?: string | null
+          duracao_estimada_min?: number
+          estagio?: string
+          fechado_em?: string | null
+          id?: string
+          job_id?: string | null
+          legado_bitrix_deal_id?: string | null
+          motivo_perda?: string | null
+          numero?: string
+          observacoes?: string | null
+          origem?: string
+          prioridade?: string
+          produto?: string
+          quantidade?: number
+          responsavel_id?: string | null
+          tecnica_id?: string | null
+          titulo?: string
+          updated_at?: string
+          valor_estimado?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_negocios_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cron_health_history: {
         Row: {
           active: boolean | null
@@ -1692,6 +1822,7 @@ export type Database = {
           client: string
           created_at: string
           delay_reason: string | null
+          dispatch_deadline: string | null
           end_time: string | null
           estimated_duration: number
           external_ref: string | null
@@ -1727,6 +1858,7 @@ export type Database = {
           client: string
           created_at?: string
           delay_reason?: string | null
+          dispatch_deadline?: string | null
           end_time?: string | null
           estimated_duration?: number
           external_ref?: string | null
@@ -1762,6 +1894,7 @@ export type Database = {
           client?: string
           created_at?: string
           delay_reason?: string | null
+          dispatch_deadline?: string | null
           end_time?: string | null
           estimated_duration?: number
           external_ref?: string | null
@@ -6709,6 +6842,16 @@ export type Database = {
       archive_shipment: {
         Args: { p_shipment_id: string; p_archived: boolean }
         Returns: undefined
+      }
+      // AT.47: criacao de envio atomica (INSERT do envio + vinculo do job).
+      criar_envio: {
+        Args: { p_dados: Json }
+        Returns: Json
+      }
+      // AT.47: restauracao de OS arquivada atomica (INSERT em jobs + DELETE do arquivo).
+      restaurar_job_arquivado: {
+        Args: { p_job_id: string }
+        Returns: string
       }
       // F-150: transferencia atomica (UPDATE do local + INSERT da movimentacao).
       transfer_inventory_items: {
