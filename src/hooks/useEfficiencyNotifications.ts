@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { useBottleneckPrediction } from './useBottleneckPrediction';
 import { useLoadBalancing } from './useLoadBalancing';
 import { useEfficiencyAlertHistory } from './useEfficiencyAlertHistory';
+import { navigateTo } from '@/lib/navigation';
 
 interface EfficiencyNotificationConfig {
   enableBottleneckAlerts: boolean;
@@ -18,11 +19,11 @@ const defaultConfig: EfficiencyNotificationConfig = {
 
 export function useEfficiencyNotifications(config: Partial<EfficiencyNotificationConfig> = {}) {
   const settings = { ...defaultConfig, ...config };
-  
+
   const { alerts: bottleneckAlerts, criticalCount, warningCount } = useBottleneckPrediction();
   const { suggestions: loadBalancingSuggestions } = useLoadBalancing();
   const { activeAlerts, recordAlert, resolveAlert } = useEfficiencyAlertHistory();
-  
+
   // Track previous state to detect changes
   const prevBottleneckCount = useRef<number>(0);
   const prevLoadBalancingCount = useRef<number>(0);
@@ -34,16 +35,28 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
   const autoResolveAlerts = useCallback(() => {
     if (!hasInitialized.current) return;
 
-    const currentBottleneckKeys = new Set(bottleneckAlerts.map(a => `${a.techniqueId}-${a.date}`));
-    const currentSuggestionKeys = new Set(loadBalancingSuggestions.map(s => 
+    const currentBottleneckKeys = new Set(bottleneckAlerts.map(a =>
+      `${a.techniqueId}-${a.date.toISOString().split('T')[0]}`
+    ));
+    const currentSuggestionKeys = new Set(loadBalancingSuggestions.map(s =>
       `${s.jobId}-${s.currentMachineId}-${s.suggestedMachineId}`
     ));
 
     activeAlerts.forEach(alert => {
       const metadata = alert.metadata as Record<string, unknown> | null;
-      
+
       if (alert.alert_type === 'bottleneck') {
-        const alertKey = `${alert.technique_id}-${metadata?.date || ''}`;
+        // Extract date from metadata (could be ISO string or Date object)
+        let dateStr = '';
+        if (metadata?.date) {
+          const dateValue = metadata.date;
+          if (typeof dateValue === 'string') {
+            dateStr = dateValue.split('T')[0];
+          } else if (dateValue instanceof Date) {
+            dateStr = dateValue.toISOString().split('T')[0];
+          }
+        }
+        const alertKey = `${alert.technique_id}-${dateStr}`;
         if (!currentBottleneckKeys.has(alertKey)) {
           // Alert no longer exists in current analysis, resolve it
           resolveAlert.mutate({
@@ -66,14 +79,16 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
 
   const checkBottleneckAlerts = useCallback(() => {
     if (!settings.enableBottleneckAlerts) return;
-    
-    const currentCount = criticalCount + warningCount;
-    const currentIds = new Set(bottleneckAlerts.map(a => `${a.techniqueId}-${a.date}`));
-    
+
+    const currentCount = (criticalCount ?? 0) + (warningCount ?? 0);
+    const currentIds = new Set(bottleneckAlerts.map(a =>
+      `${a.techniqueId}-${a.date.toISOString().split('T')[0]}`
+    ));
+
     // Find new alerts that weren't in the previous set
     if (hasInitialized.current) {
       bottleneckAlerts.forEach(alert => {
-        const alertId = `${alert.techniqueId}-${alert.date}`;
+        const alertId = `${alert.techniqueId}-${alert.date.toISOString().split('T')[0]}`;
         if (!prevBottleneckIds.current.has(alertId)) {
           // Record new alert to history
           recordAlert.mutate({
@@ -83,27 +98,28 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
             description: alert.message,
             technique_id: alert.techniqueId,
             metadata: {
-              date: alert.date,
-              occupancy: alert.occupancy,
-              projectedOccupancy: alert.projectedOccupancy,
+              date: alert.date.toISOString(),
+              currentCapacity: alert.currentCapacity,
+              projectedCapacity: alert.projectedCapacity,
               jobCount: alert.jobCount,
+              pendingJobCount: alert.pendingJobCount,
               machineCount: alert.machineCount
             }
           });
         }
       });
-      
+
       // Show toast notifications for new alerts
       if (currentCount > prevBottleneckCount.current) {
         const newAlerts = currentCount - prevBottleneckCount.current;
         const criticalAlerts = bottleneckAlerts.filter(a => a.severity === 'critical');
-        
+
         if (criticalAlerts.length > 0) {
           toast.error(`${newAlerts} novo(s) alerta(s) de gargalo`, {
             description: criticalAlerts[0]?.message || 'Técnica próxima da saturação',
             action: {
               label: 'Ver Alertas',
-              onClick: () => window.location.href = '/alerts',
+              onClick: () => navigateTo('/alerts'),
             },
             duration: 8000,
           });
@@ -112,24 +128,24 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
             description: bottleneckAlerts[0]?.message || 'Atenção à capacidade',
             action: {
               label: 'Ver Alertas',
-              onClick: () => window.location.href = '/alerts',
+              onClick: () => navigateTo('/alerts'),
             },
             duration: 6000,
           });
         }
       }
     }
-    
+
     prevBottleneckCount.current = currentCount;
     prevBottleneckIds.current = currentIds;
   }, [bottleneckAlerts, criticalCount, warningCount, settings.enableBottleneckAlerts, recordAlert]);
 
   const checkLoadBalancingAlerts = useCallback(() => {
     if (!settings.enableLoadBalancingAlerts) return;
-    
+
     const currentCount = loadBalancingSuggestions.length;
     const currentIds = new Set(loadBalancingSuggestions.map(s => `${s.jobId}-${s.currentMachineId}-${s.suggestedMachineId}`));
-    
+
     // Find new suggestions that weren't in the previous set
     if (hasInitialized.current) {
       loadBalancingSuggestions.forEach(suggestion => {
@@ -153,25 +169,25 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
           });
         }
       });
-      
+
       // Show toast notifications for new suggestions
       if (currentCount > prevLoadBalancingCount.current) {
         const newSuggestions = currentCount - prevLoadBalancingCount.current;
         const topSuggestion = loadBalancingSuggestions[0];
-        
+
         toast.info(`${newSuggestions} nova(s) sugestão(ões) de balanceamento`, {
-          description: topSuggestion 
-            ? `Redistribuir de ${topSuggestion.currentMachineName} para ${topSuggestion.suggestedMachineName}` 
+          description: topSuggestion
+            ? `Redistribuir de ${topSuggestion.currentMachineName} para ${topSuggestion.suggestedMachineName}`
             : 'Carga desbalanceada detectada',
           action: {
             label: 'Ver Sugestões',
-            onClick: () => window.location.href = '/alerts',
+            onClick: () => navigateTo('/alerts'),
           },
           duration: 6000,
         });
       }
     }
-    
+
     prevLoadBalancingCount.current = currentCount;
     prevSuggestionIds.current = currentIds;
   }, [loadBalancingSuggestions, settings.enableLoadBalancingAlerts, recordAlert]);
@@ -179,22 +195,22 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
   // Initialize and run first check after a delay
   useEffect(() => {
     // Set initial values without triggering notifications
-    prevBottleneckCount.current = criticalCount + warningCount;
+    prevBottleneckCount.current = (criticalCount ?? 0) + (warningCount ?? 0);
     prevLoadBalancingCount.current = loadBalancingSuggestions.length;
-    prevBottleneckIds.current = new Set(bottleneckAlerts.map(a => `${a.techniqueId}-${a.date}`));
+    prevBottleneckIds.current = new Set(bottleneckAlerts.map(a => `${a.techniqueId}-${a.date.toISOString().split('T')[0]}`));
     prevSuggestionIds.current = new Set(loadBalancingSuggestions.map(s => `${s.jobId}-${s.currentMachineId}-${s.suggestedMachineId}`));
-    
+
     const initTimeout = setTimeout(() => {
       hasInitialized.current = true;
     }, 3000);
-    
+
     return () => clearTimeout(initTimeout);
   }, []); // Only run once on mount
 
   // Periodic checks for changes and auto-resolution
   useEffect(() => {
     if (!hasInitialized.current) return;
-    
+
     checkBottleneckAlerts();
     checkLoadBalancingAlerts();
     autoResolveAlerts();
@@ -202,20 +218,20 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
 
   // Manual check functions
   const forceCheckBottlenecks = useCallback(() => {
-    if (criticalCount > 0) {
+    if ((criticalCount ?? 0) > 0) {
       toast.error(`${criticalCount} gargalo(s) crítico(s) detectado(s)`, {
         description: bottleneckAlerts.find(a => a.severity === 'critical')?.message,
         action: {
           label: 'Ver Alertas',
-          onClick: () => window.location.href = '/alerts',
+          onClick: () => navigateTo('/alerts'),
         },
       });
-    } else if (warningCount > 0) {
+    } else if ((warningCount ?? 0) > 0) {
       toast.warning(`${warningCount} alerta(s) de capacidade`, {
         description: bottleneckAlerts[0]?.message,
         action: {
           label: 'Ver Alertas',
-          onClick: () => window.location.href = '/alerts',
+          onClick: () => navigateTo('/alerts'),
         },
       });
     } else {
@@ -231,7 +247,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
         description: 'Redistribuição pode otimizar a produção',
         action: {
           label: 'Ver Sugestões',
-          onClick: () => window.location.href = '/alerts',
+          onClick: () => navigateTo('/alerts'),
         },
       });
     } else {
@@ -244,7 +260,7 @@ export function useEfficiencyNotifications(config: Partial<EfficiencyNotificatio
   return {
     checkBottleneckAlerts: forceCheckBottlenecks,
     checkLoadBalancingAlerts: forceCheckLoadBalancing,
-    bottleneckCount: criticalCount + warningCount,
+    bottleneckCount: (criticalCount ?? 0) + (warningCount ?? 0),
     loadBalancingCount: loadBalancingSuggestions.length,
   };
 }
