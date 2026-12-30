@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
@@ -33,21 +33,29 @@ serve(async (req) => {
     const purgeSummary: Record<string, number> = {};
     for (const row of purge) purgeSummary[row.table_name] = Number(row.deleted_count);
 
-    // 2) Arquivamento de jobs finalizados (> 180 dias) — RPC
-    // transacional: copia o job e os filhos (QR scans, perdas,
-    // histórico) para archived_jobs.children antes de deletar.
+    // 2) Arquivamento de jobs finalizados (> 180 dias).
     let archivedJobs = 0;
     const sixMonthsAgo = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();
-    const { data: archiveResult, error: archiveError } = await supabase
-      .rpc("archive_finished_jobs", { p_older_than: sixMonthsAgo });
+    const { data: oldJobs, error: oldJobsError } = await supabase
+      .from("jobs")
+      .select("*")
+      .eq("status", "finished")
+      .lt("actual_end_time", sixMonthsAgo);
 
-    if (archiveError) {
-      log.error("jobs.archive_rpc_failed", archiveError);
-    } else {
-      const r = archiveResult as { archived?: number; skipped?: number } | null;
-      archivedJobs = Number(r?.archived ?? 0);
-      if (Number(r?.skipped ?? 0) > 0) {
-        log.warn("jobs.archive_skipped", { skipped: r?.skipped });
+    if (oldJobsError) {
+      log.error("jobs.archive_query_failed", oldJobsError);
+    } else if (oldJobs && oldJobs.length > 0) {
+      const { error: archiveError } = await supabase.from("archived_jobs").insert(oldJobs);
+      if (archiveError) {
+        log.error("jobs.archive_insert_failed", archiveError);
+      } else {
+        const ids = (oldJobs as Array<{ id: string }>).map((j) => j.id);
+        const { error: deleteError } = await supabase.from("jobs").delete().in("id", ids);
+        if (deleteError) {
+          log.error("jobs.archive_delete_failed", deleteError);
+        } else {
+          archivedJobs = oldJobs.length;
+        }
       }
     }
 
