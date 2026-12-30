@@ -1,39 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { STATUS_OPTIONS } from './reportBuilder';
 
 const RAIZ = process.cwd();
-const DIR_MIGRATIONS = 'supabase/migrations';
+const MIGRATION_STATUS_JOBS = 'supabase/migrations/20260723125433_314d8f93-3261-4e54-88c8-c5111249a8dd.sql';
 
-/**
- * Le os status que `jobs_status_check` aceita hoje.
- *
- * Antes este teste fixava uma migration so (20260723125433). Migration no repo
- * e historico, nao estado (AGENTS.md), e foi exatamente isso que quebrou: a
- * 20261223170000 acrescentou 'waiting_art' e 'waiting_material' ao CHECK, e o
- * teste continuou lendo a definicao de julho — passou a cobrar que o filtro de
- * relatorios nao oferecesse dois status que o banco ja aceita. Agora vale a
- * ultima migration que redefine o constraint, nas duas sintaxes usadas no
- * repo: `status IN (...)` e `status = ANY (ARRAY[...])`.
- */
 function statusAceitos(): string[] {
-  const dir = path.join(RAIZ, DIR_MIGRATIONS);
-  const vigente = readdirSync(dir)
-    .filter((nome) => nome.endsWith('.sql'))
-    .sort()
-    .reverse()
-    .map((nome) => readFileSync(path.join(dir, nome), 'utf8'))
-    .find((sql) => /jobs_status_check/.test(sql) && /CHECK \(status (IN|= ANY)/.test(sql));
-  expect(vigente, 'nenhuma migration define jobs_status_check').toBeDefined();
+  const sql = readFileSync(path.join(RAIZ, MIGRATION_STATUS_JOBS), 'utf8');
+  const check = sql.match(/CHECK \(status IN \(([^)]+)\)\)/);
+  expect(check).not.toBeNull();
 
-  const lista = (vigente ?? '').match(/CHECK \(status (?:IN \(|= ANY \(ARRAY\[)([\s\S]*?)[\])]\)/);
-  expect(lista, 'CHECK de jobs.status nao reconhecido').not.toBeNull();
-
-  return (lista?.[1] ?? '')
-    .split(',')
-    .map((valor) => valor.trim().replace(/::text/g, '').replace(/'/g, ''))
-    .filter(Boolean);
+  return (check?.[1] ?? '').split(',').map((valor) => valor.trim().replace(/'/g, ''));
 }
 
 describe('filtro de status dos relatórios', () => {
