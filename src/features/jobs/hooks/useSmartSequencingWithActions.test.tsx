@@ -23,7 +23,7 @@ vi.mock('./useTechniques', () => ({
   useTechniques: () => ({ data: fx.techniques }),
 }));
 
-vi.mock('@/features/production/hooks/useMachines', () => ({
+vi.mock('@/features/production', () => ({
   useMachines: () => ({ data: fx.machines }),
 }));
 
