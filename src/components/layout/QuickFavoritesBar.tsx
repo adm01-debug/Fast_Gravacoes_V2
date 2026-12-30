@@ -46,10 +46,23 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { useQuickFavorites, QuickFavorite } from '@/hooks/useQuickFavorites';
-import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useAlertCount } from '@/hooks/useAlertCount';
 
+type BrowserAudioWindow = Window & {
+  AudioContext?: typeof AudioContext;
+  webkitAudioContext?: typeof AudioContext;
+};
 
+const createBrowserAudioContext = (): AudioContext => {
+  const audioWindow = window as BrowserAudioWindow;
+  const AudioContextConstructor = audioWindow.AudioContext ?? audioWindow.webkitAudioContext;
+
+  if (!AudioContextConstructor) {
+    throw new Error('AudioContext não suportado neste navegador.');
+  }
+
+  return new AudioContextConstructor();
+};
 
 const iconMap: Record<string, React.ElementType> = {
   Home, Calendar, CalendarDays, LayoutGrid, List, Zap, BarChart3,
@@ -166,7 +179,6 @@ const DragOverlayItem = memo(function DragOverlayItem({ fav }: DragOverlayItemPr
 export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { confirmIfDirty } = useDirtyGuard();
   const [isEditing, setIsEditing] = useState(false);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [triggeredFavId, setTriggeredFavId] = useState<string | null>(null);
@@ -251,10 +263,9 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
           playShortcutSound();
           // Trigger visual feedback
           setTriggeredFavId(favorites[favIndex].id);
-          // Navigate after brief delay for visual effect — passa pelo
-          // dirty-guard como os demais pontos de saída.
+          // Navigate after brief delay for visual effect
           setTimeout(() => {
-            confirmIfDirty(() => navigate(favorites[favIndex].href));
+            navigate(favorites[favIndex].href);
           }, 150);
         }
       }
@@ -262,7 +273,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [favorites, navigate, playShortcutSound, confirmIfDirty]);
+  }, [favorites, navigate, playShortcutSound]);
 
   // Clear triggered state after animation
   useEffect(() => {
