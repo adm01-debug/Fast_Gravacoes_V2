@@ -18,8 +18,6 @@ export function useTPM() {
     alerts,
     machines,
     isLoading,
-    error,
-    refetchAll,
     fetchRecordDetails,
   } = useTPMData();
 
@@ -30,8 +28,6 @@ export function useTPM() {
     deactivateSchedule,
     startMaintenance,
     completeMaintenance,
-    cancelExecution,
-    reopenExecution,
     approveMaintenance,
     approveBatch,
     requestCorrection,
@@ -54,8 +50,6 @@ export function useTPM() {
 
     // Loading
     isLoading,
-    error,
-    refetchAll,
     fetchRecordDetails,
 
     // Helpers
@@ -72,7 +66,5 @@ export function useTPM() {
     requestCorrection,
     checkAndGenerateAlerts,
     resolveAlert,
-    cancelExecution,
-    reopenExecution,
   };
 }
