@@ -16,7 +16,6 @@ import {
   Area
 } from '@/lib/recharts';
 import { TrendingUp, Target, AlertCircle, Package } from 'lucide-react';
-import { formatarNumero } from '@/lib/format';
 
 interface OperatorPerformanceTabProps {
   operatorId: string;
@@ -256,7 +255,7 @@ export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabPro
                   {(operatorData.dailyData || []).map((d) => (
                     <tr key={`tab-${d.dateLabel}`} className="border-t border-white/5">
                       <th scope="row" className="py-1 text-left font-bold">{d.dateLabel}</th>
-                      <td className="py-1 text-right">{formatarNumero(Number(d.lossRate), 2)}</td>
+                      <td className="py-1 text-right">{Number(d.lossRate).toFixed(2)}</td>
                     </tr>
                   ))}
                     </tbody>
