@@ -1,6 +1,7 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/testing/asserts.ts";
 import { handler, normalizarMensagens, type HandlerDeps } from "./index.ts";
 import type { UserClient } from "../_shared/auth.ts";
+import { requestJson, runContractSuite } from "../_shared/test-utils.ts";
 
 // Cliente de usuário mínimo para `authenticate`: usuário válido, sem papéis
 // (o contrato da function é "qualquer autenticado", sem role gate).
@@ -125,3 +126,98 @@ Deno.test("technical-assistant: item malformado e descartado sem derrubar o hist
   ]);
   assertEquals(saida, [{ role: "user", content: "ok" }]);
 });
+
+// A.11.31: o toggle "Diagnostic Mode" do chat existia so como efeito visual.
+// Com `modo: "diagnostico"` o roteiro de diagnostico tem de chegar ao prompt
+// enviado ao gateway; sem ele, o prompt continua generico.
+Deno.test({
+  name: "technical-assistant: modo diagnostico entra no prompt do gateway",
+  sanitizeOps: false,
+  sanitizeResources: false,
+  async fn() {
+    const original = globalThis.fetch;
+    const prompts: string[] = [];
+    Deno.env.set("LOVABLE_API_KEY", "chave-de-teste");
+    globalThis.fetch = ((_url: string | URL | Request, init?: RequestInit) => {
+      const corpo = JSON.parse(String(init?.body ?? "{}"));
+      prompts.push(corpo.messages[0].content);
+      return Promise.resolve(new Response(null, { status: 200 }));
+    }) as typeof fetch;
+
+    try {
+      const comModo = await handler(
+        new Request("http://localhost:8000", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer fake-token" },
+          body: JSON.stringify({
+            messages: [{ role: "user", content: "o eixo Z esta vibrando" }],
+            modo: "diagnostico",
+          }),
+        }),
+        {
+          createUserClient: () => userClient("user-a", "a@fast.com"),
+          createAdminClient: () => adminClient(),
+        } as HandlerDeps,
+      );
+      await comModo.body?.cancel();
+
+      const semModo = await handler(
+        new Request("http://localhost:8000", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer fake-token" },
+          body: JSON.stringify({ messages: [{ role: "user", content: "o eixo Z esta vibrando" }] }),
+        }),
+        {
+          createUserClient: () => userClient("user-a", "a@fast.com"),
+          createAdminClient: () => adminClient(),
+        } as HandlerDeps,
+      );
+      await semModo.body?.cancel();
+
+      assertEquals(prompts.length, 2);
+      assertEquals(prompts[0].includes("MODO DIAGNOSTICO ATIVO"), true);
+      assertEquals(prompts[1].includes("MODO DIAGNOSTICO ATIVO"), false);
+    } finally {
+      globalThis.fetch = original;
+      Deno.env.delete("LOVABLE_API_KEY");
+    }
+  },
+});
+
+// A.22b.74: contrato HTTP da function no harness generico.
+const depsDeContrato: HandlerDeps = {
+  createUserClient: () => userClient("user-a", "a@fast.com"),
+  createAdminClient: () => adminClient(),
+};
+
+runContractSuite("technical-assistant", (req) => handler(req, depsDeContrato), [
+  {
+    nome: "OPTIONS devolve preflight 204 com CORS",
+    montar: () =>
+      new Request("http://localhost:8000", {
+        method: "OPTIONS",
+        headers: { Origin: "http://localhost:5173" },
+      }),
+    esperado: 204,
+    exigirCors: true,
+  },
+  {
+    nome: "POST sem Authorization devolve 401 UNAUTHENTICATED",
+    montar: () => requestJson("POST", { messages: [{ role: "user", content: "oi" }] }),
+    esperado: 401,
+    verificar: (_resp, corpo) => {
+      const body = corpo as { error?: { code?: string } };
+      assertEquals(body.error?.code, "UNAUTHENTICATED");
+    },
+  },
+  {
+    nome: "POST autenticado com messages vazio devolve 400",
+    montar: () =>
+      requestJson("POST", { messages: [] }, { Authorization: "Bearer fake-token" }),
+    esperado: 400,
+    verificar: (_resp, corpo) => {
+      const body = corpo as { error?: string };
+      assertEquals(body.error, "'messages' must be a non-empty array");
+    },
+  },
+]);

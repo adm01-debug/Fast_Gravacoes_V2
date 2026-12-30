@@ -429,7 +429,7 @@ Deno.serve(async (req) => {
             `).join('')}
           </tbody>
         </table>
-        ${stats.total_jobs > jobs.length ? `<p style="color: #666; font-size: 12px; margin-top: 10px;">... e mais ${stats.total_jobs - jobs.length} jobs no período</p>` : ''}
+        ${stats.total_jobs > jobs.length ? `<p style="color: #666; font-size: 12px; margin-top: 10px;">... e mais ${(stats.total_jobs - jobs.length).toLocaleString('pt-BR')} jobs no período</p>` : ''}
       </div>
       ` : ''}
     </div>
