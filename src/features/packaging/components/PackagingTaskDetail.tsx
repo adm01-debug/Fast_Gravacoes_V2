@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
+import { StoredEvidenceLink } from '@/components/common/StoredEvidenceLink';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Printer } from 'lucide-react';
@@ -162,9 +163,9 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
                         </p>
                       )}
                       {d.photo_url && (
-                        <a href={d.photo_url} target="_blank" rel="noreferrer" className="text-xs text-primary underline mt-1 inline-block">
+                        <StoredEvidenceLink stored={d.photo_url} bucket="production-photos" className="text-xs text-primary underline mt-1 inline-block">
                           Ver foto
-                        </a>
+                        </StoredEvidenceLink>
                       )}
                     </div>
                   ))

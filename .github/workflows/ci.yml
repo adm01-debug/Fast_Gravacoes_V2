@@ -422,19 +422,25 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     needs: [build, e2e-guard]
-    if: needs.e2e-guard.outputs.skip != 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')
+    # !cancelled() + needs.build.result mantem o mesmo comportamento de antes
+    # (build quebrado ou run cancelada => E2E nao roda) e garante que uma falha
+    # do job de consulta (opcional) nao transforme o E2E em job pulado: sem
+    # skip=true o output fica vazio e a suite roda.
+    if: "!cancelled() && needs.build.result == 'success' && needs.e2e-guard.outputs.skip != 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'pull_request')"
     permissions:
       contents: read
     concurrency:
       # O concurrency de topo agrupa por branch (ci-${{ github.ref }}), entao PRs
       # de branches diferentes rodavam E2E em paralelo contra o mesmo Supabase
       # real e o MFA TOTP quebrava (3 runs simultaneas, 10:24-10:41Z de 10/11).
-      # Este group global serializa: so um E2E roda por vez. Com
-      # cancel-in-progress, um push novo cancela o E2E em fila/espera de runs
-      # mais antigos (o mais novo e quem decide), evitando que E2Es obsoletos
-      # monopolizem a fila global de runners.
+      # Este group global serializa: so um E2E roda por vez. cancel-in-progress
+      # fica false porque um PR de outra branch cancelava a suite de um PR que
+      # estava rodando (runs 45385277340 e 45398292642: E2E cancelled no step 8
+      # por push alheio) e com varios agentes em paralelo nenhum PR terminava a
+      # suite. Run obsoleta da mesma branch ja e cancelada pelo concurrency de
+      # topo; aqui a fila apenas espera a vez.
       group: ci-e2e-global
-      cancel-in-progress: true
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -585,6 +591,10 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           E2E_OPERATOR_EMAIL: ${{ secrets.E2E_OPERATOR_EMAIL }}
           E2E_OPERATOR_PASSWORD: ${{ secrets.E2E_OPERATOR_PASSWORD }}
+          # verify_audit_chain exige papel coordinator/manager (a rota /audit
+          # tambem). Sem estes secrets a sonda e declarada como nao executada.
+          RLS_AUDITOR_EMAIL: ${{ secrets.RLS_AUDITOR_EMAIL }}
+          RLS_AUDITOR_PASSWORD: ${{ secrets.RLS_AUDITOR_PASSWORD }}
         run: node scripts/rls-regression.mjs
 
 # ──────────────────────────────────────────────────────────────────────────
