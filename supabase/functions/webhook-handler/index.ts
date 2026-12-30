@@ -6,11 +6,7 @@ import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/lo
 
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 
-// Tipos de dependência injetável — permite testar o handler sem rede/segredos.
-// deno-lint-ignore no-explicit-any
-export type WebhookDeps = { createClient?: (url: string, key: string) => any };
-
-export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Response> => {
+export const handler = async (req: Request): Promise<Response> => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
@@ -20,7 +16,7 @@ export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Res
   const jsonHeaders = withRequestId({ ...getCorsHeaders(req), "Content-Type": "application/json" }, requestId);
 
   try {
-    const supabase = (deps.createClient ?? createClient)(
+    const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
@@ -156,7 +152,7 @@ export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Res
 };
 
 if (import.meta.main) {
-  serve((req) => handler(req));
+  serve(handler);
 }
 
 // deno-lint-ignore no-explicit-any
