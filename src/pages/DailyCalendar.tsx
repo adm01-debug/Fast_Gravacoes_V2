@@ -1,21 +1,18 @@
-import { useState, useMemo, useRef, useEffect, Suspense } from 'react';
-import { lazyWithRetry } from '@/lib/lazyWithRetry';
+import { useState, useMemo, useRef, useEffect, lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { format, isToday, addDays, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
-import { Clock, RefreshCw } from 'lucide-react';
-import { EmptyState } from '@/components/ui/empty-state';
+import { Clock } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
-const AgendaView = lazyWithRetry(() => import('@/components/calendar/AgendaView').then(m => ({ default: m.AgendaView })));
-const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
+const AgendaView = lazy(() => import('@/components/calendar/AgendaView').then(m => ({ default: m.AgendaView })));
+const CalendarHeader = lazy(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
 import { CalendarFilters } from '@/components/calendar/CalendarFilters';
-const CalendarTimeline = lazyWithRetry(() => import('@/components/calendar/CalendarTimeline').then(m => ({ default: m.CalendarTimeline })));
+const CalendarTimeline = lazy(() => import('@/components/calendar/CalendarTimeline').then(m => ({ default: m.CalendarTimeline })));
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
-import { CalendarSkeleton } from '@/components/calendar/CalendarSkeleton';
 import { DensityMinimap } from '@/components/calendar/DensityMinimap';
 import { CalendarToolbar } from '@/components/calendar/CalendarToolbar';
 import { CalendarOnboarding } from '@/components/calendar/CalendarOnboarding';
@@ -64,7 +61,7 @@ export default function DailyCalendar() {
   const printAreaRef = useRef<HTMLDivElement>(null);
   const { isMobile } = useDevice();
 
-  const { jobs, techniques, machines, getTechniqueById, refetchJobs, isLoading: isLoadingScheduling, error: schedulingError } = useSchedulingData();
+  const { jobs, techniques, machines, getTechniqueById, refetchJobs } = useSchedulingData();
   const { conflicts } = useSchedulingConflicts();
   const { prefs, setZoom, setGroupBy, toggleOverlay, completeOnboarding } =
     useCalendarPreferences('daily');
@@ -183,33 +180,6 @@ export default function DailyCalendar() {
     setQuickJobTime({ hour, minute });
     setQuickJobOpen(true);
   };
-
-  // Etapa 262: falha de leitura deixava a tela vazia, indistinguivel de "sem OS no periodo".
-  if (schedulingError) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar o calendário diário"
-            description="A leitura das ordens de serviço, das técnicas ou das máquinas falhou, então a agenda do dia não representa a produção real. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: "Tentar novamente", onClick: () => refetchJobs(), icon: <RefreshCw className="h-4 w-4" /> }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
-
-  // Sem este ramo a agenda aparecia vazia durante a leitura, indistinguivel de "sem OS no dia".
-  if (isLoadingScheduling) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6" role="status" aria-busy="true" aria-label="Carregando a agenda do dia">
-          <CalendarSkeleton />
-        </div>
-      </MainLayout>
-    );
-  }
 
   return (
     <MainLayout>
