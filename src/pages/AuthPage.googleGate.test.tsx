@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-
+import { HelmetProvider } from 'react-helmet-async';
 import React from 'react';
 import AuthPage from './AuthPage';
 
@@ -14,9 +14,7 @@ vi.mock('react-router-dom', async (importOriginal) => {
   return { ...actual, useNavigate: () => vi.fn() };
 });
 
-// importOriginal: o AuthErrorBoundary carrega @/i18n, que usa initReactI18next.
-vi.mock('react-i18next', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('react-i18next')>()),
+vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, fallback?: string) => fallback ?? key }),
 }));
 
@@ -64,9 +62,11 @@ vi.mock('@/components/auth/MFALoginVerification', () => ({
 
 const renderPage = () =>
   render(
-    <MemoryRouter>
-      <AuthPage />
-    </MemoryRouter>,
+    <HelmetProvider>
+      <MemoryRouter>
+        <AuthPage />
+      </MemoryRouter>
+    </HelmetProvider>,
   );
 
 describe('AuthPage: login Google passa pelo gate de IP/geo (A.15.41)', () => {

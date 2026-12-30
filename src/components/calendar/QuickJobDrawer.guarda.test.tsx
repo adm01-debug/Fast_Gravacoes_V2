@@ -14,10 +14,6 @@ vi.mock('@/contexts/DirtyFormContext', () => ({
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string, d?: string) => d ?? k, i18n: { language: 'pt-BR' } }),
 }));
-// A.18.122: o rascunho e por usuario, entao o componente le o auth.
-vi.mock('@/features/auth', () => ({
-  useAuth: () => ({ user: { id: 'usuario-de-teste' } }),
-}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() } }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => ({ insert: vi.fn() }) } }));
 
