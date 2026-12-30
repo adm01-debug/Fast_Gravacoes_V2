@@ -15,7 +15,11 @@ import {
   Send,
   Smartphone
 } from 'lucide-react';
-import { useWebPushNotifications } from '@/features/notifications';
+import { useWebPushNotifications, usePushSubscription } from '@/features/notifications';
+import { useRBAC } from '@/features/auth/hooks/useRBAC';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
 export function PushNotificationSettings() {
@@ -29,6 +33,34 @@ export function PushNotificationSettings() {
     sendTestNotification
   } = useWebPushNotifications();
   const [isSendingTest, setIsSendingTest] = useState(false);
+  // A.13.39: o broadcast existia no hook e nunca era chamado. O gate real esta
+  // na edge function (coordinator/manager/admin); aqui so escondemos o
+  // formulario de quem nao pode usa-lo.
+  const { broadcastNotification } = usePushSubscription();
+  const { isCoordinator, isManager, isAdmin } = useRBAC();
+  const podeComunicarEquipe = isCoordinator || isManager || isAdmin;
+  const [tituloComunicado, setTituloComunicado] = useState('');
+  const [corpoComunicado, setCorpoComunicado] = useState('');
+  const [isSendingBroadcast, setIsSendingBroadcast] = useState(false);
+
+  const handleBroadcast = async () => {
+    const titulo = tituloComunicado.trim();
+    const corpo = corpoComunicado.trim();
+    if (!titulo || !corpo) {
+      toast.error('Preencha o título e a mensagem do comunicado');
+      return;
+    }
+    setIsSendingBroadcast(true);
+    const resultado = await broadcastNotification(titulo, corpo, { url: '/security' });
+    setIsSendingBroadcast(false);
+    if (resultado.ok) {
+      toast.success('Comunicado enviado para todos os aparelhos inscritos');
+      setTituloComunicado('');
+      setCorpoComunicado('');
+      return;
+    }
+    toast.error(resultado.erro ?? 'Não foi possível enviar o comunicado');
+  };
 
   const handleToggle = async () => {
     if (isSubscribed) {
@@ -182,6 +214,53 @@ export function PushNotificationSettings() {
                 <span>Alertas de segurança do sistema</span>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Comunicado para toda a equipe (gestao) */}
+        {podeComunicarEquipe && (
+          <div className="space-y-3 p-4 border rounded-lg">
+            <div>
+              <h4 className="text-sm font-medium">Comunicado para toda a equipe</h4>
+              <p className="text-sm text-muted-foreground">
+                Envia uma notificação push a todos os aparelhos inscritos. Chega mesmo com o
+                navegador minimizado.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="comunicado-titulo">Título</Label>
+              <Input
+                id="comunicado-titulo"
+                value={tituloComunicado}
+                onChange={(evento) => setTituloComunicado(evento.target.value)}
+                placeholder="Ex.: Reunião de turno às 14h"
+                maxLength={120}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="comunicado-corpo">Mensagem</Label>
+              <Textarea
+                id="comunicado-corpo"
+                value={corpoComunicado}
+                onChange={(evento) => setCorpoComunicado(evento.target.value)}
+                placeholder="Escreva o aviso que a equipe deve receber"
+                maxLength={500}
+                rows={3}
+              />
+            </div>
+            <Button onClick={handleBroadcast} disabled={isSendingBroadcast} className="w-full">
+              {isSendingBroadcast ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  Enviando...
+                </>
+              ) : (
+                <>
+                  <Send className="h-4 w-4 mr-2" />
+                  Enviar para todos
+                </>
+              )}
+            </Button>
           </div>
         )}
 
