@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js";
 
-import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { getCorsHeaders } from "../_shared/cors.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 import { parseOrError } from "../_shared/validate.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
@@ -38,8 +38,9 @@ function getClientIp(req: Request): string | null {
 
 serve(async (req) => {
   // Handle CORS preflight requests
-  const preflight = handleCorsPreflight(req);
-  if (preflight) return preflight;
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: getCorsHeaders(req) });
+  }
 
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
