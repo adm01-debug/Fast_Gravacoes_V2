@@ -163,7 +163,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setRoleLoadFailed(roleFailed);
 
       if (profileData) {
-        setProfile(profileData as Profile);
+        setProfile(profileData as unknown as Profile);
       } else {
         setProfile(null);
       }

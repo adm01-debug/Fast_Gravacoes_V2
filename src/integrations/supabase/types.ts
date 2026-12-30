@@ -6530,17 +6530,7 @@ export type Database = {
       }
     }
     Views: {
-      profiles_com_telefone: {
-        Row: {
-          avatar_url: string | null
-          created_at: string
-          full_name: string | null
-          id: string
-          phone: string | null
-          updated_at: string
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       agendar_sync: {
