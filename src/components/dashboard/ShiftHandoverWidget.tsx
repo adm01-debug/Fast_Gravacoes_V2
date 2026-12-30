@@ -1,4 +1,3 @@
-import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { useShiftHandovers, useShiftPendingTasks, SHIFT_TYPE_LABELS, ShiftPendingTask } from '@/hooks/useShiftHandover';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -13,8 +12,6 @@ import { useNavigate } from 'react-router-dom';
 
 export function ShiftHandoverWidget() {
   const navigate = useNavigate();
-  // A.18.73: o toque que troca de tela responde antes da rota montar.
-  const { avancar: avancarImediato } = useNavFeedback();
   const { data: handovers, isLoading: loadingHandovers } = useShiftHandovers({ limit: 1 });
   const { data: tasks, isLoading: loadingTasks } = useShiftPendingTasks();
 
@@ -49,7 +46,7 @@ export function ShiftHandoverWidget() {
             variant="ghost"
             size="sm"
             className="h-6 text-[10px] uppercase font-bold"
-            onPointerDown={avancarImediato} onClick={() => navigate('/shift-handover')}
+            onClick={() => navigate('/shift-handover')}
           >
             Ver Tudo
           </Button>
