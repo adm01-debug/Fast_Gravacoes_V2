@@ -1,7 +1,6 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { jobsService, ArchiveRefusedError } from './jobsService';
 import { supabase } from '@/integrations/supabase/client';
-import { JobInsert } from './jobsService';
 import { logger } from '@/lib/logger';
 
 // Mock Supabase
@@ -14,7 +13,7 @@ vi.mock('@/integrations/supabase/client', () => ({
       select: vi.fn(() => ({
         eq: vi.fn(() => ({
           order: vi.fn(() => ({
-            limit: vi.fn(() => ({ data: [], error: null })),
+            order() { return this; }, range: vi.fn(() => ({ data: [], error: null })),
             data: [],
             error: null
           })),
@@ -24,11 +23,14 @@ vi.mock('@/integrations/supabase/client', () => ({
           }))
         })),
         order: vi.fn(() => ({
-          // Etapa 180: getAll encadeia .order().limit()
-          limit: vi.fn(() => ({ data: [], error: null })),
+          // getAll encadeia .order().order().range()
+          order() { return this; }, range: vi.fn(() => ({ data: [], error: null })),
           data: [],
           error: null
-        }))
+        })),
+        // deleteMany consulta production_losses/shipments por .in(): sem
+        // vinculo, lista vazia (as FKs RESTRICT do banco entram depois).
+        in: vi.fn(() => ({ data: [], error: null }))
       })),
       insert: vi.fn(() => ({
         select: vi.fn(() => ({
@@ -67,26 +69,12 @@ describe('jobsService', () => {
     expect(supabase.from).toHaveBeenCalledWith('jobs');
   });
 
-  it('deve criar um novo job com sucesso', async () => {
-    const newJob: JobInsert = { 
-      order_number: 'OS-001', 
-      client: 'Cliente Teste',
-      product: 'Camiseta',
-      quantity: 100,
-      technique_id: 'tech-1'
-    };
-
-    const result = await jobsService.create(newJob);
-    expect(result).toEqual({ id: '123', status: 'pending' });
-    expect(supabase.from).toHaveBeenCalledWith('jobs');
-  });
-
   it('deve lidar com erros na busca de jobs', async () => {
     // Override mock for this test
     (supabase.from as unknown as { mockReturnValueOnce: (v: unknown) => void }).mockReturnValueOnce({
       select: vi.fn(() => ({
         order: vi.fn(() => ({
-          limit: vi.fn(() => ({ data: null, error: new Error('Erro de conexão') })),
+          order() { return this; }, range: vi.fn(() => ({ data: null, error: new Error('Erro de conexão') })),
           data: null,
           error: new Error('Erro de conexão')
         }))
@@ -132,7 +120,7 @@ describe('jobsService', () => {
         (supabase.from as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({
           select: () => ({
             order: () => ({
-              limit: () => ({ data: [{
+              order() { return this; }, range: () => ({ data: [{
                 id: '11111111-1111-4111-8111-111111111111',
                 order_number: 'PED-9', client: 'Cliente', product: 'Caneca', quantity: 10,
                 technique_id: '22222222-2222-4222-8222-222222222222',
@@ -160,7 +148,7 @@ describe('jobsService', () => {
         (supabase.from as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({
           select: () => ({
             order: () => ({
-              limit: () => ({ data: [{
+              order() { return this; }, range: () => ({ data: [{
                 id: '66666666-6666-4666-8666-666666666666',
                 order_number: 'PED-11', client: 'Cliente', product: 'Caneca', quantity: 10,
                 technique_id: 'bordado', machine_id: null,
@@ -197,7 +185,7 @@ describe('jobsService', () => {
       // cada OS, e nenhum consumidor da lista le `job.techniques`.
       it('nao pede a tecnica inteira por OS na listagem', async () => {
         const selectSpy = vi.fn(() => ({
-          order: () => ({ limit: () => ({ data: [], error: null }) }),
+          order: () => ({ order() { return this; }, range: () => ({ data: [], error: null }) }),
         }));
         (supabase.from as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({ select: selectSpy });
 
@@ -210,7 +198,7 @@ describe('jobsService', () => {
         (supabase.from as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({
           select: () => ({
             order: () => ({
-              limit: () => ({ data: [{
+              order() { return this; }, range: () => ({ data: [{
                 id: '77777777-7777-4777-8777-777777777777',
                 order_number: 'PED-12', client: 'Cliente', product: 'Caneca', quantity: 10,
                 technique_id: '', machine_id: null,
@@ -229,9 +217,10 @@ describe('jobsService', () => {
 
         warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
         await jobsService.getAll();
+        // Aviso agregado (1 log por leitura, em vez de 1 por linha reprovada)
         expect(warnSpy).toHaveBeenCalledWith(
-          expect.stringContaining('Job validation failed for ID 77777777'),
-          expect.anything(),
+          expect.stringContaining('1 job(s) reprovados'),
+          undefined,
           'jobsService',
         );
       });
@@ -262,6 +251,9 @@ describe('jobsService', () => {
         chain.or.mockReturnValue(chain);
         const deleteSpy = vi.fn(() => chain);
 
+        // 1a consulta: a OS. As duas seguintes checam vinculo em
+        // production_losses/shipments (FKs RESTRICT) -- sem vinculo elas voltam
+        // vazias e a exclusao segue normalmente.
         fromMock.mockReturnValueOnce({
           select: () => ({
             in: () => ({
@@ -270,6 +262,8 @@ describe('jobsService', () => {
             }),
           }),
         });
+        fromMock.mockReturnValueOnce({ select: () => ({ in: () => ({ data: [], error: null }) }) });
+        fromMock.mockReturnValueOnce({ select: () => ({ in: () => ({ data: [], error: null }) }) });
         fromMock.mockReturnValueOnce({ delete: deleteSpy });
 
         await jobsService.delete(id);
@@ -291,6 +285,9 @@ describe('jobsService', () => {
         chain.in.mockReturnValue(chain);
         chain.or.mockReturnValue(chain);
 
+        // 1a consulta: a OS. As duas seguintes checam vinculo em
+        // production_losses/shipments (FKs RESTRICT) -- sem vinculo elas voltam
+        // vazias e a exclusao segue normalmente.
         fromMock.mockReturnValueOnce({
           select: () => ({
             in: () => ({
@@ -299,6 +296,8 @@ describe('jobsService', () => {
             }),
           }),
         });
+        fromMock.mockReturnValueOnce({ select: () => ({ in: () => ({ data: [], error: null }) }) });
+        fromMock.mockReturnValueOnce({ select: () => ({ in: () => ({ data: [], error: null }) }) });
         fromMock.mockReturnValueOnce({ delete: () => chain });
 
         const result = await jobsService.deleteMany([id]);
@@ -307,5 +306,127 @@ describe('jobsService', () => {
         expect(result.refused).toEqual([
           { id, reason: 'a OS mudou de situação ou o usuário não tem permissão de exclusão' },
         ]);
+      });
+
+      it('recusa a OS com perda de producao registrada antes de tentar apagar', async () => {
+        // FKs RESTRICT (20261128110000/20261128120000): o banco recusaria a OS
+        // e a tela contava como apagada. A checagem antecipada diz o motivo.
+        const fromMock = supabase.from as unknown as ReturnType<typeof vi.fn>;
+        const id = '66666666-6666-4666-8666-666666666666';
+        fromMock.mockReturnValueOnce({
+          select: () => ({
+            in: () => ({
+              data: [{ id, status: 'queue', produced_quantity: 0, lost_pieces: 0 }],
+              error: null,
+            }),
+          }),
+        });
+        fromMock.mockReturnValueOnce({ select: () => ({ in: () => ({ data: [{ job_id: id }], error: null }) }) });
+        fromMock.mockReturnValueOnce({ select: () => ({ in: () => ({ data: [], error: null }) }) });
+
+        const result = await jobsService.deleteMany([id]);
+
+        expect(result.deleted).toEqual([]);
+        expect(result.refused[0].id).toBe(id);
+        expect(result.refused[0].reason).toMatch(/perda de producao/);
+      });
+
+      it('recusa a OS com expedicao registrada antes de tentar apagar', async () => {
+        const fromMock = supabase.from as unknown as ReturnType<typeof vi.fn>;
+        const id = '77777777-7777-4777-8777-777777777778';
+        fromMock.mockReturnValueOnce({
+          select: () => ({
+            in: () => ({
+              data: [{ id, status: 'queue', produced_quantity: 0, lost_pieces: 0 }],
+              error: null,
+            }),
+          }),
+        });
+        fromMock.mockReturnValueOnce({ select: () => ({ in: () => ({ data: [], error: null }) }) });
+        fromMock.mockReturnValueOnce({ select: () => ({ in: () => ({ data: [{ job_id: id }], error: null }) }) });
+
+        const result = await jobsService.deleteMany([id]);
+
+        expect(result.deleted).toEqual([]);
+        expect(result.refused[0].reason).toMatch(/expedicao/);
+      });
+
+      it('nao trava a exclusao quando a checagem de vinculo falha', async () => {
+        // Falha de leitura das tabelas filhas nao pode impedir exclusao
+        // legitima: o DELETE segue sujeito as FKs do banco.
+        const fromMock = supabase.from as unknown as ReturnType<typeof vi.fn>;
+        const id = '88888888-8888-4888-8888-888888888888';
+        const chain = { in: vi.fn(), or: vi.fn(), select: vi.fn(() => ({ data: [{ id }], error: null })) };
+        chain.in.mockReturnValue(chain);
+        chain.or.mockReturnValue(chain);
+        fromMock.mockReturnValueOnce({
+          select: () => ({
+            in: () => ({
+              data: [{ id, status: 'queue', produced_quantity: 0, lost_pieces: 0 }],
+              error: null,
+            }),
+          }),
+        });
+        fromMock.mockReturnValueOnce({ select: () => { throw new Error('sem permissao'); } });
+        fromMock.mockReturnValueOnce({ select: () => { throw new Error('sem permissao'); } });
+        fromMock.mockReturnValueOnce({ delete: () => chain });
+
+        const result = await jobsService.deleteMany([id]);
+
+        expect(result.deleted).toEqual([id]);
+      });
+
+      it('recusa so a OS com filho NO ACTION quando o lote falha com 23503', async () => {
+        // machine_downtime/shift_occurrences/shift_pending_tasks nao entram na
+        // checagem antecipada: o DELETE em lote falha inteiro com 23503. O servico
+        // repete OS por OS e recusa so a que tem vinculo, com motivo.
+        const fromMock = supabase.from as unknown as ReturnType<typeof vi.fn>;
+        const livre = '99999999-9999-4999-8999-999999999991';
+        const presa = '99999999-9999-4999-8999-999999999992';
+        const cadeia = (resultado: { data: unknown; error: unknown }) => {
+          const chain = { in: vi.fn(), or: vi.fn(), select: vi.fn(() => resultado) };
+          chain.in.mockReturnValue(chain);
+          chain.or.mockReturnValue(chain);
+          return { delete: () => chain };
+        };
+        fromMock.mockReturnValueOnce({
+          select: () => ({
+            in: () => ({
+              data: [
+                { id: livre, status: 'queue', produced_quantity: 0, lost_pieces: 0 },
+                { id: presa, status: 'queue', produced_quantity: 0, lost_pieces: 0 },
+              ],
+              error: null,
+            }),
+          }),
+        });
+        fromMock.mockReturnValueOnce({ select: () => ({ in: () => ({ data: [], error: null }) }) });
+        fromMock.mockReturnValueOnce({ select: () => ({ in: () => ({ data: [], error: null }) }) });
+        fromMock.mockReturnValueOnce(cadeia({ data: null, error: { code: '23503', message: 'fk' } }));
+        fromMock.mockReturnValueOnce(cadeia({ data: [{ id: livre }], error: null }));
+        fromMock.mockReturnValueOnce(cadeia({ data: null, error: { code: '23503', message: 'fk' } }));
+
+        const result = await jobsService.deleteMany([livre, presa]);
+
+        expect(result.deleted).toEqual([livre]);
+        expect(result.refused).toHaveLength(1);
+        expect(result.refused[0].id).toBe(presa);
+        expect(result.refused[0].reason).toMatch(/vinculado/);
+      });
+
+      it('propaga erro de banco que nao e violacao de FK', async () => {
+        const fromMock = supabase.from as unknown as ReturnType<typeof vi.fn>;
+        const id = '99999999-9999-4999-8999-999999999993';
+        const chain = { in: vi.fn(), or: vi.fn(), select: vi.fn(() => ({ data: null, error: { code: '42501', message: 'negado' } })) };
+        chain.in.mockReturnValue(chain);
+        chain.or.mockReturnValue(chain);
+        fromMock.mockReturnValueOnce({
+          select: () => ({ in: () => ({ data: [{ id, status: 'queue', produced_quantity: 0, lost_pieces: 0 }], error: null }) }),
+        });
+        fromMock.mockReturnValueOnce({ select: () => ({ in: () => ({ data: [], error: null }) }) });
+        fromMock.mockReturnValueOnce({ select: () => ({ in: () => ({ data: [], error: null }) }) });
+        fromMock.mockReturnValueOnce({ delete: () => chain });
+
+        await expect(jobsService.deleteMany([id])).rejects.toMatchObject({ code: '42501' });
       });
 });

@@ -25,6 +25,8 @@
   "supabase/functions/_shared/logger.test.ts",
   "supabase/functions/_shared/logger.ts",
   "supabase/functions/_shared/operationalDay.ts",
+  "supabase/functions/_shared/publicRateGuard.test.ts",
+  "supabase/functions/_shared/publicRateGuard.ts",
   "supabase/functions/_shared/rateLimit.test.ts",
   "supabase/functions/_shared/rateLimit.ts",
   "supabase/functions/_shared/test-utils.ts",
@@ -78,7 +80,7 @@
    "nome": "auto-promote-jobs",
    "entrada": "supabase/functions/auto-promote-jobs/index.ts",
    "arquivos": 1,
-   "linhas": 273,
+   "linhas": 269,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -143,8 +145,8 @@
   {
    "nome": "bitrix24-sync",
    "entrada": "supabase/functions/bitrix24-sync/index.ts",
-   "arquivos": 1,
-   "linhas": 1358,
+   "arquivos": 2,
+   "linhas": 1674,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -175,7 +177,7 @@
    "usa_shared": [
     "bitrixWebhookAuth.ts",
     "cors.ts",
-    "rateLimit.ts"
+    "publicRateGuard.ts"
    ],
    "chamada_pelo_front": [
     "src/components/integrations/Bitrix24SyncHistory.tsx",
@@ -378,7 +380,7 @@
    "nome": "cron-alert-email",
    "entrada": "supabase/functions/cron-alert-email/index.ts",
    "arquivos": 1,
-   "linhas": 378,
+   "linhas": 362,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -586,7 +588,7 @@
    "nome": "external-db-bridge",
    "entrada": "supabase/functions/external-db-bridge/index.ts",
    "arquivos": 3,
-   "linhas": 471,
+   "linhas": 467,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -610,7 +612,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 1
+   "testes": 2
   },
   {
    "nome": "health-check",
@@ -647,8 +649,8 @@
   {
    "nome": "health-monitor",
    "entrada": "supabase/functions/health-monitor/index.ts",
-   "arquivos": 1,
-   "linhas": 157,
+   "arquivos": 2,
+   "linhas": 176,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -905,12 +907,10 @@
     "htmlEscape.ts",
     "logger.ts"
    ],
-   "chamada_pelo_front": [
-    "src/components/reports/ReportSourcePanel.tsx"
-   ],
+   "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": false,
+   "orfa": true,
    "testes": 0
   },
   {
@@ -1074,7 +1074,7 @@
    "nome": "tpm-notifications",
    "entrada": "supabase/functions/tpm-notifications/index.ts",
    "arquivos": 1,
-   "linhas": 248,
+   "linhas": 244,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1182,7 +1182,7 @@
    "nome": "webhook-handler",
    "entrada": "supabase/functions/webhook-handler/index.ts",
    "arquivos": 1,
-   "linhas": 210,
+   "linhas": 206,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
