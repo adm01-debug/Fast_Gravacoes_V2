@@ -205,16 +205,6 @@ export function isAutoRefreshEnabled(): boolean {
 }
 
 /**
- * A.17.2: intervalo de atualizacao que respeita o switch 'Atualizacao
- * Automatica'. Hooks que querem cadencia propria passavam um numero fixo e
- * continuavam consultando com o switch desligado — o texto da tela prometia
- * algo que 12 consultas ignoravam. Use sempre este helper no lugar do numero.
- */
-export function intervaloAuto(ms: number): number | false {
-  return isAutoRefreshEnabled() ? ms : false;
-}
-
-/**
  * Default query options with retry configuration
  */
 export const defaultQueryOptions = {
