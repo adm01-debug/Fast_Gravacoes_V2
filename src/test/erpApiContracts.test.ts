@@ -145,6 +145,16 @@ describe('ERP Job PATCH — valid status transitions', () => {
     expect(ERPJobPatchSchema.safeParse({}).success).toBe(true);
   });
 
+  it('cancelamento com cancel_reason (R1.2) → valid e o motivo e preservado aparado', () => {
+    const r = ERPJobPatchSchema.safeParse({ status: 'cancelled', cancel_reason: '  Cliente desistiu  ' });
+    expect(r.success).toBe(true);
+    expect(r.success && r.data.cancel_reason).toBe('Cliente desistiu');
+  });
+
+  it('cancel_reason acima de 2000 caracteres → invalid', () => {
+    expect(ERPJobPatchSchema.safeParse({ status: 'cancelled', cancel_reason: 'x'.repeat(2001) }).success).toBe(false);
+  });
+
   it('multiple valid fields combined → valid', () => {
     expect(ERPJobPatchSchema.safeParse({
       status: 'production',
