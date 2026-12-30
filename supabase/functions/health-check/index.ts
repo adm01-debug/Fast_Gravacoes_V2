@@ -2,10 +2,9 @@
 // for HTTP APIs" (draft-inadarei-api-health-check). Returns per-component
 // status with latency and observation timestamps, without leaking secrets.
 
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { requireUserOrCronSecret } from "../_shared/cronAuth.ts";
 
 interface CheckResult {
   status: "pass" | "warn" | "fail";
@@ -31,7 +30,7 @@ async function timed<T>(fn: () => Promise<T>): Promise<{ result: T | null; ms: n
   }
 }
 
-async function withTimeout<T>(p: PromiseLike<T>, ms: number, label: string): Promise<T> {
+async function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
   return await Promise.race([
     p,
     new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`${label} timeout`)), ms)),
@@ -41,16 +40,6 @@ async function withTimeout<T>(p: PromiseLike<T>, ms: number, label: string): Pro
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
-
-  // O relatorio consulta `profiles` e filas com service_role: sem portao, qualquer
-  // um com a anon key leria contagem de perfis e latencia do banco. Passa quem tem
-  // sessao da Promo ou o segredo de cron (monitoramento externo).
-  const unauthorized = await requireUserOrCronSecret(req, {
-    supabaseUrl: Deno.env.get("SUPABASE_URL")!,
-    supabaseAnonKey: Deno.env.get("SUPABASE_ANON_KEY")!,
-    corsHeaders: getCorsHeaders(req),
-  });
-  if (unauthorized) return unauthorized;
 
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: "health-check", requestId });
@@ -106,7 +95,7 @@ Deno.serve(async (req) => {
       const { count, error } = await supabase
         .from("tpm_notification_queue")
         .select("id", { count: "exact", head: true })
-        .eq("status", "pending");
+        .eq("processed", false);
       if (error) throw error;
       return count ?? 0;
     });

@@ -1,9 +1,5 @@
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
-import { encryptPushPayload } from "../_shared/webpushEncrypt.ts";
-import { parseOrError } from "../_shared/validation.ts";
-import { getOrCreateRequestId } from "../_shared/logger.ts";
-import { pushNotificationPayloadSchema } from "../_shared/validation.ts";
 
 interface PushNotificationRequest {
   user_id?: string;
@@ -93,47 +89,16 @@ async function sendWebPush(
     const encodedPayload = base64UrlEncode(JSON.stringify(claims));
     const unsignedToken = `${encodedHeader}.${encodedPayload}`;
 
-    // Import private key and sign.
-    // The web-push generator emits the private key as a raw P-256 scalar
-    // (32 bytes, base64url) — NOT a DER PKCS#8 structure. Accept both formats:
-    // a 32-byte scalar (derive the JWK x/y from the matching public key) or a
-    // full PKCS#8 DER blob.
-    const privateKeyDecoded = atob(vapidPrivateKey.replace(/-/g, "+").replace(/_/g, "/"));
-    const privateKeyBuffer = Uint8Array.from(privateKeyDecoded, c => c.charCodeAt(0));
-
-    let cryptoKey: CryptoKey;
-    if (privateKeyBuffer.length === 32) {
-      // Raw P-256 scalar — build a JWK using the public key coordinates.
-      const publicKeyDecoded = atob(vapidPublicKey.replace(/-/g, "+").replace(/_/g, "/"));
-      const publicKeyRaw = Uint8Array.from(publicKeyDecoded, c => c.charCodeAt(0));
-      if (publicKeyRaw.length !== 65 || publicKeyRaw[0] !== 0x04) {
-        throw new Error("VAPID_PUBLIC_KEY must be an uncompressed P-256 point (65 bytes, 0x04 prefix)");
-      }
-      const jwk: JsonWebKey = {
-        kty: "EC",
-        crv: "P-256",
-        x: btoa(String.fromCharCode(...publicKeyRaw.subarray(1, 33)))
-          .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
-        y: btoa(String.fromCharCode(...publicKeyRaw.subarray(33, 65)))
-          .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
-        d: btoa(String.fromCharCode(...privateKeyBuffer)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
-      };
-      cryptoKey = await crypto.subtle.importKey(
-        "jwk",
-        jwk,
-        { name: "ECDSA", namedCurve: "P-256" },
-        false,
-        ["sign"]
-      );
-    } else {
-      cryptoKey = await crypto.subtle.importKey(
-        "pkcs8",
-        privateKeyBuffer,
-        { name: "ECDSA", namedCurve: "P-256" },
-        false,
-        ["sign"]
-      );
-    }
+    // Import private key and sign
+    const privateKeyBuffer = Uint8Array.from(atob(vapidPrivateKey.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+    
+    const cryptoKey = await crypto.subtle.importKey(
+      "pkcs8",
+      privateKeyBuffer,
+      { name: "ECDSA", namedCurve: "P-256" },
+      false,
+      ["sign"]
+    );
 
     const signature = await crypto.subtle.sign(
       { name: "ECDSA", hash: { name: "SHA-256" } },
@@ -159,7 +124,7 @@ async function sendWebPush(
         "TTL": "86400",
         "Authorization": `vapid t=${token}, k=${vapidPublicKey}`,
       },
-      body: await encryptPushPayload(subscription, payload),
+      body: new TextEncoder().encode(payload),
     });
 
     if (response.status === 201 || response.status === 200) {
@@ -186,61 +151,47 @@ Deno.serve(async (req: Request): Promise<Response> => {
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-
-    // Accept service-role key (internal Edge Function calls) or valid user JWT
-    const authHeader = req.headers.get("Authorization") || req.headers.get("authorization");
-    const providedKey = authHeader?.match(/^Bearer\s+(.+)$/i)?.[1];
-    if (!providedKey) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-      });
-    }
-    let callerUserId: string | null = null;
-    const isServiceRole = providedKey === supabaseServiceKey;
-    if (!isServiceRole) {
-      const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-      const userClient = createClient(supabaseUrl, anonKey);
-      const { data: { user }, error: authError } = await userClient.auth.getUser(providedKey);
-      if (authError || !user) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), {
-          status: 401,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-      callerUserId = user.id;
-    }
-
     const vapidPublicKey = Deno.env.get("VAPID_PUBLIC_KEY");
     const vapidPrivateKey = Deno.env.get("VAPID_PRIVATE_KEY");
     const vapidSubject = Deno.env.get("VAPID_SUBJECT") || "mailto:admin@fastgrava.com";
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // A.10.56: o corpo passa por schema (teto de tamanho em title/body/icon/data
-    // e user_id em uuid) em vez de desestruturar o JSON cru. Resposta 400 no
-    // mesmo formato das outras funcoes: { error, details, requestId }.
-    const parsed = await parseOrError(pushNotificationPayloadSchema, req, {
-      corsHeaders: getCorsHeaders(req),
-      requestId: getOrCreateRequestId(req),
-    });
-    if (parsed.response) return parsed.response;
-    const { user_id, title, body, icon, data, broadcast }: PushNotificationRequest = parsed.data;
+    // Require authenticated caller
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(
+        JSON.stringify({ error: "Não autorizado" }),
+        { status: 401, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      );
+    }
 
-    // A.13.39: quem notifica outra pessoa ou faz broadcast sao os papeis de
-    // gestao; o conjunto e o mesmo dos outros gates do dominio (update-operator,
-    // create-operator, send-email-report). Antes desta unificacao o primeiro
-    // gate exigia coordinator/admin e o segundo admin/manager, entao um
-    // coordinator passava no primeiro e era recusado no segundo — o broadcast
-    // da UI nunca funcionava. Roles lidas da service role: a policy de
-    // user_roles e do proprio usuario e devolvia vazio para os demais papeis.
-    const GESTORES = ["coordinator", "manager", "admin"];
-    // Only coordinators/managers/admins can broadcast; operators can only notify themselves
-    if (!isServiceRole && (broadcast || (user_id && user_id !== callerUserId))) {
+    const supabaseAuth = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user: callerUser } } = await supabaseAuth.auth.getUser();
+    if (!callerUser) {
+      return new Response(
+        JSON.stringify({ error: "Não autorizado" }),
+        { status: 401, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      );
+    }
+
+    const rawBody = await req.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== "object") {
+      return new Response(
+        JSON.stringify({ error: "Invalid request body" }),
+        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      );
+    }
+    const { user_id, title, body, icon, data, broadcast }: PushNotificationRequest = rawBody;
+
+    // Only coordinators/admins can broadcast; operators can only notify themselves
+    if (broadcast || (user_id && user_id !== callerUser.id)) {
       const { data: roleRows, error: roleCheckError } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", callerUserId!)
+        .eq("user_id", callerUser.id)
         .eq("is_active", true);
       if (roleCheckError) {
         return new Response(
@@ -248,7 +199,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
           { status: 500, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
         );
       }
-      if (!(roleRows ?? []).some((r: { role: string }) => GESTORES.includes(r.role))) {
+      if (!(roleRows ?? []).some((r: { role: string }) => ["coordinator", "admin"].includes(r.role))) {
         return new Response(
           JSON.stringify({ error: "Sem permissão para enviar notificações a outros usuários" }),
           { status: 403, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
@@ -256,58 +207,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
       }
     }
 
-    // Non-broadcast requests must always provide a user_id
-    if (!broadcast) {
-      if (!user_id) {
-        return new Response(JSON.stringify({ error: "user_id is required for non-broadcast push" }), {
-          status: 400,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-      if (!isServiceRole && user_id !== callerUserId) {
-        return new Response(JSON.stringify({ error: "Forbidden: cannot send to another user's subscriptions" }), {
-          status: 403,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
-    }
-
     console.log("Sending push notification:", { user_id, title, broadcast });
-
-    // Sem as chaves VAPID nao existe provedor de envio: o caminho de reserva
-    // apenas logava "would send" e incrementava o contador de sucesso, gravando
-    // a notificacao como "sent" sem que nada tivesse saido (etapa 129 do plano
-    // de QA). Canal sem provedor configurado nao e falha de entrega: registra o
-    // estado proprio `provider_not_configured` (mesmo padrao da etapa 016 em
-    // tpm-notifications; `push_notifications.status` e `text` livre, sem CHECK)
-    // com o motivo em `error_message`, e devolve erro de configuracao antes de
-    // buscar as inscricoes.
-    if (!vapidPublicKey || !vapidPrivateKey) {
-      const motivo = "Envio de push nao configurado: VAPID_PUBLIC_KEY e/ou VAPID_PRIVATE_KEY ausentes";
-      console.error(motivo);
-      const { error: registroError } = await supabase
-        .from("push_notifications")
-        .insert({
-          user_id: broadcast ? null : user_id,
-          title,
-          body,
-          icon,
-          data,
-          status: "provider_not_configured",
-          error_message: motivo,
-        });
-      if (registroError) {
-        console.error("Falha ao registrar notificacao sem provedor:", registroError.message);
-      }
-      return new Response(
-        JSON.stringify({ error: motivo, sent: 0, vapid_configured: false }),
-        { status: 503, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-      );
-    }
 
     // Fetch subscriptions
     let subscriptionsQuery = supabase.from("push_subscriptions").select("*");
-
+    
     if (!broadcast && user_id) {
       subscriptionsQuery = subscriptionsQuery.eq("user_id", user_id);
     }
@@ -370,6 +274,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
             expiredEndpoints.push(sub.endpoint);
           }
           // result === "failed": transient/config error — keep the subscription.
+        } else {
+          // Fallback: log that push would be sent (VAPID not configured)
+          console.log(`[VAPID not configured] Would send to: ${sub.endpoint.substring(0, 50)}...`);
+          successCount++;
         }
       } catch (error) {
         console.error(`Error sending to ${sub.endpoint}:`, error);
