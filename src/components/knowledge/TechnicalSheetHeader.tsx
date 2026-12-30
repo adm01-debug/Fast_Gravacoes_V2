@@ -119,12 +119,12 @@ export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorit
               <Button variant="ghost" size="icon" onClick={onShowQR} title="QR Code">
                 <QrCode className="h-4 w-4" />
               </Button>
-              <Button variant="outline" size="sm" onClick={onExportPDF} className="gap-1.5">
+              <Button variant="outline" size="sm" onClick={onExportPDF} className="gap-1.5" aria-label="Exportar PDF">
                 <FileDown className="h-4 w-4" />
                 <span className="hidden sm:inline">PDF</span>
               </Button>
               {onEdit && (
-                <Button variant="outline" size="sm" onClick={onEdit} className="gap-1.5">
+                <Button variant="outline" size="sm" onClick={onEdit} className="gap-1.5" aria-label="Editar">
                   <Edit className="h-4 w-4" />
                   <span className="hidden sm:inline">Editar</span>
                 </Button>
