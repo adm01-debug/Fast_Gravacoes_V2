@@ -1,11 +1,11 @@
-import { useMachineUtilization } from '@/features/production';
-import { useSchedulingData } from '@/features/jobs';
+import { useMachineUtilization } from '@/hooks/useMachineUtilization';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { DbJob } from '@/features/jobs';
+import { DbJob } from '@/hooks/useJobs';
 
 interface UtilizationHeatmapProps {
   jobs: DbJob[];
