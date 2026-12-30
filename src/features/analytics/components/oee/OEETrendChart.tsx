@@ -70,15 +70,15 @@ export const OEETrendChart = memo(function OEETrendChart({ data, worldClassBench
             <div className="flex flex-wrap gap-2">
               <Badge variant="outline" className={cn(
                 "flex items-center gap-1 px-2 py-1",
-                isPositive ? "text-success border-success/30 bg-success/10" :
-                isNegative ? "text-red-500 border-red-500/30 bg-red-500/10" :
+                oeeDiff > 0 ? "text-success border-success/30 bg-success/10" :
+                oeeDiff < 0 ? "text-red-500 border-red-500/30 bg-red-500/10" :
                 "text-muted-foreground border-border bg-muted/20"
               )}>
-                {isPositive ? <TrendingUp className="h-3 w-3" /> :
-                 isNegative ? <TrendingDown className="h-3 w-3" /> :
+                {oeeDiff > 0 ? <TrendingUp className="h-3 w-3" /> :
+                 oeeDiff < 0 ? <TrendingDown className="h-3 w-3" /> :
                  <Minus className="h-3 w-3" />}
                 <span className="text-xs font-bold">
-                  OEE: {isPositive ? '+' : ''}{oeeDiff.toFixed(1)}%
+                  OEE: {oeeDiff > 0 ? '+' : ''}{oeeDiff.toFixed(1)}%
                 </span>
               </Badge>
 
@@ -94,13 +94,6 @@ export const OEETrendChart = memo(function OEETrendChart({ data, worldClassBench
                 performanceDiff >= 0 ? "text-success/80" : "text-red-500/80"
               )}>
                 Desempenho: {performanceDiff > 0 ? '+' : ''}{performanceDiff.toFixed(1)}%
-              </Badge>
-
-              <Badge variant="outline" className={cn(
-                "flex items-center gap-1 px-2 py-1 text-[10px]",
-                qualityDiff >= 0 ? "text-success/80" : "text-red-500/80"
-              )}>
-                Qualidade: {qualityDiff > 0 ? '+' : ''}{qualityDiff.toFixed(1)}%
               </Badge>
             </div>
           )}
@@ -209,7 +202,6 @@ export const OEETrendChart = memo(function OEETrendChart({ data, worldClassBench
           </summary>
           <div className="max-h-64 overflow-auto px-3 pb-3">
             <table className="w-full text-[10px]">
-              <caption className="sr-only">Tendencia diaria do OEE</caption>
               <thead>
                 <tr className="text-left text-muted-foreground uppercase">
                   <th scope="col" className="py-1">Dia</th>
