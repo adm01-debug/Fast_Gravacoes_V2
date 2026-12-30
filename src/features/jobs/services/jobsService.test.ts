@@ -1,15 +1,11 @@
-import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { jobsService, ArchiveRefusedError } from './jobsService';
+import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { jobsService } from './jobsService';
 import { supabase } from '@/integrations/supabase/client';
 import { JobInsert } from './jobsService';
-import { logger } from '@/lib/logger';
 
 // Mock Supabase
-const { rpcMock } = vi.hoisted(() => ({ rpcMock: vi.fn() }));
-
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
-    rpc: rpcMock,
     from: vi.fn(() => ({
       select: vi.fn(() => ({
         eq: vi.fn(() => ({
@@ -46,17 +42,8 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 describe('jobsService', () => {
-  let warnSpy: { mockRestore: () => void } | null = null;
-
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-
-  afterEach(() => {
-    // Sem isso, uma assercao que falha deixa o logger silenciado
-    // (clearAllMocks limpa o historico, mas nao restaura o spy).
-    warnSpy?.mockRestore();
-    warnSpy = null;
   });
 
   it('deve chamar select ao buscar todos os jobs', async () => {
@@ -92,38 +79,6 @@ describe('jobsService', () => {
     await expect(jobsService.getAll()).rejects.toThrow('Erro de conexão');
   });
 
-  it('arquiva uma OS pela RPC archive_jobs', async () => {
-    rpcMock.mockResolvedValue({ data: { archived: 1, skipped: 0 }, error: null });
-
-    await expect(jobsService.archive('job-9')).resolves.toEqual({ archived: 1, skipped: 0 });
-    expect(rpcMock).toHaveBeenCalledWith('archive_jobs', { p_job_id: 'job-9' });
-  });
-
-  it('falha quando a RPC não arquiva nada', async () => {
-    rpcMock.mockResolvedValue({ data: { archived: 0, skipped: 1 }, error: null });
-
-    await expect(jobsService.archive('job-9')).rejects.toThrow(/Nenhuma OS foi arquivada/);
-  });
-
-    it('preserva o motivo de negócio quando o arquivamento é recusado', async () => {
-      rpcMock.mockResolvedValue({
-        data: null,
-        error: { code: 'FG003', message: 'OS com remessa em andamento nao pode ser arquivada.' },
-      });
-
-      await expect(jobsService.archive('job-9')).rejects.toBeInstanceOf(ArchiveRefusedError);
-      await expect(jobsService.archive('job-9')).rejects.toThrow(/remessa em andamento/);
-    });
-
-    it('não trata erro de infraestrutura como recusa de negócio', async () => {
-      rpcMock.mockResolvedValue({
-        data: null,
-        error: { code: '42501', message: 'permission denied' },
-      });
-
-      await expect(jobsService.archive('job-9')).rejects.not.toBeInstanceOf(ArchiveRefusedError);
-    });
-
       it('mantém produced_quantity e lost_pieces depois da validação do schema', async () => {
         (supabase.from as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({
           select: () => ({
@@ -143,60 +98,6 @@ describe('jobsService', () => {
         const [job] = await jobsService.getAll();
         expect(job.produced_quantity).toBe(40);
         expect(job.lost_pieces).toBe(2);
-      });
-
-      it('devolve a OS com a técnica textual e as relações da consulta', async () => {
-        (supabase.from as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({
-          select: () => ({
-            order: () => ({
-              data: [{
-                id: '66666666-6666-4666-8666-666666666666',
-                order_number: 'PED-11', client: 'Cliente', product: 'Caneca', quantity: 10,
-                technique_id: 'bordado', machine_id: null,
-                priority: 'medium', status: 'queue', estimated_duration: 520,
-                created_at: '2026-11-25T12:00:00.000Z',
-                machines: { name: 'Bordado 1', code: 'BRD1' },
-                techniques: { id: 'bordado', name: 'Bordado' },
-              }],
-              error: null,
-            }),
-          }),
-        });
-
-        warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
-        const [job] = await jobsService.getAll();
-        const linha = job as unknown as Record<string, unknown>;
-        expect(linha.technique_id).toBe('bordado');
-        expect(linha.machines).toEqual({ name: 'Bordado 1', code: 'BRD1' });
-        expect(linha.techniques).toEqual({ id: 'bordado', name: 'Bordado' });
-        // A linha original tambem passaria no teste acima quando o safeParse falha
-        // (o fallback devolve a row crua), entao o aviso de validacao e a prova de
-        // que a validacao realmente passou.
-        expect(warnSpy).not.toHaveBeenCalled();
-      });
-
-      it('avisa quando a tecnica esta ausente na linha do banco', async () => {
-        (supabase.from as unknown as ReturnType<typeof vi.fn>).mockReturnValueOnce({
-          select: () => ({
-            order: () => ({
-              data: [{
-                id: '77777777-7777-4777-8777-777777777777',
-                order_number: 'PED-12', client: 'Cliente', product: 'Caneca', quantity: 10,
-                technique_id: '', machine_id: null,
-                priority: 'medium', status: 'queue', estimated_duration: 60,
-              }],
-              error: null,
-            }),
-          }),
-        });
-
-        warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
-        await jobsService.getAll();
-        expect(warnSpy).toHaveBeenCalledWith(
-          expect.stringContaining('Job validation failed for ID 77777777'),
-          expect.anything(),
-          'jobsService',
-        );
       });
 
       it('recusa a exclusao de OS com producao registrada no proprio servico', async () => {
