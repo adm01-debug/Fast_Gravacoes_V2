@@ -9,7 +9,8 @@ import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { subDays, isAfter, parseISO } from 'date-fns';
 import { useMemo } from 'react';
-import { useAuth } from '@/features/auth';
+import { useAuth, useRBAC } from '@/features/auth';
+import { toInventoryItemRow, type InventoryItemFormData } from '../types/inventory.schema';
 
 
 export type InventoryCategory = 'ink' | 'screen' | 'solvent' | 'consumable' | 'other' | string;
@@ -30,22 +31,6 @@ export interface InventoryItem {
   days_of_supply?: number;
 }
 
-/**
- * Campos que o formulario de material grava. `daily_usage_avg` e
- * `days_of_supply` ficam de fora de proposito: sao calculados pela rotina de
- * IA, nao digitados.
- */
-export interface InventoryItemInput {
-  name: string;
-  category: string;
-  unit: string;
-  current_stock: number;
-  min_stock_level: number;
-  location: string | null;
-  specification: string | null;
-  price_per_unit: number | null;
-}
-
 export interface InventoryMovement {
   id: string;
   item_id: string;
@@ -63,6 +48,11 @@ export function useInventory() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
+  // A policy `Inventory items managed by managers/coordinators` so permite
+  // escrever com admin, manager ou coordinator. Oferecer o formulario a quem
+  // nao pode produziria erro de RLS no envio.
+  const { isAdmin, isManager, isCoordinator } = useRBAC();
+  const canManageItems = isAdmin || isManager || isCoordinator;
 
   const itemsQuery = useQuery({
     queryKey: ['inventory-items'],
@@ -91,6 +81,32 @@ export function useInventory() {
     },
   });
 
+  // Etapa 280: o catalogo era somente leitura — `InventoryPage` trazia o
+  // comentario "Botao Novo Item removido: nao havia acao/modal de criacao".
+  const createItemMutation = useMutation({
+    mutationFn: async (form: InventoryItemFormData) => {
+      // O insert volta sem erro e sem linha quando a policy esconde o registro:
+      // sem exigir o id de volta a tela confirmaria um cadastro que nao houve.
+      const { data, error } = await supabase
+        .from('inventory_items')
+        .insert([toInventoryItemRow(form)])
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhum item foi criado. Verifique sua permissão (admin, gestor ou coordenador).');
+      }
+      return data.id as string;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      toast.success('Item cadastrado. O saldo começa em zero e sobe pelas movimentações.');
+    },
+    onError: (error: unknown) => {
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao cadastrar item');
+    },
+  });
+
   const movementsQuery = useInventoryMovements();
   const movements = movementsQuery.data || [];
 
@@ -102,46 +118,30 @@ export function useInventory() {
     return { movementsCount24h: recentMovements.length, inventoryValue: totalValue };
   }, [movements, itemsQuery.data]);
 
-  // Cadastro e edicao do proprio item. Antes do etapa 194 o hook so tinha
-  // movimentacao: a tela lia o estoque e nunca permitia criar ou corrigir um
-  // material, e o botao "Novo Item" tinha sido removido da pagina por falta de
-  // formulario. RLS de inventory_items libera admin/manager/coordinator.
-  const createItemMutation = useMutation({
-    mutationFn: async (values: InventoryItemInput) => {
-      const { data, error } = await supabase
-        .from('inventory_items')
-        .insert([values])
-        .select()
-        .single();
-      if (error) throw error;
-      return data as InventoryItem;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
-      toast.success('Material cadastrado');
-    },
-    onError: (error: unknown) => {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao cadastrar material');
-    },
-  });
-
+  // Edicao do item de catalogo (etapa 281, parte de editar). `current_stock`
+  // nao entra pelo mesmo motivo do cadastro: o saldo vem das movimentacoes.
   const updateItemMutation = useMutation({
-    mutationFn: async ({ id, values }: { id: string; values: InventoryItemInput }) => {
+    mutationFn: async ({ id, form }: { id: string; form: InventoryItemFormData }) => {
+      // Mesmo cuidado do insert: update escondido pela policy volta sem erro e
+      // sem linha, e a tela confirmaria uma edicao que nao houve.
       const { data, error } = await supabase
         .from('inventory_items')
-        .update(values)
+        .update(toInventoryItemRow(form))
         .eq('id', id)
-        .select()
-        .single();
+        .select('id')
+        .maybeSingle();
       if (error) throw error;
-      return data as InventoryItem;
+      if (!data) {
+        throw new Error('Nenhum item foi alterado. Verifique sua permissão (admin, gestor ou coordenador).');
+      }
+      return data.id as string;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
-      toast.success('Material atualizado');
+      toast.success('Item atualizado.');
     },
     onError: (error: unknown) => {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao atualizar material');
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao atualizar item');
     },
   });
 
@@ -240,6 +240,11 @@ export function useInventory() {
   return {
     items: itemsQuery.data || [],
     isLoading: itemsQuery.isLoading,
+    // Sem expor o erro, quem consome nao distingue "leitura falhou" de
+    // "estoque vazio" e acaba afirmando que nao existe material.
+    error: itemsQuery.error,
+    refetch: itemsQuery.refetch,
+    canManageItems,
     createItem: createItemMutation.mutateAsync,
     isCreatingItem: createItemMutation.isPending,
     updateItem: updateItemMutation.mutateAsync,

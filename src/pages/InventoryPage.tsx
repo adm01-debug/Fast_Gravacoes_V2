@@ -42,17 +42,12 @@ import { useModalParam } from '@/hooks/use-modal-param';
 
 export default function InventoryPage() {
   const {
-    items, isLoading, recordMovement, stats,
+    items, isLoading, recordMovement, stats, canManageItems,
     createItem, isCreatingItem, updateItem, isUpdatingItem,
   } = useInventory();
   const { data: movements } = useInventoryMovements();
   const { hasPermission } = useRBAC();
   const canAdjustStock = hasPermission('inventory:adjust');
-  // Cadastrar/editar material usa a mesma permissao que a RLS de
-  // inventory_items libera (admin, manager e coordinator).
-  const canManageItems = hasPermission('inventory:adjust');
-  const [itemFormOpen, setItemFormOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   // Filtros persistidos na URL: sobrevivem a voltar/recarregar/compartilhar.
   const [searchParams, setSearchParams] = useSearchParams();
   const searchTerm = searchParams.get('q') ?? '';
@@ -97,6 +92,13 @@ export default function InventoryPage() {
   // Modais compartilháveis via URL (?modal=batch-qr | ai-prediction).
   const [isBatchQRModalOpen, setIsBatchQRModalOpen] = useModalParam('batch-qr');
   const [isAIPredictionModalOpen, setIsAIPredictionModalOpen] = useModalParam('ai-prediction');
+  const [isNewItemModalOpen, setIsNewItemModalOpen] = useModalParam('novo-item');
+  // Mesmo modal para cadastrar e corrigir: com item preenchido entra em edicao
+  // (etapa 281). O item nao vai para a URL porque o link compartilhado deve
+  // abrir o cadastro, nao a edicao de um id que o outro usuario pode nao ver.
+  const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
+  const abrirCadastro = () => { setEditingItem(null); setIsNewItemModalOpen(true); };
+  const abrirEdicao = (item: InventoryItem) => { setEditingItem(item); setIsNewItemModalOpen(true); };
   const debouncedSearch = useDebounce(searchTerm, 300);
   const isSearching = searchTerm !== debouncedSearch;
 
@@ -137,8 +139,11 @@ export default function InventoryPage() {
                <QrCode className="h-4 w-4" />
                Etiquetas em Lote ({selectedItems.size})
              </Button>
+             {/* Etapa 280: o botão volta agora que o formulário existe. Só
+                 aparece para quem a policy deixa escrever (admin, gestor ou
+                 coordenador) — oferecê-lo aos outros daria erro no envio. */}
              {canManageItems && (
-               <Button className="gap-2" onClick={() => { setEditingItem(null); setItemFormOpen(true); }}>
+               <Button className="gap-2" onClick={abrirCadastro}>
                  <Plus className="h-4 w-4" />
                  Novo Item
                </Button>
@@ -218,7 +223,7 @@ export default function InventoryPage() {
                     onMovement={recordMovement}
                     isSelected={selectedItems.has(item.id)}
                     canAdjustStock={canAdjustStock}
-                    onEdit={canManageItems ? (target: InventoryItem) => { setEditingItem(target); setItemFormOpen(true); } : undefined}
+                    onEdit={canManageItems ? abrirEdicao : undefined}
                     onSelect={(id: string, checked: boolean) => {
                       const next = new Set(selectedItems);
                       if (checked) next.add(id);
@@ -281,21 +286,24 @@ export default function InventoryPage() {
         items={items.filter(i => selectedItems.has(i.id)) as InventoryItem[]}
       />
 
+      <InventoryItemFormModal
+        open={isNewItemModalOpen}
+        onOpenChange={(proximo) => {
+          if (!proximo) setEditingItem(null);
+          setIsNewItemModalOpen(proximo);
+        }}
+        item={editingItem}
+        onSubmit={(form) => editingItem
+          ? updateItem({ id: editingItem.id, form })
+          : createItem(form)}
+        isSubmitting={isCreatingItem || isUpdatingItem}
+      />
+
       <AIPredictionValidationModal
         open={isAIPredictionModalOpen}
         onOpenChange={setIsAIPredictionModalOpen}
         items={items as InventoryItem[]}
         movements={movements || []}
-      />
-
-      <InventoryItemFormModal
-        open={itemFormOpen}
-        onOpenChange={setItemFormOpen}
-        item={editingItem}
-        isSaving={isCreatingItem || isUpdatingItem}
-        onSubmit={(values) => editingItem
-          ? updateItem({ id: editingItem.id, values })
-          : createItem(values)}
       />
     </MainLayout>
   );
