@@ -3,19 +3,24 @@ updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "monthly"
-    open-pull-requests-limit: 5
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 10
     groups:
       react:
-        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
-      test:
-        patterns: ["vitest", "vite", "playwright", "@playwright/*", "jsdom", "@testing-library/*"]
+        patterns:
+          - "react*"
+          - "@types/react*"
+      radix:
+        patterns:
+          - "@radix-ui/*"
+      testing:
+        patterns:
+          - "vitest"
+          - "@testing-library/*"
+          - "@vitest/*"
+    commit-message:
+      prefix: "chore(deps):"
     labels:
       - "dependencies"
-  - package-ecosystem: "github-actions"
-    directory: "/"
-    schedule:
-      interval: "monthly"
-    groups:
-      actions:
-        patterns: ["*"]
+      - "automated"
