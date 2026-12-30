@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { AlertTriangle, CheckCircle2, History } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -13,9 +14,7 @@ import { AutonomousChecklistTemplatesManager } from '@/features/maintenance/comp
 import { CorrigirRegistroAutonomoDialog } from '@/features/maintenance/components/CorrigirRegistroAutonomoDialog';
 import { useRegistrosAutonomos, type RegistroAutonomo } from '@/hooks/useManutencaoAutonoma';
 import { resumoRespostas } from '@/lib/manutencaoAutonoma';
-import { ROUTE_LABELS } from '@/lib/routeLabels';
 import { useAuth, useRBAC } from '@/features/auth';
-import { usePageTitle } from '@/hooks/usePageTitle';
 
 function dataHora(iso: string): string {
   const d = new Date(iso);
@@ -40,9 +39,6 @@ export default function ManutencaoAutonomaPage() {
   const { user } = useAuth();
   const [emCorrecao, setEmCorrecao] = useState<RegistroAutonomo | null>(null);
   const { data: registros, isLoading } = useRegistrosAutonomos();
-  usePageTitle(ROUTE_LABELS['/manutencao-autonoma'], {
-    description: 'Checklist de manutenção autônoma do operador e abnormalidades encontradas na rotina das máquinas.',
-  });
 
   // Quem a policy de UPDATE deixa salvar: o autor do registro, o gestor e o
   // admin. Para os demais a ação nem aparece.
@@ -51,6 +47,14 @@ export default function ManutencaoAutonomaPage() {
 
   return (
     <MainLayout>
+      <Helmet>
+        <title>Manutenção Autônoma | 52 Stúdios</title>
+        <meta
+          name="description"
+          content="Checklist de manutenção autônoma do operador e abnormalidades encontradas na rotina das máquinas."
+        />
+      </Helmet>
+
       <div className="space-y-6">
         <PageHeader
           title="Manutenção Autônoma"
