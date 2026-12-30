@@ -5,20 +5,6 @@ import { Button } from "@/components/ui/button";
 
 type ToastType = "success" | "error" | "warning" | "info" | "default" | "loading" | "promise";
 
-// Extend Window interface for toast manager
-interface ToastManager {
-  addToast: (options: Omit<UndoableToast, "id"> & { type?: ToastType }) => string;
-  updateToast: (id: string, updates: Partial<UndoableToast>) => void;
-  dismissToast: (id: string) => void;
-  clearToasts: () => void;
-}
-
-declare global {
-  interface Window {
-    __toastManager?: ToastManager;
-  }
-}
-
 interface UndoableToast {
   id: string;
   title: string;
@@ -101,7 +87,7 @@ function ToastItem({
   const [isPaused, setIsPaused] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
   const config = typeConfig[type];
-
+  
   // Swipe to dismiss
   const x = useMotionValue(0);
   const opacity = useTransform(x, [-100, 0, 100], [0, 1, 0]);
@@ -159,7 +145,7 @@ function ToastItem({
       className={`relative overflow-hidden rounded-xl border shadow-lg backdrop-blur-sm cursor-grab active:cursor-grabbing ${config.className}`}
     >
       <div className="flex items-start gap-3 p-4">
-        <motion.div
+        <motion.div 
           className="flex-shrink-0 mt-0.5"
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
@@ -167,9 +153,9 @@ function ToastItem({
         >
           {config.icon}
         </motion.div>
-
+        
         <div className="flex-1 min-w-0">
-          <motion.p
+          <motion.p 
             className="font-medium text-sm text-foreground"
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
@@ -178,7 +164,7 @@ function ToastItem({
             {title}
           </motion.p>
           {description && (
-            <motion.p
+            <motion.p 
               className="text-sm text-muted-foreground mt-1"
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
@@ -187,7 +173,7 @@ function ToastItem({
               {description}
             </motion.p>
           )}
-
+          
           {/* Actions Row */}
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             {onUndo && (
@@ -201,7 +187,7 @@ function ToastItem({
                 {undoLabel}
               </Button>
             )}
-
+            
             {action && (
               <Button
                 variant="ghost"
@@ -323,9 +309,11 @@ export function ToastContainer({
       setToasts([]);
     };
 
+    // @ts-ignore
     window.__toastManager = { addToast, updateToast, dismissToast, clearToasts };
 
     return () => {
+      // @ts-ignore
       delete window.__toastManager;
     };
   }, [maxToasts]);
@@ -362,9 +350,12 @@ export function ToastContainer({
 export function showToast(
   options: Omit<UndoableToast, "id"> & { type?: ToastType }
 ) {
+  // @ts-ignore
   if (window.__toastManager) {
+    // @ts-ignore
     return window.__toastManager.addToast(options);
   }
+  console.warn("Toast container not mounted");
   return null;
 }
 
@@ -408,17 +399,19 @@ export const toast = {
     }
   ): Promise<T> => {
     const id = showToast({ title: messages.loading, type: "loading" });
-
+    
     try {
       const result = await promise;
-      window.__toastManager?.updateToast(id!, {
+      // @ts-ignore
+      window.__toastManager?.updateToast(id, {
         title: typeof messages.success === "function" ? messages.success(result) : messages.success,
         type: "success",
         duration: 5000,
       });
       return result;
     } catch (err) {
-      window.__toastManager?.updateToast(id!, {
+      // @ts-ignore
+      window.__toastManager?.updateToast(id, {
         title: typeof messages.error === "function" ? messages.error(err as Error) : messages.error,
         type: "error",
         duration: 8000,
@@ -429,11 +422,13 @@ export const toast = {
 
   // Dismiss a specific toast
   dismiss: (id: string) => {
+    // @ts-ignore
     window.__toastManager?.dismissToast(id);
   },
 
   // Clear all toasts
   clear: () => {
+    // @ts-ignore
     window.__toastManager?.clearToasts();
   },
 };
