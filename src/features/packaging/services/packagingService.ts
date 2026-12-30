@@ -10,22 +10,11 @@ import type {
 // Supabase generated types don't include the new packaging tables yet.
 // Access them through a locally-typed handle to preserve type-safety at the call sites
 // without polluting the codebase with `any` casts.
-type PgResult = { data: unknown; error: Error | null };
-type PgBuilder = {
-  select: (cols?: string) => PgBuilder;
-  order: (col: string, opts?: { ascending?: boolean }) => PgBuilder;
-  eq: (col: string, val: unknown) => PgBuilder;
-  in: (col: string, vals: unknown[]) => PgBuilder;
-  or: (filter: string) => PgBuilder;
-  maybeSingle: () => Promise<PgResult>;
-  single: () => Promise<PgResult>;
-  then: PromiseLike<PgResult>['then'];
-};
 type UntypedSupabase = {
   from: (table: string) => {
-    select: (cols?: string) => PgBuilder;
-    insert: (values: Record<string, unknown> | Record<string, unknown>[]) => PgBuilder;
-    update: (values: Record<string, unknown>) => PgBuilder;
+    select: (cols?: string) => any;
+    insert: (values: Record<string, unknown> | Record<string, unknown>[]) => any;
+    update: (values: Record<string, unknown>) => any;
   };
 };
 const db = supabase as unknown as UntypedSupabase;
@@ -105,32 +94,9 @@ export const packagingService = {
     if (error) throw error;
   },
 
-  /**
-   * Bulk-assign multiple packaging tasks to a single user.
-   * - Overrides current assignee (used for SLA rescue).
-   * - Leaves status untouched (does not force in_triage) so an already-in-progress task keeps its state.
-   * - Returns count of rows affected client-side.
-   */
-  async bulkAssign(taskIds: string[], userId: string): Promise<number> {
-    if (taskIds.length === 0) return 0;
-    const { error } = await db
-      .from('packaging_tasks')
-      .update({ assigned_to: userId })
-      .in('id', taskIds);
-    if (error) throw error;
-    return taskIds.length;
-  },
-
-  async updateStatus(
-    taskId: string,
-    status: PackagingTaskStatus,
-    extra?: { delay_reason?: string; delay_category?: string; was_overdue?: boolean },
-  ): Promise<void> {
+  async updateStatus(taskId: string, status: PackagingTaskStatus): Promise<void> {
     const patch: Record<string, unknown> = { status };
     if (status === 'ready_to_ship') patch.completed_at = new Date().toISOString();
-    if (extra?.delay_reason) patch.delay_reason = extra.delay_reason;
-    if (extra?.delay_category) patch.delay_category = extra.delay_category;
-    if (typeof extra?.was_overdue === 'boolean') patch.was_overdue_on_complete = extra.was_overdue;
     const { error } = await db
       .from('packaging_tasks')
       .update(patch)
