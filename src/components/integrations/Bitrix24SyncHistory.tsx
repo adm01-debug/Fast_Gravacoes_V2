@@ -37,12 +37,18 @@ export const Bitrix24SyncHistory = () => {
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
-  const { data: history, isLoading } = useQuery({
+  const { data: history, isLoading, isError, error } = useQuery({
     queryKey: ['bitrix24-sync-history'],
     queryFn: async () => {
       const response = await edgeFunctionFetch('bitrix24-sync?action=history&limit=50');
-      const data = await response.json();
-      return data.history as SyncHistoryItem[];
+      const data = (await response.json().catch(() => null)) as { history?: SyncHistoryItem[]; error?: string } | null;
+      if (!response.ok) {
+        throw new Error(data?.error || `A integração respondeu com erro ${response.status}.`);
+      }
+      if (!Array.isArray(data?.history)) {
+        throw new Error('A integração não devolveu a lista de sincronizações.');
+      }
+      return data.history;
     },
     refetchInterval: 30000
   });
@@ -302,7 +308,16 @@ export const Bitrix24SyncHistory = () => {
           </div>
         )}
 
-        {isLoading ? (
+        {isError ? (
+          <div className="flex items-start gap-2 py-4 px-3 rounded-lg bg-destructive/10 border border-destructive/30 text-sm text-destructive">
+            <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+            <span>
+              Falha ao carregar o histórico de sincronização do Bitrix24:{' '}
+              {error instanceof Error ? error.message : 'erro desconhecido'} Isso não significa
+              que nunca houve sincronização — a integração está indisponível agora.
+            </span>
+          </div>
+        ) : isLoading ? (
           <div className="text-center py-4 text-muted-foreground">Carregando...</div>
         ) : !filteredHistory || filteredHistory.length === 0 ? (
           <div className="text-center py-4 text-muted-foreground">
