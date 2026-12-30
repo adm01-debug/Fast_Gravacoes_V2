@@ -1,17 +1,15 @@
 import { JobStatus } from '@/types/scheduling';
 import { cn } from '@/lib/utils';
-import { useEffect, useRef, useState } from 'react';
 import { 
   Clock, 
-  ThumbsUp, 
+  Target, 
   Calendar, 
   Play, 
-  CircleCheckBig, 
+  CheckCircle2, 
   Pause, 
   XCircle, 
   AlertTriangle,
-  RotateCcw,
-  Archive
+  RotateCcw
 } from 'lucide-react';
 
 interface StatusBadgeProps {
@@ -38,7 +36,7 @@ const statusConfig: Record<JobStatus, {
   },
   ready: { 
     label: 'No Jeito', 
-    icon: ThumbsUp,
+    icon: Target,
     bgClass: 'bg-status-ready',
     textClass: 'text-status-ready-foreground',
     glowClass: 'dark:shadow-[0_0_12px_hsl(45_100%_55%/0.4)]',
@@ -61,7 +59,7 @@ const statusConfig: Record<JobStatus, {
   },
   finished: { 
     label: 'Finalizado', 
-    icon: CircleCheckBig,
+    icon: CheckCircle2,
     bgClass: 'bg-status-finished',
     textClass: 'text-status-finished-foreground',
     glowClass: 'dark:shadow-[0_0_12px_hsl(142_70%_50%/0.4)]',
@@ -93,30 +91,11 @@ const statusConfig: Record<JobStatus, {
     textClass: 'text-status-rework-foreground',
     glowClass: 'dark:shadow-[0_0_12px_hsl(280_80%_60%/0.4)]',
   },
-  buffer: {
-    label: 'Buffer',
-    icon: Archive,
-    bgClass: 'bg-indigo-500/20 dark:bg-indigo-500/10',
-    textClass: 'text-indigo-600 dark:text-indigo-400',
-    glowClass: 'dark:shadow-[0_0_12px_hsl(240_80%_60%/0.3)]',
-  },
 };
 
 export function StatusBadge({ status, size = 'md', showIcon = true, animated = false, className }: StatusBadgeProps) {
   const config = statusConfig[status];
   const Icon = config.icon;
-  const prevStatusRef = useRef(status);
-  const [isPop, setIsPop] = useState(false);
-
-  // Trigger pop animation when status changes
-  useEffect(() => {
-    if (prevStatusRef.current !== status) {
-      setIsPop(true);
-      prevStatusRef.current = status;
-      const timer = setTimeout(() => setIsPop(false), 300);
-      return () => clearTimeout(timer);
-    }
-  }, [status]);
 
   const sizeClasses = {
     sm: 'text-xs px-2 py-0.5 gap-1',
@@ -138,7 +117,6 @@ export function StatusBadge({ status, size = 'md', showIcon = true, animated = f
         config.textClass,
         config.glowClass,
         animated && config.animationClass,
-        isPop && 'animate-pop',
         sizeClasses[size],
         className
       )}
