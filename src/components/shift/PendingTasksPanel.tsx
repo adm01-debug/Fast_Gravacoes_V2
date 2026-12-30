@@ -199,11 +199,11 @@ export default function PendingTasksPanel() {
                           <StatusIcon className={`h-4 w-4 ${priorityConfig.color}`} />
                         </div>
                         <div>
-                          <h3 className={`font-medium ${
+                          <h4 className={`font-medium ${
                             task.status === 'completed' ? 'line-through' : ''
                           }`}>
                             {task.title}
-                          </h3>
+                          </h4>
                           {task.description && (
                             <p className="text-sm text-muted-foreground mt-1">
                               {task.description}
