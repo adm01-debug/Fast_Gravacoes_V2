@@ -3,15 +3,6 @@ import { render, screen, act, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
-// A.18.122: o rascunho do agendamento rapido e gravado por usuario, como o
-// teste irmao (QuickJobDrawer.rascunho.test.tsx) ja fixava. Este arquivo ainda
-// esperava a chave `:anon`, de quando o componente chamava `useFormDraft` sem
-// `userId` — expectativa vencida, e a insegura: sem o id, o que um usuario
-// digita reaparece para o proximo que abrir o painel na mesma maquina.
-vi.mock('@/features/auth', () => ({
-  useAuth: () => ({ user: { id: 'usuario-de-teste' } }),
-}));
-
 const { dirtySpy } = vi.hoisted(() => ({ dirtySpy: vi.fn() }));
 
 vi.mock('@/contexts/DirtyFormContext', () => ({
@@ -123,7 +114,7 @@ describe('QuickJobDrawer - guarda de saida (A.18.43)', () => {
   it('recupera o rascunho do agendamento apos fechar a aba', async () => {
     const gravar = (os: string) =>
       localStorage.setItem(
-        'fg-form-draft:quick-job:v1:usuario-de-teste',
+        'fg-form-draft:quick-job:v1:anon',
         JSON.stringify({ values: { order_number: os, client: 'Cliente A' }, saved_at: new Date().toISOString() }),
       );
 
@@ -173,6 +164,6 @@ describe('QuickJobDrawer - guarda de saida (A.18.43)', () => {
     await user.type(screen.getByPlaceholderText('OS-001'), 'OS-777');
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
 
-    expect(localStorage.getItem('fg-form-draft:quick-job:v1:usuario-de-teste')).toBeNull();
+    expect(localStorage.getItem('fg-form-draft:quick-job:v1:anon')).toBeNull();
   });
 });

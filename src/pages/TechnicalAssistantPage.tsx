@@ -195,21 +195,24 @@ const TechnicalAssistantPage = () => {
   // simples fato de o navegador ter rede.
   const { saude: saudeAssistente } = useSaudeAssistente();
   const assistenteOk = isOnline && saudeAssistente === 'operacional';
-  // Com rede de pe, a IA ainda pode estar fora (sem provedor ou sem resposta).
-  const iaFora = isOnline && (saudeAssistente === 'sem-provedor' || saudeAssistente === 'indisponivel');
-  const rotuloRede = isOnline && saudeAssistente === 'verificando'
-    ? "Status: Verificando"
-    : isOnline ? "Status: Online" : "Status: Offline";
-  const rotuloStatusAssistente = iaFora ? "Status: IA indisponível" : rotuloRede;
+  const rotuloStatusAssistente = !isOnline
+    ? "Status: Offline"
+    : saudeAssistente === 'verificando'
+      ? "Status: Verificando"
+      : saudeAssistente === 'sem-provedor'
+        ? "IA Indisponível"
+        : assistenteOk
+          ? "Status: Online"
+          : "Status: Instável";
   const detalheStatusAssistente = !isOnline
-    ? "Sem conexão com a internet"
-    : saudeAssistente === 'sem-provedor'
-      ? "Provedor de IA não configurado"
-      : saudeAssistente === 'indisponivel'
-        ? "Assistente sem resposta"
-        : saudeAssistente === 'verificando'
-          ? "Checando o assistente"
-          : "Conexão com a internet ativa";
+    ? "Sem conexão com o servidor"
+    : saudeAssistente === 'verificando'
+      ? "Checando o assistente"
+      : saudeAssistente === 'sem-provedor'
+        ? "Provedor de IA não configurado"
+        : assistenteOk
+          ? "Sincronizado com SPC"
+          : "Assistente sem resposta";
 
   return (
     <MainLayout>
