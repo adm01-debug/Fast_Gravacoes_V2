@@ -5,7 +5,7 @@ import { useAuth } from '@/features/auth';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { toast } from 'sonner';
 import { format, isWithinInterval, parseISO, startOfMonth, endOfMonth } from 'date-fns';
-import { showErrorToast, categorizeError } from '@/lib/errorHandling';
+import { showErrorToast } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
 // Error context for debugging
@@ -64,7 +64,7 @@ export function useOperatorGoals() {
   const queryClient = useQueryClient();
 
   // Fetch all goals
-  const { data: goals, isLoading } = useQuery({
+  const { data: goals, isLoading, error } = useQuery({
     queryKey: ['operator-goals'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -137,12 +137,19 @@ export function useOperatorGoals() {
   // Delete goal mutation
   const deleteGoalMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
+      // DELETE barrado por RLS (so coordenador gerencia operator_goals) volta 204 com
+      // zero linhas, nao erro: sem o .select('id') o toast dizia "removida com sucesso"
+      // e a meta continuava na tela depois do refetch.
+      const { data, error } = await supabase
         .from('operator_goals')
         .delete()
-        .eq('id', id);
+        .eq('id', id)
+        .select('id');
 
       if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error('Nenhuma meta foi removida — você não tem permissão para excluir metas de operador.');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['operator-goals'] });
@@ -182,6 +189,7 @@ export function useOperatorGoals() {
     goals: goals || [],
     activeGoals,
     isLoading,
+    error,
     getGoalsByOperator,
     getCurrentMonthPeriod,
     createGoal: createGoalMutation.mutate,
