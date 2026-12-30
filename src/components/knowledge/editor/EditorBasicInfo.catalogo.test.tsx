@@ -12,13 +12,21 @@ vi.mock('sonner', () => ({
 
 vi.mock('@/features/auth', () => ({ useAuth: () => ({ role: papel() }) }));
 
-const holder = vi.hoisted(() => ({ realtime: null as import('@/test/realtimeMock').RealtimeMock | null }));
-
-vi.mock('@/integrations/supabase/client', async () => {
-  const { createRealtimeMock } = await import('@/test/realtimeMock');
-  holder.realtime = createRealtimeMock();
-  return { supabase: { from: vi.fn(), ...holder.realtime.supabase } };
-});
+vi.mock('@/integrations/supabase/client', () => ({
+  // O catalogo assina `supabase_realtime` (useRealtimeChannel): sem `channel`
+  // no mock, abrir o dialogo quebra com "supabase.channel is not a function".
+  supabase: {
+    from: vi.fn(),
+    channel: vi.fn(() => {
+      const ch: Record<string, unknown> = {};
+      ch.on = vi.fn(() => ch);
+      ch.subscribe = vi.fn(() => ch);
+      ch.unsubscribe = vi.fn(() => ch);
+      return ch;
+    }),
+    removeChannel: vi.fn(),
+  },
+}));
 
 import { EditorBasicInfo, EditorFormData } from './EditorBasicInfo';
 import { supabase } from '@/integrations/supabase/client';
