@@ -15,6 +15,8 @@ import { uploadOwnedFile } from '@/lib/storage';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { toast } from 'sonner';
 import { validateFileMagicBytes } from '@/lib/file-validation';
+import { EmptyState } from '@/components/ui/empty-state';
+import { compressImage, mapComLimite } from '@/lib/imageCompression';
 
 const INSPECTION_RESULTS: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' }> = {
   approved: { label: 'Aprovado', variant: 'default' },
@@ -35,9 +37,12 @@ const FORM_VAZIO = {
 interface LotInspectionsTabProps {
   lot: ProductionLot;
   inspections: LotQualityInspection[] | undefined;
+  /** QA.295: quando a leitura das inspecoes falha, nao da para dizer que o lote nao tem inspecao. */
+  erroLeitura?: boolean;
+  onTentarNovamente?: () => void;
 }
 
-export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) {
+export function LotInspectionsTab({ lot, inspections, erroLeitura = false, onTentarNovamente }: LotInspectionsTabProps) {
   const campoUid = useId();
   const [showAdd, setShowAdd] = useState(false);
   const [editing, setEditing] = useState<LotQualityInspection | null>(null);
@@ -74,36 +79,38 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
     setIsUploading(true);
 
     try {
-      const uploadedUrls: string[] = [];
-
-      for (const file of Array.from(files)) {
-        // Validação Magic Bytes (Segurança 10/10)
+      // A.1.11: as fotos subiam inteiras e em serie (um await por arquivo). Agora
+      // cada foto e validada pelos magic bytes, recomprimida (etapa 183) e enviada
+      // com teto de 3 envios simultaneos, preservando a ordem escolhida.
+      type ResultadoFoto = { nome: string; path?: string; erro?: string };
+      const resultados = await mapComLimite(Array.from(files), 3, async (file): Promise<ResultadoFoto> => {
         const validation = await validateFileMagicBytes(file);
         if (!validation.isValid) {
-          toast.error(`Arquivo inválido: ${file.name}. ${validation.error}`);
-          continue;
+          return { nome: file.name, erro: `Arquivo recusado: ${validation.error}` };
         }
-
-        const fileExt = file.name.split('.').pop();
-        const fileName = `inspections/${lot.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-
+        const paraEnviar = await compressImage(file);
+        const fileExt = paraEnviar.name.split('.').pop();
+        const fileName = `inspections/${lot.id}/${Date.now()}-${crypto.randomUUID()}.${fileExt}`;
         try {
           // Grava o caminho do objeto: a URL assinada expirava em 30 dias (etapa 021).
-          const upload = await uploadOwnedFile('production-photos', fileName, file);
-          uploadedUrls.push(upload.path);
+          const upload = await uploadOwnedFile('production-photos', fileName, paraEnviar);
+          return { nome: file.name, path: upload.path };
         } catch (uploadError) {
-          toast.error(`Erro ao enviar foto: ${file.name}`, {
-            description: uploadError instanceof Error ? uploadError.message : undefined
-          });
-          continue;
+          return { nome: file.name, erro: uploadError instanceof Error ? uploadError.message : 'Falha no envio' };
         }
-      }
+      });
 
-      setNewInspection(prev => ({
-        ...prev,
-        photos: [...prev.photos, ...uploadedUrls]
-      }));
-      toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
+      const uploadedUrls = resultados.flatMap((r) => (r.path ? [r.path] : []));
+      for (const r of resultados) {
+        if (!r.path) toast.error(`Erro ao enviar foto: ${r.nome}`, { description: r.erro });
+      }
+      if (uploadedUrls.length > 0) {
+        setNewInspection(prev => ({
+          ...prev,
+          photos: [...prev.photos, ...uploadedUrls]
+        }));
+        toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
+      }
     } catch (error) {
       toast.error('Erro ao enviar fotos', {
         description: error instanceof Error ? error.message : undefined
@@ -158,7 +165,7 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h4 className="font-medium">Inspeções de Qualidade</h4>
+        <h2 className="font-medium">Inspeções de Qualidade</h2>
         <Button size="sm" onClick={() => { setEditing(null); setNewInspection(FORM_VAZIO); setShowAdd(true); }}><Plus className="h-4 w-4 mr-1" />Nova Inspeção</Button>
       </div>
       {(showAdd || editing) && (
@@ -179,11 +186,12 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
 
             {/* Photos Upload Area */}
             <div className="space-y-3 pt-2">
-              <Label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <Label htmlFor="inspection-photos" className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 <Camera className="h-3.5 w-3.5" /> Evidências Fotográficas
               </Label>
               <input
                 ref={fileInputRef}
+                id="inspection-photos"
                 type="file"
                 accept="image/*"
                 multiple
@@ -220,7 +228,7 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                         variant="destructive"
                         size="icon"
                         className="absolute -top-1 -right-1 h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => handleRemovePhoto(index)}
+                        onClick={() => handleRemovePhoto(index)} aria-label={'Remover item da inspeção'}
                       >
                         <Trash2 className="h-3 w-3" />
                       </Button>
@@ -238,7 +246,15 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
           </CardContent>
         </Card>
       )}
-      {inspections && inspections.length > 0 ? (
+      {erroLeitura ? (
+        <EmptyState
+          variant="error"
+          size="sm"
+          title="N?o foi poss?vel carregar as inspe??es"
+          description="A leitura falhou, ent?o esta aba vazia n?o significa que o lote est? sem inspe??o. Nada foi alterado: tente novamente."
+          action={onTentarNovamente ? { label: 'Tentar novamente', onClick: onTentarNovamente } : undefined}
+        />
+      ) : inspections && inspections.length > 0 ? (
         <div className="space-y-3">
           {inspections.map((insp) => {
             const resultConfig = INSPECTION_RESULTS[insp.result];

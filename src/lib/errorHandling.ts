@@ -170,6 +170,48 @@ export function categorizeError(error: unknown): ErrorCode {
 }
 
 /**
+ * Códigos que o Postgres devolve quando um gatilho recusa a operação com
+ * `RAISE EXCEPTION`: a mensagem já vem pronta em PT-BR e com os números do
+ * caso (item, quantidade pedida, saldo disponível), então traduzir ou trocar
+ * por um rótulo genérico só apaga a informação.
+ */
+const CodigosDeRegraDoBanco = new Set(['P0001', '22023']);
+
+function extrairMensagem(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (typeof error === 'string') return error;
+  if (error && typeof error === 'object') {
+    const message = (error as { message?: unknown }).message;
+    // O erro do PostgREST é objeto simples: `String(error)` daria
+    // "[object Object]".
+    if (typeof message === 'string') return message;
+  }
+  return '';
+}
+
+/**
+ * Motivo que o próprio banco já escreveu para o operador ao recusar a operação
+ * por regra de negócio. Devolve null em qualquer outro caso — inclusive erro
+ * técnico (rede, sessão, código de Postgres com tradução própria) —, para o
+ * chamador manter o rótulo genérico da tela.
+ */
+export function motivoDeRegraDoBanco(error: unknown): string | null {
+  const mensagem = extrairMensagem(error).trim();
+  if (!mensagem) return null;
+
+  const codigoPostgres = obterCodigoPostgres(error);
+  if (codigoPostgres) {
+    return CodigosDeRegraDoBanco.has(codigoPostgres) ? mensagem : null;
+  }
+
+  // Sem código do Postgres não há como saber se o texto foi escrito para o
+  // operador: `new TypeError('Load failed')` (falha de fetch no Safari/iOS) não
+  // casa nenhuma palavra-chave de `categorizeError` e vazaria em inglês para a
+  // tela. Mensagem técnica não vira toast; fica o rótulo genérico.
+  return null;
+}
+
+/**
  * Creates a standardized AppError from any error
  */
 
