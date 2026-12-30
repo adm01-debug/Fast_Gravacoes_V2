@@ -1,30 +1,19 @@
-import { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import { buttonVariants } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 
 interface ConfirmationOptions {
   title: string;
-  description?: string;
-  confirmLabel?: string;
-  cancelLabel?: string;
+  message: string;
+  confirmText?: string;
+  cancelText?: string;
   variant?: 'default' | 'destructive';
 }
 
 interface ConfirmationContextType {
-  confirm: (options: ConfirmationOptions) => Promise<boolean>;
   isOpen: boolean;
   options: ConfirmationOptions | null;
-  resolve: ((value: boolean) => void) | null;
+  confirm: (options: ConfirmationOptions) => Promise<boolean>;
+  handleConfirm: () => void;
+  handleCancel: () => void;
 }
 
 const ConfirmationContext = createContext<ConfirmationContextType | undefined>(undefined);
@@ -32,65 +21,35 @@ const ConfirmationContext = createContext<ConfirmationContextType | undefined>(u
 export function ConfirmationProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [options, setOptions] = useState<ConfirmationOptions | null>(null);
-  const [resolveRef, setResolveRef] = useState<((v: boolean) => void) | null>(null);
+  const [resolver, setResolver] = useState<((value: boolean) => void) | null>(null);
 
   const confirm = useCallback((opts: ConfirmationOptions): Promise<boolean> => {
-    return new Promise((resolve) => {
-      setOptions(opts);
-      setResolveRef(() => resolve);
-      setIsOpen(true);
-    });
+    setOptions(opts);
+    setIsOpen(true);
+    return new Promise(resolve => setResolver(() => resolve));
   }, []);
 
-  const handleResolve = useCallback((value: boolean) => {
-    resolveRef?.(value);
+  const handleConfirm = useCallback(() => {
+    resolver?.(true);
     setIsOpen(false);
     setOptions(null);
-    setResolveRef(null);
-  }, [resolveRef]);
+  }, [resolver]);
 
-  const value = useMemo(
-    () => ({ confirm, isOpen, options, resolve: handleResolve }),
-    [confirm, isOpen, options, handleResolve],
-  );
+  const handleCancel = useCallback(() => {
+    resolver?.(false);
+    setIsOpen(false);
+    setOptions(null);
+  }, [resolver]);
 
-  // A.18.41: o provider guardava a pergunta e nao desenhava nada. Quem chamava
-  // `confirm()` (Kanban, OS, energia, tecnicas, packaging) ficava com a
-  // Promise pendurada para sempre — a exclusao nunca acontecia. O dialogo
-  // agora e renderizado aqui, acima das telas.
   return (
-    <ConfirmationContext.Provider value={value}>
+    <ConfirmationContext.Provider value={{ isOpen, options, confirm, handleConfirm, handleCancel }}>
       {children}
-      <AlertDialog open={isOpen} onOpenChange={(open) => { if (!open) handleResolve(false); }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{options?.title}</AlertDialogTitle>
-            {options?.description && (
-              <AlertDialogDescription>{options.description}</AlertDialogDescription>
-            )}
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => handleResolve(false)}>
-              {options?.cancelLabel ?? 'Cancelar'}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              className={cn(
-                options?.variant === 'destructive' &&
-                  buttonVariants({ variant: 'destructive' }),
-              )}
-              onClick={() => handleResolve(true)}
-            >
-              {options?.confirmLabel ?? 'Confirmar'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </ConfirmationContext.Provider>
   );
 }
 
 export function useConfirmation() {
-  const ctx = useContext(ConfirmationContext);
-  if (!ctx) throw new Error('useConfirmation must be used within ConfirmationProvider');
-  return ctx;
+  const context = useContext(ConfirmationContext);
+  if (!context) throw new Error('useConfirmation must be used within ConfirmationProvider');
+  return context;
 }

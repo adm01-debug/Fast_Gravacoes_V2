@@ -1,33 +1,36 @@
-import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { ThemeProvider } from 'next-themes';
-import { ThemeContextProvider, useThemeContext } from './ThemeContext';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, act } from '@testing-library/react';
+import { ThemeProvider, useTheme } from './ThemeContext';
+import React from 'react';
 
-const Espiao = () => {
-  const { setTheme, themes } = useThemeContext();
+const TestComponent = () => {
+  const { theme, setTheme, toggleTheme } = useTheme();
   return (
-    <button type="button" onClick={() => setTheme('light')}>
-      temas:{themes.length}
-    </button>
+    <div>
+      <span data-testid="theme">{theme}</span>
+      <button onClick={() => setTheme('dark')}>Dark</button>
+      <button onClick={toggleTheme}>Toggle</button>
+    </div>
   );
 };
 
-describe('ThemeContext — camada unica de tema (A.18b.12)', () => {
-  it('fornece a API do next-themes dentro do provider', () => {
-    render(
-      <ThemeProvider attribute="class">
-        <ThemeContextProvider>
-          <Espiao />
-        </ThemeContextProvider>
-      </ThemeProvider>,
-    );
-    expect(screen.getByRole('button')).toHaveTextContent(/temas:\d+/);
+describe('ThemeContext', () => {
+  beforeEach(() => { localStorage.clear(); });
+
+  it('provides theme context with default value', () => {
+    render(<ThemeProvider><TestComponent /></ThemeProvider>);
+    expect(screen.getByTestId('theme').textContent).toBe('light');
   });
 
-  it('funciona fora do provider, sem quebrar a arvore do teste', () => {
-    const erro = vi.spyOn(console, 'error').mockImplementation(() => {});
-    render(<Espiao />);
-    expect(screen.getByRole('button')).toBeInTheDocument();
-    erro.mockRestore();
+  it('changes theme', () => {
+    render(<ThemeProvider><TestComponent /></ThemeProvider>);
+    act(() => screen.getByText('Dark').click());
+    expect(screen.getByTestId('theme').textContent).toBe('dark');
+  });
+
+  it('toggles theme', () => {
+    render(<ThemeProvider><TestComponent /></ThemeProvider>);
+    act(() => screen.getByText('Toggle').click());
+    expect(screen.getByTestId('theme').textContent).toBe('dark');
   });
 });
