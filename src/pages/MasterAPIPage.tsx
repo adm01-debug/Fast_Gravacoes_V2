@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
+  Code2,
   Terminal,
   Activity,
   Server,
@@ -14,7 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ErpApiKeysPanel } from '@/features/admin/components/integrations/ErpApiKeysPanel';
 import { useErpApiKeys } from '@/features/admin/hooks/useErpApiKeys';
 import { WebhookLogsPanel } from '@/features/admin/components/integrations/WebhookLogsPanel';
-import { PageHeader } from '@/components/layout/PageHeader';
+import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 
@@ -60,26 +61,30 @@ export default function MasterAPIPage() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in">
-        {/* A.18.37: titulo e selo de chaves no PageHeader (o breadcrumb vem do MainLayout). */}
-        <PageHeader
-          showBreadcrumbs={false}
-          title="API Mestre"
-          description="Conecte sua fábrica a qualquer ERP, CRM ou BI Externo"
-          actions={
-            <Badge
-              variant="outline"
-              className={cn(
-                'uppercase font-black px-3 py-1',
-                chavesOk
-                  ? 'bg-success/10 text-success border-success/20'
-                  : 'bg-muted/50 text-muted-foreground border-border',
-              )}
-            >
-              <div className={cn('w-1.5 h-1.5 rounded-full mr-2', chavesOk && 'bg-success animate-pulse')} />
-              {rotuloChaves}
-            </Badge>
-          }
-        />
+        <Breadcrumbs />
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-3">
+              <Code2 className="h-8 w-8 text-primary" />
+              API Mestre
+            </h1>
+            <p className="text-muted-foreground mt-1">Conecte sua fábrica a qualquer ERP, CRM ou BI Externo</p>
+          </div>
+          <div className="flex gap-2 items-center">
+             <Badge
+               variant="outline"
+               className={cn(
+                 'uppercase font-black px-3 py-1',
+                 chavesOk
+                   ? 'bg-success/10 text-success border-success/20'
+                   : 'bg-muted/50 text-muted-foreground border-border',
+               )}
+             >
+               <div className={cn('w-1.5 h-1.5 rounded-full mr-2', chavesOk && 'bg-success animate-pulse')} />
+               {rotuloChaves}
+             </Badge>
+          </div>
+        </div>
 
         {/* Chaves da API ERP — antes esta área exibia a chave fictícia
             `sk_live_fast_XXXX` e métricas fixas ("12,482", "42ms"); agora lê

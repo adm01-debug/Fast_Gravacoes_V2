@@ -108,7 +108,7 @@ export function TechnicalSheetHistoryTab({ auditLogs, isLoading: isLoadingAudit,
                             ) : null}
                             <div className="flex items-center gap-2 mt-3">
                               {profiles?.avatar_url ? (
-                                <img src={profiles.avatar_url} alt={profiles.full_name ?? ''} loading="lazy" decoding="async" className="h-6 w-6 rounded-full" />
+                                <img src={profiles.avatar_url} alt={profiles.full_name ?? ''} className="h-6 w-6 rounded-full" />
                               ) : (
                                 <div className="h-6 w-6 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold">
                                   {profiles?.full_name?.substring(0, 2).toUpperCase() || '??'}
