@@ -148,7 +148,7 @@ export function KanbanFiltersBar({
             )}
           </Button>
 
-          <Button className="gap-2 h-9" onClick={() => navigate('/jobs/new')}>
+          <Button className="gap-2 h-9" onClick={() => navigate('/new-job')}>
             <Plus className="h-4 w-4" />
             <span className="hidden sm:inline">Novo Job</span>
           </Button>
