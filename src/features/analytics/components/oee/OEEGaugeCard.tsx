@@ -132,7 +132,7 @@ export const OEEGaugeCard = memo(function OEEGaugeCard({
         <div className="flex items-center gap-3 mt-2">
           {trend !== undefined && (
             <div className={cn(
-              "flex items-center gap-1 text-[9px] font-black uppercase px-2 py-0.5 rounded-full border",
+              "flex items-center gap-1 text-[11px] font-black uppercase px-2 py-0.5 rounded-full border",
               trend > 0 ? "bg-success/5 text-success border-success/20" : trend < 0 ? "bg-destructive/5 text-destructive border-destructive/20" : "bg-muted/30 text-muted-foreground border-transparent"
             )}>
               {trend > 0 ? <TrendingUp className="h-2.5 w-2.5" /> : trend < 0 ? <TrendingDown className="h-2.5 w-2.5" /> : null}
@@ -142,12 +142,12 @@ export const OEEGaugeCard = memo(function OEEGaugeCard({
           
           <div className="flex items-center gap-1">
             <div className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: gaugeData.color }} />
-            <span className="text-[8px] font-bold uppercase text-muted-foreground tracking-tighter">Status: {gaugeData.percentage >= benchmark ? 'Excelência' : 'Otimizar'}</span>
+            <span className="text-[11px] font-bold uppercase text-muted-foreground tracking-tighter">Status: {gaugeData.percentage >= benchmark ? 'Excelência' : 'Otimizar'}</span>
           </div>
         </div>
 
         {description && (
-          <p className="text-[9px] text-muted-foreground/60 font-medium text-center mt-3 leading-tight px-4 max-w-[200px]">{description}</p>
+          <p className="text-[11px] text-muted-foreground/60 font-medium text-center mt-3 leading-tight px-4 max-w-[200px]">{description}</p>
         )}
       </CardContent>
 

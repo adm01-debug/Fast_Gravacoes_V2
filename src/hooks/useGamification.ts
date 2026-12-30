@@ -1,8 +1,10 @@
+import { useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfDay, endOfDay } from 'date-fns';
 import { toast } from 'sonner';
+import { useCelebration } from '@/components/ui/celebration';
 import { useAuth } from '@/features/auth';
 
 export interface Achievement {
@@ -46,8 +48,34 @@ export interface Reward {
   stock: number;
 }
 
+export interface PendingRedemptionReward {
+  id: string;
+  name: string | null;
+  description: string | null;
+  icon: string | null;
+  color_class: string | null;
+  cost_points: number;
+}
+
+export interface PendingRedemption {
+  id: string;
+  user_id: string;
+  points_spent: number;
+  status: string | null;
+  created_at: string | null;
+  reward: PendingRedemptionReward | null;
+  operator_name: string | null;
+}
+
 export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly') {
-  const { user } = useAuth();
+  // A.8.18/A.8.27/A.8.57: o CelebrationProvider estava montado e nenhuma
+  // tela comemorava nada. Quando o ranking recalcula e o operador ganha uma
+  // conquista nova, a tela vibra com confete + toast. A primeira carga apenas
+  // registra o que ja existia — ninguem e parabenizado por conquista antiga.
+  const celebration = useCelebration();
+  const seenAchievements = useRef<Set<string> | null>(null);
+
+  const { user, isManager, isCoordinator } = useAuth();
   const queryClient = useQueryClient();
   const isAuthenticated = Boolean(user?.id);
   const now = new Date();
@@ -127,6 +155,32 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     staleTime: 60000,
   });
 
+  const achievements = achievementsQuery.data;
+  useEffect(() => {
+    if (!achievements) return;
+
+    const atuais = new Set(achievements.map((a) => a.id));
+    if (seenAchievements.current === null) {
+      seenAchievements.current = atuais;
+      return;
+    }
+
+    const anteriores = seenAchievements.current;
+    const novas = achievements.filter((a) => !anteriores.has(a.id));
+    seenAchievements.current = atuais;
+    if (novas.length === 0) return;
+
+    const primeira = novas[0];
+    celebration.triggerConfetti();
+    celebration.celebrate({
+      title: novas.length === 1 ? 'Nova conquista!' : `${novas.length} novas conquistas!`,
+      message: novas.length === 1
+        ? `${primeira.achievement_name} (+${primeira.points} pontos)`
+        : novas.map((a) => a.achievement_name).join(', '),
+      icon: 'trophy',
+    });
+  }, [achievements, celebration]);
+
   // Mutation to trigger ranking calculation
   const calculateRankingsMutation = useMutation({
     mutationFn: async (rankingType: 'daily' | 'weekly' | 'monthly') => {
@@ -166,20 +220,24 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     queryFn: async () => {
       if (!user?.id) return 0;
 
-      // Points from achievements (the source of truth for earned points)
-      const { data: achievements } = await supabase
+      // N35: os dois erros eram descartados. Uma falha de rede devolvia
+      // `undefined` -> earned 0 / spent 0 e a tela anunciava "saldo 0" para
+      // quem tinha pontos. Quem nao tem erro vira erro explicito.
+      const { data: achievements, error: achievementsError } = await supabase
         .from('operator_achievements')
         .select('points')
         .eq('operator_id', user.id);
+      if (achievementsError) throw achievementsError;
 
       const earned = (achievements || []).reduce((sum, a) => sum + a.points, 0);
 
       // Deduct redemptions
-      const { data: redemptions } = await supabase
+      const { data: redemptions, error: redemptionsError } = await supabase
         .from('reward_redemptions')
         .select('points_spent')
         .eq('user_id', user.id)
         .neq('status', 'cancelled');
+      if (redemptionsError) throw redemptionsError;
 
       const spent = (redemptions || []).reduce((sum, r) => sum + r.points_spent, 0);
 
@@ -206,6 +264,58 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     staleTime: 60000,
   });
 
+  // A.8.63: fila de resgates para a coordenacao. Antes nao havia tela nem
+  // policy de UPDATE — o pedido do operador ficava 'pending' para sempre.
+  const pendingRedemptionsQuery = useQuery<Array<PendingRedemption>>({
+    queryKey: ['pending-reward-redemptions'],
+    enabled: Boolean(user?.id) && (isManager || isCoordinator),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('reward_redemptions')
+        .select('*, reward:gamification_rewards(*)')
+        .eq('status', 'pending')
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      const pendentes: PendingRedemption[] = (data ?? []).map((r) => ({ ...r, operator_name: null }));
+      if (pendentes.length === 0) return pendentes;
+
+      // `reward_redemptions.user_id` aponta para auth.users, nao para
+      // `profiles` — nao existe FK para o PostgREST embutir o nome.
+      const { data: perfis, error: perfisError } = await supabase
+        .from('profiles')
+        .select('id, full_name')
+        .in('id', pendentes.map((r) => r.user_id));
+      if (perfisError) throw perfisError;
+
+      const nomePorId = new Map((perfis ?? []).map((p) => [p.id, p.full_name]));
+      return pendentes.map((r) => ({ ...r, operator_name: nomePorId.get(r.user_id) ?? null }));
+    },
+    staleTime: 30000,
+  });
+
+  const reviewRedemption = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: 'approved' | 'cancelled' }) => {
+      const { error } = await supabase
+        .from('reward_redemptions')
+        .update({ status })
+        .eq('id', id)
+        .eq('status', 'pending');
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['pending-reward-redemptions'] });
+      queryClient.invalidateQueries({ queryKey: ['reward-redemptions'] });
+      queryClient.invalidateQueries({ queryKey: ['user-points-balance'] });
+      toast.success(
+        variables.status === 'approved' ? 'Resgate aprovado.' : 'Resgate recusado e pontos devolvidos.'
+      );
+    },
+    onError: (error: unknown) => {
+      const msg = error instanceof Error ? error.message : '';
+      toast.error(msg || 'Nao foi possivel atualizar o resgate.');
+    },
+  });
+
   // Redemption mutation
   const redeemReward = useMutation({
     mutationFn: async (reward: Reward) => {
@@ -213,42 +323,22 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
         throw new Error('Usuário não autenticado.');
       }
 
-      // Verify current balance to prevent over-redemption
-      const { data: achievements } = await supabase
-        .from('operator_achievements')
-        .select('points')
-        .eq('operator_id', user.id);
-      const earned = (achievements || []).reduce((s: number, a: { points: number }) => s + a.points, 0);
-
-      const { data: existingRedemptions } = await supabase
-        .from('reward_redemptions')
-        .select('points_spent')
-        .eq('user_id', user.id)
-        .neq('status', 'cancelled');
-      const spent = (existingRedemptions || []).reduce((s: number, r: { points_spent: number }) => s + r.points_spent, 0);
-
-      const currentBalance = Math.max(0, earned - spent);
-      if (currentBalance < reward.cost_points) {
-        throw new Error(`Saldo insuficiente. Você tem ${currentBalance} pontos, mas este resgate custa ${reward.cost_points}.`);
-      }
-
-      if (reward.stock !== undefined && reward.stock <= 0) {
-        throw new Error('Este prêmio está esgotado.');
-      }
-
-      const { error } = await supabase.from('reward_redemptions').insert({
-        user_id: user.id,
-        reward_id: reward.id,
-        points_spent: reward.cost_points,
-        status: 'pending'
-      });
-      if (error) throw error;
+      // O saldo e conferido dentro de `resgatar_recompensa`, no mesmo comando
+      // do banco que grava o resgate. Conferir aqui, em duas idas ao servidor,
+      // deixava dois cliques simultaneos gastarem o mesmo saldo duas vezes.
+      const { error } = await supabase.rpc('resgatar_recompensa', { p_reward_id: reward.id });
+      if (error) throw new Error(error.message);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['user-points-balance'] });
       toast.success('Resgate solicitado com sucesso! Aguardando aprovação.');
     },
-    onError: () => toast.error('Erro ao solicitar resgate. Tente novamente.'),
+    // Recusa de saldo/estoque vem do banco com o motivo escrito; sem isso o
+    // operador so via 'erro ao solicitar' e nao sabia que faltava ponto.
+    onError: (error: unknown) => {
+      const msg = error instanceof Error ? error.message : '';
+      toast.error(msg || 'Erro ao solicitar resgate. Tente novamente.');
+    },
   });
 
   return {
@@ -272,7 +362,9 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     calculateRankings: () => calculateRankingsMutation.mutate(period),
     isCalculating: calculateRankingsMutation.isPending,
     redeemReward,
-    redemptionsQuery
+    redemptionsQuery,
+    pendingRedemptionsQuery,
+    reviewRedemption
   };
 }
 
