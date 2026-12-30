@@ -6,6 +6,7 @@ import { Home, ArrowLeft, Search, Calendar, LayoutGrid, BarChart3, Settings, Use
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MobileHeader, MobileHeaderSpacer } from "@/components/navigation/MobileHeader";
+import { useIsMobile } from "@/hooks/use-device";
 import { cn } from "@/lib/utils";
 
 // Popular pages for suggestions
@@ -37,6 +38,7 @@ function findSimilarPages(pathname: string) {
 const NotFound = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [searchQuery, setSearchQuery] = useState('');
   
   const similarPages = useMemo(() => findSimilarPages(location.pathname), [location.pathname]);
@@ -57,7 +59,7 @@ const NotFound = () => {
       console.error("404 Error: User attempted to access non-existent route:", location.pathname);
     }
     // Update document title
-    document.title = 'Página não encontrada | Fast Gravações';
+    document.title = 'Página não encontrada | FastGrava';
   }, [location.pathname]);
 
   const handleBack = () => {
