@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { useMemo, useState, Fragment, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
@@ -31,15 +30,7 @@ interface CalendarTimelineProps {
   allJobs?: DbJob[];
 }
 
-interface DroppableRowProps {
-  children: React.ReactNode;
-  id: string;
-  className?: string;
-  onClick?: React.MouseEventHandler<HTMLDivElement>;
-  style?: React.CSSProperties;
-}
-
-function DroppableRow({ children, id, className, onClick, style }: DroppableRowProps) {
+function DroppableRow({ children, id, className, onClick, style }: any) {
   const { setNodeRef, isOver } = useDroppable({ id });
   return (
     <div
