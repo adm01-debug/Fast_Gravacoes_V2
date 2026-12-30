@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
@@ -27,6 +27,7 @@ interface IPEntry {
 }
 
 export function IPAllowlist() {
+  const campoUid = useId();
   const { user, isCoordinator } = useAuth();
   const queryClient = useQueryClient();
   const [showAddDialog, setShowAddDialog] = useState(false);
@@ -188,12 +189,13 @@ export function IPAllowlist() {
 
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <Label>IP Global</Label>
+                    <Label htmlFor="ip-global">IP Global</Label>
                     <p className="text-xs text-muted-foreground">
                       Aplicar para todos os usuários
                     </p>
                   </div>
                   <Switch
+                    id="ip-global"
                     checked={isGlobal}
                     onCheckedChange={setIsGlobal}
                   />
@@ -201,9 +203,9 @@ export function IPAllowlist() {
 
                 {!isGlobal && (
                   <div className="space-y-2">
-                    <Label>Usuário específico</Label>
+                    <Label htmlFor={`${campoUid}-1`}>Usuário específico</Label>
                     <Select value={selectedUserId} onValueChange={setSelectedUserId}>
-                      <SelectTrigger>
+                      <SelectTrigger id={`${campoUid}-1`}>
                         <SelectValue placeholder="Selecione um usuário" />
                       </SelectTrigger>
                       <SelectContent>
@@ -257,7 +259,7 @@ export function IPAllowlist() {
               </div>
             </div>
 
-            <Table>
+            <Table caption="IPs da lista de permissao">
               <TableHeader>
                 <TableRow>
                   <TableHead>IP</TableHead>
@@ -298,7 +300,7 @@ export function IPAllowlist() {
                         variant="ghost"
                         size="icon"
                         className="text-destructive hover:text-destructive"
-                        onClick={() => deleteIPMutation.mutate(entry.id)}
+                        onClick={() => deleteIPMutation.mutate(entry.id)} aria-label={'Remover IP da lista'}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
