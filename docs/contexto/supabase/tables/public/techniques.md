@@ -9,8 +9,8 @@
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
 | policies | 2 |
-| realtime (publication) | não |
-| replica identity | default |
+| realtime (publication) | sim |
+| replica identity | full |
 | vem de extensão | não |
 
 
@@ -42,6 +42,7 @@
 |---|---|---|---|
 | public.abc_activities | abc_activities_technique_id_fkey | technique_id | NO ACTION |
 | public.jobs | jobs_technique_id_fkey | technique_id | NO ACTION |
+| public.machine_setting_profiles | machine_setting_profiles_technique_id_fkey | technique_id | NO ACTION |
 | public.machines | machines_technique_id_fkey | technique_id | NO ACTION |
 | public.maintenance_checklists | maintenance_checklists_technique_id_fkey | technique_id | NO ACTION |
 | public.packaging_sla_overrides | packaging_sla_overrides_technique_id_fkey | technique_id | CASCADE |
@@ -74,8 +75,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
-| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| USING | `(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| WITH CHECK | `(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 
 
 ## Triggers
@@ -87,6 +88,6 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

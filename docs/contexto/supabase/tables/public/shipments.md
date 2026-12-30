@@ -7,8 +7,8 @@
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
 | policies | 2 |
-| realtime (publication) | não |
-| replica identity | default |
+| realtime (publication) | sim |
+| replica identity | full |
 | vem de extensão | não |
 
 
@@ -32,15 +32,19 @@
 | 14 | `insurance_cost` | `numeric(10,2)` | sim | `0` |  |  |
 | 15 | `tax_cost` | `numeric(10,2)` | sim | `0` |  |  |
 | 16 | `cost_currency` | `text` | sim | `'BRL'::text` |  |  |
+| 17 | `archived_at` | `timestamp with time zone` | sim |  |  | Quando o envio saiu da lista operacional. NULL = ativo na lista. |
+| 18 | `archived_by` | `uuid` | sim |  |  | Staff que arquivou o envio (F-159). |
 
 
 ## Constraints
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
+| shipments_archived_by_fkey | FOREIGN KEY | `FOREIGN KEY (archived_by) REFERENCES auth.users(id)` | NO ACTION | NO ACTION | sim |
 | shipments_job_id_fkey | FOREIGN KEY | `FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE RESTRICT` | RESTRICT | NO ACTION | sim |
 | shipments_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | shipments_provider_id_fkey | FOREIGN KEY | `FOREIGN KEY (provider_id) REFERENCES shipping_providers(id)` | NO ACTION | NO ACTION | sim |
+| shipments_status_check | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'in_transit'::text, 'delivered'::text, 'returned'::text, 'cancelled'::text]))` |  |  | sim |
 
 
 ## Referenciada por (FKs de outras tabelas)
@@ -56,6 +60,8 @@
 |---|---|---|---|---|---|---|
 | idx_shipments_job_id | btree | job_id | não | sim |  | `CREATE INDEX idx_shipments_job_id ON public.shipments USING btree (job_id)` |
 | idx_shipments_provider_id | btree | provider_id | não | sim |  | `CREATE INDEX idx_shipments_provider_id ON public.shipments USING btree (provider_id)` |
+| shipments_active_created_idx | btree | created_at | não | sim | `(archived_at IS NULL)` | `CREATE INDEX shipments_active_created_idx ON public.shipments USING btree (created_at DESC) WHERE (archived_at IS NULL)` |
+| shipments_job_id_ativa_key | btree | job_id | sim | sim | `(status <> 'cancelled'::text)` | `CREATE UNIQUE INDEX shipments_job_id_ativa_key ON public.shipments USING btree (job_id) WHERE (status <> 'cancelled'::text)` |
 | shipments_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX shipments_pkey ON public.shipments USING btree (id)` |
 
 
@@ -78,8 +84,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))` |
-| WITH CHECK | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))` |
+| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
+| WITH CHECK | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
 
 
 ## Triggers
@@ -95,6 +101,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

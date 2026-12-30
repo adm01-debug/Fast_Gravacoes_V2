@@ -6,9 +6,9 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 3 |
+| policies | 7 |
 | realtime (publication) | sim |
-| replica identity | default |
+| replica identity | full |
 | vem de extensão | não |
 
 
@@ -77,6 +77,26 @@
 
 ## Policies (RLS)
 
+### `Operador conclui tarefas de embalagem`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)` |
+| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)` |
+
+### `Operador le tarefas de embalagem`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)` |
+| WITH CHECK |  |
+
 ### `Operators update their own packaging tasks`
 
 | campo | valor |
@@ -84,8 +104,8 @@
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(app_private.has_role(auth.uid(), 'operator'::app_role) AND ((assigned_to IS NULL) OR (assigned_to = auth.uid())))` |
-| WITH CHECK | `(app_private.has_role(auth.uid(), 'operator'::app_role) AND ((assigned_to IS NULL) OR (assigned_to = auth.uid())))` |
+| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND ((assigned_to IS NULL) OR (assigned_to = ( SELECT auth.uid() AS uid))))` |
+| WITH CHECK | `(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND ((assigned_to IS NULL) OR (assigned_to = ( SELECT auth.uid() AS uid))))` |
 
 ### `Operators view unassigned or own packaging tasks`
 
@@ -94,7 +114,27 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(has_any_active_role() AND ((assigned_to IS NULL) OR (assigned_to = auth.uid())))` |
+| USING | `(has_any_active_role() AND ((assigned_to IS NULL) OR (assigned_to = ( SELECT auth.uid() AS uid))))` |
+| WITH CHECK |  |
+
+### `Staff grava packaging_tasks`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_staff()` |
+| WITH CHECK | `is_staff()` |
+
+### `Staff le packaging_tasks`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_staff()` |
 | WITH CHECK |  |
 
 ### `Staff manage all packaging tasks`
@@ -104,8 +144,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| WITH CHECK | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| WITH CHECK | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 
 
 ## Triggers
@@ -114,6 +154,7 @@
 |---|---|---|---|---|---|
 | trg_audit_packaging_tasks | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.audit_trigger_func |
 | trg_enforce_pkg_checklist | BEFORE | UPDATE | ROW | enabled | public.enforce_packaging_checklist_before_ship |
+| trg_fast_evento_manuseio_concluido | AFTER | UPDATE | ROW | enabled | public.fast_evento_manuseio_concluido |
 | trg_notify_packaging_task_created | AFTER | INSERT | ROW | enabled | public.notify_packaging_task_created |
 | trg_packaging_ready_create_shipment | AFTER | UPDATE | ROW | enabled | public.on_packaging_ready_create_shipment |
 | trg_packaging_tasks_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
@@ -124,6 +165,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

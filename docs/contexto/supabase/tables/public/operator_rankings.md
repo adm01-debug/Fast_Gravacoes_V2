@@ -34,6 +34,7 @@
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | operator_rankings_operator_id_ranking_type_period_start_per_key | UNIQUE | `UNIQUE (operator_id, ranking_type, period_start, period_end)` |  |  | sim |
+| operator_rankings_operator_periodo_key | UNIQUE | `UNIQUE (operator_id, ranking_type, period_start, period_end)` |  |  | sim |
 | operator_rankings_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 
 
@@ -42,6 +43,7 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | operator_rankings_operator_id_ranking_type_period_start_per_key | btree | operator_id, ranking_type, period_start, period_end | sim | sim |  | `CREATE UNIQUE INDEX operator_rankings_operator_id_ranking_type_period_start_per_key ON public.operator_rankings USING btree (operator_id, ranking_type, period_start, period_end)` |
+| operator_rankings_operator_periodo_key | btree | operator_id, ranking_type, period_start, period_end | sim | sim |  | `CREATE UNIQUE INDEX operator_rankings_operator_periodo_key ON public.operator_rankings USING btree (operator_id, ranking_type, period_start, period_end)` |
 | operator_rankings_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX operator_rankings_pkey ON public.operator_rankings USING btree (id)` |
 
 
@@ -77,6 +79,6 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

@@ -6,48 +6,48 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (404)",
-   "src/features (145)",
-   "src/pages (56)"
+   "src/components (446)",
+   "src/features (177)",
+   "src/pages (57)"
   ],
   "hooks": [
-   "src/features (114)",
-   "src/hooks (55)",
-   "src/components (15)"
+   "src/features (142)",
+   "src/hooks (88)",
+   "src/components (14)"
   ],
   "servicos_logica": [
-   "src/lib (42)",
+   "src/lib (75)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (124)",
-   "tests/ (19)",
-   "outro (18)"
+   "co-localizado (*.test) (639)",
+   "outro (23)",
+   "tests/ (22)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (6)",
+   "scripts/ci (13)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
   "docs": [
-   "docs (11)",
+   "docs (12)",
    "(raiz) (10)",
    ".github (1)"
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (90%)",
+  "componentes": "PascalCase (92%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (98%)",
+  "servicos": "camelCase (97%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 20,
+ "barrels_index": 23,
  "extensao_componentes": [
-  ".tsx (624)"
+  ".tsx (697)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat: registra acesso a ficha tecnica e alimenta o contador (#327)",
-   "feat: tela para registrar perdas da OS e alimentar o OEE (#325)",
-   "fix: rotinas internas voltam a executar (URL canônica das functions) (#320)",
-   "fix: cobra parada de Tab so em area rolavel sem foco interno (#326)",
-   "fix: restaura a RPC atomica de pecas perdidas no banco (#322)"
+   "fix(ui): h1 acessivel nos estados de carregamento e erro dos calendarios e do BI (etapa 17) (#1008)",
+   "fix(rls): admin passa a gravar nas 41 tabelas que o front já lhe abria (#948)",
+   "feat(ui): cadastro de OS usa o Stepper compartilhado (A.18.55) (#984)",
+   "fix(ui): barra inferior do tablet nao cobre mais o fim do conteudo (A.18.116) (#989)",
+   "feat(a11y): cabe?alho global antes das barras de a??es na ordem do DOM (A.18.88) (#983)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

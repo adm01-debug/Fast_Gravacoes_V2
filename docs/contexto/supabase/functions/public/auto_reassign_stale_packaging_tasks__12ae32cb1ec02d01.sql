@@ -2,6 +2,7 @@ CREATE OR REPLACE FUNCTION public.auto_reassign_stale_packaging_tasks()
  RETURNS void
  LANGUAGE plpgsql
  SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 BEGIN
   UPDATE public.packaging_tasks
