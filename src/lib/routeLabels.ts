@@ -1,5 +1,3 @@
-import { ROUTE_PATHS } from '@/routes/routePaths';
-
 /**
  * A.18.33: o nome de cada tela estava em dois dicionários independentes —
  * `usePageTitle.ts` (aba do navegador, chave pela rota inteira) e
@@ -23,7 +21,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   '/pending': 'Fila de Espera',
   '/alerts': 'Alertas',
   '/kanban': 'Kanban',
-  [ROUTE_PATHS.newJob]: 'Nova Ordem',
+  '/new-job': 'Nova Ordem',
   '/kpis': 'KPIs',
   '/efficiency': 'Eficiência',
   '/oee': 'OEE',
@@ -33,7 +31,6 @@ export const ROUTE_LABELS: Record<string, string> = {
   '/abc-costing': 'Custeio ABC',
   '/abc': 'Custeio ABC',
   '/tpm': 'TPM',
-  '/manutencao-autonoma': 'Manutenção Autônoma',
   '/logistics': 'Logística',
   '/simulation': 'Simulador de Stress e Webhooks',
   '/status': 'Status do Sistema',
@@ -41,7 +38,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   '/operator': 'Painel do Operador',
   '/operators': 'Operadores',
   '/operator-productivity': 'Produtividade',
-  '/operators/productivity': 'Produtividade',
+  '/operators/productivity': 'Produtividade dos Operadores',
   '/operator-history': 'Histórico do Operador',
   '/machines': 'Máquinas',
   '/machines/compare': 'Comparação de Máquinas',
@@ -54,6 +51,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   '/shift-handover': 'Passagem de Turno',
   '/gamification': 'Gamificação',
   '/notifications': 'Notificações',
+  '/integrations/bitrix24': 'Integração Bitrix24',
   '/settings': 'Configurações',
   '/security': 'Segurança',
   '/admin/telemetria': 'Telemetria',
@@ -97,7 +95,7 @@ const LABELS_POR_SEGMENTO: Record<string, string> = (() => {
     calendar: 'Calendário',
     monthly: 'Mensal',
     integrations: 'Integrações',
-    crm: 'CRM',
+    bitrix24: 'Bitrix24',
     admin: 'Administração',
     compare: 'Comparação',
     telemetria: 'Telemetria',
