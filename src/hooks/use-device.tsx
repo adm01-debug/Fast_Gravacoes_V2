@@ -180,27 +180,7 @@ export function useIsMobile(): boolean {
   return isMobile;
 }
 
-export function useIsTablet(): boolean {
-  const { isTablet } = useDevice();
-  return isTablet;
-}
-
 export function useIsDesktop(): boolean {
   const { isDesktop } = useDevice();
   return isDesktop;
-}
-
-export function useIsTouch(): boolean {
-  const { isTouch } = useDevice();
-  return isTouch;
-}
-
-export function useOrientation(): 'portrait' | 'landscape' {
-  const { orientation } = useDevice();
-  return orientation;
-}
-
-export function usePrefersReducedMotion(): boolean {
-  const { prefersReducedMotion } = useDevice();
-  return prefersReducedMotion;
 }
