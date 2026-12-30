@@ -138,10 +138,6 @@ export function useOperatorDashboardData(dateRange?: DateRange) {
     // Loading states
     isLoading: schedulingData.isLoading || (isOperator && isLoadingAssignments),
 
-    // A.18.82: carimbo "Atualizado as" na tela do operador
-    jobsUpdatedAt: schedulingData.jobsUpdatedAt,
-    isFetchingJobs: schedulingData.isFetchingJobs,
-
     // Helper functions using filtered data (consistent for operators)
     getTechniqueById: schedulingData.getTechniqueById,
     getMachineById: schedulingData.getMachineById,
