@@ -1,5 +1,5 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { parseOrError, pushNotificationPayloadSchema, updateOperatorSchema } from './validation.ts';
+import { createOperatorSchema, parseOrError, pushNotificationPayloadSchema, updateOperatorSchema } from './validation.ts';
 
 // Etapa 065. Antes deste esquema, `update-operator` lia o corpo cru com a unica
 // checagem `if (!operator_id)`: qualquer string chegava ao `.eq('id', ...)` e o
@@ -100,15 +100,14 @@ Deno.test('pushNotificationPayloadSchema tira espaco das pontas e descarta campo
 
 // AT.103: `parseOrError` passou a viver em `validation.ts` (o antigo
 // `_shared/validate.ts` deixou de existir); estes testes travam o contrato de
-// resposta 400 que todos os clientes consomem.
+// resposta das duas versoes: a v2 (422 + code/message/fields), que e o padrao,
+// e a v1 (400 + `{error, details}`), que segue atendida para quem a pedir.
 const CORS = { 'Access-Control-Allow-Origin': '*' };
 
-function corpo(json: string): Request {
-  return new Request('https://exemplo.test/fn', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: json,
-  });
+function corpo(json: string, versao?: '1' | '2'): Request {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (versao) headers['x-contract-version'] = versao;
+  return new Request('https://exemplo.test/fn', { method: 'POST', headers, body: json });
 }
 
 Deno.test('parseOrError devolve os dados quando o corpo e valido', async () => {
@@ -117,25 +116,95 @@ Deno.test('parseOrError devolve os dados quando o corpo e valido', async () => {
   assertEquals(parsed.data?.operator_id, UUID);
 });
 
-Deno.test('parseOrError responde 400 com details e requestId quando o corpo e invalido', async () => {
+Deno.test('parseOrError responde 422 no formato unico quando o corpo e invalido', async () => {
   const parsed = await parseOrError(updateOperatorSchema, corpo(JSON.stringify({ operator_id: 'nao-e-uuid' })), { corsHeaders: CORS, requestId: 'req-1' });
+  assertEquals(parsed.data, null);
+  assertEquals(parsed.response?.status, 422);
+  const body = await parsed.response!.json();
+  assertEquals(body.ok, false);
+  assertEquals(body.error.code, 'VALIDATION_FAILED');
+  const campos = (body.error.fields as Array<{ field: string; code: string }>);
+  // `operator_id` veio fora do formato e `full_name` nem veio: os dois saem
+  // nomeados, com o code de cada um.
+  assertEquals(campos.find((c) => c.field === 'operator_id')?.code, 'invalid_format');
+  assertEquals(campos.find((c) => c.field === 'full_name')?.code, 'required');
+  assertEquals(body.meta.requestId, 'req-1');
+  assertEquals(parsed.response?.headers.get('x-request-id'), 'req-1');
+});
+
+Deno.test('parseOrError ainda responde a v1 com details e requestId para quem a pede', async () => {
+  const parsed = await parseOrError(updateOperatorSchema, corpo(JSON.stringify({ operator_id: 'nao-e-uuid' }), '1'), { corsHeaders: CORS, requestId: 'req-1' });
   assertEquals(parsed.data, null);
   assertEquals(parsed.response?.status, 400);
   const body = await parsed.response!.json();
   assertEquals(body.error, 'Validation failed');
   assertEquals(body.requestId, 'req-1');
-  assertEquals(parsed.response?.headers.get('x-request-id'), 'req-1');
+  // RFC 9745: a v1 sai marcada como a caminho da saida.
+  assertEquals(parsed.response?.headers.get('Deprecation'), 'true');
 });
 
-Deno.test('parseOrError responde 400 quando o JSON e malformado', async () => {
-  const parsed = await parseOrError(updateOperatorSchema, corpo('{quebrado'), { corsHeaders: CORS });
-  assertEquals(parsed.response?.status, 400);
-  const body = await parsed.response!.json();
-  assertEquals(body.error, 'Invalid JSON payload');
+Deno.test('parseOrError responde 400 quando o JSON e malformado, nas duas versoes', async () => {
+  // Corpo que nem e JSON nao e falha de validacao de campo: continua 400 (e
+  // nao 422) mesmo na v2, so que no envelope dela.
+  const v2 = await parseOrError(updateOperatorSchema, corpo('{quebrado'), { corsHeaders: CORS });
+  assertEquals(v2.response?.status, 400);
+  assertEquals((await v2.response!.json()).error.code, 'INVALID_JSON');
+
+  const v1 = await parseOrError(updateOperatorSchema, corpo('{quebrado', '1'), { corsHeaders: CORS });
+  assertEquals(v1.response?.status, 400);
+  assertEquals((await v1.response!.json()).error, 'Invalid JSON payload');
 });
 
 Deno.test('parseOrError aceita objeto ja parseado', async () => {
   const parsed = await parseOrError(updateOperatorSchema, { operator_id: UUID, full_name: 'Ana' }, { corsHeaders: CORS });
   assertEquals(parsed.response, null);
   assertEquals(parsed.data?.operator_id, UUID);
+});
+
+// A.17.46 — antes, create-operator so checava "campo vazio": objeto no lugar do
+// email virava "[object Object]" na regex e numero no lugar da senha passava
+// pelo `password.length >= 8` porque `undefined >= 8` e false (ia adiante).
+
+const OPERADOR = {
+  email: 'maria@promobrindes.com.br',
+  password: 'SenhaForte1',
+  full_name: 'Maria Souza',
+};
+
+Deno.test('createOperatorSchema aceita o corpo que a tela de criacao envia', () => {
+  const r = createOperatorSchema.safeParse({ ...OPERADOR, phone: '(11) 99999-0000' });
+  assertEquals(r.success, true);
+});
+
+Deno.test('createOperatorSchema recusa tipos que nao sejam string', () => {
+  for (const corpo of [
+    { ...OPERADOR, email: { toString: () => 'x@y.z' } },
+    { ...OPERADOR, email: ['maria@promobrindes.com.br'] },
+    { ...OPERADOR, password: 12345678 },
+    { ...OPERADOR, password: null },
+    { ...OPERADOR, full_name: 42 },
+    { ...OPERADOR, phone: 11999990000 },
+  ]) {
+    assertEquals(createOperatorSchema.safeParse(corpo).success, false, JSON.stringify(corpo));
+  }
+});
+
+Deno.test('createOperatorSchema aplica a politica de senha do app', () => {
+  for (const senha of ['Abc123', 'abcdefg1', 'ABCDEFG1', 'Abcdefgh', 'a'.repeat(73)]) {
+    assertEquals(createOperatorSchema.safeParse({ ...OPERADOR, password: senha }).success, false, senha);
+  }
+  const ok = createOperatorSchema.safeParse({ ...OPERADOR, password: 'Abcdefg1' });
+  assertEquals(ok.success, true);
+});
+
+Deno.test('createOperatorSchema recusa email e nome fora do formato', () => {
+  for (const corpo of [
+    { ...OPERADOR, email: 'maria' },
+    { ...OPERADOR, email: 'maria@' },
+    { ...OPERADOR, email: `${'a'.repeat(250)}@x.com` },
+    { ...OPERADOR, full_name: '   ' },
+    { ...OPERADOR, full_name: 'a'.repeat(121) },
+  ]) {
+    assertEquals(createOperatorSchema.safeParse(corpo).success, false, JSON.stringify(corpo).slice(0, 60));
+  }
 });
