@@ -81,8 +81,10 @@ export default function DigitalTwin() {
           <div>
             <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3">
               <Cpu className="h-8 w-8 text-primary motion-safe:animate-pulse" />
-              Gêmeo Digital (IA Quântica)
+              Gêmeo Digital
             </h1>
+            {/* A.18.12: "(IA Quântica)" saiu do titulo — o menu chama a tela
+                de "Digital Twin" e o titulo agora usa o mesmo nome. */}
             <p className="text-muted-foreground mt-1 font-medium italic">Simulação de Hiper-Performance e Orquestração Global Autônoma</p>
           </div>
           <div className="flex flex-wrap gap-2">

@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { TableScroll } from "@/components/ui/table-scroll";
 
 interface TelemetryRow {
   id: string;
@@ -180,48 +181,6 @@ export default function AdminTelemetriaPage() {
         throw error;
       }
       return (data as unknown as PerformanceTrace[]) || [];
-    },
-    enabled: activeTab === "performance",
-  });
-
-  // Etapa 075 (UI-17): o bloco de Web Vitals mostrava valores fixos e dizia
-  // que eram amostras reais. Agora le a media das amostras gravadas por
-  // `main.tsx` em `telemetry_traces` (service_name 'web-vitals').
-  const { data: vitalAverages } = useQuery({
-    queryKey: ["web-vitals-averages", timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()],
-    queryFn: async () => {
-      const { from, to } = getTimeThreshold();
-      const { data, error } = await supabase
-        .from("telemetry_traces")
-        .select("name, duration_ms")
-        .eq("service_name", "web-vitals")
-        .gte("created_at", from)
-        .lte("created_at", to)
-        .limit(1000);
-
-      if (error) {
-        logger.error('Falha ao buscar Web Vitals', error, 'AdminTelemetria');
-        throw error;
-      }
-
-      const acc = new Map<string, { sum: number; count: number }>();
-      for (const row of (data ?? []) as { name: string; duration_ms: number }[]) {
-        const vital = row.name.replace('web-vital:', '');
-        const prev = acc.get(vital) ?? { sum: 0, count: 0 };
-        acc.set(vital, { sum: prev.sum + Number(row.duration_ms), count: prev.count + 1 });
-      }
-
-      const average = (vital: string): number | null => {
-        const entry = acc.get(vital);
-        return entry && entry.count > 0 ? entry.sum / entry.count : null;
-      };
-
-      return {
-        LCP: average('LCP'),
-        FID: average('FID'),
-        CLS: average('CLS'),
-        samples: [...acc.values()].reduce((total, entry) => total + entry.count, 0),
-      };
     },
     enabled: activeTab === "performance",
   });
@@ -431,6 +390,7 @@ export default function AdminTelemetriaPage() {
               </CardHeader>
               <CardContent>
                 <ScrollArea className="h-[400px]">
+                  <TableScroll>
                   <table className="w-full text-xs">
                     <thead className="bg-muted sticky top-0 z-10">
                       <tr>
@@ -442,15 +402,6 @@ export default function AdminTelemetriaPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y">
-                      {/* Etapa 110 (UI-23): sem trace no filtro a tabela mostrava
-                          so o cabecalho, sem distinguir de falha de leitura. */}
-                      {queryRows.length === 0 && (
-                        <tr>
-                          <td colSpan={5} className="py-8 px-3 text-center text-muted-foreground">
-                            Nenhum registro de telemetria neste período e filtro.
-                          </td>
-                        </tr>
-                      )}
                       {queryRows.map((r) => (
                         <tr key={r.id} className="hover:bg-muted/30 transition-colors">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">{format(new Date(r.created_at), 'HH:mm:ss')}</td>
@@ -475,6 +426,7 @@ export default function AdminTelemetriaPage() {
                       ))}
                     </tbody>
                   </table>
+                  </TableScroll>
                 </ScrollArea>
               </CardContent>
             </Card>
@@ -516,7 +468,7 @@ export default function AdminTelemetriaPage() {
                                 <div className="space-y-1">
                                   <div className="flex items-center gap-2">
                                     <span className="font-bold text-sm">{p.name}</span>
-                                    <Badge variant="outline" className="text-[9px] uppercase tracking-tighter">
+                                    <Badge variant="outline" className="text-[11px] uppercase tracking-tighter">
                                       {attrStr(p.attributes, 'type', 'trace')}
                                     </Badge>
                                   </div>
@@ -592,30 +544,6 @@ export default function AdminTelemetriaPage() {
                         Nenhum traço de performance no período selecionado.
                       </p>
                     )}
-                    <div className="border-t border-primary/10 my-2" />
-                    <div className="flex justify-between items-center border-b border-primary/10 pb-2">
-                      <span className="text-sm">LCP (Largest Contentful Paint)</span>
-                      <span className="font-bold text-green-500">
-                        {vitalAverages?.LCP != null ? `${(vitalAverages.LCP / 1000).toFixed(1)}s` : "-"}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center border-b border-primary/10 pb-2">
-                      <span className="text-sm">FID (First Input Delay)</span>
-                      <span className="font-bold text-green-500">
-                        {vitalAverages?.FID != null ? `${vitalAverages.FID.toFixed(0)}ms` : "-"}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center border-b border-primary/10 pb-2">
-                      <span className="text-sm">CLS (Cumulative Layout Shift)</span>
-                      <span className="font-bold text-green-500">
-                        {vitalAverages?.CLS != null ? vitalAverages.CLS.toFixed(2) : "-"}
-                      </span>
-                    </div>
-                    <p className="text-[10px] text-muted-foreground leading-tight pt-2">
-                      {vitalAverages && vitalAverages.samples > 0
-                        ? `Média de ${vitalAverages.samples} amostra(s) real(is) coletada(s) neste período.`
-                        : "Nenhuma amostra real coletada neste período."}
-                    </p>
                   </CardContent>
                 </Card>
               </div>
@@ -654,7 +582,7 @@ export default function AdminTelemetriaPage() {
                                 </p>
                               </div>
                             </div>
-                            <Badge variant="outline" className="text-[9px] bg-background">
+                            <Badge variant="outline" className="text-[11px] bg-background">
                               {attrStr(err.metadata, 'level', 'error')}
                             </Badge>
                           </div>

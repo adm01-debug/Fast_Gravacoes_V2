@@ -16,6 +16,7 @@ interface State {
 }
 
 export class GlobalErrorBoundary extends Component<Props, State> {
+  public static readonly displayName = 'GlobalErrorBoundary';
   public state: State = {
     hasError: false,
     error: null
@@ -40,6 +41,12 @@ export class GlobalErrorBoundary extends Component<Props, State> {
         error: appError,
         componentStack: errorInfo.componentStack
       });
+    });
+    // Etapa 210 (OBS-01): a biblioteca de monitoramento estava inicializada mas
+    // nenhum ponto do app a chamava, entao nenhuma excecao saia daqui. Vai o
+    // erro e o trecho de componente — sem formulario nem identificador de pessoa.
+    import('@/lib/errorMonitoring').then(({ captureException }) => {
+      captureException(error, { boundary: 'GlobalErrorBoundary', componentStack: errorInfo.componentStack });
     });
   }
 
@@ -108,7 +115,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
                   className="flex items-center gap-2 h-11 font-bold uppercase tracking-widest text-[10px] shadow-glow-primary"
                 >
                   <RefreshCw className="h-4 w-4" />
-                  Recarregar
+                  Tentar novamente
                 </Button>
               </div>
 

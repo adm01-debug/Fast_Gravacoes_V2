@@ -15,6 +15,7 @@ interface State {
 }
 
 export class AuthErrorBoundary extends Component<Props, State> {
+  public static readonly displayName = 'AuthErrorBoundary';
   public state: State = {
     hasError: false,
     error: null
@@ -31,6 +32,11 @@ export class AuthErrorBoundary extends Component<Props, State> {
       componentStack: errorInfo.componentStack,
     });
     this.logErrorToSupabase(error, errorInfo);
+
+    // Etapa 210 (OBS-01): a tela de login nao chegava a nenhum envio externo.
+    import('@/lib/errorMonitoring').then(({ captureException }) => {
+      captureException(error, { boundary: 'AuthErrorBoundary', componentStack: errorInfo.componentStack });
+    });
   }
 
   private async logErrorToSupabase(error: Error, errorInfo: ErrorInfo) {

@@ -19,6 +19,7 @@ import { useUpdateJobStatus, DbJob } from '@/features/jobs';
 import { notifyStatusChange } from '@/features/notifications';
 import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
 import { useAuth } from '@/features/auth';
+import { useBreadcrumbLabel } from '@/contexts/BreadcrumbContext';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { ProductionRegistrationModal } from '@/components/operator/ProductionRegistrationModal';
 import { PreProductionChecklistModal } from '@/components/operator/PreProductionChecklistModal';
@@ -35,6 +36,7 @@ import { User, Play, Pause, Package, Eye, EyeOff, Timer, ArrowRightLeft, Gauge, 
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { Card, CardContent } from '@/components/ui/card';
 import { AnimatePresence, motion } from 'framer-motion';
+import { tecladoDeAcao } from '@/lib/tecladoDeAcao';
 
 export default function OperatorView() {
   const navigate = useNavigate();
@@ -48,9 +50,16 @@ export default function OperatorView() {
   const [isChecklistOpen, setIsChecklistOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
 
-  const { jobs, machines, isLoading, error: dashboardError, refetchAll, getTechniqueById, getMachineById, assignedMachineIds } = useOperatorDashboardData();
+  const { jobs, machines, isLoading, error: dashboardError, refetchAll, getTechniqueById, getMachineById, assignedMachineIds, jobsUpdatedAt, isFetchingJobs } = useOperatorDashboardData();
   const updateStatus = useUpdateJobStatus();
   const { isOnline, cacheData } = useOfflineSyncContext();
+  // A.18.34: o breadcrumb passa a mostrar de quem é o painel em vez de só
+  // "Visão Operador".
+  useBreadcrumbLabel(
+    user?.user_metadata?.full_name || user?.email
+      ? `Painel de ${user.user_metadata?.full_name || user.email}`
+      : null
+  );
 
   useEffect(() => {
     if (selectedMachine === '_default' && assignedMachineIds && assignedMachineIds.length > 0) {
@@ -137,7 +146,15 @@ export default function OperatorView() {
         <div className="flex flex-col gap-4">
           <div>
             <h1 className="text-display"><span className="gradient-text">Visão do Operador</span></h1>
-                        <p className="text-muted-foreground text-sm">Gerencie suas produções</p>
+                        <p className="text-muted-foreground text-sm">Gerencie suas produções
+                          {/* A.18.82: operador no chao de fabrica precisa saber ha quanto tempo o dado nao atualiza */}
+                          {jobsUpdatedAt ? (
+                            <span className="ml-2 text-xs text-muted-foreground/80">
+                              • Atualizado às {new Date(jobsUpdatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                              {isFetchingJobs ? ' (atualizando...)' : ''}
+                            </span>
+                          ) : null}
+                        </p>
             <DesktopOnly>
               <p className="text-xs text-muted-foreground mt-1">Dica: puxe a tela para baixo para atualizar os dados.</p>
             </DesktopOnly>
@@ -182,7 +199,7 @@ export default function OperatorView() {
                   return (
                     <motion.div key={job.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
                       <SwipeActions rightActions={[{ id: 'resume', icon: <Play className="h-5 w-5" />, label: 'Retomar', color: 'hsl(0, 0%, 100%)', bgColor: 'hsl(var(--primary))', onAction: () => handleStartProduction(job) }]}>
-                        <Card className="glass-card border-warning/30 cursor-pointer hover:border-warning/50 transition-colors" onClick={() => handleJobClick(job)}>
+                        <Card className="glass-card border-warning/30 cursor-pointer hover:border-warning/50 transition-colors" onClick={() => handleJobClick(job)} {...tecladoDeAcao(() => handleJobClick(job))} aria-label={`Abrir detalhes do trabalho ${job.client} - ${job.product}`}>
                           <CardContent className="pt-4">
                             <div className="flex items-center justify-between mb-2"><p className="font-medium">{job.client}</p><Badge variant="outline" className="border-warning/50 text-warning">Pausado</Badge></div>
                             <p className="text-sm text-muted-foreground mb-1">{job.product}</p>
