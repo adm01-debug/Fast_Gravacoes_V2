@@ -1,5 +1,5 @@
-import { useOperatorGoals, calculateGoalProgress, GOAL_TYPE_LABELS } from '@/features/production';
-import { useOperatorEvolution } from '@/features/production';
+import { useOperatorGoals, calculateGoalProgress, GOAL_TYPE_LABELS } from '@/hooks/useOperatorGoals';
+import { useOperatorEvolution } from '@/hooks/useOperatorEvolution';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
@@ -27,25 +27,23 @@ export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
 
       // Calculate current value based on goal type for the period
       switch (goal.goal_type) {
-        case 'efficiency': {
+        case 'efficiency':
           const activeDays = operatorStats.dailyData.filter(d => d.jobsCompleted > 0);
           currentValue = activeDays.length > 0
             ? activeDays.reduce((sum, d) => sum + d.efficiencyScore, 0) / activeDays.length
             : 0;
           break;
-        }
         case 'jobs_completed':
           currentValue = operatorStats.dailyData.reduce((sum, d) => sum + d.jobsCompleted, 0);
           break;
         case 'pieces_produced':
           currentValue = operatorStats.dailyData.reduce((sum, d) => sum + d.piecesProduced, 0);
           break;
-        case 'loss_rate': {
+        case 'loss_rate':
           const totalProduced = operatorStats.dailyData.reduce((sum, d) => sum + d.piecesProduced, 0);
           const totalLost = operatorStats.dailyData.reduce((sum, d) => sum + d.piecesLost, 0);
           currentValue = totalProduced > 0 ? (totalLost / (totalProduced + totalLost)) * 100 : 0;
           break;
-        }
       }
 
       return calculateGoalProgress(goal, currentValue);
@@ -117,7 +115,7 @@ export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
                   </div>
                 </div>
                 {goal.is_achieved && (
-                  <Badge variant="success" className="h-5 px-1.5 text-[11px] uppercase tracking-wider">
+                  <Badge variant="success" className="h-5 px-1.5 text-[9px] uppercase tracking-wider">
                     Alcançada
                   </Badge>
                 )}
