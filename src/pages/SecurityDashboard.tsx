@@ -1,9 +1,8 @@
 import { useAuth } from '@/contexts/AuthContext';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { 
   Shield, 
   ShieldCheck, 
@@ -16,9 +15,7 @@ import {
   Smartphone,
   Key,
   Bell,
-  LayoutDashboard,
-  Globe,
-  Command
+  LayoutDashboard
 } from 'lucide-react';
 import { useBlockedIPs, useRateLimitLogs, useSecurityEvents } from '@/hooks/useRateLimitLogs';
 import { BlockedIPsPanel } from '@/components/security/BlockedIPsPanel';
@@ -27,7 +24,6 @@ import { SecurityEventsLog } from '@/components/security/SecurityEventsLog';
 import { PermissionMatrix } from '@/components/security/PermissionMatrix';
 import { PermissionManager } from '@/components/security/PermissionManager';
 import { MFASettings } from '@/components/security/MFASettings';
-import { GeoBlockingSettings } from '@/components/security/GeoBlockingSettings';
 import { IPAllowlist } from '@/components/settings/IPAllowlist';
 import { LoginAuditLog } from '@/components/settings/LoginAuditLog';
 import { SecurityOverviewCard } from '@/components/security/SecurityOverviewCard';
@@ -37,11 +33,8 @@ import { PushNotificationSettings } from '@/components/security/PushNotification
 import { PasskeySettings } from '@/components/security/PasskeySettings';
 import { useMFA } from '@/hooks/useMFA';
 import { useUserDevices } from '@/hooks/useUserDevices';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
 
 export default function SecurityDashboard() {
-  const navigate = useNavigate();
   const { isCoordinator, isManager } = useAuth();
   const { data: blockedIPs } = useBlockedIPs();
   const { data: rateLimitLogs } = useRateLimitLogs(100);
@@ -63,32 +56,15 @@ export default function SecurityDashboard() {
 
   return (
     <div className="container mx-auto py-6 space-y-6">
-      <Breadcrumbs />
-      
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-              <Shield className="h-8 w-8" />
-              Painel de Segurança Unificado
-            </h1>
-            <FavoriteButton 
-              path="/security" 
-              name="Segurança" 
-            />
-          </div>
-          <p className="text-muted-foreground">
-            Visão completa de todas as configurações de segurança do sistema
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <VoiceButton />
-          <FavoritesDropdown onNavigate={(url) => navigate(url)} />
-          <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
-            <Command className="h-3 w-3" />K para buscar
-          </Badge>
-        </div>
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+          <Shield className="h-8 w-8" />
+          Painel de Segurança Unificado
+        </h1>
+        <p className="text-muted-foreground">
+          Visão completa de todas as configurações de segurança do sistema
+        </p>
       </div>
 
       {/* Stats */}
@@ -155,7 +131,7 @@ export default function SecurityDashboard() {
 
       {/* Main Content */}
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="grid grid-cols-10 w-full">
+        <TabsList className="grid grid-cols-9 w-full">
           <TabsTrigger value="overview" className="gap-2">
             <LayoutDashboard className="h-4 w-4" />
             <span className="hidden md:inline">Visão Geral</span>
@@ -179,10 +155,6 @@ export default function SecurityDashboard() {
           <TabsTrigger value="blocked" className="gap-2">
             <ShieldAlert className="h-4 w-4" />
             <span className="hidden md:inline">IPs</span>
-          </TabsTrigger>
-          <TabsTrigger value="geo" className="gap-2">
-            <Globe className="h-4 w-4" />
-            <span className="hidden md:inline">Geo</span>
           </TabsTrigger>
           <TabsTrigger value="ratelimit" className="gap-2">
             <Settings className="h-4 w-4" />
@@ -232,10 +204,6 @@ export default function SecurityDashboard() {
             <BlockedIPsPanel />
             <IPAllowlist />
           </div>
-        </TabsContent>
-
-        <TabsContent value="geo">
-          <GeoBlockingSettings />
         </TabsContent>
 
         <TabsContent value="ratelimit">
