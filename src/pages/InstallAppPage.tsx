@@ -112,7 +112,9 @@ const InstallAppPage = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Mobile Header with back navigation */}
-      <MobileHeader title="Instalar App" showBack={true} />
+      {/* A.18.30: esta tela tambem abre por link direto; sem entrada interna
+          o Voltar levava para fora do app em vez da home. */}
+      <MobileHeader title="Instalar App" showBack={true} backTo="/" />
       <MobileHeaderSpacer />
 
       <div className="p-4 md:p-8">

@@ -84,6 +84,37 @@ function requireEnv(name) {
   return value;
 }
 
+// Erros de trigger/constraint do Postgres. 42703 = coluna inexistente, P0001 =
+// RAISE de funcao, 23514 = CHECK, 42501 = RLS. Para a etapa 252 o que importa e
+// 42703: era o erro exato dos gatilhos de auditoria de OS (old_values/
+// new_values no lugar de old_data/new_data) e o que o banco devolve se a
+// funcao voltar a apontar para coluna inexistente.
+const ERROS_DE_TRIGGER = new Set(['42703', 'P0001', '23514']);
+
+/**
+ * Interpreta o resultado da sonda de gatilho de auditoria de OS (etapa 252).
+ *
+ * A sonda chama `verify_audit_chain` — RPC ja autorizada ao operador — e o que
+ * se checa aqui e o codigo de erro. `null` de codigo com dados = passo.
+ * 42703/P0001/23514 = funcao de trigger quebrada: falha com a causa dita.
+ * Qualquer outro erro e inconclusivo (rede, schema cache) e nao pode passar
+ * como verde: gate vermelho e melhor que gate mentiroso.
+ */
+export function classifyAuditTriggerProbe(error) {
+  if (!error) return { ok: true };
+  if (ERROS_DE_TRIGGER.has(error.code)) {
+    return { ok: false, fatal: true, reason: `${error.code}: ${error.message}` };
+  }
+  // 42501 aqui não é gatilho quebrado: `verify_audit_chain` roda como
+  // SECURITY DEFINER e checa o papel do chamador (coordinator/manager) contra
+  // auth.uid(). Operador não tem o papel, então a função recusa antes de ler
+  // qualquer coisa — é o comportamento desenhado, não regressão.
+  if (error.code === '42501') {
+    return { ok: false, fatal: false, semPapel: true, reason: '42501: o chamador não tem papel de coordenação/gerência' };
+  }
+  return { ok: false, fatal: false, reason: `codigo ${error.code ?? 'desconhecido'}: ${error.message}` };
+}
+
 const supabaseUrl = requireEnv('VITE_SUPABASE_URL');
 const supabaseKey = requireEnv('VITE_SUPABASE_PUBLISHABLE_KEY');
 const operatorEmail = requireEnv('E2E_OPERATOR_EMAIL');
@@ -157,6 +188,61 @@ async function main() {
   if (authData.user.id === foreignUserId) {
     console.error('\n# RLS regression: fixture FOREIGN_USER_ID coincide com o próprio operador E2E — atualize RLS_FOREIGN_USER_ID no secret/CI.');
     process.exit(1);
+  }
+
+  // Etapa 252: os gatilhos de auditoria de OS gravavam em `old_values`/
+  // `new_values` (nomes que nao existem em `audit_log`) e todo UPDATE de
+  // status falhava com 42703. A sonda usa `verify_audit_chain`, RPC que o
+  // operador ja pode chamar e que le o resultado das funcoes de trigger:
+  // se alguma voltar a apontar para coluna inexistente, o banco responde
+  // 42703 e este passo fica vermelho na PR — antes de o operador reclamar.
+  // O argumento vai explicito: o banco de producao conviveu com DUAS
+  // sobrecargas (`verify_audit_chain()` e `verify_audit_chain(integer)`), e o
+  // PostgREST respondia PGRST203 ("could not choose the best candidate") sem
+  // passar nenhuma delas. Mandar `_limit` escolhe a assinatura com parametro,
+  // que e a que recebe o GRANT da migration de correcao dos gatilhos.
+  //
+  // A funcao e SECURITY DEFINER e exige papel de coordinator/manager (a rota
+  // /audit, unico consumidor, tambem e restrita a esses papeis). O operador
+  // E2E autentica justamente para provar que a RLS o barra — ele nao serve
+  // como chamador desta sonda. Por isso ela roda com
+  // `RLS_AUDITOR_EMAIL`/`RLS_AUDITOR_PASSWORD` quando esses secrets existem;
+  // sem eles a sonda e declarada como nao executada, nunca como verde.
+  const auditorEmail = process.env.RLS_AUDITOR_EMAIL;
+  const auditorPassword = process.env.RLS_AUDITOR_PASSWORD;
+  let auditProbe = { ok: true, skipped: true };
+  if (auditorEmail && auditorPassword) {
+    const auditor = createClient(supabaseUrl, supabaseKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const auditorAuth = await signInWithRetry(() => auditor.auth.signInWithPassword({
+      email: auditorEmail,
+      password: auditorPassword,
+    }));
+    if (!auditorAuth) {
+      console.error('\n# RLS regression: inconclusivo — o auditor configurado em RLS_AUDITOR_EMAIL não autenticou.');
+      process.exit(1);
+    }
+    const { error: auditProbeError } = await auditor.rpc('verify_audit_chain', { _limit: 1000 });
+    auditProbe = classifyAuditTriggerProbe(auditProbeError);
+    await auditor.auth.signOut({ scope: 'local' });
+  }
+  if (!auditProbe.ok) {
+    if (auditProbe.fatal) {
+      console.error(`\n# ❌ Auditoria de OS: FALHOU — funcao de trigger quebrada (${auditProbe.reason}).`);
+      console.error('# Foi assim que o fluxo central quebrou: gatilho de `jobs.status` gravando em coluna inexistente. Veja supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql.');
+      await supabase.auth.signOut({ scope: 'local' });
+      process.exit(1);
+    }
+    console.error(`\n# RLS regression: inconclusivo na sonda de auditoria (${auditProbe.reason}).`);
+    console.error('# Erro de rede ou de schema cache nao prova que os gatilhos estao bons; o gate falha fechado.');
+    await supabase.auth.signOut({ scope: 'local' });
+    process.exit(1);
+  }
+  if (auditProbe.skipped) {
+    console.log('# Auditoria de OS: sonda nao executada (sem RLS_AUDITOR_EMAIL/RLS_AUDITOR_PASSWORD nos secrets). A RLS de technical_conversations segue verificada abaixo.');
+  } else {
+    console.log('✅ Auditoria de OS: verify_audit_chain respondeu sem erro de gatilho.');
   }
 
   const { error: insertError } = await supabase.from('technical_conversations').insert({
