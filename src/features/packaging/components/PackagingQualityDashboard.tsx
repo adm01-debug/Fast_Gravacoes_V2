@@ -5,7 +5,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { usePackagingQuality } from '../hooks/usePackagingQuality';
 import { PackagingSlaHeatmap } from './PackagingSlaHeatmap';
 import { PackagingDelayParetoCard } from './PackagingDelayParetoCard';
-import { formatarNumero } from '@/lib/format';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -37,7 +36,7 @@ export function PackagingQualityDashboard() {
     );
   }
 
-  const rejectionPct = formatarNumero(data.rejectionRate * 100, 2);
+  const rejectionPct = (data.rejectionRate * 100).toFixed(2);
 
   return (
     <div className="space-y-4">
@@ -90,7 +89,6 @@ export function PackagingQualityDashboard() {
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
               <table className="w-full text-[10px]">
-                <caption className="sr-only">Pareto de defeitos</caption>
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Defeito</th><th scope="col" className="py-1 text-right">Ocorrências</th><th scope="col" className="py-1 text-right">Acumulado (%)</th></tr>
                 </thead>
@@ -138,7 +136,6 @@ export function PackagingQualityDashboard() {
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
               <table className="w-full text-[10px]">
-                <caption className="sr-only">Recebidas e rejeitadas por data</caption>
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Recebidas</th><th scope="col" className="py-1 text-right">Rejeitadas</th></tr>
                 </thead>

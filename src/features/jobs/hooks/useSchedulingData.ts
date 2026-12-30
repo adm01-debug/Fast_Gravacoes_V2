@@ -1,11 +1,11 @@
-import { useQueries } from '@tanstack/react-query';
+import { useQueryClient, useQueries } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useMemo, useCallback } from 'react';
 import { differenceInMinutes } from 'date-fns';
 import { type Job as DbJob } from '../services/jobsService';
 import { type Technique as DbTechnique } from '../services/techniquesService';
 import { type Machine as DbMachine } from '../../production/services/machinesService';
-import { AUTO_REFRESH_INTERVAL_MS, QUERY_KEYS, STALE_TIMES, calculateRetryDelay, intervaloAuto } from '@/lib/queryConfig';
+import { QUERY_KEYS, STALE_TIMES, calculateRetryDelay } from '@/lib/queryConfig';
 import { createAppError } from '@/lib/errorHandling';
 import { formatDateOnly } from '@/lib/dateUtils';
 import { jobsService } from '../services/jobsService';
@@ -34,7 +34,8 @@ const SCHEDULING_ERROR_CONTEXT = {
  * Includes automatic retry on connection failures and specific error handling.
  */
 export function useSchedulingData() {
-    const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
 
   // Using useQueries for parallel data fetching
@@ -87,10 +88,6 @@ export function useSchedulingData() {
         },
         enabled: isAuthenticated,
         staleTime: STALE_TIMES.DYNAMIC,
-        // Cadencia propria das telas de operacao (Kanban, operador, fila): o
-        // QueryClient nao poe mais toda consulta do app em poll. Vale so para a
-        // lista de OS — perfis, tecnicas e maquinas sao cadastro.
-        refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
         ...RETRY_CONFIG,
       },
     ],
