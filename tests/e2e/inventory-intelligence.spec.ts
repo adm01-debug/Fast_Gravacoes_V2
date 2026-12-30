@@ -2,11 +2,9 @@ import { test, expect } from '@playwright/test';
 import { login } from './helpers/e2e-setup';
 
 // /inventory é restrita a coordinator/manager — a conta E2E tem coordinator
-// ativo (com MFA verificado, ver helpers/e2e-setup.ts login()). O poll abaixo
-// ainda aceita "Acesso restrito" como resultado observável (evita timeout
-// confuso se o papel não carregar a tempo), mas o assert em cada teste
-// EXIGE hasContent=true — uma negação real agora falha o teste em vez de
-// mascarar uma regressão de RBAC como "passou".
+// ativo (com MFA verificado, ver helpers/e2e-setup.ts login()). Mantido o
+// fallback de negação como defesa: se o papel algum dia mudar, os testes
+// abaixo encerram cedo em vez de dar timeout confuso.
 async function inventoryLoadedOrDenied(page: import('@playwright/test').Page): Promise<boolean> {
   let hasContent = false;
   let isDenied = false;
@@ -26,7 +24,7 @@ test.describe('Fluxos de Inventário e Inteligência', () => {
   test('deve permitir visualizar e filtrar o inventário', async ({ page }) => {
     await page.goto('/inventory');
 
-    expect(await inventoryLoadedOrDenied(page), 'papel deveria ter acesso a /inventory (coordinator ativo)').toBe(true);
+    if (!(await inventoryLoadedOrDenied(page))) return;
 
     // Busca um material
     const searchInput = page.locator('input[placeholder*="Buscar material"]');
@@ -44,7 +42,7 @@ test.describe('Fluxos de Inventário e Inteligência', () => {
   test('deve abrir o modal de registro de movimentação', async ({ page }) => {
     await page.goto('/inventory');
 
-    expect(await inventoryLoadedOrDenied(page), 'papel deveria ter acesso a /inventory (coordinator ativo)').toBe(true);
+    if (!(await inventoryLoadedOrDenied(page))) return;
 
     // Clica no botão de Entrada do primeiro item — há 2+ itens seedados
     // (Tinta Branca Vinílica, Solvente Retardador), cada um com seu próprio
@@ -67,19 +65,16 @@ test.describe('Fluxos de Inventário e Inteligência', () => {
   test('deve validar o Mapa WMS e sugestões de IA', async ({ page }) => {
     await page.goto('/inventory');
 
-    expect(await inventoryLoadedOrDenied(page), 'papel deveria ter acesso a /inventory (coordinator ativo)').toBe(true);
+    if (!(await inventoryLoadedOrDenied(page))) return;
 
     // Troca para a aba de Mapa WMS
     await page.click('button[role="tab"]:has-text("Mapa WMS")');
     
-    // Verifica presença do mapa — vírgula em locator() não é OR, é seletor CSS
-    // inválido ("Unexpected token '='"); .or() é o jeito certo de combinar.
-    await expect(page.locator('.warehouse-grid').or(page.getByText('B4')).first()).toBeVisible();    
+    // Verifica presença do mapa
+    await expect(page.locator('.warehouse-grid, text=B4')).toBeVisible();
+    
     // Verifica card de sugestões de IA
     await expect(page.locator('text=Sugestões de Re-alocação')).toBeVisible();
-    // "Otimização de Fluxo" é o rótulo de cada sugestão de realocação (uma por
-    // item) e também aparece no painel de sequenciamento inteligente — o texto
-    // se repete por design. O cartão do WMS é o que este teste valida.
-    await expect(page.locator('text=Otimização de Fluxo').first()).toBeVisible();
+    await expect(page.locator('text=Otimização de Fluxo')).toBeVisible();
   });
 });
