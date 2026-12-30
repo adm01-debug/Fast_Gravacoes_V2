@@ -5,9 +5,9 @@ import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, Package, XCircle, Zap, Target } from 'lucide-react';
-import { OperatorProductivityMetrics } from '@/features/production';
+import { OperatorProductivityMetrics } from '@/hooks/useOperatorProductivity';
 import { OperatorGoalsCard } from '@/components/operators/OperatorGoalsCard';
-import { useOperatorGoals } from '@/features/production';
+import { useOperatorGoals } from '@/hooks/useOperatorGoals';
 
 interface OperatorProductivityCardProps {
   operator: OperatorProductivityMetrics;
