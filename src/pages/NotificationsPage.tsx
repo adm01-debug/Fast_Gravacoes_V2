@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -91,18 +92,34 @@ const NotificationsPage = () => {
     queryClient.invalidateQueries({ queryKey: [key] });
   }, [queryClient, playSound, isSoundEnabled]);
 
-  useEffect(() => {
-    if (!userId) return;
-    const channel = supabase.channel(`notifications-page-realtime-${userId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'maintenance_alerts' }, () => handleNewNotification('maintenance'))
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'machine_predictions' }, () => handleNewNotification('prediction'))
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'daily_summaries' }, () => handleNewNotification('summary'))
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'push_notifications', filter: `user_id=eq.${userId}` }, () => handleNewNotification('personal'))
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'maintenance_alerts' }, () => queryClient.invalidateQueries({ queryKey: ['maintenance-alerts-history'] }))
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'machine_predictions' }, () => queryClient.invalidateQueries({ queryKey: ['ml-predictions-history'] }))
-      .subscribe((status) => setIsRealtimeConnected(status === 'SUBSCRIBED'));
-    return () => { supabase.removeChannel(channel); };
-  }, [handleNewNotification, queryClient, userId]);
+  // Canal compartilhado (registry). O nome carrega o usuario porque o filtro
+  // de push_notifications e por user_id; sem usuario nada e inscrito.
+  useRealtimeChannel(
+    userId ? `notifications-page-realtime-${userId}` : 'notifications-page-realtime-anonimo',
+    userId
+      ? [
+          { event: 'INSERT', table: 'maintenance_alerts' },
+          { event: 'INSERT', table: 'machine_predictions' },
+          { event: 'INSERT', table: 'daily_summaries' },
+          { event: 'INSERT', table: 'push_notifications', filter: `user_id=eq.${userId}` },
+          { event: 'UPDATE', table: 'maintenance_alerts' },
+          { event: 'UPDATE', table: 'machine_predictions' },
+        ]
+      : [],
+    (payload) => {
+      const tabela = payload.table;
+      if (payload.eventType === 'UPDATE') {
+        if (tabela === 'maintenance_alerts') queryClient.invalidateQueries({ queryKey: ['maintenance-alerts-history'] });
+        else if (tabela === 'machine_predictions') queryClient.invalidateQueries({ queryKey: ['ml-predictions-history'] });
+        return;
+      }
+      if (tabela === 'maintenance_alerts') handleNewNotification('maintenance');
+      else if (tabela === 'machine_predictions') handleNewNotification('prediction');
+      else if (tabela === 'daily_summaries') handleNewNotification('summary');
+      else if (tabela === 'push_notifications') handleNewNotification('personal');
+    },
+    (status) => setIsRealtimeConnected(status === 'SUBSCRIBED'),
+  );
 
   const { data: maintenanceAlerts, isLoading: isLoadingAlerts, refetch: refetchAlerts } = useQuery({
     queryKey: ['maintenance-alerts-history', dateRange],
