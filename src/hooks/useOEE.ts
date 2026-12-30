@@ -80,6 +80,26 @@ export interface OEEData {
     quality: number;
   }[];
 
+  // Heatmap data (Machine ID vs Date)
+  heatmapData: {
+    machineId: string;
+    machineName: string;
+    data: {
+      date: string;
+      oee: number;
+    }[];
+  }[];
+
+  // Predictive maintenance alerts
+  maintenanceAlerts: {
+    machineId: string;
+    machineName: string;
+    type: 'performance' | 'quality' | 'availability';
+    severity: 'high' | 'medium' | 'low';
+    message: string;
+    trend: number;
+  }[];
+
   // World-class benchmark
   worldClassBenchmark: number;
 
@@ -87,6 +107,14 @@ export interface OEEData {
   availabilityLosses: number;
   performanceLosses: number;
   qualityLosses: number;
+  byShift?: {
+    shiftId: string;
+    shiftName: string;
+    oee: number;
+    availability: number;
+    performance: number;
+    quality: number;
+  }[];
   comparison?: {
     currentOEE: number;
     previousOEE: number;
@@ -122,7 +150,7 @@ function getOEEColor(oee: number): string {
   return 'hsl(var(--destructive))';
 }
 
-export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30) {
+export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, filters?: { machineId?: string; startDate?: Date; endDate?: Date; techniqueId?: string; shift?: string }) {
   // Use at least double the period to have enough data for comparison
   const effectiveDaysBack = Math.max(daysBack + comparisonDaysBack, 60);
   const { jobs, machines, techniques, isLoading: schedulingLoading } = useSchedulingData();
@@ -147,11 +175,31 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30) {
     const validDaysBack = Math.max(1, Math.min(365, effectiveDaysBack));
 
     const now = new Date();
-    const startDate = startOfDay(subDays(now, validDaysBack));
-    const endDate = endOfDay(now);
+    const startDate = filters?.startDate || startOfDay(subDays(now, validDaysBack));
+    const endDate = filters?.endDate || endOfDay(now);
 
     // Filter completed jobs within the period with validation
     const periodJobs = jobs.filter(job => {
+      if (filters?.machineId && job.machine_id !== filters.machineId) return false;
+      if (filters?.techniqueId && job.technique_id !== filters.techniqueId) return false;
+      if (filters?.shift && filters.shift !== 'all') {
+        const timeToUse = job.actual_start_time || job.start_time;
+        if (!timeToUse) return false;
+        
+        let hour: number;
+        if (timeToUse.includes('T')) {
+          // ISO format
+          hour = new Date(timeToUse).getHours();
+        } else {
+          // HH:MM format
+          hour = parseInt(timeToUse.split(':')[0]);
+        }
+        
+        // Shift logic: 1: 07:00-15:00, 2: 15:00-23:00, 3: 23:00-07:00
+        if (filters.shift === '1' && (hour < 7 || hour >= 15)) return false;
+        if (filters.shift === '2' && (hour < 15 || hour >= 23)) return false;
+        if (filters.shift === '3' && (hour >= 7 && hour < 23)) return false;
+      }
       if (job.status !== 'finished') return false;
       if (!isValidDate(job.actual_end_time)) return false;
 
@@ -263,6 +311,52 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30) {
 
     const byMachine = Array.from(machineOEEMap.values()).sort((a, b) => b.oee - a.oee);
 
+    // Group by shift
+    const shifts = ['1', '2', '3'];
+    const byShift = shifts.map(sId => {
+      const shiftJobs = periodJobs.filter(job => {
+        const timeToUse = job.actual_start_time || job.start_time;
+        if (!timeToUse) return false;
+        let hour: number;
+        if (timeToUse.includes('T')) hour = new Date(timeToUse).getHours();
+        else hour = parseInt(timeToUse.split(':')[0]);
+        
+        if (sId === '1' && (hour >= 7 && hour < 15)) return true;
+        if (sId === '2' && (hour >= 15 && hour < 23)) return true;
+        if (sId === '3' && (hour < 7 || hour >= 23)) return true;
+        return false;
+      });
+
+      if (shiftJobs.length === 0) {
+        return { shiftId: sId, shiftName: `Turno ${sId}`, oee: 0, availability: 0, performance: 0, quality: 0 };
+      }
+
+      let sActual = 0, sEstimated = 0, sProduced = 0, sLost = 0;
+      for (const j of shiftJobs) {
+        if (isValidDate(j.actual_start_time) && isValidDate(j.actual_end_time)) {
+          try { sActual += differenceInMinutes(parseISO(j.actual_end_time!), parseISO(j.actual_start_time!)); } catch {}
+        }
+        sEstimated += sanitizeNumber(j.estimated_duration || 60);
+        sProduced += sanitizeNumber(j.produced_quantity ?? j.quantity);
+        sLost += sanitizeNumber(j.lost_pieces);
+      }
+
+      const sPlanned = Math.max(PLANNED_MINUTES_PER_DAY, sEstimated);
+      const sAvail = sPlanned > 0 ? Math.min(100, (sActual / sPlanned) * 100) : 0;
+      const sPerf = sActual > 0 ? Math.min(100, (sEstimated / sActual) * 100) : 0;
+      const sQual = sProduced > 0 ? Math.min(100, ((sProduced - sLost) / sProduced) * 100) : 0;
+      const sOEE = (sAvail / 100) * (sPerf / 100) * (sQual / 100) * 100;
+
+      return {
+        shiftId: sId,
+        shiftName: sId === '1' ? 'Manhã' : sId === '2' ? 'Tarde' : 'Noite',
+        oee: Math.round(sOEE * 10) / 10,
+        availability: Math.round(sAvail * 10) / 10,
+        performance: Math.round(sPerf * 10) / 10,
+        quality: Math.round(sQual * 10) / 10
+      };
+    });
+
     // Group by technique
     const techniqueMap = new Map<string, TechniqueOEE>();
 
@@ -271,7 +365,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30) {
       if (techniqueMachines.length === 0) continue;
 
       const avgOEE = techniqueMachines.reduce((sum, m) => sum + m.oee, 0) / techniqueMachines.length;
-      const avgAvailability = techniqueMachines.reduce((sum, m) => sum + m.availability, 0) / techniqueMachines.length;
+      const avgAvailability = techniqueMachines.reduce((sum, m) => sum + sum + m.availability, 0) / techniqueMachines.length;
       const avgPerformance = techniqueMachines.reduce((sum, m) => sum + m.performance, 0) / techniqueMachines.length;
       const avgQuality = techniqueMachines.reduce((sum, m) => sum + m.quality, 0) / techniqueMachines.length;
 
@@ -385,6 +479,84 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30) {
       previousQuality: avg(previousPeriod, 'quality'),
     };
 
+    // Generate heatmap data (Machine performance over the period)
+    const heatmapData: OEEData['heatmapData'] = byMachine.map(machine => {
+      const machineHeatmap: { date: string; oee: number }[] = [];
+      
+      for (let i = trendDays - 1; i >= 0; i--) {
+        const date = subDays(now, i);
+        const dayStart = startOfDay(date);
+        const dayEnd = endOfDay(date);
+        
+        const dayMachineJobs = periodJobs.filter(job => {
+          if (job.machine_id !== machine.machineId || !job.actual_end_time) return false;
+          try {
+            const endTime = parseISO(job.actual_end_time);
+            return isWithinInterval(endTime, { start: dayStart, end: dayEnd });
+          } catch {
+            return false;
+          }
+        });
+        
+        if (dayMachineJobs.length === 0) {
+          machineHeatmap.push({ date: dayStart.toISOString(), oee: 0 });
+          continue;
+        }
+        
+        let dayActual = 0, dayEstimated = 0, dayProduced = 0, dayLost = 0;
+        for (const job of dayMachineJobs) {
+          if (isValidDate(job.actual_start_time) && isValidDate(job.actual_end_time)) {
+            try {
+              dayActual += differenceInMinutes(parseISO(job.actual_end_time!), parseISO(job.actual_start_time!));
+            } catch {}
+          }
+          dayEstimated += sanitizeNumber(job.estimated_duration || 60);
+          dayProduced += sanitizeNumber(job.produced_quantity ?? job.quantity);
+          dayLost += sanitizeNumber(job.lost_pieces);
+        }
+        
+        const dayPlanned = Math.max(PLANNED_MINUTES_PER_DAY, dayEstimated);
+        const dayAvail = dayPlanned > 0 ? Math.min(100, (dayActual / dayPlanned) * 100) : 0;
+        const dayPerf = dayActual > 0 ? Math.min(100, (dayEstimated / dayActual) * 100) : 0;
+        const dayQual = dayProduced > 0 ? Math.min(100, ((dayProduced - dayLost) / dayProduced) * 100) : 0;
+        const dayOEE = (dayAvail / 100) * (dayPerf / 100) * (dayQual / 100) * 100;
+        
+        machineHeatmap.push({
+          date: dayStart.toISOString(),
+          oee: Math.round(dayOEE * 10) / 10
+        });
+      }
+      
+      return {
+        machineId: machine.machineId,
+        machineName: machine.machineName,
+        data: machineHeatmap
+      };
+    });
+
+    // Analyze trends for predictive maintenance alerts
+    const maintenanceAlerts: OEEData['maintenanceAlerts'] = [];
+    
+    heatmapData.forEach(machine => {
+      const recentData = machine.data.slice(-7); // Last 7 days
+      if (recentData.length < 3) return;
+      
+      const firstAvg = recentData.slice(0, 3).reduce((s, d) => s + d.oee, 0) / 3;
+      const lastAvg = recentData.slice(-3).reduce((s, d) => s + d.oee, 0) / 3;
+      const trend = lastAvg - firstAvg;
+      
+      if (trend < -10) { // Significant drop (>10%)
+        maintenanceAlerts.push({
+          machineId: machine.machineId,
+          machineName: machine.machineName,
+          type: 'performance',
+          severity: trend < -20 ? 'high' : 'medium',
+          message: `Tendência de queda acentuada (${trend.toFixed(1)}%) nos últimos 7 dias. Recomendado check-up técnico.`,
+          trend
+        });
+      }
+    });
+
     return {
       overallOEE: Math.round(overallOEE * 10) / 10,
       overallAvailability: Math.round(overallAvailability * 10) / 10,
@@ -393,7 +565,10 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30) {
 
       byMachine,
       byTechnique,
+      byShift,
       trendData,
+      heatmapData,
+      maintenanceAlerts,
       comparison,
 
       worldClassBenchmark: WORLD_CLASS_OEE,
@@ -402,7 +577,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30) {
       performanceLosses: Math.round(performanceLosses * 10) / 10,
       qualityLosses: Math.round(qualityLosses * 10) / 10
     };
-  }, [jobs, machines, techniques, effectiveDaysBack, daysBack]);
+  }, [jobs, machines, techniques, effectiveDaysBack, daysBack, filters]);
 
   const downloadReport = async () => {
     if (!data) return;
@@ -449,7 +624,17 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30) {
     }
   };
 
-  return { data, isLoading, downloadReport };
+  const downloadReportFormat = async (formatType: 'excel' | 'pdf' | 'csv') => {
+    if (!data) return;
+    if (formatType === 'excel') {
+      await downloadReport();
+      return;
+    }
+    const { exportOEETabledData } = await import('@/lib/oeeExport');
+    exportOEETabledData(data, formatType as 'pdf' | 'csv');
+  };
+
+  return { data, isLoading, downloadReport: downloadReportFormat };
 }
 
 export { getOEEColor, classifyOEE, WORLD_CLASS_OEE };
