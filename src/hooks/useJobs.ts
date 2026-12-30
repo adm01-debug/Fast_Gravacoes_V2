@@ -28,7 +28,7 @@ export interface DbJob {
   start_time: string | null;
   end_time: string | null;
   estimated_duration: number;
-  status: 'queue' | 'ready' | 'scheduled' | 'production' | 'finished' | 'paused' | 'cancelled' | 'delayed' | 'rework' | 'buffer';
+  status: 'queue' | 'ready' | 'scheduled' | 'production' | 'finished' | 'paused' | 'cancelled' | 'delayed' | 'rework';
   gravure_color: string | null;
   notes: string | null;
   actual_start_time: string | null;

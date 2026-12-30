@@ -11,8 +11,7 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { useGamification } from '@/hooks/useGamification';
-import { toast } from 'sonner';
-import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Clock, Sparkles, Loader2 } from 'lucide-react';
+import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -32,28 +31,15 @@ export default function GamificationPage() {
   const navigate = useNavigate();
   const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
   const [activeTab, setActiveTab] = useState<'ranking' | 'rewards'>('ranking');
-  const { 
-    rankings, 
-    achievements, 
-    rewards, 
-    balance, 
-    isLoading, 
-    periodStart, 
-    periodEnd,
-    redeemReward
-  } = useGamification(period);
+  const { rankings, achievements, isLoading, periodStart, periodEnd } = useGamification(period);
 
-  const handleRedeem = (reward: any) => {
-    if (balance >= reward.cost_points) {
-      redeemReward.mutate(reward);
-    } else {
-      toast.error('Saldo de pontos insuficiente');
-    }
-  };
-
-  const getRewardIcon = (iconName: string) => {
-    return achievementIcons[iconName] || Trophy;
-  };
+  const rewards = [
+    { id: 1, name: 'Folga de Meio Período', cost: 2500, icon: Clock, color: 'bg-blue-500/10 text-blue-600', description: 'Ganhe 4 horas de folga remunerada.' },
+    { id: 2, name: 'Vale Presente R$ 50', cost: 1500, icon: Package, color: 'bg-green-500/10 text-green-600', description: 'Cartão presente para uso em parceiros.' },
+    { id: 3, name: 'Prioridade de Turno', cost: 3000, icon: Zap, color: 'bg-amber-500/10 text-amber-600', description: 'Escolha seu turno preferencial por 1 semana.' },
+    { id: 4, name: 'Café com a Diretoria', cost: 1000, icon: Star, color: 'bg-purple-500/10 text-purple-600', description: 'Apresente suas ideias diretamente aos diretores.' },
+    { id: 5, name: 'Bônus de Produtividade', cost: 5000, icon: TrendingUp, color: 'bg-rose-500/10 text-rose-600', description: 'Bônus em dinheiro no próximo fechamento.' },
+  ];
 
   if (isLoading) {
     return (
@@ -93,16 +79,6 @@ export default function GamificationPage() {
               {format(periodStart, "dd 'de' MMMM", { locale: ptBR })} - {format(periodEnd, "dd 'de' MMMM", { locale: ptBR })}
             </p>
           </div>
-          
-          <div className="flex items-center gap-4 p-3 bg-primary/5 border border-primary/20 rounded-2xl animate-pulse-glow">
-            <div className="p-2 rounded-lg bg-primary/20">
-              <Zap className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-widest text-primary/70">Seu Saldo</p>
-              <p className="text-xl font-black text-primary">{balance.toLocaleString()} PTS</p>
-            </div>
-          </div>
 
           <div className="flex items-center gap-3">
             <VoiceButton />
@@ -127,45 +103,32 @@ export default function GamificationPage() {
         {/* Main Content Area */}
         {activeTab === 'rewards' ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {rewards.map((reward) => {
-              const Icon = getRewardIcon(reward.icon);
-              return (
-                <Card key={reward.id} className="glass-card group hover:border-primary/50 transition-all overflow-hidden border-2 border-transparent">
-                  <CardHeader className={cn("pb-2", reward.color_class)}>
-                    <div className="flex justify-between items-start">
-                      <div className="p-2 rounded-lg bg-white/20">
-                        <Icon className="h-6 w-6" />
-                      </div>
-                      <Badge variant="secondary" className="bg-white/30 text-current border-none font-bold">
-                        {reward.cost_points} PTS
-                      </Badge>
+            {rewards.map((reward) => (
+              <Card key={reward.id} className="glass-card group hover:border-primary/50 transition-all overflow-hidden border-2 border-transparent">
+                <CardHeader className={cn("pb-2", reward.color)}>
+                  <div className="flex justify-between items-start">
+                    <div className="p-2 rounded-lg bg-white/20">
+                      <reward.icon className="h-6 w-6" />
                     </div>
-                    <CardTitle className="mt-4 text-xl">{reward.name}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="pt-4">
-                    <p className="text-sm text-muted-foreground mb-6 h-10 line-clamp-2">
-                      {reward.description}
-                    </p>
-                    <Button 
-                      className={cn(
-                        "w-full transition-all duration-500",
-                        redeemReward.isPending && redeemReward.variables?.id === reward.id ? "bg-emerald-500 hover:bg-emerald-600" : "group-hover:scale-[1.02]"
-                      )} 
-                      disabled={balance < reward.cost_points || redeemReward.isPending}
-                      onClick={() => handleRedeem(reward)}
-                    >
-                      {redeemReward.isPending && redeemReward.variables?.id === reward.id ? (
-                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                      ) : null}
-                      {redeemReward.isPending && redeemReward.variables?.id === reward.id ? 'Processando...' : 'Resgatar Recompensa'}
-                    </Button>
-                    <p className="text-[10px] text-center text-muted-foreground mt-3 uppercase font-bold tracking-tighter">
-                      {balance < reward.cost_points ? 'Saldo insuficiente para resgate' : 'Disponível para resgate'}
-                    </p>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                    <Badge variant="secondary" className="bg-white/30 text-current border-none font-bold">
+                      {reward.cost} PTS
+                    </Badge>
+                  </div>
+                  <CardTitle className="mt-4 text-xl">{reward.name}</CardTitle>
+                </CardHeader>
+                <CardContent className="pt-4">
+                  <p className="text-sm text-muted-foreground mb-6 h-10 line-clamp-2">
+                    {reward.description}
+                  </p>
+                  <Button className="w-full group-hover:scale-[1.02] transition-transform" disabled={true}>
+                    Resgatar Recompensa
+                  </Button>
+                  <p className="text-[10px] text-center text-muted-foreground mt-3 uppercase font-bold tracking-tighter">
+                    Saldo insuficiente para resgate
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         ) : (
           <>
