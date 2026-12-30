@@ -13,9 +13,6 @@ function Passthrough({ children }: { children?: React.ReactNode }) {
   return <div>{children}</div>;
 }
 
-vi.mock('react-helmet-async', () => ({
-  Helmet: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
-}));
 vi.mock('@/components/layout/MainLayout', () => ({ MainLayout: Passthrough }));
 vi.mock('@/components/navigation/Breadcrumbs', () => ({ Breadcrumbs: () => null }));
 vi.mock('@/components/digital-twin/FactoryFloorMap', () => ({ FactoryFloorMap: () => null }));
