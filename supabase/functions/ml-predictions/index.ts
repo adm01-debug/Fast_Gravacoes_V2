@@ -1,10 +1,8 @@
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { mlPredictionPayloadSchema } from "../_shared/validation.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { parseOrError } from "../_shared/validation.ts";
-import { authenticate, requireRole } from "../_shared/auth.ts";
-import { zonedParts } from "../_shared/operationalDay.ts";
+import { parseOrError } from "../_shared/validate.ts";
 
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
@@ -12,7 +10,6 @@ Deno.serve(async (req) => {
 
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: "ml-predictions", requestId });
-  const cors = withRequestId(getCorsHeaders(req), requestId);
 
   try {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
@@ -23,38 +20,68 @@ Deno.serve(async (req) => {
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
     if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !SUPABASE_ANON_KEY) throw new Error("Supabase not configured");
 
-    // Etapas 26-27 do plano-50: middleware comum substitui DOIS blocos de
-    // verificação manual duplicados (o segundo redeclarava const no mesmo
-    // escopo — SyntaxError que tornava a function indeployável; nunca pegado
-    // porque o deno check do CI cobria apenas 2 arquivos).
-    // Contrato preservado: coordinator/manager/admin (sem AAL2).
-    const auth = await authenticate(req, {
-      supabaseUrl: SUPABASE_URL!,
-      supabaseAnonKey: SUPABASE_ANON_KEY!,
-      requestId,
-      corsHeaders: cors,
+    const authHeader = req.headers.get("authorization") || req.headers.get("Authorization");
+    const token = authHeader?.match(/^Bearer\s+(.+)$/i)?.[1];
+    if (!token) {
+      return new Response(JSON.stringify({ error: "Não autorizado" }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+    const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const { data: { user }, error: authError } = await userClient.auth.getUser(token);
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: "Token inválido" }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "Não autorizado" }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+    const userClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: authHeader } },
     });
-    if (!auth.ok) {
-      log.warn("auth.rejected");
-      return auth.response;
+    const { data: { user } } = await userClient.auth.getUser();
+    if (!user) {
+      return new Response(JSON.stringify({ error: "Não autorizado" }), {
+        status: 401,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
     }
 
     // Only coordinators, managers, and admins can trigger AI-powered predictions
     // (prevents operators from draining the API credit budget).
-    const forbidden = requireRole(auth.ctx, ["coordinator", "manager", "admin"], { requestId, corsHeaders: cors });
-    if (forbidden) {
-      log.warn("guard.rejected", { roles: auth.ctx.roles });
-      return forbidden;
+    const { data: roleRows, error: roleError } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .eq("is_active", true);
+    if (roleError) {
+      return new Response(JSON.stringify({ error: "Falha ao verificar permissão" }), {
+        status: 500,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+    if (!(roleRows ?? []).some((r: { role: string }) => ["coordinator", "manager", "admin"].includes(r.role))) {
+      return new Response(JSON.stringify({ error: "Sem permissão para gerar previsões" }), {
+        status: 403,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
     }
 
-    // Client service-role para as consultas de dados abaixo (era criado entre
-    // os dois blocos de auth duplicados; restaurado apos os guards).
-    const supabase = createClient(SUPABASE_URL!, SUPABASE_SERVICE_ROLE_KEY!);
-
+    const cors = withRequestId(getCorsHeaders(req), requestId);
     const parsed = await parseOrError(mlPredictionPayloadSchema, req, { corsHeaders: cors, requestId });
     if (parsed.response) return parsed.response;
 
-    const { action, machine_id, machine_ids } = parsed.data;
+    const { action, machine_id } = parsed.data;
 
 
     console.log(`ML Predictions: action=${action}, machine_id=${machine_id || 'all'}`);
@@ -78,17 +105,10 @@ Deno.serve(async (req) => {
     // Filter to specific machine if provided. Cap batch size so serial AI calls
     // (each up to 25 s) don't exceed the edge function timeout. Callers should
     // paginate by passing machine_id for large deployments.
-    // `machine_ids` permite ao chamador analisar lote explicito (sem depender da
-    // ordem do banco, que podia repetir as mesmas 10 maquinas a cada chamada).
-    const machineIds: string[] = Array.isArray(machine_ids)
-      ? machine_ids.filter((id: unknown): id is string => typeof id === 'string')
-      : [];
     const MAX_BATCH_SIZE = 10;
     const filteredMachines = machine_id
-      ? machines.filter((m: any) => m.id === machine_id)
-      : machineIds.length > 0
-        ? machines.filter((m: any) => machineIds.includes(m.id))
-        : machines;
+      ? machines.filter(m => m.id === machine_id)
+      : machines;
     const targetMachines = filteredMachines.slice(0, MAX_BATCH_SIZE);
     const batchTruncated = filteredMachines.length > MAX_BATCH_SIZE;
 
@@ -96,14 +116,14 @@ Deno.serve(async (req) => {
 
     for (const machine of targetMachines) {
       // Gather machine-specific data
-      const machineJobs = jobs.filter((j: any) => j.machine_id === machine.id);
-      const machineSchedules = maintenanceSchedules.filter((s: any) => s.machine_id === machine.id);
-      const machineRecords = maintenanceRecords.filter((r: any) => r.machine_id === machine.id);
+      const machineJobs = jobs.filter(j => j.machine_id === machine.id);
+      const machineSchedules = maintenanceSchedules.filter(s => s.machine_id === machine.id);
+      const machineRecords = maintenanceRecords.filter(r => r.machine_id === machine.id);
 
       // Calculate metrics
       const totalJobs = machineJobs.length;
-      const totalProduced = machineJobs.reduce((sum: any, j: any) => sum + (j.produced_quantity || 0), 0);
-      const totalLosses = machineJobs.reduce((sum: any, j: any) => sum + (j.lost_pieces || 0), 0);
+      const totalProduced = machineJobs.reduce((sum, j) => sum + (j.produced_quantity || 0), 0);
+      const totalLosses = machineJobs.reduce((sum, j) => sum + (j.lost_pieces || 0), 0);
       const lossRate = totalProduced > 0 ? (totalLosses / totalProduced) * 100 : 0;
       
       const completedRecords = machineRecords.filter(r => r.status === 'completed');
@@ -111,7 +131,7 @@ Deno.serve(async (req) => {
       
       const overdueSchedules = machineSchedules.filter(s => new Date(s.next_due_at) < new Date());
       const daysOverdue = overdueSchedules.length > 0 
-        ? Math.max(...overdueSchedules.map((s: any) => Math.floor((Date.now() - new Date(s.next_due_at).getTime()) / (1000 * 60 * 60 * 24))))
+        ? Math.max(...overdueSchedules.map(s => Math.floor((Date.now() - new Date(s.next_due_at).getTime()) / (1000 * 60 * 60 * 24))))
         : 0;
 
       // Build context for AI analysis
@@ -180,13 +200,13 @@ Responda APENAS com JSON no formato:
         if (aiResponse.status === 429) {
           return new Response(JSON.stringify({ error: "Rate limit exceeded. Please try again later." }), {
             status: 429,
-            headers: { ...cors, "Content-Type": "application/json" },
+            headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
           });
         }
         if (aiResponse.status === 402) {
           return new Response(JSON.stringify({ error: "Payment required. Please add credits." }), {
             status: 402,
-            headers: { ...cors, "Content-Type": "application/json" },
+            headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
           });
         }
         continue;
@@ -213,10 +233,7 @@ Responda APENAS com JSON no formato:
         // Generate fallback prediction based on metrics
         prediction = {
           risk_score: Math.min(100, daysOverdue * 5 + correctiveCount * 10 + lossRate),
-          // Fallback HEURISTICO, nao IA: a resposta do modelo nao veio, entao a
-          // confianca precisa refletir isso. 60% parecia medição de modelo.
-          confidence: 35,
-          modelo: "heuristica",
+          confidence: 60,
           prediction_type: daysOverdue > 0 ? "maintenance_needed" : lossRate > 5 ? "performance_degradation" : "failure_risk",
           predicted_days_to_failure: daysOverdue > 7 ? 3 : null,
           factors: [
@@ -233,36 +250,29 @@ Responda APENAS com JSON no formato:
       }
 
       // Calculate predicted failure date
-      // Etapa 283 — `toISOString().split('T')[0]` devolvia o dia em UTC: uma
-      // previsao para "amanha" caia no dia seguinte a partir das 21h de Brasilia.
-      // A data e convertida no fuso operacional, como o resto das funcoes.
-      const predictedFailureDate = prediction.predicted_days_to_failure
-        ? (() => {
-            const target = new Date(Date.now() + prediction.predicted_days_to_failure * 24 * 60 * 60 * 1000);
-            const p = zonedParts(target);
-            return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
-          })()
+      const predictedFailureDate = prediction.predicted_days_to_failure 
+        ? new Date(Date.now() + prediction.predicted_days_to_failure * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
         : null;
 
-      // Inserir ANTES de desativar as antigas: na ordem inversa, uma falha no
-      // insert deixava a maquina sem nenhuma previsao ativa e a tela de
-      // manutencao preditiva mostrava vazio como se nao houvesse risco. Nesta
-      // ordem o pior caso sao duas ativas, e a leitura resolve por risk_score
-      // (`useMLPredictions` e `PredictiveHealthCard` filtram `is_active`).
+      // Deactivate old predictions for this machine
+      await supabase
+        .from("machine_predictions")
+        .update({ is_active: false })
+        .eq("machine_id", machine.id)
+        .eq("is_active", true);
+
+      // Insert new prediction
       const { data: newPrediction, error: insertError } = await supabase
         .from("machine_predictions")
         .insert({
           machine_id: machine.id,
-          is_active: true,
           prediction_type: prediction.prediction_type || "failure_risk",
           risk_score: Math.min(100, Math.max(0, prediction.risk_score || 0)),
-          // Sem confidence vinda do modelo, nao inventamos numero de confianca:
-          // 0 explicitamente significa "sem estimativa do modelo".
-          confidence: Math.min(100, Math.max(0, Number(prediction.confidence) || 0)),
+          confidence: Math.min(100, Math.max(0, prediction.confidence || 50)),
           predicted_failure_date: predictedFailureDate,
           factors: prediction.factors || [],
           recommendations: prediction.recommendations || [],
-          model_version: prediction.modelo === "heuristica" ? "heuristica-metricas" : "v1.0-lovable-ai",
+          model_version: "v1.0-lovable-ai",
         })
         .select()
         .single();
@@ -270,33 +280,6 @@ Responda APENAS com JSON no formato:
       if (insertError) {
         console.error(`Failed to insert prediction for ${machine.name}:`, insertError);
         continue;
-      }
-
-      // So agora aposentar as anteriores, todas menos a que acabou de ser
-      // gravada: se o insert acima falhar, a previsao antiga continua ativa.
-      const { error: retireError } = await supabase
-        .from("machine_predictions")
-        .update({ is_active: false })
-        .eq("machine_id", machine.id)
-        .eq("is_active", true)
-        .neq("id", newPrediction.id);
-      if (retireError) {
-        // Duas previsoes ativas para a mesma maquina confundem o painel; o
-        // erro precisa aparecer em vez de passar em silencio (N43).
-        console.error(`Failed to retire previous predictions for ${machine.name}:`, retireError);
-      }
-
-      // A.11.41: `prediction_history` alimenta a tendencia de risco e a
-      // acuracia do modelo; sem este registro o painel ficava vazio para
-      // sempre (stats.md: 0 linhas).
-      const { error: historyError } = await supabase.from("prediction_history").insert({
-        prediction_id: newPrediction.id,
-        machine_id: machine.id,
-        predicted_risk_score: Number(newPrediction.risk_score) || 0,
-        predicted_failure_date: predictedFailureDate,
-      });
-      if (historyError) {
-        console.error(`Failed to record prediction history for ${machine.name}:`, historyError);
       }
 
       predictions.push({
@@ -316,14 +299,14 @@ Responda APENAS com JSON no formato:
         total_machines: filteredMachines.length,
       }),
     }), {
-      headers: { ...cors, "Content-Type": "application/json" },
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
 
   } catch (error: unknown) {
     console.error("ML Predictions error:", error instanceof Error ? error.message : String(error));
     return new Response(JSON.stringify({ error: "Internal server error" }), {
       status: 500,
-      headers: { ...cors, "Content-Type": "application/json" },
+      headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   }
 });
