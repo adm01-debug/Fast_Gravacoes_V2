@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { Plus, Layers } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ProductionLot, useTraceabilityMutations, useProductionLots, type LotComponent } from '@/features/inventory';
+import { supabase } from '@/integrations/supabase/client';
 
 interface LotComponentsTabProps {
   lot: ProductionLot;
@@ -18,10 +20,38 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
   const [showAdd, setShowAdd] = useState(false);
   const [newComponent, setNewComponent] = useState({
     component_name: '', quantity_used: 0, unit: 'un',
-    component_lot_id: '', supplier: '', batch_number: '', notes: ''
+    component_lot_id: '', supplier: '', batch_number: '', notes: '',
+    id_origem_fornecedor: '',
   });
   const { data: allLots } = useProductionLots();
   const { addComponent } = useTraceabilityMutations();
+
+  // A.5.17: o fornecedor de insumo nao se digita aqui. A fonte e o Singu V2,
+  // onde a mesma empresa e cliente/fornecedor/transportadora por papeis.
+  // Digitar o nome a mao criava duas verdades sobre o mesmo fornecedor.
+  const fornecedores = useQuery({
+    queryKey: ['cadastros-espelho', 'fornecedores'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('buscar_cadastro_espelho', {
+        p_origem: 'singu_empresas',
+        p_termo: null,
+        p_limite: 100,
+      });
+      if (error) throw error;
+      return (data ?? []).filter((r) => r.papeis.includes('fornecedor'));
+    },
+    staleTime: 5 * 60_000,
+  });
+
+  const escolherFornecedor = (valor: string) => {
+    const id = valor === 'nenhum' ? '' : valor;
+    const escolhido = (fornecedores.data ?? []).find((r) => r.id === id);
+    setNewComponent((p) => ({
+      ...p,
+      id_origem_fornecedor: id,
+      supplier: escolhido?.nome ?? '',
+    }));
+  };
 
   const handleAdd = () => {
     addComponent.mutate({
@@ -29,12 +59,13 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
       quantity_used: newComponent.quantity_used, unit: newComponent.unit,
       component_lot_id: newComponent.component_lot_id || undefined,
       supplier: newComponent.supplier || undefined,
+      id_origem_fornecedor: newComponent.id_origem_fornecedor || undefined,
       batch_number: newComponent.batch_number || undefined,
       notes: newComponent.notes || undefined
     }, {
       onSuccess: () => {
         setShowAdd(false);
-        setNewComponent({ component_name: '', quantity_used: 0, unit: 'un', component_lot_id: '', supplier: '', batch_number: '', notes: '' });
+        setNewComponent({ component_name: '', quantity_used: 0, unit: 'un', component_lot_id: '', supplier: '', batch_number: '', notes: '', id_origem_fornecedor: '' });
       }
     });
   };
@@ -67,7 +98,23 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2"><Label>Quantidade *</Label><Input type="number" value={newComponent.quantity_used} onChange={(e) => setNewComponent(p => ({ ...p, quantity_used: parseFloat(e.target.value) || 0 }))} /></div>
               <div className="space-y-2"><Label>Unidade</Label><Input value={newComponent.unit} onChange={(e) => setNewComponent(p => ({ ...p, unit: e.target.value }))} placeholder="un, kg, L" /></div>
-              <div className="space-y-2"><Label>Fornecedor</Label><Input value={newComponent.supplier} onChange={(e) => setNewComponent(p => ({ ...p, supplier: e.target.value }))} /></div>
+              <div className="space-y-2">
+                <Label>Fornecedor no Singu</Label>
+                <Select value={newComponent.id_origem_fornecedor || 'nenhum'} onValueChange={escolherFornecedor}>
+                  <SelectTrigger aria-label="Fornecedor cadastrado no Singu"><SelectValue placeholder="Escolha a empresa" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="nenhum">Não informar</SelectItem>
+                    {(fornecedores.data ?? []).map((r) => (
+                      <SelectItem key={r.id} value={r.id}>{r.nome ?? r.documento ?? r.id}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  {fornecedores.isError
+                    ? 'Não foi possível carregar a lista do Singu. Ajuste a sincronização antes de registrar o componente.'
+                    : 'O nome vem do cadastro do Singu V2 — não se digita aqui.'}
+                </p>
+              </div>
             </div>
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => setShowAdd(false)}>Cancelar</Button>

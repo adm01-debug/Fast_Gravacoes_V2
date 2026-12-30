@@ -21,7 +21,11 @@ const schedulingState: Record<string, unknown> = {
 
 vi.mock('sonner', () => ({ toast: { success: toastSuccess, error: toastError, info: vi.fn(), warning: vi.fn() } }));
 
-vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('react-router-dom', () => ({
+  useNavigate: () => vi.fn(),
+  // F-A5: deep link /kanban?os=OS-123 (QR do scanner).
+  useSearchParams: () => [new URLSearchParams(), vi.fn()],
+}));
 
 vi.mock('@dnd-kit/core', () => ({
   DndContext: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
