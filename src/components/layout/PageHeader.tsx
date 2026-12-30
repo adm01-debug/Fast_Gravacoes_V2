@@ -26,9 +26,9 @@ export function PageHeader({
   return (
     <div className={cn('space-y-6', className)}>
       {showBreadcrumbs && <Breadcrumbs />}
-      <div className="flex items-center gap-4 justify-between">
+      <div className="flex flex-wrap items-center gap-4 justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl text-title font-bold gradient-text truncate">
+          <h1 className="text-2xl text-title font-bold gradient-text break-words">
             {title}
           </h1>
           {description && (
