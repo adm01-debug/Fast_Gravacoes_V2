@@ -45,7 +45,7 @@ export function BITooltip({ active, payload, label, prefix = '', showPercentage 
                         style={{ width: `${percentage}%`, backgroundColor: entry.color + '40' }}
                       />
                     </div>
-                    <span className="text-[9px] text-muted-foreground font-mono">{percentage}%</span>
+                    <span className="text-[11px] text-muted-foreground font-mono">{percentage}%</span>
                   </div>
                 )}
               </div>
