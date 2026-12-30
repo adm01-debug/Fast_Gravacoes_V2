@@ -1,8 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
+import { toast } from '@/hooks/use-toast';
 import { showErrorToast, createAppError } from '@/lib/errorHandling';
-import { useTranslation } from 'react-i18next';
 
 const OPERATORS_ERROR_CONTEXT = {
   fetch: { entity: 'operators', operation: 'fetch' },
@@ -22,7 +21,6 @@ export interface OperatorWithProfile {
 }
 
 export function useOperators() {
-  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const query = useQuery({
@@ -71,7 +69,7 @@ export function useOperators() {
   });
 
   const removeOperatorMutation = useMutation({
-    mutationFn: async ({ operatorId, operatorName, reason }: { operatorId: string; operatorName: string | null; reason?: string }) => {
+    mutationFn: async ({ operatorId, operatorName }: { operatorId: string; operatorName: string | null }) => {
       // Get current user info for audit
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('User not authenticated');
@@ -109,7 +107,6 @@ export function useOperators() {
           action: 'removed',
           performed_by: user.id,
           performed_by_name: performerProfile?.full_name || null,
-          reason: reason || null,
         });
 
       if (auditError) {
@@ -124,8 +121,9 @@ export function useOperators() {
       queryClient.invalidateQueries({ queryKey: ['operators'] });
       queryClient.invalidateQueries({ queryKey: ['operator-machines'] });
       queryClient.invalidateQueries({ queryKey: ['operator-status-audit'] });
-      toast.success(t('operators.operatorRemoved', 'Operador removido'), {
-        description: t('operators.operatorRemovedDesc', 'O operador foi removido do sistema com sucesso.'),
+      toast({
+        title: 'Operador removido',
+        description: 'O operador foi removido do sistema com sucesso.',
       });
     },
     onError: (error) => {
@@ -136,7 +134,7 @@ export function useOperators() {
   });
 
   const toggleActiveMutation = useMutation({
-    mutationFn: async ({ operatorId, operatorName, isActive, reason }: { operatorId: string; operatorName: string | null; isActive: boolean; reason?: string }) => {
+    mutationFn: async ({ operatorId, operatorName, isActive }: { operatorId: string; operatorName: string | null; isActive: boolean }) => {
       // Get current user info for audit
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('User not authenticated');
@@ -165,7 +163,6 @@ export function useOperators() {
           action: isActive ? 'activated' : 'deactivated',
           performed_by: user.id,
           performed_by_name: performerProfile?.full_name || null,
-          reason: reason || null,
         });
 
       if (auditError) {
@@ -179,10 +176,11 @@ export function useOperators() {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['operators'] });
       queryClient.invalidateQueries({ queryKey: ['operator-status-audit'] });
-      toast.success(data.isActive ? t('operators.operatorActivated', 'Operador ativado') : t('operators.operatorDeactivated', 'Operador desativado'), {
+      toast({
+        title: data.isActive ? 'Operador ativado' : 'Operador desativado',
         description: data.isActive 
-          ? t('operators.operatorActivatedDesc', 'O operador foi reativado e pode acessar o sistema.')
-          : t('operators.operatorDeactivatedDesc', 'O operador foi desativado temporariamente.'),
+          ? 'O operador foi reativado e pode acessar o sistema.'
+          : 'O operador foi desativado temporariamente.',
       });
     },
     onError: (error) => {
