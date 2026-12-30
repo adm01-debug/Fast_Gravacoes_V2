@@ -2,6 +2,7 @@
 import "@/lib/envGuard";
 import { createRoot } from "react-dom/client";
 import { onCLS, onFID, onLCP, onTTFB, onINP } from "web-vitals";
+import { initWebVitals } from "@/lib/webVitals";
 import * as Sentry from "@sentry/react";
 import App from "./App.tsx";
 import "./index.css";
@@ -37,6 +38,9 @@ const sendToSentry = ({ name, delta, id, value }: { name: string; delta: number;
     tags: { vital_name: name },
   });
 };
+
+// Grava as medições reais para o painel de telemetria (etapa 075).
+initWebVitals();
 
 onCLS(sendToSentry);
 onFID(sendToSentry);
