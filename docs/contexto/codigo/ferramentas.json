@@ -3,14 +3,14 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1122)",
-   "SQL (290)",
-   "Markdown (109)",
-   "JavaScript (56)",
-   "JSON (33)",
-   "YAML (16)",
+   "TypeScript (1051)",
+   "SQL (251)",
+   "Markdown (68)",
+   "JavaScript (23)",
+   "JSON (20)",
    "Python (13)",
-   "Shell (6)"
+   "YAML (9)",
+   "CSS (2)"
   ],
   "linguagem_principal": "TypeScript",
   "framework": "React",
@@ -46,28 +46,12 @@
   "nome": "vite_react_shadcn_ts",
   "versao": "0.0.0",
   "scripts": {
-   "audit": "node scripts/audit/run.mjs",
    "audit:pdf": "echo 'AUDITORIA_ENTERPRISE_2026.md not found' && exit 0",
-   "autofix": "node scripts/autofix/run.mjs",
-   "autofix:apply": "node scripts/autofix/run.mjs --apply",
-   "autofix:test": "node --test scripts/autofix.test.mjs",
-   "automation:check": "node scripts/automation.mjs check --ref HEAD",
-   "automation:doctor": "node scripts/automation.mjs doctor",
-   "automation:graph": "node scripts/automation.mjs graph",
-   "automation:heal": "node scripts/automation.mjs heal --ref origin/main",
-   "automation:install-hooks": "node scripts/automation.mjs install-hooks",
-   "automation:nightly": "node scripts/automation.mjs nightly --ref origin/main",
-   "automation:status": "node scripts/automation.mjs graph status",
-   "automation:test": "node scripts/automation.mjs test",
-   "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks",
-   "build": "vite build && node scripts/ci/inject-sw-version.mjs",
+   "build": "vite build",
    "build:dev": "vite build --mode development",
    "bundle:diff": "node scripts/bundle-diff.mjs",
    "bundle:report": "node scripts/bundle-report.mjs",
    "ci": "npm run quality:any && npm run build && npm run test:e2e",
-   "ci:docs": "node scripts/ci/render-workflow-docs.mjs",
-   "ci:docs:check": "node scripts/ci/render-workflow-docs.mjs --check",
-   "ci:test": "node --test 'scripts/ci/*.unit.mjs'",
    "dev": "vite",
    "graph:affected": "node scripts/graphify.mjs affected",
    "graph:audit": "node scripts/graphify.mjs audit",
@@ -84,58 +68,50 @@
    "graph:query": "node scripts/graphify.mjs query",
    "graph:ratchet": "node scripts/graphify.mjs ratchet",
    "graph:test": "node scripts/graphify.mjs test",
-   "inventario:banco": "node scripts/inventario/gerar-banco.mjs",
-   "inventario:edges": "node scripts/inventario/gerar-repo.mjs",
-   "inventario:rotas": "node scripts/inventario/gerar-rotas.mjs",
-   "inventario:test": "node --test 'scripts/inventario/*.unit.mjs'",
    "lint": "eslint .",
-   "maintenance:check": "sh scripts/maintenance/run.sh check --root . --ref origin/main",
-   "maintenance:doctor": "sh scripts/maintenance/run.sh doctor --root .",
-   "maintenance:heal": "sh scripts/maintenance/run.sh heal --root . --ref origin/main",
    "prepare": "husky",
    "preview": "vite preview",
    "quality:any": "node scripts/check-any-baseline.mjs",
    "quality:any:update": "node scripts/check-any-baseline.mjs --update",
    "quality:gate": "npm run lint && npm run quality:any && npm run test && npm run test:scripts",
-   "settings:guard": "node scripts/ci/github-settings-guard.mjs",
    "test": "vitest run",
    "test:coverage": "vitest run --coverage",
    "test:e2e": "playwright test",
-   "test:maintenance": "node --test scripts/maintenance/maintenance.unit.mjs",
    "test:scripts": "node --test scripts/*.test.mjs scripts/ci/*.test.mjs",
    "test:watch": "vitest"
   },
-  "dependencias": 76,
+  "dependencias": 83,
   "dev_dependencias": 35,
   "principais": {
-   "@supabase/supabase-js": "^2.119.0",
-   "@tanstack/react-query": "^5.107.1",
-   "@tanstack/react-virtual": "^3.14.26",
+   "@supabase/supabase-js": "^2.87.1",
+   "@tanstack/react-query": "^5.100.9",
+   "@tanstack/react-virtual": "^3.13.13",
    "date-fns": "^3.6.0",
    "date-fns-tz": "^3.2.0",
    "framer-motion": "^12.39.0",
-   "i18next": "^27.2.2",
-   "i18next-browser-languagedetector": "^8.3.0",
-   "next-themes": "^0.4.6",
+   "i18next": "^26.1.0",
+   "i18next-browser-languagedetector": "^8.2.1",
+   "next-themes": "^0.3.0",
    "react": "^18.3.1",
    "react-day-picker": "^8.10.1",
    "react-dom": "^18.3.1",
    "react-dropzone": "^15.0.0",
    "react-helmet-async": "^2.0.5",
-   "react-hook-form": "^7.92.0",
-   "react-i18next": "^18.0.3",
+   "react-hook-form": "^7.61.1",
+   "react-i18next": "^16.5.0",
    "react-intersection-observer": "^9.16.0",
-   "react-joyride": "^3.2.0",
+   "react-joyride": "^3.1.0",
    "react-markdown": "^10.1.0",
-   "react-resizable-panels": "^4.24.1",
-   "react-router-dom": "^7.18.5",
+   "react-resizable-panels": "^2.1.9",
+   "react-router-dom": "^7.18.4",
    "recharts": "^2.15.4",
    "tailwindcss-animate": "^1.0.7",
-   "zod": "^4.6.7",
-   "zustand": "^5.1.0"
+   "vite-plugin-pwa": "^1.3.0",
+   "zod": "^3.25.76",
+   "zustand": "^5.0.9"
   },
   "engines": null,
-  "packageManager": "npm@11.17.0"
+  "packageManager": null
  },
  "python": {
   "dependencias": [
@@ -144,7 +120,6 @@
  },
  "configs": [
   ".github/PULL_REQUEST_TEMPLATE.md",
-  ".github/dependabot.yml",
   ".husky/commit-msg",
   ".husky/pre-commit",
   ".prettierrc",
@@ -166,63 +141,6 @@
  ],
  "workflows": [
   {
-   "arquivo": ".github/workflows/automation-local.yml",
-   "nome": "Automação local",
-   "gatilhos": [
-    "pull_request",
-    "workflow_dispatch"
-   ],
-   "crons": [],
-   "branches": [
-    "main"
-   ],
-   "jobs": [
-    "contracts"
-   ],
-   "permissoes": [
-    "contents: read"
-   ],
-   "scripts_usados": [
-    "scripts/automation.mjs"
-   ],
-   "npm_scripts": [
-    "ci"
-   ],
-   "secrets": [],
-   "actions": [
-    "actions/checkout",
-    "actions/setup-node"
-   ]
-  },
-  {
-   "arquivo": ".github/workflows/branch-hygiene-audit.yml",
-   "nome": "Branch Hygiene Audit",
-   "gatilhos": [
-    "schedule",
-    "workflow_dispatch"
-   ],
-   "crons": [
-    "56 7 * * 1"
-   ],
-   "branches": [],
-   "jobs": [
-    "audit"
-   ],
-   "permissoes": [
-    "contents: read"
-   ],
-   "scripts_usados": [
-    "scripts/ci/actions-kpi.mjs",
-    "scripts/ci/branch-podaveis.mjs"
-   ],
-   "npm_scripts": [],
-   "secrets": [],
-   "actions": [
-    "actions/checkout",
-    "actions/setup-node"
-   ]
-  },
-  {
    "arquivo": ".github/workflows/ci.yml",
    "nome": "CI — Quality Gates",
    "gatilhos": [
@@ -242,7 +160,6 @@
     "simulation-tests",
     "build",
     "bundle-diff",
-    "e2e-guard",
     "e2e",
     "rls-regression",
     "quality-gate"
@@ -288,14 +205,14 @@
   },
   {
    "arquivo": ".github/workflows/contexto.yml",
-   "nome": "Contexto para agentes de IA (30 min)",
+   "nome": "Contexto para agentes de IA (10 min)",
    "gatilhos": [
     "push",
     "schedule",
     "workflow_dispatch"
    ],
    "crons": [
-    "3,33 * * * *"
+    "3-59/10 * * * *"
    ],
    "branches": [
     "main"
@@ -362,61 +279,6 @@
    ]
   },
   {
-   "arquivo": ".github/workflows/db-backup.yml",
-   "nome": "DB Backup",
-   "gatilhos": [
-    "schedule",
-    "workflow_dispatch"
-   ],
-   "crons": [
-    "17 5 * * *"
-   ],
-   "branches": [],
-   "jobs": [
-    "backup"
-   ],
-   "permissoes": [
-    "contents: read"
-   ],
-   "scripts_usados": [],
-   "npm_scripts": [],
-   "secrets": [
-    "SUPABASE_ACCESS_TOKEN",
-    "SUPABASE_DB_PASSWORD",
-    "SUPABASE_PROJECT_ID"
-   ],
-   "actions": [
-    "actions/checkout",
-    "actions/download-artifact",
-    "actions/upload-artifact",
-    "supabase/setup-cli"
-   ]
-  },
-  {
-   "arquivo": ".github/workflows/dependency-review.yml",
-   "nome": "Dependency Review",
-   "gatilhos": [
-    "pull_request"
-   ],
-   "crons": [],
-   "branches": [
-    "main"
-   ],
-   "jobs": [
-    "dependency-review"
-   ],
-   "permissoes": [
-    "contents: read"
-   ],
-   "scripts_usados": [],
-   "npm_scripts": [],
-   "secrets": [],
-   "actions": [
-    "actions/checkout",
-    "actions/dependency-review-action"
-   ]
-  },
-  {
    "arquivo": ".github/workflows/deploy.yml",
    "nome": "Deploy",
    "gatilhos": [
@@ -436,8 +298,7 @@
     "deploy-edge-functions"
    ],
    "permissoes": [
-    "contents: read",
-    "packages: read"
+    "contents: read"
    ],
    "scripts_usados": [
     "scripts/audit-gate.mjs"
@@ -499,41 +360,6 @@
    ]
   },
   {
-   "arquivo": ".github/workflows/inventario-estado-semanal.yml",
-   "nome": "Inventário do estado real (semanal)",
-   "gatilhos": [
-    "schedule",
-    "workflow_dispatch"
-   ],
-   "crons": [
-    "27 10 * * 1"
-   ],
-   "branches": [],
-   "jobs": [
-    "gerar"
-   ],
-   "permissoes": [
-    "contents: read"
-   ],
-   "scripts_usados": [
-    "scripts/inventario/gerar-banco.mjs",
-    "scripts/inventario/gerar-repo.mjs",
-    "scripts/inventario/gerar-rotas.mjs",
-    "scripts/inventario/mudou-conteudo.mjs"
-   ],
-   "npm_scripts": [],
-   "secrets": [
-    "SUPABASE_ACCESS_TOKEN"
-   ],
-   "actions": [
-    "actions/checkout",
-    "actions/github-script",
-    "actions/setup-node",
-    "actions/upload-artifact",
-    "peter-evans/create-pull-request"
-   ]
-  },
-  {
    "arquivo": ".github/workflows/migration-repair.yml",
    "nome": "Migration repair",
    "gatilhos": [
@@ -558,37 +384,6 @@
     "actions/checkout",
     "actions/upload-artifact",
     "supabase/setup-cli"
-   ]
-  },
-  {
-   "arquivo": ".github/workflows/settings-guard.yml",
-   "nome": "Settings Guard",
-   "gatilhos": [
-    "schedule",
-    "workflow_dispatch"
-   ],
-   "crons": [
-    "15 7 * * *"
-   ],
-   "branches": [],
-   "jobs": [
-    "guard"
-   ],
-   "permissoes": [
-    "contents: read"
-   ],
-   "scripts_usados": [
-    "scripts/ci/github-settings-guard.mjs"
-   ],
-   "npm_scripts": [],
-   "secrets": [
-    "GITHUB_TOKEN",
-    "SETTINGS_GUARD_TOKEN"
-   ],
-   "actions": [
-    "actions/checkout",
-    "actions/setup-node",
-    "actions/upload-artifact"
    ]
   },
   {
@@ -648,7 +443,7 @@
   {
    "arquivo": "AGENTS.md",
    "titulo": "AGENTS.md — Fast Gravações V2",
-   "linhas": 154
+   "linhas": 139
   },
   {
    "arquivo": "ANALISE_TECNICA_SISTEMA.md",
@@ -698,12 +493,7 @@
   {
    "arquivo": "docs/ARCHITECTURE.md",
    "titulo": "Guia de Arquitetura e Documentação Técnica",
-   "linhas": 249
-  },
-  {
-   "arquivo": "docs/AUTOMACAO_LOCAL.md",
-   "titulo": "Automação local — Fast_Gravacoes_V2",
-   "linhas": 107
+   "linhas": 244
   },
   {
    "arquivo": "docs/QA_AUDIT_2026-06-14.md",
@@ -714,11 +504,6 @@
    "arquivo": "docs/QA_SIMULACAO_CENARIOS_2026-06-14.md",
    "titulo": "Simulação de Cenários & Hardening — FAST GRAVAÇÕES ES v2",
    "linhas": 134
-  },
-  {
-   "arquivo": "docs/plano-190-etapas-261122.md",
-   "titulo": "Plano de melhorias e correções em 190 etapas — Fast Gravações V2",
-   "linhas": 1314
   },
   {
    "arquivo": "docs/plano-50-etapas-260924.md",
@@ -739,16 +524,6 @@
    "arquivo": "docs/plano-mestre-10-10.md",
    "titulo": "Plano mestre de auditoria e evolução — FAST GRAVAÇÕES V2 rumo ao 10/10",
    "linhas": 831
-  },
-  {
-   "arquivo": "docs/plano-ux-navegacao-200-etapas-261122.md",
-   "titulo": "Plano de UX de Navegação e Transição entre Telas — 200 Etapas",
-   "linhas": 1760
-  },
-  {
-   "arquivo": "docs/prod-readiness.md",
-   "titulo": "Fast Gravacoes V2 - Prontidao para Producao",
-   "linhas": 189
   }
  ],
  "docs_em_subpastas": [
@@ -757,16 +532,8 @@
    "arquivos_md": 20
   },
   {
-   "pasta": "docs/pendencias",
-   "arquivos_md": 17
-  },
-  {
    "pasta": "docs/agentes",
    "arquivos_md": 7
-  },
-  {
-   "pasta": "docs/qa",
-   "arquivos_md": 6
   },
   {
    "pasta": "docs/adr",
@@ -783,14 +550,6 @@
   {
    "pasta": "docs/graphify",
    "arquivos_md": 2
-  },
-  {
-   "pasta": "docs/auditorias",
-   "arquivos_md": 1
-  },
-  {
-   "pasta": "docs/ci",
-   "arquivos_md": 1
   },
   {
    "pasta": "docs/post-mortems",
@@ -891,8 +650,6 @@
    "E2E_OPERATOR_PASSWORD",
    "E2E_PASSWORD",
    "E2E_TOTP_SECRET",
-   "GITHUB_TOKEN",
-   "SETTINGS_GUARD_TOKEN",
    "SUPABASE_ACCESS_TOKEN",
    "SUPABASE_DB_PASSWORD",
    "SUPABASE_DB_URL",
@@ -924,17 +681,17 @@
    {
     "pacote": "i18next",
     "servico": "i18next",
-    "versao": "^27.2.2"
+    "versao": "^26.1.0"
    },
    {
     "pacote": "react-i18next",
     "servico": "i18next",
-    "versao": "^18.0.3"
+    "versao": "^16.5.0"
    },
    {
     "pacote": "@tanstack/react-query",
     "servico": "react-query",
-    "versao": "^5.107.1"
+    "versao": "^5.100.9"
    },
    {
     "pacote": "resend",
@@ -949,12 +706,12 @@
    {
     "pacote": "@supabase/supabase-js",
     "servico": "Supabase",
-    "versao": "^2.119.0"
+    "versao": "^2.87.1"
    },
    {
     "pacote": "zod",
     "servico": "zod",
-    "versao": "^4.6.7"
+    "versao": "^3.25.76"
    }
   ],
   "hosts_externos": [
@@ -991,22 +748,6 @@
     "arquivos": 1
    },
    {
-    "host": "fast-gravacoes-v2.vercel.app",
-    "arquivos": 1
-   },
-   {
-    "host": "ipapi.co",
-    "arquivos": 1
-   },
-   {
-    "host": "ipwho.is",
-    "arquivos": 1
-   },
-   {
-    "host": "storage.invalid",
-    "arquivos": 1
-   },
-   {
     "host": "xxroejpvloldkmqdydar.lovableproject.com",
     "arquivos": 1
    }
@@ -1038,8 +779,9 @@
   ],
   "realtime": [
    "activity-feed",
+   "admin-telemetry-realtime",
    "chat-${channel}",
-   "notifications-page-realtime-${userId}",
+   "notifications-page-realtime",
    "shift-handovers-realtime",
    "user-favorites-${user.id}"
   ]
@@ -1048,7 +790,7 @@
   "papeis_no_codigo": [
    {
     "papel": "coordinator",
-    "ocorrencias": 9
+    "ocorrencias": 8
    },
    {
     "papel": "operator",
@@ -1060,7 +802,7 @@
    },
    {
     "papel": "admin",
-    "ocorrencias": 6
+    "ocorrencias": 4
    },
    {
     "papel": "assistant",
@@ -1091,171 +833,16 @@
    "src/components/auth/ProtectedRoute.tsx",
    "src/contexts/DirtyFormContext.tsx"
   ],
-  "rotas_protegidas": 51,
+  "rotas_protegidas": 50,
   "rotas_publicas": [
    "/*",
    "/auth",
+   "/design-system",
    "/install",
    "/reset-password",
    "/track"
   ],
   "menu_com_papeis": [
-   {
-    "rotulo": "Business Intelligence",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
-    "rotulo": "Calendário Diário",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
-    "rotulo": "Calendário Semanal",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
-    "rotulo": "Central de Notificações",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager",
-     "operator"
-    ]
-   },
-   {
-    "rotulo": "Documentos Técnicos",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
-    "rotulo": "Eficiência Operacional",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
-    "rotulo": "Fila de Espera",
-    "papeis": [
-     "admin",
-     "coordinator"
-    ]
-   },
-   {
-    "rotulo": "Gamificação",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager",
-     "operator"
-    ]
-   },
-   {
-    "rotulo": "Gestão de Máquinas",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
-    "rotulo": "Gestão de Operadores",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
-    "rotulo": "Kanban Board",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager",
-     "operator"
-    ]
-   },
-   {
-    "rotulo": "KPIs Dashboard",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
-    "rotulo": "OEE Dashboard",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
-    "rotulo": "Passagem de Turno",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager",
-     "operator"
-    ]
-   },
-   {
-    "rotulo": "Rastreabilidade",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
-    "rotulo": "Scanner QR Code",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager",
-     "operator"
-    ]
-   },
-   {
-    "rotulo": "Segurança",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
-    "rotulo": "SPC Dashboard",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
-    "rotulo": "TPM Dashboard",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
    {
     "rotulo": "BI Executivo",
     "papeis": [
@@ -1460,14 +1047,6 @@
    },
    {
     "rotulo": "Master API Hub",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
-    "rotulo": "Monitoramento",
     "papeis": [
      "admin",
      "coordinator",

@@ -27,7 +27,6 @@
 | 9 | `notes` | `text` | sim |  |  |  |
 | 10 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
 | 11 | `updated_at` | `timestamp with time zone` | não | `now()` |  |  |
-| 12 | `request_id` | `uuid` | sim |  |  |  |
 
 
 ## Constraints
@@ -50,7 +49,6 @@
 | idx_packaging_defects_created_at | btree | created_at | não | sim |  | `CREATE INDEX idx_packaging_defects_created_at ON public.packaging_defects USING btree (created_at DESC)` |
 | idx_packaging_defects_task | btree | packaging_task_id | não | sim |  | `CREATE INDEX idx_packaging_defects_task ON public.packaging_defects USING btree (packaging_task_id)` |
 | packaging_defects_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX packaging_defects_pkey ON public.packaging_defects USING btree (id)` |
-| packaging_defects_request_id_key | btree | request_id | sim | sim | `(request_id IS NOT NULL)` | `CREATE UNIQUE INDEX packaging_defects_request_id_key ON public.packaging_defects USING btree (request_id) WHERE (request_id IS NOT NULL)` |
 
 
 ## Policies (RLS)
