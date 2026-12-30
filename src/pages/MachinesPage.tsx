@@ -4,8 +4,6 @@ import { Badge } from '@/components/ui/badge';
 import { Printer, CheckCircle2, XCircle } from 'lucide-react';
 import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
 
 export default function MachinesPage() {
   const { machines, techniques, isLoadingMachines, getTechniqueById } = useSchedulingData();
@@ -38,14 +36,9 @@ export default function MachinesPage() {
   return (
     <MainLayout>
       <div className="space-y-6">
-        <Breadcrumbs />
-        
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-display font-bold gradient-text">Máquinas</h1>
-            <p className="text-muted-foreground">Gerencie as máquinas de produção por técnica</p>
-          </div>
-          <VoiceButton />
+        <div>
+          <h1 className="text-2xl font-display font-bold gradient-text">Máquinas</h1>
+          <p className="text-muted-foreground">Gerencie as máquinas de produção por técnica</p>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
