@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { DollarSign, TrendingUp, TrendingDown, Calculator, RefreshCw } from 'lucide-react';
@@ -8,6 +8,20 @@ import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 export function CostSimulationCard() {
   const { data, isLoading } = useKPIs('day');
   const [scenario, setScenario] = useState<'current' | 'optimized'>('current');
+
+  // Os botoes "Resetar Simulacao" e "Iniciar What-If" do cabecalho da pagina
+  // controlam este cartao sem precisar de prop drilling: o cabecalho dispara o
+  // evento e o cartao, que e dono do estado, obedece.
+  useEffect(() => {
+    const resetar = () => setScenario('current');
+    const iniciar = () => setScenario('optimized');
+    window.addEventListener('fast:twin-reset', resetar);
+    window.addEventListener('fast:twin-whatif', iniciar);
+    return () => {
+      window.removeEventListener('fast:twin-reset', resetar);
+      window.removeEventListener('fast:twin-whatif', iniciar);
+    };
+  }, []);
 
   const currentCost = data?.costOfLosses || 0;
   const currentRevenue = data?.estimatedRevenue || 0;
