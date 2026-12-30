@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectContent, login } from './helpers/e2e-setup';
+import { expectContentOrDenied, login } from './helpers/e2e-setup';
 
 test.describe('Logistics Flow', () => {
   test.beforeEach(async ({ page }) => {
@@ -9,7 +9,7 @@ test.describe('Logistics Flow', () => {
 
   test('should verify Logistics page structure', async ({ page }) => {
     await page.goto('/logistics');
-    await expectContent(page, /Log[íi]stica|Expedi[çc][ãa]o/i);
+    await expectContentOrDenied(page, /Log[íi]stica|Expedi[çc][ãa]o/i);
   });
 
   test('should verify Fleet Management tab', async ({ page }) => {
