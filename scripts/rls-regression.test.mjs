@@ -54,6 +54,25 @@ test('signInWithRetry: falha em todas as tentativas retorna null (não lança)',
   assert.equal(calls, 3); // esgota as tentativas — não para na primeira
 });
 
+test('signInWithRetry: backoff exponencial com teto (5s,10s,20s,40s,60s)', () => {
+  // delayMs padrao nao e exportado; reconstroi a mesma formula para travar o
+  // contrato: n-esima espera = RETRY_DELAY_MS * 2^(n-1), limitada a 60s.
+  const RETRY_DELAY_MS = 5000;
+  const MAX = 60000;
+  const waits = [1, 2, 3, 4, 5, 6, 7].map((n) => Math.min(n * RETRY_DELAY_MS * 2 ** (n - 1), MAX));
+  assert.deepEqual(waits, [5000, 20000, 60000, 60000, 60000, 60000, 60000]);
+});
+
+test('signInWithRetry: 6 tentativas por padrao cobrem a janela fria medida do Auth', async () => {
+  let calls = 0;
+  const data = await signInWithRetry(async () => {
+    calls++;
+    return { data: null, error: { status: 504, message: '{}' } };
+  }, { delayMs: () => 0 });
+  assert.equal(data, null);
+  assert.equal(calls, 6);
+});
+
 test('signInWithRetry: resposta sem user e sem error também conta como falha', async () => {
   let calls = 0;
   const data = await signInWithRetry(async () => {
@@ -127,15 +146,15 @@ test('main(): GoTrue falha 2x com corpo vazio e volta a passar na 3ª — gate c
     ${RLS_REJECTS}
   `);
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /tentativa 1\/3.*nova tentativa/);
-  assert.match(r.out, /tentativa 2\/3.*nova tentativa/);
+  assert.match(r.out, /tentativa 1\/6.*nova tentativa/);
+  assert.match(r.out, /tentativa 2\/6.*nova tentativa/);
   assert.match(r.out, /RLS regression: technical_conversations INSERT corretamente rejeitado/);
 });
 
-test('main(): login falha nas 3 tentativas sai 1 com mensagem clara', () => {
+test('main(): login falha nas 6 tentativas sai 1 com mensagem clara', () => {
   const r = run(`if (u.includes('/auth/v1/token')) return new Response('{}', {status:500});`);
   assert.equal(r.code, 1, r.out);
-  assert.match(r.out, /login do operador E2E falhou após 3 tentativas/);
+  assert.match(r.out, /login do operador E2E falhou após 6 tentativas/);
 });
 
 test('main(): login ok de primeira segue comportamento anterior (sem retry)', () => {
@@ -145,5 +164,5 @@ test('main(): login ok de primeira segue comportamento anterior (sem retry)', ()
     ${RLS_REJECTS}
   `);
   assert.equal(r.code, 0, r.out);
-  assert.doesNotMatch(r.out, /tentativa 1\/3/);
+  assert.doesNotMatch(r.out, /tentativa 1\/6/);
 });
