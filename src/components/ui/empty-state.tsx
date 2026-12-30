@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "./button";
 import { cn } from "@/lib/utils";
+import { ROUTE_PATHS } from '@/routes/routePaths';
 import {
   FileQuestion,
   Search,
@@ -56,6 +57,15 @@ interface EmptyStateProps {
   className?: string;
   size?: "sm" | "md" | "lg";
   illustration?: boolean;
+  /**
+   * Etapa 17: quando o EmptyState ocupa a tela inteira (carregamento falhou,
+   * lista vazia de uma rota), a pagina fica sem h1 nenhum: o foco
+   * pos-navegacao do MainLayout procura `#main-content-scroll h1` e desiste, e
+   * o leitor de tela nao anuncia o estado. Com `titleAs="h1"` o proprio titulo
+   * do estado e o h1 da tela. O default (`h3`) preserva os 148 usos atuais,
+   * onde o titulo e um bloco dentro de uma pagina que ja tem h1.
+   */
+  titleAs?: "h1" | "h2" | "h3";
 }
 
 // SVG Illustrations for empty states
@@ -336,12 +346,15 @@ export function EmptyState({
   className,
   size = "md",
   illustration = true,
+  titleAs = "h3",
 }: EmptyStateProps) {
   const config = variantConfig[variant];
   const sizes = sizeClasses[size];
   const illustrationKey = config.illustration;
 
   const displayTitle = title || config.title;
+  const TitleTag = motion[titleAs];
+  const isErrorVariant = variant === "error";
   const displayDescription = description || config.description;
 
   return (
@@ -387,14 +400,14 @@ export function EmptyState({
         </motion.div>
       )}
 
-      <motion.h3
+      <TitleTag
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2 }}
         className={cn("text-title font-semibold text-foreground mb-1.5", sizes.title)}
       >
         {displayTitle}
-      </motion.h3>
+      </TitleTag>
 
       <motion.p
         initial={{ opacity: 0 }}
@@ -404,6 +417,24 @@ export function EmptyState({
       >
         {displayDescription}
       </motion.p>
+
+      {/* A.18.152: o estado de erro leva a uma pagina que diz se o sistema esta fora do ar. */}
+      {isErrorVariant && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.4 }}
+          className="mt-3"
+        >
+          <a
+            href="/status"
+            aria-label="Ver status do sistema"
+            className="text-caption text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            Ver status do sistema
+          </a>
+        </motion.div>
+      )}
 
       {(action || secondaryAction) && (
         <motion.div
@@ -438,7 +469,7 @@ export const EmptyStates = {
         variant="no-data"
         title="Nenhuma ordem de produção"
         description="Crie sua primeira ordem de produção para começar."
-        action={{ label: "Nova Ordem", onClick: () => navigate("/new-job") }}
+        action={{ label: "Nova Ordem", onClick: () => navigate(ROUTE_PATHS.newJob) }}
       />
     );
   },
