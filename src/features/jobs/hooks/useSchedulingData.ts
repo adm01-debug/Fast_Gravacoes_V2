@@ -1,4 +1,4 @@
-import { useQueryClient, useQueries } from '@tanstack/react-query';
+import { useQueries } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useMemo, useCallback } from 'react';
 import { differenceInMinutes } from 'date-fns';
@@ -34,8 +34,7 @@ const SCHEDULING_ERROR_CONTEXT = {
  * Includes automatic retry on connection failures and specific error handling.
  */
 export function useSchedulingData() {
-  const queryClient = useQueryClient();
-  const { user } = useAuth();
+    const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
 
   // Using useQueries for parallel data fetching

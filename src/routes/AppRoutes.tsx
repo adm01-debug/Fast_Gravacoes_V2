@@ -40,7 +40,6 @@ const OperatorView = lazyWithRetry(() => import("@/pages/OperatorView"));
 const EfficiencyDashboard = lazyWithRetry(() => import("@/pages/EfficiencyDashboard"));
 const TechnicalAssistantPage = lazyWithRetry(() => import("@/pages/TechnicalAssistantPage"));
 const QRScannerPage = lazyWithRetry(() => import("@/pages/QRScannerPage"));
-const Bitrix24ConfigPage = lazyWithRetry(() => import("@/pages/Bitrix24ConfigPage"));
 const TechnicalKnowledgeBase = lazyWithRetry(() => import("@/pages/TechnicalKnowledgeBase"));
 const DesignSystemPage = lazyWithRetry(() => import("@/pages/DesignSystemPage"));
 const NewJobPage = lazyWithRetry(() => import("@/pages/NewJobPage"));
@@ -53,6 +52,7 @@ const OperatorProductivityPage = lazyWithRetry(() => import("@/pages/OperatorPro
 const OEEDashboard = lazyWithRetry(() => import("@/pages/OEEDashboard"));
 const ABCCostingDashboard = lazyWithRetry(() => import("@/pages/ABCCostingDashboard"));
 const TPMDashboard = lazyWithRetry(() => import("@/pages/TPMDashboard"));
+const ManutencaoAutonomaPage = lazyWithRetry(() => import("@/pages/ManutencaoAutonomaPage"));
 const MLPredictionsDashboard = lazyWithRetry(() => import("@/pages/MLPredictionsDashboard"));
 const BIDashboard = lazyWithRetry(() => import("@/pages/BIDashboard"));
 const NotificationsPage = lazyWithRetry(() => import("@/pages/NotificationsPage"));
@@ -233,6 +233,9 @@ export function AnimatedRoutes() {
 
         {/* TPM & ML */}
         <Route path="/tpm" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><TPMDashboard /></ProtectedPage>} />
+        {/* A.4.62: o checklist de manutencao autonoma e a rotina do OPERADOR, entao
+            esta rota aceita o papel que /tpm nao aceita. */}
+        <Route path="/manutencao-autonoma" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager', 'operator', 'admin']}><ManutencaoAutonomaPage /></ProtectedPage>} />
         <Route path="/ml-predictions" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MLPredictionsDashboard /></ProtectedPage>} />
         <Route path="/digital-twin" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><DigitalTwin /></ProtectedPage>} />
 
@@ -266,7 +269,6 @@ export function AnimatedRoutes() {
 
         {/* Admin */}
         <Route path="/mfa-enrollment" element={<ProtectedPage direction={direction} fallback={<FormPageSkeleton />}><MfaEnrollmentPage /></ProtectedPage>} />
-        <Route path="/integrations/bitrix24" element={<ProtectedPage direction={direction} fallback={<TablePageSkeleton />} allowedRoles={['coordinator']} requiredPermission="bitrix:read"><Bitrix24ConfigPage /></ProtectedPage>} />
         <Route path="/settings" element={<ProtectedPage direction={direction} fallback={<FormPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SettingsPage /></ProtectedPage>} />
         <Route path="/security" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="security:read"><SecurityDashboard /></ProtectedPage>} />
         <Route path="/audit" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="audit:read"><AuditTrailPage /></ProtectedPage>} />
