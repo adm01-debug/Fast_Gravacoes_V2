@@ -470,6 +470,28 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
+  // `action=health` responde a UMA pergunta que a tela fazia errado: o
+  // assistente consegue atender agora? Antes da autenticacao e do rate limit
+  // de proposito: e polling de 60s, sem custo de IA, e precisa funcionar mesmo
+  // quando o resto da funcao esta de pe.
+  const urlPedido = new URL(req.url);
+  if (urlPedido.searchParams.get("action") === "health") {
+    const corsHealth = withRequestId(getCorsHeaders(req), getOrCreateRequestId(req));
+    const provedorConfigurado = Boolean(
+      Deno.env.get("LOVABLE_API_KEY") || Deno.env.get("OPENAI_API_KEY"),
+    );
+    return new Response(
+      JSON.stringify({
+        ok: provedorConfigurado,
+        provedor_configurado: provedorConfigurado,
+      }),
+      {
+        status: provedorConfigurado ? 200 : 503,
+        headers: { ...corsHealth, "Content-Type": "application/json" },
+      },
+    );
+  }
+
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: "technical-assistant", requestId });
   const cors = withRequestId(getCorsHeaders(req), requestId);
