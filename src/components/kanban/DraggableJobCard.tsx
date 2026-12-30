@@ -3,18 +3,14 @@ import { CSS } from '@dnd-kit/utilities';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Calendar, GripVertical, AlertCircle, ArrowUp, ArrowDown, Minus, Play, Pause, CheckCircle2, ArrowRightLeft } from 'lucide-react';
+import { Calendar, GripVertical, AlertCircle, ArrowUp, ArrowDown, Minus, Clock, Play, Pause, CheckCircle2, MessageSquare, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
-// A.18.115: leitura falada de numero de OS e cliente.
-import { rotuloFaladoDoJob } from '@/lib/a11y';
 import { parseDateOnly } from '@/lib/dateUtils';
 import { DbJob, DbTechnique, DbMachine } from '@/features/jobs';
 import { format, differenceInHours, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ViewMode } from './KanbanFiltersBar';
-import { useJobInventoryCheck, canTransition } from '@/features/jobs';
-import { JobStatus } from '@/types/scheduling';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useJobInventoryCheck } from '@/features/jobs';
 
 interface DraggableJobCardProps {
   job: DbJob;
@@ -25,8 +21,6 @@ interface DraggableJobCardProps {
   isSelected?: boolean;
   onSelect?: (id: string) => void;
   onQuickAction?: (jobId: string, action: string) => void;
-  /** A.3.4: destinos do menu "Mover para…" (já filtrados pela máquina de estados). */
-  moveTargets?: { status: JobStatus; label: string }[];
 }
 
 const priorityConfig: Record<string, { label: string; color: string; icon: React.ElementType }> = {
@@ -45,8 +39,7 @@ function getAgingIndicator(updatedAt: string): { color: string; label: string; d
 
 function getDeadlineInfo(job: DbJob): { label: string; isOverdue: boolean; color: string } | null {
   if (!job.scheduled_date) return null;
-  const scheduled = parseDateOnly(job.scheduled_date);
-  if (!scheduled) return null;
+  const scheduled = parseDateOnly(job.scheduled_date)!;
   const now = new Date();
   const diffDays = differenceInDays(scheduled, now);
 
@@ -56,10 +49,8 @@ function getDeadlineInfo(job: DbJob): { label: string; isOverdue: boolean; color
   return null;
 }
 
-export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 'expanded', isSelected, onSelect, onQuickAction, moveTargets }: DraggableJobCardProps) {
-  // A.3.4: o menu Mover para expoe so as colunas que a maquina de estados aceita.
-  const allowedMoves = (moveTargets ?? []).filter(t => t.status !== job.status && canTransition(job.status, t.status));
-  const { lowStockItems, outOfStockItems, isCheckUnavailable } = useJobInventoryCheck(job.technique_id);
+export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 'expanded', isSelected, onSelect, onQuickAction }: DraggableJobCardProps) {
+  const { isAvailable, lowStockItems, outOfStockItems } = useJobInventoryCheck(job.technique_id);
 
   const {
     attributes,
@@ -92,15 +83,10 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
     return (
       <div
         ref={setNodeRef}
-        role="button"
-        tabIndex={0}
-        // Deep-link `?focus=<jobId>` (busca global) precisa deste atributo.
-        data-focus-id={job.id}
-        aria-label={rotuloFaladoDoJob(job)}
         className={cn(
           "flex items-center gap-2 px-2 py-1.5 rounded-md border border-l-2 cursor-pointer transition-all",
           "bg-card/50 border-border/30 hover:bg-card hover:border-border",
-          "group touch-none text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+          "group touch-none text-xs",
           isDragging && "opacity-50 shadow-xl scale-105 z-50 ring-2 ring-primary",
           isSelected && "ring-2 ring-primary bg-primary/5"
         )}
@@ -109,23 +95,8 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           borderLeftColor: technique?.color || 'transparent',
         }}
         onClick={onClick}
-        onKeyDown={(e) => {
-          if ((e.key === 'Enter' || e.key === ' ') && onClick) {
-            e.preventDefault();
-            onClick();
-          }
-        }}
       >
-        <div
-          {...attributes}
-          {...listeners}
-          role="button"
-          tabIndex={-1}
-          aria-label="Arrastar job"
-          className="cursor-grab active:cursor-grabbing"
-          onClick={(e) => e.stopPropagation()}
-          onKeyDown={(e) => e.stopPropagation()}
-        >
+        <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing" onClick={(e) => e.stopPropagation()}>
           <GripVertical className="h-3 w-3 text-muted-foreground" />
         </div>
         {onSelect && (
@@ -137,25 +108,15 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
             className="h-3 w-3 rounded border-border accent-primary"
           />
         )}
-        {/* A.18.105: compacto mostrava so o ponto colorido — agora o tempo no
-            status vem escrito, e a prioridade tem rotulo legivel. */}
-        <span className="flex items-center gap-1 shrink-0" title={`Há ${aging.label} neste status`}>
-          <span className={`w-1.5 h-1.5 rounded-full ${aging.dot}`} aria-hidden="true" />
-          <span className={`text-[10px] ${aging.color}`}>{aging.label}</span>
-        </span>
-        <Badge
-          variant="outline"
-          aria-label={`Prioridade ${priority.label}`}
-          className={cn("text-[11px] px-1 py-0 h-4 gap-0.5 shrink-0", priority.color)}
-        >
-          <PriorityIcon className="h-2.5 w-2.5" aria-hidden="true" />
-          <span>{priority.label}</span>
+        <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${aging.dot}`} title={`Há ${aging.label} neste status`} />
+        <Badge variant="outline" className={cn("text-[9px] px-1 py-0 h-4 gap-0.5 shrink-0", priority.color)}>
+          <PriorityIcon className="h-2.5 w-2.5" />
         </Badge>
         <span className="font-medium truncate">{job.client}</span>
         <span className="text-muted-foreground truncate">{job.product}</span>
         <span className="font-mono text-muted-foreground shrink-0 ml-auto">OS {job.order_number}</span>
         {deadline && (
-          <Badge variant="outline" className={cn("text-[11px] px-1 py-0 h-4 shrink-0", deadline.color)}>
+          <Badge variant="outline" className={cn("text-[9px] px-1 py-0 h-4 shrink-0", deadline.color)}>
             {deadline.label}
           </Badge>
         )}
@@ -170,10 +131,6 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
   return (
     <div
       ref={setNodeRef}
-      role="button"
-      tabIndex={0}
-      data-focus-id={job.id}
-      aria-label={rotuloFaladoDoJob(job)}
       style={{
         ...style,
         borderLeftColor: technique?.color || undefined,
@@ -182,22 +139,16 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         "p-3 rounded-lg border border-l-[3px] cursor-pointer transition-all duration-300",
         "bg-card/40 backdrop-blur-md border-border/40 shadow-sm",
         "hover:bg-card/70 hover:border-primary/40 hover:shadow-2xl hover:-translate-y-1",
-        "active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+        "active:scale-95",
         "relative overflow-hidden group",
         isDragging && "opacity-50 shadow-2xl scale-105 z-50 ring-2 ring-primary",
         isSorting && "cursor-grabbing",
         isSelected && "ring-2 ring-primary bg-primary/10"
       )}
       onClick={onClick}
-      onKeyDown={(e) => {
-        if ((e.key === 'Enter' || e.key === ' ') && onClick) {
-          e.preventDefault();
-          onClick();
-        }
-      }}
     >
       {/* Background Glow Effect */}
-      <div
+      <div 
         className="absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 pointer-events-none"
         style={{ background: `radial-gradient(circle at 50% 0%, ${technique?.color || 'var(--primary)'}, transparent 70%)` }}
       />
@@ -216,21 +167,13 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           <div
             {...attributes}
             {...listeners}
-            role="button"
-            tabIndex={-1}
-            aria-label="Arrastar job"
             className="flex items-center gap-1 cursor-grab active:cursor-grabbing"
             onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.stopPropagation()}
           >
             <GripVertical className="h-4 w-4 text-muted-foreground hover:text-foreground transition-colors" />
           </div>
-          <Badge
-            variant="outline"
-            aria-label={`Prioridade ${priority.label}`}
-            className={cn("text-[11px] px-1.5 py-0 h-4 gap-0.5 font-black uppercase tracking-widest", priority.color)}
-          >
-            <PriorityIcon className="h-2.5 w-2.5" aria-hidden="true" />
+          <Badge variant="outline" className={cn("text-[9px] px-1.5 py-0 h-4 gap-0.5 font-black uppercase tracking-widest", priority.color)}>
+            <PriorityIcon className="h-2.5 w-2.5" />
             <span className="hidden sm:inline">{priority.label}</span>
           </Badge>
           {/* Aging dot */}
@@ -263,7 +206,7 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
         <div className="mb-3 bg-white/5 p-2 rounded-lg border border-white/10 shadow-inner">
           <div className="flex items-center justify-between text-[10px] mb-1.5">
             <span className="font-black text-primary/80 tracking-widest uppercase">{job.produced_quantity?.toLocaleString()} / {job.quantity.toLocaleString()} PCS</span>
-            <Badge variant="outline" className="text-[11px] h-4 px-1.5 leading-none font-black border-primary/40 bg-primary/10 text-primary shadow-[0_0_8px_rgba(var(--primary-rgb),0.3)]">{progress}%</Badge>
+            <Badge variant="outline" className="text-[9px] h-4 px-1.5 leading-none font-black border-primary/40 bg-primary/10 text-primary shadow-[0_0_8px_rgba(var(--primary-rgb),0.3)]">{progress}%</Badge>
           </div>
           <Progress value={progress} className="h-1.5 bg-black/40 rounded-full overflow-hidden" />
         </div>
@@ -281,7 +224,7 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           {job.scheduled_date && (
             <span className="flex items-center gap-1">
               <Calendar className="h-3 w-3" />
-              {format(parseDateOnly(job.scheduled_date) ?? new Date(), "dd/MM", { locale: ptBR })}
+              {format(parseDateOnly(job.scheduled_date)!, "dd/MM", { locale: ptBR })}
               {job.start_time && <span>{job.start_time}</span>}
             </span>
           )}
@@ -292,22 +235,15 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
       )}
 
       {/* Stock warning */}
-      {isCheckUnavailable && job.status !== 'finished' && (
-        <div className="mt-2 flex flex-wrap gap-1">
-          <Badge variant="outline" className="text-[11px] px-1 py-0 h-4 font-black uppercase bg-muted text-muted-foreground">
-            ESTOQUE NÃO CONFERIDO
-          </Badge>
-        </div>
-      )}
       {(outOfStockItems.length > 0 || lowStockItems.length > 0) && job.status !== 'finished' && (
         <div className="mt-2 flex flex-wrap gap-1">
           {outOfStockItems.map(item => (
-            <Badge key={item} variant="destructive" className="text-[11px] px-1 py-0 h-4 font-black uppercase">
+            <Badge key={item} variant="destructive" className="text-[8px] px-1 py-0 h-4 font-black uppercase">
               SEM {item}
             </Badge>
           ))}
           {outOfStockItems.length === 0 && lowStockItems.map(item => (
-            <Badge key={item} variant="outline" className="text-[11px] px-1 py-0 h-4 font-black uppercase bg-warning/10 text-warning border-warning/30">
+            <Badge key={item} variant="outline" className="text-[8px] px-1 py-0 h-4 font-black uppercase bg-amber-500/10 text-amber-500 border-amber-500/30">
               BAIXO {item}
             </Badge>
           ))}
@@ -356,33 +292,6 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
             >
               <Play className="h-3 w-3 text-cyan-400" />
             </Button>
-          )}
-          {allowedMoves.length > 0 && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  size="icon" variant="ghost"
-                  className="h-6 w-6"
-                  title="Mover para…"
-                  aria-label="Mover a OS para outra etapa"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <ArrowRightLeft className="h-3 w-3 text-slate-300" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48" onClick={(e) => e.stopPropagation()}>
-                <DropdownMenuLabel className="text-xs">Mover para…</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {allowedMoves.map((target) => (
-                  <DropdownMenuItem
-                    key={target.status}
-                    onSelect={() => onQuickAction(job.id, `move:${target.status}`)}
-                  >
-                    {target.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
           )}
         </div>
       )}
