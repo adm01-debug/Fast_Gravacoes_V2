@@ -46,6 +46,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { useQuickFavorites, QuickFavorite } from '@/hooks/useQuickFavorites';
+import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useAlertCount } from '@/hooks/useAlertCount';
 
 type BrowserAudioWindow = Window & {
@@ -127,6 +128,7 @@ const SortableFavorite = memo(function SortableFavorite({
             <Button
               variant="ghost"
               size="icon"
+              aria-label={fav.label}
               className={cn(
                 'h-9 w-9 rounded-lg relative transition-all duration-500 cursor-grab active:cursor-grabbing',
                 'hover:scale-110 active:scale-90',
@@ -178,6 +180,7 @@ const DragOverlayItem = memo(function DragOverlayItem({ fav }: DragOverlayItemPr
 export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { confirmIfDirty } = useDirtyGuard();
   const [isEditing, setIsEditing] = useState(false);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [triggeredFavId, setTriggeredFavId] = useState<string | null>(null);
@@ -262,9 +265,10 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
           playShortcutSound();
           // Trigger visual feedback
           setTriggeredFavId(favorites[favIndex].id);
-          // Navigate after brief delay for visual effect
+          // Navigate after brief delay for visual effect — passa pelo
+          // dirty-guard como os demais pontos de saída.
           setTimeout(() => {
-            navigate(favorites[favIndex].href);
+            confirmIfDirty(() => navigate(favorites[favIndex].href));
           }, 150);
         }
       }
@@ -272,7 +276,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [favorites, navigate, playShortcutSound]);
+  }, [favorites, navigate, playShortcutSound, confirmIfDirty]);
 
   // Clear triggered state after animation
   useEffect(() => {
@@ -333,7 +337,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
   };
 
   return (
-    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted/40 backdrop-blur-md border border-border/30 shadow-inner">
+    <div data-testid="quick-favorites-bar" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-muted/40 backdrop-blur-md border border-border/30 shadow-inner">
       {isSyncing && (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -383,6 +387,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Editar favoritos"
             className="h-8 w-8 text-muted-foreground hover:text-foreground"
           >
             <Settings2 className="h-4 w-4" />
