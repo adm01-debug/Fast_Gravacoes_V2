@@ -1,36 +1,23 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
+import type { Database } from '@/integrations/supabase/types';
 
-export type BulkActionType = 'delete' | 'archive' | 'restore' | 'update' | 'export';
+type TableName = keyof Database['public']['Tables'];
 
-export interface BulkActionConfig {
-  type: BulkActionType;
-  label: string;
-  icon?: string;
-  confirmMessage?: string;
-  requireConfirm?: boolean;
+export interface BulkActionProgress {
+  total: number;
+  completed: number;
+  failed: number;
+  percentage: number;
 }
 
-export interface UseBulkActionsOptions<T> {
-  tableName: string;
-  queryKey: string[];
-  idField?: keyof T;
-  onSuccess?: (action: BulkActionType, count: number) => void;
-  onError?: (error: Error) => void;
-}
-
-export function useBulkActions<T extends { id: string }>(
-  options: UseBulkActionsOptions<T>
-) {
-  const { tableName, queryKey, idField = 'id', onSuccess, onError } = options;
-  const queryClient = useQueryClient();
-
+export function useBulkActions<T extends { id: string }>(tableName: TableName) {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [isProcessing, setIsProcessing] = useState(false);
-
-  const selectedCount = selectedIds.size;
+  const [progress, setProgress] = useState<BulkActionProgress | null>(null);
+  const queryClient = useQueryClient();
 
   const toggleSelection = useCallback((id: string) => {
     setSelectedIds(prev => {
@@ -44,154 +31,142 @@ export function useBulkActions<T extends { id: string }>(
     });
   }, []);
 
-  const selectAll = useCallback((ids: string[]) => {
-    setSelectedIds(new Set(ids));
+  const selectAll = useCallback((items: T[]) => {
+    setSelectedIds(new Set(items.map(item => item.id)));
   }, []);
 
-  const clearSelection = useCallback(() => {
+  const deselectAll = useCallback(() => {
     setSelectedIds(new Set());
   }, []);
 
-  const isSelected = useCallback((id: string) => selectedIds.has(id), [selectedIds]);
+  const isSelected = useCallback((id: string) => {
+    return selectedIds.has(id);
+  }, [selectedIds]);
 
-  // Bulk Delete
-  const bulkDelete = useMutation({
+  const bulkUpdateMutation = useMutation({
+    mutationFn: async ({ ids, updates }: { ids: string[]; updates: Record<string, unknown> }) => {
+      const total = ids.length;
+      let completed = 0;
+      let failed = 0;
+
+      const batchSize = 50;
+      for (let i = 0; i < ids.length; i += batchSize) {
+        const batch = ids.slice(i, i + batchSize);
+        const table = supabase.from(tableName) as unknown as {
+          update: (v: Record<string, unknown>) => { in: (col: string, vals: string[]) => Promise<{ error: unknown }> };
+        };
+        const { error } = await table.update(updates).in('id', batch);
+
+        if (error) {
+          failed += batch.length;
+        } else {
+          completed += batch.length;
+        }
+
+        setProgress({
+          total,
+          completed: completed + failed,
+          failed,
+          percentage: Math.round(((completed + failed) / total) * 100),
+        });
+      }
+
+      if (failed > 0) {
+        toast.warning(`${completed} atualizados, ${failed} falharam`);
+      } else {
+        toast.success(`${completed} registros atualizados`);
+      }
+
+      return { completed, failed };
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: [tableName] });
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      setProgress(null);
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro na atualização em lote');
+    },
+  });
+
+  const bulkDeleteMutation = useMutation({
     mutationFn: async (ids: string[]) => {
-      const { error } = await supabase
-        .from(tableName)
-        .delete()
-        .in(idField as string, ids);
-      
-      if (error) throw error;
-      return ids.length;
+      const total = ids.length;
+      let completed = 0;
+      let failed = 0;
+
+      const batchSize = 50;
+      for (let i = 0; i < ids.length; i += batchSize) {
+        const batch = ids.slice(i, i + batchSize);
+        const table = supabase.from(tableName) as unknown as {
+          delete: () => { in: (col: string, vals: string[]) => Promise<{ error: unknown }> };
+        };
+        const { error } = await table.delete().in('id', batch);
+
+        if (error) {
+          failed += batch.length;
+        } else {
+          completed += batch.length;
+        }
+
+        setProgress({
+          total,
+          completed: completed + failed,
+          failed,
+          percentage: Math.round(((completed + failed) / total) * 100),
+        });
+      }
+
+      if (failed > 0) {
+        toast.warning(`${completed} excluídos, ${failed} falharam`);
+      } else {
+        toast.success(`${completed} registros excluídos`);
+      }
+
+      return { completed, failed };
     },
-    onSuccess: (count) => {
-      queryClient.invalidateQueries({ queryKey });
-      clearSelection();
-      toast.success(`${count} registros excluídos`);
-      onSuccess?.('delete', count);
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: [tableName] });
+      queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      deselectAll();
+      setProgress(null);
     },
     onError: (error: Error) => {
-      toast.error('Erro ao excluir registros');
-      onError?.(error);
+      showErrorToast(error, 'Erro na exclusão em lote');
     },
   });
 
-  // Bulk Soft Delete (Archive)
-  const bulkArchive = useMutation({
-    mutationFn: async (ids: string[]) => {
-      const { error } = await supabase
-        .from(tableName)
-        .update({ deleted_at: new Date().toISOString(), is_active: false })
-        .in(idField as string, ids);
-      
-      if (error) throw error;
-      return ids.length;
+  const bulkUpdate = useCallback(
+    (updates: Record<string, unknown>) => {
+      const ids = Array.from(selectedIds);
+      if (ids.length === 0) {
+        toast.error('Nenhum item selecionado');
+        return;
+      }
+      bulkUpdateMutation.mutate({ ids, updates });
     },
-    onSuccess: (count) => {
-      queryClient.invalidateQueries({ queryKey });
-      clearSelection();
-      toast.success(`${count} registros arquivados`);
-      onSuccess?.('archive', count);
-    },
-    onError: (error: Error) => {
-      toast.error('Erro ao arquivar registros');
-      onError?.(error);
-    },
-  });
+    [selectedIds, bulkUpdateMutation]
+  );
 
-  // Bulk Restore
-  const bulkRestore = useMutation({
-    mutationFn: async (ids: string[]) => {
-      const { error } = await supabase
-        .from(tableName)
-        .update({ deleted_at: null, is_active: true })
-        .in(idField as string, ids);
-      
-      if (error) throw error;
-      return ids.length;
-    },
-    onSuccess: (count) => {
-      queryClient.invalidateQueries({ queryKey });
-      clearSelection();
-      toast.success(`${count} registros restaurados`);
-      onSuccess?.('restore', count);
-    },
-    onError: (error: Error) => {
-      toast.error('Erro ao restaurar registros');
-      onError?.(error);
-    },
-  });
-
-  // Bulk Update
-  const bulkUpdate = useMutation({
-    mutationFn: async ({ ids, data }: { ids: string[]; data: Partial<T> }) => {
-      const { error } = await supabase
-        .from(tableName)
-        .update(data)
-        .in(idField as string, ids);
-      
-      if (error) throw error;
-      return ids.length;
-    },
-    onSuccess: (count) => {
-      queryClient.invalidateQueries({ queryKey });
-      clearSelection();
-      toast.success(`${count} registros atualizados`);
-      onSuccess?.('update', count);
-    },
-    onError: (error: Error) => {
-      toast.error('Erro ao atualizar registros');
-      onError?.(error);
-    },
-  });
-
-  const executeAction = useCallback(async (
-    action: BulkActionType,
-    updateData?: Partial<T>
-  ) => {
+  const bulkDelete = useCallback(() => {
     const ids = Array.from(selectedIds);
     if (ids.length === 0) {
-      toast.warning('Nenhum registro selecionado');
+      toast.error('Nenhum item selecionado');
       return;
     }
-
-    setIsProcessing(true);
-    try {
-      switch (action) {
-        case 'delete':
-          await bulkDelete.mutateAsync(ids);
-          break;
-        case 'archive':
-          await bulkArchive.mutateAsync(ids);
-          break;
-        case 'restore':
-          await bulkRestore.mutateAsync(ids);
-          break;
-        case 'update':
-          if (updateData) {
-            await bulkUpdate.mutateAsync({ ids, data: updateData });
-          }
-          break;
-      }
-    } finally {
-      setIsProcessing(false);
-    }
-  }, [selectedIds, bulkDelete, bulkArchive, bulkRestore, bulkUpdate]);
+    bulkDeleteMutation.mutate(ids);
+  }, [selectedIds, bulkDeleteMutation]);
 
   return {
-    selectedIds: Array.from(selectedIds),
-    selectedCount,
-    isProcessing,
+    selectedIds,
+    selectedCount: selectedIds.size,
     toggleSelection,
     selectAll,
-    clearSelection,
+    deselectAll,
     isSelected,
-    executeAction,
-    bulkDelete: (ids?: string[]) => bulkDelete.mutate(ids ?? Array.from(selectedIds)),
-    bulkArchive: (ids?: string[]) => bulkArchive.mutate(ids ?? Array.from(selectedIds)),
-    bulkRestore: (ids?: string[]) => bulkRestore.mutate(ids ?? Array.from(selectedIds)),
-    bulkUpdate: (data: Partial<T>, ids?: string[]) => 
-      bulkUpdate.mutate({ ids: ids ?? Array.from(selectedIds), data }),
+    bulkUpdate,
+    bulkDelete,
+    progress,
+    isProcessing: bulkUpdateMutation.isPending || bulkDeleteMutation.isPending,
   };
 }

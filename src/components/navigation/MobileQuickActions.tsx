@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, X, QrCode, Calendar, AlertTriangle, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useDevice } from '@/hooks/use-device';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/features/auth';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 
 interface QuickAction {
@@ -34,7 +34,7 @@ const managerActions: QuickAction[] = [
 
 /**
  * MobileQuickActions - Floating Action Button with quick actions
- * 
+ *
  * Provides quick access to common actions based on user role.
  * Expands to show action menu when tapped.
  */
@@ -45,10 +45,10 @@ export function MobileQuickActions() {
   const { role } = useAuth();
   const { trigger } = useHapticFeedback();
 
-  const actions = role === 'operator' 
-    ? operatorActions 
-    : role === 'manager' 
-      ? managerActions 
+  const actions = role === 'operator'
+    ? operatorActions
+    : role === 'manager'
+      ? managerActions
       : coordinatorActions;
 
   const toggleOpen = useCallback(() => {
@@ -91,15 +91,15 @@ export function MobileQuickActions() {
                   <motion.button
                     key={action.id}
                     initial={{ opacity: 0, scale: 0.5, y: 20 }}
-                    animate={{ 
-                      opacity: 1, 
-                      scale: 1, 
+                    animate={{
+                      opacity: 1,
+                      scale: 1,
                       y: 0,
                       transition: { delay: index * 0.05 }
                     }}
-                    exit={{ 
-                      opacity: 0, 
-                      scale: 0.5, 
+                    exit={{
+                      opacity: 0,
+                      scale: 0.5,
                       y: 20,
                       transition: { delay: (actions.length - index - 1) * 0.03 }
                     }}
@@ -132,10 +132,13 @@ export function MobileQuickActions() {
           onClick={toggleOpen}
           className={cn(
             'w-14 h-14 rounded-full flex items-center justify-center',
-            'bg-primary text-primary-foreground shadow-xl',
+            'gradient-primary text-primary-foreground',
             'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
             isOpen && 'bg-muted text-muted-foreground'
           )}
+          style={{
+            boxShadow: isOpen ? undefined : 'var(--shadow-glow-primary), var(--shadow-xl)'
+          }}
           aria-label={isOpen ? 'Fechar menu' : 'Ações rápidas'}
           aria-expanded={isOpen}
         >
