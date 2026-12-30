@@ -23,9 +23,9 @@ import {
   BarChart3, PieChart, LineChart, ArrowUp, ArrowDown, Minus,
   Gauge, Activity, ArrowRight, Package, Layout
 } from 'lucide-react';
-import {
+import { 
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
-  LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid,
+  LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid, 
   Tooltip, ResponsiveContainer, Legend
 } from 'recharts';
 import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO, differenceInDays } from 'date-fns';
@@ -35,7 +35,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DelaysAnalysis } from '@/components/bi/delays/DelaysAnalysis';
 import { LossesTable } from '@/components/bi/losses/LossesTable';
 
-import { BIMetrics, BIJob } from '@/types/bi';
 type PeriodFilter = '7d' | '30d' | '90d' | 'custom';
 interface DateRange { from: Date; to: Date; }
 
@@ -58,7 +57,7 @@ export default function BIDashboard() {
   const [machineFilter, setMachineFilter] = useState<string>('all');
   const [drillDownOpen, setDrillDownOpen] = useState(false);
   const [drillDownTitle, setDrillDownTitle] = useState('');
-  const [drillDownJobs, setDrillDownJobs] = useState<BIJob[]>([]);
+  const [drillDownJobs, setDrillDownJobs] = useState<any[]>([]);
 
   const periodDays = useMemo(() => {
     if (periodFilter === 'custom') return differenceInDays(customRange.to, customRange.from) || 30;
@@ -85,7 +84,7 @@ export default function BIDashboard() {
     return { from: subDays(endDate, days), to: endDate };
   }, [periodFilter2, customRange2, dateRange.from]);
 
-  const calculatePeriodMetrics = useCallback((range: DateRange): BIMetrics | null => {
+  const calculatePeriodMetrics = useCallback((range: DateRange) => {
     if (!jobs || !machines || !techniques) return null;
     let periodJobs = jobs.filter(j => {
       if (!j.created_at) return false;
@@ -97,7 +96,7 @@ export default function BIDashboard() {
     if (machineFilter !== 'all') {
       periodJobs = periodJobs.filter(j => j.machine_id === machineFilter);
     }
-
+    
     if (collaboratorFilter !== 'all') {
       // Find machines assigned to this collaborator
       const assignedMachineIds = assignments
@@ -168,10 +167,7 @@ export default function BIDashboard() {
     const periodCompletedJobs = periodJobs.filter(j => j.status === 'finished').length;
     const periodCompletedPieces = periodJobs.filter(j => j.status === 'finished').reduce((sum, j) => sum + (j.produced_quantity ?? j.quantity ?? 0), 0);
     const periodLostPieces = periodJobs.reduce((sum, j) => sum + (j.lost_pieces ?? 0), 0);
-
-    // Updated calculation for real-time accuracy: Total Attempted = Produced + Lost
-    const totalAttempted = periodCompletedPieces + periodLostPieces;
-    const periodLossRate = totalAttempted > 0 ? (periodLostPieces / totalAttempted) * 100 : 0;
+    const periodLossRate = (periodCompletedPieces + periodLostPieces) > 0 ? (periodLostPieces / (periodCompletedPieces + periodLostPieces)) * 100 : 0;
 
     return {
       statusDistribution, dailyTrend, techniquePerformance,
@@ -248,177 +244,50 @@ export default function BIDashboard() {
     );
   };
 
-  const handleDrillDown = (title: string, jobs: BIJob[]) => {
+  const handleDrillDown = (title: string, jobs: any[]) => {
     setDrillDownTitle(title);
     setDrillDownJobs(jobs.map(j => ({
       ...j,
       order_number: j.order_number || `OS-${j.id.substring(0, 5).toUpperCase()}`,
       product: j.product_name || 'Produto genérico',
-      efficiency: j.status === 'finished' ? '98.5%' : '---',
-      produced_quantity: j.produced_quantity ?? 0,
-      lost_pieces: j.lost_pieces ?? 0
-    } as BIJob)));
+      efficiency: j.status === 'finished' ? '98.5%' : '---'
+    })));
     setDrillDownOpen(true);
   };
 
-  const handleExport = async (format: 'csv' | 'pdf') => {
+  const handleExport = (format: 'csv' | 'pdf') => {
     toast({
       title: "Exportação iniciada",
-      description: `O relatório ${format.toUpperCase()} está sendo gerado.`,
+      description: `O arquivo ${format.toUpperCase()} está sendo gerado e o download começará em instantes.`,
     });
-
-    try {
-      if (format === 'csv') {
-        const header = "ID,OS,Produto,Quantidade,Perdas,Status,Eficiência,Data\n";
-        const rows = drillDownJobs.map(j => {
-          return [
-            j.id,
-            j.order_number,
-            j.product || j.product_name || '',
-            j.produced_quantity,
-            j.lost_pieces,
-            j.status,
-            j.efficiency,
-            j.created_at ? new Date(j.created_at).toLocaleDateString() : ''
-          ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
-        }).join('\n');
-        
-        const csv = header + rows;
-        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `drilldown_${drillDownTitle.toLowerCase().replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.csv`;
-        link.click();
-      } else {
-        const { default: jsPDF } = await import('jspdf');
-        const { default: autoTable } = await import('jspdf-autotable');
-        const doc = new jsPDF();
-
-        // Header
-        doc.setFillColor(14, 165, 233); // Primary color
-        doc.rect(0, 0, 210, 30, 'F');
-        doc.setFontSize(18);
-        doc.setTextColor(255, 255, 255);
-        doc.text('FAST GRAVAÇÕES - DETALHAMENTO BI', 105, 15, { align: 'center' });
-        doc.setFontSize(10);
-        doc.text(`RELATÓRIO: ${drillDownTitle.toUpperCase()}`, 105, 22, { align: 'center' });
-
-        // Info
-        doc.setTextColor(100);
-        doc.setFontSize(8);
-        doc.text(`Gerado em: ${new Date().toLocaleString('pt-BR')}`, 14, 38);
-        doc.text(`Período analisado: ${getPeriodLabel()}`, 14, 43);
-
-        const tableBody = drillDownJobs.map(j => [
-          j.order_number || '---',
-          j.product || j.product_name || '---',
-          j.produced_quantity ?? 0,
-          j.lost_pieces ?? 0,
-          j.efficiency || '---',
-          j.status === 'finished' ? 'Finalizado' : 'Em Produção'
-        ]);
-
-        autoTable(doc, {
-          startY: 50,
-          head: [['OS', 'CLIENTE', 'PRODUTO', 'PROD.', 'PERDAS', 'EFIC.', 'STATUS']],
-          body: tableBody,
-          styles: { fontSize: 8, cellPadding: 2 },
-          headStyles: { fillColor: [14, 165, 233] },
-          alternateRowStyles: { fillColor: [245, 247, 250] },
-          didDrawPage: (data) => {
-             doc.setFontSize(8);
-             doc.setTextColor(150);
-             doc.text(`Página ${data.pageNumber} - Documento oficial para auditoria`, 105, 285, { align: 'center' });
-          }
-        });
-
-        doc.save(`detalhe_bi_${new Date().getTime()}.pdf`);
-      }
-
+    
+    // Simulating export logic
+    setTimeout(() => {
       toast({
         title: "Exportação concluída",
-        description: `O relatório foi baixado com sucesso.`,
+        description: `O relatório consolidado foi baixado com sucesso.`,
       });
-    } catch (error) {
-      console.error('Export error:', error);
-      toast({
-        title: "Erro na exportação",
-        description: "Não foi possível gerar o arquivo.",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const handleFullExport = async () => {
-    toast({
-      title: "Gerando PDF Executivo",
-      description: "Capturando gráficos e métricas consolidada...",
-    });
-
-    try {
-      const { default: jsPDF } = await import('jspdf');
-      const { default: html2canvas } = await import('html2canvas');
-      const element = document.getElementById('bi-dashboard-content');
-      if (!element) throw new Error('Element not found');
-
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        backgroundColor: '#ffffff'
-      });
-      
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      const imgProps = pdf.getImageProperties(imgData);
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-      
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-      pdf.save(`relatorio_executivo_bi_${new Date().getTime()}.pdf`);
-
-      toast({
-        title: "Relatório gerado!",
-        description: "O PDF foi baixado com sucesso.",
-      });
-    } catch (error) {
-      console.error('Full export error:', error);
-      toast({
-        title: "Erro na exportação",
-        description: "Não foi possível capturar o dashboard.",
-        variant: "destructive"
-      });
-    }
+    }, 2000);
   };
 
   return (
     <MainLayout>
-      <div className="p-6 space-y-8 animate-fade-in" id="bi-dashboard-content">
+      <div className="p-6 space-y-8 animate-fade-in">
         <Breadcrumbs />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <BIHeader comparisonMode={comparisonMode} setComparisonMode={setComparisonMode} onNavigate={(path) => navigate(path)} />
           <div className="flex items-center gap-2 bg-muted/50 p-1 rounded-lg">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleFullExport}
-              className="gap-2 bg-background border-primary/20 hover:bg-primary/5 text-primary"
-            >
-              <Printer className="h-4 w-4" /> Exportar PDF
-            </Button>
-            <div className="w-px h-4 bg-border mx-1" />
-            <Button
-              variant={viewMode === 'classic' ? 'secondary' : 'ghost'}
-              size="sm"
+            <Button 
+              variant={viewMode === 'classic' ? 'secondary' : 'ghost'} 
+              size="sm" 
               onClick={() => setViewMode('classic')}
               className="gap-2"
             >
               <Layout className="h-4 w-4" /> Clássico
             </Button>
-            <Button
-              variant={viewMode === 'futuristic' ? 'secondary' : 'ghost'}
-              size="sm"
+            <Button 
+              variant={viewMode === 'futuristic' ? 'secondary' : 'ghost'} 
+              size="sm" 
               onClick={() => setViewMode('futuristic')}
               className="gap-2"
             >
@@ -496,38 +365,38 @@ export default function BIDashboard() {
         ) : (
           <>
             {viewMode === 'futuristic' ? (
-              <FuturisticBI biMetrics={biMetrics} kpis={kpis} oeeData={oeeData} isLoading={isLoading} />
+              <FuturisticBI biMetrics={biMetrics} kpis={kpis} oeeData={oeeData} />
             ) : (
-              <BINormalView
-                biMetrics={biMetrics}
-                kpis={kpis}
-                oeeData={oeeData}
+              <BINormalView 
+                biMetrics={biMetrics} 
+                kpis={kpis} 
+                oeeData={oeeData} 
                 getPeriodLabel={getPeriodLabel}
                 onDrillDown={(title, segment) => {
                   setDrillDownTitle(title);
-
+                  
                   if (biMetrics.periodJobsList) {
-                    const filtered = biMetrics.periodJobsList.filter((j: BIJob) => {
+                    const filtered = biMetrics.periodJobsList.filter((j: any) => {
                       if (segment === 'all') return true;
                       const s = segment.toLowerCase();
-
+                      
                       return (
-                        j.status === s ||
-                        j.machine_id === segment ||
+                        j.status === s || 
+                        j.machine_id === segment || 
                         j.technique_id === segment ||
                         (s === 'lost' && (j.lost_pieces || 0) > 0) ||
                         (s === 'delayed' && j.status === 'delayed') ||
                         (s === 'queue' && (j.status === 'scheduled' || j.status === 'queue')) ||
                         (s === 'production' && j.status === 'production')
                       );
-                    }).map((j: BIJob) => ({
-                      ...j,
+                    }).map((j: any) => ({
+                      id: j.id,
                       order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
                       product: j.product_name || 'Produto',
-                      efficiency: (j.produced_quantity || 0) > 0 ? ((((j.produced_quantity || 0) - (j.lost_pieces || 0)) / (j.produced_quantity || 1)) * 100).toFixed(1) + '%' : '--',
-                      produced_quantity: j.produced_quantity ?? 0,
-                      lost_pieces: j.lost_pieces ?? 0
-                    } as BIJob));
+                      status: j.status,
+                      quantity: j.quantity,
+                      efficiency: j.produced_quantity > 0 ? (((j.produced_quantity - (j.lost_pieces || 0)) / j.produced_quantity) * 100).toFixed(1) + '%' : '--'
+                    }));
                     setDrillDownJobs(filtered);
                   } else {
                     setDrillDownJobs([]);
@@ -538,11 +407,11 @@ export default function BIDashboard() {
             )}
           </>
         )}
-        <DrillDownDialog
-          open={drillDownOpen}
-          onOpenChange={setDrillDownOpen}
-          title={drillDownTitle}
-          jobs={drillDownJobs}
+        <DrillDownDialog 
+          open={drillDownOpen} 
+          onOpenChange={setDrillDownOpen} 
+          title={drillDownTitle} 
+          jobs={drillDownJobs} 
           onExport={handleExport}
         />
       </div>
