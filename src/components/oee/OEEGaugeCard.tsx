@@ -1,5 +1,4 @@
 import { useMemo, memo } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { TrendingUp, TrendingDown } from 'lucide-react';
@@ -16,10 +15,10 @@ interface OEEGaugeCardProps {
   variant?: 'default' | 'glass';
 }
 
-export const OEEGaugeCard = memo(function OEEGaugeCard({
-  title,
-  value,
-  icon,
+export const OEEGaugeCard = memo(function OEEGaugeCard({ 
+  title, 
+  value, 
+  icon, 
   description,
   benchmark = 85,
   size = 'md',
@@ -27,18 +26,17 @@ export const OEEGaugeCard = memo(function OEEGaugeCard({
    className,
    variant = 'default'
  }: OEEGaugeCardProps) {
-  const { t } = useTranslation();
 
   const gaugeData = useMemo(() => {
     const percentage = Math.min(100, Math.max(0, value));
     const rotation = (percentage / 100) * 180;
-
+    
     let color = 'hsl(var(--primary))';
     if (percentage >= 85) color = 'hsl(var(--success))';
     else if (percentage >= 75) color = 'hsl(142 76% 46%)';
     else if (percentage >= 65) color = 'hsl(48 96% 53%)';
     else if (percentage >= 50) color = 'hsl(25 95% 53%)';
-
+    
     return { percentage, rotation, color };
   }, [value]);
 
@@ -78,7 +76,7 @@ export const OEEGaugeCard = memo(function OEEGaugeCard({
               strokeWidth={config.stroke}
               strokeLinecap="round"
             />
-
+            
             {/* Progress arc */}
             <path
               d={`M ${config.stroke / 2} ${config.gauge / 2} A ${radius} ${radius} 0 0 1 ${config.gauge - config.stroke / 2} ${config.gauge / 2}`}
@@ -89,7 +87,7 @@ export const OEEGaugeCard = memo(function OEEGaugeCard({
               strokeDasharray={`${progress} ${circumference}`}
               className="transition-all duration-1000 ease-out"
             />
-
+            
             {/* Benchmark marker */}
             {benchmark && (
               <g transform={`rotate(${(benchmark / 100) * 180 - 180}, ${config.gauge / 2}, ${config.gauge / 2})`}>
@@ -104,7 +102,7 @@ export const OEEGaugeCard = memo(function OEEGaugeCard({
               </g>
             )}
           </svg>
-
+          
           {/* Value text */}
           <div className="absolute inset-0 flex items-end justify-center pb-2">
             <span className={cn("font-bold font-display leading-none", config.text)} style={{ color: gaugeData.color }}>
@@ -119,25 +117,25 @@ export const OEEGaugeCard = memo(function OEEGaugeCard({
             trend > 0 ? "bg-success/10 text-success" : trend < 0 ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"
           )}>
             {trend > 0 ? <TrendingUp className="h-3 w-3" /> : trend < 0 ? <TrendingDown className="h-3 w-3" /> : null}
-            {trend > 0 ? "+" : ""}{trend.toFixed(1)}% {t('common.mom', 'MoM')}
+            {trend > 0 ? "+" : ""}{trend.toFixed(1)}% MoM
           </div>
         )}
-
+        
         {description && (
           <p className="text-[10px] text-muted-foreground text-center mt-2 leading-tight px-2">{description}</p>
         )}
-
+        
         {/* Scale labels */}
         <div className="flex justify-between w-full text-xs text-muted-foreground mt-1">
           <span>0%</span>
           <span>100%</span>
         </div>
       </CardContent>
-
+      
       {/* Glow effect based on value */}
-      <div
+      <div 
         className="absolute inset-0 opacity-10 pointer-events-none"
-        style={{
+        style={{ 
           background: `radial-gradient(circle at center bottom, ${gaugeData.color} 0%, transparent 70%)`
         }}
       />
