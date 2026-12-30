@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { DollarSign, TrendingUp, TrendingDown, Calculator, RefreshCw } from 'lucide-react';
@@ -8,20 +8,6 @@ import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 export function CostSimulationCard() {
   const { data, isLoading } = useKPIs('day');
   const [scenario, setScenario] = useState<'current' | 'optimized'>('current');
-
-  // Os botoes "Resetar Simulacao" e "Iniciar What-If" do cabecalho da pagina
-  // controlam este cartao sem precisar de prop drilling: o cabecalho dispara o
-  // evento e o cartao, que e dono do estado, obedece.
-  useEffect(() => {
-    const resetar = () => setScenario('current');
-    const iniciar = () => setScenario('optimized');
-    window.addEventListener('fast:twin-reset', resetar);
-    window.addEventListener('fast:twin-whatif', iniciar);
-    return () => {
-      window.removeEventListener('fast:twin-reset', resetar);
-      window.removeEventListener('fast:twin-whatif', iniciar);
-    };
-  }, []);
 
   const currentCost = data?.costOfLosses || 0;
   const currentRevenue = data?.estimatedRevenue || 0;
@@ -41,7 +27,7 @@ export function CostSimulationCard() {
       </div>
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
-          <DollarSign className="h-4 w-4 text-success" />
+          <DollarSign className="h-4 w-4 text-emerald-500" />
           What-If Cost Analyzer (IA)
         </CardTitle>
         <CardDescription className="text-[10px] font-bold">Simulação financeira em tempo real</CardDescription>
@@ -54,16 +40,16 @@ export function CostSimulationCard() {
            </div>
 
            <div className="flex justify-between items-center text-xs">
-              <span className={`font-bold uppercase ${scenario === 'optimized' ? 'text-success' : 'text-muted-foreground'}`}>
+              <span className={`font-bold uppercase ${scenario === 'optimized' ? 'text-emerald-600' : 'text-muted-foreground'}`}>
                 Custo de Perda {scenario === 'optimized' && '(IA)'}
               </span>
-              <span className={`font-black ${scenario === 'optimized' ? 'text-success' : 'text-foreground'}`}>
+              <span className={`font-black ${scenario === 'optimized' ? 'text-emerald-600' : 'text-foreground'}`}>
                 R$ {activeCost.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
               </span>
            </div>
            <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
               <motion.div
-                className={`h-full ${scenario === 'optimized' ? 'bg-success' : 'bg-primary'}`}
+                className={`h-full ${scenario === 'optimized' ? 'bg-emerald-500' : 'bg-primary'}`}
                 initial={false}
                 animate={{ width: `${(activeCost / (activeRevenue || 1)) * 100}%` }}
                 transition={{ type: "spring", stiffness: 300, damping: 30 }}
@@ -72,9 +58,9 @@ export function CostSimulationCard() {
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-           <div className="p-3 rounded-lg bg-success/10 border border-success/20 text-center">
-              {scenario === 'current' ? <TrendingDown className="h-4 w-4 mx-auto mb-1 text-success" /> : <RefreshCw className="h-4 w-4 mx-auto mb-1 text-success animate-spin-slow" />}
-              <p className="text-[10px] font-black uppercase text-success">
+           <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-center">
+              {scenario === 'current' ? <TrendingDown className="h-4 w-4 mx-auto mb-1 text-emerald-600" /> : <RefreshCw className="h-4 w-4 mx-auto mb-1 text-emerald-600 animate-spin-slow" />}
+              <p className="text-[10px] font-black uppercase text-emerald-600">
                 {scenario === 'current' ? `-R$ ${(currentCost - optimizedCost).toFixed(0)}` : 'OTIMIZADO'}
               </p>
               <p className="text-[8px] font-bold text-muted-foreground uppercase">Target IA</p>
