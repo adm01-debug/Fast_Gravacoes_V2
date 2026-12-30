@@ -1,23 +1,19 @@
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { useDocuments } from '@/hooks/useDocuments';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { useStoredFileUrl } from '@/hooks/useStoredFileUrl';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   FileText,
   Settings,
-  Layers,
   Lightbulb,
   AlertTriangle,
-  ChevronRight,
   BookOpen,
   Wrench,
   CheckCircle2,
-  ExternalLink,
   Download
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { useState } from 'react';
 import { TechnicalSheet } from '@/hooks/technical-sheets/technicalSheetsTypes';
 import { Button } from '@/components/ui/button';
@@ -199,14 +195,7 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
                         <p className="text-[10px] text-muted-foreground uppercase">{doc.file_type.split('/')[1] || 'PDF'} • {(doc.file_size / 1024 / 1024).toFixed(1)} MB</p>
                       </div>
                     </div>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
-                      onClick={() => window.open(sanitizeUrl(doc.file_url), '_blank')}
-                    >
-                      <Download className="h-4 w-4" />
-                    </Button>
+                    <OpenDocumentButton fileUrl={doc.file_url} />
                   </div>
                 ))}
               </div>
@@ -225,5 +214,24 @@ export function JobInstructionsTab({ techniqueId, productCategoryId }: JobInstru
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Abre o documento em nova aba resolvendo a referência guardada (etapa 021).
+ * Sem a resolução, `file_url` seria `<balde>/<caminho>` ou uma URL vencida.
+ */
+function OpenDocumentButton({ fileUrl }: { fileUrl: string }) {
+  const url = useStoredFileUrl(fileUrl);
+  return (
+    <Button
+      size="icon"
+      variant="ghost"
+      className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
+      disabled={!url}
+      onClick={() => url && window.open(sanitizeUrl(url), '_blank')}
+    >
+      <Download className="h-4 w-4" />
+    </Button>
   );
 }
