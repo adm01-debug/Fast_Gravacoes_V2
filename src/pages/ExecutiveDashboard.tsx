@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { Helmet } from 'react-helmet';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -55,6 +56,7 @@ import { cn } from '@/lib/utils';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { AutonomousEventLog } from '@/components/autonomous/AutonomousEventLog';
+import { ExecutiveKPICardsGrid } from '@/components/bi/executive/ExecutiveKPICards';
 import { 
   Dialog, 
   DialogContent, 
@@ -229,6 +231,12 @@ export default function ExecutiveDashboard() {
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-10 animate-fade-in-up">
+        <Helmet>
+          <title>Fábrica Autônoma 360 | Dashboard Executivo</title>
+          <meta name="description" content="Orquestração Inteligente & Governança de Dados Industrial de Alta Performance. Visualize KPIs de produção, eficiência e qualidade em tempo real." />
+          <meta property="og:title" content="Dashboard Executivo - Fast Gravações" />
+          <meta property="og:description" content="Monitoramento autônomo e orquestrado da performance industrial." />
+        </Helmet>
         <Breadcrumbs className="mb-0" />
         
         {/* Header Section */}
@@ -440,27 +448,7 @@ export default function ExecutiveDashboard() {
         </div>
 
         {/* KPI Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          {kpiCards.map((kpi, index) => (
-            <Card key={index} className="glass-card hover:border-primary/30 transition-all cursor-pointer" onClick={() => toast.info(`Drill-down: ${kpi.title}`)}>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <div className={cn('p-2 rounded-lg', kpi.bgColor)}>
-                    <kpi.icon className={cn('h-4 w-4', kpi.color)} />
-                  </div>
-                  <Badge variant="outline" className={cn(
-                    "text-[10px]",
-                    kpi.trend === 'up' ? "text-green-500 border-green-500/20" : "text-red-500 border-red-500/20"
-                  )}>
-                    {kpi.trend === 'up' ? '+ ' : ''}{kpi.trendValue?.toFixed(1)}%
-                  </Badge>
-                </div>
-                <p className="text-xl font-bold">{kpi.value}</p>
-                <p className="text-[10px] font-bold text-muted-foreground uppercase">{kpi.title}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <ExecutiveKPICardsGrid kpiCards={kpiCards as any} />
 
         {/* Charts Row 1 */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
