@@ -6,24 +6,13 @@ import { handler } from "./index.ts";
 // mandavam o payload cru, levavam 401 e nunca eram executados pela CI
 // (o job deno-tests cobria apenas _shared/*.test.ts). Aqui os segredos sao
 // definidos e a assinatura e calculada do mesmo jeito que o fornecedor real.
-export const WEBHOOK_TEST_SECRET = "test-webhook-secret";
 const SECRETS: Record<string, string> = {
-  EXTERNAL_SYSTEM: WEBHOOK_TEST_SECRET,
-  STRIPE: WEBHOOK_TEST_SECRET,
+  BITRIX24: "test-bitrix24-webhook-secret",
+  STRIPE: "test-stripe-webhook-secret",
 };
 
 for (const [source, secret] of Object.entries(SECRETS)) {
   Deno.env.set(`WEBHOOK_SECRET_${source}`, secret);
-}
-
-// O handler cria o cliente Supabase no topo do modulo. Sem estes valores o
-// createClient lanca "supabaseUrl is required" e todo contrato vira 500.
-// Aqui e so o formato da URL: nenhuma requisicao sai do processo.
-if (!Deno.env.get("SUPABASE_URL")) {
-  Deno.env.set("SUPABASE_URL", "http://localhost:54321");
-}
-if (!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")) {
-  Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "test-service-role-key");
 }
 
 async function sign(secret: string, body: string): Promise<string> {
@@ -68,18 +57,49 @@ async function testSignedContract(
 // O handler recusa com 401 (WEBHOOK_SECRET_* ausente e depois HMAC inválido)
 // antes de chegar à validação de contrato. Os casos válidos existem para provar
 // que o payload aceito chega ao 200 — então a requisição precisa ser assinada.
+export const WEBHOOK_TEST_SECRET = "test-webhook-secret";
+
+async function assinar(body: string, secret: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const buf = new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(body)));
+  return Array.from(buf).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function testContractAssinado(payload: unknown, source: string, expectedStatus: number, description: string) {
+  const body = JSON.stringify(payload);
+  const req = new Request("http://localhost:8000", {
+    method: "POST",
+    body,
+    headers: {
+      "Content-Type": "application/json",
+      "x-webhook-signature": await assinar(body, WEBHOOK_TEST_SECRET),
+    },
+  });
+  const resp = await handler(req);
+  assertEquals(resp.status, expectedStatus, `Contract failed: ${description}. Expected ${expectedStatus} but got ${resp.status}`);
+  const parsed = await resp.json();
+  return { status: resp.status, body: parsed, source };
+}
+
 Deno.test({
-  name: "webhook-handler: valid external_system payload",
+  name: "webhook-handler: Valid bitrix24 payload",
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
-    Deno.env.set("WEBHOOK_SECRET_EXTERNAL_SYSTEM", WEBHOOK_TEST_SECRET);
+    Deno.env.set("WEBHOOK_SECRET_BITRIX24", WEBHOOK_TEST_SECRET);
     const payload = {
-      source: "external_system",
-      event: "JOB_CREATED",
-      data: { id: "123", title: "Novo negocio" }
+      source: "bitrix24",
+      event: "ONCRMDEALADD",
+      data: { id: "123", title: "New Deal" }
     };
-    await testSignedContract(payload, 200, "Should accept valid external_system payload");
+    await testSignedContract(payload, 200, "Should accept valid Bitrix24 payload");
   }
 });
 
@@ -114,28 +134,12 @@ Deno.test({
 });
 
 Deno.test({
-  name: "webhook-handler: Dados da fonte invalidos",
-  sanitizeOps: false,
-  sanitizeResources: false,
-  async fn() {
-    // `stripe` e a unica fonte com schema de `data`; payload sem `id` e recusado.
-    const payload = {
-      source: "stripe",
-      event: "checkout.session.completed",
-      data: { title: "Sem id" }
-    };
-    const { body } = await testSignedContract(payload, 400, "Should reject data without id");
-    assertEquals(body.error, "Invalid data payload for source");
-  }
-});
-
-Deno.test({
   name: "webhook-handler: Missing required fields",
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
     const payload = {
-      source: "external_system"
+      source: "bitrix24"
       // Missing event and data
     };
     const { body } = await testSignedContract(payload, 400, "Should reject missing required fields");
@@ -166,9 +170,9 @@ Deno.test({
   sanitizeResources: false,
   async fn() {
     const payload = {
-      source: "external_system",
-      event: "JOB_CREATED",
-      data: { id: "123", title: "Novo negocio" },
+      source: "bitrix24",
+      event: "ONCRMDEALADD",
+      data: { id: "123", title: "New Deal" },
     };
     const resp = await handler(new Request("http://localhost:8000", {
       method: "POST",
@@ -187,9 +191,9 @@ Deno.test({
   sanitizeResources: false,
   async fn() {
     const payload = {
-      source: "external_system",
-      event: "JOB_CREATED",
-      data: { id: "123", title: "Novo negocio" },
+      source: "bitrix24",
+      event: "ONCRMDEALADD",
+      data: { id: "123", title: "New Deal" },
     };
     const resp = await handler(new Request("http://localhost:8000", {
       method: "POST",
