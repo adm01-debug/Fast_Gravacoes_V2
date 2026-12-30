@@ -1,6 +1,7 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useContext, useEffect, useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
+import { AuthContext } from '@/features/auth/types/auth.types';
 import { Check, ChevronLeft, ChevronRight, Lightbulb, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -152,6 +153,10 @@ interface FlowOnboardingProps {
 
 export function FlowOnboarding({ flow, userId, className }: FlowOnboardingProps) {
   const { t } = useTranslation();
+  // Fora do AuthProvider (ex.: testes de pagina sem provider) cai na marca
+  // compartilhada em vez de lancar.
+  const auth = useContext(AuthContext);
+  const idUsuario = userId !== undefined ? userId : auth?.user?.id ?? null;
   const [step, setStep] = useState(1);
   const [dispensado, setDispensado] = useState(false);
   const [, forcarReleitura] = useReducer((n: number) => n + 1, 0);
@@ -173,7 +178,7 @@ export function FlowOnboarding({ flow, userId, className }: FlowOnboardingProps)
   // Navegador automatizado (Playwright/e2e): o tour nunca atrapalha o teste.
   const automatizado = typeof navigator !== 'undefined' && navigator.webdriver === true;
   const total = FLOW_ONBOARDING_STEPS[flow];
-  const visivel = !automatizado && !dispensado && !isFlowOnboardingDone(flow, userId);
+  const visivel = !automatizado && !dispensado && !isFlowOnboardingDone(flow, idUsuario);
 
   if (!visivel) return null;
 
@@ -182,7 +187,7 @@ export function FlowOnboarding({ flow, userId, className }: FlowOnboardingProps)
   const ultimo = passoAtual === total;
 
   const encerrar = () => {
-    completeFlowOnboarding(flow, userId);
+    completeFlowOnboarding(flow, idUsuario);
     setDispensado(true);
   };
 
@@ -220,7 +225,7 @@ export function FlowOnboarding({ flow, userId, className }: FlowOnboardingProps)
                   className="gap-1"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden />
-                  {t('common.back', { defaultValue: 'Voltar' })}
+                  {t('onboarding.flow.anterior', { defaultValue: 'Dica anterior' })}
                 </Button>
               )}
               <Button size="sm" onClick={() => (ultimo ? encerrar() : setStep(passoAtual + 1))} className="gap-1">
@@ -231,7 +236,7 @@ export function FlowOnboarding({ flow, userId, className }: FlowOnboardingProps)
                   </>
                 ) : (
                   <>
-                    {t('common.next', { defaultValue: 'Próximo' })}
+                    {t('onboarding.flow.proxima', { defaultValue: 'Próxima dica' })}
                     <ChevronRight className="h-4 w-4" aria-hidden />
                   </>
                 )}
@@ -255,7 +260,7 @@ export function FlowOnboarding({ flow, userId, className }: FlowOnboardingProps)
             size="icon"
             onClick={encerrar}
             aria-label={t('onboarding.flow.pular', { defaultValue: 'Dispensar dica' })}
-            className="h-8 w-8 shrink-0 self-start text-muted-foreground hover:text-foreground"
+            className="h-11 w-11 shrink-0 self-start text-muted-foreground hover:text-foreground"
           >
             <X className="h-4 w-4" aria-hidden />
           </Button>

@@ -24,7 +24,7 @@ import { useJobDeepLink } from "@/hooks/useJobDeepLink";
 import { PreProductionChecklistModal } from "@/components/operator/PreProductionChecklistModal";
 import { KioskExitDialog } from "@/components/kiosk/KioskExitDialog";
 import { KioskIdleOverlay } from "@/components/kiosk/KioskIdleOverlay";
-import { FlowOnboarding } from "@/components/onboarding/FlowOnboarding";
+import { FlowOnboarding } from '@/components/onboarding/FlowOnboarding';
 
 export default function KioskPage() {
   const navigate = useNavigate();
@@ -329,7 +329,7 @@ export default function KioskPage() {
       <KioskExitDialog open={saidaAberta} onOpenChange={setSaidaAberta} onConfirmed={sairDoKiosk} />
       <SkipLinks links={[{ id: "skip-main", label: "Ir para o quadro de produção", target: "#main-content" }]} />
       <main id="main-content" tabIndex={-1} className="outline-none flex-1">
-        <FlowOnboarding flow="kiosk" userId={profile?.id} className="px-4 pt-20 md:px-8" />
+        <FlowOnboarding flow="kiosk" className="px-4 pt-20 md:px-8" />
         <KioskMode
           oeePorMaquina={oeePorMaquina}
           energiaPorMaquina={energiaPorMaquina}

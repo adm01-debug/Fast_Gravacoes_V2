@@ -152,7 +152,7 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h4 className="font-medium">Componentes Utilizados</h4>
+        <h2 className="font-medium">Componentes Utilizados</h2>
         <Button size="sm" onClick={() => { setEditing(null); setNewComponent(FORM_VAZIO); setShowAdd(true); }}><Plus className="h-4 w-4 mr-1" />Adicionar</Button>
       </div>
       {(showAdd || editing) && (

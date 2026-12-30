@@ -10,6 +10,8 @@ import {
   type FlowOnboardingKey,
 } from './FlowOnboarding';
 
+import { AuthContext } from '@/features/auth/types/auth.types';
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (chave: string, opcoes?: { defaultValue?: string }) => opcoes?.defaultValue ?? chave,
@@ -80,15 +82,29 @@ describe('A.18.139: dicas contextuais por fluxo', () => {
     expect(screen.getByTestId('flow-onboarding-kanban')).toBeInTheDocument();
     expect(screen.getByText('Arraste para mover a OS')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Próximo/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Próxima dica/ }));
     expect(screen.getByText('Ache a OS em segundos')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Próximo/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Próxima dica/ }));
     expect(screen.getByText('Detalhes sem sair do quadro')).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole('button', { name: /Dica anterior/ }));
+    expect(screen.getByText('Ache a OS em segundos')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Próxima dica/ }));
     fireEvent.click(screen.getByRole('button', { name: /Entendi/ }));
     expect(screen.queryByTestId('flow-onboarding-kanban')).not.toBeInTheDocument();
     expect(isFlowOnboardingDone('kanban', 'u1')).toBe(true);
+  });
+
+  it('sem prop userId, usa o usuário logado do AuthContext', () => {
+    completeFlowOnboarding('kanban', 'do-contexto');
+    render(
+      <AuthContext.Provider value={{ user: { id: 'do-contexto' } } as never}>
+        <FlowOnboarding flow="kanban" />
+      </AuthContext.Provider>,
+    );
+    expect(screen.queryByTestId('flow-onboarding-kanban')).not.toBeInTheDocument();
   });
 
   it('quem já viu não vê de novo; outro usuário no mesmo navegador vê', () => {
