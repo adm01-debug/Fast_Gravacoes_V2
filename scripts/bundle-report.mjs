@@ -54,6 +54,20 @@ export function chunkNameFromFile(name) {
 }
 
 /**
+ * Nome estavel de um chunk: alem do hash do Vite, remove o hash que
+ * bibliotecas embutem no proprio nome do arquivo. O mermaid gera
+ * `elk-XV6XMXQE.mjs`, e esse sufixo muda a cada release — um budget preso a
+ * `elk-XV6XMXQE` protegia o chunk so enquanto a versao do mermaid nao mudasse.
+ * Um segmento final de 8+ chars maiusculos e tratado como sufixo de versao.
+ */
+export function chunkBudgetKey(chunk) {
+  if (!chunk) return chunk;
+  if (/^[A-Za-z0-9]{8,}$/.test(chunk)) return chunk; // "vendor-react" nao, "DOFTEvZa" nao deveria existir
+  const semSufixo = chunk.replace(/-[A-Z0-9]{8,}$/, '');
+  return semSufixo || chunk;
+}
+
+/**
  * Lê `.vite/manifest.json` e devolve o grafo de importações estáticas:
  * { porArquivo: Map<arquivo, string[]>, entradaDe: Map<chave, arquivo> }.
  * O manifesto é a única fonte confiável do que um chunk carrega — nome de
@@ -128,7 +142,8 @@ export function collectViolations(files, budget, manifest = null) {
   for (const f of files) {
     const isCss = f.file.endsWith('.css');
     // hasOwn: um chunk chamado `constructor`/`toString` não pode ler o protótipo como "budget".
-    const limit = (Object.hasOwn(chunks, f.chunk) ? chunks[f.chunk] : undefined)
+    const chave = Object.hasOwn(chunks, f.chunk) ? f.chunk : chunkBudgetKey(f.chunk);
+    const limit = Object.hasOwn(chunks, chave) ? chunks[chave] : undefined
       ?? (isCss ? defaults.maxAssetKb : defaults.maxChunkKb);
     if (limit && f.gzipKb > limit) {
       violations.push(`Chunk "${f.chunk}" (${f.file}) ${f.gzipKb}KB gzip > limite ${limit}KB`);
@@ -199,7 +214,11 @@ export function collectViolations(files, budget, manifest = null) {
  * um chunk pode sumir legitimamente por tree-shaking.
  */
 export function collectStaleBudgets(files, budget) {
-  const built = new Set(files.map((f) => f.chunk));
+  const built = new Set();
+  for (const f of files) {
+    built.add(f.chunk);
+    built.add(chunkBudgetKey(f.chunk));
+  }
   return Object.keys(budget?.chunks ?? {}).filter((name) => !built.has(name)).sort();
 }
 
