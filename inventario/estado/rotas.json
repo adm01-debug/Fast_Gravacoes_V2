@@ -17,7 +17,7 @@
       "protegida": false,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 16,
+      "arquivos_lidos": 17,
       "hooks": [
         {
           "nome": "useBackNavigation",
@@ -1077,7 +1077,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 187,
+      "arquivos_lidos": 186,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -1462,7 +1462,6 @@
         "daily-maintenance-summary",
         "excel-export",
         "ml-predictions",
-        "pdf-generator",
         "security-alert",
         "send-push-notification",
         "tpm-notification-test"
@@ -2235,7 +2234,7 @@
       "protegida": false,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 31,
+      "arquivos_lidos": 32,
       "hooks": [
         {
           "nome": "useAuth",
@@ -2942,8 +2941,7 @@
       ],
       "buckets": [],
       "edges": [
-        "auto-promote-jobs",
-        "pdf-generator"
+        "auto-promote-jobs"
       ],
       "rpcs": [
         "apply_job_sequence",
@@ -3224,7 +3222,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 110,
+      "arquivos_lidos": 109,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -3537,8 +3535,7 @@
       ],
       "buckets": [],
       "edges": [
-        "auto-promote-jobs",
-        "pdf-generator"
+        "auto-promote-jobs"
       ],
       "rpcs": [
         "apply_job_sequence",
@@ -5622,7 +5619,7 @@
         "operator"
       ],
       "redireciona": null,
-      "arquivos_lidos": 116,
+      "arquivos_lidos": 114,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -5967,8 +5964,7 @@
       ],
       "buckets": [],
       "edges": [
-        "auto-promote-jobs",
-        "pdf-generator"
+        "auto-promote-jobs"
       ],
       "rpcs": [
         "apply_job_sequence",
@@ -6001,7 +5997,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 99,
+      "arquivos_lidos": 100,
       "hooks": [
         {
           "nome": "useAuth",
@@ -9181,7 +9177,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 170,
+      "arquivos_lidos": 169,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -9565,7 +9561,6 @@
         "auto-promote-jobs",
         "check-login-lockout",
         "daily-maintenance-summary",
-        "pdf-generator",
         "security-alert",
         "send-push-notification",
         "tpm-notification-test"
@@ -10789,7 +10784,7 @@
         "coordinator"
       ],
       "redireciona": null,
-      "arquivos_lidos": 125,
+      "arquivos_lidos": 122,
       "hooks": [
         {
           "nome": "useABCCosts",
@@ -10834,10 +10829,6 @@
         {
           "nome": "useDataExport",
           "arquivo": "src/features/admin/index.ts"
-        },
-        {
-          "nome": "useDebounce",
-          "arquivo": "src/hooks/useDebounce.ts"
         },
         {
           "nome": "useDeepLinkFocus",
@@ -11000,8 +10991,8 @@
           "arquivo": "src/hooks/usePageTitle.ts"
         },
         {
-          "nome": "usePaginatedJobs",
-          "arquivo": "src/features/jobs/hooks/usePaginatedJobs.ts"
+          "nome": "usePagination",
+          "arquivo": "src/hooks/usePagination.ts"
         },
         {
           "nome": "usePreProductionChecklist",
@@ -11092,14 +11083,6 @@
           "arquivo": "src/hooks/useThemeSound.ts"
         },
         {
-          "nome": "useThrottle",
-          "arquivo": "src/hooks/useThrottle.ts"
-        },
-        {
-          "nome": "useThrottleCallback",
-          "arquivo": "src/hooks/useThrottle.ts"
-        },
-        {
           "nome": "useToast",
           "arquivo": "src/hooks/use-toast.ts"
         },
@@ -11128,7 +11111,6 @@
       "edges": [
         "auto-promote-jobs",
         "excel-export",
-        "pdf-generator",
         "security-alert"
       ],
       "rpcs": [
@@ -11362,7 +11344,7 @@
       "protegida": false,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 8,
+      "arquivos_lidos": 9,
       "hooks": [],
       "buckets": [],
       "edges": [
@@ -11381,7 +11363,7 @@
       "protegida": true,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 67,
+      "arquivos_lidos": 65,
       "hooks": [
         {
           "nome": "useAlertCount",
@@ -12999,7 +12981,7 @@
         "manager"
       ],
       "redireciona": null,
-      "arquivos_lidos": 125,
+      "arquivos_lidos": 123,
       "hooks": [
         {
           "nome": "useAbnormalidadesAutonomas",
@@ -13104,10 +13086,6 @@
         {
           "nome": "useMaintenanceTypesMutations",
           "arquivo": "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts"
-        },
-        {
-          "nome": "useModalParam",
-          "arquivo": "src/hooks/use-modal-param.ts"
         },
         {
           "nome": "useModelosChecklistAutonomo",
@@ -13667,7 +13645,7 @@
       "protegida": false,
       "papeis": [],
       "redireciona": null,
-      "arquivos_lidos": 12,
+      "arquivos_lidos": 13,
       "hooks": [
         {
           "nome": "useLiveAnnounce",
@@ -14367,7 +14345,6 @@
         "/inventory",
         "/operators",
         "/packaging",
-        "/pending",
         "/traceability"
       ]
     },
@@ -15554,8 +15531,7 @@
     "useModalParam": {
       "arquivo": "src/hooks/use-modal-param.ts",
       "rotas": [
-        "/inventory",
-        "/tpm"
+        "/inventory"
       ]
     },
     "useModelosChecklistAutonomo": {
@@ -16456,8 +16432,8 @@
         "/archived-jobs"
       ]
     },
-    "usePaginatedJobs": {
-      "arquivo": "src/features/jobs/hooks/usePaginatedJobs.ts",
+    "usePagination": {
+      "arquivo": "src/hooks/usePagination.ts",
       "rotas": [
         "/pending"
       ]
@@ -17674,7 +17650,6 @@
         "/inventory",
         "/operators",
         "/packaging",
-        "/pending",
         "/traceability"
       ]
     },
@@ -17686,7 +17661,6 @@
         "/inventory",
         "/operators",
         "/packaging",
-        "/pending",
         "/traceability"
       ]
     },
