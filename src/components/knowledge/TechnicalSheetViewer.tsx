@@ -1,23 +1,26 @@
-import { useState, useMemo } from 'react';
-import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { useState } from 'react';
+import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Edit, Clock, Wrench, ListOrdered, Package, Lightbulb,
-  AlertTriangle, Info, CheckCircle2, FileDown, Copy,
-  QrCode, Zap, Droplets, MoveHorizontal, Thermometer,
-  CheckSquare, History, ShieldCheck, Activity, Settings2
-} from 'lucide-react';
-import { useTechnicalSheetDetails } from '@/hooks/useTechnicalSheets';
+
+  FileDown,
+  Layers,
+  History } from 'lucide-react';
+import {
+  useTechnicalSheetDetails,
+  useTechnicalSheetAudit,
+  useTechnicalSheetFavorites,
+  useTechnicalSheetMutations
+} from '@/hooks/useTechnicalSheets';
+import { useInventory } from '@/features/inventory';
+import { useChecklistProgress } from '@/hooks/technical-sheets/useChecklistProgress';
 import { KnowledgeSheetQRCode } from './KnowledgeSheetQRCode';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
+import { TechnicalSheetHeader } from '@/components/knowledge/TechnicalSheetHeader';
+import { TechnicalSheetTab } from '@/components/knowledge/TechnicalSheetTab';
+import { TechnicalSheetHistoryTab } from '@/components/knowledge/TechnicalSheetHistoryTab';
+import { TechnicalSheetVersionsTab } from '@/components/knowledge/TechnicalSheetVersionsTab';
 
 interface TechnicalSheetViewerProps {
   sheetId: string;
@@ -27,19 +30,30 @@ interface TechnicalSheetViewerProps {
 
 export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: TechnicalSheetViewerProps) => {
   const { sheet, steps, sheetMaterials, tips, isLoading } = useTechnicalSheetDetails(sheetId);
+  const { data: auditLogs = [], isLoading: isLoadingAudit, isError: isAuditError } = useTechnicalSheetAudit(sheetId);
+  const { data: favorites = [] } = useTechnicalSheetFavorites();
+  const { items: inventoryItems } = useInventory();
+  const { toggleFavorite, updateSheet } = useTechnicalSheetMutations();
   const [checklistMode, setChecklistMode] = useState(false);
-  const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
+  // A.12.3: o progresso do checklist vivia so em useState, depois so no
+  // navegador. Agora fica no banco por ficha+usuario (vale entre aparelhos e
+  // deixa o coordenador ver a execucao), com o navegador como cache offline.
+  const {
+    concluidos: passosConcluidos,
+    persistidoNoBanco,
+    erroDeGravacao,
+    definir: definirPassos,
+    limpar: limparPassos,
+  } = useChecklistProgress(sheetId);
+  const completedSteps = new Set(passosConcluidos);
   const [showQR, setShowQR] = useState(false);
-
-  const progress = steps.length > 0 ? Math.round((completedSteps.size / steps.length) * 100) : 0;
+  const [productionQuantity, setProductionQuantity] = useState(100);
 
   const toggleStep = (stepId: string) => {
-    setCompletedSteps(prev => {
-      const next = new Set(prev);
-      if (next.has(stepId)) next.delete(stepId);
-      else next.add(stepId);
-      return next;
-    });
+    const proximos = passosConcluidos.includes(stepId)
+      ? passosConcluidos.filter((id) => id !== stepId)
+      : [...passosConcluidos, stepId];
+    void definirPassos(proximos);
   };
 
   const handleExportPDF = async () => {
@@ -47,106 +61,223 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
     try {
       const { default: jsPDF } = await import('jspdf');
       const doc = new jsPDF();
-      doc.setFontSize(22);
-      doc.text('ORDEM DE SERVIÇO TÉCNICA', 105, 20, { align: 'center' });
-      doc.setFontSize(10);
-      doc.text(`DATA: ${format(new Date(), 'dd/MM/yyyy HH:mm')}`, 15, 30);
-      doc.text(`TÍTULO: ${sheet.title}`, 15, 40);
-      doc.save(`os-${sheet.title.replace(/\s+/g, '-').toLowerCase()}.pdf`);
-      toast.success('PDF exportado!');
+      let y = 20;
+
+      doc.setFontSize(18);
+      doc.text(sheet.title, 14, y);
+      y += 10;
+
+      if (sheet.description) {
+        doc.setFontSize(10);
+        const descLines = doc.splitTextToSize(sheet.description, 180);
+        doc.text(descLines, 14, y);
+        y += descLines.length * 5 + 5;
+      }
+
+      if (sheet.techniques) {
+        doc.setFontSize(9);
+        doc.text(`Técnica: ${sheet.techniques.name}`, 14, y);
+        y += 6;
+      }
+      if (sheet.machines) {
+        doc.text(`Máquina: ${sheet.machines.name} (${sheet.machines.code})`, 14, y);
+        y += 6;
+      }
+      if (sheet.estimated_time_minutes) {
+        doc.text(`Tempo estimado: ${sheet.estimated_time_minutes} minutos`, 14, y);
+        y += 10;
+      }
+
+      if (sheetMaterials.length > 0) {
+        doc.setFontSize(12);
+        doc.text('Materiais e Insumos', 14, y);
+        y += 7;
+        doc.setFontSize(9);
+        sheetMaterials.forEach(m => {
+          doc.text(`• ${m.name}${m.quantity ? ` (${m.quantity})` : ''}${m.specification ? ` - ${m.specification}` : ''}`, 18, y);
+          y += 5;
+          if (y > 270) { doc.addPage(); y = 20; }
+        });
+        y += 5;
+      }
+
+      if (sheet.quality_checklist && sheet.quality_checklist.length > 0) {
+        doc.setFontSize(12);
+        doc.text('Critérios de Qualidade', 14, y);
+        y += 7;
+        doc.setFontSize(9);
+        sheet.quality_checklist.forEach(item => {
+          doc.text(`[ ] ${item.description}${item.required ? ' (OBRIGATÓRIO)' : ''}`, 18, y);
+          y += 5;
+          if (y > 270) { doc.addPage(); y = 20; }
+        });
+        y += 5;
+      }
+
+      if (steps.length > 0) {
+        doc.setFontSize(12);
+        doc.text('Passo a Passo', 14, y);
+        y += 7;
+        steps.forEach(step => {
+          if (y > 250) { doc.addPage(); y = 20; }
+          doc.setFontSize(10);
+          doc.text(`${step.step_number}. ${step.title}`, 14, y);
+          y += 6;
+          doc.setFontSize(9);
+          const stepLines = doc.splitTextToSize(step.description, 170);
+          doc.text(stepLines, 18, y);
+          y += stepLines.length * 5 + 3;
+          if (step.tips) {
+            doc.text(`💡 ${step.tips}`, 18, y);
+            y += 5;
+          }
+          if (step.warnings) {
+            doc.text(`⚠️ ${step.warnings}`, 18, y);
+            y += 5;
+          }
+          y += 3;
+        });
+      }
+
+      if (tips.length > 0) {
+        if (y > 250) { doc.addPage(); y = 20; }
+        doc.setFontSize(12);
+        doc.text('Dicas e Observações', 14, y);
+        y += 7;
+        doc.setFontSize(9);
+        tips.forEach(tip => {
+          const prefix = tip.tip_type === 'warning' ? '⚠️' : tip.tip_type === 'important' ? 'ℹ️' : '💡';
+          const tipLines = doc.splitTextToSize(`${prefix} ${tip.content}`, 175);
+          doc.text(tipLines, 18, y);
+          y += tipLines.length * 5 + 3;
+          if (y > 270) { doc.addPage(); y = 20; }
+        });
+      }
+
+      doc.save(`ficha-${sheet.title.replace(/\s+/g, '-').toLowerCase()}.pdf`);
+      toast.success('PDF exportado com sucesso!');
     } catch {
       toast.error('Erro ao gerar PDF');
     }
   };
 
-  if (isLoading) return null;
-  if (!sheet) return null;
+  if (isLoading) {
+    return (
+      <Card className="glass-card border-border/50 h-full flex items-center justify-center">
+        <div className="text-muted-foreground">Carregando...</div>
+      </Card>
+    );
+  }
+
+  if (!sheet) {
+    return (
+      <Card className="glass-card border-border/50 h-full flex items-center justify-center">
+        <div className="text-muted-foreground">Ficha não encontrada</div>
+      </Card>
+    );
+  }
+
+
+
+  const progress = steps.length > 0 ? Math.round((completedSteps.size / steps.length) * 100) : 0;
 
   return (
-    <div className="flex flex-col lg:flex-row gap-8 h-full animate-in fade-in slide-in-from-right-4 duration-700 relative">
-      <Card className="flex-1 flex flex-col border-border/40 bg-card/40 backdrop-blur-md shadow-2xl rounded-[2.5rem] overflow-hidden ring-1 ring-white/5">
-        <CardHeader className="p-8 pb-6 border-b border-border/20">
-          <div className="flex items-start justify-between gap-6">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Badge className="h-7 px-3 rounded-lg border font-black uppercase tracking-widest text-[10px] bg-primary/10 text-primary border-primary/20">
-                  v{sheet.version || '1'}
-                </Badge>
-                {sheet.techniques && <Badge variant="outline" className="h-7">{sheet.techniques.short_name}</Badge>}
-              </div>
-              <CardTitle className="text-3xl font-black font-display tracking-tight text-foreground/90 uppercase">{sheet.title}</CardTitle>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="ghost" size="icon" onClick={() => setShowQR(!showQR)}><QrCode /></Button>
-              <Button variant="outline" size="sm" onClick={handleExportPDF}><FileDown className="mr-2" /> PDF</Button>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="p-0 overflow-hidden flex-1">
-          <ScrollArea className="h-full">
-            <div className="p-8 space-y-8">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                <div className="p-6 rounded-[2rem] bg-background/40 border border-border/20">
-                  <div className="text-[10px] font-black uppercase text-muted-foreground">Cycle Time</div>
-                  <div className="text-2xl font-black">{sheet.estimated_time_minutes} min</div>
-                </div>
-                <div className="p-6 rounded-[2rem] bg-background/40 border border-border/20">
-                  <div className="text-[10px] font-black uppercase text-muted-foreground">Workstation</div>
-                  <div className="text-2xl font-black truncate">{sheet.machines?.name || '---'}</div>
-                </div>
-              </div>
-              
-              <section className="space-y-6">
-                <h3 className="text-lg font-black font-display uppercase tracking-widest flex items-center gap-2">
-                  <Zap className="h-5 w-5 text-amber-500" /> Parameters
-                </h3>
-                <div className="grid grid-cols-2 gap-4">
-                  {(sheet.machine_settings as any) && Object.entries(sheet.machine_settings as any).map(([k, v]: [string, any]) => (
-                    <div key={k} className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/10">
-                      <div className="text-[10px] uppercase font-bold text-amber-600/70">{k}</div>
-                      <div className="text-lg font-bold">{v}</div>
-                    </div>
-                  ))}
-                </div>
-              </section>
+    <div className="flex flex-col lg:flex-row gap-4 h-full overflow-hidden">
+      <Card className="glass-card border-border/50 flex-1 flex flex-col overflow-hidden">
+        <TechnicalSheetHeader
+          sheet={sheet}
+          steps={steps}
+          isFavorite={favorites.includes(sheetId)}
+          onToggleFavorite={() => toggleFavorite.mutate({ sheetId, isFavorite: favorites.includes(sheetId) })}
+          checklistMode={checklistMode}
+          onChecklistModeChange={(v) => { setChecklistMode(v); if (!v) void limparPassos(); }}
+          progress={progress}
+          completedCount={completedSteps.size}
+          onShowQR={() => setShowQR(!showQR)}
+          onExportPDF={handleExportPDF}
+          onEdit={onEdit}
+          onDuplicate={onDuplicate}
+          onStatusChange={(status) => {
+            if (status === 'published' && sheet.status !== 'published') {
+              toast('Publicando deixa esta ficha disponível para toda a equipe.', {
+                description: 'Rascunhos ficam restritos ao editor.',
+              });
+            }
+            updateSheet.mutate({ id: sheetId, status });
+          }}
+          isUpdatingStatus={updateSheet.isPending}
+        />
+        <Separator />
 
-              <section className="space-y-6">
-                <h3 className="text-lg font-black font-display uppercase tracking-widest flex items-center gap-2">
-                  <ListOrdered className="h-5 w-5 text-primary" /> Steps
-                </h3>
-                {steps.map((step, idx) => (
-                  <div key={step.id} className="p-6 rounded-2xl bg-card/50 border border-border/20 flex gap-4">
-                    <div className="h-10 w-10 flex items-center justify-center rounded-xl bg-primary/10 text-primary font-bold">{idx + 1}</div>
-                    <div className="flex-1">
-                      <div className="font-bold">{step.title}</div>
-                      <div className="text-sm text-muted-foreground">{step.description}</div>
-                    </div>
-                  </div>
-                ))}
-              </section>
+        <CardContent className="flex-1 overflow-hidden p-0">
+          <Tabs defaultValue="sheet" className="h-full flex flex-col">
+            <div className="px-6 pt-2">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="sheet" className="gap-2">
+                  <FileDown className="h-4 w-4" />
+                  Ficha Técnica
+                </TabsTrigger>
+                <TabsTrigger value="history" className="gap-2">
+                  <History className="h-4 w-4" />
+                  Histórico de Auditoria
+                </TabsTrigger>
+                <TabsTrigger value="versions" className="gap-2">
+                  <Layers className="h-4 w-4" />
+                  Versões
+                </TabsTrigger>
+              </TabsList>
             </div>
-          </ScrollArea>
+
+            <TabsContent value="sheet" className="flex-1 overflow-hidden m-0 border-none p-0">
+              {checklistMode && erroDeGravacao && (
+                <div
+                  role="status"
+                  data-testid="checklist-progresso-aviso"
+                  className="mx-6 mt-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+                >
+                  {erroDeGravacao}
+                </div>
+              )}
+              {checklistMode && persistidoNoBanco && !erroDeGravacao && (
+                <p className="mx-6 mt-2 text-xs text-muted-foreground" data-testid="checklist-progresso-sincronizado">
+                  Progresso salvo na ficha: continua em qualquer aparelho deste usu?rio.
+                </p>
+              )}
+              <TechnicalSheetTab
+                sheet={sheet}
+                steps={steps}
+                sheetMaterials={sheetMaterials}
+                tips={tips}
+                inventoryItems={inventoryItems}
+                checklistMode={checklistMode}
+                completedSteps={completedSteps}
+                onToggleStep={toggleStep}
+                productionQuantity={productionQuantity}
+                onProductionQuantityChange={setProductionQuantity}
+                onEdit={onEdit}
+              />
+            </TabsContent>
+
+            <TabsContent value="history" className="flex-1 overflow-hidden m-0 border-none p-0">
+              <TechnicalSheetHistoryTab
+                auditLogs={auditLogs}
+                isLoading={isLoadingAudit}
+                isError={isAuditError}
+              />
+            </TabsContent>
+
+            <TabsContent value="versions" className="flex-1 overflow-hidden m-0 border-none p-0">
+              <TechnicalSheetVersionsTab
+                sheetId={sheetId}
+                currentSheet={sheet as unknown as Record<string, unknown>}
+              />
+            </TabsContent>
+          </Tabs>
         </CardContent>
       </Card>
 
-      <aside className="w-[380px] space-y-8">
-        <Card className="p-8 rounded-[2.5rem] bg-card/40 border-border/40">
-          <CardTitle className="text-lg font-black uppercase tracking-widest mb-6 flex items-center gap-2">
-            <Droplets className="h-5 w-5 text-primary" /> Material Matrix
-          </CardTitle>
-          <div className="space-y-4">
-            {sheetMaterials.map(m => (
-              <div key={m.id} className="p-4 rounded-xl bg-background/50 border border-border/20 flex justify-between">
-                <span className="font-bold text-sm">{m.name}</span>
-                <Badge variant="secondary">{m.quantity}</Badge>
-              </div>
-            ))}
-          </div>
-        </Card>
-      </aside>
-
       {showQR && (
-        <div className="absolute top-24 right-8 z-50">
+        <div className="w-full lg:w-56 flex-shrink-0">
           <KnowledgeSheetQRCode sheetId={sheetId} title={sheet.title} />
         </div>
       )}
