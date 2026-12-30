@@ -18,7 +18,6 @@ function safeImageUrl(url: unknown): string | null {
 }
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
-import { destinatariosDoEmail, usuariosComEmail } from "../_shared/destinatariosDeEmail.ts";
 import { enviarAvisoAColaboradores, type ConsultaDePerfis } from "../_shared/zapp-send.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
@@ -112,23 +111,31 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: 'Execution not found' }), { status: 404 });
     }
 
-    // 2. Destinatarios: opt-out (sem linha em user_notification_settings = recebe).
-    // O risco de perda e' o alerta mais critico do TPM e, com a tabela de
-    // preferencias vazia em producao, ficava sem nenhum destinatario (A.10.29).
-    const { data: preferencias, error: preferenciasError } = await supabase
+    // 2. Find users with critical notification enabled
+    const { data: subscribers } = await supabase
       .from('user_notification_settings')
-      .select('user_id, email_enabled, notification_types, machine_filters');
-    if (preferenciasError) throw preferenciasError;
+      .select('user_id, email_enabled')
+      .eq('email_enabled', true);
 
-    const usuarios = await usuariosComEmail(supabase);
-    const destinatarios = new Set(destinatariosDoEmail(
-      usuarios.map((u) => u.id),
-      preferencias,
-      { tipo: 'critical', machineId: machine?.id ?? null, tipoDesligado: 'loss_risk_off' },
-    ));
-
-    if (destinatarios.size === 0) {
+    if (!subscribers || subscribers.length === 0) {
       return new Response(JSON.stringify({ message: 'No email subscribers found' }), { status: 200 });
+    }
+
+    // 3. Get subscriber emails. listUsers() is paginated (default 50/page), so
+    // we must walk every page or subscribers beyond the first page silently
+    // never receive this critical alert.
+    const subscriberIds = new Set(subscribers.map(s => s.user_id));
+    const emailById = new Map<string, string>();
+    const perPage = 1000;
+    for (let page = 1; ; page++) {
+      const { data: usersData, error: usersError } = await supabase.auth.admin.listUsers({ page, perPage });
+      if (usersError) throw usersError;
+      const users = usersData?.users ?? [];
+      for (const u of users) {
+        if (u.email && subscriberIds.has(u.id)) emailById.set(u.id, u.email);
+      }
+      // Stop early once every subscriber email is resolved or the last page is reached.
+      if (users.length < perPage || emailById.size >= subscriberIds.size) break;
     }
 
     // WhatsApp do Zapp (decisão do dono 2026-12-15): o mesmo alerta crítico vai
@@ -137,7 +144,7 @@ serve(async (req) => {
     const whatsapp = await enviarAvisoAColaboradores(
       supabase as unknown as ConsultaDePerfis,
       {
-        userIds: Array.from(destinatarios),
+        userIds: subscribers.map((s) => s.user_id),
         // Idempotencia pela LINHA do alerta. Antes a chave era (execucao +
         // parametro): um segundo alerta do mesmo parametro na mesma execucao
         // voltava como `duplicate` e sumia sem avisar ninguem. A linha repetida
@@ -159,9 +166,13 @@ serve(async (req) => {
       );
     }
 
-    const subscriberEmails = usuarios
-      .filter((u) => destinatarios.has(u.id))
-      .map((u) => u.email);
+    const subscriberEmails = [
+      ...new Set(
+        subscribers
+          .map(s => emailById.get(s.user_id))
+          .filter((email): email is string => !!email),
+      ),
+    ];
 
     if (subscriberEmails.length === 0) {
       // Sem e-mail resolvido o alerta ainda pode chegar pelo WhatsApp.
