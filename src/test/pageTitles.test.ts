@@ -31,9 +31,24 @@ const PAGES_COM_ROTULO_DO_MENU: Array<[string, string]> = [
   ['TraceabilityPage.tsx', '/traceability'],
   ['OperatorProductivityPage.tsx', '/operators/productivity'],
   ['MasterAPIPage.tsx', '/master-api'],
+  // Etapa 099: as tres telas que so eram alcancaveis pela URL entraram no menu.
+  // A de logistica carregava "Logistica Inteligente 10/10" no titulo — o mesmo
+  // sufixo interno que a etapa 112 removeu das outras, e que este guarda nao
+  // pegava porque a lista nao a incluia.
+  ['LogisticsPage.tsx', '/logistics'],
+  ['SimulationDashboard.tsx', '/simulation'],
+  ['SystemStatusPage.tsx', '/status'],
 ];
 
+/** Toda tela publicada no menu precisa de titulo de aba (etapa 099). */
+const ROTAS_NOVAS_NO_MENU = ['/logistics', '/simulation', '/status'];
+
 describe('titulos de pagina (Etapa 112)', () => {
+  it.each(ROTAS_NOVAS_NO_MENU)('%s tem titulo de aba registrado', (href) => {
+    const fonte = readFileSync(path.join(root, 'src/hooks/usePageTitle.ts'), 'utf8');
+    expect(fonte).toContain(`'${href}':`);
+  });
+
   it.each(PAGES_COM_ROTULO_DO_MENU)('%s usa o rotulo do menu como titulo', (file, href) => {
     expect(h1Text(file)).toBe(menuLabel(href));
   });
@@ -51,15 +66,15 @@ describe('titulos de pagina (Etapa 112)', () => {
 
   // Demais telas que carregavam a nota interna na cara do usuario. Nao usam o
   // rotulo do menu como titulo, entao a checagem e so do sufixo.
-  it.each([
-    ['LogisticsPage.tsx'],
-    ['SecurityDashboard.tsx'],
-    ['MachineComparisonPage.tsx'],
-    ['OEEDashboard.tsx'],
-  ])('%s nao mostra sufixo interno no titulo', (file) => {
-    expect(h1Text(file)).not.toMatch(/\d+\/\d+/);
-  });
+  it.each(['LogisticsPage.tsx', 'SecurityDashboard.tsx', 'MachineComparisonPage.tsx', 'OEEDashboard.tsx'])(
+    '%s nao mostra sufixo interno no titulo',
+    (file) => {
+      expect(h1Text(file)).not.toMatch(/\d+\/\d+/);
+    },
+  );
 
+  // Varre src inteiro: a lista acima so cobre telas com titulo conhecido, e as
+  // notas reapareceram em badges e cabecalhos de componente.
   it('nenhuma pagina ou componente rotula a tela com nota interna N/10', () => {
     const arquivos: string[] = [];
     const varrer = (dir: string) => {
