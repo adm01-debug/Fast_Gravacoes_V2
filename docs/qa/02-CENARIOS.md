@@ -118,9 +118,12 @@ Nenhum cenário envolveu escrita em produção. Login não foi feito (ver limite
 
 | | quantidade |
 |---|---|
-| cenários rastreados ponta a ponta | **63** |
-| dos quais verificados por execução real (navegação ao vivo, consulta ao catálogo por comando, ou execução do CI no commit auditado) | **11** |
-| cenários em que o encontrado difere do esperado (viraram achado) | **54** |
+| cenários rastreados ponta a ponta | **64** (A 11 · B 8 · C 5 · D 4 · E 8 · F 8 · G 10 · H 10) |
+| dos quais verificados por execução real (navegação ao vivo, ou execução do CI no commit auditado) | **9** — A1, A2, A3, C1, C5, D1, D2, D3, D4 |
+| cenários em que o encontrado difere do esperado (viraram achado) | **56** |
+| cenários em que o comportamento confere com o esperado | **8** |
 | jornadas cobertas | 8 (acesso, produção, rastreamento público, publicação, embalagem/expedição, manutenção, painéis, administração) |
+
+> Correção de 01/12/2026: a primeira versão deste resumo publicou 63 / 11 / 54. Os valores corretos, contados linha a linha na própria matriz, são os da tabela acima. O apontamento foi do revisor automático na PR #262 (comentário em `02-CENARIOS.md:121-123`) e está certo.
 
 Dimensões cruzadas em cada jornada: **ator** (visitante, operator, coordinator, manager, admin, cron/servidor, usuário de outra conta), **estado do dado** (vazio, um registro, muitos, no limite do projeto, inválido, duplicado, já excluído), **entrada** (válida, vazia, enorme, malformada, caractere especial, valor de borda) e **condição** (duplo clique, duas abas, dois usuários ao mesmo tempo, rede caindo, sessão expirada, terceiro fora do ar, reenvio, passos fora de ordem, borda de fuso horário).
