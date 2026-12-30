@@ -15,6 +15,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { uploadOwnedFile } from '@/lib/storage';
 import { validateFileMagicBytes } from '@/lib/file-validation';
+import { compressImage, mapComLimite } from '@/lib/imageCompression';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { toast } from 'sonner';
 import { OccurrenceStatsCards } from './occurrences/OccurrenceStatsCards';
@@ -101,22 +102,28 @@ export default function OccurrencesPanel() {
     if (!files || files.length === 0) return;
     setIsUploading(true);
     try {
-      const uploadedPaths: string[] = [];
-      for (const file of Array.from(files)) {
+      // A.1.11: as fotos subiam inteiras e em serie. Agora recomprime (etapa 183)
+      // e envia com teto de 3 envios simultaneos, preservando a ordem.
+      type ResultadoFoto = { nome: string; path?: string; erro?: string };
+      const resultados = await mapComLimite(Array.from(files), 3, async (file): Promise<ResultadoFoto> => {
         const validation = await validateFileMagicBytes(file);
         if (!validation.isValid) {
-          toast.error(`Arquivo inválido: ${file.name}. ${validation.error}`);
-          continue;
+          return { nome: file.name, erro: `Arquivo recusado: ${validation.error}` };
         }
+        const paraEnviar = await compressImage(file);
+        // Nome do objeto como nas outras telas: so a extensao. O nome cru do
+        // arquivo (acento, `/`, `#`) faz o Storage recusar a chave.
+        const ext = (paraEnviar.name.split('.').pop() ?? '').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
         try {
-          // Nome do objeto como nas outras telas: so a extensao. O nome cru do
-          // arquivo (acento, `/`, `#`) faz o Storage recusar a chave.
-          const ext = (file.name.split('.').pop() ?? '').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-          const upload = await uploadOwnedFile('production-photos', `occurrences/${Date.now()}-${crypto.randomUUID()}.${ext}`, file);
-          uploadedPaths.push(upload.path);
+          const upload = await uploadOwnedFile('production-photos', `occurrences/${Date.now()}-${crypto.randomUUID()}.${ext}`, paraEnviar);
+          return { nome: file.name, path: upload.path };
         } catch {
-          toast.error(`Erro ao enviar foto: ${file.name}`);
+          return { nome: file.name, erro: 'Falha no envio' };
         }
+      });
+      const uploadedPaths = resultados.flatMap((r) => (r.path ? [r.path] : []));
+      for (const r of resultados) {
+        if (!r.path) toast.error(`Erro ao enviar foto: ${r.nome}`);
       }
       if (uploadedPaths.length > 0) {
         setNewOccurrence(prev => ({ ...prev, photos: [...prev.photos, ...uploadedPaths] }));

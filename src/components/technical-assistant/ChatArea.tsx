@@ -18,6 +18,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
 import { useJobs } from "@/features/jobs/hooks/useJobs";
+import { useTechnicalSheets } from "@/hooks/useTechnicalSheets";
+import { fichasComLimites } from "./parameterLimits";
+import { useMachines } from "@/features/production";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TechniqueSuggestion {
@@ -74,10 +77,25 @@ export function ChatArea({
   // OS ainda em producao: so elas aceitam a anotacao de parametros vinda da
   // conversa.
   const { data: allJobs } = useJobs();
+  // A.11.5: a resposta do assistente cita maquina pelo nome/codigo - o chat
+  // precisa da lista para transformar a citacao em link.
+  const { data: allMachines } = useMachines();
+  const machinesDoChat = useMemo(
+    () => (allMachines ?? []).map((m: { id: string; name: string; code?: string | null }) => ({
+      id: m.id,
+      name: m.name,
+      code: m.code ?? null,
+    })),
+    [allMachines],
+  );
   const openJobs = useMemo(
     () => (allJobs ?? []).filter((j: { status: string }) => j.status === 'pending' || j.status === 'in_progress'),
     [allJobs],
   );
+  // Faixas reais das fichas: o alerta de seguranca compara com elas antes de
+  // cair no limite que a propria IA citou no texto (A.11.44).
+  const { sheets } = useTechnicalSheets();
+  const fichasDeLimites = useMemo(() => fichasComLimites(sheets), [sheets]);
 
   // Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando
   // depois que o usuario troca de pagina).
@@ -368,6 +386,8 @@ export function ChatArea({
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
                       highlightText={highlightText}
                       jobs={openJobs}
+                      fichas={fichasDeLimites}
+                      machines={machinesDoChat}
                     />
                   );
                 })}
