@@ -3,10 +3,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 
+export type GeoBlockingMode = 'blocklist' | 'allowlist';
+
 export interface GeoBlockingSettings {
   id: string;
   is_enabled: boolean;
-  mode: 'blocklist' | 'allowlist';
+  mode: GeoBlockingMode;
   block_unknown_countries: boolean;
   log_blocked_attempts: boolean;
   updated_at: string;
@@ -69,30 +71,34 @@ export function useGeoBlockingSettings() {
   return useQuery({
     queryKey: ['geo-blocking-settings'],
     queryFn: async () => {
+      // A.2.46: ausência de configuração não é erro de leitura — `maybeSingle`
+      // devolve null em vez de PGRST116.
       const { data, error } = await supabase
         .from('geo_blocking_settings')
         .select('*')
         .limit(1)
-        .single();
+        .maybeSingle();
 
-      if (error) {
+      if (error) throw error;
+
+      if (!data) {
         // Se não existir, criar configuração padrão
-        if (error.code === 'PGRST116') {
-          const { data: newSettings, error: insertError } = await supabase
-            .from('geo_blocking_settings')
-            .insert({
-              is_enabled: false,
-              mode: 'allowlist',
-              block_unknown_countries: false,
-              log_blocked_attempts: true
-            })
-            .select()
-            .single();
+        const { data: newSettings, error: insertError } = await supabase
+          .from('geo_blocking_settings')
+          .insert({
+            is_enabled: false,
+            // Nasce no mesmo padrão do banco ('blocklist'): criar a linha já em
+            // lista branca trancaria todo mundo fora assim que o dono ligasse o
+            // bloqueio sem ter cadastrado país nenhum.
+            mode: 'blocklist',
+            block_unknown_countries: false,
+            log_blocked_attempts: true
+          })
+          .select()
+          .single();
 
-          if (insertError) throw insertError;
-          return newSettings as GeoBlockingSettings;
-        }
-        throw error;
+        if (insertError) throw insertError;
+        return newSettings as GeoBlockingSettings;
       }
       return data as GeoBlockingSettings;
     },
@@ -135,11 +141,12 @@ export function useUpdateGeoSettings() {
 
   return useMutation({
     mutationFn: async (updates: Partial<GeoBlockingSettings>) => {
+      // A.2.46: primeira gravação acontece sem linha existente — null é normal.
       const { data: existing } = await supabase
         .from('geo_blocking_settings')
         .select('id')
         .limit(1)
-        .single();
+        .maybeSingle();
 
       if (existing) {
         const { error } = await supabase
@@ -180,11 +187,12 @@ export function useAddCountryRule() {
       reason?: string;
     }) => {
       // Verificar se já existe
+      // A.2.46: país ainda não cadastrado é o caso comum, não erro.
       const { data: existing } = await supabase
         .from('geo_blocking_rules')
         .select('id')
         .eq('country_code', countryCode)
-        .single();
+        .maybeSingle();
 
       if (existing) {
         throw new Error('País já está na lista');
