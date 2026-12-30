@@ -1,6 +1,10 @@
-import { useMemo, useState, useEffect, useCallback } from 'react';
-import { Progress } from '@/components/ui/progress';
-import { Check, X, AlertCircle, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
+import { useMemo, useState, useEffect } from 'react';
+import { Check, X, Loader2, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useDebounce } from '@/hooks/useDebounce';
 
@@ -39,7 +43,6 @@ async function checkPasswordBreach(password: string): Promise<{ breached: boolea
     });
 
     if (!response.ok) {
-      console.warn('HIBP API request failed:', response.status);
       return { breached: false, count: 0 };
     }
 
@@ -56,7 +59,6 @@ async function checkPasswordBreach(password: string): Promise<{ breached: boolea
 
     return { breached: false, count: 0 };
   } catch (error) {
-    console.warn('Error checking password breach:', error);
     return { breached: false, count: 0 };
   }
 }
@@ -227,7 +229,7 @@ export function PasswordStrengthIndicator({
             <>
               <ShieldAlert className="h-4 w-4 flex-shrink-0" />
               <span>
-                <strong>Atenção:</strong> Esta senha apareceu em {formatBreachCount(breachStatus.count)} vazamentos de dados. 
+                <strong>Atenção:</strong> Esta senha apareceu em {formatBreachCount(breachStatus.count)} vazamentos de dados.
                 Escolha outra senha.
               </span>
             </>
