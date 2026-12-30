@@ -1,8 +1,7 @@
 // Sound feedback utility for operator interactions
 // Uses Web Audio API for lightweight, no-file-needed sounds
 
-const AudioContextClass = typeof window !== 'undefined' ? (window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext) : null;
-const audioContext = AudioContextClass ? new AudioContextClass() : null;
+const audioContext = typeof window !== 'undefined' ? new (window.AudioContext || (window as any).webkitAudioContext)() : null;
 
 function playTone(frequency: number, duration: number, type: OscillatorType = 'sine', volume = 0.15) {
   if (!audioContext) return;
@@ -60,17 +59,5 @@ export const SoundFeedback = {
     setTimeout(() => playTone(659, 0.1, 'sine'), 100);
     setTimeout(() => playTone(784, 0.15, 'sine'), 200);
     setTimeout(() => playTone(1047, 0.3, 'sine'), 300);
-  },
-  
-  /** Navigation forward sound */
-  navForward() {
-    playTone(800, 0.1, 'sine', 0.05);
-    setTimeout(() => playTone(1200, 0.15, 'sine', 0.03), 50);
-  },
-
-  /** Navigation backward sound */
-  navBack() {
-    playTone(1200, 0.1, 'sine', 0.05);
-    setTimeout(() => playTone(800, 0.15, 'sine', 0.03), 50);
   },
 };
