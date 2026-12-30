@@ -7,10 +7,10 @@ Contagens de usuários em `stats.md` (apenas agregados — sem dados pessoais).
 
 | campo | valor |
 |---|---|
-| site_url | https://fast-gravacoes-v2-promo-brindes-2027.vercel.app/ |
+| site_url | https://fast-gravacoes-v2-juca1.vercel.app/ |
 | providers habilitados | email |
 | jwt_exp (s) | 3600 |
-| signup desabilitado | sim |
+| signup desabilitado | não |
 | confirmação de e-mail | sim |
 | MFA TOTP | sim |
 | hooks |  |
@@ -26,7 +26,7 @@ Contagens de usuários em `stats.md` (apenas agregados — sem dados pessoais).
   "custom_oauth_max_providers": 3,
   "db_max_pool_size": 10,
   "db_max_pool_size_unit": "connections",
-  "disable_signup": true,
+  "disable_signup": false,
   "external_anonymous_users_enabled": false,
   "external_apple_additional_client_ids": null,
   "external_apple_client_id": null,
@@ -233,7 +233,7 @@ Contagens de usuários em `stats.md` (apenas agregados — sem dados pessoais).
   "oauth_server_enabled": false,
   "passkey_enabled": false,
   "password_hibp_enabled": false,
-  "password_min_length": 8,
+  "password_min_length": 6,
   "password_required_characters": null,
   "rate_limit_anonymous_users": 30,
   "rate_limit_email_sent": 2,
@@ -258,7 +258,7 @@ Contagens de usuários em `stats.md` (apenas agregados — sem dados pessoais).
   "sessions_single_per_user": false,
   "sessions_tags": null,
   "sessions_timebox": 0,
-  "site_url": "https://fast-gravacoes-v2-promo-brindes-2027.vercel.app/",
+  "site_url": "https://fast-gravacoes-v2-juca1.vercel.app/",
   "sms_autoconfirm": false,
   "sms_max_frequency": 5,
   "sms_messagebird_access_key": null,
@@ -288,7 +288,7 @@ Contagens de usuários em `stats.md` (apenas agregados — sem dados pessoais).
   "smtp_port": null,
   "smtp_sender_name": null,
   "smtp_user": null,
-  "uri_allow_list": "https://fast-gravacoes-v2.vercel.app,https://fast-gravacoes-v2.vercel.app/**,https://fast-*-gravacoes-v2.vercel.app,https://fast-*-gravacoes-v2.vercel.app/**,https://fast-gravacoes-v2-juca1.vercel.app/,https://fast-gravacoes-v2-juca1.vercel.app/**,https://fast-*-gravacoes-v2-juca1.vercel.app,https://fast-*-gravacoes-v2-juca1.vercel.app/**,https://fast-gravacoes-v2-promo-brindes-2027.vercel.app/,https://fast-gravacoes-v2-promo-brindes-2027.vercel.app/**,https://fast-*-gravacoes-v2-promo-brindes-2027.vercel.app,https://fast-*-gravacoes-v2-promo-brindes-2027.vercel.app/**",
+  "uri_allow_list": "https://fast-gravacoes-v2-juca1.vercel.app/,https://fast-gravacoes-v2-juca1.vercel.app/**,https://fast-*-gravacoes-v2-juca1.vercel.app,https://fast-*-gravacoes-v2-juca1.vercel.app/**",
   "webauthn_rp_display_name": null,
   "webauthn_rp_id": null,
   "webauthn_rp_origins": null

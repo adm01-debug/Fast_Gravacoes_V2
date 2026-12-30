@@ -6,7 +6,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 3 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -29,7 +29,7 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
-| tpm_execution_supplies_execution_id_record_fkey | FOREIGN KEY | `FOREIGN KEY (execution_id) REFERENCES maintenance_records(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
+| tpm_execution_supplies_execution_id_record_fkey | FOREIGN KEY | `FOREIGN KEY (execution_id) REFERENCES maintenance_records(id) ON DELETE CASCADE NOT VALID` | CASCADE | NO ACTION | não |
 | tpm_execution_supplies_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 
 
@@ -43,6 +43,26 @@
 
 ## Policies (RLS)
 
+### `Active roles can insert execution supplies`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `has_any_active_role()` |
+
+### `Active roles can manage execution supplies`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `has_any_active_role()` |
+| WITH CHECK | `has_any_active_role()` |
+
 ### `Authenticated users can view tpm execution supplies`
 
 | campo | valor |
@@ -52,36 +72,6 @@
 | roles | authenticated |
 | USING | `has_any_active_role()` |
 | WITH CHECK |  |
-
-### `Elevated roles can delete execution supplies`
-
-| campo | valor |
-|---|---|
-| comando | DELETE |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
-| WITH CHECK |  |
-
-### `Elevated roles can update execution supplies`
-
-| campo | valor |
-|---|---|
-| comando | UPDATE |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
-| WITH CHECK | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
-
-### `Executors can insert their execution supplies`
-
-| campo | valor |
-|---|---|
-| comando | INSERT |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING |  |
-| WITH CHECK | `(EXISTS ( SELECT 1    FROM maintenance_records mr   WHERE ((mr.id = tpm_execution_supplies.execution_id) AND (mr.performed_by = ( SELECT auth.uid() AS uid)))))` |
 
 
 ## Triggers
@@ -93,6 +83,6 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, SELECT, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

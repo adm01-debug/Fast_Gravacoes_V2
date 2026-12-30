@@ -6,7 +6,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 5 |
+| policies | 2 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -57,45 +57,15 @@
 | USING | `has_any_active_role()` |
 | WITH CHECK |  |
 
-### `Coordinators can create energy targets`
+### `Coordinators can manage energy targets`
 
 | campo | valor |
 |---|---|
-| comando | INSERT |
+| comando | ALL |
 | tipo | PERMISSIVE |
-| roles | authenticated |
-| USING |  |
-| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
-
-### `Coordinators can delete energy targets`
-
-| campo | valor |
-|---|---|
-| comando | DELETE |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
-| WITH CHECK |  |
-
-### `Coordinators can update energy targets`
-
-| campo | valor |
-|---|---|
-| comando | UPDATE |
-| tipo | PERMISSIVE |
-| roles | authenticated |
+| roles | public |
 | USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
-
-### `Energy readers can view energy targets`
-
-| campo | valor |
-|---|---|
-| comando | SELECT |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `has_permission('energy:read'::text)` |
-| WITH CHECK |  |
 
 
 ## Triggers
@@ -109,6 +79,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, SELECT, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

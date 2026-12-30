@@ -7,8 +7,8 @@
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
 | policies | 4 |
-| realtime (publication) | sim |
-| replica identity | full |
+| realtime (publication) | não |
+| replica identity | default |
 | vem de extensão | não |
 
 
@@ -68,8 +68,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | public |
-| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)` |
-| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)` |
+| USING | `app_private.has_role(auth.uid(), 'admin'::app_role)` |
+| WITH CHECK | `app_private.has_role(auth.uid(), 'admin'::app_role)` |
 
 ### `Authenticated users can view maintenance schedules`
 
@@ -98,15 +98,14 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | public |
-| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
-| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
+| USING | `app_private.has_role(auth.uid(), 'manager'::app_role)` |
+| WITH CHECK | `app_private.has_role(auth.uid(), 'manager'::app_role)` |
 
 
 ## Triggers
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| audit_maintenance_schedules | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.audit_trigger_func |
 | update_maintenance_schedules_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 
@@ -114,6 +113,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, SELECT, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

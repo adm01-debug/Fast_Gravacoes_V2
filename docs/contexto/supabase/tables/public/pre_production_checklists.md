@@ -49,7 +49,6 @@
 |---|---|---|---|---|---|---|
 | idx_pre_production_checklists_job_id | btree | job_id | não | sim |  | `CREATE INDEX idx_pre_production_checklists_job_id ON public.pre_production_checklists USING btree (job_id)` |
 | pre_production_checklists_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX pre_production_checklists_pkey ON public.pre_production_checklists USING btree (id)` |
-| uq_pre_production_checklists_job | btree | job_id | sim | sim |  | `CREATE UNIQUE INDEX uq_pre_production_checklists_job ON public.pre_production_checklists USING btree (job_id)` |
 
 
 ## Policies (RLS)
@@ -94,6 +93,6 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, SELECT, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

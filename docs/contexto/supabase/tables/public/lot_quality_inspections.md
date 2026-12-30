@@ -6,7 +6,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 3 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -48,15 +48,15 @@
 
 ## Policies (RLS)
 
-### `Active roles can register quality inspections`
+### `Active roles can manage inspections`
 
 | campo | valor |
 |---|---|
-| comando | INSERT |
+| comando | ALL |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING |  |
-| WITH CHECK | `(has_any_active_role() AND ((inspector_id IS NULL) OR (inspector_id = ( SELECT auth.uid() AS uid))))` |
+| USING | `has_any_active_role()` |
+| WITH CHECK | `has_any_active_role()` |
 
 ### `Authenticated users can view quality inspections`
 
@@ -68,25 +68,15 @@
 | USING | `has_any_active_role()` |
 | WITH CHECK |  |
 
-### `Elevated roles can delete quality inspections`
+### `Coordinators can manage quality inspections`
 
 | campo | valor |
 |---|---|
-| comando | DELETE |
+| comando | ALL |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
-| WITH CHECK |  |
-
-### `Elevated roles can update quality inspections`
-
-| campo | valor |
-|---|---|
-| comando | UPDATE |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
-| WITH CHECK | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 
 
 ## Triggers
@@ -100,6 +90,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | REFERENCES, SELECT, TRIGGER |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
+| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

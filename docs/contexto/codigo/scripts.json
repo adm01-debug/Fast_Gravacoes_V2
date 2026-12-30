@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 53,
+ "total": 41,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
    "descricao": "Simulação de cenários do gerador: monta centenas de repositórios sintéticos (variantes de SQL, rotas, menus, edges, workflows, monorepo, Python, arquivos corrompidos, fuzz) e confere:",
-   "linhas": 174,
+   "linhas": 173,
    "env": [
     "A",
     "K",
@@ -26,7 +26,7 @@
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
    "descricao": "Gera o contexto de projeto para agentes de IA (padrão: inventario/ia/*). Zero dependências. Node >= 18. Genérico: funciona em qualquer repositório.",
-   "linhas": 1212,
+   "linhas": 1132,
    "env": [
     "AI_CONTEXT_DIR",
     "AI_CONTEXT_PUBLICACAO",
@@ -41,7 +41,7 @@
   {
    "arquivo": "scripts/audit-gate.mjs",
    "descricao": "* Audit gate — falha em vulnerabilidades high/critical, com allowlist EXPLÍCITA",
-   "linhas": 241,
+   "linhas": 243,
    "env": [],
    "npm_scripts": [],
    "workflows": [
@@ -53,7 +53,7 @@
   {
    "arquivo": "scripts/audit/run.mjs",
    "descricao": "* Audit — detecta falhas e gaps por regra MECÂNICA, sem IA e sem custo de token.",
-   "linhas": 521,
+   "linhas": 455,
    "env": [
     "AUDIT_BASELINE"
    ],
@@ -83,7 +83,7 @@
   {
    "arquivo": "scripts/autofix/unused.mjs",
    "descricao": "* Fixer \"unused\" — remove código não usado SEM mudar comportamento, usando o",
-   "linhas": 245,
+   "linhas": 244,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
@@ -92,7 +92,7 @@
   {
    "arquivo": "scripts/automation.mjs",
    "descricao": null,
-   "linhas": 1205,
+   "linhas": 1191,
    "env": [
     "REPO_AUTOMATION_CHAINING"
    ],
@@ -128,7 +128,7 @@
   {
    "arquivo": "scripts/bundle-report.mjs",
    "descricao": "* Generates dist/bundle-report.json with per-chunk sizes (raw + gzip)",
-   "linhas": 354,
+   "linhas": 242,
    "env": [
     "GITHUB_REF_NAME",
     "GITHUB_SHA",
@@ -143,54 +143,11 @@
   {
    "arquivo": "scripts/check-any-baseline.mjs",
    "descricao": "* Quality Gate — Any Ratchet",
-   "linhas": 255,
+   "linhas": 207,
    "env": [],
    "npm_scripts": [
     "quality:any",
     "quality:any:update"
-   ],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/check-contrast.mjs",
-   "descricao": "* A.22.32 — verificação automatizada de contraste dos tokens de cor.",
-   "linhas": 105,
-   "env": [],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/check-navigation.mjs",
-   "descricao": "* Gate de navegacao (etapa 299, achados NAV-01/NAV-03).",
-   "linhas": 162,
-   "env": [],
-   "npm_scripts": [
-    "quality:navigation"
-   ],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/check-trail-writes.mjs",
-   "descricao": "* BD-12 — as seis trilhas de auditoria só podem aceitar escrita do servidor.",
-   "linhas": 124,
-   "env": [],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/check-unused-baseline.mjs",
-   "descricao": "* Quality Gate — Baseline de código morto (AT.81)",
-   "linhas": 141,
-   "env": [
-    "CI"
-   ],
-   "npm_scripts": [
-    "quality:unused",
-    "quality:unused:update"
    ],
    "workflows": [],
    "orfao": false
@@ -214,15 +171,6 @@
    "orfao": false
   },
   {
-   "arquivo": "scripts/ci/aguardar-backend.mjs",
-   "descricao": "* Etapa 138 (INF-01) - o site espera o backend antes de ir ao ar.",
-   "linhas": 130,
-   "env": [],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
    "arquivo": "scripts/ci/branch-podaveis.mjs",
    "descricao": "Comando pronto de poda de branches (usado pelo branch-hygiene-audit.yml). Apagar branch é decisão do dono, então este script NUNCA apaga nada: ele escreve no relatório",
    "linhas": 192,
@@ -231,17 +179,6 @@
    "workflows": [
     "branch-hygiene-audit.yml"
    ],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/ci/check-auth-reset-config.mjs",
-   "descricao": "* Etapa 297 (AUT-01): trava a configuracao do link de recuperacao de senha.",
-   "linhas": 108,
-   "env": [],
-   "npm_scripts": [
-    "quality:auth-reset"
-   ],
-   "workflows": [],
    "orfao": false
   },
   {
@@ -255,42 +192,6 @@
    "workflows": [
     "ci.yml"
    ],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/ci/check-npm-pins.mjs",
-   "descricao": "* Etapa 299: os imports `npm:` das Edge Functions apontavam para uma versao",
-   "linhas": 162,
-   "env": [],
-   "npm_scripts": [
-    "quality:npm-pins"
-   ],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/ci/check-realtime-publication.mjs",
-   "descricao": "* Etapa 298 (EST-01): trava a publicacao de tempo real.",
-   "linhas": 170,
-   "env": [
-    "PG_URL",
-    "SUPABASE_DB_URL"
-   ],
-   "npm_scripts": [
-    "quality:realtime"
-   ],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/ci/check-tracker.mjs",
-   "descricao": "* Portão do tracker de execução (`docs/qa/05-PROGRESSO.md`).",
-   "linhas": 134,
-   "env": [],
-   "npm_scripts": [
-    "ci:tracker"
-   ],
-   "workflows": [],
    "orfao": false
   },
   {
@@ -314,17 +215,6 @@
    "orfao": false
   },
   {
-   "arquivo": "scripts/ci/inject-sw-version.mjs",
-   "descricao": "* Troca o marcador __BUILD_ID__ em `dist/sw.js` pelo identificador do build.",
-   "linhas": 52,
-   "env": [],
-   "npm_scripts": [
-    "build"
-   ],
-   "workflows": [],
-   "orfao": false
-  },
-  {
    "arquivo": "scripts/ci/render-workflow-docs.mjs",
    "descricao": "* Gera `docs/ci/README.md` a partir dos blocos `# docs:` e `# nao-e-bug:` de cada workflow.",
    "linhas": 231,
@@ -333,19 +223,6 @@
     "ci:docs",
     "ci:docs:check"
    ],
-   "workflows": [],
-   "orfao": false
-  },
-  {
-   "arquivo": "scripts/ci/verificar-backend.mjs",
-   "descricao": "* Etapa 140 (INF-03) - le a resposta do `health-check` depois do deploy.",
-   "linhas": 84,
-   "env": [
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_PUBLISHABLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "npm_scripts": [],
    "workflows": [],
    "orfao": false
   },
@@ -361,7 +238,7 @@
   {
    "arquivo": "scripts/graphify-local.mjs",
    "descricao": null,
-   "linhas": 1297,
+   "linhas": 1271,
    "env": [],
    "npm_scripts": [],
    "workflows": [],
@@ -507,18 +384,6 @@
    "orfao": false
   },
   {
-   "arquivo": "scripts/job-triggers.mjs",
-   "descricao": "* Job triggers gate (etapas 252 e 253) — verifica, contra o Supabase real e",
-   "linhas": 200,
-   "env": [
-    "E2E_OPERATOR_EMAIL",
-    "E2E_OPERATOR_PASSWORD"
-   ],
-   "npm_scripts": [],
-   "workflows": [],
-   "orfao": false
-  },
-  {
    "arquivo": "scripts/maintenance/lib.mjs",
    "descricao": null,
    "linhas": 937,
@@ -598,12 +463,9 @@
   {
    "arquivo": "scripts/rls-regression.mjs",
    "descricao": "* RLS regression gate — verifica, contra o Supabase de produção, que a",
-   "linhas": 288,
+   "linhas": 193,
    "env": [
-    "RLS_AUDITOR_EMAIL",
-    "RLS_AUDITOR_PASSWORD",
     "RLS_FOREIGN_USER_ID",
-    "RLS_LOGIN_MAX_RETRY_DELAY_MS",
     "RLS_LOGIN_RETRY_DELAY_MS"
    ],
    "npm_scripts": [],
