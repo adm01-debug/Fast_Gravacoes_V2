@@ -97,7 +97,7 @@ export function OverviewWhatsNew() {
             </div>
             <Badge className="animate-pop wiggle-infinite bg-warning/20 text-warning border-warning/30" style={{ animationDelay: '1350ms' }}>Urgente</Badge>
             <Button variant="warning" size="sm" className="animate-scale-in" style={{ animationDelay: '1400ms' }}>Warning</Button>
-            <Button size="icon-xs" variant="outline" className="animate-scale-in" style={{ animationDelay: '1450ms' }}><Star className="h-3 w-3" /></Button>
+            <Button size="icon-xs" variant="outline" className="animate-scale-in" style={{ animationDelay: '1450ms' }} aria-label="Favorito"><Star className="h-3 w-3" /></Button>
           </div>
         </div>
       </CardContent>
