@@ -3,14 +3,15 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import { useRef, useMemo, useState, useEffect } from "react";
+import { useRef, useMemo, useState, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Mic, Copy, Download, Paperclip, Activity, ShieldCheck } from "lucide-react";
+import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Copy, Paperclip, Activity, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 import { FileAnalyzer } from "./FileAnalyzer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
@@ -46,6 +47,22 @@ export function ChatArea({
   const [messageSearchQuery, setMessageSearchQuery] = useState("");
   const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
   const [diagnosticMode, setDiagnosticMode] = useState(false);
+  const [copiedAll, setCopiedAll] = useState(false);
+
+  // Etapa 084: copia a conversa inteira, com quem falou cada parte.
+  const handleCopyAll = useCallback(async () => {
+    const texto = messages
+      .map((m) => `${m.role === 'user' ? 'Você' : 'Assistente'}: ${m.content}`)
+      .join('\n\n');
+    try {
+      await navigator.clipboard.writeText(texto);
+      setCopiedAll(true);
+      toast.success('Conversa copiada.');
+      setTimeout(() => setCopiedAll(false), 2000);
+    } catch {
+      toast.error('Não foi possível copiar. Selecione o texto manualmente.');
+    }
+  }, [messages]);
 
   const matchingMessageIndices = useMemo(() => {
     if (!messageSearchQuery.trim()) return [];
@@ -277,14 +294,8 @@ export function ChatArea({
                         }} />
                       </PopoverContent>
                     </Popover>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-xl transition-all"
-                      title="Entrada por Voz (Industrial Mode)"
-                    >
-                      <Mic className="h-4 w-4" />
-                    </Button>
+                    {/* Etapa 084: o botao de microfone nao tinha acao — nao ha
+                        captura de voz neste chat. Removido em vez de prometer. */}
                   </div>
                 </div>
                 <Button
@@ -322,12 +333,17 @@ export function ChatArea({
                     </span>
                   </div>
                 </div>
+                {/* Etapa 084: "Copiar Tudo" agora copia de verdade.
+                    "Gerar PDF Tecnico" saiu: nao existe gerador de PDF de conversa. */}
                 <div className="flex items-center gap-3">
-                  <Button variant="ghost" size="sm" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
-                    <Copy className="h-3 w-3" /> Copiar Tudo
-                  </Button>
-                  <Button variant="ghost" size="sm" className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors">
-                    <Download className="h-3 w-3" /> Gerar PDF Técnico
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors"
+                    disabled={messages.length === 0}
+                    onClick={handleCopyAll}
+                  >
+                    <Copy className="h-3 w-3" /> {copiedAll ? 'Copiado' : 'Copiar Tudo'}
                   </Button>
                 </div>
               </div>
