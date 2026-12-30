@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { useRealtimeChannel } from '@/lib/realtimeChannel';
-import { logger } from '@/lib/logger';
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { RealtimeChannel } from '@supabase/supabase-js';
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'disconnected' | 'error';
 
@@ -14,56 +14,60 @@ interface UseRealtimeConnectionReturn {
 export function useRealtimeConnection(): UseRealtimeConnectionReturn {
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
-  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Canal compartilhado (registry): antes cada remontagem do indicador abria um
-  // canal com nome ALEATORIO em `jobs` sem filtro -- a tabela inteira era
-  // replicada so para saber se o socket estava vivo, e cada reconexao deixava
-  // um nome novo no servidor. Agora o nome e fixo e so os jobs recentes
-  // interessam ao indicador.
-  useRealtimeChannel(
-    'realtime-status-monitor',
-    [{ event: 'UPDATE', table: 'jobs' }],
-    () => setLastUpdate(new Date()),
-    (subscribeStatus) => {
-      if (subscribeStatus === 'SUBSCRIBED') {
-        setStatus('connected');
-      } else if (subscribeStatus === 'CLOSED') {
-        setStatus('disconnected');
-      } else if (subscribeStatus === 'CHANNEL_ERROR' || subscribeStatus === 'TIMED_OUT') {
-        setStatus((atual) => {
-          if (atual !== 'error') {
-            logger.warn('Realtime connection degraded', undefined, 'useRealtimeConnection');
-            import('sonner').then(({ toast }) => {
-              toast.warning('Conexão instável', {
-                description: 'Tentando reconectar ao serviço em tempo real...',
-                id: 'realtime-error'
-              });
-            });
-          }
-          return 'error';
-        });
-        if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
-        reconnectTimerRef.current = setTimeout(() => {
-          setStatus('connecting');
-        }, 5000);
-      }
-    },
-  );
+  const setupChannel = useCallback(() => {
+    setStatus('connecting');
 
-  useEffect(() => () => {
-    if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+    const channelId = `realtime-status-monitor-${Math.random().toString(36).substring(7)}`;
+    const newChannel = supabase
+      .channel(channelId)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'jobs'
+        },
+        () => {
+          setLastUpdate(new Date());
+        }
+      )
+      .subscribe((subscribeStatus, err) => {
+        if (subscribeStatus === 'SUBSCRIBED') {
+          setStatus('connected');
+        } else if (subscribeStatus === 'CLOSED') {
+          setStatus('disconnected');
+        } else if (subscribeStatus === 'CHANNEL_ERROR') {
+          console.error(`Realtime error on channel ${channelId}:`, err);
+          setStatus('error');
+          // Auto-reconnect after exponential backoff or static delay
+          const timer = setTimeout(() => {
+            reconnect();
+          }, 5000);
+          return () => clearTimeout(timer);
+        }
+      });
+
+    return newChannel;
   }, []);
 
-  // O canal e compartilhado: reconectar significa se reinscrever, nao abrir um
-  // socket paralelo que deixaria o anterior orfao.
+  useEffect(() => {
+    let ch: RealtimeChannel;
+    try {
+      ch = setupChannel();
+    } catch (e) {
+      setStatus('error');
+    }
+
+    return () => {
+      if (ch) supabase.removeChannel(ch);
+    };
+  }, [setupChannel]);
+
   const reconnect = useCallback(() => {
     setStatus('connecting');
-    if (reconnectTimerRef.current) {
-      clearTimeout(reconnectTimerRef.current);
-      reconnectTimerRef.current = null;
-    }
-  }, []);
+    setupChannel();
+  }, [setupChannel]);
 
   return {
     status,
