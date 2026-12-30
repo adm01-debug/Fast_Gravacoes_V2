@@ -124,7 +124,7 @@ export function AppSidebar() {
     <>
       {/* Mobile Top Bar */}
       {isMobile && !mobileOpen && (
-        <div className="fixed top-0 left-0 right-0 h-14 z-[45] bg-sidebar/80 backdrop-blur-md border-b border-sidebar-border flex items-center px-4 justify-between md:hidden">
+        <div className="print-hidden fixed top-0 left-0 right-0 h-14 z-[45] bg-sidebar/80 backdrop-blur-md border-b border-sidebar-border flex items-center px-4 justify-between md:hidden">
           <Button
             variant="ghost"
             size="icon"
@@ -148,7 +148,7 @@ export function AppSidebar() {
       <aside
         ref={isMobile ? focusTrapRef : undefined}
         className={cn(
-          'flex flex-col h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300',
+          'print-hidden flex flex-col h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300',
           'dark:bg-gradient-to-b dark:from-sidebar dark:via-sidebar dark:to-background',
           'shadow-[2px_0_12px_-4px_hsl(220_10%_12%/0.08)] dark:shadow-[2px_0_20px_-4px_hsl(0_0%_0%/0.3)]',
           'hidden md:flex', compacto ? 'w-16' : 'w-64',
