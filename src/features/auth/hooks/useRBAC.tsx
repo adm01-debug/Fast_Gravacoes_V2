@@ -1,7 +1,7 @@
 import { useMemo, useState, useEffect } from 'react';
-import { useAuth } from '../index';
+import { useAuth } from './useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import type { AppRole } from '../index';
+import type { AppRole } from '../types/auth.types';
 import { ROLE_PERMISSIONS } from '../permissions';
 
 // Route permissions mapping
@@ -198,7 +198,7 @@ export function PermissionGate({
 
   if (isPermissionLoading) return null;
 
-  let hasAccess = false;
+  let hasAccess: boolean;
 
   if (permission) {
     hasAccess = hasPermission(permission);
