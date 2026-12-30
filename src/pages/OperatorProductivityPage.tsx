@@ -1,12 +1,13 @@
 import { useState, useMemo } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/empty-state';
 import { useOperatorProductivity, OperatorProductivityMetrics, ProductivityPeriod } from '@/features/production';
 import { useOperatorEvolution } from '@/features/production';
 import { useOperatorGoals } from '@/features/production';
@@ -24,11 +25,14 @@ import { EvolutionChart } from '@/components/operators/EvolutionChart';
 import { EfficiencyChart } from '@/components/operators/EfficiencyChart';
 import { ProductionRadarChart } from '@/components/operators/ProductionRadarChart';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { AIWorkforceAdvisor } from '@/components/operators/AIWorkforceAdvisor';
 
 
 export default function OperatorProductivityPage() {
   const [period, setPeriod] = useState<ProductivityPeriod>(30);
   const { operators, overallStats, isLoading, error } = useOperatorProductivity(period);
+  const queryClient = useQueryClient();
   const { goals, activeGoals, getGoalsByOperator } = useOperatorGoals();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
@@ -69,24 +73,6 @@ export default function OperatorProductivityPage() {
     } finally { setIsExporting(false); }
   };
 
-  // Etapa 168: falha na leitura deixava a tela no esqueleto para sempre, ou pior,
-  // mostrava produtividade zerada — indistinguível de "ninguém produziu".
-  if (error || evolutionError) {
-    return (
-      <MainLayout>
-        <div className="space-y-6 p-4 sm:p-6 lg:p-8">
-          <Breadcrumbs />
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar a produtividade dos operadores"
-            description="A leitura dos dados falhou, então os indicadores de eficiência, peças e perdas nesta tela não representam a operação real. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: 'Tentar novamente', onClick: () => window.location.reload() }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
-
   if (isLoading) {
     return (
       <MainLayout>
@@ -99,35 +85,50 @@ export default function OperatorProductivityPage() {
     );
   }
 
+  // Etapa 168: falha de leitura deixava a tela com todos os indicadores em
+  // zero, indistinguivel de "ninguem produziu".
+  if (error || evolutionError) {
+    return (
+      <MainLayout>
+        <div className="space-y-6 p-4 sm:p-6 lg:p-8">
+          <Breadcrumbs />
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar a produtividade"
+            description="A leitura das ordens, dos operadores e das marcações falhou, então os indicadores desta tela não representam o período. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: () => void queryClient.invalidateQueries() }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   return (
     <MainLayout>
       <div className="space-y-6 animate-fade-in">
-        <Breadcrumbs />
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Produtividade</span>
-              </h1>
-            </div>
-            <p className="text-muted-foreground mt-1">Métricas avançadas de capital humano e inteligência operacional</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button variant="outline" size="sm" onClick={handleExportReport} disabled={isExporting}><Download className="h-4 w-4 mr-2" />{isExporting ? 'Exportando...' : 'Exportar PDF'}</Button>
-            <Button variant="outline" size="sm" onClick={() => { setGoalOperatorId(undefined); setShowCreateGoalModal(true); }}><Plus className="h-4 w-4 mr-2" />Nova Meta</Button>
-            <div className="flex items-center gap-2">
-              <CalendarDays className="h-4 w-4 text-muted-foreground" />
-              <Tabs value={String(period)} onValueChange={(v) => setPeriod(v === 'all' ? 'all' : Number(v) as ProductivityPeriod)}>
-                <TabsList className="bg-muted/50">
-                  <TabsTrigger value="7" className="text-xs px-3">7 dias</TabsTrigger>
-                  <TabsTrigger value="30" className="text-xs px-3">30 dias</TabsTrigger>
-                  <TabsTrigger value="90" className="text-xs px-3">90 dias</TabsTrigger>
-                  <TabsTrigger value="all" className="text-xs px-3">Tudo</TabsTrigger>
-                </TabsList>
-              </Tabs>
-            </div>
-          </div>
-        </div>
+        {/* A.18.37: titulo e acoes no PageHeader (o breadcrumb vem do MainLayout). */}
+        <PageHeader
+          showBreadcrumbs={false}
+          title="Produtividade"
+          description="Métricas avançadas de capital humano e inteligência operacional"
+          actions={
+            <>
+              <Button variant="outline" size="sm" onClick={handleExportReport} disabled={isExporting}><Download className="h-4 w-4 mr-2" />{isExporting ? 'Exportando...' : 'Exportar PDF'}</Button>
+              <Button variant="outline" size="sm" onClick={() => { setGoalOperatorId(undefined); setShowCreateGoalModal(true); }}><Plus className="h-4 w-4 mr-2" />Nova Meta</Button>
+              <div className="flex items-center gap-2">
+                <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                <Tabs value={String(period)} onValueChange={(v) => setPeriod(v === 'all' ? 'all' : Number(v) as ProductivityPeriod)}>
+                  <TabsList className="bg-muted/50">
+                    <TabsTrigger value="7" className="text-xs px-3">7 dias</TabsTrigger>
+                    <TabsTrigger value="30" className="text-xs px-3">30 dias</TabsTrigger>
+                    <TabsTrigger value="90" className="text-xs px-3">90 dias</TabsTrigger>
+                    <TabsTrigger value="all" className="text-xs px-3">Tudo</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              </div>
+            </>
+          }
+        />
 
         {period !== 'all' && (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -142,12 +143,19 @@ export default function OperatorProductivityPage() {
           <OperatorProductivityStatCard title="Taxa de Perda Média" value={`${overallStats.averageLossRate.toFixed(1)}%`} subtitle="Índice de refugo geral" icon={AlertTriangle} trend={overallStats.averageLossRate <= 5 ? 'up' : 'down'} />
         </div>
 
-        {activeGoals.length > 0 && (
-          <div className="grid grid-cols-1 gap-4">
-            <GoalsSummary allGoals={activeGoals} allMetrics={operators} />
-            <GoalAlertsWidget maxVisible={3} />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            {activeGoals.length > 0 && (
+              <div className="grid grid-cols-1 gap-4">
+                <GoalsSummary allGoals={activeGoals} allMetrics={operators} />
+                <GoalAlertsWidget maxVisible={3} />
+              </div>
+            )}
           </div>
-        )}
+          <div className="lg:col-span-1">
+            <AIWorkforceAdvisor operators={operators} goals={activeGoals} />
+          </div>
+        </div>
 
         {overallStats.topPerformer && overallStats.topPerformer.totalJobsCompleted > 0 && (
           <Card className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border-primary/20">
@@ -202,7 +210,7 @@ export default function OperatorProductivityPage() {
           <Card className="card-elevated">
             <CardContent className="py-12 text-center">
               <Users className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-              <h3 className="text-lg font-medium mb-2">Nenhum operador encontrado</h3>
+              <h2 className="text-lg font-medium mb-2">Nenhum operador encontrado</h2>
               <p className="text-muted-foreground">{searchQuery || statusFilter !== 'all' ? 'Tente ajustar os filtros de busca' : 'Cadastre operadores para visualizar métricas de produtividade'}</p>
             </CardContent>
           </Card>
