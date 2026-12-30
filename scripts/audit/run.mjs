@@ -29,6 +29,10 @@ process.chdir(ROOT);
 const OUT = join(ROOT, '.audit');
 mkdirSync(OUT, { recursive: true });
 const BASELINE = process.env.AUDIT_BASELINE || join(ROOT, 'scripts/audit/baseline.json');
+// Exceções com motivo escrito (hoje: endpoints chamados de fora do repositório).
+const EXCECOES = join(ROOT, 'scripts/audit/excecoes.json');
+const excecoes = { funcoesExternas: [] };
+if (existsSync(EXCECOES)) Object.assign(excecoes, JSON.parse(readFileSync(EXCECOES, 'utf8')));
 
 // ---------- utilidades ----------
 // -z: separa por NUL e nao escapa nomes com acento/espaco (sem isso o git devolve "src/a\303\247\303\243o.ts" e o arquivo nunca e lido).
@@ -56,6 +60,40 @@ const redactEvidence = (text) => text
 const escRegex = (s) => s.replace(/[.+^${}()|[\]\\]/g, '\\$&');
 const globRx = (g) =>
   new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$');
+
+// Comentário não é código: quem descreve o que foi removido não deve ser acusado de manter o problema.
+// Devolve uma linha por linha original, já sem comentários de linha e sem blocos /* */ de várias linhas,
+// preservando literais de string.
+function linhasDeCodigo(texto) {
+  const saida = [];
+  let bloco = false;
+  for (const linha of texto.split('\n')) {
+    let codigo = '';
+    let aspa = null;
+    for (let i = 0; i < linha.length; i++) {
+      const ch = linha[i];
+      const nx = linha[i + 1];
+      if (bloco) {
+        if (ch === '*' && nx === '/') { bloco = false; i++; }
+        continue;
+      }
+      if (aspa) {
+        codigo += ch;
+        if (ch === '\\') { codigo += linha[++i] ?? ''; continue; }
+        if (ch === aspa) aspa = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'" || ch === '`') { aspa = ch; codigo += ch; continue; }
+      if (ch === '/' && nx === '/') break;
+      if (ch === '/' && nx === '*') { bloco = true; i++; continue; }
+      codigo += ch;
+    }
+    saida.push(codigo);
+  }
+  return saida;
+}
+// Promessa de funcionalidade: a frase precisa ser um rótulo de interface isolado, não "expira em breve".
+const PROMESSA = /(?:['"`>]\s*(?:em breve|coming soon)\s*(?:['"`<]|$))|not implemented|n[ãa]o implementad/i;
 
 const findings = [];
 const checks = []; // {id, titulo, limite, total}
@@ -186,7 +224,12 @@ defCheck('edge-sem-config', 'Edge function sem entrada em supabase/config.toml',
 
 defCheck('edge-sem-chamador', 'Edge function sem nenhum chamador no repositório', 'Cron configurado no painel do Supabase ou webhook externo não aparece aqui — por isso é "média".', () => {
   const corpus = [...srcFiles, ...migrations, ...tracked.filter((f) => f.startsWith('.github/')), ...tracked.filter((f) => f.startsWith(fnDir + '/') && /\.ts$/.test(f))];
+  const externas = new Set(excecoes.funcoesExternas.map((x) => x.nome));
   for (const n of fnNames) {
+    // Auth Hook roda dentro do servidor de autenticacao, disparado pelo Supabase, nao pelo app.
+    if (/^auth-hooks-/.test(n)) continue;
+    // Endpoint consumido por sistema externo: a lista vive em scripts/audit/excecoes.json com motivo.
+    if (externas.has(n)) continue;
     const rx = new RegExp(`['"\`/]${n}['"\`/?]`);
     const own = `${fnDir}/${n}/`;
     if (!corpus.some((f) => !f.startsWith(own) && rx.test(read(f))))
@@ -233,7 +276,12 @@ defCheck('pagina-orfa', 'Página em src/pages que nada importa (sem rota)', 'Imp
 defCheck('tabela-inexistente', 'Tabela/RPC usada no código que não existe no banco (types.ts + migrations)', 'types.ts é gerado; se estiver velho, aparece como "média".', () => {
   const types = read('src/integrations/supabase/types.ts');
   const inTypes = new Set([...types.matchAll(/^\s{6}([a-z0-9_]+): \{\s*\n\s+Row:/gm)].map((m) => m[1]));
-  const rpcTypes = new Set([...types.matchAll(/^\s{6}([a-z0-9_]+): \{\s*\n\s+Args:/gm)].map((m) => m[1]));
+  // A entrada RPC varia de formato: uma linha (`{ Args: {...}; Returns: ... }`),
+  // varias linhas ou uniao de assinaturas. Basta "Args:" aparecer logo depois do nome.
+  const rpcTypes = new Set();
+  const blocoFns = types.slice(types.indexOf('Functions:'));
+  for (const m of blocoFns.matchAll(/^\s{6}([a-z0-9_]+):/gm))
+    if (/\bArgs:/.test(blocoFns.slice(m.index, m.index + 400))) rpcTypes.add(m[1]);
   const sql = migrations.map((f) => stripSql(read(f))).join('\n');
   const inSql = (n) => new RegExp(`(table|view)\\s+(if\\s+not\\s+exists\\s+)?(public\\.)?"?${n}"?\\b`, 'i').test(sql);
   const fnSql = (n) => new RegExp(`function\\s+(public\\.)?"?${n}"?\\s*\\(`, 'i').test(sql);
@@ -308,22 +356,31 @@ defCheck('catch-vazio', 'catch que engole o erro sem log nem comentário', 'Só 
 // ---------- 7. Dados fabricados / marcadores de obra inacabada ----------
 defCheck('dado-fabricado', 'Dados inventados no código de produção (mock/fake/Math.random)', 'Exclui testes e design-system/demos. Math.random para id/atraso é ignorado.', () => {
   for (const f of srcFiles) {
-    if (/design-system|\/demo|stories|\/mocks?\/|components\/ui\/|components\/loading\//i.test(f)) continue;
-    const t = read(f);
-    t.split('\n').forEach((ln, i) => {
-      if (/Math\.random\(\)/.test(ln) && !/toString\(36\)|uuid|\bid\b|Id\b|jitter|backoff|delay|key|shuffle|sort|nonce|token|rotat|animat|particle|confetti|scale|opacity|duration|angle|\b[xy]:|fileName|filename|file\b|path|random(Event|Rotation)?\s*=\s*\w+\[/i.test(ln) && !/celebration|confetti|animation|Skeleton/i.test(f))
-        add('dado-fabricado', 'media', 'Math.random() usado como dado', f, i + 1, ln.trim().slice(0, 160), 'Trocar por dado real do banco; se for animação/jitter, comentar.');
-      if (/\b(mock|fake|dummy)\w*\s*[:=]\s*[\[{]/i.test(ln))
-        add('dado-fabricado', 'alta', 'Dado fixo (mock/fake) em código de produção', f, i + 1, ln.trim().slice(0, 160), 'Substituir por consulta real ou esconder o painel até existir fonte.');
+    // Simulacao/Monte Carlo gera numero por desenho (SimulationDashboard); amostragem
+    // probabilistica (Math.random() < taxa) mede trafego real, nao inventa dado.
+    if (/design-system|\/demo|stories|\/mocks?\/|components\/ui\/|components\/loading\/|\/simulation/i.test(f)) continue;
+    const codigos = linhasDeCodigo(read(f));
+    codigos.forEach((codigo, i) => {
+      if (/Math\.random\(\)/.test(codigo) && !/toString\(36\)|uuid|\bid\b|Id\b|jitter|backoff|delay|key|shuffle|sort|nonce|token|rotat|animat|particle|confetti|scale|opacity|duration|angle|\b[xy]:|fileName|filename|file\b|path|random(Event|Rotation)?\s*=\s*\w+\[|Math\.random\(\)\s*[<>]/i.test(codigo) && !/celebration|confetti|animation|Skeleton/i.test(f))
+        add('dado-fabricado', 'media', 'Math.random() usado como dado', f, i + 1, codigo.trim().slice(0, 160), 'Trocar por dado real do banco; se for animação/jitter, comentar.');
+      if (/\b(mock|fake|dummy)\w*\s*[:=]\s*[\[{]/i.test(codigo))
+        add('dado-fabricado', 'alta', 'Dado fixo (mock/fake) em código de produção', f, i + 1, codigo.trim().slice(0, 160), 'Substituir por consulta real ou esconder o painel até existir fonte.');
     });
   }
 });
 defCheck('marcador-obra', 'TODO/FIXME/"em breve"/"não implementado" no código', 'Texto de interface "em breve" conta como funcionalidade prometida e não entregue.', () => {
   const files = [...srcFiles, ...tracked.filter((f) => f.startsWith(fnDir + '/') && /\.ts$/.test(f) && !isTest(f))];
+  // TODO/FIXME mora em comentário por natureza; "em breve" só acusa se for rótulo de interface.
+  // "TODO registro falhava" e prosa em portugues; marcador de obra vem como "TODO:", "TODO(quem)" ou sozinho.
+  const MARCADOR = /(?:\/\/|\/\*|^\s*\*)[^\n]*?\b(TODO|FIXME|XXX|HACK)\b\s*(?::|\(|!|\*\/|$)/;
   for (const f of files) {
-    read(f).split('\n').forEach((ln, i) => {
-      const m = /\b(?:TODO|FIXME|XXX|HACK)\b/.exec(ln) || /em breve|coming soon|not implemented|n[ãa]o implementad/i.exec(ln);
-      if (m) add('marcador-obra', /breve|coming|n[ãa]o implementad|not implemented/i.test(m[0]) ? 'media' : 'baixa', `Marcador "${m[0]}"`, f, i + 1, ln.trim().slice(0, 160), 'Implementar, ou registrar como pendência e remover do código.');
+    const t = read(f);
+    const codigos = linhasDeCodigo(t);
+    t.split('\n').forEach((ln, i) => {
+      const m = MARCADOR.exec(ln);
+      if (m) add('marcador-obra', 'baixa', `Marcador "${m[1]}"`, f, i + 1, ln.trim().slice(0, 160), 'Implementar, ou registrar como pendência e remover do código.');
+      const p = PROMESSA.exec(codigos[i]);
+      if (p) add('marcador-obra', 'media', `Marcador "${p[0].trim()}"`, f, i + 1, ln.trim().slice(0, 160), 'Implementar, ou registrar como pendência e remover do código.');
     });
   }
 });
@@ -404,6 +461,14 @@ const ORDEM = { critica: 0, alta: 1, media: 2, baixa: 3 };
 findings.sort((a, b) => ORDEM[a.sev] - ORDEM[b.sev] || a.check.localeCompare(b.check) || a.arquivo.localeCompare(b.arquivo));
 
 if (args.includes('--baseline')) {
+  // Baseline serve para aceitar heranca (média/baixa). Congelar crítica ou alta
+  // esconde o problema para sempre — isso exige --baseline-forcado e assume o risco.
+  const graves = findings.filter((x) => x.sev === 'critica' || x.sev === 'alta');
+  if (graves.length && !args.includes('--baseline-forcado')) {
+    console.error(`[audit] ${graves.length} achado(s) crítico/alto NÃO entram no baseline — corrija ou use --baseline-forcado:`);
+    for (const x of graves) console.error(`  [${x.sev}] ${x.titulo} — ${x.arquivo}:${x.linha}`);
+    process.exit(1);
+  }
   writeFileSync(BASELINE, JSON.stringify({ gerado: new Date().toISOString(), total: findings.length, fps: findings.map((x) => x.fp) }, null, 1));
   console.log(`[audit] baseline gravado com ${findings.length} achados em scripts/audit/baseline.json`);
 }
