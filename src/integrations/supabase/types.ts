@@ -6104,7 +6104,7 @@ export type Database = {
         }[]
       }
       get_public_tracking: {
-        Args: { p_job_id?: string | null; p_order_number?: string | null; p_confirmacao?: string | null }
+        Args: { p_job_id?: string; p_order_number?: string }
         Returns: Json
       }
       get_system_status_summary: {
@@ -6179,10 +6179,6 @@ export type Database = {
           deleted_count: number
           table_name: string
         }[]
-      }
-      request_password_reset: {
-        Args: { p_email: string; p_expires_days?: number; p_requested_by_name?: string }
-        Returns: Json
       }
       rate_limit_check_and_record: {
         Args: {
