@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,12 +15,12 @@ import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { BatteryCharging, Zap, TrendingUp, TrendingDown, AlertTriangle, DollarSign, Gauge, Plus, CheckCircle, Command, Leaf, Factory } from 'lucide-react';
+import { BatteryCharging, Zap, TrendingUp, TrendingDown, DollarSign, Gauge, Plus, Command, Leaf, Factory } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
-import { EnergyChartTabs } from '@/features/analytics/components/energy/EnergyChartTabs';
 import { AIEnergyAdvisor } from '@/features/analytics/components/energy/AIEnergyAdvisor';
+import { EnergyChartTabs } from '@/features/analytics/components/energy/EnergyChartTabs';
 
 
 export default function EnergyDashboard() {
@@ -28,7 +29,7 @@ export default function EnergyDashboard() {
   const [isAddingConsumption, setIsAddingConsumption] = useState(false);
   const [newConsumption, setNewConsumption] = useState({ machine_id: '', consumption_kwh: '', power_factor: '', peak_demand_kw: '' });
 
-  const { consumption, alerts, stats, isLoading, addConsumption, resolveAlert } = useEnergy(dateRange);
+  const { consumption, stats, isLoading, hasError, addConsumption, alerts, resolveAlert } = useEnergy(dateRange);
 
   const { data: machines } = useQuery({
     queryKey: ['machines-active'],
@@ -52,6 +53,23 @@ export default function EnergyDashboard() {
     return (<MainLayout><div className="p-6 space-y-6"><Skeleton className="h-10 w-64" /><div className="grid grid-cols-1 md:grid-cols-4 gap-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-32" />)}</div><Skeleton className="h-96" /></div></MainLayout>);
   }
 
+  // A1167: falha de leitura de consumo/energia aparecia como "zero kWh", que o
+  // gestor leria como economia. O proprio hook expoe hasError para isso.
+  if (hasError) {
+    return (
+      <MainLayout>
+        <div className="p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os indicadores de energia"
+            description="A leitura do consumo falhou, então os números não representam o consumo real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: () => window.location.reload() }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in-up">
@@ -59,8 +77,8 @@ export default function EnergyDashboard() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl font-display font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Sustainable Intelligence 10/10</span>
+              <h1 className="text-3xl text-title font-black tracking-tighter">
+                <span className="gradient-text animate-pulse-glow">Energia</span>
               </h1>
               <FavoriteButton path="/energy" name="Energia" />
             </div>
@@ -101,7 +119,7 @@ export default function EnergyDashboard() {
           <Card className="glass-card"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Custo Total</p><p className="text-2xl font-bold">R$ {stats.totalCost.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p><div className="flex items-center gap-1 mt-1">{stats.costTrend >= 0 ? <TrendingUp className="h-3 w-3 text-destructive" /> : <TrendingDown className="h-3 w-3 text-success" />}<span className={`text-xs ${stats.costTrend >= 0 ? 'text-destructive' : 'text-success'}`}>{Math.abs(stats.costTrend).toFixed(1)}% vs mês anterior</span></div></div><div className="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center"><DollarSign className="h-6 w-6 text-green-500" /></div></div></CardContent></Card>
           <Card className="glass-card"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Demanda de Pico</p><p className="text-2xl font-bold">{stats.peakDemand.toFixed(1)} kW</p><p className="text-xs text-muted-foreground">Maior demanda registrada</p></div><div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center"><BatteryCharging className="h-6 w-6 text-orange-500" /></div></div></CardContent></Card>
           <Card className="glass-card"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-muted-foreground">Fator de Potência</p><p className="text-2xl font-bold">{stats.avgPowerFactor.toFixed(2)}</p><Badge variant={stats.avgPowerFactor >= 0.92 ? 'default' : 'destructive'} className="mt-1">{stats.avgPowerFactor >= 0.92 ? 'Adequado' : 'Baixo'}</Badge></div><div className="w-12 h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center"><Gauge className="h-6 w-6 text-cyan-500" /></div></div></CardContent></Card>
-          <Card className="glass-card border-emerald-500/20 bg-emerald-500/5"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-emerald-600 font-bold uppercase tracking-widest text-[10px]">Pegada de Carbono</p><p className="text-2xl font-bold text-emerald-700">{stats.carbonFootprintKg.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kg CO₂</p><div className="flex items-center gap-1 mt-1 text-[10px] text-emerald-600 font-medium"><Leaf className="h-3 w-3" /> Equivalente a {Math.round(stats.carbonFootprintKg / 15)} árvores/mês</div></div><div className="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center"><Leaf className="h-6 w-6 text-emerald-600" /></div></div></CardContent></Card>
+          <Card className="glass-card border-success/20 bg-success/5"><CardContent className="pt-6"><div className="flex items-center justify-between"><div><p className="text-sm text-success font-bold uppercase tracking-widest text-[10px]">Pegada de Carbono</p><p className="text-2xl font-bold text-success">{stats.carbonFootprintKg.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kg CO₂</p><div className="flex items-center gap-1 mt-1 text-[10px] text-success font-medium"><Leaf className="h-3 w-3" /> Equivalente a {Math.round(stats.carbonFootprintKg / 15)} árvores/mês</div></div><div className="w-12 h-12 rounded-xl bg-success/20 flex items-center justify-center"><Leaf className="h-6 w-6 text-success" /></div></div></CardContent></Card>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -117,10 +135,10 @@ export default function EnergyDashboard() {
                   <div className="relative w-32 h-32 flex items-center justify-center">
                     <svg className="w-full h-full transform -rotate-90">
                       <circle cx="64" cy="64" r="58" stroke="currentColor" strokeWidth="8" fill="transparent" className="text-muted/20" />
-                      <circle cx="64" cy="64" r="58" stroke="currentColor" strokeWidth="8" fill="transparent" strokeDasharray={364} strokeDashoffset={364 - (364 * stats.energyScore) / 100} className="text-emerald-500 transition-all duration-1000 ease-out" />
+                      <circle cx="64" cy="64" r="58" stroke="currentColor" strokeWidth="8" fill="transparent" strokeDasharray={364} strokeDashoffset={364 - (364 * stats.energyScore) / 100} className="text-success transition-all duration-1000 ease-out" />
                     </svg>
                     <div className="absolute flex flex-col items-center">
-                      <span className="text-3xl font-black text-emerald-600">{stats.energyScore}</span>
+                      <span className="text-3xl font-black text-success">{stats.energyScore}</span>
                       <span className="text-[8px] font-bold uppercase text-muted-foreground">SCORE ESG</span>
                     </div>
                   </div>
@@ -131,7 +149,7 @@ export default function EnergyDashboard() {
                     </div>
                     <div className="text-center">
                       <p className="text-[10px] text-muted-foreground font-bold uppercase">Status Atual</p>
-                      <p className={`text-sm font-black ${stats.costTrend <= 0 ? 'text-emerald-500' : 'text-destructive'}`}>
+                      <p className={`text-sm font-black ${stats.costTrend <= 0 ? 'text-success' : 'text-destructive'}`}>
                         {stats.costTrend > 0 ? '+' : ''}{stats.costTrend.toFixed(1)}%
                       </p>
                     </div>
@@ -144,6 +162,14 @@ export default function EnergyDashboard() {
              <AIEnergyAdvisor />
            </div>
         </div>
+
+        {/* Graficos detalhados: consumo diario, por maquina, padrao horario e alertas */}
+        <EnergyChartTabs
+          stats={stats}
+          alerts={alerts}
+          onResolveAlert={(id) => resolveAlert.mutate(id)}
+          isResolving={resolveAlert.isPending}
+        />
 
         {/* Recent Readings */}
         <Card className="glass-card">
@@ -164,6 +190,15 @@ export default function EnergyDashboard() {
                       <td className="py-2 px-2 text-center"><Badge variant={c.reading_type === 'automatic' ? 'default' : 'secondary'}>{c.reading_type === 'automatic' ? 'Auto' : 'Manual'}</Badge></td>
                     </tr>
                   ))}
+                  {/* Etapas 110/272 (UI-23): sem leitura a tabela mostrava so o
+                      cabecalho, sem dizer se faltava cadastro ou periodo. */}
+                  {consumption.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="py-8 px-2 text-center text-muted-foreground">
+                        Nenhuma leitura registrada neste período.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
