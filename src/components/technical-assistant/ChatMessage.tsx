@@ -300,7 +300,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                   <Link
                     key={mencao.machineId}
                     to={`/machines?maquina=${encodeURIComponent(mencao.nome)}`}
-                    title={`Abrir a m?quina ${mencao.nome}`}
+                    title={`Abrir a máquina ${mencao.nome}`}
                     className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/40 px-2 py-0.5 text-[11px] font-bold text-foreground/80 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <Wrench className="h-3 w-3" aria-hidden="true" />
