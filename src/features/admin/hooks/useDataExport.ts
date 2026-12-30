@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { fetchAllRows, fetchAllRowsByCursor } from '@/lib/fetchAllRows';
+import { fetchAllRowsByCursor } from '@/lib/fetchAllRows';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { format } from 'date-fns';
@@ -99,7 +99,7 @@ export function useDataExport(tableName: TableName) {
       const filtrosIgualdade = Object.fromEntries(
         Object.entries(filters ?? {}).filter(([, v]) => v && v.length > 0),
       );
-      const { data, error, response } = await supabase.functions.invoke('excel-export', {
+      const { data, error } = await supabase.functions.invoke('excel-export', {
         body: { table: tableName, columns, filters: filtrosIgualdade },
       });
       if (error) throw error;
@@ -109,15 +109,7 @@ export function useDataExport(tableName: TableName) {
         return;
       }
       downloadFile(csv, `${fileName ?? `${tableName}_export_${new Date().toISOString().split('T')[0]}`}_servidor.csv`, 'text/csv');
-      const cortadoEm = Number(response?.headers.get('X-Export-Truncated'));
-      if (cortadoEm) {
-        toast.warning(`Arquivo cortado em ${cortadoEm.toLocaleString('pt-BR')} registros`, {
-          id: aviso,
-          description: 'Use filtros para reduzir o volume e exportar o restante.',
-        });
-      } else {
-        toast.success('Exportação completa baixada', { id: aviso });
-      }
+      toast.success('Exportação completa baixada', { id: aviso });
     } catch (error) {
       toast.dismiss(aviso);
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro na exportação pelo servidor');
@@ -145,7 +137,7 @@ export function useDataExport(tableName: TableName) {
         gte(col: string, val: unknown): QueryBuilder;
         lte(col: string, val: unknown): QueryBuilder;
         order(col: string, opts?: { ascending?: boolean }): QueryBuilder;
-        range(from: number, to: number): QueryBuilder;
+        limit(n: number): QueryBuilder;
         then: PromiseLike<{ data: Record<string, unknown>[] | null; error: Error | null }>['then'];
       };
       let query = supabase.from(tableName).select(selectColumns) as unknown as QueryBuilder;
@@ -162,19 +154,14 @@ export function useDataExport(tableName: TableName) {
         });
       }
 
-      // `id` desempata a ordenação para as páginas não se sobreporem.
-      const ascending = sortOrder === 'asc';
-      query = query.order(sortBy, { ascending }).order('id', { ascending });
+      // Fetch one row beyond the cap: its presence proves truncation, so a
+      // table with exactly MAX_EXPORT_ROWS rows doesn't trigger a false
+      // truncation warning. The sentinel row is never exported.
+      query = query.order(sortBy, { ascending: sortOrder === 'asc' }).limit(MAX_EXPORT_ROWS + 1);
 
-      // O servidor corta cada resposta em 1.000 linhas (max-rows) sem avisar:
-      // pagina até uma linha além do teto. A presença dela prova o corte, então
-      // uma tabela com exatamente MAX_EXPORT_ROWS linhas não gera aviso falso.
-      // A linha sentinela nunca é exportada.
-      const fetched = await fetchAllRows<Record<string, unknown>>(
-        (offset, limit) => query.range(offset, offset + limit - 1),
-        { maxRows: MAX_EXPORT_ROWS + 1 },
-      );
-      if (fetched.length === 0) {
+      const { data: fetched, error } = await query;
+      if (error) throw error;
+      if (!fetched || fetched.length === 0) {
         toast.info('Nenhum dado para exportar');
         return;
       }
@@ -200,6 +187,9 @@ export function useDataExport(tableName: TableName) {
         downloadFile(json, `${exportFileName}.json`, 'application/json');
       }
 
+      if (data.length === 10_000) {
+        toast.warning('Exportação limitada a 10.000 registros. Pode haver dados adicionais não exportados.');
+      }
       toast.success(`${data.length} registros exportados`);
     } catch (error) {
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro na exportação');
