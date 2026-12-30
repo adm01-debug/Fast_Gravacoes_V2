@@ -29,7 +29,7 @@ import {
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
   LineChart as RechartsLineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, Legend
-} from 'recharts';
+} from '@/lib/recharts';
 import { format, subDays, startOfDay, endOfDay, isWithinInterval, parseISO, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -270,7 +270,7 @@ export default function BIDashboard() {
     );
   }
 
-  const getPeriodLabel = (filter: PeriodFilter = periodFilter, range: DateRange = customRange) => {
+  const getPeriodLabel = (filter: string = periodFilter, range: { from: Date; to: Date } = customRange) => {
     if (filter === 'custom') return `${format(range.from, 'dd/MM/yyyy')} - ${format(range.to, 'dd/MM/yyyy')}`;
     return filter === '7d' ? 'Últimos 7 dias' : filter === '90d' ? 'Últimos 90 dias' : 'Últimos 30 dias';
   };
@@ -295,20 +295,20 @@ export default function BIDashboard() {
           collaboratorFilter={collaboratorFilter} setCollaboratorFilter={setCollaboratorFilter}
           machineFilter={machineFilter} setMachineFilter={setMachineFilter}
           studios={['Studio Alfa', 'Studio Beta', 'Studio Gamma']}
-          collaborators={(operators || []).map((o: any) => ({ id: o.user_id, name: o.full_name || 'Sem nome' }))}
+          collaborators={(operators || []).map((o) => ({ id: o.user_id, name: o.full_name || 'Sem nome' }))}
           machines={machines.map(m => ({ id: m.id, name: m.name }))}
         />
 
         {viewMode === 'futuristic' ? (
           <FuturisticBI 
-            biMetrics={biMetrics as any} 
+            biMetrics={biMetrics} 
             kpis={kpis} 
             oeeData={oeeData} 
             isLoading={isLoading} 
           />
         ) : (
           <BINormalView 
-            biMetrics={biMetrics as any} 
+            biMetrics={biMetrics} 
             kpis={kpis} 
             oeeData={oeeData} 
             getPeriodLabel={getPeriodLabel}
@@ -320,7 +320,7 @@ export default function BIDashboard() {
           open={drillDownOpen}
           onOpenChange={setDrillDownOpen}
           title={drillDownTitle}
-          jobs={drillDownJobs as any}
+          jobs={drillDownJobs as unknown as Parameters<typeof DrillDownDialog>[0]['jobs']}
           onExport={handleExport}
         />
       </div>
