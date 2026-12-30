@@ -123,9 +123,9 @@ Deno.serve(async (req) => {
       { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
     );
   } catch (e) {
-    const mensagem = e instanceof Error ? e.message : String(e);
+    // O detalhe vai so para o log; o corpo da resposta nao expoe mensagem interna.
     log.error('falha ao despachar webhooks', e);
-    return new Response(JSON.stringify({ error: mensagem }), {
+    return new Response(JSON.stringify({ error: 'Falha ao despachar webhooks' }), {
       status: 500,
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });

@@ -28,17 +28,17 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | approve-password-reset | frontend (admin) | `src/` invoke | zod via `_shared` |
 | auth-hooks-password-verification | Auth Hook do Supabase (`password_verification_attempt`) — chamado pelo servidor de Auth, sem JWT | `config.toml` (`verify_jwt=false`); ligar o hook é configuração do painel de Auth | assinatura HMAC Standard Webhooks em `_shared/authHookSignature.ts` (fail-closed sem `AUTH_HOOK_SECRET`) |
 | auto-promote-jobs | frontend + db-trigger (`on_job_finished_promote` → `trigger_auto_promotion`) + pg_cron (`auto-promote-jobs-fallback`, */5min) | migration `20260512110942` + `20261001143100` | própria |
-| backup-scheduler | pg_cron **(painel — não versionado)** | — | própria |
+| backup-scheduler | pg_cron `backup-scheduler-daily` (`20261203270000`, diário 06:30 UTC) | — | própria |
 | bitrix24-sync | frontend + externo (webhook Bitrix24) | `src/` | `_shared/contracts` |
-| calculate-inventory-intelligence | frontend + pg_cron (painel) | `src/` | `_shared` |
-| calculate-rankings | frontend + pg_cron (painel) | `src/` | própria |
+| calculate-inventory-intelligence | frontend + pg_cron `calculate-inventory-intelligence-daily` (`20261204040000`, 06:20 UTC) | `src/` | `_shared` |
+| calculate-rankings | frontend + pg_cron `calculate-rankings-daily` (`20261204040000`, 06:10 UTC) | `src/` | própria |
 | check-login-lockout | frontend (pré-login) | `authService.ts` | `lockoutRequestSchema` |
-| cleanup-security-logs | pg_cron **(painel — não versionado)** | — | própria |
+| cleanup-security-logs | pg_cron `cleanup-security-logs-daily` (`20261204040000`, 06:00 UTC) | — | própria |
 | create-operator | frontend (admin, AAL2) | `src/` | zod via `_shared` |
-| cron-alert-email | pg_cron **(painel — não versionado)** | — | própria |
-| cron-cleanup | pg_cron **(painel — não versionado)** | — | própria |
+| cron-alert-email | pg_cron (versionado em `20261126120000`, ver secção abaixo) | — | própria |
+| cron-cleanup | pg_cron `cron-cleanup-daily` (`20261205125000`, diário 06:50 UTC) | — | própria |
 | csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | zod própria (strip) |
-| daily-maintenance-summary | frontend + pg_cron (painel) | `src/` | própria |
+| daily-maintenance-summary | frontend + pg_cron `daily-maintenance-summary-daily` (`20261204040000`, 06:35 UTC) | `src/` | própria |
 | erp-api | externo (ERP/Bitrix24, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts` |
 | excel-export | `useDataExport` (aviso "Exportar mais no servidor" quando o limite de 10.000 linhas do navegador corta a exportação) | coordinator/manager/admin | própria |
 | external-db-bridge | API para sistemas externos (sem chamador em `src/` por desenho); allowlist de tabelas/RPCs em `policy.ts`; telemetria só das consultas lentas ou com erro (`severity !== "normal"`) em `query_telemetry`, exibida em `/admin/telemetria` (`AdminTelemetriaPage`, coordinator/manager) | admin/manager (`requireRole`); escrita só para papéis de `isWriteAllowedForRoles` | `_shared` |
@@ -49,13 +49,13 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | ml-predictions | frontend | `src/` | `_shared` |
 | new-device-alert | frontend (pós-login) | `src/` | própria |
 | pdf-generator | frontend | `src/` | própria |
-| security-alert | pg_cron **(painel — não versionado)** | — | própria |
-| send-email-report | pg_cron **(painel — não versionado)** | — | própria |
+| security-alert | pg_cron `security-alert-daily` (`20261207180000`, 07:15 UTC) | — | própria |
+| send-email-report | pg_cron `send-email-report-daily` 07:20 UTC, `-weekly` 07:30 de segunda e `-monthly` 07:40 do dia 1 (`20261208010000_a1415`); corpo leva so `report_type` e a função resolve período e destinatários | — | própria |
 | send-loss-risk-alert | db-trigger versionado `on_tpm_execution_alert` (`20260508144832`) via pg_net + possível db-webhook no painel | — | `tpmExecutionAlertWebhookSchema` |
 | send-push-notification | frontend + interno (`new-device-alert`) | `src/`, `new-device-alert/index.ts` | própria |
 | send-tpm-email | db-trigger versionado `on_maintenance_alert_insert` (`20260508115950`) via pg_net + possível db-webhook no painel; migration `20261001143100` (PR #79) recria `trigger_send_tpm_email` lendo URL/secret de `app.settings.*` | — | `tpmAlertWebhookSchema` |
 | technical-assistant | frontend (`edgeFunctionFetch`) | `src/pages/TechnicalAssistantPage.tsx` | própria |
-| tpm-notifications | pg_cron **(painel — não versionado)** | — | própria |
+| tpm-notifications | pg_cron `tpm-notifications-every-hour` (`20261207120000`, minuto 5 de cada hora) e `tpm-notifications-daily` (`20261207180000`, 08:10 UTC) + fila alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | própria |
 | tpm-notification-test | frontend (`useTpmNotificationTest` na aba de Notificações das Configurações) | `src/features/notifications/hooks/useTpmNotificationTest.ts` | papel admin/manager/coordinator/operator + canal na allowlist; chama `tpm-notifications` com `CRON_SECRET` |
 | update-operator | frontend (admin) | `src/` | própria |
 | validate-login-ip | **órfã** — rate-limit-by-IP fail-open, nunca ligada ao login | — | `validateIPRequestSchema` |
@@ -64,21 +64,43 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 ## Crons versionados vs. painel
 
 Versionados em `supabase/migrations/`:
-- `rollup-cron-p95-daily` (`20260726161334`) — SQL interno, sem function.
+
+### Chamam uma edge function (URL + secret lidos na execução)
+
 - `auto-promote-jobs-fallback` (`20260512110942`, reagendado com URL corrigida
   em `20261001143100`) — */5min → `auto-promote-jobs`.
 - `health-monitor-every-5min`, `metrics-collector-every-5min` e
-  `cron-alert-email-every-30min` (`20261126120000`) — o comando do job chama
+  `cron-alert-email-every-30min` (`20261126120000`, reagendados por URL
+  derivada em `20261129190000`) — o comando do job chama
   `app_private.functions_base_url()` e o secret é lido de
   `app_private.runtime_config` **na execução**, não no agendamento: nem a
   rotação de `CRON_SECRET` nem a troca de host exigem reagendar.
-- `purge-old-logs-daily` (`20261002130000`) — diário → `purge_old_logs()` (SQL).
+- `cleanup-security-logs-daily` (06:00 UTC), `calculate-rankings-daily`
+  (06:10), `calculate-inventory-intelligence-daily` (06:20) e
+  `daily-maintenance-summary-daily` (06:35) — `20261204040000` (etapa 063).
+  Só são agendados se `cron_secret` existir em `runtime_config`.
+- `backup-scheduler-daily` — `20261203270000` (F-116), 06:30 UTC.
+- `cron-cleanup-daily` — `20261205125000` (etapa 063), 06:50 UTC.
+- `security-alert-daily` (07:15 UTC), `send-email-report-daily` (07:20) e
+  `tpm-notifications-daily` (08:10) — `20261207180000` (A.4.74). Só são
+  agendados se `cron_secret` existir em `runtime_config`.
+- `sync-<integracao>` — `20261205153000` (INT-02), um job por integração
+  cadastrada com `cron_expressao` preenchida.
 
-**Os demais crons (backup-scheduler, cron-cleanup, cleanup-security-logs,
-security-alert, send-email-report, tpm-notifications, daily-maintenance-summary,
-calculate-rankings, calculate-inventory-intelligence) vivem só no painel do
-Supabase.** Não há fonte de verdade versionada — documentar schedules aqui ou
-migrá-los para `cron.schedule` em migrations futuras.
+### SQL puro, sem function
+
+- `rollup-cron-p95-daily` (`20260726161334`, reescrito em `20261019140000`).
+- `purge-old-logs-daily` (`20261002130000`) — diário → `purge_old_logs()`.
+- `archive-finished-jobs-daily` (`20261128130000`, etapa 038) — 04:07 UTC.
+- `refresh-machine-health-metrics` (`20261129110000`) — 04:10 UTC.
+- `auto-reassign-packaging-30min` (`20261108000001`) — */5min.
+- `tpm-maintenance-notifications-daily` (`20261204090000`, etapa 132) — 08:05 UTC.
+
+**Nenhum cron de edge function vive só no painel.** Os três que faltavam
+(`security-alert`, `send-email-report` e `tpm-notifications`) foram versionados
+em `20261207180000` (A.4.74), com URL derivada e secret lido na execução, no
+mesmo padrão dos demais. Se um job desses aparecer no painel com outro horário,
+o painel é que está divergente — a fonte passa a ser a migration.
 
 ## Webhooks/triggers de banco
 
