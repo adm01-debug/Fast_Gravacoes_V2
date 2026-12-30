@@ -8,7 +8,6 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
 import { supabase } from '@/integrations/supabase/client';
-import { uploadOwnedFile } from '@/lib/storage';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { DbJob } from '@/features/jobs';
@@ -21,6 +20,7 @@ import { safeParseInt, safeParseFloat } from '@/lib/utils';
 import {
   Camera,
   Upload,
+  X,
   CheckCircle2,
   AlertTriangle,
   Package,
@@ -29,7 +29,16 @@ import {
 } from 'lucide-react';
 
 // Campos que operadores podem atualizar (conforme RLS policy)
+const ALLOWED_OPERATOR_FIELDS = [
+  'produced_quantity',
+  'lost_pieces',
+  'actual_start_time',
+  'actual_end_time',
+  'production_photos',
+  'notes'
+] as const;
 
+type AllowedField = typeof ALLOWED_OPERATOR_FIELDS[number];
 
 // Tipo para o payload sanitizado
 interface SanitizedPayload {
@@ -149,13 +158,20 @@ export function ProductionRegistrationModal({
         const fileExt = file.name.split('.').pop();
         const fileName = `${job.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
-        try {
-          const signedUrl = await uploadOwnedFile('production-photos', fileName, file);
-          uploadedUrls.push(signedUrl);
-        } catch (uploadError) {
+        const { error: uploadError } = await supabase.storage
+          .from('production-photos')
+          .upload(fileName, file);
+
+        if (uploadError) {
           toast.error(`Erro ao enviar foto: ${file.name}`);
           continue;
         }
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('production-photos')
+          .getPublicUrl(fileName);
+
+        uploadedUrls.push(publicUrl);
       }
 
       setPhotos(prev => [...prev, ...uploadedUrls]);
