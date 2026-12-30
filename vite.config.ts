@@ -1,131 +1,161 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react-swc';
-import path from 'path';
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react-swc";
+import path from "path";
 import { componentTagger } from "lovable-tagger";
-import { visualizer } from 'rollup-plugin-visualizer';
+import { VitePWA } from "vite-plugin-pwa";
 
+// https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
   },
-  preview: {
-    host: "127.0.0.1",
-    port: 8080,
-  },
   plugins: [
     react(),
-    mode === 'development' && componentTagger(),
-    mode === 'production' && visualizer({
-      filename: 'dist/bundle-report.html',
-      template: 'treemap',
-      gzipSize: true,
-      brotliSize: true,
-      sourcemap: false,
-      title: 'Fast Gravações — Bundle Report',
-    }),
+    mode === "development" && componentTagger(),
+    VitePWA({
+      registerType: "autoUpdate",
+      includeAssets: ["favicon.ico", "robots.txt", "pwa-icons/*.png"],
+      manifest: {
+        name: "Fast Gravações - Sistema de Produção",
+        short_name: "FastGravações",
+        description: "Sistema completo de agendamento e gestão de produção para gravação e personalização",
+        theme_color: "#f97316",
+        background_color: "#0a0a0a",
+        display: "standalone",
+        orientation: "portrait-primary",
+        scope: "/",
+        start_url: "/",
+        lang: "pt-BR",
+        categories: ["productivity", "business"],
+        icons: [
+          {
+            src: "/pwa-icons/icon-72x72.png",
+            sizes: "72x72",
+            type: "image/png",
+            purpose: "maskable any"
+          },
+          {
+            src: "/pwa-icons/icon-96x96.png",
+            sizes: "96x96",
+            type: "image/png",
+            purpose: "maskable any"
+          },
+          {
+            src: "/pwa-icons/icon-128x128.png",
+            sizes: "128x128",
+            type: "image/png",
+            purpose: "maskable any"
+          },
+          {
+            src: "/pwa-icons/icon-144x144.png",
+            sizes: "144x144",
+            type: "image/png",
+            purpose: "maskable any"
+          },
+          {
+            src: "/pwa-icons/icon-152x152.png",
+            sizes: "152x152",
+            type: "image/png",
+            purpose: "maskable any"
+          },
+          {
+            src: "/pwa-icons/icon-192x192.png",
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "maskable any"
+          },
+          {
+            src: "/pwa-icons/icon-384x384.png",
+            sizes: "384x384",
+            type: "image/png",
+            purpose: "maskable any"
+          },
+          {
+            src: "/pwa-icons/icon-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable any"
+          }
+        ]
+      },
+      workbox: {
+        navigateFallbackDenylist: [/^\/~oauth/],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "google-fonts-cache",
+              expiration: {
+                maxEntries: 10,
+                maxAgeSeconds: 60 * 60 * 24 * 365 // 1 year
+              },
+              cacheableResponse: {
+                statuses: [0, 200]
+              }
+            }
+          },
+          {
+            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "gstatic-fonts-cache",
+              expiration: {
+                maxEntries: 10,
+                maxAgeSeconds: 60 * 60 * 24 * 365 // 1 year
+              },
+              cacheableResponse: {
+                statuses: [0, 200]
+              }
+            }
+          },
+          {
+            urlPattern: /\/api\/.*/i,
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "api-cache",
+              expiration: {
+                maxEntries: 50,
+                maxAgeSeconds: 60 * 5 // 5 minutes
+              },
+              networkTimeoutSeconds: 10
+            }
+          }
+        ]
+      }
+    })
   ].filter(Boolean),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
   },
-  esbuild: {
-    drop: mode === 'production' ? ['debugger'] : [],
-    pure: mode === 'production' ? ['console.log', 'console.debug', 'console.info'] : [],
-    legalComments: 'none',
-  },
   build: {
     target: 'es2020',
-    minify: 'esbuild',
-    sourcemap: false,
     cssCodeSplit: true,
-    chunkSizeWarningLimit: 1000,
-    reportCompressedSize: false,
+    sourcemap: false,
+    minify: 'esbuild',
+    esbuild: {
+      drop: mode === 'production' ? ['console', 'debugger'] : [],
+    },
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          if (!id.includes('node_modules')) return undefined;
-
-          // React Core
-          if (
-            id.includes('/react/') ||
-            id.includes('/react-dom/') ||
-            id.includes('/react-router-dom/') ||
-            id.includes('/react-router/') ||
-            id.includes('/scheduler/')
-          ) {
-            return 'vendor-react';
-          }
-
-          // Core Utilities
-          if (id.includes('@tanstack/react-query')) return 'vendor-query';
-          if (id.includes('@supabase/')) return 'vendor-supabase';
-          if (id.includes('/lucide-react/')) return 'vendor-icons';
-          if (id.includes('/framer-motion/') || id.includes('/motion-')) return 'vendor-motion';
-          if (id.includes('@radix-ui/')) return 'vendor-radix';
-
-          // ── Visualization Stack (Critical: Keep together to avoid TDZ) ──
-          // Recharts and its dependencies are prone to circular references
-          // when split. We group them with their specific utilities.
-          if (
-            id.includes('/recharts/') ||
-            id.includes('/d3') || 
-            id.includes('/victory-vendor/') ||
-            id.includes('/react-smooth/') ||
-            id.includes('/internmap/') ||
-            id.includes('/fast-equals/') ||
-            id.includes('/eventemitter3/') ||
-            id.includes('/decimal.js-light/') ||
-            id.includes('/react-transition-group/') ||
-            id.includes('/prop-types/') ||
-            id.includes('/react-is/') ||
-            id.includes('/lodash') // Both lodash and lodash-es
-          ) {
-            return 'lib-charts';
-          }
-
-          // Other Heavy Libs
-          if (id.includes('/mermaid/') || id.includes('/cytoscape')) return 'lib-mermaid';
-          if (id.includes('/exceljs/') || id.includes('/jszip/') || id.includes('/file-saver/')) return 'lib-excel';
-          if (id.includes('/jspdf')) return 'lib-pdf';
-          if (id.includes('/html2canvas/')) return 'lib-html2canvas';
-          if (id.includes('/html5-qrcode/') || id.includes('/qrcode.react/')) return 'lib-qrcode';
-          if (id.includes('/react-joyride/') || id.includes('/react-floater/')) return 'lib-joyride';
-          if (id.includes('/react-markdown/') || id.includes('/remark-') || id.includes('/micromark') || id.includes('/mdast') || id.includes('/unified/')) return 'lib-markdown';
-
-          // General Utilities
-          if (
-            id.includes('/date-fns/') || 
-            id.includes('/clsx/') || 
-            id.includes('/tailwind-merge/') || 
-            id.includes('/class-variance-authority/') ||
-            id.includes('/zod/') ||
-            id.includes('/react-hook-form/')
-          ) {
-            return 'vendor-utils';
-          }
-
-          if (id.includes('/@dnd-kit/')) return 'vendor-dnd';
-          if (id.includes('@sentry/')) return 'vendor-sentry';
-
-          return undefined;
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-query': ['@tanstack/react-query'],
+          'vendor-ui': ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-popover', '@radix-ui/react-tabs', '@radix-ui/react-tooltip', '@radix-ui/react-select'],
+          'vendor-charts': ['recharts'],
+          'vendor-motion': ['framer-motion'],
+          'vendor-supabase': ['@supabase/supabase-js'],
+          'vendor-date': ['date-fns'],
+          'vendor-i18n': ['i18next', 'react-i18next'],
+          'vendor-pdf': ['jspdf', 'jspdf-autotable'],
+          'vendor-qrcode': ['html5-qrcode', 'qrcode.react'],
+          'vendor-dnd': ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
         },
       },
     },
-  },
-  optimizeDeps: {
-    include: [
-      'react',
-      'react-dom',
-      'react-dom/client',
-      'react-router-dom',
-      '@tanstack/react-query',
-      'lucide-react',
-      'recharts',
-      'clsx',
-      'tailwind-merge',
-    ],
-    exclude: ['mermaid', 'exceljs', 'jspdf', 'html2canvas', 'jszip'],
   },
 }));
