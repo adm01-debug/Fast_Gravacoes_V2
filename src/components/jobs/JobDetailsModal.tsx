@@ -79,7 +79,6 @@ const jobEditSchema = jobEditFieldsSchema.pick({
   notes: true,
   priority: true,
   quantity: true,
-  dispatch_deadline: true,
 });
 
 const JOB_DETAIL_TABS = ['details', 'instructions', 'quality', 'losses', 'first-piece', 'photos', 'costs', 'traceability', 'history'] as const;
@@ -138,7 +137,7 @@ export function JobDetailsModal({
   const [isEditing, setIsEditing] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
   // R1.5: iniciar produção passa pelo checklist pré-produção (só inicia ao completar); retomar OS pausada não repete o checklist.
-  const [checklistJobId, setChecklistJobId] = useState<string | null>(null);
+  const [checklistAberto, setChecklistAberto] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const tituloRef = useRef<HTMLHeadingElement>(null);
 
@@ -164,7 +163,6 @@ export function JobDetailsModal({
         gravure_color: job.gravure_color || '',
         notes: job.notes || '',
         priority: job.priority,
-        dispatch_deadline: job.dispatch_deadline || '',
       });
     }
   }, [job, reset]);
@@ -198,34 +196,7 @@ export function JobDetailsModal({
     }
   }, [jobView, getMachineById]);
 
-  // Sem `onStatusChange` (só o painel inicial passa), o detalhe grava direto.
-  const mudarStatus = async (id: string, status: DbJob['status']) => {
-    if (onStatusChange) {
-      onStatusChange(id, status);
-      return;
-    }
-    try {
-      await updateStatusMutation.mutateAsync({ jobId: id, status });
-      const aviso = t('jobs.statusUpdated', { status: t(`jobs.statuses.${status}`, { defaultValue: status }) });
-      toast.success(aviso);
-      anunciar.sucesso(aviso);
-    } catch {
-      // Erro exibido pelo handler da mutação
-    }
-  };
-
-  // Fica fora do `!jobView`: a tela aberta por link zera `job` ao fechar o
-  // detalhe, e o checklist tem de continuar na tela.
-  const checklist = (
-    <PreProductionChecklistModal
-      jobId={checklistJobId}
-      open={checklistJobId !== null}
-      onOpenChange={(aberto) => { if (!aberto) setChecklistJobId(null); }}
-      onComplete={(id) => void mudarStatus(id, 'production')}
-    />
-  );
-
-  if (!jobView) return checklist;
+  if (!jobView) return null;
 
   const technique = getTechniqueById(jobView.technique_id);
   const machine = getMachineById(jobView.machine_id);
@@ -234,9 +205,6 @@ export function JobDetailsModal({
 
 
   const handleSave = async (data: JobEditOutput) => {
-    // A data-limite só vai no envio quando mudou: quem edita outro campo não
-    // regrava o prazo por cima do que outra pessoa acabou de definir.
-    const prazo = data.dispatch_deadline || null;
     const payload = {
       order_number: data.order_number,
       client: data.client,
@@ -245,7 +213,6 @@ export function JobDetailsModal({
       priority: data.priority,
       gravure_color: data.gravure_color ?? null,
       notes: data.notes ?? null,
-      ...(prazo !== (jobView.dispatch_deadline ?? null) ? { dispatch_deadline: prazo } : {}),
     };
     try {
       // Etapa 237 (RN-03): envia a marca de versao lida na abertura do modal. Se
@@ -290,7 +257,6 @@ export function JobDetailsModal({
             gravure_color: atual.gravure_color || '',
             notes: atual.notes || '',
             priority: atual.priority,
-            dispatch_deadline: atual.dispatch_deadline || '',
           });
         }
         setIsEditing(false);
@@ -374,60 +340,43 @@ export function JobDetailsModal({
     }
   };
 
-  // Entrar e sair da espera grava direto pelo serviço (como o cancelamento):
-  // nem toda tela que abre este detalhe passa `onStatusChange`, e a ação não
-  // pode virar um botão que não faz nada.
-  const ESPERAS: Record<string, { status: DbJob['status']; aviso: string }> = {
-    'wait-art': { status: 'waiting_art', aviso: 'OS aguardando arte: saiu da fila' },
-    'wait-material': { status: 'waiting_material', aviso: 'OS aguardando material: saiu da fila' },
-    'release': { status: 'queue', aviso: 'OS de volta para a fila' },
-  };
-
-  const handleEspera = async (action: string) => {
-    const destino = ESPERAS[action];
-    try {
-      await updateStatusMutation.mutateAsync({ jobId: jobView.id, status: destino.status });
-      toast.success(destino.aviso);
-      anunciar.sucesso(destino.aviso);
-    } catch {
-      // Erro exibido pelo handler da mutação
-    }
-  };
-
   const handleAction = (action: string) => {
     if (action === 'cancel') {
       setIsCancelOpen(true);
       return;
     }
-    if (action in ESPERAS) {
-      void handleEspera(action);
-      return;
-    }
-    if (action === 'start' && !['paused', 'delayed', 'rework'].includes(jobView.status)) {
-      setChecklistJobId(jobView.id);
+    if (action === 'start' && onStatusChange && jobView.status !== 'paused') {
+      setChecklistAberto(true);
       onOpenChange(false);
       return;
     }
-    switch (action) {
-      case 'start':
-        void mudarStatus(jobView.id, 'production');
-        break;
-      case 'pause':
-        void mudarStatus(jobView.id, 'paused');
-        break;
-      case 'finish':
-        void mudarStatus(jobView.id, 'finished');
-        break;
-      case 'rework':
-        void mudarStatus(jobView.id, 'rework');
-        break;
+    if (onStatusChange) {
+      switch (action) {
+        case 'start':
+          onStatusChange(jobView.id, 'production');
+          break;
+        case 'pause':
+          onStatusChange(jobView.id, 'paused');
+          break;
+        case 'finish':
+          onStatusChange(jobView.id, 'finished');
+          break;
+        case 'rework':
+          onStatusChange(jobView.id, 'rework');
+          break;
+      }
     }
     onOpenChange(false);
   };
 
   return (
     <>
-      {checklist}
+      <PreProductionChecklistModal
+        jobId={checklistAberto ? jobView.id : null}
+        open={checklistAberto}
+        onOpenChange={setChecklistAberto}
+        onComplete={(id) => onStatusChange?.(id, 'production')}
+      />
       <Dialog open={open} onOpenChange={(val) => { onOpenChange(val); if (!val) { setIsEditing(false); setIsCancelOpen(false); setCancelReason(""); } }}>
       {/* A.18.119: o foco inicial vai para o titulo da ordem, nao para o botao de fechar.
           O titulo nao e focavel por padrao, por isso tabIndex=-1. */}
@@ -688,24 +637,6 @@ export function JobDetailsModal({
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="dispatch_deadline">Data-limite de despacho</Label>
-                  <Controller
-                    name="dispatch_deadline"
-                    control={control}
-                    render={({ field }) => (
-                      <Input
-                        {...field}
-                        id="dispatch_deadline"
-                        type="date"
-                        value={field.value ?? ''}
-                        aria-invalid={Boolean(errors.dispatch_deadline)}
-                        className={errors.dispatch_deadline ? 'border-destructive' : ''}
-                      />
-                    )}
-                  />
-                  <p className="text-xs text-muted-foreground">Dia em que a OS precisa sair para a expedição. Opcional.</p>
-                </div>
-                <div className="space-y-2">
                   <Label htmlFor="notes">{t('common.notes')}</Label>
                   <Controller
                     name="notes"
@@ -781,7 +712,7 @@ export function JobDetailsModal({
                 <Separator className="bg-border/50" />
 
                 {/* Quick Actions */}
-                <JobQuickActions job={jobView} handleAction={handleAction} semFinalizar={!onStatusChange} />
+                <JobQuickActions job={jobView} handleAction={handleAction} />
               </>
             )}
           </TabsContent>

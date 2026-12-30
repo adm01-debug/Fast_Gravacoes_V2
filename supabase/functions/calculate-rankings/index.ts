@@ -6,7 +6,6 @@ import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { getOrCreateRequestId } from "../_shared/logger.ts";
 import { authenticate, requireRole, type AppRole } from "../_shared/auth.ts";
 import { intervaloRankingBrasil, type TipoDePeriodo } from "../_shared/dateBrt.ts";
-import { calculateRankingsSchema, parseOrError } from "../_shared/validation.ts";
 
 // Papeis que podem disparar o recalculo. Fonte unica: a lista mais restritiva
 // das duas que a funcao tinha (a que exigia is_active e nao aceitava manager).
@@ -144,12 +143,15 @@ serve(async (req: Request): Promise<Response> => {
     // A autorizacao ja foi resolvida no gate acima (segredo de cron ou
     // authenticate + requireRole) — nada de re-checagem de papel aqui.
 
-    const corpoRanking = await parseOrError(calculateRankingsSchema, req, {
-      corsHeaders: getCorsHeaders(req),
-      mensagemLegada: "ranking_type inválido. Use: daily, weekly ou monthly",
-    });
-    if (corpoRanking.response) return corpoRanking.response;
-    const rankingType: string = corpoRanking.data.ranking_type;
+    const body = await req.json().catch(() => ({}));
+    const rankingType: string = body.ranking_type || "weekly";
+    const ALLOWED_RANKING_TYPES = ["daily", "weekly", "monthly"];
+    if (!ALLOWED_RANKING_TYPES.includes(rankingType)) {
+      return new Response(JSON.stringify({ error: "ranking_type inválido. Use: daily, weekly ou monthly" }), {
+        status: 400,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
 
     console.log(`Calculating ${rankingType} rankings...`);
 
