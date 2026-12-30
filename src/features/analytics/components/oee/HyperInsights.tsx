@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Lightbulb, TrendingUp, Zap, Target, ArrowRight } from "lucide-react";
+import { Lightbulb, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface HyperInsight {
@@ -53,10 +53,10 @@ export function HyperInsights() {
           </div>
           <div>
             <h3 className="text-sm font-bold uppercase tracking-tight">AI Hyper Insights</h3>
-            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">Inteligência FAST 10/10</p>
+            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">Inteligência FAST</p>
           </div>
         </div>
-        <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 animate-pulse">Real-time Analysis</Badge>
+        <Badge variant="outline" className="bg-muted/30 text-muted-foreground border-muted-foreground/20">Demonstração — dados ilustrativos</Badge>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

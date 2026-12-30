@@ -1,10 +1,15 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { getCorsHeaders } from "../_shared/cors.ts";
+import { verifyBitrixWebhookSecret } from "../_shared/bitrixWebhookAuth.ts";
+import { createInboundThrottle, guardPublicRequest } from "../_shared/publicRateGuard.ts";
+
+// Teto por IP da function (ver guardPublicRequest no handler). O contador em
+// memória vive no isolate e é a barreira que impede que um flood anônimo
+// vire volume de escrita em rate_limit_logs.
+const RATE_PER_IP_MAX = 120;
+const inboundThrottle = createInboundThrottle();
 
 // OAuth credentials from environment (initial values)
 const BITRIX24_WEBHOOK_URL = Deno.env.get('BITRIX24_WEBHOOK_URL');
@@ -14,9 +19,13 @@ const BITRIX24_ACCESS_TOKEN_ENV = Deno.env.get('BITRIX24_ACCESS_TOKEN');
 const BITRIX24_REFRESH_TOKEN_ENV = Deno.env.get('BITRIX24_REFRESH_TOKEN');
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY');
 
-// Base URL for Bitrix24 REST API
-const BITRIX24_DOMAIN = 'https://promobrindes.bitrix24.com.br';
+// Base URL for Bitrix24 REST API (configurado via secret BITRIX24_DOMAIN — sem tenant hardcoded)
+const BITRIX24_DOMAIN = Deno.env.get('BITRIX24_DOMAIN');
+if (!BITRIX24_DOMAIN) {
+  console.error('[bitrix24-sync] BITRIX24_DOMAIN secret is not configured — OAuth endpoints will fail until set');
+}
 
 // Token refresh buffer (refresh 5 minutes before expiry)
 const TOKEN_REFRESH_BUFFER_MS = 5 * 60 * 1000;
@@ -109,7 +118,7 @@ async function refreshAccessToken(refreshToken: string, supabase: any): Promise<
       refresh_token: refreshToken
     });
 
-    const response = await fetch(refreshUrl, { method: 'POST' });
+    const response = await fetch(refreshUrl, { method: 'POST', signal: AbortSignal.timeout(15_000) });
     const responseText = await response.text();
     
     let data;
@@ -165,12 +174,60 @@ async function refreshAccessToken(refreshToken: string, supabase: any): Promise<
   }
 }
 
+// Generate a HMAC-signed, time-bound, single-use state token for OAuth CSRF
+// protection. O nonce vai gravado em bitrix24_oauth_states e é consumido no
+// callback — um state capturado não pode ser reutilizado para trocar o code
+// e substituir os tokens (token substitution).
+async function generateOAuthState(supabase: any): Promise<string> {
+  const ts = Date.now().toString();
+  const nonce = crypto.randomUUID();
+  const keyMat = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!keyMat) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set');
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(keyMat), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(`${ts}.${nonce}`)));
+  const sigHex = Array.from(sig).map(b => b.toString(16).padStart(2, '0')).join('');
+  const state = `${ts}.${nonce}.${sigHex}`;
+  await supabase
+    .from('bitrix24_oauth_states')
+    .delete()
+    .lt('created_at', new Date(Date.now() - 15 * 60 * 1000).toISOString());
+  const { error } = await supabase.from('bitrix24_oauth_states').insert({ state });
+  if (error) throw new Error(`Failed to persist OAuth state: ${error.message}`);
+  return state;
+}
+
+async function verifyOAuthState(state: string, supabase: any): Promise<boolean> {
+  if (!state) return false;
+  const parts = state.split('.');
+  if (parts.length !== 3) return false;
+  const [ts, nonce, sig] = parts;
+  const tsNum = parseInt(ts, 10);
+  if (isNaN(tsNum) || Date.now() - tsNum > 15 * 60 * 1000) return false;
+  const keyMat = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!keyMat) return false;
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(keyMat), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const expected = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(`${ts}.${nonce}`)));
+  const expectedHex = Array.from(expected).map(b => b.toString(16).padStart(2, '0')).join('');
+  if (sig !== expectedHex) return false;
+  // Consome o state: só vale se existir na tabela (emitido por nós) e é
+  // removido na mesma operação — reutilizar retorna 0 linhas -> false.
+  const { data } = await supabase
+    .from('bitrix24_oauth_states')
+    .delete()
+    .eq('state', state)
+    .select('state');
+  return Array.isArray(data) && data.length === 1;
+}
+
 // Generate OAuth authorization URL for reauthorization
-function getAuthorizationUrl(redirectUri: string): string {
+function getAuthorizationUrl(redirectUri: string, state: string): string {
   const params = new URLSearchParams({
     client_id: BITRIX24_CLIENT_ID || '',
     response_type: 'code',
-    redirect_uri: redirectUri
+    redirect_uri: redirectUri,
+    state
   });
   return `${BITRIX24_DOMAIN}/oauth/authorize/?${params.toString()}`;
 }
@@ -193,11 +250,23 @@ async function exchangeCodeForTokens(code: string, redirectUri: string, supabase
       redirect_uri: redirectUri
     });
 
-    const response = await fetch(tokenUrl, { method: 'POST' });
+    const response = await fetch(tokenUrl, { method: 'POST', signal: AbortSignal.timeout(15_000) });
     const data = await response.json();
     
     if (!response.ok || data.error) {
       console.error('Token exchange failed:', data);
+      return null;
+    }
+
+    // Trava token substitution: mesmo com state válido de uso único, quem
+    // completa o callback pode ter autorizado a app em OUTRO portal Bitrix.
+    // A resposta do exchange declara `domain`/`member_id` — só aceita tokens
+    // do portal configurado em BITRIX24_DOMAIN.
+    const expectedDomain = (() => {
+      try { return new URL(BITRIX24_DOMAIN!).hostname; } catch { return null; }
+    })();
+    if (expectedDomain && data.domain && data.domain !== expectedDomain) {
+      console.error(`OAuth domain mismatch: got ${data.domain}, expected ${expectedDomain} — tokens rejected`);
       return null;
     }
 
@@ -410,6 +479,16 @@ function getMappedValueDynamic(deal: BitrixDeal, fieldName: string, fieldMapping
   return defaultValue;
 }
 
+// Safely convert a raw Bitrix date into a yyyy-MM-dd string. Returns null for
+// empty or unparseable values instead of throwing a RangeError (which would
+// abort the whole deal sync).
+function toDateOnly(rawDate: unknown): string | null {
+  if (!rawDate || typeof rawDate !== 'string') return null;
+  const d = new Date(rawDate);
+  if (isNaN(d.getTime())) return null;
+  return d.toISOString().split('T')[0];
+}
+
 // Helper to normalize technique value using dynamic mapping
 function normalizeTechniqueDynamic(value: string | null | undefined, techniqueMapping: Record<string, string>): string {
   if (!value) return 'silk-textile';
@@ -433,6 +512,7 @@ async function callBitrix(method: string, params: Record<string, any> = {}, supa
       
       const response = await fetch(url, {
         method: 'POST',
+        signal: AbortSignal.timeout(15_000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(params)
       });
@@ -469,6 +549,7 @@ async function callBitrix(method: string, params: Record<string, any> = {}, supa
       
       const response = await fetch(url, {
         method: 'POST',
+        signal: AbortSignal.timeout(15_000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(params)
       });
@@ -555,7 +636,7 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
         status,
         priority: normalizePriorityDynamic(rawPriority, mappings.priorityMapping),
         gravure_color: getMappedValueDynamic(deal, 'gravure_color', mappings.fieldMapping),
-        scheduled_date: rawDate ? new Date(rawDate).toISOString().split('T')[0] : null,
+        scheduled_date: toDateOnly(rawDate),
         estimated_duration: parseInt(rawDuration) || 60,
         notes: getMappedValueDynamic(deal, 'notes', mappings.fieldMapping, `Importado do Bitrix24 - Deal ID: ${deal.ID}`)
       };
@@ -563,20 +644,23 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
       if (existingJob) {
         // Update existing job if status changed
         if (existingJob.status !== status) {
-          await supabase
+          const { error: updateError } = await supabase
             .from('jobs')
             .update({ status, updated_at: new Date().toISOString() })
             .eq('id', existingJob.id);
+          if (updateError) throw new Error(updateError.message || String(updateError));
         }
       } else {
         // Create new job
-        await supabase.from('jobs').insert(jobData);
+        const { error: insertError } = await supabase.from('jobs').insert(jobData);
+        if (insertError) throw new Error(insertError.message || String(insertError));
       }
 
+      // Só conta como sincronizado depois de confirmar que a gravação não deu erro.
       synced.push(orderNumber);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(`Error syncing deal ${deal.ID}:`, error);
-      errors.push(`${deal.ID}: ${error.message}`);
+      errors.push(`${deal.ID}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -602,7 +686,7 @@ async function pushToBitrix(jobId: string, newStatus: string, supabase: any) {
   }
 
   // Check if this is a Bitrix-synced job
-  if (!job.order_number.startsWith('BTX-')) {
+  if (!job.order_number?.startsWith('BTX-')) {
     console.log('Not a Bitrix-synced job, skipping push');
     return { skipped: true };
   }
@@ -668,14 +752,19 @@ async function handleBitrixWebhook(payload: any, supabase: any) {
       .maybeSingle();
 
     if (existingJob) {
-      await supabase
+      const { error: updateError } = await supabase
         .from('jobs')
         .update({ 
           status, 
           updated_at: new Date().toISOString() 
         })
         .eq('id', existingJob.id);
-      
+
+      if (updateError) {
+        console.error(`Error updating job ${orderNumber} from webhook:`, updateError);
+        return { error: `Falha ao atualizar ${orderNumber}: ${updateError.message || String(updateError)}` };
+      }
+
       return { updated: orderNumber };
     } else {
       // Use dynamic field mapping to extract values
@@ -694,12 +783,18 @@ async function handleBitrixWebhook(payload: any, supabase: any) {
         status,
         priority: normalizePriorityDynamic(rawPriority, mappings.priorityMapping),
         gravure_color: getMappedValueDynamic(deal, 'gravure_color', mappings.fieldMapping),
-        scheduled_date: rawDate ? new Date(rawDate).toISOString().split('T')[0] : null,
+        scheduled_date: toDateOnly(rawDate),
         estimated_duration: parseInt(rawDuration) || 60,
         notes: getMappedValueDynamic(deal, 'notes', mappings.fieldMapping, `Importado do Bitrix24 - Deal ID: ${dealId}`)
       };
 
-      await supabase.from('jobs').insert(jobData);
+      const { error: insertError } = await supabase.from('jobs').insert(jobData);
+
+      if (insertError) {
+        console.error(`Error creating job ${orderNumber} from webhook:`, insertError);
+        return { error: `Falha ao criar ${orderNumber}: ${insertError.message || String(insertError)}` };
+      }
+
       return { created: orderNumber };
     }
   }
@@ -734,9 +829,64 @@ async function logSyncHistory(
   }
 }
 
+interface AuthResult {
+  ok: boolean;
+  status?: number;
+  error?: string;
+}
+
+// Any authenticated app user may trigger a status push for a job they can see
+// (fired automatically by jobsService.syncToBitrix24 on every status change).
+async function requireAuthenticatedUser(req: Request): Promise<AuthResult> {
+  const authHeader = req.headers.get('Authorization');
+  if (!authHeader || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    return { ok: false, status: 401, error: 'Não autorizado' };
+  }
+  const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    global: { headers: { Authorization: authHeader } },
+  });
+  const { data: { user } } = await userClient.auth.getUser();
+  if (!user) {
+    return { ok: false, status: 401, error: 'Não autorizado' };
+  }
+  return { ok: true };
+}
+
+// Management/config actions require an active coordinator/manager/admin role.
+async function requireElevatedRole(req: Request, supabase: any): Promise<AuthResult> {
+  const authHeader = req.headers.get('Authorization');
+  if (!authHeader || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    return { ok: false, status: 401, error: 'Não autorizado' };
+  }
+  const userClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    global: { headers: { Authorization: authHeader } },
+  });
+  const { data: { user } } = await userClient.auth.getUser();
+  if (!user) {
+    return { ok: false, status: 401, error: 'Não autorizado' };
+  }
+
+  const { data: roleRows, error: roleError } = await supabase
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', user.id)
+    .eq('is_active', true);
+
+  if (roleError) {
+    // A backend failure must not be silently reported as an authorization denial.
+    return { ok: false, status: 500, error: 'Falha ao verificar permissão' };
+  }
+
+  const roles = (roleRows ?? []).map((r: { role: string }) => r.role);
+  if (!roles.some((role: string) => ['coordinator', 'manager', 'admin'].includes(role))) {
+    return { ok: false, status: 403, error: 'Apenas coordenadores, gerentes e administradores podem gerenciar a integração Bitrix24' };
+  }
+  return { ok: true };
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { headers: getCorsHeaders(req) });
   }
 
   const supabase = createClient(
@@ -744,21 +894,90 @@ serve(async (req) => {
     SUPABASE_SERVICE_ROLE_KEY!
   );
 
+  // Teto de volume antes de qualquer trabalho: esta é a única function
+  // pública (verify_jwt desligado) que usa a chave de serviço, então um flood
+  // anônimo chegaria às consultas de papel e à API do Bitrix24. Mesmo padrão
+  // do csp-report, a outra function anônima: último IP do XFF (o primeiro é
+  // forjável), teto em memória antes do banco e par durável per-IP + global.
+  // 120/min por IP é folgado para a sincronização legítima e para o retorno
+  // do OAuth, que vem do navegador do usuário.
+  const guard = await guardPublicRequest(supabase, req, {
+    endpoint: 'bitrix24-sync',
+    globalEndpoint: 'bitrix24-sync-global',
+    perIpMax: RATE_PER_IP_MAX,
+    globalMax: 240,
+    // Igual ao per-IP durável: a partir da 121ª requisição do mesmo IP neste
+    // isolate a recusa sai sem nenhuma ida ao banco. O global em memória é o
+    // piso contra flood distribuído.
+    memoryIpMax: RATE_PER_IP_MAX,
+    memoryGlobalMax: 600,
+    throttle: inboundThrottle,
+    corsHeaders: getCorsHeaders(req),
+  });
+  if (guard.kind === 'limited') {
+    console.warn(`[bitrix24-sync] rate limit excedido (bucket ${guard.bucket}) — recusada com 429`);
+    return guard.response;
+  }
+  if (guard.kind === 'unavailable') {
+    // Decisão explícita: fail CLOSED. Numa function anônima com a chave de
+    // serviço, seguir sem teto é pior que ficar indisponível — e o sinal fica
+    // no log em vez de a recusa desaparecer em silêncio.
+    console.error(`[bitrix24-sync] teto de volume indisponível (${guard.reason}) — recusando com 503`);
+    return new Response(
+      JSON.stringify({ error: 'Serviço temporariamente indisponível' }),
+      {
+        status: 503,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json', 'Retry-After': '60' },
+      },
+    );
+  }
+
   const url = new URL(req.url);
   const action = url.searchParams.get('action');
   const triggeredBy = url.searchParams.get('triggered_by') || 'manual';
+
+  // Auth gate — every action except the OAuth browser-redirect callback
+  // (which cannot carry a Supabase session) requires either a signed-in user
+  // (push), an elevated role (management/config actions) or the Bitrix
+  // webhook shared secret (webhook). Essa é a ÚNICA verificação do webhook:
+  // o `case 'webhook'` não repete a checagem com outro segredo.
+  if (action === 'webhook') {
+    const auth = verifyBitrixWebhookSecret(req);
+    if (!auth.ok) {
+      return new Response(JSON.stringify({ error: auth.error }), {
+        status: auth.status,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+  } else if (action === 'push') {
+    const auth = await requireAuthenticatedUser(req);
+    if (!auth.ok) {
+      return new Response(JSON.stringify({ error: auth.error }), {
+        status: auth.status,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+  } else if (action !== 'oauth-callback') {
+    const auth = await requireElevatedRole(req, supabase);
+    if (!auth.ok) {
+      return new Response(JSON.stringify({ error: auth.error }), {
+        status: auth.status,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+      });
+    }
+  }
 
   try {
     let result;
 
     switch (action) {
-      case 'pull':
+      case 'pull': {
         // Pull deals from Bitrix24
         const categoryId = url.searchParams.get('categoryId') || undefined;
         result = await pullFromBitrix(supabase, categoryId);
-        
+
         // Log the sync
-        const pullStatus = result.errors?.length > 0 
+        const pullStatus = result.errors?.length > 0
           ? (result.synced?.length > 0 ? 'partial' : 'error')
           : 'success';
         await logSyncHistory(
@@ -772,12 +991,31 @@ serve(async (req) => {
           triggeredBy
         );
         break;
+      }
 
-      case 'push':
+      case 'push': {
         // Push status update to Bitrix24
-        const body = await req.json();
-        result = await pushToBitrix(body.jobId, body.status, supabase);
-        
+        const body = await req.json().catch(() => ({}));
+        const { jobId, status: newStatus } = body as Record<string, unknown>;
+
+        const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        const VALID_STATUSES = ['queue', 'ready', 'scheduled', 'production', 'finished', 'cancelled'];
+
+        if (typeof jobId !== 'string' || !UUID_RE.test(jobId)) {
+          return new Response(JSON.stringify({ error: 'jobId inválido' }), {
+            status: 400,
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+          });
+        }
+        if (typeof newStatus !== 'string' || !VALID_STATUSES.includes(newStatus)) {
+          return new Response(JSON.stringify({ error: 'status inválido' }), {
+            status: 400,
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+          });
+        }
+
+        result = await pushToBitrix(jobId, newStatus, supabase);
+
         if (!result.skipped && result.success !== undefined) {
           await logSyncHistory(
             supabase,
@@ -791,12 +1029,17 @@ serve(async (req) => {
           );
         }
         break;
+      }
 
-      case 'webhook':
+      case 'webhook': {
+        // A autenticação já foi feita no gate acima (verifyBitrixWebhookSecret,
+        // cabeçalho x-bitrix-webhook-secret ou ?token=). Não há segunda
+        // verificação aqui: a porta que exigia BITRIX24_WEBHOOK_TOKEN no mesmo
+        // parâmetro saiu (achado INT-02 — nenhum valor satisfazia as duas).
         // Handle incoming Bitrix24 webhook
         const webhookPayload = await req.json();
         result = await handleBitrixWebhook(webhookPayload, supabase);
-        
+
         await logSyncHistory(
           supabase,
           'webhook',
@@ -808,32 +1051,35 @@ serve(async (req) => {
           'bitrix24'
         );
         break;
+      }
 
-      case 'test':
+      case 'test': {
         // Test connection
         const testResult = await callBitrix('app.info', {}, supabase);
         result = { connected: true, info: testResult.result };
         break;
+      }
 
-      case 'history':
+      case 'history': {
         // Get sync history
-        const limit = parseInt(url.searchParams.get('limit') || '20');
+        const limit = parseInt(url.searchParams.get('limit') || '20', 10);
         const { data: history, error: historyError } = await supabase
           .from('bitrix24_sync_history')
           .select('*')
           .order('started_at', { ascending: false })
           .limit(limit);
-        
+
         if (historyError) throw historyError;
         result = { history };
         break;
+      }
 
-      case 'fields':
+      case 'fields': {
         // Get deal custom fields from Bitrix24 and current mappings from database
         const fieldsResult = await callBitrix('crm.deal.fields', {}, supabase);
         const allFields = fieldsResult.result || {};
         const fieldsMappings = await loadMappingsFromDB(supabase);
-        
+
         // Filter to show only UF_CRM_* fields (custom fields)
         const customFields = Object.entries(allFields)
           .filter(([key]) => key.startsWith('UF_CRM_'))
@@ -841,8 +1087,8 @@ serve(async (req) => {
             acc[key] = value;
             return acc;
           }, {});
-        
-        result = { 
+
+        result = {
           customFields,
           totalCustomFields: Object.keys(customFields).length,
           currentMapping: fieldsMappings.fieldMapping,
@@ -851,8 +1097,9 @@ serve(async (req) => {
           stageMapping: fieldsMappings.stageToStatus
         };
         break;
+      }
 
-      case 'mapping':
+      case 'mapping': {
         // Return current field mapping configuration from database
         const currentMappings = await loadMappingsFromDB(supabase);
         result = {
@@ -868,12 +1115,13 @@ serve(async (req) => {
           }
         };
         break;
+      }
 
-      case 'save-mapping':
+      case 'save-mapping': {
         // Save or update a mapping
         const saveBody = await req.json();
         const { mapping_type, source_key, target_key, priority: mappingPriority = 0 } = saveBody;
-        
+
         if (!mapping_type || !source_key || !target_key) {
           result = { error: 'Missing required fields: mapping_type, source_key, target_key' };
           break;
@@ -893,20 +1141,22 @@ serve(async (req) => {
           });
 
         if (saveError) {
-          result = { error: saveError.message };
+          console.error('Error saving mapping:', saveError);
+          result = { error: 'Erro ao salvar mapeamento' };
         } else {
           clearMappingCache();
           result = { success: true, message: 'Mapeamento salvo com sucesso' };
         }
         break;
+      }
 
-      case 'delete-mapping':
+      case 'delete-mapping': {
         // Delete a mapping
         const deleteBody = await req.json();
         const { id: mappingId, mapping_type: delType, source_key: delSource, target_key: delTarget } = deleteBody;
 
         let deleteQuery = supabase.from('bitrix24_field_mappings').delete();
-        
+
         if (mappingId) {
           deleteQuery = deleteQuery.eq('id', mappingId);
         } else if (delType && delSource && delTarget) {
@@ -922,14 +1172,16 @@ serve(async (req) => {
         const { error: deleteError } = await deleteQuery;
 
         if (deleteError) {
-          result = { error: deleteError.message };
+          console.error('Error deleting mapping:', deleteError);
+          result = { error: 'Erro ao remover mapeamento' };
         } else {
           clearMappingCache();
           result = { success: true, message: 'Mapeamento removido com sucesso' };
         }
         break;
+      }
 
-      case 'list-mappings':
+      case 'list-mappings': {
         // List all mappings from database
         const { data: allMappings, error: listError } = await supabase
           .from('bitrix24_field_mappings')
@@ -939,13 +1191,15 @@ serve(async (req) => {
           .order('priority', { ascending: true });
 
         if (listError) {
-          result = { error: listError.message };
+          console.error('Error listing mappings:', listError);
+          result = { error: 'Erro ao listar mapeamentos' };
         } else {
           result = { mappings: allMappings };
         }
         break;
+      }
 
-      case 'oauth-status':
+      case 'oauth-status': {
         // Check OAuth status and if reauthorization is needed
         const { data: currentTokens } = await supabase
           .from('bitrix24_oauth_tokens')
@@ -953,10 +1207,10 @@ serve(async (req) => {
           .order('created_at', { ascending: false })
           .limit(1)
           .maybeSingle();
-        
+
         let tokenStatus = 'no_tokens';
         let tokenExpiry = null;
-        
+
         if (currentTokens) {
           const expiresAt = new Date(currentTokens.expires_at);
           tokenExpiry = expiresAt.toISOString();
@@ -968,7 +1222,7 @@ serve(async (req) => {
           }
         }
         
-        const redirectUri = url.searchParams.get('redirect_uri') || `${url.origin}/bitrix24-sync?action=oauth-callback`;
+        const redirectUri = url.searchParams.get('redirect_uri') || `${url.origin}/functions/v1/bitrix24-sync?action=oauth-callback`;
         
         result = {
           tokenStatus,
@@ -976,7 +1230,7 @@ serve(async (req) => {
           needsReauthorization,
           reauthorizationReason,
           hasClientCredentials: !!(BITRIX24_CLIENT_ID && BITRIX24_CLIENT_SECRET),
-          authorizationUrl: getAuthorizationUrl(redirectUri),
+          authorizationUrl: getAuthorizationUrl(redirectUri, await generateOAuthState(supabase)),
           instructions: {
             pt: needsReauthorization 
               ? 'Reautorização necessária. Acesse a URL de autorização para reconectar sua conta Bitrix24.'
@@ -987,22 +1241,35 @@ serve(async (req) => {
           }
         };
         break;
+      }
 
-      case 'oauth-callback':
+      case 'oauth-callback': {
+        // Validate OAuth state to prevent CSRF token replacement
+        const oauthState = url.searchParams.get('state');
+        if (!oauthState || !(await verifyOAuthState(oauthState, supabase))) {
+          return new Response(JSON.stringify({
+            error: 'Invalid or expired OAuth state parameter',
+            message: 'Restart the authorization flow using action=oauth-status'
+          }), {
+            status: 400,
+            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+          });
+        }
+
         // Handle OAuth callback with authorization code
         const code = url.searchParams.get('code');
-        const callbackRedirectUri = url.searchParams.get('redirect_uri') || `${url.origin}/bitrix24-sync?action=oauth-callback`;
-        
+        const callbackRedirectUri = url.searchParams.get('redirect_uri') || `${url.origin}/functions/v1/bitrix24-sync?action=oauth-callback`;
+
         if (!code) {
-          result = { 
+          result = {
             error: 'No authorization code provided',
             message: 'Use action=oauth-status to get the authorization URL'
           };
           break;
         }
-        
+
         const exchangedTokens = await exchangeCodeForTokens(code, callbackRedirectUri, supabase);
-        
+
         if (exchangedTokens) {
           result = {
             success: true,
@@ -1016,6 +1283,7 @@ serve(async (req) => {
           };
         }
         break;
+      }
 
       case 'clear-tokens':
         // Clear all stored tokens (for troubleshooting)
@@ -1036,12 +1304,14 @@ serve(async (req) => {
     }
 
     return new Response(JSON.stringify(result), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }
     });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Bitrix24 sync error:', error);
-    
+    const errMsg = error instanceof Error ? error.message : String(error);
+    const errStack = error instanceof Error ? error.stack : undefined;
+
     // Log error to history
     if (action && ['pull', 'push', 'webhook'].includes(action)) {
       await logSyncHistory(
@@ -1050,17 +1320,17 @@ serve(async (req) => {
         'error',
         0,
         1,
-        error.message,
-        { stack: error.stack },
+        errMsg,
+        { stack: errStack },
         triggeredBy
       );
     }
 
     return new Response(
-      JSON.stringify({ error: error.message }),
-      { 
-        status: 500, 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
+      JSON.stringify({ error: 'Internal server error' }),
+      {
+        status: 500,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }
       }
     );
   }
