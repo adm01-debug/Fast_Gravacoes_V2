@@ -107,7 +107,7 @@ function DraggableJob({ job, isConflict, onClick, statusColorsSolid, statusLabel
                 Conflito de horário
               </div>
             )}
-            <div className="pt-2 border-t border-border/40 mt-2 flex justify-end empty:hidden">
+            <div className="pt-2 border-t border-border/40 mt-2 flex justify-end">
               <JobQuickActions
                 jobId={job.id}
                 currentStatus={job.status as JobStatus}

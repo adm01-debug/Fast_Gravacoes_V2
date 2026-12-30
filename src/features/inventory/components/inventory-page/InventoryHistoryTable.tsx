@@ -202,7 +202,7 @@ export function InventoryHistoryTable() {
                   {podeDesfazer && m.user_id === user?.id && (m.type === 'IN' || m.type === 'OUT') && (
                     <Button
                       variant="ghost"
-                      size="icon-sm"
+                      size="icon"
                       className="text-muted-foreground hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => setRollbackId(m.id)}
                       aria-label="Desfazer movimentação">
