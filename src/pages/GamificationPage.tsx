@@ -1,24 +1,25 @@
 import { useState } from 'react';
+import { Reward } from '@/hooks/useGamification';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { useGamification } from '@/hooks/useGamification';
+import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
-import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Clock, Sparkles, Loader2, History } from 'lucide-react';
+import { Trophy, Medal, Star, Target, Zap, Award, Crown, TrendingUp, Command, Package, Loader2, History, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 
-const medalColors = ['#FFD700', '#C0C0C0', '#CD7F32'];
 const achievementIcons: Record<string, React.ElementType> = {
   trophy: Trophy,
   medal: Medal,
@@ -46,10 +47,15 @@ export default function GamificationPage() {
     periodStart,
     periodEnd,
     redeemReward,
-    redemptionsQuery
+    redemptionsQuery,
+    calculateRankings,
+    isCalculating
   } = useGamification(period);
 
-  const handleRedeem = (reward: any) => {
+  const { isAdmin, isCoordinator } = useAuth();
+  const canRecalculateRankings = isAdmin || isCoordinator;
+
+  const handleRedeem = (reward: Reward) => {
     if (balance >= reward.cost_points) {
       redeemReward.mutate(reward);
     } else {
@@ -87,7 +93,7 @@ export default function GamificationPage() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl sm:text-3xl font-display font-bold">
+              <h1 className="text-2xl sm:text-3xl text-title font-bold">
                 <span className="gradient-text">{t('gamification.ranking')}</span>
               </h1>
               <FavoriteButton
@@ -111,6 +117,23 @@ export default function GamificationPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            {canRecalculateRankings && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2 rounded-xl"
+                disabled={isCalculating}
+                onClick={() => calculateRankings()}
+                title={t('gamification.recalculateHint')}
+              >
+                {isCalculating ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <RefreshCw className="h-4 w-4" />
+                )}
+                {t('gamification.recalculate')}
+              </Button>
+            )}
             <VoiceButton />
             <FavoritesDropdown onNavigate={(url) => navigate(url)} />
             <Badge variant="outline" className="gap-1 text-xs hidden sm:flex">
@@ -118,10 +141,10 @@ export default function GamificationPage() {
             </Badge>
             <Tabs value={activeTab === 'ranking' ? period : activeTab} onValueChange={(v) => {
               if (['daily', 'weekly', 'monthly'].includes(v)) {
-                setPeriod(v as any);
+                setPeriod(v as 'daily' | 'weekly' | 'monthly');
                 setActiveTab('ranking');
               } else {
-                setActiveTab(v as any);
+                setActiveTab(v as 'ranking' | 'rewards' | 'history');
               }
             }}>
               <TabsList className="bg-muted/50 p-1 rounded-xl">
@@ -182,7 +205,7 @@ export default function GamificationPage() {
                       {redeemReward.isPending && redeemReward.variables?.id === reward.id ? t('gamification.redeeming') : t('gamification.redeem')}
                     </Button>
                     <div className="mt-4 flex items-center justify-between text-[10px] font-black uppercase tracking-widest">
-                      <span className={balance < reward.cost_points ? 'text-destructive' : 'text-emerald-500'}>
+                      <span className={balance < reward.cost_points ? 'text-destructive' : 'text-success'}>
                         {balance < reward.cost_points ? t('gamification.pointsNeeded', { points: (reward.cost_points - balance).toLocaleString() }) : t('gamification.sufficientBalance')}
                       </span>
                       <span className="text-muted-foreground">{reward.stock ? t('gamification.stock', { stock: reward.stock }) : t('gamification.infiniteStock')}</span>
@@ -204,19 +227,19 @@ export default function GamificationPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {redemptionsQuery.data?.map((redemption: any) => (
+                {redemptionsQuery.data?.map((redemption) => (
                   <div key={redemption.id} className="flex items-center justify-between p-4 rounded-xl bg-muted/30 border border-border/50 group hover:bg-muted/50 transition-all">
                     <div className="flex items-center gap-4">
                       <div className={cn("p-2 rounded-lg bg-primary/10", redemption.reward?.color_class)}>
                         {(() => {
-                          const Icon = getRewardIcon(redemption.reward?.icon);
+                          const Icon = getRewardIcon(redemption.reward?.icon || 'trophy');
                           return <Icon className="h-5 w-5" />;
                         })()}
                       </div>
                       <div>
                         <p className="font-bold">{redemption.reward?.name || '---'}</p>
                         <p className="text-xs text-muted-foreground">
-                          {format(new Date(redemption.created_at), "dd 'de' MMMM 'às' HH:mm", { locale: dateLocale })}
+                          {format(new Date(redemption.created_at || new Date()), "dd 'de' MMMM 'às' HH:mm", { locale: dateLocale })}
                         </p>
                       </div>
                     </div>
@@ -251,7 +274,7 @@ export default function GamificationPage() {
         <Card className="glass-card overflow-hidden">
           <CardHeader className="pb-2 bg-gradient-to-r from-amber-500/10 via-gray-500/10 to-orange-500/10">
             <CardTitle className="flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-amber-500" />
+              <Trophy className="h-5 w-5 text-warning" />
               Pódio
             </CardTitle>
           </CardHeader>
@@ -278,18 +301,18 @@ export default function GamificationPage() {
               {/* 1st Place */}
               {topThree[0] && (
                 <div className="flex flex-col items-center -mt-4">
-                  <Crown className="w-8 h-8 text-amber-500 mb-1 animate-bounce" />
+                  <Crown className="w-8 h-8 text-warning mb-1 animate-bounce" />
                   <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center mb-2 shadow-xl ring-4 ring-amber-300/50">
-                    <Trophy className="w-10 h-10 sm:w-12 sm:h-12 text-amber-900" />
+                    <Trophy className="w-10 h-10 sm:w-12 sm:h-12 text-warning" />
                   </div>
                   <div className="text-center">
                     <p className="font-bold text-base sm:text-lg truncate max-w-[120px]">
                       {topThree[0].profile?.full_name}
                     </p>
-                    <p className="text-sm text-amber-500 font-semibold">{topThree[0].total_points} pts</p>
+                    <p className="text-sm text-warning font-semibold">{topThree[0].total_points} pts</p>
                   </div>
                   <div className="w-24 sm:w-28 h-24 sm:h-28 bg-gradient-to-t from-amber-600 to-amber-500 rounded-t-lg mt-2 flex items-center justify-center">
-                    <span className="text-3xl font-bold text-amber-900">1</span>
+                    <span className="text-3xl font-bold text-warning">1</span>
                   </div>
                 </div>
               )}
@@ -362,7 +385,7 @@ export default function GamificationPage() {
                       <div className="text-right hidden sm:block">
                         <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('gamification.xpProgress')}</p>
                         <div className="w-32">
-                          <Progress value={(r.xp_progress! / r.xp_target!) * 100} className="h-1.5 bg-muted/50" />
+                          <Progress value={((r.xp_progress ?? 0) / (r.xp_target || 1)) * 100} className="h-1.5 bg-muted/50" />
                           <p className="text-[9px] text-muted-foreground mt-1">
                             {r.xp_progress} / {r.xp_target} XP
                           </p>
@@ -386,7 +409,7 @@ export default function GamificationPage() {
           <Card className="glass-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Star className="h-5 w-5 text-amber-500" />
+                <Star className="h-5 w-5 text-warning" />
                 {t('gamification.recentAchievements')}
               </CardTitle>
             </CardHeader>
@@ -396,8 +419,8 @@ export default function GamificationPage() {
                   const Icon = achievementIcons[a.icon] || Trophy;
                   return (
                     <div key={a.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/30">
-                      <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                        <Icon className="w-5 h-5 text-amber-500" />
+                      <div className="w-10 h-10 rounded-lg bg-warning/10 flex items-center justify-center">
+                        <Icon className="w-5 h-5 text-warning" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-sm truncate">{a.achievement_name}</p>
