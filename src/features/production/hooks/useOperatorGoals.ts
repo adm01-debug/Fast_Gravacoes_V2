@@ -64,7 +64,7 @@ export function useOperatorGoals() {
   const queryClient = useQueryClient();
 
   // Fetch all goals
-  const { data: goals, isLoading } = useQuery({
+  const { data: goals, isLoading, error } = useQuery({
     queryKey: ['operator-goals'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -142,7 +142,9 @@ export function useOperatorGoals() {
   // Delete goal mutation
   const deleteGoalMutation = useMutation({
     mutationFn: async (id: string) => {
-      // Mesmo cuidado do update: DELETE barrado pela RLS volta 204 com 0 linhas.
+      // DELETE barrado por RLS (so coordenador gerencia operator_goals) volta 204 com
+      // zero linhas, nao erro: sem o .select('id') o toast dizia "removida com sucesso"
+      // e a meta continuava na tela depois do refetch.
       const { data, error } = await supabase
         .from('operator_goals')
         .delete()
@@ -151,7 +153,7 @@ export function useOperatorGoals() {
 
       if (error) throw error;
       if (!data || data.length === 0) {
-        throw new Error('Nenhuma meta foi removida. Verifique sua permissão (coordenador).');
+        throw new Error('Nenhuma meta foi removida — você não tem permissão para excluir metas de operador.');
       }
     },
     onSuccess: () => {
@@ -192,6 +194,7 @@ export function useOperatorGoals() {
     goals: goals || [],
     activeGoals,
     isLoading,
+    error,
     getGoalsByOperator,
     getCurrentMonthPeriod,
     createGoal: createGoalMutation.mutate,

@@ -5,6 +5,7 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,8 +28,8 @@ interface OperatorGoalsTabProps {
 }
 
 export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
-  const { getGoalsByOperator, deleteGoal, isDeleting, isLoading: isLoadingGoals } = useOperatorGoals();
-  const { evolutionData, isLoading: isLoadingEvolution } = useOperatorEvolution(30);
+  const { getGoalsByOperator, deleteGoal, isDeleting, isLoading: isLoadingGoals, error: goalsError } = useOperatorGoals();
+  const { evolutionData, isLoading: isLoadingEvolution, error: evolutionError } = useOperatorEvolution(30);
   const { role } = useAuth();
   const [goalToEdit, setGoalToEdit] = useState<GoalWithProgress | null>(null);
   const [goalToDelete, setGoalToDelete] = useState<GoalWithProgress | null>(null);
@@ -78,6 +79,21 @@ export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
       return calculateGoalProgress(goal, currentValue);
     });
   }, [goals, operatorStats]);
+
+  // Bloco vindo das PRs #525/#542 (conflito aditivo com a #567): com erro de
+  // leitura, isLoading vira false e goals/evolutionData ficam vazios — o fluxo
+  // caía no estado vazio e afirmava "não possui metas" sem saber disso.
+  if (goalsError || evolutionError) {
+    return (
+      <EmptyState
+        variant="error"
+        size="sm"
+        title="Não foi possível carregar as metas"
+        description="A leitura falhou, então não é possível saber quais metas este operador já tem no período. Não cadastre uma nova meta antes de recarregar."
+        action={{ label: 'Tentar novamente', onClick: () => window.location.reload() }}
+      />
+    );
+  }
 
   if (isLoadingGoals || isLoadingEvolution) {
     return (
@@ -145,27 +161,20 @@ export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
                 </div>
                 <div className="flex items-center gap-1">
                   {goal.is_achieved && (
-                    <Badge variant="success" className="h-5 px-1.5 text-[9px] uppercase tracking-wider">
+                    <Badge variant="success" className="h-5 px-1.5 text-[11px] uppercase tracking-wider">
                       Alcançada
                     </Badge>
                   )}
                   {canManage && (
                     <>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7"
-                        aria-label={`Editar meta de ${GOAL_TYPE_LABELS[goal.goal_type]}`}
-                        onClick={() => setGoalToEdit(goal)}
-                      >
+                      <Button type="button" variant="ghost" size="icon" aria-label={`Editar meta de ${GOAL_TYPE_LABELS[goal.goal_type]}`} onClick={() => setGoalToEdit(goal)}>
                         <Pencil className="h-3.5 w-3.5" />
                       </Button>
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="h-7 w-7 text-destructive hover:text-destructive"
+                        className="text-destructive hover:text-destructive"
                         aria-label={`Remover meta de ${GOAL_TYPE_LABELS[goal.goal_type]}`}
                         onClick={() => setGoalToDelete(goal)}
                       >
