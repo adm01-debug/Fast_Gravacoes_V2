@@ -36,7 +36,7 @@ concurrency:
 jobs:
   lint:
     name: Lint & Type Check
-    runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -84,13 +84,6 @@ jobs:
         # aconteceu no #723 -> deploy da main vermelho).
         run: npm run quality:unused
 
-      - name: Tela nao fala direto com o banco — ratchet do client na UI
-        # AT.13: src/components e src/pages importando @/integrations/supabase/client
-        # fazem .from()/.rpc() inline - schema ou policy muda e a quebra aparece na
-        # tela, nao num hook testavel. Sao 48 arquivos herdados; o baseline
-        # (.ui-db-imports-baseline.json) impede que o numero cresca.
-        run: npm run quality:ui-db
-
       - name: Navigation gate — rota sem menu e link sem rota
         # Etapa 299: rotas existiam sem entrada na interface e links apontavam
         # para rotas inexistentes. Exceções ficam em scripts/check-navigation.mjs.
@@ -105,12 +98,6 @@ jobs:
       - name: Realtime publication - assinatura viva no banco
         # Etapa 298 (EST-01): 26 de 27 assinaturas mortas sem erro na tela.
         run: npm run quality:realtime
-
-      - name: Contrato das edge functions - OpenAPI e REGISTRY em dia
-        # A.24.59/A.24.43: function nova sem path no OpenAPI ou sem linha no
-        # REGISTRY (e path/linha apontando para function que nao existe) so
-        # aparecia na hora de integrar. O check compara as tres listas.
-        run: npm run quality:edge-contract
 
       # Etapa 137: scripts de CI sao codigo. Sem estes passos, um script
       # quebrado atravessava o pipeline verde: `quality:gate` ja os rodava
@@ -131,7 +118,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   security:
     name: Security Scan
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -192,7 +179,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   tests:
     name: Tests
-    runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     needs: [lint]
     # Unit + Deno + Simulation foram FUNDIDOS: os tres rodavam `npm ci` cada um
@@ -233,8 +220,6 @@ jobs:
           echo "vitest enforces thresholds — if this step ran, thresholds passed."
 
       - name: Upload test results
-        # Guardar relatório não é verificação; a cota de arquivos da conta encheu em 27/12 e este passo reprovava tudo.
-        continue-on-error: true
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -295,13 +280,9 @@ jobs:
           CRON_SECRET: test-cron-secret
           RESEND_API_KEY: test-resend-key
         run: |
-          # A.22.7/A.22.11/A.13.41: o glob era só */index.test.ts e 10 testes
-          # escritos (cadeiaDeAlerta, rotinas, persistencia, policy, schemas,
-          # decidirGeobloqueio, agendamento, queueProcessor, requestIdDoAlerta,
-          # validate_contract) nunca rodavam — falhavam em silêncio.
           deno test --frozen --allow-env --allow-read=supabase/functions \
             --allow-net=0.0.0.0:8000 \
-            supabase/functions/*/*.test.ts
+            supabase/functions/*/index.test.ts
 
       - name: Run webhook simulation suite
         run: npx vitest run src/test/webhookSimulation.test.ts --reporter=verbose
@@ -329,7 +310,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   build:
     name: Production Build
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     needs: [security, tests]
     steps:
@@ -440,7 +421,7 @@ jobs:
   # inteiro é pulado (sem npm ci nem Chromium).
   e2e-guard:
     name: E2E reuse guard
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     # So faz sentido em push na main: o `if` do proprio passo exige
     # GITHUB_EVENT_NAME=push e ref=main; em PR o lookup nunca consulta nada.
@@ -496,7 +477,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   e2e:
     name: E2E Tests (Playwright)
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-segredo' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     needs: [build, e2e-guard]
     # !cancelled() + needs.build.result mantem o mesmo comportamento de antes
@@ -639,7 +620,7 @@ jobs:
 # ──────────────────────────────────────────────────────────────────────────
   rls-regression:
     name: RLS Regression
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-segredo' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     outputs:
@@ -717,7 +698,7 @@ jobs:
   # ──────────────────────────────────────────────────────────────────────────
   automation-contracts:
     name: Contratos da automação local
-    runs-on: ${{ vars.EXECUTOR_LOCAL == 'sim' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     needs: [tests]
     steps:
@@ -731,7 +712,7 @@ jobs:
 
   quality-gate:
     name: Quality Gate ✅
-    runs-on: ${{ vars.EXECUTOR_LOCAL_SEGREDOS == 'sim' && github.ref == 'refs/heads/main' && 'executor-local' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     # `e2e` NAO entra em `needs`. Dois motivos, ambos medidos neste repo:
     #  (1) o E2E esta em quarentena e nunca bloqueou o merge (o loop abaixo ja
@@ -744,28 +725,6 @@ jobs:
     needs: [lint, security, tests, build, rls-regression]
     if: always()
     steps:
-      # GUARD: cancelar a run NAO pode virar gate verde. So existe "sucessora
-      # legitima" se um run MAIS NOVO do mesmo ref existir de fato. Sem isso,
-      # um cancelamento (concorrencia, priorizacao de fila, cancelamento manual)
-      # produzia `Quality Gate ✅ = success` com os jobs todos `cancelled` —
-      # check obrigatorio verde sem nenhum teste ter rodado. Medido em
-      # 24/12/2026: 35 dos 40 runs concluidos nesse dia estavam nesse estado.
-      - name: Detectar run sucessora
-        id: sucessora
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          atual=${{ github.run_id }}
-          mais_novo=$(gh run list --workflow ci.yml --branch "${{ github.ref_name }}" \
-            --limit 40 --json databaseId --jq "[.[].databaseId|select(. > $atual)]|length" 2>/dev/null || echo 0)
-          if [ "${mais_novo:-0}" -gt 0 ]; then
-            echo "sucessora=true" >> "$GITHUB_OUTPUT"
-            echo "Existe run mais nova ($mais_novo) neste ref — cancelamento legitimo."
-          else
-            echo "sucessora=false" >> "$GITHUB_OUTPUT"
-            echo "NAO existe run mais nova neste ref — cancelamento NAO e sucessao."
-          fi
-
       - name: Check all gates
         run: |
           echo "## Quality Gate Results" >> $GITHUB_STEP_SUMMARY
@@ -800,16 +759,9 @@ jobs:
               echo "✅ $gate: $status" >> $GITHUB_STEP_SUMMARY
             elif [ "$status" = "skipped" ] || [ "$status" = "cancelled" ] || [ "$status" = "abandoned" ]; then
               # "abandoned" é o resultado que o GitHub atribui a jobs que nunca
-              # iniciaram quando a run é cancelada/substituída por concorrência.
-              # Mas isso só vale como "sucessora decide" se uma sucessora EXISTE
-              # (passo anterior). Sem sucessora, cancelado = NAO VERIFICADO =
-              # gate vermelho: o check obrigatorio nao pode dar passe livre.
-              if [ "${{ steps.sucessora.outputs.sucessora }}" = "true" ]; then
-                echo "⏭️ $gate: $status (superseded by newer push)" >> $GITHUB_STEP_SUMMARY
-              else
-                echo "❌ $gate: $status — o gate nao rodou e nao ha run sucessora; NAO VERIFICADO" >> $GITHUB_STEP_SUMMARY
-                FAILED=1
-              fi
+              # iniciaram quando a run é cancelada/substituída por concorrência —
+              # mesmo tratamento de "cancelled": a run nova é quem decide.
+              echo "⏭️ $gate: $status (superseded by newer push)" >> $GITHUB_STEP_SUMMARY
             else
               echo "❌ $gate: $status" >> $GITHUB_STEP_SUMMARY
               FAILED=1

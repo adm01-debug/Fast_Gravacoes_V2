@@ -72,7 +72,7 @@ function FeedbackToast({ type, title, message, isVisible, onClose, duration = 40
                 </button>
               )}
             </div>
-            <button onClick={onClose} className="shrink-0 text-muted-foreground hover:text-foreground" aria-label="Fechar aviso">
+            <button onClick={onClose} className="shrink-0 text-muted-foreground hover:text-foreground">
               <X className="h-4 w-4" />
             </button>
           </div>
