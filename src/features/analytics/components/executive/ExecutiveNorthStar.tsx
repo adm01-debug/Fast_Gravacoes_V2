@@ -5,6 +5,26 @@ import { AutonomousEventLog } from '@/components/autonomous/AutonomousEventLog';
 import type { ExecutiveKPIs } from '@/features/analytics/hooks/useExecutiveDashboard';
 
 export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
+  // Insights calculados a partir dos KPIs do período. Nada aqui é inventado:
+  // quando o dado não existe, o card diz que não existe em vez de estimar.
+  const totalPorTecnica = kpis.techniqueDistribution.reduce((soma, t) => soma + t.count, 0);
+  const tecnicaLider = kpis.techniqueDistribution[0];
+  const participacaoLider = tecnicaLider && totalPorTecnica > 0
+    ? (tecnicaLider.count / totalPorTecnica) * 100
+    : null;
+  const comOee = kpis.machinePerformance.filter(
+    (maquina): maquina is typeof maquina & { oee: number } => maquina.oee !== null,
+  );
+  const maquinaMenorOee = comOee.reduce<(typeof comOee)[number] | null>(
+    (pior, atual) => (pior === null || atual.oee < pior.oee ? atual : pior),
+    null,
+  );
+  const oeeMedio = comOee.length > 0
+    ? comOee.reduce((soma, maquina) => soma + maquina.oee, 0) / comOee.length
+    : null;
+  const maquinasSemOee = kpis.machinePerformance.length - comOee.length;
+  const pecasAvaliadas = kpis.totalPiecesProduced + kpis.totalPiecesLost;
+
   return (
     <>
 {/* Autonomous Control & North Star Metric Section */}
@@ -67,9 +87,9 @@ export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
             <CardHeader>
               <CardTitle className="text-sm font-semibold uppercase tracking-wider text-warning flex items-center gap-2">
                 <Lightbulb className="h-4 w-4" />
-                AI Operational Insights
+                Sinais do Período
               </CardTitle>
-              <CardDescription>Análise inteligente de performance do período</CardDescription>
+              <CardDescription>Calculado a partir dos KPIs do período — sem estimativa</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 flex-1 overflow-y-auto pr-2 custom-scrollbar">
               <div className="p-4 rounded-xl bg-warning/10 border border-amber-500/20 flex items-start gap-4 hover:bg-warning/15 transition-all duration-300">
@@ -77,9 +97,26 @@ export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
                   <TrendingUp className="h-5 w-5 text-warning" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm">Oportunidade de Ganho de Eficiência</h4>
+                  <h4 className="font-bold text-sm">Concentração de Produção</h4>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    Identificamos que a técnica <span className="text-foreground font-semibold">{kpis.techniqueDistribution[0]?.technique}</span> está operando com 15% acima da média. Replicar o setup da máquina <span className="text-foreground font-semibold">{kpis.machinePerformance[0]?.machine}</span> pode elevar o OEE global em até 4.2%.
+                    {tecnicaLider && participacaoLider !== null ? (
+                      <>
+                        A técnica <span className="text-foreground font-semibold">{tecnicaLider.technique}</span> concentra{' '}
+                        <span className="text-foreground font-semibold">{tecnicaLider.count} jobs</span>{' '}
+                        ({participacaoLider.toFixed(0)}% do período).
+                        {maquinaMenorOee && oeeMedio !== null ? (
+                          <>
+                            {' '}O menor OEE medido é o da máquina{' '}
+                            <span className="text-foreground font-semibold">{maquinaMenorOee.machine}</span>{' '}
+                            ({maquinaMenorOee.oee.toFixed(1)}%), contra média de {oeeMedio.toFixed(1)}% do parque.
+                          </>
+                        ) : (
+                          ' Nenhuma máquina tem OEE medido no período para comparar.'
+                        )}
+                      </>
+                    ) : (
+                      'Nenhum job classificado por técnica no período.'
+                    )}
                   </p>
                 </div>
               </div>
@@ -89,9 +126,15 @@ export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
                   <Clock className="h-5 w-5 text-blue-600" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm">Previsão de Gargalo</h4>
+                  <h4 className="font-bold text-sm">Carga em Produção</h4>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    Com base no volume de <span className="text-foreground font-semibold">{kpis.totalJobsInProgress} jobs</span> em produção, prevemos um pico de demanda nas próximas 48h. Recomendamos antecipar a manutenção das máquinas auxiliares.
+                    <span className="text-foreground font-semibold">{kpis.totalJobsInProgress} jobs</span> em produção e{' '}
+                    <span className="text-foreground font-semibold">{kpis.activeMachines} de {kpis.totalMachines}</span>{' '}
+                    máquinas ativas ({kpis.machineUtilization.toFixed(0)}% de utilização).{' '}
+                    {kpis.averageCycleTime > 0
+                      ? `Tempo médio de ciclo medido: ${kpis.averageCycleTime.toFixed(0)} min por OS.`
+                      : 'Nenhuma OS com início e fim registrados no período: tempo de ciclo não medido.'}
+                    {maquinasSemOee > 0 && ` ${maquinasSemOee} máquina(s) sem OEE no período.`}
                   </p>
                 </div>
               </div>
@@ -101,9 +144,18 @@ export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
                   <BrainCircuit className="h-5 w-5 text-purple-600" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm">Resiliência Cibernética Ativa</h4>
+                  <h4 className="font-bold text-sm">Qualidade e Manutenção</h4>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    Integridade de dados auditada em <span className="text-foreground font-semibold">100% dos processos</span>. Sincronização em tempo real com Bitrix24 garantindo orquestração 11/10.
+                    {pecasAvaliadas > 0 ? (
+                      <>
+                        <span className="text-foreground font-semibold">{kpis.qualityRate.toFixed(1)}%</span> de aproveitamento:{' '}
+                        {kpis.totalPiecesProduced} peças boas e {kpis.totalPiecesLost} perdidas de {pecasAvaliadas} apuradas.
+                      </>
+                    ) : (
+                      'Nenhuma peça apurada no período.'
+                    )}{' '}
+                    {kpis.maintenanceCompleted} manutenção(ões) concluída(s) e {kpis.maintenancePending} pendente(s)
+                    {kpis.averageDowntime > 0 && `, com ${kpis.averageDowntime.toFixed(0)} min de parada em média`}.
                   </p>
                 </div>
               </div>

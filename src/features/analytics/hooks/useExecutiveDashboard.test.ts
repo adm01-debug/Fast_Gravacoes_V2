@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escolherRetratoDoPeriodo, type MetricaSaudeMaquina } from './useExecutiveDashboard';
+import { calcularCicloMedioMinutos, escolherRetratoDoPeriodo, resumoManutencoes, type MetricaSaudeMaquina } from './useExecutiveDashboard';
 
 const metrica = (over: Partial<MetricaSaudeMaquina>): MetricaSaudeMaquina => ({
   id: `m-${over.period_start}-${over.period_end}`,
@@ -66,5 +66,46 @@ describe('escolherRetratoDoPeriodo', () => {
     expect(escolhido.size).toBe(2);
     expect(escolhido.get('a')?.oee_score).toBe(30);
     expect(escolhido.get('b')?.oee_score).toBe(20);
+  });
+});
+describe('calcularCicloMedioMinutos', () => {
+  it('mede só as OSs com início e fim registrados', () => {
+    const ciclo = calcularCicloMedioMinutos([
+      { actual_start_time: '2026-11-01T10:00:00Z', actual_end_time: '2026-11-01T10:30:00Z' },
+      { actual_start_time: '2026-11-01T11:00:00Z', actual_end_time: '2026-11-01T12:00:00Z' },
+      { actual_start_time: '2026-11-01T13:00:00Z', actual_end_time: null },
+    ]);
+
+    expect(ciclo).toBe(45);
+  });
+
+  it('devolve 0 quando nenhuma OS tem as duas marcas de tempo', () => {
+    expect(calcularCicloMedioMinutos([{ actual_start_time: null, actual_end_time: null }])).toBe(0);
+    expect(calcularCicloMedioMinutos([])).toBe(0);
+  });
+
+  it('nunca devolve ciclo negativo quando o fim é anterior ao início', () => {
+    const ciclo = calcularCicloMedioMinutos([
+      { actual_start_time: '2026-11-01T12:00:00Z', actual_end_time: '2026-11-01T11:00:00Z' },
+    ]);
+
+    expect(ciclo).toBe(0);
+  });
+});
+
+describe('resumoManutencoes', () => {
+  it('conta concluídas, pendentes e o downtime médio medido', () => {
+    const resumo = resumoManutencoes([
+      { status: 'completed', downtime_minutes: 30 },
+      { status: 'approved', downtime_minutes: 10 },
+      { status: 'in_progress', downtime_minutes: null },
+      { status: 'completed', downtime_minutes: null },
+    ]);
+
+    expect(resumo).toEqual({ concluidas: 3, pendentes: 1, downtimeMedio: 20 });
+  });
+
+  it('devolve tudo zerado quando o período não tem manutenção', () => {
+    expect(resumoManutencoes([])).toEqual({ concluidas: 0, pendentes: 0, downtimeMedio: 0 });
   });
 });
