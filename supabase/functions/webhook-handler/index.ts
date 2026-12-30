@@ -1,12 +1,17 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { WebhookPayloadSchema, WebhookResponseSchema, validateContract } from "../_shared/contracts.ts";
+import { validateWebhookData } from "../_shared/validation.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 
-export const handler = async (req: Request): Promise<Response> => {
+// Tipos de dependência injetável — permite testar o handler sem rede/segredos.
+// deno-lint-ignore no-explicit-any
+export type WebhookDeps = { createClient?: (url: string, key: string) => any };
+
+export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Response> => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
@@ -16,7 +21,7 @@ export const handler = async (req: Request): Promise<Response> => {
   const jsonHeaders = withRequestId({ ...getCorsHeaders(req), "Content-Type": "application/json" }, requestId);
 
   try {
-    const supabase = createClient(
+    const supabase = (deps.createClient ?? createClient)(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
@@ -40,7 +45,7 @@ export const handler = async (req: Request): Promise<Response> => {
     let payload;
     try {
       payload = JSON.parse(bodyText);
-    } catch (_e) {
+    } catch {
       log.warn("payload.invalid_json", { bytes: bodyText.length });
       return new Response(JSON.stringify({ error: "Invalid JSON payload", requestId }), {
         status: 400,
@@ -65,6 +70,19 @@ export const handler = async (req: Request): Promise<Response> => {
     const { source, event, data } = validation.data;
     const sanitizedData = data;
     const scoped = log.child({ source, event });
+
+    const dataCheck = validateWebhookData(source, sanitizedData);
+    if (!dataCheck.success) {
+      scoped.warn("payload.data_invalid", { details: dataCheck.details });
+      return new Response(JSON.stringify({
+        error: dataCheck.error,
+        details: dataCheck.details,
+        requestId,
+      }), {
+        status: 400,
+        headers: jsonHeaders,
+      });
+    }
 
     const secret = Deno.env.get(`WEBHOOK_SECRET_${source.toUpperCase()}`);
     if (!secret) {
@@ -117,9 +135,6 @@ export const handler = async (req: Request): Promise<Response> => {
     let result = { processed: true };
 
     switch (source) {
-      case "bitrix24":
-        result = await processBitrix24Webhook(supabase, event, sanitizedData, scoped);
-        break;
       case "stripe":
         result = await processStripeWebhook(supabase, event, sanitizedData, scoped);
         break;
@@ -152,7 +167,7 @@ export const handler = async (req: Request): Promise<Response> => {
 };
 
 if (import.meta.main) {
-  serve(handler);
+  serve((req) => handler(req));
 }
 
 // deno-lint-ignore no-explicit-any
@@ -163,31 +178,6 @@ interface ScopedLogger {
   info(m: string, e?: Record<string, unknown>): void;
   warn(m: string, e?: Record<string, unknown>): void;
   error(m: string, err?: unknown, e?: Record<string, unknown>): void;
-}
-
-async function processBitrix24Webhook(supabase: Supa, event: string, data: EventData, log: ScopedLogger) {
-  log.info("bitrix24.event_received");
-
-  const { error: logError } = await supabase.from("bitrix24_sync_history").insert({
-    sync_type: 'webhook',
-    status: 'partial',
-    triggered_by: 'webhook',
-    error_message: 'logged_only: Bitrix24 → jobs mapping not yet implemented',
-    details: { event, data },
-    completed_at: new Date().toISOString(),
-  });
-  if (logError) {
-    log.error("bitrix24_sync_history.insert_failed", logError);
-  }
-
-  return {
-    source: "bitrix24",
-    event,
-    processed: false,
-    status: 'logged_only',
-    detail: 'Bitrix24 → jobs mapping not yet implemented',
-    timestamp: new Date().toISOString(),
-  };
 }
 
 async function processStripeWebhook(_supabase: Supa, event: string, _data: EventData, log: ScopedLogger) {
