@@ -3,12 +3,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 
-export type GeoBlockingMode = 'blocklist' | 'allowlist';
-
 export interface GeoBlockingSettings {
   id: string;
   is_enabled: boolean;
-  mode: GeoBlockingMode;
+  mode: 'blocklist' | 'allowlist';
   block_unknown_countries: boolean;
   log_blocked_attempts: boolean;
   updated_at: string;
@@ -87,10 +85,7 @@ export function useGeoBlockingSettings() {
           .from('geo_blocking_settings')
           .insert({
             is_enabled: false,
-            // Nasce no mesmo padrão do banco ('blocklist'): criar a linha já em
-            // lista branca trancaria todo mundo fora assim que o dono ligasse o
-            // bloqueio sem ter cadastrado país nenhum.
-            mode: 'blocklist',
+            mode: 'allowlist',
             block_unknown_countries: false,
             log_blocked_attempts: true
           })
