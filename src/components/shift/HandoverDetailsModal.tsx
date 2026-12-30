@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import {
   CheckCircle2,
@@ -11,9 +10,7 @@ import {
   AlertTriangle,
   ListTodo,
   Plus,
-  Send,
-  Link2,
-  ExternalLink
+  Send
 } from 'lucide-react';
 import {
   Dialog,
@@ -36,7 +33,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/contexts/AuthContext';
 import {
   ShiftHandover,
   useShiftChecklist,
@@ -47,7 +44,7 @@ import {
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   open: { label: 'Em andamento', color: 'text-primary' },
-  pending_acceptance: { label: 'Aguardando aceite', color: 'text-warning' },
+  pending_acceptance: { label: 'Aguardando aceite', color: 'text-amber-500' },
   completed: { label: 'Concluída', color: 'text-green-500' },
   cancelled: { label: 'Cancelada', color: 'text-destructive' }
 };
@@ -61,7 +58,7 @@ const SHIFT_LABELS: Record<string, string> = {
 const PRIORITY_COLORS: Record<string, string> = {
   low: 'bg-slate-500',
   medium: 'bg-blue-500',
-  high: 'bg-warning',
+  high: 'bg-amber-500',
   critical: 'bg-destructive'
 };
 
@@ -372,32 +369,6 @@ export default function HandoverDetailsModal({ handover, onClose }: Props) {
             </TabsContent>
 
             <TabsContent value="notes" className="mt-0 space-y-4">
-              {/* A.8.4 — atalhos que o turno anterior deixou */}
-              <div className="space-y-2">
-                <p className="text-sm font-medium flex items-center gap-2">
-                  <Link2 className="h-4 w-4" /> Links de contexto
-                </p>
-                {(handover.context_links ?? []).length === 0 ? (
-                  <p className="text-xs text-muted-foreground">
-                    Nenhum link anexado a esta passagem.
-                  </p>
-                ) : (
-                  <ul className="space-y-1">
-                    {(handover.context_links ?? []).map((link: string) => (
-                      <li key={link}>
-                        <Link
-                          to={link}
-                          className="flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm hover:bg-accent"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                          <span className="truncate flex-1">{link}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
               <Textarea
                 placeholder="Observações gerais sobre a passagem de turno..."
                 rows={6}

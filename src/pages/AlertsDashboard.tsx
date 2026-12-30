@@ -1,20 +1,18 @@
 import { useState, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
-import { parseDateOnly } from "@/lib/dateUtils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from '@/components/ui/empty-state';
-import { MainLayout } from '@/components/layout/MainLayout';
 import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertTriangle, Clock, AlertCircle, RotateCcw, Zap, Bell, RefreshCw } from "lucide-react";
-import { useSchedulingData, DbJob, StuckJob } from "@/features/jobs";
-import { useBottleneckPrediction, useLoadBalancing, BottleneckAlert, LoadBalancingSuggestion } from "@/features/analytics";
-
-import { useEfficiencyNotifications } from "@/features/notifications";
-import { useStuckJobsDetection } from "@/features/jobs";
-
-import { useOrphanedDataDetection } from "@/features/admin";
+import { useSchedulingData } from "@/hooks/useSchedulingData";
+import { DbJob } from "@/hooks/useJobs";
+import { Job } from "@/types/scheduling";
+import { useBottleneckPrediction, BottleneckAlert } from "@/hooks/useBottleneckPrediction";
+import { useLoadBalancing, LoadBalancingSuggestion } from "@/hooks/useLoadBalancing";
+import { useEfficiencyNotifications } from "@/hooks/useEfficiencyNotifications";
+import { EfficiencyAlertHistoryWidget } from "@/components/dashboard/EfficiencyAlertHistoryWidget";
+import { useStuckJobsDetection, StuckJob } from "@/hooks/useStuckJobsDetection";
+import { useOrphanedDataDetection } from "@/hooks/useOrphanedDataDetection";
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { AlertJobCard } from "@/components/alerts/AlertJobCard";
 import { AlertStatsGrid } from "@/components/alerts/AlertStatsGrid";
@@ -36,27 +34,8 @@ export default function AlertsDashboard() {
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewAllModal, setViewAllModal] = useState<ViewAllModalData | null>(null);
-  // A.18.124: `?modal=job&id=` reabre o detalhe da OS depois de um recarregamento.
-  const [searchParams, setSearchParams] = useSearchParams();
-  const modalParam = searchParams.get('modal');
-  const idParam = searchParams.get('id');
-  const clearModalParam = () => {
-    if (!searchParams.has('modal') && !searchParams.has('id')) return;
-    const next = new URLSearchParams(searchParams);
-    next.delete('modal');
-    next.delete('id');
-    setSearchParams(next, { replace: true });
-  };
 
-  const { jobs, getTechniqueById, error: schedulingError, refetchAll } = useSchedulingData();
-
-  const deepLinkJob = useMemo(
-    () => (modalParam === 'job' && idParam ? jobs.find(j => j.id === idParam) ?? null : null),
-    [modalParam, idParam, jobs],
-  );
-  const activeJob = selectedJob ?? deepLinkJob;
-  const isJobModalOpen = isModalOpen || deepLinkJob !== null;
-
+  const { jobs, getTechniqueById } = useSchedulingData();
 
   const alertData = useMemo(() => {
     const now = new Date();
@@ -65,24 +44,19 @@ export default function AlertsDashboard() {
     const rework = jobs.filter(job => job.status === 'rework');
     const urgent = jobs.filter(job => job.priority === 'urgent' && !['finished', 'cancelled'].includes(job.status));
     const atRisk = jobs.filter(job => {
-      const jobDate = parseDateOnly(job.scheduled_date);
-      return !!jobDate && jobDate.getTime() === today.getTime() && ['queue', 'ready', 'scheduled'].includes(job.status);
+      if (!job.scheduled_date) return false;
+      const jobDate = new Date(job.scheduled_date);
+      const jobDateOnly = new Date(jobDate.getFullYear(), jobDate.getMonth(), jobDate.getDate());
+      return jobDateOnly.getTime() === today.getTime() && ['queue', 'ready', 'scheduled'].includes(job.status);
     });
     const overdue = jobs.filter(job => {
-      const jobDate = parseDateOnly(job.scheduled_date);
-      return !!jobDate && jobDate < today && !['finished', 'cancelled'].includes(job.status);
+      if (!job.scheduled_date) return false;
+      return new Date(job.scheduled_date) < today && !['finished', 'cancelled'].includes(job.status);
     });
     return { delayed, rework, urgent, atRisk, overdue };
   }, [jobs]);
 
-  const handleJobClick = (dbJob: DbJob) => {
-    const next = new URLSearchParams(searchParams);
-    next.set('modal', 'job');
-    next.set('id', dbJob.id);
-    setSearchParams(next, { replace: true });
-    setSelectedJob(dbJob);
-    setIsModalOpen(true);
-  };
+  const handleJobClick = (dbJob: DbJob) => { setSelectedJob(dbJob); setIsModalOpen(true); };
 
   const { alerts: bottleneckAlerts, criticalCount, warningCount } = useBottleneckPrediction();
   const { suggestions: loadBalancingSuggestions } = useLoadBalancing();
@@ -103,33 +77,10 @@ export default function AlertsDashboard() {
     { title: "Aguardando Retrabalho", icon: RotateCcw, iconColor: "text-purple-400", bgColor: "bg-purple-500/20", jobs: alertData.rework, emptyMessage: "Nenhum job aguardando retrabalho" },
   ];
 
-  // Etapa 265: falha de leitura deixava o painel dizendo "nenhum alerta", o que é falso.
-  if (schedulingError) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6">
-          <EmptyState
-            variant="error"
-            title="Não foi possível carregar os alertas"
-            description="A leitura das ordens de serviço falhou, então a lista não representa a produção real — pode haver alerta que não aparece. Nada foi alterado: tente novamente para recarregar."
-            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
-          />
-        </div>
-      </MainLayout>
-    );
-  }
   return (
-    <MainLayout>
     <div className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6">
       <Breadcrumbs />
-      <JobDetailsModal
-        job={activeJob}
-        open={isJobModalOpen}
-        onOpenChange={(open) => {
-          setIsModalOpen(open);
-          if (!open) clearModalParam();
-        }}
-      />
+      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
 
       <Dialog open={viewAllModal !== null} onOpenChange={(open) => !open && setViewAllModal(null)}>
         <DialogContent className="max-w-2xl">
@@ -201,6 +152,5 @@ export default function AlertsDashboard() {
         <CriticalSummaryCard totalAlerts={totalAlerts} criticalJobs={alertData.delayed.length + alertData.overdue.length} criticalBottlenecks={criticalCount ?? 0} stuckCriticalCount={stuckCritical} />
       </div>
     </div>
-    </MainLayout>
   );
 }

@@ -1,8 +1,7 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { motion } from "framer-motion";
-import { useRipple } from "./micro-interactions";
+import { motion, type HTMLMotionProps } from "framer-motion";
 
 import { cn } from "@/lib/utils";
 
@@ -118,9 +117,7 @@ const buttonVariants = cva(
         sm: "h-9 rounded-md px-3",
         lg: "h-11 rounded-lg px-8",
         xl: "h-12 rounded-lg px-10 text-base",
-        // A.18.66: alvo de toque mínimo 44px — é a variante usada em tablet
-        // no chão de fábrica, onde a pessoa opera de luva.
-        icon: "h-11 w-11",
+        icon: "h-10 w-10",
         "icon-xs": "h-6 w-6 rounded-md [&_svg]:size-3",
         "icon-sm": "h-8 w-8 rounded-md [&_svg]:size-3.5",
         "icon-lg": "h-12 w-12 rounded-lg [&_svg]:size-5",
@@ -147,47 +144,21 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, shimmer, asChild = false, children, ...props }, ref) => {
-    const { triggerRipple, RippleContainer } = useRipple({
-      color: variant === 'default' ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.1)'
-    });
-
-    const handleMouseDown = (e: React.MouseEvent<HTMLButtonElement>) => {
-      triggerRipple(e);
-      props.onMouseDown?.(e);
-    };
-
-    // When asChild, Slot must receive exactly ONE React element child.
-    // Skip ripple + shimmer so the consumer controls the DOM.
-    if (asChild) {
-      return (
-        <Slot
-          className={cn(buttonVariants({ variant, size, className }))}
-          ref={ref}
-          {...props}
-        >
-          {children}
-        </Slot>
-      );
-    }
-
+    const Comp = asChild ? Slot : "button";
     return (
-      <button
-        className={cn(buttonVariants({ variant, size, shimmer, className }), "relative overflow-hidden")}
+      <Comp
+        className={cn(buttonVariants({ variant, size, shimmer, className }))}
         ref={ref}
-        onMouseDown={handleMouseDown}
         {...props}
       >
-        <span className="relative z-10 flex items-center justify-center gap-2">
-          {children}
-        </span>
-        <RippleContainer />
+        {children}
         {shimmer && (
           <span
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full animate-[shimmer-btn_2s_infinite] z-0"
+            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full animate-[shimmer-btn_2s_infinite]"
             aria-hidden="true"
           />
         )}
-      </button>
+      </Comp>
     );
   },
 );
@@ -318,10 +289,6 @@ const LoadingButton = React.forwardRef<HTMLButtonElement, LoadingButtonProps>(
       <Button
         ref={ref}
         disabled={disabled || isLoading}
-        // A.18.72/A.18.74: leitor de tela precisa saber que o botao esta
-        // processando e nao travado; aria-busy + rotulo de carregando.
-        aria-busy={isLoading || undefined}
-        aria-label={isLoading ? (loadingText ?? (typeof children === 'string' ? children : undefined)) : undefined}
         className={cn("relative", className)}
         {...props}
       >
