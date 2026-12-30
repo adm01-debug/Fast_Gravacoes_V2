@@ -28,8 +28,12 @@ import {
   AlertTriangle,
   Package,
   Trash2,
-  Loader2
+  Loader2,
+  ScanEye
 } from 'lucide-react';
+import { FirstPieceModal } from '@/components/operator/FirstPieceModal';
+import { RoleGate } from '@/features/auth/hooks/useRBAC';
+import { usePrimeiraPeca } from '@/features/jobs/hooks/useFirstPieceApproval';
 
 // Campos que operadores podem atualizar (conforme RLS policy)
 
@@ -116,6 +120,12 @@ export function ProductionRegistrationModal({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
   const { isOnline, registerProductionOffline } = useOfflineSyncContext();
+
+  // FAST[17]: o registro de producao fecha a OS, e o banco recusa esse
+  // fechamento sem a primeira peca aprovada. A tela mostra o portao antes de o
+  // operador preencher tudo e levar um erro do banco no fim.
+  const [pecaOpen, setPecaOpen] = useState(false);
+  const { aprovada: pecaAprovada, vigente: pecaVigente, isLoading: carregandoPeca } = usePrimeiraPeca(job?.id);
 
   // Reset form when job changes
   const handleOpenChange = (open: boolean) => {
@@ -325,6 +335,53 @@ export function ProductionRegistrationModal({
           </DialogDescription>
         </DialogHeader>
 
+        <div className="rounded-lg border border-border/60 bg-muted/20 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-2 text-sm font-medium">
+              <ScanEye className="h-4 w-4 text-primary" />
+              Primeira peça
+            </span>
+            {carregandoPeca ? (
+              <Badge variant="outline">Verificando…</Badge>
+            ) : pecaAprovada ? (
+              <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
+                Aprovada
+              </Badge>
+            ) : pecaVigente ? (
+              <Badge variant="outline" className="bg-warning/10 text-warning border-warning/30">
+                Aguardando aprovação
+              </Badge>
+            ) : (
+              <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/30">
+                Não registrada
+              </Badge>
+            )}
+          </div>
+          {!carregandoPeca && !pecaAprovada && (
+            <>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {pecaVigente
+                  ? 'A coordenação precisa aprovar a peça registrada antes de finalizar a produção.'
+                  : 'Fotografe a primeira peça e envie para aprovação — sem isso a produção não fecha.'}
+              </p>
+              {!pecaVigente && (
+                <RoleGate roles={['operator', 'coordinator', 'manager']}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="mt-2"
+                    onClick={() => setPecaOpen(true)}
+                  >
+                    <ScanEye className="h-4 w-4 mr-2" />
+                    Registrar primeira peça
+                  </Button>
+                </RoleGate>
+              )}
+            </>
+          )}
+        </div>
+
         <ScrollArea className="max-h-[70vh] pr-4">
           <div className="space-y-6 py-4">
             {/* Job Info */}
@@ -523,7 +580,8 @@ export function ProductionRegistrationModal({
           <Button
             className="flex-1 bg-green-600 hover:bg-green-700"
             onClick={handleSave}
-            disabled={isSaving}
+            disabled={isSaving || (!carregandoPeca && !pecaAprovada)}
+            title={!carregandoPeca && !pecaAprovada ? 'A primeira peça precisa estar aprovada para finalizar' : undefined}
           >
             {isSaving ? (
               <>
@@ -539,6 +597,12 @@ export function ProductionRegistrationModal({
           </Button>
         </div>
       </DialogContent>
+
+      <FirstPieceModal
+        open={pecaOpen}
+        onOpenChange={setPecaOpen}
+        job={job ? { id: job.id, order_number: job.order_number, product: job.product } : null}
+      />
     </Dialog>
   );
 }
