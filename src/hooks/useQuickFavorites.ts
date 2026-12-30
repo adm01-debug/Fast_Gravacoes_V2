@@ -1,14 +1,9 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from '@/hooks/use-toast';
-import { createAppError } from '@/lib/errorHandling';
+import { showErrorToast, createAppError } from '@/lib/errorHandling';
 
 const FAVORITES_ERROR_CONTEXT = {
   fetch: { entity: 'user_favorites', operation: 'fetch' },
@@ -51,7 +46,7 @@ export function useQuickFavorites() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [hasMigrated, setHasMigrated] = useState(false);
-  const [isSyncing] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
 
   // Fetch favorites from database
   const { data: dbFavorites, isLoading, isFetched } = useQuery({
@@ -130,8 +125,7 @@ export function useQuickFavorites() {
                 }
               });
           }
-        } catch {
-          // Favoritos legados corrompidos no localStorage: ignora a migração.
+        } catch (e) {
         }
       }
     }
@@ -212,9 +206,6 @@ export function useQuickFavorites() {
     },
     onSuccess: (newFavorites) => {
       queryClient.setQueryData(['user-favorites', user?.id], newFavorites);
-    },
-    onError: () => {
-      toast({ title: 'Erro ao salvar favoritos', description: 'Não foi possível salvar seus atalhos.', variant: 'destructive' });
     },
   });
 
