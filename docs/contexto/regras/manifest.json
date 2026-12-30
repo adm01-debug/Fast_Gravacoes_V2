@@ -1,0 +1,24 @@
+{
+ "produtor": "ai-context-sync",
+ "versao": "1.3.2",
+ "perfil": "regras",
+ "gerado_em": "2026-11-26 14:33 UTC",
+ "commit": "12113e068b2ecc1caec63f10a1bd43b475ad434a",
+ "fonte": "código + banco real (snapshot) + manual/ (regras de negócio)",
+ "entrada": "07-REGRAS-DE-NEGOCIO.md",
+ "arquivos": [
+  "07-REGRAS-DE-NEGOCIO.md",
+  "10-ACESSO-E-SEGURANCA.md",
+  "11-GLOSSARIO-E-LACUNAS.md",
+  "context.json"
+ ],
+ "schema_real_em": "docs/contexto/supabase",
+ "fonte_schema": "snapshot",
+ "snapshot_gerado_em": "2026-11-26T14:22:48Z",
+ "erros": [],
+ "avisos": [
+  "`docs/qa/04-PLANO.md` ignorado: 616398 bytes > limite de 600000"
+ ],
+ "inconsistencias": 52,
+ "lacunas": 20
+}
