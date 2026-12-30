@@ -228,9 +228,9 @@ export function PackagingGeneralSettingsCard() {
                     <Badge key={tipo} variant="outline" className="gap-1 pr-1">
                       {tipo}
                       <Button
-                        size="icon-xs"
+                        size="icon"
                         variant="ghost"
-                        className="h-4 w-4"
+                        
                         aria-label={`Remover ${tipo}`}
                         disabled={!canManage}
                         onClick={() => removerTipo(tipo)}

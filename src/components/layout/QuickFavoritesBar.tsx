@@ -121,7 +121,7 @@ const SortableFavorite = memo(function SortableFavorite({
             variant="ghost"
             size="icon"
             className={cn(
-              'h-9 w-9 rounded-lg relative transition-all duration-500 cursor-grab active:cursor-grabbing',
+              'rounded-lg relative transition-all duration-500 cursor-grab active:cursor-grabbing',
               'hover:scale-110 active:scale-90',
               isActive && 'bg-primary/20 text-primary shadow-lg shadow-primary/10 border border-primary/20',
               !isActive && 'hover:bg-muted text-muted-foreground hover:text-foreground'
@@ -411,7 +411,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
         <PopoverTrigger asChild>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             aria-label="Editar favoritos"
             className="text-muted-foreground hover:text-foreground"
           >
@@ -421,7 +421,7 @@ export const QuickFavoritesBar = memo(function QuickFavoritesBar() {
         <PopoverContent align="end" className="w-72 p-3 bg-popover border-border">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="font-medium text-sm">Editar Favoritos</h4>
+              <h2 className="font-medium text-sm">Editar Favoritos</h2>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button
