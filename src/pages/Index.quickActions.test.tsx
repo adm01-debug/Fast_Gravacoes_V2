@@ -6,10 +6,12 @@ const dashboardState: Record<string, unknown> = {};
 
 vi.mock('react-router-dom', () => ({
   useNavigate: () => vi.fn(),
-  useLocation: () => ({ pathname: '/' }),
   Link: ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to}>{children}</a>,
 }));
 
+vi.mock('react-helmet-async', () => ({
+  Helmet: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (_key: string, fallback?: string) => fallback ?? _key }),
@@ -44,7 +46,7 @@ vi.mock('@/hooks/useSmartDelayAlerts', () => ({ useSmartDelayAlerts: vi.fn() }))
 
 vi.mock('@/components/activity/ActivityLog', () => ({
   ActivityLog: () => null,
-  useRecentActivity: () => ({ entries: [], isLoading: false }),
+  useActivityLog: () => ({ entries: [] }),
 }));
 
 vi.mock('@/components/dashboard/DraggableWidget', () => ({ DraggableWidget: () => null }));

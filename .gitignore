@@ -9,7 +9,6 @@ lerna-debug.log*
 
 node_modules
 dist
-*.tsbuildinfo
 dist-ssr
 *.local
 
@@ -46,11 +45,7 @@ playwright-report/
 test-results/
 
 # Local architecture graphs and Python tooling (never ship in Vite/public).
-# Graphify: só o relatório legível e o manifest vão para o Git (padrão do ecossistema).
-# graph.json/graph.html são regeneráveis: graphify update .
-graphify-out/*
-!graphify-out/GRAPH_REPORT.md
-!graphify-out/manifest.json
+graphify-out/
 graphify-local-out/
 .graphify-cache/
 .graphify_cache/
