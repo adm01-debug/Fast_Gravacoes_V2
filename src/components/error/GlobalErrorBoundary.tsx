@@ -2,7 +2,7 @@ import { Component, ErrorInfo, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
-import { createAppError } from '@/lib/errorHandling';
+import { registrarErroNoBanco, reportarErroDeBoundary } from './boundaryTelemetry';
 
 interface Props {
   children: ReactNode;
@@ -15,6 +15,7 @@ interface State {
 }
 
 export class GlobalErrorBoundary extends Component<Props, State> {
+  public static readonly displayName = 'GlobalErrorBoundary';
   public state: State = {
     hasError: false,
     error: null
@@ -25,14 +26,10 @@ export class GlobalErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    // Log using our standard error handling
-    const appError = createAppError(error, { errorInfo });
-    import('@/lib/logger').then(({ logger }) => {
-      logger.error('Critical UI Error captured by Boundary', {
-        error: appError,
-        componentStack: errorInfo.componentStack
-      });
-    });
+    // Etapa 210 + A.18b.38 — o envio ao monitoramento externo e a gravação em
+    // `error_logs` ficam no caminho único de telemetria de todos os limites.
+    reportarErroDeBoundary('global-error-boundary', error, errorInfo);
+    void registrarErroNoBanco('GlobalErrorBoundary', error, errorInfo);
   }
 
   private handleReset = () => {
@@ -100,7 +97,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
                   className="flex items-center gap-2 h-11 font-bold uppercase tracking-widest text-[10px] shadow-glow-primary"
                 >
                   <RefreshCw className="h-4 w-4" />
-                  Recarregar
+                  Tentar novamente
                 </Button>
               </div>
 
