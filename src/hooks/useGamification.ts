@@ -196,7 +196,7 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
       queryClient.invalidateQueries({ queryKey: ['operator-rankings'] });
       queryClient.invalidateQueries({ queryKey: ['operator-achievements'] });
     },
-    onError: () => {
+    onError: (error) => {
       toast.error('Erro ao calcular rankings');
     },
   });
