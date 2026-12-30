@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
+import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
@@ -61,10 +62,10 @@ export function TemplateForm({ formData, setFormData, techniques, isEditing, isP
         </div>
         <div className="space-y-2">
           <Label>Técnica (opcional)</Label>
-          <Select value={formData.technique_id} onValueChange={(v) => setFormData(prev => ({ ...prev, technique_id: v }))}>
+          <Select value={formData.technique_id || SELECT_SEM_OPCAO} onValueChange={(v) => setFormData(prev => ({ ...prev, technique_id: v === SELECT_SEM_OPCAO ? '' : v }))}>
             <SelectTrigger><SelectValue placeholder="Selecione a técnica" /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="">Nenhuma (Geral)</SelectItem>
+              <SelectItem value={SELECT_SEM_OPCAO}>Nenhuma (Geral)</SelectItem>
               {techniques?.map((t) => (<SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>))}
             </SelectContent>
           </Select>
