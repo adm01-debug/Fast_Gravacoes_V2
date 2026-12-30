@@ -18,7 +18,6 @@ import { compressImage } from '@/lib/imageCompression';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
 import { usePrimeiraPeca, useRegistrarPrimeiraPeca } from '@/features/jobs/hooks/useFirstPieceApproval';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 const MAX_FOTOS = 6;
 
@@ -88,16 +87,15 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
   };
 
   const removerFoto = async (foto: string) => {
-    if (
-      !(await confirm({
-        title: 'Excluir esta foto?',
-        description: 'A foto sai do servidor de forma permanente e não pode ser recuperada.',
-        confirmLabel: 'Excluir foto',
-        variant: 'destructive',
-      }))
-    ) {
-      return;
-    }
+    // A.18b.42/A.18b.43: mesma confirmacao da app usada no registro de producao.
+    const seguir = await confirm({
+      title: 'Excluir foto do servidor?',
+      description: 'A foto sera apagada permanentemente do servidor e desta primeira peca.',
+      confirmLabel: 'Excluir foto',
+      cancelLabel: 'Cancelar',
+      variant: 'destructive',
+    });
+    if (!seguir) return;
     setRemovendo(foto);
     try {
       await removeStoredFile(foto, 'production-photos');
@@ -191,6 +189,7 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
                         variant="ghost"
                         disabled={removendo === foto}
                         onClick={() => removerFoto(foto)}
+                        aria-label={`Remover foto ${indice + 1}`}
                       >
                         <Trash2 className="h-3.5 w-3.5 text-destructive" />
                       </Button>
