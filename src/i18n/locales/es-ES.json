@@ -171,8 +171,8 @@
       "rework": "Retrabajo",
       "buffer": "Buffer",
       "packaging": "Embalaje",
-      "waiting_art": "Esperando Arte",
-      "waiting_material": "Esperando Material"
+      "waiting_art": "Esperando arte",
+      "waiting_material": "Esperando material"
     },
     "lostPieces": "Piezas Perdidas",
     "producedQuantity": "Cantidad Producida",

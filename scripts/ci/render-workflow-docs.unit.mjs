@@ -46,10 +46,7 @@ test('todo workflow com bloco # docs: declara os quatro campos', () => {
   }
 });
 
-test('continuacao de valor tem indentacao maior que a do campo e nao vira nova chave', () => {
-  // O extrator concatena linhas `#   <mais de 2 espacos>` ao valor anterior. O que
-  // nao pode acontecer: continuacao com a MESMA indentacao do campo (viraria chave)
-  // nem linha que nao seja comentario no meio do bloco.
+test('cada campo do bloco cabe em UMA linha (o extrator para na primeira continuação)', () => {
   for (const arquivo of fs.readdirSync(DIR_WF).filter((f) => f.endsWith('.yml'))) {
     const linhas = fs.readFileSync(path.join(DIR_WF, arquivo), 'utf8').split('\n');
     let dentro = false;
@@ -58,13 +55,10 @@ test('continuacao de valor tem indentacao maior que a do campo e nao vira nova c
       if (!dentro) continue;
       if (/^#\s*$/.test(linha)) continue;
       if (!linha.startsWith('#')) break;
-      // Ou e um campo (`#   chave: valor`), ou e continuacao com indentacao >= 4
-      // (o campo usa exatamente 3 espacos: `#` + 3).
-      const ehCampo = /^#\s{1,3}(-\s+)?[^:\s][^:]*:\s*\S/.test(linha);
-      const ehContinuacao = /^#\s{4,}\S/.test(linha);
-      assert.ok(
-        ehCampo || ehContinuacao,
-        `${arquivo}: linha ambigua no bloco (indentacao de campo sem 'chave:'):\n${linha}`,
+      assert.match(
+        linha,
+        /^#\s+(-\s+)?[^:]+:\s*\S/,
+        `${arquivo}: linha de continuação no bloco encerra o extrator — junte numa linha só:\n${linha}`,
       );
     }
   }

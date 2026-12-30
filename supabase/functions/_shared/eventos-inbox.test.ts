@@ -1,9 +1,10 @@
-// Nome `index.test.ts` porque o CI roda `supabase/functions/*/index.test.ts`.
+// Teste da function `eventos-inbox`. Mora aqui, e nao na pasta dela, porque a pasta e copia do
+// kit promo-tarefas e a trava reprova arquivo a mais; o CI roda `_shared/*.test.ts`.
 // Importar `index.ts` subiria o `serve()`; o alvo aqui e o handler compartilhado
 // com os mesmos optos que o index monta.
 import { deepStrictEqual as assertEquals, strictEqual as assertStrict } from "node:assert";
-import { criarHandlerRecebedor, type CaixaDeEntrada } from "../_shared/promo-tarefas/eventos.ts";
-import { cabecalhosAssinados } from "../_shared/promo-tarefas/assinatura.ts";
+import { criarHandlerRecebedor, type CaixaDeEntrada } from "./promo-tarefas/eventos.ts";
+import { cabecalhosAssinados } from "./promo-tarefas/assinatura.ts";
 
 const SEGREDO = "segredo-do-teste";
 const EVENTO = {
@@ -76,11 +77,13 @@ Deno.test("recebedor: sem nenhum segredo configurado recusa em vez de abrir", as
   assertEquals(recebidos.length, 0);
 });
 
-Deno.test("recebedor: envelope fora do contrato responde 400 com o codigo", async () => {
+Deno.test("recebedor: envelope fora do contrato responde 422 com o codigo e o campo", async () => {
   const { handler, recebidos } = handlerCom();
   const resposta = await handler(await postAssinado({ ...EVENTO, tipo: "sem_ponto" }));
-  assertStrict(resposta.status, 400);
-  assertEquals(await resposta.json(), { erro: "tipo_invalido" });
+  assertStrict(resposta.status, 422);
+  const corpo = await resposta.json();
+  assertStrict(corpo.erro, "tipo_invalido");
+  assertStrict(corpo.campos[0].campo, "tipo");
   assertEquals(recebidos.length, 0);
 });
 

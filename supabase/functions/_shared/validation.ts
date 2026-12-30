@@ -59,10 +59,7 @@ export const approvePasswordResetSchema = z.object({
 export type ApprovePasswordResetPayload = z.infer<typeof approvePasswordResetSchema>;
 
 export const lockoutRequestSchema = z.object({
-  // A.15.41: action=check aceita e-mail vazio como gate pre-OAuth (Google),
-  // onde ainda nao existe e-mail — so IP, allowlist global e geo sao avaliados.
-  // record_success/record_server_failure continuam exigindo e-mail valido.
-  email: z.union([z.string().email("E-mail inválido"), z.literal("")]),
+  email: z.string().email("E-mail inválido"),
   // `record_failure` saiu na etapa 058: era o navegador contando a falha de
   // senha sem provar que tentou, e qualquer um podia travar a conta alheia.
   // Quem conta agora e o gancho de autenticacao do Supabase
@@ -232,6 +229,18 @@ export type AdminResetMfaPayload = z.infer<typeof adminResetMfaSchema>;
  */
 export const autoPromoteJobsSchema = z.object({
   techniqueId: z.string().trim().min(1, 'techniqueId invalido').max(120).optional(),
+  /**
+   * AT.50: `app_private.enfileirar_cron` carimba o nome da funcao no CORPO do
+   * pedido (`body := jsonb_build_object('_cron_funcao', ...)`, ver
+   * 20261205141000_r8_cron_http_failure.sql:39-40), e a migration
+   * 20261219220000_at50 converte toda rotina com `net.http_post` para ela.
+   * Este e o unico schema `.strict()` do arquivo, entao era o unico endpoint
+   * que recusava o carimbo: sem declarar o campo, a rotina de fallback passa a
+   * receber 400 a cada 5 minutos e a fila de trabalhos para de rebalancear.
+   * Declarado aqui em vez de afrouxar o `.strict()`, que segue recusando
+   * qualquer outra chave (ex.: `technique_id`, nome errado).
+   */
+  _cron_funcao: z.string().trim().max(120).optional(),
 }).strict();
 
 export type AutoPromoteJobsPayload = z.infer<typeof autoPromoteJobsSchema>;
@@ -575,6 +584,78 @@ export const cspReportSchema = z.object({
 });
 
 export type CspReportPayload = z.infer<typeof cspReportSchema>;
+
+/**
+ * `technical-assistant` — o chat do assistente técnico.
+ *
+ * Os limites são os mesmos que o handler já aplicava à mão
+ * (`technical-assistant/index.ts:429-431`): 40 mensagens, 8.000 caracteres por
+ * mensagem e 20.000 no conhecimento extra. O que muda é a FORMA da recusa, que
+ * agora sai no formato único com o campo apontado, e o fato de a regra virar
+ * testável fora do handler.
+ *
+ * `role` é checado aqui de novo, embora `normalizarMensagens` já descarte o que
+ * não é `user`/`assistant`: um corpo só com `role: "system"` passava pelos `if`
+ * antigos e só era recusado depois, pela conferência de "ao menos um user".
+ * Recusar no schema dá ao cliente o campo exato (`messages[0].role`).
+ */
+export const TECHNICAL_ASSISTANT_MAX_MESSAGES = 40;
+export const TECHNICAL_ASSISTANT_MAX_MESSAGE_CHARS = 8000;
+export const TECHNICAL_ASSISTANT_MAX_CUSTOM_KNOWLEDGE_CHARS = 20000;
+
+export const technicalAssistantSchema = z
+  .object({
+    messages: z
+      .array(
+        z.object({
+          role: z.enum(['user', 'assistant']),
+          content: z.string().max(TECHNICAL_ASSISTANT_MAX_MESSAGE_CHARS),
+        }),
+      )
+      .min(1)
+      .max(TECHNICAL_ASSISTANT_MAX_MESSAGES),
+    customKnowledge: z.string().max(TECHNICAL_ASSISTANT_MAX_CUSTOM_KNOWLEDGE_CHARS).optional(),
+    modo: z.enum(['diagnostico']).optional(),
+  })
+  .superRefine((valor, ctx) => {
+    // Uma conversa só de `assistant` não é pergunta nenhuma: o modelo seria
+    // chamado para continuar a própria fala. O handler já recusava isso, depois.
+    // `length > 0`: com o array vazio o `min(1)` já falou, e um `custom` por
+    // cima trocaria a mensagem da v1 ("non-empty array") pela de "ao menos um
+    // user" — o cliente leria a causa errada.
+    if (valor.messages.length > 0 && !valor.messages.some((m) => m.role === 'user')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['messages'],
+        message: "'messages' must contain at least one user message",
+      });
+    }
+  });
+
+export type TechnicalAssistantPayload = z.infer<typeof technicalAssistantSchema>;
+
+/** Mensagens da v1, campo a campo, como o handler as devolvia. */
+export function mensagemLegadaTechnicalAssistant(campos: readonly CampoInvalido[]): string {
+  const porCampo = (f: string) => campos.find((c) => c.field === f);
+  const mensagens = porCampo('messages');
+  if (mensagens) {
+    if (mensagens.code === 'too_big') {
+      return `'messages' must contain at most ${TECHNICAL_ASSISTANT_MAX_MESSAGES} entries`;
+    }
+    if (mensagens.code === 'custom') return "'messages' must contain at least one user message";
+    return "'messages' must be a non-empty array";
+  }
+  if (campos.some((c) => c.field.startsWith('messages['))) {
+    // Item com `content` grande demais ou `role` que o cliente não pode mandar.
+    return campos.some((c) => c.code === 'too_big')
+      ? `Each message must be at most ${TECHNICAL_ASSISTANT_MAX_MESSAGE_CHARS} characters`
+      : "'messages' must be a non-empty array";
+  }
+  if (porCampo('customKnowledge')) {
+    return `'customKnowledge' must be at most ${TECHNICAL_ASSISTANT_MAX_CUSTOM_KNOWLEDGE_CHARS} characters`;
+  }
+  return "'messages' must be a non-empty array";
+}
 
 // --- Helper de validação (antigo `_shared/validate.ts`) ------------------
 // Fonte única de validação das Edge Functions: os schemas e o `parseOrError`
