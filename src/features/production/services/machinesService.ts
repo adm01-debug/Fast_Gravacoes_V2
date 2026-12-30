@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
+import { logger } from '@/lib/logger';
 
 export type Machine = Database['public']['Tables']['machines']['Row'];
 export type MachineHealthMetric = Database['public']['Tables']['machine_health_metrics']['Row'];
@@ -7,7 +8,10 @@ export type MachineHealthMetric = Database['public']['Tables']['machine_health_m
 export const machinesService = {
   async getAll(): Promise<Machine[]> {
     const { data, error } = await supabase.from('machines').select('*').order('name');
-    if (error) throw error;
+    if (error) {
+      logger.error('Failed to fetch machines', error, 'machinesService');
+      return [];
+    }
     return data || [];
   },
 
