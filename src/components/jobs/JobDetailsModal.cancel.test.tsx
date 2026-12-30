@@ -29,14 +29,12 @@ vi.mock('@/features/admin/components/audit/AuditEntryCard', () => ({ AuditEntryC
 vi.mock('@/features/admin/components/audit/HistoryPeriodFilter', () => ({ HistoryPeriodFilter: () => null }));
 vi.mock('@/contexts/ConfirmationContext', () => ({ useConfirmation: () => ({ confirm: confirmMock }) }));
 vi.mock('@/components/qrcode/JobQRCode', () => ({ JobQRCode: () => null }));
-vi.mock('@/components/production/ProductionPhotos', () => ({ ProductionPhotos: () => null }));
+vi.mock('@/components/production/ProductionPhotos', () => ({ ProductionPhotos: () => null, PhotosCountBadge: () => null }));
 
 vi.mock('./JobCostsTab', () => ({ JobCostsTab: () => null }));
 vi.mock('./JobTraceabilityTab', () => ({ JobTraceabilityTab: () => null }));
-vi.mock('./JobStatusAuditLegacy', () => ({ JobStatusAuditLegacy: () => null }));
 vi.mock('./JobQualityTab', () => ({ JobQualityTab: () => null }));
 vi.mock('./JobInstructionsTab', () => ({ JobInstructionsTab: () => null }));
-vi.mock('./JobTechnicalSheetLink', () => ({ JobTechnicalSheetLink: () => null }));
 vi.mock('./JobInfoGrid', () => ({ JobInfoGrid: () => null }));
 vi.mock('./JobLossesTab', () => ({ JobLossesTab: () => null }));
 

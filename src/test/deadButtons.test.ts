@@ -35,18 +35,6 @@ const ARQUIVOS_VARRIDOS = [
 ];
 
 /**
- * Comentarios citam rotulos removidos ("era um `<Button>` sem acao"), entao a
- * varredura ignora comentario — mantendo as quebras de linha para o numero da
- * linha apontado continuar sendo o do arquivo real.
- */
-function semComentario(src: string): string {
-  return src
-    .replace(/\{\/\*[\s\S]*?\*\/\}/g, (m) => m.replace(/[^\n]/g, ''))
-    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ''))
-    .replace(/^[ \t]*\/\/.*$/gm, '');
-}
-
-/**
  * Extrai a tag de abertura completa de cada <Button>/<button> do arquivo,
  * respeitando strings e chaves do JSX (um `>` dentro de `{() => x}` ou de uma
  * string nao encerra a tag).
@@ -66,22 +54,10 @@ function tagsDeAbertura(src: string): Array<{ tag: string; linha: number }> {
         if (c === citacao && src[i - 1] !== '\\') citacao = null;
         continue;
       }
-      if (c === '"' || c === "'" || c === '`') {
-        citacao = c;
-        continue;
-      }
-      if (c === '{') {
-        profundidade++;
-        continue;
-      }
-      if (c === '}') {
-        profundidade--;
-        continue;
-      }
-      if (profundidade === 0 && c === '>') {
-        fim = i;
-        break;
-      }
+      if (c === '"' || c === "'" || c === '`') { citacao = c; continue; }
+      if (c === '{') { profundidade++; continue; }
+      if (c === '}') { profundidade--; continue; }
+      if (profundidade === 0 && c === '>') { fim = i; break; }
     }
     if (fim < 0) continue;
     encontradas.push({
@@ -124,34 +100,37 @@ function temPaiQueLigaOclique(src: string, posicaoDaTag: number): boolean {
   return false;
 }
 
-describe('etapa 084 — botoes habilitados sem acao', () => {
-  it.each(ARQUIVOS_VARRIDOS)(
-    '%s nao tem botao habilitado sem acao',
-    (arquivo) => {
-      const src = semComentario(readFileSync(path.join(root, arquivo), 'utf8'));
-      const mortos = tagsDeAbertura(src)
-        .filter(({ tag }) => !prometeEcumpre(tag) && !estaDesabilitado(tag))
-        .filter(({ tag }) => !temPaiQueLigaOclique(src, src.indexOf(tag)))
-        .map(
-          ({ tag, linha }) =>
-            `${arquivo}:${linha} -> ${tag.replace(/\s+/g, ' ').slice(0, 120)}`
-        );
+/**
+ * Remove comentarios (de linha e de bloco, incluindo os do JSX)
+ * preservando as quebras
+ * de linha, para que a linha apontada no erro continue sendo a real. Sem isto,
+ * um comentario que cita <button> conta como botao vivo.
+ */
+function semComentario(src: string): string {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, (bloco) => bloco.replace(/[^\n]/g, ' '))
+    .replace(/^\s*\/\/.*$/gm, (linha) => ' '.repeat(linha.length));
+}
 
-      expect(mortos).toEqual([]);
-    }
-  );
+describe('etapa 084 — botoes habilitados sem acao', () => {
+  it.each(ARQUIVOS_VARRIDOS)('%s nao tem botao habilitado sem acao', (arquivo) => {
+    const src = semComentario(readFileSync(path.join(root, arquivo), 'utf8'));
+    const mortos = tagsDeAbertura(src)
+      .filter(({ tag }) => !prometeEcumpre(tag) && !estaDesabilitado(tag))
+      .filter(({ tag }) => !temPaiQueLigaOclique(src, src.indexOf(tag)))
+      .map(({ tag, linha }) => `${arquivo}:${linha} -> ${tag.replace(/\s+/g, ' ').slice(0, 120)}`);
+
+    expect(mortos).toEqual([]);
+  });
 
   it('o botao "Copiar Tudo" do assistente tecnico ficou ligado numa acao real', () => {
-    const src = readFileSync(
-      path.join(root, 'src/components/technical-assistant/ChatArea.tsx'),
-      'utf8'
-    );
+    const src = readFileSync(path.join(root, 'src/components/technical-assistant/ChatArea.tsx'), 'utf8');
     // nao basta ter onClick: o handler precisa mexer na conversa de verdade
     expect(src).toContain('onClick={handleCopyAll}');
-    expect(src).toMatch(/const handleCopyAll = useCallback\([\s\S]*messages/);
-    expect(src).toMatch(
-      /const handleCopyAll = useCallback\([\s\S]*navigator\.clipboard\.writeText\(/
-    );
+    // O handler pode ser function ou useCallback; o que importa e que ele
+    // mande o texto montado para o clipboard.
+    expect(src).toMatch(/navigator\.clipboard\.writeText\(conversationPlainText\(\)\)/);
+    expect(src).toContain('.map((m) =>');
     // e nao pode ser handler vazio nem console.log
     expect(src).not.toMatch(/onClick=\{\(\)\s*=>\s*\{?\s*\}?\}/);
     expect(src).not.toMatch(/onClick=\{\(\)\s*=>\s*console\.log/);

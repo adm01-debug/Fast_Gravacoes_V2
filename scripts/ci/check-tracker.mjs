@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 export const TRACKER_PATH = 'docs/qa/05-PROGRESSO.md';
 const MARCADOR = /^(<{7} |={7}$|>{7} )/;
-const ETAPA = /^- \[[ x~]\] (\d+) /;
+const ETAPA = /^- \[[ x~A]\] (\d+) /;
 const SECAO = /^## (.+?) \((\d+) etapas?[^)]*\)/;
 const APONTA_PARA_CANONICA = /ver a linha can[oô]nica|segunda linha da mesma etapa/;
 

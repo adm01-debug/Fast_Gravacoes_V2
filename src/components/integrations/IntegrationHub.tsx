@@ -1,3 +1,4 @@
+import { useErpApiKeys } from "@/features/admin/hooks/useErpApiKeys";
 import * as React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -5,16 +6,15 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import {
   Plug,
-  RefreshCw,
   Settings,
   CheckCircle2,
   XCircle,
-  AlertTriangle,
-  ExternalLink
+  AlertTriangle
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Bitrix24SyncPanel } from "./Bitrix24SyncPanel";
+import { WebhooksPanel } from "./WebhooksPanel";
+import { SyncSchedulePanel } from "./SyncSchedulePanel";
 
 interface Integration {
   id: string;
@@ -26,7 +26,7 @@ interface Integration {
   lastSync?: Date;
 }
 
-const integrations: Integration[] = [
+const integracoesBase: Integration[] = [
   {
     id: "bitrix24",
     name: "Bitrix24",
@@ -35,19 +35,36 @@ const integrations: Integration[] = [
     status: "disconnected",
     enabled: false,
   },
-  {
-    id: "erp",
-    name: "ERP API",
-    description: "Integração com sistema ERP via API REST",
-    icon: <Settings className="h-5 w-5" />,
-    status: "connected",
-    enabled: true,
-    lastSync: new Date(),
-  },
 ];
 
 export default function IntegrationHub() {
   const [showBitrix24, setShowBitrix24] = React.useState(false);
+  // Antes o card "ERP API" era constante: dizia "Conectado" mesmo sem nenhuma
+  // chave emitida. Agora reflete a tabela public.erp_api_keys.
+  const { keys, ativas, isLoading: carregandoChaves } = useErpApiKeys();
+  const ultimaChaveUsada = React.useMemo(
+    () => keys
+      .map((chave) => chave.last_used_at)
+      .filter((valor): valor is string => Boolean(valor))
+      .sort()
+      .at(-1),
+    [keys],
+  );
+
+  const integrations: Integration[] = React.useMemo(() => [
+    ...integracoesBase,
+    {
+      id: "erp",
+      name: "ERP API",
+      description: ativas > 0
+        ? `${ativas} chave${ativas === 1 ? "" : "s"} ativa${ativas === 1 ? "" : "s"}`
+        : "Nenhuma chave ativa emitida",
+      icon: <Settings className="h-5 w-5" />,
+      status: ativas > 0 ? "connected" : "disconnected",
+      enabled: ativas > 0,
+      lastSync: ultimaChaveUsada ? new Date(ultimaChaveUsada) : undefined,
+    },
+  ], [ativas, ultimaChaveUsada]);
 
   const statusConfig = {
     connected: { label: "Conectado", color: "text-green-500", icon: CheckCircle2 },
@@ -80,6 +97,7 @@ export default function IntegrationHub() {
       <div className="grid gap-4 md:grid-cols-2">
         {integrations.map((integration) => {
           const status = statusConfig[integration.status];
+          const carregando = integration.id === "erp" && carregandoChaves;
 
           return (
             <Card key={integration.id}>
@@ -99,14 +117,21 @@ export default function IntegrationHub() {
                       </CardDescription>
                     </div>
                   </div>
-                  <Switch checked={integration.enabled} />
+                  <Switch
+                    checked={integration.enabled}
+                    disabled
+                    aria-label={`${integration.name}: ${integration.enabled ? "ativo" : "inativo"}`}
+                    title={integration.id === "erp"
+                      ? "A conexão é definida pelas chaves em Administração › API ERP"
+                      : "A conexão é configurada na tela do próprio canal"}
+                  />
                 </div>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center justify-between">
-                  <div className={cn("flex items-center gap-2 text-sm", status.color)}>
+                  <div className={cn("flex items-center gap-2 text-sm", carregando ? "text-muted-foreground" : status.color)}>
                     <status.icon className="h-4 w-4" />
-                    <span>{status.label}</span>
+                    <span>{carregando ? "Verificando..." : status.label}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     {integration.id === "bitrix24" && (
@@ -132,63 +157,8 @@ export default function IntegrationHub() {
         })}
       </div>
 
-      {/* Available integrations */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Integrações Disponíveis</CardTitle>
-          <CardDescription>
-            Configure novas integrações para expandir as funcionalidades
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {/* Webhooks: ESTA entregue. A edge function `webhook-handler` recebe,
-              valida a assinatura HMAC e grava em webhook_logs; a tela de
-              registros e chaves vive em /master-api (MasterAPIPage). O rotulo
-              "Em breve" prometia o que ja existia. */}
-          <div className="flex items-center justify-between p-3 border rounded-lg">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-muted">
-                <ExternalLink className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="font-medium text-sm">Webhooks</p>
-                <p className="text-xs text-muted-foreground">
-                  O ERP/CRM envia para a função <code>webhook-handler</code>, que valida a
-                  assinatura e registra cada entrega
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge className="bg-green-500/15 text-green-600 hover:bg-green-500/15">Disponível</Badge>
-              <Button asChild variant="outline" size="sm">
-                <Link to="/master-api">Chaves e registros</Link>
-              </Button>
-            </div>
-          </div>
-          {/* Sincronizacao automatica: NAO esta entregue, e o rotulo nao promete
-              data. Medido em 09/12/2026 na coleta do banco vivo
-              (docs/contexto/supabase/cron.md, branch `contexto`): nenhum dos 30
-              jobs de pg_cron chama `bitrix24-sync` nem `erp-api`. O sync do
-              Bitrix24 roda por acao do usuario (useBitrix24Sync) e no push da OS
-              (jobsService.ts:291). Quem decide agendar e o dono: e cron no banco,
-              nao codigo de tela. */}
-          <div className="flex items-center justify-between p-3 border rounded-lg">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-muted">
-                <RefreshCw className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="font-medium text-sm">Sincronização Automática</p>
-                <p className="text-xs text-muted-foreground">
-                  Hoje o sync com o Bitrix24 é manual (botão “Configurar” acima) e também sai
-                  junto com a O.S.; não há agendamento no banco
-                </p>
-              </div>
-            </div>
-            <Badge variant="outline" className="text-muted-foreground">Não configurado</Badge>
-          </div>
-        </CardContent>
-      </Card>
+      <WebhooksPanel />
+      <SyncSchedulePanel />
     </div>
   );
 }
