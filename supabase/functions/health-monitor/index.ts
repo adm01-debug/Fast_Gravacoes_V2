@@ -4,17 +4,12 @@
 //
 // Schedule via pg_cron every 5 minutes. Secure via CRON_SECRET header.
 
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId } from "../_shared/logger.ts";
-import { requireCronSecret } from "../_shared/cronAuth.ts";
-import type { SupabaseClient } from "npm:@supabase/supabase-js@2.119.0";
-import { toCheckStatus } from "../_shared/checkStatus.ts";
 
 interface HealthResponse {
-  // O health-check responde healthy/degraded/unhealthy; chamadas antigas
-  // usavam pass/warn/fail. A conversao fica em _shared/checkStatus.ts.
-  status: string;
+  status: "pass" | "warn" | "fail";
   checks?: Record<string, { status: string; observedValue?: unknown; output?: string }>;
 }
 
@@ -52,37 +47,7 @@ async function forwardToSentry(dsn: string, payload: HealthResponse, requestId: 
   }
 }
 
-/**
- * Auditoria da degradação. Separada do handler para ser exercitada por teste
- * com um client dublê: é o ponto em que o monitor já gravou em colunas
- * inexistentes sem que nada reprovasse (etapa 213).
- */
-export async function auditDegradation(
-  supabase: SupabaseClient,
-  entrada: { status: string; health: HealthResponse | null; latencyMs: number; requestId: string },
-): Promise<{ error: { message: string } | null }> {
-  const { status, health, latencyMs, requestId } = entrada;
-  // security_events nao possui description/metadata: as colunas reais sao
-  // severity (NOT NULL) e details. O insert anterior passava colunas
-  // inexistentes e a degradacao nunca era auditada.
-  const { error } = await supabase.from("security_events").insert({
-    event_type: "HEALTH_DEGRADED",
-    // severidade no vocabulario aceito por `SecurityEventsLog` (high/medium seriam
-    // renderizados como "info" e sem toast)
-    severity: status === "fail" ? "error" : "warning",
-    details: {
-      source: "health-monitor",
-      status,
-      latency_ms: latencyMs,
-      checks: health?.checks ?? {},
-      request_id: requestId,
-    },
-  });
-  return { error: error ?? null };
-}
-
-// `import.meta.main` evita abrir o listener quando o módulo é importado por teste.
-if (import.meta.main) Deno.serve(async (req) => {
+Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
@@ -90,12 +55,11 @@ if (import.meta.main) Deno.serve(async (req) => {
   const log = createLogger({ fn: "health-monitor", requestId });
   const corsHeaders = { ...getCorsHeaders(req), "Content-Type": "application/json" };
 
-  // Cron auth — fail closed: sem CRON_SECRET configurado ninguém passa
-  // (as irmãs usam o mesmo requireCronSecret; a versão inline era fail-open).
-  const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders });
-  if (unauthorized) {
+  // Cron auth
+  const cronSecret = Deno.env.get("CRON_SECRET");
+  if (cronSecret && req.headers.get("x-cron-secret") !== cronSecret) {
     log.warn("unauthorized_cron_call");
-    return unauthorized;
+    return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: corsHeaders });
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
@@ -103,9 +67,9 @@ if (import.meta.main) Deno.serve(async (req) => {
   const supabase = createClient(supabaseUrl, serviceRoleKey);
 
   // Poll internal health-check
-  let health: HealthResponse | null;
+  let health: HealthResponse | null = null;
   const startedAt = Date.now();
-  let latencyMs: number;
+  let latencyMs = 0;
   try {
     const res = await fetch(`${supabaseUrl}/functions/v1/health-check`, {
       headers: { Authorization: `Bearer ${serviceRoleKey}` },
@@ -117,7 +81,7 @@ if (import.meta.main) Deno.serve(async (req) => {
     return new Response(JSON.stringify({ ok: false, error: "health fetch failed" }), { status: 502, headers: corsHeaders });
   }
 
-  const status = toCheckStatus(health?.status);
+  const status = health?.status ?? "fail";
   log.info("health_polled", { status, latencyMs });
 
   // Persistir a coleta para alimentar o resumo consolidado de /status.
@@ -133,22 +97,17 @@ if (import.meta.main) Deno.serve(async (req) => {
   }
 
   if (status !== "pass") {
-    const { error: auditError } = await auditDegradation(supabase, {
-      status,
-      health,
-      latencyMs,
-      requestId,
+    // Audit in security_events
+    await supabase.from("security_events").insert({
+      event_type: "HEALTH_DEGRADED",
+      description: `Edge functions health = ${status}`,
+      metadata: { checks: health?.checks ?? {}, requestId },
     });
-    if (auditError) {
-      // Antes o retorno do insert era descartado: a degradacao ficava sem
-      // registro e a resposta continuava dizendo "ok".
-      log.error("health_audit_failed", { error: auditError.message });
-    }
 
     // Forward to Sentry if DSN configured
     const dsn = Deno.env.get("SENTRY_DSN");
     if (dsn) {
-      await forwardToSentry(dsn, { ...(health as HealthResponse), status }, requestId);
+      await forwardToSentry(dsn, health as HealthResponse, requestId);
     }
   }
 
