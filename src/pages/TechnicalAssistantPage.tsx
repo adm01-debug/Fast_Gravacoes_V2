@@ -19,6 +19,11 @@ import { TechnicalTelemetryPanel } from "@/components/technical-assistant/Techni
 import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
+import { createSseDataReader } from "@/lib/sseDataReader";
+import { exportConversationPdf, nomeDoArquivoRelatorioSPC } from "@/lib/assistantReportPdf";
+import type { DocumentoAnalisado } from "@/components/technical-assistant/lerDocumento";
+import { OfflineOverlay, useNetworkStatus } from "@/hooks/useNetworkStatus";
+import { useSaudeAssistente } from "@/hooks/useSaudeAssistente";
 
 const techniqueSuggestions = [
   { label: "Fiber Laser", icon: Zap, question: "Quais são os parâmetros ideais para gravar aço inox com Fiber Laser?" },
@@ -82,49 +87,68 @@ const TechnicalAssistantPage = () => {
     catch { toast.error("Erro ao atualizar título"); }
   };
 
-  const streamChat = async (userMessages: { role: string; content: string }[]) => {
+  // A.11.29: `customKnowledge` e' o canal de contexto extra da função
+  // (até 20 mil caracteres) e estava sem uso. O documento anexado manda
+  // por ali; o texto da conversa continua igual.
+  const streamChat = async (
+    userMessages: { role: string; content: string }[],
+    documento?: DocumentoAnalisado | null,
+    diagnostico?: boolean,
+  ) => {
     const resp = await edgeFunctionFetch("technical-assistant", {
       method: "POST",
-      body: JSON.stringify({ messages: userMessages }),
+      body: JSON.stringify({
+        messages: userMessages,
+        ...(documento
+          ? { customKnowledge: `DOCUMENTO ANEXADO: ${documento.nome}\n\n${documento.conteudo}` }
+          : {}),
+        // A.11.31: o toggle "Diagnostic Mode" so trocava className. Agora ele
+        // chega a funcao e muda o roteiro da resposta.
+        ...(diagnostico ? { modo: 'diagnostico' } : {}),
+      }),
     });
-    if (!resp.ok || !resp.body) throw new Error("Falha ao conectar com o assistente");
+    if (!resp.ok || !resp.body) {
+      // A.11.47: a mensagem da edge ("sem provedor de IA") se perdia atras de
+      // um texto generico. Propaga o que a funcao disse, sem vazar detalhe tecnico.
+      const corpo = (await resp.json().catch(() => ({}))) as { error?: string };
+      throw new Error(corpo.error || "Falha ao conectar com o assistente");
+    }
 
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
     let assistantContent = "";
 
+    // N44: so eventos SSE completos chegam ao parse (ver sseDataReader).
+    const aplicarEvento = (jsonStr: string) => {
+      try {
+        const parsed = JSON.parse(jsonStr);
+        const content = parsed.choices?.[0]?.delta?.content;
+        if (!content) return;
+        assistantContent += content;
+        setLocalMessages(prev => {
+          const last = prev[prev.length - 1];
+          if (last?.role === "assistant" && last.id.startsWith('temp-')) {
+            return [...prev.slice(0, -1), { ...last, content: assistantContent }];
+          }
+          return [...prev, { id: 'temp-assistant-' + Date.now(), conversation_id: selectedConversationId ?? '', role: "assistant", content: assistantContent, created_at: new Date().toISOString() }];
+        });
+      } catch {
+        // Evento malformado do provedor: ignora so ele, sem derrubar o stream.
+      }
+    };
+    const leitorSse = createSseDataReader(aplicarEvento);
+
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      const chunk = decoder.decode(value, { stream: true });
-      const lines = chunk.split('\n');
-      
-      for (const line of lines) {
-        if (line.startsWith('data: ')) {
-          const jsonStr = line.slice(6).trim();
-          if (jsonStr === '[DONE]') break;
-          try {
-            const parsed = JSON.parse(jsonStr);
-            const content = parsed.choices?.[0]?.delta?.content;
-            if (content) {
-              assistantContent += content;
-              setLocalMessages(prev => {
-                const last = prev[prev.length - 1];
-                if (last?.role === "assistant" && last.id.startsWith('temp-')) {
-                  return [...prev.slice(0, -1), { ...last, content: assistantContent }];
-                }
-                return [...prev, { id: 'temp-assistant-' + Date.now(), conversation_id: selectedConversationId ?? '', role: "assistant", content: assistantContent, created_at: new Date().toISOString() }];
-              });
-            }
-          } catch (e) { /* Ignore partial JSON */ }
-        }
-      }
+      leitorSse.push(decoder.decode(value, { stream: true }));
     }
+    leitorSse.flush();
     return assistantContent;
   };
 
-  const sendMessage = async (text?: string) => {
-    const messageText = text || input.trim();
+  const sendMessage = async (text?: string, documento?: DocumentoAnalisado | null, diagnostico?: boolean) => {
+    const messageText = text || input.trim() || (documento ? `Analise o documento anexado: ${documento.nome}` : '');
     if (!messageText || !selectedConversationId) return;
     
     if (localMessages.length === 0) {
@@ -146,24 +170,82 @@ const TechnicalAssistantPage = () => {
     
     try {
       await addMessage.mutateAsync({ role: "user", content: messageText });
-      const assistantResponse = await streamChat([...localMessages, userMsg].map(m => ({ role: m.role, content: m.content })));
+      const assistantResponse = await streamChat(
+        [...localMessages, userMsg].map(m => ({ role: m.role, content: m.content })),
+        documento,
+        diagnostico,
+      );
       await addMessage.mutateAsync({ role: "assistant", content: assistantResponse });
-    } catch (error) {
-      toast.error("Erro no processamento");
+    } catch (erro) {
+      // A.11.47: o catch engolia a causa e mostrava "Erro no processamento",
+      // entao "sem chave do provedor" nao chegava ao usuario nem ao suporte.
+      const detalhe = erro instanceof Error ? erro.message : "";
+      toast.error(
+        detalhe.includes("IA")
+          ? detalhe
+          : "Erro no processamento. O assistente pode estar sem resposta; tente novamente em instantes.",
+      );
     } finally { 
       setIsStreaming(false); 
     }
   };
 
+  const { isOnline } = useNetworkStatus();
+  // A.11.47/A.11.48: status do assistente vem do health real da edge, nao do
+  // simples fato de o navegador ter rede.
+  const { saude: saudeAssistente } = useSaudeAssistente();
+  const assistenteOk = saudeAssistente === 'operacional';
+  const iaSemProvedor = saudeAssistente === 'sem-provedor';
+  const iaInstavel = saudeAssistente === 'indisponivel';
+  const rotuloStatusAssistente = !isOnline
+    ? "Status: Offline"
+    : assistenteOk
+      ? "Status: Online"
+      : "Status: Verificando";
+  // Placa ao lado do status: sem rede, a IA nao responde hoje e o usuario
+  // precisa saber que a falha e o servidor, nao a consulta que ele digitou.
+  const placaAssistente = !isOnline
+    ? "IA Indisponível"
+    : iaSemProvedor || iaInstavel
+      ? "Status: Instável"
+      : null;
+  const variantePlaca = !isOnline ? 'destructive' as const : iaInstavel ? 'destructive' as const : 'secondary' as const;
+  const detalheStatusAssistente = !isOnline
+    ? "Sem conexão com o servidor"
+    : saudeAssistente === 'verificando'
+      ? "Checando o assistente"
+      : saudeAssistente === 'sem-provedor'
+        ? "Provedor de IA não configurado"
+        : assistenteOk
+          ? "Conexão com a internet ativa e assistente respondendo"
+          : "Assistente sem resposta";
+
   return (
     <MainLayout>
       <div className="flex flex-col h-[calc(100vh-8rem)] gap-4 animate-in fade-in duration-500">
+        {/* Sem rede o assistente nao alcanca a edge function: o aviso fixo
+            "Status: Online" era mentira e a pergunta ficava sem resposta. */}
+        <OfflineOverlay />
+        {/* A.18.38: a pagina nao tinha h1 — o assistente aparecia sem titulo
+            para leitor de tela. */}
+        <h1 className="sr-only">Assistente Técnico</h1>
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-[11px] font-black uppercase tracking-widest text-primary border-primary/30 bg-primary/10">Status: Online</Badge>
+            <Badge variant="outline" className={cn("text-[11px] font-black uppercase tracking-widest", assistenteOk ? "text-primary border-primary/30 bg-primary/10" : "text-destructive border-destructive/40 bg-destructive/10")}>
+              {rotuloStatusAssistente}
+            </Badge>
+            {placaAssistente && (
+              <Badge variant={variantePlaca} className="text-[11px] font-black uppercase tracking-widest">
+                {placaAssistente}
+              </Badge>
+            )}
             <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" aria-hidden="true"></span>
-              <span className="text-[11px] font-bold text-muted-foreground uppercase">Sincronizado com SPC</span>
+              <span className={cn("w-2 h-2 rounded-full", assistenteOk ? "bg-success motion-safe:animate-pulse" : "bg-destructive")} aria-hidden="true"></span>
+              {/* A.11.47: o rotulo fixo antigo afirmava sincronia com o servidor
+                  sem checar nada. O texto agora diz so o que o navegador sabe:
+                  se ha conexao de rede. A.11.48: e quando ha rede, diz tambem
+                  se o assistente respondeu de fato. */}
+              <span className="text-[11px] font-bold text-muted-foreground uppercase">{detalheStatusAssistente}</span>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -171,12 +253,24 @@ const TechnicalAssistantPage = () => {
               variant="outline" 
               size="sm" 
               className="h-8 text-[10px] font-black uppercase tracking-widest gap-2 bg-background/50 backdrop-blur-sm border-primary/20 hover:bg-primary/5 group"
-              onClick={() => {
-                toast.info("Relatório SPC gerado com sucesso", {
-                  description: "Download iniciado: REL_SPC_" + new Date().toISOString().split('T')[0] + ".pdf",
-                });
-              }}
-            >
+              disabled={!selectedConversationId || localMessages.length === 0}
+              title={!selectedConversationId || localMessages.length === 0 ? 'Selecione uma conversa com mensagens' : 'Baixar o relatorio desta conversa em PDF'}
+              onClick={async () => {
+                const conversa = conversations.find((c) => c.id === selectedConversationId);
+                try {
+                  await exportConversationPdf({
+                    title: conversa?.title ?? 'Conversa tecnica',
+                    messages: localMessages,
+                  });
+                  toast.success("Relatório SPC gerado", {
+                    description: "Download iniciado: " + nomeDoArquivoRelatorioSPC(conversa?.title),
+                  });
+                } catch (erro) {
+                  toast.error("Não foi possível gerar o relatório", {
+                    description: erro instanceof Error ? erro.message : "Erro desconhecido",
+                  });
+                }
+              }}            >
               <Printer className="h-3.5 w-3.5 text-primary group-hover:scale-110 transition-transform" />
               Exportar SPC
             </Button>
@@ -223,6 +317,7 @@ const TechnicalAssistantPage = () => {
             onNewConversation={handleNewConversation}
             isCreating={createConversation.isPending}
             suggestions={techniqueSuggestions}
+            saudeAssistente={saudeAssistente}
             />
           </div>
 
