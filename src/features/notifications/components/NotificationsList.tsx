@@ -7,19 +7,17 @@ import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useNotifications } from '@/features/notifications/hooks/useNotifications';
-import { useNotificationPreferences } from '@/features/notifications/hooks/useNotificationPreferences';
-import { filterByPreferences } from '@/features/notifications/lib/notificationsListFilter';
 
 interface NotificationItem {
   id: string;
-  type: 'maintenance' | 'prediction' | 'summary' | 'personal' | 'alert';
+  type: 'maintenance' | 'prediction' | 'summary' | 'alert';
   title: string;
   message: string;
   severity: 'critical' | 'warning' | 'info' | 'success';
   timestamp: string;
   isRead?: boolean;
   isResolved?: boolean;
-  metadata?: Record<string, unknown>;
+    metadata?: Record<string, unknown>;
 }
 
 function getSeverityIcon(severity: string) {
@@ -41,19 +39,10 @@ function getTypeIcon(type: string) {
     case 'maintenance': return <Wrench className="h-4 w-4" />;
     case 'prediction': return <Brain className="h-4 w-4" />;
     case 'summary': return <Calendar className="h-4 w-4" />;
-    case 'personal': return <Bell className="h-4 w-4" />;
     case 'alert': return <Server className="h-4 w-4" />;
     default: return <Bell className="h-4 w-4" />;
   }
 }
-
-const TYPE_LABELS: Record<string, string> = {
-  maintenance: 'Manutenção',
-  prediction: 'ML',
-  summary: 'Resumo',
-  personal: 'Aviso',
-    alert: 'Sistema',
-};
 
 interface NotificationsListProps {
   notifications: NotificationItem[];
@@ -62,26 +51,19 @@ interface NotificationsListProps {
 
 export function NotificationsList({ notifications, isLoading }: NotificationsListProps) {
   const { markAsRead, deleteNotification, dismissNotification } = useNotifications();
-  // Etapa 198 — a preferência por categoria finalmente filtra o que aparece.
-  const { preferences } = useNotificationPreferences();
-  const visiveis = filterByPreferences(notifications, preferences);
   return (
     <ScrollArea className="h-[500px]">
       {isLoading ? (
         <div className="space-y-3">{[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-20 w-full" />)}</div>
-      ) : visiveis.length === 0 ? (
+      ) : notifications.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
           <BellOff className="h-12 w-12 mb-4" />
           <p className="text-lg font-medium">Nenhuma notificação encontrada</p>
-          <p className="text-sm">
-            {notifications.length > 0
-              ? 'As categorias exibidas neste navegador estão desligadas nas preferências.'
-              : 'Tente ajustar os filtros ou período'}
-          </p>
+          <p className="text-sm">Tente ajustar os filtros ou período</p>
         </div>
       ) : (
         <div className="space-y-2">
-          {visiveis.map(notification => (
+          {notifications.map(notification => (
             <div key={notification.id} className={cn(
               "flex items-start gap-4 p-4 rounded-lg border transition-all relative group",
               notification.severity === 'critical' && "border-destructive/30 bg-destructive/5",
@@ -97,7 +79,7 @@ export function NotificationsList({ notifications, isLoading }: NotificationsLis
                   <span className="font-medium">{notification.title}</span>
                   <Badge variant="outline" className="gap-1 text-xs">
                     {getTypeIcon(notification.type)}
-                    {TYPE_LABELS[notification.type] ?? 'Aviso'}
+                                        {notification.type === 'maintenance' ? 'Manutenção' : notification.type === 'prediction' ? 'ML' : notification.type === 'alert' ? 'Sistema' : 'Resumo'}
                   </Badge>
                   {notification.isResolved && <Badge variant="secondary" className="text-xs"><CheckCircle className="h-3 w-3 mr-1" />Resolvido</Badge>}
                 </div>
