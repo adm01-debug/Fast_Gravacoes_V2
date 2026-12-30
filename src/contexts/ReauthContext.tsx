@@ -3,14 +3,15 @@ import { supabase } from '@/integrations/supabase/client';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Loader2, Lock, Shield } from 'lucide-react';
 import { toast } from 'sonner';
 
-type SensitiveAction = 
-  | 'change_password' 
-  | 'change_email' 
-  | 'configure_mfa' 
+type SensitiveAction =
+  | 'change_password'
+  | 'change_email'
+  | 'configure_mfa'
   | 'disable_mfa'
   | 'admin_action'
   | 'delete_account'
@@ -77,7 +78,7 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
 
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      
+
       if (!user?.email) {
         throw new Error('Usuário não encontrado');
       }
@@ -104,15 +105,15 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
       setLastReauthAt(new Date());
       setShowDialog(false);
       setPassword('');
-      
+
       toast.success('Identidade verificada');
-      
+
       if (onSuccessCallback) {
         onSuccessCallback();
       }
-    } catch (error: any) {
-      console.error('Reauth error:', error);
-      toast.error(error.message || 'Falha na verificação');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Falha na verificação';
+      toast.error(message);
 
       // Log failed attempt
       const { data: { user } } = await supabase.auth.getUser();
@@ -136,10 +137,10 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <ReauthContext.Provider value={{ 
-      requireReauth, 
+    <ReauthContext.Provider value={{
+      requireReauth,
       isReauthenticated: isReauthenticated(),
-      lastReauthAt 
+      lastReauthAt
     }}>
       {children}
 
@@ -151,7 +152,7 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
             </div>
             <DialogTitle className="text-center">Verificação de Segurança</DialogTitle>
             <DialogDescription className="text-center">
-              Para executar <strong>{currentAction ? ACTION_LABELS[currentAction] : 'esta ação'}</strong>, 
+              Para executar <strong>{currentAction ? ACTION_LABELS[currentAction] : 'esta ação'}</strong>,
               confirme sua identidade digitando sua senha.
             </DialogDescription>
           </DialogHeader>
@@ -160,10 +161,9 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
             <div className="space-y-2">
               <Label htmlFor="reauth-password">Senha Atual</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
+                <PasswordInput
                   id="reauth-password"
-                  type="password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -215,7 +215,7 @@ export function withReauth<P extends object>(
 ) {
   return function WithReauthComponent(props: P) {
     const { requireReauth } = useReauth();
-    
+
     const handleAction = (callback: () => void) => {
       requireReauth(action, callback);
     };
