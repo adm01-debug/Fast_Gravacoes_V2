@@ -146,3 +146,36 @@ efs/arquivo/20261231/garimpo-pr<N> no remoto, antes de qualquer
    auditada por um perfil especifico?
 2. As entregas de DDL: aplicar em leva unica ou em duas levas (as de seguranca primeiro)?
    A #1388 e a de maior efeito imediato: 16 rotinas automaticas tomam 401 hoje.
+### Registro por arquivo (F3) — 63 apagados, um veredito cada
+
+| Item | Fonte | O que é | Veredito | Evidência | Destino |
+|---|---|---|---|---|---|
+| G-F3-21 | `src/components/alerts/AlertCard.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-22 | `src/components/integrations/Bitrix24SyncHistory.test.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-23 | `src/components/integrations/Bitrix24SyncPanel.test.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-24 | `src/components/technical-assistant/extrairParametros.test.ts` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-25 | `src/components/ui/accordion.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-26 | `src/components/ui/aspect-ratio.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-27 | `src/components/ui/carousel.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-28 | `src/components/ui/demo-data-badge.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-29 | `src/components/ui/drawer.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-30 | `src/components/ui/input-otp.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-31 | `src/components/ui/resizable.test.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-32 | `src/components/ui/resizable.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-33 | `src/components/ui/sidebar.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-34 | `src/components/ui/toast.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-35 | `src/components/ui/toaster.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-36 | `src/components/ui/toggle-group.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-37 | `src/features/admin/services/integrationsService.ts` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-38 | `src/features/admin/services/userAdminService.ts` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-39 | `src/features/analytics/components/bi/AIInsights.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-40 | `src/hooks/use-toast.ts` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-41 | `src/test/bitrix24Pagination.test.ts` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-42 | `src/test/bitrix24ProviderConfigurado.test.ts` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-43 | `src/test/bitrix24SyncHistoryErro.test.tsx` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-44 | `src/test/bitrix24SyncWriteErrors.test.ts` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-45 | `src/test/conviteUsuarioEmail.test.ts` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-46 | `supabase/functions/_shared/bitrixWebhookAuth.test.ts` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-47 | `supabase/functions/bitrix24-sync/pagination.ts` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-48 | `supabase/functions/bitrix24-sync/schemas.test.ts` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
+| G-F3-49 | `supabase/functions/bitrix24-sync/schemas.ts` | apagado, ausente hoje | c | NÃO VERIFICADO — apagado sem substituto medido | conferir commit de remocao |
