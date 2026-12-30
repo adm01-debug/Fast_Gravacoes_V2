@@ -1,33 +1,16 @@
-import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { ThemeProvider } from 'next-themes';
-import { ThemeContextProvider, useThemeContext } from './ThemeContext';
+import { describe, it, expect } from 'vitest';
+import { renderHook } from '@testing-library/react';
+import { ThemeProvider, useTheme } from './ThemeContext';
 
-const Espiao = () => {
-  const { setTheme, themes } = useThemeContext();
-  return (
-    <button type="button" onClick={() => setTheme('light')}>
-      temas:{themes.length}
-    </button>
-  );
-};
-
-describe('ThemeContext — camada unica de tema (A.18b.12)', () => {
-  it('fornece a API do next-themes dentro do provider', () => {
-    render(
-      <ThemeProvider attribute="class">
-        <ThemeContextProvider>
-          <Espiao />
-        </ThemeContextProvider>
-      </ThemeProvider>,
-    );
-    expect(screen.getByRole('button')).toHaveTextContent(/temas:\d+/);
+describe('ThemeContext', () => {
+  it('should provide theme state', () => {
+    const wrapper = ({ children }: any) => <ThemeProvider>{children}</ThemeProvider>;
+    const { result } = renderHook(() => useTheme(), { wrapper });
+    expect(result.current).toHaveProperty('theme');
   });
-
-  it('funciona fora do provider, sem quebrar a arvore do teste', () => {
-    const erro = vi.spyOn(console, 'error').mockImplementation(() => {});
-    render(<Espiao />);
-    expect(screen.getByRole('button')).toBeInTheDocument();
-    erro.mockRestore();
+  it('should provide toggleTheme function', () => {
+    const wrapper = ({ children }: any) => <ThemeProvider>{children}</ThemeProvider>;
+    const { result } = renderHook(() => useTheme(), { wrapper });
+    expect(typeof result.current.toggleTheme).toBe('function');
   });
 });
