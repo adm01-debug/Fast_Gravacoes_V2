@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Package } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { formatarNumero } from '@/lib/format';
 
 interface Material {
   name: string;
@@ -41,7 +42,7 @@ export function MaterialCalculator({
             type="number"
             value={productionQuantity}
             onChange={(e) => setProductionQuantity(Number(e.target.value))}
-            className="w-16 bg-transparent border-none text-[10px] font-bold text-primary focus:ring-0 p-0 text-center"
+            className="w-16 bg-transparent border-none text-[10px] font-bold text-primary focus:ring-2 focus:ring-ring p-0 text-center"
           />
           <span className="text-[10px] font-bold text-primary">UNIDADES</span>
         </div>
@@ -55,7 +56,7 @@ export function MaterialCalculator({
           if (baseQuantityMatch) {
             const num = parseFloat(baseQuantityMatch[1]);
             const unit = baseQuantityMatch[2];
-            scaledQuantity = `${((num * productionQuantity) / 100).toFixed(2)}${unit}`;
+            scaledQuantity = `${formatarNumero((num * productionQuantity) / 100, 2)}${unit}`;
           }
 
           const inventoryItem = inventoryItems.find(i => i.name.toLowerCase().includes(mat.name.toLowerCase()));
@@ -66,7 +67,7 @@ export function MaterialCalculator({
             <div key={idx} className={cn(
               "flex flex-col p-3 bg-muted/30 rounded-lg border border-border/50 group hover:border-primary/30 transition-colors",
               isOutOfStock && "border-red-500/30 bg-red-500/5",
-              isLowStock && !isOutOfStock && "border-amber-500/30 bg-amber-500/5"
+              isLowStock && !isOutOfStock && "border-warning/30 bg-warning/5"
             )}>
               <div className="flex items-start justify-between">
                 <div className="flex flex-col">
@@ -83,8 +84,8 @@ export function MaterialCalculator({
               {inventoryItem && (
                 <div className="mt-2 pt-2 border-t border-border/30 flex items-center justify-between">
                   <span className={cn(
-                    "text-[9px] font-black uppercase tracking-tighter",
-                    isOutOfStock ? "text-red-500" : isLowStock ? "text-amber-600" : "text-emerald-600"
+                    "text-[11px] font-black uppercase tracking-tighter",
+                    isOutOfStock ? "text-red-500" : isLowStock ? "text-warning" : "text-success"
                   )}>
                     {isOutOfStock ? "SEM ESTOQUE" : isLowStock ? "ESTOQUE CRÍTICO" : "DISPONÍVEL"}
                   </span>
