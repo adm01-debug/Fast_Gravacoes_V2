@@ -12,6 +12,7 @@ import {
   Material,
   SHEETS_ERROR_CONTEXT,
 } from './technicalSheetsTypes';
+import { fetchSheetAuthors } from './sheetAuthors';
 
 export const useTechnicalSheets = () => {
   const queryClient = useQueryClient();
@@ -206,34 +207,43 @@ export const useTechnicalSheetDetails = (sheetId: string | null) => {
   };
 };
 
+export interface TechnicalSheetAuditEntry {
+  id: string;
+  action: string;
+  change_summary: string | null;
+  created_at: string | null;
+  authorName: string | null;
+  authorAvatarUrl: string | null;
+}
+
 export const useTechnicalSheetAudit = (sheetId: string | null) => {
   return useQuery({
     queryKey: ['technical-sheet-audit', sheetId],
-    queryFn: async () => {
+    queryFn: async (): Promise<TechnicalSheetAuditEntry[]> => {
       if (!sheetId) return [];
+      // `user_id` referencia auth.users: embed `profiles:user_id` nao existe para o
+      // PostgREST e fazia a leitura inteira falhar (log de alteracoes sempre vazio).
       const { data, error } = await supabase
         .from('technical_sheet_audit')
-        .select('*')
+        .select('id, action, change_summary, created_at, user_id')
         .eq('technical_sheet_id', sheetId)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
 
       const rows = data ?? [];
-      const userIds = [...new Set(rows.map((log) => log.user_id).filter((id): id is string => !!id))];
-      let profileMap = new Map<string, { id: string; full_name: string | null; avatar_url: string | null }>();
-      if (userIds.length > 0) {
-        const { data: profiles } = await supabase
-          .from('profiles')
-          .select('id, full_name, avatar_url')
-          .in('id', userIds);
-        profileMap = new Map(profiles?.map((p) => [p.id, p]) || []);
-      }
-
-      return rows.map((log) => ({
-        ...log,
-        profiles: log.user_id ? profileMap.get(log.user_id) ?? null : null,
-      }));
+      const authors = await fetchSheetAuthors(rows.map((row) => row.user_id));
+      return rows.map((row) => {
+        const author = row.user_id ? authors.get(row.user_id) : undefined;
+        return {
+          id: row.id,
+          action: row.action,
+          change_summary: row.change_summary,
+          created_at: row.created_at,
+          authorName: author?.name ?? null,
+          authorAvatarUrl: author?.avatarUrl ?? null,
+        };
+      });
     },
     enabled: !!sheetId,
     staleTime: STALE_TIMES.DYNAMIC,

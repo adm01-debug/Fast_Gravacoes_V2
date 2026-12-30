@@ -1,6 +1,5 @@
 import { MainLayout } from '@/components/layout/MainLayout';
 import { DocumentsList } from '@/components/documents/DocumentsList';
-import { DocumentApprovalPanel } from '@/components/documents/DocumentApprovalPanel';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { FileText } from 'lucide-react';
 
@@ -19,8 +18,6 @@ export default function DocumentsPage() {
             Gerencie PDFs, instruções de trabalho e documentos técnicos com versionamento e aprovação
           </p>
         </div>
-
-        <DocumentApprovalPanel />
 
         <DocumentsList />
       </div>
