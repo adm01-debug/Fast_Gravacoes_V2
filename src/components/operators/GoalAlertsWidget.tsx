@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { useGoalAlerts, GoalAlert } from '@/hooks/useGoalAlerts';
-import { GOAL_TYPE_LABELS, GoalType } from '@/hooks/useOperatorGoals';
+import { useGoalAlerts, GoalAlert } from '@/features/notifications';
+import { GOAL_TYPE_LABELS, GoalType } from '@/features/production';
 import {
   AlertTriangle,
   Target,
@@ -139,7 +139,7 @@ export function GoalAlertsWidget({ maxVisible = 5, compact = false }: GoalAlerts
                 Nenhum operador com metas em risco
               </p>
             </div>
-            <Button variant="ghost" size="sm" onClick={forceCheckGoals}>
+            <Button variant="ghost" size="sm" onClick={forceCheckGoals} aria-label="Verificar metas agora">
               <RefreshCw className="h-4 w-4" />
             </Button>
           </div>
@@ -197,7 +197,7 @@ export function GoalAlertsWidget({ maxVisible = 5, compact = false }: GoalAlerts
               )}
             </CardDescription>
           </div>
-          <Button variant="ghost" size="icon" onClick={forceCheckGoals}>
+          <Button variant="ghost" size="icon" onClick={forceCheckGoals} aria-label="Verificar metas agora">
             <RefreshCw className="h-4 w-4" />
           </Button>
         </div>
