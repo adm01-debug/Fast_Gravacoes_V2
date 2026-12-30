@@ -112,10 +112,7 @@ export default defineConfig(({ mode }) => ({
           }
 
           // Other Heavy Libs
-          // mermaid NAO entra em manualChunks: chunk manual e sempre baixado
-          // pelo pai que o referencia, mesmo via import() dinamico. Sem chunk
-          // manual o rollup gera um chunk dinamico natural e o mermaid (1.3MB
-          // gzip) so desce quando o diagrama aparece.
+          if (id.includes('/mermaid/') || id.includes('/cytoscape')) return 'lib-mermaid';
           if (id.includes('/exceljs/') || id.includes('/jszip/') || id.includes('/file-saver/')) return 'lib-excel';
           if (id.includes('/jspdf')) return 'lib-pdf';
           if (id.includes('/html2canvas/')) return 'lib-html2canvas';
