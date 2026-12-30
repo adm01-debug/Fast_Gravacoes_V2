@@ -200,7 +200,7 @@ export function TPMExecutionHistory() {
           </div>
         ) : filteredRecords.length > 0 ? (
           <div className="rounded-xl border border-border/50 overflow-hidden shadow-sm">
-            <Table>
+            <Table caption="Historico de execucoes de TPM">
               <TableHeader>
                 <TableRow className="bg-muted/50">
                   <TableHead className="w-[40px]"></TableHead>
@@ -232,17 +232,17 @@ export function TPMExecutionHistory() {
                     <TableCell>
                       <div className="flex flex-col">
                         <span className="font-semibold">{record.machine?.name}</span>
-                        <span className="text-[10px] text-muted-foreground">{record.machine?.code}</span>
+                        <span className="text-xs text-muted-foreground">{record.machine?.code}</span>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className="text-[10px] uppercase font-bold tracking-wider">
+                      <Badge variant="outline" className="text-xs uppercase font-bold tracking-wider">
                         {record.maintenance_type_id.replace('tpm-', '')}
                       </Badge>
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2 text-sm">
-                        <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary">
+                        <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
                           {(record.performed_by_name || 'N').charAt(0)}
                         </div>
                         {record.performed_by_name || 'Técnico Externo'}

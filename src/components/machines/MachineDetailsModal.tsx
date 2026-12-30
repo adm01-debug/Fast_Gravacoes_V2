@@ -94,7 +94,7 @@ export function MachineDetailsModal({ machine, open, onOpenChange, onRestaurarVe
           <TabsContent value="details" className="space-y-6 mt-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 rounded-xl bg-muted/20 border border-border/30">
-                <p className="text-[10px] text-muted-foreground uppercase font-bold mb-2">Capacidade e Performance</p>
+                <p className="text-xs text-muted-foreground uppercase font-bold mb-2">Capacidade e Performance</p>
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="text-xs text-muted-foreground flex items-center gap-1.5">
@@ -108,7 +108,7 @@ export function MachineDetailsModal({ machine, open, onOpenChange, onRestaurarVe
               </div>
 
               <div className="p-4 rounded-xl bg-muted/20 border border-border/30">
-                <p className="text-[10px] text-muted-foreground uppercase font-bold mb-2">Especificações</p>
+                <p className="text-xs text-muted-foreground uppercase font-bold mb-2">Especificações</p>
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="text-xs text-muted-foreground text-ellipsis overflow-hidden whitespace-nowrap mr-1">Técnica Principal</span>
@@ -170,15 +170,15 @@ function MachineRealOEESection({ machineId }: { machineId: string }) {
 
   return (
     <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
-      <h4 className="text-xs font-bold mb-3 flex items-center justify-between">
+      <h3 className="text-xs font-bold mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Activity className="h-3.5 w-3.5" />
           Saúde em Tempo Real (OEE Real)
         </div>
-        <Badge variant="outline" className="text-[10px] font-bold">
+        <Badge variant="outline" className="text-xs font-bold">
           {value(metrics?.oee)}
         </Badge>
-      </h4>
+      </h3>
       <div className="grid grid-cols-3 gap-4">
         <div className="text-center">
           <p className="text-[11px] text-muted-foreground uppercase mb-1">Disponibilidade</p>
@@ -193,7 +193,7 @@ function MachineRealOEESection({ machineId }: { machineId: string }) {
           <p className="text-lg font-bold">{value(metrics?.quality)}</p>
         </div>
       </div>
-      <div className="mt-3 pt-3 border-t border-primary/10 flex justify-between text-[10px] text-muted-foreground">
+      <div className="mt-3 pt-3 border-t border-primary/10 flex justify-between text-xs text-muted-foreground">
         {metrics ? (
           <>
             <span>Produção: {metrics.goodPieces} pçs</span>

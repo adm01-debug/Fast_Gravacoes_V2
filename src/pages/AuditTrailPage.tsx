@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useTabDefault } from '@/hooks/use-tab-default';
 import { useUrlState } from '@/hooks/useUrlState';
 import { ShieldCheckIcon, LayoutDashboard, History, AlertTriangle, UserCheck, Fingerprint, Lock, Upload, Archive } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -32,6 +33,8 @@ interface EntidadeSelecionada {
 }
 
 export default function AuditTrailPage() {
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
+  const { propriedadesAbas } = useTabDefault('log', ['log', '360', 'import', 'arquivadas']);
   usePageTitle('Auditoria');
   // A.18.49: filtros da auditoria na URL (?entidade=&acao=&de=&ate=).
   const [entityTypeUrl, setEntityTypeUrl] = useUrlState('entidade');
@@ -76,7 +79,7 @@ export default function AuditTrailPage() {
             <div>
               <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-2 uppercase">
                 <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
-                <Badge variant="outline" className="text-[10px] font-black uppercase tracking-widest bg-success/10 text-success border-success/20">
+                <Badge variant="outline" className="text-xs font-black uppercase tracking-widest bg-success/10 text-success border-success/20">
                   <Lock className="h-2 w-2 mr-1" /> Imutável
                 </Badge>
               </h1>
@@ -91,7 +94,7 @@ export default function AuditTrailPage() {
           </div>
         </header>
 
-        <Tabs defaultValue="log" className="space-y-6">
+        <Tabs {...propriedadesAbas} className="space-y-6">
           <TabsList className="bg-muted/50 p-1">
             <TabsTrigger value="log" className="gap-2">
               <History className="h-4 w-4" />

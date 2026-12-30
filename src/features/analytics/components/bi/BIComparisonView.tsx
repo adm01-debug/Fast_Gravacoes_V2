@@ -132,11 +132,11 @@ export function BIComparisonView({
                     </RechartsPieChart>
                   </ResponsiveContainer>
                   <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-                    <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                    <summary className="cursor-pointer px-3 py-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
                       Ver dados em tabela
                     </summary>
                     <div className="overflow-x-auto px-3 pb-3">
-                      <table className="w-full text-[10px]">
+                      <table className="w-full text-xs">
                         <caption className="sr-only">OS por status na comparacao</caption>
                         <thead>
                           <tr className="text-left text-muted-foreground uppercase">
@@ -196,11 +196,11 @@ export function BIComparisonView({
               </BarChart>
             </ResponsiveContainer>
             <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
-              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              <summary className="cursor-pointer px-3 py-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
                 Ver dados em tabela
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
-                <table className="w-full text-[10px]">
+                <table className="w-full text-xs">
                   <caption className="sr-only">Tecnica nos dois periodos</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase">

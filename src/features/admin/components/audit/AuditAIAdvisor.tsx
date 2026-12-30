@@ -54,7 +54,7 @@ export function AuditAIAdvisor() {
           </CardTitle>
           <Badge
             variant="outline"
-            className={`text-[10px] uppercase font-bold ${verificacao && verificacao.broken > 0 ? 'border-destructive/40 text-destructive' : 'border-primary/30 text-primary'}`}
+            className={`text-xs uppercase font-bold ${verificacao && verificacao.broken > 0 ? 'border-destructive/40 text-destructive' : 'border-primary/30 text-primary'}`}
           >
             {isFetching ? 'VERIFICANDO...' : selo}
           </Badge>
@@ -74,7 +74,7 @@ export function AuditAIAdvisor() {
               {iconeDoInsight(insight)}
             </div>
             <div className="space-y-1">
-              <h4 className="text-sm font-bold leading-none">{insight.titulo}</h4>
+              <h3 className="text-sm font-bold leading-none">{insight.titulo}</h3>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 {insight.descricao}
               </p>

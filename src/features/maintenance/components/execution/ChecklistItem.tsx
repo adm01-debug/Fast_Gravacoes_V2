@@ -76,7 +76,7 @@ export function ChecklistItem({ item, response, onUpdate, onFileUpload, isUpload
               onChange={(e) => onUpdate({ measurement_value: parseFloat(e.target.value) })}
             />
             {(item.min_value !== null || item.max_value !== null) && (
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 Limites: {item.min_value ?? '-'} a {item.max_value ?? '-'}
               </span>
             )}

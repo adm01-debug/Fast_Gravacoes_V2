@@ -180,7 +180,7 @@ export function QuickChat({ channel = 'general', compact = false }: QuickChatPro
                     )}
                     <p>{msg.message}</p>
                   </div>
-                  <span className="text-[10px] text-muted-foreground mt-0.5 px-1">
+                  <span className="text-xs text-muted-foreground mt-0.5 px-1">
                     {format(new Date(msg.created_at), 'HH:mm', { locale: ptBR })}
                   </span>
                 </div>
@@ -204,7 +204,7 @@ export function QuickChat({ channel = 'general', compact = false }: QuickChatPro
             onClick={handleSend}
             disabled={!newMessage.trim() || isSending}
             className="shrink-0"
-          >
+           aria-label="Enviar">
             <Send className="h-4 w-4" />
           </Button>
         </div>
