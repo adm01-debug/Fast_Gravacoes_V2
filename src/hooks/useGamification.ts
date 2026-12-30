@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfDay, endOfDay } from 'date-fns';
 import { toast } from 'sonner';
 import { useAuth } from '@/features/auth';
@@ -48,6 +49,7 @@ export interface Reward {
 export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly') {
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const isAuthenticated = Boolean(user?.id);
   const now = new Date();
 
   let periodStart: Date;
@@ -104,6 +106,7 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
         };
       }) as OperatorRanking[];
     },
+    enabled: isAuthenticated,
     staleTime: 60000,
   });
 
@@ -120,6 +123,7 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
       if (error) throw error;
       return data as Achievement[];
     },
+    enabled: isAuthenticated,
     staleTime: 60000,
   });
 
@@ -151,6 +155,7 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
       if (error) throw error;
       return data as Reward[];
     },
+    enabled: isAuthenticated,
     staleTime: 300000,
   });
 
@@ -243,7 +248,7 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
       queryClient.invalidateQueries({ queryKey: ['user-points-balance'] });
       toast.success('Resgate solicitado com sucesso! Aguardando aprovação.');
     },
-    onError: (err: any) => toast.error(`Erro no resgate: ${err.message}`),
+    onError: () => toast.error('Erro ao solicitar resgate. Tente novamente.'),
   });
 
   return {
@@ -252,6 +257,16 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     rewards: rewardsQuery.data || [],
     balance: balanceQuery.data || 0,
     isLoading: rankingsQuery.isLoading || achievementsQuery.isLoading || rewardsQuery.isLoading,
+    // Etapa 080: sem o erro aqui, a tela mostrava ranking vazio, zero conquista
+    // e saldo 0 quando a leitura falhava — o operador concluia que perdeu os
+    // pontos dele.
+    error: rankingsQuery.error || achievementsQuery.error || rewardsQuery.error,
+    refetchAll: () => {
+      rankingsQuery.refetch();
+      achievementsQuery.refetch();
+      rewardsQuery.refetch();
+      balanceQuery.refetch();
+    },
     periodStart,
     periodEnd,
     calculateRankings: () => calculateRankingsMutation.mutate(period),
@@ -267,12 +282,16 @@ async function calculateRankingsLocally(
   periodEnd: Date,
   period: string
 ): Promise<OperatorRanking[]> {
-  const { data: jobs } = await supabase
+  // jobs cresce sem teto: paginado para não truncar em 1000 linhas
+  // (cap do PostgREST) e distorcer o ranking.
+  const jobsQuery = supabase
     .from('jobs')
     .select('*')
     .eq('status', 'finished')
     .gte('actual_end_time', periodStart.toISOString())
-    .lte('actual_end_time', periodEnd.toISOString());
+    .lte('actual_end_time', periodEnd.toISOString())
+    .order('id');
+  const jobs = await fetchAllRows((o, l) => jobsQuery.range(o, o + l - 1));
 
   const { data: assignments } = await supabase
     .from('operator_machines')
@@ -289,7 +308,7 @@ async function calculateRankingsLocally(
   // Aggregate stats by operator
   const operatorStats: Record<string, { produced: number; quantity: number; lost: number; jobs: number }> = {};
 
-  (jobs || []).forEach(job => {
+  jobs.forEach(job => {
     if (!job.machine_id) return;
     const operatorId = machineToOperator[job.machine_id];
     if (!operatorId) return;
