@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
 import { uploadOwnedFile } from '@/lib/storage';
+import { StoredImage } from '@/components/ui/StoredImage';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { DbJob, jobsService } from '@/features/jobs';
@@ -149,8 +150,8 @@ export function ProductionRegistrationModal({
         const fileName = `${job.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
         try {
-          const signedUrl = await uploadOwnedFile('production-photos', fileName, file);
-          uploadedUrls.push(signedUrl);
+          const upload = await uploadOwnedFile('production-photos', fileName, file);
+          uploadedUrls.push(upload.stored);
         } catch (uploadError) {
           toast.error(`Erro ao enviar foto: ${file.name}`);
           continue;
@@ -410,10 +411,10 @@ export function ProductionRegistrationModal({
                 <div className="grid grid-cols-3 gap-2">
                   {photos.map((photo, index) => (
                     <div key={index} className="relative group aspect-square">
-                      <img
-                        src={photo}
+                      <StoredImage
+                        value={photo}
                         alt={`Foto ${index + 1}`}
-                        className="w-full h-full object-cover rounded-lg border border-border"
+                        className="w-full h-full aspect-square"
                       />
                       <Button
                         type="button"
