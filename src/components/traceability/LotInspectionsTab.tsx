@@ -8,9 +8,12 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ProductionLot, useTraceabilityMutations } from '@/hooks/useTraceability';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { ProductionLot, useTraceabilityMutations, type LotQualityInspection } from '@/features/inventory';
 import { supabase } from '@/integrations/supabase/client';
+import { uploadOwnedFile } from '@/lib/storage';
 import { toast } from 'sonner';
+import { validateFileMagicBytes } from '@/lib/file-validation';
 
 const INSPECTION_RESULTS: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' }> = {
   approved: { label: 'Aprovado', variant: 'default' },
@@ -20,17 +23,17 @@ const INSPECTION_RESULTS: Record<string, { label: string; variant: 'default' | '
 
 interface LotInspectionsTabProps {
   lot: ProductionLot;
-  inspections: any[] | undefined;
+  inspections: LotQualityInspection[] | undefined;
 }
 
 export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) {
   const [showAdd, setShowAdd] = useState(false);
-  const [newInspection, setNewInspection] = useState({ 
-    inspection_type: '', 
-    result: 'approved', 
-    inspector_name: '', 
-    sample_size: 0, 
-    defects_found: 0, 
+  const [newInspection, setNewInspection] = useState({
+    inspection_type: '',
+    result: 'approved',
+    inspector_name: '',
+    sample_size: 0,
+    defects_found: 0,
     notes: '',
     photos: [] as string[]
   });
@@ -48,28 +51,28 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
       const uploadedUrls: string[] = [];
 
       for (const file of Array.from(files)) {
-        const fileExt = file.name.split('.').pop();
-        const fileName = `inspections/${lot.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-
-        const { error: uploadError } = await supabase.storage
-          .from('production-photos')
-          .upload(fileName, file);
-
-        if (uploadError) {
-          toast.error(`Erro ao enviar foto: ${file.name}`);
+        // Validação Magic Bytes (Segurança 10/10)
+        const validation = await validateFileMagicBytes(file);
+        if (!validation.isValid) {
+          toast.error(`Arquivo inválido: ${file.name}. ${validation.error}`);
           continue;
         }
 
-        const { data: { publicUrl } } = supabase.storage
-          .from('production-photos')
-          .getPublicUrl(fileName);
+        const fileExt = file.name.split('.').pop();
+        const fileName = `inspections/${lot.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
-        uploadedUrls.push(publicUrl);
+        try {
+          const signedUrl = await uploadOwnedFile('production-photos', fileName, file);
+          uploadedUrls.push(signedUrl);
+        } catch (uploadError) {
+          toast.error(`Erro ao enviar foto: ${file.name}`);
+          continue;
+        }
       }
 
-      setNewInspection(prev => ({ 
-        ...prev, 
-        photos: [...prev.photos, ...uploadedUrls] 
+      setNewInspection(prev => ({
+        ...prev,
+        photos: [...prev.photos, ...uploadedUrls]
       }));
       toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
     } catch (error) {
@@ -91,27 +94,27 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
 
   const handleAdd = () => {
     addInspection.mutate({
-      lot_id: lot.id, 
-      inspection_type: newInspection.inspection_type, 
+      lot_id: lot.id,
+      inspection_type: newInspection.inspection_type,
       result: newInspection.result,
-      inspector_name: newInspection.inspector_name || undefined, 
+      inspector_name: newInspection.inspector_name || undefined,
       sample_size: newInspection.sample_size || undefined,
-      defects_found: newInspection.defects_found || undefined, 
+      defects_found: newInspection.defects_found || undefined,
       notes: newInspection.notes || undefined,
       photos: newInspection.photos.length > 0 ? newInspection.photos : undefined
-    }, { 
-      onSuccess: () => { 
-        setShowAdd(false); 
-        setNewInspection({ 
-          inspection_type: '', 
-          result: 'approved', 
-          inspector_name: '', 
-          sample_size: 0, 
-          defects_found: 0, 
+    }, {
+      onSuccess: () => {
+        setShowAdd(false);
+        setNewInspection({
+          inspection_type: '',
+          result: 'approved',
+          inspector_name: '',
+          sample_size: 0,
+          defects_found: 0,
           notes: '',
           photos: []
-        }); 
-      } 
+        });
+      }
     });
   };
 
@@ -132,11 +135,11 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
             </div>
             <div className="grid grid-cols-3 gap-4">
               <div className="space-y-2"><Label>Inspetor</Label><Input value={newInspection.inspector_name} onChange={(e) => setNewInspection(p => ({ ...p, inspector_name: e.target.value }))} /></div>
-              <div className="space-y-2"><Label>Amostragem</Label><Input type="number" value={newInspection.sample_size} onChange={(e) => setNewInspection(p => ({ ...p, sample_size: parseInt(e.target.value) || 0 }))} /></div>
-              <div className="space-y-2"><Label>Defeitos</Label><Input type="number" value={newInspection.defects_found} onChange={(e) => setNewInspection(p => ({ ...p, defects_found: parseInt(e.target.value) || 0 }))} /></div>
+              <div className="space-y-2"><Label>Amostragem</Label><Input type="number" value={newInspection.sample_size} onChange={(e) => setNewInspection(p => ({ ...p, sample_size: parseInt(e.target.value, 10) || 0 }))} /></div>
+              <div className="space-y-2"><Label>Defeitos</Label><Input type="number" value={newInspection.defects_found} onChange={(e) => setNewInspection(p => ({ ...p, defects_found: parseInt(e.target.value, 10) || 0 }))} /></div>
             </div>
             <div className="space-y-2"><Label>Notas</Label><Textarea value={newInspection.notes} onChange={(e) => setNewInspection(p => ({ ...p, notes: e.target.value }))} rows={2} /></div>
-            
+
             {/* Photos Upload Area */}
             <div className="space-y-3 pt-2">
               <Label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -206,11 +209,11 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                   <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-[10px] text-muted-foreground">
                     <span>📅 {format(new Date(insp.inspected_at), 'dd/MM/yyyy HH:mm')}</span>
                     {insp.inspector_name && <span>👤 {insp.inspector_name}</span>}
-                    {insp.sample_size > 0 && <span>📊 Amostra: {insp.sample_size}</span>}
-                    {insp.defects_found > 0 && <span className="text-destructive font-bold">⚠ {insp.defects_found} defeitos</span>}
+                    {(insp.sample_size ?? 0) > 0 && <span>📊 Amostra: {insp.sample_size}</span>}
+                    {(insp.defects_found ?? 0) > 0 && <span className="text-destructive font-bold">⚠ {insp.defects_found} defeitos</span>}
                   </div>
                   {insp.notes && <p className="text-sm text-muted-foreground mt-2 bg-muted/30 p-2 rounded italic border-l-2 border-primary/20">{insp.notes}</p>}
-                  
+
                   {/* Inspection Photos Gallery */}
                   {insp.photos && insp.photos.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-3">
@@ -218,10 +221,10 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                         <Dialog key={idx}>
                           <DialogTrigger asChild>
                             <div className="relative cursor-zoom-in group">
-                              <img 
-                                src={photo} 
-                                alt="Evidência" 
-                                className="h-16 w-16 object-cover rounded-md border border-border/50 transition-transform group-hover:scale-105" 
+                              <img
+                                src={photo}
+                                alt="Evidência"
+                                className="h-16 w-16 object-cover rounded-md border border-border/50 transition-transform group-hover:scale-105"
                               />
                               <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-md transition-opacity">
                                 <ImageIcon className="h-4 w-4 text-white" />
