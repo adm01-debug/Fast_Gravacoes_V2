@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect, useCallback, Suspense } from 'react';
+import { useState, useMemo, useRef, useEffect, Suspense } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useSearchParams } from 'react-router-dom';
 import { format, isToday, addDays, subDays } from 'date-fns';
@@ -9,7 +9,6 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { LiveRegion } from '@/components/accessibility';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 const AgendaView = lazyWithRetry(() => import('@/components/calendar/AgendaView').then(m => ({ default: m.AgendaView })));
 const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
@@ -26,7 +25,7 @@ import { OptimizationAssistant } from '@/components/calendar/OptimizationAssista
 import { ConflictResolutionPanel } from '@/components/calendar/ConflictResolutionPanel';
 import { QuickJobDrawer } from '@/components/calendar/QuickJobDrawer';
 import { PlanningEfficiencyDashboard } from '@/components/planning/PlanningEfficiencyDashboard';
-import { useSchedulingData, useJobNavigation } from '@/features/jobs';
+import { useSchedulingData } from '@/features/jobs';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarPreferences } from '@/hooks/useCalendarPreferences';
 import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
@@ -80,10 +79,6 @@ export default function DailyCalendar() {
 
   // Show onboarding once
   useEffect(() => {
-    // Navegador automatizado (Playwright/e2e): o tour não abre sozinho — o
-    // overlay do Dialog intercepta cliques e quebra os testes de agenda.
-    if (typeof navigator !== 'undefined' && navigator.webdriver) return;
-
     if (!prefs.onboardingDone) {
       const t = setTimeout(() => setOnboardingOpen(true), 600);
       return () => clearTimeout(t);
@@ -113,19 +108,6 @@ export default function DailyCalendar() {
     if (filters.machines.length) m = m.filter((x) => filters.machines.includes(x.id));
     return m;
   }, [machines, filters.techniques, filters.machines]);
-
-  // Etapa 283 — `OptimizationAssistant` exibia "Setup Estimado: 142 min" fixo.
-  // Passa a receber a media real de `techniques.setup_time` das tecnologias
-  // agendadas no dia; sem dado, o card nao aparece.
-  const setupTimeByTechnique = useMemo(() => {
-    const minutosPorTechnique: Record<string, number> = {};
-    dayJobs.forEach((job) => {
-      const tech = techniques.find((t) => t.id === job.technique_id);
-      const setup = Number(tech?.setup_time ?? NaN);
-      if (Number.isFinite(setup) && setup > 0) minutosPorTechnique[job.technique_id] = setup;
-    });
-    return minutosPorTechnique;
-  }, [dayJobs, techniques]);
 
   const jobsByMachine = useMemo(() => {
     const grouped: Record<string, DbJob[]> = {};
@@ -162,13 +144,10 @@ export default function DailyCalendar() {
     return `${(minutes / totalMinutes) * 100}%`;
   }, [selectedDate]);
 
-  const handleJobClick = useCallback((job: DbJob) => {
+  const handleJobClick = (job: DbJob) => {
     setSelectedJob(job);
     setIsModalOpen(true);
-  }, []);
-
-  // A.18.137: anterior/proxima dentro do detalhe, sobre as OS do dia exibido.
-  const jobNavigation = useJobNavigation(dayJobs, selectedJob, handleJobClick);
+  };
 
   const handleExportPdf = async () => {
     if (!printAreaRef.current) return;
@@ -247,7 +226,7 @@ export default function DailyCalendar() {
 
   return (
     <MainLayout>
-      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} {...jobNavigation} />
+      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
       <QuickJobDrawer
         open={quickJobOpen}
         onOpenChange={setQuickJobOpen}
@@ -316,7 +295,6 @@ export default function DailyCalendar() {
               <OptimizationAssistant
                 utilizationByMachine={utilizationByMachine}
                 machineCount={filteredMachines.length}
-                setupTimeByTechnique={setupTimeByTechnique}
               />
             }
           />
@@ -339,9 +317,6 @@ export default function DailyCalendar() {
                 <CardTitle className="text-sm sm:text-lg text-title gradient-text flex items-center gap-2">
                   <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                   <span>{format(selectedDate, 'EEEE, dd MMM', { locale: ptBR })}</span>
-                  <LiveRegion
-                    message={`Agenda de ${format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}: ${dayJobs.length} job${dayJobs.length !== 1 ? 's' : ''}`}
-                  />
                 </CardTitle>
                 <Badge variant="outline" className="border-primary/30 text-primary">
                   {dayJobs.length} job{dayJobs.length !== 1 ? 's' : ''}
@@ -375,9 +350,9 @@ export default function DailyCalendar() {
             </CardHeader>
             <CardContent className="p-0">
               <DensityMinimap jobs={dayJobs} startHour={START_HOUR} endHour={END_HOUR} />
-              <LiveRegion
-                message={`${dayJobs.length} agendamentos e ${dayConflicts.length} conflitos nesta data`}
-              />
+              <div aria-live="polite" className="sr-only">
+                {dayJobs.length} agendamentos · {dayConflicts.length} conflitos
+              </div>
               <SectionErrorBoundary compact><Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
                 <CalendarTimeline
                   machines={filteredMachines}
