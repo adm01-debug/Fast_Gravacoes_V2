@@ -37,13 +37,13 @@ function req(origin?: string, method = "GET"): Request {
 Deno.test("ALLOWED_ORIGINS: sem APP_URL, a origem preferida e o dominio que responde", async () => {
   const { ALLOWED_ORIGINS } = await loadCors({ APP_URL: undefined });
   assertEquals(ALLOWED_ORIGINS[0], "https://fast-gravacoes-v2.vercel.app");
-  assertEquals(ALLOWED_ORIGINS.includes("https://fastgravacoes.com.br"), false);
+  assertEquals(ALLOWED_ORIGINS.some((o: string) => o === "https://fastgravacoes.com.br"), false);
 });
 
 Deno.test("ALLOWED_ORIGINS: APP_URL configurado continua na frente da lista", async () => {
   const { ALLOWED_ORIGINS } = await loadCors({ APP_URL: "https://app.exemplo.com.br" });
   assertEquals(ALLOWED_ORIGINS[0], "https://app.exemplo.com.br");
-  assertEquals(ALLOWED_ORIGINS.includes("https://fast-gravacoes-v2.vercel.app"), true);
+  assertEquals(ALLOWED_ORIGINS.some((o: string) => o === "https://fast-gravacoes-v2.vercel.app"), true);
 });
 
 Deno.test("pickAllowedOrigin: retorna o próprio origin quando está na allowlist", async () => {
@@ -83,6 +83,22 @@ Deno.test("o dominio de producao da Vercel e aceito sem depender de env", async 
   const origin = "https://fast-gravacoes-v2.vercel.app";
   assertEquals(pickAllowedOrigin(req(origin)), origin);
   assertEquals(getCorsHeaders(req(origin))["Access-Control-Allow-Origin"], origin);
+});
+
+Deno.test("A.16.28/A.16.29: o preview do Lovable nao esta na allowlist por padrao", async () => {
+  // O dominio `...lovableproject.com` ficou em DEFAULT_ORIGINS depois que a
+  // producao passou a ser servida pela Vercel: qualquer preview publico podia
+  // chamar as edges. Preview temporario precisa entrar por EXTRA_ALLOWED_ORIGINS.
+  const preview = "https://xxroejpvloldkmqdydar.lovableproject.com";
+  const { ALLOWED_ORIGINS, pickAllowedOrigin } = await loadCors({
+    APP_URL: undefined,
+    EXTRA_ALLOWED_ORIGINS: undefined,
+  });
+  assertEquals(ALLOWED_ORIGINS.some((o: string) => o === preview), false);
+  assertEquals(pickAllowedOrigin(req(preview)), ALLOWED_ORIGINS[0]);
+
+  const comExtra = await loadCors({ APP_URL: undefined, EXTRA_ALLOWED_ORIGINS: preview });
+  assertEquals(comExtra.pickAllowedOrigin(req(preview)), preview);
 });
 
 Deno.test("getCorsHeaders: nunca emite Access-Control-Allow-Origin: * e sempre varia por Origin", async () => {
