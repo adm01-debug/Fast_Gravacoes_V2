@@ -26,23 +26,24 @@ e **Sentry** (telemetria/erros, quando `VITE_SENTRY_DSN` está configurado).
 
 ## Direitos do titular — como atender
 
-- **Acesso/confirmação**: exportar por usuário via query direta — `profiles`
-  + `audit_log` filtrado por `actor_id`/`user_id`. ATENÇÃO: o export JSON de
-  Settings → Backup NÃO serve para titular — ele exporta a base inteira
-  (`jobs`, `profiles`, `machines` sem filtro de usuário). Enquanto não existe
-  export escopado na UI, usar SQL/admin:
-  `SELECT * FROM profiles WHERE id = '<user_id>';`
-  `SELECT * FROM audit_log WHERE actor_id = '<user_id>';`
+- **Acesso/confirmação**: Configurações → Usuários → botão "Exportar dados do
+  titular" (só admin, exige MFA/AAL2). Chama `export_user_data` (migration
+  `20261209172000_n60_exportar_dados_do_titular.sql`) e baixa um JSON só com a
+  pessoa: perfil, papéis, auditoria de negócio (`audit_log.actor_id`), tentativas
+  de login e eventos de segurança. ATENÇÃO: o export JSON de Settings → Backup NÃO
+  serve para titular — ele exporta a base inteira.
 - **Correção**: edição normal em Configurações → Usuários.
-- **Eliminação**: funcionário desligado → revogar acesso de verdade:
-  1) `user_roles` do usuário → `DELETE` (remove permissões);
-  2) Supabase Auth admin → ban/suspend do usuário (`auth.users.banned_until`
-     ou delete) — `update-operator` NÃO revoga acesso, só edita nome/telefone;
-  3) revogar sessões ativas (admin signOut por usuário);
-  4) anonimizar `profiles` (nome → "Usuário removido <id curto>").
+- **Eliminação**: Configurações → Usuários. "Desativar acesso" (`deactivate_user`,
+  #165) corta todos os vínculos (`user_roles.is_active = false`; sem papel ativo
+  nenhuma policy libera nada). "Anonimizar dados pessoais" (`anonymize_user`,
+  A.17.42, só admin + MFA, confirmação escrita) troca nome/telefone/foto de
+  `profiles` por marcador neutro e também corta o acesso. A conta em `auth.users`
+  (e-mail de login) NÃO é apagada por essas funções — a remoção definitiva é feita
+  no painel de Auth do Supabase (a API de Auth exige a service_role). `update-operator`
+  NÃO revoga acesso, só edita nome/telefone.
   NÃO apagar `jobs`/`production_lots` — rastreabilidade de produto é
   obrigação legal e sobreleva a eliminação (art. 16, LGPD).
-- **Portabilidade**: usar o export escopado por usuário (queries acima) — o JSON de Settings é backup operacional, não portabilidade.
+- **Portabilidade**: usar o mesmo export escopado por usuário (acima) — o JSON de Settings é backup operacional, não portabilidade.
 
 ## Incidente de segurança
 

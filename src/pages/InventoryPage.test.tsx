@@ -30,6 +30,7 @@ vi.mock('@/features/inventory', async (importOriginal) => {
 // Mock useRBAC
 vi.mock('@/features/auth', () => ({
   useRBAC: () => ({ hasPermission: () => true }),
+  useAuth: () => ({ user: { id: 'user-1' } }),
   PermissionGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
