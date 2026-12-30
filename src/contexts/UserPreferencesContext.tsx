@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react';
+import { settingsSchema } from '@/schemas/settingsSchema';
 
 interface UserPreferences {
   language: string;
@@ -32,7 +33,14 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
   const [preferences, setPreferences] = useState<UserPreferences>(() => {
     try {
       const stored = localStorage.getItem('user-preferences');
-      return stored ? { ...defaultPreferences, ...JSON.parse(stored) } : defaultPreferences;
+      if (!stored) return defaultPreferences;
+      // JSON.parse sozinho aceita qualquer forma: um valor corrompido (tipo
+      // trocado, chave estranha) entrava cru no estado e so quebrava longe
+      // daqui. O schema valida e cai no padrao quando nao reconhece.
+      const parsed = settingsSchema.safeParse(JSON.parse(stored));
+      return parsed.success
+        ? { ...defaultPreferences, ...parsed.data }
+        : defaultPreferences;
     } catch {
       return defaultPreferences;
     }
@@ -51,8 +59,13 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
     try { localStorage.removeItem('user-preferences'); } catch { /* noop */ }
   }, []);
 
+  const value = useMemo(
+    () => ({ preferences, updatePreference, resetPreferences }),
+    [preferences, updatePreference, resetPreferences],
+  );
+
   return (
-    <UserPreferencesContext.Provider value={{ preferences, updatePreference, resetPreferences }}>
+    <UserPreferencesContext.Provider value={value}>
       {children}
     </UserPreferencesContext.Provider>
   );
