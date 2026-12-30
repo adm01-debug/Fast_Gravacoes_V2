@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Clock } from 'lucide-react';
 import { useBusinessConfig } from '@/features/admin';
 import { useShiftSchedule } from '@/hooks/shift-handover/useShiftSchedule';
-import { toast } from 'sonner';
+import { toast } from '@/hooks/use-toast';
 import { showErrorToast } from '@/lib/errorHandling';
 import {
   DEFAULT_SHIFT_SCHEDULE,
@@ -46,7 +46,11 @@ export function ShiftScheduleCard() {
   const salvar = async () => {
     const normalizado = normalizeShiftSchedule(rascunho);
     if (JSON.stringify(normalizado) !== JSON.stringify(rascunho)) {
-      toast.error('Horários encadeados', { description: 'Cada turno precisa terminar exatamente quando o próximo começa.' });
+      toast({
+        title: 'Horários encadeados',
+        description: 'Cada turno precisa terminar exatamente quando o próximo começa.',
+        variant: 'destructive',
+      });
       return;
     }
     try {
@@ -54,7 +58,7 @@ export function ShiftScheduleCard() {
         key: 'shift_schedule',
         value: normalizado as unknown as Record<string, { start: number; end: number; label: string }>,
       });
-      toast('Turnos atualizados', { description: 'Passagem de turno e OEE já usam os novos horários.' });
+      toast({ title: 'Turnos atualizados', description: 'Passagem de turno e OEE já usam os novos horários.' });
     } catch (erro) {
       showErrorToast(erro, 'Não foi possível salvar os turnos');
     }

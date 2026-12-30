@@ -5,7 +5,6 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useEffect, useMemo, useState } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,7 +12,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useVirtualRows } from "@/hooks/useVirtualRows";
-import { useDocumentVisible } from "@/hooks/useDocumentVisible";
 import { TableScroll } from "@/components/ui/table-scroll";
 import { FeatureFlagsPanel } from "@/features/admin/components/FeatureFlagsPanel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -91,9 +89,7 @@ export default function SystemMonitoringPage() {
   const [thresholds, setThresholds] = useState<AlertThresholds>(DEFAULT_THRESHOLDS);
   const [draft, setDraft] = useState<AlertThresholds>(DEFAULT_THRESHOLDS);
   const [refreshKey, setRefreshKey] = useState(0);
-  const documentVisible = useDocumentVisible();
-  // A.19.17: aba em segundo plano nao consulta o banco.
-  const { data, isLoading, refetch, isFetching, error } = useMonitoringData(windowKey, documentVisible);
+  const { data, isLoading, refetch, isFetching, error } = useMonitoringData(windowKey);
 
   // Etapa 154 (A.19.41): cada aba lista centenas de eventos da janela; so as
   // linhas visiveis viram DOM.
@@ -157,12 +153,14 @@ export default function SystemMonitoringPage() {
     <MainLayout>
       <div className="container mx-auto p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <PageHeader
-            showBreadcrumbs={false}
-            className="flex-1"
-            title="Monitoramento do Sistema"
-            description="Falhas RLS, erros de API, performance de queries e tentativas de login."
-          />
+          <div>
+            <h1 className="text-3xl font-bold flex items-center gap-2">
+              <GaugeIcon className="h-7 w-7" /> Monitoramento do Sistema
+            </h1>
+            <p className="text-muted-foreground text-sm mt-1">
+              Falhas RLS, erros de API, performance de queries e tentativas de login.
+            </p>
+          </div>
           <div className="flex items-center gap-2">
             <Tabs value={windowKey} onValueChange={(v) => setWindowKey(v as MonitoringWindow)}>
               <TabsList>
