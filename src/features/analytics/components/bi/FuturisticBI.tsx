@@ -422,7 +422,7 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
         <Suspense fallback={<div className="h-full bg-black/20 animate-pulse rounded-2xl" />}>
           <BIAIInsights biMetrics={biMetrics} oeeData={oeeData} />
         </Suspense>
-        <BIPredictiveROI biMetrics={biMetrics as unknown as BIPredictiveROIMetrics} oeeMedido={oeeData?.overallOEE} />
+        <BIPredictiveROI biMetrics={biMetrics as unknown as BIPredictiveROIMetrics} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
