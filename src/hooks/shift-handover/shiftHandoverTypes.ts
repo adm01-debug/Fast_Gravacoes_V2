@@ -7,6 +7,8 @@ export interface ShiftHandover {
   machine_id: string | null;
   status: 'open' | 'pending_acceptance' | 'completed' | 'cancelled';
   general_notes: string | null;
+  /** A.8.4: caminhos internos do app anexados a passagem. */
+  context_links: string[];
   started_at: string;
   completed_at: string | null;
   accepted_at: string | null;

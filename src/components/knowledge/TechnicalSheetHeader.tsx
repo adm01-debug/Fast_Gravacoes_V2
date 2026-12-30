@@ -4,6 +4,14 @@ import { CheckCircle2, Clock, Copy, Edit, FileDown, QrCode, Star, TrendingUp, Wr
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Loader2 } from 'lucide-react';
 import { KnowledgeStatusBadge } from '@/components/knowledge/KnowledgeStatusBadge';
 import type { TechnicalSheet, TechnicalSheetStep } from '@/hooks/technical-sheets/technicalSheetsTypes';
 
@@ -20,9 +28,13 @@ interface TechnicalSheetHeaderProps {
   onExportPDF: () => void;
   onEdit?: () => void;
   onDuplicate?: () => void;
+  /** A.12.14: publicar/rebaixar a ficha sem abrir o editor. */
+  onStatusChange?: (status: TechnicalSheet['status']) => void;
+  isUpdatingStatus?: boolean;
 }
 
-export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorite, checklistMode, onChecklistModeChange, progress, completedCount, onShowQR, onExportPDF, onEdit, onDuplicate }: TechnicalSheetHeaderProps) {
+export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorite, checklistMode, onChecklistModeChange, progress, completedCount, onShowQR, onExportPDF, onEdit, onDuplicate,
+  onStatusChange, isUpdatingStatus }: TechnicalSheetHeaderProps) {
   return (
             <CardHeader className="pb-4 shrink-0">
           <div className="flex items-start justify-between">
@@ -45,7 +57,25 @@ export function TechnicalSheetHeader({ sheet, steps, isFavorite, onToggleFavorit
               </div>
               <div className="flex items-center gap-3">
                 <CardTitle className="text-xl truncate">{sheet.title}</CardTitle>
-                <KnowledgeStatusBadge status={sheet.status} />
+                {onStatusChange ? (
+                  <Select
+                    value={sheet.status}
+                    onValueChange={(v) => onStatusChange(v as TechnicalSheet['status'])}
+                    disabled={isUpdatingStatus}
+                  >
+                    <SelectTrigger className="h-6 w-auto gap-1 px-2 text-[10px] font-bold uppercase border-primary/30 bg-primary/5" aria-label="Situação da ficha">
+                      {isUpdatingStatus ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="draft">Rascunho</SelectItem>
+                      <SelectItem value="review_needed">Revisão necessária</SelectItem>
+                      <SelectItem value="published">Publicada</SelectItem>
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <KnowledgeStatusBadge status={sheet.status} />
+                )}
                 <Badge variant="outline" className="text-[10px] font-bold">v{sheet.version || '1'}</Badge>
               </div>
               <div className="flex items-center gap-4 mt-1">
