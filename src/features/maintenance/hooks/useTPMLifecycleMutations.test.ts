@@ -8,6 +8,7 @@ vi.mock('@/lib/errorHandling', () => ({ showErrorToast: vi.fn() }));
 
 const chamadas: Array<{ tabela: string; patch?: Record<string, unknown>; filtros: Array<[string, string, unknown]> }> = [];
 let linhaDevolvida: { id: string } | null = { id: 'sched-1' };
+let linhasDevolvidas: Array<{ id: string }> | null = null;
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
@@ -24,7 +25,11 @@ vi.mock('@/integrations/supabase/client', () => ({
             registro.filtros.push(['neq', coluna, valor]);
             return cadeia;
           },
-          select: () => ({ maybeSingle: () => Promise.resolve({ data: linhaDevolvida, error: null }) }),
+          select: () => ({
+            maybeSingle: () => Promise.resolve({ data: linhaDevolvida, error: null }),
+            then: (resolve: (v: { data: unknown; error: null }) => void) =>
+              resolve({ data: (linhasDevolvidas ?? (linhaDevolvida ? [linhaDevolvida] : [])), error: null }),
+          }),
           then: (resolve: (v: { error: null }) => void) => resolve({ error: null }),
         };
         return cadeia;
@@ -62,6 +67,7 @@ describe('updateSchedule (etapa 282)', () => {
   beforeEach(() => {
     chamadas.length = 0;
     linhaDevolvida = { id: 'sched-1' };
+    linhasDevolvidas = null;
   });
 
   it('reagendar para o futuro encerra os alertas pendentes, menos o preditivo', async () => {
@@ -136,5 +142,49 @@ describe('deactivateSchedule (etapa 283)', () => {
     await expect(result.current.deactivateSchedule.mutateAsync('sched-1')).rejects.toThrow(
       /Nenhum agendamento foi desativado/,
     );
+  });
+});
+
+describe('cancelExecution (F-6)', () => {
+  beforeEach(() => {
+    chamadas.length = 0;
+    linhaDevolvida = { id: 'rec-1' };
+    linhasDevolvidas = [{ id: 'rec-1' }];
+  });
+
+  it('exige motivo antes de cancelar a execucao', async () => {
+    const { result } = render();
+
+    await expect(result.current.cancelExecution.mutateAsync({ record_id: 'rec-1', reason: '   ' }))
+      .rejects.toThrow(/motivo do cancelamento/i);
+    expect(chamadas).toHaveLength(0);
+  });
+
+  it('cancela apenas execucao em andamento e grava o motivo no registro', async () => {
+    const { result } = render();
+
+    await result.current.cancelExecution.mutateAsync({ record_id: 'rec-1', reason: 'Abri no agendamento errado' });
+    await waitFor(() => expect(result.current.cancelExecution.isSuccess).toBe(true));
+
+    expect(chamadas).toHaveLength(1);
+    expect(chamadas[0].tabela).toBe('maintenance_records');
+    expect(chamadas[0].patch).toMatchObject({
+      status: 'cancelled',
+      justification: 'Abri no agendamento errado',
+    });
+    expect(chamadas[0].patch?.completed_at).toEqual(expect.any(String));
+    // Guarda de concorrencia: nao cancela registro ja concluido/aprovado.
+    expect(chamadas[0].filtros).toEqual([
+      ['eq', 'id', 'rec-1'],
+      ['eq', 'status', 'in_progress'],
+    ]);
+  });
+
+  it('avisa quando a execucao ja nao esta em andamento', async () => {
+    linhasDevolvidas = [];
+    const { result } = render();
+
+    await expect(result.current.cancelExecution.mutateAsync({ record_id: 'rec-1', reason: 'duplicidade' }))
+      .rejects.toThrow(/não está em andamento/i);
   });
 });

@@ -71,7 +71,7 @@ export async function requireUserOrCronSecret(
   const authHeader = req.headers.get("Authorization");
 
   if (authHeader) {
-    const { createClient } = await import("npm:@supabase/supabase-js@2.119.0");
+    const { createClient } = await import("npm:@supabase/supabase-js@2.120.0");
     const userClient = createClient(supabaseUrl, supabaseAnonKey, {
       global: { headers: { Authorization: authHeader } },
     });
