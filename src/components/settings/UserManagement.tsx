@@ -4,10 +4,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
-import type { AppRole } from '@/features/auth';
 import { useReauth } from '@/contexts/ReauthContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button, LoadingButton } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
@@ -15,7 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
-import { Users, UserPlus, Mail, Shield, ShieldOff, Trash2, Edit, Loader2, Search, UserX, FileDown } from 'lucide-react';
+import { Users, UserPlus, Mail, Shield, Trash2, Edit, Loader2, Search } from 'lucide-react';
 
 interface Profile {
   id: string;
@@ -28,47 +27,34 @@ interface Profile {
 interface UserRole {
   id: string;
   user_id: string;
-  role: AppRole;
+  role: 'operator' | 'coordinator' | 'manager';
 }
 
-// Os quatro valores do enum app_role. 'admin' existe em producao e precisa
-// aparecer com rotulo e cor, senao o cracha fica mudo e o seletor em branco
-// convida a rebaixar o administrador sem querer.
+type AppRole = 'operator' | 'coordinator' | 'manager';
+
 const roleLabels: Record<AppRole, string> = {
   operator: 'Operador',
   coordinator: 'Coordenador',
   manager: 'Gerente',
-  admin: 'Administrador',
 };
 
 const roleColors: Record<AppRole, string> = {
   operator: 'bg-blue-500/10 text-blue-500',
   coordinator: 'bg-purple-500/10 text-purple-500',
   manager: 'bg-warning/10 text-warning',
-  admin: 'bg-red-500/10 text-red-500',
 };
 
 export function UserManagement() {
   const campoUid = useId();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  // `isAdmin` decide o botao de anonimizacao: acao irreversivel e so de admin.
-  const { user: currentUser, isAdmin: isAdminViewer } = useAuth();
+  const { user: currentUser } = useAuth();
   const { requireReauth } = useReauth();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState<Profile | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  // A.17.42 (LGPD): anonimizar e separado e irreversivel -- dialogo proprio,
-  // com confirmacao escrita, para nao ser confundido com "desativar acesso".
-  const [showAnonymizeDialog, setShowAnonymizeDialog] = useState(false);
-  // A.15.27/A.15.29: break-glass de MFA - admin que perdeu o celular fica em
-  // aal1 e nao consegue escrever em lugar nenhum. Outro admin em aal2 limpa
-  // os fatores dele daqui (edge `admin-reset-mfa` faz a checagem no servidor).
-  const [showResetMfaDialog, setShowResetMfaDialog] = useState(false);
-  const [resetMfaConfirmacao, setResetMfaConfirmacao] = useState('');
-  const [anonymizeConfirmacao, setAnonymizeConfirmacao] = useState('');
   const [showInviteModal, setShowInviteModal] = useState(false);
 
   const [editForm, setEditForm] = useState({ full_name: '', phone: '', role: '' as AppRole | '' });
@@ -192,7 +178,7 @@ export function UserManagement() {
       setShowEditModal(false);
       setSelectedUser(null);
     },
-    onError: () => {
+    onError: (error) => {
       toast.error('Erro ao atualizar usuário');
     },
   });
@@ -227,93 +213,6 @@ export function UserManagement() {
         /nao possui vinculo ativo/i.test(error.message)
           ? 'Este usuário já está sem acesso.'
           : `Erro ao desativar usuário: ${error.message}`,
-      );
-    },
-  });
-
-  // A.17.42 (LGPD): pedido de eliminacao de dados pessoais. Apagar a linha de
-  // profiles destruiria o historico (jobs e auditoria apontam para o id), entao
-  // a funcao troca os dados pessoais por marcador neutro e corta o acesso.
-  const anonymizeUserMutation = useMutation({
-    mutationFn: async (userId: string) => {
-      const { data, error } = await supabase.rpc('anonymize_user', { p_user_id: userId });
-      if (error) throw error;
-      return data as number;
-    },
-    onSuccess: () => {
-      toast.success(
-        'Dados pessoais anonimizados. O histórico de produção continua íntegro e o acesso foi cortado.',
-      );
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS_MANAGEMENT });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER_ROLES_MANAGEMENT });
-      setShowAnonymizeDialog(false);
-      setAnonymizeConfirmacao('');
-      setSelectedUser(null);
-    },
-    onError: (error: Error) => {
-      toast.error(
-        error.message === 'MFA_REQUIRED' || /MFA_REQUIRED/.test(error.message)
-          ? 'Anonimização exige verificação em duas etapas. Ative o MFA e tente de novo.'
-          : `Erro ao anonimizar: ${error.message}`,
-      );
-    },
-  });
-
-  // A.15.27/A.15.29: break-glass. A autorizacao (papel + aal2 + nao-ser-voce)
-  // fica na edge; aqui so tratamos a resposta. O erro vem no corpo, nao em
-  // error.message, porque functions.invoke() sempre devolve o texto generico.
-  const resetMfaMutation = useMutation({
-    mutationFn: async (user: Profile) => {
-      const { data, error } = await supabase.functions.invoke('admin-reset-mfa', {
-        body: { userId: user.id },
-      });
-      if (error) {
-        let corpo: { error?: string; codigo?: string } | null = null;
-        try {
-          corpo = await (error as { context?: { json: () => Promise<typeof corpo> } })
-            .context?.json?.() ?? null;
-        } catch {
-          corpo = null;
-        }
-        throw new Error(corpo?.error || error.message);
-      }
-      return data as { fatoresRemovidos: number; mensagem: string };
-    },
-    onSuccess: (data) => {
-      toast.success(data.mensagem);
-      setShowResetMfaDialog(false);
-      setResetMfaConfirmacao('');
-      setSelectedUser(null);
-    },
-    onError: (error: Error) => {
-      toast.error(`Erro ao redefinir MFA: ${error.message}`);
-    },
-  });
-
-  // N60 (LGPD art. 18 II/V): acesso e portabilidade do titular. Gera um JSON so
-  // com os dados da pessoa; o export de Configuracoes -> Backup leva a base inteira.
-  const exportUserDataMutation = useMutation({
-    mutationFn: async (user: Profile) => {
-      const { data, error } = await supabase.rpc('export_user_data', { p_user_id: user.id });
-      if (error) throw error;
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `dados-do-titular-${user.id.slice(0, 8)}.json`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-    },
-    onSuccess: () => {
-      toast.success('Arquivo com os dados do titular gerado.');
-    },
-    onError: (error: Error) => {
-      toast.error(
-        /MFA_REQUIRED/.test(error.message)
-          ? 'A exportação exige verificação em duas etapas. Ative o MFA e tente de novo.'
-          : `Erro ao exportar dados: ${error.message}`,
       );
     },
   });
@@ -405,39 +304,6 @@ export function UserManagement() {
   const handleDeleteUser = (user: Profile) => {
     setSelectedUser(user);
     setShowDeleteDialog(true);
-  };
-
-  const handleAnonymizeUser = (user: Profile) => {
-    setSelectedUser(user);
-    setAnonymizeConfirmacao('');
-    setShowAnonymizeDialog(true);
-  };
-
-  const handleResetMfa = (user: Profile) => {
-    setSelectedUser(user);
-    setResetMfaConfirmacao('');
-    setShowResetMfaDialog(true);
-  };
-
-  const handleConfirmResetMfa = () => {
-    if (!selectedUser) return;
-    if (resetMfaConfirmacao.trim().toUpperCase() !== 'REDEFINIR') {
-      toast.error('Digite REDEFINIR para confirmar.');
-      return;
-    }
-    const user = selectedUser;
-    setShowResetMfaDialog(false);
-    requireReauth('manage_users', () => resetMfaMutation.mutate(user));
-  };
-
-  const handleConfirmAnonymize = () => {
-    if (!selectedUser) return;
-    if (anonymizeConfirmacao.trim().toUpperCase() !== 'ANONIMIZAR') {
-      toast.error('Digite ANONIMIZAR para confirmar.');
-      return;
-    }
-    const userId = selectedUser.id;
-    requireReauth('manage_users', () => anonymizeUserMutation.mutate(userId));
   };
 
   const handleSaveEdit = () => {
@@ -574,9 +440,9 @@ export function UserManagement() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge className={roleColors[role] ?? 'bg-muted text-muted-foreground'}>
+                    <Badge className={roleColors[role]}>
                       <Shield className="h-3 w-3 mr-1" />
-                      {roleLabels[role] ?? role}
+                      {roleLabels[role]}
                     </Badge>
                     <Button
                       variant="ghost"
@@ -598,49 +464,6 @@ export function UserManagement() {
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
-                    {isAdminViewer ? (
-                      <LoadingButton
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleResetMfa(user)}
-                        isLoading={resetMfaMutation.isPending}
-                        title="Redefinir segundo fator (usuario perdeu o celular)"
-                        aria-label={`Redefinir segundo fator de ${user.full_name || user.id}`}
-                      >
-                        {resetMfaMutation.isPending && resetMfaMutation.variables?.id === user.id ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <ShieldOff className="h-4 w-4" />
-                        )}
-                      </LoadingButton>
-                    ) : null}
-                    {isAdminViewer ? (
-                      <LoadingButton
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => requireReauth('manage_users', () => exportUserDataMutation.mutate(user))}
-                        isLoading={exportUserDataMutation.isPending}
-                        title="Exportar dados do titular (LGPD)"
-                        aria-label={`Exportar dados pessoais de ${user.full_name || user.id}`}
-                      >
-                        {exportUserDataMutation.isPending && exportUserDataMutation.variables?.id === user.id ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <FileDown className="h-4 w-4" />
-                        )}
-                      </LoadingButton>
-                    ) : null}
-                    {isAdminViewer ? (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleAnonymizeUser(user)}
-                        title="Anonimizar dados pessoais (LGPD)"
-                        aria-label={`Anonimizar dados pessoais de ${user.full_name || user.id}`}
-                      >
-                        <UserX className="h-4 w-4" />
-                      </Button>
-                    ) : null}
                   </div>
                 </div>
               );
@@ -690,7 +513,6 @@ export function UserManagement() {
                   <SelectItem value="operator">Operador</SelectItem>
                   <SelectItem value="coordinator">Coordenador</SelectItem>
                   <SelectItem value="manager">Gerente</SelectItem>
-                  <SelectItem value="admin">Administrador</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -699,12 +521,12 @@ export function UserManagement() {
             <Button variant="outline" onClick={() => setShowEditModal(false)}>
               {t('common.cancel')}
             </Button>
-            <LoadingButton onClick={handleSaveEdit} isLoading={updateUserMutation.isPending}>
+            <Button onClick={handleSaveEdit} disabled={updateUserMutation.isPending}>
               {updateUserMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : null}
               {t('common.save')}
-            </LoadingButton>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -729,96 +551,6 @@ export function UserManagement() {
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : null}
               Desativar acesso
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* A.17.42 (LGPD) -- Anonimizar dados pessoais */}
-      <AlertDialog open={showAnonymizeDialog} onOpenChange={setShowAnonymizeDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Anonimizar dados pessoais (LGPD)</AlertDialogTitle>
-            <AlertDialogDescription>
-              Nome, telefone e foto de "{selectedUser?.full_name}" serão substituídos por um
-              marcador neutro e o acesso será cortado. Esta ação é irreversível. O histórico de
-              produção, os apontamentos e a auditoria continuam intactos, porque estão ligados
-              ao identificador da pessoa, não aos dados pessoais.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="space-y-2 py-2">
-            <Label htmlFor={`${campoUid}-lgpd`}>
-              Digite ANONIMIZAR para confirmar
-            </Label>
-            <Input
-              id={`${campoUid}-lgpd`}
-              value={anonymizeConfirmacao}
-              onChange={(e) => setAnonymizeConfirmacao(e.target.value)}
-              autoComplete="off"
-              placeholder="ANONIMIZAR"
-            />
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setAnonymizeConfirmacao('')}>
-              {t('common.cancel')}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={(e) => {
-                // O dialogo nao fecha por conta propria: erro do servidor tem
-                // que aparecer com o texto ja digitado.
-                e.preventDefault();
-                handleConfirmAnonymize();
-              }}
-              disabled={anonymizeUserMutation.isPending}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {anonymizeUserMutation.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
-              ) : null}
-              Anonimizar dados
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* A.15.27/A.15.29: break-glass de MFA */}
-      <AlertDialog open={showResetMfaDialog} onOpenChange={setShowResetMfaDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Redefinir segundo fator</AlertDialogTitle>
-            <AlertDialogDescription>
-              Remove o aplicativo autenticador de{' '}
-              <strong>{selectedUser?.full_name || selectedUser?.id.slice(0, 8)}</strong>. A pessoa
-              volta a entrar so com a senha e cadastra um autenticador novo em Configuracoes
-              &gt; Seguranca. Use apenas quando ela perdeu o celular ou trocou de aparelho.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="space-y-2">
-            <Label htmlFor="reset-mfa-confirmar">
-              Digite REDEFINIR para confirmar
-            </Label>
-            <Input
-              id="reset-mfa-confirmar"
-              value={resetMfaConfirmacao}
-              onChange={(e) => setResetMfaConfirmacao(e.target.value)}
-              placeholder="REDEFINIR"
-              autoComplete="off"
-            />
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={(e) => {
-                e.preventDefault();
-                handleConfirmResetMfa();
-              }}
-              disabled={resetMfaMutation.isPending}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {resetMfaMutation.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
-              ) : null}
-              Redefinir segundo fator
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -886,7 +618,6 @@ export function UserManagement() {
                   <SelectItem value="operator">Operador</SelectItem>
                   <SelectItem value="coordinator">Coordenador</SelectItem>
                   <SelectItem value="manager">Gerente</SelectItem>
-                  <SelectItem value="admin">Administrador</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -895,12 +626,12 @@ export function UserManagement() {
             <Button variant="outline" onClick={() => setShowInviteModal(false)}>
               {t('common.cancel')}
             </Button>
-            <LoadingButton onClick={handleInvite} isLoading={inviteUserMutation.isPending}>
+            <Button onClick={handleInvite} disabled={inviteUserMutation.isPending}>
               {inviteUserMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : null}
               Criar acesso
-            </LoadingButton>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

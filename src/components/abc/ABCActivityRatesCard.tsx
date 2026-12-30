@@ -6,7 +6,6 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { ABCActivity, ABCCostPool, ABCActivityRate } from '@/hooks/useABCCosts';
-import { toast } from 'sonner';
 import { formatDateOnly } from '@/lib/dateUtils';
 import { formatarMoeda } from "@/lib/format";
 
@@ -53,31 +52,20 @@ export function ABCActivityRatesCard({
     setEditingId(activity.id);
     setEditData({
       cost_pool_id: currentRate?.cost_pool_id || '',
-      rate_per_unit: currentRate?.rate_per_unit != null ? String(currentRate.rate_per_unit) : '',
+      rate_per_unit: currentRate?.rate_per_unit?.toString() || '',
     });
   };
 
   const handleSave = (activityId: string) => {
-    // Sem pool de custo a gravação falha no banco (cost_pool_id é obrigatório):
-    // avisa e mantém o editor aberto em vez de fechar como se tivesse gravado.
-    if (!editData.cost_pool_id) {
-      toast.error('Selecione o pool de custo antes de salvar a taxa.');
-      return;
+    if (editData.cost_pool_id && editData.rate_per_unit) {
+      onUpdateRate({
+        activity_id: activityId,
+        cost_pool_id: editData.cost_pool_id,
+        rate_per_unit: parseFloat(editData.rate_per_unit),
+        period_start: periodStart,
+        period_end: periodEnd,
+      });
     }
-
-    const rate = Number(editData.rate_per_unit);
-    if (editData.rate_per_unit.trim() === '' || !Number.isFinite(rate) || rate < 0) {
-      toast.error('Informe uma taxa por unidade válida (zero ou maior).');
-      return;
-    }
-
-    onUpdateRate({
-      activity_id: activityId,
-      cost_pool_id: editData.cost_pool_id,
-      rate_per_unit: rate,
-      period_start: periodStart,
-      period_end: periodEnd,
-    });
     setEditingId(null);
   };
 
@@ -108,7 +96,7 @@ export function ABCActivityRatesCard({
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <h3 className="font-medium">{activity.name}</h3>
+                  <h4 className="font-medium">{activity.name}</h4>
                   <p className="text-sm text-muted-foreground">{activity.description}</p>
                 </div>
                 <Badge variant="secondary" className="text-xs">
@@ -145,18 +133,10 @@ export function ABCActivityRatesCard({
                     />
                     <span className="text-sm text-muted-foreground">/unidade</span>
                   </div>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="h-9 w-9"
-                    aria-label="Salvar taxa"
-                    title={!editData.cost_pool_id ? 'Selecione o pool de custo para salvar' : undefined}
-                    disabled={!editData.cost_pool_id}
-                    onClick={() => handleSave(activity.id)}
-                  >
+                  <Button size="icon" variant="ghost" className="h-9 w-9" onClick={() => handleSave(activity.id)}>
                     <Save className="h-4 w-4 text-green-500" />
                   </Button>
-                  <Button size="icon" variant="ghost" className="h-9 w-9" aria-label="Cancelar edição" onClick={handleCancel}>
+                  <Button size="icon" variant="ghost" className="h-9 w-9" onClick={handleCancel}>
                     <X className="h-4 w-4 text-red-500" />
                   </Button>
                 </div>
