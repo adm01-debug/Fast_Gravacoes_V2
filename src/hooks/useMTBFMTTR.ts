@@ -1,6 +1,6 @@
-import { useEffect, useMemo } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useMemo } from 'react';
 import { createAppError } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
 
@@ -42,21 +42,21 @@ export interface MTBFMTTRSummary {
   criticalMachines: MachineReliabilityMetrics[];
 }
 
-function calculateReliabilityScore(mtbf: number | null, mttr: number | null, availability: number): MachineReliabilityMetrics['reliabilityScore'] {
+function calculateReliabilityScore(mtbf: number | null, mttr: number | null): MachineReliabilityMetrics['reliabilityScore'] {
   if (mtbf === null || mttr === null) return 'moderate';
   
-  // MTBF in hours, MTTR in minutes, Availability in %
-  // Weighted score logic for enterprise reliability 5.0
-  if (availability >= 98 && mtbf >= 500 && mttr <= 60) return 'excellent';
-  if (availability >= 95 && mtbf >= 300 && mttr <= 90) return 'good';
-  if (availability >= 90 && mtbf >= 150 && mttr <= 120) return 'moderate';
-  if (availability >= 80 && mtbf >= 50 && mttr <= 180) return 'poor';
+  // MTBF in hours, MTTR in minutes
+  // High MTBF (>500h) and low MTTR (<60min) = excellent
+  // Low MTBF (<100h) or high MTTR (>120min) = critical
+  
+  if (mtbf >= 500 && mttr <= 60) return 'excellent';
+  if (mtbf >= 300 && mttr <= 90) return 'good';
+  if (mtbf >= 150 && mttr <= 120) return 'moderate';
+  if (mtbf >= 50 || mttr <= 180) return 'poor';
   return 'critical';
 }
 
 export function useMTBFMTTR(periodDays: number = 90) {
-  const queryClient = useQueryClient();
-
   // Fetch maintenance records
   const { data: records, isLoading: isLoadingRecords } = useQuery({
     queryKey: ['maintenance-records', periodDays],
@@ -83,24 +83,6 @@ export function useMTBFMTTR(periodDays: number = 90) {
     staleTime: STALE_TIMES.STATIC,
     ...defaultQueryOptions,
   });
-
-  // Realtime subscription for maintenance records
-  useEffect(() => {
-    const channel = supabase
-      .channel('mtbf-maintenance-records-changes')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'maintenance_records' },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
 
   // Fetch machines
   const { data: machines, isLoading: isLoadingMachines } = useQuery({
@@ -168,9 +150,9 @@ export function useMTBFMTTR(periodDays: number = 90) {
         totalFailures,
         totalRepairTime,
         lastFailure,
-        reliabilityScore: calculateReliabilityScore(mtbf, mttr, availability),
+        reliabilityScore: calculateReliabilityScore(mtbf, mttr),
       };
-    }).filter(m => m.totalFailures >= 0); // Include machines even without failures for full context
+    }).filter(m => m.totalFailures > 0);
   }, [records, machines, periodDays]);
 
   const summary = useMemo((): MTBFMTTRSummary => {

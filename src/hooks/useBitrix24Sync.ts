@@ -19,7 +19,6 @@ interface SyncResult {
   success?: boolean;
   skipped?: boolean;
   error?: string;
-  message?: string;
 }
 
 interface OAuthStatus {
@@ -31,10 +30,6 @@ interface OAuthStatus {
   authorizationUrl: string;
 }
 
-interface ClearTokensResult {
-  message: string;
-}
-
 export const useBitrix24Sync = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [lastSync, setLastSync] = useState<Date | null>(null);
@@ -42,7 +37,7 @@ export const useBitrix24Sync = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const callBitrixSync = useCallback(async <T = SyncResult>(action: string, body?: Record<string, unknown>, retryCount = 0): Promise<T> => {
+  const callBitrixSync = useCallback(async (action: string, body?: any, retryCount = 0): Promise<any> => {
     const MAX_RETRIES = 3;
     const RETRY_DELAY_MS = 1000;
     const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
@@ -92,14 +87,13 @@ export const useBitrix24Sync = () => {
   const checkOAuthStatus = useCallback(async (): Promise<OAuthStatus> => {
     setIsLoading(true);
     try {
-      const result = await callBitrixSync<OAuthStatus>('oauth-status');
+      const result = await callBitrixSync('oauth-status');
       setOAuthStatus(result);
       return result;
-    } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+    } catch (error: any) {
       toast({
         title: 'Erro ao verificar OAuth',
-        description: errorMessage,
+        description: error.message,
         variant: 'destructive'
       });
       throw error;
@@ -111,18 +105,17 @@ export const useBitrix24Sync = () => {
   const clearTokens = useCallback(async () => {
     setIsLoading(true);
     try {
-      const result = await callBitrixSync<ClearTokensResult>('clear-tokens');
+      const result = await callBitrixSync('clear-tokens');
       toast({
         title: 'Tokens removidos',
         description: result.message
       });
       await checkOAuthStatus();
       return result;
-    } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+    } catch (error: any) {
       toast({
         title: 'Erro ao limpar tokens',
-        description: errorMessage,
+        description: error.message,
         variant: 'destructive'
       });
       throw error;
@@ -140,10 +133,9 @@ export const useBitrix24Sync = () => {
         description: 'Conexão com Bitrix24 estabelecida com sucesso.'
       });
       return result;
-    } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+    } catch (error: any) {
       // Check if it's an auth error
-      if (errorMessage.includes('invalid_token') || errorMessage.includes('expired')) {
+      if (error.message.includes('invalid_token') || error.message.includes('expired')) {
         await checkOAuthStatus();
         toast({
           title: 'Token expirado',
@@ -153,7 +145,7 @@ export const useBitrix24Sync = () => {
       } else {
         toast({
           title: 'Erro de conexão',
-          description: errorMessage,
+          description: error.message,
           variant: 'destructive'
         });
       }
@@ -177,10 +169,9 @@ export const useBitrix24Sync = () => {
       });
       
       return result;
-    } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+    } catch (error: any) {
       // Check if it's an auth error
-      if (errorMessage.includes('invalid_token') || errorMessage.includes('expired') || errorMessage.includes('authentication')) {
+      if (error.message.includes('invalid_token') || error.message.includes('expired') || error.message.includes('authentication')) {
         await checkOAuthStatus();
         toast({
           title: 'Token expirado',
@@ -190,7 +181,7 @@ export const useBitrix24Sync = () => {
       } else {
         toast({
           title: 'Erro na sincronização',
-          description: errorMessage,
+          description: error.message,
           variant: 'destructive'
         });
       }
@@ -212,11 +203,10 @@ export const useBitrix24Sync = () => {
       }
       
       return result;
-    } catch (error: unknown) {
-      if (import.meta.env.DEV) console.error('Bitrix24 push error:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+    } catch (error: any) {
+      console.error('Bitrix24 push error:', error);
       // Don't show error toast for non-Bitrix jobs
-      return { error: errorMessage };
+      return { error: error.message };
     }
   }, [callBitrixSync, toast]);
 
