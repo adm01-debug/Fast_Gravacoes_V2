@@ -1,4 +1,5 @@
-import { render, screen, act } from '@testing-library/react';
+import { render, act, screen } from '@testing-library/react';
+
 import { PasskeyLoginButton } from '../PasskeyLoginButton';
 import { useWebAuthn } from '@/hooks/useWebAuthn';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
