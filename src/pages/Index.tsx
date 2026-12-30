@@ -16,25 +16,14 @@ import { Badge } from '@/components/ui/badge';
 import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/FavoritesManager';
 import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
 import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineMode';
-import { GamificationBanner } from '@/components/dashboard/GamificationBanner';
-import { useSmartDelayAlerts } from '@/hooks/useSmartDelayAlerts';
 
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { ActivityFeedWidget } from '@/components/dashboard/ActivityFeedWidget';
-import { InventoryAlertsWidget } from '@/components/dashboard/InventoryAlertsWidget';
-import { BufferPromotionStatus } from '@/components/dashboard/BufferPromotionStatus';
 import { LiveMachineStatusPanel } from '@/components/dashboard/LiveMachineStatusPanel';
 import { AutoShiftSummary } from '@/components/shift/AutoShiftSummary';
 import { QuickChat } from '@/components/chat/QuickChat';
-import { MaintenanceAlertsWidget } from '@/components/dashboard/MaintenanceAlertsWidget';
-import { EnergyWidget } from '@/components/dashboard/EnergyWidget';
-import { PredictiveAnalyticsWidget } from '@/components/dashboard/PredictiveAnalyticsWidget';
-import { ShiftHandoverWidget } from '@/components/dashboard/ShiftHandoverWidget';
-import { LeaderboardWidget } from '@/components/dashboard/LeaderboardWidget';
-import { OperatorGoalsWidget } from '@/components/dashboard/OperatorGoalsWidget';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
-
 import { 
   Calendar, 
   CheckCircle2, 
@@ -48,12 +37,8 @@ import {
   Clock,
   Cpu,
   MessageCircle,
-  FileText,
-  Brain,
-  Users,
-  ShieldCheck
+  FileText
 } from 'lucide-react';
-
 
 // Type definitions for widget components
 interface WidgetComponentConfig {
@@ -71,7 +56,6 @@ const ConflictAlertsWidget = lazy(() => import('@/components/dashboard/ConflictA
 const SmartSequencingWidget = lazy(() => import('@/components/dashboard/SmartSequencingWidget').then(m => ({ default: m.SmartSequencingWidget })));
 const LoadBalancingWidget = lazy(() => import('@/components/dashboard/LoadBalancingWidget').then(m => ({ default: m.LoadBalancingWidget })));
 const BottleneckWidget = lazy(() => import('@/components/dashboard/BottleneckWidget').then(m => ({ default: m.BottleneckWidget })));
-const OEELoadTrendWidget = lazy(() => import('@/components/dashboard/OEELoadTrendWidget').then(m => ({ default: m.OEELoadTrendWidget })));
 
 // Widget skeleton fallback with shimmer
 function WidgetSkeleton({ className = "h-64" }: { className?: string }) {
@@ -98,7 +82,6 @@ const WIDGET_COMPONENTS: Record<string, WidgetComponentConfig> = {
   sequencing: { component: SmartSequencingWidget, skeletonHeight: 'h-48' },
   loadbalancing: { component: LoadBalancingWidget, skeletonHeight: 'h-48' },
   bottleneck: { component: BottleneckWidget, skeletonHeight: 'h-48' },
-  trends: { component: OEELoadTrendWidget, skeletonHeight: 'h-64' },
   timeline: { component: CompactTimeline, skeletonHeight: 'h-40' },
   jobs: { component: RecentJobsTable, skeletonHeight: 'h-64' },
 };
@@ -110,7 +93,6 @@ const Index = () => {
   const { t } = useTranslation();
   const { stats, machines, isLoading, isOperator } = useOperatorDashboardData();
   const { profile } = useAuth();
-  useSmartDelayAlerts(); // Run background delay monitoring
   const {
     widgets,
     isEditMode,
@@ -174,13 +156,10 @@ const Index = () => {
         {/* Compact Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 px-1 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-1.5 h-8 rounded-full gradient-primary animate-pulse-glow" />
-            <h1 className="text-3xl font-display font-black tracking-tighter">
+            <div className="w-1 h-8 rounded-full gradient-primary" />
+            <h1 className="text-2xl font-display font-bold tracking-tight">
               <span className="gradient-text">{t('dashboard.title')}</span>
             </h1>
-            <Badge variant="outline" className="hidden sm:flex gap-1.5 px-2.5 border-primary/30 bg-primary/5 text-primary text-[10px] font-black uppercase">
-               <ShieldCheck className="h-3 w-3" /> Orquestrado 13/10 (Hyper)
-            </Badge>
             <FavoriteButton path="/" name={t('dashboard.title')} />
             {isOperator && (
               <Badge variant="secondary" className="gap-1 text-xs glass">
@@ -207,9 +186,6 @@ const Index = () => {
             />
           </div>
         </div>
-
-        <GamificationBanner />
-        <BufferPromotionStatus />
 
         {/* Edit Mode Indicator */}
         {isEditMode && (
@@ -286,14 +262,6 @@ const Index = () => {
               <Cpu className="h-4 w-4" />
               <span className="hidden sm:inline">Máquinas</span>
             </TabsTrigger>
-            <TabsTrigger value="intelligence" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
-              <Brain className="h-4 w-4" />
-              <span className="hidden sm:inline">Inteligência</span>
-            </TabsTrigger>
-            <TabsTrigger value="team" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
-              <Users className="h-4 w-4" />
-              <span className="hidden sm:inline">Equipe</span>
-            </TabsTrigger>
             <TabsTrigger value="chat" className="gap-2 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-md transition-all duration-200">
               <MessageCircle className="h-4 w-4" />
               <span className="hidden sm:inline">Chat</span>
@@ -303,7 +271,6 @@ const Index = () => {
               <span className="hidden sm:inline">Jobs</span>
             </TabsTrigger>
           </TabsList>
-
 
           {/* Overview Tab - Main Dashboard */}
           <TabsContent value="overview" className="flex-1 mt-4 min-h-0">
@@ -329,17 +296,8 @@ const Index = () => {
                 <ScrollArea className="flex-1">
                   <div className="space-y-4 pr-2">
                     <AutoShiftSummary />
-                    <InventoryAlertsWidget />
-                    <OperatorGoalsWidget />
-                    <ShiftHandoverWidget />
-                    <LeaderboardWidget />
                     <ActivityFeedWidget />
-
                     <DailySummaryCard />
-                    <MaintenanceAlertsWidget />
-                    <EnergyWidget />
-                    <PredictiveAnalyticsWidget />
-
                     <SortableWidgetSection
                       widgets={sidebarWidgets}
                       section="sidebar"
@@ -392,30 +350,6 @@ const Index = () => {
               </div>
             </ScrollArea>
           </TabsContent>
-
-          {/* Intelligence & Insights Tab */}
-          <TabsContent value="intelligence" className="flex-1 mt-4 min-h-0">
-            <ScrollArea className="h-full">
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 pr-2">
-                <PredictiveAnalyticsWidget />
-                <OEELoadTrendWidget />
-                <AlertsWidget />
-              </div>
-            </ScrollArea>
-          </TabsContent>
-
-          {/* Team Tab */}
-          <TabsContent value="team" className="flex-1 mt-4 min-h-0">
-            <ScrollArea className="h-full">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pr-2">
-                <LeaderboardWidget />
-                <ShiftHandoverWidget />
-                <ActivityFeedWidget />
-                <DailySummaryCard />
-              </div>
-            </ScrollArea>
-          </TabsContent>
-
 
           {/* Chat Tab */}
           <TabsContent value="chat" className="flex-1 mt-4 min-h-0">
