@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useId } from 'react';
 import { format } from 'date-fns';
 import { Plus, CheckCircle, XCircle, AlertTriangle, ClipboardCheck, Camera, Upload, Trash2, Loader2, Image as ImageIcon } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -9,8 +9,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
-import { ProductionLot, useTraceabilityMutations } from '@/features/inventory';
+import { ProductionLot, useTraceabilityMutations, type LotQualityInspection } from '@/features/inventory';
 import { supabase } from '@/integrations/supabase/client';
+import { uploadOwnedFile } from '@/lib/storage';
+import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { toast } from 'sonner';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 
@@ -22,10 +24,11 @@ const INSPECTION_RESULTS: Record<string, { label: string; variant: 'default' | '
 
 interface LotInspectionsTabProps {
   lot: ProductionLot;
-  inspections: any[] | undefined;
+  inspections: LotQualityInspection[] | undefined;
 }
 
 export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) {
+  const campoUid = useId();
   const [showAdd, setShowAdd] = useState(false);
   const [newInspection, setNewInspection] = useState({
     inspection_type: '',
@@ -60,20 +63,14 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
         const fileExt = file.name.split('.').pop();
         const fileName = `inspections/${lot.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
-        const { error: uploadError } = await supabase.storage
-          .from('production-photos')
-          .upload(fileName, file);
-
-        if (uploadError) {
+        try {
+          // Grava o caminho do objeto: a URL assinada expirava em 30 dias (etapa 021).
+          const upload = await uploadOwnedFile('production-photos', fileName, file);
+          uploadedUrls.push(upload.path);
+        } catch (uploadError) {
           toast.error(`Erro ao enviar foto: ${file.name}`);
           continue;
         }
-
-        const { data: { publicUrl } } = supabase.storage
-          .from('production-photos')
-          .getPublicUrl(fileName);
-
-        uploadedUrls.push(publicUrl);
       }
 
       setNewInspection(prev => ({
@@ -134,17 +131,17 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
         <Card>
           <CardContent className="pt-4 space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2"><Label>Tipo de Inspeção *</Label><Input value={newInspection.inspection_type} onChange={(e) => setNewInspection(p => ({ ...p, inspection_type: e.target.value }))} placeholder="Ex: Visual, Dimensional" /></div>
-              <div className="space-y-2"><Label>Resultado *</Label>
-                <Select value={newInspection.result} onValueChange={(v) => setNewInspection(p => ({ ...p, result: v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(INSPECTION_RESULTS).map(([key, config]) => (<SelectItem key={key} value={key}>{config.label}</SelectItem>))}</SelectContent></Select>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-1`}>Tipo de Inspeção *</Label><Input id={`${campoUid}-1`} value={newInspection.inspection_type} onChange={(e) => setNewInspection(p => ({ ...p, inspection_type: e.target.value }))} placeholder="Ex: Visual, Dimensional" /></div>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-2`}>Resultado *</Label>
+                <Select value={newInspection.result} onValueChange={(v) => setNewInspection(p => ({ ...p, result: v }))}><SelectTrigger id={`${campoUid}-2`}><SelectValue /></SelectTrigger><SelectContent>{Object.entries(INSPECTION_RESULTS).map(([key, config]) => (<SelectItem key={key} value={key}>{config.label}</SelectItem>))}</SelectContent></Select>
               </div>
             </div>
             <div className="grid grid-cols-3 gap-4">
-              <div className="space-y-2"><Label>Inspetor</Label><Input value={newInspection.inspector_name} onChange={(e) => setNewInspection(p => ({ ...p, inspector_name: e.target.value }))} /></div>
-              <div className="space-y-2"><Label>Amostragem</Label><Input type="number" value={newInspection.sample_size} onChange={(e) => setNewInspection(p => ({ ...p, sample_size: parseInt(e.target.value, 10) || 0 }))} /></div>
-              <div className="space-y-2"><Label>Defeitos</Label><Input type="number" value={newInspection.defects_found} onChange={(e) => setNewInspection(p => ({ ...p, defects_found: parseInt(e.target.value, 10) || 0 }))} /></div>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-3`}>Inspetor</Label><Input id={`${campoUid}-3`} value={newInspection.inspector_name} onChange={(e) => setNewInspection(p => ({ ...p, inspector_name: e.target.value }))} /></div>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-4`}>Amostragem</Label><Input id={`${campoUid}-4`} type="number" value={newInspection.sample_size} onChange={(e) => setNewInspection(p => ({ ...p, sample_size: parseInt(e.target.value, 10) || 0 }))} /></div>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-5`}>Defeitos</Label><Input id={`${campoUid}-5`} type="number" value={newInspection.defects_found} onChange={(e) => setNewInspection(p => ({ ...p, defects_found: parseInt(e.target.value, 10) || 0 }))} /></div>
             </div>
-            <div className="space-y-2"><Label>Notas</Label><Textarea value={newInspection.notes} onChange={(e) => setNewInspection(p => ({ ...p, notes: e.target.value }))} rows={2} /></div>
+            <div className="space-y-2"><Label htmlFor={`${campoUid}-6`}>Notas</Label><Textarea id={`${campoUid}-6`} value={newInspection.notes} onChange={(e) => setNewInspection(p => ({ ...p, notes: e.target.value }))} rows={2} /></div>
 
             {/* Photos Upload Area */}
             <div className="space-y-3 pt-2">
@@ -178,8 +175,9 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                 <div className="grid grid-cols-4 gap-2">
                   {newInspection.photos.map((photo, index) => (
                     <div key={index} className="relative group aspect-square">
-                      <img
-                        src={photo}
+                      <StoredEvidenceImage
+                        stored={photo}
+                        bucket="production-photos"
                         alt={`Inspeção ${index + 1}`}
                         className="w-full h-full object-cover rounded-md border"
                       />
@@ -215,8 +213,8 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                   <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-[10px] text-muted-foreground">
                     <span>📅 {format(new Date(insp.inspected_at), 'dd/MM/yyyy HH:mm')}</span>
                     {insp.inspector_name && <span>👤 {insp.inspector_name}</span>}
-                    {insp.sample_size > 0 && <span>📊 Amostra: {insp.sample_size}</span>}
-                    {insp.defects_found > 0 && <span className="text-destructive font-bold">⚠ {insp.defects_found} defeitos</span>}
+                    {(insp.sample_size ?? 0) > 0 && <span>📊 Amostra: {insp.sample_size}</span>}
+                    {(insp.defects_found ?? 0) > 0 && <span className="text-destructive font-bold">⚠ {insp.defects_found} defeitos</span>}
                   </div>
                   {insp.notes && <p className="text-sm text-muted-foreground mt-2 bg-muted/30 p-2 rounded italic border-l-2 border-primary/20">{insp.notes}</p>}
 
@@ -227,8 +225,9 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                         <Dialog key={idx}>
                           <DialogTrigger asChild>
                             <div className="relative cursor-zoom-in group">
-                              <img
-                                src={photo}
+                              <StoredEvidenceImage
+                                stored={photo}
+                                bucket="production-photos"
                                 alt="Evidência"
                                 className="h-16 w-16 object-cover rounded-md border border-border/50 transition-transform group-hover:scale-105"
                               />
@@ -238,7 +237,7 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                             </div>
                           </DialogTrigger>
                           <DialogContent className="max-w-3xl p-1 bg-transparent border-none">
-                            <img src={photo} alt="Evidência Ampliada" className="w-full h-auto rounded-lg shadow-2xl" />
+                            <StoredEvidenceImage stored={photo} bucket="production-photos" alt="Evidência Ampliada" className="w-full h-auto rounded-lg shadow-2xl" />
                           </DialogContent>
                         </Dialog>
                       ))}
