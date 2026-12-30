@@ -2,17 +2,15 @@ import { memo, useMemo, useState, useCallback } from 'react';
 import { format, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Clock, MapPin, Package, User, ChevronRight, AlertCircle, Play, Pause, Check } from 'lucide-react';
+import { Clock, MapPin, Package, User, ChevronRight, AlertCircle } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { DbJob } from '@/hooks/useJobs';
 import { JobStatus } from '@/types/scheduling';
+import { JobQuickActions, SwipeAction } from './JobQuickActions';
 import { HoverLift } from '@/components/ui/micro-interactions';
 import { useIsMobile } from '@/hooks/use-device';
-
-import { JobQuickActions } from './JobQuickActions';
 
 interface AgendaViewProps {
   jobs: DbJob[];
