@@ -10,8 +10,6 @@ const JOBS_ERROR_CONTEXT = {
     machines: { entity: 'machines', operation: 'fetch' },
     jobs: { entity: 'jobs', operation: 'fetch' },
     updateStatus: { entity: 'jobs', operation: 'update_status' },
-    updateJob: { entity: 'jobs', operation: 'update' },
-    deleteJob: { entity: 'jobs', operation: 'delete' },
   }
 };
 
@@ -28,7 +26,7 @@ export interface DbJob {
   start_time: string | null;
   end_time: string | null;
   estimated_duration: number;
-  status: 'queue' | 'ready' | 'scheduled' | 'production' | 'finished' | 'paused' | 'cancelled' | 'delayed' | 'rework' | 'buffer';
+  status: 'queue' | 'ready' | 'scheduled' | 'production' | 'finished' | 'paused' | 'cancelled' | 'delayed' | 'rework';
   gravure_color: string | null;
   notes: string | null;
   actual_start_time: string | null;
@@ -38,7 +36,6 @@ export interface DbJob {
   product_category_id: string | null;
   created_at: string;
   updated_at: string;
-  sort_order: number | null;
 }
 
 export interface DbTechnique {
@@ -256,58 +253,6 @@ export function useUpdateJobStatus() {
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
     },
     onError: createMutationErrorHandler('Erro ao atualizar status do job'),
-  });
-}
-
-export function useUpdateJob() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async ({ jobId, data }: { jobId: string; data: Partial<DbJob> }) => {
-      try {
-        const { error } = await supabase
-          .from('jobs')
-          .update(data)
-          .eq('id', jobId);
-        
-        if (error) throw error;
-      } catch (error) {
-        const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.updateJob);
-        if (import.meta.env.DEV) console.error('[useUpdateJob]', appError);
-        throw error;
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
-    },
-    onError: createMutationErrorHandler('Erro ao atualizar job'),
-  });
-}
-
-export function useDeleteJob() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (jobId: string) => {
-      try {
-        const { error } = await supabase
-          .from('jobs')
-          .delete()
-          .eq('id', jobId);
-        
-        if (error) throw error;
-      } catch (error) {
-        const appError = createAppError(error, JOBS_ERROR_CONTEXT.hooks.deleteJob);
-        if (import.meta.env.DEV) console.error('[useDeleteJob]', appError);
-        throw error;
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
-    },
-    onError: createMutationErrorHandler('Erro ao excluir job'),
   });
 }
 
