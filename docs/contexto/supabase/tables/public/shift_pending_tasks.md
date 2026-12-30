@@ -6,9 +6,9 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 7 |
+| policies | 6 |
 | realtime (publication) | sim |
-| replica identity | default |
+| replica identity | full |
 | vem de extensão | não |
 
 
@@ -55,16 +55,6 @@
 
 ## Policies (RLS)
 
-### `Active roles can manage pending tasks`
-
-| campo | valor |
-|---|---|
-| comando | ALL |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `has_any_active_role()` |
-| WITH CHECK | `has_any_active_role()` |
-
 ### `Active roles can view shift pending tasks`
 
 | campo | valor |
@@ -102,7 +92,7 @@
 | comando | DELETE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | WITH CHECK |  |
 
 ### `Handover participants can insert tasks`
@@ -113,7 +103,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `((EXISTS ( SELECT 1    FROM shift_handovers h   WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| WITH CHECK | `((EXISTS ( SELECT 1    FROM shift_handovers h   WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 
 ### `Handover participants can update tasks`
 
@@ -122,8 +112,8 @@
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `((EXISTS ( SELECT 1    FROM shift_handovers h   WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR (completed_by = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| WITH CHECK | `((EXISTS ( SELECT 1    FROM shift_handovers h   WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR (completed_by = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| USING | `((EXISTS ( SELECT 1    FROM shift_handovers h   WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR (completed_by = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| WITH CHECK | `((EXISTS ( SELECT 1    FROM shift_handovers h   WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR (completed_by = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 
 
 ## Triggers
@@ -137,6 +127,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

@@ -3,27 +3,27 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (55)"
+   "src/pages (56)"
   ],
   "componentes": [
-   "src/components (391)",
-   "src/features (153)",
-   "src/pages (55)"
+   "src/components (443)",
+   "src/features (174)",
+   "src/pages (57)"
   ],
   "hooks": [
-   "src/features (119)",
-   "src/hooks (55)",
-   "src/contexts (13)"
+   "src/features (140)",
+   "src/hooks (83)",
+   "src/components (14)"
   ],
   "servicos_logica": [
-   "src/lib (46)",
+   "src/lib (71)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (239)",
+   "co-localizado (*.test) (538)",
    "outro (23)",
-   "tests/ (19)"
+   "tests/ (20)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -39,15 +39,15 @@
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (91%)",
+  "componentes": "PascalCase (92%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 20,
+ "barrels_index": 24,
  "extensao_componentes": [
-  ".tsx (617)"
+  ".tsx (693)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(ci): une os dois blocos [auth] do config.toml e destrava o deploy (#603)",
-   "chore: preserva o inventario de IA (grafo, rotas, hooks, testes) da #500 (#598)",
-   "feat(notificacoes): preferencia por categoria passa a valer na tela e na lista (#600)",
-   "fix(auth): ordem da mensagem de bloqueio vira funcao testada (etapa 255) (#602)",
-   "fix(seguranca): fecha bypass do bloqueio de login e TRUNCATE em erp_api_keys (#601)"
+   "docs: marca como feito o item dos segredos do Supabase e aponta o reagendamento seguro do cron (#722)",
+   "feat: simulador de OEE calcula cenario real (fim do multiplicador 1,12) (#720)",
+   "docs: marca as auditorias de 2026-12-05 como historico e reverifica os 25 achados graves (#719)",
+   "docs: corrige duas afirmacoes obsoletas (image-optimizer implementado e npm ci com a flag do CI) (#718)",
+   "docs(estado): triagem dos 31 modulos sem importador e as decisoes pendentes (#717)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

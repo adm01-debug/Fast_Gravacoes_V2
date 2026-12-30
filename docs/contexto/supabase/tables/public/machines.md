@@ -8,7 +8,7 @@
 | RLS forçado (owner) | não |
 | policies | 2 |
 | realtime (publication) | sim |
-| replica identity | default |
+| replica identity | full |
 | vem de extensão | não |
 
 
@@ -37,6 +37,8 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
+| public.autonomous_checklist_templates | autonomous_checklist_templates_machine_id_fkey | machine_id | CASCADE |
+| public.autonomous_maintenance_checks | autonomous_maintenance_checks_machine_id_fkey | machine_id | CASCADE |
 | public.efficiency_alert_history | efficiency_alert_history_machine_id_fkey | machine_id | NO ACTION |
 | public.energy_alerts | energy_alerts_machine_id_fkey | machine_id | NO ACTION |
 | public.energy_consumption | energy_consumption_machine_id_fkey | machine_id | NO ACTION |
@@ -50,6 +52,7 @@
 | public.maintenance_alerts | maintenance_alerts_machine_id_fkey | machine_id | NO ACTION |
 | public.maintenance_records | maintenance_records_machine_id_fkey | machine_id | NO ACTION |
 | public.maintenance_schedules | maintenance_schedules_machine_id_fkey | machine_id | CASCADE |
+| public.maintenance_sensor_readings | maintenance_sensor_readings_machine_id_fkey | machine_id | CASCADE |
 | public.operator_machines | operator_machines_machine_id_fkey | machine_id | CASCADE |
 | public.prediction_history | prediction_history_machine_id_fkey | machine_id | NO ACTION |
 | public.shift_checklist_templates | shift_checklist_templates_machine_id_fkey | machine_id | NO ACTION |
@@ -58,7 +61,6 @@
 | public.shift_pending_tasks | shift_pending_tasks_machine_id_fkey | machine_id | NO ACTION |
 | public.spc_control_parameters | spc_control_parameters_machine_id_fkey | machine_id | SET NULL |
 | public.technical_sheets | technical_sheets_recommended_machine_id_fkey | recommended_machine_id | NO ACTION |
-| public.tpm_executions | tpm_executions_machine_id_fkey | machine_id | CASCADE |
 | public.tpm_notification_logs | tpm_notification_logs_machine_id_fkey | machine_id | SET NULL |
 | public.tpm_notification_queue | tpm_notification_queue_machine_id_fkey | machine_id | CASCADE |
 | public.tpm_severity_configs | tpm_severity_configs_machine_id_fkey | machine_id | CASCADE |
@@ -107,6 +109,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

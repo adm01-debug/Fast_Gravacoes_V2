@@ -6,7 +6,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 2 |
+| policies | 3 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -39,9 +39,20 @@
 |---|---|---|---|---|---|---|
 | error_logs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX error_logs_pkey ON public.error_logs USING btree (id)` |
 | idx_error_logs_created_at_desc | btree | created_at | não | sim |  | `CREATE INDEX idx_error_logs_created_at_desc ON public.error_logs USING btree (created_at DESC)` |
+| idx_error_logs_user_id | btree | user_id | não | sim |  | `CREATE INDEX idx_error_logs_user_id ON public.error_logs USING btree (user_id)` |
 
 
 ## Policies (RLS)
+
+### `Elevated roles can view all error logs`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
+| WITH CHECK |  |
 
 ### `Operador ativo registra erro`
 
@@ -73,6 +84,6 @@ _nenhum_
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

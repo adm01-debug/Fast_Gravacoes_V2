@@ -15,3 +15,21 @@ Horários em UTC. Execuções recentes em `cron-runs.md`. O `command` de cada jo
 | 40 | health-monitor-every-5min | `*/5 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
 | 41 | metrics-collector-every-5min | `*/5 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
 | 42 | backup-scheduler-daily | `30 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 43 | cleanup-security-logs-daily | `0 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 44 | calculate-rankings-daily | `10 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 45 | calculate-inventory-intelligence-daily | `20 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 46 | daily-maintenance-summary-daily | `35 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 47 | tpm-maintenance-notifications-daily | `5 8 * * *` | sim | postgres | postgres | `chama: public.enqueue_tpm_maintenance_notifications` |
+| 96 | cron-cleanup-daily | `50 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 100 | tpm-notifications-every-hour | `5 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 101 | backup-retention-weekly | `45 6 * * 0` | sim | postgres | postgres | `(sem chamada reconhecida)` |
+| 102 | security-alert-daily | `15 7 * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 104 | tpm-notifications-daily | `10 8 * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 105 | operator-achievements-daily | `45 2 * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 106 | manutencao-poda-leituras-simuladas | `15 4 * * *` | sim | postgres | postgres | `(sem chamada reconhecida)` |
+| 107 | send-email-report-daily | `20 7 * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 108 | send-email-report-weekly | `30 7 * * 1` | sim | postgres | postgres | `chama: net.http_post` |
+| 109 | send-email-report-monthly | `40 7 1 * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 110 | refresh-operator-rankings-daily | `5 2 * * *` | sim | postgres | postgres | `chama: public.refresh_operator_rankings` |
+| 111 | refresh-operator-rankings-weekly | `15 2 * * *` | sim | postgres | postgres | `chama: public.refresh_operator_rankings` |
+| 112 | refresh-operator-rankings-monthly | `25 2 * * *` | sim | postgres | postgres | `chama: public.refresh_operator_rankings` |

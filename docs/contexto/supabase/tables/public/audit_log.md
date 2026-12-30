@@ -6,7 +6,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 2 |
+| policies | 4 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -47,8 +47,6 @@
 | audit_log_created_idx | btree | created_at | não | sim |  | `CREATE INDEX audit_log_created_idx ON public.audit_log USING btree (created_at DESC)` |
 | audit_log_entity_idx | btree | entity_type, entity_id, created_at | não | sim |  | `CREATE INDEX audit_log_entity_idx ON public.audit_log USING btree (entity_type, entity_id, created_at DESC)` |
 | audit_log_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX audit_log_pkey ON public.audit_log USING btree (id)` |
-| idx_audit_log_entity | btree | entity_type, entity_id, created_at | não | sim |  | `CREATE INDEX idx_audit_log_entity ON public.audit_log USING btree (entity_type, entity_id, created_at DESC)` |
-| idx_audit_log_entity_created | btree | entity_type, entity_id, created_at | não | sim |  | `CREATE INDEX idx_audit_log_entity_created ON public.audit_log USING btree (entity_type, entity_id, created_at DESC)` |
 
 
 ## Policies (RLS)
@@ -73,6 +71,26 @@
 | USING | `false` |
 | WITH CHECK | `false` |
 
+### `Staff grava audit_log`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_staff()` |
+| WITH CHECK | `is_staff()` |
+
+### `Staff le audit_log`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_staff()` |
+| WITH CHECK |  |
+
 
 ## Triggers
 
@@ -81,12 +99,13 @@
 | audit_log_no_delete | BEFORE | DELETE | ROW | enabled | public.audit_log_immutable |
 | audit_log_no_update | BEFORE | UPDATE | ROW | enabled | public.audit_log_immutable |
 | tr_audit_log_hashing | BEFORE | INSERT | ROW | enabled | public.process_audit_log_hashing |
+| trg_log_security_violation | AFTER | INSERT OR DELETE OR UPDATE | STATEMENT | enabled | public.log_security_violation |
 
 
 ## Grants
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

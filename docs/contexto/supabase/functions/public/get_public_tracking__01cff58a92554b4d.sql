@@ -9,8 +9,10 @@ DECLARE
   v_conf    text := lower(regexp_replace(coalesce(p_confirmacao, ''), '[^a-zA-Z0-9]', '', 'g'));
   v_result  jsonb;
 BEGIN
-  -- O rastreio é lido sob o papel `authenticated`, nunca `anon` (ver a
-  -- concessão de EXECUTE no fim deste arquivo). O IP do visitante também não
+  -- O rastreio roda como `authenticated` mesmo quando quem chama é `anon`:
+  -- assim o insert de telemetria não esbarra em transação somente-leitura e a
+  -- leitura de `jobs` não depende da policy do papel público. O acesso externo
+  -- é aberto por EXECUTE (ver o fim do arquivo). O IP do visitante também não
   -- é passado: o gateway do Supabase não repassa cabeçalho de IP para a
   -- função, então um argumento p_ip sempre chegaria nulo e o contador de
   -- limite cairia todo em um mesmo balde. O limite por IP que funciona de fato
