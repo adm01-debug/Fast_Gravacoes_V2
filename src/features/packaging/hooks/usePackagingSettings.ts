@@ -1,6 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { resolveEffectiveSlaSettings } from './resolveEffectiveSlaSettings';
 
 export interface PackagingSettings {
   id: string;
@@ -24,58 +23,20 @@ const DEFAULTS: PackagingSettings = {
   warning_threshold_pct: 75,
 };
 
-const QUERY_KEY = ['packaging-settings'] as const;
+type UntypedSupabase = {
+  from: (t: string) => { select: (cols?: string) => { limit: (n: number) => { maybeSingle: () => Promise<{ data: unknown; error: unknown }> } } };
+};
 
 export function usePackagingSettings() {
   return useQuery<PackagingSettings>({
-    queryKey: QUERY_KEY,
+    queryKey: ['packaging-settings'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('packaging_settings').select('*').limit(1).maybeSingle();
+      const db = supabase as unknown as UntypedSupabase;
+      const { data, error } = await db.from('packaging_settings').select('*').limit(1).maybeSingle();
       if (error) throw error;
       return { ...DEFAULTS, ...(data as Partial<PackagingSettings> | null ?? {}) } as PackagingSettings;
     },
     staleTime: 5 * 60_000,
-  });
-}
-
-export interface PackagingSettingsInput {
-  id?: string;
-  package_types: string[];
-  defect_reasons: string[];
-  sla_triage_hours: number;
-  sla_packaging_hours: number;
-  sla_total_hours: number;
-  warning_threshold_pct: number;
-}
-
-/**
- * Grava a regra geral de embalagem (policy `Staff manage settings`: coordenador,
- * gerente e admin). A tabela guarda uma linha so; sem `id` o banco ainda nao tem
- * linha nenhuma e o primeiro salvamento insere. `weight_unit` fica de fora de
- * proposito: nenhuma tela consome essa coluna.
- */
-export function usePackagingSettingsMutation() {
-  const qc = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (input: PackagingSettingsInput) => {
-      const payload = {
-        package_types: input.package_types,
-        defect_reasons: input.defect_reasons,
-        sla_triage_hours: input.sla_triage_hours,
-        sla_packaging_hours: input.sla_packaging_hours,
-        sla_total_hours: input.sla_total_hours,
-        warning_threshold_pct: input.warning_threshold_pct,
-      };
-      if (input.id) {
-        const { error } = await supabase.from('packaging_settings').update(payload).eq('id', input.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from('packaging_settings').insert(payload);
-        if (error) throw error;
-      }
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEY }),
   });
 }
 
@@ -102,13 +63,27 @@ export function computeSla(
   settings: PackagingSettings,
   overrides?: import('./usePackagingSlaOverrides').PackagingSlaOverride[] | null,
 ): SlaInfo {
-  // N22: a regra "cliente+tecnica > cliente > tecnica > global" morava duplicada
-  // aqui e em usePackagingSlaOverrides. Passou a ter uma unica implementacao em
-  // resolveEffectiveSlaSettings.ts (import tardio do tipo evita ciclo).
+  // Resolve effective settings if overrides are provided and task carries job context
   if (overrides && overrides.length > 0 && task.jobs) {
-    settings = resolveEffectiveSlaSettings(task.jobs, settings, overrides).settings;
+    // Lazy-import via dynamic require would break bundlers; inline a simple resolver
+    const clientLc = task.jobs.client?.trim().toLowerCase() ?? null;
+    const techId = task.jobs.technique_id ?? null;
+    const active = overrides.filter((o) => o.is_active);
+    const matched =
+      active.find((o) => o.technique_id === techId && o.client && o.client.toLowerCase() === clientLc) ??
+      active.find((o) => o.technique_id === null && o.client && o.client.toLowerCase() === clientLc) ??
+      active.find((o) => o.client === null && o.technique_id === techId) ??
+      null;
+    if (matched) {
+      settings = {
+        ...settings,
+        sla_triage_hours: matched.sla_triage_hours,
+        sla_packaging_hours: matched.sla_packaging_hours,
+        sla_total_hours: matched.sla_total_hours,
+        warning_threshold_pct: matched.warning_threshold_pct,
+      };
+    }
   }
-
   if (task.status === 'ready_to_ship' || task.status === 'on_hold') {
     return { level: 'ok', elapsedHours: 0, slaHours: 0, progressPct: 0, label: '—' };
   }
