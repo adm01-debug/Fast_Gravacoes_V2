@@ -51,13 +51,15 @@ function getDeviceInfo(): DeviceInfo {
     navigator.maxTouchPoints > 0 ||
     (nav.msMaxTouchPoints ?? 0) > 0;
 
-  const isStandalone =
-    window.matchMedia('(display-mode: standalone)').matches ||
-    nav.standalone === true;
+  // matchMedia nao existe em ambientes sem DOM real (SSR, jsdom de teste):
+  // sem a guarda o hook derrubava a arvore inteira da pagina.
+  const consultaMidia = (query: string): boolean =>
+    typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false;
 
-  const prefersReducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  ).matches;
+  const isStandalone =
+    consultaMidia('(display-mode: standalone)') || nav.standalone === true;
+
+  const prefersReducedMotion = consultaMidia('(prefers-reduced-motion: reduce)');
 
   // Read safe-area insets via CSS custom properties that resolve env()
   // Check if getComputedStyle and document.documentElement are available (SSR safety)
@@ -128,9 +130,14 @@ export function useDevice(): DeviceInfo {
     };
 
     window.addEventListener('resize', throttledUpdate);
-    window.addEventListener('orientationchange', () =>
-      setTimeout(throttledUpdate, 100)
-    );
+    // Named handler so it can actually be removed on cleanup. The previous
+    // inline arrow could never be unregistered, leaking a listener on every
+    // mount of this widely-used hook.
+    let orientationTimer: ReturnType<typeof setTimeout> | null = null;
+    const handleOrientationChange = () => {
+      orientationTimer = setTimeout(throttledUpdate, 100);
+    };
+    window.addEventListener('orientationchange', handleOrientationChange);
 
     const handleOnline = () =>
       setDevice((prev) => (prev.isOnline ? prev : { ...prev, isOnline: true }));
@@ -139,7 +146,10 @@ export function useDevice(): DeviceInfo {
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
 
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const motionQuery =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
     const handleMotionChange = (e: MediaQueryListEvent) => {
       setDevice((prev) =>
         prev.prefersReducedMotion === e.matches
@@ -147,14 +157,16 @@ export function useDevice(): DeviceInfo {
           : { ...prev, prefersReducedMotion: e.matches }
       );
     };
-    motionQuery.addEventListener('change', handleMotionChange);
+    motionQuery?.addEventListener('change', handleMotionChange);
 
     return () => {
       window.removeEventListener('resize', throttledUpdate);
+      window.removeEventListener('orientationchange', handleOrientationChange);
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
-      motionQuery.removeEventListener('change', handleMotionChange);
+      motionQuery?.removeEventListener('change', handleMotionChange);
       if (throttleTimer) clearTimeout(throttleTimer);
+      if (orientationTimer) clearTimeout(orientationTimer);
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
