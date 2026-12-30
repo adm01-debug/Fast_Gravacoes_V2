@@ -1,4 +1,4 @@
-import { Suspense, useMemo, ComponentType, useState, useCallback } from 'react';
+import { Suspense, useMemo, ComponentType, useState, useEffect, useCallback } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +23,6 @@ import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/Favor
 import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
 import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineBanner';
 import { GamificationBanner } from '@/components/dashboard/GamificationBanner';
-import { QuickActions } from '@/components/dashboard/QuickActions';
 import { useSmartDelayAlerts } from '@/hooks/useSmartDelayAlerts';
 import { usePerformanceMetrics } from '@/features/production';
 
@@ -58,6 +57,7 @@ import {
   Clock,
   Cpu,
   MessageCircle,
+  FileText,
   Brain,
   Users,
   ShieldCheck,
@@ -190,7 +190,7 @@ const Index = () => {
   }, [reorderWidgets]);
 
   // Activity log for tracking
-  const { entries: activityEntries } = useActivityLog();
+  const { entries: activityEntries, addEntry: addActivityEntry } = useActivityLog();
   const navigate = useNavigate();
 
   // State for active tab
@@ -383,10 +383,6 @@ const Index = () => {
 
                   {/* Right Column: Alerts & Side Widgets */}
                   <div className="lg:col-span-4 space-y-6">
-                    <SectionErrorBoundary compact>
-                      <QuickActions />
-                    </SectionErrorBoundary>
-
                     <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className="h-40" />}>
                       <AutoShiftSummary />
                       <InventoryAlertsWidget />
