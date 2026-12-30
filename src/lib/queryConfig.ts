@@ -6,10 +6,34 @@ import { QueryClient } from '@tanstack/react-query';
 
 // Stale time configuration
 export const STALE_TIMES = {
-  STATIC: 5 * 60 * 1000,    // 5 minutes for static data (techniques, machines)
-  DYNAMIC: 30 * 1000,        // 30 seconds for dynamic data (jobs)
+  STATIC: 15 * 60 * 1000,    // 15 minutes for static data (techniques, machines)
+  DYNAMIC: 45 * 1000,        // 45 seconds for dynamic data (jobs)
   REALTIME: 10 * 1000,       // 10 seconds for realtime data
-  USER: 2 * 60 * 1000,       // 2 minutes for user data
+  USER: 5 * 60 * 1000,       // 5 minutes for user data
+} as const;
+
+// Shared Query Keys to avoid duplication
+export const QUERY_KEYS = {
+  JOBS: ['jobs'],
+  // Distinct from JOBS: jobsService.getAll({ recentOnly: true }) returns a
+  // different result set (unfinished + last 30 days only) than the plain
+  // JOBS key's full history. They must never share a cache entry — whichever
+  // hook resolved/invalidated last would silently overwrite the other's data
+  // for every consumer of that key (see useJobs vs useSchedulingData).
+  JOBS_RECENT: ['jobs', 'recent'],
+  MACHINES: ['machines'],
+  TECHNIQUES: ['techniques'],
+  PROFILES: ['profiles'],
+  OPERATOR_PROFILES: ['operator-profiles'],
+  PAGINATED_JOBS: ['paginated-jobs'],
+  OPERATORS: ['operators'],
+  SCHEDULING_DATA: ['scheduling-data'],
+  USERS_MANAGEMENT: ['users-management'],
+  USER_ROLES_MANAGEMENT: ['user-roles-management'],
+  TECHNIQUES_ADMIN: ['techniques-admin'],
+  AUDIT_TRAIL: ['audit-trail'],
+  LOGIN_AUDIT: ['login-audit'],
+  SECURITY_ALERTS: ['security-alerts'],
 } as const;
 
 // Retry configuration
@@ -43,43 +67,43 @@ export function shouldRetry(error: unknown): boolean {
   // Don't retry on 4xx errors (client errors) except 408 (timeout) and 429 (rate limit)
   if (error instanceof Error) {
     const message = error.message.toLowerCase();
-    
+
     // Network errors - always retry
     if (message.includes('network') || message.includes('fetch')) {
       return true;
     }
-    
+
     // Timeout errors - retry
     if (message.includes('timeout') || message.includes('408')) {
       return true;
     }
-    
+
     // Rate limit - retry with backoff
     if (message.includes('rate limit') || message.includes('429') || message.includes('too many')) {
       return true;
     }
-    
+
     // Server errors (5xx) - retry
     if (message.includes('500') || message.includes('502') || message.includes('503') || message.includes('504')) {
       return true;
     }
-    
+
     // Auth errors - don't retry
     if (message.includes('401') || message.includes('403') || message.includes('unauthorized') || message.includes('forbidden')) {
       return false;
     }
-    
+
     // Not found - don't retry
     if (message.includes('404') || message.includes('not found')) {
       return false;
     }
-    
+
     // Validation errors - don't retry
     if (message.includes('400') || message.includes('422') || message.includes('validation')) {
       return false;
     }
   }
-  
+
   // Default: retry up to max retries
   return true;
 }
@@ -147,10 +171,10 @@ export const MAX_PAGE_SIZE = 200;
 export function calculateRange(page: number, pageSize: number): { from: number; to: number } {
   const validPage = Math.max(1, page);
   const validPageSize = Math.min(Math.max(1, pageSize), MAX_PAGE_SIZE);
-  
+
   const from = (validPage - 1) * validPageSize;
   const to = from + validPageSize - 1;
-  
+
   return { from, to };
 }
 
@@ -164,7 +188,7 @@ export function createPaginatedResult<T>(
   pageSize: number
 ): PaginatedResult<T> {
   const totalPages = Math.ceil(totalCount / pageSize);
-  
+
   return {
     data,
     totalCount,
