@@ -23,7 +23,7 @@ export function TPMReports() {
   const { machines, records, maintenanceTypes } = useTPM();
   const [selectedMachineId, setSelectedMachineId] = useState<string>('all');
   const [period, setPeriod] = useState<string>('30');
-  const { metrics, summary } = useMTBFMTTR(parseInt(period));
+  const { metrics, summary } = useMTBFMTTR(parseInt(period, 10));
   const [isGenerating, setIsGenerating] = useState(false);
 
   const getFilteredRecords = () => {
@@ -35,7 +35,7 @@ export function TPMReports() {
     }
 
     // Filter by period
-    const startDate = subDays(new Date(), parseInt(period));
+    const startDate = subDays(new Date(), parseInt(period, 10));
     filtered = filtered.filter(r => new Date(r.started_at) >= startDate);
 
     return filtered;
@@ -96,7 +96,7 @@ export function TPMReports() {
       (doc as jsPDFWithAutoTable).autoTable({
         startY: 70,
         head: [['Data', 'Máquina', 'Tipo', 'Status', 'Executado por', 'Downtime', 'Regulagem']],
-        body: tableData as any,
+        body: tableData,
         theme: 'striped',
         headStyles: { fillColor: [59, 130, 246] },
         styles: { fontSize: 8 },
@@ -210,8 +210,8 @@ export function TPMReports() {
             const response = await fetch(record.photos[i]);
             const blob = await response.blob();
             recordFolder?.file(`evidencia_${i + 1}.jpg`, blob);
-          } catch (err) {
-
+          } catch {
+            // Evidência individual indisponível: pula e continua montando o ZIP.
           }
         }
       }
