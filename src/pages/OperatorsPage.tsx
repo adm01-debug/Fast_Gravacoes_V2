@@ -3,22 +3,22 @@
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
-import { Helmet } from 'react-helmet-async';
+import { useTabDefault } from '@/hooks/use-tab-default';
+import { useFilterParams } from '@/hooks/use-filter-params';
+import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { OperatorConfirmDialogs } from '@/components/operators/OperatorConfirmDialogs';
 import { OperatorsStats } from '@/components/operators/OperatorsStats';
-import { Users, UserCheck, Phone, Calendar, Settings2, Search, X, UserPlus, Pencil, Clock, Trash2, UserX, Power, Command, Eye, TrendingUp, Trophy, QrCode as QrCodeIcon, Printer } from 'lucide-react';
-import { QRCodeSVG } from 'qrcode.react';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Users, Search, X, UserPlus, Command, RotateCcw } from 'lucide-react';
 import { useOperators, OperatorWithProfile } from '@/features/production';
 import { useOperatorPresence } from '@/features/production';
 import { useOperatorMachines } from '@/features/production';
@@ -29,43 +29,62 @@ import { EditOperatorModal } from '@/components/operators/EditOperatorModal';
 import { OperatorAuditHistory } from '@/components/operators/OperatorAuditHistory';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { format, formatDistanceToNow } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-import { OperatorPerformanceTab } from '@/components/operators/OperatorPerformanceTab';
-import { OperatorGoalsTab } from '@/components/operators/OperatorGoalsTab';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SkillsMatrix } from '@/components/operators/SkillsMatrix';
 import { OperatorSkillsModal } from '@/components/operators/OperatorSkillsModal';
 import { OperatorCard } from '@/components/operators/OperatorCard';
 import { OperatorQRBadgeDialog } from '@/components/operators/OperatorQRBadgeDialog';
 import { OperatorDetailsDialog } from '@/components/operators/OperatorDetailsDialog';
-import { ShieldCheck, Trophy as TrophyIcon } from 'lucide-react';
 import { OperatorLeaderboard } from '@/components/operators/OperatorLeaderboard';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { useMfaStatus } from '@/features/admin/hooks/useMfaStatus';
+import { usePageTitle } from '@/hooks/usePageTitle';
+import { useReauth } from '@/contexts/ReauthContext';
+
+const FILTROS_OPERADORES = { q: '', maquina: 'all', status: 'all' } as const;
 
 export default function OperatorsPage() {
+  // A.18.46 (onda 2): a aba aberta fica em ?tab= para o link abrir direto nela.
+  const { propriedadesAbas } = useTabDefault('list', ['list', 'matrix', 'ranking']);
+  usePageTitle("FAST GRAVAÇÕES | Gestão de Operadores", { "description": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Gestão de operadores e presença em tempo real" });
   const navigate = useNavigate();
-  const { data: operators = [], isLoading, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
+  const { requireReauth } = useReauth();
+  const { data: operators = [], isLoading, error: operatorsError, refetch: refetchOperators, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
   const { assignments } = useOperatorMachines();
-  const { machines } = useSchedulingData();
-  const { isOnline, onlineCount, getLastSeen } = useOperatorPresence();
+  const { machines, error: schedulingError, refetchAll: refetchScheduling } = useSchedulingData();
+  const { isOnline, getLastSeen } = useOperatorPresence();
+  const operatorUserIds = useMemo(() => operators.map(op => op.user_id), [operators]);
+  // Espelho de 2FA por operador: so coordenador/gestor leem (policy), e quem
+  // nao tem linha vale como "nao ativado/desconhecido", nunca como erro.
+  const {
+    canRead: canReadMfa,
+    statusByUser: mfaStatusByUser,
+    isLoading: isLoadingMfa,
+    error: mfaError,
+  } = useMfaStatus(operatorUserIds);
   const [selectedOperator, setSelectedOperator] = useState<OperatorWithProfile | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  // A.18b.16: "Adicionar Operador" na paleta existia sem acao. O endereco
+  // /operators?novo=1 abre a tela com o cadastro ja aberto — o estado nasce
+  // ligado, sem efeito de sincronizacao.
+  const novoPorLink = useDeepLinkFlag('novo');
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(novoPorLink);
   const [editOperator, setEditOperator] = useState<OperatorWithProfile | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [machineFilter, setMachineFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  // A.18.49 / A.18.47: filtros na URL — recarregar/Voltar/colar link preserva a
+  // lista filtrada. Os tres filtros vivem juntos no mesmo hook para o "Limpar
+  // filtros" apagar os tres numa escrita so.
+  const { valores: filtros, setFiltro, limpar: limparFiltros } = useFilterParams(FILTROS_OPERADORES);
   const [operatorToRemove, setOperatorToRemove] = useState<OperatorWithProfile | null>(null);
   const [operatorToToggle, setOperatorToToggle] = useState<OperatorWithProfile | null>(null);
   const [operatorToShowDetails, setOperatorToShowDetails] = useState<OperatorWithProfile | null>(null);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
+  // A.18.45: a aba vai para ?tab= (useTabParam), para o link abrir direto na
+  // aba certa e o Voltar devolver a aba anterior.
   const [operatorForQR, setOperatorForQR] = useState<OperatorWithProfile | null>(null);
   const [operatorForSkills, setOperatorForSkills] = useState<OperatorWithProfile | null>(null);
   const [isSkillsModalOpen, setIsSkillsModalOpen] = useState(false);
-  const debouncedSearch = useDebounce(searchQuery, 300);
+  const debouncedSearch = useDebounce(filtros.q, 300);
 
   const activeOperators = operators.filter(op => op.is_active);
   const inactiveOperators = operators.filter(op => !op.is_active);
@@ -90,17 +109,17 @@ export default function OperatorsPage() {
   const filteredOperators = useMemo(() => {
     return fuseSearchedOperators.filter((operator) => {
       // Filter by assigned machine
-      const machineMatch = machineFilter === 'all' ||
-        getAssignedMachineIds(operator.user_id).includes(machineFilter);
+      const machineMatch = filtros.maquina === 'all' ||
+        getAssignedMachineIds(operator.user_id).includes(filtros.maquina);
 
       // Filter by active status
-      const statusMatch = statusFilter === 'all' ||
-        (statusFilter === 'active' && operator.is_active) ||
-        (statusFilter === 'inactive' && !operator.is_active);
+      const statusMatch = filtros.status === 'all' ||
+        (filtros.status === 'active' && operator.is_active) ||
+        (filtros.status === 'inactive' && !operator.is_active);
 
       return machineMatch && statusMatch;
     });
-  }, [fuseSearchedOperators, machineFilter, statusFilter, assignments, isOnline]);
+  }, [fuseSearchedOperators, filtros.maquina, filtros.status, assignments, isOnline]);
 
   const handleOpenAssignment = (operator: OperatorWithProfile) => {
     setSelectedOperator(operator);
@@ -113,49 +132,60 @@ export default function OperatorsPage() {
   };
 
   const clearFilters = () => {
-    setSearchQuery('');
-    setMachineFilter('all');
-    setStatusFilter('all');
+    limparFiltros();
   };
 
-  const hasActiveFilters = searchQuery || machineFilter !== 'all' || statusFilter !== 'all';
+  const hasActiveFilters =
+    filtros.q !== '' || filtros.maquina !== 'all' || filtros.status !== 'all';
+
+  // Etapa 168: falha de leitura deixava a lista vazia, igual a "nenhum operador cadastrado".
+  if (operatorsError || schedulingError) {
+    return (
+      <MainLayout>
+        <div className="space-y-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os operadores"
+            description="A leitura dos operadores ou das máquinas falhou, então a lista e a matriz de polivalência ficariam vazias sem representar o quadro real. Nada foi alterado: tente novamente para recarregar."
+            action={{
+              label: "Tentar novamente",
+              onClick: () => { void refetchOperators(); void refetchScheduling(); },
+              icon: <RotateCcw className="h-4 w-4" />,
+            }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
       <div className="space-y-6">
-        <Helmet>
-          <title>FAST GRAVAÇÕES | Gestão de Operadores</title>
-          <meta name="description" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Workforce Excellence 10/10" />
-        </Helmet>
-        <Breadcrumbs />
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
-              </h1>
+        {/* A.18.71: titulo e acao primaria sempre no mesmo lugar (PageHeader). */}
+        <PageHeader
+          showBreadcrumbs={false}
+          title="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO"
+          description="QUALIDADE + VELOCIDADE"
+          actions={
+            <>
               <FavoriteButton path="/operators" name="Operadores" />
-            </div>
-            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">QUALIDADE + VELOCIDADE</p>
-          </div>
 
-          <div className="flex items-center gap-3">
-            {/* Favorites Dropdown */}
-            <FavoritesDropdown onNavigate={(path) => navigate(path)} />
+              {/* Favorites Dropdown */}
+              <FavoritesDropdown onNavigate={(path) => navigate(path)} />
 
-            {/* Command Palette Hint */}
-            <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-muted transition-colors">
-              <Command className="h-3 w-3" />
-              <span className="text-xs">⌘K</span>
-            </Badge>
+              {/* Command Palette Hint */}
+              <Badge variant="outline" className="hidden md:flex gap-1.5 cursor-pointer hover:bg-muted transition-colors">
+                <Command className="h-3 w-3" />
+                <span className="text-xs">⌘K</span>
+              </Badge>
 
-            <Button onClick={() => setIsCreateModalOpen(true)}>
-              <UserPlus className="h-4 w-4 mr-2" />
-              Novo Operador
-            </Button>
-          </div>
-        </div>
+              <Button onClick={() => setIsCreateModalOpen(true)}>
+                <UserPlus className="h-4 w-4 mr-2" />
+                Novo Operador
+              </Button>
+            </>
+          }
+        />
 
         <OperatorsStats
           total={operators.length}
@@ -164,7 +194,7 @@ export default function OperatorsPage() {
           isLoading={isLoading}
         />
 
-        <Tabs defaultValue="list" className="space-y-6">
+        <Tabs {...propriedadesAbas} className="space-y-6">
           <TabsList className="glass-card p-1">
             <TabsTrigger value="list">Lista de Operadores</TabsTrigger>
             <TabsTrigger value="matrix">Matrix de Polivalência</TabsTrigger>
@@ -186,13 +216,13 @@ export default function OperatorsPage() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Buscar por nome..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  value={filtros.q}
+                  onChange={(e) => setFiltro('q', e.target.value)}
                   className="pl-9"
                 />
               </div>
-              <Select value={machineFilter} onValueChange={setMachineFilter}>
-                <SelectTrigger className="w-full sm:w-[200px]">
+              <Select value={filtros.maquina} onValueChange={(valor) => setFiltro('maquina', valor)}>
+                <SelectTrigger aria-label="Filtrar operadores por status" className="w-full sm:w-[200px]">
                   <SelectValue placeholder="Filtrar por máquina" />
                 </SelectTrigger>
                 <SelectContent>
@@ -204,8 +234,8 @@ export default function OperatorsPage() {
                   ))}
                 </SelectContent>
               </Select>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full sm:w-[160px]">
+              <Select value={filtros.status} onValueChange={(valor) => setFiltro('status', valor)}>
+                <SelectTrigger aria-label="Filtrar operadores por turno" className="w-full sm:w-[160px]">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -272,6 +302,11 @@ export default function OperatorsPage() {
                     assignedMachines={getAssignedMachines(operator.user_id)}
                     isOnline={isOnline(operator.user_id)}
                     lastSeen={getLastSeen(operator.user_id)}
+                    mfa={canReadMfa ? {
+                      isLoading: isLoadingMfa,
+                      unavailable: Boolean(mfaError),
+                      status: mfaStatusByUser.get(operator.user_id),
+                    } : undefined}
                     onOpenDetails={() => { setOperatorToShowDetails(operator); setDetailsModalOpen(true); }}
                     onOpenSkills={() => { setOperatorForSkills(operator); setIsSkillsModalOpen(true); }}
                     onOpenEdit={() => handleOpenEdit(operator)}
@@ -347,23 +382,31 @@ export default function OperatorsPage() {
           onToggleClose={() => setOperatorToToggle(null)}
           onRemoveConfirm={(reason) => {
             if (operatorToRemove) {
-              removeOperator({
-                operatorId: operatorToRemove.user_id,
-                operatorName: operatorToRemove.full_name,
-                reason
+              const alvo = operatorToRemove;
+              // A.15.5: remover operador e' acao sensivel - exige senha de novo.
+              requireReauth('manage_users', () => {
+                removeOperator({
+                  operatorId: alvo.user_id,
+                  operatorName: alvo.full_name,
+                  reason
+                });
+                setOperatorToRemove(null);
               });
-              setOperatorToRemove(null);
             }
           }}
           onToggleConfirm={(reason) => {
             if (operatorToToggle) {
-              toggleActive({
-                operatorId: operatorToToggle.user_id,
-                operatorName: operatorToToggle.full_name,
-                isActive: !operatorToToggle.is_active,
-                reason
+              const alvo = operatorToToggle;
+              // A.15.5: desativar/reativar operador e' acao sensivel - exige senha de novo.
+              requireReauth('manage_users', () => {
+                toggleActive({
+                  operatorId: alvo.user_id,
+                  operatorName: alvo.full_name,
+                  isActive: !alvo.is_active,
+                  reason
+                });
+                setOperatorToToggle(null);
               });
-              setOperatorToToggle(null);
             }
           }}
         />
