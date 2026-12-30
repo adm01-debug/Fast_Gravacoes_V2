@@ -32,10 +32,10 @@
     "pathlib"
    ],
    "rotas_http": 0,
-   "usado_por": 2,
+   "usado_por": 0,
    "usado_por_modulos": [],
-   "coberto_por_testes": 1,
-   "orfao": false
+   "coberto_por_testes": 0,
+   "orfao": true
   },
   {
    "arquivo": "scripts/graphify/enrich.py",
@@ -72,10 +72,10 @@
     "re"
    ],
    "rotas_http": 0,
-   "usado_por": 1,
+   "usado_por": 0,
    "usado_por_modulos": [],
-   "coberto_por_testes": 1,
-   "orfao": false
+   "coberto_por_testes": 0,
+   "orfao": true
   },
   {
    "arquivo": "scripts/graphify/pipeline.py",
@@ -94,7 +94,9 @@
    "externos": [
     "collections",
     "contextlib",
+    "corpus",
     "datetime",
+    "enrich",
     "fcntl",
     "graphify",
     "json",
@@ -106,10 +108,10 @@
     "time"
    ],
    "rotas_http": 0,
-   "usado_por": 1,
+   "usado_por": 0,
    "usado_por_modulos": [],
-   "coberto_por_testes": 1,
-   "orfao": false
+   "coberto_por_testes": 0,
+   "orfao": true
   },
   {
    "arquivo": "scripts/graphify/quality.py",
@@ -133,10 +135,10 @@
     "pathlib"
    ],
    "rotas_http": 0,
-   "usado_por": 1,
+   "usado_por": 0,
    "usado_por_modulos": [],
-   "coberto_por_testes": 1,
-   "orfao": false
+   "coberto_por_testes": 0,
+   "orfao": true
   },
   {
    "arquivo": "scripts/graphify/run.py",
@@ -152,8 +154,11 @@
    "env": [],
    "externos": [
     "argparse",
+    "corpus",
     "importlib",
     "json",
+    "pipeline",
+    "quality",
     "signal",
     "subprocess",
     "sys",
@@ -162,8 +167,8 @@
    "rotas_http": 0,
    "usado_por": 0,
    "usado_por_modulos": [],
-   "coberto_por_testes": 1,
-   "orfao": false
+   "coberto_por_testes": 0,
+   "orfao": true
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -203,7 +208,6 @@
     "render_modules",
     "render_overview",
     "render_rules",
-    "sql_spans",
     "squash",
     "squash_code",
     "stable_hash",
@@ -213,7 +217,7 @@
     "upsert_pointer",
     "walk_repo"
    ],
-   "linhas": 2802,
+   "linhas": 2571,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -241,8 +245,8 @@
    "rotas_http": 0,
    "usado_por": 0,
    "usado_por_modulos": [],
-   "coberto_por_testes": 1,
-   "orfao": false
+   "coberto_por_testes": 0,
+   "orfao": true
   },
   {
    "arquivo": "scripts/regras_negocio/indice.py",
@@ -273,18 +277,15 @@
    "rotas_http": 0,
    "usado_por": 0,
    "usado_por_modulos": [],
-   "coberto_por_testes": 1,
-   "orfao": false
+   "coberto_por_testes": 0,
+   "orfao": true
   },
   {
    "arquivo": "scripts/supabase_snapshot/snapshot.py",
    "camada": "python",
    "exports": [
     "api",
-    "api_banner",
-    "api_error_hint",
     "api_section",
-    "api_shape",
     "approx",
     "banner",
     "build_function_callers",
@@ -334,15 +335,11 @@
     "log",
     "main",
     "md_cell",
-    "md_fence",
     "md_table",
-    "parse_args",
     "prepare_output_directory",
     "q",
     "record_error",
     "redact",
-    "redigir_comando_cron",
-    "render_edge_function_readmes",
     "render_readme",
     "render_relationships",
     "render_simple",
@@ -355,17 +352,15 @@
     "scrub",
     "scrub_value",
     "section",
-    "section_failed",
     "sha",
     "slug",
     "sql_without_routine_declarations",
     "update_changelog",
     "uslug",
-    "valid_previous_manifest",
     "valid_previous_snapshot",
     "write"
    ],
-   "linhas": 2011,
+   "linhas": 1825,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -385,7 +380,6 @@
    ],
    "externos": [
     "__future__",
-    "argparse",
     "datetime",
     "decimal",
     "hashlib",
@@ -397,15 +391,14 @@
     "shutil",
     "subprocess",
     "sys",
-    "time",
     "typing",
     "urllib"
    ],
    "rotas_http": 0,
    "usado_por": 0,
    "usado_por_modulos": [],
-   "coberto_por_testes": 1,
-   "orfao": false
+   "coberto_por_testes": 0,
+   "orfao": true
   },
   {
    "arquivo": "src/integrations/lovable/index.ts",
@@ -555,7 +548,9 @@
    ],
    "zod_schemas": 0,
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "button"
+   ],
    "usado_por": 11,
    "usado_por_modulos": [
     "components/alerts",
