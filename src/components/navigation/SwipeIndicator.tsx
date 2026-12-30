@@ -71,8 +71,11 @@ export function SwipeIndicator({
   useEffect(() => {
     if (swiping && direction === 'right' && fromEdge && !isRoot) {
       setIsVisible(true);
-    } else if (!swiping || !fromEdge) {
-      setTimeout(() => setIsVisible(false), 200);
+      return;
+    }
+    if (!swiping || !fromEdge) {
+      const timer = setTimeout(() => setIsVisible(false), 200);
+      return () => clearTimeout(timer);
     }
   }, [swiping, direction, fromEdge, isRoot]);
 
