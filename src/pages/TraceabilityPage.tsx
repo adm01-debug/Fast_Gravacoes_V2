@@ -209,9 +209,9 @@ export default function TraceabilityPage() {
   const getExpirationBadge = (lot: ProductionLot) => {
     if (!lot.expiration_date || lot.status !== 'active') return null;
     const daysLeft = differenceInDays(parseDateOnly(lot.expiration_date)!, new Date());
-    if (daysLeft < 0) return <Badge variant="destructive" className="text-[11px]">Expirado</Badge>;
-    if (daysLeft <= 3) return <Badge variant="destructive" className="text-[11px] motion-safe:animate-pulse">⚠ {daysLeft}d</Badge>;
-    if (daysLeft <= 7) return <Badge variant="outline" className="text-[11px] text-warning border-warning/40 bg-warning/10">⏰ {daysLeft}d</Badge>;
+    if (daysLeft < 0) return <Badge variant="destructive" className="text-[10px]">Expirado</Badge>;
+    if (daysLeft <= 3) return <Badge variant="destructive" className="text-[10px] animate-pulse">⚠ {daysLeft}d</Badge>;
+    if (daysLeft <= 7) return <Badge variant="outline" className="text-[10px] text-orange-500 border-orange-500/30">⏰ {daysLeft}d</Badge>;
     return null;
   };
 
@@ -265,7 +265,7 @@ export default function TraceabilityPage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3">
+              <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3">
                 <Package className="h-8 w-8 text-primary animate-float" />
                 Hyper-Traceability Ultra
               </h1>
@@ -361,7 +361,7 @@ export default function TraceabilityPage() {
                   <span className="font-bold text-sm">{selectedIds.size} selecionados</span>
                </div>
                <div className="flex items-center gap-2">
-                 <Button size="sm" variant="outline" className="border-success/20 text-success hover:bg-success" onClick={() => handleBulkStatusChange('active')}>Liberar</Button>
+                 <Button size="sm" variant="outline" className="border-emerald-500/20 text-emerald-600 hover:bg-emerald-50" onClick={() => handleBulkStatusChange('active')}>Liberar</Button>
                  <Button size="sm" variant="outline" className="border-warning/20 text-warning hover:bg-warning/10" onClick={() => handleBulkStatusChange('quarantine')}>Quarentena</Button>
                  <Button size="sm" variant="outline" className="border-destructive/20 text-destructive hover:bg-destructive/10" onClick={() => handleBulkStatusChange('blocked')}>Bloquear</Button>
                  <Button size="sm" variant="ghost" onClick={() => setSelectedIds(new Set())}><X className="h-4 w-4" /></Button>

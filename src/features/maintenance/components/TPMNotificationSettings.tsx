@@ -21,16 +21,6 @@ import { TPMNotificationQueue } from './TPMNotificationQueue';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
-interface ValidationRecipient {
-  user_id: string;
-  whatsapp_number?: string | null;
-}
-interface ValidationData {
-  machine: { code: string; name: string };
-  recipients: ValidationRecipient[];
-}
-type TestChannel = 'email' | 'whatsapp' | 'push';
-
 export function TPMNotificationSettings() {
   const { permission, isSupported, requestPermission, sendTestNotification } = useTPMNotifications();
   const { settings, isLoading, updateSettings } = useNotificationSettings();
@@ -39,7 +29,7 @@ export function TPMNotificationSettings() {
   const [testMachineId, setTestMachineId] = useState<string>('');
   const [testChannel, setTestChannel] = useState<'email' | 'whatsapp' | 'push'>('push');
   const [isSendingTest, setIsSendingTest] = useState(false);
-  const [validationData, setValidationData] = useState<ValidationData | null>(null);
+  const [validationData, setValidationData] = useState<any>(null);
   const [showValidation, setShowValidation] = useState(false);
 
   useEffect(() => {
@@ -76,8 +66,8 @@ export function TPMNotificationSettings() {
     setIsSendingTest(true);
     const result = await sendTestNotification(testMachineId, testChannel, force);
 
-    if (result && result.needsValidation && result.machine) {
-      setValidationData({ machine: result.machine, recipients: result.recipients as ValidationRecipient[] });
+    if (result && result.needsValidation) {
+      setValidationData(result);
       setShowValidation(true);
     } else if (result && result.success) {
       setShowValidation(false);
@@ -139,7 +129,7 @@ export function TPMNotificationSettings() {
 
                 <div className="flex items-center justify-between p-4 rounded-lg border border-border/50 bg-secondary/10">
                   <div className="flex items-center gap-3">
-                    <Bell className="h-5 w-5 text-success" />
+                    <Bell className="h-5 w-5 text-emerald-500" />
                     <div>
                       <p className="font-medium">Push (Navegador)</p>
                       <p className="text-xs text-muted-foreground">Notificações em tempo real na tela</p>
@@ -197,7 +187,7 @@ export function TPMNotificationSettings() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <Select value={testChannel} onValueChange={(v) => setTestChannel(v as TestChannel)}>
+                  <Select value={testChannel} onValueChange={(v: any) => setTestChannel(v)}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -295,7 +285,7 @@ export function TPMNotificationSettings() {
                   <div className="grid grid-cols-2 gap-3">
                     {[
                       { id: 'upcoming', label: 'Próximas', icon: <Calendar className="h-4 w-4 text-blue-400" /> },
-                      { id: 'due', label: 'Vence Hoje', icon: <Clock className="h-4 w-4 text-warning" /> },
+                      { id: 'due', label: 'Vence Hoje', icon: <Clock className="h-4 w-4 text-amber-400" /> },
                       { id: 'overdue', label: 'Atrasadas', icon: <AlertTriangle className="h-4 w-4 text-orange-400" /> },
                       { id: 'critical', label: 'Críticas', icon: <AlertCircle className="h-4 w-4 text-destructive" /> },
                     ].map(type => (
@@ -409,7 +399,7 @@ export function TPMNotificationSettings() {
                 Destinatários ({validationData.recipients.length})
               </h4>
               <div className="max-h-[200px] overflow-y-auto space-y-2 pr-2">
-                {validationData.recipients.map((r, idx) => (
+                {validationData.recipients.map((r: any, idx: number) => (
                   <div key={idx} className="text-xs p-2 border rounded bg-card flex justify-between items-center">
                     <span className="truncate max-w-[150px]">{r.user_id}</span>
                     {testChannel === 'whatsapp' && r.whatsapp_number && (
