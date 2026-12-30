@@ -65,14 +65,14 @@ export function MachineSuggestionPanel({ techniqueId, onSelectMachine }: Machine
 
                   <div className="flex gap-2">
                     <div className="flex-1 space-y-1.5 p-2 rounded-lg bg-background/40">
-                      <div className="flex items-center justify-between text-[9px] font-bold text-muted-foreground uppercase">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-muted-foreground uppercase">
                         <span>Carga Atual</span>
                         <span>{bestMachine.totalLoad} min</span>
                       </div>
                       <Progress value={(bestMachine.totalLoad / 480) * 100} className="h-1 bg-violet-500/20" />
                     </div>
                     <div className="flex-1 space-y-1.5 p-2 rounded-lg bg-background/40">
-                      <div className="flex items-center justify-between text-[9px] font-bold text-muted-foreground uppercase">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-muted-foreground uppercase">
                         <span>OEE Histórico</span>
                         <span>{machineOEE(bestMachine.machineId)}%</span>
                       </div>

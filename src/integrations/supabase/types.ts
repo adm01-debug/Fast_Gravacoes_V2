@@ -356,6 +356,173 @@ export type Database = {
         }
         Relationships: []
       }
+      autonomous_checklist_templates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          items: Json
+          machine_id: string
+          name: string
+          shift: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          items?: Json
+          machine_id: string
+          name: string
+          shift?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          items?: Json
+          machine_id?: string
+          name?: string
+          shift?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "autonomous_checklist_templates_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      autonomous_maintenance_checks: {
+        Row: {
+          abnormality_found: boolean
+          completed_at: string
+          created_at: string
+          id: string
+          machine_id: string
+          notes: string | null
+          operator_id: string
+          photo_urls: string[]
+          responses: Json
+          shift: string | null
+          status: string
+          template_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          abnormality_found?: boolean
+          completed_at?: string
+          created_at?: string
+          id?: string
+          machine_id: string
+          notes?: string | null
+          operator_id: string
+          photo_urls?: string[]
+          responses?: Json
+          shift?: string | null
+          status?: string
+          template_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          abnormality_found?: boolean
+          completed_at?: string
+          created_at?: string
+          id?: string
+          machine_id?: string
+          notes?: string | null
+          operator_id?: string
+          photo_urls?: string[]
+          responses?: Json
+          shift?: string | null
+          status?: string
+          template_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "autonomous_maintenance_checks_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autonomous_maintenance_checks_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "autonomous_checklist_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cadastros_espelho: {
+        Row: {
+          atualizado_em: string | null
+          detalhe: Json
+          documento: string | null
+          id: string
+          id_origem: string
+          nome: string | null
+          origem: string
+          papeis: string[]
+          sincronizado_em: string
+        }
+        Insert: {
+          atualizado_em?: string | null
+          detalhe?: Json
+          documento?: string | null
+          id: string
+          id_origem: string
+          nome?: string | null
+          origem: string
+          papeis?: string[]
+          sincronizado_em?: string
+        }
+        Update: {
+          atualizado_em?: string | null
+          detalhe?: Json
+          documento?: string | null
+          id?: string
+          id_origem?: string
+          nome?: string | null
+          origem?: string
+          papeis?: string[]
+          sincronizado_em?: string
+        }
+        Relationships: []
+      }
+      cadastros_espelho_fontes: {
+        Row: {
+          descricao: string
+          entregue_em: string
+          origem: string
+          registros: Json
+          total: number
+        }
+        Insert: {
+          descricao: string
+          entregue_em?: string
+          origem: string
+          registros?: Json
+          total?: number
+        }
+        Update: {
+          descricao?: string
+          entregue_em?: string
+          origem?: string
+          registros?: Json
+          total?: number
+        }
+        Relationships: []
+      }
       backup_logs: {
         Row: {
           backup_id: string
@@ -1194,6 +1361,53 @@ export type Database = {
         }
         Relationships: []
       }
+      first_piece_approvals: {
+        Row: {
+          decidido_em: string | null
+          decidido_por: string | null
+          fotos: string[]
+          id: string
+          job_id: string
+          motivo_reprovacao: string | null
+          observacao: string | null
+          registrado_em: string
+          registrado_por: string | null
+          status: string
+        }
+        Insert: {
+          decidido_em?: string | null
+          decidido_por?: string | null
+          fotos: string[]
+          id?: string
+          job_id: string
+          motivo_reprovacao?: string | null
+          observacao?: string | null
+          registrado_em?: string
+          registrado_por?: string | null
+          status?: string
+        }
+        Update: {
+          decidido_em?: string | null
+          decidido_por?: string | null
+          fotos?: string[]
+          id?: string
+          job_id?: string
+          motivo_reprovacao?: string | null
+          observacao?: string | null
+          registrado_em?: string
+          registrado_por?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "first_piece_approvals_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gamification_rewards: {
         Row: {
           color_class: string | null
@@ -1339,7 +1553,10 @@ export type Database = {
           current_stock: number
           daily_usage_avg: number | null
           days_of_supply: number | null
+          deactivated_at: string | null
+          deactivated_by: string | null
           id: string
+          is_active: boolean
           location: string | null
           min_stock_level: number
           name: string
@@ -1354,7 +1571,10 @@ export type Database = {
           current_stock?: number
           daily_usage_avg?: number | null
           days_of_supply?: number | null
+          deactivated_at?: string | null
+          deactivated_by?: string | null
           id?: string
+          is_active?: boolean
           location?: string | null
           min_stock_level?: number
           name: string
@@ -1369,7 +1589,10 @@ export type Database = {
           current_stock?: number
           daily_usage_avg?: number | null
           days_of_supply?: number | null
+          deactivated_at?: string | null
+          deactivated_by?: string | null
           id?: string
+          is_active?: boolean
           location?: string | null
           min_stock_level?: number
           name?: string
@@ -1832,6 +2055,7 @@ export type Database = {
           notes: string | null
           quantity_used: number
           supplier: string | null
+          id_origem_fornecedor: string | null
           unit: string | null
         }
         Insert: {
@@ -1845,6 +2069,7 @@ export type Database = {
           notes?: string | null
           quantity_used?: number
           supplier?: string | null
+          id_origem_fornecedor?: string | null
           unit?: string | null
         }
         Update: {
@@ -1858,6 +2083,7 @@ export type Database = {
           notes?: string | null
           quantity_used?: number
           supplier?: string | null
+          id_origem_fornecedor?: string | null
           unit?: string | null
         }
         Relationships: [
@@ -2563,6 +2789,59 @@ export type Database = {
             columns: ["technical_sheet_id"]
             isOneToOne: false
             referencedRelation: "technical_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      maintenance_sensor_readings: {
+        Row: {
+          created_at: string
+          id: string
+          machine_id: string
+          notes: string | null
+          power_w: number | null
+          recorded_at: string
+          recorded_by: string | null
+          sensor_id: string | null
+          source: string
+          speed_rpm: number | null
+          temperature: number | null
+          vibration: number | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          machine_id: string
+          notes?: string | null
+          power_w?: number | null
+          recorded_at?: string
+          recorded_by?: string | null
+          sensor_id?: string | null
+          source?: string
+          speed_rpm?: number | null
+          temperature?: number | null
+          vibration?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          machine_id?: string
+          notes?: string | null
+          power_w?: number | null
+          recorded_at?: string
+          recorded_by?: string | null
+          sensor_id?: string | null
+          source?: string
+          speed_rpm?: number | null
+          temperature?: number | null
+          vibration?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_sensor_readings_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
             referencedColumns: ["id"]
           },
         ]
@@ -3481,6 +3760,8 @@ export type Database = {
       production_lots: {
         Row: {
           created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
           expiration_date: string | null
           id: string
           job_id: string | null
@@ -3492,9 +3773,12 @@ export type Database = {
           quantity: number
           status: string
           updated_at: string
+          updated_by: string | null
         }
         Insert: {
           created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
           expiration_date?: string | null
           id?: string
           job_id?: string | null
@@ -3506,9 +3790,12 @@ export type Database = {
           quantity?: number
           status?: string
           updated_at?: string
+          updated_by?: string | null
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
           expiration_date?: string | null
           id?: string
           job_id?: string | null
@@ -4059,6 +4346,7 @@ export type Database = {
         Row: {
           accepted_at: string | null
           completed_at: string | null
+          context_links: string[]
           created_at: string
           general_notes: string | null
           id: string
@@ -4074,6 +4362,7 @@ export type Database = {
         Insert: {
           accepted_at?: string | null
           completed_at?: string | null
+          context_links?: string[]
           created_at?: string
           general_notes?: string | null
           id?: string
@@ -4089,6 +4378,7 @@ export type Database = {
         Update: {
           accepted_at?: string | null
           completed_at?: string | null
+          context_links?: string[]
           created_at?: string
           general_notes?: string | null
           id?: string
@@ -4257,6 +4547,8 @@ export type Database = {
       shipments: {
         Row: {
           actual_delivery: string | null
+          archived_at: string | null
+          archived_by: string | null
           cost_currency: string | null
           created_at: string
           destination: string | null
@@ -4275,6 +4567,8 @@ export type Database = {
         }
         Insert: {
           actual_delivery?: string | null
+          archived_at?: string | null
+          archived_by?: string | null
           cost_currency?: string | null
           created_at?: string
           destination?: string | null
@@ -4293,6 +4587,8 @@ export type Database = {
         }
         Update: {
           actual_delivery?: string | null
+          archived_at?: string | null
+          archived_by?: string | null
           cost_currency?: string | null
           created_at?: string
           destination?: string | null
@@ -4331,6 +4627,7 @@ export type Database = {
           contact_info: string | null
           created_at: string
           id: string
+          id_origem: string | null
           is_active: boolean | null
           name: string
           updated_at: string
@@ -4339,6 +4636,7 @@ export type Database = {
           contact_info?: string | null
           created_at?: string
           id?: string
+          id_origem?: string | null
           is_active?: boolean | null
           name: string
           updated_at?: string
@@ -4347,6 +4645,7 @@ export type Database = {
           contact_info?: string | null
           created_at?: string
           id?: string
+          id_origem?: string | null
           is_active?: boolean | null
           name?: string
           updated_at?: string
@@ -4729,6 +5028,41 @@ export type Database = {
           },
         ]
       }
+      technical_message_feedback: {
+        Row: {
+          created_at: string
+          id: string
+          message_id: string
+          rating: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message_id: string
+          rating: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message_id?: string
+          rating?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_message_feedback_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "technical_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       technical_messages: {
         Row: {
           content: string
@@ -4859,6 +5193,35 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "technical_sheet_favorites_technical_sheet_id_fkey"
+            columns: ["technical_sheet_id"]
+            isOneToOne: false
+            referencedRelation: "technical_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      technical_sheet_checklist_progress: {
+        Row: {
+          completed_items: string[]
+          technical_sheet_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_items?: string[]
+          technical_sheet_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_items?: string[]
+          technical_sheet_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_sheet_checklist_progress_technical_sheet_id_fkey"
             columns: ["technical_sheet_id"]
             isOneToOne: false
             referencedRelation: "technical_sheets"
@@ -5955,6 +6318,128 @@ export type Database = {
           },
         ]
       }
+      sync_agendamentos: {
+        Row: {
+          ativo: boolean
+          criado_em: string
+          criado_por: string | null
+          cron_expressao: string
+          descricao_horario: string
+          id: string
+          integracao: string
+          ultima_execucao: string | null
+          ultimo_resultado: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          criado_em?: string
+          criado_por?: string | null
+          cron_expressao: string
+          descricao_horario: string
+          id?: string
+          integracao: string
+          ultima_execucao?: string | null
+          ultimo_resultado?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          criado_em?: string
+          criado_por?: string | null
+          cron_expressao?: string
+          descricao_horario?: string
+          id?: string
+          integracao?: string
+          ultima_execucao?: string | null
+          ultimo_resultado?: string | null
+        }
+        Relationships: []
+      }
+      webhook_deliveries: {
+        Row: {
+          created_at: string
+          endpoint_id: string
+          entregue_em: string | null
+          evento: string
+          id: string
+          payload: Json
+          proxima_tentativa: string
+          status: string
+          status_code: number | null
+          tentativas: number
+          ultimo_erro: string | null
+        }
+        Insert: {
+          created_at?: string
+          endpoint_id: string
+          entregue_em?: string | null
+          evento: string
+          id?: string
+          payload: Json
+          proxima_tentativa?: string
+          status?: string
+          status_code?: number | null
+          tentativas?: number
+          ultimo_erro?: string | null
+        }
+        Update: {
+          created_at?: string
+          endpoint_id?: string
+          entregue_em?: string | null
+          evento?: string
+          id?: string
+          payload?: Json
+          proxima_tentativa?: string
+          status?: string
+          status_code?: number | null
+          tentativas?: number
+          ultimo_erro?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_deliveries_endpoint_id_fkey"
+            columns: ["endpoint_id"]
+            isOneToOne: false
+            referencedRelation: "webhook_endpoints"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webhook_endpoints: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          criado_por: string | null
+          eventos: string[]
+          id: string
+          nome: string
+          segredo: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          criado_por?: string | null
+          eventos?: string[]
+          id?: string
+          nome: string
+          segredo?: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          criado_por?: string | null
+          eventos?: string[]
+          id?: string
+          nome?: string
+          segredo?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: []
+      }
       webhook_logs: {
         Row: {
           created_at: string | null
@@ -5990,6 +6475,29 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      agendar_sync: {
+        Args: { p_horario: string; p_integracao: string }
+        Returns: {
+          ativo: boolean
+          criado_em: string
+          criado_por: string | null
+          cron_expressao: string
+          descricao_horario: string
+          id: string
+          integracao: string
+          ultima_execucao: string | null
+          ultimo_resultado: string | null
+        }
+      }
+      remove_operator: {
+        Args: { p_operator_id: string }
+        Returns: boolean
+      }
+      remover_agendamento_sync: {
+        Args: { p_id: string }
+        Returns: boolean
+      }
+      apply_job_sort_order: { Args: { p_order: Json }; Returns: number }
       apply_job_sequence: { Args: { p_slots: Json }; Returns: number }
       approve_maintenance_record: {
         Args: {
@@ -6022,6 +6530,44 @@ export type Database = {
         Returns: undefined
       }
       check_tpm_schedules_notifications: { Args: never; Returns: undefined }
+      check_backup_freshness: {
+        Args: never
+        Returns: {
+          ok: boolean
+          status: string
+          ultimo_backup: string | null
+          idade_dias: number | null
+        }
+      }
+      listar_abnormalidades_autonomas: {
+        Args: { p_dias?: number }
+        Returns: {
+          check_id: string
+          completed_at: string
+          machine_id: string
+          machine_name: string
+          notes: string | null
+          operator_id: string
+        }[]
+      }
+      buscar_cadastro_espelho: {
+        Args: { p_origem: string; p_termo?: string | null; p_limite?: number }
+        Returns: {
+          id: string
+          nome: string | null
+          documento: string | null
+          papeis: string[]
+          atualizado_em: string | null
+        }[]
+      }
+      executar_fonte_cadastros: {
+        Args: { p_origem?: string | null }
+        Returns: {
+          origem: string
+          registros: Json
+          entregue_em: string
+        }[]
+      }
       complete_maintenance_record: {
         Args: { payload: Json }
         Returns: undefined
@@ -6039,21 +6585,19 @@ export type Database = {
         }
         Returns: string
       }
-      create_operator: {
-        Args: {
-          _email: string
-          _full_name: string
-          _password: string
-          _phone?: string
-          _role?: string
-        }
-        Returns: string
-      }
       cron_expected_interval_minutes: {
         Args: { _schedule: string }
         Returns: number
       }
-      exec_sql: { Args: { query: string }; Returns: Json }
+      escalate_job_priorities: {
+        Args: never
+        Returns: {
+          job_id: string
+          order_number: string
+          novo_prioridade: string
+          de_prioridade: string
+        }[]
+      }
       get_cron_health: {
         Args: never
         Returns: {
@@ -6103,7 +6647,7 @@ export type Database = {
         }[]
       }
       get_public_tracking: {
-        Args: { p_job_id?: string; p_order_number?: string }
+        Args: { p_job_id?: string | null; p_order_number?: string | null; p_confirmacao?: string | null }
         Returns: Json
       }
       get_system_status_summary: {
@@ -6179,6 +6723,10 @@ export type Database = {
           table_name: string
         }[]
       }
+      request_password_reset: {
+        Args: { p_email: string; p_expires_days?: number; p_requested_by_name?: string }
+        Returns: Json
+      }
       rate_limit_check_and_record: {
         Args: {
           p_endpoint: string
@@ -6215,15 +6763,58 @@ export type Database = {
         }
         Returns: undefined
       }
+      resgatar_recompensa: {
+        Args: { p_reward_id: string }
+        Returns: {
+          id: string
+          points_spent: number
+          status: string
+        }[]
+      }
       refresh_operator_rankings: {
         Args: { p_type: string }
         Returns: undefined
       }
+      anonymize_user: {
+        Args: { p_user_id: string }
+        Returns: number
+      }
+      deactivate_user: {
+        Args: { p_user_id: string }
+        Returns: number
+      }
+      export_user_data: {
+        Args: { p_user_id: string }
+        Returns: Json
+      }
+      enfileirar_webhook: {
+        Args: { p_evento: string; p_payload: Json }
+        Returns: number
+      }
+      registrar_entrega_webhook: {
+        Args: {
+          p_delivery_id: string
+          p_erro?: string
+          p_max_tentativas?: number
+          p_status_code: number
+        }
+        Returns: string
+      }
       rollup_cron_p95_daily: { Args: { _days?: number }; Returns: number }
       snapshot_cron_health: { Args: never; Returns: number }
       update_shipment_status: {
-        Args: { p_shipment_id: string; p_status: string }
+        Args: { p_shipment_id: string; p_status: string; p_reason?: string | null }
         Returns: string
+      }
+      // F-159: arquivamento de envio (soft delete, preserva historico).
+      archive_shipment: {
+        Args: { p_shipment_id: string; p_archived: boolean }
+        Returns: undefined
+      }
+      // F-150: transferencia atomica (UPDATE do local + INSERT da movimentacao).
+      transfer_inventory_items: {
+        Args: { p_item_ids: string[]; p_from_location: string; p_to_location: string }
+        Returns: number
       }
       verify_audit_chain:
         | {
