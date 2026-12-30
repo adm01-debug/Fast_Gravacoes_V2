@@ -3,7 +3,7 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Package } from 'lucide-react';
 
-interface SupplyItem {
+export interface SupplyItem {
   name: string;
   quantity: string;
   is_checked?: boolean;
@@ -40,8 +40,9 @@ export function SupplyList({ supplies, onUpdate }: SupplyListProps) {
               </div>
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2">
-                  <Label className="text-[10px] text-muted-foreground">Qtd:</Label>
+                  <Label htmlFor={`supply-qty-${id}`} className="text-[10px] text-muted-foreground">Qtd:</Label>
                   <Input
+                    id={`supply-qty-${id}`}
                     className="h-7 w-16 text-xs"
                     value={data.quantity}
                     onChange={(e) => onUpdate(id, { quantity: e.target.value })}
