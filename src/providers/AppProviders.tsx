@@ -1,4 +1,5 @@
 import { ReactNode, type ComponentType } from "react";
+import { HelmetProvider } from "react-helmet-async";
 import { MotionConfig } from "framer-motion";
 import { ProviderComposer } from "./ProviderComposer";
 import { ThemeProvider } from "next-themes";
@@ -139,18 +140,20 @@ function Observers() {
 
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <DirtyGuardProvider>
-            <ComposedProviders>
-              <HighContrastObserver />
-              <Observers />
-              {children}
-            </ComposedProviders>
-          </DirtyGuardProvider>
-        </BrowserRouter>
-      </QueryClientProvider>
-    </ErrorBoundary>
+    <HelmetProvider>
+      <ErrorBoundary>
+        <QueryClientProvider client={queryClient}>
+          <BrowserRouter>
+            <DirtyGuardProvider>
+              <ComposedProviders>
+                <HighContrastObserver />
+                <Observers />
+                {children}
+              </ComposedProviders>
+            </DirtyGuardProvider>
+          </BrowserRouter>
+        </QueryClientProvider>
+      </ErrorBoundary>
+    </HelmetProvider>
   );
 }
