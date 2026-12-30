@@ -29,9 +29,4 @@ describe('migrations: nome', () => {
     const versoes = arquivos.map((nome) => nome.slice(0, 14));
     expect(versoes.filter((v, i) => versoes.indexOf(v) !== i)).toEqual([]);
   });
-
-  it('nenhuma versão se repete', () => {
-    const versoes = arquivos.map((nome) => nome.slice(0, 14));
-    expect(versoes.filter((v, i) => versoes.indexOf(v) !== i)).toEqual([]);
-  });
 });
