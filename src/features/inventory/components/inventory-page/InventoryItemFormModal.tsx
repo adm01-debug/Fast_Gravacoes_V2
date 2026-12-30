@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -19,9 +19,6 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
-import { useFormDraft } from '@/hooks/useFormDraft';
-import { useAuth } from '@/features/auth';
-import { toast } from 'sonner';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -73,63 +70,15 @@ export function InventoryItemFormModal({
   item = null,
 }: InventoryItemFormModalProps) {
   const emEdicao = Boolean(item);
-  const { user } = useAuth();
-  // A.18.122: no cadastro novo, o que foi digitado volta se a aba fechar. Na
-  // edicao o guard de campos sujos ja cobre a saida acidental, entao o
-  // rascunho fica desligado para nao misturar itens.
-  const { draft, saveDraft, clearDraft } = useFormDraft<InventoryItemFormInput>({
-    formId: 'inventory-item',
-    userId: user?.id,
-  });
   const form = useForm<InventoryItemFormInput, unknown, InventoryItemFormData>({
     resolver: zodResolver(inventoryItemFormSchema),
-    defaultValues: emEdicao
-      ? VALORES_INICIAIS
-      : { ...VALORES_INICIAIS, ...(draft?.values ?? {}) },
+    defaultValues: VALORES_INICIAIS,
   });
-  const rascunhoAvisado = useRef(false);
-
-  useEffect(() => {
-    if (!open || emEdicao || !draft || rascunhoAvisado.current) return;
-    rascunhoAvisado.current = true;
-    toast.info('Rascunho restaurado ? continue de onde parou.');
-  }, [open, emEdicao, draft]);
-
-  // Depois de enviar, o reset do formulario nao pode recriar o rascunho vazio.
-  const enviado = useRef(false);
-
-  // Grava a cada alteracao (menos na edicao, onde o dado ja esta no banco).
-  useEffect(() => {
-    if (emEdicao || enviado.current) return;
-    // eslint-disable-next-line react-hooks/incompatible-library -- assinatura de watch() do RHF, nao e' biblioteca externa no sentido da regra
-    const subscription = form.watch((values) => {
-      const preenchido = Object.entries(values).some(([campo, valor]) =>
-        campo === 'category' ? valor !== VALORES_INICIAIS.category : Boolean(String(valor ?? '').trim()),
-      );
-      // O campo numerico vazio chega como NaN e JSON.stringify o transforma em
-      // null: na volta, o input receberia null e o formulario quebraria.
-      const seguro = Object.fromEntries(
-        Object.entries(values).map(([campo, valor]) => [campo, Number.isNaN(valor) ? '' : valor]),
-      ) as InventoryItemFormInput;
-      if (preenchido) saveDraft(seguro, () => false);
-      else clearDraft();
-    });
-    return () => subscription.unsubscribe();
-  }, [form, saveDraft, clearDraft, emEdicao]);
 
   // O modal e um so para cadastro e edicao: sem este reset, abrir o segundo
-  // item mostraria os dados do primeiro. Na primeira abertura o formulario ja
-  // nasceu com o rascunho, entao o mount nao pode resetar (A.18.122).
-  const jaAbriu = useRef(false);
+  // item mostraria os dados do primeiro.
   useEffect(() => {
-    if (!open) {
-      jaAbriu.current = false;
-      return;
-    }
-    if (!jaAbriu.current && !emEdicao) {
-      jaAbriu.current = true;
-      return;
-    }
+    if (!open) return;
     form.reset(item
       ? {
           name: item.name,
@@ -141,19 +90,10 @@ export function InventoryItemFormModal({
           specification: item.specification ?? '',
         }
       : VALORES_INICIAIS);
-  }, [open, item, form, emEdicao]);
+  }, [open, item, form]);
 
   const enviar = async (data: InventoryItemFormData) => {
-    enviado.current = true;
-    clearDraft();
-    try {
-      await onSubmit(data);
-    } catch (erro) {
-      // Falhou o cadastro: o rascunho volta a valer para o usuario nao perder
-      // o que digitou.
-      enviado.current = false;
-      throw erro;
-    }
+    await onSubmit(data);
     form.reset(VALORES_INICIAIS);
     onOpenChange(false);
   };
@@ -162,7 +102,7 @@ export function InventoryItemFormModal({
     <Dialog
       open={open}
       onOpenChange={(proximo) => {
-        if (!proximo && !enviado.current) form.reset(VALORES_INICIAIS);
+        if (!proximo) form.reset(VALORES_INICIAIS);
         onOpenChange(proximo);
       }}
     >
