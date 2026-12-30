@@ -71,7 +71,7 @@ export function AIEnergyAdvisor() {
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg font-bold flex items-center gap-2">
               <BrainCircuit className="h-5 w-5 text-success animate-pulse" />
-              AI Sustainable Advisor
+              Assistente de Energia (IA)
             </CardTitle>
             <Badge variant="outline" className="text-[10px] uppercase font-bold border-success/30 text-success">Green Factor</Badge>
           </div>
@@ -90,7 +90,7 @@ export function AIEnergyAdvisor() {
                 {insight.icon}
               </div>
               <div className="space-y-1">
-                <h4 className="text-sm font-bold leading-none">{insight.title}</h4>
+                <h3 className="text-sm font-bold leading-none">{insight.title}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {insight.description}
                 </p>
