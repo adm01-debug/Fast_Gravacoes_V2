@@ -1,4 +1,4 @@
-import { z } from "npm:zod@4.6.7";
+import { z } from "https://esm.sh/zod@3.22.4";
 
 // --- Shared Types ---
 export const ErrorResponseSchema = z.object({
@@ -13,7 +13,7 @@ export const WebhookSourceSchema = z.enum(["bitrix24", "stripe", "external_syste
 export const WebhookPayloadSchema = z.object({
   source: WebhookSourceSchema,
   event: z.string(),
-  data: z.record(z.string(), z.any()),
+  data: z.record(z.any()),
   timestamp: z.string().datetime().optional(),
 });
 
@@ -28,41 +28,16 @@ export const WebhookResponseSchema = z.object({
 // --- ERP API Contracts ---
 
 // Jobs
-// A.13.71: sem teto, um `notes` de 1 MB ou um `client` de 50 mil caracteres
-// atravessava a validacao e so morria no banco (ou entrava). Limites batem com
-// o tamanho das colunas em `jobs` e cabem numa OS real.
-export const ERP_TEXTO_CURTO = 120;
-export const ERP_TEXTO_LONGO = 2000;
-export const ERP_OBSERVACAO_MAX = 5000;
-
-/** A.13.72: `YYYY-MM-DD` que existe de fato — `2026-02-31` casa com a regex. */
-export const dataIsoSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Data deve estar no formato YYYY-MM-DD")
-  .refine((valor) => {
-    const [ano, mes, dia] = valor.split("-").map(Number);
-    const data = new Date(Date.UTC(ano, mes - 1, dia));
-    return (
-      data.getUTCFullYear() === ano &&
-      data.getUTCMonth() === mes - 1 &&
-      data.getUTCDate() === dia
-    );
-  }, "Data inexistente no calendario");
-
 export const ERPJobRequestSchema = z.object({
-  order_number: z.string().min(1).max(ERP_TEXTO_CURTO),
-  client: z.string().min(1).max(ERP_TEXTO_LONGO),
-  product: z.string().min(1).max(ERP_TEXTO_LONGO),
-  quantity: z.number().positive().finite().max(1_000_000),
-  // public.techniques.id e TEXT ("laser-co2", "silk-textile"), nao UUID.
-  technique_id: z.string().min(1).max(ERP_TEXTO_CURTO),
+  order_number: z.string().min(1),
+  client: z.string().min(1),
+  product: z.string().min(1),
+  quantity: z.number().positive(),
+  technique_id: z.string().uuid(),
   priority: z.enum(["low", "medium", "high", "urgent"]).default("medium"),
-  scheduled_date: dataIsoSchema.optional(),
+  scheduled_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   machine_id: z.string().uuid().optional(),
-  notes: z.string().max(ERP_OBSERVACAO_MAX).optional(),
-  // Chave de idempotencia do sistema de origem (ex.: id da OS no Promo Design).
-  // Reenvio com a mesma external_ref devolve o job existente em vez de duplicar.
-  external_ref: z.string().min(1).max(200).optional(),
+  notes: z.string().optional(),
 });
 
 export const ERPJobResponseSchema = z.object({
@@ -70,35 +45,28 @@ export const ERPJobResponseSchema = z.object({
   order_number: z.string(),
   client: z.string(),
   product: z.string(),
-  quantity: z.number().nonnegative(),
+  quantity: z.number(),
   status: z.string(),
   created_at: z.string(),
 });
 
-/** A.13.72: status aceito por patch e por filtro de listagem — um enum so. */
-export const ERP_JOB_STATUS = ["queue", "ready", "scheduled", "production", "finished", "paused", "cancelled", "delayed", "rework"] as const;
-
 export const ERPJobPatchSchema = z.object({
-  status: z.enum(ERP_JOB_STATUS).optional(),
+  status: z.enum(["queue", "ready", "scheduled", "production", "finished", "paused", "cancelled", "delayed", "rework"]).optional(),
   machine_id: z.string().uuid().optional(),
-  scheduled_date: dataIsoSchema.optional(),
-  notes: z.string().max(ERP_OBSERVACAO_MAX).optional(),
+  scheduled_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  notes: z.string().optional(),
   priority: z.enum(["low", "medium", "high", "urgent"]).optional(),
-  produced_quantity: z.number().nonnegative().finite().max(1_000_000).optional(),
-  lost_pieces: z.number().nonnegative().finite().max(1_000_000).optional(),
+  produced_quantity: z.number().nonnegative().optional(),
+  lost_pieces: z.number().nonnegative().optional(),
 }).strict();
 
 // Production Lots
-// `production_lots.product_name` e NOT NULL e sem default, e o schema descarta
-// campo desconhecido: sem `product_name` aqui todo POST /lots era recusado pelo
-// banco. `operator_id` saiu porque a tabela nao tem essa coluna — aceitar o
-// campo so criava a impressao de que o lote guardaria o operador.
 export const ERPLotRequestSchema = z.object({
   job_id: z.string().uuid(),
-  lot_number: z.string().min(1).max(ERP_TEXTO_CURTO),
-  quantity: z.number().positive().finite().max(1_000_000),
-  product_name: z.string().min(1).max(ERP_TEXTO_LONGO).optional(),
-  notes: z.string().max(ERP_OBSERVACAO_MAX).optional(),
+  lot_number: z.string().min(1),
+  quantity: z.number().positive(),
+  operator_id: z.string().uuid().optional(),
+  notes: z.string().optional(),
 });
 
 // Pagination / List Response
