@@ -7,7 +7,7 @@ import { numeroOuNulo, useRegistrarLeitura, useTelemetriaMaquinas, type LeituraT
 import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { Activity, Zap, Thermometer, Layers, MousePointer2 } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { clickableProps } from '@/lib/a11y';
@@ -168,7 +168,6 @@ export function FactoryFloorMap() {
 
             return (
               <div key={machine.id} className="relative group">
-                <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <div
@@ -267,7 +266,6 @@ export function FactoryFloorMap() {
                       </div>
                     </TooltipContent>
                   </Tooltip>
-                </TooltipProvider>
               </div>
             );
           })}
