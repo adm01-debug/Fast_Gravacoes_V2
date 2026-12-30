@@ -485,6 +485,39 @@ export type Database = {
         }
         Relationships: []
       }
+      dashboard_presets: {
+        Row: {
+          created_at: string
+          dashboard_id: string
+          filters: Json
+          id: string
+          is_default: boolean | null
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dashboard_id: string
+          filters?: Json
+          id?: string
+          is_default?: boolean | null
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dashboard_id?: string
+          filters?: Json
+          id?: string
+          is_default?: boolean | null
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       document_versions: {
         Row: {
           change_notes: string | null
@@ -1099,6 +1132,13 @@ export type Database = {
             referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "inventory_movements_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       ip_allowlist: {
@@ -1136,6 +1176,53 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      job_status_audit: {
+        Row: {
+          changed_at: string | null
+          changed_by: string | null
+          id: string
+          job_id: string
+          new_lost_pieces: number | null
+          new_produced_quantity: number | null
+          new_status: string | null
+          old_lost_pieces: number | null
+          old_produced_quantity: number | null
+          old_status: string | null
+        }
+        Insert: {
+          changed_at?: string | null
+          changed_by?: string | null
+          id?: string
+          job_id: string
+          new_lost_pieces?: number | null
+          new_produced_quantity?: number | null
+          new_status?: string | null
+          old_lost_pieces?: number | null
+          old_produced_quantity?: number | null
+          old_status?: string | null
+        }
+        Update: {
+          changed_at?: string | null
+          changed_by?: string | null
+          id?: string
+          job_id?: string
+          new_lost_pieces?: number | null
+          new_produced_quantity?: number | null
+          new_status?: string | null
+          old_lost_pieces?: number | null
+          old_produced_quantity?: number | null
+          old_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_status_audit_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       job_status_history: {
         Row: {
@@ -1296,6 +1383,47 @@ export type Database = {
             columns: ["technique_id"]
             isOneToOne: false
             referencedRelation: "techniques"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      kpi_alerts: {
+        Row: {
+          created_at: string | null
+          id: string
+          is_resolved: boolean | null
+          machine_id: string | null
+          metric_name: string
+          metric_value: number
+          severity: string | null
+          threshold: number
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          is_resolved?: boolean | null
+          machine_id?: string | null
+          metric_name: string
+          metric_value: number
+          severity?: string | null
+          threshold: number
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          is_resolved?: boolean | null
+          machine_id?: string | null
+          metric_name?: string
+          metric_value?: number
+          severity?: string | null
+          threshold?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "kpi_alerts_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
             referencedColumns: ["id"]
           },
         ]
@@ -1587,6 +1715,44 @@ export type Database = {
           },
           {
             foreignKeyName: "machine_downtime_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      machine_event_audit: {
+        Row: {
+          event_type: string
+          id: string
+          machine_id: string
+          new_value: string | null
+          old_value: string | null
+          performed_at: string | null
+          performed_by: string | null
+        }
+        Insert: {
+          event_type: string
+          id?: string
+          machine_id: string
+          new_value?: string | null
+          old_value?: string | null
+          performed_at?: string | null
+          performed_by?: string | null
+        }
+        Update: {
+          event_type?: string
+          id?: string
+          machine_id?: string
+          new_value?: string | null
+          old_value?: string | null
+          performed_at?: string | null
+          performed_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "machine_event_audit_machine_id_fkey"
             columns: ["machine_id"]
             isOneToOne: false
             referencedRelation: "machines"
@@ -2650,25 +2816,31 @@ export type Database = {
           created_at: string | null
           id: string
           job_id: string
+          loss_type: string | null
           notes: string | null
           operator_id: string | null
           quantity: number
+          shift: string | null
         }
         Insert: {
           created_at?: string | null
           id?: string
           job_id: string
+          loss_type?: string | null
           notes?: string | null
           operator_id?: string | null
           quantity?: number
+          shift?: string | null
         }
         Update: {
           created_at?: string | null
           id?: string
           job_id?: string
+          loss_type?: string | null
           notes?: string | null
           operator_id?: string | null
           quantity?: number
+          shift?: string | null
         }
         Relationships: [
           {
@@ -5276,6 +5448,36 @@ export type Database = {
         }
         Relationships: []
       }
+      webhook_logs: {
+        Row: {
+          created_at: string | null
+          error_message: string | null
+          event: string
+          id: string
+          payload: Json | null
+          source: string
+          status_code: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          error_message?: string | null
+          event: string
+          id?: string
+          payload?: Json | null
+          source: string
+          status_code?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          error_message?: string | null
+          event?: string
+          id?: string
+          payload?: Json | null
+          source?: string
+          status_code?: number | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -5284,6 +5486,16 @@ export type Database = {
       calculate_audit_hash: {
         Args: { rec: Database["public"]["Tables"]["audit_log"]["Row"] }
         Returns: string
+      }
+      check_and_notify_kpi_alert: {
+        Args: {
+          p_machine_id: string
+          p_metric_name: string
+          p_metric_value: number
+          p_severity: string
+          p_threshold: number
+        }
+        Returns: undefined
       }
       check_tpm_schedules_notifications: { Args: never; Returns: undefined }
       compute_audit_hash: {
