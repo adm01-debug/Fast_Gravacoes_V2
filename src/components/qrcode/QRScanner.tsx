@@ -179,16 +179,19 @@ export const QRScanner = () => {
     if (!scannedJob) return;
     setActionLoading(true);
     try {
-      await updateJobOffline(scannedJob.id, {
+      const { error: updateError } = await updateJobOffline(scannedJob.id, {
         status,
         ...(status === "production" ? { actual_start_time: new Date().toISOString() } : {}),
         ...(status === "finished" ? { actual_end_time: new Date().toISOString() } : {})
       });
+      // Etapa 283 — transicao invalida (ex.: OS ja concluida) volta como erro;
+      // antes o toast de sucesso aparecia de qualquer jeito.
+      if (updateError) throw updateError;
       await recordScan(scannedJob.id, action);
       setScannedJob({ ...scannedJob, status });
       toast.success(status === "production" ? "Produção iniciada!" : status === "paused" ? "Produção pausada!" : "Produção finalizada!");
     } catch (error) {
-      toast.error("Erro ao atualizar status");
+      toast.error(error instanceof Error ? error.message : "Erro ao atualizar status");
     } finally {
       setActionLoading(false);
     }

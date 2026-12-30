@@ -3,7 +3,10 @@ import type { Database } from '@/integrations/supabase/types';
 import { logger } from '@/lib/logger';
 import { jobSchema, JobStatus, JobPriority } from '../types/job.schema';
 import { assertTransition } from './jobStateMachine';
+import { bulkDeleteBlocker, DELETE_ALLOWED_STATUSES, DELETE_QUANTITY_FILTERS } from '../lib/pending-queue';
 import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
+import { retryWithBackoff, isNetworkRetryable } from '@/lib/retryWithBackoff';
+import { safeParseArray } from '@/lib/validation';
 
 export type { JobStatus, JobPriority };
 
@@ -13,17 +16,143 @@ export interface Job extends Omit<Database['public']['Tables']['jobs']['Row'], '
   priority: JobPriority;
 }
 
+/**
+ * Etapa 237 (RN-03): gravacao recusada porque outra pessoa alterou a OS antes.
+ * A tela mostra esta mensagem e recarrega, em vez de sobrescrever em silencio.
+ */
+export class JobConflictError extends Error {
+  readonly jobId: string;
+  constructor(jobId: string) {
+    super('Esta OS foi alterada por outra pessoa. Recarregue e confira os números antes de salvar de novo.');
+    this.name = 'JobConflictError';
+    this.jobId = jobId;
+  }
+}
+
 export type JobInsert = Database['public']['Tables']['jobs']['Insert'];
 export type JobUpdate = Database['public']['Tables']['jobs']['Update'];
+
+/**
+ * Recusa de negocio do arquivamento (OS com embalagem ou remessa em andamento).
+ * Carrega a mensagem da RPC, que e' o motivo que o operador precisa ler.
+ */
+export class ArchiveRefusedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ArchiveRefusedError';
+  }
+}
 
 export interface JobWithRelations extends Job {
   machines: { name: string; code: string } | null;
   techniques: Database['public']['Tables']['techniques']['Row'] | null;
 }
 
+/**
+ * Linha da listagem de OS: sem a tecnica embutida.
+ *
+ * `getAll()` le o conjunto inteiro, e o join `techniques:technique_id(*)`
+ * trazia a linha completa de `techniques` repetida em cada OS — o maior peso
+ * da consulta mais cara do aplicativo. Nenhum consumidor da listagem le
+ * `job.techniques`: as telas que precisam da tecnica usam `useTechniques`, que
+ * ja carrega a tabela uma unica vez e com cache proprio (STALE_TIMES.STATIC).
+ * `getById`/`getByDateRange` seguem com o join completo.
+ */
+export type JobListRow = Omit<JobWithRelations, 'techniques'>;
+
+/**
+ * Teto da leitura em conjunto (`getAll`). Igual ao max-rows do projeto, mas
+ * declarado aqui para que o corte deixe de ser invisivel: quando a quantidade
+ * de linhas bate no teto, existe mais OS no periodo (ver `useJobs`).
+ */
+export const JOBS_LIST_LIMIT = 1000;
+
+export type JobListFilters = { status?: string; technique_id?: string; date?: string; recentOnly?: boolean };
+
+export interface JobListResult {
+  jobs: JobListRow[];
+  /** true quando o resultado bateu no teto — a tela avisa que há mais OS. */
+  truncated: boolean;
+}
+
+export interface JobDeleteRefusal {
+  id: string;
+  reason: string;
+}
+
+export interface JobDeleteResult {
+  /** IDs que o banco realmente apagou. */
+  deleted: string[];
+  /** IDs preservados, com o motivo em linguagem de negócio. */
+  refused: JobDeleteRefusal[];
+}
+
+/**
+ * Exclusao de uma ou varias OS em uma unica operacao.
+ *
+ * Duas garantias que a exclusao OS por OS nao dava:
+ * 1. o DELETE reaplica no banco os mesmos criterios da tela, entao uma OS
+ *    promovida automaticamente (queue -> ready) entre a leitura e a exclusao
+ *    nao e apagada;
+ * 2. as linhas realmente apagadas voltam via select('id'), entao quem chama
+ *    sabe o que saiu e o que foi recusado — inclusive quando a policy de
+ *    exclusao do banco barra o usuario e o DELETE nao afeta nenhuma linha
+ *    sem devolver erro.
+ */
+async function deleteJobsByIds(ids: string[]): Promise<JobDeleteResult> {
+  if (ids.length === 0) return { deleted: [], refused: [] };
+
+  const { data, error } = await supabase
+    .from('jobs')
+    .select('id, status, produced_quantity, lost_pieces')
+    .in('id', ids);
+  if (error) throw error;
+
+  const rows = new Map((data ?? []).map(row => [row.id, row]));
+  const refused: JobDeleteRefusal[] = [];
+  const allowed: string[] = [];
+
+  for (const id of ids) {
+    const row = rows.get(id);
+    if (!row) {
+      refused.push({ id, reason: 'OS não encontrada' });
+      continue;
+    }
+    const blocker = bulkDeleteBlocker({ ...row, status: row.status as JobStatus });
+    if (blocker) refused.push({ id, reason: blocker });
+    else allowed.push(id);
+  }
+
+  const deleted: string[] = [];
+  if (allowed.length > 0) {
+    // Um unico DELETE para o lote inteiro: uma transacao, o que preserva a
+    // cadeia de auditoria (entradas concorrentes gravariam o mesmo antecessor).
+    const { data: deletedRows, error: deleteError } = await supabase
+      .from('jobs')
+      .delete()
+      .in('id', allowed)
+      .in('status', [...DELETE_ALLOWED_STATUSES])
+      .or(DELETE_QUANTITY_FILTERS.produced)
+      .or(DELETE_QUANTITY_FILTERS.lost)
+      .select('id');
+    if (deleteError) throw deleteError;
+
+    deleted.push(...(deletedRows ?? []).map(row => row.id));
+
+    const deletedIds = new Set(deleted);
+    for (const id of allowed) {
+      if (!deletedIds.has(id)) {
+        refused.push({ id, reason: 'a OS mudou de situação ou o usuário não tem permissão de exclusão' });
+      }
+    }
+  }
+
+  return { deleted, refused };
+}
+
 export const jobsService = {
-  async getAll(filters?: { status?: string; technique_id?: string; date?: string; recentOnly?: boolean }): Promise<JobWithRelations[]> {
-    let query = supabase.from('jobs').select('*, machines(name, code), techniques:technique_id(*)');
+  async getAll(filters?: JobListFilters): Promise<JobListRow[]> {
+    let query = supabase.from('jobs').select('*, machines(name, code)');
     
     if (filters?.status) query = query.eq('status', filters.status);
     if (filters?.technique_id) query = query.eq('technique_id', filters.technique_id);
@@ -33,21 +162,38 @@ export const jobsService = {
       query = query.or(`status.neq.finished,created_at.gt.${thirtyDaysAgo}`);
     }
     
-    const { data, error } = await query.order('created_at', { ascending: false });
+    // Etapa 180 — sem `limit` explicito a resposta vinha truncada no
+    // max-rows do projeto (~1000) em silencio. Pedir o mesmo numero de forma
+    // explicita permite comparar e avisar na tela quando existe mais OS do
+    // que a consulta entregou; a listagem paginada da tela usa
+    // `usePaginatedJobs` (range + count exato).
+    const { data, error } = await retryWithBackoff(
+      async () => query.order('created_at', { ascending: false }).limit(JOBS_LIST_LIMIT),
+      { maxRetries: 2, baseDelay: 400, isRetryable: isNetworkRetryable },
+    );
     // Propagate the error instead of silently returning an empty list. Swallowing
     // it here made connectivity/RLS failures indistinguishable from "no jobs" in
     // the UI; callers (React Query) already handle thrown errors and surface them.
     if (error) throw error;
 
     // Runtime validation with Schema fallback
-    return (data || []).map(row => {
-      const result = jobSchema.safeParse(row);
-      if (!result.success) {
-        logger.warn(`Job validation failed for ID ${row.id}`, result.error.format(), 'jobsService');
-        return row as unknown as JobWithRelations;
-      }
-      return result.data as unknown as JobWithRelations;
-    });
+    const rows = (data || []) as unknown as JobListRow[];
+    const { valid, rejected } = safeParseArray(jobSchema, rows, 'jobsService.getAll');
+    if (rejected > 0) {
+      logger.warn(`${rejected} job(s) reprovados na validacao; mantidos como vieram do banco`, undefined, 'jobsService');
+    }
+    // Linhas reprovadas continuam visiveis (sem perder dado); as validas vem tipadas.
+    const validById = new Map((valid as unknown as JobListRow[]).map(v => [v.id, v]));
+    return rows.map(row => validById.get(row.id) ?? row);
+  },
+
+  /**
+   * Etapa 180 — mesma leitura de `getAll`, mas diz se o resultado foi cortado
+   * no teto. `getAll` segue igual para os consumidores que só querem a lista.
+   */
+  async getAllWithMeta(filters?: JobListFilters): Promise<JobListResult> {
+    const jobs = await jobsService.getAll(filters);
+    return { jobs, truncated: jobs.length >= JOBS_LIST_LIMIT };
   },
 
   async getById(id: string): Promise<JobWithRelations> {
@@ -62,13 +208,72 @@ export const jobsService = {
     return data as unknown as Job;
   },
 
-  async update(id: string, updates: JobUpdate): Promise<Job> {
-    const { data, error } = await supabase.from('jobs').update(updates).eq('id', id).select().single();
+  /**
+   * @param opts.expectedUpdatedAt Etapa 237: marca de versao lida junto com a OS.
+   * Quando vem preenchida, a gravacao so acontece se `updated_at` no banco ainda
+   * for esse valor, e o proprio update carimba a marca nova. Duas pessoas
+   * concluindo a mesma OS: a segunda recebe JobConflictError em vez de
+   * sobrescrever o numero da primeira.
+   *
+   * E opcional de proposito. Gravacao de campo independente (ordenacao do
+   * Kanban) e a promocao automatica do servidor NAO passam a marca — ali
+   * conflito seria aviso indevido, como o plano da etapa pede.
+   *
+   * ATENCAO (divergencia do plano): o plano supoe um gatilho
+   * `update_jobs_updated_at` mantendo `updated_at` a cada UPDATE. Esse gatilho
+   * NAO existe em producao — `jobs` tem `now()` so como default de INSERT (os
+   * gatilhos da tabela sao de auditoria, promocao, embalagem e validacao de
+   * cancelamento). Por isso a guarda carimba `updated_at` ela mesma: sem isso a
+   * marca nunca mudaria e a comparacao nao protegeria nada. Consequencia: uma
+   * gravacao que NAO passe por aqui (ou pelo servidor) nao move a marca, e um
+   * conflito com ela nao e detectado.
+   */
+  async update(id: string, updates: JobUpdate, opts?: { expectedUpdatedAt?: string | null }): Promise<Job> {
+    // Etapa 048 (RN-01): a guarda mora no servico, nao em cada tela. Todo update
+    // que carrega status passa por assertTransition contra o status real do banco;
+    // os chamadores (Kanban, acoes em massa, agendamento, registro de producao)
+    // deixam de precisar repetir a validacao e nenhum deles fura a regra.
+    if (updates.status) {
+      const { data: current, error: fetchErr } = await supabase
+        .from('jobs')
+        .select('status')
+        .eq('id', id)
+        .single();
+      if (fetchErr) throw fetchErr;
+      const from = current.status as JobStatus;
+      // Gravar o mesmo status nao e transicao: e o que o "Desfazer" do Kanban e
+      // a retomada de producao fazem. Reenviar o status atual nunca e ilegal.
+      if (from !== updates.status) {
+        assertTransition(from, updates.status as JobStatus);
+      }
+    }
+
+    const esperado = opts?.expectedUpdatedAt;
+    if (!esperado) {
+      const { data, error } = await supabase.from('jobs').update(updates).eq('id', id).select().single();
+      if (error) throw error;
+      return data as unknown as Job;
+    }
+
+    const { data, error } = await supabase
+      .from('jobs')
+      .update({ ...updates, updated_at: updates.updated_at ?? new Date().toISOString() })
+      .eq('id', id)
+      .eq('updated_at', esperado)
+      .select()
+      .maybeSingle();
     if (error) throw error;
+    if (!data) {
+      // Nenhuma linha gravada: ou a marca mudou (outra pessoa salvou antes) ou a
+      // OS saiu. Os dois casos pedem recarregar; so o texto muda.
+      const { data: existe } = await supabase.from('jobs').select('id').eq('id', id).maybeSingle();
+      if (!existe) throw new Error('Esta OS não existe mais. Recarregue a lista.');
+      throw new JobConflictError(id);
+    }
     return data as unknown as Job;
   },
 
-  async updateStatus(id: string, status: JobStatus): Promise<Job> {
+  async updateStatus(id: string, status: JobStatus, cancelReason?: string, opts?: { expectedUpdatedAt?: string | null }): Promise<Job> {
     const [{ data: { user } }, { data: current, error: fetchErr }] = await Promise.all([
       supabase.auth.getUser(),
       supabase.from('jobs').select('status, actual_start_time, actual_end_time, operator_id').eq('id', id).single(),
@@ -81,6 +286,15 @@ export const jobsService = {
       status,
       updated_at: new Date().toISOString()
     };
+
+    if (status === 'cancelled') {
+      // O trigger trg_validate_job_cancel_reason recusa cancelamento sem
+      // motivo; a tela precisa barrar antes de chegar no banco.
+      const reason = cancelReason?.trim();
+      if (!reason) throw new Error('Informe o motivo do cancelamento.');
+      if (reason.length > 2000) throw new Error('O motivo do cancelamento deve ter no máximo 2000 caracteres.');
+      updateData.cancel_reason = reason;
+    }
 
     if (status === 'production') {
       // Retomada (paused/delayed/rework → production) preserva o início
@@ -99,7 +313,7 @@ export const jobsService = {
       }
     }
 
-    const job = await this.update(id, updateData);
+    const job = await this.update(id, updateData, opts);
 
     // Push status update to Bitrix24 (fire and forget)
     this.syncToBitrix24(id, status);
@@ -117,8 +331,37 @@ export const jobsService = {
   },
 
   async delete(id: string): Promise<void> {
-    const { error } = await supabase.from('jobs').delete().eq('id', id);
-    if (error) throw error;
+    const { refused } = await deleteJobsByIds([id]);
+    const [refusal] = refused;
+    if (refusal) throw new Error(`Esta OS nao pode ser excluida: ${refusal.reason}.`);
+  },
+
+  deleteMany(ids: string[]): Promise<JobDeleteResult> {
+    return deleteJobsByIds(ids);
+  },
+
+  async archive(id: string): Promise<{ archived: number; skipped: number }> {
+    const { data, error } = await supabase.rpc('archive_jobs', { p_job_id: id });
+      if (error) {
+        // Recusa de negocio vem do banco com o motivo exato (FG002 embalagem,
+        // FG003 remessa em andamento). Embrulhar isso num AppError generico
+        // trocaria o texto por "confira o status", que e' justamente a causa que
+        // nao aconteceu.
+        const code = (error as { code?: string }).code;
+        if (code === 'FG002' || code === 'FG003') {
+          throw new ArchiveRefusedError(error.message);
+        }
+        throw error;
+      }
+
+    const result = (data || {}) as { archived?: number; skipped?: number };
+    if (!result.archived) {
+          // Embalagem em andamento e remessa em andamento chegam como erro do
+          // banco (a funcao relanca quando p_job_id e' informado), cada um com sua
+          // mensagem. Sobra aqui o caso silencioso: a OS nao esta finalizada.
+      throw new Error('Nenhuma OS foi arquivada: só OS com status "finalizada" podem ser arquivadas.');
+    }
+    return { archived: result.archived, skipped: result.skipped ?? 0 };
   },
 
   async getByDateRange(start: string, end: string): Promise<JobWithRelations[]> {
