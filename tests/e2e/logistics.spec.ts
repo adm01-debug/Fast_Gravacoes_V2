@@ -1,23 +1,15 @@
 import { test, expect } from '@playwright/test';
-import { E2E_EMAIL, E2E_PASSWORD } from './helpers/credentials';
+import { expectContentOrDenied, login } from './helpers/e2e-setup';
 
 test.describe('Logistics Flow', () => {
   test.beforeEach(async ({ page }) => {
     // Login — /logistics é rota protegida
-    await page.goto('/auth');
-    await page.fill('#login-email', E2E_EMAIL);
-    await page.fill('#login-password', E2E_PASSWORD);
-    await page.click('button[type="submit"]');
-    await page.waitForURL(url => !url.pathname.startsWith('/auth'), { timeout: 15_000 });
+    await login(page);
   });
 
   test('should verify Logistics page structure', async ({ page }) => {
     await page.goto('/logistics');
-    // Assert page renders (heading OU conteúdo OU acesso negado)
-    await expect(
-      page.getByText(/Log[íi]stica|Expedi[çc][ãa]o/i).first()
-        .or(page.getByText(/acesso negado/i)).first()
-    ).toBeVisible({ timeout: 15_000 });
+    await expectContentOrDenied(page, /Log[íi]stica|Expedi[çc][ãa]o/i);
   });
 
   test('should verify Fleet Management tab', async ({ page }) => {
