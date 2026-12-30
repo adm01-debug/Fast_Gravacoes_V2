@@ -18,7 +18,7 @@ chamada direto em SQL — não depende de HTTP/JWT. Cobertura real:
 | `login_audit` | 90 dias | DELETE `< created_at - 90d` |
 | `security_events` | 180 dias | DELETE `< created_at - 180d` |
 | `webhook_logs` | 30 dias | DELETE `< created_at - 30d` |
-| `error_logs` | 30 dias | DELETE `< created_at - 30d` |
+| `error_logs` | 14 dias | DELETE `< created_at - 14d` (era 30d; encurtado em `20261231093000_retencao_error_logs_14_dias.sql` — a tabela era 1,3 GB de um banco de 1,4 GB) |
 | `geo_blocking_logs` | 60 dias | DELETE `< created_at - 60d` |
 | `push_notifications` | 60 dias | só `status IN ('sent','delivered','failed')` |
 | `query_telemetry` | 14 dias | DELETE `< created_at - 14d` |

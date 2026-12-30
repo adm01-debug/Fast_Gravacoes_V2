@@ -6,7 +6,10 @@ import { useMonitoringData } from "./useMonitoringData";
 
 type Resultado = { data: unknown[] | null; error: { message: string } | null };
 
-const { fila } = vi.hoisted(() => ({ fila: [] as Resultado[] }));
+const { fila, filtrosOr } = vi.hoisted(() => ({
+  fila: [] as Resultado[],
+  filtrosOr: [] as string[],
+}));
 
 // As cinco consultas sao criadas em ordem dentro do Promise.all, entao a fila
 // devolve um resultado por consulta na mesma ordem.
@@ -16,6 +19,10 @@ vi.mock("@/integrations/supabase/client", () => {
       select: (..._a: unknown[]) => chain,
       in: (..._a: unknown[]) => chain,
       eq: (..._a: unknown[]) => chain,
+      or: (filtro: string) => {
+        filtrosOr.push(filtro);
+        return chain;
+      },
       gte: (..._a: unknown[]) => chain,
       order: (..._a: unknown[]) => chain,
       limit: (..._a: unknown[]) =>
@@ -39,6 +46,22 @@ const criarWrapper = () => {
 describe("useMonitoringData", () => {
   beforeEach(() => {
     fila.length = 0;
+    filtrosOr.length = 0;
+  });
+
+  it("nao conta warn como erro de API", async () => {
+    // `error_logs` guarda o nivel em metadata.level; sem este filtro o painel
+    // somava os avisos e mostrava um numero de erros inflado para o dono.
+    fila.push(ok(), ok(), ok(), ok(), ok());
+
+    const { result } = renderHook(() => useMonitoringData("24h"), {
+      wrapper: criarWrapper(),
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(filtrosOr).toContain(
+      "metadata->>level.is.null,metadata->>level.neq.warn"
+    );
   });
 
   it("rejeita quando uma das consultas falha, em vez de devolver zeros", async () => {
