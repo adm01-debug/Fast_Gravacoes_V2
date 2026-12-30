@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth, useAuthenticatorAssuranceLevel } from '@/features/auth';
 import { classificarErroLogin, type AuthErrorLike } from '@/features/auth/services/classificarErroLogin';
+import { AuthService } from '@/features/auth/services/authService';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -154,7 +155,29 @@ export default function AuthPage() {
     }
   };
 
-  const handleGoogleLogin = async () => { setSocialLoading('google'); try { const result = await lovable.auth.signInWithOAuth('google', { redirect_uri: window.location.origin }); if (result.error) toast.error('Erro ao conectar com Google'); } catch { toast.error('Erro ao iniciar login social'); } finally { setSocialLoading(null); } };
+  const handleGoogleLogin = async () => {
+    if (socialLoading) return;
+    setSocialLoading('google');
+    try {
+      // A.15.41: o OAuth nao pode pular o gate de IP/allowlist/geo que o login
+      // por senha atravessa — avalia antes de abrir a sessao no provedor. O
+      // re-gate pos-login com o e-mail real continua no AuthProvider.
+      const gate = await AuthService.checkPreAuthGate();
+      if (gate.geo_blocked || gate.blocked_by_ip || gate.locked) {
+        toast.error(
+          gate.block_reason || gate.message ||
+            (gate.geo_blocked ? 'Acesso bloqueado para a sua região/país' : 'Acesso bloqueado a partir desta rede/IP'),
+        );
+        return;
+      }
+      const result = await lovable.auth.signInWithOAuth('google', { redirect_uri: window.location.origin });
+      if (result.error) toast.error('Erro ao conectar com Google');
+    } catch {
+      toast.error('Erro ao iniciar login social');
+    } finally {
+      setSocialLoading(null);
+    }
+  };
 
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -239,6 +262,13 @@ export default function AuthPage() {
               </motion.p>
             </div>
 
+            {/* Achado A0440: estes tres numeros sao metas de operacao, nao medicao
+                em tempo real desta instalacao — a tela de login nao tem sessao para
+                ler producao. O rotulo abaixo deixa a origem explicita. */}
+            <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.35 }} className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              Metas de operação
+            </motion.p>
+
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }} className="grid grid-cols-3 gap-4 xl:gap-6">
               {[
                 { label: 'OEE Médio', value: '87', suffix: '%', highlight: false },
@@ -270,7 +300,7 @@ export default function AuthPage() {
               size="icon"
               aria-label={theme === 'dark' ? 'Alternar para tema claro' : 'Alternar para tema escuro'}
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="h-9 w-9 rounded-full text-zinc-400 hover:text-white hover:bg-white/5"
+              className="rounded-full text-zinc-400 hover:text-white hover:bg-white/5"
             >
               <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
               <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
@@ -282,7 +312,7 @@ export default function AuthPage() {
               {mfaBlockedReason ? (
                 <motion.div key="mfa-blocked" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
                   <div className="mb-8">
-                    <h3 className="text-3xl font-bold mb-2 tracking-tight">Verificação em dois fatores</h3>
+                    <h1 className="text-3xl font-bold mb-2 tracking-tight">Verificação em dois fatores</h1>
                     <p className="text-muted-foreground text-sm" role="alert">{mfaBlockedReason}</p>
                     {mfaSignOutError && (
                       <p className="text-destructive text-sm mt-3" role="alert">{mfaSignOutError}</p>

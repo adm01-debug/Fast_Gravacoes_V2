@@ -7,7 +7,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Calendar, Clock, Sparkles, Settings2, ListTodo, AlertCircle, Check, X, TrendingUp, TrendingDown, Info, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
-import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Card } from '@/components/ui/card';
 import { clickableProps } from '@/lib/a11y';
@@ -284,7 +283,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button onClick={handleSubmit} disabled={isSubmitting} variant={conflicts.length > 0 ? "destructive" : "default"}>{isSubmitting ? 'Agendando...' : conflicts.length > 0 ? 'Agendar Mesmo Assim' : 'Agendar'}</Button>
+            <Button onClick={handleSubmit} disabled={isSubmitting} aria-busy={isSubmitting || undefined} variant={conflicts.length > 0 ? "destructive" : "default"}>{isSubmitting ? 'Agendando...' : conflicts.length > 0 ? 'Agendar Mesmo Assim' : 'Agendar'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -308,7 +307,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                   <div className="absolute top-0 right-0 p-2 opacity-10">
                     <TrendingDown className="h-10 w-10 text-orange-400" />
                   </div>
-                  <h4 className="text-[10px] font-bold text-muted-foreground uppercase mb-3 text-center">Status Atual</h4>
+                  <h3 className="text-[10px] font-bold text-muted-foreground uppercase mb-3 text-center">Status Atual</h3>
                   <div className="flex flex-col items-center justify-center space-y-2 py-4">
                     <p className="text-3xl font-bold">{suggestion.occupancy}%</p>
                     <p className="text-[10px] text-muted-foreground uppercase">Ocupação da Máquina</p>
@@ -323,7 +322,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                       nao tem relacao com OEE (ocupacao e tempo tomado; OEE e
                       disponibilidade x performance x qualidade). Sem medicao real de
                       OEE para a maquina, o numero honesto e a capacidade que sobra. */}
-                  <h4 className="text-[10px] font-bold text-primary uppercase mb-3 text-center">Capacidade Livre</h4>
+                  <h3 className="text-[10px] font-bold text-primary uppercase mb-3 text-center">Capacidade Livre</h3>
                   <div className="flex flex-col items-center justify-center space-y-2 py-4">
                     <p className="text-3xl font-bold text-primary">{Math.max(0, 100 - suggestion.occupancy)}%</p>
                     <p className="text-[10px] text-primary/70 uppercase">Após alocar esta OS</p>
@@ -355,10 +354,10 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
               </div>
 
               <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
-                <h4 className="text-xs font-bold mb-2 flex items-center gap-2">
+                <h3 className="text-xs font-bold mb-2 flex items-center gap-2">
                   <Info className="h-3.5 w-3.5" />
                   Por que este encaixe
-                </h4>
+                </h3>
                 <ul className="text-[11px] space-y-2 text-muted-foreground">
                   <li className="flex items-start gap-2">
                     <div className="w-1 h-1 rounded-full bg-primary mt-1.5" />
