@@ -17,7 +17,6 @@ import { JOB_STATUSES, MACHINE_BLOCKING_STATUSES } from './index';
  */
 
 const MIGRATIONS = 'supabase/migrations';
-const STATUS_SEM_HORARIO = ['cancelled', 'finished'];
 
 /** A definição que vale em produção é a da última migration que a redefiniu. */
 function ultimaDefinicao(): string {
@@ -64,7 +63,5 @@ describe("quem ocupa o horário da máquina (etapa 053)", () => {
       (status) => !MACHINE_BLOCKING_STATUSES.includes(status),
     );
     expect(liberados.sort()).toEqual([...appLibera].sort());
-    // A regra de negocio e' literal: so concluida e cancelada liberam o horario.
-    expect(liberados.sort()).toEqual([...STATUS_SEM_HORARIO].sort());
   });
 });

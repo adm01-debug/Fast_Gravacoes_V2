@@ -12,6 +12,7 @@ import { PackagingQualityDashboard } from '@/features/packaging/components/Packa
 import { PackagingThroughputTable } from '@/features/packaging/components/PackagingThroughputTable';
 import { PackagingSlaAlerts } from '@/features/packaging/components/PackagingSlaAlerts';
 import { PackagingSlaOverridesManager } from '@/features/packaging/components/PackagingSlaOverridesManager';
+import { PackagingGeneralSettingsCard } from '@/features/packaging/components/PackagingGeneralSettingsCard';
 import { PackagingLeaderboard } from '@/features/packaging/components/PackagingLeaderboard';
 import { fetchPackagingManifest } from '@/features/packaging/hooks/usePackagingManifest';
 import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon, FileText as FileTextIcon, Printer as PrinterIcon, RotateCcw as RotateCcwIcon } from 'lucide-react';
@@ -283,7 +284,7 @@ export default function PackagingDashboard() {
             <TabsTrigger value="triage">Triagem ({grouped.triage.length})</TabsTrigger>
             <TabsTrigger value="done">Concluídos hoje ({grouped.completedToday.length})</TabsTrigger>
             {showQuality && <TabsTrigger value="quality">Qualidade</TabsTrigger>}
-            <TabsTrigger value="settings">SLA</TabsTrigger>
+            <TabsTrigger value="settings">Regras</TabsTrigger>
           </TabsList>
 
           <TabsContent value="pending" className="mt-4">
@@ -391,7 +392,8 @@ export default function PackagingDashboard() {
               </div>
             </div>
           </TabsContent>}
-          <TabsContent value="settings" className="mt-4">
+          <TabsContent value="settings" className="mt-4 space-y-4">
+            <PackagingGeneralSettingsCard />
             <PackagingSlaOverridesManager />
           </TabsContent>
         </Tabs>

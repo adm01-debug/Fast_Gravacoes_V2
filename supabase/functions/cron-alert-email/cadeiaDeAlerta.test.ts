@@ -7,6 +7,7 @@ import {
   MOTIVO_SEM_CREDENCIAL,
 } from "../_shared/emailDelivery.ts";
 
+
 Deno.test("sem credencial de e-mail a funcao nao afirma envio", () => {
   const registro = decidirRegistroAlerta(false, false);
   assertEquals(registro, "aviso_no_app");
