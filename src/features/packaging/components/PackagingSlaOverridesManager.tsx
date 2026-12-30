@@ -18,6 +18,7 @@ import {
 import { useTechniquesData } from '@/features/jobs/hooks/useSchedulingData';
 import { usePackagingSettings } from '../hooks/usePackagingSettings';
 import { useRBAC } from '@/features/auth';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 const NONE_TECH = '__none__';
 
@@ -52,6 +53,10 @@ export function PackagingSlaOverridesManager() {
   const { data: settings } = usePackagingSettings();
   const { save, remove } = usePackagingSlaOverrideMutations();
   const { isCoordinator, isManager, isAdmin } = useRBAC();
+  const { confirm } = useConfirmation();
+  // R2.4: coordinator, manager e admin escrevem; operator e viewer nao. As
+  // policies de escrita (migration 20261209180000) enumeram os tres papeis,
+  // porque app_private.has_role compara o papel exato, sem hierarquia.
   const canManageSla = isCoordinator || isManager || isAdmin;
 
   const defaults = {
@@ -117,13 +122,21 @@ export function PackagingSlaOverridesManager() {
   };
 
   const handleDelete = (id: string) => {
-    if (!confirm('Remover este override de SLA?')) return;
-    remove.mutate(id, {
-      onSuccess: () => toast.success('Override removido.'),
-      onError: (err: unknown) => {
-        const msg = err instanceof Error ? err.message : 'Erro ao remover.';
-        toast.error(msg);
-      },
+    // A.18b.42: diálogo da aplicação em vez do confirm() nativo.
+    void confirm({
+      title: 'Remover este override de SLA?',
+      description: 'A combinação volta a usar o SLA padrão do sistema.',
+      confirmLabel: 'Remover',
+      variant: 'destructive',
+    }).then((ok) => {
+      if (!ok) return;
+      remove.mutate(id, {
+        onSuccess: () => toast.success('Override removido.'),
+        onError: (err: unknown) => {
+          const msg = err instanceof Error ? err.message : 'Erro ao remover.';
+          toast.error(msg);
+        },
+      });
     });
   };
 
@@ -241,7 +254,7 @@ export function PackagingSlaOverridesManager() {
                   Cancelar
                 </Button>
               )}
-              <Button onClick={handleSave} disabled={save.isPending || !canManageSla} title={!canManageSla ? 'Apenas coordenadores e gerentes podem gerenciar overrides de SLA' : undefined}>
+              <Button onClick={handleSave} disabled={save.isPending || !canManageSla} title={!canManageSla ? 'Apenas coordenadores, gerentes e administradores podem gerenciar overrides de SLA' : undefined}>
                 <SaveIcon className="w-4 h-4 mr-2" />
                 {form.id ? 'Salvar alterações' : 'Criar override'}
               </Button>
