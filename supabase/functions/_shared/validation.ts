@@ -37,11 +37,7 @@ export type ApprovePasswordResetPayload = z.infer<typeof approvePasswordResetSch
 
 export const lockoutRequestSchema = z.object({
   email: z.string().email("E-mail inválido"),
-  action: z.enum(["check", "record_failure", "record_success", "record_server_failure"]),
-  // Obrigatoria apenas em record_server_failure (etapa 058): a funcao repete o
-  // signInWithPassword no servidor e so conta a falha quando o Auth confirma
-  // que a senha e invalida. Nos demais actions o campo e ignorado.
-  password: z.string().min(1).optional(),
+  action: z.enum(["check", "record_failure", "record_success"]),
 });
 
 export type LockoutRequestPayload = z.infer<typeof lockoutRequestSchema>;
@@ -103,17 +99,4 @@ export const tpmExecutionAlertWebhookSchema = z.object({
 
 export type TpmExecutionAlertWebhookPayload = z.infer<typeof tpmExecutionAlertWebhookSchema>;
 
-/**
- * Etapa 065 — corpo aceito por `update-operator`. A funcao lia o corpo cru, com
- * a unica checagem `if (!operator_id)`: um id que nao fosse uuid chegava ao
- * `.eq('id', ...)` e um nome sem limite entrava no perfil. Os tetos de tamanho
- * acompanham o que a tela de edicao oferece (`EditOperatorModal`), nao o tipo
- * `text` da coluna.
- */
-export const updateOperatorSchema = z.object({
-  operator_id: z.string().uuid('ID do operador inválido'),
-  full_name: z.string().trim().min(1, 'Nome é obrigatório').max(120, 'Nome muito longo'),
-  phone: z.string().trim().max(30, 'Telefone muito longo').optional().nullable(),
-});
 
-export type UpdateOperatorPayload = z.infer<typeof updateOperatorSchema>;
