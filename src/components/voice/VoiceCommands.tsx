@@ -41,7 +41,7 @@ export function useVoiceCommands({
       recognitionRef.current.interimResults = true;
       recognitionRef.current.lang = language;
 
-      recognitionRef.current.onresult = (event: any) => {
+      recognitionRef.current.onresult = (event: SpeechRecognitionEvent) => {
         const current = event.resultIndex;
         const result = event.results[current];
         const transcriptText = result[0].transcript.toLowerCase();
@@ -61,7 +61,7 @@ export function useVoiceCommands({
         }
       };
 
-      recognitionRef.current.onerror = (event: any) => {
+      recognitionRef.current.onerror = (event: SpeechRecognitionErrorEvent) => {
         if (import.meta.env.DEV) console.error('Speech recognition error:', event.error);
         setIsListening(false);
         toast({
@@ -197,13 +197,6 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
       return () => clearTimeout(timer);
     }
   }, [isListening, showFeedback]);
-
-  useEffect(() => {
-    if (lastCommand && !isListening) {
-      const timer = setTimeout(() => speak(lastCommand), 500);
-      return () => clearTimeout(timer);
-    }
-  }, [lastCommand, isListening, speak]);
 
   if (!isSupported) return null;
 

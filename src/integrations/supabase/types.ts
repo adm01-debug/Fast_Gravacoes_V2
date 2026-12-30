@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "13.0.5"
   }
   public: {
     Tables: {
@@ -434,30 +434,6 @@ export type Database = {
           date?: string
           id?: string
           summary_type?: string
-        }
-        Relationships: []
-      }
-      dashboard_layouts: {
-        Row: {
-          created_at: string
-          id: string
-          layout: Json
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          layout: Json
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          layout?: Json
-          updated_at?: string
-          user_id?: string
         }
         Relationships: []
       }
@@ -909,102 +885,6 @@ export type Database = {
         }
         Relationships: []
       }
-      inventory_items: {
-        Row: {
-          category: string
-          created_at: string | null
-          current_stock: number
-          id: string
-          location: string | null
-          min_stock_level: number
-          name: string
-          price_per_unit: number | null
-          specification: string | null
-          unit: string
-          updated_at: string | null
-        }
-        Insert: {
-          category: string
-          created_at?: string | null
-          current_stock?: number
-          id?: string
-          location?: string | null
-          min_stock_level?: number
-          name: string
-          price_per_unit?: number | null
-          specification?: string | null
-          unit: string
-          updated_at?: string | null
-        }
-        Update: {
-          category?: string
-          created_at?: string | null
-          current_stock?: number
-          id?: string
-          location?: string | null
-          min_stock_level?: number
-          name?: string
-          price_per_unit?: number | null
-          specification?: string | null
-          unit?: string
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
-      inventory_movements: {
-        Row: {
-          created_at: string | null
-          from_location: string | null
-          id: string
-          item_id: string | null
-          job_id: string | null
-          quantity: number
-          reason: string | null
-          to_location: string | null
-          type: string
-          user_id: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          from_location?: string | null
-          id?: string
-          item_id?: string | null
-          job_id?: string | null
-          quantity: number
-          reason?: string | null
-          to_location?: string | null
-          type: string
-          user_id?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          from_location?: string | null
-          id?: string
-          item_id?: string | null
-          job_id?: string | null
-          quantity?: number
-          reason?: string | null
-          to_location?: string | null
-          type?: string
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "inventory_movements_item_id_fkey"
-            columns: ["item_id"]
-            isOneToOne: false
-            referencedRelation: "inventory_items"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "inventory_movements_job_id_fkey"
-            columns: ["job_id"]
-            isOneToOne: false
-            referencedRelation: "jobs"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       ip_allowlist: {
         Row: {
           created_at: string
@@ -1065,7 +945,6 @@ export type Database = {
           quantity: number
           rework_reason: string | null
           scheduled_date: string | null
-          sort_order: number | null
           start_time: string | null
           status: string
           technique_id: string
@@ -1094,7 +973,6 @@ export type Database = {
           quantity: number
           rework_reason?: string | null
           scheduled_date?: string | null
-          sort_order?: number | null
           start_time?: string | null
           status?: string
           technique_id: string
@@ -1123,7 +1001,6 @@ export type Database = {
           quantity?: number
           rework_reason?: string | null
           scheduled_date?: string | null
-          sort_order?: number | null
           start_time?: string | null
           status?: string
           technique_id?: string
@@ -3582,7 +3459,6 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          inventory_item_id: string | null
           name: string
           notes: string | null
           quantity: string | null
@@ -3592,7 +3468,6 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
-          inventory_item_id?: string | null
           name: string
           notes?: string | null
           quantity?: string | null
@@ -3602,7 +3477,6 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          inventory_item_id?: string | null
           name?: string
           notes?: string | null
           quantity?: string | null
@@ -3610,13 +3484,6 @@ export type Database = {
           technical_sheet_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "technical_sheet_materials_inventory_item_id_fkey"
-            columns: ["inventory_item_id"]
-            isOneToOne: false
-            referencedRelation: "inventory_items"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "technical_sheet_materials_technical_sheet_id_fkey"
             columns: ["technical_sheet_id"]
