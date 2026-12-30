@@ -1,6 +1,7 @@
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { MoveHorizontal, PenTool, Zap, Thermometer, LucideIcon } from 'lucide-react';
+import { AdjustmentParameters as IAdjustmentParameters } from '../../hooks/types';
 import { TechnicalSheet } from '@/hooks/useTechnicalSheets';
 
 export interface AdjustmentParams {
@@ -54,8 +55,8 @@ export function AdjustmentParameters({
             </Label>
             <Input
               placeholder={recommended || "Valor"}
-              value={adjustmentParams[param]}
-              onChange={(e) => setAdjustmentParams((prev) => ({ ...prev, [param]: e.target.value }))}
+              value={(adjustmentParams as any)[param]}
+              onChange={(e) => setAdjustmentParams((prev: any) => ({ ...prev, [param]: e.target.value }))}
               className={activeAlerts.some(a => a.parameter_name === labels[param]) ? "border-destructive ring-destructive/20" : ""}
             />
             {range && (range.min || range.max) && (
