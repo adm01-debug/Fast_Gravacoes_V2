@@ -1,20 +1,25 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { TablesUpdate } from '@/integrations/supabase/types';import { pendingStatuses, priorityOrder, type SortField, type SortDirection } from '@/features/jobs/lib/pending-queue';
+import { bulkDeleteBlocker, pendingStatuses, priorityOrder, selectBulkDeleteTargets, selectHiddenDeleteTargets, type SortField, type SortDirection } from '@/features/jobs/lib/pending-queue';
+import { jobsService } from '@/features/jobs/services/jobsService';
 import { PendingJobsView } from '@/components/planning/pending-queue/PendingJobsView';
 import { SmartSuggestionsSection, type PendingQueueAISelection } from '@/components/planning/pending-queue/SmartSuggestionsSection';
 
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { parseDateOnly } from "@/lib/dateUtils";
+import { useUrlState } from "@/hooks/useUrlState";
 import { useFuseSearch } from "@/hooks/useFuseSearch";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import { useIsDesktop } from "@/hooks/use-device";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { JobDetailsModal } from "@/components/jobs/JobDetailsModal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   Search,
   Filter,
@@ -29,46 +34,71 @@ import {
   List} from "lucide-react";
 import { useSchedulingData } from "@/features/jobs";
 import { useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { DbJob } from "@/features/jobs";
 import { JobStatus } from "@/types/scheduling";
 import { canTransition } from "@/features/jobs/services/jobStateMachine";
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { PendingQueueStats } from "@/components/planning/PendingQueueStats";
+import { PaginationControls } from "@/components/ui/pagination-controls";
+import { useDebounce } from "@/hooks/useDebounce";
+import { usePaginatedJobs } from "@/features/jobs/hooks/usePaginatedJobs";
 import { AISuggestionDetails } from "@/components/planning/AISuggestionDetails";
 import { motion } from "framer-motion";
 import { useDataExport } from "@/features/admin";
 import { useSmartSequencingWithActions } from "@/features/jobs";
+import { useRecordDuplication } from "@/features/jobs/hooks/useRecordDuplication";
 import type { SequencingSuggestion } from "@/features/jobs";
 import { useLoadBalancingWithActions } from "@/features/analytics/hooks/useLoadBalancingWithActions";
 import type { LoadBalancingSuggestion } from "@/features/analytics";
 import { useAutoBufferPromotion } from "@/features/jobs";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isAfter, subHours } from "date-fns";
+import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 
-
+// Campo de ordenacao da tela -> coluna real de `jobs` (`priority` vira
+// `priority_rank` dentro do usePaginatedJobs).
+const SORT_COLUMNS: Record<SortField, string> = {
+  orderNumber: 'order_number',
+  client: 'client',
+  scheduledDate: 'scheduled_date',
+  priority: 'priority',
+  quantity: 'quantity',
+  created_at: 'created_at',
+};
 
 export default function PendingQueue() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedTechnique, setSelectedTechnique] = useState<string>("all");
-  const [selectedPriority, setSelectedPriority] = useState<string>("all");
-  const [sortField, setSortField] = useState<SortField>('priority');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
-  const [selectedStatus, setSelectedStatus] = useState<string>("all");
+  // A.18.48: filtros e ordenacao na URL — sobrevivem a recarregar e podem ser compartilhados.
+  const [searchTerm, setSearchTerm] = useUrlState('q');
+  const [selectedTechnique, setSelectedTechnique] = useUrlState('tecnica', 'all');
+  const [selectedPriority, setSelectedPriority] = useUrlState('prioridade', 'all');
+  const [selectedStatus, setSelectedStatus] = useUrlState('status', 'all');
+  const [sortFieldUrl, setSortFieldUrl] = useUrlState('ordem', 'priority');
+  const [sortDirectionUrl, setSortDirectionUrl] = useUrlState('direcao', 'asc');
+  const sortField = sortFieldUrl as SortField;
+  const sortDirection = sortDirectionUrl as SortDirection;
+  const setSortField = (next: SortField) => setSortFieldUrl(next);
+  const setSortDirection = (next: SortDirection) => setSortDirectionUrl(next);
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSmartSectionOpen, setIsSmartSectionOpen] = useState(false);
   const [isAISidePanelOpen, setIsAISidePanelOpen] = useState(false);
+  // Valor inicial pelo tamanho da tela, mas acompanha redimensionamento:
+  // antes o modo ficava congelado no primeiro render e a tabela aparecia
+  // espremida no celular (ou grade solta no desktop) sem correcao.
+  const isDesktop = useIsDesktop();
   const [viewMode, setViewMode] = useState<'table' | 'grid'>(() => {
-    return window.innerWidth < 1024 ? 'grid' : 'table';
+    return isDesktop ? 'table' : 'grid';
   });
+  useEffect(() => {
+    setViewMode(isDesktop ? 'table' : 'grid');
+  }, [isDesktop]);
   const [selectedAISuggestion, setSelectedAISuggestion] = useState<
     | { type: 'setup'; data: SequencingSuggestion }
     | { type: 'balancing'; data: LoadBalancingSuggestion }
     | null
   >(null);
   const [selectedJobs, setSelectedJobs] = useState<Set<string>>(new Set());
+  const [isBulkDeleteOpen, setIsBulkDeleteOpen] = useState(false);
 
   const handleExplainSuggestion = (selection: PendingQueueAISelection) => {
     setSelectedAISuggestion(selection);
@@ -104,7 +134,13 @@ export default function PendingQueue() {
     jobs,
     techniques,
     isLoading: isLoadingJobs,
-    isLoadingTechniques  } = useSchedulingData();
+    isLoadingTechniques,
+    error: schedulingError,
+    refetchAll  } = useSchedulingData();
+  // A.18.125: `?modal=job&id=` abre o detalhe da OS direto, vindo de qualquer link.
+  const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink<DbJob>(jobs);
+  const activeJobDeepLinked = selectedJob ?? deepLinkJob;
+  const isJobModalOpen = isModalOpen || deepLinkJob !== null;
 
   // Pre-filter by status first
   const pendingJobs = useMemo(() => {
@@ -192,16 +228,82 @@ export default function PendingQueue() {
   }, [filteredJobs, seqSuggestions]);
 
 
+  // Etapa 180: a tabela pagina no servidor (range + count exato). A lista
+  // completa de `useSchedulingData` tem teto (JOBS_LIST_LIMIT) e cortava a fila
+  // sem aviso; aqui cada pagina vem filtrada e ordenada pelo banco. Estatisticas,
+  // sequenciamento e acoes em lote continuam sobre a lista carregada.
+  const buscaServidor = useDebounce(searchTerm ?? '', 300);
+  const filtrosServidor = useMemo(() => {
+    const filtros: Record<string, string | string[]> = {
+      status: selectedStatus === 'all' ? pendingStatuses : selectedStatus,
+    };
+    if (selectedTechnique !== 'all') filtros.technique_id = selectedTechnique;
+    if (selectedPriority !== 'all') filtros.priority = selectedPriority;
+    return filtros;
+  }, [selectedStatus, selectedTechnique, selectedPriority]);
+  const colunaOrdem = SORT_COLUMNS[sortField] ?? 'priority';
+  const paginaServidor = usePaginatedJobs({
+    search: buscaServidor,
+    filters: filtrosServidor,
+    sortBy: colunaOrdem,
+    sortOrder: sortDirection,
+  });
+  const { setSearch: setBuscaPaginada, setFilters: setFiltrosPaginados, setSort: setOrdemPaginada } = paginaServidor;
+  useEffect(() => { setBuscaPaginada(buscaServidor); }, [buscaServidor, setBuscaPaginada]);
+  useEffect(() => { setFiltrosPaginados(filtrosServidor); }, [filtrosServidor, setFiltrosPaginados]);
+  useEffect(() => { setOrdemPaginada(colunaOrdem, sortDirection); }, [colunaOrdem, sortDirection, setOrdemPaginada]);
+  const pagedJobs = useMemo(() => (paginaServidor.data ?? []) as unknown as DbJob[], [paginaServidor.data]);
+
   // Virtualization
   const tableContainerRef = useRef<HTMLDivElement>(null);
   const rowVirtualizer = useVirtualizer({
-    count: filteredJobs.length,
+    count: pagedJobs.length,
     getScrollElement: () => tableContainerRef.current,
     estimateSize: () => 52,
     overscan: 10,
   });
 
+
+  // A.18.137: anterior/proxima dentro do detalhe, sobre a mesma lista da tela.
+  const jobNavigation = useMemo(() => {
+    if (!activeJobDeepLinked) return {};
+    const indice = pagedJobs.findIndex((j) => j.id === activeJobDeepLinked.id);
+    if (indice < 0) return {};
+    const irPara = (alvo: DbJob) => {
+      if (deepLinkJob) openJob(alvo.id);
+      else {
+        setSelectedJob(alvo);
+        setIsModalOpen(true);
+      }
+    };
+    return {
+      onPrevious: indice > 0 ? () => irPara(pagedJobs[indice - 1]) : undefined,
+      onNext: indice < pagedJobs.length - 1 ? () => irPara(pagedJobs[indice + 1]) : undefined,
+      positionLabel: `${indice + 1} de ${pagedJobs.length}`,
+    };
+  }, [activeJobDeepLinked, pagedJobs, deepLinkJob, openJob]);
+  const { duplicateRecord, isDuplicating } = useRecordDuplication('jobs');
+
+  const handleDuplicateJob = (dbJob: DbJob) => {
+    const { id: _id, created_at: _c, updated_at: _u, ...resto } = dbJob as unknown as Record<string, unknown>;
+    duplicateRecord({
+      record: resto,
+      options: {
+        // OS duplicada nasce fechada no fluxo: sem numero, sem apontamento e
+        // com status inicial, senao entra na fila ja "em producao".
+        overrides: {
+          status: 'pending',
+          order_number: null,
+          is_urgent: false,
+          scheduled_date: null,
+          completed_at: null,
+        },
+      },
+    });
+  };
+
   const handleJobClick = (dbJob: DbJob) => {
+    openJob(dbJob.id);
     setSelectedJob(dbJob);
     setIsModalOpen(true);
   };
@@ -217,48 +319,101 @@ export default function PendingQueue() {
 
 
 
+  // "Selecionar todos" vale para a pagina em tela: marcar a fila inteira sem
+  // ver (e depois clicar em Excluir) apagava OS que o usuario nunca conferiu.
   const handleSelectAll = () => {
-    if (selectedJobs.size === filteredJobs.length) {
-      setSelectedJobs(new Set());
-    } else {
-      setSelectedJobs(new Set(filteredJobs.map(j => j.id)));
-    }
+    const allOnPageSelected = pagedJobs.length > 0 && pagedJobs.every(j => selectedJobs.has(j.id));
+    setSelectedJobs(prev => {
+      const next = new Set(prev);
+      if (allOnPageSelected) {
+        pagedJobs.forEach(j => next.delete(j.id));
+      } else {
+        pagedJobs.forEach(j => next.add(j.id));
+      }
+      return next;
+    });
   };
 
-  const handleBulkAction = async (action: 'production' | 'ready' | 'delete') => {
-    if (selectedJobs.size === 0) return;
+  // Usa a lista carregada inteira, nao a filtrada: a selecao sobrevive a troca de busca.
+    const bulkDeleteTargets = useMemo(
+      () => selectBulkDeleteTargets(jobs, selectedJobs),
+      [jobs, selectedJobs]
+  );
+  const bulkDeleteBlocked = useMemo(
+    () => bulkDeleteTargets
+      .map(job => ({ job, reason: bulkDeleteBlocker(job) }))
+      .filter((item): item is { job: DbJob; reason: string } => item.reason !== null),
+    [bulkDeleteTargets]
+  );
+  const bulkDeleteAllowed = useMemo(
+    () => bulkDeleteTargets.filter(job => bulkDeleteBlocker(job) === null),
+    [bulkDeleteTargets]
+  );
+  // Alvos que a busca/filtro atual esconde: continuam selecionados e serão
+  // apagados, então precisam aparecer no aviso antes da confirmação.
+  const bulkDeleteHidden = useMemo(
+    () => selectHiddenDeleteTargets(bulkDeleteAllowed, filteredJobs),
+    [bulkDeleteAllowed, filteredJobs]
+  );
+
+  const handleBulkDelete = async (ids: string[]) => {
+      setIsBulkDeleteOpen(false);
+      if (ids.length === 0) return;
 
     try {
-      if (action === 'delete') {
-        const { error } = await supabase.from('jobs').delete().in('id', Array.from(selectedJobs));
-        if (error) throw error;
-        toast.success(`${selectedJobs.size} jobs excluídos`);
-      } else {
+        const { deleted, refused } = await jobsService.deleteMany(ids);
+
+        if (deleted.length > 0) {
+          toast.success(`${deleted.length} OS excluídas`, {
+            description: refused.length > 0
+              ? `${refused.length} OS foram mantidas: ${refused.map(item => item.reason).join('; ')}.`
+              : undefined,
+          });
+          queryClient.invalidateQueries({ queryKey: ['jobs'] });
+        } else if (refused.length > 0) {
+          toast.error('Nenhuma OS foi excluída', {
+            description: refused.map(item => item.reason).join('; '),
+          });
+        }
+
+        // Só o que sobrou continua selecionado: o que saiu do banco não pode
+        // permanecer marcado na tela.
+        setSelectedJobs(new Set(refused.map(item => item.id)));
+      } catch {
+        toast.error('Erro ao excluir as OS selecionadas');
+      }
+    };
+
+    const handleBulkAction = async (action: 'production' | 'ready') => {
+      if (selectedJobs.size === 0) return;
+
+      try {
         const targetStatus = action as JobStatus;
-        const selectedJobsList = filteredJobs.filter(j => selectedJobs.has(j.id));
+        const porId = new Map<string, DbJob>();
+        [...filteredJobs, ...pagedJobs].forEach(j => porId.set(j.id, j));
+        const selectedJobsList = [...porId.values()].filter(j => selectedJobs.has(j.id));
         const invalid = selectedJobsList.filter(j => !canTransition(j.status as JobStatus, targetStatus));
         if (invalid.length > 0) {
           toast.error(`${invalid.length} job(s) não podem ser movidos para "${targetStatus}" a partir do estado atual`);
           return;
         }
 
-        const updateData: TablesUpdate<'jobs'> = {
-          status: action,
-          updated_at: new Date().toISOString()
-        };
-        if (action === 'production') {
-          updateData.actual_start_time = new Date().toISOString();
+        // Etapa 048 (RN-01) + 051: sem escrita direta em jobs. O servico carimba
+        // updated_at, valida a transicao do status real e faz o carimbo de inicio
+        // da producao do mesmo jeito que o resto do sistema.
+        const results = await Promise.allSettled(
+          selectedJobsList.map(j => jobsService.updateStatus(j.id, targetStatus))
+        );
+        const failed = results.filter(r => r.status === 'rejected') as PromiseRejectedResult[];
+        if (failed.length > 0) {
+          throw failed[0].reason;
         }
 
-        await Promise.all(
-          selectedJobsList.map(j => supabase.from('jobs').update(updateData).eq('id', j.id))
-        );
         toast.success(`${selectedJobs.size} jobs movidos para "${action === 'production' ? 'Em Produção' : 'No Jeito'}"`);
-      }
 
       setSelectedJobs(new Set());
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-    } catch (error) {
+    } catch {
       toast.error('Erro ao processar ação em massa');
     }
   };
@@ -279,6 +434,21 @@ export default function PendingQueue() {
     );
   }
 
+  if (schedulingError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar a fila"
+            description="A leitura da fila, das técnicas ou das máquinas falhou, então a lista não representa a fila real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   return (
     <MainLayout>
       <motion.div
@@ -287,13 +457,71 @@ export default function PendingQueue() {
         transition={{ duration: 0.5 }}
         className="min-h-screen bg-background p-4 sm:p-6 space-y-4 sm:space-y-6"
       >
-        <Breadcrumbs />
 
         <JobDetailsModal
-          job={selectedJob}
-          open={isModalOpen}
-          onOpenChange={setIsModalOpen}
+          job={activeJobDeepLinked}
+          {...jobNavigation}
+          open={isJobModalOpen}
+          onOpenChange={(open) => {
+            setIsModalOpen(open);
+            if (!open) clearDeepLink();
+          }}
         />
+
+                <AlertDialog open={isBulkDeleteOpen} onOpenChange={setIsBulkDeleteOpen}>
+                  {/* As listas de impedidas e de ocultas crescem: o limite de altura com
+                      rolagem mantem os botoes (inclusive Cancelar) ao alcance em telas baixas. */}
+                  <AlertDialogContent className="max-h-[85vh] overflow-y-auto">
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>
+                        {bulkDeleteAllowed.length === 0
+                          ? 'Nenhuma OS selecionada pode ser excluída'
+                          : `Excluir ${bulkDeleteAllowed.length} OS permanentemente?`}
+                      </AlertDialogTitle>
+                      <AlertDialogDescription asChild>
+                        <div className="space-y-2 text-sm">
+                          <p>
+                            Esta ação não pode ser desfeita. Junto com a OS são apagados os registros ligados a ela: tarefas de embalagem, histórico de leitura de QR, checklist de pré-produção, custos ABC e a trilha de auditoria de status. Perdas de produção e expedições NÃO são apagadas: a OS com perda ou expedição registrada é recusada pelo banco e aparece na lista de não excluídas abaixo.</p>
+                          {bulkDeleteBlocked.length > 0 && (
+                            <div className="rounded-md border border-warning/30 bg-warning/10 p-2">
+                              <p className="font-medium text-warning">
+                                {bulkDeleteBlocked.length} OS selecionada(s) não serão excluídas:
+                              </p>
+                              <ul className="list-disc pl-4 max-h-40 overflow-y-auto">
+                                                              {bulkDeleteBlocked.map(({ job, reason }) => (
+                                  <li key={job.id}>
+                                    {job.order_number} — {reason}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {bulkDeleteHidden.length > 0 && (
+                            <div className="rounded-md border border-border bg-muted/50 p-2">
+                              <p className="font-medium">
+                                {bulkDeleteHidden.length} OS selecionada(s) estão fora do filtro atual e também serão excluídas:
+                              </p>
+                              <ul className="list-disc pl-4 max-h-40 overflow-y-auto">
+                                {bulkDeleteHidden.map(job => (
+                                  <li key={job.id}>{job.order_number}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={() => handleBulkDelete(bulkDeleteAllowed.map(job => job.id))}
+                        disabled={bulkDeleteAllowed.length === 0}
+                      >
+                        Excluir {bulkDeleteAllowed.length} OS
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
 
         <AISuggestionDetails
           isOpen={isAISidePanelOpen}
@@ -320,25 +548,23 @@ export default function PendingQueue() {
             )}
 
             <div className="flex items-center gap-2 ml-auto sm:ml-0">
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => triggerPromotion()}
-                      disabled={isPromoting}
-                      className={`h-8 border-violet-500/30 text-violet-400 hover:bg-violet-500/10 ${isPromoting ? 'animate-pulse' : ''}`}
-                    >
-                      <Zap className={`h-4 w-4 mr-1 ${isPromoting ? 'animate-spin' : ''}`} />
-                      {isPromoting ? 'Promovendo...' : 'Buffer Force'}
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Acionar promoção automática manual do Buffer agora</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => triggerPromotion()}
+                    disabled={isPromoting}
+                    className={`h-8 border-violet-500/30 text-violet-400 hover:bg-violet-500/10 ${isPromoting ? 'animate-pulse' : ''}`}
+                  >
+                    <Zap className={`h-4 w-4 mr-1 ${isPromoting ? 'animate-spin' : ''}`} />
+                    {isPromoting ? 'Promovendo...' : 'Buffer Force'}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Acionar promoção automática manual do Buffer agora</p>
+                </TooltipContent>
+              </Tooltip>
 
               <Button
                 variant="outline"
@@ -407,7 +633,7 @@ export default function PendingQueue() {
               </div>
 
               <Select value={selectedTechnique} onValueChange={setSelectedTechnique}>
-                <SelectTrigger className="bg-background/50 border-border/50">
+                <SelectTrigger aria-label="Filtrar por técnica" className="bg-background/50 border-border/50">
                   <SelectValue placeholder="Técnica" />
                 </SelectTrigger>
                 <SelectContent>
@@ -421,7 +647,7 @@ export default function PendingQueue() {
               </Select>
 
               <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                <SelectTrigger className="bg-background/50 border-border/50">
+                <SelectTrigger aria-label="Filtrar por status" className="bg-background/50 border-border/50">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -435,7 +661,7 @@ export default function PendingQueue() {
               </Select>
 
               <Select value={selectedPriority} onValueChange={setSelectedPriority}>
-                <SelectTrigger className="bg-background/50 border-border/50">
+                <SelectTrigger aria-label="Filtrar por prioridade" className="bg-background/50 border-border/50">
                   <SelectValue placeholder="Prioridade" />
                 </SelectTrigger>
                 <SelectContent>
@@ -477,9 +703,7 @@ export default function PendingQueue() {
             <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-warning/30 text-warning hover:bg-warning/10" onClick={() => handleBulkAction('ready')}>
               <Package className="h-3 w-3" /> Marcar No Jeito
             </Button>
-            <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-red-500/30 text-red-400 hover:bg-red-500/10" onClick={() => {
-              if (window.confirm('Excluir permanentemente estes jobs?')) handleBulkAction('delete');
-            }}>
+            <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-red-500/30 text-red-400 hover:bg-red-500/10" onClick={() => setIsBulkDeleteOpen(true)}>
               <Trash2 className="h-3 w-3" /> Excluir
             </Button>
             <Button size="sm" variant="ghost" className="h-7 text-[10px] uppercase font-bold tracking-wider ml-auto text-muted-foreground" onClick={() => setSelectedJobs(new Set())}>
@@ -491,20 +715,45 @@ export default function PendingQueue() {
         {/* Main View Area */}
         <Card className="bg-card/50 backdrop-blur-sm border-border/50 overflow-hidden">
           <CardContent className="p-0">
+            {paginaServidor.error ? (
+              <div className="p-6">
+                <EmptyState
+                  variant="error"
+                  title="Não foi possível carregar esta página da fila"
+                  description="A leitura falhou, então a tabela vazia não significa fila zerada. Nada foi alterado: tente novamente."
+                  action={{ label: "Tentar novamente", onClick: () => void paginaServidor.refetch(), icon: <RotateCcw className="h-4 w-4" /> }}
+                />
+              </div>
+            ) : paginaServidor.isLoading && !paginaServidor.data ? (
+              <div className="p-4 space-y-2" role="status" aria-busy="true" aria-label="Carregando a fila">
+                {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
+              </div>
+            ) : (
             <PendingJobsView
               viewMode={viewMode}
-              filteredJobs={filteredJobs}
+              filteredJobs={pagedJobs}
               rowVirtualizer={rowVirtualizer}
               tableContainerRef={tableContainerRef}
               selectedJobs={selectedJobs}
               jobsInOptimizedSequence={jobsInOptimizedSequence}
               jobsWithBalancingSuggestion={jobsWithBalancingSuggestion}
               onJobClick={handleJobClick}
+              onDuplicateJob={handleDuplicateJob}
+              isDuplicating={isDuplicating}
               onSelectJob={handleSelectJob}
               onSelectAll={handleSelectAll}
               onSort={handleSort}
               sortField={sortField}
               sortDirection={sortDirection}
+            />
+            )}
+            <PaginationControls
+              totalItems={paginaServidor.totalCount ?? 0}
+              page={paginaServidor.options.page}
+              pageSize={paginaServidor.options.pageSize}
+              onPageChange={paginaServidor.goToPage}
+              onPageSizeChange={paginaServidor.setPageSize}
+              itemLabel="OS"
             />
           </CardContent>
         </Card>
