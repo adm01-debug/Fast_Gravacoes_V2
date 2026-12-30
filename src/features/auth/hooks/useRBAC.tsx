@@ -1,5 +1,4 @@
-import { useMemo } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo, useState, useEffect } from 'react';
 import { useAuth } from './useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import type { AppRole } from '../types/auth.types';
@@ -33,47 +32,59 @@ export interface RBACResult {
 export function useRBAC(options?: { enabled?: boolean }): RBACResult {
   const enabled = options?.enabled !== false;
   const { role, isCoordinator, isManager, isOperator, isAdmin, isLoading } = useAuth();
-  // Sem role nao ha o que consultar (nao autenticado ou role indisponivel apos o
-  // boot), admin tem bypass total no runtime e com enabled=false nenhuma rota
-  // pede permissao.
-  const consultaBanco = enabled && !!role && role !== 'admin';
-  const queryClient = useQueryClient();
-  const queryKey = ['rbac-role-permissions', role];
-  const consulta = useQuery({
-    queryKey,
-    enabled: consultaBanco && !isLoading,
-    queryFn: async (): Promise<string[] | null> => {
+  const [dbPermissions, setDbPermissions] = useState<string[] | null>(null);
+  // Inicia true quando o fetch esta habilitado: o gate de rota aguarda a
+  // resposta do banco em vez de avaliar com o mapa estatico (fallback de rede,
+  // nao decisao).
+  const [isPermissionLoading, setIsPermissionLoading] = useState(enabled);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (isLoading) {
+        // Aguarda a resolucao da sessao; isPermissionLoading permanece no
+        // estado inicial (true quando enabled) para o gate nao decidir cedo.
+        return;
+      }
+      if (!role) {
+        // Sem role (nao autenticado ou role indisponivel apos o boot): nao ha
+        // consulta de permissoes a fazer - fecha o loading do gate para que a
+        // rota redirecione para /auth ou / em vez de travar em "Carregando...".
+        setDbPermissions(null);
+        setIsPermissionLoading(false);
+        return;
+      }
+      if (role === 'admin' || !enabled) {
+        // Admin tem bypass total no runtime (hasPermission retorna true); e com
+        // enabled=false nenhuma rota pede permissao. Ambos nao consultam o banco.
+        setDbPermissions(null);
+        setIsPermissionLoading(false);
+        return;
+      }
+      setIsPermissionLoading(true);
       try {
         const { data, error } = await supabase
           .from('role_permissions')
           .select('permission')
-          .eq('role', role as AppRole)
+          .eq('role', role)
           // A.17.3: is_granted e a forma de revogar sem apagar a linha; sem o
           // filtro, permissao marcada como nao concedida continuava valendo.
           .eq('is_granted', true);
+        if (cancelled) return;
         if (error) throw error;
-        return (data || []).map(p => p.permission);
+        // Banco e a fonte primaria da autorizacao (tela de permissoes tem efeito real).
+        setDbPermissions((data || []).map(p => p.permission));
       } catch {
-        // Fallback para o mapa estatico em caso de falha/erro de rede. Se outra
-        // instancia montada ja leu o banco, a leitura dela continua valendo: a
-        // reconsulta que falha nao pode mudar a decisao do gate de rota.
-        return queryClient.getQueryData<string[] | null>(queryKey) ?? null;
+        // Fallback para o mapa estatico em caso de falha/erro de rede.
+        if (!cancelled) setDbPermissions(null);
+      } finally {
+        if (!cancelled) setIsPermissionLoading(false);
       }
-    },
-    // Autorizacao nao fica em cache entre telas, e offline a consulta precisa
-    // rodar (e cair no fallback) em vez de ficar pausada travando o gate.
-    staleTime: 0,
-    gcTime: 0,
-    retry: false,
-    networkMode: 'always',
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
-  // Banco e a fonte primaria da autorizacao (tela de permissoes tem efeito real).
-  const dbPermissions = consultaBanco ? consulta.data ?? null : null;
-  // O gate de rota aguarda a sessao e depois o banco, em vez de decidir cedo com
-  // o mapa estatico (fallback de rede, nao decisao).
-  const isPermissionLoading = isLoading ? enabled : consultaBanco && consulta.isPending;
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [role, isLoading, enabled]);
 
   const permissions = useMemo(() => {
       if (!role) return [];

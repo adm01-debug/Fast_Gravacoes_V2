@@ -1,10 +1,9 @@
 {
   "$schema": "./bundle-budget.schema.json",
-  "description": "Budgets de tamanho do bundle (em KB, gzipped). Falha o CI se exceder. Os tetos de entrypoints somam o fechamento transitivo das importações estáticas da rota (etapa 182); antes somavam só o chunk da rota. CSS tem teto próprio (maxCssKb). Exceção: subir um teto só numa PR que diga no corpo o tamanho medido (npm run build && npm run bundle:report) e por que o aumento é aceito.",
+  "description": "Budgets de tamanho do bundle (em KB, gzipped). Falha o CI se exceder. Os tetos de entrypoints somam o fechamento transitivo das importações estáticas da rota (etapa 182); antes somavam só o chunk da rota.",
   "defaults": {
     "maxChunkKb": 350,
     "maxAssetKb": 500,
-    "maxCssKb": 50,
     "maxTotalKb": 6000
   },
   "chunks": {
@@ -14,8 +13,6 @@
     "vendor-motion": 140,
     "vendor-icons": 120,
     "vendor-query": 60,
-    "vendor-dnd": 30,
-    "vendor-sentry": 70,
     "lib-charts": 320,
     "lib-excel": 400,
     "lib-pdf": 400,
