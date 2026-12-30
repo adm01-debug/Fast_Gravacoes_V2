@@ -1,4 +1,3 @@
-import type React from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Search, Clock, ChevronRight, FileText, Star } from 'lucide-react';
+import { Search, Plus, Clock, ChevronRight, FileText, Star, TrendingUp, Filter } from 'lucide-react';
 import { TechnicalSheet } from '@/hooks/technical-sheets/technicalSheetsTypes';
 import { useTechnicalSheetFavorites, useTechnicalSheetMutations } from '@/hooks/useTechnicalSheets';
 import { KnowledgeStatusBadge } from './KnowledgeStatusBadge';
@@ -30,34 +29,6 @@ interface KnowledgeSheetListProps {
   onCreateNew: () => void;
   isLoading: boolean;
   hasFilters: boolean;
-  /** Termo buscado: destaca o trecho encontrado no titulo (fuzzy nao acerta so prefixo). */
-  highlightTerm?: string;
-}
-
-// O fuse casa por aproximacao (ex.: "serigrrafia" acha "serigrafia"), entao
-// os indices das matches nao servem direto para o titulo; aqui o realce e das
-// ocorrencias literais do termo, que e o que o operador reconhece na lista.
-function HighlightTerm({ text, term }: { text: string; term?: string }) {
-  const alvo = term?.trim();
-  if (!alvo || alvo.length < 2) return <>{text}</>;
-  const baixo = text.toLowerCase();
-  const busca = alvo.toLowerCase();
-  const partes: React.ReactNode[] = [];
-  let cursor = 0;
-  let achou = baixo.indexOf(busca);
-  while (achou !== -1) {
-    if (achou > cursor) partes.push(text.slice(cursor, achou));
-    partes.push(
-      <mark key={achou} className="bg-primary/25 text-foreground rounded-sm px-0.5">
-        {text.slice(achou, achou + busca.length)}
-      </mark>
-    );
-    cursor = achou + busca.length;
-    achou = baixo.indexOf(busca, cursor);
-  }
-  if (cursor === 0) return <>{text}</>;
-  partes.push(text.slice(cursor));
-  return <>{partes}</>;
 }
 
 export const KnowledgeSheetList = ({
@@ -79,7 +50,6 @@ export const KnowledgeSheetList = ({
   onCreateNew,
   isLoading,
   hasFilters,
-  highlightTerm,
 }: KnowledgeSheetListProps) => {
   const { data: favorites = [] } = useTechnicalSheetFavorites();
   const { toggleFavorite: toggleFavoriteMutation } = useTechnicalSheetMutations();
@@ -227,14 +197,11 @@ export const KnowledgeSheetList = ({
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2">
-                                <p className="font-medium text-sm truncate">
-                                  <HighlightTerm text={sheet.title} term={highlightTerm} />
-                                </p>
-                                <KnowledgeStatusBadge status={sheet.status} className="text-[11px] px-1 h-4" />
+                                <p className="font-medium text-sm truncate">{sheet.title}</p>
+                                <KnowledgeStatusBadge status={sheet.status} className="text-[9px] px-1 h-4" />
                                 <button
                                   onClick={(e) => toggleFavorite(e, sheet.id)}
                                   className="opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
-                                  aria-label={favorites.includes(sheet.id) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
                                 >
                                   <Star
                                     className={`h-3.5 w-3.5 ${
