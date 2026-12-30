@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -38,6 +38,7 @@ import {
   type InventoryItemFormInput,
 } from '../../types/inventory.schema';
 import type { InventoryItem } from '../../hooks/useInventory';
+import { useDirtyForm } from '@/contexts/DirtyFormContext';
 
 interface InventoryItemFormModalProps {
   open: boolean;
@@ -83,7 +84,9 @@ export function InventoryItemFormModal({
   });
   const form = useForm<InventoryItemFormInput, unknown, InventoryItemFormData>({
     resolver: zodResolver(inventoryItemFormSchema),
-    defaultValues: emEdicao ? VALORES_INICIAIS : draft?.values ?? VALORES_INICIAIS,
+    defaultValues: emEdicao
+      ? VALORES_INICIAIS
+      : { ...VALORES_INICIAIS, ...(draft?.values ?? {}) },
   });
   const rascunhoAvisado = useRef(false);
 
@@ -93,24 +96,44 @@ export function InventoryItemFormModal({
     toast.info('Rascunho restaurado ? continue de onde parou.');
   }, [open, emEdicao, draft]);
 
+  // Depois de enviar, o reset do formulario nao pode recriar o rascunho vazio.
+  const enviado = useRef(false);
+
   // Grava a cada alteracao (menos na edicao, onde o dado ja esta no banco).
   useEffect(() => {
-    if (emEdicao) return;
+    if (emEdicao || enviado.current) return;
     // eslint-disable-next-line react-hooks/incompatible-library -- assinatura de watch() do RHF, nao e' biblioteca externa no sentido da regra
     const subscription = form.watch((values) => {
-      const preenchido = Object.entries(values).some(([campo, valor]) =>
-        campo === 'category' ? valor !== VALORES_INICIAIS.category : Boolean(String(valor ?? '').trim()),
+      // O campo numerico vazio chega como NaN e JSON.stringify o transforma em
+      // null: na volta, o input receberia null e o formulario quebraria.
+      const seguro = Object.fromEntries(
+        Object.entries(values).map(([campo, valor]) => [campo, Number.isNaN(valor) ? '' : valor]),
+      ) as InventoryItemFormInput;
+      // Comparar com os valores iniciais evita que `0` (estoque minimo, preco)
+      // e a categoria padrao contem como conteudo digitado.
+      const preenchido = Object.entries(seguro).some(
+        ([campo, valor]) =>
+          String(valor ?? '') !== String((VALORES_INICIAIS as Record<string, unknown>)[campo] ?? ''),
       );
-      if (preenchido) saveDraft(values as InventoryItemFormInput, () => false);
+      if (preenchido) saveDraft(seguro, () => false);
       else clearDraft();
     });
     return () => subscription.unsubscribe();
   }, [form, saveDraft, clearDraft, emEdicao]);
 
   // O modal e um so para cadastro e edicao: sem este reset, abrir o segundo
-  // item mostraria os dados do primeiro.
+  // item mostraria os dados do primeiro. Na primeira abertura o formulario ja
+  // nasceu com o rascunho, entao o mount nao pode resetar (A.18.122).
+  const jaAbriu = useRef(false);
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      jaAbriu.current = false;
+      return;
+    }
+    if (!jaAbriu.current && !emEdicao) {
+      jaAbriu.current = true;
+      return;
+    }
     form.reset(item
       ? {
           name: item.name,
@@ -122,11 +145,39 @@ export function InventoryItemFormModal({
           specification: item.specification ?? '',
         }
       : VALORES_INICIAIS);
-  }, [open, item, form]);
+  }, [open, item, form, emEdicao]);
+
+  // A.18.43: item de estoque preenchido pela metade era descartado ao sair.
+  const sujo = form.formState.isDirty;
+  const descartar = useCallback(() => {
+    form.reset(item
+      ? {
+          name: item.name,
+          category: item.category as InventoryItemFormInput['category'],
+          unit: item.unit,
+          min_stock_level: item.min_stock_level,
+          price_per_unit: item.price_per_unit ?? 0,
+          location: item.location ?? '',
+          specification: item.specification ?? '',
+        }
+      : VALORES_INICIAIS);
+    // Descartar tambem tem de apagar o rascunho: sem isso o conteudo volta
+    // na proxima abertura e o descarte nao aconteceu de fato.
+    clearDraft();
+  }, [form, item, clearDraft]);
+  useDirtyForm(open && sujo, descartar);
 
   const enviar = async (data: InventoryItemFormData) => {
-    await onSubmit(data);
+    enviado.current = true;
     clearDraft();
+    try {
+      await onSubmit(data);
+    } catch (erro) {
+      // Falhou o cadastro: o rascunho volta a valer para o usuario nao perder
+      // o que digitou.
+      enviado.current = false;
+      throw erro;
+    }
     form.reset(VALORES_INICIAIS);
     onOpenChange(false);
   };
@@ -135,7 +186,7 @@ export function InventoryItemFormModal({
     <Dialog
       open={open}
       onOpenChange={(proximo) => {
-        if (!proximo) form.reset(VALORES_INICIAIS);
+        if (!proximo && !enviado.current) form.reset(VALORES_INICIAIS);
         onOpenChange(proximo);
       }}
     >

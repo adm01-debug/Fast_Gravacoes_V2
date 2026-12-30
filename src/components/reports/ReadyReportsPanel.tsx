@@ -164,6 +164,7 @@ export function ReadyReportsPanel() {
             </p>
             <div className="overflow-x-auto rounded-md border">
               <table className="w-full text-xs">
+                <caption className="sr-only">Relatorios prontos</caption>
                 <thead className="bg-muted/50">
                   <tr>
                     {colunas.map((coluna) => (
