@@ -334,7 +334,7 @@ export default function PendingQueue() {
           <EmptyState
             variant="error"
             title="Não foi possível carregar a fila"
-            description="A leitura dos jobs falhou, então a lista não representa a fila real. Nada foi alterado: tente novamente para recarregar."
+            description="A leitura da fila, das técnicas ou das máquinas falhou, então a lista não representa a fila real. Nada foi alterado: tente novamente para recarregar."
             action={{ label: "Tentar novamente", onClick: () => refetchAll(), icon: <RotateCcw className="h-4 w-4" /> }}
           />
         </div>
@@ -359,7 +359,9 @@ export default function PendingQueue() {
         />
 
                 <AlertDialog open={isBulkDeleteOpen} onOpenChange={setIsBulkDeleteOpen}>
-                  <AlertDialogContent>
+                  {/* As listas de impedidas e de ocultas crescem: o limite de altura com
+                      rolagem mantem os botoes (inclusive Cancelar) ao alcance em telas baixas. */}
+                  <AlertDialogContent className="max-h-[85vh] overflow-y-auto">
                     <AlertDialogHeader>
                       <AlertDialogTitle>
                         {bulkDeleteAllowed.length === 0
