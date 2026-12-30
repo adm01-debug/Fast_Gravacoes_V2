@@ -12,7 +12,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Card } from '@/components/ui/card';
 import { motion, AnimatePresence } from 'framer-motion';
-import { clickableProps } from '@/lib/a11y';
 
 interface Job {
   id: string;
@@ -75,7 +74,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
     let bestMachine: string | null = null, bestTime: string | null = null, lowestOccupancy = Infinity;
     for (const machine of availableMachines) {
       const machineJobs = jobs.filter(job => job.machine_id === machine.id && job.scheduled_date === scheduleDate && job.start_time && !['finished', 'cancelled'].includes(job.status))
-        .map(job => { const [h, m] = (job.start_time ?? "00:00").split(':').map(Number); const start = h * 60 + m; return { start, end: start + job.estimated_duration }; }).sort((a, b) => a.start - b.start);
+        .map(job => { const [h, m] = job.start_time!.split(':').map(Number); const start = h * 60 + m; return { start, end: start + job.estimated_duration }; }).sort((a, b) => a.start - b.start);
       let currentTime = WORK_START, foundSlot: number | null = null;
       for (const slot of machineJobs) { if (currentTime + duration <= slot.start) { foundSlot = currentTime; break; } currentTime = Math.max(currentTime, slot.end); }
       if (foundSlot === null && currentTime + duration <= WORK_END) foundSlot = currentTime;
@@ -88,7 +87,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
   const machineScheduledJobs = useMemo(() => {
     if (!selectedMachineId || !scheduleDate) return [];
     return jobs.filter(job => job.machine_id === selectedMachineId && job.scheduled_date === scheduleDate && !['finished', 'cancelled'].includes(job.status))
-      .map(job => { const startMinutes = job.start_time ? parseInt(job.start_time.split(':')[0], 10) * 60 + parseInt(job.start_time.split(':')[1], 10) : 0; const endMinutes = startMinutes + job.estimated_duration; return { ...job, endTime: `${String(Math.floor(endMinutes / 60)).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`, startMinutes }; })
+      .map(job => { const startMinutes = job.start_time ? parseInt(job.start_time.split(':')[0]) * 60 + parseInt(job.start_time.split(':')[1]) : 0; const endMinutes = startMinutes + job.estimated_duration; return { ...job, endTime: `${String(Math.floor(endMinutes / 60)).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`, startMinutes }; })
       .sort((a, b) => a.startMinutes - b.startMinutes);
   }, [selectedMachineId, scheduleDate, jobs]);
 
@@ -104,14 +103,14 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
 
   const conflicts = useMemo(() => {
     if (!selectedJob || !scheduleDate || !startTime) return [];
-    const selStart = parseInt(startTime.split(':')[0], 10) * 60 + parseInt(startTime.split(':')[1], 10);
+    const selStart = parseInt(startTime.split(':')[0]) * 60 + parseInt(startTime.split(':')[1]);
     const selEnd = selStart + selectedJob.estimated_duration;
     return jobs.filter(job => {
       if (job.id === selectedJob.id || job.scheduled_date !== scheduleDate || ['finished', 'cancelled'].includes(job.status)) return false;
       if (selectedMachineId && job.machine_id !== selectedMachineId) return false;
       if (!selectedMachineId && job.technique_id !== selectedJob.technique_id) return false;
       if (!job.start_time) return false;
-      const jStart = parseInt(job.start_time.split(':')[0], 10) * 60 + parseInt(job.start_time.split(':')[1], 10);
+      const jStart = parseInt(job.start_time.split(':')[0]) * 60 + parseInt(job.start_time.split(':')[1]);
       const jEnd = jStart + job.estimated_duration;
       return selStart < jEnd && selEnd > jStart;
     });
@@ -153,7 +152,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                 <p className="text-xs text-muted-foreground mt-1">{selectedJob.quantity} peças • {selectedJob.estimated_duration} min estimados</p>
               </div>
               {suggestion && (
-                <div {...clickableProps(handleOpenOptimization, { label: 'Analisar otimização' })} className="p-3 bg-primary/10 border border-primary/30 rounded-lg cursor-pointer hover:bg-primary/20 transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <div onClick={handleOpenOptimization} className="p-3 bg-primary/10 border border-primary/30 rounded-lg cursor-pointer hover:bg-primary/20 transition-colors group">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" /><span className="text-sm font-medium text-primary">Sugestão Inteligente</span></div>
                     <Button size="sm" variant="ghost" className="h-6 text-xs group-hover:bg-primary group-hover:text-primary-foreground">Analisar Otimização</Button>
@@ -179,7 +178,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                         )}
                       </SelectContent>
                     </Select>
-                    {selectedMachineId && <Button type="button" variant="outline" size="icon" aria-label="Limpar máquina selecionada" onClick={() => setSelectedMachineId('')} className="shrink-0"><X className="w-4 h-4" /></Button>}
+                    {selectedMachineId && <Button type="button" variant="outline" size="icon" onClick={() => setSelectedMachineId('')} className="shrink-0"><X className="w-4 h-4" /></Button>}
                   </div>
                 </div>
                 {selectedMachineId && (
@@ -190,7 +189,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                     ) : (
                       <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
                         {machineScheduledJobs.map(job => {
-                          const selStart = startTime ? parseInt(startTime.split(':')[0], 10) * 60 + parseInt(startTime.split(':')[1], 10) : 0;
+                          const selStart = startTime ? parseInt(startTime.split(':')[0]) * 60 + parseInt(startTime.split(':')[1]) : 0;
                           const selEnd = selStart + (selectedJob?.estimated_duration || 0);
                           const isConflicting = startTime && selStart < job.startMinutes + job.estimated_duration && selEnd > job.startMinutes;
                           return (<div key={job.id} className={cn("flex items-center gap-2 p-2 rounded-md text-xs transition-colors", isConflicting ? "bg-destructive/15 border border-destructive/40" : "bg-secondary/50 border border-border/20")}>
@@ -221,7 +220,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
               {conflicts.length > 0 && (
                 <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg">
                   <div className="flex items-center gap-2 text-destructive mb-2"><AlertCircle className="w-4 h-4" /><span className="font-medium text-sm">{conflicts.length} conflito{conflicts.length > 1 ? 's' : ''}</span></div>
-                  <div className="space-y-2">{conflicts.map(c => (<div key={c.id} className="text-xs text-muted-foreground"><span className="font-medium text-foreground">{c.order_number}</span>{' - '}{c.client}{c.start_time && (<span className="text-destructive/80">{' '}({c.start_time} - {(() => { const [h, m] = (c.start_time ?? "00:00").split(':').map(Number); const endMin = h * 60 + m + c.estimated_duration; return `${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`; })()})</span>)}</div>))}</div>
+                  <div className="space-y-2">{conflicts.map(c => (<div key={c.id} className="text-xs text-muted-foreground"><span className="font-medium text-foreground">{c.order_number}</span>{' - '}{c.client}{c.start_time && (<span className="text-destructive/80">{' '}({c.start_time} - {(() => { const [h, m] = c.start_time!.split(':').map(Number); const endMin = h * 60 + m + c.estimated_duration; return `${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`; })()})</span>)}</div>))}</div>
                 </div>
               )}
             </div>
@@ -278,7 +277,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                 </div>
                 <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/10 text-center">
                   <p className="text-[9px] text-blue-500/70 uppercase font-bold mb-1">Lead Time</p>
-                  <p className="text-xl font-bold text-blue-500">-{Math.round((selectedJob?.estimated_duration ?? 0) * 0.1)}m</p>
+                  <p className="text-xl font-bold text-blue-500">-{Math.round(selectedJob!.estimated_duration * 0.1)}m</p>
                 </div>
                 <div className="p-3 rounded-lg bg-green-500/5 border border-green-500/10 text-center">
                   <p className="text-[9px] text-green-500/70 uppercase font-bold mb-1">Confiabilidade</p>
@@ -313,8 +312,8 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
 
           <DialogFooter className="gap-2">
             <Button variant="ghost" size="sm" onClick={() => setShowOptimizationModal(false)}>Voltar</Button>
-            <Button
-              size="sm"
+            <Button 
+              size="sm" 
               className="gap-2 bg-primary hover:bg-primary/90"
               onClick={() => {
                 applySuggestion();
