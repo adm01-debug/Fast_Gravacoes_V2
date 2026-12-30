@@ -215,7 +215,7 @@ export const useTechnicalSheetAudit = (sheetId: string | null) => {
         .from('technical_sheet_audit')
         .select(`
           *,
-          profiles:user_id (display_name, avatar_url)
+          profiles:user_id (full_name, avatar_url)
         `)
         .eq('technical_sheet_id', sheetId)
         .order('created_at', { ascending: false });
