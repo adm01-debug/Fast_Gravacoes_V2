@@ -1,11 +1,11 @@
-import { useQueryClient, useQueries } from '@tanstack/react-query';
+import { useQueries } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useMemo, useCallback } from 'react';
 import { differenceInMinutes } from 'date-fns';
 import { type Job as DbJob } from '../services/jobsService';
 import { type Technique as DbTechnique } from '../services/techniquesService';
 import { type Machine as DbMachine } from '../../production/services/machinesService';
-import { QUERY_KEYS, STALE_TIMES, calculateRetryDelay } from '@/lib/queryConfig';
+import { AUTO_REFRESH_INTERVAL_MS, QUERY_KEYS, STALE_TIMES, calculateRetryDelay, intervaloAuto } from '@/lib/queryConfig';
 import { createAppError } from '@/lib/errorHandling';
 import { formatDateOnly } from '@/lib/dateUtils';
 import { jobsService } from '../services/jobsService';
@@ -34,8 +34,7 @@ const SCHEDULING_ERROR_CONTEXT = {
  * Includes automatic retry on connection failures and specific error handling.
  */
 export function useSchedulingData() {
-  const queryClient = useQueryClient();
-  const { user } = useAuth();
+    const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
 
   // Using useQueries for parallel data fetching
@@ -88,6 +87,10 @@ export function useSchedulingData() {
         },
         enabled: isAuthenticated,
         staleTime: STALE_TIMES.DYNAMIC,
+        // Cadencia propria das telas de operacao (Kanban, operador, fila): o
+        // QueryClient nao poe mais toda consulta do app em poll. Vale so para a
+        // lista de OS — perfis, tecnicas e maquinas sao cadastro.
+        refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
         ...RETRY_CONFIG,
       },
     ],
@@ -202,7 +205,7 @@ export function useSchedulingData() {
   // OEE History (14 dias) — extraído do return para respeitar Rules of Hooks
   const oeeTrend = useMemo(() => {
     const jobs = jobsQuery.data || [];
-    const trend: Array<{ date: string; oee: number }> = [];
+    const trend: Array<{ date: string; oee: number | null }> = [];
     const now = new Date();
     const days = 14;
 
@@ -237,7 +240,13 @@ export function useSchedulingData() {
         totalEstimated += Number(job.estimated_duration) || 60;
       }
 
-      const oee = totalActual > 0 ? Math.min(100, (totalEstimated / totalActual) * 100) : 100;
+      // A.9.89: dia sem tempo apurado nao vira 100% de eficiencia. O dia continua
+      // na serie (com oee nulo) para os 14 dias nao encolherem no grafico.
+      if (totalActual <= 0) {
+        trend.push({ date: dateStr, oee: null });
+        continue;
+      }
+      const oee = Math.min(100, (totalEstimated / totalActual) * 100);
       trend.push({ date: dateStr, oee: Math.round(oee) });
     }
     return trend;
@@ -292,6 +301,10 @@ export function useSchedulingData() {
 
     // Error states
     error: jobsQuery.error || techniquesQuery.error || machinesQuery.error,
+
+    // A.18.82: carimbo "Atualizado às" das telas de operacao
+    jobsUpdatedAt: jobsQuery.dataUpdatedAt,
+    isFetchingJobs: jobsQuery.isFetching,
 
     // Helper functions
     getOperatorById,
