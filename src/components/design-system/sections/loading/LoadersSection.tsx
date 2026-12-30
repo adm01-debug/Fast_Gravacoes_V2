@@ -46,7 +46,7 @@ export function LoadersSection() {
       </CardHeader>
       <CardContent className="space-y-8">
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Indicadores</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Indicadores</h4>
           <div className="flex flex-wrap items-center gap-8">
             <div className="space-y-2 text-center">
               <DotsLoader />
@@ -63,20 +63,20 @@ export function LoadersSection() {
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Progresso</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Progresso</h4>
           <ProgressLoader indeterminate />
           <ProgressLoader progress={40} showPercentage />
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Botao com estado de envio</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Botao com estado de envio</h4>
           <Button onClick={() => simularPorUmInstante(setCarregandoBotao)}>
             <ButtonLoader isLoading={carregandoBotao} loadingText="Enviando...">Enviar</ButtonLoader>
           </Button>
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Esqueletos</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Esqueletos</h4>
           <div className="space-y-3">
             <ShimmerSkeleton className="h-4 w-2/3" />
             <TextSkeleton lines={2} />
@@ -85,7 +85,7 @@ export function LoadersSection() {
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Sobreposicao e pagina inteira</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Sobreposicao e pagina inteira</h4>
           <div className="flex flex-wrap gap-3">
             <Button variant="outline" onClick={() => setComOverlay((v) => !v)}>
               {comOverlay ? 'Esconder' : 'Mostrar'} LoadingOverlay
@@ -102,7 +102,7 @@ export function LoadersSection() {
         </div>
 
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Transicoes</h3>
+          <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Transicoes</h4>
           <Button variant="outline" onClick={() => setTransicaoVisivel((v) => !v)}>
             {transicaoVisivel ? 'Esconder' : 'Mostrar'} bloco
           </Button>
