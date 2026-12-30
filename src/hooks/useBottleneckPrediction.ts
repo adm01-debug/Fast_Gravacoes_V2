@@ -48,14 +48,9 @@ export interface TechniqueCapacity {
 }
 
 const DAILY_CAPACITY_MINUTES = 11 * 60; // 07:00 - 18:00
-let CRITICAL_THRESHOLD = 90;
-let WARNING_THRESHOLD = 75;
-const DAYS_AHEAD = 14; 
-
-export function setBottleneckThresholds(warning: number, critical: number) {
-  WARNING_THRESHOLD = warning;
-  CRITICAL_THRESHOLD = critical;
-}
+const CRITICAL_THRESHOLD = 90;
+const WARNING_THRESHOLD = 75;
+const DAYS_AHEAD = 5;
 
 export function useBottleneckPrediction() {
   const { data: jobs } = useJobs();
@@ -77,7 +72,7 @@ export function useBottleneckPrediction() {
     );
 
     if (validJobs.length === 0 && jobs.length > 0) {
-      if (import.meta.env.DEV) console.warn('[useBottleneckPrediction] All jobs failed validation');
+      console.warn('[useBottleneckPrediction] All jobs failed validation');
     }
 
     const today = new Date();
