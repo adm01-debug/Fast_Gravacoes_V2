@@ -4,7 +4,6 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
-import { useOverflowing } from '@/hooks/use-overflowing';
 import { useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { format, differenceInDays } from 'date-fns';
@@ -35,13 +34,10 @@ import {
 import { Progress } from '@/components/ui/progress';
 import { useProductionLots, useTraceabilityMutations, ProductionLot } from '@/features/inventory';
 import { useJobs } from '@/features/jobs';
-import { useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import LotDetailsModal from '@/components/traceability/LotDetailsModal';
 import LotGenealogyView from '@/components/traceability/LotGenealogyView';
 import { TraceabilityStatsCards } from '@/components/traceability/TraceabilityStatsCards';
 import { LotQRCode } from '@/components/traceability/LotQRCode';
-import { LotLabelPrint } from '@/components/traceability/LotLabelPrint';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { BlockchainIntegrityCard } from '@/components/traceability/BlockchainIntegrityCard';
 import { ElectronicSignatureDialog } from '@/components/traceability/ElectronicSignatureDialog';
@@ -77,17 +73,13 @@ export default function TraceabilityPage() {
   const [selectedLot, setSelectedLot] = useState<ProductionLot | null>(null);
   const [showGenealogyView, setShowGenealogyView] = useState(false);
   const [qrLot, setQrLot] = useState<ProductionLot | null>(null);
-  const [labelLots, setLabelLots] = useState<ProductionLot[]>([]);
+  const [, setLabelLots] = useState<ProductionLot[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [sortField, setSortField] = useState<SortField>('production_date');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
-    const [signatureModal, setSignatureModal] = useState<{ open: boolean; status: string; validLots: ProductionLot[] }>({ open: false, status: '', validLots: [] });
+  const [signatureModal, setSignatureModal] = useState<{ open: boolean; status: string }>({ open: false, status: '' });
 
   const parentRef = useRef<HTMLDivElement>(null);
-  // A lista rola mas nem sempre tem descendente focavel (tabela vazia durante o
-  // carregamento): sem `tabIndex` a regiao viola `scrollable-region-focusable`,
-  // e fixar `tabIndex` sempre criaria parada de Tab quando tudo cabe na tela.
-  const { overflowing: listaRolavel } = useOverflowing<HTMLDivElement>(parentRef);
 
   const [newLot, setNewLot] = useState({
     lot_number: '', product_name: '', quantity: 0, job_id: '',
@@ -97,8 +89,7 @@ export default function TraceabilityPage() {
 
   const { data: lots } = useProductionLots();
   const { data: jobs } = useJobs();
-  const { createLot } = useTraceabilityMutations();
-    const queryClient = useQueryClient();
+  const { createLot, updateLot } = useTraceabilityMutations();
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
@@ -164,54 +155,17 @@ export default function TraceabilityPage() {
     });
   };
 
-  const processBulkStatusUpdate = useCallback(async (validLots: ProductionLot[], newStatus: string, reason?: string): Promise<{ applied: boolean; appliedIds: string[]; abortedIds: string[]; message?: string }> => {
-      const lotIds = validLots.map(l => l.id);
-      if (lotIds.length === 0) return { applied: false, appliedIds: [], abortedIds: [], message: 'Nenhum lote selecionado.' };
-
-      // Revalida contra o estado ATUAL no banco (nao usa a lista filtrada da tela,
-      // que pode esconder lotes que mudaram de status e pode estar desatualizada).
-      const { data: freshLots, error: fetchError } = await supabase
-        .from('production_lots')
-        .select('id, status, notes')
-        .in('id', lotIds);
-      if (fetchError) throw fetchError;
-
-      const freshById = new Map((freshLots || []).map(l => [l.id, l]));
-      const appliedIds: string[] = [];
-      const abortedIds: string[] = [];
-
-      for (const lot of validLots) {
-        const current = freshById.get(lot.id);
-        // Lote sumiu ou mudou para status que nao permite mais a transicao: aborta so esse.
-        if (!current || !VALID_TRANSITIONS[current.status]?.includes(newStatus)) {
-          abortedIds.push(lot.id);
-          continue;
-      }
-        const { error: updateError } = await supabase
-          .from('production_lots')
-          .update({
-            status: newStatus,
-            notes: reason ? `${current.notes || ''}\n[Assinado]: ${reason}` : (current.notes ?? null),
-          })
-          .eq('id', lot.id)
-          .eq('status', current.status); // guard: nao sobscreve se mudou entre a leitura e o update
-        if (updateError) throw updateError;
-        appliedIds.push(lot.id);
-      }
-
-      // Abortou ao menos um lote? Operacao parcial ou total: nao registra assinatura
-      // de sucesso (o dialogo so audita o que foi aplicado), e informa o conflito.
-      if (abortedIds.length > 0 && appliedIds.length === 0) {
-        return { applied: false, appliedIds: [], abortedIds, message: `${abortedIds.length} lote(s) deixaram de ser elegíveis para "${STATUS_CONFIG[newStatus]?.label || newStatus}". Reabra a assinatura para reconfirmar.` };
-      }
-
-      if (appliedIds.length > 0) {
-        toast.success(`${appliedIds.length} lote(s) atualizados para ${STATUS_CONFIG[newStatus]?.label || newStatus}`);
-        setSelectedIds(new Set());
-              await queryClient.invalidateQueries({ queryKey: ['production-lots'] });
-      }
-      return { applied: appliedIds.length > 0, appliedIds, abortedIds };
-          }, [queryClient]);
+  const processBulkStatusUpdate = useCallback((validLots: ProductionLot[], newStatus: string, reason?: string) => {
+    validLots.forEach(lot => {
+      updateLot.mutate({
+        id: lot.id,
+        status: newStatus,
+        notes: reason ? `${lot.notes || ''}\n[Assinado]: ${reason}` : lot.notes
+      });
+    });
+    toast.success(`${validLots.length} lote(s) atualizados para ${STATUS_CONFIG[newStatus]?.label || newStatus}`);
+    setSelectedIds(new Set());
+  }, [updateLot]);
 
   const handleBulkStatusChange = useCallback((newStatus: string) => {
     const validLots = filteredAndSortedLots.filter(l =>
@@ -223,9 +177,9 @@ export default function TraceabilityPage() {
     }
 
     if (['blocked', 'quarantine', 'active'].includes(newStatus)) {
-        setSignatureModal({ open: true, status: newStatus, validLots });
+      setSignatureModal({ open: true, status: newStatus });
     } else {
-        void processBulkStatusUpdate(validLots, newStatus);
+      processBulkStatusUpdate(validLots, newStatus);
     }
   }, [filteredAndSortedLots, selectedIds, processBulkStatusUpdate]);
 
@@ -296,16 +250,14 @@ export default function TraceabilityPage() {
         <ElectronicSignatureDialog
           open={signatureModal.open}
           onOpenChange={(open) => setSignatureModal(prev => ({ ...prev, open }))}
-          onConfirm={(reason) =>
-            processBulkStatusUpdate(signatureModal.validLots, signatureModal.status, reason)
-          }
-          title={`Assinar Alteração: ${STATUS_CONFIG[signatureModal.status]?.label}`}
-                  description={`Você está orquestrando a alteração de status de ${signatureModal.validLots.length} lote(s) elegível(is). Confirmar identidade para compliance.`}
-          operationMetadata={{
-                    lotes: signatureModal.validLots.map(l => l.id),
-            status_destino: signatureModal.status,
-                    quantidade_lotes: signatureModal.validLots.length,
+          onConfirm={(reason) => {
+            const validLots = filteredAndSortedLots.filter(l =>
+              selectedIds.has(l.id) && VALID_TRANSITIONS[l.status]?.includes(signatureModal.status)
+            );
+            processBulkStatusUpdate(validLots, signatureModal.status, reason);
           }}
+          title={`Assinar Alteração: ${STATUS_CONFIG[signatureModal.status]?.label}`}
+          description={`Você está orquestrando a alteração de status de ${selectedIds.size} lote(s). Confirme sua identidade para compliance.`}
         />
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -443,8 +395,7 @@ export default function TraceabilityPage() {
             </div>
           </CardHeader>
           <CardContent className="p-0">
-            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- regiao rolavel precisa ser alcancavel por teclado (axe scrollable-region-focusable) */}
-            <div className="relative h-[600px] overflow-auto scrollbar-thin" ref={parentRef} tabIndex={listaRolavel ? 0 : undefined}>
+            <div className="relative h-[600px] overflow-auto scrollbar-thin" ref={parentRef}>
               <Table>
                 <TableHeader className="sticky top-0 z-20 bg-card">
                   <TableRow className="bg-muted/30 border-b">
@@ -485,9 +436,9 @@ export default function TraceabilityPage() {
                         </TableCell>
                         <TableCell className="text-right pr-6">
                            <div className="flex justify-end gap-1">
-                             <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Ver detalhes do lote ${lot.lot_number}`} onClick={() => setSelectedLot(lot)}><Eye className="h-4 w-4" /></Button>
-                             <Button variant="ghost" size="icon" className="h-8 w-8 text-primary" aria-label={`Ver genealogia do lote ${lot.lot_number}`} onClick={() => { setSelectedLot(lot); setShowGenealogyView(true); }}><GitBranch className="h-4 w-4" /></Button>
-                             <Button variant="ghost" size="icon" className="h-8 w-8" aria-label={`Abrir QR code do lote ${lot.lot_number}`} onClick={() => setQrLot(lot)}><QrCode className="h-4 w-4" /></Button>
+                             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelectedLot(lot)}><Eye className="h-4 w-4" /></Button>
+                             <Button variant="ghost" size="icon" className="h-8 w-8 text-primary" onClick={() => { setSelectedLot(lot); setShowGenealogyView(true); }}><GitBranch className="h-4 w-4" /></Button>
+                             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setQrLot(lot)}><QrCode className="h-4 w-4" /></Button>
                            </div>
                         </TableCell>
                       </TableRow>
@@ -503,7 +454,6 @@ export default function TraceabilityPage() {
       {selectedLot && !showGenealogyView && <LotDetailsModal lot={selectedLot} open={!!selectedLot} onClose={() => setSelectedLot(null)} />}
       {selectedLot && showGenealogyView && <LotGenealogyView lot={selectedLot} open={showGenealogyView} onClose={() => { setShowGenealogyView(false); setSelectedLot(null); }} />}
       {qrLot && <LotQRCode lot={qrLot} open={!!qrLot} onClose={() => setQrLot(null)} />}
-      <LotLabelPrint lots={labelLots} open={labelLots.length > 0} onClose={() => setLabelLots([])} />
     </MainLayout>
   );
 }
