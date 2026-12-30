@@ -1,18 +1,10 @@
-/* eslint-disable react-hooks/exhaustive-deps --
-   Dependências intencionalmente omitidas: incluí-las causaria loops
-   infinitos, invalidação excessiva de cache ou recomputação em cada
-   render. Callbacks/valores externos são estáveis por contrato. */
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { fetchAllRows } from '@/lib/fetchAllRows';
 import { toast } from 'sonner';
-import { showErrorToast } from '@/lib/errorHandling';
 import { subDays, isAfter, parseISO } from 'date-fns';
 import { useMemo } from 'react';
-import { useAuth } from '@/features/auth';
 
-
-export type InventoryCategory = 'ink' | 'screen' | 'solvent' | 'consumable' | 'other' | string;
+export type InventoryCategory = 'ink' | 'screen' | 'solvent' | 'consumable' | 'other';
 
 export interface InventoryItem {
   id: string;
@@ -45,19 +37,17 @@ export interface InventoryMovement {
 
 export function useInventory() {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
-  const isAuthenticated = Boolean(user?.id);
 
   const itemsQuery = useQuery({
     queryKey: ['inventory-items'],
     queryFn: async () => {
-      // Paginado: inventory_items passando de 1000 truncaria silenciosamente
-      // (cap do PostgREST) e o estoque sumiria da tela.
-      const query = supabase.from('inventory_items').select('*').order('name').order('id');
-      const rows = await fetchAllRows((o, l) => query.range(o, o + l - 1));
-      return rows as InventoryItem[];
+      const { data, error } = await supabase
+        .from('inventory_items')
+        .select('*')
+        .order('name');
+      if (error) throw error;
+      return data as InventoryItem[];
     },
-    enabled: isAuthenticated,
   });
 
   const calculateAIIntelligence = useMutation({
@@ -69,9 +59,6 @@ export function useInventory() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
       toast.success('IA Recalibrada');
-    },
-    onError: (error: unknown) => {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao recalibrar IA');
     },
   });
 
@@ -102,11 +89,10 @@ export function useInventory() {
         }
       }
 
-      if (!user?.id) throw new Error('Sessão expirada. Faça login novamente.');
-
+      const { data: { user } } = await supabase.auth.getUser();
       const { data, error } = await supabase
         .from('inventory_movements')
-        .insert([{ ...movement, user_id: user.id }])
+        .insert([{ ...movement, user_id: user?.id }])
         .select()
         .single();
       if (error) throw error;
@@ -117,8 +103,10 @@ export function useInventory() {
       queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
       toast.success('Movimentação registrada');
     },
-    onError: (error: unknown) => {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao registrar movimentação');
+    onError: (error: any) => {
+      import('@/lib/errorHandling').then(({ showErrorToast }) => {
+        showErrorToast(error, 'Não foi possível registrar a movimentação de estoque.');
+      });
     },
   });
 
@@ -136,46 +124,28 @@ export function useInventory() {
       queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
       toast.success('Movimentação desfeita');
     },
-    onError: (error: unknown) => {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao desfazer movimentação');
-    },
   });
 
   const transferItemsMutation = useMutation({
     mutationFn: async ({ fromLocation, toLocation, itemIds }: { fromLocation: string, toLocation: string, itemIds: string[] }) => {
-      if (!user?.id) throw new Error('Sessão expirada. Faça login novamente.');
-      if (itemIds.length === 0) return [];
-
-      // Bulk UPDATE: single query instead of N individual updates
-      const { error: updateError } = await supabase
-        .from('inventory_items')
-        .update({ location: toLocation })
-        .in('id', itemIds);
-      if (updateError) throw updateError;
-
-      // Bulk INSERT: single query instead of N individual inserts
-      const movements = itemIds.map(itemId => ({
-        item_id: itemId,
-        user_id: user.id,
-        type: 'TRANSFER' as const,
-        quantity: 0,
-        from_location: fromLocation,
-        to_location: toLocation,
-        reason: `Transferência de ${fromLocation} para ${toLocation}`,
+      const { data: { user } } = await supabase.auth.getUser();
+      const results = await Promise.all(itemIds.map(async (itemId) => {
+        const { error: updateError } = await supabase.from('inventory_items').update({ location: toLocation }).eq('id', itemId);
+        if (updateError) throw updateError;
+        await supabase.from('inventory_movements').insert([{
+          item_id: itemId, user_id: user?.id, type: 'TRANSFER', quantity: 0,
+          from_location: fromLocation, to_location: toLocation,
+          reason: `Transferência de ${fromLocation} para ${toLocation}`
+        }]);
+        return itemId;
       }));
-      const { error: movError } = await supabase.from('inventory_movements').insert(movements);
-      if (movError) throw movError;
-
-      return itemIds;
+      return results;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
       queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
       toast.success('Transferência concluída');
-    },
-    onError: (error: unknown) => {
-      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao transferir itens');
-    },
+    }
   });
 
   return {
@@ -192,8 +162,6 @@ export function useInventory() {
 }
 
 export function useInventoryMovements(itemId?: string) {
-  const { user } = useAuth();
-
   return useQuery({
     queryKey: ['inventory-movements', itemId],
     queryFn: async () => {
@@ -201,15 +169,10 @@ export function useInventoryMovements(itemId?: string) {
         .from('inventory_movements')
         .select('*, profiles:user_id (full_name), inventory_items:item_id (name)')
         .order('created_at', { ascending: false });
-      
-      if (itemId) {
-        query = query.eq('item_id', itemId);
-      }
-      
+      if (itemId) query = query.eq('item_id', itemId);
       const { data, error } = await query;
       if (error) throw error;
       return data;
     },
-    enabled: Boolean(user?.id),
   });
 }
