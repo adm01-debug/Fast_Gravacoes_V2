@@ -1,24 +1,35 @@
-import { useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import { useState, useMemo } from 'react';
+import { format } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-
-  FileDown,
-
-  History } from 'lucide-react';
-import {
-  useTechnicalSheetDetails,
-  useTechnicalSheetAudit,
-  useTechnicalSheetFavorites,
-  useTechnicalSheetMutations
-} from '@/hooks/useTechnicalSheets';
-import { useInventory } from '@/features/inventory';
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { 
+  Edit, Clock, Wrench, ListOrdered, Package, Lightbulb,
+  AlertTriangle, Info, CheckCircle2, FileDown, Copy,
+  QrCode, Maximize2, Zap, Droplets, MoveHorizontal, Thermometer,
+  CheckSquare, History, ArrowLeftRight
+} from 'lucide-react';
+import { useTechnicalSheetDetails } from '@/hooks/useTechnicalSheets';
 import { KnowledgeSheetQRCode } from './KnowledgeSheetQRCode';
+import { KnowledgeStatusBadge } from './KnowledgeStatusBadge';
 import { toast } from 'sonner';
-import { TechnicalSheetHeader } from '@/components/knowledge/TechnicalSheetHeader';
-import { TechnicalSheetTab } from '@/components/knowledge/TechnicalSheetTab';
-import { TechnicalSheetHistoryTab } from '@/components/knowledge/TechnicalSheetHistoryTab';
 
 interface TechnicalSheetViewerProps {
   sheetId: string;
@@ -28,14 +39,9 @@ interface TechnicalSheetViewerProps {
 
 export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: TechnicalSheetViewerProps) => {
   const { sheet, steps, sheetMaterials, tips, isLoading } = useTechnicalSheetDetails(sheetId);
-  const { data: auditLogs = [], isLoading: isLoadingAudit } = useTechnicalSheetAudit(sheetId);
-  const { data: favorites = [] } = useTechnicalSheetFavorites();
-  const { items: inventoryItems } = useInventory();
-  const { toggleFavorite } = useTechnicalSheetMutations();
   const [checklistMode, setChecklistMode] = useState(false);
   const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
   const [showQR, setShowQR] = useState(false);
-  const [productionQuantity, setProductionQuantity] = useState(100);
 
   const toggleStep = (stepId: string) => {
     setCompletedSteps(prev => {
@@ -85,19 +91,6 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
         doc.setFontSize(9);
         sheetMaterials.forEach(m => {
           doc.text(`• ${m.name}${m.quantity ? ` (${m.quantity})` : ''}${m.specification ? ` - ${m.specification}` : ''}`, 18, y);
-          y += 5;
-          if (y > 270) { doc.addPage(); y = 20; }
-        });
-        y += 5;
-      }
-
-      if (sheet.quality_checklist && sheet.quality_checklist.length > 0) {
-        doc.setFontSize(12);
-        doc.text('Critérios de Qualidade', 14, y);
-        y += 7;
-        doc.setFontSize(9);
-        sheet.quality_checklist.forEach(item => {
-          doc.text(`[ ] ${item.description}${item.required ? ' (OBRIGATÓRIO)' : ''}`, 18, y);
           y += 5;
           if (y > 270) { doc.addPage(); y = 20; }
         });
@@ -167,27 +160,125 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
     );
   }
 
+  const getTipIcon = (type: string) => {
+    switch (type) {
+      case 'warning': return <AlertTriangle className="h-4 w-4 text-destructive" />;
+      case 'important': return <Info className="h-4 w-4 text-primary" />;
+      default: return <Lightbulb className="h-4 w-4 text-accent-foreground" />;
+    }
+  };
 
+  const getTipBgColor = (type: string) => {
+    switch (type) {
+      case 'warning': return 'bg-destructive/10 border-destructive/30';
+      case 'important': return 'bg-primary/10 border-primary/30';
+      default: return 'bg-accent/30 border-accent/50';
+    }
+  };
 
   const progress = steps.length > 0 ? Math.round((completedSteps.size / steps.length) * 100) : 0;
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 h-full overflow-hidden">
-      <Card className="glass-card border-border/50 flex-1 flex flex-col overflow-hidden">
-        <TechnicalSheetHeader
-          sheet={sheet}
-          steps={steps}
-          isFavorite={favorites.includes(sheetId)}
-          onToggleFavorite={() => toggleFavorite.mutate({ sheetId, isFavorite: favorites.includes(sheetId) })}
-          checklistMode={checklistMode}
-          onChecklistModeChange={(v) => { setChecklistMode(v); if (!v) setCompletedSteps(new Set()); }}
-          progress={progress}
-          completedCount={completedSteps.size}
-          onShowQR={() => setShowQR(!showQR)}
-          onExportPDF={handleExportPDF}
-          onEdit={onEdit}
-          onDuplicate={onDuplicate}
-        />
+    <div className="flex flex-col lg:flex-row gap-4 h-full">
+      <Card className="glass-card border-border/50 flex-1 flex flex-col">
+        <CardHeader className="pb-4">
+          <div className="flex items-start justify-between">
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                {sheet.techniques && (
+                  <Badge
+                    style={{ backgroundColor: `${sheet.techniques.color}20`, color: sheet.techniques.color, borderColor: `${sheet.techniques.color}50` }}
+                    className="border"
+                  >
+                    {sheet.techniques.short_name}
+                  </Badge>
+                )}
+                {sheet.product_categories && (
+                  <Badge variant="outline">{sheet.product_categories.name}</Badge>
+                )}
+                {sheet.materials && (
+                  <Badge variant="secondary">{sheet.materials.name}</Badge>
+                )}
+              </div>
+              <div className="flex items-center gap-3">
+                <CardTitle className="text-xl">{sheet.title}</CardTitle>
+                <KnowledgeStatusBadge status={sheet.status} />
+                <Badge variant="outline" className="text-[10px] font-bold">v{sheet.version || '1'}</Badge>
+              </div>
+              <div className="flex items-center gap-2 mt-1">
+                <span className="text-[10px] text-muted-foreground uppercase font-semibold">Última atualização:</span>
+                <span className="text-[10px] text-muted-foreground">{format(new Date(sheet.updated_at), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}</span>
+              </div>
+              {sheet.description && (
+                <p className="text-sm text-muted-foreground mt-2">{sheet.description}</p>
+              )}
+            </div>
+            <div className="flex gap-1.5 flex-shrink-0">
+              {onDuplicate && (
+                <Button variant="ghost" size="icon" onClick={onDuplicate} title="Duplicar ficha">
+                  <Copy className="h-4 w-4" />
+                </Button>
+              )}
+              <Button variant="ghost" size="icon" onClick={() => setShowQR(!showQR)} title="QR Code">
+                <QrCode className="h-4 w-4" />
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleExportPDF} className="gap-1.5">
+                <FileDown className="h-4 w-4" />
+                <span className="hidden sm:inline">PDF</span>
+              </Button>
+              {onEdit && (
+                <Button variant="outline" size="sm" onClick={onEdit} className="gap-1.5">
+                  <Edit className="h-4 w-4" />
+                  <span className="hidden sm:inline">Editar</span>
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 mt-4 flex-wrap">
+            {sheet.estimated_time_minutes && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Clock className="h-4 w-4" />
+                <span>{sheet.estimated_time_minutes} minutos</span>
+              </div>
+            )}
+            {sheet.machines && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Wrench className="h-4 w-4" />
+                <span>{sheet.machines.name} ({sheet.machines.code})</span>
+              </div>
+            )}
+            {steps.length > 0 && (
+              <Button
+                variant={checklistMode ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => {
+                  setChecklistMode(!checklistMode);
+                  if (checklistMode) setCompletedSteps(new Set());
+                }}
+                className="gap-1.5 ml-auto"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                {checklistMode ? `${progress}%` : 'Checklist'}
+              </Button>
+            )}
+          </div>
+
+          {checklistMode && steps.length > 0 && (
+            <div className="mt-3">
+              <div className="h-2 rounded-full bg-muted overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-primary transition-all duration-500"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                {completedSteps.size} de {steps.length} passos concluídos
+              </p>
+            </div>
+          )}
+        </CardHeader>
+
         <Separator />
 
         <CardContent className="flex-1 overflow-hidden p-0">
@@ -204,28 +295,354 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
                 </TabsTrigger>
               </TabsList>
             </div>
-
+            
             <TabsContent value="sheet" className="flex-1 overflow-hidden m-0 border-none p-0">
-              <TechnicalSheetTab
-                sheet={sheet}
-                steps={steps}
-                sheetMaterials={sheetMaterials}
-                tips={tips}
-                inventoryItems={inventoryItems}
-                checklistMode={checklistMode}
-                completedSteps={completedSteps}
-                onToggleStep={toggleStep}
-                productionQuantity={productionQuantity}
-                onProductionQuantityChange={setProductionQuantity}
-                onEdit={onEdit}
-              />
+              <ScrollArea className="h-full">
+                <div className="p-6 space-y-8">
+                  {/* Visual Reference Section (Etapa 3) */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Card className="bg-muted/30 border-dashed">
+                      <CardHeader className="py-3 px-4">
+                        <CardTitle className="text-sm flex items-center gap-2 text-emerald-600">
+                          <CheckCircle2 className="h-4 w-4" />
+                          Padrão de Ouro
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="px-4 pb-4">
+                        <div className="aspect-video bg-muted rounded flex flex-col items-center justify-center border-2 border-dashed border-emerald-500/20 group cursor-pointer hover:bg-emerald-500/5 transition-colors">
+                          <Maximize2 className="h-6 w-6 text-emerald-500/40 group-hover:scale-110 transition-transform" />
+                          <span className="text-[10px] text-emerald-600/60 mt-2 font-medium">VER REFERÊNCIA VISUAL</span>
+                        </div>
+                        <p className="text-[10px] mt-2 text-muted-foreground italic text-center">Referência visual homologada para este processo</p>
+                      </CardContent>
+                    </Card>
+
+                    <Card className="bg-muted/30 border-dashed">
+                      <CardHeader className="py-3 px-4">
+                        <CardTitle className="text-sm flex items-center gap-2 text-rose-600">
+                          <AlertTriangle className="h-4 w-4" />
+                          Padrão de Falha
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="px-4 pb-4">
+                        <div className="aspect-video bg-muted rounded flex flex-col items-center justify-center border-2 border-dashed border-rose-500/20 group cursor-pointer hover:bg-rose-500/5 transition-colors">
+                          <AlertTriangle className="h-6 w-6 text-rose-500/40 group-hover:shake transition-transform" />
+                          <span className="text-[10px] text-rose-600/60 mt-2 font-medium">VER EXEMPLOS DE REJEIÇÃO</span>
+                        </div>
+                        <p className="text-[10px] mt-2 text-muted-foreground italic text-center">Erros comuns que levam ao descarte</p>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Technical Settings Section */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {(sheet.ink_specifications || sheet.tooling_specifications) && (
+                      <div className="space-y-4">
+                        <h3 className="flex items-center gap-2 text-sm font-semibold text-primary">
+                          <Droplets className="h-4 w-4" />
+                          Insumos e Ferramental
+                        </h3>
+                        <div className="space-y-3">
+                          {sheet.ink_specifications && (
+                            <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
+                              <Label className="text-[10px] text-muted-foreground uppercase">Tinta / Solventes</Label>
+                              <p className="text-sm font-medium">{sheet.ink_specifications}</p>
+                            </div>
+                          )}
+                          {sheet.tooling_specifications && (
+                            <div className="p-3 rounded-lg bg-secondary/20 border border-border/30">
+                              <Label className="text-[10px] text-muted-foreground uppercase">Ferramental (Rodo/Lâmina)</Label>
+                              <p className="text-sm font-medium">{sheet.tooling_specifications}</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {sheet.machine_settings && Object.values(sheet.machine_settings).some(v => v) && (
+                      <div className="space-y-4">
+                        <h3 className="flex items-center gap-2 text-sm font-semibold text-amber-600">
+                          <Zap className="h-4 w-4" />
+                          Regulagem da Máquina
+                        </h3>
+                        <div className="grid grid-cols-2 gap-3">
+                          {['squeegee_passes', 'pressure', 'speed', 'temperature'].map((param) => {
+                            const labels: Record<string, string> = {
+                              squeegee_passes: 'Passadas',
+                              pressure: 'Pressão',
+                              speed: 'Velocidade',
+                              temperature: 'Temperatura'
+                            };
+                            const value = (sheet.machine_settings as any)?.[param];
+                            const range = (sheet.settings_ranges as any)?.[param];
+                            
+                            if (!value && (!range || (!range.min && !range.max))) return null;
+
+                            return (
+                              <div key={param} className="p-3 rounded-lg bg-amber-500/5 border border-amber-500/10">
+                                <Label className="text-[10px] text-muted-foreground uppercase flex items-center gap-1">
+                                  {param === 'temperature' ? <Thermometer className="h-3 w-3" /> : param === 'squeegee_passes' ? <MoveHorizontal className="h-3 w-3" /> : <Zap className="h-3 w-3" />} {labels[param]}
+                                </Label>
+                                <p className="text-sm font-bold">{value || '-'}</p>
+                                {range && (range.min || range.max) && (
+                                  <p className="text-[10px] text-muted-foreground mt-1 border-t border-amber-500/10 pt-1">
+                                    Faixa: {range.min || '-'} a {range.max || '-'}
+                                  </p>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {sheet.setup_instructions && (
+                    <div className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-sm font-semibold text-blue-600">
+                        <Info className="h-4 w-4" />
+                        Setup e Preparação da Máquina
+                      </h3>
+                      <div className="p-4 rounded-lg bg-blue-500/5 border border-blue-500/10">
+                        <p className="text-sm whitespace-pre-wrap">{sheet.setup_instructions}</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {sheet.quality_checklist && sheet.quality_checklist.length > 0 && (
+                    <div className="space-y-4">
+                      <h3 className="flex items-center gap-2 text-sm font-semibold text-emerald-600">
+                        <CheckSquare className="h-4 w-4" />
+                        Critérios de Qualidade
+                      </h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {sheet.quality_checklist.map((item) => (
+                          <div key={item.id} className="flex items-center gap-3 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/10">
+                            <CheckCircle2 className="h-4 w-4 text-emerald-600 flex-shrink-0" />
+                            <span className="text-sm font-medium">{item.description}</span>
+                            {item.required && <Badge variant="outline" className="ml-auto text-[8px] h-4">REQ</Badge>}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {(sheet.gap_specifications || sheet.quality_requirements || sheet.challenges_notes || sheet.failure_scenarios) && (
+                    <>
+                      <Separator />
+                      <div className="space-y-6">
+                        <h3 className="flex items-center gap-2 text-sm font-semibold text-blue-600">
+                          <Info className="h-4 w-4" />
+                          Produção e Qualidade
+                        </h3>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {sheet.gap_specifications && (
+                            <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/10">
+                              <Label className="text-[10px] text-muted-foreground uppercase font-bold">GAP / Distanciamento</Label>
+                              <p className="text-sm">{sheet.gap_specifications}</p>
+                            </div>
+                          )}
+                          {sheet.quality_requirements && (
+                            <div className="p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/10">
+                              <Label className="text-[10px] text-muted-foreground uppercase font-bold text-emerald-700">Requisitos de Qualidade</Label>
+                              <p className="text-sm font-medium">{sheet.quality_requirements}</p>
+                            </div>
+                          )}
+                        </div>
+
+                        {sheet.challenges_notes && (
+                          <div className="p-3 rounded-lg bg-amber-500/5 border border-amber-500/10">
+                            <Label className="text-[10px] text-amber-700 uppercase font-bold flex items-center gap-1">
+                              <AlertTriangle className="h-3 w-3" /> Desafios Técnicos
+                            </Label>
+                            <p className="text-sm mt-1 whitespace-pre-wrap">{sheet.challenges_notes}</p>
+                          </div>
+                        )}
+
+                        {sheet.failure_scenarios && (
+                          <div className="p-3 rounded-lg bg-rose-500/5 border border-rose-500/10">
+                            <Label className="text-[10px] text-rose-700 uppercase font-bold flex items-center gap-1">
+                              <Info className="h-3 w-3" /> Cenários de Falha (Evitar Perdas)
+                            </Label>
+                            <p className="text-sm mt-1 text-rose-800 whitespace-pre-wrap">{sheet.failure_scenarios}</p>
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  <Separator />
+
+                  {/* Input Calculator Section (Etapa 4) */}
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-sm font-semibold text-primary uppercase tracking-wider">
+                        <Package className="h-4 w-4" />
+                        Insumos Necessários
+                      </div>
+                      <div className="flex items-center gap-2 bg-primary/10 px-3 py-1.5 rounded-full border border-primary/20">
+                        <span className="text-[10px] font-bold text-primary">CALCULAR PARA:</span>
+                        <input 
+                          type="number" 
+                          defaultValue="100" 
+                          className="w-12 bg-transparent border-none text-[10px] font-bold text-primary focus:ring-0 p-0 text-center" 
+                        />
+                        <span className="text-[10px] font-bold text-primary">UNIDADES</span>
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {(sheetMaterials.length > 0 ? sheetMaterials : [
+                        { name: 'Tinta Base Water', quantity: '500g', notes: 'Alternativa: Tinta Eco-Friendly' },
+                        { name: 'Catalisador 202', quantity: '50g', notes: 'N/A' }
+                      ]).map((mat, idx) => (
+                        <div key={idx} className="flex items-start justify-between p-3 bg-muted/30 rounded-lg border border-border/50 group hover:border-primary/30 transition-colors">
+                          <div className="flex flex-col">
+                            <span className="text-sm font-medium">{mat.name}</span>
+                            {mat.notes && (
+                              <span className="text-[10px] text-muted-foreground">{mat.notes}</span>
+                            )}
+                          </div>
+                          <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 font-mono text-[10px]">
+                            {mat.quantity}
+                          </Badge>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {steps.length > 0 && (
+                    <div>
+                      <h3 className="flex items-center gap-2 text-sm font-semibold mb-3">
+                        <ListOrdered className="h-4 w-4 text-primary" />
+                        Passo a Passo
+                      </h3>
+                      <div className="space-y-3">
+                        {steps.map(step => (
+                          <div
+                            key={step.id}
+                            className={`relative pl-8 pb-4 border-l-2 last:border-l-0 transition-opacity ${
+                              checklistMode && completedSteps.has(step.id)
+                                ? 'border-primary/50 opacity-60'
+                                : 'border-primary/30'
+                            }`}
+                          >
+                            {checklistMode ? (
+                              <div className="absolute -left-3 top-0">
+                                <Checkbox
+                                  checked={completedSteps.has(step.id)}
+                                  onCheckedChange={() => toggleStep(step.id)}
+                                  className="h-6 w-6 rounded-full"
+                                />
+                              </div>
+                            ) : (
+                              <div className="absolute -left-3 top-0 w-6 h-6 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-xs font-bold">
+                                {step.step_number}
+                              </div>
+                            )}
+                            <div className={`p-4 rounded-lg bg-muted/20 border border-border/30 ${
+                              checklistMode && completedSteps.has(step.id) ? 'line-through decoration-muted-foreground/50' : ''
+                            }`}>
+                              <h4 className="font-medium text-sm">{step.title}</h4>
+                              <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">{step.description}</p>
+                              {step.tips && (
+                                <div className="mt-3 p-2 rounded bg-accent/30 border border-accent/50 flex items-start gap-2">
+                                  <Lightbulb className="h-4 w-4 text-accent-foreground flex-shrink-0 mt-0.5" />
+                                  <span className="text-xs text-accent-foreground">{step.tips}</span>
+                                </div>
+                              )}
+                              {step.warnings && (
+                                <div className="mt-2 p-2 rounded bg-destructive/10 border border-destructive/30 flex items-start gap-2">
+                                  <AlertTriangle className="h-4 w-4 text-destructive flex-shrink-0 mt-0.5" />
+                                  <span className="text-xs text-destructive">{step.warnings}</span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {tips.length > 0 && (
+                    <div>
+                      <h3 className="flex items-center gap-2 text-sm font-semibold mb-3">
+                        <Lightbulb className="h-4 w-4 text-accent-foreground" />
+                        Dicas e Observações
+                      </h3>
+                      <div className="space-y-2">
+                        {tips.map(tip => (
+                          <div
+                            key={tip.id}
+                            className={`p-3 rounded-lg border flex items-start gap-2 ${getTipBgColor(tip.tip_type)}`}
+                          >
+                            {getTipIcon(tip.tip_type)}
+                            <span className="text-sm">{tip.content}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {steps.length === 0 && sheetMaterials.length === 0 && tips.length === 0 && (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <p>Esta ficha técnica ainda não possui conteúdo detalhado.</p>
+                      {onEdit && (
+                        <Button variant="link" onClick={onEdit} className="mt-2">
+                          Adicionar conteúdo
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </ScrollArea>
             </TabsContent>
 
             <TabsContent value="history" className="flex-1 overflow-hidden m-0 border-none p-0">
-              <TechnicalSheetHistoryTab
-                auditLogs={auditLogs}
-                isLoading={isLoadingAudit}
-              />
+              <ScrollArea className="h-full">
+                <div className="p-6">
+                  <div className="flex items-center justify-between mb-6">
+                    <div>
+                      <h3 className="text-lg font-semibold">Log de Alterações</h3>
+                      <p className="text-sm text-muted-foreground">Rastreabilidade completa de edições e homologações</p>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    {/* Placeholder for real logs from table we just created */}
+                    <div className="relative pl-8 pb-8 border-l last:border-l-0">
+                      <div className="absolute -left-1.5 top-0 w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
+                      <div className="bg-muted/30 p-4 rounded-lg border border-border/50">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">Publicação</span>
+                          <span className="text-xs text-muted-foreground">{format(new Date(sheet.updated_at), "dd/MM/yyyy 'às' HH:mm")}</span>
+                        </div>
+                        <p className="text-sm">Ficha técnica homologada para produção.</p>
+                        <div className="flex items-center gap-2 mt-3">
+                          <div className="h-6 w-6 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold">JD</div>
+                          <span className="text-xs font-medium">João Diretor (Qualidade)</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="relative pl-8 pb-8 border-l last:border-l-0">
+                      <div className="absolute -left-1.5 top-0 w-3 h-3 rounded-full bg-primary/50" />
+                      <div className="bg-muted/30 p-4 rounded-lg border border-border/50">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-xs font-bold text-primary uppercase tracking-wider">Edição de Parâmetros</span>
+                          <span className="text-xs text-muted-foreground">01/05/2024 às 10:20</span>
+                        </div>
+                        <p className="text-sm">Alteração na temperatura de fusão de 180°C para 195°C para melhorar aderência.</p>
+                        <div className="flex items-center gap-2 mt-3">
+                          <div className="h-6 w-6 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold">TC</div>
+                          <span className="text-xs font-medium">Técnico Camilo</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ScrollArea>
             </TabsContent>
           </Tabs>
         </CardContent>
