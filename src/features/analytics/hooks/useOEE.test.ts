@@ -1,30 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import React from 'react';
 import { useOEE } from '@/features/production';
-
-vi.mock('@/integrations/supabase/client', () => {
-  const consulta = () => {
-    const builder: Record<string, unknown> = {
-      select: () => builder,
-      eq: () => builder,
-      in: () => builder,
-      order: () => Promise.resolve({ data: [], error: null }),
-      then: (resolve: (v: unknown) => unknown) => resolve({ data: [], error: null }),
-    };
-    return builder;
-  };
-  return { supabase: { from: consulta } };
-});
-
-function criarWrapper() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false, staleTime: 0 } },
-  });
-  return ({ children }: { children: React.ReactNode }) =>
-    React.createElement(QueryClientProvider, { client: queryClient }, children);
-}
 import * as useSchedulingDataHook from '@/features/jobs';
 import * as useBusinessConfigHook from '@/features/admin';
 
@@ -73,7 +49,7 @@ describe('useOEE', () => {
       isLoading: false,
     });
 
-    const { result } = renderHook(() => useOEE(1), { wrapper: criarWrapper() });
+    const { result } = renderHook(() => useOEE(1));
     
     expect(result.current.data).not.toBeNull();
     if (result.current.data) {

@@ -32,7 +32,6 @@ export function NotificationPreferencesPanel() {
     { key: 'productionComplete', label: 'Producao concluida' },
     { key: 'bottleneck', label: 'Gargalo na tecnica' },
     { key: 'lowBuffer', label: 'Buffer insuficiente' },
-    { key: 'criticalBuffer', label: 'Buffer critico (maquina acima do limite)' },
     { key: 'oeeAlerts', label: 'Queda de OEE da maquina' },
     { key: 'goalAlerts', label: 'Meta de producao' },
   ];
@@ -55,7 +54,7 @@ export function NotificationPreferencesPanel() {
           <span />
           <span className="text-center col-span-3">Canais</span>
         </div>
-        <div className="grid grid-cols-[1fr_repeat(3,3.5rem)] items-center gap-2 text-[11px] font-bold uppercase tracking-tighter text-muted-foreground/70">
+        <div className="grid grid-cols-[1fr_repeat(3,3.5rem)] items-center gap-2 text-[9px] font-bold uppercase tracking-tighter text-muted-foreground/70">
           <span />
           <span className="text-center">App</span>
           <span className="text-center">Push</span>
