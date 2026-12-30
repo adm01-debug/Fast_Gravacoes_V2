@@ -370,3 +370,60 @@ Deno.test({
     assertEquals((await resp.json()).meta.contractVersion, 2);
   },
 });
+
+// A.22b.74: contrato HTTP da function no harness generico.
+//
+// Este bloco existe na `main` e a merge desta branch o perdeu — ficaram so os
+// imports `requestJson`/`runContractSuite` sem uso, que foi como o ratchet de
+// codigo morto denunciou a falta. Restaurado aqui, com o corpo de "JSON
+// invalido" ajustado ao contrato versionado: o status segue 400 nas duas
+// versoes (corpo malformado nao e falha de campo), mas a v2 leva a mensagem em
+// `error.message` e a v1, em `error`.
+runContractSuite("webhook-handler", handler, [
+  {
+    nome: "POST com JSON invalido devolve 400 no envelope v2",
+    montar: () =>
+      new Request("http://localhost:8000", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "isto nao e json",
+      }),
+    esperado: 400,
+    verificar: (_resp, corpo) => {
+      const erro = (corpo as { error?: { code?: string; message?: string } }).error;
+      assertEquals(erro?.code, "INVALID_JSON");
+      assertEquals(erro?.message, "Invalid JSON payload");
+    },
+  },
+  {
+    nome: "POST com JSON invalido na v1 devolve 400 no formato legado",
+    montar: () =>
+      new Request("http://localhost:8000", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-contract-version": "1" },
+        body: "isto nao e json",
+      }),
+    esperado: 400,
+    verificar: (_resp, corpo) => {
+      assertEquals((corpo as { error?: string }).error, "Invalid JSON payload");
+    },
+  },
+  {
+    // Na `main` este caso mandava `source: "bitrix24"` e esperava 401, porque la
+    // a assinatura era conferida antes da validacao. Nesta branch a validacao vem
+    // primeiro, entao uma fonte fora do enum para em 422 e o caso deixaria de
+    // exercitar o que ele existe para exercitar: a assinatura. Por isso vai com
+    // `external_system`, que o `WebhookSourceSchema` aceita.
+    nome: "POST sem assinatura devolve 401",
+    montar: () =>
+      requestJson("POST", {
+        source: "external_system",
+        event: "JOB_CREATED",
+        data: { id: "123", title: "New Deal" },
+      }),
+    esperado: 401,
+    verificar: (_resp, corpo) => {
+      assertEquals((corpo as { error?: string }).error, "Invalid signature");
+    },
+  },
+]);
