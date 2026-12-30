@@ -132,15 +132,6 @@ export default function InventoryPage() {
   const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
   const abrirCadastro = () => { setEditingItem(null); setIsNewItemModalOpen(true); };
   const abrirEdicao = (item: InventoryItem) => { setEditingItem(item); setIsNewItemModalOpen(true); };
-  // A.18.144: `?focus=<id>` vindo da busca abre o formulario do material.
-  const focusItemId = searchParams.get('focus');
-  const itemFocado = focusItemId ? items.find(i => i.id === focusItemId) ?? null : null;
-  const [itemAbertoPorLink, setItemAbertoPorLink] = useState<string | null>(null);
-  if (itemFocado && itemFocado.id !== itemAbertoPorLink) {
-    setItemAbertoPorLink(itemFocado.id);
-    setEditingItem(itemFocado);
-    setIsNewItemModalOpen(true);
-  }
   const debouncedSearch = useDebounce(searchTerm, 300);
   const isSearching = searchTerm !== debouncedSearch;
 

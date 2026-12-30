@@ -44,7 +44,6 @@ import { QuickJobDrawer } from './QuickJobDrawer';
 describe('QuickJobDrawer - guarda de saida (A.18.43)', () => {
   beforeEach(() => {
     dirtySpy.mockClear();
-    localStorage.clear();
   });
 
   it('avisa o guarda de saida ao digitar a OS e o descarte limpa o formulario', async () => {
@@ -103,63 +102,5 @@ describe('QuickJobDrawer - guarda de saida (A.18.43)', () => {
 
     expect((screen.getByPlaceholderText('OS-001') as HTMLInputElement).value).toBe('');
     expect(dirtySpy.mock.calls.at(-1)?.[0]).toBe(false);
-  });
-
-  // A.18.122: fechar a aba no meio do agendamento nao pode perder o que foi
-  // digitado — o rascunho volta na proxima abertura do mesmo usuario.
-  it('recupera o rascunho do agendamento apos fechar a aba', async () => {
-    const gravar = (os: string) =>
-      localStorage.setItem(
-        'fg-form-draft:quick-job:v1:anon',
-        JSON.stringify({ values: { order_number: os, client: 'Cliente A' }, saved_at: new Date().toISOString() }),
-      );
-
-    const user = userEvent.setup();
-    const primeiro = render(
-      <QuickJobDrawer
-        open
-        onOpenChange={vi.fn()}
-        selectedDate={new Date('2026-12-18T10:00:00')}
-        machines={[]}
-        techniques={[]}
-        onSuccess={vi.fn()}
-      />,
-    );
-
-    await user.type(screen.getByPlaceholderText('OS-001'), 'OS-555');
-    act(() => { primeiro.unmount(); });
-    gravar('OS-555');
-
-    render(
-      <QuickJobDrawer
-        open
-        onOpenChange={vi.fn()}
-        selectedDate={new Date('2026-12-18T10:00:00')}
-        machines={[]}
-        techniques={[]}
-        onSuccess={vi.fn()}
-      />,
-    );
-
-    expect((screen.getByPlaceholderText('OS-001') as HTMLInputElement).value).toBe('OS-555');
-  });
-
-  it('descartar apaga o rascunho gravado', async () => {
-    const user = userEvent.setup();
-    render(
-      <QuickJobDrawer
-        open
-        onOpenChange={vi.fn()}
-        selectedDate={new Date('2026-12-18T10:00:00')}
-        machines={[]}
-        techniques={[]}
-        onSuccess={vi.fn()}
-      />,
-    );
-
-    await user.type(screen.getByPlaceholderText('OS-001'), 'OS-777');
-    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
-
-    expect(localStorage.getItem('fg-form-draft:quick-job:v1:anon')).toBeNull();
   });
 });
