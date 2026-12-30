@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { showErrorToast } from '@/lib/errorHandling';
 
 export interface DbShippingProvider {
   id: string;
@@ -28,7 +29,7 @@ export interface DbShipment {
   created_at: string;
   updated_at: string;
   provider?: DbShippingProvider;
-  job?: any;
+  job?: { id: string; order_number: string; client: string; product?: string } | null;
 }
 
 export function useLogistics() {
@@ -62,7 +63,11 @@ export function useLogistics() {
   });
 
   const createShipment = useMutation({
-    mutationFn: async (data: Partial<DbShipment>) => {
+    mutationFn: async (input: Partial<DbShipment>) => {
+      // Strip joined relation fields — they are not columns on `shipments`.
+      const { provider, job, ...data } = input;
+      void provider;
+      void job;
       const { data: shipment, error } = await supabase
         .from('shipments')
         .insert(data)
@@ -90,12 +95,16 @@ export function useLogistics() {
       toast.success('Envio criado com sucesso');
     },
     onError: (error) => {
-      toast.error('Erro ao criar envio: ' + error.message);
+      showErrorToast(error, 'Erro ao criar envio');
     }
   });
 
   const updateShipment = useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: Partial<DbShipment> }) => {
+    mutationFn: async ({ id, data: input }: { id: string; data: Partial<DbShipment> }) => {
+      // Strip joined relation fields — they are not columns on `shipments`.
+      const { provider, job, ...data } = input;
+      void provider;
+      void job;
       const { error } = await supabase
         .from('shipments')
         .update(data)
@@ -120,7 +129,7 @@ export function useLogistics() {
       toast.success('Envio atualizado com sucesso');
     },
     onError: (error) => {
-      toast.error('Erro ao atualizar envio: ' + error.message);
+      showErrorToast(error, 'Erro ao atualizar envio');
     }
   });
 
