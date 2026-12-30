@@ -1,24 +1,10 @@
 import * as React from "react";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
+// A.18b.81: usa o hook de media query compartilhado em vez de repetir
+// matchMedia + listener aqui (era a única cópia fora de src/hooks).
 export function usePrefersReducedMotion(): boolean {
-  const [prefersReducedMotion, setPrefersReducedMotion] = React.useState(
-    typeof window !== "undefined"
-      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      : false
-  );
-
-  React.useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    const handleChange = (event: MediaQueryListEvent) => {
-      setPrefersReducedMotion(event.matches);
-    };
-
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, []);
-
-  return prefersReducedMotion;
+  return useMediaQuery("(prefers-reduced-motion: reduce)");
 }
 
 export function useKeyboardNavigation(): boolean {
