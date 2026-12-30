@@ -10,8 +10,7 @@ export type JobStatus =
   | 'cancelled'
   | 'delayed'
   | 'rework'
-  | 'buffer'
-  | 'packaging';
+  | 'buffer';
 
 export type UserRole = 'coordinator' | 'operator' | 'manager';
 
