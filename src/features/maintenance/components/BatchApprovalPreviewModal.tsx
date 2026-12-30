@@ -2,7 +2,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { AlertCircle, CheckCircle2, XCircle, Clock, Eye, FileSpreadsheet } from 'lucide-react';
+import { AlertCircle, CheckCircle2, XCircle, Clock, Eye, FileSpreadsheet, Download } from 'lucide-react';
 import { MaintenanceRecord } from '@/features/maintenance/hooks/types';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -94,7 +94,7 @@ export function BatchApprovalPreviewModal({
     const rows = validationResults.map((v) => [
       v.machine?.name || '',
       v.machine?.code || '',
-      v.completed_at ? new Date(v.completed_at).toLocaleDateString('pt-BR') : 'N/A',
+      v.completed_at ? new Date(v.completed_at).toLocaleDateString() : 'N/A',
       v.isValid ? 'Pronto' : 'Incompleto',
       v.issues.join('; ')
     ]);
@@ -130,7 +130,7 @@ export function BatchApprovalPreviewModal({
         </div>
 
         <div className="flex-1 overflow-auto py-4">
-          <Table caption="Pre-visualizacao das execucoes em lote">
+          <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Máquina</TableHead>
@@ -148,7 +148,7 @@ export function BatchApprovalPreviewModal({
                     <div className="text-[10px] text-muted-foreground">{v.machine?.code}</div>
                   </TableCell>
                   <TableCell className="text-sm">
-                    {v.completed_at ? new Date(v.completed_at).toLocaleDateString('pt-BR') : 'N/A'}
+                    {v.completed_at ? new Date(v.completed_at).toLocaleDateString() : 'N/A'}
                   </TableCell>
                   <TableCell>
                     {v.isValid ? (
@@ -170,7 +170,6 @@ export function BatchApprovalPreviewModal({
                       size="sm"
                       onClick={() => handleViewDetails(v.id)}
                       className="h-8 w-8 p-0"
-                      aria-label="Ver detalhes"
                     >
                       <Eye className="h-4 w-4" />
                     </Button>
