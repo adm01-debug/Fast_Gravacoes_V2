@@ -1,5 +1,6 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { encryptPushPayload } from "../_shared/webpushEncrypt.ts";
 
 interface PushNotificationRequest {
   user_id?: string;
@@ -89,16 +90,47 @@ async function sendWebPush(
     const encodedPayload = base64UrlEncode(JSON.stringify(claims));
     const unsignedToken = `${encodedHeader}.${encodedPayload}`;
 
-    // Import private key and sign
-    const privateKeyBuffer = Uint8Array.from(atob(vapidPrivateKey.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
-    
-    const cryptoKey = await crypto.subtle.importKey(
-      "pkcs8",
-      privateKeyBuffer,
-      { name: "ECDSA", namedCurve: "P-256" },
-      false,
-      ["sign"]
-    );
+    // Import private key and sign.
+    // The web-push generator emits the private key as a raw P-256 scalar
+    // (32 bytes, base64url) — NOT a DER PKCS#8 structure. Accept both formats:
+    // a 32-byte scalar (derive the JWK x/y from the matching public key) or a
+    // full PKCS#8 DER blob.
+    const privateKeyDecoded = atob(vapidPrivateKey.replace(/-/g, "+").replace(/_/g, "/"));
+    const privateKeyBuffer = Uint8Array.from(privateKeyDecoded, c => c.charCodeAt(0));
+
+    let cryptoKey: CryptoKey;
+    if (privateKeyBuffer.length === 32) {
+      // Raw P-256 scalar — build a JWK using the public key coordinates.
+      const publicKeyDecoded = atob(vapidPublicKey.replace(/-/g, "+").replace(/_/g, "/"));
+      const publicKeyRaw = Uint8Array.from(publicKeyDecoded, c => c.charCodeAt(0));
+      if (publicKeyRaw.length !== 65 || publicKeyRaw[0] !== 0x04) {
+        throw new Error("VAPID_PUBLIC_KEY must be an uncompressed P-256 point (65 bytes, 0x04 prefix)");
+      }
+      const jwk: JsonWebKey = {
+        kty: "EC",
+        crv: "P-256",
+        x: btoa(String.fromCharCode(...publicKeyRaw.subarray(1, 33)))
+          .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
+        y: btoa(String.fromCharCode(...publicKeyRaw.subarray(33, 65)))
+          .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
+        d: btoa(String.fromCharCode(...privateKeyBuffer)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
+      };
+      cryptoKey = await crypto.subtle.importKey(
+        "jwk",
+        jwk,
+        { name: "ECDSA", namedCurve: "P-256" },
+        false,
+        ["sign"]
+      );
+    } else {
+      cryptoKey = await crypto.subtle.importKey(
+        "pkcs8",
+        privateKeyBuffer,
+        { name: "ECDSA", namedCurve: "P-256" },
+        false,
+        ["sign"]
+      );
+    }
 
     const signature = await crypto.subtle.sign(
       { name: "ECDSA", hash: { name: "SHA-256" } },
@@ -124,7 +156,7 @@ async function sendWebPush(
         "TTL": "86400",
         "Authorization": `vapid t=${token}, k=${vapidPublicKey}`,
       },
-      body: new TextEncoder().encode(payload),
+      body: await encryptPushPayload(subscription, payload),
     });
 
     if (response.status === 201 || response.status === 200) {
@@ -247,6 +279,37 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     console.log("Sending push notification:", { user_id, title, broadcast });
 
+    // Sem as chaves VAPID nao existe provedor de envio: o caminho de reserva
+    // apenas logava "would send" e incrementava o contador de sucesso, gravando
+    // a notificacao como "sent" sem que nada tivesse saido (etapa 129 do plano
+    // de QA). Canal sem provedor configurado nao e falha de entrega: registra o
+    // estado proprio `provider_not_configured` (mesmo padrao da etapa 016 em
+    // tpm-notifications; `push_notifications.status` e `text` livre, sem CHECK)
+    // com o motivo em `error_message`, e devolve erro de configuracao antes de
+    // buscar as inscricoes.
+    if (!vapidPublicKey || !vapidPrivateKey) {
+      const motivo = "Envio de push nao configurado: VAPID_PUBLIC_KEY e/ou VAPID_PRIVATE_KEY ausentes";
+      console.error(motivo);
+      const { error: registroError } = await supabase
+        .from("push_notifications")
+        .insert({
+          user_id: broadcast ? null : user_id,
+          title,
+          body,
+          icon,
+          data,
+          status: "provider_not_configured",
+          error_message: motivo,
+        });
+      if (registroError) {
+        console.error("Falha ao registrar notificacao sem provedor:", registroError.message);
+      }
+      return new Response(
+        JSON.stringify({ error: motivo, sent: 0, vapid_configured: false }),
+        { status: 503, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+      );
+    }
+
     // Fetch subscriptions
     let subscriptionsQuery = supabase.from("push_subscriptions").select("*");
 
@@ -312,10 +375,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
             expiredEndpoints.push(sub.endpoint);
           }
           // result === "failed": transient/config error — keep the subscription.
-        } else {
-          // Fallback: log that push would be sent (VAPID not configured)
-          console.log(`[VAPID not configured] Would send to: ${sub.endpoint.substring(0, 50)}...`);
-          successCount++;
         }
       } catch (error) {
         console.error(`Error sending to ${sub.endpoint}:`, error);
