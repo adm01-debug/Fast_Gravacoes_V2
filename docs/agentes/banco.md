@@ -33,8 +33,7 @@ qualquer operação** (`supabase/ENVIRONMENTS.md:24-25`).
 
 ## Estado real ≠ histórico do repo
 
-**Migration no repo é histórico, não estado.** São 243 arquivos em `supabase/migrations/`, parte deles
-gerada pelo Lovable, e o banco também foi construído por outros canais (SQL Editor) — o arquivo existir
+**Migration no repo é histórico, não estado.** São 453 arquivos em `supabase/migrations/` (contagem de 2026-12-23), parte delesgerada pelo Lovable, e o banco também foi construído por outros canais (SQL Editor) — o arquivo existir
 não prova que o objeto existe.
 
 O estado real está na branch gerada **`contexto`**, em `docs/contexto/supabase/` (snapshot de catálogo:
@@ -49,22 +48,21 @@ git show origin/contexto:docs/contexto/supabase/lints.md   # antes de mexer em R
 ```
 
 Produtor: `scripts/supabase_snapshot/snapshot.py`, sessão `default_transaction_read_only = on`, no job
-`banco` do `.github/workflows/contexto.yml` (push em `main` + a cada 10 min). Frescor e coleta parcial:
+`banco` do `.github/workflows/contexto.yml` (push em `main` + a cada 30 min, cron `3,33 * * * *`). Frescor e coleta parcial:
 `manifest.json` e `errors.md` da própria pasta. Detalhes: `scripts/supabase_snapshot/README.md`,
 `docs/agentes/contexto.md`. Neste repo o snapshot **não** gera `schema.sql` nem `types.ts`.
 
 ## RLS
 
-1. **Meça no banco, não no grep.** `grep` em `supabase/migrations/` mede histórico: 170 ocorrências de
-   `USING true` por grep contra 4 policies realmente permissivas em 326 policies ativas / 137 tabelas
-   (`docs/estado/rls-inventario.md:3-11`, consulta de 2026-09-24 — reconfira no snapshot).
-2. **Padrão de autorização de fato**: função `SECURITY DEFINER`, `STABLE`, `SET search_path = public`,
+1. **Meça no banco, não no grep.** `grep` em `supabase/migrations/` mede histórico: uma ocorrência de
+   `USING true` no arquivo não diz se a policy está ativa hoje. O número de policies e tabelas vem do
+   snapshot da branch `contexto` (`docs/contexto/supabase/`), não deste documento.2. **Padrão de autorização de fato**: função `SECURITY DEFINER`, `STABLE`, `SET search_path = public`,
    lendo `public.user_roles`. As funções reais mais usadas são `public.has_role(_user_id uuid, _role
    app_role)` e `public.has_any_active_role()`; `get_user_role(_user_id uuid)` aparece menos.
    `is_admin`/`has_permission` **não existem** nas migrations. Papéis: enum `public.app_role`
    (`coordinator`, `operator`, `manager`, + `admin`).
 3. **Tabela ou coluna nova precisa de RLS** e de policy por operação. SELECT combina por `OR`: uma policy
-   `true` anula as restritas da mesma tabela (`rls-inventario.md:18,48-50`).
+   `true` anula as restritas da mesma tabela (`docs/estado/rls-inventario.md`, "Efeito do `OR`").
 4. **Grant é parte da policy.** Padrão recente: `REVOKE EXECUTE … FROM public, anon, authenticated` +
    `GRANT … TO service_role`; as policies chamam o helper via `SECURITY DEFINER`.
 5. `public.exec_sql(text)` é infraestrutura em uso (gateway MCP) com `EXECUTE` só para `postgres` e
@@ -72,15 +70,21 @@ Produtor: `scripts/supabase_snapshot/snapshot.py`, sessão `default_transaction_
 6. Não confie em `test_rls_policies()` como cobertura: só checa GRANT de tabela, não a policy
    (`scripts/rls-regression.mjs:14-24`). O gate real de CI é um teste negativo único
    (`node scripts/rls-regression.mjs`: INSERT em nome de outro usuário precisa falhar com 42501).
+7. Exceção à regra 3: `app_private.runtime_config` (URL das functions, segredo de cron e service_role)
+   fica **sem RLS**. O schema `app_private` não está entre os expostos pela API (`public`,
+   `graphql_public`) e a tabela não dá grant a `anon`/`authenticated`/`service_role` (`REVOKE ALL` em
+   `supabase/migrations/20261008160000_runtime_config_edge_auth.sql`). Quem lê é função
+   `SECURITY DEFINER` e cron do banco. Não conceda grant nela nem exponha o schema sem antes ligar RLS.
 
 ## Regras de migration
 
 1. Nome: `<timestamp 14 dígitos>_<slug>.sql` em `supabase/migrations/`. SQL fora de `migrations/`
-   (`supabase/fix_*.sql`, `seed.sql`, …) **não** é aplicado por ninguém — não conte com ele.
+   (`supabase/fix_*.sql`, `seed.sql`, …) **não** é aplicado por ninguém — não conte com ele. Os arquivos
+   antigos `<14 dígitos>_<uuid>.sql` (gerados pelo Lovable) **ficam como estão**: a versão já aplicada é
+   o prefixo numérico e o histórico é forward-only, então não renomeie; migration nova usa `<slug>`.
 2. Fluxo único: arquivo na branch → PR → merge em `main` → `deploy.yml` roda
-   `supabase db push --project-ref … --yes` (`deploy.yml:170`) e só depois `supabase functions deploy`
-   (`:221`). Nunca aplique DDL de branch aberta nem pelo painel.
-3. DDL/migration em produção = **PR aberta e chame o dono** (item 8 do Fluxo Git, em `AGENTS.md`). Não
+   `supabase db push --project-ref … --yes` (passo "Aplicar migrations" em `deploy.yml:190`) e só depois
+   `supabase functions deploy` (`deploy.yml:247`). Nunca aplique DDL de branch aberta nem pelo painel.3. DDL/migration em produção = **PR aberta e chame o dono** (item 8 do Fluxo Git, em `AGENTS.md`). Não
    mergeie sozinho.
 4. **Forward-only**: nunca edite migration já aplicada; rollback é migration nova que desfaz. Nunca
    `db reset` em produção (`docs/operacoes/RUNBOOK.md:53-56`).
