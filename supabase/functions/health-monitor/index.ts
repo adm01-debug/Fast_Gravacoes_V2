@@ -4,7 +4,7 @@
 //
 // Schedule via pg_cron every 5 minutes. Secure via CRON_SECRET header.
 
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId } from "../_shared/logger.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
@@ -69,9 +69,9 @@ Deno.serve(async (req) => {
   const supabase = createClient(supabaseUrl, serviceRoleKey);
 
   // Poll internal health-check
-  let health: HealthResponse | null;
+  let health: HealthResponse | null = null;
   const startedAt = Date.now();
-  let latencyMs: number;
+  let latencyMs = 0;
   try {
     const res = await fetch(`${supabaseUrl}/functions/v1/health-check`, {
       headers: { Authorization: `Bearer ${serviceRoleKey}` },
