@@ -6,14 +6,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useOperatorDashboardData } from '@/hooks/useOperatorDashboardData';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { useUpdateJobStatus, DbJob } from '@/hooks/useJobs';
 import { notifyStatusChange } from '@/hooks/useNotifications';
 import { useOfflineSync } from '@/hooks/useOfflineSync';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { ProductionRegistrationModal } from '@/components/operator/ProductionRegistrationModal';
-import { ProductionTimer } from '@/components/operator/ProductionTimer';
-import { PreProductionChecklist } from '@/components/operator/PreProductionChecklist';
 import { OfflineSyncIndicator } from '@/components/offline/OfflineSyncIndicator';
 import { MobilePullToRefresh } from '@/components/mobile/PullToRefresh';
 import { SwipeActions, SwipeActionPresets } from '@/components/mobile/SwipeActions';
@@ -41,16 +39,15 @@ export default function OperatorView() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [productionJob, setProductionJob] = useState<DbJob | null>(null);
   const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
-  const [checklistJobId, setChecklistJobId] = useState<string | null>(null);
 
-  const { jobs, techniques, machines, isLoading, getTechniqueById, getMachineById, refetchAll } = useOperatorDashboardData();
+  const { jobs, techniques, machines, isLoading, getTechniqueById, getMachineById, refetchAll } = useSchedulingData();
   const updateStatus = useUpdateJobStatus();
   const { isOnline, cacheData, getCachedJobs, getCachedMachines } = useOfflineSync();
 
   // Cache data on mount for offline use
   useEffect(() => {
     cacheData();
-  }, [cacheData]);
+  }, []);
 
   const filteredJobs = useMemo(() => {
     if (!jobs) return [];
@@ -67,19 +64,11 @@ export default function OperatorView() {
   }, [jobs, selectedMachine]);
 
   const handleStartProduction = async (job: DbJob) => {
-    // Show checklist first
-    setChecklistJobId(job.id);
-  };
-
-  const handleChecklistComplete = async (jobId: string) => {
-    setChecklistJobId(null);
-    const job = jobs?.find(j => j.id === jobId);
-    if (!job) return;
     try {
       await updateStatus.mutateAsync({ jobId: job.id, status: 'production' });
       notifyStatusChange(job.client, job.status, 'production');
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error starting production:', error);
+      console.error('Error starting production:', error);
     }
   };
 
@@ -88,7 +77,7 @@ export default function OperatorView() {
       await updateStatus.mutateAsync({ jobId: job.id, status: 'paused' });
       notifyStatusChange(job.client, job.status, 'paused');
     } catch (error) {
-      if (import.meta.env.DEV) console.error('Error pausing production:', error);
+      console.error('Error pausing production:', error);
     }
   };
 
@@ -239,9 +228,6 @@ export default function OperatorView() {
                         </div>
                       </div>
 
-                      {/* Production Timer */}
-                      <ProductionTimer job={job} />
-
                       <div className="flex gap-2 pt-2" onClick={e => e.stopPropagation()}>
                         <Button 
                           variant="outline" 
@@ -311,17 +297,6 @@ export default function OperatorView() {
                 );
               })}
             </div>
-          </div>
-        )}
-
-        {/* Pre-Production Checklist (when starting a job) */}
-        {checklistJobId && (
-          <div className="space-y-3">
-            <PreProductionChecklist
-              jobId={checklistJobId}
-              onComplete={() => handleChecklistComplete(checklistJobId)}
-              onSkip={() => handleChecklistComplete(checklistJobId)}
-            />
           </div>
         )}
 
