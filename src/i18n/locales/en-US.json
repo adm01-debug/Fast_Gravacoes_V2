@@ -74,9 +74,7 @@
     "close": "Close",
     "finish": "Finish",
     "skip": "Skip",
-    "average": "average",
-    "languageCoverageNote": "Brazilian Portuguese is the official language. English and Spanish are partially covered: some screens stay in Portuguese.",
-    "backToPreviousPage": "Go back to the previous page"
+    "average": "average"
   },
   "intelligence": {
     "title": "Intelligence"
@@ -158,7 +156,6 @@
       "high": "High",
       "urgent": "Urgent"
     },
-    "statusUpdated": "Status updated to {{status}}",
     "statuses": {
       "queue": "Queue",
       "ready": "Ready",
@@ -166,11 +163,7 @@
       "production": "In Production",
       "paused": "Paused",
       "finished": "Finished",
-      "cancelled": "Cancelled",
-      "delayed": "Delayed",
-      "rework": "Rework",
-      "buffer": "Buffer",
-      "packaging": "Packaging"
+      "cancelled": "Cancelled"
     },
     "lostPieces": "Lost Pieces",
     "producedQuantity": "Produced Quantity",
@@ -188,8 +181,7 @@
     "deleteConfirmation": "Are you sure you want to delete job {{order}}? This action cannot be undone.",
     "detailsFor": "Details for job {{order}}",
     "instructions": "Instructions",
-    "noJobsFound": "No jobs found",
-    "viewDetailsAndManage": "View details and manage"
+    "noJobsFound": "No jobs found"
   },
   "operators": {
     "title": "Operators",
@@ -348,6 +340,7 @@
       "system": "System"
     },
     "integrations": "Integrations",
+    "bitrix24": "Bitrix24",
     "connected": "Connected",
     "disconnected": "Disconnected",
     "sync": "Sync",
@@ -383,9 +376,6 @@
     "newShipment": "New Shipment",
     "editShipment": "Edit Shipment",
     "shipmentDetails": "Shipment Details",
-    "freightCost": "Freight Cost",
-    "insuranceCost": "Insurance Cost",
-    "taxCost": "Tax Cost",
     "trackingCode": "Tracking Code",
     "provider": "Carrier",
     "destination": "Destination",
