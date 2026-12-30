@@ -6,12 +6,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { 
-  Search, 
-  Package, 
-  Truck, 
-  CheckCircle2, 
-  Clock, 
+import {
+  Search,
+  Package,
+  Truck,
+  CheckCircle2,
+  Clock,
   AlertTriangle,
   ArrowRight,
   ShieldCheck,
@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
+import { parseDateOnly } from '@/lib/dateUtils';
 import { ProductionPhotos } from '@/components/production/ProductionPhotos';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -38,14 +39,19 @@ export default function PublicTrackingPage() {
     e?.preventDefault();
     if (!query) return;
 
+    // Sanitize: only allow alphanumeric, hyphens, dots, and slashes (valid for order numbers and UUIDs)
+    const safeQuery = query.trim().replace(/[^a-zA-Z0-9\-./]/g, '');
+    if (!safeQuery) return;
+
     setLoading(true);
     setError(null);
     setJob(null);
 
     try {
-      const { data, error: supabaseError } = await supabase
-        .from('jobs')
-        .select(`
+      // Use separate parameterized queries instead of embedding user input in filter string
+      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(safeQuery);
+
+      const selectClause = `
           *,
           shipment:shipments(
             tracking_code,
@@ -54,12 +60,27 @@ export default function PublicTrackingPage() {
             actual_delivery,
             provider:shipping_providers(name)
           )
-        `)
-        .or(`order_number.eq.${query},id.eq.${query}`)
-        .maybeSingle();
+        `;
+
+      let data = null;
+      let supabaseError = null;
+
+      if (isUUID) {
+        ({ data, error: supabaseError } = await supabase
+          .from('jobs')
+          .select(selectClause)
+          .eq('id', safeQuery)
+          .maybeSingle());
+      } else {
+        ({ data, error: supabaseError } = await supabase
+          .from('jobs')
+          .select(selectClause)
+          .eq('order_number', safeQuery)
+          .maybeSingle());
+      }
 
       if (supabaseError) throw supabaseError;
-      
+
       if (!data) {
         setError(t('tracking.orderNotFound'));
       } else {
@@ -67,7 +88,7 @@ export default function PublicTrackingPage() {
       }
     } catch (err: any) {
       setError(t('tracking.errorFetching'));
-      console.error(err);
+
     } finally {
       setLoading(false);
     }
@@ -125,8 +146,8 @@ export default function PublicTrackingPage() {
             <div className="relative flex p-1.5 bg-card border-2 border-border/50 rounded-2xl shadow-xl backdrop-blur-xl">
               <div className="flex-1 relative">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input 
-                  placeholder={t('tracking.placeholder')} 
+                <Input
+                  placeholder={t('tracking.placeholder')}
                   className="w-full bg-transparent border-none shadow-none focus-visible:ring-0 pl-12 h-12 text-lg font-medium"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -182,18 +203,18 @@ export default function PublicTrackingPage() {
                 {/* Visual Stepper */}
                 <div className="relative flex justify-between items-center px-4 max-w-md mx-auto">
                   <div className="absolute top-1/2 left-0 right-0 h-1 bg-muted -translate-y-1/2 z-0" />
-                  <div className={cn("absolute top-1/2 left-0 h-1 bg-primary -translate-y-1/2 z-0 transition-all duration-1000", 
-                    job.status === 'finished' ? 'w-full' : 
-                    job.status === 'production' ? 'w-2/3' : 
+                  <div className={cn("absolute top-1/2 left-0 h-1 bg-primary -translate-y-1/2 z-0 transition-all duration-1000",
+                    job.status === 'finished' ? 'w-full' :
+                    job.status === 'production' ? 'w-2/3' :
                     job.status === 'ready' ? 'w-1/3' : 'w-0'
                   )} />
-                  
+
                   {[
                     { key: 'received', icon: Clock, label: t('tracking.steps.received') },
                     { key: 'production', icon: Truck, label: t('tracking.steps.production') },
                     { key: 'finished', icon: CheckCircle2, label: t('tracking.steps.finished') }
                   ].map((step, index) => {
-                    const isCompleted = (step.key === 'received') || 
+                    const isCompleted = (step.key === 'received') ||
                                        (step.key === 'production' && ['production', 'finished'].includes(job.status)) ||
                                        (step.key === 'finished' && job.status === 'finished');
                     const Icon = step.icon;
@@ -230,13 +251,13 @@ export default function PublicTrackingPage() {
                       </div>
                     </div>
                   </div>
-                  
+
                   <div className="space-y-4">
                     <div className="space-y-1">
                       <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{t('tracking.deliveryForecast')}</p>
                       <div className="flex items-center gap-2 text-lg font-bold">
                         <Calendar className="h-5 w-5 text-primary/70" />
-                        {job.scheduled_date ? format(new Date(job.scheduled_date), "dd 'de' MMMM", { locale: dateLocale }) : t('common.none')}
+                        {job.scheduled_date ? format(parseDateOnly(job.scheduled_date)!, "dd 'de' MMMM", { locale: dateLocale }) : t('common.none')}
                       </div>
                     </div>
                     {job.shipment && (
@@ -254,8 +275,8 @@ export default function PublicTrackingPage() {
                 {/* Production Photos Evidence */}
                 {job.production_photos && job.production_photos.length > 0 && (
                   <div className="pt-8 border-t border-border/50">
-                    <ProductionPhotos 
-                      photos={job.production_photos} 
+                    <ProductionPhotos
+                      photos={job.production_photos}
                       className="border-none bg-transparent p-0"
                       emptyMessage={t('tracking.productionEvidence') + ' ' + t('common.none')}
                     />
