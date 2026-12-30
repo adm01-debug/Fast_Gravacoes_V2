@@ -40,7 +40,6 @@ import { useSmartBack } from '@/hooks/use-smart-back';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
 import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
-import { GlobalSearchBar } from '@/components/navigation/GlobalSearchBar';
 import { trackNavBack } from '@/lib/navTelemetry';
 
 
@@ -239,9 +238,6 @@ export function MainLayout({ children }: MainLayoutProps) {
               </div>
 
               <div className="hidden sm:flex items-center gap-4">
-                <Suspense fallback={null}>
-                  <GlobalSearchBar />
-                </Suspense>
                 <div className="flex items-center gap-2 text-xs font-medium text-foreground/70 bg-muted/30 px-3 py-1.5 rounded-full border border-border/40 shadow-inner">
                   <span className="relative flex h-2 w-2" aria-hidden="true">
                     <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
