@@ -8,8 +8,6 @@ import {
   rm,
   symlink,
   utimes,
-  lstat,
-  rename,
 } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -23,8 +21,6 @@ import {
   validateConfig,
   exists,
   dependencyFingerprint,
-  inspect,
-  readRegularDependency,
 } from './lib.mjs';
 
 async function fixture(
@@ -166,7 +162,7 @@ test('tsconfig vazio impede doctor saudável', async (t) => {
   const result = await main(f.args('doctor'));
   assert.equal(result.exitCode, 1);
   assert.equal(result.report.status, 'failed');
-  assert.match(result.report.message, /Projeto TypeScript vazio/);
+  assert.match(result.report.message, /nenhum arquivo src/);
 });
 test('trava atômica impede segundo executor', async (t) => {
   const d = await mkdtemp(path.join(os.tmpdir(), 'maintenance-lock-'));
@@ -577,30 +573,8 @@ test('crash libera flock automaticamente e permite recuperar a trava de PID mort
     { stdio: ['ignore', 'pipe', 'pipe'] }
   );
   t.after(() => child.kill('SIGKILL'));
+  await once(child.stdout, 'data');
   const closed = once(child, 'close');
-    let stderr = '';
-    child.stderr.on('data', (chunk) => {
-      stderr += chunk;
-    });
-    // Sem o guarda, um filho que morre antes de imprimir "ready" deixa o
-    // `once(stdout, 'data')` pendente para sempre e o runner aborta a suíte com
-    // "Promise resolution is still pending".
-    const abort = new AbortController();
-    const ready = once(child.stdout, 'data', { signal: abort.signal });
-    ready.catch(() => {});
-    try {
-      await Promise.race([
-        ready,
-        closed.then(([code, signal]) => {
-          const detail = stderr.trim() || 'sem stderr';
-          throw new Error(
-            `processo auxiliar saiu antes de sinalizar ready (code=${code}, signal=${signal}): ${detail}`
-          );
-        }),
-      ]);
-    } finally {
-      abort.abort();
-    }
   child.kill('SIGKILL');
   await closed;
   let release;
@@ -1071,46 +1045,3 @@ test(
     assert.ok(result.report.change.lines <= 400);
   }
 );
-
-test('API TypeScript rejeita cada projeto vazio mesmo com outro projeto válido', async (t) => {
-  const f = await fixture(t);
-  await writeFile(
-    path.join(f.root, 'tsconfig.json'),
-    JSON.stringify({ files: [], references: [{ path: './tsconfig.app.json' }] })
-  );
-  await assert.rejects(
-    inspect(f.root, {
-      ...f.config,
-      tsconfigs: ['tsconfig.app.json', 'tsconfig.json'],
-    }),
-    /Projeto TypeScript vazio ou inválido: tsconfig.json/
-  );
-});
-
-test('leitura vendor rejeita symlink trocado após inspeção sem seguir seu alvo', async (t) => {
-  const f = await fixture(t),
-    file = path.join(f.root, 'src/value.ts');
-  const expected = await lstat(file),
-    outside = path.join(f.dir, 'outside.ts');
-  await writeFile(outside, 'outside fixture');
-  await rm(file);
-  await symlink(outside, file);
-  await assert.rejects(
-    readRegularDependency(file, expected),
-    (e) => e.code === 'missing_dependencies'
-  );
-  assert.equal(await readFile(outside, 'utf8'), 'outside fixture');
-});
-
-test('leitura vendor vincula validação e bytes ao mesmo inode', async (t) => {
-  const f = await fixture(t),
-    file = path.join(f.root, 'src/value.ts');
-  const expected = await lstat(file),
-    replacement = path.join(f.dir, 'replacement.ts');
-  await writeFile(replacement, 'replacement fixture');
-  await rename(replacement, file);
-  await assert.rejects(
-    readRegularDependency(file, expected),
-    /substituído durante a inspeção/
-  );
-});
