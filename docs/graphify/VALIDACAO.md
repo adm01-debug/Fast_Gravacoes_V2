@@ -2,6 +2,30 @@
 
 ## Revalidação 22/12/2026 (Graphify 0.9.115)
 
+> **Estado em 22/12/2026 (revalidado).** Este documento descreve duas execuções:
+> a validação local de **05/10/2026** (Graphify 0.9.48) e a adoção da **0.9.115**
+> em 23/11/2026. O que mudou desde então e foi reconferido agora:
+>
+> - O workflow `graphify.yml` continua **verde** no CI nos commits atuais da `main`
+>   e dos PRs abertos (runs de 22/12/2026 sobre o HEAD `7853ba3c57`; conferido com
+>   `gh run list --workflow graphify.yml`).
+> - Os 15 comandos `graph:*` e os testes `graph:test` estão no `package.json`;
+>   o ratchet segue em modo `report` (não bloqueia merge) — decisão pendente de
+>   revisão da `graphify-baseline.json`, igual ao registrado em 23/11/2026.
+> - **Hooks automáticos**: existem os comandos `npm run automation:install-hooks`
+>   e `automation:uninstall-hooks` (`scripts/automation.mjs`), independentes do
+>   Graphify. O Graphify **não** tem hook pós-commit ligado por padrão; a etapa 50 do
+>   plano oferece "hook pós-commit **ou** watcher" como escolha, e a escolha feita é
+>   o build no CI (`graphify.yml`), não um hook local.
+> - O job `graph` **não** está exigido nas regras de branch protection — segue
+>   rodando em regime advisory, como já registrado abaixo. Isso depende de
+>   configuração do GitHub (fora do repositório).
+>
+> As medições numéricas abaixo (nós, relações, fontes) são da data de cada execução
+> e envelhecem com o código; para o estado atual use `npm run graph:build` e
+> `manifest.json`/`health.json`.
+
+
 Execução local sobre `main`, HEAD `ab46d953c0` (worktree limpo,
 `manifest.dirty=false`), com o venv do pin atual instalado via
 `node scripts/graphify.mjs install` (Python 3.11.16, Graphify 0.9.115).
@@ -178,7 +202,9 @@ respostas citadas e comparação humana com/sem grafo para medir utilidade real.
 - Revisão independente do dataset de perguntas e homologação por outro desenvolvedor (etapas 26, 45, 48).
 - Extração semântica de documentação e rastreamento completo dos requisitos do plano mestre.
 - Resolução completa de aliases/calls dinâmicas, contratos UI/API/DB e estado final de RLS.
-- Hooks automáticos, watcher, MCP e visualizações de jornada com navegação revisada.
+- Watcher, MCP e visualizações de jornada com navegação revisada. (Hooks automáticos não são
+  lacuna: a automação local tem `npm run automation:install-hooks`, e o Graphify adota o CI em vez
+  de hook pós-commit — ver nota no topo.)
 - Suporte verificado fora de Linux (esta validação é Linux/Python 3.12; a anterior era Python 3.11).
 
 Nenhuma alteração no banco, deployment, permissões de produção ou bundle React
