@@ -1,1 +1,0 @@
-{"nodes": [{"id": "$graphify-root$_supabase_migrations_20260723113901_303ec06d_ae1a_4325_8ffd_e69b5d92f82d_sql", "label": "20260723113901_303ec06d-ae1a-4325-8ffd-e69b5d92f82d.sql", "file_type": "code", "source_file": "supabase/migrations/20260723113901_303ec06d-ae1a-4325-8ffd-e69b5d92f82d.sql", "source_location": null}], "edges": []}
