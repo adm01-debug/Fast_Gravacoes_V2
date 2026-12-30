@@ -8,18 +8,17 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Bell, Wrench, Brain, Calendar, Search, Filter, RefreshCw, Wifi, WifiOff, Trash2, CheckCircle2 } from 'lucide-react';
+import { Bell, Wrench, Brain, Calendar, Search, Filter, RefreshCw, Wifi, WifiOff } from 'lucide-react';
 import { format, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { useDailySummaryNotifications } from '@/features/notifications';
-import { usePushNotifications } from '@/features/notifications';
-import { useNotificationSounds } from '@/features/notifications';
-import { useNotifications } from '@/features/notifications';
+import { useDailySummaryNotifications } from '@/hooks/useDailySummaryNotifications';
+import { usePushNotifications } from '@/hooks/usePushNotifications';
+import { useNotificationSounds } from '@/hooks/useNotificationSounds';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { NotificationStatsCards } from '@/features/notifications/components/NotificationStatsCards';
-import { NotificationsList } from '@/features/notifications/components/NotificationsList';
+import { NotificationStatsCards } from '@/components/notifications/NotificationStatsCards';
+import { NotificationsList } from '@/components/notifications/NotificationsList';
 
 interface MaintenanceAlert {
   id: string; alert_type: string; message: string; is_resolved: boolean; is_read: boolean;
@@ -56,7 +55,6 @@ const NotificationsPage = () => {
   const { permission, requestPermission } = usePushNotifications();
   const { manualRefresh, isLoading: isSummaryLoading } = useDailySummaryNotifications();
   const { playSound, isEnabled: isSoundEnabled } = useNotificationSounds();
-  const { markAllAsRead } = useNotifications();
 
   const handleNewNotification = useCallback((type: 'maintenance' | 'prediction' | 'summary') => {
     setNewNotificationsCount(prev => prev + 1);
@@ -79,17 +77,17 @@ const NotificationsPage = () => {
 
   const { data: maintenanceAlerts, isLoading: isLoadingAlerts, refetch: refetchAlerts } = useQuery({
     queryKey: ['maintenance-alerts-history', dateRange],
-    queryFn: async () => { const { data, error } = await supabase.from('maintenance_alerts').select('*, machines(name, code)').gte('created_at', subDays(new Date(), parseInt(dateRange, 10)).toISOString()).order('created_at', { ascending: false }).limit(100); if (error) throw error; return data as MaintenanceAlert[]; },
+    queryFn: async () => { const { data, error } = await supabase.from('maintenance_alerts').select('*, machines(name, code)').gte('created_at', subDays(new Date(), parseInt(dateRange)).toISOString()).order('created_at', { ascending: false }).limit(100); if (error) throw error; return data as MaintenanceAlert[]; },
   });
 
   const { data: predictions, isLoading: isLoadingPredictions, refetch: refetchPredictions } = useQuery({
     queryKey: ['ml-predictions-history', dateRange],
-    queryFn: async () => { const { data, error } = await supabase.from('machine_predictions').select('*, machines(name, code)').gte('created_at', subDays(new Date(), parseInt(dateRange, 10)).toISOString()).order('created_at', { ascending: false }).limit(100); if (error) throw error; return data as MachinePrediction[]; },
+    queryFn: async () => { const { data, error } = await supabase.from('machine_predictions').select('*, machines(name, code)').gte('created_at', subDays(new Date(), parseInt(dateRange)).toISOString()).order('created_at', { ascending: false }).limit(100); if (error) throw error; return data as MachinePrediction[]; },
   });
 
   const { data: summaries, isLoading: isLoadingSummaries, refetch: refetchSummaries } = useQuery({
     queryKey: ['daily-summaries-history', dateRange],
-    queryFn: async () => { const { data, error } = await supabase.from('daily_summaries').select('*').gte('created_at', subDays(new Date(), parseInt(dateRange, 10)).toISOString()).order('created_at', { ascending: false }).limit(30); if (error) throw error; return data as DailySummaryRecord[]; },
+    queryFn: async () => { const { data, error } = await supabase.from('daily_summaries').select('*').gte('created_at', subDays(new Date(), parseInt(dateRange)).toISOString()).order('created_at', { ascending: false }).limit(30); if (error) throw error; return data as DailySummaryRecord[]; },
   });
 
   const notifications = useMemo((): NotificationItem[] => {
@@ -128,12 +126,9 @@ const NotificationsPage = () => {
               {newNotificationsCount > 0 && <Badge variant="destructive" className="animate-pulse">{newNotificationsCount} nova{newNotificationsCount > 1 ? 's' : ''}</Badge>}
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={() => markAllAsRead()} className="gap-2">
-              <CheckCircle2 className="h-4 w-4" /> Marcar lidas
-            </Button>
-            {permission !== 'granted' && <Button variant="outline" size="sm" onClick={requestPermission} className="gap-2"><Bell className="h-4 w-4" />Ativar Push</Button>}
-            <Button variant="outline" size="sm" onClick={() => { setNewNotificationsCount(0); handleRefreshAll(); }} disabled={isLoading || isSummaryLoading} className="gap-2">
+          <div className="flex gap-2">
+            {permission !== 'granted' && <Button variant="outline" onClick={requestPermission} className="gap-2"><Bell className="h-4 w-4" />Ativar Push</Button>}
+            <Button variant="outline" onClick={() => { setNewNotificationsCount(0); handleRefreshAll(); }} disabled={isLoading || isSummaryLoading} className="gap-2">
               <RefreshCw className={cn("h-4 w-4", (isLoading || isSummaryLoading) && "animate-spin")} />Atualizar
             </Button>
           </div>
