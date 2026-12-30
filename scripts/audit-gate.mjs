@@ -10,7 +10,9 @@
 import { spawnSync } from 'node:child_process';
 
 // ── Allowlist (pacote → justificativa) ────────────────────────────────────────
-// Cada entrada PRECISA ter: por que é seguro hoje + como/quando será removida.
+// Cada entrada PRECISA ter: por que é seguro hoje + como/quando será removida,
+// além de dono e prazo de revisão (`owner`, `reviewBy`) — exceção sem prazo vira
+// dívida permanente e ninguém lembra de olhar de novo.
 // Exceções são escopadas por advisory: um pacote listado aqui só é
 // tolerado se TODOS os `via` do npm audit forem (a) um advisory já
 // conhecido (GHSA abaixo) ou (b) outro pacote também isento —
@@ -46,6 +48,8 @@ const ALLOWED_PACKAGES = new Map([
       reason:
         'DoS por padrão aninhado afeta só build/dev (via tailwind/micromatch); sem release corrigida; input de glob é config própria. Remoção: migração tailwindcss v4.',
       advisories: new Set([BRACES_ADVISORY]),
+      owner: 'claude',
+      reviewBy: '2027-06-30',
     },
   ],
   [
@@ -54,6 +58,8 @@ const ALLOWED_PACKAGES = new Map([
       reason:
         'Idem braces: vuln transitiva via braces, só build/dev. Remoção: migração tailwindcss v4.',
       advisories: new Set([BRACES_ADVISORY]),
+      owner: 'claude',
+      reviewBy: '2027-06-30',
     },
   ],
   [
@@ -62,6 +68,8 @@ const ALLOWED_PACKAGES = new Map([
       reason:
         'Idem braces: vuln transitiva via micromatch→braces, só build/dev. Remoção: migração tailwindcss v4.',
       advisories: new Set([BRACES_ADVISORY]),
+      owner: 'claude',
+      reviewBy: '2027-06-30',
     },
   ],
   [
@@ -70,6 +78,8 @@ const ALLOWED_PACKAGES = new Map([
       reason:
         'Idem braces: vuln transitiva via braces no watcher de build/dev. Remoção: migração tailwindcss v4.',
       advisories: new Set([BRACES_ADVISORY]),
+      owner: 'claude',
+      reviewBy: '2027-06-30',
     },
   ],
   [
@@ -78,6 +88,8 @@ const ALLOWED_PACKAGES = new Map([
       reason:
         'Raiz da cadeia braces em build-time; sem patch na linha 3.x e a v4 é migração breaking de config/plugins. Remoção: migração tailwindcss v4.',
       advisories: new Set([BRACES_ADVISORY]),
+      owner: 'claude',
+      reviewBy: '2027-06-30',
     },
   ],
   [
@@ -86,6 +98,8 @@ const ALLOWED_PACKAGES = new Map([
       reason:
         'Reusa a cadeia tailwind→braces; só roda em mode=development (vite.config.ts). Remoção: desligar o tagger quando o tooling Lovable for desativado.',
       advisories: new Set([BRACES_ADVISORY]),
+      owner: 'claude',
+      reviewBy: '2027-06-30',
     },
   ],
   // picomatch (GHSA-fc5q-39xc-vjpf: ReDoS por extglob repetido): NÃO existe
@@ -101,6 +115,8 @@ const ALLOWED_PACKAGES = new Map([
       reason:
         'ReDoS sem release corrigida upstream (range `*`); alcançado só por tooling de build/dev com globs das nossas configs. Remoção: quando houver release corrigida de picomatch.',
       advisories: new Set([PICOMATCH_ADVISORY]),
+      owner: 'claude',
+      reviewBy: '2027-06-30',
     },
   ],
 ]);
@@ -134,7 +150,32 @@ for (const pkg of [
     reason:
       'Sem advisory high/critical próprio — herda a vuln do picomatch, já isento acima; é tooling de build/dev, fora do bundle de produção.',
     advisories: new Set(),
+    owner: 'claude',
+    reviewBy: '2027-06-30',
   });
+}
+
+// Exceção precisa de dono e prazo. Sem isso ela nunca é revisitada e o gate
+// passa a esconder a vulnerabilidade em vez de gerenciá-la.
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const semMeta = [...ALLOWED_PACKAGES.entries()].filter(
+  ([, e]) => !e.owner || !ISO.test(String(e.reviewBy ?? '')),
+);
+if (semMeta.length > 0) {
+  console.error(
+    `\n# Audit gate: ${semMeta.length} exceção(ões) sem \`owner\`/\`reviewBy\` (AAAA-MM-DD): ` +
+      semMeta.map(([pkg]) => pkg).join(', '),
+  );
+  process.exit(1);
+}
+const vencidas = [...ALLOWED_PACKAGES.entries()].filter(([, e]) => e.reviewBy < new Date().toISOString().slice(0, 10));
+if (vencidas.length > 0) {
+  console.error(
+    `\n# Audit gate: ${vencidas.length} exceção(ões) passaram do prazo de revisão — reavaliar ou renovar:`,
+  );
+  for (const [pkg, e] of vencidas) console.error(`  ✗ ${pkg} (dono ${e.owner}, revisar até ${e.reviewBy})`);
+  console.error('\nRenove a data só depois de conferir que o advisory continua inalcançável.');
+  process.exit(1);
 }
 
 // `npm audit` sai com código != 0 quando há vulnerabilidades — spawnSync
@@ -238,3 +279,10 @@ if (idle.length > 0) {
 }
 const totals = audit.metadata?.vulnerabilities;
 if (totals) console.log(`\nTotais npm audit: ${JSON.stringify(totals)}`);
+// Exceção VIVA (isenta algo agora) aparece com dono e prazo: é o que precisa
+// ser reavaliado na data.
+const vivas = idle.length > 0 ? [] : [...usedExemptions].sort();
+if (vivas.length > 0) {
+  console.log(`\nExceções em uso (revisar até):`);
+  for (const pkg of vivas) console.log(`  • ${pkg} — dono ${ALLOWED_PACKAGES.get(pkg).owner}, até ${ALLOWED_PACKAGES.get(pkg).reviewBy}`);
+}
