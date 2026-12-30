@@ -10,11 +10,12 @@ export interface AppError {
   message: string;
   code?: string;
   severity: ErrorSeverity;
-  originalError?: any;
+  originalError?: unknown;
   context?: Record<string, unknown>;
   timestamp: Date;
   retryable: boolean;
 }
+
 
 /**
  * Error codes for categorization
@@ -64,10 +65,54 @@ const ErrorMessages: Record<ErrorCode, string> = {
 };
 
 /**
+ * A.18b.40: causas que o banco/PostgREST devolvem em `error.code`. Sem isso o
+ * usuario via sempre "erro inesperado" e o suporte nao sabia se era
+ * permissao, dado duplicado ou campo obrigatorio.
+ */
+const PostgresCodeMessages: Record<string, string> = {
+  '23505': 'Ja existe um registro com esses dados. Confira duplicidade antes de salvar.',
+  '23503': 'Este registro esta ligado a outro e nao pode ser alterado ou excluido assim.',
+  '23502': 'Faltou preencher um campo obrigatorio.',
+  '23514': 'Um dos valores nao passou na regra de negocio do banco.',
+  '42501': 'Seu perfil nao tem permissao para esta acao.',
+  '42P01': 'A tabela consultada nao existe neste ambiente (versao do sistema desatualizada).',
+  '57014': 'A consulta demorou demais e foi cancelada. Tente novamente.',
+  '22001': 'Um dos textos passou do limite de tamanho do campo.',
+  '22P02': 'Um dos campos esta em formato invalido.',
+  'PGRST116': 'Registro nao encontrado.',
+  'PGRST301': 'Sua sessao expirou. Faca login novamente.',
+};
+const PostgresCodeToErrorCode: Record<string, ErrorCode> = {
+  '23505': ErrorCodes.CONFLICT,
+  '23503': ErrorCodes.CONFLICT,
+  '23502': ErrorCodes.VALIDATION_ERROR,
+  '23514': ErrorCodes.VALIDATION_ERROR,
+  '42501': ErrorCodes.FORBIDDEN,
+  '42P01': ErrorCodes.SERVER_ERROR,
+  '57014': ErrorCodes.TIMEOUT,
+  '22001': ErrorCodes.VALIDATION_ERROR,
+  '22P02': ErrorCodes.VALIDATION_ERROR,
+  'PGRST116': ErrorCodes.NOT_FOUND,
+  'PGRST301': ErrorCodes.SESSION_EXPIRED,
+};
+
+function obterCodigoPostgres(error: unknown): string | null {
+  if (!error || typeof error !== 'object') return null;
+  const code = (error as { code?: unknown }).code;
+  if (typeof code === 'string' && code.trim().length > 0) return code.trim().toUpperCase();
+  return null;
+}
+
+/**
  * Parses an error and returns a categorized ErrorCode
  */
-export function categorizeError(error: any): ErrorCode {
+export function categorizeError(error: unknown): ErrorCode {
   if (!error) return ErrorCodes.UNKNOWN_ERROR;
+
+  const codigoPostgres = obterCodigoPostgres(error);
+  if (codigoPostgres && PostgresCodeToErrorCode[codigoPostgres]) {
+    return PostgresCodeToErrorCode[codigoPostgres];
+  }
 
   const message = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
 
@@ -125,14 +170,82 @@ export function categorizeError(error: any): ErrorCode {
 }
 
 /**
+ * Códigos que o Postgres devolve quando um gatilho recusa a operação com
+ * `RAISE EXCEPTION`: a mensagem já vem pronta em PT-BR e com os números do
+ * caso (item, quantidade pedida, saldo disponível), então traduzir ou trocar
+ * por um rótulo genérico só apaga a informação.
+ */
+const CodigosDeRegraDoBanco = new Set(['P0001', '22023']);
+
+function extrairMensagem(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (typeof error === 'string') return error;
+  if (error && typeof error === 'object') {
+    const message = (error as { message?: unknown }).message;
+    // O erro do PostgREST é objeto simples: `String(error)` daria
+    // "[object Object]".
+    if (typeof message === 'string') return message;
+  }
+  return '';
+}
+
+/**
+ * Motivo que o próprio banco já escreveu para o operador ao recusar a operação
+ * por regra de negócio. Devolve null em qualquer outro caso — inclusive erro
+ * técnico (rede, sessão, código de Postgres com tradução própria) —, para o
+ * chamador manter o rótulo genérico da tela.
+ */
+export function motivoDeRegraDoBanco(error: unknown): string | null {
+  const mensagem = extrairMensagem(error).trim();
+  if (!mensagem) return null;
+
+  const codigoPostgres = obterCodigoPostgres(error);
+  if (codigoPostgres) {
+    return CodigosDeRegraDoBanco.has(codigoPostgres) ? mensagem : null;
+  }
+
+  // Sem código do Postgres não há como saber se o texto foi escrito para o
+  // operador: `new TypeError('Load failed')` (falha de fetch no Safari/iOS) não
+  // casa nenhuma palavra-chave de `categorizeError` e vazaria em inglês para a
+  // tela. Mensagem técnica não vira toast; fica o rótulo genérico.
+  return null;
+}
+
+/**
  * Creates a standardized AppError from any error
  */
+
+/**
+ * Traduz o erro do banco/servidor para a mensagem em portugues mantendo o
+ * objeto original (code, originalError, contexto) para quem captura acima —
+ * o toast da mutation usa o code original, nao a mensagem traduzida.
+ */
+export function traduzirErroParaUsuario(error: unknown, context?: Record<string, unknown>): Error {
+  // Mensagem de regra de negocio ja nasce pronta para o usuario: traduzir
+  // trocaria "Nenhuma maquina foi removida" por "erro inesperado".
+  const erro = error instanceof Error ? error : new Error(String(error));
+  if (categorizeError(error) === ErrorCodes.UNKNOWN_ERROR) return erro;
+  const traduzido = createAppError(error, context);
+  const causa = error as { code?: unknown; details?: unknown; hint?: unknown } | null;
+  return Object.assign(new Error(traduzido.message), {
+    code: causa?.code,
+    details: causa?.details,
+    hint: causa?.hint,
+    severity: traduzido.severity,
+    retryable: traduzido.retryable,
+    originalError: error,
+    context,
+  });
+}
 export function createAppError(
-  error: any,
+  error: unknown,
   context?: Record<string, unknown>
 ): AppError {
+
   const code = categorizeError(error);
-  const message = ErrorMessages[code];
+  const codigoPostgres = obterCodigoPostgres(error);
+  const message =
+    (codigoPostgres ? PostgresCodeMessages[codigoPostgres] : undefined) ?? ErrorMessages[code];
 
   const severity: ErrorSeverity =
     code === ErrorCodes.UNAUTHORIZED || code === ErrorCodes.SESSION_EXPIRED ? 'warning' :
@@ -165,10 +278,11 @@ export function createAppError(
  * Shows an error toast with appropriate styling
  */
 export function showErrorToast(
-  error: any,
+  error: unknown,
   customMessage?: string,
   context?: Record<string, unknown>
 ): void {
+
   const appError = createAppError(error, context);
   const message = customMessage || appError.message;
 
@@ -195,10 +309,21 @@ export function showErrorToast(
       });
   }
 
-  // Log to console in development
-  if (import.meta.env.DEV) {
-
-  }
+  // Log to console/monitor
+  import('./logger').then(({ logger }) => {
+    logger.error(`AppError [${appError.code}]: ${message}`, { 
+      originalError: appError.originalError, 
+      context,
+      severity: appError.severity,
+      timestamp: appError.timestamp
+    });
+  }).catch(() => {
+    // Fallback if logger fails: emit a single line to stderr via a safe channel.
+    // We intentionally do not re-enter the logger to avoid recursion.
+    if (typeof globalThis !== 'undefined' && typeof (globalThis as { reportError?: (e: unknown) => void }).reportError === 'function') {
+      (globalThis as { reportError: (e: unknown) => void }).reportError(new Error(`AppError [${appError.code}]: ${message}`));
+    }
+  });
 }
 
 /**
@@ -249,7 +374,7 @@ export function createMutationErrorHandler(
   customMessage?: string,
   context?: Record<string, unknown>
 ) {
-  return (error: any) => {
+  return (error: unknown) => {
     showErrorToast(error, customMessage, context);
   };
 }
@@ -257,14 +382,14 @@ export function createMutationErrorHandler(
 /**
  * Checks if an error is a specific type
  */
-export function isErrorCode(error: any, code: ErrorCode): boolean {
+export function isErrorCode(error: unknown, code: ErrorCode): boolean {
   return categorizeError(error) === code;
 }
 
 /**
  * Checks if the error is network-related
  */
-export function isNetworkError(error: any): boolean {
+export function isNetworkError(error: unknown): boolean {
   const code = categorizeError(error);
   return code === ErrorCodes.NETWORK_ERROR || code === ErrorCodes.TIMEOUT;
 }
@@ -272,9 +397,10 @@ export function isNetworkError(error: any): boolean {
 /**
  * Checks if the error is auth-related
  */
-export function isAuthError(error: any): boolean {
+export function isAuthError(error: unknown): boolean {
   const code = categorizeError(error);
   return code === ErrorCodes.UNAUTHORIZED ||
          code === ErrorCodes.FORBIDDEN ||
          code === ErrorCodes.SESSION_EXPIRED;
 }
+
