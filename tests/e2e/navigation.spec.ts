@@ -9,10 +9,13 @@ import { login } from './helpers/e2e-setup';
 test.describe('Botão Voltar', () => {
   test('volta uma entrada do histórico interno', async ({ page }) => {
     await login(page);
+    // Navega internamente (botão do sidebar) — goto seria um reload e
+    // só exercitaria o fallback, não a pilha de histórico do app.
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1000);
-    await page.goto('/alerts', { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(1000);
+    await page.getByRole('button', { name: 'Alertas' }).first().click();
+    await expect(page).toHaveURL(/\/alerts/);
+    await page.waitForTimeout(500);
 
     await page.getByRole('button', { name: 'Voltar para a página anterior' }).first().click();
     await expect(page).toHaveURL(/\/$/);
@@ -28,14 +31,22 @@ test.describe('Botão Voltar', () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test('Alt+ArrowLeft navega para trás', async ({ page }) => {
+  test('Alt+B navega para trás', async ({ page }) => {
     await login(page);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1000);
     await page.goto('/alerts', { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(1000);
+    // O hotkey é registrado pelo MainLayout, que só monta depois do chunk
+    // lazy da página resolver — espera o botão Voltar aparecer (prova de
+    // que o layout montou) antes de despachar a tecla.
+    await page.getByRole('button', { name: 'Voltar para a página anterior' }).first().waitFor();
 
-    await page.keyboard.press('Alt+ArrowLeft');
+    // Alt+ArrowLeft/Alt+B físicos são capturados pelo próprio Chromium
+    // antes de chegar à página — despacha o evento no window para
+    // exercitar o mesmo caminho (hotkey → confirmIfDirty → goBack).
+    await page.evaluate(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', altKey: true, bubbles: true }));
+    });
     await expect(page).toHaveURL(/\/$/);
   });
 });
@@ -47,7 +58,8 @@ test.describe('Breadcrumbs', () => {
     await page.waitForTimeout(1000);
 
     const nav = page.locator('nav[aria-label="Trilha de navegação"]').first();
-    await expect(nav).toContainText('Início');
+    // O primeiro item é um link ícone "Ir para o início" (rótulo no aria-label)
+    await expect(nav.getByRole('link', { name: 'Ir para o início' })).toBeVisible();
     await expect(nav).toContainText('Alertas');
     await expect(nav.locator('[aria-current="page"]')).toHaveText(/Alertas/);
   });
@@ -106,7 +118,10 @@ test.describe('Guarda de formulário sujo', () => {
 
     await page.getByRole('button', { name: 'Próximo' }).click();
     // Continua na etapa 1 — validação bloqueou
-    await expect(page.locator('text=Número da OS é obrigatório').first()).toBeVisible();
+    // A etapa 055 unificou as regras em job.schema.ts, onde a mensagem de
+    // order_number é "Número do pedido é obrigatório"; o teste ainda esperava
+    // o texto anterior à unificação e falhava na main.
+    await expect(page.locator('text=Número do pedido é obrigatório').first()).toBeVisible();
   });
 });
 
@@ -119,7 +134,8 @@ test.describe('Ajuda de atalhos', () => {
     await page.keyboard.press('?');
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible({ timeout: 3000 });
-    await expect(dialog).toContainText('Atalhos de teclado');
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    await expect(dialog).toContainText(/Atalhos de teclado/i);
     await expect(dialog).toContainText('Alt + ←');
   });
 });
