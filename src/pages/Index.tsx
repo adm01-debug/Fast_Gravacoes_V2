@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo, ComponentType, useState, useEffect } from 'react';
+import { Suspense, lazy, useMemo, ComponentType, useState, useEffect, useCallback } from 'react';
 import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -41,10 +41,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { DashboardExport } from '@/components/dashboard/DashboardExport';
 
-import { 
-  Calendar, 
-  CheckCircle2, 
-  AlertTriangle, 
+import {
+  Calendar,
+  CheckCircle2,
+  AlertTriangle,
   Printer,
   User,
   Command,
@@ -131,6 +131,18 @@ const Index = () => {
     getWidgetsBySection,
   } = useDashboardLayout();
 
+  const handleToggleWidgetVisibility = useCallback((id: string) => {
+    toggleWidgetVisibility(id);
+  }, [toggleWidgetVisibility]);
+
+  const handleResetLayout = useCallback(() => {
+    resetLayout();
+  }, [resetLayout]);
+
+  const handleToggleEditMode = useCallback(() => {
+    setIsEditMode((prev: boolean) => !prev);
+  }, [setIsEditMode]);
+
   // Centralized filter for role-based widget visibility
   const filterWidgetsForRole = useMemo(() => {
     return (widgetsList: WidgetConfig[]) => {
@@ -180,10 +192,13 @@ const Index = () => {
       <Helmet>
         <title>Dashboard | Fast Gravações</title>
         <meta name="description" content="Painel de controle principal do sistema Fast Gravações - Gestão de produção e agendamento." />
+        <meta property="og:title" content="Fast Gravações - Dashboard" />
+        <meta property="og:description" content="Sistema Inteligente de Gestão Industrial" />
+        <meta property="og:type" content="website" />
       </Helmet>
       {/* Offline Banner */}
       <OfflineBanner />
-      
+
       <div className="h-full flex flex-col py-3 lg:py-4">
         {/* Compact Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5 px-1 shrink-0">
@@ -203,15 +218,15 @@ const Index = () => {
               </Badge>
             )}
           </div>
-          
+
           <div className="flex items-center gap-2">
             <DateRangePicker date={dateRange} setDate={setDateRange} className="mr-1" />
             <DashboardExport />
             <ConnectionStatus />
             <VoiceButton className="no-export" />
             <FavoritesDropdown onNavigate={(path) => navigate(path)} className="no-export" />
-            <Badge 
-              variant="outline" 
+            <Badge
+              variant="outline"
               className="hidden md:flex gap-1.5 cursor-pointer hover:bg-primary/8 hover:border-primary/30 transition-all duration-200 no-export"
               onClick={() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }))}
             >
@@ -221,9 +236,9 @@ const Index = () => {
             <DashboardEditControls
               isEditMode={isEditMode}
               widgets={filteredWidgetsForControls}
-              onToggleEditMode={() => setIsEditMode(!isEditMode)}
-              onResetLayout={resetLayout}
-              onToggleWidget={toggleWidgetVisibility}
+              onToggleEditMode={handleToggleEditMode}
+              onResetLayout={handleResetLayout}
+              onToggleWidget={handleToggleWidgetVisibility}
               className="no-export"
             />
           </div>
@@ -392,11 +407,11 @@ const Index = () => {
                   >
                     {efficiencyWidgets.map(widget => renderWidget(widget.id))}
                   </SortableWidgetSection>
-                  
+
                   {/* Activity Log */}
                   {activityEntries.length > 0 && (
                     <div className="mt-6">
-                      <ActivityLog 
+                      <ActivityLog
                         entries={activityEntries}
                         title="Atividade Recente"
                         maxHeight="300px"
@@ -469,7 +484,7 @@ const Index = () => {
           </TabsContent>
         </Tabs>
       </div>
-      
+
     </MainLayout>
   );
 };

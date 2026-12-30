@@ -3,13 +3,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Timer, FileSpreadsheet, FileText, Activity } from "lucide-react";
+import { Timer, FileSpreadsheet, FileText } from "lucide-react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Job } from "@/types/job";
 
 interface DelaysAnalysisProps {
-  delayedJobs: any[];
+  delayedJobs: Job[];
   rootCauses: { label: string; value: number; color: string }[];
   onExport: (format: 'csv' | 'pdf', type: string) => void;
 }
@@ -26,17 +27,17 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
           <span className="font-display tracking-wider uppercase">{t('bi.delaysAndCauses', 'Atrasos & Causa Raiz')}</span>
         </CardTitle>
         <div className="flex items-center gap-2">
-          <Button 
-            variant="ghost" 
-            size="icon" 
+          <Button
+            variant="ghost"
+            size="icon"
             className="h-8 w-8 text-muted-foreground hover:text-primary"
             onClick={() => onExport('csv', 'Analise_Atrasos')}
           >
             <FileSpreadsheet className="h-4 w-4" />
           </Button>
-          <Button 
-            variant="ghost" 
-            size="icon" 
+          <Button
+            variant="ghost"
+            size="icon"
             className="h-8 w-8 text-muted-foreground hover:text-primary"
             onClick={() => onExport('pdf', 'Analise_Atrasos')}
           >
@@ -62,7 +63,7 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
                 </TableHeader>
                 <TableBody>
                   {delayedJobs.length > 0 ? (
-                    delayedJobs.map((job: any) => (
+                    delayedJobs.map((job: Job) => (
                       <TableRow key={job.id} className="border-white/5 hover:bg-white/5 cursor-pointer" onClick={() => navigate(`/job/${job.id}`)}>
                         <TableCell className="text-xs font-medium">
                           {job.order_number || `OS-${job.id.slice(0, 5)}`}
@@ -96,11 +97,11 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
                     <span className="text-primary">{cause.value}%</span>
                   </div>
                   <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden relative">
-                    <motion.div 
+                    <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${cause.value}%` }}
                       transition={{ duration: 1, ease: "easeOut" }}
-                      className="h-full relative" 
+                      className="h-full relative"
                       style={{ backgroundColor: cause.color }}
                     >
                       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer" />
@@ -109,8 +110,8 @@ export function DelaysAnalysis({ delayedJobs, rootCauses, onExport }: DelaysAnal
                   <div className="mt-2 opacity-0 group-hover/cause:opacity-100 transition-opacity flex items-center gap-2">
                     <span className="text-[9px] text-muted-foreground uppercase">Ação Recomendada:</span>
                     <span className="text-[9px] text-primary font-bold uppercase">
-                      {cause.label.includes('Máquina') ? 'Manutenção Preventiva' : 
-                       cause.label.includes('Material') ? 'Revisão de Lote' : 
+                      {cause.label.includes('Máquina') ? 'Manutenção Preventiva' :
+                       cause.label.includes('Material') ? 'Revisão de Lote' :
                        'Ajuste de Fluxo'}
                     </span>
                   </div>

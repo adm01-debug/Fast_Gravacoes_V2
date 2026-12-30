@@ -6,7 +6,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-webhook-signature",
 };
 
-serve(async (req) => {
+export const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
@@ -17,10 +17,30 @@ serve(async (req) => {
 
     const signature = req.headers.get("x-webhook-signature");
     const bodyText = await req.text();
-    const payload = JSON.parse(bodyText);
+    let payload;
+    try {
+      payload = JSON.parse(bodyText);
+    } catch (e) {
+      return new Response(JSON.stringify({ error: "Invalid JSON payload" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { source, event, data } = payload;
 
-    // HMAC verification for security
+    if (!source || !event) {
+      console.warn("Received webhook missing source or event:", payload);
+      return new Response(JSON.stringify({ error: "Source and event are required" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Input sanitization: ensure data is an object
+    const sanitizedData = typeof data === 'object' && data !== null ? data : {};
+
+    // HMAC verification for security (Always use production keys if available)
     const secret = Deno.env.get(`WEBHOOK_SECRET_${source.toUpperCase()}`);
     if (secret) {
       const encoder = new TextEncoder();
@@ -59,22 +79,26 @@ serve(async (req) => {
     }
 
     // Log webhook
-    await supabase.from("webhook_logs").insert({
+    const { error: logError } = await supabase.from("webhook_logs").insert({
       source,
       event,
-      payload: data,
-      received_at: new Date().toISOString(),
+      payload: sanitizedData,
+      created_at: new Date().toISOString(),
     });
+
+    if (logError) {
+      console.error("Error logging webhook:", logError);
+    }
 
     // Process based on source
     let result = { processed: true };
 
     switch (source) {
       case "bitrix24":
-        result = await processBitrix24Webhook(supabase, event, data);
+        result = await processBitrix24Webhook(supabase, event, sanitizedData);
         break;
       case "stripe":
-        result = await processStripeWebhook(supabase, event, data);
+        result = await processStripeWebhook(supabase, event, sanitizedData);
         break;
       default:
         console.log(`Unknown webhook source: ${source}`);
@@ -85,19 +109,40 @@ serve(async (req) => {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
+    console.error("Webhook Error:", error);
     return new Response(JSON.stringify({ error: message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
-});
+};
+
+if (import.meta.main) {
+  serve(handler);
+}
 
 async function processBitrix24Webhook(supabase: any, event: string, data: any) {
   console.log(`Processing Bitrix24 event: ${event}`);
-  return { source: "bitrix24", event, processed: true };
+  
+  // Rastreabilidade: registrar tentativa de sincronização
+  await supabase.from("bitrix24_sync_history").insert({
+    event_type: event,
+    payload: data,
+    status: 'received',
+    sync_date: new Date().toISOString()
+  });
+
+  // TODO: Implementar mapeamento dinâmico de campos Bitrix24 -> Hyper-Logistics
+  return { source: "bitrix24", event, processed: true, timestamp: new Date().toISOString() };
 }
 
 async function processStripeWebhook(supabase: any, event: string, data: any) {
   console.log(`Processing Stripe event: ${event}`);
-  return { source: "stripe", event, processed: true };
+  
+  if (event === 'checkout.session.completed') {
+    // Lógica para liberar créditos ou funcionalidades Pro
+    console.log("Stripe Checkout Completed - Processing billing update");
+  }
+
+  return { source: "stripe", event, processed: true, timestamp: new Date().toISOString() };
 }
