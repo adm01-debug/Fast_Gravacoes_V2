@@ -159,23 +159,36 @@ export function KioskMode({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {isOnline ? (
-              <Wifi className="h-5 w-5 text-green-500" />
-            ) : (
-              <WifiOff className="h-5 w-5 text-destructive" />
-            )}
+            {/* A.18.118: o icone sozinho nao tem nome acessivel nem anuncia a
+                troca de estado. O leitor de tela precisa ouvir quando a rede cai
+                no quiosque, sem depender de olhar a tela. */}
+            <span role="status" aria-live="polite" className="flex items-center gap-2">
+              {isOnline ? (
+                <Wifi className="h-5 w-5 text-green-500" aria-hidden="true" />
+              ) : (
+                <WifiOff className="h-5 w-5 text-destructive" aria-hidden="true" />
+              )}
+              <span className="sr-only">{isOnline ? "Conectado à internet" : "Sem conexão com a internet"}</span>
+            </span>
             <Button
               variant={isFocusMode ? "default" : "outline"}
               size="icon"
               onClick={() => setIsFocusMode(!isFocusMode)}
               title={isFocusMode ? "Desativar Foco" : "Ativar Modo Foco"}
+              aria-label={isFocusMode ? "Desativar modo foco" : "Ativar modo foco"}
+              aria-pressed={isFocusMode}
             >
               {isFocusMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
-            <Button variant="outline" size="icon" onClick={onRefresh}>
+            <Button variant="outline" size="icon" onClick={onRefresh} aria-label="Atualizar dados do painel">
               <RefreshCw className="h-4 w-4" />
             </Button>
-            <Button variant="outline" size="icon" onClick={toggleFullscreen}>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? "Sair da tela cheia" : "Entrar em tela cheia"}
+            >
               {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
             </Button>
           </div>
@@ -350,14 +363,14 @@ export function KioskMode({
                         return (
                           <>
                             {oee !== undefined && (
-                              <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1" title={`OEE da máquina nos últimos 30 dias`}>
+                              <Badge variant="secondary" className="h-5 px-1.5 text-[11px] bg-secondary/50 flex items-center gap-1" title={`OEE da máquina nos últimos 30 dias`}>
                                 <Activity className="h-2.5 w-2.5" /> OEE {Math.round(oee)}%
                               </Badge>
                             )}
                             {ritmo && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <Badge variant="secondary" className={cn("h-5 px-1.5 text-[9px] flex items-center gap-1", ritmo.classe)}>
+                                  <Badge variant="secondary" className={cn("h-5 px-1.5 text-[11px] flex items-center gap-1", ritmo.classe)}>
                                     <History className="h-2.5 w-2.5" /> {ritmo.texto}
                                   </Badge>
                                 </TooltipTrigger>
@@ -365,7 +378,7 @@ export function KioskMode({
                               </Tooltip>
                             )}
                             {energia !== undefined && (
-                              <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1" title={`Consumo da máquina no mês`}>
+                              <Badge variant="secondary" className="h-5 px-1.5 text-[11px] bg-secondary/50 flex items-center gap-1" title={`Consumo da máquina no mês`}>
                                 <Zap className="h-2.5 w-2.5" /> {energia.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} kWh
                               </Badge>
                             )}

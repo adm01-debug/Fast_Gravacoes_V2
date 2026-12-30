@@ -114,7 +114,7 @@ export function OptimizationAssistant({ utilizationByMachine, machineCount, setu
                     </p>
                     <div className="flex flex-wrap gap-1">
                       {bottlenecks.map(b => (
-                        <Badge key={b} variant="outline" className="text-[9px] border-red-400/30 text-red-400">
+                        <Badge key={b} variant="outline" className="text-[11px] border-red-400/30 text-red-400">
                           Máquina {b.slice(-4)}
                         </Badge>
                       ))}
