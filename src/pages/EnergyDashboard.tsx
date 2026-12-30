@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,6 +20,7 @@ import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { AIEnergyAdvisor } from '@/features/analytics/components/energy/AIEnergyAdvisor';
+import { EnergyChartTabs } from '@/features/analytics/components/energy/EnergyChartTabs';
 
 
 export default function EnergyDashboard() {
@@ -27,7 +29,7 @@ export default function EnergyDashboard() {
   const [isAddingConsumption, setIsAddingConsumption] = useState(false);
   const [newConsumption, setNewConsumption] = useState({ machine_id: '', consumption_kwh: '', power_factor: '', peak_demand_kw: '' });
 
-  const { consumption, stats, isLoading, addConsumption } = useEnergy(dateRange);
+  const { consumption, stats, isLoading, hasError, addConsumption, alerts, resolveAlert } = useEnergy(dateRange);
 
   const { data: machines } = useQuery({
     queryKey: ['machines-active'],
@@ -51,6 +53,23 @@ export default function EnergyDashboard() {
     return (<MainLayout><div className="p-6 space-y-6"><Skeleton className="h-10 w-64" /><div className="grid grid-cols-1 md:grid-cols-4 gap-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-32" />)}</div><Skeleton className="h-96" /></div></MainLayout>);
   }
 
+  // A1167: falha de leitura de consumo/energia aparecia como "zero kWh", que o
+  // gestor leria como economia. O proprio hook expoe hasError para isso.
+  if (hasError) {
+    return (
+      <MainLayout>
+        <div className="p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os indicadores de energia"
+            description="A leitura do consumo falhou, então os números não representam o consumo real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: () => window.location.reload() }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in-up">
@@ -59,7 +78,7 @@ export default function EnergyDashboard() {
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Sustainable Intelligence 10/10</span>
+                <span className="gradient-text animate-pulse-glow">Energia</span>
               </h1>
               <FavoriteButton path="/energy" name="Energia" />
             </div>
@@ -144,6 +163,14 @@ export default function EnergyDashboard() {
            </div>
         </div>
 
+        {/* Graficos detalhados: consumo diario, por maquina, padrao horario e alertas */}
+        <EnergyChartTabs
+          stats={stats}
+          alerts={alerts}
+          onResolveAlert={(id) => resolveAlert.mutate(id)}
+          isResolving={resolveAlert.isPending}
+        />
+
         {/* Recent Readings */}
         <Card className="glass-card">
           <CardHeader><CardTitle>Últimas Leituras</CardTitle></CardHeader>
@@ -163,6 +190,15 @@ export default function EnergyDashboard() {
                       <td className="py-2 px-2 text-center"><Badge variant={c.reading_type === 'automatic' ? 'default' : 'secondary'}>{c.reading_type === 'automatic' ? 'Auto' : 'Manual'}</Badge></td>
                     </tr>
                   ))}
+                  {/* Etapas 110/272 (UI-23): sem leitura a tabela mostrava so o
+                      cabecalho, sem dizer se faltava cadastro ou periodo. */}
+                  {consumption.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="py-8 px-2 text-center text-muted-foreground">
+                        Nenhuma leitura registrada neste período.
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
