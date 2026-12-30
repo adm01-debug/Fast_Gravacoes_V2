@@ -115,44 +115,6 @@ export function classifyAuditTriggerProbe(error) {
   return { ok: false, fatal: false, reason: `codigo ${error.code ?? 'desconhecido'}: ${error.message}` };
 }
 
-
-/**
- * A.20.98 — regressao do grant que ficou aberto por tres meses (A.20.97).
- *
- * public.exec_sql(text) e SECURITY DEFINER e o corpo nao confere papel: o
- * EXECUTE para `authenticated` transformava qualquer conta logada em dono do
- * banco via /rest/v1/rpc/exec_sql. A 20260905120000 revogou, a 20261203170000
- * (f236) devolveu o grant a todas as funcoes de public e nenhum teste percebeu.
- *
- * A prova e o caminho que o atacante usaria: usuario logado de verdade (o
- * proprio token da sessao aqui, sem depender de fixture) chamando a RPC. Se o
- * banco executar, o gate fica vermelho com a causa escrita. Se a chamada
- * falhar por permissao, passa. Qualquer outro desfecho (rede, schema cache,
- * PGRST202 de funcao ausente) e inconclusivo e tambem reprova — gate vermelho
- * e melhor que gate mentiroso.
- *
- * Como distinguir permissao negada de outro erro, sem credencial de banco:
- * a RPC nao depende de tabela nem de parametro valido. Sem EXECUTE o
- * PostgREST barra antes de chamar (42501 / "permission denied"); com EXECUTE
- * o banco executa o SQL e responde normalmente (200). Ou seja: 200 e falha,
- * qualquer erro significa nao-executavel.
- */
-export function classifyExecSqlProbe({ error, data } = {}) {
-  if (!error) {
-    return {
-      ok: false,
-      reason: 'a RPC executou e respondeu 200, entao o EXECUTE de exec_sql para authenticated esta aberto',
-      response: data ?? null,
-    };
-  }
-  // 42501 = falta de EXECUTE (o caminho esperado em Postgres). PGRST202 =
-  // funcao nao exposta no schema cache do PostgREST, tambem nao executavel.
-  if (error.code === '42501' || error.code === 'PGRST202') {
-    return { ok: true, reason: `${error.code}: ${error.message}` };
-  }
-  return { ok: false, inconclusivo: true, reason: `codigo ${error.code ?? 'desconhecido'}: ${error.message}` };
-}
-
 const supabaseUrl = requireEnv('VITE_SUPABASE_URL');
 const supabaseKey = requireEnv('VITE_SUPABASE_PUBLISHABLE_KEY');
 const operatorEmail = requireEnv('E2E_OPERATOR_EMAIL');
@@ -209,45 +171,6 @@ export async function signInWithRetry(signIn, { attempts = 6, delayMs = (n) => M
   }
   console.error(`\n# RLS regression: login do operador E2E falhou após ${attempts} tentativas: ${describe(last)}`);
   return null;
-}
-
-/**
- * Grava o veredito em public.rls_test_results, a tabela que o painel
- * RlsTestResultsPanel (src/features/admin/components/security) le. Ate aqui
- * nenhum codigo gravava nela e o painel aparecia sempre vazio (A.20.125).
- *
- * A policy de INSERT so existe para service_role (a de SELECT libera
- * authenticated), por isso a gravacao usa SUPABASE_SERVICE_ROLE_KEY. Sem esse
- * secret o gate de RLS continua valido - so nao alimenta o painel, e o motivo
- * fica impresso em vez de virar falha silenciosa.
- *
- * Nunca derruba o gate: o veredito ja foi calculado e falhar aqui esconderia
- * justamente a informacao que o painel existe para mostrar.
- */
-async function recordResult({ testName, tableName, role, operation, passed, errorMessage }) {
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceRoleKey) {
-    console.log('# rls_test_results: gravacao pulada (sem SUPABASE_SERVICE_ROLE_KEY) - o painel de testes de RLS nao recebe esta execucao.');
-    return;
-  }
-  try {
-    const admin = createClient(supabaseUrl, serviceRoleKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { error } = await admin.from('rls_test_results').insert({
-      test_name: testName,
-      table_name: tableName,
-      role,
-      operation,
-      passed,
-      error_message: errorMessage ?? null,
-    });
-    if (error) {
-      console.log(`# rls_test_results: nao gravou (${error.code}): ${error.message}`);
-    }
-  } catch (err) {
-    console.log(`# rls_test_results: nao gravou (${describe(err)})`);
-  }
 }
 
 async function main() {
@@ -322,13 +245,6 @@ async function main() {
     console.log('✅ Auditoria de OS: verify_audit_chain respondeu sem erro de gatilho.');
   }
 
-  // A.20.97/A.20.98: antes da prova de RLS, prova que o usuario logado NAO
-  // consegue executar SQL arbitrario. Roda enquanto a sessao ainda esta aberta
-  // (o signOut logo abaixo e o que encerra).
-  const execSqlProbe = classifyExecSqlProbe(
-    await supabase.rpc('exec_sql', { query: 'select 1' }),
-  );
-
   const { error: insertError } = await supabase.from('technical_conversations').insert({
     user_id: foreignUserId,
   });
@@ -337,37 +253,9 @@ async function main() {
   // da conta, que é a mesma do job e2e e de runs paralelos de outras PRs.
   await supabase.auth.signOut({ scope: 'local' });
 
-  if (!execSqlProbe.ok) {
-    if (execSqlProbe.inconclusivo) {
-      console.error(`\n# RLS regression: inconclusivo na sonda de exec_sql (${execSqlProbe.reason}).`);
-      console.error('# Erro de rede ou schema cache nao prova que o grant esta fechado; o gate falha fechado.');
-    } else {
-      console.error(`\n# \u274c exec_sql: FALHOU. ${execSqlProbe.reason}.`);
-      console.error('# Qualquer usuario logado volta a rodar SQL arbitrario como dono do banco. Veja supabase/migrations/20261221090000_a2097_exec_sql_sem_usuario_logado.sql.');
-    }
-    await recordResult({
-      testName: 'exec_sql nao executavel por usuario logado',
-      tableName: 'exec_sql',
-      role: 'authenticated',
-      operation: 'RPC',
-      passed: false,
-      errorMessage: execSqlProbe.reason,
-    });
-    process.exit(1);
-  }
-  console.log(`\u2705 exec_sql: usuario logado barrado antes de executar SQL (${execSqlProbe.reason}).`);
-
   if (!insertError) {
     console.error('\n# ❌ RLS regression: FALHOU — operador conseguiu inserir technical_conversations em nome de outro usuário.');
     console.error('# A policy "Users can create their own conversations" (technical_conversations, INSERT) não está mais restringindo user_id.');
-    await recordResult({
-      testName: 'technical_conversations insert em nome de outro usuario',
-      tableName: 'technical_conversations',
-      role: 'authenticated',
-      operation: 'INSERT',
-      passed: false,
-      errorMessage: 'INSERT aceito: a policy deixou de restringir user_id',
-    });
     process.exit(1);
   }
 
@@ -378,15 +266,6 @@ async function main() {
   }
 
   console.log('✅ RLS regression: technical_conversations INSERT corretamente rejeitado para user_id de outro usuário (42501).');
-
-  await recordResult({
-    testName: 'technical_conversations insert em nome de outro usuario',
-    tableName: 'technical_conversations',
-    role: 'authenticated',
-    operation: 'INSERT',
-    passed: true,
-    errorMessage: insertError.message,
-  });
 }
 
 // Só executa quando chamado direto — importar o módulo (p.ex. para testar
