@@ -1,4 +1,5 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
+import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
@@ -12,18 +13,17 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Skeleton } from '@/components/ui/skeleton';
 import { ChartSkeleton } from '@/components/loading';
 import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 import type { BenchmarkConfig } from '@/features/analytics/constants/oee';
 import type { OEEData } from '@/features/production/hooks/useOEE';
 
-const OEEGaugeCard = lazy(() => import('@/features/analytics/components/oee/OEEGaugeCard').then(m => ({ default: m.OEEGaugeCard })));
-const OEETrendChart = lazy(() => import('@/features/analytics/components/oee/OEETrendChart').then(m => ({ default: m.OEETrendChart })));
-const OEERecommendations = lazy(() => import('@/features/analytics/components/oee/OEERecommendations').then(m => ({ default: m.OEERecommendations })));
-const OEEHeatmap = lazy(() => import('@/features/analytics/components/oee/OEEHeatmap').then(m => ({ default: m.OEEHeatmap })));
-const StudioEfficiencyGrid = lazy(() => import('@/features/analytics/components/oee/StudioEfficiencyGrid').then(m => ({ default: m.StudioEfficiencyGrid })));
-const StudioHealthMonitor = lazy(() => import('@/features/analytics/components/oee/StudioHealthMonitor').then(m => ({ default: m.StudioHealthMonitor })));
+const OEEGaugeCard = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEGaugeCard').then(m => ({ default: m.OEEGaugeCard })));
+const OEETrendChart = lazyWithRetry(() => import('@/features/analytics/components/oee/OEETrendChart').then(m => ({ default: m.OEETrendChart })));
+const OEERecommendations = lazyWithRetry(() => import('@/features/analytics/components/oee/OEERecommendations').then(m => ({ default: m.OEERecommendations })));
+const OEEHeatmap = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEHeatmap').then(m => ({ default: m.OEEHeatmap })));
+const StudioEfficiencyGrid = lazyWithRetry(() => import('@/features/analytics/components/oee/StudioEfficiencyGrid').then(m => ({ default: m.StudioEfficiencyGrid })));
+const StudioHealthMonitor = lazyWithRetry(() => import('@/features/analytics/components/oee/StudioHealthMonitor').then(m => ({ default: m.StudioHealthMonitor })));
 
 interface OEEOverviewTabProps {
   data: OEEData;
@@ -31,7 +31,7 @@ interface OEEOverviewTabProps {
   currentBenchmark: BenchmarkConfig;
 }
 
-export function OEEOverviewTab({ data, machineId, currentBenchmark }: OEEOverviewTabProps) {
+export function OEEOverviewTab({ data, currentBenchmark }: OEEOverviewTabProps) {
   const { t } = useTranslation();
   return (
     <>
@@ -112,17 +112,17 @@ export function OEEOverviewTab({ data, machineId, currentBenchmark }: OEEOvervie
                         <div key={idx} className="p-3 rounded-lg bg-background/50 border border-border/50 group hover:border-primary/20 transition-all">
                           <div className="flex justify-between items-start mb-1">
                             <span className="text-[10px] font-black uppercase text-primary">{alert.machineName}</span>
-                            <Badge variant={alert.severity === 'high' ? 'destructive' : 'outline'} className="text-[8px] h-4">
+                            <Badge variant={alert.severity === 'high' ? 'destructive' : 'outline'} className="text-[11px] h-4">
                               {alert.severity.toUpperCase()}
                             </Badge>
                           </div>
                           <p className="text-xs font-medium leading-tight mb-2">{alert.message}</p>
                           <div className="flex items-center gap-2">
-                             <div className="flex items-center gap-1 text-[9px] font-bold text-destructive">
+                             <div className="flex items-center gap-1 text-[11px] font-bold text-destructive">
                                <TrendingDown className="h-2.5 w-2.5" />
                                {alert.trend}%
                              </div>
-                             <span className="text-[9px] text-muted-foreground uppercase font-black tracking-tighter">Impacto em {alert.type}</span>
+                             <span className="text-[11px] text-muted-foreground uppercase font-black tracking-tighter">Impacto em {alert.type}</span>
                           </div>
                         </div>
                       ))}
