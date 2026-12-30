@@ -1,25 +1,14 @@
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
-const ALLOWED_ORIGINS = [
-  Deno.env.get('APP_URL') || 'https://fastgravacoes.com.br',
-  'https://xxroejpvloldkmqdydar.lovableproject.com',
-].filter(Boolean);
-
-function getCorsHeaders(req: Request): Record<string, string> {
-  const origin = req.headers.get('origin') || '';
-  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
-  return {
-    'Access-Control-Allow-Origin': allowedOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-api-key, x-webhook-signature, x-forwarded-for, x-real-ip',
-    'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, DELETE, OPTIONS',
-    'Vary': 'Origin',
-  };
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: getCorsHeaders(req) })
+    return new Response('ok', { headers: corsHeaders })
   }
 
   try {
@@ -43,7 +32,7 @@ serve(async (req) => {
     if (scheduleError) throw scheduleError
 
     // 2. Processar cada agendamento e verificar regras de severidade
-    for (const schedule of schedules || []) {
+    for (const schedule of schedules) {
       // Verificar se existe execução em andamento ou aguardando aprovação
       const { data: ongoingRecords } = await supabase
         .from('maintenance_records')
@@ -53,12 +42,12 @@ serve(async (req) => {
         .limit(1)
 
       if (ongoingRecords && ongoingRecords.length > 0) {
-        console.log(`Pulando notificações para ${schedule.machine?.code ?? schedule.machine_id}: Manutenção em execução ou aguardando revisão.`)
+        console.log(`Pulando notificações para ${schedule.machine.code}: Manutenção em execução ou aguardando revisão.`)
         continue
       }
 
       // Lógica de severidade e throttling aqui...
-      console.log(`Verificando máquina: ${schedule.machine?.code ?? schedule.machine_id}`)
+      console.log(`Verificando máquina: ${schedule.machine.code}`)
     }
 
     // 3. Processar Fila (Retentativas)
@@ -72,7 +61,7 @@ serve(async (req) => {
 
     if (queueError) throw queueError
 
-    for (const item of queueItems || []) {
+    for (const item of queueItems) {
       console.log(`Processando item da fila: ${item.id} (${item.channel})`)
       
       // Simular envio
@@ -113,13 +102,13 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({ success: true, processed: queueItems?.length || 0 }),
-      { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
   } catch (error) {
     console.error('Erro no processamento TPM:', error)
     return new Response(
       JSON.stringify({ error: error.message }),
-      { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     )
   }
 })
