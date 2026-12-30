@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { AUTO_REFRESH_INTERVAL_MS, intervaloAuto } from '@/lib/queryConfig';
 import { toast } from 'sonner';
 
 /**
@@ -58,7 +57,6 @@ export const useKPIAlerts = () => {
       };
     },
     staleTime: 60_000,
-    refetchInterval: () => intervaloAuto(AUTO_REFRESH_INTERVAL_MS),
   });
 
   const resolveAlert = useMutation({
