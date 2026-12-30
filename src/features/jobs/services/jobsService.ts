@@ -68,7 +68,7 @@ export const jobsService = {
     return data as unknown as Job;
   },
 
-  async updateStatus(id: string, status: JobStatus, cancelReason?: string): Promise<Job> {
+  async updateStatus(id: string, status: JobStatus): Promise<Job> {
     const [{ data: { user } }, { data: current, error: fetchErr }] = await Promise.all([
       supabase.auth.getUser(),
       supabase.from('jobs').select('status, actual_start_time, actual_end_time, operator_id').eq('id', id).single(),
@@ -81,15 +81,6 @@ export const jobsService = {
       status,
       updated_at: new Date().toISOString()
     };
-
-    if (status === 'cancelled') {
-      // O trigger trg_validate_job_cancel_reason recusa cancelamento sem
-      // motivo; a tela precisa barrar antes de chegar no banco.
-      const reason = cancelReason?.trim();
-      if (!reason) throw new Error('Informe o motivo do cancelamento.');
-      if (reason.length > 2000) throw new Error('O motivo do cancelamento deve ter no máximo 2000 caracteres.');
-      updateData.cancel_reason = reason;
-    }
 
     if (status === 'production') {
       // Retomada (paused/delayed/rework → production) preserva o início
@@ -128,17 +119,6 @@ export const jobsService = {
   async delete(id: string): Promise<void> {
     const { error } = await supabase.from('jobs').delete().eq('id', id);
     if (error) throw error;
-  },
-
-  async archive(id: string): Promise<{ archived: number; skipped: number }> {
-    const { data, error } = await supabase.rpc('archive_jobs', { p_job_id: id });
-    if (error) throw error;
-
-    const result = (data || {}) as { archived?: number; skipped?: number };
-    if (!result.archived) {
-      throw new Error('Nenhuma OS foi arquivada: só OS com status "finalizada" podem ser arquivadas.');
-    }
-    return { archived: result.archived, skipped: result.skipped ?? 0 };
   },
 
   async getByDateRange(start: string, end: string): Promise<JobWithRelations[]> {
