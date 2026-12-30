@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { Upload } from 'lucide-react';
+import React, { useState } from 'react';
+import { Upload, FileText, Image as ImageIcon, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export function FileAnalyzer({ onFileProcessed }: { onFileProcessed: (file: File) => void }) {
-  const [dragActive] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
 
   const handleFile = (file: File) => {
     onFileProcessed(file);
