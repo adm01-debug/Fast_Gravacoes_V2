@@ -41,17 +41,17 @@ interface DailySummaryRecord {
 }
 
 type NotificationItem = {
-id: string; type: 'maintenance' | 'prediction' | 'summary' | 'personal' | 'alert'; title: string; message: string;
+  id: string; type: 'maintenance' | 'prediction' | 'summary' | 'personal' | 'alert'; title: string; message: string;
   severity: 'critical' | 'warning' | 'info' | 'success'; timestamp: string;
   isRead?: boolean; isResolved?: boolean; metadata?: Record<string, unknown>;
 };
 
-// `cron_email_sent` é marcador de dedupe do servidor (impede reenvio do e-mail),
-// não aviso ao usuário: contá-lo no sino deixava um badge que nunca aparecia aqui.
+// `cron_email_sent` e marcador de dedupe do servidor (impede reenvio do e-mail),
+// nao aviso ao usuario: conta-lo no sino deixava um badge que nunca aparecia aqui.
 const MARCADOR_INTERNO = 'cron_email_sent';
 
-// Alertas de rotina carregam o tipo `cron_*` em `data.type`: são dispensados
-// (mantendo o registro) e aparecem na Central como "Sistema".
+// Alertas de rotina carregam o tipo `cron_*` em `data.type`: sao dispensados
+// (mantendo o registro de dedupe) e aparecem na Central como "Sistema".
 const ALERTA_DE_ROTINA = /^cron_/;
 
 const NotificationsPage = () => {
@@ -82,7 +82,7 @@ const NotificationsPage = () => {
     return () => { mounted = false; subscription.unsubscribe(); };
   }, []);
 
-const handleNewNotification = useCallback((type: 'maintenance' | 'prediction' | 'summary' | 'personal') => {
+  const handleNewNotification = useCallback((type: 'maintenance' | 'prediction' | 'summary' | 'personal') => {
     setNewNotificationsCount(prev => prev + 1);
     if (isSoundEnabled()) playSound('alert');
     const label = type === 'maintenance' ? 'manutenção' : type === 'prediction' ? 'predição' : type === 'summary' ? 'resumo' : 'aviso';
@@ -97,7 +97,7 @@ const handleNewNotification = useCallback((type: 'maintenance' | 'prediction' | 
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'maintenance_alerts' }, () => handleNewNotification('maintenance'))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'machine_predictions' }, () => handleNewNotification('prediction'))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'daily_summaries' }, () => handleNewNotification('summary'))
-.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'push_notifications', filter: `user_id=eq.${userId}` }, () => handleNewNotification('personal'))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'push_notifications', filter: `user_id=eq.${userId}` }, () => handleNewNotification('personal'))
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'maintenance_alerts' }, () => queryClient.invalidateQueries({ queryKey: ['maintenance-alerts-history'] }))
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'machine_predictions' }, () => queryClient.invalidateQueries({ queryKey: ['ml-predictions-history'] }))
       .subscribe((status) => setIsRealtimeConnected(status === 'SUBSCRIBED'));
@@ -119,35 +119,35 @@ const handleNewNotification = useCallback((type: 'maintenance' | 'prediction' | 
     queryFn: async () => { const { data, error } = await supabase.from('daily_summaries').select('*').gte('created_at', subDays(new Date(), parseInt(dateRange, 10)).toISOString()).order('created_at', { ascending: false }).limit(30); if (error) throw error; return data as DailySummaryRecord[]; },
   });
 
-    const notifications = useMemo((): NotificationItem[] => {
+  const notifications = useMemo((): NotificationItem[] => {
     const items: NotificationItem[] = [];
     (maintenanceAlerts || []).forEach(a => items.push({ id: `m-${a.id}`, type: 'maintenance', title: `Manutenção ${a.alert_type === 'critical' ? 'Crítica' : a.alert_type === 'overdue' ? 'Atrasada' : 'Pendente'}`, message: `${a.machines?.name || 'Máquina'}: ${a.message}`, severity: a.alert_type === 'critical' ? 'critical' : a.alert_type === 'overdue' ? 'warning' : 'info', timestamp: a.created_at, isRead: a.is_read, isResolved: a.is_resolved }));
     (predictions || []).forEach(p => items.push({ id: `p-${p.id}`, type: 'prediction', title: `Predição ${p.prediction_type === 'failure' ? 'de Falha' : 'de Manutenção'}`, message: `${p.machines?.name || 'Máquina'}: Risco ${p.risk_score}%${p.predicted_failure_date ? ` - Previsão: ${format(parseDateOnly(p.predicted_failure_date) ?? new Date(), 'dd/MM/yyyy')}` : ''}`, severity: p.risk_score >= 85 ? 'critical' : p.risk_score >= 70 ? 'warning' : 'info', timestamp: p.created_at, isRead: !!p.acknowledged_at, isResolved: !p.is_active }));
     (summaries || []).forEach(s => items.push({ id: `s-${s.id}`, type: 'summary', title: `Resumo Diário - ${format(parseDateOnly(s.date) ?? new Date(), "dd 'de' MMMM", { locale: ptBR })}`, message: s.data?.alerts?.has_critical ? `${s.data.alerts.total_attention_items} itens requerem atenção` : 'Nenhum item crítico', severity: s.data?.alerts?.has_critical ? 'warning' : 'success', timestamp: s.created_at }));
-// Avisos pessoais (push_notifications): a fonte do sino e do contador.
+    // Avisos pessoais (push_notifications): a fonte do sino e do contador.
     // Sem entrarem aqui, o usuario via o contador subir e abria a Central sem
     // encontrar o aviso (nem pelo botao Atualizar).
     const since = subDays(new Date(), parseInt(dateRange, 10)).getTime();
     (personalNotifications || []).forEach(n => {
-      const meta = (n.metadata ?? {}) as Record<string, unknown>;
-      // O marcador interno da coleta de saúde não é aviso para o usuário.
-      if (String(meta.type ?? '') === MARCADOR_INTERNO) return;
-      // Aviso dispensado pelo usuário: a linha fica no banco (dedupe da
-      // coleta) mas não volta para a lista.
-      if (meta.dismissed_at) return;
-      items.push({
-        id: n.id,
-        // Alertas de rotina (`cron_*`) aparecem como "Sistema" e são dispensados
-        // em vez de apagados; os demais são avisos pessoais.
-        type: ALERTA_DE_ROTINA.test(String(meta.type ?? '')) ? 'alert' : 'personal',
-        title: n.title,
-        message: n.message,
-        severity: n.type === 'urgent' || n.type === 'error' ? 'critical' : n.type === 'warning' ? 'warning' : n.type === 'success' ? 'success' : 'info',
-        timestamp: n.created_at,
-        isRead: n.is_read,
-        metadata: { ...meta, action_url: n.action_url, action_label: n.action_label, source_system: n.source_system },
-      });
-    });
+          const meta = (n.metadata ?? {}) as Record<string, unknown>;
+          // O marcador interno da coleta de saude nao e aviso para o usuario.
+          if (String(meta.type ?? '') === MARCADOR_INTERNO) return;
+          // Aviso dispensado pelo usuario: a linha fica no banco (registro de
+          // dedupe da coleta) mas nao volta para a lista.
+          if (meta.dismissed_at) return;
+          items.push({
+            id: n.id,
+            // Alerta de rotina aparece como "Sistema" e e dispensado em vez de
+            // apagado; os demais sao avisos pessoais.
+            type: ALERTA_DE_ROTINA.test(String(meta.type ?? '')) ? 'alert' : 'personal',
+            title: n.title,
+            message: n.message,
+            severity: n.type === 'urgent' || n.type === 'error' ? 'critical' : n.type === 'warning' ? 'warning' : n.type === 'success' ? 'success' : 'info',
+            timestamp: n.created_at,
+            isRead: n.is_read,
+            metadata: { ...meta, action_url: n.action_url, action_label: n.action_label, source_system: n.source_system },
+          });
+        });
     return items
       .filter(item => new Date(item.timestamp).getTime() >= since)
       .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
@@ -161,7 +161,7 @@ const handleNewNotification = useCallback((type: 'maintenance' | 'prediction' | 
     return filtered;
   }, [notifications, activeTab, severityFilter, searchQuery]);
 
-const stats = useMemo(() => ({ total: notifications.length, critical: notifications.filter(n => n.severity === 'critical').length, warning: notifications.filter(n => n.severity === 'warning').length, unresolved: notifications.filter(n => !n.isResolved).length, maintenance: notifications.filter(n => n.type === 'maintenance').length, predictions: notifications.filter(n => n.type === 'prediction').length, summaries: notifications.filter(n => n.type === 'summary').length, personal: notifications.filter(n => n.type === 'personal').length, alerts: notifications.filter(n => n.type === 'alert').length }), [notifications]);
+  const stats = useMemo(() => ({ total: notifications.length, critical: notifications.filter(n => n.severity === 'critical').length, warning: notifications.filter(n => n.severity === 'warning').length, unresolved: notifications.filter(n => !n.isResolved).length, maintenance: notifications.filter(n => n.type === 'maintenance').length, predictions: notifications.filter(n => n.type === 'prediction').length, summaries: notifications.filter(n => n.type === 'summary').length, personal: notifications.filter(n => n.type === 'personal').length, alerts: notifications.filter(n => n.type === 'alert').length }), [notifications]);
 
   const isLoading = isLoadingAlerts || isLoadingPredictions || isLoadingSummaries || isLoadingPersonal;
   const handleRefreshAll = async () => { await Promise.all([refetchAlerts(), refetchPredictions(), refetchSummaries(), manualRefresh(), queryClient.invalidateQueries({ queryKey: ['notifications'] })]); };
@@ -207,13 +207,13 @@ const stats = useMemo(() => ({ total: notifications.length, critical: notificati
         <Card>
           <CardHeader className="pb-3">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-<TabsList className="grid w-full grid-cols-3 sm:grid-cols-6">
+              <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6">
                 <TabsTrigger value="all" className="gap-2"><Bell className="h-4 w-4" /><span className="hidden sm:inline">Todas</span><Badge variant="secondary" className="ml-1">{stats.total}</Badge></TabsTrigger>
                 <TabsTrigger value="personal" className="gap-2"><Bell className="h-4 w-4" /><span className="hidden sm:inline">Avisos</span><Badge variant="secondary" className="ml-1">{stats.personal}</Badge></TabsTrigger>
                 <TabsTrigger value="maintenance" className="gap-2"><Wrench className="h-4 w-4" /><span className="hidden sm:inline">Manutenção</span><Badge variant="secondary" className="ml-1">{stats.maintenance}</Badge></TabsTrigger>
                 <TabsTrigger value="prediction" className="gap-2"><Brain className="h-4 w-4" /><span className="hidden sm:inline">Predições</span><Badge variant="secondary" className="ml-1">{stats.predictions}</Badge></TabsTrigger>
                 <TabsTrigger value="summary" className="gap-2"><Calendar className="h-4 w-4" /><span className="hidden sm:inline">Resumos</span><Badge variant="secondary" className="ml-1">{stats.summaries}</Badge></TabsTrigger>
-                              <TabsTrigger value="alert" className="gap-2"><Server className="h-4 w-4" /><span className="hidden sm:inline">Sistema</span><Badge variant="secondary" className="ml-1">{stats.alerts}</Badge></TabsTrigger>
+                <TabsTrigger value="alert" className="gap-2"><Server className="h-4 w-4" /><span className="hidden sm:inline">Sistema</span><Badge variant="secondary" className="ml-1">{stats.alerts}</Badge></TabsTrigger>
               </TabsList>
             </Tabs>
           </CardHeader>
