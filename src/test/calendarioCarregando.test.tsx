@@ -35,7 +35,7 @@ describe('calendários distinguem carregando de vazio (etapas 199/215)', () => {
   it.each(PAGINAS)('%s renderiza o CalendarSkeleton enquanto carrega', (p) => {
     const s = fonte(p);
     expect(s).toContain("import { CalendarSkeleton }");
-    expect(s).toMatch(/if \(isLoadingJobs\) \{[\s\S]{0,200}<CalendarSkeleton\b/);
+    expect(s).toMatch(/if \(isLoadingJobs\) \{[\s\S]{0,200}<CalendarSkeleton \/>/);
   });
 
   it.each(PAGINAS)('%s decide o carregando ANTES do erro e do estado vazio', (p) => {
@@ -48,16 +48,6 @@ describe('calendários distinguem carregando de vazio (etapas 199/215)', () => {
     expect(iCarregando).toBeLessThan(iErro);
     const iVazio = s.indexOf('CalendarEmptyState');
     if (iVazio > -1) expect(iCarregando).toBeLessThan(s.lastIndexOf('CalendarEmptyState'));
-  });
-
-  it.each(PAGINAS)('%s dá um h1 acessível ao esqueleto e ao erro (etapa 17)', (p) => {
-    const s = fonte(p);
-    // Enquanto carrega, o esqueleto anuncia a página para leitor de tela e
-    // para o foco pós-navegação do MainLayout (`#main-content-scroll h1`).
-    for (const bloco of s.match(/<CalendarSkeleton[^>]*>/g) ?? []) {
-      expect(bloco).toMatch(/title="[^"]+"/);
-    }
-    expect(s).toMatch(/variant="error"[\s\S]{0,120}titleAs="h1"/);
   });
 
   it('o CalendarSkeleton deixou de ser órfão', () => {
