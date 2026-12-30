@@ -4,29 +4,12 @@ import { supabase } from '@/integrations/supabase/client';
 import { useDeviceDetection } from '@/hooks/useDeviceDetection';
 import { toast } from 'sonner';
 import { AuthService } from '../services/authService';
-import { logger } from '@/lib/logger';
 import {
   AuthContext,
   type AuthContextType,
   type AppRole,
   type Profile,
 } from '../types/auth.types';
-
-const AUTH_BOOT_TIMEOUT_MS = 8000;
-const USER_DATA_TIMEOUT_MS = 6000;
-
-function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timeoutId = window.setTimeout(() => {
-      reject(new Error(`${label} excedeu o tempo limite`));
-    }, timeoutMs);
-
-    promise
-      .then(resolve)
-      .catch(reject)
-      .finally(() => window.clearTimeout(timeoutId));
-  });
-}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -43,35 +26,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const fetchUserData = async (userId: string) => {
     try {
-      const [profileResult, roleResult] = await withTimeout(
-        Promise.allSettled([
-          supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', userId)
-            .maybeSingle(),
-          supabase.rpc('get_user_role', { _user_id: userId }),
-        ]),
-        USER_DATA_TIMEOUT_MS,
-        'Carregamento dos dados do usuário'
-      );
-
-      const profileData = profileResult.status === 'fulfilled' ? profileResult.value?.data : null;
-      const roleData = roleResult.status === 'fulfilled' ? roleResult.value?.data : null;
+      const { data: profileData } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .maybeSingle();
 
       if (profileData) {
         setProfile(profileData as Profile);
       }
 
+      const { data: roleData } = await supabase
+        .rpc('get_user_role', { _user_id: userId });
+
       if (roleData) {
         setRole(roleData as AppRole);
-      } else {
-        // Explicitly set to null if no role is returned to avoid "stuck" states
-        setRole(null);
       }
     } catch (error) {
-      setRole(null);
-      logger.warn('Não foi possível carregar todos os dados do usuário', error, 'AuthProvider');
+      console.error("Error fetching user data:", error);
     }
   };
 
@@ -100,19 +72,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       if (!data.session) await signOut();
     } catch (error) {
-      logger.warn('Não foi possível renovar a sessão', error, 'AuthProvider');
+      console.error("Critical session refresh error:", error);
     }
   }, [user, isSessionActive]);
 
   useEffect(() => {
     if (!user) return;
-    
-    const activityEvents = ['mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
-    const handleUserActivity = () => updateActivity();
-    
-    activityEvents.forEach(event => 
-      window.addEventListener(event, handleUserActivity, { passive: true })
-    );
+    const events = ['mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
+    events.forEach(event => window.addEventListener(event, updateActivity, { passive: true }));
     
     refreshIntervalRef.current = setInterval(() => {
       if (isSessionActive()) refreshSession();
@@ -135,75 +102,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
-      activityEvents.forEach(event => window.removeEventListener(event, handleUserActivity));
+      events.forEach(event => window.removeEventListener(event, updateActivity));
       if (refreshIntervalRef.current) clearInterval(refreshIntervalRef.current);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [user, updateActivity, isSessionActive, refreshSession]);
 
   useEffect(() => {
-    let isInitialMount = true;
-
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        // Skip INITIAL_SESSION if we already handled it via getSession to avoid race conditions
-        if (event === 'INITIAL_SESSION' && !isInitialMount) return;
-        
-        logger.debug('Auth state change event:', { event, hasSession: !!session }, 'AuthProvider');
-        
+      (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
 
         if (session?.user) {
-          setIsLoading(true);
-          try {
-            await fetchUserData(session.user.id);
-          } finally {
-            setIsLoading(false);
-          }
+          setTimeout(() => {
+            fetchUserData(session.user.id);
+          }, 0);
         } else {
           setProfile(null);
           setRole(null);
-          setIsLoading(false);
         }
-        
-        isInitialMount = false;
+        setIsLoading(false);
       }
     );
 
-    // Initial boot
-    const initAuth = async () => {
-      try {
-        const session = await withTimeout(
-          AuthService.getSession(), 
-          AUTH_BOOT_TIMEOUT_MS, 
-          'Inicialização da sessão'
-        );
-        
-        if (isInitialMount) {
-          setSession(session);
-          setUser(session?.user ?? null);
-          if (session?.user) {
-            await fetchUserData(session.user.id);
-          }
-        }
-      } catch (error) {
-        logger.warn('Não foi possível inicializar a sessão no boot', error, 'AuthProvider');
-        if (isInitialMount) {
-          setSession(null);
-          setUser(null);
-          setProfile(null);
-          setRole(null);
-        }
-      } finally {
-        if (isInitialMount) {
-          setIsLoading(false);
-          isInitialMount = false;
-        }
+    AuthService.getSession().then((session) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        fetchUserData(session.user.id);
       }
-    };
-
-    initAuth();
+      setIsLoading(false);
+    }).catch(() => {
+      setIsLoading(false);
+    });
 
     return () => {
       subscription.unsubscribe();
@@ -226,41 +158,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await AuthService.recordLoginAttempt(email, true, ipAddress);
 
       if (data.user) {
-        // Set loading true while we fetch profile/role to prevent ProtectedRoute from redirecting too early
-        setIsLoading(true);
-        
-        setSession(data.session);
-        setUser(data.user);
-        
-        // Load user data
-        await fetchUserData(data.user.id);
-        setIsLoading(false);
-        
-        // Check device in background
-        (async () => {
-          try {
-            const { data: profileData } = await supabase
-              .from('profiles')
-              .select('full_name')
-              .eq('id', data.user.id)
-              .maybeSingle();
+        const { data: profileData } = await supabase
+          .from('profiles')
+          .select('full_name')
+          .eq('id', data.user.id)
+          .maybeSingle();
 
-            const result = await checkDevice(
-              data.user.id,
-              data.user.email || email,
-              profileData?.full_name || undefined
-            );
+        const result = await checkDevice(
+          data.user.id,
+          data.user.email || email,
+          profileData?.full_name || undefined
+        );
 
-            if (result.isNewDevice) {
-              toast.info('Novo dispositivo detectado', {
-                description: 'Um email de alerta foi enviado para sua caixa de entrada.',
-                duration: 5000,
-              });
-            }
-          } catch (e) {
-            logger.warn('Erro ao verificar dispositivo (em background)', e, 'AuthProvider');
-          }
-        })();
+        if (result.isNewDevice) {
+          toast.info('Novo dispositivo detectado', {
+            description: 'Um email de alerta foi enviado para sua caixa de entrada.',
+            duration: 5000,
+          });
+        }
       }
 
       return { error: null };
