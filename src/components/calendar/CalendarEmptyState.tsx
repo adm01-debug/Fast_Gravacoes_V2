@@ -17,9 +17,9 @@ export function CalendarEmptyState({ hasFilters, onClearFilters }: CalendarEmpty
           <Calendar className="h-10 w-10 text-muted-foreground" />
         </div>
       </div>
-      <h3 className="text-lg font-semibold mb-2">
+      <h2 className="text-lg font-semibold mb-2">
         {hasFilters ? 'Nenhum agendamento encontrado' : 'Agenda vazia para esta data'}
-      </h3>
+      </h2>
       <p className="text-sm text-muted-foreground max-w-sm mb-6">
         {hasFilters
           ? 'Tente ajustar ou limpar os filtros aplicados para ver mais resultados.'
