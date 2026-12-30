@@ -4,29 +4,34 @@
 
 Este diagrama ilustra a jornada de uma requisição desde a interface do usuário até a execução na Edge Function e o retorno dos dados.
 
-O diagrama abaixo é do `external-db-bridge`, a ponte de banco para
-integradores externos. Ele **não tem chamador dentro deste app** (ver
-`supabase/functions/REGISTRY.md`) — quem fala com ele é o ERP/automação por
-HTTP, com Bearer de sessão de um usuário `admin`/`manager`.
-
 ```mermaid
 sequenceDiagram
-    participant ERP as Integrador externo (ERP / automação)
+    participant UI as Componente React (Ex: AdminDashboard)
+    participant Hook as Custom Hook (useDataBridge)
+    participant Supabase as Supabase Client (SDK)
     participant Edge as Edge Function (external-db-bridge)
     participant DB as PostgreSQL (Supabase)
 
-    ERP->>Edge: POST /functions/v1/external-db-bridge (JSON + Bearer)
-    Note over Edge: 1. authenticate + requireRole(admin|manager)<br/>2. Escrita (insert/update/upsert/delete) exige admin<br/>3. validateBridgeRequest: tabela/RPC da allowlist,<br/>   match/data só nome de coluna, limit 1..1000
+    UI->>Hook: Chama função execute(action, table, params)
+    Hook->>Supabase: supabase.functions.invoke('external-db-bridge', { body })
+    Supabase->>Edge: Request POST / (JSON + Auth Header)
+    
+    Note over Edge: 1. Validação de JWT (Token Usuário)<br/>2. Validação do Esquema da Request<br/>3. Seleção da Ação (select, insert, etc)
 
-    Edge->>DB: Query via service-role (sem RLS)
-    DB-->>Edge: Dados/Status
-
-    Note over Edge: 4. Telemetria em `query_telemetry`
+    Edge->>DB: Executa Query via Service Role (Bypass RLS se necessário)
+    DB-->>Edge: Retorna Dados/Status
+    
+    Note over Edge: 4. Coleta de Telemetria (Duração, Erros)
+    
     alt Erro na Query
-        Edge-->>ERP: Response 500 { error }
+        Edge-->>Supabase: Response 500 { error, telemetry }
     else Sucesso
-        Edge-->>ERP: Response 200 { data, recordCount, duration }
+        Edge-->>Supabase: Response 200 { data, meta }
     end
+
+    Supabase-->>Hook: Retorna Objeto Response
+    Hook-->>UI: Atualiza Estado/Renderiza Dados
+    UI-->>UI: Exibe Toast de Notificação (se sucesso/erro)
 ```
 
 ---
@@ -43,19 +48,14 @@ sequenceDiagram
  │   └── [modulo]/       # Pasta padrão: components/, hooks/, services/
  ├── integrations/       # Configurações externas (Supabase Client, Tipos DB)
  ├── lib/                # Utilitários puros (formatters, validações)
- ├── hooks/              # Hooks globais (useToast, useTheme)
- ├── pages/              # Telas de rota (AppRoutes aponta para cá)
- └── types/              # Tipos compartilhados (Job, JobStatus — ver ADR 0006)
+ ├── services/           # Camada de comunicação com APIs externas
+ └── hooks/              # Hooks globais (useToast, useTheme)
 
 /supabase
  ├── functions/          # Edge Functions (Deno Deploy)
  │   └── external-db-bridge/ # Bridge central para operações complexas
  └── migrations/         # Scripts SQL de evolução do banco
 ```
-
-Não existe `src/services/`: a comunicação com o banco e com APIs externas
-mora em `src/features/<domínio>/services/` (ver ADR 0006), porque serviço sem
-domínio era justamente o que duplicava leitura e mascarava erro.
 
 ### Camadas do Sistema
 1.  **Apresentação (UI):** React + Tailwind + Lucide Icons. Focada em estado visual e experiência do usuário.
@@ -130,31 +130,11 @@ Para manter a consistência e segurança, todos os novos desenvolvimentos devem 
 A Bridge retorna erros no formato `{ error: string, telemetry: object }`. Nunca exponha stack traces brutos para o frontend; a Bridge já higieniza as mensagens de erro do PostgreSQL.
 
 ### 3. Tabelas Permitidas
-A allowlist vive em `supabase/functions/external-db-bridge/policy.ts`
-(`ALLOWED_TABLES`) e é o que o código realmente aceita — qualquer outra tabela
-responde 400 `Tabela não permitida`:
-
-- `jobs`
-- `machines`
-- `operators`
-- `profiles`
-- `inventory_items`
-- `inventory_movements`
-- `technical_sheets`
-- `maintenance_records`
-- `maintenance_schedules`
-- `push_subscriptions`
+Atualmente, as seguintes tabelas possuem suporte otimizado:
+- `job_status_audit`
+- `machine_event_audit`
 - `query_telemetry`
-- `webhook_logs`
-- `bitrix24_sync_history`
-
-Ficam **fora** de propósito (o bridge roda com service-role, sem RLS):
-`user_roles`, `audit_log` e `security_events` — por ali um manager podia se
-promover a admin ou adulterar a trilha.
-
-RPCs liberadas (`ALLOWED_RPCS`): `get_user_role`, `has_role`,
-`has_any_active_role`, `verify_audit_chain`, `increment_sheet_view_count`,
-`check_and_notify_kpi_alert`, `refresh_operator_rankings`.
+- `production_losses`
 
 ### 4. Exemplo de Implementação de Referência (TypeScript)
 
@@ -178,24 +158,19 @@ const callBridge = async (action: string, table: string, data: any) => {
 
 ## 5. Exemplos de Chamadas Reais
 
-### Exemplo: Buscar Ordens de Serviço via Hook
+### Exemplo: Buscar Logs de Auditoria via Hook
 ```typescript
 const { data, error } = await supabase.functions.invoke('external-db-bridge', {
   body: {
     action: 'select',
-    table: 'jobs',
+    table: 'job_status_audit',
     params: {
-      columns: 'id, order_number, status, client',
+      columns: '*, profiles:changed_by(full_name)',
       limit: 20
     }
   }
 });
 ```
-
-> Tabelas de auditoria e de segurança (`job_status_audit`, `audit_log`,
-> `user_roles`) ficam fora da allowlist do bridge — pedir uma delas responde
-> erro, nunca dados. A allowlist vive em
-> `supabase/functions/external-db-bridge/index.ts` (`ALLOWED_TABLES`).
 
 ### Exemplo: Executar RPC (Procedure)
 ```typescript
@@ -213,7 +188,7 @@ const { data, error } = await supabase.functions.invoke('external-db-bridge', {
 ## 6. Modelo de Autorização (RLS)
 
 Etapa 14 do plano de 24/09 (`docs/plano-50-etapas-260924.md`) — padrão já em uso em praticamente todas as
-309 policies do banco canônico (medido via `pg_policies` no snapshot `inventario/estado/banco.json`, `medido_em` 2026-11-14T13:13:45Z: 309 policies, 130 tabelas em `public`), só não estava documentado.
+326 policies do banco canônico (auditado via `pg_policies` em 2026-09-24), só não estava documentado.
 
 ### Helpers `SECURITY DEFINER` canônicos
 
