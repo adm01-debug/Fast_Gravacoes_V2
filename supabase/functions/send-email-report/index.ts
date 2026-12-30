@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts"
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts'
 import { authenticate, requireRole } from '../_shared/auth.ts';
@@ -394,7 +394,6 @@ Deno.serve(async (req) => {
       return new Response(
         JSON.stringify({
           success: true,
-          sent: false,
           preview: true,
           message: 'Email não enviado - RESEND_API_KEY não configurada',
           html: htmlContent,
