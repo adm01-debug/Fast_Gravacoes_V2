@@ -182,12 +182,12 @@ export function KanbanAIAdvisor() {
                 <div key={idx} className="space-y-4 p-4 rounded-lg bg-muted/30 border border-border/50">
                   <div className="flex items-center justify-between">
                     <div className="space-y-1">
-                      <h4 className="font-bold text-sm flex items-center gap-2">
+                      <h3 className="font-bold text-sm flex items-center gap-2">
                         {s.machineName}
                         <Badge variant="outline" className="text-[10px] uppercase font-bold text-primary border-primary/20">
                           {s.techniqueName}
                         </Badge>
-                      </h4>
+                      </h3>
                       <p className="text-[10px] text-muted-foreground">OS Sugeridas: {s.optimizedSequence.length} jobs</p>
                     </div>
                     <Badge variant="secondary" className="bg-warning/10 text-warning border-warning/20 gap-1 text-[10px]">
@@ -231,7 +231,7 @@ export function KanbanAIAdvisor() {
                 <div key={idx} className="space-y-4 p-4 rounded-lg bg-muted/30 border border-border/50">
                   <div className="flex items-center justify-between">
                     <div className="space-y-1">
-                      <h4 className="font-bold text-sm">OS {s.orderNumber}</h4>
+                      <h3 className="font-bold text-sm">OS {s.orderNumber}</h3>
                       <p className="text-[10px] text-muted-foreground">{s.client}</p>
                     </div>
                     <Badge className="bg-blue-400/10 text-blue-400 border-blue-400/20 text-[10px] uppercase">
@@ -273,9 +273,9 @@ export function KanbanAIAdvisor() {
               {selectedAdviceType === 'bottleneck' && bottleneckAlerts.map((a, idx) => (
                 <div key={idx} className="space-y-4 p-4 rounded-lg bg-red-400/5 border border-red-400/20">
                   <div className="flex items-center justify-between">
-                    <h4 className="font-bold text-sm text-red-400 flex items-center gap-2">
+                    <h3 className="font-bold text-sm text-red-400 flex items-center gap-2">
                       <AlertTriangle className="h-4 w-4" /> Alerta de Gargalo
-                    </h4>
+                    </h3>
                     <Badge variant="destructive" className="text-[11px] uppercase font-black px-1.5 motion-safe:animate-pulse">
                       Crítico
                     </Badge>
