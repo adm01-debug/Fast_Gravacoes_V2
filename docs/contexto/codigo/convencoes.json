@@ -6,48 +6,48 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (446)",
-   "src/features (177)",
-   "src/pages (57)"
+   "src/components (392)",
+   "src/features (149)",
+   "src/pages (56)"
   ],
   "hooks": [
-   "src/features (142)",
-   "src/hooks (88)",
-   "src/components (14)"
+   "src/features (118)",
+   "src/hooks (55)",
+   "src/contexts (14)"
   ],
   "servicos_logica": [
-   "src/lib (75)",
+   "src/lib (43)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (639)",
-   "outro (23)",
-   "tests/ (22)"
+   "co-localizado (*.test) (135)",
+   "tests/ (19)",
+   "outro (18)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (13)",
+   "scripts/ci (6)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
   "docs": [
-   "docs (12)",
+   "docs (11)",
    "(raiz) (10)",
    ".github (1)"
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (92%)",
+  "componentes": "PascalCase (91%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (97%)",
+  "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 23,
+ "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (697)"
+  ".tsx (616)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(ui): barra inferior do tablet nao cobre mais o fim do conteudo (A.18.116) (#989)",
-   "feat(a11y): cabe?alho global antes das barras de a??es na ordem do DOM (A.18.88) (#983)",
-   "test(e2e): toda rota da varredura exige titulo de pagina (A.18.38) (#987)",
-   "feat(a11y): botao desabilitado se anuncia como ocupado (A.18.72/A.18.74) (#985)",
-   "chore(backlog): itens de menu e de abas na URL conferidos e fechados (#986)"
+   "chore: remove 13 componentes mortos e 6 dependencias nao usadas (etapa 119) (#367)",
+   "fix: aponta os metadados de compartilhamento para producao (etapa 145) (#375)",
+   "fix: valida a foto de defeito antes de enviar ao storage (etapa 146) (#374)",
+   "fix: e-mails e ordem de servico mostram horario de Brasilia (etapa 135) (#373)",
+   "fix: insere a predicao antes de desativar as anteriores (etapa 137) (#371)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
