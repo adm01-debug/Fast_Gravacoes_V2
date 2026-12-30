@@ -1,10 +1,11 @@
+import { useState } from 'react';
 import { useSecurityEvents } from '@/features/admin/hooks/useRateLimitLogs';
+import { Button } from '@/components/ui/button';
 import { useRealtimeSecurityEvents } from '@/features/admin/hooks/useSecurityEvents';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Button } from '@/components/ui/button';
 import {
   Shield,
   Loader2,
@@ -74,15 +75,20 @@ const eventTypeLabels: Record<string, string> = {
 };
 
 export function SecurityEventsLog() {
-  const { data: events, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    useSecurityEvents(200);
+  // A.16.11: "carregar mais" — o limite cresce de 200 em 200 ate 1000.
+  const POR_PAGINA = 200;
+  const LIMITE_MAX = 1000;
+  const [limite, setLimite] = useState(POR_PAGINA);
+  const { data: events, isLoading, isFetching } = useSecurityEvents(limite);
   const { newEvents } = useRealtimeSecurityEvents();
 
   // Merge realtime events
-  const allEvents = [
+  const todosEventos = [
     ...newEvents.filter(ne => !events?.some(e => e.id === ne.id)),
     ...(events || [])
-  ].slice(0, 200);
+  ];
+  const allEvents = todosEventos.slice(0, limite);
+  const podeCarregarMais = (events?.length ?? 0) >= limite && limite < LIMITE_MAX;
 
   return (
     <Card>
@@ -154,21 +160,15 @@ export function SecurityEventsLog() {
             </Table>
           </ScrollArea>
         )}
-        {hasNextPage && (
+        {podeCarregarMais && (
           <div className="flex justify-center pt-4">
             <Button
               variant="outline"
-              size="sm"
-              onClick={() => fetchNextPage()}
-              disabled={isFetchingNextPage}
+              onClick={() => setLimite((atual) => Math.min(atual + POR_PAGINA, LIMITE_MAX))}
+              disabled={isFetching}
+              aria-label="Carregar mais eventos de segurança"
             >
-              {isFetchingNextPage ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Carregando...
-                </>
-              ) : (
-                'Carregar mais eventos'
-              )}
+              {isFetching ? 'Carregando...' : 'Carregar mais'}
             </Button>
           </div>
         )}
