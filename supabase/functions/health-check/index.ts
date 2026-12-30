@@ -2,7 +2,7 @@
 // for HTTP APIs" (draft-inadarei-api-health-check). Returns per-component
 // status with latency and observation timestamps, without leaking secrets.
 
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 
@@ -30,7 +30,7 @@ async function timed<T>(fn: () => Promise<T>): Promise<{ result: T | null; ms: n
   }
 }
 
-async function withTimeout<T>(p: PromiseLike<T>, ms: number, label: string): Promise<T> {
+async function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
   return await Promise.race([
     p,
     new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`${label} timeout`)), ms)),
@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
       const { count, error } = await supabase
         .from("tpm_notification_queue")
         .select("id", { count: "exact", head: true })
-        .eq("status", "pending");
+        .eq("processed", false);
       if (error) throw error;
       return count ?? 0;
     });
