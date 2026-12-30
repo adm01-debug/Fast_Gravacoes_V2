@@ -6,7 +6,7 @@ import { useOperatorDashboardData } from '@/features/production';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { JobStatus } from '@/types/scheduling';
-import { DbJob, DbTechnique, DbMachine, jobsService } from '@/features/jobs';
+import { DbJob, DbTechnique, DbMachine } from '@/features/jobs';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -81,22 +81,27 @@ function RecentJobsTableComponent() {
     }, 100);
   };
 
-  // Etapa 283 — a troca de status da tabela gravava direto em `jobs`, sem passar
-  // por `assertTransition` nem carimbar operador/Bitrix24. Agora usa o mesmo
-  // caminho do Kanban e das acoes rapidas.
   const handleStatusChange = async (jobId: string, newStatus: DbJob['status']) => {
     try {
-      const motivo = newStatus === 'cancelled'
-        ? window.prompt(t('jobs.cancelReasonPrompt', { defaultValue: 'Motivo do cancelamento:' })) ?? ''
-        : undefined;
-      if (newStatus === 'cancelled' && !motivo?.trim()) return;
+      const updateData: Partial<DbJob> = { status: newStatus };
 
-      await jobsService.updateStatus(jobId, newStatus as JobStatus, motivo);
+      if (newStatus === 'production') {
+        updateData.actual_start_time = new Date().toISOString();
+      } else if (newStatus === 'finished') {
+        updateData.actual_end_time = new Date().toISOString();
+      }
+
+      const { error } = await supabase
+        .from('jobs')
+        .update(updateData)
+        .eq('id', jobId);
+
+      if (error) throw error;
 
       toast.success(t('jobs.statusUpdated', { status: newStatus }));
       refetchAll();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t('common.error'));
+      toast.error(t('common.error'));
     }
   };
 
