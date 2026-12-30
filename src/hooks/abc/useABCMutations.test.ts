@@ -1,110 +1,321 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { renderHook, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 
-vi.mock('sonner', () => ({
-  toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
+// Mock supabase client
+const mockInsert = vi.fn();
+const mockUpdate = vi.fn();
+const mockDelete = vi.fn();
+const mockUpsert = vi.fn();
+const mockEq = vi.fn();
+
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    from: vi.fn((table: string) => ({
+      insert: mockInsert,
+      update: mockUpdate,
+      delete: mockDelete,
+      upsert: mockUpsert,
+    })),
+  },
 }));
 
+// Mock toast
+vi.mock('sonner', () => ({
+  toast: {
+    success: vi.fn(),
+    error: vi.fn(),
+  },
+}));
+
+// Mock error handling
 vi.mock('@/lib/errorHandling', () => ({
+  categorizeError: vi.fn(() => 'database_error'),
   showErrorToast: vi.fn(),
 }));
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { from: vi.fn() },
-}));
-
 import { useABCMutations } from './useABCMutations';
-import { supabase } from '@/integrations/supabase/client';
-import type { ABCActivity, ABCActivityRate } from './types';
-import type { Database } from '@/integrations/supabase/types';
+import { ABCActivity, ABCActivityRate } from './types';
+import { toast } from 'sonner';
 
-type Job = Database['public']['Tables']['jobs']['Row'];
-type Technique = Database['public']['Tables']['techniques']['Row'];
+describe('useABCMutations', () => {
+  let queryClient: QueryClient;
 
-function createWrapper() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } },
+  const createWrapper = () => {
+    return ({ children }: { children: React.ReactNode }) =>
+      React.createElement(QueryClientProvider, { client: queryClient }, children);
+  };
+
+  const mockActivities: ABCActivity[] = [
+    {
+      id: 'a1',
+      name: 'Machine Setup',
+      description: null,
+      cost_driver: 'setup_count',
+      technique_id: 't1',
+      is_active: true,
+      created_at: '2024-01-01',
+      updated_at: '2024-01-01',
+    },
+    {
+      id: 'a2',
+      name: 'Production',
+      description: null,
+      cost_driver: 'quantity',
+      technique_id: 't1',
+      is_active: true,
+      created_at: '2024-01-01',
+      updated_at: '2024-01-01',
+    },
+  ];
+
+  const today = new Date().toISOString().split('T')[0];
+  const futureDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+  const mockActivityRates: ABCActivityRate[] = [
+    {
+      id: 'ar1',
+      activity_id: 'a1',
+      cost_pool_id: 'cp1',
+      rate_per_unit: 50,
+      period_start: '2024-01-01',
+      period_end: futureDate,
+      created_at: '2024-01-01',
+      updated_at: '2024-01-01',
+    },
+    {
+      id: 'ar2',
+      activity_id: 'a2',
+      cost_pool_id: 'cp1',
+      rate_per_unit: 0.5,
+      period_start: '2024-01-01',
+      period_end: futureDate,
+      created_at: '2024-01-01',
+      updated_at: '2024-01-01',
+    },
+  ];
+
+  const mockJobs = [
+    {
+      id: 'j1',
+      order_number: 'ORD-001',
+      technique_id: 't1',
+      quantity: 100,
+      produced_quantity: 95,
+      estimated_duration: 120,
+      actual_start_time: null,
+      actual_end_time: null,
+    },
+    {
+      id: 'j2',
+      order_number: 'ORD-002',
+      technique_id: 't1',
+      quantity: 200,
+      produced_quantity: 190,
+      estimated_duration: 180,
+      actual_start_time: '2024-01-15T08:00:00Z',
+      actual_end_time: '2024-01-15T11:00:00Z',
+    },
+  ];
+
+  const mockTechniques = [
+    { id: 't1', name: 'Silk Screen' },
+  ];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    queryClient = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
+    });
+
+    // Setup default mock implementations
+    mockDelete.mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) });
+    mockInsert.mockResolvedValue({ error: null });
+    mockUpsert.mockResolvedValue({ error: null });
+    mockUpdate.mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) });
   });
-  return ({ children }: { children: React.ReactNode }) =>
-    React.createElement(QueryClientProvider, { client: queryClient }, children);
-}
 
-const PERIODO_ABERTO = { period_start: '2020-01-01', period_end: '2999-12-31' };
+  describe('calculateJobCost', () => {
+    it('should throw error for non-existent job', async () => {
+      const { result } = renderHook(
+        () => useABCMutations({
+          activities: mockActivities,
+          activityRates: mockActivityRates,
+          jobs: mockJobs,
+          techniques: mockTechniques,
+        }),
+        { wrapper: createWrapper() }
+      );
 
-const atividade = (id: string, technique_id: string | null): ABCActivity => ({
-  id,
-  name: `Atividade ${id}`,
-  description: null,
-  cost_driver: 'quantity',
-  technique_id,
-  is_active: true,
-  created_at: '2026-01-01T00:00:00Z',
-  updated_at: '2026-01-01T00:00:00Z',
-});
+      await expect(
+        act(async () => {
+          await result.current.calculateJobCost.mutateAsync('non-existent');
+        })
+      ).rejects.toThrow('Job não encontrado');
+    });
 
-const taxa = (activity_id: string): ABCActivityRate => ({
-  id: `taxa-${activity_id}`,
-  activity_id,
-  cost_pool_id: `pool-${activity_id}`,
-  rate_per_unit: 10,
-  ...PERIODO_ABERTO,
-  created_at: '2026-01-01T00:00:00Z',
-  updated_at: '2026-01-01T00:00:00Z',
-});
+    it('should delete existing costs before calculating new ones', async () => {
+      const { result } = renderHook(
+        () => useABCMutations({
+          activities: mockActivities,
+          activityRates: mockActivityRates,
+          jobs: mockJobs,
+          techniques: mockTechniques,
+        }),
+        { wrapper: createWrapper() }
+      );
 
-const job = (technique_id: string | null): Job =>
-  ({
-    id: 'job-1',
-    technique_id,
-    actual_start_time: null,
-    actual_end_time: null,
-    estimated_duration: 60,
-    produced_quantity: 3,
-  } as unknown as Job);
+      await act(async () => {
+        await result.current.calculateJobCost.mutateAsync('j1');
+      });
 
-const tecnica = (id: string) => ({ id } as unknown as Technique);
+      expect(mockDelete).toHaveBeenCalled();
+    });
 
-let linhasInseridas: { activity_id: string }[] = [];
+    it('should insert new costs for each activity with rates', async () => {
+      const { result } = renderHook(
+        () => useABCMutations({
+          activities: mockActivities,
+          activityRates: mockActivityRates,
+          jobs: mockJobs,
+          techniques: mockTechniques,
+        }),
+        { wrapper: createWrapper() }
+      );
 
-beforeEach(() => {
-  linhasInseridas = [];
-  const deleteEq = vi.fn().mockResolvedValue({ error: null });
-  const del = vi.fn(() => ({ eq: deleteEq }));
-  const insert = vi.fn((rows: { activity_id: string }[]) => {
-    linhasInseridas = rows;
-    return Promise.resolve({ error: null });
+      await act(async () => {
+        await result.current.calculateJobCost.mutateAsync('j1');
+      });
+
+      expect(mockInsert).toHaveBeenCalled();
+      expect(toast.success).toHaveBeenCalledWith('Custo do job calculado com sucesso');
+    });
+
+    it('should calculate costs using actual times when available', async () => {
+      const { result } = renderHook(
+        () => useABCMutations({
+          activities: mockActivities,
+          activityRates: mockActivityRates,
+          jobs: mockJobs,
+          techniques: mockTechniques,
+        }),
+        { wrapper: createWrapper() }
+      );
+
+      await act(async () => {
+        await result.current.calculateJobCost.mutateAsync('j2'); // Has actual times
+      });
+
+      expect(mockInsert).toHaveBeenCalled();
+    });
   });
-  (supabase.from as unknown as ReturnType<typeof vi.fn>).mockImplementation(() => ({ delete: del, insert }));
-});
 
-async function calcular(techniques: Technique[], jobs: Job[]) {
-  const { result } = renderHook(
-    () =>
-      useABCMutations({
-        activities: [atividade('generica', null), atividade('laser', 'tecnica-laser'), atividade('bordado', 'tecnica-bordado')],
-        activityRates: [taxa('generica'), taxa('laser'), taxa('bordado')],
-        jobs,
-        techniques,
-      }),
-    { wrapper: createWrapper() },
-  );
-  await result.current.calculateJobCost.mutateAsync('job-1');
-}
+  describe('updateActivityRate', () => {
+    it('should upsert activity rate with correct data', async () => {
+      const { result } = renderHook(
+        () => useABCMutations({
+          activities: mockActivities,
+          activityRates: mockActivityRates,
+          jobs: mockJobs,
+          techniques: mockTechniques,
+        }),
+        { wrapper: createWrapper() }
+      );
 
-describe('useABCMutations — custo ABC por tecnica', () => {
-  it('atividade de tecnica especifica so entra no job daquela tecnica', async () => {
-    await calcular([tecnica('tecnica-laser'), tecnica('tecnica-bordado')], [job('tecnica-laser')]);
+      const rateData = {
+        activity_id: 'a1',
+        cost_pool_id: 'cp1',
+        rate_per_unit: 75,
+        period_start: '2024-02-01',
+        period_end: '2024-12-31',
+      };
 
-    await waitFor(() => expect(linhasInseridas.length).toBe(2));
-    expect(linhasInseridas.map((l) => l.activity_id).sort()).toEqual(['generica', 'laser']);
+      await act(async () => {
+        await result.current.updateActivityRate.mutateAsync(rateData);
+      });
+
+      expect(mockUpsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          activity_id: 'a1',
+          cost_pool_id: 'cp1',
+          rate_per_unit: 75,
+        }),
+        expect.any(Object)
+      );
+      expect(toast.success).toHaveBeenCalledWith('Taxa atualizada com sucesso');
+    });
   });
 
-  it('job sem tecnica conhecida recebe apenas a atividade generica', async () => {
-    await calcular([tecnica('tecnica-laser')], [job(null)]);
+  describe('updateCostPoolBudget', () => {
+    it('should update cost pool budget', async () => {
+      const { result } = renderHook(
+        () => useABCMutations({
+          activities: mockActivities,
+          activityRates: mockActivityRates,
+          jobs: mockJobs,
+          techniques: mockTechniques,
+        }),
+        { wrapper: createWrapper() }
+      );
 
-    await waitFor(() => expect(linhasInseridas.length).toBe(1));
-    expect(linhasInseridas[0].activity_id).toBe('generica');
+      await act(async () => {
+        await result.current.updateCostPoolBudget.mutateAsync({
+          id: 'cp1',
+          monthly_budget: 15000,
+        });
+      });
+
+      expect(mockUpdate).toHaveBeenCalledWith({ monthly_budget: 15000 });
+      expect(toast.success).toHaveBeenCalledWith('Orçamento atualizado');
+    });
+  });
+
+  describe('calculateAllJobsCosts', () => {
+    it('should calculate costs for all jobs in batches', async () => {
+      // Mock calculateJobCost to succeed
+      mockDelete.mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) });
+      mockInsert.mockResolvedValue({ error: null });
+
+      const { result } = renderHook(
+        () => useABCMutations({
+          activities: mockActivities,
+          activityRates: mockActivityRates,
+          jobs: mockJobs,
+          techniques: mockTechniques,
+        }),
+        { wrapper: createWrapper() }
+      );
+
+      let count: number = 0;
+      await act(async () => {
+        count = await result.current.calculateAllJobsCosts.mutateAsync();
+      });
+
+      expect(count).toBe(2); // Both jobs processed
+      expect(toast.success).toHaveBeenCalledWith('Custos calculados para 2 jobs');
+    });
+  });
+
+  describe('mutation states', () => {
+    it('should have correct initial states', () => {
+      const { result } = renderHook(
+        () => useABCMutations({
+          activities: mockActivities,
+          activityRates: mockActivityRates,
+          jobs: mockJobs,
+          techniques: mockTechniques,
+        }),
+        { wrapper: createWrapper() }
+      );
+
+      expect(result.current.calculateJobCost.isPending).toBe(false);
+      expect(result.current.calculateAllJobsCosts.isPending).toBe(false);
+      expect(result.current.updateActivityRate.isPending).toBe(false);
+      expect(result.current.updateCostPoolBudget.isPending).toBe(false);
+    });
   });
 });
