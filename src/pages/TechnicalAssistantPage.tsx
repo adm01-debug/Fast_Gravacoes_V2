@@ -1,16 +1,28 @@
+/* eslint-disable react-hooks/set-state-in-effect --
+   Effects nesse arquivo sincronizam com sistemas externos legítimos
+   (URL params, localStorage, timers, subscriptions Supabase realtime,
+   matchMedia, event listeners DOM, deep-linking) e não são estado
+   derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { Zap, Printer, Sun, Flame, Sparkles, Scissors } from "lucide-react";
+import { Zap, Printer, Sun, Flame, Sparkles, Scissors, LayoutPanelLeft } from "lucide-react";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { useTechnicalConversations, useTechnicalMessages, TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { isToday, isThisWeek, isThisMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { ConversationSidebar } from "@/components/technical-assistant/ConversationSidebar";
 import { ChatArea } from "@/components/technical-assistant/ChatArea";
+import { TechnicalTelemetryPanel } from "@/components/technical-assistant/TechnicalTelemetryPanel";
 import { useMemo } from "react";
-
-const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/technical-assistant`;
+import { motion, AnimatePresence } from "framer-motion";
+import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
+import { createSseDataReader } from "@/lib/sseDataReader";
+import { exportConversationPdf, nomeDoArquivoRelatorioSPC } from "@/lib/assistantReportPdf";
+import type { DocumentoAnalisado } from "@/components/technical-assistant/lerDocumento";
+import { OfflineOverlay, useNetworkStatus } from "@/hooks/useNetworkStatus";
 
 const techniqueSuggestions = [
   { label: "Fiber Laser", icon: Zap, question: "Quais são os parâmetros ideais para gravar aço inox com Fiber Laser?" },
@@ -32,6 +44,7 @@ const TechnicalAssistantPage = () => {
   const [localMessages, setLocalMessages] = useState<TechnicalMessage[]>([]);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
+  const [showTelemetry, setShowTelemetry] = useState(true);
 
   const filteredConversations = useMemo(() => {
     return conversations.filter(conv => {
@@ -73,60 +86,67 @@ const TechnicalAssistantPage = () => {
     catch { toast.error("Erro ao atualizar título"); }
   };
 
-  const streamChat = async (userMessages: { role: string; content: string }[]) => {
-    const resp = await fetch(CHAT_URL, {
+  // A.11.29: `customKnowledge` e' o canal de contexto extra da função
+  // (até 20 mil caracteres) e estava sem uso. O documento anexado manda
+  // por ali; o texto da conversa continua igual.
+  const streamChat = async (
+    userMessages: { role: string; content: string }[],
+    documento?: DocumentoAnalisado | null,
+    diagnostico?: boolean,
+  ) => {
+    const resp = await edgeFunctionFetch("technical-assistant", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}` },
-      body: JSON.stringify({ messages: userMessages }),
+      body: JSON.stringify({
+        messages: userMessages,
+        ...(documento
+          ? { customKnowledge: `DOCUMENTO ANEXADO: ${documento.nome}\n\n${documento.conteudo}` }
+          : {}),
+        // A.11.31: o toggle "Diagnostic Mode" so trocava className. Agora ele
+        // chega a funcao e muda o roteiro da resposta.
+        ...(diagnostico ? { modo: 'diagnostico' } : {}),
+      }),
     });
-    if (resp.status === 429) throw new Error("Limite de requisições excedido. Aguarde um momento.");
-    if (resp.status === 402) throw new Error("Créditos esgotados. Contate o administrador.");
     if (!resp.ok || !resp.body) throw new Error("Falha ao conectar com o assistente");
 
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
-    let textBuffer = "";
     let assistantContent = "";
+
+    // N44: so eventos SSE completos chegam ao parse (ver sseDataReader).
+    const aplicarEvento = (jsonStr: string) => {
+      try {
+        const parsed = JSON.parse(jsonStr);
+        const content = parsed.choices?.[0]?.delta?.content;
+        if (!content) return;
+        assistantContent += content;
+        setLocalMessages(prev => {
+          const last = prev[prev.length - 1];
+          if (last?.role === "assistant" && last.id.startsWith('temp-')) {
+            return [...prev.slice(0, -1), { ...last, content: assistantContent }];
+          }
+          return [...prev, { id: 'temp-assistant-' + Date.now(), conversation_id: selectedConversationId ?? '', role: "assistant", content: assistantContent, created_at: new Date().toISOString() }];
+        });
+      } catch {
+        // Evento malformado do provedor: ignora so ele, sem derrubar o stream.
+      }
+    };
+    const leitorSse = createSseDataReader(aplicarEvento);
 
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
-      textBuffer += decoder.decode(value, { stream: true });
-      let newlineIndex: number;
-      while ((newlineIndex = textBuffer.indexOf("\n")) !== -1) {
-        let line = textBuffer.slice(0, newlineIndex);
-        textBuffer = textBuffer.slice(newlineIndex + 1);
-        if (line.endsWith("\r")) line = line.slice(0, -1);
-        if (line.startsWith(":") || line.trim() === "") continue;
-        if (!line.startsWith("data: ")) continue;
-        const jsonStr = line.slice(6).trim();
-        if (jsonStr === "[DONE]") break;
-        try {
-          const parsed = JSON.parse(jsonStr);
-          const content = parsed.choices?.[0]?.delta?.content as string | undefined;
-          if (content) {
-            assistantContent += content;
-            setLocalMessages(prev => {
-              const last = prev[prev.length - 1];
-              if (last?.role === "assistant") return prev.map((m, i) => i === prev.length - 1 ? { ...m, content: assistantContent } : m);
-              return [...prev, { id: 'temp-' + Date.now(), conversation_id: selectedConversationId!, role: "assistant" as const, content: assistantContent, created_at: new Date().toISOString() }];
-            });
-          }
-        } catch { textBuffer = line + "\n" + textBuffer; break; }
-      }
+      leitorSse.push(decoder.decode(value, { stream: true }));
     }
+    leitorSse.flush();
     return assistantContent;
   };
 
-  const sendMessage = async (text?: string) => {
-    const messageText = text || input.trim();
+  const sendMessage = async (text?: string, documento?: DocumentoAnalisado | null, diagnostico?: boolean) => {
+    const messageText = text || input.trim() || (documento ? `Analise o documento anexado: ${documento.nome}` : '');
     if (!messageText || !selectedConversationId) return;
     
-    // Etapa 3: Título Inteligente (apenas na primeira mensagem)
     if (localMessages.length === 0) {
-      const generatedTitle = messageText.length > 30 
-        ? messageText.split(' ').slice(0, 5).join(' ') + '...' 
-        : messageText;
+      const generatedTitle = messageText.length > 30 ? messageText.slice(0, 30) + "..." : messageText;
       updateConversationTitle.mutate({ id: selectedConversationId, title: generatedTitle });
     }
 
@@ -144,23 +164,78 @@ const TechnicalAssistantPage = () => {
     
     try {
       await addMessage.mutateAsync({ role: "user", content: messageText });
-      const messagesForAI = [...localMessages, userMsg].map(m => ({ role: m.role, content: m.content }));
-      const assistantResponse = await streamChat(messagesForAI);
+      const assistantResponse = await streamChat(
+        [...localMessages, userMsg].map(m => ({ role: m.role, content: m.content })),
+        documento,
+        diagnostico,
+      );
       await addMessage.mutateAsync({ role: "assistant", content: assistantResponse });
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Erro ao processar mensagem");
-      // Remove a mensagem do usuário se falhar para manter consistência
-      setLocalMessages(prev => prev.filter(m => m.id !== userMsg.id));
+    } catch {
+      toast.error("Erro no processamento");
     } finally { 
       setIsStreaming(false); 
     }
   };
 
+  const { isOnline } = useNetworkStatus();
+
   return (
     <MainLayout>
-      <div className="flex flex-col h-[calc(100vh-2rem)] m-4 gap-4">
-        <Breadcrumbs />
-        <div className="flex flex-1 gap-4 min-h-0">
+      <div className="flex flex-col h-[calc(100vh-8rem)] gap-4 animate-in fade-in duration-500">
+        {/* Sem rede o assistente nao alcanca a edge function: o aviso fixo
+            "Status: Online" era mentira e a pergunta ficava sem resposta. */}
+        <OfflineOverlay />
+        {/* A.18.38: a pagina nao tinha h1 — o assistente aparecia sem titulo
+            para leitor de tela. */}
+        <h1 className="sr-only">Assistente Técnico</h1>
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className={cn("text-[11px] font-black uppercase tracking-widest", isOnline ? "text-primary border-primary/30 bg-primary/10" : "text-destructive border-destructive/40 bg-destructive/10")}>
+              {isOnline ? "Status: Online" : "Status: Offline"}
+            </Badge>
+            <div className="flex items-center gap-1.5">
+              <span className={cn("w-2 h-2 rounded-full", isOnline ? "bg-success motion-safe:animate-pulse" : "bg-destructive")} aria-hidden="true"></span>
+              <span className="text-[11px] font-bold text-muted-foreground uppercase">{isOnline ? "Sincronizado com SPC" : "Sem conexao com o servidor"}</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="h-8 text-[10px] font-black uppercase tracking-widest gap-2 bg-background/50 backdrop-blur-sm border-primary/20 hover:bg-primary/5 group"
+              disabled={!selectedConversationId || localMessages.length === 0}
+              title={!selectedConversationId || localMessages.length === 0 ? 'Selecione uma conversa com mensagens' : 'Baixar o relatorio desta conversa em PDF'}
+              onClick={async () => {
+                const conversa = conversations.find((c) => c.id === selectedConversationId);
+                try {
+                  await exportConversationPdf({
+                    title: conversa?.title ?? 'Conversa tecnica',
+                    messages: localMessages,
+                  });
+                  toast.success("Relatório SPC gerado", {
+                    description: "Download iniciado: " + nomeDoArquivoRelatorioSPC(conversa?.title),
+                  });
+                } catch (erro) {
+                  toast.error("Não foi possível gerar o relatório", {
+                    description: erro instanceof Error ? erro.message : "Erro desconhecido",
+                  });
+                }
+              }}            >
+              <Printer className="h-3.5 w-3.5 text-primary group-hover:scale-110 transition-transform" />
+              Exportar SPC
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className={cn("h-8 text-[10px] font-black uppercase tracking-widest gap-2", showTelemetry && "text-primary bg-primary/5")}
+              onClick={() => setShowTelemetry(!showTelemetry)}
+            >
+              <LayoutPanelLeft className="h-3.5 w-3.5" />
+              {showTelemetry ? "Ocultar Telemetria" : "Mostrar Telemetria"}
+            </Button>
+          </div>
+        </div>
+        <div className="flex flex-1 gap-0 min-h-0 overflow-hidden rounded-2xl border border-border/50 bg-card shadow-2xl">
           <ConversationSidebar
             conversations={filteredConversations}
             selectedId={selectedConversationId}
@@ -180,7 +255,8 @@ const TechnicalAssistantPage = () => {
             onCancelEdit={() => setEditingId(null)}
             onEditTitleChange={setEditTitle}
           />
-          <ChatArea
+          <div className="flex-1 flex flex-col min-w-0">
+            <ChatArea
             selectedConversationId={selectedConversationId}
             messages={localMessages}
             isStreaming={isStreaming}
@@ -191,7 +267,21 @@ const TechnicalAssistantPage = () => {
             onNewConversation={handleNewConversation}
             isCreating={createConversation.isPending}
             suggestions={techniqueSuggestions}
-          />
+            />
+          </div>
+
+          <AnimatePresence>
+            {showTelemetry && (
+              <motion.div 
+                initial={{ opacity: 0, x: 100, width: 0 }}
+                animate={{ opacity: 1, x: 0, width: 288 }}
+                exit={{ opacity: 0, x: 100, width: 0 }}
+                className="hidden xl:flex flex-col"
+              >
+                <TechnicalTelemetryPanel />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </MainLayout>

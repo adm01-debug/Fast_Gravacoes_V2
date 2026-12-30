@@ -1,27 +1,57 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import React from 'react';
 import { useOEE } from '@/features/production';
+
+vi.mock('@/integrations/supabase/client', () => {
+  const consulta = () => {
+    const builder: Record<string, unknown> = {
+      select: () => builder,
+      eq: () => builder,
+      in: () => builder,
+      order: () => Promise.resolve({ data: [], error: null }),
+      then: (resolve: (v: unknown) => unknown) => resolve({ data: [], error: null }),
+    };
+    return builder;
+  };
+  return { supabase: { from: consulta } };
+});
+
+function criarWrapper() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: 0 } },
+  });
+  return ({ children }: { children: React.ReactNode }) =>
+    React.createElement(QueryClientProvider, { client: queryClient }, children);
+}
 import * as useSchedulingDataHook from '@/features/jobs';
 import * as useBusinessConfigHook from '@/features/admin';
 
-vi.mock('./useSchedulingData', () => ({
-  useSchedulingData: vi.fn(),
-}));
+vi.mock('@/features/jobs', async (importOriginal) => {
+  const actual = await importOriginal() as Record<string, unknown>;
+  return { ...actual, useSchedulingData: vi.fn() };
+});
 
-vi.mock('./useBusinessConfig', () => ({
-  useBusinessConfig: vi.fn(),
-}));
+vi.mock('@/features/admin', async (importOriginal) => {
+  const actual = await importOriginal() as Record<string, unknown>;
+  return { ...actual, useBusinessConfig: vi.fn() };
+});
 
 describe('useOEE', () => {
   it('should calculate OEE components correctly', () => {
-    const today = new Date().toISOString();
+    const now = new Date();
+    const start = new Date(now);
+    start.setHours(8, 0, 0, 0);
+    const end = new Date(now);
+    end.setHours(9, 0, 0, 0);
     const mockJobs = [
       { 
         id: '1', 
         machine_id: 'm1', 
         status: 'finished', 
-        actual_start_time: '2026-05-16T08:00:00Z', 
-        actual_end_time: '2026-05-16T09:00:00Z', // 60 mins
+        actual_start_time: start.toISOString(), 
+        actual_end_time: end.toISOString(), // 60 mins
         estimated_duration: 50, 
         quantity: 100, 
         produced_quantity: 95, 
@@ -43,7 +73,7 @@ describe('useOEE', () => {
       isLoading: false,
     });
 
-    const { result } = renderHook(() => useOEE(1));
+    const { result } = renderHook(() => useOEE(1), { wrapper: criarWrapper() });
     
     expect(result.current.data).not.toBeNull();
     if (result.current.data) {
