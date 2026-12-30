@@ -171,3 +171,4 @@ export function CalendarToolbar({
     </div>
   );
 }
+}
