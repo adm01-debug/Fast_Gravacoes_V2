@@ -1,6 +1,6 @@
 import { AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { JOBS_LIST_LIMIT } from '../services/jobsService';
+import { JOBS_LIST_LIMIT, type JobListFilters } from '../services/jobsService';
 import { useJobsTruncated } from '../hooks/useJobsTruncation';
 
 /**
@@ -11,8 +11,8 @@ import { useJobsTruncated } from '../hooks/useJobsTruncation';
  * período. O aviso só aparece quando o corte realmente ocorreu, para não virar
  * ruído em telas normais.
  */
-export function JobsTruncationAlert({ className }: { className?: string }) {
-  const { data } = useJobsTruncated();
+export function JobsTruncationAlert({ className, filters }: { className?: string; filters?: JobListFilters }) {
+  const { data } = useJobsTruncated(filters);
   if (!data?.truncated) return null;
 
   return (
