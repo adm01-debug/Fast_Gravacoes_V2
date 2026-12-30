@@ -9,7 +9,6 @@ import { Clock, TrendingUp, AlertTriangle, Zap, Scale, Activity } from 'lucide-r
 import { differenceInHours, differenceInDays } from 'date-fns';
 import { useSmartSequencingWithActions as useSmartSequencing } from '@/features/jobs';
 import { useLoadBalancing } from '@/features/analytics/hooks/useLoadBalancing';
-import { useAlertLimits } from '@/hooks/useAlertLimits';
 
 interface KanbanMetricsBarProps {
   jobs: DbJob[];
@@ -18,10 +17,21 @@ interface KanbanMetricsBarProps {
 export function KanbanMetricsBar({ jobs }: KanbanMetricsBarProps) {
   const { totalSavings } = useSmartSequencing();
   const { suggestions: balancingSuggestions } = useLoadBalancing();
-  // A.10.30: o limite de gargalo vem de business_config (compartilhado), nao
-  // mais de uma copia no localStorage deste navegador.
-  const { limites } = useAlertLimits();
+  const [thresholds, setThresholds] = useState({ bottleneckRiskMinutes: 480 });
 
+  useEffect(() => {
+    const stored = localStorage.getItem('alert-thresholds');
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        if (parsed.bottleneckRiskMinutes) {
+          setThresholds({ bottleneckRiskMinutes: parsed.bottleneckRiskMinutes });
+        }
+      } catch {
+        // Configuração corrompida no localStorage: mantém os limites padrão.
+      }
+    }
+  }, []);
 
   const metrics = useMemo(() => {
     const now = new Date();
@@ -57,7 +67,7 @@ export function KanbanMetricsBar({ jobs }: KanbanMetricsBarProps) {
     const columnsWithBottleneck = ['queue', 'ready', 'scheduled', 'production'].filter(status => {
       const columnJobs = jobs.filter(j => j.status === status);
       const columnTime = columnJobs.reduce((acc, job) => acc + (job.estimated_duration || 0), 0);
-      return columnTime > limites.bottleneckRiskMinutes;
+      return columnTime > thresholds.bottleneckRiskMinutes;
     });
 
     return {
@@ -69,7 +79,7 @@ export function KanbanMetricsBar({ jobs }: KanbanMetricsBarProps) {
       stuckJobs,
       bottlenecks: columnsWithBottleneck.length
     };
-  }, [jobs, limites.bottleneckRiskMinutes]);
+  }, [jobs, thresholds]);
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2">
