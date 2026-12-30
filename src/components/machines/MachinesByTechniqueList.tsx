@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { QrCode as QrCodeIcon } from 'lucide-react';
+import { Info as InfoIcon, QrCode as QrCodeIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,9 +17,10 @@ interface MachinesByTechniqueListProps {
   oeeData: OEEData | null | undefined;
   onOpenSettings: (machine: DbMachine) => void;
   onShowQR: (machine: DbMachine) => void;
+  onShowDetails: (machine: DbMachine) => void;
 }
 
-export function MachinesByTechniqueList({ machinesByTechnique, getTechniqueById, selectedMachines, onToggleSelect, onToggleGroup, oeeData, onOpenSettings, onShowQR }: MachinesByTechniqueListProps) {
+export function MachinesByTechniqueList({ machinesByTechnique, getTechniqueById, selectedMachines, onToggleSelect, onToggleGroup, oeeData, onOpenSettings, onShowQR, onShowDetails }: MachinesByTechniqueListProps) {
   return (
     <AnimatePresence mode="popLayout">
               {Object.entries(machinesByTechnique).length === 0 ? (
@@ -93,6 +94,19 @@ export function MachinesByTechniqueList({ machinesByTechnique, getTechniqueById,
                                   <Button
                                     variant="ghost"
                                     size="icon"
+                                    aria-label={`Ver detalhes da máquina ${machine.code}`}
+                                    className="absolute top-2 right-[5.5rem] h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-background/50 hover:bg-primary/10 hover:text-primary z-10"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      onShowDetails(machine);
+                                    }}
+                                  >
+                                    <InfoIcon className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={`Gerar QR Code da máquina ${machine.code}`}
                                     className="absolute top-2 right-12 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-background/50 hover:bg-primary/10 hover:text-primary z-10"
                                     onClick={(e) => {
                                       e.stopPropagation();
