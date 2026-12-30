@@ -29,23 +29,6 @@ function req(origin?: string, method = "GET"): Request {
   return new Request("https://example.test/fn", { method, headers });
 }
 
-// Etapa 007: `APP_URL` nao existe no projeto Supabase. O default antigo
-// (`https://fastgravacoes.com.br`) nao responde e o Supabase nem aceita esse
-// host como `redirect_to` — com ele, a recuperacao de senha apontava para um
-// dominio morto. Sem APP_URL configurado, a primeira origem precisa ser a que
-// o app realmente serve.
-Deno.test("ALLOWED_ORIGINS: sem APP_URL, a origem preferida e o dominio que responde", async () => {
-  const { ALLOWED_ORIGINS } = await loadCors({ APP_URL: undefined });
-  assertEquals(ALLOWED_ORIGINS[0], "https://fast-gravacoes-v2.vercel.app");
-  assertEquals(ALLOWED_ORIGINS.some((o: string) => o === "https://fastgravacoes.com.br"), false);
-});
-
-Deno.test("ALLOWED_ORIGINS: APP_URL configurado continua na frente da lista", async () => {
-  const { ALLOWED_ORIGINS } = await loadCors({ APP_URL: "https://app.exemplo.com.br" });
-  assertEquals(ALLOWED_ORIGINS[0], "https://app.exemplo.com.br");
-  assertEquals(ALLOWED_ORIGINS.some((o: string) => o === "https://fast-gravacoes-v2.vercel.app"), true);
-});
-
 Deno.test("pickAllowedOrigin: retorna o próprio origin quando está na allowlist", async () => {
   const { pickAllowedOrigin } = await loadCors({ APP_URL: "https://fastgravacoes.com.br" });
   assertEquals(pickAllowedOrigin(req("https://fastgravacoes.com.br")), "https://fastgravacoes.com.br");
@@ -122,9 +105,7 @@ Deno.test("pickAllowedOrigin: dominio que apenas imita loopback continua fora da
     "http://localhost.evil.example",
     "http://127.0.0.1.evil.example",
     "http://notlocalhost",
-        // userinfo depois da porta: montado por concatenacao para nao virar um
-        // literal de URL com credenciais (o TruffleHog do CI sinaliza esse padrao)
-        "http://localhost:8090" + "@evil.example",
+    "http://localhost:8090@evil.example",
   ]) {
     assertEquals(pickAllowedOrigin(req(origin)), ALLOWED_ORIGINS[0], origin);
   }

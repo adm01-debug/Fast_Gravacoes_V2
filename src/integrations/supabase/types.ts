@@ -1339,10 +1339,7 @@ export type Database = {
           current_stock: number
           daily_usage_avg: number | null
           days_of_supply: number | null
-          deactivated_at: string | null
-          deactivated_by: string | null
           id: string
-          is_active: boolean
           location: string | null
           min_stock_level: number
           name: string
@@ -1357,10 +1354,7 @@ export type Database = {
           current_stock?: number
           daily_usage_avg?: number | null
           days_of_supply?: number | null
-          deactivated_at?: string | null
-          deactivated_by?: string | null
           id?: string
-          is_active?: boolean
           location?: string | null
           min_stock_level?: number
           name: string
@@ -1375,10 +1369,7 @@ export type Database = {
           current_stock?: number
           daily_usage_avg?: number | null
           days_of_supply?: number | null
-          deactivated_at?: string | null
-          deactivated_by?: string | null
           id?: string
-          is_active?: boolean
           location?: string | null
           min_stock_level?: number
           name?: string
@@ -5964,92 +5955,6 @@ export type Database = {
           },
         ]
       }
-      webhook_deliveries: {
-        Row: {
-          created_at: string
-          endpoint_id: string
-          entregue_em: string | null
-          evento: string
-          id: string
-          payload: Json
-          proxima_tentativa: string
-          status: string
-          status_code: number | null
-          tentativas: number
-          ultimo_erro: string | null
-        }
-        Insert: {
-          created_at?: string
-          endpoint_id: string
-          entregue_em?: string | null
-          evento: string
-          id?: string
-          payload: Json
-          proxima_tentativa?: string
-          status?: string
-          status_code?: number | null
-          tentativas?: number
-          ultimo_erro?: string | null
-        }
-        Update: {
-          created_at?: string
-          endpoint_id?: string
-          entregue_em?: string | null
-          evento?: string
-          id?: string
-          payload?: Json
-          proxima_tentativa?: string
-          status?: string
-          status_code?: number | null
-          tentativas?: number
-          ultimo_erro?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "webhook_deliveries_endpoint_id_fkey"
-            columns: ["endpoint_id"]
-            isOneToOne: false
-            referencedRelation: "webhook_endpoints"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      webhook_endpoints: {
-        Row: {
-          ativo: boolean
-          created_at: string
-          criado_por: string | null
-          eventos: string[]
-          id: string
-          nome: string
-          segredo: string
-          updated_at: string
-          url: string
-        }
-        Insert: {
-          ativo?: boolean
-          created_at?: string
-          criado_por?: string | null
-          eventos?: string[]
-          id?: string
-          nome: string
-          segredo?: string
-          updated_at?: string
-          url: string
-        }
-        Update: {
-          ativo?: boolean
-          created_at?: string
-          criado_por?: string | null
-          eventos?: string[]
-          id?: string
-          nome?: string
-          segredo?: string
-          updated_at?: string
-          url?: string
-        }
-        Relationships: []
-      }
       webhook_logs: {
         Row: {
           created_at: string | null
@@ -6085,7 +5990,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      apply_job_sort_order: { Args: { p_order: Json }; Returns: number }
       apply_job_sequence: { Args: { p_slots: Json }; Returns: number }
       approve_maintenance_record: {
         Args: {
@@ -6150,15 +6054,6 @@ export type Database = {
         Returns: number
       }
       exec_sql: { Args: { query: string }; Returns: Json }
-      escalate_job_priorities: {
-        Args: never
-        Returns: {
-          job_id: string
-          order_number: string
-          novo_prioridade: string
-          de_prioridade: string
-        }[]
-      }
       get_cron_health: {
         Args: never
         Returns: {
@@ -6208,7 +6103,7 @@ export type Database = {
         }[]
       }
       get_public_tracking: {
-        Args: { p_job_id?: string | null; p_order_number?: string | null; p_confirmacao?: string | null }
+        Args: { p_job_id?: string; p_order_number?: string }
         Returns: Json
       }
       get_system_status_summary: {
@@ -6284,10 +6179,6 @@ export type Database = {
           table_name: string
         }[]
       }
-      request_password_reset: {
-        Args: { p_email: string; p_expires_days?: number; p_requested_by_name?: string }
-        Returns: Json
-      }
       rate_limit_check_and_record: {
         Args: {
           p_endpoint: string
@@ -6324,34 +6215,9 @@ export type Database = {
         }
         Returns: undefined
       }
-      resgatar_recompensa: {
-        Args: { p_reward_id: string }
-        Returns: {
-          id: string
-          points_spent: number
-          status: string
-        }[]
-      }
       refresh_operator_rankings: {
         Args: { p_type: string }
         Returns: undefined
-      }
-      deactivate_user: {
-        Args: { p_user_id: string }
-        Returns: number
-      }
-      enfileirar_webhook: {
-        Args: { p_evento: string; p_payload: Json }
-        Returns: number
-      }
-      registrar_entrega_webhook: {
-        Args: {
-          p_delivery_id: string
-          p_erro?: string
-          p_max_tentativas?: number
-          p_status_code: number
-        }
-        Returns: string
       }
       rollup_cron_p95_daily: { Args: { _days?: number }; Returns: number }
       snapshot_cron_health: { Args: never; Returns: number }
