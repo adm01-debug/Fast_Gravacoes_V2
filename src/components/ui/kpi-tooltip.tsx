@@ -1,5 +1,10 @@
 import { ReactNode } from 'react';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { Info, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -30,11 +35,8 @@ export function KPITooltip({
   const trendColor = trend === 'up' ? 'text-success' : trend === 'down' ? 'text-destructive' : 'text-muted-foreground';
 
   return (
-<<<<<<< HEAD
-    <Tooltip delayDuration={300}>
-=======
+    <TooltipProvider>
       <Tooltip delayDuration={300}>
->>>>>>> origin/main
         <TooltipTrigger asChild>
           <div className={cn("cursor-help relative group", className)}>
             {children}
@@ -85,6 +87,7 @@ export function KPITooltip({
           )}
         </TooltipContent>
       </Tooltip>
+    </TooltipProvider>
   );
 }
 
