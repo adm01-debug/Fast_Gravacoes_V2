@@ -6,8 +6,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { useMLPredictions } from '@/features/analytics/hooks/useMLPredictions';
-import { useMLPredictionNotifications } from '@/features/notifications';
+import { useMLPredictions } from '@/hooks/useMLPredictions';
+import { useMLPredictionNotifications } from '@/hooks/useMLPredictionNotifications';
 import { MLPredictionCard } from '@/components/ml/MLPredictionCard';
 import { MLRiskDistributionChart } from '@/components/ml/MLRiskDistributionChart';
 import { MLNotificationSettings } from '@/components/ml/MLNotificationSettings';
@@ -46,7 +46,7 @@ export default function MLPredictionsDashboard() {
   return (
     <>
       <Helmet>
-        <title>FAST GRAVAÇÕES | ML Preditivo</title>
+        <title>ML Preditivo | Sistema de Gravação</title>
       </Helmet>
 
       <div className="space-y-6">
@@ -55,12 +55,12 @@ export default function MLPredictionsDashboard() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3 uppercase">
+            <h1 className="text-3xl font-display font-black tracking-tighter flex items-center gap-3">
               <Brain className="h-8 w-8 text-primary" />
-              FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO
+              Machine Learning Preditivo
             </h1>
-            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">
-              QUALIDADE + VELOCIDADE
+            <p className="text-muted-foreground">
+              Previsão de falhas baseada em histórico de manutenções e produção
             </p>
           </div>
           <div className="flex gap-3">

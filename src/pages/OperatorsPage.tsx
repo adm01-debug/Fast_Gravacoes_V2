@@ -15,10 +15,10 @@ import { OperatorConfirmDialogs } from '@/components/operators/OperatorConfirmDi
 import { OperatorsStats } from '@/components/operators/OperatorsStats';
 import { Users, UserCheck, Phone, Calendar, Settings2, Search, X, UserPlus, Pencil, Clock, Trash2, UserX, Power, Command, Eye, TrendingUp, Trophy, QrCode as QrCodeIcon, Printer } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
-import { useOperators, OperatorWithProfile } from '@/features/production';
-import { useOperatorPresence } from '@/features/production';
-import { useOperatorMachines } from '@/features/production';
-import { useSchedulingData } from '@/features/jobs';
+import { useOperators, OperatorWithProfile } from '@/hooks/useOperators';
+import { useOperatorPresence } from '@/hooks/useOperatorPresence';
+import { useOperatorMachines } from '@/hooks/useOperatorMachines';
+import { useSchedulingData } from '@/hooks/useSchedulingData';
 import { MachineAssignmentModal } from '@/components/operators/MachineAssignmentModal';
 import { CreateOperatorModal } from '@/components/operators/CreateOperatorModal';
 import { EditOperatorModal } from '@/components/operators/EditOperatorModal';
@@ -122,8 +122,8 @@ export default function OperatorsPage() {
     <MainLayout>
       <div className="space-y-6">
         <Helmet>
-          <title>FAST GRAVAÇÕES | Gestão de Operadores</title>
-          <meta name="description" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Workforce Excellence 10/10" />
+          <title>Workforce Excellence | Gestão de Operadores</title>
+          <meta name="description" content="Gestão de competências, produtividade e ranking global de operadores da fábrica." />
         </Helmet>
         <Breadcrumbs />
 
@@ -131,11 +131,11 @@ export default function OperatorsPage() {
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-3xl font-display font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO</span>
+                <span className="gradient-text animate-pulse-glow">Workforce Excellence 10/10</span>
               </h1>
               <FavoriteButton path="/operators" name="Operadores" />
             </div>
-            <p className="text-muted-foreground font-black uppercase tracking-widest text-xs opacity-70">QUALIDADE + VELOCIDADE</p>
+            <p className="text-muted-foreground">Orquestração de capital humano e competências técnicas</p>
           </div>
 
           <div className="flex items-center gap-3">
