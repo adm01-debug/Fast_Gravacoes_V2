@@ -1,7 +1,7 @@
-import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { type AppRole, type Permission } from '../index';
+import { type AppRole } from '../index';
 
 export function useRolePermissions(role: AppRole | null) {
   const [permissions, setPermissions] = useState<string[]>([]);
@@ -55,9 +55,10 @@ export function useRolePermissions(role: AppRole | null) {
         const { error } = await supabase
           .from('role_permissions')
           .insert({ 
-            role: targetRole as any, 
-            permission: permissionStr 
-          });
+            role: targetRole, 
+            permission: permissionStr,
+            resource: permissionStr.split(':')[0]
+          } as any);
         if (error) throw error;
         setPermissions(prev => [...prev, permissionStr]);
       }
