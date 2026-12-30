@@ -4,6 +4,7 @@
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
 import * as React from "react";
+import { useLocation } from "react-router-dom";
 import { Star, StarOff, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -12,7 +13,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from 'sonner';
+import { useAuth } from "@/features/auth";
+import { favoritePath, readFavorites, writeFavorites } from "./favoritesStorage";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 
 interface FavoriteItem {
@@ -22,35 +25,24 @@ interface FavoriteItem {
   icon?: string;
 }
 
-const STORAGE_KEY = "user_favorites";
-
 export function useFavorites() {
   const [favorites, setFavorites] = React.useState<FavoriteItem[]>([]);
-  const { toast } = useToast();
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
 
   React.useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        setFavorites(JSON.parse(saved));
-      } catch {
-        // Favoritos corrompidos no localStorage: ignora e mantém a lista vazia.
-      }
-    }
-  }, []);
+    setFavorites(readFavorites(userId));
+  }, [userId]);
 
   const saveFavorites = (items: FavoriteItem[]) => {
     setFavorites(items);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch { /* quota exceeded */ }
+    writeFavorites(userId, items);
   };
 
   const addFavorite = (item: Omit<FavoriteItem, "id">) => {
     const exists = favorites.some((f) => f.path === item.path);
     if (exists) {
-      toast({
-        title: "Já nos favoritos",
-        description: `${item.name} já está na sua lista de favoritos.`,
-      });
+      toast("Já nos favoritos", { description: `${item.name} já está na sua lista de favoritos.` });
       return;
     }
 
@@ -60,20 +52,14 @@ export function useFavorites() {
     };
 
     saveFavorites([...favorites, newItem]);
-    toast({
-      title: "Adicionado aos favoritos",
-      description: `${item.name} foi adicionado à sua lista.`,
-    });
+    toast("Adicionado aos favoritos", { description: `${item.name} foi adicionado à sua lista.` });
   };
 
   const removeFavorite = (id: string) => {
     const item = favorites.find((f) => f.id === id);
     saveFavorites(favorites.filter((f) => f.id !== id));
     if (item) {
-      toast({
-        title: "Removido dos favoritos",
-        description: `${item.name} foi removido da sua lista.`,
-      });
+      toast("Removido dos favoritos", { description: `${item.name} foi removido da sua lista.` });
     }
   };
 
@@ -111,7 +97,10 @@ interface FavoriteButtonProps {
 
 export function FavoriteButton({ path, name, icon, variant = "icon", className }: FavoriteButtonProps & { className?: string }) {
   const { isFavorite, toggleFavorite } = useFavorites();
-  const isStarred = isFavorite(path);
+  const location = useLocation();
+  // A.18.148: favoritar a tela como ela esta — com o filtro aplicado na URL.
+  const targetPath = path === location.pathname ? favoritePath(path, location.search) : path;
+  const isStarred = isFavorite(targetPath);
 
   return (
     <Button
@@ -125,7 +114,7 @@ export function FavoriteButton({ path, name, icon, variant = "icon", className }
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        toggleFavorite({ path, name, icon });
+        toggleFavorite({ path: targetPath, name, icon });
       }}
     >
       <motion.div
@@ -196,7 +185,7 @@ export function FavoritesDropdown({ onNavigate, className }: FavoritesDropdownPr
                     variant="ghost"
                     size="icon"
                     aria-label={`Remover ${item.name} dos favoritos`}
-                    className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="opacity-0 group-hover:opacity-100 transition-opacity"
                     onClick={() => removeFavorite(item.id)}
                   >
                     <StarOff className="h-3 w-3" />
