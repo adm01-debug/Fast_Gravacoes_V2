@@ -42,27 +42,32 @@ interface UserPreferencesContextType {
 
 const UserPreferencesContext = createContext<UserPreferencesContextType | undefined>(undefined);
 
+/** Le o que esta gravado no storage e devolve o conjunto completo de preferencias. */
+function readStoredPreferences(): UserPreferences | null {
+  try {
+    const stored = localStorage.getItem('user-preferences');
+    if (!stored) return null;
+    const raw = JSON.parse(stored) as Record<string, unknown>;
+    // Preferencia gravada pode estar corrompida (versao antiga, edicao manual).
+    // Settings valida campo a campo; layout fica fora do schema e e preservado se for lista.
+    const parsed = settingsSchema.partial().safeParse(raw);
+    const layout = Array.isArray(raw.dashboardLayout)
+      ? (raw.dashboardLayout as unknown[]).filter((w): w is string => typeof w === 'string')
+      : defaultPreferences.dashboardLayout;
+    return {
+      ...defaultPreferences,
+      ...(parsed.success ? parsed.data : {}),
+      dashboardLayout: layout,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function UserPreferencesProvider({ children }: { children: ReactNode }) {
-  const [preferences, setPreferences] = useState<UserPreferences>(() => {
-    try {
-      const stored = localStorage.getItem('user-preferences');
-      if (!stored) return defaultPreferences;
-      const raw = JSON.parse(stored) as Record<string, unknown>;
-      // Preferencia gravada pode estar corrompida (versao antiga, edicao manual).
-      // Settings valida campo a campo; layout fica fora do schema e e preservado se for lista.
-      const parsed = settingsSchema.partial().safeParse(raw);
-      const layout = Array.isArray(raw.dashboardLayout)
-        ? (raw.dashboardLayout as unknown[]).filter((w): w is string => typeof w === 'string')
-        : defaultPreferences.dashboardLayout;
-      return {
-        ...defaultPreferences,
-        ...(parsed.success ? parsed.data : {}),
-        dashboardLayout: layout,
-      };
-    } catch {
-      return defaultPreferences;
-    }
-  });
+  const [preferences, setPreferences] = useState<UserPreferences>(
+    () => readStoredPreferences() ?? defaultPreferences,
+  );
 
   const updatePreference = useCallback(<K extends keyof UserPreferences>(key: K, value: UserPreferences[K]) => {
     setPreferences((prev) => {
@@ -76,18 +81,14 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  // A.18.111: outra origem (hook de vibração, outra aba) pode gravar a preferência.
+  // A.18.111 / A.18.150: outra origem (hook de vibração, outra aba) pode gravar
+  // a preferência. Antes só a vibração era propagada; agora vale para tema,
+  // som, densidade, escala de fonte e o resto do conjunto.
   useEffect(() => {
     const recarregar = () => {
-      try {
-        const stored = localStorage.getItem('user-preferences');
-        if (!stored) return;
-        const raw = JSON.parse(stored) as Record<string, unknown>;
-        if (typeof raw.hapticEnabled !== 'boolean') return;
-        setPreferences((prev) =>
-          prev.hapticEnabled === raw.hapticEnabled ? prev : { ...prev, hapticEnabled: raw.hapticEnabled as boolean },
-        );
-      } catch { /* noop */ }
+      const stored = readStoredPreferences();
+      if (!stored) return;
+      setPreferences((prev) => (JSON.stringify(prev) === JSON.stringify(stored) ? prev : stored));
     };
     window.addEventListener('storage', recarregar);
     window.addEventListener('user-preferences-changed', recarregar);

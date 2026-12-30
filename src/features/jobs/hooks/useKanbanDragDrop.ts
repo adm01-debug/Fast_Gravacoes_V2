@@ -129,9 +129,13 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       // Passa pelo jobsService.updateStatus (não por update direto):
       // ele revalida a transição, carimba actual_start/end_time e
       // dispara o sync de status para o Bitrix24 — tudo em um só lugar.
-      await jobsService.updateStatus(draggedJob.id, targetStatus, undefined, {
+      // A.18.75: a marca nova vem da gravacao, nao do cartao em tela. Guardar
+      // draggedJob.updated_at fazia o Desfazer filtrar por uma marca que o banco
+      // ja tinha trocado e falhar em toda tentativa.
+      const movido = await jobsService.updateStatus(draggedJob.id, targetStatus, undefined, {
         expectedUpdatedAt: draggedJob.updated_at,
       });
+      const marcAposMover = movido?.updated_at ?? null;
       // N61: o sistema tinha um toast "Desfazer" completo (toast.undo em
       // features/notifications/components/ToastWithUndo) sem nenhum emissor.
       // Arrastar a OS entre colunas e a acao mais destrutiva por engano no
@@ -141,7 +145,14 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       undoToast.undo(`Job movido para "${getStatusLabel(targetStatus)}"`, () => {
         jobsService
           .updateStatus(draggedJob.id, currentStatus, undefined, {
-            expectedUpdatedAt: null,
+            expectedUpdatedAt: marcAposMover,
+            // A.18.75: o arrasto tambem devolve cronometro e operador — sem o
+            // restore a OS voltava de coluna carregando actual_start_time.
+            restore: {
+              actual_start_time: draggedJob.actual_start_time ?? null,
+              actual_end_time: draggedJob.actual_end_time ?? null,
+              operator_id: draggedJob.operator_id ?? null,
+            },
           })
           .then(() => {
             toast.success(`Job devolvido para "${getStatusLabel(currentStatus)}"`);
