@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
@@ -41,6 +42,7 @@ export default function TPMDashboard() {
     machines,
     stats,
     isLoading,
+    isError,
     createSchedule,
     updateSchedule,
     deactivateSchedule,
@@ -96,6 +98,21 @@ export default function TPMDashboard() {
       }
     });
   };
+
+  if (isError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Nao foi possivel carregar a manutencao"
+            description="A leitura dos agendamentos, registros e alertas falhou, entao este painel nao mostra a situacao real das maquinas. Nada foi alterado: recarregue a pagina para tentar de novo."
+            action={{ label: 'Tentar novamente', onClick: () => { window.location.reload(); }, icon: <RefreshCw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   if (isLoading) {
     return (
