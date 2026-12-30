@@ -1,4 +1,5 @@
-/* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
+import { useState, useEffect } from 'react';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -6,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { DbMachine, DbTechnique } from '@/features/jobs';
+import { DbMachine, DbTechnique } from '@/hooks/useJobs';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { format, addMinutes, parse } from 'date-fns';
@@ -36,15 +37,15 @@ interface QuickJobDrawerProps {
   onSuccess: () => void;
 }
 
-export function QuickJobDrawer({
-  open,
-  onOpenChange,
-  selectedDate,
-  selectedMachineId,
+export function QuickJobDrawer({ 
+  open, 
+  onOpenChange, 
+  selectedDate, 
+  selectedMachineId, 
   selectedTime,
   machines,
   techniques,
-  onSuccess
+  onSuccess 
 }: QuickJobDrawerProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -78,7 +79,7 @@ export function QuickJobDrawer({
       if (selectedTime) {
         const startStr = `${selectedTime.hour.toString().padStart(2, '0')}:${selectedTime.minute.toString().padStart(2, '0')}`;
         setValue('start_time', startStr);
-
+        
         // Default 1 hour duration
         const startTime = parse(startStr, 'HH:mm', new Date());
         const endTime = addMinutes(startTime, 60);
@@ -96,7 +97,7 @@ export function QuickJobDrawer({
         order_number: data.order_number,
         client: data.client,
         product: data.product,
-        quantity: parseInt(data.quantity, 10),
+        quantity: parseInt(data.quantity),
         technique_id: data.technique_id,
         machine_id: data.machine_id,
         scheduled_date: format(selectedDate, 'yyyy-MM-dd'),
@@ -119,7 +120,7 @@ export function QuickJobDrawer({
       onSuccess();
       onOpenChange(false);
     } catch (error) {
-
+      console.error('Error creating quick job:', error);
       toast.error('Erro ao agendar job');
     } finally {
       setIsSubmitting(false);
@@ -130,7 +131,7 @@ export function QuickJobDrawer({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="sm:max-w-md border-l border-border/40 bg-card/95 backdrop-blur-md">
         <SheetHeader className="pb-6">
-          <SheetTitle className="flex items-center gap-2 text-title gradient-text">
+          <SheetTitle className="flex items-center gap-2 text-xl font-display font-bold gradient-text">
             <Zap className="w-5 h-5 text-primary animate-pulse" />
             Agendamento Rápido
           </SheetTitle>
