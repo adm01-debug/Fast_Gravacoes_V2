@@ -14,9 +14,9 @@ export const REPORT_TABLES = [
 export const TABLE_COLUMNS: Record<string, string[]> = {
   jobs: ['id', 'order_number', 'client', 'product', 'status', 'quantity', 'produced_quantity', 'lost_pieces', 'created_at'],
   machines: ['id', 'code', 'name', 'technique_id', 'is_active', 'created_at'],
-  profiles: ['id', 'display_name', 'full_name', 'avatar_url', 'created_at'],
+  profiles: ['id', 'full_name', 'phone', 'avatar_url', 'created_at'],
   inventory_items: ['id', 'name', 'category', 'current_stock', 'unit', 'min_stock_level'],
-  maintenance_records: ['id', 'machine_id', 'status', 'maintenance_type_id', 'start_time', 'end_time'],
+  maintenance_records: ['id', 'machine_id', 'status', 'maintenance_type_id', 'started_at', 'completed_at'],
 };
 
 export const TABLE_FILTER_FIELDS: Record<string, string> = {
@@ -24,12 +24,15 @@ export const TABLE_FILTER_FIELDS: Record<string, string> = {
   machines: 'created_at',
   profiles: 'created_at',
   inventory_items: 'created_at',
-  maintenance_records: 'start_time',
+  maintenance_records: 'started_at',
 };
 
+// Valores aceitos pelos CHECKs das tabelas: sem 'packaging', 'ready', 'buffer',
+// 'rework', 'paused' e 'cancelled' o operador nao filtrava essas ordens, e
+// 'cancelled' tambem nao aparecia na manutencao.
 export const STATUS_OPTIONS: Record<string, string[]> = {
-  jobs: ['finished', 'production', 'scheduled', 'queue', 'delayed'],
-  maintenance_records: ['pending', 'in_progress', 'completed', 'cancelled'],
+  jobs: ['queue', 'ready', 'scheduled', 'production', 'paused', 'finished', 'delayed', 'rework', 'buffer', 'packaging', 'cancelled'],
+  maintenance_records: ['pending', 'in_progress', 'completed', 'approved', 'cancelled'],
 };
 
 
