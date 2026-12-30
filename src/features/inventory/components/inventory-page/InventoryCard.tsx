@@ -159,8 +159,8 @@ export function InventoryCard({
             {onToggleActive && (
               <Button
                 variant="ghost"
-                size="icon-sm"
-                className={`${item.is_active ? 'text-muted-foreground hover:text-destructive' : 'text-muted-foreground hover:text-success'}`}
+                size="icon"
+                className={`h-8 w-8 ${item.is_active ? 'text-muted-foreground hover:text-destructive' : 'text-muted-foreground hover:text-success'}`}
                 aria-label={item.is_active ? `Desativar ${item.name}` : `Reativar ${item.name}`}
                 title={item.is_active
                   ? 'Desativar: some das listas de reposi\u00e7\u00e3o e mant\u00e9m o hist\u00f3rico de movimenta\u00e7\u00f5es'

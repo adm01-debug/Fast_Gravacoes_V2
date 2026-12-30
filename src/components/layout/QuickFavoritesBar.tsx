@@ -119,9 +119,9 @@ const SortableFavorite = memo(function SortableFavorite({
           <Button
             asChild
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             className={cn(
-              'rounded-lg relative transition-all duration-500 cursor-grab active:cursor-grabbing',
+              'h-9 w-9 rounded-lg relative transition-all duration-500 cursor-grab active:cursor-grabbing',
               'hover:scale-110 active:scale-90',
               isActive && 'bg-primary/20 text-primary shadow-lg shadow-primary/10 border border-primary/20',
               !isActive && 'hover:bg-muted text-muted-foreground hover:text-foreground'

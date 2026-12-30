@@ -7,20 +7,18 @@ import { canTransition } from "@/features/jobs/services/jobStateMachine";
 interface JobQuickActionsProps {
   job: DbJob;
   handleAction: (action: string) => void;
-  /** `finished` é terminal: quem não registra quantidade e perdas não oferece o botão. */
-  semFinalizar?: boolean;
 }
 
-export function JobQuickActions({ job, handleAction, semFinalizar }: JobQuickActionsProps) {
+export function JobQuickActions({ job, handleAction }: JobQuickActionsProps) {
   return (
     <div className="flex flex-wrap gap-2">
-      {canTransition(job.status, 'production') && (
+      {(job.status === 'queue' || job.status === 'ready' || job.status === 'scheduled') && (
         <Button
           onClick={() => handleAction('start')}
           className="bg-indicator-success/20 text-indicator-success hover:bg-indicator-success/30 border border-indicator-success/30"
         >
           <Play className="h-4 w-4 mr-2" />
-          {job.status === 'ready' || job.status === 'scheduled' ? 'Iniciar Produção' : 'Retomar'}
+          Iniciar Produção
         </Button>
       )}
 
@@ -33,16 +31,24 @@ export function JobQuickActions({ job, handleAction, semFinalizar }: JobQuickAct
             <Pause className="h-4 w-4 mr-2" />
             Pausar
           </Button>
-          {!semFinalizar && (
-            <Button
-              onClick={() => handleAction('finish')}
-              className="bg-indicator-success/20 text-indicator-success hover:bg-indicator-success/30 border border-indicator-success/30"
-            >
-              <CheckCircle className="h-4 w-4 mr-2" />
-              Finalizar
-            </Button>
-          )}
+          <Button
+            onClick={() => handleAction('finish')}
+            className="bg-indicator-success/20 text-indicator-success hover:bg-indicator-success/30 border border-indicator-success/30"
+          >
+            <CheckCircle className="h-4 w-4 mr-2" />
+            Finalizar
+          </Button>
         </>
+      )}
+
+      {job.status === 'paused' && (
+        <Button
+          onClick={() => handleAction('start')}
+          className="bg-indicator-success/20 text-indicator-success hover:bg-indicator-success/30 border border-indicator-success/30"
+        >
+          <Play className="h-4 w-4 mr-2" />
+          Retomar
+        </Button>
       )}
 
       {/* Esperas: a OS que ainda não pode começar sai da fila (não conta tempo
@@ -79,7 +85,7 @@ export function JobQuickActions({ job, handleAction, semFinalizar }: JobQuickAct
         </Button>
       )}
 
-      {canTransition(job.status, 'rework') && (
+      {job.status !== 'rework' && job.status !== 'finished' && job.status !== 'cancelled' && job.status !== 'waiting_art' && job.status !== 'waiting_material' && (
         <Button
           onClick={() => handleAction('rework')}
           variant="outline"

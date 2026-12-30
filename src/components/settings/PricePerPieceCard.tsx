@@ -9,7 +9,6 @@ import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { formatarMoeda } from "@/lib/format";
 import { formatarNumero } from '@/lib/format';
-import { erroDeLimite, precoPorPecaSchema } from '@/lib/settingsLimits.schema';
 
 const PADRAO = 2.5;
 
@@ -30,9 +29,8 @@ export function PricePerPieceCard() {
 
   const salvar = async () => {
     const numero = Number(valor.replace(',', '.'));
-    const erro = erroDeLimite(precoPorPecaSchema, numero);
-    if (erro) {
-      toast.error('Valor inválido', { description: erro });
+    if (!Number.isFinite(numero) || numero <= 0) {
+      toast.error('Valor inválido', { description: 'Informe um preço maior que zero.' });
       return;
     }
     if (Math.abs(numero - salvo) < 0.0001) {
@@ -66,7 +64,6 @@ export function PricePerPieceCard() {
             <Input
               id="price-per-piece"
               inputMode="decimal"
-              maxLength={12}
               value={valor}
               onChange={(e) => setEditado(e.target.value)}
               className="max-w-[160px] font-mono"

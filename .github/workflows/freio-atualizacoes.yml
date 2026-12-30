@@ -1,5 +1,5 @@
 # docs:
-#   gatilho: dispatch manual com simulacao. Sem push na main e sem cron ele gastava ~48 runs/dia sozinho (~47 no ultimo dia medido), o 2o maior consumidor de Actions do repositorio
+#   gatilho: push na main, agendado (a cada 30 min) e dispatch (com simulação)
 #   prova: no máximo 3 PRs que só receberam a main rodam a bateria pesada ao mesmo tempo
 #   falha: nada é adiado e a fila volta a se comportar como antes
 #   avisa: Job Summary com as PRs mantidas, adiadas e retomadas
@@ -8,8 +8,10 @@
 name: Freio de atualização em massa
 
 on:
-  # Sem push na main e sem cron: o freio gastava mais cota do que economizava.
-  # Rodar sob demanda quando a fila estiver congestionada de verdade.
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17,47 * * * *'
   workflow_dispatch:
     inputs:
       simular:

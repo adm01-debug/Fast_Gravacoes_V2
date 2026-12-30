@@ -4,7 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { useConfirmation } from '@/contexts/ConfirmationContext';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { TechnicalSheetStep } from '@/hooks/useTechnicalSheets';
 
 interface EditorStepsSectionProps {
@@ -21,17 +24,6 @@ export function EditorStepsSection({ steps, sheetId, onAddStep, onUpdateStep, on
   const [newStep, setNewStep] = useState({ title: '', description: '', tips: '', warnings: '' });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editStep, setEditStep] = useState({ title: '', description: '', tips: '', warnings: '' });
-  const { confirm } = useConfirmation();
-
-  const pedirRemocao = async (step: TechnicalSheetStep) => {
-    const confirmado = await confirm({
-      title: 'Remover passo?',
-      description: `O passo "${step.title}" será removido permanentemente.`,
-      confirmLabel: 'Remover',
-      variant: 'destructive',
-    });
-    if (confirmado) onDeleteStep(step.id);
-  };
 
   const startEdit = (step: TechnicalSheetStep) => {
     setEditingId(step.id);
@@ -112,14 +104,23 @@ export function EditorStepsSection({ steps, sheetId, onAddStep, onUpdateStep, on
               <Pencil className="h-4 w-4" />
             </Button>
           )}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`Remover passo ${step.step_number}: ${step.title}`}
-            onClick={() => void pedirRemocao(step)}
-          >
-            <Trash2 className="h-4 w-4 text-destructive" />
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="ghost" size="icon-sm" aria-label={`Remover passo ${step.step_number}: ${step.title}`}>
+                <Trash2 className="h-4 w-4 text-destructive" />
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Remover passo?</AlertDialogTitle>
+                <AlertDialogDescription>O passo "{step.title}" será removido permanentemente.</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction onClick={() => onDeleteStep(step.id)}>Remover</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       ))}
 

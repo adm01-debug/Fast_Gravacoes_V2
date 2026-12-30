@@ -55,7 +55,12 @@ export const DraggableWidget = memo(function DraggableWidget({
             <GripVertical className="h-4 w-4 text-muted-foreground" />
           </div>
           {onToggleVisibility && (
-            <Button variant="ghost" size="icon-sm" aria-label="Ocultar widget" onClick={onToggleVisibility}>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Ocultar widget"
+              onClick={onToggleVisibility}
+            >
               <EyeOff className="h-3 w-3" />
             </Button>
           )}
