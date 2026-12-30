@@ -7,7 +7,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import type { MaintenanceSchedule, ChecklistSnapshot } from '@/features/maintenance/hooks/types';
 import { useTPMNotifications } from '@/features/notifications';
@@ -33,7 +32,6 @@ import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { PredictiveHealthCard } from '@/features/maintenance/components/PredictiveHealthCard';
 import { MonitoramentoAtivoCard } from '@/features/maintenance/components/MonitoramentoAtivoCard';
 import { VirtualSensorPanel } from '@/features/maintenance/components/VirtualSensorPanel';
-import { resolverMaquinaPreditiva } from '@/features/maintenance/utils/maquinaPreditiva';
 import { AutonomousMaintenancePanel } from '@/features/maintenance/components/AutonomousMaintenancePanel';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useModalParam } from '@/hooks/use-modal-param';
@@ -62,11 +60,6 @@ export default function TPMDashboard() {
     fetchRecordDetails,
     records,
   } = useTPM();
-
-  // A.4.83: a aba preditiva passava `machines[0]` fixo, então saúde, monitoramento
-  // e sensores só falavam da primeira máquina da lista. O seletor escolhe qual.
-  const [maquinaEscolhida, setMaquinaPreditiva] = useState<string>('');
-  const maquinaSelecionada = resolverMaquinaPreditiva(machines, maquinaEscolhida);
 
   // A.4.8: `?modal=execucao&execucao=<id do registro>` abre a execucao por link
   // (o checklist de um operador pode ser mandado no chat em vez de caçar no
@@ -255,7 +248,7 @@ export default function TPMDashboard() {
             </Badge>
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300">
+                <Button variant="outline" size="icon" className="hover:shadow-glow-primary hover:border-primary/50 transition-all duration-300" aria-label="Abrir configuracoes do TPM">
                   <Settings className="h-4 w-4" />
                 </Button>
               </SheetTrigger>
@@ -427,41 +420,13 @@ export default function TPMDashboard() {
           </TabsContent>
 
           <TabsContent value="predictive" className="space-y-6 animate-fade-in">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="text-lg font-semibold">Saúde preditiva</h2>
-                <p className="text-sm text-muted-foreground">
-                  Escolha a máquina para ver a previsão de falha, o monitoramento ativo e as leituras de sensores dela.
-                </p>
-              </div>
-              <Select value={maquinaSelecionada} onValueChange={setMaquinaPreditiva}>
-                <SelectTrigger aria-label="Máquina da análise preditiva" className="w-[260px]" data-testid="predictive-machine-select">
-                  <SelectValue placeholder="Selecione a máquina" />
-                </SelectTrigger>
-                <SelectContent>
-                  {machines.map((machine) => (
-                    <SelectItem key={machine.id} value={machine.id}>
-                      {machine.code ? `${machine.code} — ` : ''}{machine.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
               <div className="lg:col-span-1 space-y-6">
-                {maquinaSelecionada ? (
-                  <>
-                    <PredictiveHealthCard machineId={maquinaSelecionada} />
-                    <MonitoramentoAtivoCard machineId={maquinaSelecionada} />
-                  </>
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    Nenhuma máquina cadastrada para analisar.
-                  </p>
-                )}
+                <PredictiveHealthCard machineId={machines[0]?.id} />
+                <MonitoramentoAtivoCard machineId={machines[0]?.id} />
               </div>
               <div className="lg:col-span-3">
-                {maquinaSelecionada && <VirtualSensorPanel machineId={maquinaSelecionada} />}
+                <VirtualSensorPanel machineId={machines[0]?.id} />
               </div>
             </div>
           </TabsContent>
