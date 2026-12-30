@@ -1,24 +1,12 @@
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
 interface UserPreferences {
   language: string;
-  dateFormat: string;
-  timeFormat: '12h' | '24h';
-  dashboardLayout: string[];
-  notificationsEnabled: boolean;
+  notifications: boolean;
   soundEnabled: boolean;
   compactMode: boolean;
+  dashboardLayout: string;
 }
-
-const defaultPreferences: UserPreferences = {
-  language: 'pt-BR',
-  dateFormat: 'dd/MM/yyyy',
-  timeFormat: '24h',
-  dashboardLayout: [],
-  notificationsEnabled: true,
-  soundEnabled: true,
-  compactMode: false,
-};
 
 interface UserPreferencesContextType {
   preferences: UserPreferences;
@@ -26,30 +14,34 @@ interface UserPreferencesContextType {
   resetPreferences: () => void;
 }
 
+const defaultPreferences: UserPreferences = {
+  language: 'pt-BR',
+  notifications: true,
+  soundEnabled: true,
+  compactMode: false,
+  dashboardLayout: 'default',
+};
+
 const UserPreferencesContext = createContext<UserPreferencesContextType | undefined>(undefined);
 
 export function UserPreferencesProvider({ children }: { children: ReactNode }) {
   const [preferences, setPreferences] = useState<UserPreferences>(() => {
-    try {
-      const stored = localStorage.getItem('user-preferences');
-      return stored ? { ...defaultPreferences, ...JSON.parse(stored) } : defaultPreferences;
-    } catch {
-      return defaultPreferences;
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('userPreferences');
+      return saved ? JSON.parse(saved) : defaultPreferences;
     }
+    return defaultPreferences;
   });
 
-  const updatePreference = useCallback(<K extends keyof UserPreferences>(key: K, value: UserPreferences[K]) => {
-    setPreferences((prev) => {
-      const next = { ...prev, [key]: value };
-      try { localStorage.setItem('user-preferences', JSON.stringify(next)); } catch { /* noop */ }
-      return next;
-    });
-  }, []);
+  useEffect(() => {
+    localStorage.setItem('userPreferences', JSON.stringify(preferences));
+  }, [preferences]);
 
-  const resetPreferences = useCallback(() => {
-    setPreferences(defaultPreferences);
-    try { localStorage.removeItem('user-preferences'); } catch { /* noop */ }
-  }, []);
+  const updatePreference = <K extends keyof UserPreferences>(key: K, value: UserPreferences[K]) => {
+    setPreferences(prev => ({ ...prev, [key]: value }));
+  };
+
+  const resetPreferences = () => setPreferences(defaultPreferences);
 
   return (
     <UserPreferencesContext.Provider value={{ preferences, updatePreference, resetPreferences }}>
@@ -59,7 +51,7 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
 }
 
 export function useUserPreferences() {
-  const ctx = useContext(UserPreferencesContext);
-  if (!ctx) throw new Error('useUserPreferences must be used within UserPreferencesProvider');
-  return ctx;
+  const context = useContext(UserPreferencesContext);
+  if (!context) throw new Error('useUserPreferences must be used within UserPreferencesProvider');
+  return context;
 }
